@@ -1,26 +1,38 @@
-# Plan: harvest stats, area page and season calendar
+# Plan: area page, harvest results and season calendar
 
 Status: **approved to design, not started** (Dec 3, 2026). Anthony picked these three of four mocked-up pages.
-The fourth, saved areas on the device, is parked.
+The fourth, saved areas on the device, is parked. Updated after PR #3 (harvest history) merged.
 
 - **Visual mockups:** design canvas at https://claude.ai/artifact/6R2cE8wLGvFKBb9bKt4BDH (phone and desktop for each
   page, beside today's screenshots). The artboard sources are copied into [`mockups/`](mockups/). They are
   Design Component HTML, not app code: read them for layout, copy and colours. They don't run on their own.
-- **Harvest numbers in the mockups are sample values.** Real ones come from `GET /api/harvest-stats`.
+- **Harvest numbers in the mockups are sample values**, drawn before real data was seeded. Real ones come from
+  the API (below). The harvest mockups also predate harvest history on cards and in the table, so read section 2
+  over the mockups where they differ.
 - Every page must keep the rules in [DESIGN.md](../../../DESIGN.md#rules-a-design-must-keep): state in the URL,
-  location-type colours fixed, booklet always one tap away, phones first, accessible, and no sign-in.
+  location-type colours fixed, booklet always one tap away, phones first, accessible, no sign-in, and **rule 9**:
+  harvest figures are the state's check-in results, labelled as such, "—" rather than a guess.
 
-Suggested order: **area page first** (it gives the other two somewhere to link to), then harvest stats, then the
-calendar. Each one is its own PR (`feat/area-page`, `feat/harvest-stats`, `feat/season-calendar`).
+Suggested order: **area page first** (it gives the other two somewhere to link to), then harvest results, then the
+calendar. Each one is its own PR (`feat/area-page`, `feat/harvest-results`, `feat/season-calendar`).
 
-## 0. Before starting: harvest data locally
+## 0. What already exists for harvest (main, Dec 3, 2026)
 
-A fresh clone has **no harvest statistics**. `API/seed/` holds hunts and zone maps only.
+Build on these; don't duplicate them.
 
-- Load some with `npm run import-harvest -- --year=2025 --year=2024` in `API/`. It reads the DNR ArcGIS layer slowly
-  (4 requests a minute, see `API/CLAUDE.md`, "Harvest statistics").
-- Follow-up worth doing in the first harvest PR: commit `API/seed/harvest-YYYY.json` and load it at start-up like the
-  zone maps, so the e2e servers and fresh clones get the same numbers without calling ArcGIS. Tests must never call it.
+- **Data is seeded:** `API/seed/harvest-2019.json` … `harvest-2025.json` load at start-up (`seedMissingHarvest`), so
+  fresh clones, worktrees and both e2e servers have seven seasons of statistics. No ArcGIS call is needed.
+- **Raw statistics:** `GET /api/harvest-stats?season=&public_land=&animal=&hunt_id=` returns one season at a time
+  (`season` defaults to the latest with data; `seasons` lists all). Each row: place (`publicLandId`,
+  `publicLandName`, `locationName`), animal, weapon, dates, `hunterNumber`, `harvestedMale`, `harvestedFemale`,
+  `harvestedTotal`, `sourceHunt` (DNR's label) and `huntIds`.
+- **History on every hunt:** search results carry `last_season`, `last_hunters`, `last_harvest`, `last_success`,
+  `avg_success`, `avg_seasons`, `avg_first_season` (`HuntDto`). Cards show one line, the desktop table four sortable
+  columns, the sort menu has "Best success rate", and exports add six columns.
+- **Labels:** `Web/src/components/results/harvest.ts` (`percentLabel`, `historyLine`, `averageHint`,
+  `lastSeasonIsOlder`). Reuse them so every page words success the same way.
+- **Definitions** (`API/CLAUDE.md`, "Harvest history"): success = harvest ÷ hunters as reported; the average is
+  decay-weighted (λ 0.7) with a 30-hunter prior toward the typical rate, and only counts seasons before the hunt's own.
 
 ## 1. Area page
 
@@ -32,17 +44,21 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 **Route and URL**
 - `/area/$publicLandId` with `season` as a search param (defaults to the latest, like the search page).
 - Reached from: a hunt card's "Details" (new "Area page" link when the hunt has a public land), the map popup (next to
-  "Show these hunts"), a harvest-stats row, and a calendar entry.
+  "Show these hunts"), a harvest results row, and a calendar entry.
 - Back link returns to the search that led there (keep the search params; fall back to `/`).
 
 **Layout**
 - Phone: header (back, area name, ⋮), small map, type badge + counties (+ distance when a location is set),
   "Directions" and "Booklet page N" buttons, tabs **Seasons | Harvest | Notes**.
-  - Seasons tab: "Open now · <today>" (cards like `HuntCard`), then "Coming up" (next few, by start date), then
-    "All N seasons in <year>" which opens the search filtered with `public_land=<id>&when=any`.
+  - Seasons tab: "Open now · <today>" (cards like `HuntCard`, which already include the history line), then "Coming
+    up" (next few, by start date), then "All N seasons in <year>" which opens the search filtered with
+    `public_land=<id>&when=any`.
+  - Harvest tab: the area's deer (and bear, if any) totals per season since 2019 as a small bar or line chart
+    (hunters and harvest), then the latest season's rows as in section 2.
 - Desktop: map on the left (~520px, base-map switch, attributions visible), content on the right: title row with
   Save (parked: leave out for now), Open booklet page, Directions; a **season timeline** card (Aug–May, one row per
-  animal · weapon, bars per date range, a "today" line); a **harvest** table for the last three seasons.
+  animal · weapon, bars per date range, a "today" line); a **harvest** card: per-season trend since 2019, and the
+  latest season's rows (hunt, hunters, bucks, does, total, success).
 - Timeline bars use the accent shades; "today" line in orange. Colour isn't the only signal: each bar has a tooltip
   and an accessible label with its dates, and the same rows are in the Seasons list.
 - Undated hunts appear in the list with "Dates not published" and are left off the timeline with a note.
@@ -53,8 +69,12 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
   `/api/hunts/locations` (points) exist. Add `GET /api/public-lands/:id` (name, type, counties, zones, centre point,
   and outline when `import-geometries` has loaded one) in `API/src/http/routes/public-lands.ts`, keep it chained so
   `ApiRoutes` picks it up, and export its DTO from `rpc.ts`.
-- Harvest: `GET /api/harvest-stats?public_land=<id>&season=` for each of the last three seasons with data
-  (`seasons` in the response lists them).
+- Per-hunt history: already on each hunt from the search above; no extra request.
+- Area harvest: `GET /api/harvest-stats?public_land=<id>&season=` returns one season, so a 2019–2025 trend is seven
+  requests. Better: let `season` repeat (the store's `HarvestStatFilter.seasonStartYears` is already a list) and
+  return every requested season in one response. Keep the route chained and update `rpc.ts`.
+- Areas without a public land (some parks and tracts) have statistics under `locationName` only; they have no area
+  page, so leave them to section 2.
 - Directions: a plain `https://www.google.com/maps/dir/?api=1&destination=lat,lon` (or `geo:` on Android) link to the
   land's point. It sends nothing about the user; the user's location stays out of the URL.
 
@@ -63,12 +83,14 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 - Component: Seasons tab sections, undated rows, booklet link text.
 - e2e: open an area from a map popup and from a card; screenshot `area-phone.png`, `area-desktop.png` for DESIGN.md.
 
-## 2. Harvest stats
+## 2. Harvest results
 
-Check-in results (hunters, bucks, does, total deer; hunters and bears) per public-land hunt, from DNR's WMA Hunt
-Summaries. The API exists (`API/src/http/routes/harvest-stats.ts`); the Web shows none of it yet.
+The search already answers "which hunts have good odds" (history columns, "Best success rate" sort). This page
+answers what the search can't: **what DNR actually reported**, season by season, with the bucks/does split, bears,
+whole-area and statewide totals, and the rows that match none of our hunts. It shows statistics, not hunts.
 
-Mockups: `mockups/HarvestPhone.dc.html`, `mockups/HarvestDesktop.dc.html`.
+Mockups: `mockups/HarvestPhone.dc.html`, `mockups/HarvestDesktop.dc.html`. Keep their layout, but use real seeded
+rows and the success wording from `harvest.ts`.
 
 **Where it lives**
 - A third option in `ScopeSwitch`: **Public land | Statewide | Harvest**.
@@ -86,24 +108,31 @@ Mockups: `mockups/HarvestPhone.dc.html`, `mockups/HarvestDesktop.dc.html`.
 - Desktop: sidebar filters (Animal, Weapon, Area, Hunt type, Compare with), four summary tiles (totals with change
   against the compared season), chips, a sortable table (Area, Hunt, Dates, Hunters, Bucks, Does, Total, Success with
   an inline bar), Export. A row opens the area page.
-- **Success rate** = harvested total ÷ hunters, shown as a whole percent; "—" when hunters is 0 or null.
-- Statistics with no linked hunt (`huntIds` empty) are listed at the end with the source label, not hidden.
-- Empty season: "No harvest results for 2026–2027 yet. DNR publishes them after the season", with a button to the
-  latest season that has data.
+- **Success** = `harvestedTotal` ÷ `hunterNumber`, as reported, through `percentLabel` ("<1%", "—" when hunters is
+  0). No averaging or prior on this page: it shows the source rows (rule 9). Link to the hunt in search for its
+  weighted average.
+- Each row shows DNR's own label (`sourceHunt`) under ours, so a mismatch is visible.
+- Statistics with no linked hunt (`huntIds` empty, and every 2019–2022 row, which predate our booklets) are shown
+  normally; the "open in search" link is simply absent.
+- Hunt-year picker: the header's picker lists hunt years (booklets, 2023+). On this page it lists the harvest
+  `seasons` (2019+) instead, labelled "Harvest season".
+- Empty season (the current one): "No harvest results for 2026–2027 yet. DNR publishes them after the season", with
+  a button to the latest season that has data.
 
 **Data and API work**
-- `GET /api/harvest-stats` today filters by season, public land, animal and hunt id, and returns everything (no
-  paging, no sort, no weapon filter). Either sort, filter and total in the Web (fine at a few hundred rows per season)
-  or add `weapon`, `sort`, `page` to `HarvestStatsQuerySchema`. Start client-side; measure the response size first.
-- Area names: `publicLandName` is in the DTO; fall back to `locationName`.
+- `GET /api/harvest-stats` filters by season, public land, animal and hunt id, and returns the whole season (no
+  paging, sort or weapon filter). A season is a few hundred rows: sort, filter, page and total in the Web first, and
+  measure before adding paging to `HarvestStatsQuerySchema`.
+- `compare`: a second request for the other season, totals only.
+- Area names: `publicLandName`, falling back to `locationName`.
 - Location type for the badge: not in the DTO. Add it (join through the public land), or look it up from
-  `filterOptions.publicLands`.
+  `filterOptions.publicLands`; rows without a public land get no badge.
 - Export (CSV/Excel) reuses `csvSafe`; add a `GET /api/harvest-stats/export` only if wanted in the first cut.
 
 **Tests**
-- Unit: success-rate and summary-tile maths, URL schema fallbacks.
+- Unit: summary-tile maths and compare deltas, URL schema fallbacks, label reuse from `harvest.ts`.
 - msw handlers for `/api/harvest-stats` in `test/msw/`.
-- e2e against the seeded harvest data (needs step 0's seed file): switch to Harvest, toggle Bear, open an area.
+- e2e against the seeded data: open Harvest, switch to 2019 (unlinked rows), toggle Bear, open an area page.
 
 ## 3. Season calendar
 
@@ -144,4 +173,4 @@ Mockups: `mockups/CalendarPhone.dc.html`, `mockups/CalendarDesktop.dc.html`.
 
 - `DESIGN.md`: the screens and URL params added, the new screenshots, and remove the item from "Open questions".
 - `CLAUDE.md` (root): Web architecture notes for any new route, param or helper.
-- `API/CLAUDE.md`: any new endpoint, and the harvest seed file if added.
+- `API/CLAUDE.md`: any new endpoint or query parameter (such as a repeatable `season` on `/api/harvest-stats`).
