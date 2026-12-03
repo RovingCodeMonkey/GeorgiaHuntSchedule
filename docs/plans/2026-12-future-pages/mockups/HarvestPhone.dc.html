@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Harvest stats on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2f9e44}a:hover{color:#2b8a3e}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: #ffffff; color: #212529; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid #dee2e6">
+    <button aria-label="Filters" style="width: 36px; height: 36px; border: 0; background: none; padding: 6px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#212529" stroke-width="2" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <h1 style="margin: 0; font-size: 18px; font-weight: 700; flex-grow: 1">GA Hunts</h1>
+    <label style="display: flex; align-items: center; gap: 4px; height: 36px; padding: 0 10px; border: 1px solid #ced4da; border-radius: 8px; font-size: 14px">2025–26 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></label>
+    <button aria-label="Settings and share" style="width: 36px; height: 36px; border: 1px solid #ced4da; border-radius: 8px; background: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="#212529" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+  </header>
+  <nav aria-label="Sections" style="flex-shrink: 0; padding: 8px 12px; border-bottom: 1px solid #dee2e6">
+    <div style="display: inline-flex; background: #f1f3f5; border-radius: 8px; padding: 3px; gap: 2px">
+      <button style="border: 0; background: none; padding: 7px 12px; font-size: 14px; color: #495057; border-radius: 6px">Public land</button>
+      <button style="border: 0; background: none; padding: 7px 12px; font-size: 14px; color: #495057; border-radius: 6px">Statewide</button>
+      <button aria-pressed="true" style="border: 0; background: #fff; padding: 7px 12px; font-size: 14px; font-weight: 600; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.12)">Harvest</button>
+    </div>
+  </nav>
+  <main style="flex-grow: 1; overflow: hidden; padding: 14px 12px; display: flex; flex-direction: column; gap: 12px; background: #ffffff">
+    <p style="margin: 0; font-size: 18px"><strong>142 check-in hunts</strong> <span style="color: #495057">in 2025–2026</span></p>
+    <div style="display: flex; gap: 8px">
+      <div role="group" aria-label="Animal" style="display: inline-flex; background: #f1f3f5; border-radius: 8px; padding: 3px">
+        <button aria-pressed="true" style="border: 0; background: #2f9e44; color: #fff; padding: 8px 14px; font-size: 14px; font-weight: 600; border-radius: 6px">Deer</button>
+        <button style="border: 0; background: none; padding: 8px 14px; font-size: 14px; color: #495057">Bear</button>
+      </div>
+      <label style="flex-grow: 1; display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 12px; border: 1px solid #ced4da; border-radius: 8px; font-size: 14px">Best success rate <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#495057" stroke-width="2" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></label>
+    </div>
+    <div style="display: flex; gap: 6px; align-items: center">
+      <span style="background: #f1f3f5; border-radius: 16px; padding: 6px 12px; font-size: 13px">Firearms ✕</span>
+      <a href="#" style="font-size: 13px; text-decoration: none; padding: 6px">Clear all</a>
+    </div>
+
+    <article style="border: 1px solid #dee2e6; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Cedar Creek WMA</h2>
+        <span style="background: #ebfbee; color: #2b8a3e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px">WMA</span>
+      </div>
+      <p style="margin: 0; color: #495057; font-size: 13px">Firearms · Buck Only · Nov 30 – Dec 13</p>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center">
+        <div><div style="font-size: 17px; font-weight: 700">412</div><div style="font-size: 11px; color: #495057">Hunters</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">58</div><div style="font-size: 11px; color: #495057">Bucks</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">0</div><div style="font-size: 11px; color: #495057">Does</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">14%</div><div style="font-size: 11px; color: #495057">Success</div></div>
+      </div>
+      <div aria-hidden="true" style="height: 6px; background: #e9ecef; border-radius: 3px"><div style="width: 14%; height: 6px; background: #2f9e44; border-radius: 3px"></div></div>
+      <a href="#" style="font-size: 12px; text-decoration: none">Area page and this year's dates</a>
+    </article>
+
+    <article style="border: 1px solid #dee2e6; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Cedar Creek WMA</h2>
+        <span style="background: #ebfbee; color: #2b8a3e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px">WMA</span>
+      </div>
+      <p style="margin: 0; color: #495057; font-size: 13px">Firearms · Bonus · Oct 22 – Oct 24</p>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center">
+        <div><div style="font-size: 17px; font-weight: 700">305</div><div style="font-size: 11px; color: #495057">Hunters</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">21</div><div style="font-size: 11px; color: #495057">Bucks</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">17</div><div style="font-size: 11px; color: #495057">Does</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">12%</div><div style="font-size: 11px; color: #495057">Success</div></div>
+      </div>
+      <div aria-hidden="true" style="height: 6px; background: #e9ecef; border-radius: 3px"><div style="width: 12%; height: 6px; background: #2f9e44; border-radius: 3px"></div></div>
+      <a href="#" style="font-size: 12px; text-decoration: none">Area page and this year's dates</a>
+    </article>
+
+    <article style="border: 1px solid #dee2e6; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
+        <h2 style="margin: 0; font-size: 15px; font-weight: 600">Oconee WMA</h2>
+        <span style="background: #ebfbee; color: #2b8a3e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px">WMA</span>
+      </div>
+      <p style="margin: 0; color: #495057; font-size: 13px">Firearms · Either Sex · Nov 6 – Nov 8</p>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; text-align: center">
+        <div><div style="font-size: 17px; font-weight: 700">188</div><div style="font-size: 11px; color: #495057">Hunters</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">9</div><div style="font-size: 11px; color: #495057">Bucks</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">11</div><div style="font-size: 11px; color: #495057">Does</div></div>
+        <div><div style="font-size: 17px; font-weight: 700">11%</div><div style="font-size: 11px; color: #495057">Success</div></div>
+      </div>
+    </article>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

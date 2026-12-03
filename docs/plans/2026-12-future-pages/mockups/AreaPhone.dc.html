@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Area page on a phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2f9e44}a:hover{color:#2b8a3e}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; overflow: hidden; box-sizing: border-box; background: #ffffff; color: #212529; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-bottom: 1px solid #dee2e6">
+    <a href="#" aria-label="Back to results" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#212529" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 700; flex-grow: 1">Cedar Creek WMA</h1>
+    <button aria-label="Save area" style="width: 40px; height: 40px; border: 1px solid #ced4da; border-radius: 8px; background: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#212529" stroke-width="2" aria-hidden="true"><path d="M12 17.3l-6.2 3.6 1.6-7-5.4-4.7 7.1-.6L12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7z"/></svg></button>
+    <button aria-label="Settings and share" style="width: 40px; height: 40px; border: 1px solid #ced4da; border-radius: 8px; background: #fff"><svg width="18" height="18" viewBox="0 0 24 24" fill="#212529" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+  </header>
+  <div role="img" aria-label="Map of Cedar Creek WMA's outline" style="height: 170px; flex-shrink: 0; background: #eef2e6; position: relative">
+    <svg width="390" height="170" viewBox="0 0 390 170" aria-hidden="true"><path d="M40 120 L120 40 L200 60 L260 30 L330 70 L300 140 L180 150 L110 130 Z" fill="rgba(47,158,68,.18)" stroke="#2f9e44" stroke-width="2"/><path d="M0 95 Q120 80 200 110 T390 90" fill="none" stroke="#a5d8ff" stroke-width="4"/></svg>
+    <span style="position: absolute; right: 6px; bottom: 4px; font-size: 10px; background: rgba(255,255,255,.85); padding: 1px 4px; color: #343a40">OpenFreeMap © OpenStreetMap</span>
+  </div>
+  <main style="flex-grow: 1; overflow: hidden; padding: 12px; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
+      <span style="background: #ebfbee; color: #2b8a3e; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px">WMA</span>
+      <span style="color: #495057; font-size: 13px">Jasper, Jones, Putnam counties · 23 mi away</span>
+    </div>
+    <div style="display: flex; gap: 8px">
+      <a href="#" style="flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; background: #2f9e44; color: #fff; border-radius: 8px; text-decoration: none; font-weight: 600">Directions</a>
+      <a href="#" style="flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid #ced4da; color: #212529; border-radius: 8px; text-decoration: none; font-weight: 600">Booklet page 37</a>
+    </div>
+    <div role="tablist" aria-label="Area sections" style="display: flex; border-bottom: 1px solid #dee2e6">
+      <button role="tab" aria-selected="true" style="border: 0; background: none; padding: 10px 12px; font-size: 14px; font-weight: 600; border-bottom: 2px solid #2f9e44">Seasons</button>
+      <button role="tab" style="border: 0; background: none; padding: 10px 12px; font-size: 14px; color: #495057">Harvest</button>
+      <button role="tab" style="border: 0; background: none; padding: 10px 12px; font-size: 14px; color: #495057">Notes</button>
+    </div>
+    <p style="margin: 0; font-size: 12px; font-weight: 700; color: #2b8a3e; letter-spacing: .04em">OPEN NOW · THU DEC 3</p>
+    <div style="border: 1px solid #b2f2bb; background: #f4fcf5; border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between"><strong>Deer · Firearms</strong><span style="font-size: 13px">Nov 30 – Dec 13</span></div>
+      <div style="display: flex; gap: 4px"><span style="border: 1px solid #adb5bd; border-radius: 10px; font-size: 10px; font-weight: 700; padding: 1px 6px">BUCK ONLY</span><span style="border: 1px solid #adb5bd; border-radius: 10px; font-size: 10px; font-weight: 700; padding: 1px 6px">SIGN-IN REQUIRED</span></div>
+      <span style="font-size: 12px; color: #495057">Last season: 412 hunters, 58 bucks (sample)</span>
+    </div>
+    <div style="display: flex; justify-content: space-between; padding: 2px 2px"><span>Squirrel, Raccoon, Opossum</span><span style="color: #495057; font-size: 13px">to Feb 28</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 2px 2px"><span>Rabbit, Quail, Grouse</span><span style="color: #495057; font-size: 13px">to Feb 28</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 2px 2px"><span>Fox, Bobcat</span><span style="color: #495057; font-size: 13px">to Feb 28</span></div>
+    <p style="margin: 6px 0 0; font-size: 12px; font-weight: 700; color: #495057; letter-spacing: .04em">COMING UP</p>
+    <div style="display: flex; justify-content: space-between; padding: 2px 2px"><span>Duck</span><span style="color: #495057; font-size: 13px">Dec 12 – Jan 31</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 2px 2px"><span>Deer · Archery</span><span style="color: #495057; font-size: 13px">Dec 14 – Jan 1</span></div>
+    <div style="display: flex; justify-content: space-between; padding: 2px 2px"><span>Turkey · Quota 100</span><span style="color: #495057; font-size: 13px">Apr 3 – Apr 9</span></div>
+    <a href="#" style="font-size: 13px; text-decoration: none">All 30 seasons in 2026–27</a>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
