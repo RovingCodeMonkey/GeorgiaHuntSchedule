@@ -10,7 +10,8 @@ import {
   VersionQuerySchema,
 } from '../../../domain/admin.js';
 import { NotFoundError } from '../../../domain/errors.js';
-import type { HuntOrigin, StoredHunt } from '../../../domain/stores.js';
+import type { HuntOrigin, Stores, StoredHunt } from '../../../domain/stores.js';
+import { relinkHarvestStats } from '../../../services/harvest-stats.js';
 import { searchHunts } from '../../../services/hunt-search.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import type { AppEnv } from '../../types.js';
@@ -73,8 +74,9 @@ export const adminHuntRoutes = new Hono<AppEnv>()
   })
   .post('/', allow({ hunt: ['create'] }), zValidator('json', HuntCreateSchema, rejectInvalid), async (c) => {
     const body = c.req.valid('json');
-    const hunt = await c.var.deps.stores.hunts.createHunt(body.season_start_year, toHuntChange(body), actorOf(c));
-    return c.json(toAdminDto(hunt), 201);
+    const { stores } = c.var.deps;
+    const hunt = await stores.hunts.createHunt(body.season_start_year, toHuntChange(body), actorOf(c));
+    return c.json(toAdminDto(await afterHuntWrite(stores, hunt)), 201);
   })
   .put(
     '/:id',
@@ -84,8 +86,9 @@ export const adminHuntRoutes = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param');
       const body = c.req.valid('json');
-      const hunt = await c.var.deps.stores.hunts.updateHunt(id, toHuntChange(body), body.version, actorOf(c));
-      return c.json(toAdminDto(hunt));
+      const { stores } = c.var.deps;
+      const hunt = await stores.hunts.updateHunt(id, toHuntChange(body), body.version, actorOf(c));
+      return c.json(toAdminDto(await afterHuntWrite(stores, hunt)));
     },
   )
   .delete(
@@ -106,7 +109,17 @@ export const adminHuntRoutes = new Hono<AppEnv>()
     zValidator('json', VersionBodySchema, rejectInvalid),
     async (c) => {
       const { id } = c.req.valid('param');
-      const hunt = await c.var.deps.stores.hunts.revertHunt(id, c.req.valid('json').version, actorOf(c));
-      return c.json(toAdminDto(hunt));
+      const { stores } = c.var.deps;
+      const hunt = await stores.hunts.revertHunt(id, c.req.valid('json').version, actorOf(c));
+      return c.json(toAdminDto(await afterHuntWrite(stores, hunt)));
     },
   );
+
+/**
+ * A written hunt's place, weapon or dates may have changed: link its season's statistics again and
+ * recompute history, then read it back with the new figures. (A deleted hunt's rows cascade.)
+ */
+async function afterHuntWrite(stores: Stores, hunt: StoredHunt): Promise<StoredHunt> {
+  await relinkHarvestStats(stores, hunt.seasonStartYear);
+  return (await stores.hunts.getHunt(hunt.id)) ?? hunt;
+}

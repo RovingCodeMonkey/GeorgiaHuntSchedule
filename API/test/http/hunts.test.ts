@@ -155,13 +155,15 @@ describe('/api/hunts', () => {
     expect(await res.json()).toEqual(viaGet);
   });
 
-  it('exports every match as CSV, with distance when searching near a point', async () => {
+  it('exports every match as CSV, with distance when searching near a point, then harvest history', async () => {
     const res = await app.request('/api/hunts/export?format=csv&lat=32.9&lon=-84.0&radius_miles=50&limit=1');
     expect(res.status).toBe(200);
     expect(res.headers.get('content-disposition')).toBe('attachment; filename="hunts.csv"');
     expect(res.headers.get('x-total-count')).toBe('6');
     const lines = (await res.text()).trim().split('\n');
-    expect(lines[0]).toMatch(/^Location Type,Location Name,.*,Distance \(mi\)$/);
+    expect(lines[0]).toMatch(
+      /^Location Type,Location Name,.*,Distance \(mi\),Last season,Last hunters,Last harvest,Last success %,Avg success %,Avg seasons$/,
+    );
     expect(lines).toHaveLength(1 + 6); // header + every match, ignoring limit
   });
 

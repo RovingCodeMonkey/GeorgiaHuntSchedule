@@ -103,6 +103,38 @@ export interface HarvestStatForMatch extends Omit<HarvestStatInput, 'sourceWma' 
   readonly animal: string;
 }
 
+/** A deer or bear hunt of any season, for matching it to earlier seasons' statistics. */
+export interface HistoryCandidateHunt extends HarvestCandidateHunt {
+  readonly seasonStartYear: number;
+}
+
+/** A statistic of any season, with the source's area name (compared directly for old seasons). */
+export interface HarvestStatForHistory extends HarvestStatForMatch {
+  readonly sourceWma: string;
+}
+
+/**
+ * What earlier seasons say about a hunt: the latest matching season's figures, and a success rate
+ * over every matching earlier season, weighted toward recent ones (`services/harvest-history.ts`).
+ */
+export interface HarvestHistory {
+  readonly lastSeason: number;
+  readonly lastStatId: number | null;
+  readonly lastHunters: number;
+  readonly lastHarvest: number;
+  /** lastHarvest ÷ lastHunters; null when nobody hunted. */
+  readonly lastSuccess: number | null;
+  /** Decay-weighted pooled ratio (Σ w·harvest ÷ Σ w·hunters); null when no season had hunters. */
+  readonly avgSuccess: number | null;
+  /** Seasons that counted toward the average, and the oldest of them. */
+  readonly avgSeasons: number;
+  readonly avgFirstSeason: number | null;
+}
+
+export interface HuntHarvestHistory extends HarvestHistory {
+  readonly huntId: number;
+}
+
 export interface HarvestStatFilter {
   readonly seasonStartYears?: readonly number[];
   readonly publicLandIds?: readonly number[];
@@ -122,6 +154,8 @@ export interface HarvestImportSummary {
   readonly statsStored: number;
   readonly statsLinked: number;
   readonly huntsLinked: number;
+  /** Hunts of any season with history from earlier seasons, after this import. */
+  readonly huntsWithHistory: number;
   /** Source names matched other than exactly, for review. */
   readonly fuzzyWmas: readonly {
     readonly sourceName: string;

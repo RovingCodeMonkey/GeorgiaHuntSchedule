@@ -1,3 +1,4 @@
+import type { HarvestSourceRow } from './harvest.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { SeasonImport } from './stores.js';
 
@@ -23,4 +24,26 @@ export interface ZoneMapSeedFiles {
   read(layer: string): Promise<Map<number, ZoneMapSeed>>;
   /** Writes (or replaces) a hunt year's zone map of one layer; returns where it was written. */
   write(layer: string, seed: ZoneMapSeed): Promise<string>;
+}
+
+/** One season's raw harvest summaries, as fetched from the source. */
+export interface HarvestSeed {
+  readonly seasonStartYear: number;
+  /** Where the rows came from. */
+  readonly source: string;
+  /** ISO timestamp of the fetch. */
+  readonly fetchedAt: string;
+  readonly rows: readonly HarvestSourceRow[];
+}
+
+/**
+ * Committed harvest summaries (`harvest-YYYY.json`): the source's rows per season, replayed through
+ * the importer at start-up. Implemented by `infra/data/harvest-seed-files.ts`.
+ */
+export interface HarvestSeedFiles {
+  /** Seasons available, ascending. */
+  seasons(): Promise<number[]>;
+  read(seasonStartYear: number): Promise<HarvestSeed>;
+  /** Writes (or replaces) a season; returns where it was written. */
+  write(seed: HarvestSeed): Promise<string>;
 }

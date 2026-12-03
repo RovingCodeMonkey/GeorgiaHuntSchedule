@@ -23,6 +23,7 @@ import {
   type AnyColumn,
   type SQL,
 } from 'drizzle-orm';
+import type { HarvestHistory } from '../../../domain/harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
 import type {
@@ -47,6 +48,7 @@ import {
   animals,
   counties,
   huntCounties,
+  huntHarvestHistory,
   hunts,
   huntSpecifications,
   publicLands,
@@ -182,6 +184,7 @@ function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
   const ids = rows.map((r) => r.id);
   const countiesByHunt = namesByHunt(db, ids, 'counties');
   const tagsByHunt = namesByHunt(db, ids, 'specifications');
+  const historyByHunt = historyOf(db, ids);
   return rows.map((r) => ({
     id: r.id,
     importId: r.importId,
@@ -205,7 +208,23 @@ function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
     editedAt: r.editedAt,
     editedBy: r.editedBy,
     revertible: Boolean(r.revertible),
+    harvest: historyByHunt.get(r.id) ?? null,
   }));
+}
+
+/** hunt id → its harvest history, for one page of hunts. */
+function historyOf(db: Queryable, ids: readonly number[]): Map<number, HarvestHistory> {
+  const out = new Map<number, HarvestHistory>();
+  for (const part of chunks(ids, IN_CHUNK)) {
+    for (const { huntId, computedAt: _computedAt, ...history } of db
+      .select()
+      .from(huntHarvestHistory)
+      .where(inArray(huntHarvestHistory.huntId, part))
+      .all()) {
+      out.set(huntId, history);
+    }
+  }
+  return out;
 }
 
 /** Hunt counts per year and how many of them staff added or edited. */
@@ -465,6 +484,12 @@ const countiesText = sql`(SELECT group_concat(${counties.name}, ', ') FROM ${hun
   INNER JOIN ${counties} ON ${counties.id} = ${huntCounties.countyId}
   WHERE ${huntCounties.huntId} = ${hunts.id})`;
 
+/** A column of the hunt's harvest history (null when it has none). */
+const historyColumn = (column: AnyColumn): SQL =>
+  sql`(SELECT ${column} FROM ${huntHarvestHistory} WHERE ${huntHarvestHistory.huntId} = ${hunts.id})`;
+
+const nullsLastOn = (value: SQL): { value: SQL; nullsLast: SQL } => ({ value, nullsLast: sql`(${value} IS NULL)` });
+
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
 function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; nullsLast?: SQL } {
   switch (key) {
@@ -489,6 +514,14 @@ function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; 
       return { value: sql`lower(${hunts.specificationsText})` };
     case 'counties':
       return { value: sql`lower(${countiesText})` };
+    case 'last_hunters':
+      return nullsLastOn(historyColumn(huntHarvestHistory.lastHunters));
+    case 'last_harvest':
+      return nullsLastOn(historyColumn(huntHarvestHistory.lastHarvest));
+    case 'last_success':
+      return nullsLastOn(historyColumn(huntHarvestHistory.lastSuccess));
+    case 'avg_success':
+      return nullsLastOn(historyColumn(huntHarvestHistory.avgSuccess));
   }
 }
 

@@ -3,9 +3,12 @@ import type {
   HarvestCandidateHunt,
   HarvestStat,
   HarvestStatFilter,
+  HarvestStatForHistory,
   HarvestStatForMatch,
   HarvestStatInput,
   HarvestStatLink,
+  HistoryCandidateHunt,
+  HuntHarvestHistory,
 } from '../../../domain/harvest.js';
 import type { SpecificationTag } from '../../../domain/hunt.js';
 import type { AuditActor, HarvestStatStore } from '../../../domain/stores.js';
@@ -13,40 +16,19 @@ import { STATEWIDE_LOCATION_TYPES } from '../../../domain/vocabulary.js';
 import { recordAuditTx } from './audit-store.js';
 import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, idOf, lookupIds, settle, type SqliteTx } from './lookups.js';
-import { animals, harvestStatHunts, harvestStats, publicLands, weaponTypes } from './schema.js';
+import { animals, harvestStatHunts, harvestStats, huntHarvestHistory, publicLands, weaponTypes } from './schema.js';
 
 export class SqliteHarvestStatStore implements HarvestStatStore {
   constructor(private readonly db: SqliteDb) {}
 
   candidateHunts(seasonStartYear: number): Promise<HarvestCandidateHunt[]> {
-    return settle(() => {
-      const statewide = sql.join(
-        STATEWIDE_LOCATION_TYPES.map((t) => sql`${t}`),
-        sql`, `,
-      );
-      const rows = this.db.all<{
-        id: number;
-        publicLandId: number | null;
-        animal: string;
-        weaponType: string;
-        startDate: string | null;
-        endDate: string | null;
-        locationName: string;
-        tags: string | null;
-      }>(sql`
-        SELECT h.id, h.public_land_id AS publicLandId, a.name AS animal, w.name AS weaponType,
-               h.start_date AS startDate, h.end_date AS endDate, h.location_name AS locationName,
-               (SELECT group_concat(s.name, char(31)) FROM hunt_specifications hs
-                  JOIN specifications s ON s.id = hs.specification_id WHERE hs.hunt_id = h.id) AS tags
-        FROM hunts h
-        JOIN animals a ON a.id = h.animal_id
-        JOIN weapon_types w ON w.id = h.weapon_type_id
-        WHERE h.season_start_year = ${seasonStartYear}
-          AND a.name IN ('Deer', 'Bear')
-          AND h.location_type NOT IN (${statewide})
-        ORDER BY h.id`);
-      return rows.map((r) => ({ ...r, tags: r.tags === null ? [] : r.tags.split('\u001f') }));
-    });
+    return settle(() =>
+      candidateHuntsOf(this.db, seasonStartYear).map(({ seasonStartYear: _season, ...hunt }) => hunt),
+    );
+  }
+
+  historyCandidates(): Promise<HistoryCandidateHunt[]> {
+    return settle(() => candidateHuntsOf(this.db, null));
   }
 
   replaceSeason(
@@ -211,9 +193,61 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
         .map((r) => r.year),
     );
   }
+
+  allStatsForMatch(): Promise<HarvestStatForHistory[]> {
+    return settle(() => statsForMatchTx(this.db, null));
+  }
+
+  replaceHistory(rows: readonly HuntHarvestHistory[], computedAt: string): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        tx.delete(huntHarvestHistory).run();
+        for (const part of chunks(rows, IN_CHUNK / 10)) {
+          if (part.length === 0) continue;
+          tx.insert(huntHarvestHistory)
+            .values(part.map((r) => ({ ...r, computedAt })))
+            .run();
+        }
+      });
+    });
+  }
 }
 
-function statsForMatchTx(tx: SqliteDb | SqliteTx, seasonStartYear: number): HarvestStatForMatch[] {
+/** Deer and bear hunts outside statewide and zone rules, of one season or (null) all. */
+function candidateHuntsOf(db: SqliteDb, seasonStartYear: number | null): HistoryCandidateHunt[] {
+  const statewide = sql.join(
+    STATEWIDE_LOCATION_TYPES.map((t) => sql`${t}`),
+    sql`, `,
+  );
+  const season = seasonStartYear === null ? sql`` : sql`AND h.season_start_year = ${seasonStartYear}`;
+  const rows = db.all<{
+    id: number;
+    seasonStartYear: number;
+    publicLandId: number | null;
+    animal: string;
+    weaponType: string;
+    startDate: string | null;
+    endDate: string | null;
+    locationName: string;
+    tags: string | null;
+  }>(sql`
+    SELECT h.id, h.season_start_year AS seasonStartYear, h.public_land_id AS publicLandId,
+           a.name AS animal, w.name AS weaponType,
+           h.start_date AS startDate, h.end_date AS endDate, h.location_name AS locationName,
+           (SELECT group_concat(s.name, char(31)) FROM hunt_specifications hs
+              JOIN specifications s ON s.id = hs.specification_id WHERE hs.hunt_id = h.id) AS tags
+    FROM hunts h
+    JOIN animals a ON a.id = h.animal_id
+    JOIN weapon_types w ON w.id = h.weapon_type_id
+    WHERE a.name IN ('Deer', 'Bear')
+      AND h.location_type NOT IN (${statewide})
+      ${season}
+    ORDER BY h.id`);
+  return rows.map((r) => ({ ...r, tags: r.tags === null ? [] : r.tags.split('\u001f') }));
+}
+
+/** Statistics of one season or (null) all, with what matching needs. */
+function statsForMatchTx(tx: SqliteDb | SqliteTx, seasonStartYear: number | null): HarvestStatForHistory[] {
   return tx
     .select({
       id: harvestStats.id,
@@ -229,12 +263,13 @@ function statsForMatchTx(tx: SqliteDb | SqliteTx, seasonStartYear: number): Harv
       harvestedFemale: harvestStats.harvestedFemale,
       harvestedTotal: harvestStats.harvestedTotal,
       sourceObjectId: harvestStats.sourceObjectId,
+      sourceWma: harvestStats.sourceWma,
       tagsJson: harvestStats.tagsJson,
     })
     .from(harvestStats)
     .innerJoin(animals, eq(animals.id, harvestStats.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, harvestStats.weaponTypeId))
-    .where(eq(harvestStats.seasonStartYear, seasonStartYear))
+    .where(seasonStartYear === null ? undefined : eq(harvestStats.seasonStartYear, seasonStartYear))
     .orderBy(asc(harvestStats.id))
     .all()
     .map(({ tagsJson, ...r }) => ({ ...r, tags: parseTags(tagsJson) }));

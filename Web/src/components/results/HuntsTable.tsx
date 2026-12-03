@@ -1,10 +1,11 @@
-import { Badge, Group, Table, Text, UnstyledButton } from '@mantine/core';
+import { Badge, Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { IconArrowDown, IconArrowUp, IconSelector } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateLabel, milesLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
+import { averageHint, lastSeasonIsOlder, percentLabel } from './harvest';
 import classes from './HuntsTable.module.css';
 
 export interface HuntsTableProps {
@@ -15,37 +16,44 @@ export interface HuntsTableProps {
   readonly onSort: (key: SortKey) => void;
 }
 
-/** Desktop results. Headers sort; the first sort key shows its direction. */
+const NONE = '—';
+
+/**
+ * Desktop results. Headers sort; the first sort key shows its direction. The last four columns are
+ * the previous season's check-in results and a weighted average success rate (`harvest.ts`).
+ */
 export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProps): JSX.Element {
   const primary = sort[0];
-  const header = (key: SortKey, label: string): ReactNode => (
+  const header = (key: SortKey, label: string, hint?: string): ReactNode => (
     <Table.Th>
-      <UnstyledButton
-        className={classes.sortButton}
-        onClick={() => {
-          onSort(key);
-        }}
-      >
-        <Group gap={4} wrap="nowrap">
-          <Text fw={600} size="sm">
-            {label}
-          </Text>
-          {primary?.key === key ? (
-            primary.descending ? (
-              <IconArrowDown size={14} />
+      <Tooltip label={hint} disabled={!hint} withArrow multiline maw={260}>
+        <UnstyledButton
+          className={classes.sortButton}
+          onClick={() => {
+            onSort(key);
+          }}
+        >
+          <Group gap={4} wrap="nowrap">
+            <Text fw={600} size="sm">
+              {label}
+            </Text>
+            {primary?.key === key ? (
+              primary.descending ? (
+                <IconArrowDown size={14} />
+              ) : (
+                <IconArrowUp size={14} />
+              )
             ) : (
-              <IconArrowUp size={14} />
-            )
-          ) : (
-            <IconSelector size={14} opacity={0.4} />
-          )}
-        </Group>
-      </UnstyledButton>
+              <IconSelector size={14} opacity={0.4} />
+            )}
+          </Group>
+        </UnstyledButton>
+      </Tooltip>
     </Table.Th>
   );
 
   return (
-    <Table.ScrollContainer minWidth={860}>
+    <Table.ScrollContainer minWidth={1100}>
       <Table striped highlightOnHover stickyHeader verticalSpacing="xs" fz="sm">
         <Table.Thead>
           <Table.Tr>
@@ -56,6 +64,14 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
             {header('end_date', 'End')}
             {header('specifications', 'Specifications')}
             {showDistance && header('distance', 'Distance')}
+            {header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
+            {header('last_harvest', 'Harvest', 'Animals taken last season')}
+            {header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
+            {header(
+              'avg_success',
+              'Avg success',
+              'Success over every earlier season, weighted toward recent ones; small hunts lean toward the typical rate',
+            )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
@@ -94,6 +110,27 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
                 </Group>
               </Table.Td>
               {showDistance && <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(h.distance_miles)}</Table.Td>}
+              <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>
+              <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>
+              <Table.Td ta="right">
+                {percentLabel(h.last_success) ?? NONE}
+                {lastSeasonIsOlder(h) && (
+                  <Text size="xs" c="dimmed">
+                    {h.last_season}
+                  </Text>
+                )}
+              </Table.Td>
+              <Table.Td ta="right">
+                {h.avg_success === null ? (
+                  NONE
+                ) : (
+                  <Tooltip label={averageHint(h)} withArrow>
+                    <Text span size="sm">
+                      {percentLabel(h.avg_success)}
+                    </Text>
+                  </Tooltip>
+                )}
+              </Table.Td>
             </Table.Tr>
           ))}
         </Table.Tbody>
