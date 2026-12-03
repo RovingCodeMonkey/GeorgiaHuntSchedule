@@ -21,7 +21,7 @@
 import type { HarvestStatForHistory, HistoryCandidateHunt, HuntHarvestHistory } from '../domain/harvest.js';
 import type { Stores } from '../domain/stores.js';
 import { dayNumber, isFallbackWeapon, sameParticipants, tagAgreement } from './harvest-rules.js';
-import { looseKey } from './locations.js';
+import { looseKey as computeLooseKey } from './locations.js';
 
 /**
  * Weight of each earlier season against the next more recent one. For a hunt of season Y, season S
@@ -193,6 +193,17 @@ export function shiftYears(iso: string, years: number): string {
   const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
   const day = m === 2 && d === 29 && !leap ? 28 : d;
   return `${String(year)}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Place names repeat across thousands of comparisons, and there are only a few hundred of them. */
+const looseKeys = new Map<string, string>();
+function looseKey(name: string): string {
+  let key = looseKeys.get(name);
+  if (key === undefined) {
+    key = computeLooseKey(name);
+    looseKeys.set(name, key);
+  }
+  return key;
 }
 
 function landKey(id: number): string {
