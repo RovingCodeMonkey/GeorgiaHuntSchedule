@@ -1,0 +1,45 @@
+/**
+ * Moving between the hunt search and harvest results keeps what the two have in common: animal
+ * (deer or bear), weapons and public lands. Pure.
+ */
+import type { HarvestStatDto } from '../api/client';
+import type { SearchState } from '../search/schema';
+import { HARVEST_ANIMALS, type HarvestAnimal, type HarvestState } from './schema';
+
+/**
+ * Harvest results for a search. A hunt year's results come after it, so the season shown is the
+ * one before the hunt year (2026 hunts → 2025 results); absent while the hunt year isn't known.
+ */
+export function harvestFromSearch(search: SearchState, huntYear: number | null): HarvestState {
+  const animals = (search.animal ?? []).filter((a): a is HarvestAnimal =>
+    (HARVEST_ANIMALS as readonly string[]).includes(a),
+  );
+  return {
+    season: huntYear === null ? undefined : huntYear - 1,
+    // Deer is the default; only a search for bears alone opens on bears.
+    animal: animals.length === 1 && animals[0] === 'Bear' ? 'Bear' : undefined,
+    weapon: search.weapon,
+    public_land: search.public_land,
+  };
+}
+
+/** The public land search for harvest results' filters (the hunt year stays the latest). */
+export function searchFromHarvest(state: HarvestState): SearchState {
+  return {
+    animal: state.animal === undefined ? undefined : [state.animal],
+    weapon: state.weapon,
+    public_land: state.public_land,
+    location_name: state.location_name,
+  };
+}
+
+/** This hunt year's hunts at a statistic's place, for its animal, at any date. */
+export function huntsHere(row: Pick<HarvestStatDto, 'publicLandId' | 'locationName' | 'animal'>): SearchState {
+  return {
+    ...(row.publicLandId === null
+      ? { location_name: row.locationName === null ? undefined : [row.locationName] }
+      : { public_land: [row.publicLandId] }),
+    animal: [row.animal],
+    when: 'any',
+  };
+}
