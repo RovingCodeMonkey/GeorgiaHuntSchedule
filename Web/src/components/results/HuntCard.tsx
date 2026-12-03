@@ -1,16 +1,18 @@
 import { Anchor, Badge, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconCalendarEvent, IconMapPin, IconTarget } from '@tabler/icons-react';
+import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
+import { averageHint, historyLine } from './harvest';
 
 /** One hunt, compact; tap "Details" for counties, notes and the booklet source. */
 export function HuntCard({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
+  const history = historyLine(hunt);
 
   return (
     <Card withBorder padding="sm" radius="md">
@@ -45,6 +47,14 @@ export function HuntCard({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
             {dates ?? 'Dates not published'}
           </Text>
         </Group>
+        {history && (
+          <Group gap={4} wrap="nowrap" align="flex-start" title={averageHint(hunt) ?? undefined}>
+            <IconChartBar size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+            <Text size="sm" c="dimmed">
+              {history}
+            </Text>
+          </Group>
+        )}
         {hunt.specifications.length > 0 && (
           <Group gap={4}>
             {hunt.specifications.map((s) => (

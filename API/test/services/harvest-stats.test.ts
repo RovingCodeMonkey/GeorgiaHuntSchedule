@@ -197,3 +197,88 @@ describe('importHarvestStats', () => {
     expect(byHunt.map((s) => s.sourceHunt)).toEqual(['Deer Youth Firearms Either Sex Nov 22-Nov 23']);
   });
 });
+
+describe('harvest history', () => {
+  let stores: Stores;
+  const logger = createLogger('error');
+
+  const importBooklet = (sha: string) =>
+    stores.hunts.importSeason({
+      seasonStartYear: 2025,
+      sourceFile: '2025.pdf',
+      fileSha256: sha,
+      llmCalls: 0,
+      warnings: [],
+      records: Object.keys(HUNTS).map((label) => hunt({ ...HUNTS[label], source_text: label })),
+    });
+  // Object ids are unique across the source's seasons.
+  const importYear = (year: number, rows: HarvestSourceRow[]) =>
+    importHarvestStats(
+      year,
+      {
+        source: source(rows.map((r) => ({ ...r, objectId: r.objectId + year * 100 }))),
+        stores,
+        profile: georgiaProfile,
+        logger,
+      },
+      ACTOR,
+    );
+  const byLabel = async () => {
+    const { hunts } = await stores.hunts.searchHunts({}, { limit: 1000 });
+    return new Map(hunts.map((h) => [h.source_text, h]));
+  };
+
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Berry College WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+    ]);
+    await importBooklet('x');
+  });
+
+  it("gives hunts earlier seasons' results, matching a season that has no hunts of its own", async () => {
+    // 2024 has no booklet here; its dates land within a day or two of 2025's.
+    const summary = await importYear(2024, ROWS.slice(0, 1));
+    expect(summary).toMatchObject({ statsStored: 2, huntsLinked: 0, unlinkedStats: [], huntsWithHistory: 2 });
+    await importYear(2025, ROWS); // the hunts' own season never counts
+    const hunts = await byLabel();
+    expect(hunts.get('deerFirearms')?.harvest).toMatchObject({
+      lastSeason: 2024,
+      lastHunters: 461,
+      lastHarvest: 85,
+      lastSuccess: 85 / 461,
+      avgSeasons: 1,
+    });
+    expect(hunts.get('bearFirearms')?.harvest).toMatchObject({ lastHarvest: 0, lastSuccess: 0 });
+    expect(hunts.get('deerArcheryLate')?.harvest).toBeNull();
+  });
+
+  it('sorts on history with hunts that have none last, either way', async () => {
+    await importYear(2024, [
+      ...ROWS.slice(0, 1),
+      row(2, 'Berry College WMA', 'Deer Youth Firearms Either Sex Nov 23-Nov 24', { numHunters: 10, totalDeer: 5 }),
+    ]);
+    const order = async (descending: boolean) =>
+      (
+        await stores.hunts.searchHunts(
+          { animals: ['Deer'] },
+          { limit: 100, sort: [{ key: 'avg_success', descending }] },
+        )
+      ).hunts.map((h) => h.harvest?.avgSuccess ?? null);
+    const ascending = await order(false);
+    const descending = await order(true);
+    // The youth hunt (5 of 10) beats the open one (85 of 461) even after both are steadied.
+    const [low = 0, high = 0] = ascending.map((v) => v ?? 0);
+    expect(low).toBeLessThan(high);
+    expect(descending.slice(0, 2)).toEqual([high, low]);
+    for (const list of [ascending, descending]) expect(list.slice(2).every((v) => v === null)).toBe(true);
+  });
+
+  it('is recomputed when the season is re-imported (hunt ids change)', async () => {
+    await importYear(2024, ROWS.slice(0, 1));
+    await importBooklet('y');
+    expect((await byLabel()).get('deerFirearms')?.harvest).toBeNull();
+    await relinkHarvestStats(stores, 2025);
+    expect((await byLabel()).get('deerFirearms')?.harvest?.lastHunters).toBe(461);
+  });
+});

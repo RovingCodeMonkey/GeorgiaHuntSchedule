@@ -36,6 +36,19 @@ export interface HuntDto {
   readonly source_text: string;
   /** Miles from the search point; null without a distance search. */
   readonly distance_miles: number | null;
+  /**
+   * Check-in results of earlier seasons (all null when none match): the latest matching season
+   * (`last_season`, usually the one before the hunt's), its hunters, harvest and success
+   * (harvest ÷ hunters, 0–1), and a success rate over every matching earlier season weighted
+   * toward recent ones (`avg_success`, over `avg_seasons` seasons since `avg_first_season`).
+   */
+  readonly last_season: number | null;
+  readonly last_hunters: number | null;
+  readonly last_harvest: number | null;
+  readonly last_success: number | null;
+  readonly avg_success: number | null;
+  readonly avg_seasons: number | null;
+  readonly avg_first_season: number | null;
 }
 
 export interface HuntSearchResponse {
@@ -77,7 +90,7 @@ export const huntRoutes = new Hono<AppEnv>()
     const input = c.req.valid('query');
     // Exports return every match (up to a cap), not one page.
     const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 });
-    const extras = input.near ? [DISTANCE_COLUMN] : [];
+    const extras = [...(input.near ? [DISTANCE_COLUMN] : []), ...HISTORY_COLUMNS];
     const body =
       input.format === 'csv'
         ? await toCsv(result.hunts, extras)
@@ -104,6 +117,19 @@ const DISTANCE_COLUMN: ExtraColumn<StoredHunt> = {
   width: 12,
 };
 
+/** A rate (0–1) as a percentage with one decimal. */
+const percent = (rate: number | null | undefined): number | null =>
+  rate === null || rate === undefined ? null : Math.round(rate * 1000) / 10;
+
+const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
+  { header: 'Last season', value: (h) => h.harvest?.lastSeason ?? null, width: 11 },
+  { header: 'Last hunters', value: (h) => h.harvest?.lastHunters ?? null, width: 11 },
+  { header: 'Last harvest', value: (h) => h.harvest?.lastHarvest ?? null, width: 11 },
+  { header: 'Last success %', value: (h) => percent(h.harvest?.lastSuccess), width: 13 },
+  { header: 'Avg success %', value: (h) => percent(h.harvest?.avgSuccess), width: 13 },
+  { header: 'Avg seasons', value: (h) => h.harvest?.avgSeasons ?? null, width: 11 },
+];
+
 async function searchResponse(stores: Stores, input: HuntSearchInput): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input);
   return { total: result.total, limit: input.limit, offset: input.offset, hunts: result.hunts.map(toDto) };
@@ -128,5 +154,12 @@ export function toDto(h: StoredHunt): HuntDto {
     source_page: h.source_page,
     source_text: h.source_text,
     distance_miles: h.distanceMiles,
+    last_season: h.harvest?.lastSeason ?? null,
+    last_hunters: h.harvest?.lastHunters ?? null,
+    last_harvest: h.harvest?.lastHarvest ?? null,
+    last_success: h.harvest?.lastSuccess ?? null,
+    avg_success: h.harvest?.avgSuccess ?? null,
+    avg_seasons: h.harvest?.avgSeasons ?? null,
+    avg_first_season: h.harvest?.avgFirstSeason ?? null,
   };
 }

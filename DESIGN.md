@@ -75,7 +75,8 @@ All filters are in the URL, so any search can be bookmarked or shared.
 ### Results
 
 - **Summary line:** "897 hunts in 2026–2027".
-- **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, plus a custom multi-field sort. In the desktop table, column headers sort too.
+- **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
+- **Desktop table** columns: Location, Animal, Weapon, Start, End, Specifications, Distance (with a search point), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
 - **Export** menu: CSV and Excel.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Hunt card:**
@@ -84,6 +85,7 @@ All filters are in the URL, so any search can be bookmarked or shared.
   - dates (italic "Dates not published" when the booklet has none);
   - specification badges;
   - distance when a location is set;
+  - harvest history, when there is any: "2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons" (the average is left out when it covers only that season);
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text.
 - **Pagination**, with 25, 50 or 100 per page.
 
@@ -205,6 +207,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 8. **Accounts stay out of the hunter's way.** Public pages never need sign-in, never load the sign-in code, and show
    no sign-in entry while accounts are invite-only. Hiding a control is never the security: the API checks every
    permission.
+9. **Harvest figures are the state's check-in results, labelled as such.** Success is harvest ÷ hunters who checked in.
+   History only uses seasons before the hunt's own, and shows "—" rather than a guess when no earlier hunt matches.
+   The average leans toward the typical rate for small hunts, and its tooltip says so; last season's figures are shown as reported.
 
 ## Where it's going
 
@@ -233,7 +238,7 @@ Open questions for design:
 | Page layout and views | `Web/src/pages/SearchPage.tsx` |
 | Header and ⋮ menu | `Web/src/components/layout/` |
 | Filters | `Web/src/components/filters/` |
-| Cards, table, results | `Web/src/components/results/` |
+| Cards, table, results | `Web/src/components/results/` (harvest labels: `harvest.ts`) |
 | Map | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/` |
 | County map (Statewide) | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts` |
 | Public land / Statewide switch | `Web/src/components/layout/ScopeSwitch.tsx` |
