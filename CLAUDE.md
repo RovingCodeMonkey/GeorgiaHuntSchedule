@@ -15,6 +15,26 @@ Run `npm install` once at the root; dependencies are hoisted to the root `node_m
 - **Yearly booklet import:** the steps are in `README.md`.
 - **Design brief:** `DESIGN.md` is the brief for visual and UX work. Keep it current when screens, filters, themes or rules change.
 
+## Git workflow
+
+Every change goes through a pull request; the owner reviews and merges.
+
+- **Worktree per session:** before changing any file, start a new worktree (EnterWorktree, named after the task, e.g. `fix-zone-popup`). It is created under `.claude/worktrees/` on a new branch from `origin/main`.
+  - Never edit, commit or push on `main`.
+  - Read-only sessions (questions, reviews) need no worktree.
+- **First steps in a new worktree:** run `npm ci`, because `node_modules` isn't shared.
+  - `API/.env` isn't there (it's ignored). The API runs without it, seeding a fresh `API/data/hunts.db` from `API/seed/`.
+  - Copy `.env` in only if the task needs the Gemini key or sign-in, and never commit it.
+- **Branch names:** `feat/…`, `fix/…`, `docs/…`, `chore/…`. Rename the worktree's branch with `git branch -m` before the first push. Use small commits with Conventional Commit messages.
+- **Before pushing:** run `npm run check`. Also run `npm run test:e2e` when UI, map or API behaviour changes.
+- **Open the PR:** push the branch (`git push -u origin <branch>`) and run `gh pr create`. The description says what changed, why, how it was tested, and any follow-ups.
+  - Keep documentation (`DESIGN.md`, both CLAUDE.md files, `README.md`) current in the same PR.
+- **Never merge, and never push to `main`.**
+  - Don't run `gh pr merge`, don't push to `main`, and don't force-push a branch someone has reviewed.
+  - GitHub's ruleset on `main` and `.claude/settings.json` enforce this too.
+- **Ports:** only one session at a time can run the dev servers or e2e, because the ports are fixed (:3000, :5173, :3100, :3200). Stop yours when done.
+- **After merge:** the owner removes the worktree (Claude asks "keep or remove" when the session ends; otherwise `git worktree remove <path>`, then `git branch -d <branch>`).
+
 ## Commands (from the root)
 
 - `npm run dev`: API on :3000 and Web on http://localhost:5173 (Vite proxies `/api` to the API).
