@@ -90,8 +90,7 @@ export function useZoneMap(season: number | null, enabled = true): UseQueryResul
 export function useHarvestStats(season: number | undefined, enabled = true): UseQueryResult<HarvestStatsResponse> {
   return useQuery({
     queryKey: ['harvest-stats', season ?? 'latest'],
-    queryFn: () =>
-      unwrap(api['harvest-stats'].$get({ query: season === undefined ? {} : { season: String(season) } })),
+    queryFn: () => unwrap(api['harvest-stats'].$get({ query: season === undefined ? {} : { season: String(season) } })),
     enabled,
     staleTime: Infinity,
   });

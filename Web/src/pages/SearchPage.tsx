@@ -1,11 +1,13 @@
 import { AppShell, Box, Button, Center, Container, Drawer, Group, Loader, ScrollArea } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { Header } from '../components/layout/Header';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { ResultsPane } from '../components/results/ResultsPane';
+import { harvestFromSearch } from '../harvest/links';
 import { useAutoLocate, useGeolocation } from '../hooks/useGeolocation';
 import { countLabel } from '../search/format';
 import { landNameMap } from '../search/options';
@@ -34,6 +36,7 @@ export const RESULTS_LIST_ID = 'results-list';
 
 export function SearchPage(): JSX.Element {
   const { search, update, reset } = useSearchController();
+  const navigate = useNavigate();
   const resolved = useResolvedSearch(search);
   const scope = scopeOf(search);
   const options = useFilterOptions(resolved.season, scope);
@@ -200,6 +203,10 @@ export function SearchPage(): JSX.Element {
             scope={scope}
             fullWidth={!isTablet}
             onChange={(next) => {
+              if (next === 'harvest') {
+                void navigate({ to: '/harvest', search: harvestFromSearch(search, resolved.season) });
+                return;
+              }
               // The two sides share animals, weapons, specifications and dates; locations don't carry over.
               setRemoved([]);
               update({
