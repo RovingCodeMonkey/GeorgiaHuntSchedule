@@ -1,0 +1,242 @@
+# Design brief: Georgia Hunting Seasons
+
+This brief is for visual and UX work on the web app (`Web/`): what exists, the rules a design must keep, and where
+the product is heading. The screenshots in [docs/design/screenshots](docs/design/screenshots) come from the
+end-to-end tests. Re-run `npm run test:e2e` to regenerate them in `Web/test-results/`.
+
+## The product
+
+Georgia publishes its hunting seasons once a year as a long PDF booklet. Each booklet has thousands of rows across
+Wildlife Management Areas, public fishing areas, parks, federal land, zones and statewide seasons. This app turns
+the booklet into a searchable list and map.
+
+The questions it answers:
+- "What can I hunt **right now**?" This is the default view.
+- "What's open **this weekend** near me?"
+- "Where can I hunt **bear with archery** in **November**?"
+- "When does the **deer season at a given WMA** start and end?"
+
+**Users:**
+- Hunters, mostly on phones, often outdoors with a weak signal (there is an offline notice).
+- Desktop users planning a season, who compare many rows in a table and on a map, then export to CSV/Excel.
+
+**Tone:** practical, outdoors, trustworthy. The official booklet is the authority. Each hunt shows the booklet page and
+text it came from.
+
+## Screens and layouts
+
+The public app is one search page with three views (staff screens are under "Accounts and the admin area"). The view is stored in the URL (`view=list|map|split`).
+
+The page has two separate sides, chosen by a **Public land | Statewide** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default):
+
+- **Public land:** WMA, PFA, VPA, State Park and Federal Land hunts. The map shows them as points; distance search applies.
+- **Statewide:** location types Statewide and County Zone (statewide seasons, the deer and bear zones, Extended Archery Counties, Dog-Deer Permit Counties). No distance filter: these hunts belong to no single place. The map is the **county map** (deer zones, bear zones, county-list hunts).
+- Each side has its own filter options (only values with hunts on that side). Switching clears Location type, Location and the map's chosen area; Animal, Weapon, Specifications and dates carry over.
+
+| Width | Filters | Views | Results |
+| --- | --- | --- | --- |
+| Phone (< 36em) | Drawer (☰ button with an active-filter count badge) | List / Map toggle in the header | Cards; short header title "GA Hunts" |
+| Tablet (36–75em) | Drawer | List / Map | Cards (two columns from 48em) |
+| Desktop (≥ 75em) | Fixed 340px sidebar | List / Map / **Both** (split) | Sortable **table** in List; cards beside the map in Both |
+
+The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
+- phone list: `home-phone.png`;
+- Statewide county map (deer zones) on a phone and on a desktop: `zones-phone.png`, `zones-desktop.png`;
+- desktop list: `home-desktop.png`;
+- desktop table with Start/End columns: `dates-table-desktop.png`;
+- desktop map in dark mode: `dark-map-desktop.png`;
+- phone filters in dark mode: `dark-filters-phone.png`;
+- nearest-first on a phone: `nearest-phone.png`.
+
+### Header
+
+- Title.
+- **Hunt year** picker: the latest season is the default.
+- View toggle.
+- **Account avatar** (signed-in users only): menu with Account and security, Admin area (staff only) and Sign out.
+  - Signed out, the header shows a "Sign in" button only when registration is open. While accounts are invite-only,
+    the public header has no sign-in entry; staff go to `/admin` or `/login`.
+- **⋮ menu**, containing "Share this search", Light/Dark/System, and accent colour swatches.
+
+### Filters
+
+All filters are in the URL, so any search can be bookmarked or shared.
+
+- Location type, Location (grouped by type), Animal, Weapon: multi-selects; a hunt matches *any* selected value.
+- Specifications (Quota, Youth, Sign-in, …): a hunt must have *all* selected values.
+- **When**: chips for **Open now** (default), **This weekend**, **Next 7 days**, **Any time** and **Pick dates**.
+  - Pick dates shows optional Start and End pickers; either may be left empty.
+  - "Also show hunts without published dates".
+- **Distance from me** (Public land only):
+  - "Use my location" (device GPS) or "Set on map" (tap the map);
+  - **Within**: any distance, or 10/25/50/100/250 miles;
+  - "Include my approximate location when sharing".
+
+### Results
+
+- **Summary line:** "897 hunts in 2026–2027".
+- **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, plus a custom multi-field sort. In the desktop table, column headers sort too.
+- **Export** menu: CSV and Excel.
+- **Active filter chips**, each removable, plus "Clear all".
+- **Hunt card:**
+  - location name and a location-type badge;
+  - animal · weapon;
+  - dates (italic "Dates not published" when the booklet has none);
+  - specification badges;
+  - distance when a location is set;
+  - expandable **Details**: counties, specifications, notes, and the booklet page and its original text.
+- **Pagination**, with 25, 50 or 100 per page.
+
+### Map
+
+- **Base maps:** Streets / Topo / Satellite switch.
+- Clustered points coloured by location type, with a legend.
+- Popup per area, with "Show these hunts", which filters the list to that public land and its sub-areas.
+- Search-point marker and a radius ring.
+- A note counting the hunts whose area has no map position (not linked to a mapped public land), so aren't drawn: "N hunts without a map position are in the list only".
+
+### County map (Statewide side)
+
+- Every Georgia county, coloured by the layer picked in the legend's **"Map shows"** select:
+  - **Deer zones** (the default): each county in its zone's **booklet colour** (Yellow, Magenta, Orange, Green, Cyan, Gray).
+  - **Bear zones**: Northern (blue), Central (orange), Southern (purple). The booklet gives these as county lists, not colours.
+  - **County-list hunts** (Extended Archery Counties, Dog-Deer Permit Counties): the listed counties in one orange.
+  - These colours are fixed because they carry meaning, like the location-type colours.
+- Without a choice, the map shows the layer that the Location filter points at (picking "Northern Zone (Bear)" shows bear zones), else deer zones.
+- Areas with no hunt matching the other filters are faded; counties outside every area of the layer are barely tinted. Counts ignore the Location and County filters, so picking one area doesn't zero the others.
+- Hovering outlines a whole zone, or one county on county-list layers. Areas picked in the Location filter, narrowed by the County filter, stay outlined.
+- Clicking a county opens a popup: the area's hunt name ("Zone Cyan", "Northern Zone (Bear)"), the county, the hunt count, and "Show these hunts", which returns to the list or Both view.
+  - On a zone layer it sets Location to the zone: its hunts cover every county in it.
+  - On a county-list layer it sets Location and **County** ("Jefferson County" chip), because each of those hunts lists its own counties and dates. The popup counts that county's hunts.
+  - A county outside every area of the layer says so ("Not in the bear zones") and offers no button.
+- Legend: the "Map shows" select, then each area's colour and hunt count. County names appear from zoom 7.
+- **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do.
+- A year with no layers shows grey counties and "No zone map for this hunt year".
+
+### States
+
+- Loading: card skeletons; map loading overlays.
+- **Empty:** "No hunts match these filters", with one-tap fixes such as "Show any dates".
+- **Error:** "Search failed" alert.
+- **Offline:** "You're offline. Results shown may be out of date."
+- Location prompts: "Tap the map to set your location".
+
+### Accounts and the admin area
+
+Public search needs no account. Accounts exist for staff who correct the imported data. They are invite-only today;
+a server setting (`SIGNUP_MODE`) opens registration later without design changes.
+
+- **Sign-in pages** (`/login`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/register`): one centred card
+  under the site name, with "Back to hunt search" below it.
+  - Sign in: passkey button, Google/Microsoft buttons (only those configured), then email and password. Accounts with
+    an authenticator app get a second step for the 6-digit code, or a backup code.
+  - Notices at the top of the card: password saved, email verified, signed out, admin session expired.
+  - Forgot password gives the same answer whether or not the account exists.
+  - `/register` redirects to sign-in while accounts are invite-only.
+- **Account and security** (`/account`): stacked sections for profile, passkeys, authenticator app (QR code, then
+  backup codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
+  - Staff without a passkey or authenticator app see a "One more step" banner here; the admin area stays closed until
+    they add one.
+- **Admin area** (`/admin`): header plus a side navigation filtered by the user's permissions (a drawer on phones).
+  Admin sign-ins last 12 hours, then staff sign in again. Every page has a title and a one-line description; lists are
+  plain tables that scroll sideways on phones.
+  - **Overview:** hunts and staff edits per hunt year, public lands without a map location, the latest import.
+  - **Hunts** (`/admin/hunts`): hunt year, text search and Booklet / Staff edit filter, all in the URL; 50 rows a
+    page. A row opens the edit page.
+  - **Hunt edit** (`/admin/hunts/$id`, `/admin/hunts/new`): one form (place, animal and weapon, dates, tags, notes,
+    booklet page and text). Saving makes the row a "Staff edit", which booklet re-imports keep. Revert to booklet
+    and Delete ask for confirmation. If someone else saved first, an alert says so and offers Reload. A history
+    timeline below the form lists past changes.
+  - **Public lands** (`/admin/public-lands`, `/$id`, `/new`): name, type, counties, zones, map point; map shapes are
+    uploaded as GeoJSON per source and previewed on a small map.
+  - **Lookup lists** (`/admin/lookups?kind=`): tabs for animals, weapons, counties and zones, each entry with its use
+    count; Rename, Merge into… (fixes duplicate spellings) and Delete (only when unused).
+  - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
+    with each import's warnings, including the staff edits it kept.
+  - **Users** (`/admin/users`): every account with role, status (Active, Invited, Awaiting approval, Disabled),
+    sign-in methods and a note when MFA is missing. Invite (email, name, role) opens a dialog. Row menu: Approve,
+    Send a new invitation, Change role…, Signed-in devices… (with Sign out everywhere), Disable… (optional reason) or
+    Enable, Delete…. Your own row has no menu, only a link to your account page.
+  - **Change history** (`/admin/audit`): every staff change, filterable by kind, with before/after details.
+
+## Design system
+
+- **Components:** Mantine 9 (`@mantine/core`), with Tabler icons. Prefer theming Mantine (`createTheme`, CSS
+  variables) over custom components, so accessibility and dark mode come for free.
+- **Colour scheme:**
+  - Light / Dark / System, saved in the browser.
+  - An inline script in `Web/index.html` applies the scheme before the app loads, so there is no white flash.
+- **Accent themes** ([Web/src/app/themes.ts](Web/src/app/themes.ts)) set the primary colour: buttons, links, active chips.
+  - The themes are Forest (green, the default), Blaze orange, Slate blue (indigo) and River teal.
+  - Shade 7 is used in light mode and shade 5 in dark mode.
+  - `autoContrast` picks readable text colours.
+  - The browser's address-bar colour follows the accent.
+- **Fixed meaning colours** ([Web/src/map/layers.ts](Web/src/map/layers.ts)): location types keep these colours under every theme, on badges and map points:
+  - WMA `#2f9e44`;
+  - PFA `#1c7ed6`;
+  - VPA `#f08c00`;
+  - State Park `#ae3ec9`;
+  - Federal Land `#e03131`;
+  - other `#495057`.
+
+  Cluster colours step with size: green, then yellow, then orange.
+- **Map styles** follow the colour scheme ([Web/src/map/basemaps.ts](Web/src/map/basemaps.ts)):
+  - dark OpenFreeMap streets;
+  - dimmed USGS Topo;
+  - unchanged satellite.
+
+  MapLibre's controls are restyled for dark mode in [Web/src/styles.css](Web/src/styles.css).
+- **Type and shape:** system font stack, `md` radius.
+
+## Rules a design must keep
+
+1. **Privacy.**
+   - The user's location is never put in the URL or sent anywhere except the search request.
+   - A shared link includes it only if the user opts in, and then rounded to about 1 km.
+2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.
+3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
+4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
+5. **The booklet is the authority.**
+   - Keep the path from any hunt to its booklet page and source text.
+   - Show undated hunts honestly ("Dates not published"); don't hide them.
+6. **Phones first:** large tap targets, readable outdoors, and usable one-handed. Dark mode must work at night.
+7. **Accessible:** labelled controls, keyboard operable, and colour never the only signal (badges have text).
+   The tests find controls by their accessible names, so keep or update those names.
+8. **Accounts stay out of the hunter's way.** Public pages never need sign-in, never load the sign-in code, and show
+   no sign-in entry while accounts are invite-only. Hiding a control is never the security: the API checks every
+   permission.
+
+## Where it's going
+
+Planned:
+- **Proximity to the whole area, not one point.** Distance to the nearest edge of a WMA's boundary polygons, instead of
+  its centre point. The API can already store boundary polygons (`import-geometries`); none are loaded yet, and the map could draw area outlines.
+- **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
+  shouldn't hard-code "Georgia" in more places than the title.
+
+Open questions for design:
+- A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
+- A hunt detail view or page: a map of the area, all of its seasons in a timeline, and a link to the booklet page.
+- A season **calendar/timeline** view: what opens and closes week by week.
+- **Saved searches or favourite areas** on the device, with no accounts. Notifications when a season opens.
+- Better onboarding of the "When" and distance concepts for first-time visitors.
+
+## Where things live (for implementation)
+
+| Area | Files |
+| --- | --- |
+| Page layout and views | `Web/src/pages/SearchPage.tsx` |
+| Header and ⋮ menu | `Web/src/components/layout/` |
+| Filters | `Web/src/components/filters/` |
+| Cards, table, results | `Web/src/components/results/` |
+| Map | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/` |
+| County map (Statewide) | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts` |
+| Public land / Statewide switch | `Web/src/components/layout/ScopeSwitch.tsx` |
+| Theme | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html` |
+| URL state (filters) | `Web/src/search/schema.ts` |
+| Sign-in pages | `Web/src/pages/auth/`, `Web/src/components/auth/` |
+| Account page | `Web/src/pages/account/` |
+| Admin area | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI) |
+| Account menu | `Web/src/components/layout/AccountMenu.tsx` |
+
+Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.

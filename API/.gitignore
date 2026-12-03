@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+output/
+
+# Source booklets are large and redistributed by the state; keep them out of git
+data/*.pdf
+
+# Build/test-cycle outputs
+data/*-output*
+
+# Local database (WAL mode adds -wal / -shm files)
+data/*.db
+data/*.db-*
+
+# Database copies (npm run db:backup, automatic before imports and merges): they hold account data
+data/backups/
+*.db.bak

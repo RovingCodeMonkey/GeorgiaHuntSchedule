@@ -1,0 +1,1128 @@
+{
+  "page": 23,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "21", "x": 553.2405, "y": 22.6062, "width": 9.520000000000055, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "GENERAL WMA REGULATIONS",
+      "x": 343.1273,
+      "y": 709.242,
+      "width": 196.87780000000004,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.0299,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "the specific area listing but is restricted to",
+      "x": 36,
+      "y": 677.1,
+      "width": 161.98987200000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "small game weapons only (no centerfire rifles).",
+      "x": 36,
+      "y": 667.6,
+      "width": 161.98598135999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hunters must pick up their dogs by noon on",
+      "x": 36,
+      "y": 658.1,
+      "width": 161.98800000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the day following the hunt. Electronic calls",
+      "x": 36,
+      "y": 648.6,
+      "width": 161.99606073000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "may be used for bobcat and fox. No centerfire",
+      "x": 36,
+      "y": 639.1,
+      "width": 161.98239999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "rifles during small game dates, day or night.",
+      "x": 36,
+      "y": 629.604,
+      "width": 158.732,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "AFTER YOUR SUCCESSFUL HUNT", "x": 36, "y": 610.6, "width": 131.9364, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "All hunters must make an effort to properly",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.97599999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dispose of all portions of their game carcasses",
+      "x": 36,
+      "y": 591.6,
+      "width": 162.0012869499999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "after processing (see page 10). Please do not",
+      "x": 36,
+      "y": 582.1,
+      "width": 162.00265248,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "discard carcasses within 1,500 feet of any",
+      "x": 36,
+      "y": 572.6,
+      "width": 162.0168000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "campground or within 125 feet of any road",
+      "x": 36,
+      "y": 563.1,
+      "width": 161.9688193200001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or trail. Only carcasses of deer harvested on",
+      "x": 36,
+      "y": 553.6,
+      "width": 161.99439999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the WMA may be disposed of on the area",
+      "x": 36,
+      "y": 544.1,
+      "width": 162.0168,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "legally. Do not dump multiple game carcasses",
+      "x": 36,
+      "y": 534.6,
+      "width": 161.99755,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "in one spot.", "x": 36, "y": 525.1, "width": 41.96240000000001, "height": 8, "font": "g_d0_f12" },
+    { "str": "FISHING", "x": 36, "y": 506.0999, "width": 33.897600000000004, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Fishing is allowed on WMAs unless otherwise",
+      "x": 36,
+      "y": 496.5999,
+      "width": 161.99781832,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "posted. A fishing license is required to fish",
+      "x": 36,
+      "y": 487.0999,
+      "width": 162.01915022999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on all WMAs (a trout license is additionally",
+      "x": 36,
+      "y": 477.5999,
+      "width": 161.98559999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "required to fish in mountain trout waters).",
+      "x": 36,
+      "y": 468.1039,
+      "width": 153.14800000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "TREE STANDS & HUNTING STRUCTURES",
+      "x": 36,
+      "y": 449.0999,
+      "width": 161.04959999999997,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Hunting structure: any portable tree stand,",
+      "x": 36,
+      "y": 439.5999,
+      "width": 162.00092979,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "ground blind, stool, chair, bucket, waterfowl",
+      "x": 36,
+      "y": 430.0999,
+      "width": 162.01600000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "blind, or other similar device used for the",
+      "x": 36,
+      "y": 420.5999,
+      "width": 161.985792,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "purpose of hunting.",
+      "x": 36,
+      "y": 411.0999,
+      "width": 71.60880000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hunters may not construct or hunt from any",
+      "x": 36,
+      "y": 396.8519,
+      "width": 161.99280000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tree stand that is not portable or natural. Tree",
+      "x": 36,
+      "y": 387.3559,
+      "width": 161.97039999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "stands may not be placed on utility poles or",
+      "x": 207,
+      "y": 677.1,
+      "width": 162.02648708999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "other structures supporting utility lines. For big",
+      "x": 207,
+      "y": 667.6,
+      "width": 162.00477960000026,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "game and feral hog hunts, hunting structures",
+      "x": 207,
+      "y": 658.1,
+      "width": 162.00080000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "shall not be placed any sooner than one day",
+      "x": 207,
+      "y": 648.6,
+      "width": 162.00166292999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "prior to the hunt and shall be removed from the",
+      "x": 207,
+      "y": 639.1,
+      "width": 161.99176700000018,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WMA no later than noon the day following the",
+      "x": 207,
+      "y": 629.6,
+      "width": 162.02963378000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunt. For small game hunts, hunting structures",
+      "x": 207,
+      "y": 620.1,
+      "width": 162.00826064999987,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "may be placed and shall be removed from the",
+      "x": 207,
+      "y": 610.6,
+      "width": 162.01439999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WMA only on the day of the hunt.",
+      "x": 207,
+      "y": 601.1,
+      "width": 118.91547239999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Exception:", "x": 327.4346174, "y": 601.1, "width": 41.59419009999994, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Opening day of dove season hunters shall",
+      "x": 207,
+      "y": 591.6,
+      "width": 161.99721600000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "not enter a managed dove field and hunting",
+      "x": 207,
+      "y": 582.1,
+      "width": 161.9534977200001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "structures shall not be placed on a managed",
+      "x": 207,
+      "y": 572.6,
+      "width": 161.98653211999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dove field prior to 1 hour before sunrise.",
+      "x": 207,
+      "y": 563.1,
+      "width": 142.84319999999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "TRAPPING", "x": 207, "y": 544.1, "width": 42.97680000000006, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Limited opportunities to trap on certain",
+      "x": 207,
+      "y": 534.6,
+      "width": 162.01435199999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WMAs are available by permit only. Such",
+      "x": 207,
+      "y": 525.104,
+      "width": 162.00047999999987,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "opportunities",
+      "x": 207,
+      "y": 515.6080000000001,
+      "width": 53.55734399999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are",
+      "x": 265.96742399999994,
+      "y": 515.6080000000001,
+      "width": 12.005808000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "available",
+      "x": 283.38331199999993,
+      "y": 515.6080000000001,
+      "width": 34.69468799999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on:",
+      "x": 323.4880799999998,
+      "y": 515.6080000000001,
+      "width": 11.858927999999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Albany",
+      "x": 340.7570879999998,
+      "y": 515.6080000000001,
+      "width": 28.240944000000052,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Nursery, B. F. Grant, Big Lazer Creek, Blanton",
+      "x": 207,
+      "y": 506.0999,
+      "width": 162.01680000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Creek, Bullard Creek, Clayhole, Crockford-",
+      "x": 207,
+      "y": 496.5999,
+      "width": 162.01204800000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Pigeon Mtn, Dawson Forest, Dixon Memorial,",
+      "x": 207,
+      "y": 487.0999,
+      "width": 162.00374699999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Elmodel, Joe Kurz, Penholoway, Rum Creek,",
+      "x": 207,
+      "y": 477.5999,
+      "width": 162.00373833999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Tuckahoe, West Point, and Yuchi WMAs.",
+      "x": 207,
+      "y": 468.0999,
+      "width": 162.01272000000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Contact the appropriate region office (page 1)",
+      "x": 207,
+      "y": 458.5999,
+      "width": 162.01359999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for further details or to apply for a permit.",
+      "x": 207,
+      "y": 449.1039,
+      "width": 151.43039999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "YOUTH HUNTS AND", "x": 207, "y": 425.3499, "width": 97.318675, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "SUPERVISION",
+      "x": 207,
+      "y": 415.85227499999996,
+      "width": 66.70482499999997,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Youth under the age of 16 must be accompanied",
+      "x": 207,
+      "y": 401.5999,
+      "width": 161.94629151999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by an adult 18 years or older and directly",
+      "x": 207,
+      "y": 392.0999,
+      "width": 161.99476800000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "supervised, which means the licensed adult",
+      "x": 378,
+      "y": 677.1,
+      "width": 162.00285696000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "must remain in a position to take immediate",
+      "x": 378,
+      "y": 667.6,
+      "width": 162.01760000000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "control of the youth’s firearm at all times.",
+      "x": 378,
+      "y": 658.104,
+      "width": 147.56880000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Big Game (bear, deer, turkey) Hunts:",
+      "x": 378,
+      "y": 643.856,
+      "width": 145.36960000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "One",
+      "x": 524.9815999999998,
+      "y": 643.856,
+      "width": 15.016000000000009,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "adult shall supervise no more than one child.",
+      "x": 378,
+      "y": 634.36,
+      "width": 161.98240000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Only the youth may hunt. The adult may not",
+      "x": 378,
+      "y": 624.864,
+      "width": 161.9752000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunt. All youth big game hunts are firearms",
+      "x": 378,
+      "y": 615.368,
+      "width": 162.01680000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunts unless specified otherwise.",
+      "x": 378,
+      "y": 605.8720000000001,
+      "width": 119.66640000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Small Game Hunts:", "x": 378, "y": 591.624, "width": 77.55280000000002, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "One adult may directly",
+      "x": 457.3888,
+      "y": 591.624,
+      "width": 82.61680000000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "supervise no more than two children (under",
+      "x": 378,
+      "y": 582.128,
+      "width": 161.99599999999975,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "16 years of age). Adults and children may hunt,",
+      "x": 378,
+      "y": 572.6,
+      "width": 162.00842257999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "provided that the adult is directly supervising",
+      "x": 378,
+      "y": 563.1,
+      "width": 161.9715248600002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a child who is actively participating in the",
+      "x": 378,
+      "y": 553.6,
+      "width": 162.0094559999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunt, unless otherwise noted in the specific",
+      "x": 378,
+      "y": 544.1,
+      "width": 162.02374146000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "area listing.", "x": 378, "y": 534.6, "width": 42.18079999999999, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "VOLUNTARY PUBLIC",
+      "x": 378,
+      "y": 510.8499,
+      "width": 97.96797500000011,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "ACCESS (VPA) LANDS",
+      "x": 378,
+      "y": 501.35227499999996,
+      "width": 104.13095000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Since 2014, through a USDA grant, the DNR",
+      "x": 378,
+      "y": 487.0999,
+      "width": 161.99790047999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Wildlife Resources Division (WRD) has",
+      "x": 378,
+      "y": 477.5999,
+      "width": 162.00619200000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "been able to enhance its WMA program",
+      "x": 378,
+      "y": 468.1039,
+      "width": 161.98007999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "through temporary agreements with private",
+      "x": 378,
+      "y": 458.5999,
+      "width": 162.00384731999978,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "landowners for public hunting opportunities.",
+      "x": 378,
+      "y": 449.0999,
+      "width": 161.99280000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Some of these VPA opportunities are listed",
+      "x": 378,
+      "y": 439.5999,
+      "width": 161.97974249999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on pages 46-47, but some may not be included",
+      "x": 378,
+      "y": 430.0999,
+      "width": 161.99039999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "due to deadlines. For an up-to-date list of",
+      "x": 378,
+      "y": 420.5999,
+      "width": 161.95804799999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "properties, please visit",
+      "x": 378,
+      "y": 411.0999,
+      "width": 77.39248725,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 456.8464207500001,
+      "y": 411.0999,
+      "width": 81.19079027999985,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 538.0348533, "y": 411.0999, "width": 1.964775, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "UNLAWFUL ACTIVITIES",
+      "x": 51.5,
+      "y": 341.5017,
+      "width": 125.71919999999994,
+      "height": 12,
+      "font": "g_d0_f2"
+    },
+    { "str": "ON WMAs", "x": 51.5, "y": 325.5017, "width": 74.46399999999998, "height": 16, "font": "g_d0_f7" },
+    { "str": "•", "x": 51.5, "y": 305.0017, "width": 4.274249999999999, "height": 10.25, "font": "g_d0_f11" },
+    {
+      "str": "Man-drives during deer hunts. A man-drive is",
+      "x": 60.4995,
+      "y": 305.0017,
+      "width": 189.73159999999993,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "defined as an organized hunting technique involving",
+      "x": 60.4995,
+      "y": 293.50120000000004,
+      "width": 215.2766499999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "three (3) or more hunters using a coordinated effort",
+      "x": 60.4995,
+      "y": 282.00070000000005,
+      "width": 215.56467500000002,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "to drive deer or feral swine from cover to another",
+      "x": 60.4995,
+      "y": 270.50020000000006,
+      "width": 203.20215000000005,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "hunter for the purpose of shooting.",
+      "x": 60.4995,
+      "y": 258.9997000000001,
+      "width": 143.94484999999997,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 51.5, "y": 247.4992000000001, "width": 4.274249999999999, "height": 10.25, "font": "g_d0_f11" },
+    {
+      "str": "Placing bait or wildlife food and hunting any game",
+      "x": 60.4995,
+      "y": 247.4992,
+      "width": 206.25767499999992,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "species or feral hog over bait.",
+      "x": 60.49949999999999,
+      "y": 235.99870000000004,
+      "width": 121.53629999999995,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 51.49999999999999,
+      "y": 224.49820000000005,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Target practicing, except on an authorized",
+      "x": 60.4995,
+      "y": 224.4982,
+      "width": 174.60772500000004,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "shooting range.",
+      "x": 60.4995,
+      "y": 212.99770000000004,
+      "width": 63.84929999999998,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 51.5, "y": 201.49720000000005, "width": 4.274249999999999, "height": 10.25, "font": "g_d0_f11" },
+    {
+      "str": "Driving a vehicle around any gate, sign, earth berm,",
+      "x": 60.4995,
+      "y": 201.4972,
+      "width": 212.69775,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "or similar device intended to prevent vehicular access.",
+      "x": 60.499500000000005,
+      "y": 189.99670000000003,
+      "width": 223.00207500000008,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 51.50000000000001,
+      "y": 178.49620000000004,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Hunting within 50 yards of any road opened",
+      "x": 60.4995,
+      "y": 178.4962,
+      "width": 182.8466750000001,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "for vehicular access. See pages 48-49 for",
+      "x": 60.4995,
+      "y": 166.99570000000003,
+      "width": 172.06265,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "National Forests.",
+      "x": 60.4995,
+      "y": 155.49520000000004,
+      "width": 70.16227500000001,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 51.5, "y": 143.99470000000005, "width": 4.274249999999999, "height": 10.25, "font": "g_d0_f11" },
+    {
+      "str": "Hunting within a posted safety zone or no",
+      "x": 60.4995,
+      "y": 143.9947,
+      "width": 173.0681750000001,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "hunting zone.",
+      "x": 60.4995,
+      "y": 132.49420000000003,
+      "width": 55.71079999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 51.5, "y": 120.99370000000003, "width": 4.274249999999999, "height": 10.25, "font": "g_d0_f11" },
+    {
+      "str": "Consuming alcohol except at designated camp",
+      "x": 60.4995,
+      "y": 120.9937,
+      "width": 194.04480000000007,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "sites (this regulation does not apply on National",
+      "x": 60.499500000000005,
+      "y": 109.49320000000002,
+      "width": 198.28112500000015,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Forest lands).",
+      "x": 60.499500000000005,
+      "y": 97.99270000000001,
+      "width": 55.68005,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 51.50000000000001,
+      "y": 86.49220000000001,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Operate any motor vehicle, including off-road",
+      "x": 60.4995,
+      "y": 86.4922,
+      "width": 189.076625,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "vehicles, in a reckless and negligent manner,",
+      "x": 60.499500000000005,
+      "y": 74.99170000000002,
+      "width": 183.61337500000002,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "or in a manner that willfully causes damage to",
+      "x": 60.499500000000005,
+      "y": 63.49120000000002,
+      "width": 190.51367499999992,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "roads, ditches, wildlife habitat, berms, firebreaks,",
+      "x": 301.4975,
+      "y": 304.99145,
+      "width": 203.43687499999993,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "campgrounds or parking areas.",
+      "x": 301.4975,
+      "y": 293.49095,
+      "width": 129.0987499999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 292.498, "y": 281.99045, "width": 4.274249999999999, "height": 10.25, "font": "g_d0_f11" },
+    {
+      "str": "Using motor vehicles, signage, flagging tape, or any",
+      "x": 301.4975,
+      "y": 281.9905,
+      "width": 212.7930749999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "other method(s) to close or restrict access to roads,",
+      "x": 301.4975,
+      "y": 270.48995,
+      "width": 214.91379999999958,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "trails or any other access features.",
+      "x": 301.4975,
+      "y": 258.98945000000003,
+      "width": 142.11624999999987,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 247.48895000000005,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Using metal detectors or collecting artifacts.",
+      "x": 301.4975,
+      "y": 247.489,
+      "width": 184.41287499999987,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 235.98845000000006,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Using paintball equipment (this regulation does not",
+      "x": 301.4975,
+      "y": 235.9885,
+      "width": 212.98782499999982,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "apply on National Forest lands).",
+      "x": 301.4975,
+      "y": 224.48795000000004,
+      "width": 131.62229999999994,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 212.98745000000005,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Trapping except that special permits may be issued",
+      "x": 301.4975,
+      "y": 212.9875,
+      "width": 213.18564999999975,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "for certain WMAs.",
+      "x": 301.4975,
+      "y": 201.48695000000004,
+      "width": 78.74870000000003,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 189.98645000000005,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Possessing alcohol while hunting on National",
+      "x": 301.4975,
+      "y": 189.9865,
+      "width": 186.77959999999985,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Forest lands.",
+      "x": 301.4975,
+      "y": 178.48595000000006,
+      "width": 52.55892499999998,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 166.98545000000007,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Possessing a cocked crossbow in a motor vehicle.",
+      "x": 301.4975,
+      "y": 166.9855,
+      "width": 205.0696999999998,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 155.48495000000005,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Possessing a loaded firearm in a motor vehicle during",
+      "x": 301.4975,
+      "y": 155.485,
+      "width": 220.93567499999952,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "a legal open hunting season for that area unless",
+      "x": 301.4975,
+      "y": 143.98445000000004,
+      "width": 197.6435749999998,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "such person is a lawful weapons carrier as defined in",
+      "x": 301.4975,
+      "y": 132.48395000000005,
+      "width": 218.73602499999964,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "O.C.G.A. Section 16-11-125.1.",
+      "x": 301.4975,
+      "y": 120.98345000000005,
+      "width": 118.34239999999991,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 292.498,
+      "y": 109.48295000000005,
+      "width": 4.274249999999999,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Hunt any big game species, feral hogs, or coyotes",
+      "x": 301.4975,
+      "y": 109.483,
+      "width": 205.2388249999997,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "with dogs unless otherwise specified.",
+      "x": 301.4975,
+      "y": 97.98245000000004,
+      "width": 155.31107499999996,
+      "height": 10.25,
+      "font": "g_d0_f11"
+    }
+  ]
+}

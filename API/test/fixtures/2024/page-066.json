@@ -1,0 +1,644 @@
+{
+  "page": 66,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "64", "x": 13.0833, "y": 22.6062, "width": 9.831999999999999, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "all other streams or parts of streams not listed",
+      "x": 36.3375,
+      "y": 677.1,
+      "width": 161.48076462000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "above, except: Hiwassee R. downstream from",
+      "x": 36.3375,
+      "y": 667.6,
+      "width": 161.46239999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Towns Co Rd. 87 and tributaries to Chatuge",
+      "x": 35.7903,
+      "y": 658.1,
+      "width": 161.85580559000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Reservoir not listed above.",
+      "x": 36.0954,
+      "y": 648.6,
+      "width": 95.14639999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "UNION COUNTY", "x": 36.3033, "y": 627.85, "width": 66.45150000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Bracket Cr. watershed; Camp Cr. watershed;",
+      "x": 36.1728,
+      "y": 615.35,
+      "width": 161.89457599999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Conley Cr. watershed; Coosa Cr. watershed; Ivylog",
+      "x": 36.3114,
+      "y": 605.85,
+      "width": 161.7120974500001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Kiutuestia Cr. watershed; Low Cr.",
+      "x": 36.3114,
+      "y": 596.35,
+      "width": 162.90480000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Nottely R. watershed upstream from",
+      "x": 35.9994,
+      "y": 586.854,
+      "width": 161.7879999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Nottely Reservoir; Youngcane Cr. watershed; and",
+      "x": 36.1359,
+      "y": 577.35,
+      "width": 161.71991615999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "all other streams or parts of streams not listed",
+      "x": 36.3375,
+      "y": 567.85,
+      "width": 161.48576148000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "above, except: Butternut Cr. watershed, Nottely R.",
+      "x": 36.3375,
+      "y": 558.35,
+      "width": 162.88866636000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "downstream from Nottely Dam, and tributaries",
+      "x": 36.3132,
+      "y": 548.85,
+      "width": 161.2584000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to Nottely Reservoir not listed above.",
+      "x": 36.2012,
+      "y": 539.354,
+      "width": 124.36160000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "WALKER COUNTY", "x": 35.9901, "y": 518.6, "width": 73.60290000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Chappel Cr. watershed; Chattanooga Cr. water-",
+      "x": 36.3114,
+      "y": 506.1,
+      "width": 163.54453492999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed upstream from Walker Co Rd. 235; Concord",
+      "x": 36.4563,
+      "y": 496.6,
+      "width": 161.40526837000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Duck Cr. watershed; East Fork",
+      "x": 36.3114,
+      "y": 487.1,
+      "width": 161.7712,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Little R. watershed, which flows into Dade",
+      "x": 36.0954,
+      "y": 477.6,
+      "width": 161.52459999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "County; East Fork Little R. watershed, which",
+      "x": 36.3114,
+      "y": 468.1,
+      "width": 161.38710787000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "flows into Chattooga County, including Gilreath",
+      "x": 36.0882,
+      "y": 458.6,
+      "width": 161.63378590000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr.; Furnace Cr. watershed; Gulf Cr. watershed;",
+      "x": 207.311,
+      "y": 677.1,
+      "width": 161.7622605299996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Harrisburg Cr. watershed, including Dougherty",
+      "x": 207.095,
+      "y": 667.6,
+      "width": 162.12527279999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed, upstream from Dougherty Cr.;",
+      "x": 207.311,
+      "y": 658.1,
+      "width": 161.7384000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Johns Cr. watershed; Left Fork Coulter Branch",
+      "x": 207.06300000000002,
+      "y": 648.604,
+      "width": 161.63440000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Little Chickamauga Cr. watershed;",
+      "x": 206.99900000000002,
+      "y": 639.1080000000001,
+      "width": 162.06880000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Rock Cr. watershed, including Sawmill Branch,",
+      "x": 207.095,
+      "y": 629.6,
+      "width": 163.33512624000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Sawmill Branch; Ruff Cr. water-",
+      "x": 207.237,
+      "y": 620.1,
+      "width": 163.62154815000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Snake Cr. watershed; West Armuchee Cr.",
+      "x": 207.456,
+      "y": 610.6,
+      "width": 162.7424,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; West Chickamauga Cr. watershed",
+      "x": 207,
+      "y": 601.104,
+      "width": 161.84320000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Walker Co Rd. 107.",
+      "x": 207.232,
+      "y": 591.6080000000001,
+      "width": 120.14240000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "WHITE COUNTY", "x": 206.99, "y": 570.85, "width": 66.31379999999996, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Chattahoochee R. watershed upstream from",
+      "x": 207.311,
+      "y": 558.35,
+      "width": 161.49120000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the GA Hwy 255 crossing of the Chattahoochee",
+      "x": 207.204,
+      "y": 548.85,
+      "width": 161.46670734000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R.; Little Tesnatee Cr. watershed (includes",
+      "x": 207.095,
+      "y": 539.35,
+      "width": 161.47021600000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Turner Cr watershed) upstream from the mouth",
+      "x": 206.79,
+      "y": 529.85,
+      "width": 161.90450472000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of Turner Cr.; Town Cr. watershed upstream",
+      "x": 207.338,
+      "y": 520.35,
+      "width": 161.44560000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from the mouth of Jenny Cr.",
+      "x": 207.194,
+      "y": 510.85400000000004,
+      "width": 100.48719999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "WHITFIELD COUNTY", "x": 377.99, "y": 680.1, "width": 84.49200000000008, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Coahulla Cr. watershed upstream from Whit-",
+      "x": 378.311,
+      "y": 667.6,
+      "width": 163.552,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "field Co Rd. 183; Dry Cr. watershed, which is a",
+      "x": 378.088,
+      "y": 658.1,
+      "width": 161.77117751999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "part of East Chickamauga Cr. watershed; Snake",
+      "x": 378.317,
+      "y": 648.6,
+      "width": 161.35300187999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Spring Cr. (Deep Spring Cr.)",
+      "x": 378.311,
+      "y": 639.1,
+      "width": 161.75975437000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Swamp Cr. watershed upstream",
+      "x": 378.001,
+      "y": 629.6,
+      "width": 161.79793825000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from Whitfield Co Rd. 9; Tiger Cr. watershed.",
+      "x": 378.197,
+      "y": 620.1,
+      "width": 161.8472,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "TROUT STREAMS DESTINATIONS BY COUNTY",
+      "x": 36,
+      "y": 709.242,
+      "width": 294.2281999999999,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    { "str": "COMMERCIAL FISHING", "x": 51.5, "y": 415.38, "width": 158.848, "height": 16, "font": "g_d0_f7" },
+    { "str": "•", "x": 51.5, "y": 396.38, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "It is unlawful to fish commercially except in waters opened for commercial fishing by regulation of the DNR Board.",
+      "x": 60.5,
+      "y": 396.38,
+      "width": 418.2300000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 386.381, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "It shall be unlawful to engage in commercial fishing without having all valid commercial fishing licenses.",
+      "x": 60.5,
+      "y": 386.381,
+      "width": 379.7226000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 376.38199999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "It is unlawful for any person to sell or purchase any game fish, however American shad, hickory shad, channel catfish, and",
+      "x": 60.5,
+      "y": 376.38199999999995,
+      "width": 446.4504000000006,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "flathead catfish taken while commercial fishing may be sold as described in the Game and Fish Code.",
+      "x": 60.5,
+      "y": 366.3829999999999,
+      "width": 371.01780000000014,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 356.3839999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "For information on fish baskets, including usage, construction, and licensing contact the nearest Fisheries Section office or",
+      "x": 60.5,
+      "y": 356.3839999999999,
+      "width": 448.5735000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "visit our website at",
+      "x": 60.5,
+      "y": 346.3849999999999,
+      "width": 69.25859999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GoFishGeorgia.com",
+      "x": 131.61259999999993,
+      "y": 346.3849999999999,
+      "width": 76.08690000000006,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 51.5, "y": 336.38599999999985, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "For a complete copy of the freshwater commercial fishing regulations visit",
+      "x": 60.5,
+      "y": 336.38599999999985,
+      "width": 271.34189999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GoFishGeorgia.com",
+      "x": 333.69590000000005,
+      "y": 336.38599999999985,
+      "width": 76.08509999999998,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 51.5, "y": 326.38699999999983, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "For saltwater commercial fishing information contact the Coastal Resources Division or visit",
+      "x": 60.5,
+      "y": 326.38699999999983,
+      "width": 338.0796000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "CoastalGADNR.org",
+      "x": 400.43360000000024,
+      "y": 326.38699999999983,
+      "width": 75.43979999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SALE OF FISH & AQUACULTURE",
+      "x": 51.5,
+      "y": 296.88,
+      "width": 214.92640000000014,
+      "height": 16,
+      "font": "g_d0_f7"
+    },
+    { "str": "Game Fish", "x": 51.5, "y": 272.38, "width": 49.55170000000004, "height": 11, "font": "g_d0_f2" },
+    {
+      "str": "It is unlawful for any person to sell or purchase any game fish except under the following conditions:",
+      "x": 51.5,
+      "y": 257.88,
+      "width": 366.47820000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 247.881, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Game fish may be sold by properly licensed commercial fish hatcheries, wholesale and retail fish dealers, and pond owners",
+      "x": 60.5,
+      "y": 247.881,
+      "width": 451.4121,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "(see following paragraph) who conform to the Game and Fish Code.",
+      "x": 60.5,
+      "y": 237.882,
+      "width": 249.69419999999988,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 227.883, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Game fish may be sold from a pond when the owner has obtained a valid permit from DNR Law Enforcement Section (2",
+      "x": 60.5,
+      "y": 227.883,
+      "width": 439.1370000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "weeks required to process). NOTE: The permit must be displayed at the pond and the fish must be packaged and labeled for",
+      "x": 60.5,
+      "y": 217.88400000000001,
+      "width": 455.33880000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "transport from the pond with the permit number and the number and pounds of each species contained in the package. Fish",
+      "x": 60.5,
+      "y": 207.88500000000002,
+      "width": 455.78610000000054,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "must remain so packaged until processed or released into another pond. NOTE: A permit will be issued only once annually",
+      "x": 60.5,
+      "y": 197.88600000000002,
+      "width": 449.0415000000006,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and limits the time for taking fish from the pond to 15 days.",
+      "x": 60.5,
+      "y": 187.88700000000003,
+      "width": 215.73089999999982,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 177.88800000000003, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Game fish shipped into Georgia may be lawfully transported, sold, and resold provided each person in possession of said game",
+      "x": 60.5,
+      "y": 177.88800000000003,
+      "width": 460.2069000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "fish has an authentic bill of sale or lading which details the source of the fish and the species, number and pounds of the fish.",
+      "x": 60.5,
+      "y": 167.88900000000004,
+      "width": 450.14220000000034,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "Domestic Fish", "x": 51.5, "y": 147.88, "width": 66.98340000000002, "height": 11, "font": "g_d0_f2" },
+    { "str": "•", "x": 51.5, "y": 133.38, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Aquaculturists (fish farmers) must register with the Department of Natural Resources in order to sell domestic fish.",
+      "x": 60.5,
+      "y": 133.38,
+      "width": 424.3878000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 123.381, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Registration applications are available from any Fisheries Section office, at",
+      "x": 60.5,
+      "y": 123.381,
+      "width": 272.4858000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GoFishGeorgia.com",
+      "x": 334.8398000000002,
+      "y": 123.381,
+      "width": 76.08780000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": ", or by calling 770-918-6408.",
+      "x": 411.041,
+      "y": 123.381,
+      "width": 108.93330000000027,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Find Aquaculture information under the Fishing Regulation section of the WRD website.",
+      "x": 60.5,
+      "y": 113.382,
+      "width": 322.6896000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 103.38300000000001, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Domestic fish are lawfully obtained farmed fish which are held in confinement in private ponds, but only if they are fish",
+      "x": 60.5,
+      "y": 103.38300000000001,
+      "width": 435.56940000000077,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "species which are either indigenous to Georgia or have been recognized prior to 1992 as having an established population",
+      "x": 60.5,
+      "y": 93.38400000000001,
+      "width": 445.88070000000056,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "in public waters in Georgia. White perch is not recognized as a domestic fish. Persons in possession of domestic fish from",
+      "x": 60.5,
+      "y": 83.38500000000002,
+      "width": 445.86810000000054,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "registered aquaculturists must have an authentic bill of sale or lading which identifies the seller, the date of transaction and at",
+      "x": 60.5,
+      "y": 73.38600000000002,
+      "width": 459.92880000000054,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "least two of the following for each fish species: number, weight, or average length.",
+      "x": 60.5,
+      "y": 63.38700000000002,
+      "width": 300.81330000000025,
+      "height": 9,
+      "font": "g_d0_f9"
+    }
+  ]
+}

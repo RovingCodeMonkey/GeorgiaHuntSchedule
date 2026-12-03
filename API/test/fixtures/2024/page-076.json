@@ -1,0 +1,1292 @@
+{
+  "page": 76,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "74", "x": 13.4101, "y": 22.6062, "width": 9.180000000000001, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SEASONS, LIMITS, SIZES",
+      "x": 35.28,
+      "y": 658.1,
+      "width": 117.89525000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "All limits per person unless specified. FL = fork length, TL = total length",
+      "x": 35.28,
+      "y": 645.35,
+      "width": 227.97600000000008,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(see “How to Measure a Fish” below)",
+      "x": 35.28,
+      "y": 637.349,
+      "width": 117.70360000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "SPECIES", "x": 74.9217, "y": 617.4, "width": 29.461680000000033, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "OPEN SEASON",
+      "x": 153.58665000000002,
+      "y": 617.4,
+      "width": 51.888420000000046,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "DAILY LIMIT AND",
+      "x": 233.78160000000003,
+      "y": 620.9019999999999,
+      "width": 62.13100500000005,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "POSSESSION LIMIT",
+      "x": 230.49210000000002,
+      "y": 613.8979999999999,
+      "width": 68.71536000000006,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "MINIMUM",
+      "x": 322.87350000000004,
+      "y": 620.9019999999999,
+      "width": 36.95638500000001,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "SIZE (inches)",
+      "x": 318.50535,
+      "y": 613.8979999999999,
+      "width": 45.693450000000034,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "Amberjack*", "x": 39.38, "y": 603.608, "width": 37.1315, "height": 7, "font": "g_d0_f14" },
+    { "str": "All year", "x": 167.76, "y": 603.608, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "1", "x": 262.897, "y": 603.608, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    { "str": "28 FL", "x": 332.512, "y": 603.608, "width": 17.665200000000013, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "American Eel",
+      "x": 39.379999999999995,
+      "y": 594.7249999999999,
+      "width": 42.35490000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.76, "y": 594.7249999999999, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "25", "x": 260.965, "y": 594.7249999999999, "width": 7.762999999999986, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "9 TL",
+      "x": 334.402,
+      "y": 594.7249999999999,
+      "width": 13.881000000000009,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Atlantic croaker",
+      "x": 39.379999999999995,
+      "y": 585.8419999999999,
+      "width": 50.3307,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.76, "y": 585.8419999999999, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "25", "x": 260.965, "y": 585.8419999999999, "width": 7.762999999999986, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Atlantic sturgeon",
+      "x": 39.37999999999997,
+      "y": 576.9589999999998,
+      "width": 54.59860000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "No Harvest",
+      "x": 237.93499999999995,
+      "y": 576.9589999999998,
+      "width": 36.193500000000085,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Billfish (Blue marlin,",
+      "x": 39.37999999999997,
+      "y": 564.0719999999999,
+      "width": 63.03710000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "White marlin, Sailfish)*",
+      "x": 39.37999999999997,
+      "y": 556.0709999999999,
+      "width": 71.22710000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Billfish may be landed in Georgia, provided the angler complies",
+      "x": 154.56499999999994,
+      "y": 568.069,
+      "width": 202.93490000000008,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "with all federal regulations. Visit CoastalGaDNR.org/HMS for",
+      "x": 158.58299999999994,
+      "y": 560.068,
+      "width": 194.89819999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "federal regulations.",
+      "x": 225.09699999999995,
+      "y": 552.067,
+      "width": 61.88140000000012,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Black drum", "x": 39.386999999999944, "y": 543.184, "width": 36.6793, "height": 7, "font": "g_d0_f14" },
+    { "str": "All year", "x": 167.76699999999994, "y": 543.184, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "15", "x": 261.08399999999995, "y": 543.184, "width": 7.528500000000018, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "14 TL",
+      "x": 332.6379999999999,
+      "y": 543.184,
+      "width": 17.422999999999988,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Black sea bass*",
+      "x": 39.386999999999944,
+      "y": 534.3009999999999,
+      "width": 50.98729999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.76699999999994,
+      "y": 534.3009999999999,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15",
+      "x": 261.08399999999995,
+      "y": 534.3009999999999,
+      "width": 7.528500000000018,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "12 TL",
+      "x": 332.58899999999994,
+      "y": 534.3009999999999,
+      "width": 17.513999999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bluefish",
+      "x": 39.37999999999994,
+      "y": 525.4179999999999,
+      "width": 25.755099999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75999999999993,
+      "y": 525.4179999999999,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15",
+      "x": 261.07699999999994,
+      "y": 525.4179999999999,
+      "width": 7.528500000000018,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "12 FL",
+      "x": 332.631,
+      "y": 525.4179999999999,
+      "width": 17.427200000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Cobia",
+      "x": 39.379999999999995,
+      "y": 512.531,
+      "width": 19.038599999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Mar. 1 - Oct. 31",
+      "x": 154.635,
+      "y": 512.531,
+      "width": 49.78819999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1 per angler, max 6 per",
+      "x": 227.841,
+      "y": 516.5279999999999,
+      "width": 74.0033000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "boat.",
+      "x": 256.562,
+      "y": 508.52699999999993,
+      "width": 16.55780000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "36 FL",
+      "x": 332.421,
+      "y": 512.5239999999999,
+      "width": 17.83320000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dolphin*",
+      "x": 39.37299999999999,
+      "y": 487.6389999999999,
+      "width": 27.083,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.753, "y": 487.6389999999999, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "10 (not to exceed 54 per",
+      "x": 226.11199999999997,
+      "y": 499.6369999999999,
+      "width": 77.45430000000009,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "boat, except headboats,",
+      "x": 225.67799999999997,
+      "y": 491.6359999999999,
+      "width": 78.33420000000011,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "which are allowed 10 per",
+      "x": 225.06199999999995,
+      "y": 483.63499999999993,
+      "width": 79.56480000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "paying customer",
+      "x": 238.04699999999997,
+      "y": 475.63399999999996,
+      "width": 53.5899,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "20 FL",
+      "x": 332.484,
+      "y": 487.63199999999995,
+      "width": 17.717700000000022,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Flounder",
+      "x": 39.379999999999995,
+      "y": 466.74399999999997,
+      "width": 28.46130000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.76, "y": 466.74399999999997, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "15", "x": 261.077, "y": 466.74399999999997, "width": 7.528500000000018, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "12 TL",
+      "x": 332.582,
+      "y": 466.74399999999997,
+      "width": 17.513999999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Gag grouper*",
+      "x": 39.37299999999999,
+      "y": 457.861,
+      "width": 43.233400000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.753, "y": 457.861, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "2", "x": 262.89, "y": 457.861, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "24 TL",
+      "x": 332.52599999999995,
+      "y": 457.861,
+      "width": 17.612000000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "King mackerel*",
+      "x": 39.37299999999999,
+      "y": 448.978,
+      "width": 48.29930000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.753, "y": 448.978, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "3", "x": 262.89, "y": 448.978, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    { "str": "24 FL", "x": 332.575, "y": 448.978, "width": 17.525200000000027, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Red drum (Channel bass,",
+      "x": 39.37299999999999,
+      "y": 440.095,
+      "width": 81.43940000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Spottail bass, Redfish)**",
+      "x": 39.37299999999999,
+      "y": 432.09400000000005,
+      "width": 77.58030000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.753, "y": 436.09100000000007, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "5", "x": 262.89, "y": 436.09100000000007, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "14 TL (23 TL",
+      "x": 321.80899999999997,
+      "y": 440.0880000000001,
+      "width": 39.0495,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "maximum)",
+      "x": 324.623,
+      "y": 432.0870000000001,
+      "width": 33.42920000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Red porgy*",
+      "x": 39.37299999999999,
+      "y": 423.2040000000001,
+      "width": 36.08220000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.753, "y": 423.2040000000001, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "3", "x": 262.89, "y": 423.2040000000001, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "14 TL",
+      "x": 332.62399999999997,
+      "y": 423.2040000000001,
+      "width": 17.422999999999988,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Red snapper*",
+      "x": 39.37299999999999,
+      "y": 414.32100000000014,
+      "width": 43.967700000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.753, "y": 414.32100000000014, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "2", "x": 262.89, "y": 414.32100000000014, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "20 TL",
+      "x": 332.435,
+      "y": 414.32100000000014,
+      "width": 17.804500000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sharks",
+      "x": 39.37299999999999,
+      "y": 405.43800000000016,
+      "width": 22.312500000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Small shark composite (SSC)",
+      "x": 43.87399999999999,
+      "y": 396.5550000000002,
+      "width": 93.41200000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "A", "x": 137.286, "y": 398.877, "width": 2.6444880000000004, "height": 4.081, "font": "g_d0_f14" },
+    {
+      "str": "(Atlantic sharpnose, Bonnet-",
+      "x": 43.88300000000001,
+      "y": 388.545,
+      "width": 91.71400000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "head, Spiny dogfish)",
+      "x": 43.883000000000024,
+      "y": 380.54400000000004,
+      "width": 65.52980000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All Year",
+      "x": 167.461,
+      "y": 367.65700000000004,
+      "width": 24.15280000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "1 per angler", "x": 245.693, "y": 388.545, "width": 38.30959999999993, "height": 7, "font": "g_d0_f14" },
+    { "str": "30 FL", "x": 332.43, "y": 388.545, "width": 17.836000000000055, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Sharks (other than Hammer-",
+      "x": 43.88300000000004,
+      "y": 371.661,
+      "width": 90.734,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "heads, SSC and Prohibited",
+      "x": 43.88300000000004,
+      "y": 363.66,
+      "width": 87.02120000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sharks)",
+      "x": 43.88300000000004,
+      "y": 355.65900000000005,
+      "width": 24.22439999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "A", "x": 68.1074, "y": 357.991, "width": 2.6444880000000004, "height": 4.081, "font": "g_d0_f14" },
+    {
+      "str": "1 per angler or boat,",
+      "x": 232.223,
+      "y": 350.774,
+      "width": 65.23790000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "whichever is less",
+      "x": 237.63400000000001,
+      "y": 342.773,
+      "width": 54.418000000000184,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "54 FL", "x": 332.428, "y": 363.661, "width": 17.829000000000047, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Hammerhead Sharks (Great,",
+      "x": 43.88100000000003,
+      "y": 346.777,
+      "width": 91.65379999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Scalloped, and Smooth)",
+      "x": 43.88100000000003,
+      "y": 338.776,
+      "width": 77.43399999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "A", "x": 121.315, "y": 341.105, "width": 2.6444880000000004, "height": 4.081, "font": "g_d0_f14" },
+    { "str": "78 FL", "x": 332.514, "y": 342.774, "width": 17.658200000000008, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Shortfin Mako Shark",
+      "x": 43.88300000000004,
+      "y": 325.89,
+      "width": 65.96379999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "When Federal",
+      "x": 157.28300000000002,
+      "y": 329.887,
+      "width": 44.50670000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Quota is Available.",
+      "x": 149.73000000000002,
+      "y": 321.886,
+      "width": 59.62109999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "83 FL",
+      "x": 332.43000000000006,
+      "y": 325.88300000000004,
+      "width": 17.84440000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Prohibited Sharks",
+      "x": 43.8900000000001,
+      "y": 300.99800000000005,
+      "width": 57.35030000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(NO HARVEST)",
+      "x": 43.8900000000001,
+      "y": 292.99700000000007,
+      "width": 48.85489999999989,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "A", "x": 92.7449, "y": 295.333, "width": 2.6444880000000004, "height": 4.081, "font": "g_d0_f14" },
+    {
+      "str": "Sand tiger, Sandbar, Silky, Bigeye sand tiger, Whale, Basking,",
+      "x": 156.088,
+      "y": 313.002,
+      "width": 199.8997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "White, Dusky, Bignose, Galapagos, Night, Reef, Narrowtooth,",
+      "x": 156.403,
+      "y": 305.00100000000003,
+      "width": 199.25990000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Caribbean sharpnose, Smalltail, Atlantic angel, Longfin mako,",
+      "x": 156.179,
+      "y": 297.00000000000006,
+      "width": 199.7079000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bigeye thresher, Sharpnose sevengill, Bluntnose sixgill,",
+      "x": 166.686,
+      "y": 288.9990000000001,
+      "width": 178.7044000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oceanic Whitetip, and Bigeye sixgill",
+      "x": 198.144,
+      "y": 280.9980000000001,
+      "width": 115.78070000000014,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sheepshead",
+      "x": 39.384000000000015,
+      "y": 272.1150000000001,
+      "width": 40.4271,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.764, "y": 272.1150000000001, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "15", "x": 261.081, "y": 272.1150000000001, "width": 7.528500000000018, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "10 FL",
+      "x": 332.607,
+      "y": 272.1150000000001,
+      "width": 17.46920000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Spanish mackerel*",
+      "x": 39.37700000000001,
+      "y": 263.23200000000014,
+      "width": 59.82200000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "All year", "x": 167.757, "y": 263.23200000000014, "width": 23.5452, "height": 7, "font": "g_d0_f14" },
+    { "str": "15", "x": 261.074, "y": 263.23200000000014, "width": 7.528500000000018, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "12 FL",
+      "x": 332.62800000000004,
+      "y": 263.23200000000014,
+      "width": 17.427200000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Spot",
+      "x": 39.377000000000066,
+      "y": 254.34900000000013,
+      "width": 15.278200000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000006,
+      "y": 254.34900000000013,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "25",
+      "x": 260.96200000000005,
+      "y": 254.34900000000013,
+      "width": 7.762999999999986,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Spotted seatrout",
+      "x": 39.37700000000004,
+      "y": 245.46600000000012,
+      "width": 54.32349999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000003,
+      "y": 245.46600000000012,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "15", "x": 261.074, "y": 245.46600000000012, "width": 7.528500000000018, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "14 TL",
+      "x": 332.62800000000004,
+      "y": 245.46600000000012,
+      "width": 17.422999999999988,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Striped bass (Saltwater)",
+      "x": 39.377000000000066,
+      "y": 236.5830000000001,
+      "width": 76.91740000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000006,
+      "y": 236.5830000000001,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2",
+      "x": 262.89400000000006,
+      "y": 236.5830000000001,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "22 TL",
+      "x": 332.41100000000006,
+      "y": 236.5830000000001,
+      "width": 17.857700000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Striped bass (Savannah River)",
+      "x": 39.377000000000066,
+      "y": 227.7000000000001,
+      "width": 96.56570000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000006,
+      "y": 227.7000000000001,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2",
+      "x": 262.89400000000006,
+      "y": 227.7000000000001,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "27 TL",
+      "x": 332.48100000000005,
+      "y": 227.7000000000001,
+      "width": 17.717000000000027,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Tarpon",
+      "x": 39.377000000000066,
+      "y": 218.8170000000001,
+      "width": 22.354500000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000006,
+      "y": 218.8170000000001,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1",
+      "x": 262.89400000000006,
+      "y": 218.8170000000001,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "68 FL",
+      "x": 332.41100000000006,
+      "y": 218.8170000000001,
+      "width": 17.855600000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Tripletail",
+      "x": 39.377000000000066,
+      "y": 209.93400000000008,
+      "width": 27.0571,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000006,
+      "y": 209.93400000000008,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2",
+      "x": 262.89400000000006,
+      "y": 209.93400000000008,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "18 TL",
+      "x": 332.57900000000006,
+      "y": 209.93400000000008,
+      "width": 17.52450000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Weakfish",
+      "x": 39.377000000000066,
+      "y": 201.05100000000007,
+      "width": 29.4413,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All year",
+      "x": 167.75700000000006,
+      "y": 201.05100000000007,
+      "width": 23.5452,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1",
+      "x": 262.89400000000006,
+      "y": 201.05100000000007,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "13 TL",
+      "x": 332.57900000000006,
+      "y": 201.05100000000007,
+      "width": 17.513999999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "*", "x": 37.58, "y": 191.745, "width": 2.376, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "These species are also federally managed from 3 to 200 miles offshore. Go to www.safmc.net for",
+      "x": 46.58,
+      "y": 191.745,
+      "width": 303.4556865000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "federal regulations.",
+      "x": 46.58,
+      "y": 183.74625,
+      "width": 60.34427100000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "**",
+      "x": 37.581305,
+      "y": 173.94525000000002,
+      "width": 5.042574000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Red Drum are a gamefish in Georgia [O.C.G.A. 27-1-2 (36)(I)]. As gamefish, Red Drum may only be",
+      "x": 46.58,
+      "y": 173.94525000000002,
+      "width": 304.6254480000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "fished for with pole and line (rod/reel) [O.C.G.A. 27-4-5].",
+      "x": 46.58,
+      "y": 165.94650000000001,
+      "width": 173.77946550000007,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "A", "x": 37.581305, "y": 156.14550000000003, "width": 4.46148, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "These species are also federally managed. Go to",
+      "x": 46.58,
+      "y": 156.145,
+      "width": 149.6200005000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "www.fisheries.noaa.gov/atlantic-highly-migratory-",
+      "x": 197.90748050000005,
+      "y": 156.145,
+      "width": 168.74584199999995,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "species/atlantic-highly-migratory-species-minimum-sizes-and-bag-limits",
+      "x": 46.58,
+      "y": 148.14625,
+      "width": 246.05957250000012,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "for federal regulations.",
+      "x": 294.34360999999996,
+      "y": 148.14625,
+      "width": 69.04071449999977,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "HOW TO MEASURE A FISH",
+      "x": 50.5,
+      "y": 112.38,
+      "width": 183.84800000000007,
+      "height": 16,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "Freshwater fish are measured as Total Length (TL).",
+      "x": 50.5,
+      "y": 93.38,
+      "width": 185.30730000000005,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Minimum sizes for saltwater finfish are measured in",
+      "x": 50.5,
+      "y": 83.381,
+      "width": 188.93970000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "two ways: Total Length (TL) and Fork Length (FL).",
+      "x": 50.5,
+      "y": 73.382,
+      "width": 181.75050000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Methods for measuring fish are indicated to the right:",
+      "x": 50.5,
+      "y": 63.383,
+      "width": 193.9806000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Fork Length",
+      "x": 298.087,
+      "y": 62.5074,
+      "width": 39.72907232000003,
+      "height": 7.6121,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Total Length",
+      "x": 443.255,
+      "y": 62.5074,
+      "width": 42.11927171999999,
+      "height": 7.6121,
+      "font": "g_d0_f2"
+    },
+    { "str": "TAGGED FISH", "x": 393.5, "y": 634.141, "width": 93.34720000000009, "height": 16, "font": "g_d0_f7" },
+    {
+      "str": "Coastal Resources Division (CRD)",
+      "x": 393.5,
+      "y": 615.141,
+      "width": 122.49540000000009,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "biologists are conducting long-term",
+      "x": 393.5,
+      "y": 605.1419999999999,
+      "width": 128.17799999999983,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "studies on the growth, migration",
+      "x": 393.5,
+      "y": 595.1429999999999,
+      "width": 117.11609999999988,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and fishing exploitation rates of red",
+      "x": 393.5,
+      "y": 585.1439999999999,
+      "width": 126.65249999999993,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "drum, black drum, sheepshead,",
+      "x": 393.5,
+      "y": 575.1449999999999,
+      "width": 113.20110000000005,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and tripletail. If you catch a tagged",
+      "x": 393.5,
+      "y": 565.1459999999998,
+      "width": 123.55919999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "fish, please record and report the",
+      "x": 393.5,
+      "y": 555.1469999999998,
+      "width": 119.11589999999993,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "following information: 1) your name,",
+      "x": 393.5,
+      "y": 545.1479999999998,
+      "width": 129.4469999999999,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "address, and phone number, 2)",
+      "x": 393.5,
+      "y": 535.1489999999998,
+      "width": 112.42079999999984,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "fish species, 3) date caught, 4) tag",
+      "x": 393.5,
+      "y": 525.1499999999997,
+      "width": 123.41339999999977,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "number, 5) total length and location,",
+      "x": 393.5,
+      "y": 515.1509999999997,
+      "width": 131.00399999999988,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and 6) whether the fish was kept or",
+      "x": 393.5,
+      "y": 505.1519999999997,
+      "width": 127.19969999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "released. To report a tagged fish,",
+      "x": 393.5,
+      "y": 495.1529999999997,
+      "width": 118.01519999999982,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "visit",
+      "x": 393.5,
+      "y": 485.15399999999966,
+      "width": 14.732100000000033,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "CoastalGaDNR.org/FishTag",
+      "x": 409.907,
+      "y": 485.15399999999966,
+      "width": 106.46460000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "or call 912-264-7218. If released,",
+      "x": 393.49999999999994,
+      "y": 475.15499999999963,
+      "width": 117.20159999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "please do not remove the tag.",
+      "x": 393.49999999999994,
+      "y": 465.1559999999996,
+      "width": 106.42949999999999,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "If kept, please return the tag to",
+      "x": 393.49999999999994,
+      "y": 450.6569999999996,
+      "width": 112.5855000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GADNR/CRD, One Conservation",
+      "x": 393.49999999999994,
+      "y": 440.65799999999956,
+      "width": 123.2397000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Way, Brunswick, GA 31520. If the",
+      "x": 393.49999999999994,
+      "y": 430.65899999999954,
+      "width": 123.35400000000018,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "tag number is not legible lightly",
+      "x": 393.49999999999994,
+      "y": 420.6599999999995,
+      "width": 115.35570000000027,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "scrape the tag with your fingernail",
+      "x": 393.49999999999994,
+      "y": 410.6609999999995,
+      "width": 125.54190000000017,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "or similar flat object.",
+      "x": 393.49999999999994,
+      "y": 400.66199999999947,
+      "width": 75.5469000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "If you are an angler who practices",
+      "x": 393.49999999999994,
+      "y": 386.16299999999944,
+      "width": 122.436,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "catch and release and would like to",
+      "x": 393.49999999999994,
+      "y": 376.1639999999994,
+      "width": 127.02330000000012,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "become a cooperative angler please",
+      "x": 393.49999999999994,
+      "y": 366.1649999999994,
+      "width": 131.0022000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "contact the Cooperative Angler",
+      "x": 393.49999999999994,
+      "y": 356.16599999999937,
+      "width": 114.82740000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Tagging Program at 912-264-7218",
+      "x": 393.49999999999994,
+      "y": 346.16699999999935,
+      "width": 124.23420000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "or visit",
+      "x": 393.49999999999994,
+      "y": 336.1679999999993,
+      "width": 24.449400000000114,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "CoastalGaDNR.org/",
+      "x": 419.7134000000001,
+      "y": 336.1679999999993,
+      "width": 78.12539999999998,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "CooperativeTagging",
+      "x": 393.49999999999994,
+      "y": 326.1689999999993,
+      "width": 76.52970000000012,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": ".", "x": 470.0899999999999, "y": 326.1689999999993, "width": 1.971, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 197.4432,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Finfish Seasons, Limits, Sizes",
+      "x": 36,
+      "y": 683.76,
+      "width": 350.08200000000016,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

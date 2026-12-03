@@ -1,0 +1,64 @@
+{
+  "page": 15,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "NEW PROPERTIES COMING IN MAY",
+      "x": 53.3114,
+      "y": 626.1187,
+      "width": 470.59639799999997,
+      "height": 37.7123,
+      "font": "g_d0_f56"
+    },
+    {
+      "str": "SEEK NEW HUNTING OPPORTUNITIES ACROSS 629,000 ACRES",
+      "x": 66.7061,
+      "y": 597.7259,
+      "width": 437.84937159999987,
+      "height": 19.5792,
+      "font": "g_d0_f56"
+    },
+    {
+      "str": "OF COMBINED PROPERTIES THROUGHOUT GEORGIA.",
+      "x": 104.51739160000005,
+      "y": 573.3889544,
+      "width": 367.15033400000027,
+      "height": 19.5792,
+      "font": "g_d0_f56"
+    },
+    {
+      "str": "Eric N.T.O. Morris",
+      "x": 94.8243,
+      "y": 224.9197,
+      "width": 95.15400000000007,
+      "height": 10,
+      "font": "g_d0_f58"
+    },
+    {
+      "str": "Eric N.T.O. Morris",
+      "x": 94.8243,
+      "y": 224.9197,
+      "width": 95.15400000000007,
+      "height": 10,
+      "font": "g_d0_f58"
+    },
+    {
+      "str": "Producer & Host",
+      "x": 97.0777,
+      "y": 212.9197,
+      "width": 90.64800000000004,
+      "height": 10,
+      "font": "g_d0_f58"
+    },
+    {
+      "str": "Producer & Host",
+      "x": 97.0777,
+      "y": 212.9197,
+      "width": 90.64800000000004,
+      "height": 10,
+      "font": "g_d0_f58"
+    },
+    { "str": "13", "x": 553.2909, "y": 22.6062, "width": 9.416000000000013, "height": 8, "font": "g_d0_f20" }
+  ]
+}

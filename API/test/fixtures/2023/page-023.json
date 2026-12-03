@@ -1,0 +1,541 @@
+{
+  "page": 23,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "21", "x": 553.2405, "y": 22.6062, "width": 9.520000000000055, "height": 8, "font": "g_d0_f20" },
+    {
+      "str": "TRANSPORTING DEER HARVESTED",
+      "x": 36,
+      "y": 705.6,
+      "width": 143.61840000000004,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "BY ANOTHER HUNTER", "x": 36, "y": 696.096, "width": 91.3788, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Persons transporting deer harvested by another",
+      "x": 36,
+      "y": 686.6,
+      "width": 161.97991200000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunter must possess, in writing, the complete",
+      "x": 36,
+      "y": 677.1,
+      "width": 161.98480000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "name, address, telephone and hunting license",
+      "x": 36,
+      "y": 667.604,
+      "width": 161.98239999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "number of the person who harvested the deer,",
+      "x": 36,
+      "y": 658.1,
+      "width": 161.9863183,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and the Game Check confirmation number.",
+      "x": 36,
+      "y": 648.6,
+      "width": 155.564,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "COOLER LOCKERS", "x": 36, "y": 629.6, "width": 73.02329999999999, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Whole or field-dressed deer received by a",
+      "x": 36,
+      "y": 620.1,
+      "width": 162.00416800000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "cold-storage or meat processing facility must",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.98639999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "be marked with the hunter’s name, date,",
+      "x": 36,
+      "y": 601.1,
+      "width": 162.003344,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "county of harvest and sex of deer. Hunters",
+      "x": 36,
+      "y": 591.6,
+      "width": 162.00922482000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must provide the Game Check confirma-",
+      "x": 36,
+      "y": 582.1,
+      "width": 162.00001999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "tion number to the facility when dropping",
+      "x": 36,
+      "y": 572.6,
+      "width": 162.0033975,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "off a deer. A list of processors is available at",
+      "x": 36,
+      "y": 563.1,
+      "width": 162.02399999999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "GoHuntGeorgia.com", "x": 36, "y": 553.604, "width": 83.66479999999999, "height": 8, "font": "g_d0_f42" },
+    { "str": ".", "x": 119.712, "y": 553.604, "width": 2, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "LAKES, STREAMS AND PONDS",
+      "x": 36,
+      "y": 534.6,
+      "width": 123.52499999999996,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "It is unlawful to take a deer by any means while",
+      "x": 36,
+      "y": 525.1,
+      "width": 162.02227979000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "it is in a lake, stream, or pond.",
+      "x": 36,
+      "y": 515.6,
+      "width": 107.74639999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "RIGHTS-OF-WAY/", "x": 36, "y": 496.6, "width": 73.81890000000001, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "TRANSMISSION TOWERS",
+      "x": 36,
+      "y": 487.096,
+      "width": 103.91039999999998,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Hunting from a stand or platform attached",
+      "x": 36,
+      "y": 477.6,
+      "width": 161.97664163999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "to a transmission tower is trespassing and",
+      "x": 36,
+      "y": 468.1,
+      "width": 161.97285600000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "is prohibited. Written permission must be",
+      "x": 36,
+      "y": 458.60400000000004,
+      "width": 162.01323200000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "obtained from the landowner to hunt on power",
+      "x": 36,
+      "y": 449.1,
+      "width": 161.98516046999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "line, gas line, railroad, or other rights-of-way.",
+      "x": 36,
+      "y": 439.6,
+      "width": 161.95519999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "CHRONIC WASTING", "x": 207, "y": 705.6, "width": 81.11249999999995, "height": 9, "font": "g_d0_f3" },
+    { "str": "DISEASE PREVENTION", "x": 207, "y": 696.096, "width": 91.68480000000001, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "If you harvest a white-tailed deer, mule deer,",
+      "x": 207,
+      "y": 686.6,
+      "width": 161.98240000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "elk, moose, caribou, or any other species of deer",
+      "x": 207,
+      "y": 677.1,
+      "width": 162.02668481999964,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "outside the state of Georgia, you may bring back",
+      "x": 207,
+      "y": 667.6,
+      "width": 162.00543854000028,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "only the following carcass parts:",
+      "x": 207,
+      "y": 658.1,
+      "width": 116.22239999999991,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "1 – boned-out meat or products thereof;",
+      "x": 207,
+      "y": 643.852,
+      "width": 141.42400000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "2 – hides with no heads attached;",
+      "x": 207,
+      "y": 634.356,
+      "width": 118.66159999999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "3 –", "x": 207, "y": 624.85, "width": 9.760812930000004, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "antlers, skulls, skull plates, teeth or jawbones",
+      "x": 218.6765891,
+      "y": 624.85,
+      "width": 150.35902221999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "with no soft tissue attached (velvet antlers",
+      "x": 218.68,
+      "y": 615.35,
+      "width": 150.29999999999984,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "are okay);", "x": 218.68, "y": 605.854, "width": 33.82479999999997, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "4 – finished taxidermy products.",
+      "x": 207,
+      "y": 596.3580000000001,
+      "width": 116.36640000000011,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "CWD TESTING", "x": 207, "y": 577.35, "width": 58.60529999999999, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Georgia Wildlife Resources Division has",
+      "x": 207,
+      "y": 567.85,
+      "width": 162.00664,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "conducted statewide surveillance for CWD",
+      "x": 207,
+      "y": 558.35,
+      "width": 161.98935417000024,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "since 2002. Because the disease has not been",
+      "x": 207,
+      "y": 548.85,
+      "width": 161.98934040000017,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "found in Georgia to date, there is no recom-",
+      "x": 207,
+      "y": 539.35,
+      "width": 162.00004259999992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "mendation from the Centers for Disease Control",
+      "x": 207,
+      "y": 529.85,
+      "width": 162.01975649999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "to test deer before consuming them. However,",
+      "x": 207,
+      "y": 520.35,
+      "width": 161.99519999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "should you still want to test a deer for CWD",
+      "x": 207,
+      "y": 510.85,
+      "width": 162.02031108000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "you may contact your local Game Management",
+      "x": 207,
+      "y": 501.35,
+      "width": 161.99577650999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "office (see page 4) to make an appointment to",
+      "x": 207,
+      "y": 491.85,
+      "width": 161.99680000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "bring the head in for testing. The fee for testing",
+      "x": 207,
+      "y": 482.35,
+      "width": 161.9859716599999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "a deer head for CWD is $40 per deer. When",
+      "x": 207,
+      "y": 472.85,
+      "width": 162.00877582000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "removing the head from the deer be sure to",
+      "x": 207,
+      "y": 463.35,
+      "width": 162.0018673,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "leave at least 4 inches of neck attached and store",
+      "x": 207,
+      "y": 453.85,
+      "width": 162.04021577999984,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "it refrigerated, not frozen. For more information",
+      "x": 207,
+      "y": 444.35,
+      "width": 162.02084388000029,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "please visit", "x": 207, "y": 434.85, "width": 37.51175999999999, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "https://georgiawildlife.com/cwd",
+      "x": 245.88456,
+      "y": 434.85,
+      "width": 121.24631999999991,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": ".", "x": 367.04819999999995, "y": 434.85, "width": 1.95, "height": 8, "font": "g_d0_f24" },
+    { "str": "CARCASS DISPOSAL", "x": 207, "y": 415.85, "width": 82.67669999999998, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Although CWD has not been detected in Georgia,",
+      "x": 207,
+      "y": 406.35,
+      "width": 162.0084178399999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunters can help minimize the spread of disease",
+      "x": 207,
+      "y": 396.85,
+      "width": 161.9966684699998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "by following these guidelines on carcass disposal:",
+      "x": 207,
+      "y": 387.35,
+      "width": 162.01224933999976,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 378, "y": 705.6, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Field dress deer on the property where they",
+      "x": 385.2,
+      "y": 705.6,
+      "width": 154.81920000000028,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "were killed.", "x": 385.2, "y": 696.104, "width": 42.405599999999964, "height": 8, "font": "g_d0_f24" },
+    { "str": "•", "x": 378, "y": 681.856, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Return any unused carcass parts (bones,",
+      "x": 385.2,
+      "y": 681.85,
+      "width": 154.8177000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hide, trimmings, etc.) to the property where",
+      "x": 385.2,
+      "y": 672.35,
+      "width": 154.79999999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the deer was killed or bag them and send",
+      "x": 385.2,
+      "y": 662.85,
+      "width": 154.84007250000028,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "them to a landfill as you would handle house-",
+      "x": 385.2,
+      "y": 653.35,
+      "width": 154.80003999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "hold waste.", "x": 385.2, "y": 643.85, "width": 40.73119999999997, "height": 8, "font": "g_d0_f24" },
+    { "str": "•", "x": 378, "y": 629.602, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Never dispose of carcass parts in a lake,",
+      "x": 385.2,
+      "y": 629.6,
+      "width": 154.7908720000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "stream, or river or on a road side or prop-",
+      "x": 385.2,
+      "y": 620.1,
+      "width": 154.80006069999945,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "erty other than where the deer was killed.",
+      "x": 385.2,
+      "y": 610.6,
+      "width": 150.66560000000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "DEER URINE AND CWD", "x": 378, "y": 591.6, "width": 92.73240000000007, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Hunters are strongly encouraged to only use",
+      "x": 378,
+      "y": 577.35,
+      "width": 162.01405599999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "synthetic urine products or natural urine prod-",
+      "x": 378,
+      "y": 567.85,
+      "width": 162.0020767999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ucts bearing the Responsible Hunting Scent",
+      "x": 378,
+      "y": 558.35,
+      "width": 162.00334400000014,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Association’s Deer Protection Program Checkmark.",
+      "x": 378,
+      "y": 548.85,
+      "width": 162.00086399999978,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "LEARN MORE", "x": 393.5, "y": 509.5801, "width": 71.60519999999998, "height": 12, "font": "g_d0_f3" },
+    {
+      "str": "ABOUT CWD AT:",
+      "x": 393.5,
+      "y": 493.5801,
+      "width": 100.48387499999994,
+      "height": 14.25,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "georgiawildlife.com/cwd",
+      "x": 393.5,
+      "y": 476.2001,
+      "width": 95.77710000000017,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "or scan", "x": 491.123, "y": 476.2001, "width": 26.93250000000005, "height": 9, "font": "g_d0_f45" },
+    {
+      "str": "the QR code below.",
+      "x": 393.5,
+      "y": 466.2011,
+      "width": 71.67420000000021,
+      "height": 9,
+      "font": "g_d0_f45"
+    }
+  ]
+}

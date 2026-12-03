@@ -1,0 +1,39 @@
+{
+  "page": 84,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "H U N T I N G , F I S H I N G , O U T D O O R S & M O R E",
+      "x": 133.976,
+      "y": 92.0537,
+      "width": 278.794404,
+      "height": 16.6768,
+      "font": "g_d0_f66"
+    },
+    {
+      "str": "Jan. 9-12, 2025 | Georgia World Congress Center, Atlanta",
+      "x": 133.976,
+      "y": 71.4141,
+      "width": 322.7237308799999,
+      "height": 20.6398,
+      "font": "g_d0_f66"
+    },
+    {
+      "str": "~900 Worldwide Exhibitor Partners, Evening Banquets, Industry Leaders, Informative Seminars & More!",
+      "x": 133.976,
+      "y": 54.9023,
+      "width": 385.3956367300002,
+      "height": 12.3839,
+      "font": "g_d0_f66"
+    },
+    {
+      "str": "For more information, go to BigGame.org/Convention/",
+      "x": 135.8975707,
+      "y": 38.3906,
+      "width": 233.29457567000014,
+      "height": 14.4479,
+      "font": "g_d0_f66"
+    }
+  ]
+}

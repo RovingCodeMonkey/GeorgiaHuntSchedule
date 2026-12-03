@@ -1,0 +1,1073 @@
+{
+  "page": 18,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "16", "x": 13.2797, "y": 22.6062, "width": 9.44, "height": 8, "font": "g_d0_f8" },
+    { "str": "2026–2027", "x": 141.1147, "y": 27.25, "width": 43.839599999999976, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.76819999999998,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.71869999999998,
+      "y": 17.747,
+      "width": 320.56985000000014,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    { "str": "SPECIES", "x": 69.2918, "y": 593.1216, "width": 29.461680000000033, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "SEASON",
+      "x": 143.83339999999998,
+      "y": 593.1216,
+      "width": 30.153240000000043,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "DATES", "x": 257.6654, "y": 593.1216, "width": 23.824394999999996, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "LIMITS & RESTRICTIONS",
+      "x": 390.90545,
+      "y": 593.1216,
+      "width": 87.03099000000003,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "BIG GAME",
+      "x": 51.2392,
+      "y": 428.603,
+      "width": 36.180675000000065,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Deer", "x": 64.0538, "y": 516.7394, "width": 15.180200000000001, "height": 7, "font": "g_d0_f12" },
+    { "str": "Archery", "x": 146.5138, "y": 577.9894, "width": 24.782099999999986, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Sept. 12 - Oct. 9",
+      "x": 243.7998,
+      "y": 577.9894,
+      "width": 51.543099999999924,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "See pages 12-13 for either sex days.",
+      "x": 333.3298,
+      "y": 577.9894,
+      "width": 114.87419999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per season, Statewide. No more than 10 may be antlerless",
+      "x": 333.3298,
+      "y": 565.4874000000001,
+      "width": 194.5572999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and no more than 2 may be antlered. One of the 2 antlered deer",
+      "x": 333.3298,
+      "y": 556.9894,
+      "width": 201.63079999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "must have at least 4 points, one inch or longer, on one side of",
+      "x": 333.3298,
+      "y": 548.4914,
+      "width": 194.59649999999982,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the antlers or at least a 15-inch outside spread. See page 11 for",
+      "x": 333.3298,
+      "y": 539.9934,
+      "width": 201.20309999999986,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "requirements in counties with antler restrictions.",
+      "x": 333.3298,
+      "y": 531.4953999999999,
+      "width": 152.94649999999987,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "*", "x": 333.3298, "y": 518.9934, "width": 2.464, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Firearms deer hunting is not allowed in Clayton, Cobb, DeKalb,",
+      "x": 335.8918,
+      "y": 518.9934,
+      "width": 199.48039999999986,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Fulton (north of GA Hwy 92), and that portion of Glynn County",
+      "x": 335.8918,
+      "y": 510.4954000000001,
+      "width": 195.7465999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "lying within Jekyll Island. In the portion of Forsyth County",
+      "x": 335.8918,
+      "y": 501.9974000000001,
+      "width": 181.8019,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "south of GA Hwy 20 only shotguns and muzzleloaders may be",
+      "x": 335.8918,
+      "y": 493.4994000000001,
+      "width": 196.87919999999994,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "used (no other firearms allowed).",
+      "x": 335.8918,
+      "y": 485.0014000000001,
+      "width": 103.63499999999988,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "In Baker, Calhoun, Decatur, Early, Grady, Miller, Mitchell,",
+      "x": 333.3298,
+      "y": 472.4994000000001,
+      "width": 178.47619999999992,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Seminole, & Thomas Cos., the first 2 weeks of archery is",
+      "x": 333.3298,
+      "y": 464.0014000000001,
+      "width": 178.76249999999976,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "buck only.",
+      "x": 333.3298,
+      "y": 455.5034000000001,
+      "width": 32.43590000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Extended Archery: See",
+      "x": 122.40579999999997,
+      "y": 565.0884000000001,
+      "width": 73.01420000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "page 11 for counties.",
+      "x": 125.98979999999997,
+      "y": 556.5904,
+      "width": 65.85810000000008,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Sept. 12 - Jan. 31",
+      "x": 242.02179999999998,
+      "y": 560.8394000000001,
+      "width": 55.110999999999905,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Primitive Weapons & Youth-",
+      "x": 115.03479999999999,
+      "y": 543.6684,
+      "width": 87.75480000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Only Firearms (see page 11)",
+      "x": 115.5388,
+      "y": 535.1704,
+      "width": 86.74960000000011,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 10 - Oct. 16",
+      "x": 243.65980000000002,
+      "y": 539.4194,
+      "width": 51.83289999999993,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Firearms*",
+      "x": 143.90980000000002,
+      "y": 488.8794,
+      "width": 30.00340000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 17 - Jan. 10",
+      "x": 243.81380000000001,
+      "y": 488.8794,
+      "width": 51.51859999999993,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Bear",
+      "x": 64.05380000000002,
+      "y": 410.66839999999996,
+      "width": 14.990500000000008,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Northern Zone",
+      "x": 135.90180000000004,
+      "y": 427.83939999999996,
+      "width": 46.013100000000044,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Archery:",
+      "x": 228.97380000000004,
+      "y": 442.5884,
+      "width": 27.848799999999976,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Sept. 12 - Oct. 9",
+      "x": 258.6258,
+      "y": 442.5884,
+      "width": 51.543099999999924,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Primitive Weapons & Youth Only",
+      "x": 217.17880000000005,
+      "y": 432.0884,
+      "width": 104.78299999999992,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Firearms:",
+      "x": 236.89080000000004,
+      "y": 423.5904,
+      "width": 30.832900000000002,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Oct. 10-16",
+      "x": 269.53180000000003,
+      "y": 423.5904,
+      "width": 32.72359999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Firearms:",
+      "x": 227.49680000000006,
+      "y": 413.0904,
+      "width": 30.832900000000002,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Oct. 17 - Jan. 10",
+      "x": 260.1378,
+      "y": 413.0904,
+      "width": 51.51859999999991,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Two per season, provided, however,",
+      "x": 333.32980000000003,
+      "y": 442.4204,
+      "width": 114.23720000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "no more than one of",
+      "x": 449.4385,
+      "y": 442.4034,
+      "width": 66.32347500000014,
+      "height": 6.75,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "these may be taken from the Central or Southern Zones",
+      "x": 333.32499999999993,
+      "y": 433.90515,
+      "width": 183.84030000000016,
+      "height": 6.75,
+      "font": "g_d0_f43"
+    },
+    { "str": ".", "x": 517.21, "y": 433.9034, "width": 1.9460000000000002, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "See pages 8 & 14 for bear harvest and reporting requirements.",
+      "x": 333.32700000000006,
+      "y": 425.4054,
+      "width": 198.20289999999957,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "See page 20 for reporting requirements for bears harvested",
+      "x": 333.32700000000006,
+      "y": 416.9074,
+      "width": 189.1455999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on WMAs.",
+      "x": 333.32700000000006,
+      "y": 408.4094,
+      "width": 32.833499999999965,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "*", "x": 333.32700000000006, "y": 395.9074, "width": 2.464, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "If fewer than 6 female bears are harvested on Dec. 19",
+      "x": 335.882,
+      "y": 395.9074,
+      "width": 169.23479999999978,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "then a 2nd hunt day will be opened in January (please visit",
+      "x": 335.88200000000006,
+      "y": 387.4094,
+      "width": 185.09679999999983,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.georgiawildlife.com after Dec. 21.",
+      "x": 335.88200000000006,
+      "y": 378.9114,
+      "width": 123.99589999999995,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Central Zone",
+      "x": 138.51700000000005,
+      "y": 400.1634,
+      "width": 40.77920000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Firearms:",
+      "x": 240.07300000000004,
+      "y": 400.1634,
+      "width": 30.832900000000052,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "Dec. 19*", "x": 272.714, "y": 400.1634, "width": 26.363400000000027, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Southern Zone",
+      "x": 135.49300000000002,
+      "y": 382.99240000000003,
+      "width": 46.844000000000044,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Firearms:",
+      "x": 216.18200000000002,
+      "y": 387.24140000000006,
+      "width": 30.832900000000002,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Sept. 17-19, 24-26, Oct.",
+      "x": 248.823,
+      "y": 387.24140000000006,
+      "width": 74.14469999999994,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "1-3, 8-10",
+      "x": 255.627,
+      "y": 378.74340000000007,
+      "width": 27.904100000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Turkey",
+      "x": 64.065,
+      "y": 338.1154000000001,
+      "width": 20.866300000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Special Opportunity,",
+      "x": 126.435,
+      "y": 361.5724000000001,
+      "width": 64.96630000000007,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.172,
+      "y": 353.0744000000001,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Mar. 20-21, 2027",
+      "x": 243.188,
+      "y": 357.3234000000001,
+      "width": 52.779999999999895,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Only for youth under 16 years of age and mobility-impaired",
+      "x": 333.334,
+      "y": 365.8214000000001,
+      "width": 186.65430000000006,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "persons (see page 15). This season does not apply to public",
+      "x": 333.334,
+      "y": 357.3234000000001,
+      "width": 190.26909999999978,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "lands unless otherwise specified.",
+      "x": 333.334,
+      "y": 348.8254000000001,
+      "width": 105.64819999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Private Lands",
+      "x": 137.383,
+      "y": 335.9104000000001,
+      "width": 43.06190000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Mar. 27 - May 15, 2027",
+      "x": 233.822,
+      "y": 335.9104000000001,
+      "width": 71.51479999999995,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "2 Gobblers per season; Daily bag limit of 1 (including Special",
+      "x": 333.3333,
+      "y": 335.9104000000001,
+      "width": 190.83400000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Opportunity season). On WMAs, VPAs, & National Forest lands:",
+      "x": 333.334,
+      "y": 327.4124000000001,
+      "width": 199.32570000000007,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "1 gobbler per area per person. See individual WMA listings for",
+      "x": 333.334,
+      "y": 318.9144000000001,
+      "width": 194.99550000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "specifics pages 32-57.",
+      "x": 333.334,
+      "y": 310.4164000000001,
+      "width": 70.57539999999985,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WMAs, VPAs &",
+      "x": 135.143,
+      "y": 320.9584000000001,
+      "width": 47.54539999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "National Forest",
+      "x": 134.919,
+      "y": 312.4604000000001,
+      "width": 47.99479999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Apr. 3 - May 15, 2027",
+      "x": 236.26500000000001,
+      "y": 316.70940000000013,
+      "width": 66.63509999999994,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME",
+      "x": 51.2392,
+      "y": 192.0418,
+      "width": 48.27914999999996,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Alligator", "x": 64.5538, "y": 297.4814, "width": 26.112100000000034, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Zone & Quota Limited",
+      "x": 124.5718,
+      "y": 297.4814,
+      "width": 68.67210000000006,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Aug. 14 (Sunset) - Oct. 5 (Sunrise)",
+      "x": 216.69110000000006,
+      "y": 297.4814,
+      "width": 105.76369999999993,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "1 per quota permit holder",
+      "x": 394.3728,
+      "y": 297.4814,
+      "width": 80.08069999999995,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Fox &",
+      "x": 64.55380000000002,
+      "y": 284.5664,
+      "width": 17.870299999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Bobcat",
+      "x": 64.55380000000002,
+      "y": 276.0684,
+      "width": 23.170699999999986,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.16380000000004,
+      "y": 280.3174,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dec. 1 - Feb. 28",
+      "x": 244.60780000000005,
+      "y": 280.3174,
+      "width": 49.92189999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No limit",
+      "x": 422.44980000000004,
+      "y": 280.3174,
+      "width": 23.91480000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Grouse",
+      "x": 64.54680000000008,
+      "y": 256.6924,
+      "width": 23.32399999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.1568000000001,
+      "y": 263.15340000000003,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 15 - Feb. 28",
+      "x": 243.37580000000008,
+      "y": 263.15340000000003,
+      "width": 52.37889999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "3 per day",
+      "x": 419.7338000000001,
+      "y": 263.15340000000003,
+      "width": 29.341899999999946,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Falconry",
+      "x": 145.2358000000001,
+      "y": 250.23840000000004,
+      "width": 27.32660000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 1 - Mar. 15",
+      "x": 245.25180000000012,
+      "y": 250.23840000000004,
+      "width": 48.62199999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "3 per day",
+      "x": 419.7338000000001,
+      "y": 250.23840000000004,
+      "width": 29.341899999999946,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Quail",
+      "x": 64.54680000000008,
+      "y": 222.36440000000005,
+      "width": 16.475200000000008,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.1568000000001,
+      "y": 228.82540000000006,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Nov. 14 - Feb. 28",
+      "x": 243.05380000000008,
+      "y": 228.82540000000006,
+      "width": 53.01659999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per day. On WMAs, VPAs, & National Forest lands: 3 quail",
+      "x": 339.3248000000001,
+      "y": 237.32340000000005,
+      "width": 190.1507999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "per person a day. See individual WMA listings for specifics",
+      "x": 342.5658000000001,
+      "y": 228.82540000000006,
+      "width": 183.6744000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "pages 32-57.",
+      "x": 414.0778000000001,
+      "y": 220.32740000000007,
+      "width": 40.65319999999989,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Falconry",
+      "x": 145.2288000000001,
+      "y": 207.41240000000008,
+      "width": 27.32660000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 1 - Mar. 15",
+      "x": 245.2448000000001,
+      "y": 207.41240000000008,
+      "width": 48.62199999999991,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per day",
+      "x": 417.9488000000001,
+      "y": 207.41240000000008,
+      "width": 32.90279999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Rabbit",
+      "x": 63.64380000000011,
+      "y": 188.03640000000007,
+      "width": 21.088900000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.15680000000012,
+      "y": 194.49740000000008,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Nov. 14 - Feb. 28",
+      "x": 243.05380000000014,
+      "y": 194.49740000000008,
+      "width": 53.01659999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per day",
+      "x": 417.9488000000001,
+      "y": 194.49740000000008,
+      "width": 32.90279999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Falconry",
+      "x": 145.2288000000001,
+      "y": 181.5824000000001,
+      "width": 27.32660000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 1 - Mar. 15",
+      "x": 245.2448000000001,
+      "y": 181.5824000000001,
+      "width": 48.62199999999991,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per day",
+      "x": 417.9488000000001,
+      "y": 181.5824000000001,
+      "width": 32.90279999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Raccoon &",
+      "x": 64.53980000000013,
+      "y": 166.45540000000008,
+      "width": 34.90759999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Opossum",
+      "x": 64.53980000000013,
+      "y": 157.9574000000001,
+      "width": 31.007200000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Private lands",
+      "x": 138.59280000000012,
+      "y": 168.6674000000001,
+      "width": 40.60209999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No closed season",
+      "x": 241.24080000000012,
+      "y": 168.6674000000001,
+      "width": 56.626499999999936,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No limit",
+      "x": 422.44280000000015,
+      "y": 168.6674000000001,
+      "width": 23.91480000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Public lands",
+      "x": 139.64280000000014,
+      "y": 155.7524000000001,
+      "width": 38.504900000000056,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Aug. 15 - Feb. 28",
+      "x": 242.86480000000014,
+      "y": 155.7524000000001,
+      "width": 53.40019999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No limit",
+      "x": 422.44980000000015,
+      "y": 155.7524000000001,
+      "width": 23.91480000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Squirrel",
+      "x": 64.54680000000019,
+      "y": 136.3764000000001,
+      "width": 24.747099999999975,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.1568000000002,
+      "y": 142.83740000000012,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Aug. 15 - Feb. 28",
+      "x": 242.8648000000002,
+      "y": 142.83740000000012,
+      "width": 53.40019999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per day",
+      "x": 417.9558000000002,
+      "y": 142.83740000000012,
+      "width": 32.90279999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Falconry",
+      "x": 145.23580000000015,
+      "y": 129.92240000000012,
+      "width": 27.32660000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Aug. 15 - Mar. 15",
+      "x": 242.96280000000016,
+      "y": 129.92240000000012,
+      "width": 53.209799999999944,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "12 per day",
+      "x": 417.9558000000002,
+      "y": 129.92240000000012,
+      "width": 32.90279999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "TRAPPING",
+      "x": 51.2392,
+      "y": 68.4897,
+      "width": 38.03044500000001,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Bobcat,", "x": 64.5538, "y": 116.9654, "width": 25.17969999999999, "height": 7, "font": "g_d0_f12" },
+    { "str": "Fox, Mink,", "x": 64.5538, "y": 108.4674, "width": 32.902099999999976, "height": 7, "font": "g_d0_f12" },
+    { "str": "Muskrat,", "x": 64.5538, "y": 99.9694, "width": 28.03010000000001, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Otter,",
+      "x": 64.5538,
+      "y": 91.47139999999999,
+      "width": 17.910200000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Skunk,",
+      "x": 64.5538,
+      "y": 82.97339999999998,
+      "width": 21.97580000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Weasel",
+      "x": 64.5538,
+      "y": 74.47539999999998,
+      "width": 23.174200000000013,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.16379999999998,
+      "y": 95.72739999999997,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dec. 1 - Feb. 28",
+      "x": 244.6078,
+      "y": 95.72739999999997,
+      "width": 49.92189999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No limit",
+      "x": 422.4498,
+      "y": 95.72739999999997,
+      "width": 23.91480000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Raccoon,",
+      "x": 64.54680000000002,
+      "y": 61.56039999999997,
+      "width": 30.594899999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Opossum",
+      "x": 64.54680000000002,
+      "y": 53.062399999999975,
+      "width": 31.007200000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.15680000000003,
+      "y": 57.31139999999998,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No closed season",
+      "x": 241.24780000000004,
+      "y": 57.31139999999998,
+      "width": 56.626499999999936,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No limit",
+      "x": 422.44980000000004,
+      "y": 57.31139999999998,
+      "width": 23.91480000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hunting seasons, dates, and bag limits on WMAs, PFAs, State Parks, and federal lands may differ from those below.",
+      "x": 36,
+      "y": 624.85,
+      "width": 468.0279999999999,
+      "height": 8,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "See pages 32-50 & 52-57 for specific dates in the area specific listing.",
+      "x": 36,
+      "y": 615.354,
+      "width": 276.3904,
+      "height": 8,
+      "font": "g_d0_f11"
+    },
+    { "str": "HUNTING REGULATIONS", "x": 35.508, "y": 724.136, "width": 135.0144, "height": 11.52, "font": "g_d0_f2" },
+    {
+      "str": "Big Game, Small Game & Trapping",
+      "x": 36,
+      "y": 682.6003,
+      "width": 416.98200000000014,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "2026-2027 Seasons, Dates & Limits",
+      "x": 36,
+      "y": 652.6003,
+      "width": 436.0920000000001,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

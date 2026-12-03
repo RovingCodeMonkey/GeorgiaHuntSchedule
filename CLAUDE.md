@@ -1,0 +1,116 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## Layout
+
+npm-workspaces monorepo, one git repository:
+
+- **`API/`** (`@ga-hunts/api`): Node/Hono API. It extracts Georgia DNR hunting booklets, stores them in SQLite and serves search. **Read `API/CLAUDE.md`** for its commands and rules.
+- **`Web/`** (`@ga-hunts/web`): React + Vite front end for searching hunts on phones, tablets and PCs.
+
+Run `npm install` once at the root; dependencies are hoisted to the root `node_modules`.
+
+- **Data:** the hunt data is committed as `API/seed/hunts-YYYY.json` and loaded into `API/data/hunts.db` at start-up, so a fresh clone works without a Gemini key.
+- **Yearly booklet import:** the steps are in `README.md`.
+- **Design brief:** `DESIGN.md` is the brief for visual and UX work. Keep it current when screens, filters, themes or rules change.
+
+## Commands (from the root)
+
+- `npm run dev`: API on :3000 and Web on http://localhost:5173 (Vite proxies `/api` to the API).
+- `npm run check`: typecheck + lint + unit tests for **both** workspaces. Run it before calling work done; a Web typecheck failure after an API change means the API contract broke.
+- `npm run build` then `npm start`: production. The API serves `Web/dist` from the same origin on :3000.
+- `npm run test:e2e`: builds Web, then runs Playwright (phone + desktop) against the API serving the build. Two throwaway servers, each with a fresh database in the temp folder seeded from the committed data: public search on :3200 (`e2e/support/public-server.ts`), staff flows on :3100. The developer's database and any server on :3000 are never used.
+  - First time only: `npx playwright install chromium` in `Web/`.
+- Web only (`cd Web`):
+  - `npm run dev:lan` serves https://<pc-ip>:5173 with a self-signed certificate, so a phone on the same Wi-Fi gets geolocation (it needs HTTPS).
+  - `npm test -- test/search/request.test.ts` runs one test file.
+
+## Web architecture
+
+- **State:**
+  - **Filters live in the URL** via TanStack Router search params (`src/search/schema.ts`, Zod). Invalid values fall back to "unset" so old or edited links still load.
+  - zustand (`src/state/ui.ts`, persisted) holds only UI state: the user's location, basemap, share preference, transient modes.
+  - **Privacy:** the user's location is never put in the URL. "Share" adds `near=lat,lon` rounded to 2 decimals (about 1 km), and only when the user opts in.
+- **Server data:** TanStack Query (`src/api/queries.ts`), using the typed Hono RPC client `hc<ApiRoutes>` (`src/api/client.ts`). Types come from the API's `src/http/rpc.ts`; never hand-write API types in Web.
+  - Searches are POSTed as JSON, because location names contain commas and selections can be long.
+- **URL to request mapping:** `src/search/request.ts` is pure and unit-tested.
+  - The hunt year defaults to the latest season.
+  - Dates come from the URL's `when` (`src/search/when.ts`): `now`, `weekend`, `week` (today + 7 days), `any`, or `dates` (`start_date`/`end_date`, either may be empty).
+    - The quick choices are relative to the user's local "today" whenever the link is opened.
+    - Without `when`: given dates mean `dates`; otherwise the latest hunt year opens on "open now" and older years on "any". "Clear all" sets `when=any`.
+    - The API matches hunts open on any day in the window: a start alone means "on or after", an end alone "on or before".
+  - "Any distance" sends no `radius_miles`, so statewide and zone hunts stay in the results (nearest first, unmeasured last). A radius is sent only together with a search point.
+  - A distance sort is dropped when there is no search point.
+  - `public_land` (ids) is set by the map popup's "Show these hunts". It covers sub-areas listed under other names. Chip labels come from `filterOptions.publicLands` (`src/search/options.ts`).
+  - **Two sides:** `scope` (`public` | `statewide`; absent = public) is always sent, and filter options are fetched per side (`useFilterOptions(season, scope)`; staff pages pass no scope and get everything). The statewide side (location types `STATEWIDE_LOCATION_TYPES` from the API's vocabulary) sends no search point. Switching side (`ScopeSwitch`) clears only the location filters; "Clear all" keeps the side.
+- **Shared links** (`src/search/share.ts`): without `near`, a shared URL also drops `radius_miles` and any distance sort, so the recipient doesn't get a dangling radius.
+- **Scroll:** the router's `scrollToTopSelectors` includes the split view's results list (`#results-list`). Scroll restoration otherwise copies the old scroll position onto the new page.
+- **Map:** MapLibre GL via `react-map-gl/maplibre`, lazy-loaded (`React.lazy`) so list-only users never download it.
+  - The statewide side shows `ZoneMap` instead of `HuntMap`: county outlines and a year's layers from `GET /api/statewide/zones?season=` (deer zones, bear zones, county-list hunt names), picked in the legend's "Map shows" select. Areas are faded where `POST /api/hunts/names/search` (counts per location name, without the Location and County filters) has none. Helpers and layers: `src/map/zones.ts`. It exposes `data-zone-counties` for e2e tests.
+  - `county` (names) is set by a county-list layer's "Show these hunts", together with `location_name`: those hunts each list their own counties. Switching side clears it.
+  - Free base maps with no keys: OpenFreeMap streets, plus USGS Topo and Imagery (`src/map/basemaps.ts`). Keep the attributions visible.
+  - The worker URL is set explicitly via `maplibre-gl-worker.mjs?url`, because MapLibre can't find its worker once bundled.
+  - Pure layer and geometry helpers are in `src/map/layers.ts`.
+- **Auth (Better Auth client):**
+  - `GET /api/me` is the one source of who is signed in: site auth config plus the user (`meQuery` in `src/auth/session.ts`, key `['me']`). Call `refreshMe(queryClient)` after anything that changes the session.
+  - The router has `createRootRouteWithContext<{ queryClient }>`. Guards in `beforeLoad` use `queryClient.query(meQuery)` (`ensureQueryData` is deprecated): the pathless `signed-in` layout sends visitors to `/login?redirect=`; `/admin` also needs `staff`, MFA and a session under 12 hours.
+  - Redirect targets go through `safeRedirect` (`src/auth/redirect.ts`): same-site paths only.
+  - `src/auth/client.ts` (Better Auth with admin, twoFactor and passkey clients) is only imported by lazy auth/account/admin pages, or dynamically (AccountMenu's sign out), so public pages never download it.
+  - UI gating uses `can(user, permissions)` with the API's `@ga-hunts/api/permissions` statements. Hiding is not security: the API enforces every permission.
+  - Forms use `@mantine/form` with `schemaResolver(zodSchema, { sync: true })`; toasts use `@mantine/notifications`.
+  - Error text for users comes from `authErrorMessage` / `oauthErrorMessage` (`src/auth/messages.ts`); never show raw server messages.
+- **Admin UI** (`src/pages/admin/`, lazy routes under `/signed-in/admin/...`, read with `getRouteApi`):
+  - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map and filter lists.
+  - Edits send the `version` they were read at; a 409 shows the "changed while you were editing" alert (`isConflict`, `adminErrorMessage` in `src/admin/messages.ts`). Edit forms are keyed on `version`, so Reload resets them.
+  - Shared pieces: `AdminPageHeader`, `QueryView`, `ErrorAlert`, `OriginBadge`, `ConfirmButton` (`src/admin/ui.tsx`); `saved()` toast and date labels (`src/admin/format.ts`).
+  - Typed router links styled as Mantine anchors: `AnchorLink` (`src/components/AnchorLink.tsx`, built with `createLink`). `Anchor component={Link}` loses the typing of `params` and `search`.
+  - Nav items in `AdminLayout` are gated by permission, as the API routes are.
+- **Bundle:** `vite.config.ts` splits React, Mantine core/hooks and TanStack into their own chunks (`codeSplitting.groups`) so app-only releases keep them cached. Heavy, rarely used pieces stay lazy: the maps, auth/admin pages, and the "Pick dates" pickers (`DateRangePickers`, which also imports `@mantine/dates/styles.css`). Don't import `@mantine/dates` from an eagerly loaded module.
+- **UI:** Mantine 9.
+  - Breakpoints: phones and tablets get a filters Drawer and List/Map views; desktop (≥ 75em) gets a fixed sidebar and List/Map/Both views.
+  - Mantine 9 differs from older docs; check the type definitions in `node_modules/@mantine/*` (e.g. `Collapse` uses `expanded`, not `in`).
+- **Themes:** chosen from the header ⋮ menu (`src/components/layout/SettingsMenu.tsx`), which also holds Share.
+  - Light/Dark/System is Mantine's own colour-scheme manager (localStorage `mantine-color-scheme-value`). Read the effective scheme with `useComputedColorScheme`.
+  - An inline script in `index.html` applies the saved scheme before the bundle loads, so dark mode never flashes white. Keep its storage key in step with Mantine's.
+  - The accent is in the zustand store; `src/app/themes.ts` builds the Mantine theme from it. Location-type colours on cards and the map are fixed, because they carry meaning.
+  - Map styles follow the scheme via `mapStyleFor(basemap, scheme)`: dark OpenFreeMap streets, dimmed topo, satellite unchanged. Styles are prebuilt objects, so the map doesn't reload its style on every render.
+  - MapLibre's own controls are restyled for dark mode in `src/styles.css`.
+  - `index.html`'s `theme-color` meta is a `%DEFAULT_THEME_COLOR%` placeholder, filled at build time by a plugin in `vite.config.ts` from `accentSwatch(DEFAULT_ACCENT)`. At runtime, `useThemeColorMeta` keeps it in step with the chosen accent.
+
+## Web testing notes
+
+- **Unit/component tests:** Vitest + Testing Library + msw (`test/`). `test/setup.ts` stubs `matchMedia` (phone-sized) and `ResizeObserver`.
+  - Mantine inputs are `combobox` roles.
+  - Dropdown options and menu contents are hidden in jsdom; query them with `{ hidden: true }`.
+  - `userEvent.setup()` replaces `navigator.clipboard` with its own stub; read copied text back with `navigator.clipboard.readText()`.
+  - Put a `Tooltip` *outside* `Menu.Target`. Inside it, the menu's `aria-expanded` lands on the tooltip instead of the button.
+  - msw 3 uses `onUnhandledFrame`, not `onUnhandledRequest`.
+  - Every page renders the account menu, so any test that renders the app needs `meHandler()` from `test/msw/auth.ts` (`meUser()`, `INVITE_CONFIG` and `accountHandlers()` build the rest).
+  - Admin pages also need `adminReadHandlers()` from `test/msw/admin.ts` (filters, lookups, public lands, audit, imports); `adminHunt()` builds a hunt row.
+  - `test/setup.ts` stubs `document.fonts` (Mantine's autosize Textarea) and raises Testing Library's async timeout to 4 s: lazy route chunks load slowly when every file runs in parallel.
+  - Mantine marks required labels with an asterisk; find those inputs with a regex such as `getByLabelText(/^Password/)`.
+- **End-to-end tests (`e2e/`):**
+  - They run against the production build, not the Vite dev server. Dev-server dependency re-optimization reloads pages mid-test.
+  - `workers: 1`: software WebGL is CPU-heavy.
+  - Playwright starts the API with plain `tsx`, not `tsx watch`. Playwright gives the server an open stdin pipe, and on Windows `tsx watch` then never starts the app.
+  - The browser uses the real clock. Tests that expect particular hunts use `when=any` or `page.clock.setFixedTime`.
+  - The map exposes `data-rendered-points` (markers actually drawn) so tests wait on real rendering; the zone map exposes `data-map-idle="true"` once its county layer is drawn (wait on it before a screenshot).
+  - Both e2e servers' env files (`public-env.ts`, `admin-env.ts`) raise `PUBLIC_REQUESTS_PER_MINUTE` and `EXPORTS_PER_MINUTE`, because every test comes from the same address.
+  - Screenshots land in `Web/test-results/`; the ones named in `DESIGN.md` are copied to `docs/design/screenshots/`.
+  - **Staff flows (`e2e/admin.spec.ts`)** run against a second API on :3100 (`e2e/support/admin-server.ts`). It has sign-in on and a fresh database in the temp folder, seeded from the committed data at start-up, so these tests may write.
+    - `ADMIN_E2E_ENV` (`e2e/support/admin-env.ts`) sets every outward-facing setting, blank where it must be off. dotenv never overrides a set variable, so the developer's `API/.env` (SMTP, OAuth, AI key) can't leak in.
+    - Tests invite accounts through the API's `user:invite` command and compute TOTP codes themselves (`e2e/support/accounts.ts`). Each project uses its own email addresses.
+    - Each test sends its own `X-Forwarded-For` address (localhost is the trusted proxy there), so Better Auth's 5-a-minute sign-in limit applies per test.
+    - Mantine marks required labels with `*`: find those fields by role (`getByRole('textbox', { name: 'Password', exact: true })`).
+- Vite binds to `127.0.0.1` (on this Windows machine `localhost` resolved to IPv6 only, which Playwright couldn't reach).
+
+## Shared rules
+
+Same standards in both workspaces:
+
+- strict TypeScript ~6.0 (typescript-eslint doesn't support TS 7);
+- ESLint `strictTypeChecked` plus React hooks rules;
+- Prettier (single quotes, width 120).
+
+Edit code containing regexes or backslashes with the Edit/Write tools, never with shell heredocs or sed; they have silently corrupted escapes here.

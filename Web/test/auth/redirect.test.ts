@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { safeRedirect } from '../../src/auth/redirect';
+
+describe('safeRedirect', () => {
+  it('keeps paths on this site, with their query and hash', () => {
+    expect(safeRedirect('/admin')).toBe('/admin');
+    expect(safeRedirect('/?animal=Deer&when=any#x')).toBe('/?animal=Deer&when=any#x');
+  });
+
+  it.each([
+    'https://evil.example/',
+    '//evil.example/path',
+    '/\\evil.example',
+    'javascript:alert(1)',
+    'admin',
+    '',
+    undefined,
+    42,
+  ])('refuses %s', (target) => {
+    expect(safeRedirect(target)).toBe('/');
+  });
+});

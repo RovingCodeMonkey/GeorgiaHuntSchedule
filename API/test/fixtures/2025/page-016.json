@@ -1,0 +1,850 @@
+{
+  "page": 16,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "ALLIGATOR", "x": 35.7676, "y": 344.6, "width": 56.131125000000004, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Please visit our website,",
+      "x": 36.474,
+      "y": 330.35,
+      "width": 80.20555199999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.",
+      "x": 117.94179199999999,
+      "y": 330.35,
+      "width": 81.59087999999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "com", "x": 36.2196, "y": 320.85, "width": 16.119999999999997, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "for complete alligator hunting rules and",
+      "x": 54.3196,
+      "y": 320.85,
+      "width": 143.3776,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "regulations, and zone information.",
+      "x": 36.4756,
+      "y": 311.35400000000004,
+      "width": 124.95840000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Check Your Alligator:",
+      "x": 36.4516,
+      "y": 297.10600000000005,
+      "width": 86.18799999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Harvested alligators",
+      "x": 124.6476,
+      "y": 297.10600000000005,
+      "width": 72.88800000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "must be reported through Georgia Game",
+      "x": 36.522,
+      "y": 287.6,
+      "width": 160.97313599999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Check within 24 hours (see page 8).",
+      "x": 36.6144,
+      "y": 278.1,
+      "width": 126.06239999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Season:", "x": 36.6804, "y": 263.85, "width": 29.116919489999997, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "August 15 (sunset) - October 6 (sunrise)",
+      "x": 67.0754166,
+      "y": 263.85,
+      "width": 130.75427727000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Quota Process:", "x": 36.4548, "y": 249.6, "width": 58.05294143999997, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Alligator harvest is by permit",
+      "x": 95.98050999999998,
+      "y": 249.6,
+      "width": 101.71248736,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "only. To enter the selection process, log into",
+      "x": 36.252,
+      "y": 240.1,
+      "width": 161.26327799999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "your account at", "x": 36.2664, "y": 230.6, "width": 55.1688, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 93.43520000000002,
+      "y": 230.6,
+      "width": 101.06959999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 194.55440000000002, "y": 230.6, "width": 2, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Application Period:",
+      "x": 35.9624,
+      "y": 216.352,
+      "width": 77.23919999999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "June 1 - July 15",
+      "x": 115.56959999999998,
+      "y": 216.352,
+      "width": 52.69280000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Legal Weapons:",
+      "x": 36.4424,
+      "y": 202.104,
+      "width": 63.19679999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Hand-held ropes or snares,",
+      "x": 101.8024,
+      "y": 202.104,
+      "width": 97.6504,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "snatch hooks, harpoons, gigs, or arrows with",
+      "x": 36.41040000000001,
+      "y": 192.608,
+      "width": 161.16160000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "restraining line attached. Lawfully restrained",
+      "x": 36.4824,
+      "y": 183.1,
+      "width": 161.20751148000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "alligators may be killed with any caliber",
+      "x": 36.252,
+      "y": 173.6,
+      "width": 161.4717120000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "handgun or bangstick.",
+      "x": 36.6024,
+      "y": 164.1,
+      "width": 81.15200000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "BEAR", "x": 36.5836, "y": 140.35, "width": 26.420275, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "LIMIT", "x": 36.63, "y": 126.1, "width": 23.437799999999996, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Two bears per season, however, only one",
+      "x": 36.0708,
+      "y": 116.6,
+      "width": 161.460288,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bear may be taken from the Central or",
+      "x": 36.780719999999995,
+      "y": 107.104,
+      "width": 160.92825600000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Southern Zone.", "x": 36.7368, "y": 97.6, "width": 55.2088, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "STATEWIDE RESTRICTIONS",
+      "x": 36.4752,
+      "y": 78.6,
+      "width": 111.64319999999998,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "It is unlawful to kill a female bear with cub(s)",
+      "x": 36.474,
+      "y": 69.1,
+      "width": 161.2888,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or bears under 75 pounds. No hunting bears",
+      "x": 36.25,
+      "y": 59.60399999999999,
+      "width": 161.2656,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "over bait.", "x": 36.25, "y": 50.10799999999999, "width": 33.1696, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "REPORTING HARVESTED BEARS",
+      "x": 207.63,
+      "y": 330.35,
+      "width": 130.6349999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 204.3852, "y": 320.85, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All bear hunters are required to have a",
+      "x": 213.8376,
+      "y": 320.85,
+      "width": 154.75113599999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Harvest Record for the current season.",
+      "x": 214.674,
+      "y": 311.35,
+      "width": 138.32239999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 204.386, "y": 297.10200000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Harvested bears must be reported through",
+      "x": 214.674,
+      "y": 297.102,
+      "width": 153.92319999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia Game Check within 24 hours (see",
+      "x": 214.818,
+      "y": 287.60600000000005,
+      "width": 153.7080000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "page 8).",
+      "x": 214.65,
+      "y": 278.11000000000007,
+      "width": 27.149600000000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 204.394, "y": 263.8620000000001, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "Additional", "x": 213.8376, "y": 263.85, "width": 44.43691199999999, "height": 8, "font": "g_d0_f12" },
+    { "str": "checking", "x": 267.409632, "y": 263.85, "width": 36.77793599999999, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "and",
+      "x": 313.32268799999997,
+      "y": 263.85,
+      "width": 15.068256000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tagging",
+      "x": 337.52606399999996,
+      "y": 263.85,
+      "width": 31.280543999999974,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "requirements are listed under each bear zone.",
+      "x": 214.6824,
+      "y": 254.35,
+      "width": 155.51529568999973,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 204.3852, "y": 240.1, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "List of approved cooperators may be found",
+      "x": 214.5292,
+      "y": 240.1,
+      "width": 154.1551999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "at", "x": 214.452, "y": 230.6, "width": 6.381591750000011, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "https://georgiawildlife.com/bear-info",
+      "x": 222.3390942,
+      "y": 230.6,
+      "width": 146.11039578000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 368.2345311, "y": 230.6, "width": 1.975725, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Hours may vary; contact cooperators for",
+      "x": 214.674,
+      "y": 221.1,
+      "width": 154.05590399999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "hours and details.", "x": 214.8024, "y": 211.6, "width": 64.6264, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Northern Bear Zone",
+      "x": 207.63,
+      "y": 197.35,
+      "width": 78.03899999999993,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Carroll, Fulton, DeKalb, Gwinnett, Walton,",
+      "x": 207.6144,
+      "y": 187.85,
+      "width": 162.85156799999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Barrow, Jackson, Madison, Hart and all",
+      "x": 207.44304,
+      "y": 178.35399999999998,
+      "width": 161.202432,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "counties north.", "x": 207.3, "y": 168.85, "width": 54.06560000000003, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Youth (under 16 years of age) may hunt",
+      "x": 206.5284,
+      "y": 154.6,
+      "width": 162.1465440000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bear with any legal bear firearm during the",
+      "x": 207.7788,
+      "y": 145.1,
+      "width": 160.7480486400003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Primitive Weapons season.",
+      "x": 207.474,
+      "y": 135.6,
+      "width": 96.93680000000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Restrictions:", "x": 207.5832, "y": 121.35, "width": 52.72012799999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Hunting bears with dogs is",
+      "x": 264.08304,
+      "y": 121.35,
+      "width": 104.42107200000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "prohibited except as specified for Chattahoochee",
+      "x": 207.444,
+      "y": 111.85,
+      "width": 161.08926400000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "& Chestatee WMAs (page 31).",
+      "x": 207.018,
+      "y": 102.35,
+      "width": 103.88320000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Checking & Tagging:",
+      "x": 207.458,
+      "y": 88.10199999999999,
+      "width": 85.2568,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 204.386, "y": 78.606, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Bears killed during bonus deer hunts must",
+      "x": 214.642,
+      "y": 78.606,
+      "width": 154.02720000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "be reported via Georgia Game Check and",
+      "x": 214.9788,
+      "y": 69.1,
+      "width": 153.72520564999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "taken on the day of kill to the check station",
+      "x": 214.674,
+      "y": 59.6,
+      "width": 153.9264000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for sample collection and tagging.",
+      "x": 214.666,
+      "y": 50.104,
+      "width": 121.74880000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 375.38599999999997, "y": 330.352, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Within 3 business days, bears (minimum of",
+      "x": 385.354,
+      "y": 330.352,
+      "width": 154.3591999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hide and skull) must be taken to any Game",
+      "x": 385.802,
+      "y": 320.85600000000005,
+      "width": 153.72560000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Management Office (except Fitzgerald)",
+      "x": 385.722,
+      "y": 311.35,
+      "width": 154.03795200000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "during regular business hours or to a state",
+      "x": 385.428,
+      "y": 301.85,
+      "width": 154.10239999999965,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "approved cooperator for biological data",
+      "x": 385.452,
+      "y": 292.35,
+      "width": 154.13097600000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "collection and tagging.",
+      "x": 385.5,
+      "y": 282.85,
+      "width": 81.93520000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 375.388, "y": 268.60200000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Harvested bears may also be checked at any",
+      "x": 385.674,
+      "y": 268.6,
+      "width": 154.3123181999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WMA check station in the counties listed",
+      "x": 385.3512,
+      "y": 259.1,
+      "width": 154.35892619999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "above that are open for a bear or bonus deer",
+      "x": 385.452,
+      "y": 249.6,
+      "width": 154.28720000000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunt between 8 a.m. - 8 p.m.",
+      "x": 385.804,
+      "y": 240.10399999999998,
+      "width": 100.656,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Central Bear Zone",
+      "x": 378.3084,
+      "y": 225.85,
+      "width": 70.58699999999985,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Bibb, Bleckley, Houston, and Twiggs Counties.",
+      "x": 378.4428,
+      "y": 216.35,
+      "width": 162.7494659999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Restrictions:", "x": 378.5832, "y": 202.1, "width": 52.35442344999999, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "No hunting bears with dogs.",
+      "x": 433.699935,
+      "y": 202.1,
+      "width": 107.51971945000021,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No hunting bears on WMAs.",
+      "x": 378.5148,
+      "y": 192.6,
+      "width": 103.74560000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Checking & Tagging:",
+      "x": 378.45079999999996,
+      "y": 178.352,
+      "width": 85.25999999999993,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 375.37879999999996, "y": 168.856, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Harvested bears must be tagged at the Oaky",
+      "x": 385.674,
+      "y": 168.85,
+      "width": 154.31420879000024,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Woods WMA check station between noon",
+      "x": 385.3512,
+      "y": 159.35,
+      "width": 154.23353778,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and 9 p.m. on the day of the hunt(s).",
+      "x": 385.452,
+      "y": 149.85,
+      "width": 128.0376,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Southern Bear Zone",
+      "x": 378.4752,
+      "y": 135.6,
+      "width": 77.99309999999986,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Brantley, Camden, Charlton, Clinch, Echols,",
+      "x": 378.4428,
+      "y": 126.1,
+      "width": 163.02139800000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lanier, Lowndes and Ware counties.",
+      "x": 378.3312,
+      "y": 116.6,
+      "width": 130.98560000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Restrictions:",
+      "x": 378.5872,
+      "y": 102.35199999999999,
+      "width": 51.25840000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Hunting with dogs is allowed,",
+      "x": 432.28319999999997,
+      "y": 102.35199999999999,
+      "width": 109.17280000000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "except in Lanier and Lowndes Counties, where",
+      "x": 378.3,
+      "y": 92.85,
+      "width": 161.2030728100003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "only still hunting is allowed.",
+      "x": 378.252,
+      "y": 83.35,
+      "width": 103.02959999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "14",
+      "x": 13.340000000000032,
+      "y": 22.605999999999995,
+      "width": 9.319999999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "COUNTY", "x": 236.4975, "y": 582.1158, "width": 31.29003000000005, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "EITHER SEX",
+      "x": 482.66685000000007,
+      "y": 582.1158,
+      "width": 42.17444999999991,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Atkinson (south of US Hwy 82), Jefferson, and Johnson (east of GA Hwy 15)",
+      "x": 39.884,
+      "y": 566.8563,
+      "width": 233.76869999999997,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 27 - Jan. 11",
+      "x": 477.95900000000006,
+      "y": 566.8563,
+      "width": 51.57742500000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Brantley, Bryan, Bulloch, Burke, Camden, Candler, Charlton, Chatham, Clinch, Dougherty, Echols, Effingham, Emanuel, Evans, Glynn",
+      "x": 39.884000000000015,
+      "y": 551.95905,
+      "width": 411.5299499999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(except Jekyll Island), Jenkins, Lanier (east of the Alapaha River and southeast of US Hwy 221), Liberty, Long, McIntosh, Pierce",
+      "x": 39.884000000000015,
+      "y": 543.9603000000001,
+      "width": 392.663025,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(southeast of US Hwy 84 and portion lying northwest of US Hwy 84 and east of Scenic Drive), Screven, Tattnall, Ware (south of US Hwy",
+      "x": 39.884000000000015,
+      "y": 535.9615500000001,
+      "width": 417.8796750000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "82; and that portion lying north of US Hwy 82 and southeast of US Hwy 84), Washington (north of GA Hwy 24), and Wayne (north of US",
+      "x": 39.884000000000015,
+      "y": 527.9628000000001,
+      "width": 415.7851499999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hwy 341 and west of Beard’s Bluff Rd.; north of GA Hwy 169; and southeast of US Hwy 84)",
+      "x": 39.884000000000015,
+      "y": 519.9640500000002,
+      "width": 281.5371,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 18 - Jan. 11",
+      "x": 478.41125,
+      "y": 535.9615500000001,
+      "width": 50.68102500000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Baker, Calhoun, Decatur, Early, Grady, Seminole, and Thomas",
+      "x": 39.884000000000015,
+      "y": 505.0600500000001,
+      "width": 191.71485,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 18 - Jan. 15",
+      "x": 478.2695,
+      "y": 505.0600500000001,
+      "width": 50.955075,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Colquitt, Marion, Stewart, Terrell, and Webster",
+      "x": 39.884000000000015,
+      "y": 490.1628000000001,
+      "width": 143.93024999999994,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 6 - Jan. 11",
+      "x": 479.633,
+      "y": 490.1628000000001,
+      "width": 48.227400000000074,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hunting deer with dogs is allowed in select counties by permit only. Hunting deer with dogs is allowed on leased properties of at least 1,000",
+      "x": 36,
+      "y": 653.3499,
+      "width": 503.93919999999974,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "contiguous acres or privately-owned properties of at least 250 acres that are permitted by DNR. Permits are specific to only one piece of",
+      "x": 36,
+      "y": 643.8499,
+      "width": 503.9403516500008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "property and only one permit application per property should be submitted. Applications for a permit must be received at least 30 days prior",
+      "x": 36,
+      "y": 634.3499,
+      "width": 504.03599999999955,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to hunting deer with dogs. Applicants wishing to hunt on opening day must submit an application by Sept. 19, 2025. Applications are available",
+      "x": 36,
+      "y": 624.8539000000001,
+      "width": 504.0407999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "at", "x": 36, "y": 615.3579000000001, "width": 6.495999999999999, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "gadnrle.org/special-permits",
+      "x": 44.76,
+      "y": 615.3579000000001,
+      "width": 111.51920000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": ". The permit number must be clearly marked on all dogs and all vehicles being used during the hunt. Call",
+      "x": 156.216,
+      "y": 615.3579000000001,
+      "width": 383.73440000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(770) 918-6408 for specific rules and regulations.",
+      "x": 35.992000000000004,
+      "y": 605.8619000000001,
+      "width": 171.87759999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "HUNTING REGULATIONS", "x": 35.508, "y": 724.136, "width": 135.0144, "height": 11.52, "font": "g_d0_f2" },
+    { "str": "Dog-Deer Seasons", "x": 36, "y": 682.6003, "width": 228.00600000000006, "height": 30, "font": "g_d0_f4" },
+    {
+      "str": "Alligator, Bear, Feral Hog,",
+      "x": 36,
+      "y": 424.8703,
+      "width": 306.78600000000006,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    { "str": "Small", "x": 36, "y": 394.8703, "width": 67.83, "height": 30, "font": "g_d0_f4" },
+    { "str": "Game", "x": 106.14000000000001, "y": 394.8703, "width": 73.512, "height": 30, "font": "g_d0_f4" },
+    { "str": "&", "x": 181.962, "y": 394.8703, "width": 20.16, "height": 30, "font": "g_d0_f4" },
+    { "str": "Turkey", "x": 204.432, "y": 394.8703, "width": 82.97099999999998, "height": 30, "font": "g_d0_f4" },
+    {
+      "str": "See Seasons and Bag Limits on pages 16-17",
+      "x": 38.16,
+      "y": 367.5205,
+      "width": 164.17079999999996,
+      "height": 9,
+      "font": "g_d0_f40"
+    }
+  ]
+}

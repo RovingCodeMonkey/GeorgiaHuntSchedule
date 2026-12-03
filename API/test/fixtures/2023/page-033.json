@@ -1,0 +1,780 @@
+{
+  "page": 33,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "TRANSPORTING & RELEASE",
+      "x": 35.9892,
+      "y": 677.1,
+      "width": 112.96350000000002,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "It is unlawful to transport a live feral hog",
+      "x": 36.474,
+      "y": 667.6,
+      "width": 161.29223200000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "without a permit from the Georgia Department",
+      "x": 36.3144,
+      "y": 658.1,
+      "width": 161.38784650999992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "of Agriculture (GDA). Feral hogs captured",
+      "x": 36.252,
+      "y": 648.6,
+      "width": 161.41085199999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "alive by a person without a valid GDA permit",
+      "x": 36.252,
+      "y": 639.1,
+      "width": 161.42559999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must be killed prior to transport. Release of",
+      "x": 36.522,
+      "y": 629.6,
+      "width": 161.1822516299998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "any live feral hogs into an area that is not",
+      "x": 36.252,
+      "y": 620.1,
+      "width": 161.41418400000012,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "fenced in accordance with GDA regulations",
+      "x": 36.4668,
+      "y": 610.6,
+      "width": 161.04292554000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "is prohibited. Any persons convicted of the",
+      "x": 36.6228,
+      "y": 601.1,
+      "width": 160.87556224000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "transport or release of live feral hogs may be",
+      "x": 36.474,
+      "y": 591.6,
+      "width": 161.0079999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "subject to losing hunting privileges for up",
+      "x": 36.4104,
+      "y": 582.1,
+      "width": 161.1409437200001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "to three years and a fine up to $5,000.00, but",
+      "x": 36.474,
+      "y": 572.6,
+      "width": 161.208,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "not less than $1,500.00. Transport and posses-",
+      "x": 36.602,
+      "y": 563.104,
+      "width": 163.23199999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "sion of live feral hogs are regulated by GDA;",
+      "x": 36.410000000000025,
+      "y": 553.6080000000001,
+      "width": 161.4104,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "contact the Livestock & Poultry Program at",
+      "x": 36.3,
+      "y": 544.1,
+      "width": 161.36386706000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "404-656-3665 for more information or visit",
+      "x": 36.1992,
+      "y": 534.6,
+      "width": 161.44995330000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "http://agr.georgia.gov/feral-hogs.aspx",
+      "x": 36.7764,
+      "y": 525.1,
+      "width": 151.71440000000007,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": ".", "x": 188.5764, "y": 525.1, "width": 2, "height": 8, "font": "g_d0_f24" },
+    { "str": "PROCESSING", "x": 36.63, "y": 506.1, "width": 53.037, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Any facility that processes hogs for a fee,",
+      "x": 35.6376,
+      "y": 496.6,
+      "width": 163.862288,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "including deer processors, must obtain a license",
+      "x": 36.6228,
+      "y": 487.1,
+      "width": 160.89246049999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "to operate from the Meat Inspection Section of",
+      "x": 36.474,
+      "y": 477.6,
+      "width": 161.22720000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the Georgia Department of Agriculture. For more",
+      "x": 36.474,
+      "y": 468.1,
+      "width": 161.05311866999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "information, deer processors may contact the",
+      "x": 36.6228,
+      "y": 458.6,
+      "width": 160.87521189000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Georgia Meat Inspection office at 404-656-3673.",
+      "x": 36.6144,
+      "y": 449.1,
+      "width": 162.61360000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Licensing requirements do not apply to indi-",
+      "x": 36.3312,
+      "y": 439.6,
+      "width": 163.53916530000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "viduals who process feral swine for their own use.",
+      "x": 36.1668,
+      "y": 430.1,
+      "width": 163.05784123,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "DISEASE PRECAUTION", "x": 36.63, "y": 411.1, "width": 91.88729999999998, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Feral hogs can carry infectious diseases that",
+      "x": 36.474,
+      "y": 401.6,
+      "width": 161.1864,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "are transmissible to people. To avoid possible",
+      "x": 36.25,
+      "y": 392.10400000000004,
+      "width": 161.25039999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "exposure: wear plastic gloves when field-",
+      "x": 207.3,
+      "y": 677.1,
+      "width": 163.58872000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "dressing feral hogs; wash hands with soap",
+      "x": 207.228,
+      "y": 667.6,
+      "width": 161.3329870399999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and hot water immediately afterwards; avoid",
+      "x": 207.252,
+      "y": 658.1,
+      "width": 161.43280000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "direct contact with blood and reproductive",
+      "x": 207.228,
+      "y": 648.6,
+      "width": 161.25542515000018,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "organs; cook thoroughly; and properly dispose",
+      "x": 207.252,
+      "y": 639.1,
+      "width": 161.2619484800001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "of all waste.", "x": 207.252, "y": 629.6, "width": 42.63760000000001, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "ALLIGATOR",
+      "x": 206.8434,
+      "y": 605.85,
+      "width": 56.78150000000001,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Please visit our website,",
+      "x": 207.474,
+      "y": 591.6,
+      "width": 80.36851635999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.",
+      "x": 289.26772415999994,
+      "y": 591.6,
+      "width": 81.25237819999992,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": "com", "x": 207.2196, "y": 582.1, "width": 16.11999999999999, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "for complete alligator hunting rules and",
+      "x": 225.3196,
+      "y": 582.1,
+      "width": 143.37760000000017,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "regulations.", "x": 207.47560000000001, "y": 572.604, "width": 42.9928, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Check Your Alligator:",
+      "x": 207.4516,
+      "y": 558.356,
+      "width": 86.18800000000012,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Harvested alligators",
+      "x": 295.64760000000007,
+      "y": 558.356,
+      "width": 72.88799999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must be reported through Georgia Game Check",
+      "x": 207.522,
+      "y": 548.85,
+      "width": 161.38394400000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "within 24 hours (see page 14).",
+      "x": 207.3144,
+      "y": 539.35,
+      "width": 104.90560000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Season:", "x": 207.6804, "y": 525.1, "width": 29.049068519999974, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "August 18 (sunset) - October 2 (sunrise)",
+      "x": 238.0621656,
+      "y": 525.1,
+      "width": 130.74333061000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Quota Process:",
+      "x": 207.4548,
+      "y": 510.85,
+      "width": 58.04201796000003,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Alligator harvest is by permit",
+      "x": 266.9901156,
+      "y": 510.85,
+      "width": 101.71723872000017,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "only. To enter the selection process, log into",
+      "x": 207.252,
+      "y": 501.35,
+      "width": 161.24436074999983,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "your account at",
+      "x": 207.2664,
+      "y": 491.85,
+      "width": 55.168800000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 264.4352,
+      "y": 491.85,
+      "width": 101.06959999999991,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": ".", "x": 365.5544, "y": 491.85, "width": 2, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Application Period:",
+      "x": 206.96239999999997,
+      "y": 477.60200000000003,
+      "width": 77.23920000000003,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "June 1 - July 15",
+      "x": 286.5695999999999,
+      "y": 477.60200000000003,
+      "width": 52.692799999999984,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Legal Weapons:",
+      "x": 207.44239999999996,
+      "y": 463.35400000000004,
+      "width": 63.19680000000005,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Hand-held ropes or snares,",
+      "x": 272.8024,
+      "y": 463.35400000000004,
+      "width": 97.6512000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "snatch hooks, harpoons, gigs, or arrows with",
+      "x": 207.41039999999995,
+      "y": 453.85800000000006,
+      "width": 161.16159999999988,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "restraining line attached. Lawfully restrained",
+      "x": 207.4824,
+      "y": 444.35,
+      "width": 161.23334642999984,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "alligators may be killed with any caliber",
+      "x": 207.252,
+      "y": 434.85,
+      "width": 161.44879200000008,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "handgun or bangstick.",
+      "x": 207.6024,
+      "y": 425.35,
+      "width": 81.15199999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "SMALL GAME",
+      "x": 207.3941,
+      "y": 401.6,
+      "width": 66.37910000000007,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(See page 33 for seasons and bag limits)",
+      "x": 207.1704,
+      "y": 392.1,
+      "width": 141.34720000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "BOBCAT & FOX", "x": 378.63, "y": 677.1, "width": 60.129900000000035, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Bobcats and foxes may be hunted with small",
+      "x": 378.4428,
+      "y": 667.6,
+      "width": 161.2208000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "game firearms or centerfire firearms of .17",
+      "x": 378.1068,
+      "y": 658.1,
+      "width": 161.93577599999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "caliber or larger. Manual calls only. Hunting",
+      "x": 378.3,
+      "y": 648.6,
+      "width": 161.50480000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "with dogs allowed. Night hunting allowed.",
+      "x": 378.31600000000003,
+      "y": 639.104,
+      "width": 154.4952,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "TRAPPING", "x": 378, "y": 615.35, "width": 52.186950000000046, "height": 10.2125, "font": "g_d0_f12" },
+    {
+      "str": "Complete trapping regulations are available",
+      "x": 378.6144,
+      "y": 601.1,
+      "width": 160.90430649999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "at", "x": 378.252, "y": 591.6, "width": 6.495999999999977, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 387.14,
+      "y": 591.6,
+      "width": 83.66479999999994,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": ". See pages 33 & 39",
+      "x": 470.852,
+      "y": 591.6,
+      "width": 68.81120000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "for seasons.",
+      "x": 378.46799999999996,
+      "y": 582.104,
+      "width": 41.98000000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "FALCONRY",
+      "x": 378.6796,
+      "y": 558.35,
+      "width": 53.37697500000001,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Valid falconry permit and hunting license",
+      "x": 377.694,
+      "y": 544.1,
+      "width": 161.82124000000042,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "required. For season dates and limits for water-",
+      "x": 378.4824,
+      "y": 534.6,
+      "width": 163.33035299999972,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "fowl see page 35.",
+      "x": 378.4668,
+      "y": 525.1,
+      "width": 60.07599999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 375.3868, "y": 510.85200000000003, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Squirrel (12 per day) Aug. 15 - Mar. 15",
+      "x": 385.9388,
+      "y": 510.85200000000003,
+      "width": 134.96640000000008,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 375.3868, "y": 498.468, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Grouse (3 per day) Oct. 1 - Mar. 15",
+      "x": 385.8188,
+      "y": 498.468,
+      "width": 121.70560000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 375.3868, "y": 486.084, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Rabbit (12 per day) Oct. 1 - Mar. 15",
+      "x": 385.6748,
+      "y": 486.084,
+      "width": 122.78400000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 375.3868, "y": 473.7, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Quail (12 per day) Oct. 1 - Mar. 15",
+      "x": 385.8188,
+      "y": 473.7,
+      "width": 119.98560000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "UNPROTECTED SPECIES",
+      "x": 378.6265,
+      "y": 449.1,
+      "width": 117.09975000000013,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Coyotes, armadillos, groundhogs, beavers, star-",
+      "x": 378.6144,
+      "y": 434.85,
+      "width": 163.18996070000017,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "lings, pigeons, English sparrows, and nutria",
+      "x": 378.4824,
+      "y": 425.35,
+      "width": 161.12640000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "are unprotected species. No closed season.",
+      "x": 378.252,
+      "y": 415.85,
+      "width": 162.98720042000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "No limit. Electronic calls may be used for",
+      "x": 378.5148,
+      "y": 406.35,
+      "width": 161.21230399999988,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunting coyotes.",
+      "x": 378.6024,
+      "y": 396.85,
+      "width": 59.41760000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "31",
+      "x": 553.2583999999999,
+      "y": 22.610000000000014,
+      "width": 9.479999999999977,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    {
+      "str": "Tower Stands",
+      "x": 86.5419,
+      "y": 112.2977,
+      "width": 42.831999999999994,
+      "height": 8,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "Tower Stands",
+      "x": 86.5419,
+      "y": 112.2977,
+      "width": 42.831999999999994,
+      "height": 8,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "Camoflage Clothing for Every Need!",
+      "x": 166.2762,
+      "y": 110.7457,
+      "width": 174.88800000000026,
+      "height": 12.367354834806026,
+      "font": "g_d0_f117",
+      "rotated": true
+    },
+    {
+      "str": "Camoflage Clothing for Every Need!",
+      "x": 166.2762,
+      "y": 110.7457,
+      "width": 174.88800000000026,
+      "height": 12.367354834806026,
+      "font": "g_d0_f117",
+      "rotated": true
+    },
+    { "str": "Boots & Waders", "x": 206.935, "y": 81.8321, "width": 62.26, "height": 10, "font": "g_d0_f117" },
+    {
+      "str": "Knives & Edge Products",
+      "x": 191.425,
+      "y": 69.8321,
+      "width": 93.28000000000002,
+      "height": 10,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "Hawk & Sightmark",
+      "x": 201.88500000000002,
+      "y": 45.8321,
+      "width": 72.36,
+      "height": 10,
+      "font": "g_d0_f117"
+    },
+    { "str": "Products", "x": 220.15500000000003, "y": 33.8321, "width": 35.81, "height": 10, "font": "g_d0_f117" },
+    {
+      "str": "Brantley’s Marine & Guns, Inc",
+      "x": 41.7934,
+      "y": 334.45,
+      "width": 492.09999999999997,
+      "height": 28,
+      "font": "g_d0_f118"
+    },
+    {
+      "str": "2703 East First Street, Vidalia, GA 30474",
+      "x": 66.8831,
+      "y": 305.65,
+      "width": 441.92100000000005,
+      "height": 19,
+      "font": "g_d0_f118"
+    },
+    { "str": "912-537-2132", "x": 84.5044, "y": 276.85, "width": 161.592, "height": 24, "font": "g_d0_f118" },
+    {
+      "str": "1-800-962-1465",
+      "x": 293.1364000000002,
+      "y": 276.85,
+      "width": 198.048,
+      "height": 24,
+      "font": "g_d0_f118"
+    },
+    {
+      "str": "Guns! Guns! Guns!",
+      "x": 67.7416,
+      "y": 226.45,
+      "width": 440.20200000000006,
+      "height": 42,
+      "font": "g_d0_f118"
+    },
+    {
+      "str": "Over 2,000 Guns on Display",
+      "x": 75.1371,
+      "y": 186.45,
+      "width": 425.412,
+      "height": 27,
+      "font": "g_d0_f118"
+    },
+    {
+      "str": "Largest Selection in the Southeast!",
+      "x": 54.5441,
+      "y": 152.45,
+      "width": 466.5980000000001,
+      "height": 22,
+      "font": "g_d0_f118"
+    },
+    {
+      "str": "Condo Blinds",
+      "x": 139.6777,
+      "y": 57.524,
+      "width": 41.128000000000014,
+      "height": 8,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "Condo Blinds",
+      "x": 139.6777,
+      "y": 57.524,
+      "width": 41.128000000000014,
+      "height": 8,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "Now in Stock!",
+      "x": 138.7416,
+      "y": 47.924,
+      "width": 43.00000000000003,
+      "height": 8,
+      "font": "g_d0_f117"
+    },
+    { "str": "Now in Stock!", "x": 138.7416, "y": 47.924, "width": 43.00000000000003, "height": 8, "font": "g_d0_f117" }
+  ]
+}

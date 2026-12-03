@@ -1,0 +1,17 @@
+/**
+ * Where to go after signing in. Only paths on this site are accepted ("/admin?x=1"); anything
+ * else (another site, "//host", "javascript:") falls back to the home page, so a crafted
+ * `?redirect=` link can't send someone elsewhere.
+ */
+export function safeRedirect(target: unknown, fallback = '/'): string {
+  if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//') || target.includes('\\')) {
+    return fallback;
+  }
+  try {
+    const url = new URL(target, 'https://same-origin.invalid');
+    if (url.origin !== 'https://same-origin.invalid') return fallback;
+    return `${url.pathname}${url.search}${url.hash}`;
+  } catch {
+    return fallback;
+  }
+}

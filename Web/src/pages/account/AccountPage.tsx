@@ -1,0 +1,131 @@
+import { Alert, Button, Container, Group, Loader, PasswordInput, Stack, Text, Title } from '@mantine/core';
+import { IconShieldLock } from '@tabler/icons-react';
+import { getRouteApi, Link } from '@tanstack/react-router';
+import { useState, type JSX } from 'react';
+import { authClient } from '../../auth/client';
+import { useMe, type MeUser } from '../../auth/session';
+import { PageShell } from '../../components/layout/PageShell';
+import { AuthenticatorSection } from './AuthenticatorSection';
+import { useLinkedAccounts } from './account-data';
+import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
+import { PasskeysSection } from './PasskeysSection';
+import { PasswordSection } from './PasswordSection';
+import { ProfileSection } from './ProfileSection';
+import { runAction } from './account-data';
+import { ErrorText, Section } from './shared';
+
+const route = getRouteApi('/signed-in/account');
+
+/** Account and security settings for any signed-in user. */
+export function AccountPage(): JSX.Element {
+  const me = useMe();
+  const accounts = useLinkedAccounts();
+  const { mfa } = route.useSearch();
+  const user = me.data?.user;
+  const config = me.data?.config;
+
+  if (!user || !config || accounts.isPending) {
+    return (
+      <PageShell>
+        <Loader />
+      </PageShell>
+    );
+  }
+  const hasPassword = accounts.data?.some((a) => a.providerId === 'credential') ?? false;
+  const needsMfa = user.staff && !user.mfaEnrolled;
+
+  return (
+    <PageShell>
+      <Container size="sm" px={0}>
+        <Stack gap="lg" pb="xl">
+          <Title order={1} size="h2">
+            Account and security
+          </Title>
+          {needsMfa && (
+            <Alert
+              color={mfa === 'required' ? 'orange' : 'blue'}
+              icon={<IconShieldLock size={18} />}
+              title="One more step"
+            >
+              The admin area needs a second way to prove it’s you. Add a passkey (quickest) or set up an authenticator
+              app below.
+            </Alert>
+          )}
+          {user.staff && user.mfaEnrolled && (
+            <Group>
+              <Button component={Link} to="/admin" leftSection={<IconShieldLock size={16} />}>
+                Go to the admin area
+              </Button>
+            </Group>
+          )}
+          <ProfileSection user={user} />
+          <PasskeysSection />
+          <AuthenticatorSection user={user} hasPassword={hasPassword} />
+          <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
+          <LinkedAccountsSection config={config} />
+          <SessionsSection />
+          <DeleteAccountSection user={user} hasPassword={hasPassword} />
+        </Stack>
+      </Container>
+    </PageShell>
+  );
+}
+
+function DeleteAccountSection({
+  user,
+  hasPassword,
+}: {
+  readonly user: MeUser;
+  readonly hasPassword: boolean;
+}): JSX.Element {
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const request = async (): Promise<void> => {
+    setBusy(true);
+    const message = await runAction(() =>
+      authClient.deleteUser({ ...(hasPassword && { password }), callbackURL: '/login?notice=signed-out' }),
+    );
+    setError(message);
+    setSent(message === null);
+    setBusy(false);
+  };
+
+  return (
+    <Section
+      title="Delete account"
+      danger
+      description="Removes your account and signs you out everywhere. This can’t be undone."
+    >
+      <ErrorText message={error} />
+      {sent ? (
+        <Text size="sm">We’ve emailed {user.email} a link to confirm. Your account is deleted when you open it.</Text>
+      ) : (
+        <Group align="flex-end" gap="sm">
+          {hasPassword && (
+            <PasswordInput
+              label="Your password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.currentTarget.value);
+              }}
+              style={{ flex: 1, minWidth: 200 }}
+            />
+          )}
+          <Button
+            color="red"
+            variant="outline"
+            loading={busy}
+            disabled={hasPassword && password === ''}
+            onClick={() => void request()}
+          >
+            Delete my account
+          </Button>
+        </Group>
+      )}
+    </Section>
+  );
+}

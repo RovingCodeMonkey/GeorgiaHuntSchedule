@@ -1,0 +1,129 @@
+{
+  "page": 83,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "81", "x": 553.259, "y": 22.6062, "width": 9.479999999999977, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 342.55699999999996,
+      "y": 724.136,
+      "width": 197.44319999999985,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "CALL 1-800-241-4113",
+      "x": 308,
+      "y": 338.38,
+      "width": 133.09115000000008,
+      "height": 14.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "REPORT FISH KILLS", "x": 308, "y": 313.38, "width": 129.5199999999999, "height": 16, "font": "g_d0_f7" },
+    {
+      "str": "Help protect our valuable fish resources. Report fish kills",
+      "x": 308,
+      "y": 294.38,
+      "width": 207.6174000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "as quickly as possible.",
+      "x": 308,
+      "y": 284.381,
+      "width": 80.63190000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "REPORT POACHERS", "x": 308, "y": 259.38, "width": 135.04160000000005, "height": 16, "font": "g_d0_f7" },
+    { "str": "•", "x": 308, "y": 240.38, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Poaching is the illegal fishing and hunting of wildlife.",
+      "x": 317,
+      "y": 240.38,
+      "width": 190.7919000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 308, "y": 230.381, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Poachers rob you of hunting opportunities.",
+      "x": 317,
+      "y": 230.381,
+      "width": 157.17240000000018,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 308, "y": 220.382, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Poachers steal everyone’s wildlife.",
+      "x": 317,
+      "y": 220.382,
+      "width": 125.69309999999993,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 308, "y": 210.383, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Poachers give ethical anglers and hunters a bad name.",
+      "x": 317,
+      "y": 210.383,
+      "width": 199.6200000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 308, "y": 200.38400000000001, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Rewards are paid if an arrest is made.",
+      "x": 317,
+      "y": 200.38400000000001,
+      "width": 137.41020000000032,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 308, "y": 190.38500000000002, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Anonymity is respected.",
+      "x": 317,
+      "y": 190.38500000000002,
+      "width": 90.03600000000012,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "RangerHotline@dnr.ga.gov",
+      "x": 308,
+      "y": 91.3802,
+      "width": 117.39524999999993,
+      "height": 10.5,
+      "font": "g_d0_f7"
+    },
+    { "str": "1-800-241-4113", "x": 308, "y": 77.8772, "width": 72.3282, "height": 10.5, "font": "g_d0_f2" },
+    {
+      "str": "WE ARE AVAILABLE 24–7–365",
+      "x": 308,
+      "y": 64.3742,
+      "width": 139.99230000000006,
+      "height": 10.5,
+      "font": "g_d0_f2"
+    }
+  ]
+}

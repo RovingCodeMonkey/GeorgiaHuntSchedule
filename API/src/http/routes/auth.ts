@@ -1,0 +1,60 @@
+import { Hono } from 'hono';
+import type { AuthPublicConfig } from '../../domain/auth.js';
+import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
+import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
+import type { AppEnv } from '../types.js';
+
+const DISABLED: AuthPublicConfig = { enabled: false, signupMode: 'invite', providers: [], minPasswordLength: 0 };
+
+/** The signed-in user as the Web app sees it. */
+export interface MeUser {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string;
+  readonly role: string | null;
+  readonly emailVerified: boolean;
+  readonly twoFactorEnabled: boolean;
+  /** A passkey or an authenticator app is set up (required for the admin area). */
+  readonly mfaEnrolled: boolean;
+  /** Holds admin-area access (the server still checks every request). */
+  readonly staff: boolean;
+  /** Staff only: the sign-in is too old for the admin area; sign in again. */
+  readonly staffSessionExpired: boolean;
+}
+
+export interface MeResponse {
+  readonly config: AuthPublicConfig;
+  readonly user: MeUser | null;
+}
+
+/**
+ * GET /api/auth-config — what the sign-in screens should offer (public, no secrets).
+ * Better Auth's own endpoints live under /api/auth/* (mounted in app.ts).
+ */
+export const authConfigRoutes = new Hono<AppEnv>().get('/', (c) => {
+  const auth = c.var.deps.auth;
+  return c.json(auth ? auth.publicConfig() : DISABLED);
+});
+
+/**
+ * GET /api/me — sign-in options plus the current user (null when signed out or sign-in is off),
+ * in one request so every page load costs a single call.
+ */
+export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
+  c.header('Cache-Control', 'no-store');
+  const auth = c.var.deps.auth;
+  if (!auth) return c.json<MeResponse>({ config: DISABLED, user: null });
+  const session = await auth.getSession(c.req.raw.headers);
+  if (!session) return c.json<MeResponse>({ config: auth.publicConfig(), user: null });
+  const { user } = session;
+  const staff = hasPermission(user.role, ADMIN_AREA);
+  return c.json<MeResponse>({
+    config: auth.publicConfig(),
+    user: {
+      ...user,
+      mfaEnrolled: await auth.mfaEnrolled(user),
+      staff,
+      staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
+    },
+  });
+});

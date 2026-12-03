@@ -1,0 +1,80 @@
+import type { HuntSearchBody } from '../api/client';
+import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
+import { defaultSort, formatSort, parseSort, type SortRule } from './sort';
+import { dateWindow, hasWindow, resolveWhen } from './when';
+
+export const DEFAULT_PAGE_SIZE: (typeof PAGE_SIZES)[number] = 25;
+
+/** Body for POST /api/hunts/search and /api/hunts/locations/search (and the export query), typed by the API. */
+export type ApiSearchBody = HuntSearchBody;
+
+export interface RequestContext {
+  /** The hunt year to search (the URL's, or the latest available). */
+  readonly season: number;
+  /** The search point: the user's location, or a shared link's `near`. */
+  readonly location: LatLon | null;
+  /** The user's local date (YYYY-MM-DD), for "open now", "this weekend"… */
+  readonly today: string;
+  /** Whether `season` is the latest hunt year (the default date mode depends on it). */
+  readonly isLatestSeason: boolean;
+}
+
+/** The effective sort: the URL's, else the default; distance is dropped when there is no search point. */
+export function effectiveSort(search: SearchState, hasLocation: boolean): SortRule[] {
+  const rules = search.sort?.length ? parseSort(search.sort) : defaultSort(hasLocation);
+  const usable = rules.filter((r) => hasLocation || r.key !== 'distance');
+  return usable.length > 0 ? usable : defaultSort(hasLocation);
+}
+
+export function pageSize(search: SearchState): number {
+  return search.page_size ?? DEFAULT_PAGE_SIZE;
+}
+
+/**
+ * URL state → API request. Pure, so the mapping is unit-tested.
+ * Empty lists are omitted (= all). Relative date choices ("open now"…) become dates here.
+ * The include-undated flag only matters with a date filter.
+ */
+export function toApiBody(search: SearchState, ctx: RequestContext, paged = true): ApiSearchBody {
+  const scope = scopeOf(search);
+  const body: ApiSearchBody = { scope, season: [String(ctx.season)] };
+  // Statewide hunts belong to no piece of land, so they have no distance: no search point there.
+  const location = scope === 'statewide' ? null : ctx.location;
+  for (const key of LIST_FILTERS) {
+    const values = search[key];
+    if (values?.length) body[key] = [...values];
+  }
+  if (search.public_land?.length) body.public_land = search.public_land.map(String);
+  if (search.county?.length) body.county = [...search.county];
+  const range = dateWindow(resolveWhen(search, ctx.isLatestSeason), ctx.today, search);
+  if (range.start) body.start_date = range.start;
+  if (range.end) body.end_date = range.end;
+  if (hasWindow(range) && search.include_undated) body.include_undated = true;
+
+  if (location) {
+    body.lat = location.lat;
+    body.lon = location.lon;
+    // "Any distance" sends no radius: nothing is dropped, and hunts not matched to a mapped
+    // public land sort after every measured one.
+    if (search.radius_miles !== undefined) body.radius_miles = search.radius_miles;
+  }
+  body.sort = formatSort(effectiveSort(search, location !== null));
+  if (paged) {
+    const size = pageSize(search);
+    body.limit = size;
+    body.offset = ((search.page ?? 1) - 1) * size;
+  }
+  return body;
+}
+
+/** The same search as query parameters (repeated keys), for the export download link. */
+export function toQueryParams(body: ApiSearchBody): Record<string, string | string[]> {
+  const out: Record<string, string | string[]> = {};
+  for (const [key, value] of Object.entries(body) as [string, unknown][]) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) out[key] = value.map(String);
+    else if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string')
+      out[key] = String(value);
+  }
+  return out;
+}

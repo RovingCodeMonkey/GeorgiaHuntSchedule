@@ -1,0 +1,842 @@
+{
+  "page": 16,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "\u001f\u001e\u001d\u001d\u001c\u001b\u001b\u001a\u0019\u0018\u0018\u0017\u0019\u0016\u001a\u0015\u001a",
+      "x": 112.4309,
+      "y": 30.4501,
+      "width": 180.13800000000003,
+      "height": 20,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "\u0015\u001c\u0014\u0013\u0012\u0011\u001d\u0010\u001c\u000f\u000e\u001e \u001d\u001e",
+      "x": 106.5909,
+      "y": 150.8502,
+      "width": 153.942,
+      "height": 20,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "\u001d\u0011 \u001c",
+      "x": 273.23290000000003,
+      "y": 150.8502,
+      "width": 29.62000000000002,
+      "height": 20,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "5-Day, Fully Guided, Fair",
+      "x": 408.3444,
+      "y": 166.6517,
+      "width": 99.38940666999996,
+      "height": 9.3331,
+      "font": "g_d0_f61"
+    },
+    {
+      "str": "Chase Hunts with Lodging",
+      "x": 403.6865,
+      "y": 156.605,
+      "width": 108.71198421000011,
+      "height": 9.3331,
+      "font": "g_d0_f61"
+    },
+    {
+      "str": "start at only $1,800.00!",
+      "x": 412.6352,
+      "y": 146.5583,
+      "width": 90.80919638000006,
+      "height": 9.3331,
+      "font": "g_d0_f61"
+    },
+    {
+      "str": "Thousands of private acres.",
+      "x": 408.0427,
+      "y": 130.712,
+      "width": 100.00026323999992,
+      "height": 8.7338,
+      "font": "g_d0_f62"
+    },
+    {
+      "str": "No trophy fees or",
+      "x": 426.9797,
+      "y": 121.4645,
+      "width": 62.12351939999993,
+      "height": 8.7338,
+      "font": "g_d0_f62"
+    },
+    {
+      "str": "hidden charges.",
+      "x": 428.9501,
+      "y": 112.217,
+      "width": 58.18544897999999,
+      "height": 8.7338,
+      "font": "g_d0_f62"
+    },
+    {
+      "str": "YES YOU CAN!",
+      "x": 425.729,
+      "y": 95.4916,
+      "width": 64.62352909999994,
+      "height": 9.5329,
+      "font": "g_d0_f61"
+    },
+    {
+      "str": "CALL TODAY: (305) 606-1611",
+      "x": 401.4629,
+      "y": 80.209,
+      "width": 113.15965000000003,
+      "height": 8.5,
+      "font": "g_d0_f61"
+    },
+    {
+      "str": "R & J OUTFITTERS",
+      "x": 388.6372,
+      "y": 338.8606,
+      "width": 140.7079999999999,
+      "height": 14.5,
+      "font": "g_d0_f63"
+    },
+    {
+      "str": "www.randjoutfitters.com",
+      "x": 388.4122,
+      "y": 43.4677,
+      "width": 141.1774500000001,
+      "height": 11.5,
+      "font": "g_d0_f64"
+    },
+    {
+      "str": "Affordable trophy whitetail",
+      "x": 403.5761,
+      "y": 324.8246,
+      "width": 110.84608127999978,
+      "height": 10.0208,
+      "font": "g_d0_f62"
+    },
+    {
+      "str": "hunts in N.W. Missouri",
+      "x": 411.1514,
+      "y": 314.3246,
+      "width": 95.70565455999996,
+      "height": 10.0208,
+      "font": "g_d0_f62"
+    },
+    {
+      "str": "176 B&C",
+      "x": 400.5602,
+      "y": 183.0431,
+      "width": 24.632209629999952,
+      "height": 5.9713,
+      "font": "g_d0_f61"
+    },
+    { "str": "14", "x": 13.3405, "y": 22.6062, "width": 9.319999999999999, "height": 8, "font": "g_d0_f20" },
+    { "str": "FIREARMS", "x": 36, "y": 696.1, "width": 42.96510000000001, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Deer & Bear",
+      "x": 36,
+      "y": 681.8530000000001,
+      "width": 47.10419999999999,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "•", "x": 36, "y": 672.35, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Modern Rifles and Handguns:",
+      "x": 43.2,
+      "y": 672.35,
+      "width": 117.54585688999997,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Centerfire",
+      "x": 162.30156768999996,
+      "y": 672.35,
+      "width": 35.71308761999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "only, .22-cal. or larger with expanding bullets.",
+      "x": 43.2,
+      "y": 662.85,
+      "width": 154.79664707,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "There is no restriction on magazine capacity",
+      "x": 43.2,
+      "y": 653.35,
+      "width": 154.80457902000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "for rifles.", "x": 43.2, "y": 643.85, "width": 32.22160000000001, "height": 8, "font": "g_d0_f24" },
+    { "str": "•", "x": 36, "y": 629.602, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    { "str": "Shotguns:", "x": 43.2, "y": 629.602, "width": 40.2952, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "20-gauge or larger loaded with",
+      "x": 85.96000000000001,
+      "y": 629.602,
+      "width": 112.05279999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "slugs or buckshot.",
+      "x": 43.20000000000001,
+      "y": 620.106,
+      "width": 64.63839999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36.00000000000001, "y": 605.858, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    { "str": "Muzzleloaders:", "x": 43.2, "y": 605.85, "width": 58.608670890000006, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": ".30-cal. or larger, or muzzle-",
+      "x": 103.2356064,
+      "y": 605.85,
+      "width": 94.76449869999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "loading shotguns 20 gauge or larger. Scopes",
+      "x": 43.2,
+      "y": 596.35,
+      "width": 154.79600000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "are legal.", "x": 43.2, "y": 586.854, "width": 32.449600000000004, "height": 8, "font": "g_d0_f24" },
+    { "str": "•", "x": 36, "y": 572.606, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    { "str": "Air Guns:", "x": 43.2, "y": 572.6, "width": 38.4206592, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Any air rifle of at least .30 caliber",
+      "x": 83.1995904,
+      "y": 572.6,
+      "width": 114.7875008,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or air bow utilizing unignited compressed",
+      "x": 43.2,
+      "y": 563.1,
+      "width": 154.78320000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "gas or air is legal during primitive weapons",
+      "x": 43.2,
+      "y": 553.604,
+      "width": 154.784,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and firearms seasons.",
+      "x": 43.2,
+      "y": 544.1080000000001,
+      "width": 77.95039999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Turkey", "x": 36, "y": 529.85, "width": 26.9595, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Shotguns with No. 2 or smaller shot, any",
+      "x": 36,
+      "y": 520.35,
+      "width": 161.99757599999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "muzzleloading firearm, any air rifle of at",
+      "x": 36,
+      "y": 510.85400000000004,
+      "width": 162.02064799999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "least .30 caliber or air bow utilizing unignited",
+      "x": 36,
+      "y": 501.35,
+      "width": 161.98880000000008,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "compressed gas or air. Hunters are not required",
+      "x": 36,
+      "y": 491.85,
+      "width": 161.98890882000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "to plug shotguns for turkey.", "x": 36, "y": 482.35, "width": 99.7056, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Small Game & Furbearer",
+      "x": 36,
+      "y": 468.1,
+      "width": 95.22540000000001,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "•", "x": 36, "y": 458.6, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Rifles and Handguns:",
+      "x": 43.2,
+      "y": 458.6,
+      "width": 94.08679200000002,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Any .22-cal. or",
+      "x": 140.75336,
+      "y": 458.6,
+      "width": 57.25399199999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "smaller rimfire, any muzzleloading firearm,",
+      "x": 43.2,
+      "y": 449.1,
+      "width": 154.8009336,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or any caliber air rifle or air gun. For fox &",
+      "x": 43.2,
+      "y": 439.6,
+      "width": 154.77679999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "bobcat, centerfire firearms of .17 caliber and",
+      "x": 43.2,
+      "y": 430.10400000000004,
+      "width": 154.81199999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "larger may be used (see WMA Restrictions on",
+      "x": 43.2,
+      "y": 420.6,
+      "width": 154.80121572000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "pg. 42). There is no restriction on magazine",
+      "x": 43.2,
+      "y": 411.1,
+      "width": 154.8056,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "capacity for rifles.",
+      "x": 43.2,
+      "y": 401.60400000000004,
+      "width": 63.83360000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 207, "y": 696.1080000000001, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    { "str": "Shotguns:", "x": 214.2, "y": 696.1, "width": 40.86022034000003, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Any having shot shell size 3.5",
+      "x": 257.7786356,
+      "y": 696.1,
+      "width": 111.20143612000027,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "inches or smaller in length with No. 2 or",
+      "x": 214.2,
+      "y": 686.6,
+      "width": 154.77834035999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "smaller shot.", "x": 214.2, "y": 677.1, "width": 45.82239999999997, "height": 8, "font": "g_d0_f24" },
+    { "str": "•", "x": 207, "y": 662.852, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Shotguns (Waterfowl):",
+      "x": 214.2,
+      "y": 662.85,
+      "width": 97.8969680000001,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Any 10-gauge",
+      "x": 315.59319999999997,
+      "y": 662.85,
+      "width": 53.40426399999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or smaller loaded with federally approved",
+      "x": 214.2,
+      "y": 653.35,
+      "width": 154.80401711999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "nontoxic shot of size “F” or smaller. Lead",
+      "x": 214.2,
+      "y": 643.85,
+      "width": 154.81456123999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "shot may not be in possession while hunting",
+      "x": 214.2,
+      "y": 634.35,
+      "width": 154.8009374399999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "waterfowl.", "x": 214.2, "y": 624.85, "width": 38.21439999999998, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "GEORGIA GAME CHECK",
+      "x": 207,
+      "y": 601.1,
+      "width": 113.99515000000002,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All alligator, bear, deer, and turkey harvests",
+      "x": 207,
+      "y": 586.85,
+      "width": 161.99282573000022,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must be reported through Georgia Game Check",
+      "x": 207,
+      "y": 577.35,
+      "width": 161.9922759600001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "within 24 hours. For reporting requirements",
+      "x": 207,
+      "y": 567.85,
+      "width": 162.01812439999975,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "on certain WMA, VPA, and State Park hunts",
+      "x": 207,
+      "y": 558.35,
+      "width": 161.95695373,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "see page 38.", "x": 207, "y": 548.85, "width": 40.9888, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "HOW TO REPORT YOUR ALLIGATOR,",
+      "x": 207,
+      "y": 529.85,
+      "width": 148.26419999999996,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "BEAR, DEER, OR TURKEY:",
+      "x": 207,
+      "y": 520.346,
+      "width": 102.8421000000001,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "Cell Phone Handy?", "x": 207, "y": 506.099, "width": 73.58940000000007, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "If you have a cell phone, enter the harvest",
+      "x": 207,
+      "y": 496.6,
+      "width": 161.95802400000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "date and county on the Harvest Record",
+      "x": 207,
+      "y": 487.10400000000004,
+      "width": 161.97615200000016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "through the Go Outdoors GA App, online at",
+      "x": 207,
+      "y": 477.6,
+      "width": 161.99731649999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 207,
+      "y": 468.1,
+      "width": 95.67924080000013,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": ", or by calling 1-800-",
+      "x": 302.54831,
+      "y": 468.1,
+      "width": 66.44036684999983,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "366-2661 before moving your harvest from the",
+      "x": 207,
+      "y": 458.6,
+      "width": 161.99840000000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "site of the kill.",
+      "x": 207,
+      "y": 449.10400000000004,
+      "width": 49.30159999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "You can report your harvest through the GA",
+      "x": 207,
+      "y": 434.85600000000005,
+      "width": 162.0071999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Outdoors App when your phone has no service.",
+      "x": 207,
+      "y": 425.35,
+      "width": 161.99867903999981,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Enter your harvest date and county on the",
+      "x": 207,
+      "y": 415.85,
+      "width": 162.00459647999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Harvest Record through the App. When you",
+      "x": 207,
+      "y": 406.35,
+      "width": 162.01280000000017,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "get to a location with service, access the App",
+      "x": 207,
+      "y": 396.85400000000004,
+      "width": 162.01999999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and sync to receive your confirmation number.",
+      "x": 207,
+      "y": 387.35,
+      "width": 162.00945551999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "No Phone? No Problem!", "x": 378, "y": 696.1, "width": 92.7836999999999, "height": 9, "font": "g_d0_f3" },
+    { "str": "Log It—", "x": 378, "y": 686.6, "width": 31.456800000000044, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Enter the harvest date and county on",
+      "x": 409.56,
+      "y": 686.6,
+      "width": 130.44480000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "your paper Harvest Record before moving the",
+      "x": 378,
+      "y": 677.1,
+      "width": 161.99325231999978,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "harvest from the site of the kill.",
+      "x": 378,
+      "y": 667.6,
+      "width": 112.26879999999989,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Report It—", "x": 378, "y": 653.35, "width": 44.03993802999992, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Within 24 hours of the kill, report",
+      "x": 421.9495595,
+      "y": 653.35,
+      "width": 118.0551552399999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "your harvest by going online to",
+      "x": 378,
+      "y": 643.85,
+      "width": 110.79394407999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "GoOutdoors",
+      "x": 490.39226408,
+      "y": 643.85,
+      "width": 49.631831800000015,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": "Georgia.com", "x": 378, "y": 634.35, "width": 51.238399999999935, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "or calling 1-800-366-2661.",
+      "x": 431.24,
+      "y": 634.35,
+      "width": 89.8095999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Record It—", "x": 378, "y": 620.1, "width": 46.52295549999995, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Copy the confirmation number",
+      "x": 424.9751835,
+      "y": 620.1,
+      "width": 115.01369365000008,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "received onto your paper Harvest Record.",
+      "x": 378,
+      "y": 610.6,
+      "width": 149.77279999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "TRAINING DOGS ON",
+      "x": 378,
+      "y": 586.85,
+      "width": 98.85807500000011,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "PRIVATE LAND",
+      "x": 378,
+      "y": 577.352375,
+      "width": 73.10645000000007,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Persons training dogs for hunting must have a",
+      "x": 378,
+      "y": 563.1,
+      "width": 161.99520000000024,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "valid Hunting License unless they are on their",
+      "x": 378,
+      "y": 553.604,
+      "width": 162.01280000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "own land or land of an immediate relative. There",
+      "x": 378,
+      "y": 544.1,
+      "width": 162.00022418,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "is no closed season for training dogs on private",
+      "x": 378,
+      "y": 534.6,
+      "width": 161.9776000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "lands. It is unlawful to possess firearms (except",
+      "x": 378,
+      "y": 525.104,
+      "width": 162.01999999999978,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "handguns with blank or shot cartridges), axes,",
+      "x": 378,
+      "y": 515.6080000000001,
+      "width": 161.97760000000028,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "climbers, or other equipment for taking game",
+      "x": 378,
+      "y": 506.1120000000001,
+      "width": 162.00959999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "while training hunting dogs, except that shot-",
+      "x": 378,
+      "y": 496.6160000000001,
+      "width": 162.0000000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "guns with No. 6 or smaller shot may be used",
+      "x": 378,
+      "y": 487.1,
+      "width": 161.96916285000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "while training pointing, flushing, and retrieving",
+      "x": 378,
+      "y": 477.6,
+      "width": 162.00574438999976,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "dogs using pen-raised quail and pigeons",
+      "x": 378,
+      "y": 468.1,
+      "width": 162.00664000000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "provided that the dog trainer maintains proof",
+      "x": 378,
+      "y": 458.6,
+      "width": 161.98639999999992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "of purchase of pen-raised quail. It is unlawful to",
+      "x": 378,
+      "y": 449.1,
+      "width": 161.9765526600003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "run deer with dogs, except during open seasons",
+      "x": 378,
+      "y": 439.6,
+      "width": 162.01207872,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "for hunting deer with dogs, or to take game by",
+      "x": 378,
+      "y": 430.1,
+      "width": 161.98320000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "any means while training hunting dogs, except",
+      "x": 378,
+      "y": 420.60400000000004,
+      "width": 162.0047999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "during open seasons for such game.",
+      "x": 378,
+      "y": 411.1,
+      "width": 121.00171038000016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "For specific",
+      "x": 500.2999015800002,
+      "y": 411.1,
+      "width": 39.69140436000001,
+      "height": 8,
+      "font": "g_d0_f65"
+    },
+    {
+      "str": "rules & regulations for dog training on WMAs",
+      "x": 378,
+      "y": 401.6,
+      "width": 162.01386336,
+      "height": 8,
+      "font": "g_d0_f65"
+    },
+    {
+      "str": "& Chattahoochee National Forest see page 67.",
+      "x": 378,
+      "y": 392.1,
+      "width": 162.00480000000016,
+      "height": 8,
+      "font": "g_d0_f65"
+    },
+    {
+      "str": "HUNTING INFORMATION",
+      "x": 36,
+      "y": 719.242,
+      "width": 160.90900000000002,
+      "height": 13.44,
+      "font": "g_d0_f12"
+    },
+    { "str": "2023-2024", "x": 36, "y": 734.136, "width": 59.2956, "height": 11.52, "font": "g_d0_f3" }
+  ]
+}

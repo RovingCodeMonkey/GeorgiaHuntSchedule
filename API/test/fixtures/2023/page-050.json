@@ -1,0 +1,1784 @@
+{
+  "page": 50,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "SPECIFIC WMA REGULATIONS",
+      "x": 27.999,
+      "y": 445.0944,
+      "width": 260.51279999999997,
+      "height": 18.24,
+      "font": "g_d0_f147",
+      "rotated": true
+    },
+    {
+      "str": "DODGE COUNTY PFA",
+      "x": 36.4361,
+      "y": 709.2604,
+      "width": 87.35040000000002,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "Q", "x": 36.209, "y": 700.2604, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f76" },
+    { "str": "C A", "x": 43.53450000000001, "y": 700.2604, "width": 14.3097, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "444 acres • 912.285.6094",
+      "x": 35.8414,
+      "y": 688.2604,
+      "width": 80.98790000000001,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "DEER", "x": 36.4994, "y": 676.2624, "width": 20.573, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Archery only:",
+      "x": 35.9905,
+      "y": 668.2604,
+      "width": 44.91975000000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "Nov. 2-12", "x": 84.133, "y": 668.2604, "width": 31.72275000000001, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "TURKEY", "x": 36.0437, "y": 656.2604, "width": 30.46890000000001, "height": 7, "font": "g_d0_f20" },
+    { "str": "Q2", "x": 36.0494, "y": 648.2604, "width": 10.368, "height": 7.5, "font": "g_d0_f76" },
+    { "str": "C", "x": 48.5, "y": 648.2604, "width": 4.94, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "Apr. 20-21, 27-28",
+      "x": 58.442499999999995,
+      "y": 648.2604,
+      "width": 58.59000000000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "ALLIGATOR", "x": 36.0009, "y": 636.2604, "width": 41.84670000000002, "height": 7, "font": "g_d0_f20" },
+    { "str": "s", "x": 37.25, "y": 628.2604, "width": 5.761, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Sept. 8-10. Night hunting only.",
+      "x": 46.761,
+      "y": 628.2604,
+      "width": 103.57125000000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 36.2214, "y": 616.2604, "width": 30.3793, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No May 16-31 coyote & hog season.",
+      "x": 36.3705,
+      "y": 608.2604,
+      "width": 120.12675000000007,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "AREA NOTES", "x": 36.0009, "y": 596.2604, "width": 47.8275, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No small game hunting. Hunting",
+      "x": 36.3705,
+      "y": 588.2604,
+      "width": 118.44433499999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "in designated area only. Area map",
+      "x": 36.4227,
+      "y": 580.2604,
+      "width": 118.425,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "posted at office and kiosk.",
+      "x": 36.4452,
+      "y": 572.2579,
+      "width": 90.984,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 36.4997, "y": 560.2604, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    { "str": "From Eastman", "x": 36.3781, "y": 552.2604, "width": 51.651, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "South on U.S. Hwy",
+      "x": 90.1081,
+      "y": 552.2604,
+      "width": 64.91774999999998,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "23/341 for 3 miles; left on County",
+      "x": 36.3353,
+      "y": 544.2604,
+      "width": 118.72266305999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Rd. 49; go 0.6 miles.",
+      "x": 36.3629,
+      "y": 536.2604,
+      "width": 70.03425000000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "DOERUN PITCHERPLANT",
+      "x": 36.436,
+      "y": 512.2604,
+      "width": 104.16240000000002,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "BOG WMA", "x": 36.436, "y": 504.2604, "width": 42.09920000000001, "height": 8, "font": "g_d0_f20" },
+    { "str": "Q", "x": 36.209, "y": 496.2604, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f76" },
+    { "str": "C", "x": 43.53450000000001, "y": 496.2604, "width": 4.94, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "600 acres • 229.430.4254",
+      "x": 36.3458,
+      "y": 484.2604,
+      "width": 81.30500000000004,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "DEER", "x": 36.4998, "y": 472.2624, "width": 20.573, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "State seasons; archery only.",
+      "x": 36.3486,
+      "y": 464.2604,
+      "width": 95.93700000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "TURKEY", "x": 36.0437, "y": 452.2604, "width": 30.46890000000001, "height": 7, "font": "g_d0_f20" },
+    { "str": "Q1", "x": 36.0494, "y": 444.2604, "width": 10.094999999999997, "height": 7.5, "font": "g_d0_f76" },
+    { "str": "C", "x": 48.2263, "y": 444.2604, "width": 4.94, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "Apr. 6-7, 13-14",
+      "x": 58.1687,
+      "y": 444.2604,
+      "width": 49.31999999999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "SMALL GAME", "x": 36.4655, "y": 432.2604, "width": 49.870799999999996, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Jan. 10-Feb. 29. No fox squirrel, fox,",
+      "x": 35.7653,
+      "y": 424.2604,
+      "width": 120.68663061000004,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "or bobcat hunting.",
+      "x": 36.2451,
+      "y": 416.2604,
+      "width": 63.066750000000006,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 36.2213, "y": 404.2604, "width": 30.3793, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No May 16-31 coyote & hog season.",
+      "x": 36.3705,
+      "y": 396.2604,
+      "width": 120.12675000000007,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "AREA NOTES", "x": 36.0009, "y": 384.2604, "width": 47.8275, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Doerun Pitcherplant Bog WMA",
+      "x": 36.3629,
+      "y": 376.2604,
+      "width": 118.74174749999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "contains rare species and sensitive",
+      "x": 36.2451,
+      "y": 368.2604,
+      "width": 118.51822535999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "habitats. To protect these resources,",
+      "x": 36.4683,
+      "y": 360.2604,
+      "width": 120.00753960000004,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "vehicular access is limited. No ATVs",
+      "x": 36.1814,
+      "y": 352.2604,
+      "width": 118.63135056000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "or horses allowed. No camping.",
+      "x": 36.2451,
+      "y": 344.2604,
+      "width": 108.69899999999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 36.4997, "y": 332.2604, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "From Doerun",
+      "x": 36.3781,
+      "y": 324.2604,
+      "width": 45.50991500000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Take HWY 133 south",
+      "x": 84.3026733,
+      "y": 324.2604,
+      "width": 70.53660709999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "two miles; turn left at Natural Area sign.",
+      "x": 36.4474,
+      "y": 316.2604,
+      "width": 120.02644816999998,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ECHECONNEE CREEK WMA",
+      "x": 164.6861,
+      "y": 709.2604,
+      "width": 115.24720000000006,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "a", "x": 164.498, "y": 701.2604, "width": 5.0115, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "Archery Only Area",
+      "x": 172.7595,
+      "y": 701.2604,
+      "width": 56.57534999999989,
+      "height": 6.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "750 acres • 706.595.4222",
+      "x": 163.9441,
+      "y": 689.2604,
+      "width": 80.95079999999999,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "DEER", "x": 164.7491, "y": 677.2624, "width": 20.572999999999986, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "State seasons.",
+      "x": 164.5986,
+      "y": 669.2604,
+      "width": 50.87400000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "TURKEY", "x": 164.2937, "y": 657.2604, "width": 30.468899999999998, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Apr. 6-May 15",
+      "x": 164.2405,
+      "y": 649.2604,
+      "width": 48.04725000000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 164.4713, "y": 637.2604, "width": 30.379299999999986, "height": 7, "font": "g_d0_f20" },
+    { "str": "May 16-31", "x": 164.5977, "y": 629.2604, "width": 36.15750000000004, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "AREA NOTES", "x": 164.2509, "y": 617.2604, "width": 47.82750000000001, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No firearms hunting allowed. Legal",
+      "x": 164.6205,
+      "y": 609.2604,
+      "width": 118.4415,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "hours for waterfowl end at noon. Ac-",
+      "x": 164.7184,
+      "y": 601.2604,
+      "width": 120.67097979999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "cess to Ocmulgee River tract is only",
+      "x": 164.4951,
+      "y": 593.2604,
+      "width": 118.81200799999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "by boat. No camping.",
+      "x": 164.6956,
+      "y": 585.2604,
+      "width": 73.85925,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 164.7497, "y": 573.2604, "width": 46.274900000000024, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "From Bonaire (to Ocmulgee River",
+      "x": 164.6281,
+      "y": 565.2604,
+      "width": 118.8435,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "tract)",
+      "x": 164.70309999999998,
+      "y": 557.2579,
+      "width": 18.780000000000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Take GA 96 east for 3.3 miles",
+      "x": 185.20059999999998,
+      "y": 557.2579,
+      "width": 97.87425000000013,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "to boat ramp on Ocmulgee River; go",
+      "x": 164.6974,
+      "y": 549.2604,
+      "width": 118.44383964000004,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "north by boat on river approximately",
+      "x": 164.7184,
+      "y": 541.2604,
+      "width": 118.59711066000013,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "10.5 miles. Tract is on west bank",
+      "x": 163.7674,
+      "y": 533.2604,
+      "width": 119.5820139200001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "of the river.",
+      "x": 164.4951,
+      "y": 525.2604,
+      "width": 40.100457600000006,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "From Warner Robins",
+      "x": 207.43843260000003,
+      "y": 525.2604,
+      "width": 75.61820069999996,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(to Echeconnee Creek tract)",
+      "x": 164.5084,
+      "y": 517.2604,
+      "width": 98.98800000000004,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "From", "x": 265.4359, "y": 517.2604, "width": 17.64974999999999, "height": 7.5, "font": "g_d0_f30" },
+    {
+      "str": "intersection of HWY 247C and HWY",
+      "x": 164.6727,
+      "y": 509.2604,
+      "width": 119.1389809399999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "247, take HWY 247 north 3.9 miles;",
+      "x": 164.5853,
+      "y": 501.2604,
+      "width": 118.91550000000005,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "turn right on Feagin Rd.; turn right",
+      "x": 164.6978,
+      "y": 493.2579,
+      "width": 118.54875000000007,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "on Santa Clara Dr.; tract is 0.2 miles",
+      "x": 164.4951,
+      "y": 485.2604,
+      "width": 118.57806600000009,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "on the right and left side of road.",
+      "x": 164.4951,
+      "y": 477.2604,
+      "width": 111.63224999999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ELBERT COUNTY WMA",
+      "x": 164.686,
+      "y": 453.2604,
+      "width": 95.24720000000006,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "F", "x": 164.5435, "y": 445.2604, "width": 5.707, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "2,500 acres • 770.535.5700",
+      "x": 164.5131,
+      "y": 433.2604,
+      "width": 86.97919999999996,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "DEER", "x": 164.7511, "y": 421.2624, "width": 20.572999999999986, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "State seasons.",
+      "x": 164.5986,
+      "y": 413.2604,
+      "width": 50.38725000000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "TURKEY", "x": 164.2937, "y": 401.2604, "width": 30.468899999999998, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Apr. 6-May 15",
+      "x": 165.5025,
+      "y": 393.2604,
+      "width": 48.04724999999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 164.4713, "y": 381.2604, "width": 30.379299999999986, "height": 7, "font": "g_d0_f20" },
+    { "str": "May 16-31", "x": 164.5977, "y": 373.2604, "width": 36.15750000000004, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "AREA NOTES", "x": 164.2509, "y": 361.2604, "width": 47.82750000000001, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Beverly Tract is Archery Only for",
+      "x": 164.6129,
+      "y": 353.2604,
+      "width": 118.91822239000008,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "deer. No camping. Sign-In required",
+      "x": 164.4951,
+      "y": 345.2604,
+      "width": 118.63099168000008,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "only on Vaughter Tract.",
+      "x": 164.4951,
+      "y": 337.2604,
+      "width": 79.0335000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 164.7497, "y": 325.2604, "width": 46.274900000000024, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "From Elberton",
+      "x": 164.6281,
+      "y": 317.2604,
+      "width": 50.69099999999993,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "This WMA consists",
+      "x": 217.4056,
+      "y": 317.2604,
+      "width": 65.6685000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "of 5 separate tracts in Elbert Co.",
+      "x": 164.4951,
+      "y": 309.2604,
+      "width": 120.30732221999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Beverly Tract: Take GA HWY 72 east",
+      "x": 164.6129,
+      "y": 301.2604,
+      "width": 118.65300295999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "5 miles; turn north on Pearl Mill Rd.;",
+      "x": 164.6138,
+      "y": 293.2604,
+      "width": 118.86539376000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "go 1.5 miles to area. Elbert Tract:",
+      "x": 164.4951,
+      "y": 285.2604,
+      "width": 119.01870289000009,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Take GA HWY 72 east 10 miles to",
+      "x": 163.7921,
+      "y": 277.2604,
+      "width": 119.29950000000017,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Bobby Brown State Park Rd.; turn",
+      "x": 164.6096,
+      "y": 269.2579,
+      "width": 118.488,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "south, area is east of road. Heard-",
+      "x": 164.6396,
+      "y": 261.2554,
+      "width": 120.765,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "mont Tract: Take GA HWY 72 east",
+      "x": 164.71460000000002,
+      "y": 253.2529,
+      "width": 118.5487500000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "5 miles; turn north on Pearl Mill Rd.;",
+      "x": 164.6138,
+      "y": 245.2604,
+      "width": 118.86539376000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "bear right on Heardmont Rd.; turn",
+      "x": 164.6955,
+      "y": 237.2604,
+      "width": 118.41300000000007,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "right on Johnsontown Rd.; follow to",
+      "x": 164.7402,
+      "y": 229.2604,
+      "width": 118.39602025999991,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "area. Pickens Tract: From Elberton,",
+      "x": 164.4951,
+      "y": 221.2604,
+      "width": 120.25649999999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "take HWY 77 north 1.2 miles. Turn",
+      "x": 164.6976,
+      "y": 213.2579,
+      "width": 118.4145000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "right and take Ruckersville Rd 11.4",
+      "x": 164.74259999999998,
+      "y": 205.2554,
+      "width": 118.55625,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "miles. Turn right onto Turner Hill Rd.",
+      "x": 164.7183,
+      "y": 197.2604,
+      "width": 120.03307196999987,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Take Turner Hill Rd. 1.5 miles. Turn",
+      "x": 163.7921,
+      "y": 189.2604,
+      "width": 119.3167500000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "right onto Cougar Pointe Dr. and",
+      "x": 164.7402,
+      "y": 181.2604,
+      "width": 118.35300224,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "follow to entrance sign. Vaughter",
+      "x": 164.6746,
+      "y": 173.2604,
+      "width": 118.84613469999982,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Tract: Take GA HWY 77 north 3 miles",
+      "x": 163.7921,
+      "y": 165.2604,
+      "width": 119.25218875,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "and turn right onto HWY 368; go 3",
+      "x": 164.4951,
+      "y": 157.2604,
+      "width": 118.68150000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "miles to Harmony Rd.; turn left and",
+      "x": 164.7201,
+      "y": 149.2579,
+      "width": 118.383,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "continue to entrance sign on right.",
+      "x": 164.4951,
+      "y": 141.2554,
+      "width": 117.3615000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "ELMODEL WMA", "x": 164.686, "y": 117.2604, "width": 65.06720000000004, "height": 8, "font": "g_d0_f20" },
+    { "str": "B", "x": 164.5435, "y": 109.2604, "width": 5.6875, "height": 6.5, "font": "g_d0_f77" },
+    { "str": "R", "x": 172.03799999999998, "y": 109.2604, "width": 5.707, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "1,600 acres • 229.430.4254",
+      "x": 163.7408,
+      "y": 97.2604,
+      "width": 86.6908,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    {
+      "str": "DEER",
+      "x": 164.74880000000002,
+      "y": 85.2624,
+      "width": 20.572999999999986,
+      "height": 7,
+      "font": "g_d0_f20"
+    },
+    { "str": "»", "x": 168.8788, "y": 77.2614, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    {
+      "str": "State seasons, first 2 weeks of ar-",
+      "x": 173.61780000000002,
+      "y": 77.2614,
+      "width": 111.56599999999993,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "chery is buck only.",
+      "x": 173.5128,
+      "y": 69.26039999999999,
+      "width": 59.4097,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "»", "x": 168.8788, "y": 61.25939999999999, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    {
+      "str": "Jan. 16-31, archery only",
+      "x": 173.02980000000002,
+      "y": 61.25939999999999,
+      "width": 76.29860000000004,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "TURKEY", "x": 292.6337, "y": 709.9744, "width": 30.46889999999991, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Apr. 6-May 15",
+      "x": 292.5805,
+      "y": 701.9744,
+      "width": 48.04724999999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DOVE", "x": 293.0897, "y": 689.9744, "width": 20.493199999999973, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "State season.",
+      "x": 292.9387,
+      "y": 681.9744,
+      "width": 46.948499999999974,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "QUAIL", "x": 292.8456, "y": 669.9744, "width": 22.640100000000015, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Daily bag limit: 3/person. Quail hunt-",
+      "x": 292.9529,
+      "y": 661.9744,
+      "width": 120.78667479999983,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ing on designated dates only. Hunt-",
+      "x": 293.0128,
+      "y": 653.9744,
+      "width": 120.73499999999994,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ing party must report harvest at kiosk",
+      "x": 293.0128,
+      "y": 645.9744,
+      "width": 118.68726,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "or online; one survey per party.",
+      "x": 292.8351,
+      "y": 637.9744,
+      "width": 104.99924999999998,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "s", "x": 293.7682, "y": 629.9744, "width": 5.701085600000001, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Tues. & Sat. from Nov. 14-Jan. 27,",
+      "x": 303.049824,
+      "y": 629.9744,
+      "width": 110.02001699999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "and Feb. 3, 10, 17",
+      "x": 292.8351,
+      "y": 621.9744,
+      "width": 59.98950000000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 292.8113, "y": 609.9744, "width": 30.379299999999965, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "May 16-31. Feral hogs may be hunt-",
+      "x": 292.9377,
+      "y": 601.9744,
+      "width": 120.80999999999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ed with dogs. Dogs must be marked",
+      "x": 292.8351,
+      "y": 593.9744,
+      "width": 118.62810686000023,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "with hunter’s name and a valid phone",
+      "x": 292.8645,
+      "y": 585.9744,
+      "width": 118.47016115999959,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "number; no night hunting; hogs must",
+      "x": 293.0583,
+      "y": 577.9744,
+      "width": 118.54725036000013,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "be killed immediately upon capture.",
+      "x": 293.0356,
+      "y": 569.9744,
+      "width": 120.06749999999981,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "AREA NOTES", "x": 292.5909, "y": 557.9744, "width": 47.827499999999915, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No fox or bobcat hunting. No camp-",
+      "x": 292.9605,
+      "y": 549.9744,
+      "width": 120.77916929999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ing. Bird dog training in designated",
+      "x": 293.0128,
+      "y": 541.9744,
+      "width": 118.43025,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "area only.",
+      "x": 292.8328,
+      "y": 533.9718999999999,
+      "width": 33.0494999999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 293.0897, "y": 521.9744, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "From Newton",
+      "x": 292.9681,
+      "y": 513.9744,
+      "width": 46.86592176000008,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Take HWY 37 north 8",
+      "x": 341.4603592,
+      "y": 513.9744,
+      "width": 70.01218854000011,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "miles; turn left on Jericho Rd.; area",
+      "x": 293.0583,
+      "y": 505.9744,
+      "width": 118.33650000000014,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "is on right.",
+      "x": 293.01329999999996,
+      "y": 497.9719,
+      "width": 35.930249999999994,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "EVANS COUNTY PFA",
+      "x": 293.026,
+      "y": 473.9744,
+      "width": 84.74799999999998,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "A", "x": 293.1961, "y": 465.9744, "width": 4.9725, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "400 acres • 912.285.6094",
+      "x": 292.4313,
+      "y": 453.9744,
+      "width": 81.0544000000001,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "ALLIGATOR", "x": 292.5923, "y": 441.9764, "width": 41.84669999999997, "height": 7, "font": "g_d0_f20" },
+    { "str": "s", "x": 293.84, "y": 433.9744, "width": 5.761, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Sept. 1-3. Night hunting only.",
+      "x": 303.351,
+      "y": 433.9744,
+      "width": 99.82500000000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 292.8113, "y": 421.9744, "width": 30.379299999999965, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No May 16-31 coyote & hog season.",
+      "x": 292.9605,
+      "y": 413.9744,
+      "width": 120.12674999999986,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "AREA NOTES", "x": 292.5909, "y": 401.9744, "width": 47.827499999999915, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "All hunters must sign-in at PFA of-",
+      "x": 292.5805,
+      "y": 393.9744,
+      "width": 121.16593949999974,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "fice prior to hunting. No small game",
+      "x": 292.7867,
+      "y": 385.9744,
+      "width": 118.58169771999975,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "hunting.", "x": 293.0583, "y": 377.9744, "width": 27.70274999999996, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "DIRECTIONS", "x": 293.0897, "y": 365.9744, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    { "str": "From Claxton", "x": 292.9681, "y": 357.9744, "width": 48.384, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "Take U.S. HWY 280",
+      "x": 343.68309999999997,
+      "y": 357.9744,
+      "width": 67.71974999999989,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "east for 8.5 miles; turn right on Old",
+      "x": 292.8331,
+      "y": 349.9719,
+      "width": 118.60800000000005,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Sunbury Rd.; go 1 mile and turn left",
+      "x": 292.9387,
+      "y": 341.9744,
+      "width": 118.63618984000017,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "on Area Line Rd.; go 0.3 miles, PFA",
+      "x": 292.8351,
+      "y": 333.9744,
+      "width": 118.86300000000017,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "on right.", "x": 292.8351, "y": 325.9719, "width": 28.32000000000005, "height": 7.5, "font": "g_d0_f30" },
+    {
+      "str": "FISHING CREEK WMA",
+      "x": 293.026,
+      "y": 301.9744,
+      "width": 90.18879999999996,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "F", "x": 292.8835, "y": 293.9744, "width": 5.707, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "2,900 acres • 706.595.4222",
+      "x": 292.8531,
+      "y": 281.9744,
+      "width": 87.18570000000018,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "DEER", "x": 293.0911, "y": 269.9764, "width": 20.57300000000004, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "State seasons.",
+      "x": 292.9387,
+      "y": 261.9744,
+      "width": 50.873999999999924,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "TURKEY", "x": 292.6337, "y": 249.9744, "width": 30.46889999999991, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Apr. 6-May 15",
+      "x": 292.5805,
+      "y": 241.9744,
+      "width": 48.04724999999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DOVE", "x": 293.0897, "y": 229.9744, "width": 20.493199999999973, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Sept. 2-Oct. 8, Nov. 18-26, Dec. 19-",
+      "x": 292.9387,
+      "y": 221.9744,
+      "width": 120.80849999999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "Jan. 31", "x": 292.3537, "y": 213.9719, "width": 24.041250000000066, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "WATERFOWL", "x": 292.9919, "y": 201.9744, "width": 47.31160000000004, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Wed. & Sat. during state season on",
+      "x": 292.9016,
+      "y": 193.9744,
+      "width": 118.53000000000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "waterfowl impoundments. Legal",
+      "x": 292.8645,
+      "y": 185.9744,
+      "width": 118.50690750000015,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "hours end at noon.",
+      "x": 293.0583,
+      "y": 177.9744,
+      "width": 63.929999999999964,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 292.8113, "y": 165.9744, "width": 30.379299999999965, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "May 16-31. Feral hogs may be hunt-",
+      "x": 292.9377,
+      "y": 157.9744,
+      "width": 120.80999999999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ed with dogs. Dogs must be marked",
+      "x": 292.8351,
+      "y": 149.9744,
+      "width": 118.62810686000023,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "with hunter’s name and a valid phone",
+      "x": 292.8645,
+      "y": 141.9744,
+      "width": 118.47016115999959,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "number; no night hunting; hogs must",
+      "x": 293.0583,
+      "y": 133.9744,
+      "width": 118.54725036000013,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "be killed immediately upon capture.",
+      "x": 293.0356,
+      "y": 125.9744,
+      "width": 120.06749999999981,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 293.0897, "y": 113.9744, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "From Washington",
+      "x": 292.9681,
+      "y": 105.9744,
+      "width": 66.11537342000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Take HWY 44",
+      "x": 362.0387906,
+      "y": 105.9744,
+      "width": 49.58691627999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "East 12.8 miles to O’Hara-Standard",
+      "x": 292.9529,
+      "y": 97.9744,
+      "width": 118.51453846000004,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Rd.; turn right; at end turn left on",
+      "x": 292.9529,
+      "y": 89.9744,
+      "width": 118.49841711999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Jones Chapel and continue to area.",
+      "x": 292.3553,
+      "y": 81.9744,
+      "width": 120.73499999999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "To Waterfowl Area from Lincolnton",
+      "x": 292.3383,
+      "y": 73.9744,
+      "width": 119.07691795999989,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Take HWY 79 eight miles to Mid-",
+      "x": 292.1321,
+      "y": 65.9744,
+      "width": 121.6838250000001,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "way Church Rd. and turn left. Go",
+      "x": 292.8645,
+      "y": 57.9744,
+      "width": 118.57003013999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "1.5 miles to sign on right.",
+      "x": 292.1074,
+      "y": 49.9744,
+      "width": 85.70175000000005,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "FLAT CREEK PFA",
+      "x": 421.186,
+      "y": 708.2604,
+      "width": 71.23759999999992,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "Q", "x": 420.959, "y": 700.2604, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f76" },
+    {
+      "str": "C B A",
+      "x": 428.28450000000004,
+      "y": 700.2604,
+      "width": 22.099999999999998,
+      "height": 6.5,
+      "font": "g_d0_f77"
+    },
+    {
+      "str": "850 acres • 706.595.4222",
+      "x": 421.1167,
+      "y": 688.2604,
+      "width": 79.6383000000001,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    {
+      "str": "DEER",
+      "x": 421.24969999999996,
+      "y": 676.2624,
+      "width": 20.57300000000004,
+      "height": 7,
+      "font": "g_d0_f20"
+    },
+    {
+      "str": "State seasons; archery only.",
+      "x": 421.0987,
+      "y": 668.2604,
+      "width": 95.93699999999984,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "TURKEY", "x": 420.7937, "y": 656.2604, "width": 30.46889999999991, "height": 7, "font": "g_d0_f20" },
+    { "str": "C", "x": 421.4786, "y": 648.2604, "width": 4.94, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "Apr. 6-14",
+      "x": 428.5036,
+      "y": 648.2604,
+      "width": 30.796499999999988,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Apr. 15-May 15",
+      "x": 420.7411,
+      "y": 640.2579,
+      "width": 51.89999999999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "BIRD & RABBIT DOG TRAINING",
+      "x": 421.2497,
+      "y": 628.2604,
+      "width": 112.67059999999985,
+      "height": 7,
+      "font": "g_d0_f20"
+    },
+    {
+      "str": "Aug. 15-Mar. 15 except during deer",
+      "x": 420.7405,
+      "y": 620.2604,
+      "width": 119.30249999999978,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "hunts.", "x": 421.2205, "y": 612.2579, "width": 21.03149999999996, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "ALLIGATOR", "x": 420.7509, "y": 600.2604, "width": 41.84669999999997, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Sept. 8-10. Night hunting only.",
+      "x": 421.0987,
+      "y": 592.2604,
+      "width": 102.44699999999986,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DOVE", "x": 421.2497, "y": 580.2604, "width": 20.493199999999973, "height": 7, "font": "g_d0_f20" },
+    { "str": "C", "x": 421.4786, "y": 572.2604, "width": 4.94, "height": 6.5, "font": "g_d0_f77" },
+    { "str": "Sept. 2, 9, 16, 23", "x": 428.5036, "y": 572.2604, "width": 57.60075, "height": 7.5, "font": "g_d0_f30" },
+    {
+      "str": "Sept. 30, Oct. 7, Nov. 18-26, Dec. 19-",
+      "x": 421.0987,
+      "y": 564.2604,
+      "width": 120.76162140000038,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "Jan. 31", "x": 420.5154, "y": 556.2604, "width": 24.491249999999994, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "WATERFOWL", "x": 421.1519, "y": 544.2604, "width": 47.31160000000004, "height": 7, "font": "g_d0_f20" },
+    { "str": "Q3", "x": 420.7994, "y": 536.2604, "width": 10.342499999999987, "height": 7.5, "font": "g_d0_f76" },
+    { "str": "s", "x": 432.3923, "y": 536.2604, "width": 5.761, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Nov. 18, 25.",
+      "x": 439.4058,
+      "y": 536.2604,
+      "width": 40.18424999999999,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Wed. & Sat during 2nd season.",
+      "x": 421.0608,
+      "y": 528.2579,
+      "width": 105.82424999999986,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Legal hours end at noon.",
+      "x": 421.1133,
+      "y": 520.2553999999999,
+      "width": 85.39424999999986,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 420.9713, "y": 508.2604, "width": 30.379299999999965, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No May 16-31 coyote & hog season.",
+      "x": 421.1205,
+      "y": 500.2604,
+      "width": 120.12675000000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "AREA NOTES", "x": 420.7509, "y": 488.2604, "width": 47.827499999999915, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "No camping.",
+      "x": 421.1205,
+      "y": 480.2604,
+      "width": 43.81724999999997,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "DIRECTIONS", "x": 421.2497, "y": 468.2604, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    { "str": "From Perry", "x": 421.1281, "y": 460.2604, "width": 37.8368639999999, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "Take U.S. HWY 41 south",
+      "x": 460.495045,
+      "y": 460.2604,
+      "width": 79.13071350000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "across Flat Creek. Park is on left.",
+      "x": 420.9951,
+      "y": 452.2604,
+      "width": 113.44349999999991,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "FLAT TUB WMA", "x": 421.186, "y": 428.2604, "width": 64.05439999999994, "height": 8, "font": "g_d0_f20" },
+    {
+      "str": "7,141 acres • 229.426.5267",
+      "x": 420.4441,
+      "y": 408.2604,
+      "width": 84.21490000000003,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    { "str": "DEER", "x": 421.2491, "y": 396.2624, "width": 20.57300000000004, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "ARCHERY & PRIMITIVE",
+      "x": 420.8571,
+      "y": 388.26140000000004,
+      "width": 78.27330000000009,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "»", "x": 425.3791, "y": 380.26040000000006, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    {
+      "str": "State seasons",
+      "x": 430.9231,
+      "y": 380.26040000000006,
+      "width": 45.602200000000046,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "»", "x": 425.3791, "y": 372.2594000000001, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    {
+      "str": "Archery Only Area (South of Hwy",
+      "x": 429.8591,
+      "y": 372.2594000000001,
+      "width": 109.9188999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "107):",
+      "x": 429.6701,
+      "y": 364.2584000000001,
+      "width": 15.633799999999965,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 9-Jan. 14",
+      "x": 447.2121,
+      "y": 364.2584000000001,
+      "width": 48.55409999999995,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "FIREARMS",
+      "x": 421.1721,
+      "y": 356.25740000000013,
+      "width": 36.96210000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "»", "x": 425.3791, "y": 348.25640000000016, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    { "str": "Buck Only:", "x": 430.1661, "y": 348.2604, "width": 34.24399646999993, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Oct. 21-Nov. 18, Dec. 26-",
+      "x": 465.72243794999997,
+      "y": 348.2604,
+      "width": 75.93628742999992,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "Jan. 14", "x": 429.5268, "y": 340.2604, "width": 22.503599999999942, "height": 7, "font": "g_d0_f30" },
+    { "str": "»", "x": 425.37579999999997, "y": 332.2594, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    { "str": "Nov. 19-30", "x": 430.1568, "y": 332.2594, "width": 34.997200000000056, "height": 7, "font": "g_d0_f30" },
+    {
+      "str": "TURKEY",
+      "x": 420.7908,
+      "y": 320.26140000000004,
+      "width": 30.46889999999991,
+      "height": 7,
+      "font": "g_d0_f20"
+    },
+    {
+      "str": "Apr. 6-May 15",
+      "x": 420.7405,
+      "y": 312.2604,
+      "width": 48.04724999999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "COYOTE", "x": 420.9713, "y": 300.2604, "width": 30.379299999999965, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "May 16-31. Feral hogs may be hunt-",
+      "x": 421.0977,
+      "y": 292.2604,
+      "width": 120.81000000000009,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "ed with dogs. Dogs must be marked",
+      "x": 420.9951,
+      "y": 284.2604,
+      "width": 118.62810685999995,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "with hunter’s name and a valid phone",
+      "x": 421.0245,
+      "y": 276.2604,
+      "width": 118.47016115999985,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "number; no night hunting; hogs must",
+      "x": 421.2184,
+      "y": 268.2604,
+      "width": 118.54798389000014,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "be killed immediately upon capture.",
+      "x": 421.1956,
+      "y": 260.2604,
+      "width": 120.0674999999998,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "AREA NOTES", "x": 420.7509, "y": 248.2604, "width": 47.827499999999915, "height": 7, "font": "g_d0_f20" },
+    { "str": "No ATVs.", "x": 421.1205, "y": 240.2604, "width": 31.51050000000002, "height": 7.5, "font": "g_d0_f30" },
+    { "str": "DIRECTIONS", "x": 421.2497, "y": 228.2604, "width": 46.274899999999995, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "From Douglas",
+      "x": 421.1281,
+      "y": 220.2604,
+      "width": 48.760298879999965,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Take HWY 441 north",
+      "x": 471.4999101,
+      "y": 220.2604,
+      "width": 68.12446161999989,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "20 miles; turn right onto HWY 107;",
+      "x": 421.0854,
+      "y": 212.2604,
+      "width": 118.88325000000012,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "go 8 miles to WMA sign on left.",
+      "x": 420.9954,
+      "y": 204.2579,
+      "width": 106.49099999999993,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "FLINT RIVER WMA",
+      "x": 421.186,
+      "y": 180.2604,
+      "width": 75.62719999999986,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "Q", "x": 420.959, "y": 170.6605, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f76" },
+    { "str": "HC Q b", "x": 428.2842, "y": 170.6605, "width": 28.982900000000004, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "2,300 acres • 229.430.4254",
+      "x": 421.0141,
+      "y": 158.66250000000002,
+      "width": 87.01070000000004,
+      "height": 7,
+      "font": "g_d0_f148"
+    },
+    {
+      "str": "DEER",
+      "x": 421.2521,
+      "y": 146.66450000000003,
+      "width": 20.57300000000004,
+      "height": 7,
+      "font": "g_d0_f20"
+    },
+    {
+      "str": "Only bucks with at least 4 points",
+      "x": 420.9799,
+      "y": 138.6605,
+      "width": 118.58938768000019,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "(1-inch or longer) on either antler or",
+      "x": 421.0236,
+      "y": 130.6605,
+      "width": 119.0047500000002,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "a minimum 15-inch outside antler",
+      "x": 420.9951,
+      "y": 122.6605,
+      "width": 119.03754705000003,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "spread are legal.",
+      "x": 421.1433,
+      "y": 114.6605,
+      "width": 57.11249999999992,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "ARCHERY", "x": 420.8574, "y": 106.6605, "width": 34.33429999999997, "height": 7, "font": "g_d0_f14" },
+    { "str": "»", "x": 425.3794, "y": 98.6595, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    {
+      "str": "Sept. 9-18, Nov. 19-28",
+      "x": 430.11839999999995,
+      "y": 98.6595,
+      "width": 71.68630000000014,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "FIREARMS",
+      "x": 421.1654,
+      "y": 90.65849999999999,
+      "width": 36.95860000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "»", "x": 425.2357, "y": 81.6605, "width": 3.352, "height": 8, "font": "g_d0_f149" },
+    { "str": "HC", "x": 429.7077, "y": 81.6605, "width": 12.496000000000002, "height": 8, "font": "g_d0_f77" },
+    { "str": "Oct. 7-15", "x": 444.1635, "y": 81.6605, "width": 28.975800000000028, "height": 7, "font": "g_d0_f30" },
+    { "str": "»", "x": 425.3755, "y": 73.6595, "width": 2.933, "height": 7, "font": "g_d0_f149" },
+    { "str": "Q25", "x": 429.9325, "y": 73.6595, "width": 13.558299999999994, "height": 7, "font": "g_d0_f76" },
+    { "str": "s", "x": 446.60650000000004, "y": 73.6595, "width": 5.761, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Nov. 2-4 |",
+      "x": 455.86750000000006,
+      "y": 73.6595,
+      "width": 30.512999999999977,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "b", "x": 487.5495, "y": 73.6595, "width": 5.845, "height": 7, "font": "g_d0_f77" },
+    { "str": "Nov. 16-18", "x": 496.8945, "y": 73.6595, "width": 34.03540000000001, "height": 7, "font": "g_d0_f30" },
+    { "str": "TURKEY", "x": 420.7975, "y": 61.6615, "width": 30.46889999999991, "height": 7, "font": "g_d0_f20" },
+    {
+      "str": "Apr. 6-May 15",
+      "x": 420.7405,
+      "y": 53.6605,
+      "width": 48.04724999999996,
+      "height": 7.5,
+      "font": "g_d0_f30"
+    },
+    { "str": "LEGEND", "x": 36, "y": 284.2002, "width": 51.2512, "height": 14, "font": "g_d0_f12" },
+    {
+      "str": "Sign-in required for all bear, deer,",
+      "x": 36,
+      "y": 268.7002,
+      "width": 119.25600000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and turkey hunts unless otherwise",
+      "x": 36,
+      "y": 259.2002,
+      "width": 119.25189535999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "noted for a specific area.", "x": 36, "y": 249.7002, "width": 85.016, "height": 8, "font": "g_d0_f24" },
+    { "str": "s", "x": 37.687, "y": 231.7002, "width": 5.761, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Sign-in",
+      "x": 52.000299999999996,
+      "y": 231.7002,
+      "width": 25.316000000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "b", "x": 37.645, "y": 219.1002, "width": 5.845, "height": 7, "font": "g_d0_f77" },
+    {
+      "str": "Bonus Deer hunt (See pg. 42)",
+      "x": 52.002300000000005,
+      "y": 219.1002,
+      "width": 100.4991999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "C", "x": 37.026300000000006, "y": 206.5002, "width": 6.08, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Youth Hunt (see pg. 20)",
+      "x": 52.002300000000005,
+      "y": 206.5002,
+      "width": 81.4736,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Q", "x": 36.642300000000006, "y": 193.9002, "width": 6.792, "height": 8, "font": "g_d0_f76" },
+    {
+      "str": "Quota Hunt (see pg. 74)",
+      "x": 51.99430000000001,
+      "y": 193.9002,
+      "width": 81.96079999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "a", "x": 37.5275, "y": 181.3002, "width": 5.0115, "height": 6.5, "font": "g_d0_f77" },
+    {
+      "str": "Archery Only Area",
+      "x": 52.0012,
+      "y": 181.3002,
+      "width": 68.18719999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "HC", "x": 36.0012, "y": 168.7002, "width": 12.415999999999997, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Specialty Hunt (see pg. 72)",
+      "x": 52.0012,
+      "y": 168.7002,
+      "width": 92.71039999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "l", "x": 37.1349, "y": 155.6002, "width": 5.85, "height": 9.45, "font": "g_d0_f77" },
+    { "str": "Hunt & Learn", "x": 52.0025, "y": 156.1002, "width": 49.29440000000002, "height": 8, "font": "g_d0_f24" },
+    { "str": "Q", "x": 38.2985, "y": 143.5002, "width": 3.48, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Antler Restricted Area",
+      "x": 52.0025,
+      "y": 143.5002,
+      "width": 79.51119999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "W", "x": 36.9785, "y": 130.9002, "width": 6.12, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Mobility-Impaired Hunt",
+      "x": 51.99849999999999,
+      "y": 130.9002,
+      "width": 85.99440000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "(see pg. 73)",
+      "x": 52.00250000000001,
+      "y": 121.90020000000001,
+      "width": 38.165600000000026,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "B", "x": 36.54650000000001, "y": 109.30020000000002, "width": 7, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Bird Dog Training",
+      "x": 52.00250000000001,
+      "y": 109.30020000000002,
+      "width": 64.39840000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "F", "x": 36.53050000000001, "y": 96.70020000000002, "width": 7.024, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Furbearer Dog Training",
+      "x": 52.00250000000001,
+      "y": 96.70020000000002,
+      "width": 84.12160000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "R", "x": 36.53050000000001, "y": 84.10020000000003, "width": 7.024, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Rabbit Dog Training",
+      "x": 52.00250000000001,
+      "y": 84.10020000000003,
+      "width": 72.00800000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "A", "x": 36.97850000000001, "y": 71.50020000000004, "width": 6.12, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Archery Range",
+      "x": 51.99850000000001,
+      "y": 71.50020000000004,
+      "width": 53.51679999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "S", "x": 36.97850000000001, "y": 58.900200000000034, "width": 6.12, "height": 8, "font": "g_d0_f77" },
+    {
+      "str": "Firearms Shooting Range",
+      "x": 51.99450000000001,
+      "y": 58.900200000000034,
+      "width": 89.62000000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "48",
+      "x": 13.066500000000012,
+      "y": 22.604200000000034,
+      "width": 9.851999999999999,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    { "str": "2023–2024", "x": 174.1729, "y": 27.25, "width": 43.6118, "height": 8.5, "font": "g_d0_f20" },
+    {
+      "str": "GEORGIA HUNTING SEASONS & REGULATIONS",
+      "x": 220.29389999999998,
+      "y": 27.25,
+      "width": 181.52599999999998,
+      "height": 8.5,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.71189999999999,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f23"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+import { adminRoutes } from '../../src/http/routes/admin/index.js';
+
+/** Every route the admin router declares (method + path with sample parameters). */
+export const ADMIN_ROUTES: readonly { method: string; path: string }[] = [
+  ...new Map(
+    adminRoutes.routes
+      .filter((r) => r.method !== 'ALL')
+      .map((r) => {
+        const path = `/api/admin${r.path}`.replace(':kind', 'animal').replace(/:id/g, '1').replace(/\/$/, '');
+        return [`${r.method} ${path}`, { method: r.method, path }] as const;
+      }),
+  ).values(),
+];

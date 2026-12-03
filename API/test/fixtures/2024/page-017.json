@@ -1,0 +1,1195 @@
+{
+  "page": 17,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Checking & Tagging:",
+      "x": 36.4548,
+      "y": 677.1,
+      "width": 85.25999999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 33.382799999999996, "y": 667.604, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Harvested bears must be tagged at the Oaky",
+      "x": 43.674,
+      "y": 667.6,
+      "width": 154.30623867000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Woods WMA check station between noon",
+      "x": 43.3512,
+      "y": 658.1,
+      "width": 154.23918816000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and 9 p.m. on the day of the hunt(s).",
+      "x": 43.452,
+      "y": 648.6,
+      "width": 128.03759999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Southern Bear Zone", "x": 36.4752, "y": 634.35, "width": 77.9931, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Brantley, Camden, Charlton, Clinch, Echols,",
+      "x": 36.4428,
+      "y": 624.85,
+      "width": 163.02340300000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lanier, Lowndes and Ware counties.",
+      "x": 36.3312,
+      "y": 615.35,
+      "width": 130.98560000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Restrictions:", "x": 36.5872, "y": 601.102, "width": 51.2584, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Hunting with dogs is allowed,",
+      "x": 90.2832,
+      "y": 601.102,
+      "width": 109.17280000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "except in Lanier and Lowndes Counties, where",
+      "x": 36.3,
+      "y": 591.6,
+      "width": 161.26895694,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "only still hunting is allowed.",
+      "x": 36.252,
+      "y": 582.1,
+      "width": 103.02959999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Checking & Tagging:",
+      "x": 36.452000000000005,
+      "y": 567.852,
+      "width": 85.25999999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Bears (minimum of hide and skull) must be",
+      "x": 36.4428,
+      "y": 558.35,
+      "width": 161.09689012000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tagged within 24 hours at one of these locations:",
+      "x": 36.474,
+      "y": 548.85,
+      "width": 161.55678419999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3852, "y": 534.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Fargo Georgia Forestry Commission Office",
+      "x": 43.673199999999994,
+      "y": 534.6,
+      "width": 153.84479999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "– Thursdays and Fridays 11 a.m. - 7 p.m.;",
+      "x": 40.5864,
+      "y": 525.1,
+      "width": 157.26581153999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Saturdays noon - 9 p.m., all hunt days",
+      "x": 43.9368,
+      "y": 515.6,
+      "width": 134.74960000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3848, "y": 501.35200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Folkston Georgia Forestry Commission",
+      "x": 43.674,
+      "y": 501.35,
+      "width": 153.8836479999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Office – Thursdays and Fridays 11 a.m. -",
+      "x": 43.81408,
+      "y": 491.85400000000004,
+      "width": 156.079608,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "7 p.m.; Saturdays noon - 9 p.m., all hunt days",
+      "x": 43.6392,
+      "y": 482.35,
+      "width": 153.88712179999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3852, "y": 468.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Dixon Memorial WMA – Sept. 26-28; 8 a.m. -",
+      "x": 43.673199999999994,
+      "y": 468.1,
+      "width": 156.14320000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "8 p.m.",
+      "x": 43.889199999999995,
+      "y": 458.60400000000004,
+      "width": 21.595999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3852, "y": 444.35600000000005, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "After hours, call 1-800-241-4113, or 912-262-",
+      "x": 42.8412,
+      "y": 444.35600000000005,
+      "width": 156.99999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "3173 on the following business day to",
+      "x": 43.8708,
+      "y": 434.85,
+      "width": 153.60513600000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "arrange tagging.",
+      "x": 43.452,
+      "y": 425.35,
+      "width": 59.98319999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FALCONRY", "x": 36.5836, "y": 401.6, "width": 52.772825000000005, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Valid falconry permit and hunting license",
+      "x": 35.694,
+      "y": 387.35,
+      "width": 161.82124000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "required. For season dates and limits for water-",
+      "x": 36.4824,
+      "y": 377.85,
+      "width": 163.33035300000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fowl see page 18.",
+      "x": 36.4668,
+      "y": 368.35,
+      "width": 59.831999999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3868, "y": 354.10200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Squirrel (12 per day) Aug. 15 - Mar. 15",
+      "x": 43.9388,
+      "y": 354.10200000000003,
+      "width": 134.96640000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3868, "y": 341.718, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Grouse (3 per day) Oct. 1 - Mar. 15",
+      "x": 43.8188,
+      "y": 341.718,
+      "width": 121.70560000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.3868, "y": 329.334, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Rabbit (12 per day) Oct. 1 - Mar. 15",
+      "x": 43.674800000000005,
+      "y": 329.334,
+      "width": 122.78400000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 33.38680000000001, "y": 316.95, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Quail (12 per day) Oct. 1 - Mar. 15",
+      "x": 43.81880000000001,
+      "y": 316.95,
+      "width": 119.98560000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "FERAL HOG",
+      "x": 36.5836,
+      "y": 292.35,
+      "width": 55.663500000000006,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "PRIVATE LANDS", "x": 36.63, "y": 278.1, "width": 65.6217, "height": 9, "font": "g_d0_f2" },
+    { "str": "Limit:", "x": 36.4428, "y": 268.6, "width": 24.242400000000007, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "No limit, no closed season.",
+      "x": 63.05320000000001,
+      "y": 268.6,
+      "width": 96.14639999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Feral hogs may be hunted at night on private",
+      "x": 36.474799999999995,
+      "y": 254.35200000000003,
+      "width": 161.01200000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "land. Hunting over bait is allowed. No hunting",
+      "x": 36.4824,
+      "y": 244.85,
+      "width": 161.3257206600001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from a vehicle under power.",
+      "x": 36.4668,
+      "y": 235.35,
+      "width": 101.06159999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LICENSE REQUIREMENTS:",
+      "x": 36.63,
+      "y": 216.35,
+      "width": 104.62770000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "Residents:", "x": 36.5832, "y": 206.85, "width": 42.51163632, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "All residents 16 years of age or",
+      "x": 81.8553744,
+      "y": 206.85,
+      "width": 115.88733984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "older must possess a hunting license to hunt",
+      "x": 36.252,
+      "y": 197.35,
+      "width": 161.4416000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or trap feral hogs except when hunting on land",
+      "x": 36.252,
+      "y": 187.85,
+      "width": 161.4213274800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "owned by them or their immediate family",
+      "x": 36.252,
+      "y": 178.35,
+      "width": 161.73636800000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(blood or dependent relationship) residing in",
+      "x": 36.1704,
+      "y": 168.85,
+      "width": 161.42959999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the same household.",
+      "x": 36.4744,
+      "y": 159.35399999999998,
+      "width": 73.55520000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Nonresidents:", "x": 36.5748, "y": 145.1, "width": 56.615083059999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Must possess a nonresident",
+      "x": 95.9052657,
+      "y": 145.1,
+      "width": 101.77283159000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "hunting license.", "x": 36.6024, "y": 135.6, "width": 57.3784, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Exemptions",
+      "x": 36.442400000000006,
+      "y": 121.35199999999999,
+      "width": 46.930399999999985,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "to", "x": 85.2664, "y": 121.35199999999999, "width": 7.000000000000002, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "many of these restrictions for",
+      "x": 94.1624,
+      "y": 121.35199999999999,
+      "width": 103.58960000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "agricultural producers are available by permit.",
+      "x": 36.252,
+      "y": 111.85,
+      "width": 162.96740949999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Contact your local Game Management Office",
+      "x": 36.6144,
+      "y": 102.35,
+      "width": 160.91840000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for details see page 1.",
+      "x": 36.470400000000005,
+      "y": 92.854,
+      "width": 76.44319999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LEGAL WEAPONS ON PRIVATE LAND",
+      "x": 36.63,
+      "y": 73.85,
+      "width": 148.3677,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Any legal weapon. Additional weapon restric-",
+      "x": 35.6376,
+      "y": 64.35,
+      "width": 164.19199999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tions apply on WMAs and federal lands.",
+      "x": 36.469599999999986,
+      "y": 54.85399999999999,
+      "width": 145.23600000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "WMAS AND NATIONAL FOREST LANDS",
+      "x": 207.336,
+      "y": 677.1,
+      "width": 159.03989999999988,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "Limit:", "x": 207.443, "y": 667.6, "width": 24.242399999999993, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "No limit.",
+      "x": 234.05339999999995,
+      "y": 667.6,
+      "width": 32.16639999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hogs may be taken with primitive weapons",
+      "x": 207.474,
+      "y": 653.35,
+      "width": 161.07185016000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "during primitive weapons deer season, archery",
+      "x": 207.228,
+      "y": 643.85,
+      "width": 161.78349500000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "equipment during archery deer season, with",
+      "x": 207.3,
+      "y": 634.35,
+      "width": 161.2911999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "deer weapons during firearms deer season,",
+      "x": 207.228,
+      "y": 624.85,
+      "width": 163.25730551999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with turkey weapons during turkey season and",
+      "x": 207.314,
+      "y": 615.35,
+      "width": 161.41450867000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with small game weapons during small game",
+      "x": 207.314,
+      "y": 605.85,
+      "width": 161.2402621200001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "season. No night hunting. No hunting over bait.",
+      "x": 207.41,
+      "y": 596.35,
+      "width": 162.79401190000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hunting license requirements must be met.",
+      "x": 207.474,
+      "y": 586.85,
+      "width": 162.74527766999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hunter orange is required during firearms",
+      "x": 207.474,
+      "y": 577.35,
+      "width": 161.0541585600002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and primitive weapons deer and bear hunts.",
+      "x": 207.252,
+      "y": 567.85,
+      "width": 162.94880000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "See page 27 for dog training seasons and rules.",
+      "x": 207.737,
+      "y": 558.35,
+      "width": 162.48267217000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "See pages 48-49 for Federal Lands.",
+      "x": 207.737,
+      "y": 548.85,
+      "width": 123.08399999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "TRANSPORTING & RELEASE", "x": 206.989, "y": 529.85, "width": 112.9635, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "It is unlawful to transport a live feral hog",
+      "x": 207.474,
+      "y": 520.35,
+      "width": 161.28151999999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "without a permit from the Georgia Department",
+      "x": 207.314,
+      "y": 510.85,
+      "width": 161.37548852999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of Agriculture (GDA). Feral hogs captured alive",
+      "x": 207.252,
+      "y": 501.35,
+      "width": 161.2540434400003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "by a person without a valid GDA permit must",
+      "x": 207.779,
+      "y": 491.85,
+      "width": 160.89599999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be killed prior to transport. Release of any live",
+      "x": 207.779,
+      "y": 482.35400000000004,
+      "width": 160.7527999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "feral hogs into an area that is not fenced in accor-",
+      "x": 207.467,
+      "y": 472.85,
+      "width": 163.3433571000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dance with GDA regulations is prohibited. Any",
+      "x": 207.228,
+      "y": 463.35,
+      "width": 161.7596445999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "persons convicted of the transport or release of",
+      "x": 207.444,
+      "y": 453.85,
+      "width": 161.23698506999966,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "live feral hogs may be subject to losing hunting",
+      "x": 207.482,
+      "y": 444.35,
+      "width": 161.28622047999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "privileges for up to three years and a fine up to",
+      "x": 207.444,
+      "y": 434.85,
+      "width": 161.07119999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "$5,000.00, but not less than $1,500.00. Transport",
+      "x": 207.689,
+      "y": 425.35,
+      "width": 161.00444241999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and possession of live feral hogs are regulated by",
+      "x": 207.252,
+      "y": 415.85,
+      "width": 161.75710760000035,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GDA; contact the Livestock & Poultry Program",
+      "x": 207.614,
+      "y": 406.35,
+      "width": 161.00210952,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "at 404-656-3665 for more information or visit",
+      "x": 207.252,
+      "y": 396.85,
+      "width": 161.4042607800003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "http://agr.georgia.gov/feral-hogs.aspx",
+      "x": 207.776,
+      "y": 387.35,
+      "width": 148.75200000000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 356.536, "y": 387.35, "width": 2, "height": 8, "font": "g_d0_f10" },
+    { "str": "PROCESSING", "x": 207.63, "y": 368.35, "width": 53.03699999999998, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Any facility that processes hogs for a fee,",
+      "x": 206.638,
+      "y": 358.85,
+      "width": 163.86228800000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "including deer processors, must obtain a license",
+      "x": 207.623,
+      "y": 349.35,
+      "width": 160.89246049999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to operate from the Meat Inspection Section of",
+      "x": 207.474,
+      "y": 339.85,
+      "width": 161.22719999999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Georgia Department of Agriculture. For more",
+      "x": 207.474,
+      "y": 330.35,
+      "width": 161.05311866999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "information, deer processors may contact the",
+      "x": 207.623,
+      "y": 320.85,
+      "width": 160.87521189000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia Meat Inspection office at 404-656-3673.",
+      "x": 207.614,
+      "y": 311.35,
+      "width": 162.61359999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Licensing requirements do not apply to indi-",
+      "x": 207.331,
+      "y": 301.85,
+      "width": 163.5388885800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "viduals who process feral swine for their own use.",
+      "x": 207.167,
+      "y": 292.35,
+      "width": 163.05784123000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "DISEASE PRECAUTION", "x": 207.63, "y": 273.35, "width": 91.8873, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Feral hogs can carry infectious diseases that are",
+      "x": 207.474,
+      "y": 263.85,
+      "width": 161.05668269999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "transmissible to people. To avoid possible expo-",
+      "x": 207.474,
+      "y": 254.35,
+      "width": 163.33018312999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sure: wear plastic gloves when field-dressing",
+      "x": 207.41,
+      "y": 244.85,
+      "width": 161.3696,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "feral hogs; wash hands with soap and hot water",
+      "x": 207.467,
+      "y": 235.35,
+      "width": 161.29987445999973,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "immediately afterwards; avoid direct contact",
+      "x": 207.623,
+      "y": 225.85,
+      "width": 161.0672000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with blood and reproductive organs; cook",
+      "x": 207.314,
+      "y": 216.35,
+      "width": 161.54932000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "thoroughly; and properly dispose of all waste.",
+      "x": 207.474,
+      "y": 206.85,
+      "width": 162.77463639000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "SMALL GAME", "x": 207.308, "y": 183.1, "width": 65.88997500000005, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "(See page 16 for seasons and bag limits)",
+      "x": 207.17,
+      "y": 168.85,
+      "width": 140.90000000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BOBCAT & FOX", "x": 207.63, "y": 149.85, "width": 60.129900000000035, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Bobcats and foxes may be hunted with small",
+      "x": 207.443,
+      "y": 140.35,
+      "width": 161.22468219999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "game firearms or centerfire firearms of .17 caliber",
+      "x": 207.107,
+      "y": 130.85,
+      "width": 161.65042739999976,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or larger. Electronic calls may be used. Hunting",
+      "x": 207.252,
+      "y": 121.35,
+      "width": 161.53696650000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with dogs allowed. Night hunting allowed.",
+      "x": 207.314,
+      "y": 111.85,
+      "width": 149.69519999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "TRAPPING", "x": 206.799, "y": 88.1, "width": 51.334475, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Complete trapping regulations are available",
+      "x": 207.614,
+      "y": 73.85,
+      "width": 160.90430650000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "at", "x": 207.252, "y": 64.35, "width": 6.496000000000006, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 216.30800000000002,
+      "y": 64.35,
+      "width": 83.66479999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": ". See pages 16 & 21",
+      "x": 300.02000000000004,
+      "y": 64.35,
+      "width": 69.14560000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for seasons.",
+      "x": 207.46800000000002,
+      "y": 54.85399999999999,
+      "width": 41.980000000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "TURKEY", "x": 377.799, "y": 677.1, "width": 40.743575000000014, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "LIMIT", "x": 378.63, "y": 662.85, "width": 23.43780000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Daily: 1 gobbler per hunter",
+      "x": 378.474,
+      "y": 653.35,
+      "width": 96.60000000000011,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Season: 2 gobblers per hunter",
+      "x": 378.738,
+      "y": 643.854,
+      "width": 105.49520000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "WMAs, VPAs, & National Forest lands: 1 gobbler",
+      "x": 378.151,
+      "y": 634.35,
+      "width": 161.62123427999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "per area per hunter (see page 20)",
+      "x": 378.444,
+      "y": 624.85,
+      "width": 113.75040000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "CHECK YOUR TURKEY",
+      "x": 378.308,
+      "y": 605.85,
+      "width": 89.96579999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "All turkey hunters are required to have a",
+      "x": 377.638,
+      "y": 596.35,
+      "width": 161.95967200000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Harvest Record for the current season. Addi-",
+      "x": 378.474,
+      "y": 586.85,
+      "width": 163.3690568999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tionally, harvested turkeys must be reported",
+      "x": 378.474,
+      "y": 577.35,
+      "width": 161.24247119999973,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "through Georgia Game Check within 24 hours",
+      "x": 378.474,
+      "y": 567.85,
+      "width": 161.04240000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "(see page 8).", "x": 378.17, "y": 558.354, "width": 41.88240000000004, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "SPECIAL OPPORTUNITY SEASON",
+      "x": 378.475,
+      "y": 539.35,
+      "width": 133.69230000000013,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Season is for youth 16 years of age and younger",
+      "x": 378.737,
+      "y": 529.85,
+      "width": 161.03164524000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and mobility impaired persons (i.e. confined",
+      "x": 378.252,
+      "y": 520.35,
+      "width": 161.47200000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to wheelchair, hemiplegia, monoplegia, para-",
+      "x": 378.476,
+      "y": 510.85400000000004,
+      "width": 163.36000000000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "plegia, or single-leg amputation above the",
+      "x": 378.444,
+      "y": 501.35,
+      "width": 161.0557440000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "knee). Such hunters must be accompanied by",
+      "x": 378.482,
+      "y": 491.85,
+      "width": 161.5216,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a licensed adult (18 years or older) who can call",
+      "x": 378.252,
+      "y": 482.35,
+      "width": 161.4454177599998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "but may not take or attempt to take a turkey.",
+      "x": 378.779,
+      "y": 472.85,
+      "width": 162.43759999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "This season does not apply to public lands",
+      "x": 378.323,
+      "y": 463.35,
+      "width": 161.2059302699998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "unless otherwise specified.",
+      "x": 378.498,
+      "y": 453.85,
+      "width": 108.1728,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "TURKEY SURVEY", "x": 377.989, "y": 434.85, "width": 70.02180000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "All turkey hunters are encouraged to partici-",
+      "x": 377.638,
+      "y": 425.35,
+      "width": 164.19200000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "pate in the Turkey Hunting Population",
+      "x": 378.444,
+      "y": 415.85,
+      "width": 161.11672,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Survey to record turkey observations and",
+      "x": 378.74064000000004,
+      "y": 406.35400000000004,
+      "width": 160.93873599999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunter success during the spring season. Visit",
+      "x": 378.602,
+      "y": 396.85,
+      "width": 161.08991211999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "georgiawildlife.com/turkey-info",
+      "x": 378.258,
+      "y": 387.35,
+      "width": 129.28400000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 507.36199999999997, "y": 387.35, "width": 2, "height": 8, "font": "g_d0_f10" },
+    { "str": "BANDED TURKEYS", "x": 378.63, "y": 368.35, "width": 76.55760000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Hunters harvesting a banded turkey are asked",
+      "x": 378.474,
+      "y": 358.85,
+      "width": 161.26211182,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to report their harvest at",
+      "x": 378.474,
+      "y": 349.35,
+      "width": 93.85935173999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "georgiawildlife.",
+      "x": 475.14574594000004,
+      "y": 349.35,
+      "width": 66.44957748000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "com/turkeyband", "x": 378.22, "y": 339.85, "width": 65.32640000000002, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "or call 706-557-3350.",
+      "x": 445.548,
+      "y": 339.85,
+      "width": 71.32639999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "UNPROTECTED SPECIES",
+      "x": 378.529,
+      "y": 316.1,
+      "width": 115.33674999999997,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Coyotes, armadillos, groundhogs, beavers, star-",
+      "x": 378.614,
+      "y": 301.85,
+      "width": 163.19006281000011,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "lings, pigeons, English sparrows, and nutria",
+      "x": 378.482,
+      "y": 292.35,
+      "width": 161.12640000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "are unprotected species. No closed season.",
+      "x": 378.252,
+      "y": 282.85,
+      "width": 162.98720042000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "No limit. Electronic calls may be used for",
+      "x": 378.515,
+      "y": 273.35,
+      "width": 161.21230399999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunting coyotes.",
+      "x": 378.602,
+      "y": 263.85,
+      "width": 59.41760000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "15", "x": 553.274, "y": 22.610000000000014, "width": 9.455999999999976, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "ALLIGATOR, BEAR, FERAL HOG, SMALL",
+      "x": 184.089,
+      "y": 709.242,
+      "width": 248.52239999999983,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "GAME",
+      "x": 434.0393999999998,
+      "y": 709.242,
+      "width": 39.759999999999984,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    { "str": "&", "x": 475.2273999999997, "y": 709.242, "width": 9.156, "height": 13.44, "font": "g_d0_f5" },
+    {
+      "str": "TURKEY",
+      "x": 485.8113999999997,
+      "y": 709.242,
+      "width": 54.216400000000014,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "HUNTING REGULATIONS",
+      "x": 404.986,
+      "y": 724.136,
+      "width": 135.01440000000002,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    }
+  ]
+}

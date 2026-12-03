@@ -1,0 +1,39 @@
+import { hasPermission, type Permissions } from '@ga-hunts/api/permissions';
+import type { MeResponse, MeUser } from '@ga-hunts/api/rpc';
+import { queryOptions, useQuery, useQueryClient, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { api, unwrap } from '../api/client';
+
+export type { MeResponse, MeUser };
+
+/**
+ * Sign-in options plus the current user, from one request. Kept briefly: every auth action
+ * (sign-in, sign-out, MFA changes) invalidates it with `refreshMe`.
+ */
+export const meQuery = queryOptions({
+  queryKey: ['me'] as const,
+  queryFn: () => unwrap(api.me.$get()),
+  staleTime: 60_000,
+});
+
+export function useMe(): UseQueryResult<MeResponse> {
+  return useQuery(meQuery);
+}
+
+/** Re-reads the session after anything that changes it. */
+export async function refreshMe(queryClient: QueryClient): Promise<MeResponse> {
+  await queryClient.invalidateQueries({ queryKey: meQuery.queryKey });
+  return queryClient.query(meQuery);
+}
+
+export function useRefreshMe(): () => Promise<MeResponse> {
+  const queryClient = useQueryClient();
+  return () => refreshMe(queryClient);
+}
+
+/**
+ * Whether the user's roles grant a permission. Only for showing or hiding controls: the server
+ * checks every request.
+ */
+export function can(user: MeUser | null | undefined, permissions: Permissions): boolean {
+  return user ? hasPermission(user.role, permissions) : false;
+}

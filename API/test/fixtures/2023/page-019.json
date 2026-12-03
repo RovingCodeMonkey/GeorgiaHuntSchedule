@@ -1,0 +1,280 @@
+{
+  "page": 19,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Hunter Education Program",
+      "x": 116.9264,
+      "y": 574.4967,
+      "width": 154.64189660000005,
+      "height": 13.7594,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/education",
+      "x": 116.9264,
+      "y": 562.1131,
+      "width": 133.34987120000002,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "This is a required program for anyone age 16 and up who plans to hunt (and is a requirement for many of our",
+      "x": 97.4543,
+      "y": 541.939,
+      "width": 450.4236400000001,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "youth programs). Students learn how to be safe and responsible with firearms.",
+      "x": 94.4243,
+      "y": 529.819,
+      "width": 325.92396999999994,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Scholastic Clay Target Program",
+      "x": 116.9264,
+      "y": 231.7659,
+      "width": 181.19891453999992,
+      "height": 13.7594,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/sctp",
+      "x": 116.9264,
+      "y": 219.3824,
+      "width": 108.7066664,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "The Georgia Independent Schools Association and the Georgia Association of Private and Parochial Schools",
+      "x": 101.4943,
+      "y": 199.2083,
+      "width": 448.42990000000054,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "offer SCTP as a varsity team sport. Students who have completed hunter education have the opportunity to",
+      "x": 98.4643,
+      "y": 187.0883,
+      "width": 451.4811100000002,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "shoot trap, skeet and sporting clays with the help and support of trained coaches focused on firearm safety.",
+      "x": 93.4143,
+      "y": 174.9683,
+      "width": 446.05135000000007,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "National Archery in the Schools Program",
+      "x": 116.9264,
+      "y": 137.9571,
+      "width": 236.19386039999995,
+      "height": 13.7594,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/NASP",
+      "x": 116.9264,
+      "y": 125.5736,
+      "width": 116.80755240000002,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "NASP is an in-school archery program for students in grades 4th–12th.",
+      "x": 95.4343,
+      "y": 105.3995,
+      "width": 292.46165999999994,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "S.H.A.R.P. Program",
+      "x": 117.0262,
+      "y": 494.5204,
+      "width": 110.69437300000001,
+      "height": 13.7594,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "https://georgiawildlife.com/sharp-program",
+      "x": 117.0262,
+      "y": 482.137,
+      "width": 189.00347400000004,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "Are you an adult or youth hunter with limited experience or success? The “Safe Harvest and Responsible",
+      "x": 102.6042,
+      "y": 461.9628,
+      "width": 434.26465000000013,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Practices” (S.H.A.R.P.) program at Charlie Elliott Wildlife Center provides new hunters with the basic",
+      "x": 99.5742,
+      "y": 449.8428,
+      "width": 417.5188500000004,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "knowledge and skills required to confidently pursue Georgia’s wild game on their own.",
+      "x": 95.5342,
+      "y": 437.7228,
+      "width": 357.4551600000001,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Give It a Shot Program",
+      "x": 116.9264,
+      "y": 399.873,
+      "width": 130.31527740000004,
+      "height": 13.7594,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/give-it-a-shot",
+      "x": 116.9264,
+      "y": 387.4896,
+      "width": 149.3865296,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "Would you like a hands-on approach to firearms and shooting? The new and improved Give It a Shot",
+      "x": 98.4643,
+      "y": 367.3154,
+      "width": 417.25726000000003,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Program is designed to help those who are new to shooting learn the basics.",
+      "x": 94.42429999999999,
+      "y": 355.1954,
+      "width": 315.96637999999996,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Buck Shoals WMA & Clybel WMA",
+      "x": 116.9264,
+      "y": 319.881,
+      "width": 198.14623920000005,
+      "height": 13.7592,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/buck-shoals-wma",
+      "x": 116.9264,
+      "y": 307.4974,
+      "width": 168.1475624,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/clybel-wma",
+      "x": 116.9264,
+      "y": 295.11388000000005,
+      "width": 140.41879720000009,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "Buck Shoals WMA and Clybel WMA offer a variety of youth and adult hunt and learn programs and youth",
+      "x": 95.4343,
+      "y": 276.0863,
+      "width": 440.51655000000005,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "quota hunt opportunities.",
+      "x": 91.39429999999999,
+      "y": 266.9963,
+      "width": 106.32168999999999,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Summer Camps",
+      "x": 116.9264,
+      "y": 66.6916,
+      "width": 92.18798000000001,
+      "height": 13.7594,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "georgiawildlife.com/camps",
+      "x": 116.9264,
+      "y": 54.308,
+      "width": 118.60316280000004,
+      "height": 10.3196,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "Youth of all ages have fun learning about the outdoors together at day camps and residential camps held",
+      "x": 98.4643,
+      "y": 34.1339,
+      "width": 434.3181799999999,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "throughout the summer at Charlie Elliott Wildlife Center in Mansfield.",
+      "x": 94.42429999999999,
+      "y": 22.0139,
+      "width": 290.65376000000003,
+      "height": 10.1,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "Photo credit: Phillip Prichard/GNPA",
+      "x": 493.0005,
+      "y": 620.5098,
+      "width": 85.06932782630932,
+      "height": 6.060018509047642,
+      "font": "g_d0_f72",
+      "rotated": true
+    },
+    {
+      "str": "YOUTH & NEW HUNTER",
+      "x": 23.7698,
+      "y": 721.2478,
+      "width": 210.18100000000004,
+      "height": 20.2,
+      "font": "g_d0_f73"
+    },
+    {
+      "str": "PROGRAMS",
+      "x": 23.7698,
+      "y": 692.3686,
+      "width": 147.50848000000002,
+      "height": 28.28,
+      "font": "g_d0_f73"
+    },
+    {
+      "str": "FOR 2023–2024",
+      "x": 23.7698,
+      "y": 627.3086,
+      "width": 138.57306440000002,
+      "height": 20.7569,
+      "font": "g_d0_f74"
+    }
+  ]
+}

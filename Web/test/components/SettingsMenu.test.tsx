@@ -1,0 +1,73 @@
+import { MantineProvider } from '@mantine/core';
+import { act, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useMemo } from 'react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { buildTheme } from '../../src/app/themes';
+import { SettingsMenu } from '../../src/components/layout/SettingsMenu';
+import { useUiStore } from '../../src/state/ui';
+
+/** Mirrors App: the accent from the store drives the Mantine theme. */
+function Harness() {
+  const accent = useUiStore((s) => s.accent);
+  const theme = useMemo(() => buildTheme(accent), [accent]);
+  return (
+    <MantineProvider theme={theme} defaultColorScheme="auto">
+      <SettingsMenu />
+    </MantineProvider>
+  );
+}
+
+/** Opens the menu. jsdom has no layout, so Mantine keeps the dropdown display:none: query with hidden. */
+async function openMenu() {
+  const user = userEvent.setup();
+  render(<Harness />);
+  const target = screen.getByRole('button', { name: 'Share and settings' });
+  await user.click(target);
+  expect(target).toHaveAttribute('aria-expanded', 'true');
+  const menu = within(await screen.findByRole('menu', { hidden: true }));
+  return { user, menu };
+}
+
+const hidden = { hidden: true } as const;
+
+describe('SettingsMenu', () => {
+  afterEach(() => {
+    useUiStore.setState({ accent: 'forest' });
+    document.documentElement.removeAttribute('data-mantine-color-scheme');
+  });
+
+  it('switches to dark mode and remembers it', async () => {
+    const { user, menu } = await openMenu();
+    await user.click(menu.getByText('Dark'));
+    expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', 'dark');
+    expect(localStorage.getItem('mantine-color-scheme-value')).toBe('dark');
+  });
+
+  it('can go back to following the system', async () => {
+    localStorage.setItem('mantine-color-scheme-value', 'dark');
+    const { user, menu } = await openMenu();
+    await user.click(menu.getByText('System'));
+    expect(localStorage.getItem('mantine-color-scheme-value')).toBe('auto');
+    // The test environment's system preference is light.
+    expect(document.documentElement).toHaveAttribute('data-mantine-color-scheme', 'light');
+  });
+
+  it('changes the accent colour and marks the chosen swatch', async () => {
+    const { user, menu } = await openMenu();
+    expect(menu.getByRole('button', { name: 'Forest', ...hidden })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(menu.getByRole('button', { name: 'Blaze orange', ...hidden }));
+    expect(useUiStore.getState().accent).toBe('blaze');
+    expect(menu.getByRole('button', { name: 'Blaze orange', ...hidden })).toHaveAttribute('aria-pressed', 'true');
+    expect(menu.getByRole('button', { name: 'Forest', ...hidden })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('copies a link to the current search', async () => {
+    // userEvent.setup() installs a clipboard stub we can read back.
+    const { user, menu } = await openMenu();
+    await act(async () => {
+      await user.click(menu.getByRole('menuitem', { name: 'Share this search', ...hidden }));
+    });
+    expect(await navigator.clipboard.readText()).toBe(window.location.href);
+  });
+});

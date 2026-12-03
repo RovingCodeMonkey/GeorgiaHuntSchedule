@@ -1,0 +1,61 @@
+import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import type { BackupConfig } from '../../config/env.js';
+import { ConfigError } from '../../domain/errors.js';
+import type { Stores } from '../../domain/stores.js';
+import * as authSchema from './sqlite/auth-schema.js';
+import { SqliteAuditStore } from './sqlite/audit-store.js';
+import { SqliteHarvestStatStore } from './sqlite/harvest-stat-store.js';
+import { backupSqlite } from './sqlite/backup.js';
+import { openSqlite } from './sqlite/client.js';
+import { SqliteHuntStore } from './sqlite/hunt-store.js';
+import { SqliteLookupStore } from './sqlite/lookup-store.js';
+import { SqlitePublicLandStore } from './sqlite/public-land-store.js';
+import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
+
+/** Better Auth's database adapter, bound to the same connection as the stores. */
+export type AuthDatabase = ReturnType<typeof drizzleAdapter>;
+
+export interface Database {
+  readonly stores: Stores;
+  /** For `infra/auth` only: services never see it. */
+  readonly authDatabase: AuthDatabase;
+}
+
+/**
+ * Opens the configured database and returns its stores plus the auth adapter.
+ * `sqlite:<path>` (or `sqlite::memory:`) is the only scheme today; another
+ * dialect is a new branch here plus its own `infra/db/<dialect>` folder.
+ */
+const DEFAULT_BACKUP: BackupConfig = { dir: null, keep: 20 };
+
+export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT_BACKUP): Database {
+  const match = /^sqlite:(.+)$/.exec(databaseUrl);
+  if (!match?.[1]) {
+    throw new ConfigError(`Unsupported DATABASE_URL "${databaseUrl}" (expected sqlite:<path>)`);
+  }
+  const databasePath = match[1];
+  const connection = openSqlite(databasePath);
+  return {
+    stores: {
+      hunts: new SqliteHuntStore(connection.db),
+      zoneMaps: new SqliteZoneMapStore(connection.db),
+      harvestStats: new SqliteHarvestStatStore(connection.db),
+      publicLands: new SqlitePublicLandStore(connection.db),
+      lookups: new SqliteLookupStore(connection.db),
+      audit: new SqliteAuditStore(connection.db),
+      backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
+      close: () => {
+        connection.close();
+        return Promise.resolve();
+      },
+    },
+    // better-sqlite3 is synchronous, so Better Auth's multi-step writes can't use an async
+    // transaction; each statement is still atomic.
+    authDatabase: drizzleAdapter(connection.db, { provider: 'sqlite', schema: authSchema }),
+  };
+}
+
+/** The stores alone (CLIs and tests that don't need sign-in). */
+export function createStores(databaseUrl: string, backup?: BackupConfig): Stores {
+  return openDatabase(databaseUrl, backup).stores;
+}

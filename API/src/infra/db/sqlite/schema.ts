@@ -1,0 +1,305 @@
+/**
+ * SQLite schema (Drizzle). Table and column names are snake_case.
+ * Dates are ISO "YYYY-MM-DD" text so range comparisons are plain string
+ * comparisons — the same queries work against a Postgres `date` column.
+ *
+ * Not modelled here: the R*Tree virtual table `public_land_geometry_rtree` and its
+ * sync triggers, which live in a custom migration (drizzle/sqlite).
+ */
+import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+
+export const imports = sqliteTable('imports', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  seasonStartYear: integer('season_start_year').notNull(),
+  sourceFile: text('source_file').notNull(),
+  fileSha256: text('file_sha256').notNull(),
+  /** ISO timestamp. */
+  importedAt: text('imported_at').notNull(),
+  rowsInserted: integer('rows_inserted').notNull().default(0),
+  rowsReplaced: integer('rows_replaced').notNull().default(0),
+  llmCalls: integer('llm_calls').notNull().default(0),
+  warningsJson: text('warnings_json').notNull().default('[]'),
+});
+
+// ----- lookups --------------------------------------------------------------
+
+export const animals = sqliteTable('animals', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+});
+
+export const weaponTypes = sqliteTable('weapon_types', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+});
+
+export const counties = sqliteTable('counties', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+});
+
+/** Canonical specification tags only ("Quota", "Bonus", …). */
+export const specifications = sqliteTable('specifications', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+});
+
+/** Deer zone colours ("Green", "Orange"). */
+export const zones = sqliteTable('zones', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+});
+
+// ----- public lands ---------------------------------------------------------
+
+export const publicLands = sqliteTable('public_lands', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull().unique(),
+  /** `areaKey(name)`: identity used to match booklet spellings. */
+  nameKey: text('name_key').notNull().unique(),
+  locationType: text('location_type'),
+  /** Optimistic concurrency: every change adds one; staff edits must name the version they read. */
+  version: integer('version').notNull().default(1),
+});
+
+export const publicLandGeometries = sqliteTable(
+  'public_land_geometries',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    /** GeoJSON geometry type: Point, MultiPoint, Polygon, MultiPolygon. */
+    kind: text('kind').notNull(),
+    /** GeoJSON geometry (WGS84). */
+    geojson: text('geojson').notNull(),
+    /** Where it came from: "csv" for the locations file, else the imported file name. */
+    source: text('source').notNull(),
+    minLat: real('min_lat').notNull(),
+    maxLat: real('max_lat').notNull(),
+    minLon: real('min_lon').notNull(),
+    maxLon: real('max_lon').notNull(),
+  },
+  (t) => [index('public_land_geometries_land_idx').on(t.publicLandId, t.source)],
+);
+
+export const publicLandZones = sqliteTable(
+  'public_land_zones',
+  {
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    zoneId: integer('zone_id')
+      .notNull()
+      .references(() => zones.id),
+  },
+  (t) => [primaryKey({ columns: [t.publicLandId, t.zoneId] })],
+);
+
+export const publicLandCounties = sqliteTable(
+  'public_land_counties',
+  {
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+  },
+  (t) => [primaryKey({ columns: [t.publicLandId, t.countyId] })],
+);
+
+/** Animals generally available at a public land (union of imported hunts). */
+export const publicLandAnimals = sqliteTable(
+  'public_land_animals',
+  {
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    animalId: integer('animal_id')
+      .notNull()
+      .references(() => animals.id),
+  },
+  (t) => [primaryKey({ columns: [t.publicLandId, t.animalId] })],
+);
+
+// ----- hunts ----------------------------------------------------------------
+
+export const hunts = sqliteTable(
+  'hunts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    importId: integer('import_id')
+      .notNull()
+      .references(() => imports.id),
+    seasonStartYear: integer('season_start_year').notNull(),
+    locationType: text('location_type').notNull(),
+    locationName: text('location_name').notNull(),
+    publicLandId: integer('public_land_id').references(() => publicLands.id, { onDelete: 'set null' }),
+    animalId: integer('animal_id')
+      .notNull()
+      .references(() => animals.id),
+    weaponTypeId: integer('weapon_type_id')
+      .notNull()
+      .references(() => weaponTypes.id),
+    startDate: text('start_date'),
+    endDate: text('end_date'),
+    /** Full specification text, including derived "Quota: 300" / "Days: Wed, Sat". */
+    specificationsText: text('specifications_text').notNull(),
+    bagLimitNotes: text('bag_limit_notes').notNull(),
+    sourcePage: integer('source_page').notNull(),
+    sourceText: text('source_text').notNull(),
+    /** "import" (from a booklet) or "manual" (added or edited by staff; re-imports keep it). */
+    origin: text('origin').notNull().default('import'),
+    /** Optimistic concurrency: every change adds one; staff edits must name the version they read. */
+    version: integer('version').notNull().default(1),
+    /** ISO timestamp of the last staff edit. */
+    editedAt: text('edited_at'),
+    /** Who made the last staff edit (their email at the time). */
+    editedBy: text('edited_by'),
+    /** The booklet's version of a hand-edited row (JSON), so staff can revert to it. */
+    importedJson: text('imported_json'),
+  },
+  (t) => [
+    index('hunts_match_idx').on(t.seasonStartYear, t.locationType, t.locationName, t.animalId, t.weaponTypeId),
+    index('hunts_public_land_idx').on(t.publicLandId),
+    // Search: date-window overlap and location-name filters.
+    index('hunts_dates_idx').on(t.startDate, t.endDate),
+    index('hunts_location_name_idx').on(t.locationName),
+  ],
+);
+
+export const huntCounties = sqliteTable(
+  'hunt_counties',
+  {
+    huntId: integer('hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+  },
+  (t) => [primaryKey({ columns: [t.huntId, t.countyId] })],
+);
+
+export const huntSpecifications = sqliteTable(
+  'hunt_specifications',
+  {
+    huntId: integer('hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+    specificationId: integer('specification_id')
+      .notNull()
+      .references(() => specifications.id),
+  },
+  (t) => [primaryKey({ columns: [t.huntId, t.specificationId] })],
+);
+
+// ----- zone maps (the Statewide county map) ---------------------------------
+
+/**
+ * One layer of zones in one hunt year ("deer-zones", "bear-zones"), read from the booklet by
+ * `npm run extract-zones` or loaded from the seed files.
+ */
+export const zoneMaps = sqliteTable(
+  'zone_maps',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    seasonStartYear: integer('season_start_year').notNull(),
+    layer: text('layer').notNull(),
+    sourceFile: text('source_file').notNull(),
+    sourcePage: integer('source_page').notNull(),
+    /** ISO timestamp. */
+    importedAt: text('imported_at').notNull(),
+  },
+  (t) => [uniqueIndex('zone_maps_season_layer_idx').on(t.seasonStartYear, t.layer)],
+);
+
+/** A zone of a zone map: its name ("Cyan", "Northern"), colour and hunt location name. */
+export const zoneMapZones = sqliteTable(
+  'zone_map_zones',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    zoneMapId: integer('zone_map_id')
+      .notNull()
+      .references(() => zoneMaps.id, { onDelete: 'cascade' }),
+    /** Order in the legend. */
+    position: integer('position').notNull(),
+    name: text('name').notNull(),
+    /** "#rrggbb". */
+    color: text('color').notNull(),
+    locationName: text('location_name').notNull(),
+  },
+  (t) => [uniqueIndex('zone_map_zones_name_idx').on(t.zoneMapId, t.name)],
+);
+
+export const zoneMapCounties = sqliteTable(
+  'zone_map_counties',
+  {
+    zoneId: integer('zone_id')
+      .notNull()
+      .references(() => zoneMapZones.id, { onDelete: 'cascade' }),
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+  },
+  (t) => [primaryKey({ columns: [t.zoneId, t.countyId] }), index('zone_map_counties_county_idx').on(t.countyId)],
+);
+
+// ----- harvest statistics ---------------------------------------------------
+
+/**
+ * Check-in results per hunt from the state's harvest summaries: one row per source row and animal.
+ * The place is a public land, or a hunt location name for areas without one (at least one is set).
+ * Hunts are matched through `harvest_stat_hunts`, rebuilt whenever a season's hunts are re-imported.
+ */
+export const harvestStats = sqliteTable(
+  'harvest_stats',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    seasonStartYear: integer('season_start_year').notNull(),
+    publicLandId: integer('public_land_id').references(() => publicLands.id, { onDelete: 'set null' }),
+    locationName: text('location_name'),
+    animalId: integer('animal_id')
+      .notNull()
+      .references(() => animals.id),
+    weaponTypeId: integer('weapon_type_id')
+      .notNull()
+      .references(() => weaponTypes.id),
+    /** Both null: the whole season for that weapon. */
+    startDate: text('start_date'),
+    endDate: text('end_date'),
+    hunterNumber: integer('hunter_number').notNull(),
+    /** Bucks; null for bears (no sex split in the source). */
+    harvestedMale: integer('harvested_male'),
+    /** Does; null for bears. */
+    harvestedFemale: integer('harvested_female'),
+    harvestedTotal: integer('harvested_total').notNull(),
+    sourceObjectId: integer('source_object_id').notNull(),
+    sourceWma: text('source_wma').notNull(),
+    sourceHunt: text('source_hunt').notNull(),
+    /** Label tags used to choose between hunts with the same dates (JSON array). */
+    tagsJson: text('tags_json').notNull().default('[]'),
+    /** ISO timestamp of the import. */
+    fetchedAt: text('fetched_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('harvest_stats_source_idx').on(t.sourceObjectId, t.animalId),
+    index('harvest_stats_season_land_idx').on(t.seasonStartYear, t.publicLandId),
+  ],
+);
+
+export const harvestStatHunts = sqliteTable(
+  'harvest_stat_hunts',
+  {
+    harvestStatId: integer('harvest_stat_id')
+      .notNull()
+      .references(() => harvestStats.id, { onDelete: 'cascade' }),
+    huntId: integer('hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.harvestStatId, t.huntId] }), index('harvest_stat_hunts_hunt_idx').on(t.huntId)],
+);
+
+export * from './auth-schema.js';

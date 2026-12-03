@@ -1,0 +1,410 @@
+{
+  "page": 49,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "VPA REGULATIONS",
+      "x": 548.001,
+      "y": 447.6488,
+      "width": 167.6977999999999,
+      "height": 18.24,
+      "font": "g_d0_f74",
+      "rotated": true
+    },
+    {
+      "str": "another 0.5 miles to Rozier Lane on",
+      "x": 36,
+      "y": 701.2451,
+      "width": 119.23799999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "the left. Take Rozier Lane to end of",
+      "x": 36,
+      "y": 693.2425999999999,
+      "width": 119.26575,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "road and follow roads around old",
+      "x": 36,
+      "y": 685.2451,
+      "width": 119.23782208000003,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "homesite to property.",
+      "x": 36,
+      "y": 677.2451,
+      "width": 73.65000000000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "SPARKS CUT OFF VPA", "x": 36, "y": 653.2451, "width": 91.5416, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "340 acres • 912.262.3173",
+      "x": 36,
+      "y": 633.2451,
+      "width": 79.65859999999999,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    { "str": "DEER", "x": 36, "y": 621.2470999999999, "width": 20.573, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "Sept. 13-Jan. 11. Archery only",
+      "x": 36,
+      "y": 613.2451,
+      "width": 97.59150000000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "SMALL GAME", "x": 36, "y": 601.2451, "width": 49.87079999999999, "height": 7, "font": "g_d0_f10" },
+    { "str": "Aug. 15-Feb. 28", "x": 36, "y": 593.2451, "width": 54.00750000000001, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "TURKEY", "x": 36, "y": 581.2451, "width": 30.46890000000001, "height": 7, "font": "g_d0_f10" },
+    { "str": "Apr. 4-May 15", "x": 36, "y": 573.2451, "width": 47.9475, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "AREA NOTES", "x": 36, "y": 561.2451, "width": 47.8275, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "No May 16-31 coyote season.",
+      "x": 36,
+      "y": 553.2451,
+      "width": 102.09974999999997,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "DIRECTIONS", "x": 36, "y": 541.2451, "width": 46.274899999999995, "height": 7, "font": "g_d0_f10" },
+    { "str": "From Adel:", "x": 36, "y": 533.2451, "width": 36.60481341999999, "height": 7.5, "font": "g_d0_f19" },
+    {
+      "str": "Take Hwy. 76 west for 2.6",
+      "x": 73.9604918,
+      "y": 533.2451,
+      "width": 81.29653658000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "miles and turn right onto Sparks Cutoff",
+      "x": 36,
+      "y": 525.2451,
+      "width": 119.24550162000006,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Rd. Kiosk is 0.4 miles ahead on right.",
+      "x": 36,
+      "y": 517.2451,
+      "width": 119.24925000000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "WMA is on both sides of the road.",
+      "x": 36,
+      "y": 509.2426,
+      "width": 111.26624999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "47", "x": 553.2657, "y": 22.6062, "width": 9.472000000000053, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.0299,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Personalize your hunting or",
+      "x": 393.465,
+      "y": 193.269,
+      "width": 125.2379238000001,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "fishing licenses by putting",
+      "x": 396.50100000000003,
+      "y": 179.937,
+      "width": 119.16665244000008,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "them on a collectible and",
+      "x": 398.4920000000001,
+      "y": 166.60500000000002,
+      "width": 115.18180431999988,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "durable credit card style",
+      "x": 400.50500000000005,
+      "y": 153.27300000000002,
+      "width": 111.16807151999991,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "license that fits easily into",
+      "x": 396.3140000000001,
+      "y": 139.94100000000003,
+      "width": 119.5322559200001,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "your wallet.",
+      "x": 428.1480000000002,
+      "y": 126.60900000000004,
+      "width": 53.433678759999964,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "Four different image choices",
+      "x": 389.8350000000002,
+      "y": 103.93800000000005,
+      "width": 130.10203536000006,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "are available and your current",
+      "x": 387.74500000000023,
+      "y": 90.60600000000005,
+      "width": 136.67232523999996,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "licenses are printed on the",
+      "x": 395.4340000000003,
+      "y": 77.27400000000006,
+      "width": 121.30415043999999,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "reverse of the card.",
+      "x": 410.8340000000004,
+      "y": 63.94200000000006,
+      "width": 88.07267876,
+      "height": 10.058715040000001,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "Get yours TODAY at",
+      "x": 406.986,
+      "y": 232.471,
+      "width": 105.39918959999989,
+      "height": 11.03356848,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "GoOut\u0007oorsGeor",
+      "x": 395.10599999999994,
+      "y": 215.971,
+      "width": 88.87678896,
+      "height": 11.03356848,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "a.com",
+      "x": 493.66420128,
+      "y": 215.971,
+      "width": 30.641197439999935,
+      "height": 11.03356848,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "GEORGIA DNR NEWS & INFORMATION",
+      "x": 181.41280320000004,
+      "y": 670.4214,
+      "width": 346.93991609999995,
+      "height": 20.1212,
+      "font": "g_d0_f81"
+    },
+    {
+      "str": "Website: gadnr.org",
+      "x": 301.516,
+      "y": 539.188,
+      "width": 81.35386399999994,
+      "height": 10.3474,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Facebook: gadnr",
+      "x": 301.516,
+      "y": 527.1125842,
+      "width": 70.15483199999996,
+      "height": 10.3474,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Choose Your News! Scan the QR Code to Receive Direct",
+      "x": 198.9656,
+      "y": 625.4496,
+      "width": 222.51440302000015,
+      "height": 10.6732,
+      "font": "g_d0_f83"
+    },
+    {
+      "str": "Email Delivery of DNR News on Topics of Your Choice.",
+      "x": 201.298414,
+      "y": 613.4422500000001,
+      "width": 216.07371564000027,
+      "height": 10.6732,
+      "font": "g_d0_f83"
+    },
+    {
+      "str": "For more news and info, visit Department or",
+      "x": 221.53027360000002,
+      "y": 595.6500256,
+      "width": 175.59939274000027,
+      "height": 10.6732,
+      "font": "g_d0_f83"
+    },
+    {
+      "str": "Division websites and social media accounts listed below.",
+      "x": 195.74207520000002,
+      "y": 583.6426756000001,
+      "width": 228.97523743000025,
+      "height": 10.6732,
+      "font": "g_d0_f83"
+    },
+    {
+      "str": "Website: georgiawildlife.com",
+      "x": 301.285,
+      "y": 498.785,
+      "width": 124.70660743000003,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Facebook: WildlifeResourcesDivisionGADNR",
+      "x": 301.285,
+      "y": 486.70573310000003,
+      "width": 192.91367966999996,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Instagram: @georgiawildlife",
+      "x": 301.285,
+      "y": 474.62646620000004,
+      "width": 120.0780941,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Blog: georgiawildlife.com/blog",
+      "x": 301.285,
+      "y": 462.54719930000005,
+      "width": 131.48124546999998,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Website: gastateparks.org",
+      "x": 300.285,
+      "y": 434.5247,
+      "width": 112.9414839,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Facebook: georgiastateparks",
+      "x": 300.285,
+      "y": 422.4454331,
+      "width": 122.87618003000001,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Instagram: @gastateparks",
+      "x": 300.285,
+      "y": 410.3661662,
+      "width": 112.53940686999998,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Website: coastalgadnr.org",
+      "x": 300.285,
+      "y": 382.7738,
+      "width": 112.24320799999995,
+      "height": 10.3474,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Facebook: CoastalGADNR",
+      "x": 300.285,
+      "y": 370.6983842,
+      "width": 112.40460399999994,
+      "height": 10.3474,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Instagram: @gadnrcoastal",
+      "x": 300.285,
+      "y": 358.62296840000005,
+      "width": 112.40254799999998,
+      "height": 10.3474,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Coastlines (online publication): coastalgadnr.org/coastlines",
+      "x": 300.285,
+      "y": 346.5475526000001,
+      "width": 230.16919999999956,
+      "height": 10.3474,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Website: gadnrle.org",
+      "x": 300.285,
+      "y": 318.3194,
+      "width": 89.76292569999998,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Facebook: gadnrle",
+      "x": 300.285,
+      "y": 306.2401331,
+      "width": 77.81270276999996,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "Instagram: @gadnrle",
+      "x": 300.285,
+      "y": 294.1608662,
+      "width": 89.36187699999996,
+      "height": 10.3507,
+      "font": "g_d0_f82"
+    }
+  ]
+}

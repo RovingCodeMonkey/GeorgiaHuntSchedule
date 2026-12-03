@@ -1,0 +1,1165 @@
+{
+  "page": 8,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "6", "x": 15.4801, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "LICENSE REQUIREMENTS",
+      "x": 36,
+      "y": 653.35,
+      "width": 121.10627500000007,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Reliable identification and a Social Security",
+      "x": 36,
+      "y": 639.1,
+      "width": 162.00317280000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Number (SSN) are required to purchase a",
+      "x": 36,
+      "y": 629.6,
+      "width": 161.99839999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license (OCGA § 19-11-9.1). Game Wardens may",
+      "x": 36,
+      "y": 620.1,
+      "width": 161.98335576999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "require positive identification when checking",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.99680000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "licenses. All required hunting licenses and",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.98405769999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "stamps must be in possession while hunting",
+      "x": 36,
+      "y": 591.6,
+      "width": 162.00800000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or while assisting another hunter (electronic",
+      "x": 36,
+      "y": 582.1,
+      "width": 161.99536027999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "copies are acceptable). It is unlawful to obtain,",
+      "x": 36,
+      "y": 572.6,
+      "width": 161.9637906,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "possess, or use multiple licenses for the purpose",
+      "x": 36,
+      "y": 563.1,
+      "width": 162.00086400000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of circumventing season bag limits.",
+      "x": 36,
+      "y": 553.6,
+      "width": 127.4288,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hunter education is not required to purchase",
+      "x": 36,
+      "y": 539.352,
+      "width": 161.9896,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "an Apprentice Hunting License or short-term",
+      "x": 36,
+      "y": 529.856,
+      "width": 162.00239999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license. Persons purchasing a Lifetime License",
+      "x": 36,
+      "y": 520.35,
+      "width": 162.00235392000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "must have hunter education before hunting,",
+      "x": 36,
+      "y": 510.85,
+      "width": 161.98057595999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "unless exempt by age or supervision. Hunter",
+      "x": 36,
+      "y": 501.35,
+      "width": 161.98639999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "education is not required to hunt on one’s own",
+      "x": 36,
+      "y": 491.85,
+      "width": 161.9899439000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "land or land of a parent or guardian (blood or",
+      "x": 36,
+      "y": 482.35,
+      "width": 162.0264,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dependent relationship) residing in the same",
+      "x": 36,
+      "y": 472.85400000000004,
+      "width": 162.01359999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "household, or to hunt pen raised game birds",
+      "x": 36,
+      "y": 463.35800000000006,
+      "width": 162.0144,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on licensed shooting preserves that provide",
+      "x": 36,
+      "y": 453.85,
+      "width": 162.01899038,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "specified hunter education instruction (see",
+      "x": 36,
+      "y": 444.35,
+      "width": 162.01015356000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Shooting Preserve License page 7).",
+      "x": 36,
+      "y": 434.85,
+      "width": 124.20640000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "To obtain a replacement hunter education",
+      "x": 36,
+      "y": 420.60200000000003,
+      "width": 161.9944,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "card visit GoOutdoorsGeorgia.com",
+      "x": 36,
+      "y": 411.10600000000005,
+      "width": 136.36400000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or call",
+      "x": 173.896,
+      "y": 411.10600000000005,
+      "width": 24.09519999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "1-800-366-2661 Monday–Friday from",
+      "x": 36,
+      "y": 401.6,
+      "width": 161.99180799999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "8 a.m. to 6 p.m. and Saturday and Sunday",
+      "x": 36,
+      "y": 392.1,
+      "width": 162.02240000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "9 a.m. to 5 p.m.", "x": 36, "y": 382.60400000000004, "width": 59.3544, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "HUNTER EDUCATION",
+      "x": 36,
+      "y": 358.85,
+      "width": 102.99467499999997,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "All hunters born on or after Jan. 1, 1961 must",
+      "x": 36,
+      "y": 344.6,
+      "width": 161.9752,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "successfully complete a hunter education course",
+      "x": 36,
+      "y": 335.1,
+      "width": 162.01172799999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "before purchasing a hunting license. All hunter",
+      "x": 36,
+      "y": 325.6,
+      "width": 161.97949350000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "education courses certified or mandated by any",
+      "x": 36,
+      "y": 316.1,
+      "width": 161.99059932,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "state wildlife agency or Canadian province are",
+      "x": 36,
+      "y": 306.6,
+      "width": 162.00823175000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "accepted. Residents may sign up for online or",
+      "x": 36,
+      "y": 297.1,
+      "width": 161.97520000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "classroom courses at", "x": 36, "y": 287.6, "width": 75.49434431999998, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 114.16207391999997,
+      "y": 287.6,
+      "width": 83.82999792000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or by calling 1-800-366-2661.",
+      "x": 36,
+      "y": 278.1,
+      "width": 119.02320000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "AGE REQUIREMENTS",
+      "x": 36,
+      "y": 254.35,
+      "width": 101.39722500000003,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "HUNTERS UNDER AGE 16",
+      "x": 36,
+      "y": 240.1,
+      "width": 88.98245513999998,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "are not required to",
+      "x": 127.657573,
+      "y": 240.1,
+      "width": 70.32620495999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "complete a hunter education course. A child",
+      "x": 36,
+      "y": 230.6,
+      "width": 162.01721106,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "under age 16 must be under “direct supervi-",
+      "x": 36,
+      "y": 221.1,
+      "width": 161.99979329999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sion” or “directly supervised,” which means",
+      "x": 36,
+      "y": 211.6,
+      "width": 162.02594051999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "uninterrupted, unaided visual contact and",
+      "x": 207,
+      "y": 648.6,
+      "width": 162.0132320000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "auditory communication with the child by a",
+      "x": 207,
+      "y": 639.1,
+      "width": 161.99979518,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "licensed adult. It is unlawful for an adult to",
+      "x": 207,
+      "y": 629.6,
+      "width": 161.99488470000026,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "permit their child or ward (under age 16) to",
+      "x": 207,
+      "y": 620.1,
+      "width": 162.01594949999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunt without adult supervision.",
+      "x": 207,
+      "y": 610.6,
+      "width": 112.94720000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Exception:", "x": 207, "y": 596.35, "width": 41.62020400000003, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Hunters 12–15 years old may hunt",
+      "x": 250.4763175,
+      "y": 596.35,
+      "width": 118.52008374999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "unsupervised after successfully completing a",
+      "x": 207,
+      "y": 586.85,
+      "width": 161.9968,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunter education course. Special restrictions",
+      "x": 207,
+      "y": 577.35,
+      "width": 162.0069860499999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may apply on WMAs and Federal Areas (see",
+      "x": 207,
+      "y": 567.85,
+      "width": 162.00800000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "pages 28–43 and 48–49).",
+      "x": 207,
+      "y": 558.354,
+      "width": 85.78480000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HUNTERS AGE 16–25", "x": 207, "y": 544.1, "width": 75.00120120000003, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "are required to have a",
+      "x": 284.81250109999996,
+      "y": 544.1,
+      "width": 84.20150042999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunter education card when purchasing a",
+      "x": 207,
+      "y": 534.6,
+      "width": 162.00746399999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "season hunting license and must be in posses-",
+      "x": 207,
+      "y": 525.1,
+      "width": 162.00010007999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "sion while hunting.", "x": 207, "y": 515.6, "width": 69.64480000000006, "height": 8, "font": "g_d0_f10" },
+    { "str": "HUNTERS OVER AGE 25", "x": 207, "y": 501.35, "width": 82.73505492, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "and born after Jan. 1,",
+      "x": 292.3370024,
+      "y": 501.35,
+      "width": 76.6765974100001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "1961 must successfully complete a hunter educa-",
+      "x": 207,
+      "y": 491.85,
+      "width": 162.00036568000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tion course but are not required to present their",
+      "x": 207,
+      "y": 482.35,
+      "width": 162.01581183000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hunter Education Card when buying a season",
+      "x": 207,
+      "y": 472.85,
+      "width": 162.01439999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunting license or possess it while hunting.",
+      "x": 207,
+      "y": 463.35400000000004,
+      "width": 154.27599999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "APPRENTICE HUNTER", "x": 207, "y": 449.1, "width": 76.67506485000004, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "is any person who has",
+      "x": 286.34586079999997,
+      "y": 449.1,
+      "width": 82.66065424000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "not successfully completed a hunter education",
+      "x": 207,
+      "y": 439.6,
+      "width": 162.00414490000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "course or does not possess a hunter education",
+      "x": 207,
+      "y": 430.1,
+      "width": 161.9968000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "certificate. Apprentice hunters may purchase",
+      "x": 207,
+      "y": 420.60400000000004,
+      "width": 162.0136000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a short-term Apprentice Hunting License to",
+      "x": 207,
+      "y": 411.1,
+      "width": 162.00623711999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunt and fish in Georgia.",
+      "x": 207,
+      "y": 401.6,
+      "width": 89.72800000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "LANDS PASS", "x": 207, "y": 377.85, "width": 61.18362500000005, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Any person age 16 and older, entering any",
+      "x": 207,
+      "y": 363.6,
+      "width": 162.02788271999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "WMA or PFA must have a valid Georgia",
+      "x": 207,
+      "y": 354.1,
+      "width": 162.01900000000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license that allows hunting or fishing on state",
+      "x": 207,
+      "y": 344.6,
+      "width": 162.02116459000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "land or a Lands Pass (exclusions apply, visit",
+      "x": 207,
+      "y": 335.1,
+      "width": 162.01680000000027,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "georgiawildlife.com/LandAccess",
+      "x": 207,
+      "y": 325.6,
+      "width": 130.64750664000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "). WMAs",
+      "x": 337.29537849999997,
+      "y": 325.6,
+      "width": 31.70587265999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and PFAs that require a license to hunt or",
+      "x": 207,
+      "y": 316.1,
+      "width": 162.01683263999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish or a Lands Pass are marked with a sign",
+      "x": 207,
+      "y": 306.6,
+      "width": 162.0152000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "at the site or area entrance. See page 28 for",
+      "x": 207,
+      "y": 297.1,
+      "width": 162.00624959999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "more information.", "x": 207, "y": 287.6, "width": 66.392, "height": 8, "font": "g_d0_f10" },
+    { "str": "FREE LICENSES", "x": 207, "y": 263.85, "width": 71.7197, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "SENIOR CITIZENS:", "x": 207, "y": 249.6, "width": 63.16602864, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "Georgia residents born on",
+      "x": 272.793034,
+      "y": 249.6,
+      "width": 96.22072139999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or before June 30, 1952 may obtain a Lifetime",
+      "x": 207,
+      "y": 240.1,
+      "width": 161.97519999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Sportsman’s License free of charge. An optional",
+      "x": 207,
+      "y": 230.6,
+      "width": 161.99744484000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lifetime Sportsman’s Plastic Card may be",
+      "x": 207,
+      "y": 221.1,
+      "width": 161.99757600000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "purchased for $10. Reduced cost senior annual",
+      "x": 207,
+      "y": 211.6,
+      "width": 162.01899519999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and lifetime licenses are available to residents",
+      "x": 378,
+      "y": 648.6,
+      "width": 162.0303106000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "age 65+ born July 1, 1952 and after.",
+      "x": 378,
+      "y": 639.1,
+      "width": 123.61840000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "RETURNING GEORGIA VETERANS (ONE TIME",
+      "x": 378,
+      "y": 624.85,
+      "width": 162.00792750000016,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "ONLY):", "x": 378, "y": 615.35, "width": 24.42176159999993, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "Georgia resident military veterans who",
+      "x": 403.519,
+      "y": 615.35,
+      "width": 136.4926424000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "were on active duty for 90 or more consecutive",
+      "x": 378,
+      "y": 605.85,
+      "width": 161.98240000000044,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "days and were honorably discharged on or after",
+      "x": 378,
+      "y": 596.35,
+      "width": 161.99661390000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "July 1, 2005 may obtain one annual Honorary",
+      "x": 378,
+      "y": 586.85,
+      "width": 161.9871999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "License free of charge. Such veterans may obtain",
+      "x": 378,
+      "y": 577.35,
+      "width": 162.00808251999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "this license by providing a copy of their DD",
+      "x": 378,
+      "y": 567.85,
+      "width": 162.02532384000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Form 214 and a completed DNR application.",
+      "x": 378,
+      "y": 558.35,
+      "width": 154.7999999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "TYPES OF LICENSES",
+      "x": 378,
+      "y": 534.6,
+      "width": 95.22565000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "RESIDENT HUNTING, COMBO OR SPORTSMAN’S",
+      "x": 378,
+      "y": 520.35,
+      "width": 161.9956975000002,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "LICENSE", "x": 378, "y": 510.85, "width": 29.24901078000005, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "is required for all resident hunters",
+      "x": 409.9435248,
+      "y": 510.85,
+      "width": 130.06984908999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "16 years of age or older, except when hunting",
+      "x": 378,
+      "y": 501.35,
+      "width": 162.01440000000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or fishing on one’s own land or land owned by",
+      "x": 378,
+      "y": 491.85,
+      "width": 161.9914375099998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "immediate family (blood or dependent relation-",
+      "x": 378,
+      "y": 482.35,
+      "width": 161.9999020800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ship) residing in the same household.",
+      "x": 378,
+      "y": 472.85,
+      "width": 134.10239999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "NONRESIDENT HUNTING, COMBO OR SPORTS-",
+      "x": 378,
+      "y": 458.6,
+      "width": 161.9999999999999,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "MAN’S LICENSE", "x": 378, "y": 449.0975, "width": 54.29024999999996, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "is required for all nonresident",
+      "x": 433.943,
+      "y": 449.1,
+      "width": 106.05440000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunters, except nonresident small game hunters",
+      "x": 378,
+      "y": 439.6,
+      "width": 161.985344,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "that are under 16. All nonresident big game",
+      "x": 378,
+      "y": 430.1,
+      "width": 162.01681353000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunters must obtain a Harvest Record and",
+      "x": 378,
+      "y": 420.6,
+      "width": 162.00689980000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "those 16 and older must possess a big game",
+      "x": 378,
+      "y": 411.1,
+      "width": 162.00463225999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license (included in Sportsman’s License).",
+      "x": 378,
+      "y": 401.6,
+      "width": 149.10160000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HARVEST RECORD", "x": 378, "y": 387.35, "width": 64.77389028000005, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "is required for any person",
+      "x": 444.796,
+      "y": 387.35,
+      "width": 95.20065450000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "who hunts alligator, bear, deer or turkey, regard-",
+      "x": 378,
+      "y": 377.85,
+      "width": 162.00018846000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "less of age. The Harvest Record is only valid for",
+      "x": 378,
+      "y": 368.35,
+      "width": 162.0040015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a single year and may be obtained on or after",
+      "x": 378,
+      "y": 358.85,
+      "width": 161.9847999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "March 1 for the upcoming season. Harvest",
+      "x": 378,
+      "y": 349.35,
+      "width": 161.95719999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "must be recorded before moving the animal",
+      "x": 378,
+      "y": 339.85,
+      "width": 161.9862152400001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from the site of the kill, and reported online",
+      "x": 378,
+      "y": 330.35,
+      "width": 161.9870349600003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or by telephone within 24 hours. See page 8.",
+      "x": 378,
+      "y": 320.85,
+      "width": 155.52879999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "RESIDENT HUNTERS UNDER AGE 16",
+      "x": 378,
+      "y": 306.6,
+      "width": 116.18611499999987,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "must possess", "x": 495.489, "y": 306.6, "width": 44.50980800000001, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "a Harvest Record to hunt alligator, bear, deer",
+      "x": 378,
+      "y": 297.1,
+      "width": 162.0176000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and turkey. They are not required to possess",
+      "x": 378,
+      "y": 287.60400000000004,
+      "width": 161.98880000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "any of the following: Hunting, Big Game or GA",
+      "x": 378,
+      "y": 278.1,
+      "width": 162.02417135000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Waterfowl & Migratory Bird License.",
+      "x": 378,
+      "y": 268.6,
+      "width": 132.5432,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ALLIGATOR HARVEST PERMIT",
+      "x": 378,
+      "y": 254.35,
+      "width": 108.7028812200001,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "is required to",
+      "x": 488.883,
+      "y": 254.35,
+      "width": 51.119646839999916,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "harvest an alligator (permittee must also be",
+      "x": 378,
+      "y": 244.85,
+      "width": 162.01682445999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "selected through the alligator quota hunt",
+      "x": 378,
+      "y": 235.35,
+      "width": 161.9918080000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "process). All persons accompanying or assisting",
+      "x": 378,
+      "y": 225.85,
+      "width": 161.9892239999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "an alligator permit holder need a valid hunting",
+      "x": 378,
+      "y": 216.35,
+      "width": 162.01119272000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license. A free permit is available for Lifetime",
+      "x": 378,
+      "y": 206.85,
+      "width": 161.99199999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Sportsman’s License, Disability Sportsman’s",
+      "x": 378,
+      "y": 197.35,
+      "width": 162.01172264000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "License, Disability Hunting License, Honorary",
+      "x": 378,
+      "y": 187.85,
+      "width": 161.99987794999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "License, and Resident Optional Youth Sports-",
+      "x": 378,
+      "y": 178.35,
+      "width": 162.0000000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "man’s License holders selected for an Alligator",
+      "x": 378,
+      "y": 168.85,
+      "width": 161.9881601399998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Quota Hunt.", "x": 378, "y": 159.35, "width": 45.19360000000006, "height": 8, "font": "g_d0_f10" },
+    { "str": "BIG GAME LICENSE", "x": 378, "y": 145.1, "width": 64.93874999999991, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "is required, in addition to a",
+      "x": 444.619,
+      "y": 145.1,
+      "width": 95.38320000000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "valid Hunting License, for hunting bear, deer,",
+      "x": 378.003,
+      "y": 135.60399999999998,
+      "width": 162.0015999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or turkey. The Big Game License is not required",
+      "x": 378,
+      "y": 126.1,
+      "width": 161.98611263999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "by resident hunters hunting one’s own land or",
+      "x": 378,
+      "y": 116.6,
+      "width": 162.01359999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "land owned by immediate family (blood or",
+      "x": 378,
+      "y": 107.1,
+      "width": 162.01033910999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dependent relationship) residing in the same",
+      "x": 378,
+      "y": 97.5999,
+      "width": 162.016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "household, resident or nonresident persons",
+      "x": 378,
+      "y": 88.0999,
+      "width": 161.99392992999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "under the age of 16, or anyone who possesses an",
+      "x": 378,
+      "y": 78.5999,
+      "width": 161.99617112000035,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Honorary, Sportsman’s, or Lifetime Sportsman’s",
+      "x": 378,
+      "y": 69.0999,
+      "width": 162.00678332999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "License. A Harvest Record is also required to",
+      "x": 378,
+      "y": 59.5999,
+      "width": 162.0159999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunt bear, deer or turkey.",
+      "x": 378,
+      "y": 50.103899999999996,
+      "width": 89.81919999999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GENERAL REGULATIONS", "x": 35.508, "y": 724.136, "width": 133.9212, "height": 11.52, "font": "g_d0_f2" },
+    { "str": "License Requirements", "x": 36, "y": 682.6, "width": 267.9149999999999, "height": 30, "font": "g_d0_f4" }
+  ]
+}

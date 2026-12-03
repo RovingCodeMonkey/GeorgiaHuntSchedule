@@ -1,0 +1,832 @@
+{
+  "page": 74,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "72", "x": 13.2009, "y": 22.6062, "width": 9.6, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 197.4432,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "GEORGIA", "x": 36.108, "y": 681.6003, "width": 129.51600000000002, "height": 30, "font": "g_d0_f2" },
+    { "str": "SALTWATER", "x": 36.1665, "y": 631.3654, "width": 335.862, "height": 60, "font": "g_d0_f6" },
+    { "str": "FISHING", "x": 34.0065, "y": 581.1454, "width": 235.65600000000006, "height": 60, "font": "g_d0_f6" },
+    {
+      "str": "From the deep waters of the Gulf Stream across a wide expanse of open Atlantic Ocean through winding tidal rivers to remote",
+      "x": 36.504,
+      "y": 551.3804,
+      "width": 497.91875000000016,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "marshes, coastal Georgia offers a diversity of inviting places for the saltwater angler. Whether you fish from the surf, a fishing",
+      "x": 36.485,
+      "y": 539.6289,
+      "width": 499.34564999999975,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "pier, or a boat, there is always something ready to tug on your line.",
+      "x": 36.485,
+      "y": 527.8774000000001,
+      "width": 262.6626500000001,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Recreational Fishing",
+      "x": 36,
+      "y": 435.0183,
+      "width": 244.71899999999994,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Fishing Licenses:",
+      "x": 36.5832,
+      "y": 406.35,
+      "width": 67.37307561999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "See page 8 for information",
+      "x": 105.5177636,
+      "y": 406.35,
+      "width": 92.09676788000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on license requirements.",
+      "x": 36.252,
+      "y": 396.85,
+      "width": 87.95600000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 33.388000000000005, "y": 387.35400000000004, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Licenses are required for hook and line fishing,",
+      "x": 43.5312,
+      "y": 387.35,
+      "width": 155.89291200000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "castnetting, seining, crabbing, gigging, sport",
+      "x": 43.5,
+      "y": 377.85,
+      "width": 154.17469927999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bait trawling, and harvesting shellfish.",
+      "x": 43.9788,
+      "y": 368.35,
+      "width": 135.79120000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 33.3868, "y": 358.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A Georgia fishing license and free Saltwater",
+      "x": 42.8376,
+      "y": 358.85,
+      "width": 154.92929110000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Information Permit (SIP) are required for",
+      "x": 43.674,
+      "y": 349.35,
+      "width": 154.06193542999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "anglers age 16 and older to fish in both state",
+      "x": 43.452,
+      "y": 339.85,
+      "width": 154.0904,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(0-3 nautical miles off shore) and federal",
+      "x": 43.3704,
+      "y": 330.35,
+      "width": 154.26806399999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(beyond 3 miles) marine waters of Georgia.",
+      "x": 43.3704,
+      "y": 320.85,
+      "width": 155.83999999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "The SIP expires one year from the date of",
+      "x": 43.2708,
+      "y": 311.35,
+      "width": 154.3671157599999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "issuance, regardless of license type (lifetime,",
+      "x": 43.8228,
+      "y": 301.85,
+      "width": 155.6132326399999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "senior, multi-year).",
+      "x": 43.6104,
+      "y": 292.35,
+      "width": 67.38479999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 33.386399999999995, "y": 282.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Reciprocal agreements with Alabama, South",
+      "x": 43.674,
+      "y": 282.85,
+      "width": 153.92390635999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Carolina, and Florida currently do not apply",
+      "x": 43.8144,
+      "y": 273.35,
+      "width": 154.18260494999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "to saltwaters.", "x": 43.674, "y": 263.85, "width": 47.558399999999985, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 33.385999999999996, "y": 254.354, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Georgia saltwater fishing guides have the",
+      "x": 43.8144,
+      "y": 254.35,
+      "width": 153.6996995800001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "option of purchasing a blanket fishing",
+      "x": 43.452,
+      "y": 244.85,
+      "width": 154.34068800000009,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "license to cover their customers. Anglers",
+      "x": 43.6824,
+      "y": 235.35,
+      "width": 153.82942955999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "booking a trip with a Georgia saltwater",
+      "x": 43.9788,
+      "y": 225.85,
+      "width": 153.75235200000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fishing guide should inquire if they will",
+      "x": 43.52184,
+      "y": 216.35399999999998,
+      "width": 154.08446400000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "need a Georgia fishing license or whether",
+      "x": 43.8024,
+      "y": 206.85,
+      "width": 153.94557779999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "they will be covered by the guide's license.",
+      "x": 43.674,
+      "y": 197.35,
+      "width": 155.54879999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Persons interested in purchasing a Saltwater",
+      "x": 43.674,
+      "y": 187.85,
+      "width": 154.08106138000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Guide’s License should call the DNR Coastal",
+      "x": 43.8144,
+      "y": 178.35,
+      "width": 153.86272664999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Regional License Office at 912-264-7237.",
+      "x": 43.674,
+      "y": 168.85,
+      "width": 140.42800000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SALTWATER FISHING",
+      "x": 36.3082,
+      "y": 145.1,
+      "width": 102.71410000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "INFORMATION",
+      "x": 36.53395,
+      "y": 135.602375,
+      "width": 72.42060000000001,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "GEORGIA SALTWATER",
+      "x": 36.3084,
+      "y": 121.35,
+      "width": 90.95039999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "FISHING REGULATIONS",
+      "x": 36.6324,
+      "y": 111.84599999999999,
+      "width": 95.3901,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "For information and updates on licenses,",
+      "x": 36.474,
+      "y": 102.35,
+      "width": 162.9960000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "regulations, and fishing in Georgia's inshore",
+      "x": 36.4824,
+      "y": 92.85,
+      "width": 161.048,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and offshore saltwaters contact:",
+      "x": 36.2504,
+      "y": 83.354,
+      "width": 113.556,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia DNR Coastal Office",
+      "x": 207.3804,
+      "y": 406.35,
+      "width": 110.1924,
+      "height": 9,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Law Enforcement",
+      "x": 207.3312,
+      "y": 396.85,
+      "width": 63.43040000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "One Conservation Way, Suite 201",
+      "x": 207.6112,
+      "y": 387.35400000000004,
+      "width": 118.25520000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Brunswick, GA 31520-8687",
+      "x": 207.4432,
+      "y": 377.85800000000006,
+      "width": 95.50560000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "912-264-7237 or fax 912-262-3166",
+      "x": 207.4912,
+      "y": 368.3620000000001,
+      "width": 112.38320000000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Coastal Resources Division",
+      "x": 207.3804,
+      "y": 354.1,
+      "width": 107.71560000000002,
+      "height": 9,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Marine Fisheries Section",
+      "x": 207.522,
+      "y": 344.6,
+      "width": 88.50640000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "One Conservation Way,",
+      "x": 207.618,
+      "y": 335.10400000000004,
+      "width": 84.56959999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Brunswick, GA 31520-8687",
+      "x": 207.45,
+      "y": 325.60800000000006,
+      "width": 95.50560000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "912-264-7218 or fax 912-262-3143",
+      "x": 207.498,
+      "y": 316.1120000000001,
+      "width": 111.9368000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.CoastalGADNR.org",
+      "x": 207.45,
+      "y": 306.6160000000001,
+      "width": 103.05439999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "FEDERAL SALTWATER", "x": 207.63, "y": 287.6, "width": 89.79029999999993, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "FISHING REGULATIONS",
+      "x": 207.63,
+      "y": 278.096,
+      "width": 95.39009999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "For information and updates on recreational",
+      "x": 207.474,
+      "y": 268.6,
+      "width": 161.1928000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fishing regulations in federal waters (3–200",
+      "x": 207.324,
+      "y": 259.1,
+      "width": 161.12553237000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "miles offshore), contact:",
+      "x": 207.522,
+      "y": 249.6,
+      "width": 84.71760000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "South Atlantic Fishery",
+      "x": 207.5472,
+      "y": 235.35,
+      "width": 89.11170000000001,
+      "height": 9,
+      "font": "g_d0_f5"
+    },
+    { "str": "Management Council", "x": 207.6282, "y": 225.846, "width": 82.9854, "height": 9, "font": "g_d0_f5" },
+    {
+      "str": "4055 Faber Place Dr., Suite 201",
+      "x": 207.1992,
+      "y": 216.35,
+      "width": 107.23119999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "North Charleston, SC 29405",
+      "x": 207.5112,
+      "y": 206.85399999999998,
+      "width": 99.0088,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "843-571-4366 or 866-SAFMC-10",
+      "x": 207.6872,
+      "y": 197.35799999999998,
+      "width": 109.99520000000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.safmc.net",
+      "x": 207.4392,
+      "y": 187.86199999999997,
+      "width": 61.918399999999984,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "For information and updates on federal",
+      "x": 207.474,
+      "y": 173.6,
+      "width": 161.16407999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "regulations and required permitting for tunas,",
+      "x": 207.4824,
+      "y": 164.1,
+      "width": 162.97478046000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "billfish, and sharks, contact:",
+      "x": 207.7788,
+      "y": 154.6,
+      "width": 99.90079999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "National Marine Fisheries Service",
+      "x": 207.63,
+      "y": 140.35,
+      "width": 132.3261,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "HMS Management Division",
+      "x": 207.474,
+      "y": 130.85,
+      "width": 100.48640000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "1315 East-West Hwy",
+      "x": 207.02599999999998,
+      "y": 121.354,
+      "width": 72.0976,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Silver Spring, MD 20910",
+      "x": 207.73799999999997,
+      "y": 111.858,
+      "width": 85.87360000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "301-713-2347",
+      "x": 207.67399999999998,
+      "y": 102.36200000000001,
+      "width": 44.43280000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.nmfspermits.com",
+      "x": 207.44199999999998,
+      "y": 92.86600000000001,
+      "width": 92.80399999999993,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "For more information about fishing, boating,",
+      "x": 207.474,
+      "y": 78.61800000000001,
+      "width": 162.98240000000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and diving at Gray’s Reef National Marine",
+      "x": 207.252,
+      "y": 69.1,
+      "width": 161.2546032999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Sanctuary, contact:",
+      "x": 207.7368,
+      "y": 59.6,
+      "width": 67.70479999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "NOAA - Gray’s Reef National",
+      "x": 378.63,
+      "y": 406.35,
+      "width": 113.69699999999978,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "Marine Sanctuary", "x": 378.54, "y": 396.846, "width": 69.2316, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "10 Ocean Science Circle",
+      "x": 378.0276,
+      "y": 387.35,
+      "width": 84.23200000000011,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Savannah, GA 31411",
+      "x": 378.7396,
+      "y": 377.85400000000004,
+      "width": 72.42800000000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "graysreef@noaa.gov",
+      "x": 378.1076,
+      "y": 368.35800000000006,
+      "width": 71.95199999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "912-598-2345",
+      "x": 378.4916,
+      "y": 358.8620000000001,
+      "width": 44.92320000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.graysreef.noaa.gov",
+      "x": 378.4436,
+      "y": 349.3660000000001,
+      "width": 99.08000000000013,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "WANTON WASTE", "x": 378.336, "y": 330.35, "width": 71.5401, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Sort or cull your catch on the water. Return",
+      "x": 378.7368,
+      "y": 320.85,
+      "width": 160.8442929600005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "undersized or unwanted wildlife to the water",
+      "x": 378.3636,
+      "y": 311.35,
+      "width": 161.37919999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "alive. When you throw away wildlife, you are",
+      "x": 378.2516,
+      "y": 301.85400000000004,
+      "width": 161.2456,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "not only wasting valuable resources, but you",
+      "x": 378.6036,
+      "y": 292.35800000000006,
+      "width": 161.0424,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are also breaking the law!",
+      "x": 378.2516,
+      "y": 282.8620000000001,
+      "width": 92.41359999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "ARTIFICIAL REEFS",
+      "x": 377.9472,
+      "y": 263.85,
+      "width": 73.09440000000001,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Georgia maintains 15 inshore and 31 offshore",
+      "x": 378.6144,
+      "y": 254.35,
+      "width": 160.8840000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "artificial reefs located from inside the estuary",
+      "x": 378.2544,
+      "y": 244.85399999999998,
+      "width": 161.7416000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to 80 miles offshore. The 19 reefs beyond 3",
+      "x": 378.474,
+      "y": 235.35,
+      "width": 161.15508576000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "miles offshore are designated as federal",
+      "x": 378.522,
+      "y": 225.85,
+      "width": 161.12980799999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Special Management Zones and as such, only",
+      "x": 378.7368,
+      "y": 216.35,
+      "width": 161.25120000000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "allow hand-held and spear fishing gear. For",
+      "x": 378.252,
+      "y": 206.85,
+      "width": 161.48801815999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "more information, coordinates and updates",
+      "x": 378.522,
+      "y": 197.35,
+      "width": 161.0050932000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "go to", "x": 378.1068, "y": 187.85, "width": 17.78880000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "CoastalGaDNR.org/HERU",
+      "x": 397.8956,
+      "y": 187.85,
+      "width": 106.36959999999988,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 503.9628, "y": 187.85, "width": 2, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "BOATING SAFETY ZONES",
+      "x": 378.63,
+      "y": 168.85,
+      "width": 102.29490000000004,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Boating safety zones have been established",
+      "x": 378.4428,
+      "y": 159.35,
+      "width": 161.23713481000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "off Jekyll, Tybee, St. Simons, and Sea islands.",
+      "x": 378.252,
+      "y": 149.85,
+      "width": 162.96320000000034,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "These zones extend from the northernmost",
+      "x": 378.0708,
+      "y": 140.35,
+      "width": 161.57618064000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "point to the southernmost point of each of",
+      "x": 378.444,
+      "y": 130.85,
+      "width": 161.21956799999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "these islands and from the highwater mark",
+      "x": 378.474,
+      "y": 121.35,
+      "width": 161.37961345000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to a distance 1,000 feet seaward. From May 1",
+      "x": 378.474,
+      "y": 111.85,
+      "width": 161.69520000000026,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "through September 30, power boats, jet skis,",
+      "x": 378.474,
+      "y": 102.35,
+      "width": 163.00804139999977,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and other motorized craft are prohibited in",
+      "x": 378.252,
+      "y": 92.85,
+      "width": 161.31568702000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "these zones.", "x": 378.474, "y": 83.35, "width": 43.387200000000085, "height": 8, "font": "g_d0_f12" }
+  ]
+}

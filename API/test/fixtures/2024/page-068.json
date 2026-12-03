@@ -1,0 +1,403 @@
+{
+  "page": 68,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "66", "x": 13.0845, "y": 22.6062, "width": 9.831999999999999, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Fish identification pictures:",
+      "x": 37,
+      "y": 27.192,
+      "width": 110.25759999999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Duane Raver or © Joseph Tomelleri",
+      "x": 37,
+      "y": 17.695999999999998,
+      "width": 126.3752,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia Freshwater Fish",
+      "x": 35.8695,
+      "y": 682.6,
+      "width": 294.45900000000006,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    { "str": "WALLEYE", "x": 293.5, "y": 57.5265, "width": 34.09125000000002, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 293.5, "y": 47.5265, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    { "str": "Sharp teeth", "x": 302.5, "y": 47.5265, "width": 42.70230000000007, "height": 9, "font": "g_d0_f9" },
+    { "str": "•", "x": 293.5, "y": 37.527499999999996, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "No spots on dorsal fin",
+      "x": 302.5,
+      "y": 37.527499999999996,
+      "width": 80.8830000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 27.528499999999994, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Dark area at base of dorsal fin",
+      "x": 302.5,
+      "y": 27.528499999999994,
+      "width": 110.00880000000042,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 17.52949999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "White spot at bottom of tail",
+      "x": 302.5,
+      "y": 17.52949999999999,
+      "width": 102.25620000000018,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "STRIPED BASS", "x": 293.5, "y": 381.046, "width": 50.975999999999885, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 293.5, "y": 371.046, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    { "str": "Body slender", "x": 302.5, "y": 371.046, "width": 48.1563000000001, "height": 9, "font": "g_d0_f9" },
+    { "str": "•", "x": 293.5, "y": 361.04699999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Stripes distinct, occasionally broken",
+      "x": 302.5,
+      "y": 361.04699999999997,
+      "width": 132.13080000000033,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 351.04799999999994, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Tongue with two tooth patches",
+      "x": 302.5,
+      "y": 351.04799999999994,
+      "width": 114.39990000000023,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 341.0489999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "2nd anal spine ½ or less the length of 3rd anal spine",
+      "x": 302.5,
+      "y": 341.0489999999999,
+      "width": 190.40310000000048,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "SPOTTED BASS", "x": 37, "y": 332.57, "width": 54.29700000000002, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 37, "y": 322.57, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Upper jaw not past rear of eye",
+      "x": 46,
+      "y": 322.57,
+      "width": 110.79899999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37, "y": 312.57099999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Spiny and soft dorsal fin clearly connected",
+      "x": 46,
+      "y": 312.57099999999997,
+      "width": 155.99519999999987,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37, "y": 302.57199999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Tooth patch on tongue",
+      "x": 46,
+      "y": 302.57199999999995,
+      "width": 83.21849999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "FLATHEAD CATFISH",
+      "x": 293.5,
+      "y": 146.446,
+      "width": 70.92675000000008,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 293.5, "y": 136.446, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Head wide and flat",
+      "x": 302.5,
+      "y": 136.446,
+      "width": 69.39180000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 126.447, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Body dark in color",
+      "x": 302.5,
+      "y": 126.447,
+      "width": 66.31830000000026,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 116.44800000000001, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Tail not forked",
+      "x": 302.5,
+      "y": 116.44800000000001,
+      "width": 52.675200000000096,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "SHOAL BASS", "x": 37.9318, "y": 210.886, "width": 44.979000000000006, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 37.9318, "y": 200.886, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Found in Chattahoochee, Flint, and Ocmulgee Rivers",
+      "x": 46.9318,
+      "y": 200.886,
+      "width": 193.35599999999988,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37.9318, "y": 190.887, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Vertical bars on fish of all sizes",
+      "x": 46.9318,
+      "y": 190.887,
+      "width": 113.05439999999994,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37.9318, "y": 180.888, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "No tooth patch on tongue",
+      "x": 46.9318,
+      "y": 180.888,
+      "width": 94.46939999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37.9318, "y": 170.889, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Light golden color",
+      "x": 46.9318,
+      "y": 170.889,
+      "width": 66.04739999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "SMALLMOUTH BASS", "x": 37, "y": 457.32, "width": 73.06575000000002, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 37, "y": 447.32, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Upper jaw extends to about middle of eye",
+      "x": 46,
+      "y": 447.32,
+      "width": 153.31769999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37, "y": 437.32099999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Usually has vertical stripes along body",
+      "x": 46,
+      "y": 437.32099999999997,
+      "width": 141.28199999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37, "y": 427.32199999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "3 short spines on anal fin",
+      "x": 46,
+      "y": 427.32199999999995,
+      "width": 91.92419999999991,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "LARGEMOUTH BASS", "x": 37, "y": 580.647, "width": 72.42300000000003, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 37, "y": 570.647, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Upper jaw extends beyond eye",
+      "x": 46,
+      "y": 570.647,
+      "width": 113.40809999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37, "y": 560.648, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Spiny and soft dorsal fin separate or nearly so",
+      "x": 46,
+      "y": 560.648,
+      "width": 167.79509999999993,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37, "y": 550.649, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Tongue normally smooth, tooth patch rare",
+      "x": 46,
+      "y": 550.649,
+      "width": 155.37419999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "HYBRID", "x": 293.5, "y": 501.686, "width": 28.19325000000001, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "WHITE-STRIPED BASS",
+      "x": 293.5,
+      "y": 492.1835,
+      "width": 78.46274999999983,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 293.5, "y": 482.186, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Back arched, body deep",
+      "x": 302.5,
+      "y": 482.186,
+      "width": 87.9732000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 472.18699999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Stripes distinct and usually broken",
+      "x": 302.5,
+      "y": 472.18699999999995,
+      "width": 126.35820000000034,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 462.18799999999993, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Tongue with two tooth patches",
+      "x": 302.5,
+      "y": 462.18799999999993,
+      "width": 114.39990000000023,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 452.1889999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "2nd anal spine 2⁄3 or more the length of 3rd anal spine",
+      "x": 302.5,
+      "y": 452.1889999999999,
+      "width": 201.53970000000044,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "WHITE BASS", "x": 293.5, "y": 623.247, "width": 44.80274999999987, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 293.5, "y": 613.247, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Seldom exceeds 3 pounds",
+      "x": 302.5,
+      "y": 613.247,
+      "width": 96.20820000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 603.2479999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Tongue with one tooth patch",
+      "x": 302.5,
+      "y": 603.2479999999999,
+      "width": 105.6744000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 593.2489999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Stripes often faint",
+      "x": 302.5,
+      "y": 593.2489999999999,
+      "width": 65.67300000000014,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 583.2499999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "2nd anal spine 2⁄3 or more the length of 3rd anal spine",
+      "x": 302.5,
+      "y": 583.2499999999999,
+      "width": 201.53970000000044,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "REDEYE BASS", "x": 37.8756, "y": 95.4202, "width": 48.67800000000001, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 37.8756, "y": 85.4202, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Small tooth patch found on tongue",
+      "x": 46.8756,
+      "y": 85.4202,
+      "width": 127.22579999999988,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37.8756, "y": 75.4212, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Sides olive to brown in coloring; dark vertical bars;",
+      "x": 46.8756,
+      "y": 75.4212,
+      "width": 184.03649999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "prominent dark spot on the gill cover",
+      "x": 46.8756,
+      "y": 65.4222,
+      "width": 135.0917999999999,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 37.8756, "y": 55.4232, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    { "str": "White margin on tail", "x": 46.8756, "y": 55.4232, "width": 75.7116, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "CHANNEL CATFISH",
+      "x": 293.5,
+      "y": 255.246,
+      "width": 67.34550000000003,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 293.5, "y": 245.246, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Numerous small, black",
+      "x": 302.5,
+      "y": 245.246,
+      "width": 84.30750000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "spots present", "x": 302.5, "y": 235.247, "width": 50.4549000000001, "height": 9, "font": "g_d0_f9" },
+    { "str": "•", "x": 293.5, "y": 225.24800000000002, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Deeply forked tail fin",
+      "x": 302.5,
+      "y": 225.24800000000002,
+      "width": 76.57200000000022,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.5, "y": 215.24900000000002, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "State Record 44 lb. 12 oz.",
+      "x": 302.5,
+      "y": 215.24900000000002,
+      "width": 92.53710000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    }
+  ]
+}

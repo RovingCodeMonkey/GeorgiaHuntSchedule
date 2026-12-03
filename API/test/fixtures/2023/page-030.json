@@ -1,0 +1,745 @@
+{
+  "page": 30,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Hi-Point Firearms",
+      "x": 169.3149,
+      "y": 286.4406,
+      "width": 89.48899999999998,
+      "height": 10,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "offers several",
+      "x": 192.0849,
+      "y": 274.4406,
+      "width": 66.71999999999998,
+      "height": 10,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "straight wall",
+      "x": 195.0749,
+      "y": 262.4406,
+      "width": 63.73000000000001,
+      "height": 10,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "caliber carbine’s",
+      "x": 176.8249,
+      "y": 250.44060000000002,
+      "width": 81.97900000000001,
+      "height": 10,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "in camo patterns",
+      "x": 175.5449,
+      "y": 238.44060000000002,
+      "width": 83.25899999999997,
+      "height": 10,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "that may suit you.",
+      "x": 170.2749,
+      "y": 226.44060000000002,
+      "width": 88.52899999999998,
+      "height": 10,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "Woodland, Digital, Olive Drab, FDE, Yeti",
+      "x": 56.88,
+      "y": 80.1611,
+      "width": 160.725675,
+      "height": 8.25,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "and Wintermimciry also available.",
+      "x": 56.88,
+      "y": 70.2611,
+      "width": 141.09067499999995,
+      "height": 8.25,
+      "font": "g_d0_f112"
+    },
+    { "str": "Hi-PointFirearms.com", "x": 56.88, "y": 57.5325, "width": 90.60975, "height": 8.25, "font": "g_d0_f112" },
+    {
+      "str": "9mm (Model 995 FLG FDE)",
+      "x": 61.88,
+      "y": 192.1691,
+      "width": 102.31242000000003,
+      "height": 7.7745,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "*45Auto Available",
+      "x": 61.88,
+      "y": 186.1691,
+      "width": 44.254000000000005,
+      "height": 5,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "45Auto (Model 4595 FLG OD)",
+      "x": 142.56,
+      "y": 130.2491,
+      "width": 109.72151849999999,
+      "height": 7.7745,
+      "font": "g_d0_f112"
+    },
+    {
+      "str": "*9mm Available",
+      "x": 142.56,
+      "y": 124.2491,
+      "width": 39.66499999999997,
+      "height": 5,
+      "font": "g_d0_f112"
+    },
+    { "str": "28", "x": 13.0853, "y": 22.6062, "width": 9.831999999999999, "height": 8, "font": "g_d0_f20" },
+    { "str": "S", "x": 292.42, "y": 697.0002, "width": 8.22375, "height": 10.2125, "font": "g_d0_f77" },
+    {
+      "str": "DNR FIREARMS RANGES",
+      "x": 302.19175,
+      "y": 697.0002,
+      "width": 115.97852499999995,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    { "str": "LOCATION", "x": 321.6794, "y": 680.8132, "width": 37.64335500000006, "height": 8.5, "font": "g_d0_f12" },
+    {
+      "str": "RANGE HOURS",
+      "x": 437.39329999999995,
+      "y": 680.8132,
+      "width": 53.50333499999998,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Cedar Creek WMA",
+      "x": 296.5201,
+      "y": 661.1537,
+      "width": 57.939975000000025,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Thursday–Sunday:",
+      "x": 391.6816,
+      "y": 669.1524499999999,
+      "width": 62.17829999999999,
+      "height": 6.75,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "10:00 a.m.–6:00 p.m.",
+      "x": 455.74585,
+      "y": 669.1524499999999,
+      "width": 65.24414999999993,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    { "str": "CLOSED:", "x": 391.68835, "y": 661.1537, "width": 30.84412500000007, "height": 6.75, "font": "g_d0_f78" },
+    {
+      "str": "Mondays–Wednesdays, Easter,",
+      "x": 424.40560000000005,
+      "y": 661.1537,
+      "width": 97.57867500000015,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Thanksgiving Day, & Christmas",
+      "x": 391.68835,
+      "y": 653.15495,
+      "width": 96.18885000000014,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Mike Commander",
+      "x": 296.52685,
+      "y": 640.9576999999999,
+      "width": 55.19542499999996,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "(Chickasawhatchee),",
+      "x": 296.52685,
+      "y": 632.95895,
+      "width": 64.27417500000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Clybel, Richmond Hill, and",
+      "x": 296.52685,
+      "y": 624.9602,
+      "width": 82.15762500000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Wilson Shoals WMAs",
+      "x": 296.52685,
+      "y": 616.96145,
+      "width": 66.10342499999999,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Tues.-Sat.",
+      "x": 391.68835,
+      "y": 641.8622,
+      "width": 34.00312500000002,
+      "height": 6.75,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "9:00 am - 6:00 pm",
+      "x": 427.57135000000005,
+      "y": 641.8622,
+      "width": 56.46982500000005,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Sunday",
+      "x": 391.68835,
+      "y": 633.8634500000001,
+      "width": 24.871049999999997,
+      "height": 6.75,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "1:00 pm - 6:00 pm",
+      "x": 418.4359,
+      "y": 633.8634500000001,
+      "width": 56.478600000000014,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "CLOSED:",
+      "x": 391.68835,
+      "y": 624.06245,
+      "width": 30.84412500000007,
+      "height": 6.75,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "Mondays, Easter, Thanksgiving Day,",
+      "x": 424.40560000000005,
+      "y": 624.06245,
+      "width": 112.11210000000001,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "& Christmas",
+      "x": 391.68835,
+      "y": 616.0637,
+      "width": 37.82092499999998,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Cohutta WMA (USFS -",
+      "x": 296.52685,
+      "y": 604.7642000000001,
+      "width": 69.74910000000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Sumac Creek Shooting",
+      "x": 296.52685,
+      "y": 596.7654500000001,
+      "width": 71.79435000000016,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Range)",
+      "x": 296.52685,
+      "y": 588.7667000000001,
+      "width": 21.792375000000025,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "https://www.fs.usda.gov/recarea/",
+      "x": 391.68835,
+      "y": 604.7642000000001,
+      "width": 104.22135000000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "conf/recreation/otheractivities/",
+      "x": 391.68835,
+      "y": 596.7654500000001,
+      "width": 95.82637500000014,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "recarea/?recid=10483&actid=106",
+      "x": 391.68835,
+      "y": 588.7667000000001,
+      "width": 103.35937499999993,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Beaverdam, Big Lazer",
+      "x": 296.52685,
+      "y": 577.4672000000002,
+      "width": 68.56312500000013,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Creek, Bullard Creek, Dixon",
+      "x": 296.52685,
+      "y": 569.4684500000002,
+      "width": 86.30415000000006,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Memorial, Hannahatchee,",
+      "x": 296.52685,
+      "y": 561.4697000000002,
+      "width": 79.88692500000022,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Mayhaw, Ocmulgee, West",
+      "x": 296.52685,
+      "y": 553.4709500000002,
+      "width": 80.69085000000005,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Point, and Yuchi WMAs",
+      "x": 296.52685,
+      "y": 545.4722000000003,
+      "width": 72.74880000000002,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Tuesday–Sunday:",
+      "x": 391.68835,
+      "y": 565.4724500000003,
+      "width": 58.671674999999965,
+      "height": 6.75,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "sunrise to sunset",
+      "x": 452.24260000000004,
+      "y": 565.4724500000003,
+      "width": 52.86667499999988,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "CLOSED:",
+      "x": 391.68835,
+      "y": 557.4737000000003,
+      "width": 30.84412500000007,
+      "height": 6.75,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "Mondays",
+      "x": 424.40560000000005,
+      "y": 557.4737000000003,
+      "width": 28.549124999999993,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "John’s Mountain WMA",
+      "x": 296.52685,
+      "y": 534.1727000000003,
+      "width": 69.91920000000016,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "(USFS - Chestnut Mountain",
+      "x": 296.52685,
+      "y": 526.1739500000003,
+      "width": 85.35915000000013,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Shooting Range)",
+      "x": 296.52685,
+      "y": 518.1752000000004,
+      "width": 51.61927500000013,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "https://www.fs.usda.gov/recarea/",
+      "x": 391.68835,
+      "y": 534.1727000000003,
+      "width": 104.22135000000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "conf/recreation/otheractivities/",
+      "x": 391.68835,
+      "y": 526.1739500000003,
+      "width": 95.82637500000014,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "recarea/?recid=10474&actid=106",
+      "x": 391.68835,
+      "y": 518.1752000000004,
+      "width": 102.42584999999997,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "DNR provides recreational archery and target firearms shooting ranges",
+      "x": 36,
+      "y": 696.1,
+      "width": 247.55695003999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "around the state. For the convenience of range visitors, rules are posted",
+      "x": 36,
+      "y": 686.6,
+      "width": 247.60543872,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "at all ranges. Hearing and eye protection are required at all firearms",
+      "x": 36,
+      "y": 677.1,
+      "width": 247.53679999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ranges. Please visit",
+      "x": 36,
+      "y": 667.604,
+      "width": 68.36080000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 106.60879999999999,
+      "y": 667.604,
+      "width": 83.6648,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "or call at 706-557-3355 for",
+      "x": 192.51999999999998,
+      "y": 667.604,
+      "width": 91.07279999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hours, complete rules, and specific range information. We hope you",
+      "x": 36,
+      "y": 658.1080000000001,
+      "width": 247.5687999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "will enjoy visiting one of our ranges soon.",
+      "x": 36,
+      "y": 648.6120000000001,
+      "width": 150.48239999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Land Access:", "x": 36, "y": 634.364, "width": 50.90879999999999, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Any person, ages 16 and older, entering a WMA or PFA",
+      "x": 88.61279999999998,
+      "y": 634.364,
+      "width": 195.00159999999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must possess a valid license for hunting or fishing or a Lands Pass",
+      "x": 36,
+      "y": 624.85,
+      "width": 247.60606911000016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "(exclusions apply). Visit",
+      "x": 36,
+      "y": 615.35,
+      "width": 82.53626590000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "www.georgiawildlife.com/LandAccess",
+      "x": 120.0933291,
+      "y": 615.35,
+      "width": 151.81366200000002,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": "for", "x": 273.4680264, "y": 615.35, "width": 10.11376101999998, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "a list of all public properties and access requirements.",
+      "x": 36,
+      "y": 605.85,
+      "width": 192.61599999999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Amicalola Falls State Park",
+      "x": 40.18,
+      "y": 515.0228,
+      "width": 80.71515,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Bullard Creek WMA",
+      "x": 40.18,
+      "y": 503.72329999999994,
+      "width": 60.93494999999998,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Carters Lake WMA",
+      "x": 40.18,
+      "y": 492.4237999999999,
+      "width": 58.498874999999984,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Chickasawhatchee WMA",
+      "x": 40.18,
+      "y": 481.1242999999999,
+      "width": 77.56694999999999,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Clarks Hill WMA",
+      "x": 40.18,
+      "y": 469.82479999999987,
+      "width": 49.930424999999985,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Clybel WMA",
+      "x": 40.18,
+      "y": 458.52529999999985,
+      "width": 38.185425,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Dodge County PFA",
+      "x": 40.18,
+      "y": 447.2257999999998,
+      "width": 59.39392500000001,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Evans County PFA",
+      "x": 40.18,
+      "y": 435.9262999999998,
+      "width": 57.27442500000002,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Flat Creek PFA",
+      "x": 40.18,
+      "y": 424.6267999999998,
+      "width": 46.07347499999998,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "General Coffee State Park",
+      "x": 40.18,
+      "y": 413.32729999999975,
+      "width": 81.205875,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Georgia Veterans State Park",
+      "x": 40.18,
+      "y": 402.02779999999973,
+      "width": 87.8553,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "J. L. Lester WMA",
+      "x": 40.18,
+      "y": 390.7282999999997,
+      "width": 53.079299999999996,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    { "str": "A", "x": 36, "y": 541.5601, "width": 8.22375, "height": 10.2125, "font": "g_d0_f77" },
+    {
+      "str": "DNR ARCHERY RANGES",
+      "x": 46.201750000000004,
+      "y": 541.5601,
+      "width": 116.06452499999996,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "McDuffie PFA",
+      "x": 163.93,
+      "y": 515.0228,
+      "width": 42.44737499999995,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Ocmulgee WMA",
+      "x": 163.93,
+      "y": 503.72329999999994,
+      "width": 50.4846,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oconee WMA",
+      "x": 163.93,
+      "y": 492.4237999999999,
+      "width": 43.02855000000002,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Panola Mountain State Park",
+      "x": 163.93,
+      "y": 481.1242999999999,
+      "width": 86.46547500000001,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Richmond Hill WMA",
+      "x": 163.93,
+      "y": 469.82479999999987,
+      "width": 61.99267500000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Rich Mountain WMA—Cartecay Tract",
+      "x": 163.93,
+      "y": 458.52529999999985,
+      "width": 111.62205,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "River Bend WMA",
+      "x": 163.93,
+      "y": 447.2257999999998,
+      "width": 52.76475000000001,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Rocky Mountain PFA",
+      "x": 163.93,
+      "y": 435.9262999999998,
+      "width": 65.02882500000001,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Unicoi State Park",
+      "x": 163.93,
+      "y": 424.6267999999998,
+      "width": 53.90212499999998,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Victoria Bryant State Park",
+      "x": 163.93,
+      "y": 413.32729999999975,
+      "width": 80.092125,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Walton WMA",
+      "x": 163.93,
+      "y": 402.02779999999973,
+      "width": 40.147650000000034,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    { "str": "LOCATION", "x": 140.9694, "y": 528.2578, "width": 37.643354999999964, "height": 8.5, "font": "g_d0_f12" },
+    {
+      "str": "ARCHERY & FIREARMS RANGES",
+      "x": 36,
+      "y": 719.242,
+      "width": 203.60199999999998,
+      "height": 13.44,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SHOOTING RANGE OPPORTUNITIES",
+      "x": 36,
+      "y": 734.136,
+      "width": 196.16760000000005,
+      "height": 11.52,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Mike Commander",
+      "x": 309.72,
+      "y": 480.4421,
+      "width": 61.33750000000007,
+      "height": 7,
+      "font": "g_d0_f78"
+    },
+    { "str": "Shooting Range", "x": 309.72, "y": 472.4411, "width": 55.46030000000002, "height": 7, "font": "g_d0_f78" }
+  ]
+}

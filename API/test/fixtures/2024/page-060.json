@@ -1,0 +1,1298 @@
+{
+  "page": 60,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "58", "x": 13.0873, "y": 22.6062, "width": 9.824, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GEORGIA - SOUTH CAROLINA BORDER WATERS",
+      "x": 207,
+      "y": 653.841,
+      "width": 229.63182499999976,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "RECIPROCAL AGREEMENT",
+      "x": 207.00000000000003,
+      "y": 642.841014125,
+      "width": 121.63087499999992,
+      "height": 10.2125,
+      "font": "g_d0_f55"
+    },
+    { "str": "SPECIES", "x": 242.267, "y": 624.691, "width": 29.46168000000002, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "WATER BODY", "x": 336.06365, "y": 624.691, "width": 48.87355500000007, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "POSSESSION", "x": 418.2323, "y": 628.193, "width": 46.54489499999998, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "LIMIT", "x": 431.19905, "y": 621.189, "width": 20.609100000000005, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "SIZE LIMIT",
+      "x": 485.3381,
+      "y": 624.6909999999999,
+      "width": 38.32956000000005,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Striped bass or hybrid bass",
+      "x": 211.1,
+      "y": 608.093,
+      "width": 88.65780000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "or combination", "x": 211.1, "y": 600.092, "width": 48.390999999999934, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Lakes Hartwell and Clarks Hill",
+      "x": 312.509,
+      "y": 604.0889999999999,
+      "width": 95.98680000000019,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "10", "x": 437.718, "y": 604.0889999999999, "width": 7.567000000000015, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Only 3 may be over",
+      "x": 473.712,
+      "y": 608.0859999999999,
+      "width": 61.581099999999935,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "26 inches",
+      "x": 489.11899999999997,
+      "y": 600.0849999999999,
+      "width": 30.76780000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Striped bass or hybrid bass",
+      "x": 211.09999999999997,
+      "y": 586.0849999999999,
+      "width": 88.65780000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "or combination",
+      "x": 211.09999999999997,
+      "y": 578.084,
+      "width": 48.390999999999934,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Lake Russell",
+      "x": 340.15199999999993,
+      "y": 582.0809999999999,
+      "width": 40.696599999999954,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2",
+      "x": 439.5519999999999,
+      "y": 582.0809999999999,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Only 1 may be over",
+      "x": 473.7049999999999,
+      "y": 586.0779999999999,
+      "width": 61.581099999999935,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "34 inches",
+      "x": 489.0559999999999,
+      "y": 578.0769999999999,
+      "width": 30.886100000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Striped bass, hybrid bass,",
+      "x": 211.0999999999999,
+      "y": 564.0769999999999,
+      "width": 84.33599999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "white bass or combination",
+      "x": 211.0999999999999,
+      "y": 556.0759999999999,
+      "width": 84.7139999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Savannah River downstream of",
+      "x": 310.4999999999999,
+      "y": 564.0769999999999,
+      "width": 99.99360000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Clarks Hill dam",
+      "x": 336.2599999999999,
+      "y": 556.0759999999999,
+      "width": 48.47920000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2",
+      "x": 439.5519999999999,
+      "y": 560.0729999999999,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "27-inch minimum",
+      "x": 476.9669999999999,
+      "y": 564.0699999999998,
+      "width": 55.06059999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "length limit",
+      "x": 486.92799999999994,
+      "y": 556.0689999999998,
+      "width": 35.141400000000026,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "White bass",
+      "x": 211.0999999999999,
+      "y": 530.0709999999998,
+      "width": 35.58799999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All border waters covered",
+      "x": 319.25699999999995,
+      "y": 542.0689999999998,
+      "width": 82.48170000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "except for Savannah River",
+      "x": 318.40999999999997,
+      "y": 534.0679999999999,
+      "width": 84.1806000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "downstream of Clarks Hill dam",
+      "x": 311.27,
+      "y": 526.0669999999999,
+      "width": 98.45920000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(see above for size limit).",
+      "x": 321.25899999999996,
+      "y": 518.0659999999999,
+      "width": 78.47840000000019,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "10", "x": 437.71099999999996, "y": 530.064, "width": 7.567000000000015, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "No size limit",
+      "x": 485.10799999999995,
+      "y": 530.064,
+      "width": 38.77860000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Trout",
+      "x": 211.09999999999997,
+      "y": 504.066,
+      "width": 16.469600000000018,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All border waters covered",
+      "x": 319.25699999999995,
+      "y": 504.066,
+      "width": 82.48170000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "5", "x": 439.5519999999999, "y": 504.066, "width": 3.8920000000000003, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "No size limit",
+      "x": 485.1079999999999,
+      "y": 504.066,
+      "width": 38.77860000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bass (largemouth, spotted,",
+      "x": 211.0999999999999,
+      "y": 490.066,
+      "width": 87.22070000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "redeye, smallmouth or",
+      "x": 211.0999999999999,
+      "y": 482.065,
+      "width": 71.49379999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "combination)",
+      "x": 211.0999999999999,
+      "y": 474.064,
+      "width": 41.74239999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All border waters covered",
+      "x": 319.25699999999995,
+      "y": 482.065,
+      "width": 82.48170000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "10", "x": 437.71099999999996, "y": 482.065, "width": 7.567000000000015, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "12-inch minimum",
+      "x": 476.92499999999995,
+      "y": 490.066,
+      "width": 55.141100000000066,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "length for",
+      "x": 489.23799999999994,
+      "y": 482.065,
+      "width": 30.51789999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "largemouth bass",
+      "x": 477.56199999999995,
+      "y": 474.064,
+      "width": 53.87690000000018,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Walleye or Sauger or",
+      "x": 211.09999999999997,
+      "y": 460.064,
+      "width": 66.51049999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "combination",
+      "x": 211.09999999999997,
+      "y": 452.06300000000005,
+      "width": 39.95809999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All border waters covered",
+      "x": 319.25699999999995,
+      "y": 456.06000000000006,
+      "width": 82.48170000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "8",
+      "x": 439.5519999999999,
+      "y": 456.06000000000006,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "No size limit",
+      "x": 485.7379999999999,
+      "y": 456.06000000000006,
+      "width": 37.5192999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Aggregate of all game fish",
+      "x": 211.09999999999985,
+      "y": 438.06300000000005,
+      "width": 83.5422000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(does not include catfish)*",
+      "x": 211.09999999999985,
+      "y": 430.06200000000007,
+      "width": 82.76450000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All border waters covered",
+      "x": 319.25699999999983,
+      "y": 434.0590000000001,
+      "width": 82.48170000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "40",
+      "x": 437.54999999999984,
+      "y": 434.0590000000001,
+      "width": 7.896000000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "All other laws and regulations of Georgia apply in the Georgia portion of waters covered by this",
+      "x": 211.1,
+      "y": 416.287,
+      "width": 317.4302250000004,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    { "str": "agreement.", "x": 211.1, "y": 408.28825, "width": 38.43922499999998, "height": 6.75, "font": "g_d0_f19" },
+    {
+      "str": "* List of Game Fish in South Carolina differs from Georgia.",
+      "x": 211.1,
+      "y": 398.48725,
+      "width": 193.93762500000034,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "Note: South Carolina regulations differ for crappie and bream.",
+      "x": 211.1,
+      "y": 388.68625000000003,
+      "width": 207.47745000000015,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "Richard B. Russell Reservoir, Hartwell Reser-",
+      "x": 207,
+      "y": 363.6,
+      "width": 162.00000000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "voir, Yonah Lake, Tugaloo (Toogaloo) Lake,",
+      "x": 207,
+      "y": 354.1,
+      "width": 161.96816724999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the New Savannah Bluff Lock and Dam, and",
+      "x": 207,
+      "y": 344.6,
+      "width": 162.0072000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Stevens Creek Lake (except that portion on the",
+      "x": 207,
+      "y": 335.1,
+      "width": 162.01355469999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Stevens Creek arm upstream of South Carolina",
+      "x": 207,
+      "y": 325.6,
+      "width": 162.02417134999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 53). The agreement does not apply to any",
+      "x": 207,
+      "y": 316.1,
+      "width": 162.02748503999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "flowing portions of tributary streams to these",
+      "x": 207,
+      "y": 306.6,
+      "width": 162.00000000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "impoundments nor to tributary streams of",
+      "x": 207,
+      "y": 297.1,
+      "width": 162.0088365000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Savannah, Tugaloo and Chattooga Rivers.",
+      "x": 207,
+      "y": 287.6,
+      "width": 161.99360000000019,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "LICENSES", "x": 207, "y": 268.6, "width": 38.88900000000001, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 207, "y": 259.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All persons meeting the freshwater license",
+      "x": 214.2,
+      "y": 259.1,
+      "width": 154.79600000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "requirements of Georgia or South Carolina",
+      "x": 214.2,
+      "y": 249.604,
+      "width": 154.81039999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may fish from the banks and in the waters",
+      "x": 214.2,
+      "y": 240.108,
+      "width": 154.79680000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "covered without having to obtain any",
+      "x": 214.2,
+      "y": 230.6,
+      "width": 154.778512,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "other license.", "x": 214.2, "y": 221.1, "width": 47.5336, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 211.60399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "This agreement does not apply to commercial",
+      "x": 214.2,
+      "y": 211.6,
+      "width": 154.78054388999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fishing or saltwater sport fishing.",
+      "x": 214.2,
+      "y": 202.1,
+      "width": 119.17520000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 192.60399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "A South Carolina saltwater fishing license",
+      "x": 214.2,
+      "y": 192.6,
+      "width": 154.80706420000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is required when fishing from a boat on the",
+      "x": 214.2,
+      "y": 183.1,
+      "width": 154.78159999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "South Carolina side of the Savannah River",
+      "x": 214.2,
+      "y": 173.60399999999998,
+      "width": 154.79440000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "downstream of where the CSX Railroad",
+      "x": 214.2,
+      "y": 164.1,
+      "width": 154.82795199999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trestle crosses the Back River.",
+      "x": 214.2,
+      "y": 154.6,
+      "width": 105.64719999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LENGTH, CREEL AND POSSESSION LIMITS",
+      "x": 207,
+      "y": 135.6,
+      "width": 162.00000000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "See Georgia-South Carolina chart above for",
+      "x": 207,
+      "y": 126.1,
+      "width": 161.98538135999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the length, creel and possession limits for the",
+      "x": 207,
+      "y": 116.6,
+      "width": 162.01199999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "border waters covered by this agreement.",
+      "x": 207,
+      "y": 107.104,
+      "width": 148.44959999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GENERAL NOTES", "x": 207, "y": 88.1, "width": 69.06689999999992, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 207, "y": 78.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Any person using baskets, jugs, minnow",
+      "x": 214.2,
+      "y": 78.6,
+      "width": 154.80775246000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "seines, trot lines, or other set hooks in the",
+      "x": 214.2,
+      "y": 69.1,
+      "width": 154.81012060000046,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waters covered must comply with the laws,",
+      "x": 214.2,
+      "y": 59.6,
+      "width": 154.79199999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "rules and regulations of the state in which the",
+      "x": 214.2,
+      "y": 50.1,
+      "width": 154.7792341299999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Agreements with bordering states allow",
+      "x": 36,
+      "y": 653.35,
+      "width": 161.98521600000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "holders of Georgia fishing licenses to fish in",
+      "x": 36,
+      "y": 643.85,
+      "width": 161.9999264800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the waters covered without obtaining a fishing",
+      "x": 36,
+      "y": 634.35,
+      "width": 162.01502658000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license from the bordering state.",
+      "x": 36,
+      "y": 624.85,
+      "width": 115.93839999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Note:", "x": 36, "y": 610.6, "width": 22.2421836, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Regulations under these agreements",
+      "x": 61.512614400000004,
+      "y": 610.6,
+      "width": 136.47377562,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may differ from Georgia’s general laws and",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.98257271,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "regulations. If this is the case, the laws and",
+      "x": 36,
+      "y": 591.6,
+      "width": 161.9772168000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "regulations of the agreement explained in this",
+      "x": 36,
+      "y": 582.1,
+      "width": 162.00767375999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "section are to be followed.", "x": 36, "y": 572.6, "width": 93.5, "height": 8, "font": "g_d0_f10" },
+    { "str": "ALABAMA", "x": 36, "y": 548.85, "width": 51.513999999999996, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "WATERS COVERED", "x": 36, "y": 534.6, "width": 76.8384, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "The banks and waters of only that portion of",
+      "x": 36,
+      "y": 525.1,
+      "width": 162.00639999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Chattahoochee River forming the boundary",
+      "x": 36,
+      "y": 515.6,
+      "width": 161.99967264000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "between Georgia and Alabama and Lakes",
+      "x": 36,
+      "y": 506.1,
+      "width": 161.99592800000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Bartletts Ferry (Harding), George W. Andrews,",
+      "x": 36,
+      "y": 496.6,
+      "width": 162.0174818,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Goat Rock, Oliver, Seminole, Walter F. George",
+      "x": 36,
+      "y": 487.1,
+      "width": 162.00480000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(Eufaula) and West Point; however, this agree-",
+      "x": 36,
+      "y": 477.6,
+      "width": 162.00013499999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ment does not include that portion of West Point",
+      "x": 36,
+      "y": 468.1,
+      "width": 161.99077599999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Reservoir lying upstream (north) of Georgia",
+      "x": 36,
+      "y": 458.6,
+      "width": 162.00978324999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 109 bridge on the Chattahoochee River",
+      "x": 36,
+      "y": 449.1,
+      "width": 162.00559999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "arm of the reservoir. The waters covered by",
+      "x": 36,
+      "y": 439.6,
+      "width": 162.0221295000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "this agreement do not include other streams or",
+      "x": 36,
+      "y": 430.1,
+      "width": 161.99403286000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tributaries which flow into the Chattahoochee",
+      "x": 36,
+      "y": 420.6,
+      "width": 161.9805013099999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "River or its impoundments or the portion of",
+      "x": 36,
+      "y": 411.1,
+      "width": 162.0072,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lake Seminole covered by the agreement with",
+      "x": 36,
+      "y": 401.6,
+      "width": 161.99405585999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Florida or Lake Weiss.",
+      "x": 36,
+      "y": 392.1,
+      "width": 79.79759999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "LICENSES", "x": 36, "y": 373.1, "width": 38.88899999999998, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "All persons meeting the sport fishing require-",
+      "x": 36,
+      "y": 363.6,
+      "width": 162.00001124999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ments of Georgia or Alabama may fish from",
+      "x": 36,
+      "y": 354.1,
+      "width": 162.0159999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the banks and in the waters covered without",
+      "x": 36,
+      "y": 344.60400000000004,
+      "width": 161.98399999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "having to obtain any other license.",
+      "x": 36,
+      "y": 335.10800000000006,
+      "width": 123.92559999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "MINIMUM LENGTH LIMITS", "x": 36, "y": 316.1, "width": 107.9685, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 306.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Largemouth bass:", "x": 43.2, "y": 306.6, "width": 70.9688, "height": 8, "font": "g_d0_f13" },
+    { "str": "–", "x": 45, "y": 297.10400000000004, "width": 4, "height": 8, "font": "g_d0_f54" },
+    {
+      "str": "Lake West Point: 14 inches",
+      "x": 54,
+      "y": 297.10400000000004,
+      "width": 94.4488,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "–", "x": 45, "y": 287.60800000000006, "width": 4, "height": 8, "font": "g_d0_f54" },
+    {
+      "str": "Lake Walter F. George: 14 inches",
+      "x": 54,
+      "y": 287.60800000000006,
+      "width": 115.66479999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 278.1120000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All other fishing laws and regulations of",
+      "x": 43.2,
+      "y": 278.1,
+      "width": 154.80521283999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the State of Georgia apply in Georgia waters",
+      "x": 43.2,
+      "y": 268.6,
+      "width": 154.8058910399998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "covered by this agreement.",
+      "x": 43.2,
+      "y": 259.1,
+      "width": 96.72159999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "CREEL AND POSSESSION LIMITS",
+      "x": 36,
+      "y": 240.1,
+      "width": 130.65299999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "All creel and possession limits on waters",
+      "x": 36,
+      "y": 230.6,
+      "width": 162.01817600000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "covered by this agreement are the same as",
+      "x": 36,
+      "y": 221.1,
+      "width": 162.01107335000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia’s statewide limits.",
+      "x": 36,
+      "y": 211.6,
+      "width": 94.79199999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 202.10399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Note: It is illegal to possess and fish with",
+      "x": 43.2,
+      "y": 202.1,
+      "width": 154.80447476000006,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "live blueback herring in Alabama waters",
+      "x": 43.2,
+      "y": 192.6,
+      "width": 154.79537023999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "covered by this agreement.",
+      "x": 43.2,
+      "y": 183.1,
+      "width": 107.68480000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "SOUTH CAROLINA", "x": 36, "y": 159.35, "width": 89.31852500000002, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "WATERS COVERED", "x": 36, "y": 145.1, "width": 76.8384, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "On the banks and in the waters of all chan-",
+      "x": 36,
+      "y": 135.6,
+      "width": 162.00018280000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nels of the Savannah River from its mouth",
+      "x": 36,
+      "y": 126.1,
+      "width": 162.0088167,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to the junction of the Tugaloo (Toogaloo)",
+      "x": 36,
+      "y": 116.6,
+      "width": 161.97203199999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and Seneca Rivers; the Tugaloo River from",
+      "x": 36,
+      "y": 107.1,
+      "width": 162.0033148999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "its mouth to the junction of the Tugaloo and",
+      "x": 36,
+      "y": 97.5999,
+      "width": 162.02239999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Chattooga Rivers; and the Chattooga River to",
+      "x": 36,
+      "y": 88.10390000000001,
+      "width": 161.98720000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the North Carolina state line (35th parallel of",
+      "x": 36,
+      "y": 78.60790000000001,
+      "width": 161.9952,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "North latitude at Ellicott’s Rock). This agree-",
+      "x": 36,
+      "y": 69.11190000000002,
+      "width": 161.99999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ment also applies to all the waters and banks",
+      "x": 36,
+      "y": 59.61590000000002,
+      "width": 161.99920000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of Clarks Hill Reservoir (Strom Thurmond),",
+      "x": 36,
+      "y": 50.0999,
+      "width": 162.00020483999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "baskets, jugs, minnow seines, or trot lines are",
+      "x": 385.2,
+      "y": 363.6,
+      "width": 154.77948364999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fished, regardless of their residence.",
+      "x": 385.2,
+      "y": 354.1,
+      "width": 128.988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 344.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "No person may carry to either state or possess",
+      "x": 385.2,
+      "y": 344.6,
+      "width": 154.80318149999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "in such state more fish than the laws of that",
+      "x": 385.2,
+      "y": 335.1,
+      "width": 154.79599999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "state or those of this agreement permit, even",
+      "x": 385.2,
+      "y": 325.6,
+      "width": 154.77569351999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "though the fish were caught in the waters of",
+      "x": 385.2,
+      "y": 316.1,
+      "width": 154.81359999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the other state.",
+      "x": 385.2,
+      "y": 306.60400000000004,
+      "width": 52.79840000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FLORIDA", "x": 378, "y": 282.85, "width": 42.908624999999944, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "WATERS COVERED", "x": 378, "y": 268.6, "width": 76.83840000000008, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 259.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "The waters and the banks of the St. Mary's",
+      "x": 385.2,
+      "y": 259.1,
+      "width": 154.78239999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "River, not including its tributaries.",
+      "x": 385.2,
+      "y": 249.604,
+      "width": 123.49999999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 240.108, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "The waters and banks of Lake Seminole,",
+      "x": 385.2,
+      "y": 240.1,
+      "width": 154.77534977999989,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bounded on the west by Florida State Road",
+      "x": 385.2,
+      "y": 230.6,
+      "width": 154.81600000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "No. 271; on the south by the Jim Woodruff",
+      "x": 385.2,
+      "y": 221.10399999999998,
+      "width": 154.8184000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Dam; on the east by the line immediately east",
+      "x": 385.2,
+      "y": 211.6,
+      "width": 154.77735959999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of the Chattahoochee Marina (also known as",
+      "x": 385.2,
+      "y": 202.1,
+      "width": 154.77387783000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Booster Club) running northwest across",
+      "x": 385.2,
+      "y": 192.6,
+      "width": 154.7904000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the reservoir to the tip of land at the junc-",
+      "x": 385.2,
+      "y": 183.10399999999998,
+      "width": 154.8000000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tion of the Flint and Chattahoochee Rivers,",
+      "x": 385.20000000000005,
+      "y": 173.60799999999998,
+      "width": 154.79679999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "west of Spring Creek; and on the north by",
+      "x": 385.20000000000005,
+      "y": 164.11199999999997,
+      "width": 154.7727999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Herman Talmadge Bridge across the",
+      "x": 385.2,
+      "y": 154.6,
+      "width": 154.8015840000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Chattahoochee River (please see map at",
+      "x": 385.2,
+      "y": 145.10399999999998,
+      "width": 154.80487999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GoFishGeorgia.com", "x": 385.2, "y": 135.6, "width": 79.82319999999991, "height": 8, "font": "g_d0_f13" },
+    { "str": ").", "x": 464.792, "y": 135.6, "width": 4.416000000000009, "height": 8, "font": "g_d0_f10" },
+    { "str": "LICENSES", "x": 378, "y": 116.6, "width": 38.88900000000001, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 107.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Any person who has a valid fishing license",
+      "x": 385.2,
+      "y": 107.1,
+      "width": 154.81760000000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and properly issued permits or licenses, or",
+      "x": 385.2,
+      "y": 97.604,
+      "width": 154.8128000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "both, required by Georgia or Florida in their",
+      "x": 385.2,
+      "y": 88.1,
+      "width": 154.77111935999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "possession may sport fish for freshwater fish",
+      "x": 385.2,
+      "y": 78.6,
+      "width": 154.79841249000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "in the waters covered.",
+      "x": 385.2,
+      "y": 69.1,
+      "width": 78.54240000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 59.60399999999999, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Georgia Honorary Disability License is not",
+      "x": 385.2,
+      "y": 59.60399999999999,
+      "width": 154.79120000000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "recognized by Florida under this agreement.",
+      "x": 385.2,
+      "y": 50.1,
+      "width": 154.7921059599999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Agreements With Bordering States",
+      "x": 36,
+      "y": 682.6,
+      "width": 428.10600000000005,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

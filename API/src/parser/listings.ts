@@ -1,0 +1,891 @@
+import type { BookletProfile } from '../config/profile.js';
+import type { DraftHunt, LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
+import type { IconLegend } from '../domain/legend.js';
+import { uprightItems, type PageText, type TextItem } from '../domain/text.js';
+import { isBullet, isDecoration, learnFontRoles, startsWithBullet, type FontRoles } from './font-roles.js';
+import { decodeHuntLine, type DecodedHunt } from './hunt-line.js';
+import { parseDateList } from './dates.js';
+import { DEFAULT_LAYOUT_OPTIONS, joinItems, readingOrderLines, type Line } from './layout.js';
+import { legendBox, resolveIcon } from './legend.js';
+import { areaKey, cleanNote, isUpperCase, joinHeaderLines, normalizeHeader, toTitleCase } from './text.js';
+import { isWeekdayLabel, speciesOf, speciesWithWeapon, weaponOf, weekdaysOf } from './vocab.js';
+
+/** A problem the parser could not resolve; pages with issues are sent to the LLM. */
+export interface ParseIssue {
+  readonly page: number;
+  readonly area: string | null;
+  readonly message: string;
+  readonly text: string;
+}
+
+export interface ParsedArea {
+  readonly key: string;
+  readonly name: string;
+  readonly type: LocationType;
+  readonly pages: readonly number[];
+  /** Area-wide tags (Antler Restricted, Archery Only Area) applied to matching hunts. */
+  readonly areaTags: readonly SpecificationTag[];
+  /** Non-hunt amenities from header icons (dog training, ranges). */
+  readonly attributes: readonly string[];
+  readonly huntCount: number;
+  /** Set when the booklet states the area has no hunts this year (not a parsing gap). */
+  readonly noHuntsReason: string | null;
+}
+
+/** How every "»" bullet line was handled — lets verification prove no hunt line was dropped. */
+export interface BulletStats {
+  /** Decoded into a hunt draft. */
+  hunts: number;
+  /** Explicit "no season" statements. */
+  noSeason: number;
+  /** Could not be decoded (reported as issues). */
+  unparsed: number;
+  /** Inside AREA NOTES / DIRECTIONS / dog-training boxes (intentionally not hunts). */
+  nonHuntSections: number;
+  /** Before any area header — would indicate a missed area. */
+  outsideArea: number;
+}
+
+export interface ListingParseResult {
+  readonly areas: readonly ParsedArea[];
+  readonly bullets: Readonly<BulletStats>;
+  readonly hunts: readonly DraftHunt[];
+  readonly issues: readonly ParseIssue[];
+  /** Facts worth a reviewer's attention that are not parsing gaps (e.g. dates missing from the booklet). */
+  readonly notices: readonly string[];
+  readonly roles: FontRoles;
+}
+
+export interface ListingParserDeps {
+  readonly legend: IconLegend;
+  readonly profile: BookletProfile;
+}
+
+/**
+ * Parses area listings (WMA/PFA, State Park, VPA, Federal) from their pages in
+ * reading order. Areas may continue across columns and pages.
+ */
+export function parseListings(pages: readonly PageText[], deps: ListingParserDeps): ListingParseResult {
+  const perPage = pages.map((p) => ({ page: p.page, ...pageLines(p) }));
+  const roles = learnFontRoles(
+    perPage.flatMap((p) => p.lines),
+    deps.legend,
+    deps.profile,
+  );
+  const parser = new ListingStateMachine(roles, deps);
+  for (const { page, lines, display } of perPage) parser.processPage(page, lines, display);
+  return { ...parser.finish(), roles };
+}
+
+// ---------------------------------------------------------------------------
+// Page preprocessing
+// ---------------------------------------------------------------------------
+
+interface PageLine extends Line {
+  readonly page: number;
+}
+
+/** Items much taller than body text are titles/ads; they are returned separately as display text. */
+function splitDisplayText(page: PageText): { content: TextItem[]; display: string } {
+  const upright = uprightItems(page.items);
+  const heights = upright.map((i) => i.height).sort((a, b) => a - b);
+  const median = heights[Math.floor(heights.length / 2)] ?? 0;
+  const limit = median * 1.4;
+  return {
+    content: upright.filter((i) => i.height <= limit),
+    display: upright
+      .filter((i) => i.height > limit)
+      .map((i) => i.str)
+      .join(' '),
+  };
+}
+
+function pageLines(page: PageText): { lines: PageLine[]; display: string } {
+  const box = legendBox(page);
+  const { content, display } = splitDisplayText(page);
+  const items = content.filter(
+    (i) =>
+      !isDecoration(i.str) && // "■ BANKS LAKE NWR" → "BANKS LAKE NWR"
+      !(box && i.x >= box.minX && i.x <= box.maxX && i.y >= box.minY && i.y <= box.maxY),
+  );
+  const lines = readingOrderLines({ ...page, items }, DEFAULT_LAYOUT_OPTIONS);
+  return { lines: lines.map((l) => ({ ...l, page: page.page })), display };
+}
+
+// ---------------------------------------------------------------------------
+// State machine
+// ---------------------------------------------------------------------------
+
+/** A species box ("DEER", "SMALL GAME SEASONS") or sub-area within an area. */
+interface BoxState {
+  readonly animals: readonly string[] | null;
+  readonly subArea: string | null;
+  readonly header: string;
+  readonly page: number;
+  weapon: string | null;
+  /** Weapon declared at species-box level (before any sub-area label); sub-areas inherit it. */
+  baseWeapon: string | null;
+  weekdays: readonly Weekday[];
+  readonly notes: string[];
+  readonly hunts: { readonly decoded: DecodedHunt; readonly page: number }[];
+}
+
+interface AreaState {
+  readonly name: string;
+  readonly key: string;
+  readonly type: LocationType;
+  readonly pages: Set<number>;
+  readonly areaTags: SpecificationTag[];
+  readonly attributes: string[];
+  readonly text: string[];
+  /** Every line of the listing, for area-level statements. */
+  readonly allText: string[];
+  /** Explicit "no season" statements seen in this area. */
+  noSeasonStatements: number;
+  huntCount: number;
+}
+
+type Mode = 'idle' | 'area' | 'notes' | 'directions' | 'skip';
+type LineKind = 'bullet' | 'icons' | 'info' | 'header' | 'label' | 'body';
+
+class ListingStateMachine {
+  private readonly areas: ParsedArea[] = [];
+  private readonly hunts: DraftHunt[] = [];
+  private readonly issues: ParseIssue[] = [];
+  private readonly notices: string[] = [];
+  private readonly crossReferences: {
+    readonly key: string;
+    readonly name: string;
+    readonly type: LocationType;
+    readonly page: number;
+    readonly target: string;
+  }[] = [];
+  private readonly bullets: BulletStats = { hunts: 0, noSeason: 0, unparsed: 0, nonHuntSections: 0, outsideArea: 0 };
+
+  private section: LocationType = 'WMA';
+  private mode: Mode = 'idle';
+  private area: AreaState | null = null;
+  private box: BoxState | null = null;
+
+  constructor(
+    private readonly roles: FontRoles,
+    private readonly deps: ListingParserDeps,
+  ) {}
+
+  private get vocab(): BookletProfile['listings'] {
+    return this.deps.profile.listings;
+  }
+
+  finish(): Omit<ListingParseResult, 'roles'> {
+    this.closeArea();
+    this.resolveCrossReferences();
+    return { areas: this.areas, hunts: this.hunts, issues: this.issues, notices: this.notices, bullets: this.bullets };
+  }
+
+  /** Copies the referenced area's hunts to areas that say "same season dates and regulations as X". */
+  private resolveCrossReferences(): void {
+    for (const ref of this.crossReferences) {
+      const targetKey = areaKey(ref.target);
+      const target = this.areas.find((a) => a.key === targetKey || a.key.startsWith(`${targetKey} `));
+      const copies = target ? this.hunts.filter((h) => h.area_key === target.key) : [];
+      if (!target || copies.length === 0) {
+        this.issues.push({
+          page: ref.page,
+          area: ref.name,
+          message: `cross-reference not found: ${ref.target}`,
+          text: ref.name,
+        });
+        continue;
+      }
+      for (const hunt of copies) {
+        this.hunts.push({
+          ...hunt,
+          page: ref.page,
+          area_key: ref.key,
+          location_type: ref.type,
+          location_name: hunt.location_name.replace(target.name, ref.name),
+          counties: [],
+          bag_limit_notes: [`Same seasons as ${target.name}`, hunt.bag_limit_notes].filter(Boolean).join('; '),
+        });
+      }
+      const index = this.areas.findIndex((a) => a.key === ref.key);
+      const area = this.areas[index];
+      if (area) this.areas[index] = { ...area, huntCount: copies.length };
+    }
+  }
+
+  processPage(page: number, lines: readonly PageLine[], display: string): void {
+    const sectionMatch = this.vocab.sectionTitles.find((s) => s.pattern.test(display));
+    if (sectionMatch) {
+      this.closeArea();
+      this.section = sectionMatch.type;
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (!line) continue;
+      this.area?.pages.add(page);
+      i = this.processLine(page, lines, i);
+    }
+  }
+
+  /** Handles lines[i] (and any lines it consumes); returns the index of the last consumed line. */
+  private processLine(page: number, lines: readonly PageLine[], i: number): number {
+    const line = lines[i];
+    if (!line) return i;
+    const kind = this.classify(line);
+    const vocab = this.vocab;
+
+    // Noise-only continuation of a wrapped header ("SMALL GAME & WATERFOWL" / "SEASONS").
+    if ((kind === 'header' || kind === 'label') && isNoiseOnly(line.text, vocab)) return i;
+    if (kind === 'header' && !this.isVocabHeader(line.text)) return this.handleNameHeader(page, lines, i);
+
+    const area = this.area;
+    if (!area) {
+      if (kind === 'bullet') this.bullets.outsideArea++;
+      return i;
+    }
+    const text = line.text;
+    const upper = normalizeHeader(text);
+    area.allText.push(text);
+
+    if (kind === 'header' || kind === 'label') {
+      if (vocab.areaNotesHeader.test(upper)) return this.switchMode('notes', i);
+      if (vocab.directionsHeader.test(upper)) return this.switchMode('directions', i);
+      if (vocab.nonHuntBoxes.test(upper)) return this.switchMode('skip', i);
+    }
+
+    if (isAreaTagText(text)) {
+      addAreaTag(area, text);
+      return i;
+    }
+    if (this.mode === 'directions' || this.mode === 'notes') {
+      if (kind === 'bullet') this.bullets.nonHuntSections++;
+      else if (this.mode === 'notes') area.text.push(text);
+      return i;
+    }
+
+    if (kind === 'label') {
+      const label = this.joinWrappedLabel(lines, i);
+      if (this.handleBoxHeader(page, kind, label.text)) return label.last;
+    }
+    if (kind === 'header' && this.handleBoxHeader(page, kind, text)) return i;
+    if (this.mode === 'skip') {
+      if (kind === 'bullet') this.bullets.nonHuntSections++;
+      return i;
+    }
+
+    // "»" lines, and date lines whose bullet is missing in the booklet ("TURKEY" / "Apr. 3-May 15").
+    // A date that continues a wrapped sentence ("…accepted Aug. 15-" / "Sept. 15 at …") is prose.
+    const previous = lines[i - 1];
+    const continuesProse =
+      previous?.block === line.block && this.classify(previous) === 'body' && /[-–,]\s*$/.test(previous.text);
+    if (
+      kind === 'bullet' ||
+      (this.box && !continuesProse && (this.startsWithDate(line) || this.startsWithSpeciesLabel(line)))
+    ) {
+      return this.handleHuntLine(page, lines, i);
+    }
+
+    if (this.box) this.box.notes.push(text);
+    else area.text.push(text);
+    return i;
+  }
+
+  /**
+   * Joins a label wrapped over several lines ("EAST OF EBENEZER RD. (INCLUDES" / "LAKE JULIETTE):",
+   * "Wednesdays, Saturdays during" / "state season"). Stops at a line that is itself vocabulary
+   * (a weapon or species label) or once the label is closed by a trailing colon.
+   */
+  private joinWrappedLabel(lines: readonly PageLine[], i: number): { text: string; last: number } {
+    const first = lines[i];
+    let text = first?.text ?? '';
+    let last = i;
+    if (this.isVocabLabel(text)) return { text, last };
+    for (let j = i + 1; j < lines.length; j++) {
+      const next = lines[j];
+      if (!first || !next) break;
+      if (next.block !== first.block || this.classify(next) !== 'label') break;
+      if (/:\s*$/.test(text) || this.isVocabLabel(next.text)) break;
+      text = `${text} ${next.text}`;
+      last = j;
+    }
+    return { text, last };
+  }
+
+  private isVocabLabel(text: string): boolean {
+    const vocab = this.vocab;
+    return (
+      weaponOf(text, vocab) !== null ||
+      speciesOf(text, vocab) !== null ||
+      speciesWithWeapon(text, vocab) !== null ||
+      isWeekdayLabel(text, vocab) ||
+      isAreaTagText(text) ||
+      vocab.areaNotesHeader.test(normalizeHeader(text)) ||
+      vocab.directionsHeader.test(normalizeHeader(text)) ||
+      vocab.nonHuntBoxes.test(text)
+    );
+  }
+
+  private switchMode(mode: Mode, i: number): number {
+    this.closeBox();
+    this.mode = mode;
+    return i;
+  }
+
+  /** An upper-case header that isn't vocabulary: a new area name, or a sub-area within the current one. */
+  private handleNameHeader(page: number, lines: readonly PageLine[], i: number): number {
+    const nameLines: string[] = [];
+    let j = i;
+    while (j < lines.length) {
+      const next = lines[j];
+      if (!next || this.classify(next) !== 'header') break;
+      // A name ending in a dash/slash continues even through vocabulary words ("ALTAMAHA WMA—" / "WATERFOWL").
+      const previous = nameLines.at(-1)?.trim() ?? '';
+      if (previous.endsWith(')')) break; // a parenthetical suffix "(OUTSIDE OF WMAS)" closes the name
+      const continues = /[-–—/&,]$/.test(previous);
+      if (!continues && this.isVocabHeader(next.text)) break;
+      nameLines.push(next.text);
+      j++;
+    }
+    const name = joinHeaderLines(nameLines);
+    const after = lines[j];
+    const afterKind = after ? this.classify(after) : null;
+    const hasAreaWord = this.deps.profile.locationSuffixes.some((s) => s.pattern.test(normalizeHeader(name)));
+    const isArea = afterKind === 'icons' || afterKind === 'info' || (hasAreaWord && afterKind !== 'bullet');
+
+    if (!isArea) {
+      if (this.area) this.openBox(page, normalizeHeader(name), null, toTitleCase(name, this.vocab.acronyms));
+      return j - 1;
+    }
+
+    this.closeArea();
+    const display = toTitleCase(name, this.vocab.acronyms);
+    const area: AreaState = {
+      name: display,
+      key: areaKey(display),
+      type: this.deps.profile.locationSuffixes.find((s) => s.pattern.test(normalizeHeader(name)))?.type ?? this.section,
+      pages: new Set([page]),
+      areaTags: [],
+      attributes: [],
+      text: [],
+      allText: [],
+      noSeasonStatements: 0,
+      huntCount: 0,
+    };
+    this.area = area;
+    this.mode = 'area';
+
+    // Header icons / acres-phone lines that follow the name.
+    while (j < lines.length) {
+      const next = lines[j];
+      const nextKind = next ? this.classify(next) : null;
+      if (!next || (nextKind !== 'icons' && nextKind !== 'info')) break;
+      if (nextKind === 'icons') this.applyHeaderIcons(next, area);
+      j++;
+    }
+    return j - 1;
+  }
+
+  /** Species / weapon / weekday / sub-area headers. Returns true when the line was consumed. */
+  private handleBoxHeader(page: number, kind: 'header' | 'label', rawText: string): boolean {
+    const vocab = this.vocab;
+    // "DEER (EAST OF I-75)": species plus a parenthetical sub-area.
+    const { base, qualifier } = splitParenthetical(rawText, vocab);
+    const text = base;
+    const parenSubArea = qualifier ? toTitleCase(qualifier, vocab.acronyms) : null;
+
+    const combo = speciesWithWeapon(text, vocab);
+    const animals = combo?.animals ?? speciesOf(text, vocab);
+    if (animals) {
+      const subArea = parenSubArea ?? (kind === 'label' ? (this.box?.subArea ?? null) : null);
+      this.openBox(page, normalizeHeader(text), animals, subArea);
+      if (combo && this.box) this.box.weapon = combo.weapon;
+      return true;
+    }
+    const box = this.box;
+    const weapon = weaponOf(text, vocab);
+    if (weapon && box) {
+      box.weapon = weapon;
+      if (box.subArea === null) box.baseWeapon = weapon;
+      box.weekdays = [];
+      return true;
+    }
+    if (kind === 'label' && box && isWeekdayLabel(text, vocab)) {
+      box.weekdays = weekdaysOf(text, vocab);
+      return true;
+    }
+    const isStateSeasonPhrase = cleanNote(text.replace(vocab.stateSeasonText, ' ').replace(/\bduring\b/gi, '')) === '';
+    if (kind === 'label' && box && (/:\s*\S/.test(text) || isStateSeasonPhrase)) {
+      // "Montgomery Tract: Antler Restricted Area" / a wrapped "state season" — statements, not sub-areas.
+      box.notes.push(text);
+      return true;
+    }
+    if (kind === 'label' && box) {
+      // A non-vocabulary label names a sub-area within the box ("FIELD 1 (MCDUFFIE)").
+      this.openBox(page, box.header, box.animals, toTitleCase(cleanNote(text), vocab.acronyms));
+      if (this.box) this.box.weapon = this.box.baseWeapon = box.baseWeapon;
+      return true;
+    }
+    return false;
+  }
+
+  private handleHuntLine(page: number, lines: readonly PageLine[], i: number): number {
+    const line = lines[i];
+    if (!line) return i;
+    const items: TextItem[] = [...line.items];
+    let j = i;
+    while (j + 1 < lines.length) {
+      const next = lines[j + 1];
+      const datesSoFar = parseDateList(joinItems(items)).ranges.length > 0;
+      if (!next || !this.isContinuation(line, lines[j] ?? line, next, datesSoFar)) break;
+      items.push(...next.items);
+      j++;
+    }
+
+    const result = decodeHuntLine(items, { roles: this.roles, legend: this.deps.legend, profile: this.deps.profile });
+    const counted = startsWithBullet(line.items[0]?.str ?? '');
+    if (counted) {
+      if (result.kind === 'hunt') this.bullets.hunts++;
+      else if (result.kind === 'no-season') this.bullets.noSeason++;
+      else if (result.kind === 'info') this.bullets.nonHuntSections++;
+      else this.bullets.unparsed++;
+    }
+    if (result.kind === 'no-season' && this.area) this.area.noSeasonStatements++;
+    if (result.kind === 'info') this.box?.notes.push(result.source);
+    if (result.kind === 'unparsed') {
+      // Icon glyphs read as letters ("W C Q30"); spell out what they mean for the gap filler.
+      const icons = [
+        ...result.tags.filter((t) => t !== 'Quota'),
+        ...(result.quotaSlots !== null
+          ? [`Quota: ${String(result.quotaSlots)}`]
+          : result.tags.includes('Quota')
+            ? ['Quota']
+            : []),
+      ];
+      this.issue(
+        page,
+        result.reason,
+        icons.length > 0 ? `${result.source} [icons: ${icons.join(', ')}]` : result.source,
+      );
+    } else if (result.kind === 'hunt') {
+      if (result.missingDates) {
+        this.notices.push(
+          `Booklet prints no dates on page ${String(page)} (${this.area?.name ?? 'unknown area'}): "${result.source}" — kept as Dates Not Published`,
+        );
+      }
+      // No species box (e.g. a dove field listing): take the species from the area name if it names one.
+      if (!this.box && this.area) {
+        const named = mentionedSpecies(this.area.name, this.deps.profile);
+        if (named.length === 1) this.openBox(page, normalizeHeader(this.area.name), named, null);
+      }
+      // Snapshot the box's current weapon/weekday context: later sub-headers must not rewrite earlier hunts.
+      const box = this.box;
+      if (box) {
+        box.hunts.push({
+          decoded: {
+            ...result,
+            weapon: result.weapon ?? box.weapon,
+            weekdays: result.weekdays.length > 0 ? result.weekdays : box.weekdays,
+          },
+          page,
+        });
+      } else this.issue(page, 'hunt line outside a species box', result.source);
+    }
+    return j;
+  }
+
+  // ----- boxes & areas -----
+
+  private openBox(page: number, header: string, animals: readonly string[] | null, subArea: string | null): void {
+    this.closeBox();
+    this.box = { animals, weapon: null, baseWeapon: null, weekdays: [], subArea, notes: [], hunts: [], page, header };
+    this.mode = 'area';
+  }
+
+  private closeBox(): void {
+    const box = this.box;
+    this.box = null;
+    if (!box || !this.area) return;
+
+    // Box notes are wrapped prose: join lines into one paragraph.
+    const text = cleanNote(box.notes.join(' '));
+    const boxNotes = text === '' ? [] : [text];
+    const noteTags = qualifierTags(text, this.deps.profile);
+
+    if (box.hunts.length > 0) {
+      for (const { decoded, page } of box.hunts) {
+        this.emit({ ...decoded, tags: [...new Set([...decoded.tags, ...noteTags])] }, page, box, boxNotes);
+      }
+      return;
+    }
+
+    // A box with notes but no "»" lines.
+    if (this.vocab.noSeasonText.test(text)) {
+      this.area.noSeasonStatements++;
+      return;
+    }
+    if (box.animals && this.vocab.stateSeasonText.test(text)) {
+      this.emit(
+        {
+          kind: 'hunt',
+          animals: null,
+          weapon: null,
+          subArea: null,
+          ranges: [],
+          stateSeason: true,
+          datesNotPublished: false,
+          weekdays: weekdaysOf(text, this.vocab),
+          tags: noteTags,
+          quotaSlots: null,
+          notes: '',
+          source: `${box.header}: ${text}`,
+        },
+        box.page,
+        box,
+        boxNotes,
+      );
+    } else if (box.animals) {
+      const dates = parseDateList(text);
+      if (dates.ranges.length === 0 && dates.invalid.length === 0) return; // rule-only notes are not gaps
+      if (dates.lists === 1 && dates.invalid.length === 0) {
+        // Prose with a single date list ("Alligator hunting on Ocmulgee PFA allowed Sept. 5-7.").
+        this.emit(
+          {
+            kind: 'hunt',
+            animals: null,
+            weapon: null,
+            subArea: null,
+            ranges: dates.ranges,
+            stateSeason: false,
+            datesNotPublished: false,
+            weekdays: weekdaysOf(text, this.vocab),
+            tags: noteTags,
+            quotaSlots: null,
+            notes: '',
+            source: `${box.header}: ${text}`,
+          },
+          box.page,
+          box,
+          boxNotes,
+        );
+      } else {
+        // Several date lists in prose are ambiguous (units, meeting dates…): leave to the LLM.
+        this.issue(box.page, 'species box with dates in prose', `${box.header}: ${text}`);
+      }
+    }
+  }
+
+  /**
+   * A season stated only in the area notes ("Waterfowl hunting on PFA lake only allowed on
+   * Wed., Dec. 9-Jan. 28; legal hours end at 12 noon."): one species, one date list, and an
+   * explicit opening verb. Anything less certain stays a note.
+   */
+  private emitNoteHunts(area: AreaState, page: number): void {
+    const profile = this.deps.profile;
+    for (const sentence of cleanNote(area.text.join(' ')).split(/(?<=\.)\s+(?=[A-Z])/)) {
+      if (!this.vocab.notesHuntText.test(sentence) || /^\s*no\b/i.test(sentence)) continue;
+      const animals = mentionedSpecies(sentence, profile);
+      const dates = parseDateList(sentence);
+      if (animals.length !== 1 || dates.lists !== 1 || dates.invalid.length > 0 || dates.ranges.length === 0) continue;
+      this.emit(
+        {
+          kind: 'hunt',
+          animals,
+          weapon: null,
+          subArea: null,
+          ranges: dates.ranges,
+          stateSeason: false,
+          datesNotPublished: false,
+          weekdays: weekdaysOf(sentence, this.vocab),
+          tags: qualifierTags(sentence, profile),
+          quotaSlots: null,
+          notes: sentence,
+          source: sentence,
+        },
+        page,
+        null,
+        [],
+      );
+    }
+  }
+
+  private closeArea(): void {
+    this.closeBox();
+    const area = this.area;
+    if (!area) return;
+    const firstPage = [...area.pages][0] ?? 0;
+    this.emitNoteHunts(area, firstPage);
+
+    if (area.huntCount === 0) {
+      const text = area.text.join(' ');
+      const sameAs = this.vocab.sameSeasonsAsText.exec(text)?.[1]?.trim();
+      if (sameAs) {
+        // "This area has the same season dates and regulations as Dawson Forest WMA" — copied in finish().
+        this.crossReferences.push({ key: area.key, name: area.name, type: area.type, page: firstPage, target: sameAs });
+      } else if (
+        this.vocab.datesNotPublishedText.test(text) ||
+        /hunting (for .+ )?is offered|offers? .*hunts?/i.test(text)
+      ) {
+        const mentioned = mentionedSpecies(text, this.deps.profile);
+        this.emit(
+          {
+            kind: 'hunt',
+            animals: mentioned.length > 0 ? mentioned : ['Not Specified'],
+            weapon: 'Not Specified',
+            subArea: null,
+            ranges: [],
+            stateSeason: false,
+            datesNotPublished: true,
+            weekdays: [],
+            tags: ['Dates Not Published'],
+            quotaSlots: null,
+            notes: text,
+            source: text.slice(0, 300),
+          },
+          firstPage,
+          null,
+          [],
+        );
+      } else if (this.noHuntsReason(area) === null) {
+        this.issue(firstPage, 'area without any hunts', area.name);
+      }
+    }
+
+    this.areas.push({
+      key: area.key,
+      name: area.name,
+      type: area.type,
+      pages: [...area.pages],
+      areaTags: area.areaTags,
+      attributes: area.attributes,
+      huntCount: area.huntCount,
+      noHuntsReason: area.huntCount === 0 ? this.noHuntsReason(area) : null,
+    });
+    this.area = null;
+    this.mode = 'idle';
+  }
+
+  /** Why an area legitimately has no hunts ("No hunts this year", or only "no season" statements). */
+  private noHuntsReason(area: AreaState): string | null {
+    const stated = this.vocab.noHuntsText.exec(area.allText.join(' '))?.[0];
+    if (stated) return stated;
+    return area.noSeasonStatements > 0 ? 'Only "no season" statements listed' : null;
+  }
+
+  private emit(decoded: DecodedHunt, page: number, box: BoxState | null, extraNotes: readonly string[]): void {
+    const area = this.area;
+    if (!area) return;
+    const animals = decoded.animals ?? box?.animals ?? null;
+    if (!animals || animals.length === 0) {
+      this.issue(page, 'hunt without a species', decoded.source);
+      return;
+    }
+    const isSmallGame = animals.every((a) => this.vocab.smallGameAnimals.includes(a));
+    const weapon = decoded.weapon ?? box?.weapon ?? (isSmallGame ? 'Small Game Weapons' : 'Not Specified');
+    const notes = [...new Set([decoded.notes, ...extraNotes].map(cleanNote).filter(Boolean))];
+    const subArea = decoded.subArea ?? box?.subArea ?? null;
+
+    this.hunts.push({
+      origin: 'parser',
+      page,
+      area_key: area.key,
+      location_type: area.type,
+      location_name: subArea ? `${area.name} (${subArea})` : area.name,
+      counties: [],
+      animals,
+      weapon_type: weapon,
+      date_ranges: decoded.ranges,
+      follows_state_season: decoded.stateSeason,
+      dates_not_published: decoded.datesNotPublished,
+      weekdays: decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []),
+      specifications: [...new Set([...decoded.tags, ...area.areaTags])],
+      quota_slots: decoded.quotaSlots,
+      bag_limit_notes: notes.join('; '),
+      source_text: decoded.source,
+    });
+    area.huntCount++;
+  }
+
+  private issue(page: number, message: string, text: string): void {
+    this.issues.push({ page, area: this.area?.name ?? null, message, text });
+  }
+
+  // ----- line classification -----
+
+  private classify(line: Line): LineKind {
+    const roles = this.roles;
+    const first = line.items[0];
+    if (!first) return 'body';
+    if (startsWithBullet(first.str)) return 'bullet';
+    if (line.items.every((i) => roles.icon.has(i.font) || roles.quota.has(i.font))) return 'icons';
+    if (this.vocab.areaInfoLine.test(line.text)) return 'info';
+    if (line.items.every((i) => i.font === roles.header) && isUpperCase(line.text)) {
+      return 'header';
+    }
+    if (roles.label && line.items.every((i) => i.font === roles.label)) return 'label';
+    return 'body';
+  }
+
+  /** Legend icon or quota marker item. */
+  private isGlyph(item: TextItem): boolean {
+    return this.roles.icon.has(item.font) || this.roles.quota.has(item.font);
+  }
+
+  /** A body line that begins with a date once icon/quota glyphs are skipped. */
+  private startsWithDate(line: Line): boolean {
+    const isGlyph = (i: TextItem): boolean => this.isGlyph(i);
+    const textOf = (items: readonly TextItem[]): string =>
+      joinItems(items.filter((i) => !isGlyph(i)))
+        .replace(/^[\s•»&,.;-]+/, '') // stray bullets / separators left by removed icons ("Q60 & WQ20 b Dec. 3-4")
+        // short label ("Archery only:", "Rabbit Hunts:", "Islands Unit —")
+        .replace(/^[A-Za-z][A-Za-z0-9 &/,'()-]{0,40}(?::|\s[—–])\s*/, '')
+        // weekday lead-in ("Tues. & Sat. from Nov. 14-Jan. 27")
+        .replace(LEADING_WEEKDAYS, '');
+    if (DATE_START.test(textOf(line.items))) return true;
+
+    // Icon-separated label: "Field 1, Q100 s Sept. 2" — a short name, the hunt's icons, then dates.
+    const firstGlyph = line.items.findIndex(isGlyph);
+    if (firstGlyph <= 0) return false;
+    const label = joinItems(line.items.slice(0, firstGlyph));
+    return label.length <= 24 && !label.includes(':') && DATE_START.test(textOf(line.items.slice(firstGlyph)));
+  }
+
+  /** An unbulleted "Squirrel: Limit 1 fox squirrel/day Aug." line: a bold species label opens a hunt. */
+  private startsWithSpeciesLabel(line: Line): boolean {
+    const first = line.items.find((i) => i.str.trim() !== '' && !isBullet(i.str.trim()));
+    if (!first || first.font === this.roles.body) return false;
+    const label = /^([^:]{1,30}):/.exec(first.str.trim())?.[1];
+    return label !== undefined && speciesOf(label, this.vocab) !== null;
+  }
+
+  /** Header words that are vocabulary (species, weapons, notes) rather than area names. */
+  private isVocabHeader(text: string): boolean {
+    if (/^\(.*\)$/.test(text.trim())) return false; // "(OUTSIDE OF WMAS)" continues a name
+    const vocab = this.vocab;
+    const upper = normalizeHeader(text);
+    const { base } = splitParenthetical(text, vocab);
+    return (
+      speciesOf(base, vocab) !== null ||
+      speciesWithWeapon(base, vocab) !== null ||
+      weaponOf(text, vocab) !== null ||
+      vocab.areaNotesHeader.test(upper) ||
+      vocab.directionsHeader.test(upper) ||
+      vocab.nonHuntBoxes.test(upper)
+    );
+  }
+
+  /**
+   * Wrapped continuation of a hunt line. After a "»" bullet: same block, indented,
+   * not a new header/bullet. After an unbulleted date line (flush left, so indentation
+   * says nothing): only when the break is mid-list ("22-25" / "/ Dec. 6-9", "Nov. 24-" / "27"),
+   * mid-sentence ("during state" / "season."), or the dates have not started yet
+   * ("Squirrel: Limit 1 fox squirrel/day" / "Aug. 15-Sept. 13, …").
+   */
+  private isContinuation(first: Line, previous: Line, next: Line, datesSoFar: boolean): boolean {
+    if (next.block !== first.block) return false;
+    const kind = this.classify(next);
+    if (kind === 'bullet' || kind === 'header' || kind === 'icons' || kind === 'info') return false;
+    if (startsWithBullet(first.items[0]?.str ?? '')) {
+      const textStart = first.items[1]?.x ?? first.x + 4;
+      return next.x >= textStart - 1;
+    }
+    return (
+      kind === 'body' &&
+      ((!datesSoFar && this.startsWithDate(next)) ||
+        /^\s*[a-z]/.test(joinItems(next.items.filter((i) => !this.isGlyph(i)))) ||
+        /[,&/–—-]\s*$/.test(previous.text) ||
+        MONTH_END.test(previous.text) || // "… 30, Oct." / "7, Nov. 18-26"
+        /^\s*([/,&]|and\b)/.test(next.text))
+    );
+  }
+
+  private applyHeaderIcons(line: Line, area: AreaState): void {
+    for (const item of line.items) {
+      if (this.roles.quota.has(item.font)) continue; // a header quota marker only signals that quota hunts exist
+      for (const glyph of item.str.trim().split(/\s+/)) {
+        const effect = resolveIcon(this.deps.legend, item.font, glyph);
+        if (effect?.kind === 'tag' && (effect.tag === 'Antler Restricted' || effect.tag === 'Archery Only Area')) {
+          if (!area.areaTags.includes(effect.tag)) area.areaTags.push(effect.tag);
+        } else if (effect?.kind === 'area-attribute' && !area.attributes.includes(effect.name)) {
+          area.attributes.push(effect.name);
+        }
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Pure helpers
+// ---------------------------------------------------------------------------
+
+const DATE_START = /^(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\s*\d/i;
+const LEADING_WEEKDAYS =
+  /^(?:(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:days?)?\.?[\s,&-]*(?:and\s+)?)+(?:from|during)?\s*/i;
+const MONTH_END = /\b(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\s*$/i;
+
+/** True for header lines made only of noise words ("SEASONS") left over from a wrapped header. */
+function isNoiseOnly(text: string, vocab: BookletProfile['listings']): boolean {
+  return (
+    normalizeHeader(text)
+      .replace(vocab.headerNoise, '')
+      .replace(/[^A-Z]/g, '') === ''
+  );
+}
+
+/**
+ * "DEER (EAST OF I-75)" or "DEER (EAST OF I-75) & BEAR" → base "DEER [& BEAR]",
+ * qualifier "EAST OF I-75" — when the text outside the parentheses is a species header.
+ */
+function splitParenthetical(
+  text: string,
+  vocab: BookletProfile['listings'],
+): { base: string; qualifier: string | null } {
+  const qualifiers = [...text.matchAll(/\(([^)]+)\)/g)].map((m) => m[1] ?? '');
+  if (qualifiers.length === 0) return { base: text, qualifier: null };
+  const base = text
+    .replace(/\s*\([^)]*\)\s*/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return speciesOf(base, vocab) ? { base, qualifier: qualifiers.join(', ') } : { base: text, qualifier: null };
+}
+
+const AREA_TAG_TEXT: readonly (readonly [RegExp, SpecificationTag])[] = [
+  [/^antler restricted area\.?$/i, 'Antler Restricted'],
+  [/^archery only area(, except .*)?\.?$/i, 'Archery Only Area'],
+];
+
+function isAreaTagText(text: string): boolean {
+  return AREA_TAG_TEXT.some(([re]) => re.test(text.trim()));
+}
+
+function addAreaTag(area: AreaState, text: string): void {
+  for (const [re, tag] of AREA_TAG_TEXT) {
+    if (re.test(text.trim()) && !area.areaTags.includes(tag)) area.areaTags.push(tag);
+  }
+}
+
+/** Tags implied by box notes ("Legal hours end at noon."); species/weapon qualifiers are ignored here. */
+function qualifierTags(text: string, profile: BookletProfile): SpecificationTag[] {
+  const tags: SpecificationTag[] = [];
+  for (const { pattern, effect } of profile.listings.qualifiers) {
+    if (effect.animals || effect.weapon || !pattern.test(text)) continue;
+    for (const tag of effect.tags ?? []) if (!tags.includes(tag)) tags.push(tag);
+  }
+  return tags;
+}
+
+/** Species named in descriptive text, ignoring negated sentences ("No alligator hunting."). */
+function mentionedSpecies(text: string, profile: BookletProfile): string[] {
+  const found: string[] = [];
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (/\b(no|not)\b/i.test(sentence)) continue;
+    const upper = sentence.toUpperCase();
+    for (const [alias, animal] of Object.entries(profile.listings.speciesAliases)) {
+      if (alias === 'SMALL GAME') continue;
+      const re = new RegExp(`\\b${alias.replace(/\s+/g, '\\s+')}S?\\b`);
+      if (re.test(upper) && !found.includes(animal)) found.push(animal);
+    }
+  }
+  return found;
+}

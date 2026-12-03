@@ -1,0 +1,47 @@
+import { Anchor, Center, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { IconArrowLeft } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
+import type { JSX, ReactNode } from 'react';
+
+/** Centred card for the sign-in, password and registration screens. */
+export function AuthLayout({
+  title,
+  description,
+  children,
+}: {
+  readonly title: string;
+  readonly description?: ReactNode;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <Center mih="100dvh" p="md">
+      <Stack w="100%" maw={420} gap="md">
+        <Text fw={700} c="dimmed" ta="center">
+          Georgia Hunting Seasons
+        </Text>
+        <Paper withBorder shadow="sm" radius="md" p={{ base: 'md', sm: 'xl' }}>
+          <Stack gap="md">
+            <Stack gap={4}>
+              <Title order={1} size="h3">
+                {title}
+              </Title>
+              {description && (
+                <Text size="sm" c="dimmed">
+                  {description}
+                </Text>
+              )}
+            </Stack>
+            {children}
+          </Stack>
+        </Paper>
+        <Group justify="center">
+          <Anchor component={Link} to="/" size="sm">
+            <Group gap={4} component="span">
+              <IconArrowLeft size={14} /> Back to hunt search
+            </Group>
+          </Anchor>
+        </Group>
+      </Stack>
+    </Center>
+  );
+}

@@ -1,0 +1,1016 @@
+{
+  "page": 24,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "22", "x": 13.0809, "y": 22.6062, "width": 9.840000000000002, "height": 8, "font": "g_d0_f8" },
+    { "str": "2026–2027", "x": 141.1147, "y": 27.25, "width": 43.839599999999976, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.76819999999998,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.71869999999998,
+      "y": 17.747,
+      "width": 320.56985000000014,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Guide To Hunting Terms",
+      "x": 36,
+      "y": 661.5988,
+      "width": 296.1239999999999,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 94.96920000000001,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "GENERAL WMA REGULATIONS", "x": 36, "y": 709.242, "width": 196.8778, "height": 13.44, "font": "g_d0_f5" },
+    { "str": "HUNT TYPES", "x": 36, "y": 629.6, "width": 62.52092499999997, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "Q", "x": 36, "y": 615.35, "width": 7.3381617, "height": 8.8, "font": "g_d0_f45" },
+    { "str": "Quota Hunt:", "x": 47.1436, "y": 615.35, "width": 48.50673974999999, "height": 8, "font": "g_d0_f11" },
+    {
+      "str": "Only a set number of hunters",
+      "x": 97.17469474999999,
+      "y": 615.35,
+      "width": 100.78265224999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "are allowed on a given area and date. You",
+      "x": 36,
+      "y": 605.85,
+      "width": 162.023328,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "must apply ahead of time and be drawn for",
+      "x": 36,
+      "y": 596.35,
+      "width": 161.99642492999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a quota permit — see current regulations for",
+      "x": 36,
+      "y": 586.85,
+      "width": 162.016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "how to apply.", "x": 36, "y": 577.354, "width": 48.5968, "height": 8, "font": "g_d0_f10" },
+    { "str": "b", "x": 36, "y": 563.1, "width": 6.4295, "height": 7.7, "font": "g_d0_f44" },
+    { "str": "Bonus Hunt:", "x": 46.3524, "y": 563.1, "width": 50.187999999999995, "height": 8, "font": "g_d0_f11" },
+    {
+      "str": "You may take no more than",
+      "x": 98.6364,
+      "y": 563.1,
+      "width": 99.36320000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "two deer unless the area listing says otherwise.",
+      "x": 36,
+      "y": 553.6,
+      "width": 161.99339881999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "On antler-restricted areas, only one of those",
+      "x": 36,
+      "y": 544.1,
+      "width": 161.97698777999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "two may be an antlered buck. Bonus hunt deer",
+      "x": 36,
+      "y": 534.6,
+      "width": 161.99873999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "are not entered on your Harvest Record or",
+      "x": 36,
+      "y": 525.1,
+      "width": 162.0102719999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "reported through Game Check. Instead, bring",
+      "x": 36,
+      "y": 515.6,
+      "width": 161.98920675000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the animal (whole, field dressed, or quartered",
+      "x": 36,
+      "y": 506.1,
+      "width": 162.0087999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "— head must be included) to the designated",
+      "x": 36,
+      "y": 496.60400000000004,
+      "width": 162.00160000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "check station on the day of the harvest .",
+      "x": 36,
+      "y": 487.10800000000006,
+      "width": 141.67359999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HC", "x": 36, "y": 472.85, "width": 14.092320000000003, "height": 8.8, "font": "g_d0_f44" },
+    {
+      "str": "Specialty Hunt:",
+      "x": 54.3063,
+      "y": 472.85,
+      "width": 66.07968000000002,
+      "height": 8,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "These hunts are set",
+      "x": 123.53574000000002,
+      "y": 472.85,
+      "width": 74.55710399999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "aside for specific groups — youth under 16",
+      "x": 36,
+      "y": 463.35,
+      "width": 162.00531995999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "years of age, women, hunters over 65 years",
+      "x": 36,
+      "y": 453.85,
+      "width": 162.0242063999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of age, Returning Georgia Veteran Honorary",
+      "x": 36,
+      "y": 444.35,
+      "width": 161.9968,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "License holders (see page 6), and hunters",
+      "x": 36,
+      "y": 434.85,
+      "width": 161.98089599999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "with", "x": 36, "y": 425.35400000000004, "width": 17.601936, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "qualifying",
+      "x": 58.636655999999995,
+      "y": 425.35400000000004,
+      "width": 40.87752000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "disabilities",
+      "x": 104.54889600000003,
+      "y": 425.35400000000004,
+      "width": 42.698016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or",
+      "x": 152.281632,
+      "y": 425.35400000000004,
+      "width": 7.91601600000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mobility",
+      "x": 165.232368,
+      "y": 425.35400000000004,
+      "width": 32.75668799999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "impairments.", "x": 36, "y": 415.85, "width": 48.23119999999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "s", "x": 36, "y": 401.6, "width": 6.4536368, "height": 7.7, "font": "g_d0_f44" },
+    { "str": "Sign-In Hunt:", "x": 46.6201, "y": 401.6, "width": 58.537755010000026, "height": 8, "font": "g_d0_f11" },
+    {
+      "str": "You must sign in before",
+      "x": 107.7804065,
+      "y": 401.6,
+      "width": 90.23076191999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "you start. All bear, deer, and turkey hunts",
+      "x": 36,
+      "y": 392.1,
+      "width": 161.97681600000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on WMAs require sign-in; other species may",
+      "x": 36,
+      "y": 382.5999,
+      "width": 161.99839999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "require it where noted. Sign-in is required once",
+      "x": 36,
+      "y": 373.0999,
+      "width": 161.97842828000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "per season or date range (e.g. quota deer hunt).",
+      "x": 36,
+      "y": 363.5999,
+      "width": 162.03739983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HUNTER TYPES", "x": 36, "y": 339.8499, "width": 74.84902499999998, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "C", "x": 36, "y": 325.5999, "width": 6.662008, "height": 8.8, "font": "g_d0_f44" },
+    { "str": "Youth Hunt:", "x": 46.4813, "y": 325.5999, "width": 47.604595920000015, "height": 8, "font": "g_d0_f11" },
+    {
+      "str": "For hunters under 16 years of",
+      "x": 95.96815010000002,
+      "y": 325.5999,
+      "width": 102.02263913999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "age. A licensed adult (age 18+) must go with",
+      "x": 36,
+      "y": 316.0999,
+      "width": 162.02160000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the youth and stay close enough to take control",
+      "x": 36,
+      "y": 306.5999,
+      "width": 162.00861138000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of the firearm at any moment. For big game,",
+      "x": 36,
+      "y": 297.0999,
+      "width": 162.0264,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "one adult may only supervise one youth and",
+      "x": 36,
+      "y": 287.6039,
+      "width": 161.98719999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may not hunt. For small game, one adult may",
+      "x": 36,
+      "y": 278.10790000000003,
+      "width": 161.98399999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "supervise up to two youth and may also hunt",
+      "x": 36,
+      "y": 268.61190000000005,
+      "width": 162.00319999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "while actively supervising participating youth.",
+      "x": 36,
+      "y": 259.0999,
+      "width": 162.03569507000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "W", "x": 36, "y": 243.8499, "width": 6.866640000000001, "height": 8.8, "font": "g_d0_f44" },
+    {
+      "str": "Mobility Impaired Hunt:",
+      "x": 47.0673,
+      "y": 244.8499,
+      "width": 104.51326000000005,
+      "height": 8,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "For hunters",
+      "x": 154.49368000000007,
+      "y": 244.8499,
+      "width": 43.59480000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with qualifying mobility impairments. See",
+      "x": 36.00232,
+      "y": 235.35389999999998,
+      "width": 162.00211199999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "page 7 for license requirements. Each WMA’s",
+      "x": 36,
+      "y": 225.8499,
+      "width": 162.00959999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "listing will note which roads and mobility",
+      "x": 36,
+      "y": 216.3499,
+      "width": 162.03230400000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "devices are allowed.",
+      "x": 36,
+      "y": 206.8499,
+      "width": 72.59360000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "l", "x": 36, "y": 192.0999, "width": 6.75, "height": 9.9, "font": "g_d0_f44" },
+    { "str": "Hunt & Learns:", "x": 46.615, "y": 192.5999, "width": 62.008, "height": 8, "font": "g_d0_f11" },
+    {
+      "str": "Hunt & Learn programs",
+      "x": 110.647,
+      "y": 192.5999,
+      "width": 87.34959999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "are one- to three-day educational events that",
+      "x": 35.999,
+      "y": 183.10389999999998,
+      "width": 162.01200000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "teach new hunters about hunting, conservation,",
+      "x": 36,
+      "y": 173.5999,
+      "width": 162.018304,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "game identification, hunting tactics, and hunter",
+      "x": 36,
+      "y": 164.10389999999998,
+      "width": 161.98459200000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "safety. Designed for participants with little",
+      "x": 36,
+      "y": 154.5999,
+      "width": 161.9782546200001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or no hunting experience, these programs",
+      "x": 36,
+      "y": 145.0999,
+      "width": 162.019248,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "provide a safe, hands-on learning environment",
+      "x": 36,
+      "y": 135.5999,
+      "width": 161.99434124,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and an opportunity to hunt a specific game",
+      "x": 36,
+      "y": 126.1,
+      "width": 162.02161668,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "animal. Programs are available for both youth",
+      "x": 36,
+      "y": 116.6,
+      "width": 162.03036821999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "and adults.", "x": 36, "y": 107.1, "width": 39.88559999999999, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GAME RESTRICTIONS",
+      "x": 207,
+      "y": 629.6,
+      "width": 103.83532499999998,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Either-Sex Last Day (or Last Two Days):",
+      "x": 207,
+      "y": 615.35,
+      "width": 146.6,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "The", "x": 355.3439999999998, "y": 615.35, "width": 13.646399999999975, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "hunt is buck-only for most of the date range",
+      "x": 207,
+      "y": 605.85,
+      "width": 162.00716865,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and opens to either sex only on the last one or",
+      "x": 207,
+      "y": 596.35,
+      "width": 162.01199999999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "two days. Example: a hunt running October",
+      "x": 207,
+      "y": 586.85,
+      "width": 161.9837081700001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "29–31 is buck-only on the 29th and 30th, and",
+      "x": 207,
+      "y": 577.35,
+      "width": 162.0208000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "either-sex on the 31st.",
+      "x": 207,
+      "y": 567.854,
+      "width": 77.16159999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Antlerless Only:", "x": 207, "y": 553.6, "width": 61.94075901999997, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Only deer with no antlers",
+      "x": 271.7412591,
+      "y": 553.6,
+      "width": 97.28001611999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "visible above the hairline — does and button",
+      "x": 207,
+      "y": 544.1,
+      "width": 161.9976000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "bucks.", "x": 207, "y": 534.604, "width": 23.0176, "height": 8, "font": "g_d0_f10" },
+    { "str": "Buck Only:", "x": 207, "y": 520.35, "width": 43.84776000000006, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Only deer with antlers visible",
+      "x": 254.00976,
+      "y": 520.35,
+      "width": 114.98011199999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "above the hairline.",
+      "x": 207,
+      "y": 510.85,
+      "width": 66.53040000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Either-Sex:", "x": 207, "y": 496.6, "width": 41.819288100000016, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Any deer hunt with none of the",
+      "x": 251.8000775,
+      "y": 496.6,
+      "width": 117.18128059999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "above restrictions is either-sex by default.",
+      "x": 207,
+      "y": 487.1,
+      "width": 148.7368000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "AREA TERMS", "x": 378, "y": 629.6, "width": 63.749650000000095, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Antler Restricted Area:",
+      "x": 378,
+      "y": 615.35,
+      "width": 88.20567790000018,
+      "height": 8,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "Only antlered bucks",
+      "x": 467.8954571500002,
+      "y": 615.35,
+      "width": 72.10204169999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "having at least four points that are one inch",
+      "x": 378,
+      "y": 605.85,
+      "width": 161.96171763000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or longer on either antler, or an outside antler",
+      "x": 378,
+      "y": 596.35,
+      "width": 162.01920000000027,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "spread of at least 15 inches are legal for harvest",
+      "x": 378,
+      "y": 586.85,
+      "width": 162.01081188000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "on antler restricted areas.", "x": 378, "y": 577.35, "width": 91.2856, "height": 8, "font": "g_d0_f10" },
+    { "str": "Archery-Only Area:", "x": 378, "y": 563.1, "width": 77.50776000000006, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Only archery gear is",
+      "x": 459.396,
+      "y": 563.1,
+      "width": 80.61100800000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "allowed, no matter what the statewide season",
+      "x": 378,
+      "y": 553.6,
+      "width": 162.0055999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "allows. Fluorescent orange or blaze pink is not",
+      "x": 378,
+      "y": 544.1,
+      "width": 162.00015525000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "required in these areas.",
+      "x": 378,
+      "y": 534.6,
+      "width": 84.33760000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "HOW TO READ A HUNT LISTING",
+      "x": 213.26,
+      "y": 451.6838,
+      "width": 148.38010000000014,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Each WMA lists its hunts by species. Below are two examples that are broken down piece",
+      "x": 213.26,
+      "y": 441.1838,
+      "width": 320.04159999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "by piece.",
+      "x": 213.26,
+      "y": 431.68780000000004,
+      "width": 31.261599999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "TURKEY", "x": 217.36, "y": 413.6859, "width": 30.468899999999998, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 221.861, "y": 405.6849, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q25", "x": 226.362, "y": 405.6849, "width": 13.488300000000002, "height": 7, "font": "g_d0_f45" },
+    { "str": "C", "x": 241.7209, "y": 405.6859, "width": 4.94, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "Apr. 4-5", "x": 250.0933, "y": 405.6859, "width": 25.21190000000001, "height": 7, "font": "g_d0_f12" },
+    { "str": "LISTING", "x": 241.2027, "y": 387.8814, "width": 28.964430000000036, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "ELEMENT", "x": 313.4493, "y": 387.8814, "width": 34.224570000000014, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "WHAT IT MEANS",
+      "x": 418.6521,
+      "y": 387.8814,
+      "width": 59.94463500000001,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "TURKEY", "x": 217.36, "y": 372.8734, "width": 30.468899999999998, "height": 7, "font": "g_d0_f8" },
+    { "str": "Species", "x": 301.213, "y": 372.8734, "width": 25.68929999999997, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "The game species open for this hunt. Always check",
+      "x": 367.11800000000005,
+      "y": 377.1224,
+      "width": 163.04749999999964,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "that your license covers this species.",
+      "x": 367.11800000000005,
+      "y": 368.62440000000004,
+      "width": 117.16249999999994,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "Q25", "x": 217.36, "y": 345.0564, "width": 14.412000000000011, "height": 7.5, "font": "g_d0_f45" },
+    { "str": "Quota Hunt", "x": 301.2101, "y": 345.1154, "width": 36.747899999999944, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "This is a quota hunt with 25 slots. You must apply",
+      "x": 367.1151,
+      "y": 357.86240000000004,
+      "width": 156.80279999999962,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and be drawn to participate. Quotas limit the",
+      "x": 367.1151,
+      "y": 349.36440000000005,
+      "width": 141.4846999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "number of hunters to protect the resource and",
+      "x": 367.1151,
+      "y": 340.86640000000006,
+      "width": 146.87329999999974,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "improve your experience.",
+      "x": 367.1151,
+      "y": 332.36840000000007,
+      "width": 80.41040000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "C", "x": 217.36, "y": 312.8147, "width": 5.434, "height": 7.15, "font": "g_d0_f44" },
+    { "str": "Youth Hunt", "x": 301.2101, "y": 313.1074, "width": 35.49280000000003, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Open to hunters under 16 only. Must be accompanied",
+      "x": 367.1151,
+      "y": 321.6054,
+      "width": 162.42310000000023,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by an adult (18+). For turkey (big game): one adult per",
+      "x": 367.1151,
+      "y": 313.1074,
+      "width": 158.98189999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "one youth — the adult may not hunt.",
+      "x": 367.1151,
+      "y": 304.6094,
+      "width": 109.30570000000007,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "Apr. 4-5", "x": 217.36, "y": 285.1709, "width": 27.315000000000047, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "Hunt Dates", "x": 301.2101, "y": 285.3494, "width": 35.605499999999985, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "The hunt runs April 4th through April 5th. These are",
+      "x": 367.1151,
+      "y": 293.8474,
+      "width": 162.10389999999978,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the only dates you may hunt this segment — sign",
+      "x": 367.1151,
+      "y": 285.3494,
+      "width": 155.94459999999995,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in once before your first day out.",
+      "x": 367.1151,
+      "y": 276.8514,
+      "width": 102.72359999999989,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Antler Restricted Area",
+      "x": 217.36,
+      "y": 259.6145,
+      "width": 81.84375000000007,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    { "str": "DEER", "x": 217.36, "y": 247.6145, "width": 20.572999999999986, "height": 7, "font": "g_d0_f8" },
+    { "str": "ARCHERY", "x": 217.36, "y": 239.6135, "width": 34.33429999999998, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 221.861, "y": 231.6125, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Either-Sex Last Day:", "x": 227.391, "y": 231.6125, "width": 67.8762, "height": 7, "font": "g_d0_f13" },
+    { "str": "b", "x": 297.216, "y": 231.61249999999998, "width": 5.845, "height": 7, "font": "g_d0_f44" },
+    {
+      "str": "Oct. 23-24",
+      "x": 304.867,
+      "y": 231.61249999999998,
+      "width": 33.98990000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "LISTING", "x": 241.2027, "y": 213.81, "width": 28.964430000000036, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "ELEMENT", "x": 313.4493, "y": 213.81, "width": 34.224570000000014, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "WHAT IT MEANS",
+      "x": 418.6521,
+      "y": 213.81,
+      "width": 59.94463500000001,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Antler Restricted Area",
+      "x": 217.3599,
+      "y": 190.2127,
+      "width": 76.6443900000001,
+      "height": 7.25,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "Area Restriction",
+      "x": 301.2101,
+      "y": 190.302,
+      "width": 51.138499999999986,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All antlered deer harvested in this area must have a",
+      "x": 367.1151,
+      "y": 203.04899999999998,
+      "width": 162.20539999999974,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "minimum of four points that are one inch or longer",
+      "x": 367.1151,
+      "y": 194.551,
+      "width": 158.53949999999995,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on either antler, or a minimum 15-inch outside",
+      "x": 367.1151,
+      "y": 186.053,
+      "width": 145.5818,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "antler spread.",
+      "x": 367.1151,
+      "y": 177.555,
+      "width": 43.91100000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "DEER", "x": 217.3599, "y": 158.044, "width": 20.572999999999986, "height": 7, "font": "g_d0_f8" },
+    { "str": "ARCHERY", "x": 217.3599, "y": 150.043, "width": 34.33429999999998, "height": 7, "font": "g_d0_f13" },
+    {
+      "str": "Species & Weapon",
+      "x": 301.2129,
+      "y": 154.04000000000002,
+      "width": 59.19899999999993,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Deer hunts using archery equipment only",
+      "x": 367.11789999999996,
+      "y": 166.78700000000003,
+      "width": 130.90279999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(compound, recurve, longbow, or crossbow). No",
+      "x": 367.11789999999996,
+      "y": 158.28900000000004,
+      "width": 153.1578999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "firearms. Hunter orange/blaze pink is not required",
+      "x": 367.11789999999996,
+      "y": 149.79100000000005,
+      "width": 157.9584999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on archery-only areas.",
+      "x": 367.11789999999996,
+      "y": 141.29300000000006,
+      "width": 71.60719999999989,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 217.3599, "y": 122.036, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Either-Sex Last Day",
+      "x": 224.5629,
+      "y": 122.036,
+      "width": 65.79929999999999,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Sex Restriction",
+      "x": 301.2129,
+      "y": 122.036,
+      "width": 48.41269999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "This hunt is buck only for Oct. 23–24. On the final",
+      "x": 367.11789999999996,
+      "y": 130.534,
+      "width": 156.0236999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "day of this hunt (Oct. 25), both bucks and antlerless",
+      "x": 367.11789999999996,
+      "y": 122.03599999999999,
+      "width": 163.03979999999964,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "deer may be harvested.",
+      "x": 367.11789999999996,
+      "y": 113.53799999999998,
+      "width": 74.99729999999988,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "b", "x": 217.3599, "y": 93.5558, "width": 6.262499999999999, "height": 7.5, "font": "g_d0_f44" },
+    { "str": "Bonus Hunt", "x": 301.2101, "y": 94.278, "width": 37.61799999999995, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Up to two (2) deer may be taken. Do NOT report",
+      "x": 367.1151,
+      "y": 102.77600000000001,
+      "width": 143.75900000000019,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "these in Georgia Game Check — bring the deer to the",
+      "x": 367.1151,
+      "y": 94.278,
+      "width": 161.87710000000024,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "check station on the day of kill for agency tagging.",
+      "x": 367.1151,
+      "y": 85.78,
+      "width": 150.57560000000024,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Oct. 23-24",
+      "x": 217.3599,
+      "y": 66.3415,
+      "width": 35.967000000000034,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "Hunt Dates", "x": 301.2101, "y": 66.52, "width": 35.605499999999985, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Three-day segment. Sign in once at",
+      "x": 367.1151,
+      "y": 75.018,
+      "width": 113.47769999999988,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com or on the Go Outdoors",
+      "x": 367.1151,
+      "y": 66.52,
+      "width": 154.5915000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GA App before your first day.",
+      "x": 367.1151,
+      "y": 58.022,
+      "width": 92.04229999999986,
+      "height": 7,
+      "font": "g_d0_f12"
+    }
+  ]
+}

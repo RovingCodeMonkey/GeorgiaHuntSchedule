@@ -1,0 +1,206 @@
+/**
+ * Request schemas for hunt search, shared by GET /api/hunts (query string, repeated
+ * keys for multiple values), POST /api/hunts/search (JSON body with arrays), the map
+ * locations endpoints and file export. All normalise to one `HuntSearchInput`.
+ */
+import { z } from 'zod';
+import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
+import { HUNT_SORT_KEYS, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
+import { SEARCH_SCOPES } from './vocabulary.js';
+
+/** Rows returned per page by default, the page-size cap, and the cap for file exports. */
+export const DEFAULT_PAGE_SIZE = 100;
+export const MAX_PAGE_SIZE = 1000;
+export const MAX_EXPORT_ROWS = 50_000;
+export const MAX_RADIUS_MILES = 500;
+
+export interface HuntSearchInput {
+  readonly filter: Omit<HuntFilter, 'landDistances' | 'restrictToLands'>;
+  /**
+   * Distance search, when lat/lon are given: distances are added and sortable. With a radius
+   * only hunts at lands within it are returned; without one nothing is dropped ("any distance").
+   */
+  readonly near: { readonly lat: number; readonly lon: number; readonly radiusMiles: number | undefined } | null;
+  readonly sort: readonly HuntSort[];
+  readonly limit: number;
+  readonly offset: number;
+}
+
+/**
+ * Caps on one multi-value filter. Generous for real use (a season has a few hundred location
+ * names), but they keep a public request from building SQL with tens of thousands of bound
+ * values, which SQLite refuses ("too many SQL variables").
+ */
+export const MAX_FILTER_VALUES = 500;
+export const MAX_FILTER_VALUE_LENGTH = 300;
+
+/**
+ * One value or several (repeated query keys arrive as an array). Values are trimmed;
+ * an empty list or the word "all" means no filter. Location names may contain commas,
+ * so values are never split on commas.
+ */
+const filterValue = z.union([z.string().max(MAX_FILTER_VALUE_LENGTH), z.number()]);
+const multi = z
+  .union([filterValue, z.array(filterValue).max(MAX_FILTER_VALUES)])
+  .optional()
+  .transform((v): string[] => {
+    const list = (v === undefined ? [] : Array.isArray(v) ? v : [v]).map((x) => String(x).trim()).filter(Boolean);
+    return list.some((x) => x.toLowerCase() === 'all') ? [] : list;
+  });
+
+const flag = z
+  .union([z.boolean(), z.enum(['true', 'false'])])
+  .optional()
+  .transform((v) => v === true || v === 'true');
+
+/** A number from JSON or a query-string value; blank means absent. Non-numbers fail the next schema. */
+const optionalNumber = z
+  .union([z.number(), z.string()])
+  .optional()
+  .transform((v) => (v === undefined || (typeof v === 'string' && v.trim() === '') ? undefined : Number(v)));
+
+/** Every search parameter (shared by search, map locations, file export and the staff hunt list). */
+export const SearchFields = z.object({
+  /** One side of the public search (public land, or statewide rules); absent = every hunt. */
+  scope: z.enum(SEARCH_SCOPES).optional(),
+  location_type: multi,
+  location_name: multi,
+  /** County names: hunts that list one of them (the Statewide map's county-list hunts). */
+  county: multi,
+  /** Public land ids (a land's hunts, whatever booklet name they use). */
+  public_land: multi,
+  animal: multi,
+  weapon: multi,
+  specification: multi,
+  season: multi,
+  start_date: z.iso.date().optional(),
+  end_date: z.iso.date().optional(),
+  include_undated: flag,
+  lat: optionalNumber.pipe(z.number().min(-90).max(90).optional()),
+  lon: optionalNumber.pipe(z.number().min(-180).max(180).optional()),
+  radius_miles: optionalNumber.pipe(z.number().positive().max(MAX_RADIUS_MILES).optional()),
+  sort: multi,
+  limit: optionalNumber.pipe(z.number().int().min(1).max(MAX_PAGE_SIZE).optional()),
+  offset: optionalNumber.pipe(z.number().int().min(0).optional()),
+});
+
+/** Search (JSON results) and map locations. */
+export const HuntSearchSchema = SearchFields.transform((input, ctx) => toSearchInput(input, ctx));
+
+/** File export: the same filters plus the file format. */
+export const HuntExportSchema = SearchFields.extend({ format: z.enum(['csv', 'xlsx']).default('csv') }).transform(
+  (input, ctx): HuntExportInput => ({ ...toSearchInput(input, ctx), format: input.format }),
+);
+
+export interface HuntExportInput extends HuntSearchInput {
+  readonly format: 'csv' | 'xlsx';
+}
+
+/** Validates cross-field rules and maps request parameters to the store's filter, sort and paging. */
+export function toSearchInput(input: z.output<typeof SearchFields>, ctx: z.RefinementCtx): HuntSearchInput {
+  const locationTypes = canonical(input.location_type, LocationTypeSchema.options, 'location_type', ctx);
+  const specifications = canonical(input.specification, SpecificationTagSchema.options, 'specification', ctx);
+  const seasons = input.season.map(Number);
+  if (seasons.some((s) => !Number.isInteger(s) || s < 1900 || s > 2200)) {
+    ctx.addIssue({ code: 'custom', path: ['season'], message: 'Seasons are start years, e.g. 2026' });
+  }
+  if (input.start_date && input.end_date && input.end_date < input.start_date) {
+    ctx.addIssue({ code: 'custom', path: ['end_date'], message: 'end_date must be on or after start_date' });
+  }
+
+  const publicLandIds = input.public_land.map(Number);
+  if (publicLandIds.some((id) => !Number.isInteger(id) || id < 1)) {
+    ctx.addIssue({ code: 'custom', path: ['public_land'], message: 'public_land values are land ids, e.g. 12' });
+  }
+
+  const near =
+    input.lat !== undefined && input.lon !== undefined
+      ? { lat: input.lat, lon: input.lon, radiusMiles: input.radius_miles }
+      : null;
+  if (!near && (input.lat !== undefined || input.lon !== undefined || input.radius_miles !== undefined)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['lat'],
+      message: 'lat and lon must be given together (radius_miles needs both)',
+    });
+  }
+
+  const sort = parseSort(input.sort, ctx);
+  if (!near && sort.some((s) => s.key === 'distance')) {
+    ctx.addIssue({ code: 'custom', path: ['sort'], message: 'sort=distance needs lat and lon' });
+  }
+
+  return {
+    filter: {
+      ...(input.scope === undefined ? {} : { scope: input.scope }),
+      locationTypes: locationTypes as LocationType[],
+      locationNames: input.location_name,
+      counties: input.county,
+      publicLandIds,
+      animals: input.animal,
+      weaponTypes: input.weapon,
+      specifications,
+      seasonStartYears: seasons,
+      ...(input.start_date === undefined ? {} : { dateFrom: input.start_date }),
+      ...(input.end_date === undefined ? {} : { dateTo: input.end_date }),
+      includeUndated: input.include_undated,
+    },
+    near,
+    sort,
+    limit: input.limit ?? DEFAULT_PAGE_SIZE,
+    offset: input.offset ?? 0,
+  };
+}
+
+/** Case-insensitive match to a fixed vocabulary; unknown values are reported with the allowed list. */
+function canonical(
+  values: readonly string[],
+  allowed: readonly string[],
+  path: string,
+  ctx: z.RefinementCtx,
+): string[] {
+  const byLower = new Map(allowed.map((a) => [a.toLowerCase(), a]));
+  const out: string[] = [];
+  for (const value of values) {
+    const match = byLower.get(value.toLowerCase());
+    if (match) out.push(match);
+    else
+      ctx.addIssue({
+        code: 'custom',
+        path: [path],
+        message: `Unknown ${path} "${value}"; expected one of: ${allowed.join(', ')}`,
+      });
+  }
+  return [...new Set(out)];
+}
+
+/** "distance", "-start_date" → ordered sort keys; a key may appear once. */
+function parseSort(values: readonly string[], ctx: z.RefinementCtx): HuntSort[] {
+  const keys: readonly string[] = HUNT_SORT_KEYS;
+  const out: HuntSort[] = [];
+  for (const raw of values) {
+    const descending = raw.startsWith('-');
+    const key = (descending ? raw.slice(1) : raw).toLowerCase();
+    if (!keys.includes(key)) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['sort'],
+        message: `Unknown sort "${raw}"; expected one of: ${HUNT_SORT_KEYS.join(', ')} (prefix "-" for descending)`,
+      });
+      continue;
+    }
+    if (!out.some((s) => s.key === key)) out.push({ key: key as HuntSortKey, descending });
+  }
+  return out;
+}
+
+/** Query string for GET /api/hunts/filters. */
+export const FilterOptionsQuerySchema = z
+  .object({ season: multi, scope: z.enum(SEARCH_SCOPES).optional() })
+  .transform((q, ctx) => {
+    const seasons = q.season.map(Number);
+    if (seasons.some((s) => !Number.isInteger(s))) {
+      ctx.addIssue({ code: 'custom', path: ['season'], message: 'Seasons are start years, e.g. 2026' });
+    }
+    return { seasons, scope: q.scope };
+  });

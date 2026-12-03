@@ -1,0 +1,1592 @@
+{
+  "page": 49,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "SPECIFIC WMA REGULATIONS",
+      "x": 548.001,
+      "y": 494.0529,
+      "width": 260.5127999999999,
+      "height": 18.24,
+      "font": "g_d0_f71",
+      "rotated": true
+    },
+    { "str": "TURKEY", "x": 36.0437, "y": 701.6021, "width": 30.46890000000001, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 40.6287, "y": 693.6011, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Apr. 3-May 15", "x": 44.9897, "y": 693.6011, "width": 44.499, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "Firearms may be used in Archery",
+      "x": 36.3629,
+      "y": 685.6021,
+      "width": 118.65446840000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "Only area.", "x": 36.2299, "y": 677.6021, "width": 34.98150000000001, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "COYOTE", "x": 36.2214, "y": 665.6021, "width": 30.3793, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 40.6244, "y": 657.6011, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "May 16-31. Feral hogs may be",
+      "x": 45.3885,
+      "y": 657.6021,
+      "width": 109.38002600000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunted with dogs.",
+      "x": 45.4997,
+      "y": 649.6021,
+      "width": 57.06189999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 38.20569999999999,
+      "y": 637.6040999999999,
+      "width": 87.6407,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6277, "y": 629.6031, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.366699999999994,
+      "y": 629.6031,
+      "width": 46.226600000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "No", "x": 36.3705, "y": 621.6021, "width": 10.33914, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "furbearers",
+      "x": 51.3933075,
+      "y": 621.6021,
+      "width": 38.29514249999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in",
+      "x": 94.37134499999998,
+      "y": 621.6021,
+      "width": 6.2989650000000035,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "archery",
+      "x": 105.35320499999999,
+      "y": 621.6021,
+      "width": 27.96527249999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "area.", "x": 138.0013725, "y": 621.6021, "width": 18.533819999999984, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "Firearms may be used in Archery",
+      "x": 36.3629,
+      "y": 613.6021,
+      "width": 118.65446840000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "Only area.", "x": 36.2299, "y": 605.6021, "width": 34.98150000000001, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 36.4019,
+      "y": 593.6021,
+      "width": 85.08640000000001,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6229, "y": 585.6011, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.361900000000006,
+      "y": 585.6011,
+      "width": 46.2273,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "AREA NOTES",
+      "x": 35.9959,
+      "y": 573.6030999999999,
+      "width": 47.827499999999986,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "No dog training in Archery Only",
+      "x": 36.3705,
+      "y": 565.6021,
+      "width": 118.67454000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "areas. Dog-deer hunting allowed",
+      "x": 36.2451,
+      "y": 557.6021,
+      "width": 118.60207905,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in designated areas only. All dogs",
+      "x": 36.4227,
+      "y": 549.6021,
+      "width": 118.39575000000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "must be marked with the selected",
+      "x": 36.4677,
+      "y": 541.5995999999999,
+      "width": 118.39875000000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunter’s name and phone number.",
+      "x": 36.4677,
+      "y": 533.5970999999998,
+      "width": 120.04200000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All vehicles used in the dog-deer",
+      "x": 35.9905,
+      "y": 525.6021,
+      "width": 119.27449940000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunt must display DNR issued",
+      "x": 36.4683,
+      "y": 517.6021,
+      "width": 118.37403750000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permit on vehicle dash. Hunting area",
+      "x": 36.4455,
+      "y": 509.6021,
+      "width": 118.36315620000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "is closed to all users during dog-",
+      "x": 36.4227,
+      "y": 501.6021,
+      "width": 120.77288352000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "deer hunts except to hunters with",
+      "x": 36.2451,
+      "y": 493.6021,
+      "width": 118.60189927,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a valid quota permit. No camping.",
+      "x": 36.2451,
+      "y": 485.6021,
+      "width": 116.06324999999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DIRECTIONS", "x": 36.4997, "y": 473.6021, "width": 46.274899999999995, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "From Brunswick:",
+      "x": 36.3781,
+      "y": 465.6021,
+      "width": 55.860359999999986,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take U.S. 341 north",
+      "x": 93.5559625,
+      "y": 465.6021,
+      "width": 61.318065000000075,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to Mt. Pleasant, south of Jesup, Turn",
+      "x": 36.4474,
+      "y": 457.6021,
+      "width": 118.43003024999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "right on Howard Rd., Check Station",
+      "x": 36.4902,
+      "y": 449.6021,
+      "width": 118.3725,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "is on left (17 miles from Brunswick).",
+      "x": 36.4227,
+      "y": 441.5996,
+      "width": 118.11524999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SAPELO ISLAND WMA",
+      "x": 36.3306,
+      "y": 417.6021,
+      "width": 91.41919999999998,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "Q", "x": 36.209, "y": 409.6021, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f45" },
+    {
+      "str": "C b F",
+      "x": 43.53450000000001,
+      "y": 409.6021,
+      "width": 22.859099999999994,
+      "height": 6.5,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "9,000 acres • 912.262.3173",
+      "x": 36.3876,
+      "y": 397.6021,
+      "width": 85.62679999999996,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    { "str": "DEER", "x": 36.4996, "y": 385.6041, "width": 20.573, "height": 7, "font": "g_d0_f8" },
+    { "str": "Maps", "x": 36.3477, "y": 377.6021, "width": 20.567040000000002, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "of",
+      "x": 62.77029000000001,
+      "y": 377.6021,
+      "width": 7.0699200000000015,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "open",
+      "x": 75.69576000000002,
+      "y": 377.6021,
+      "width": 18.730807499999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunting",
+      "x": 100.28211750000003,
+      "y": 377.6021,
+      "width": 28.054110000000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "areas",
+      "x": 134.19177750000003,
+      "y": 377.6021,
+      "width": 20.588669999999986,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "available at kiosk, Brunswick DNR",
+      "x": 36.2451,
+      "y": 369.6021,
+      "width": 118.64099999999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "office, and georgiawildlife.com",
+      "x": 36.2451,
+      "y": 361.5996,
+      "width": 104.90025000000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "ARCHERY", "x": 36.1073, "y": 353.6021, "width": 34.3343, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.6293, "y": 345.6011, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Oct. 7, Nov. 23-Jan. 10",
+      "x": 45.368300000000005,
+      "y": 345.6011,
+      "width": 102.57940000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 40.6293, "y": 337.6001, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "South End:", "x": 45.3613, "y": 337.6001, "width": 37.526300000000006, "height": 7, "font": "g_d0_f43" },
+    {
+      "str": "Sept. 12-Jan. 10",
+      "x": 84.76429999999999,
+      "y": 337.6001,
+      "width": 52.45380000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "PRIMITIVE",
+      "x": 36.41529999999999,
+      "y": 329.5991,
+      "width": 35.505399999999995,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 40.6223, "y": 321.5981, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Q125",
+      "x": 45.179300000000005,
+      "y": 321.5981,
+      "width": 16.784599999999998,
+      "height": 7,
+      "font": "g_d0_f45"
+    },
+    { "str": "b", "x": 63.1273, "y": 321.5981, "width": 5.845, "height": 7, "font": "g_d0_f44" },
+    { "str": "Oct. 22-24", "x": 70.9183, "y": 321.5981, "width": 33.7316, "height": 7, "font": "g_d0_f12" },
+    { "str": "FIREARMS", "x": 36.408300000000004, "y": 313.5971, "width": 36.9621, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.6153, "y": 305.5961, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "C", "x": 45.7286, "y": 305.6021, "width": 4.94, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "b", "x": 51.8376, "y": 305.6021, "width": 5.845, "height": 7, "font": "g_d0_f44" },
+    { "str": "Oct. 9-11", "x": 59.6286, "y": 305.6021, "width": 29.335599999999996, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 40.6306, "y": 297.6011, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q125", "x": 45.1876, "y": 297.6011, "width": 16.784599999999998, "height": 7, "font": "g_d0_f45" },
+    { "str": "b", "x": 63.916799999999995, "y": 297.60110000000003, "width": 5.845, "height": 7, "font": "g_d0_f44" },
+    {
+      "str": "Nov. 5-7, 19-21",
+      "x": 71.70779999999999,
+      "y": 297.60110000000003,
+      "width": 48.33499999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "COYOTE", "x": 36.2206, "y": 285.60310000000004, "width": 30.3793, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 40.6236, "y": 277.6021, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Mar. 1-May 31. Feral hogs may be",
+      "x": 45.3836,
+      "y": 277.6021,
+      "width": 109.40090000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "taken with dogs.",
+      "x": 45.4466,
+      "y": 269.60110000000003,
+      "width": 52.454499999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 38.20159999999999,
+      "y": 257.60310000000004,
+      "width": 87.6407,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6236, "y": 249.6021, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.3626,
+      "y": 249.6021,
+      "width": 46.22730000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No furbearers.",
+      "x": 36.3705,
+      "y": 241.6021,
+      "width": 49.09800000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 36.4018,
+      "y": 229.6021,
+      "width": 85.08710000000002,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6228, "y": 221.6011, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.3618,
+      "y": 221.6011,
+      "width": 46.22730000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "TURKEY",
+      "x": 36.037800000000004,
+      "y": 209.6031,
+      "width": 30.46890000000001,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "Area is closed to turkey hunting.",
+      "x": 35.9905,
+      "y": 201.6021,
+      "width": 108.888,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "AREA NOTES", "x": 36.0009, "y": 189.6021, "width": 47.8275, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "Hunters are required to furnish their",
+      "x": 36.3629,
+      "y": 181.6021,
+      "width": 118.91399999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "own boat transportation to/from",
+      "x": 36.2451,
+      "y": 173.6021,
+      "width": 118.56252750000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Sapelo. Access is allowed only at",
+      "x": 36.345525,
+      "y": 165.5996,
+      "width": 118.64441250000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Moses Hammock Dock at head of",
+      "x": 36.3477,
+      "y": 157.6021,
+      "width": 118.64386274,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Duplin River. Stream anchorage may",
+      "x": 36.3629,
+      "y": 149.6021,
+      "width": 118.68075000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "be required. No motorized vehicles",
+      "x": 36.4455,
+      "y": 141.6021,
+      "width": 118.37327900000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "allowed on island. Hunters may",
+      "x": 36.2451,
+      "y": 133.6021,
+      "width": 118.76878500000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "check in starting at 9:00 a.m. EST",
+      "x": 36.2451,
+      "y": 125.6021,
+      "width": 119.42669322000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "one day prior to hunt. Camps must be",
+      "x": 36.2451,
+      "y": 117.6021,
+      "width": 118.52481888000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "removed by noon on the day following",
+      "x": 36.4902,
+      "y": 109.6021,
+      "width": 118.37199946,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "each hunt. Hunters are required to",
+      "x": 36.2451,
+      "y": 101.6021,
+      "width": 118.57951788000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "stay outside the boundaries of the",
+      "x": 36.3933,
+      "y": 93.6021,
+      "width": 118.34526503999993,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "safety zones. For information on local",
+      "x": 36.3933,
+      "y": 85.6021,
+      "width": 118.42034100000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "charter options or transportation to",
+      "x": 36.2451,
+      "y": 77.6021,
+      "width": 118.60006591999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the Moses Hammock hunt camp,",
+      "x": 36.4474,
+      "y": 69.6021,
+      "width": 120.06040499999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "please contact the Sapelo Island",
+      "x": 36.4474,
+      "y": 61.599599999999995,
+      "width": 118.38253500000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Visitors Center (912) 437-3224.",
+      "x": 36.1852,
+      "y": 53.6021,
+      "width": 100.22625000000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DIRECTIONS", "x": 164.7497, "y": 701.6021, "width": 46.274900000000024, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "From Savannah:",
+      "x": 164.6281,
+      "y": 693.6021,
+      "width": 56.261250000000025,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take I-95 south to",
+      "x": 222.8956,
+      "y": 693.6021,
+      "width": 60.201749999999954,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Exit 58, turn left on GA HWY 57, go 1",
+      "x": 164.6131,
+      "y": 685.5995999999999,
+      "width": 119.2979999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "mile to flashing light, continue straight",
+      "x": 164.7184,
+      "y": 677.6021,
+      "width": 118.54637550000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on HWY 99, go 9.1 mi. to Landing Rd.",
+      "x": 164.4951,
+      "y": 669.6021,
+      "width": 120.28896009999993,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(in Meridian), turn left and proceed to",
+      "x": 164.5236,
+      "y": 661.6021,
+      "width": 118.59505245,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Sapelo Island Visitors Center.",
+      "x": 164.5986,
+      "y": 653.6021,
+      "width": 97.76324999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SHEFFIELD WMA",
+      "x": 164.5806,
+      "y": 629.6021,
+      "width": 70.50960000000002,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "Q", "x": 164.459, "y": 620.6021, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f45" },
+    { "str": "F", "x": 171.6545, "y": 620.6021, "width": 5.707, "height": 6.5, "font": "g_d0_f44" },
+    {
+      "str": "5,556 acres • 706.295.6041",
+      "x": 164.6243,
+      "y": 608.6021,
+      "width": 87.01209999999995,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "DEER & BEAR",
+      "x": 164.7503,
+      "y": 596.6040999999999,
+      "width": 50.542800000000014,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "ARCHERY",
+      "x": 164.3583,
+      "y": 588.6030999999999,
+      "width": 34.33429999999998,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 168.8803, "y": 580.6021, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Jan. 1",
+      "x": 173.6193,
+      "y": 580.6021,
+      "width": 48.286700000000025,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "TURKEY", "x": 164.2953, "y": 568.6040999999999, "width": 30.4682, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 168.8803, "y": 560.6031, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q10", "x": 173.4373, "y": 560.6031, "width": 12.970999999999995, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Apr. 3-11, 17-25",
+      "x": 188.2773,
+      "y": 560.6030999999999,
+      "width": 49.662900000000036,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 168.8803, "y": 552.6021, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Apr. 26-May 15",
+      "x": 173.2413,
+      "y": 552.6021,
+      "width": 48.44140000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "FURBEARER DOG TRAINING",
+      "x": 164.7573,
+      "y": 540.6040999999999,
+      "width": 102.98750000000003,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 168.8873, "y": 532.6031, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Aug. 15-Mar. 19",
+      "x": 173.2483,
+      "y": 532.6031,
+      "width": 50.892100000000006,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "COYOTE",
+      "x": 164.48430000000002,
+      "y": 520.6050999999999,
+      "width": 30.379299999999986,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 168.8873, "y": 512.6041, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "May 16-31", "x": 173.6473, "y": 512.6041, "width": 33.55870000000003, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 166.46530000000004,
+      "y": 500.6060999999999,
+      "width": 87.64070000000002,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 168.8873, "y": 492.6051, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 173.62630000000001,
+      "y": 492.6051,
+      "width": 46.22659999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 164.6593,
+      "y": 480.60709999999995,
+      "width": 85.08639999999994,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 168.8803, "y": 472.6061, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 173.6193,
+      "y": 472.6061,
+      "width": 46.22659999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "AREA NOTES",
+      "x": 164.25330000000002,
+      "y": 460.6081,
+      "width": 47.82750000000001,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "No ATVs. Camping in designated",
+      "x": 164.6205,
+      "y": 452.6021,
+      "width": 118.50421200000014,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "areas only.",
+      "x": 164.4951,
+      "y": 444.6021,
+      "width": 36.95550000000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DIRECTIONS", "x": 164.7497, "y": 432.6021, "width": 46.274900000000024, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "From Cartersville:",
+      "x": 164.6281,
+      "y": 424.6021,
+      "width": 66.17543999999998,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY 61",
+      "x": 234.16854999999995,
+      "y": 424.6021,
+      "width": 49.75054500000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "south 13.2 miles to Braswell Mountain",
+      "x": 164.6433,
+      "y": 416.6021,
+      "width": 118.48124750000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Rd., turn right, go 2.4 miles to Lee",
+      "x": 164.6129,
+      "y": 408.6021,
+      "width": 118.36008864000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Rd., turn right and proceed 1.2 miles",
+      "x": 164.6129,
+      "y": 400.6021,
+      "width": 118.46333335000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "to area.", "x": 164.6974, "y": 392.6021, "width": 25.196249999999953, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "From Dallas:",
+      "x": 164.6281,
+      "y": 384.6021,
+      "width": 46.109293160000014,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY 61 north",
+      "x": 213.54935476,
+      "y": 384.6021,
+      "width": 69.52498644,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "6.2 miles to Braswell Mountain Rd.,",
+      "x": 164.591,
+      "y": 376.6021,
+      "width": 120.14925000000008,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "turn left, go 2.4 miles to Lee Rd., turn",
+      "x": 164.6974,
+      "y": 368.6021,
+      "width": 118.41667778000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "right and proceed 1.2 miles to area.",
+      "x": 164.7402,
+      "y": 360.6021,
+      "width": 120.01125,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SILVER LAKE WMA",
+      "x": 292.8306,
+      "y": 695.8881,
+      "width": 78.55680000000001,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "Q", "x": 292.709, "y": 687.4881, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f45" },
+    {
+      "str": "C b s",
+      "x": 300.03450000000004,
+      "y": 687.4881,
+      "width": 23.22569999999991,
+      "height": 6.5,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "9,200 acres • 229.430.4254",
+      "x": 292.88719999999995,
+      "y": 675.4901,
+      "width": 87.02120000000009,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "DEER",
+      "x": 292.9992,
+      "y": 663.4920999999999,
+      "width": 20.57300000000004,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "ARCHERY", "x": 292.6072, "y": 655.4911, "width": 34.33429999999997, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 297.1292, "y": 647.4901, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Buck Only:",
+      "x": 301.91720000000004,
+      "y": 647.4901,
+      "width": 36.18859999999993,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Sept. 12-27",
+      "x": 340.0462,
+      "y": 647.4901,
+      "width": 36.918000000000035,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 297.1292, "y": 639.4891, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 28-Oct. 9, Jan. 16-31",
+      "x": 301.8682,
+      "y": 639.4891,
+      "width": 87.26550000000012,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "PRIMITIVE",
+      "x": 292.91519999999997,
+      "y": 631.4881,
+      "width": 35.50540000000002,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 297.1222, "y": 623.4871, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Oct. 10-18", "x": 301.7422, "y": 623.4871, "width": 33.330500000000015, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "FIREARMS",
+      "x": 292.9082,
+      "y": 615.4861000000001,
+      "width": 36.96210000000003,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 297.1152, "y": 607.4851, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Oct. 29-31", "x": 301.7352, "y": 607.4851, "width": 34.279000000000046, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 296.9971, "y": 599.4881, "width": 3.1425, "height": 7.5, "font": "g_d0_f46" },
+    { "str": "Q160", "x": 301.5496, "y": 599.4881, "width": 17.58675000000005, "height": 7.5, "font": "g_d0_f45" },
+    { "str": "b", "x": 320.5355, "y": 599.4881, "width": 5.845, "height": 7, "font": "g_d0_f44" },
+    { "str": "Dec. 10-12", "x": 328.3265, "y": 599.4881, "width": 34.424600000000005, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 297.1275, "y": 591.4871, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Buck Only:", "x": 301.9155, "y": 591.4871, "width": 35.824599999999904, "height": 7, "font": "g_d0_f13" },
+    {
+      "str": "Nov. 14-20, 22-27, Dec.",
+      "x": 339.31649999999996,
+      "y": 591.4871,
+      "width": 73.5945,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "26-Jan. 15",
+      "x": 301.84549999999996,
+      "y": 583.4861000000001,
+      "width": 34.03330000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 297.1275, "y": 575.4851, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "C", "x": 302.2286, "y": 575.4881, "width": 4.94, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "Dec. 19-25", "x": 309.0821, "y": 575.4881, "width": 35.019600000000025, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "TURKEY",
+      "x": 292.54110000000003,
+      "y": 563.4901,
+      "width": 30.46889999999991,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 297.1261, "y": 555.4891, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q35", "x": 301.6831, "y": 555.4891, "width": 13.390999999999984, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Apr. 3-7, 22-26",
+      "x": 317.3771,
+      "y": 555.4891,
+      "width": 46.47369999999992,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 297.1261, "y": 547.4881, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "C", "x": 302.2286, "y": 547.4882, "width": 4.94, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "Apr. 15-19", "x": 309.0471, "y": 547.4882, "width": 32.26510000000002, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 297.1261, "y": 539.4872, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "May 4-15", "x": 301.8861, "y": 539.4872, "width": 29.1445, "height": 7, "font": "g_d0_f12" },
+    { "str": "DOVE", "x": 292.9961, "y": 527.4892, "width": 20.493199999999973, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 297.1261, "y": 519.4882, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 5, 12, 19-Oct. 11, Nov. 21-29,",
+      "x": 301.8651,
+      "y": 519.4882,
+      "width": 111.02280000000006,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dec. 19-Jan. 31",
+      "x": 301.90009999999995,
+      "y": 511.48720000000003,
+      "width": 50.60230000000006,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "QUAIL",
+      "x": 292.75109999999995,
+      "y": 499.48920000000004,
+      "width": 22.640100000000015,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "Daily bag limit: 3/person. Quail hunting",
+      "x": 292.8629,
+      "y": 491.4882,
+      "width": 118.52155070000018,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on designated dates only. Quota",
+      "x": 292.7451,
+      "y": 483.4882,
+      "width": 118.55634749999983,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunts are restricted to 3 per party.",
+      "x": 292.9684,
+      "y": 475.4882,
+      "width": 120.06093749999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hunting party must check in harvest",
+      "x": 292.8629,
+      "y": 467.4882,
+      "width": 118.63424999999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "at kiosk or online. Complete 1 check-",
+      "x": 292.7429,
+      "y": 459.4857,
+      "width": 120.9097499999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in (survey) per party.",
+      "x": 292.9229,
+      "y": 451.4832,
+      "width": 66.34799999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 297.1263, "y": 443.4882, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q2", "x": 301.6862, "y": 443.4882, "width": 9.816464520000002, "height": 7, "font": "g_d0_f45" },
+    { "str": "C", "x": 314.1492, "y": 443.4882, "width": 4.9917560000000005, "height": 6.5, "font": "g_d0_f44" },
+    {
+      "str": "s",
+      "x": 322.91680379999997,
+      "y": 443.4882,
+      "width": 5.8214082000000005,
+      "height": 7,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "Nov. 21, 28, Dec. 5, Jan.",
+      "x": 333.5056836,
+      "y": 443.4882,
+      "width": 79.3579140799999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "16, 23, 30", "x": 301.0611, "y": 435.4882, "width": 30.323999999999987, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 297.1271, "y": 427.4872, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q5", "x": 301.6862, "y": 427.4882, "width": 9.6496029, "height": 7, "font": "g_d0_f45" },
+    { "str": "s", "x": 312.401, "y": 427.4882, "width": 5.767337100000001, "height": 7, "font": "g_d0_f44" },
+    {
+      "str": "Nov. 21, 28, Dec. 5, Jan. 16,",
+      "x": 322.8354386,
+      "y": 427.4882,
+      "width": 90.06225962999993,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "23, 30", "x": 301.8467, "y": 419.4882, "width": 19.19960000000003, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 297.1287, "y": 411.4872, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "s", "x": 302.11269999999996, "y": 411.4872, "width": 5.761, "height": 7, "font": "g_d0_f44" },
+    {
+      "str": "Dec. 1, 15",
+      "x": 311.3737,
+      "y": 411.48720000000003,
+      "width": 30.785999999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "COYOTE",
+      "x": 292.72569999999996,
+      "y": 399.48920000000004,
+      "width": 30.379999999999956,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 297.1287, "y": 391.4882, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "No May 16-31 coyote & hog season.",
+      "x": 301.9095,
+      "y": 391.4882,
+      "width": 110.97045119999984,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 294.705,
+      "y": 379.4882,
+      "width": 87.64069999999987,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 297.127, "y": 371.4872, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 301.866,
+      "y": 371.4872,
+      "width": 46.226600000000076,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No fox squirrel, bobcat, or fox",
+      "x": 292.8705,
+      "y": 363.4882,
+      "width": 118.63514249999986,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "hunting.", "x": 292.9684, "y": 355.4882, "width": 27.439500000000045, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "DIRECTIONS", "x": 292.9997, "y": 343.4882, "width": 46.274899999999995, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "From Bainbridge:",
+      "x": 292.8781,
+      "y": 335.4882,
+      "width": 63.27216876,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY 253",
+      "x": 358.9827856,
+      "y": 335.4882,
+      "width": 52.428454920000156,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "south 2.7 miles, go left on Ten Mile",
+      "x": 292.8933,
+      "y": 327.4882,
+      "width": 118.35899999999992,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Still Rd., travel 6 miles, turn right on",
+      "x": 292.8487,
+      "y": 319.4882,
+      "width": 118.50645153000008,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Silver Lake Rd., travel 2.9 miles, turn",
+      "x": 292.8487,
+      "y": 311.4882,
+      "width": 118.52292977000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "left onto WMA access road. Check",
+      "x": 293.0263,
+      "y": 303.4882,
+      "width": 118.54649999999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "station is 0.8 miles on the right.",
+      "x": 292.8913,
+      "y": 295.4857,
+      "width": 106.84124999999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SOAP CREEK WMA",
+      "x": 421.0806,
+      "y": 695.8881,
+      "width": 78.69519999999996,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "F", "x": 421.0435, "y": 687.8881, "width": 5.707, "height": 6.5, "font": "g_d0_f44" },
+    {
+      "str": "1,000 acres • 706.595.4222",
+      "x": 420.2408,
+      "y": 675.8881,
+      "width": 86.89520000000024,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "DEER",
+      "x": 421.24879999999996,
+      "y": 663.8901,
+      "width": 20.57300000000004,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "ARCHERY",
+      "x": 420.85679999999996,
+      "y": 655.8891,
+      "width": 34.33429999999997,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 425.2471, "y": 647.8881, "width": 3.1425, "height": 7.5, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Oct. 9",
+      "x": 430.9996,
+      "y": 647.8881,
+      "width": 52.28774999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "PRIMITIVE", "x": 421.1661, "y": 639.8881, "width": 35.50540000000002, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 425.3731, "y": 631.8871, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Oct. 10-16", "x": 429.9931, "y": 631.8871, "width": 33.35709999999993, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "FIREARMS",
+      "x": 421.15909999999997,
+      "y": 623.8861,
+      "width": 36.96210000000003,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 425.3661, "y": 615.8851, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Oct. 17-Jan. 1",
+      "x": 429.9861,
+      "y": 615.8851,
+      "width": 44.906399999999984,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "TURKEY",
+      "x": 420.7811,
+      "y": 603.8870999999999,
+      "width": 30.46889999999991,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 425.3661, "y": 595.8861, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Apr. 3-May 15",
+      "x": 430.8751,
+      "y": 595.8861,
+      "width": 44.49899999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "COYOTE", "x": 420.9631, "y": 583.8881, "width": 30.379299999999965, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 425.3661, "y": 575.8871, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "May 16-31", "x": 430.1261, "y": 575.8871, "width": 33.83799999999997, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 422.94409999999993,
+      "y": 563.8891,
+      "width": 87.64069999999987,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 425.3661, "y": 555.8881, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 430.1051,
+      "y": 555.8881,
+      "width": 46.22730000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 421.13809999999995,
+      "y": 543.8901,
+      "width": 85.0871,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 425.3591, "y": 535.8891, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 430.0981,
+      "y": 535.8891,
+      "width": 46.22730000000002,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "AREA NOTES",
+      "x": 420.73209999999995,
+      "y": 523.8910999999999,
+      "width": 47.827499999999915,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "No camping.",
+      "x": 421.1205,
+      "y": 515.8881,
+      "width": 43.81724999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DIRECTIONS", "x": 421.2497, "y": 503.8881, "width": 46.274899999999995, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "From Lincolnton:",
+      "x": 421.1281,
+      "y": 495.8881,
+      "width": 64.4141400000001,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY 79",
+      "x": 488.99995,
+      "y": 495.8881,
+      "width": 50.645099999999914,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "north 2 miles. Turn right on New",
+      "x": 421.2184,
+      "y": 487.8881,
+      "width": 118.50907715000024,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Petersburg Rd. Sign-In board is",
+      "x": 421.1129,
+      "y": 479.8881,
+      "width": 118.43120250000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "on left.", "x": 420.9951, "y": 471.8881, "width": 23.655750000000033, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "SPIRIT CREEK FOREST WMA",
+      "x": 421.0806,
+      "y": 447.8881,
+      "width": 118.75280000000008,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "a", "x": 420.998, "y": 439.8881, "width": 5.0115, "height": 6.5, "font": "g_d0_f44" },
+    {
+      "str": "Archery Only Area, except small game",
+      "x": 428.8045,
+      "y": 439.8881,
+      "width": 110.65729999999989,
+      "height": 6.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "570 acres • 706.595.4222",
+      "x": 421.1243,
+      "y": 427.8881,
+      "width": 80.84440000000022,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "Spirit Creek Forest is a multi-use forest,",
+      "x": 421.0987,
+      "y": 415.8849,
+      "width": 120.12486839999983,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "other users may be present during",
+      "x": 420.9951,
+      "y": 407.8849,
+      "width": 118.58613516000017,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "open hunting seasons. Gates may",
+      "x": 420.9951,
+      "y": 399.8849,
+      "width": 118.79168522000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "be open/closed at the discretion of",
+      "x": 421.1956,
+      "y": 391.8849,
+      "width": 118.55290775999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia Forestry Commission. Please",
+      "x": 420.9428,
+      "y": 383.8849,
+      "width": 118.57959960000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "see WMA maps for safety zones.",
+      "x": 421.1433,
+      "y": 375.8849,
+      "width": 107.16149999999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DEER", "x": 421.2497, "y": 363.8849, "width": 20.57300000000004, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "ARCHERY",
+      "x": 420.8577,
+      "y": 355.88390000000004,
+      "width": 34.33429999999997,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 425.3797, "y": 347.8829, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Jan. 10",
+      "x": 430.9237,
+      "y": 347.8829,
+      "width": 52.45170000000008,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 422.96470000000005,
+      "y": 335.8849,
+      "width": 87.64069999999987,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "SHOTGUN & ARCHERY",
+      "x": 421.15170000000006,
+      "y": 327.88390000000004,
+      "width": 77.87500000000006,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 425.3797, "y": 319.8829, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 430.1187,
+      "y": 319.8829,
+      "width": 46.22730000000008,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.0299,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    { "str": "47", "x": 553.2657, "y": 22.6062, "width": 9.472000000000053, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WMA roads are closed for many different reasons,",
+      "x": 203.632,
+      "y": 199.189,
+      "width": 295.0705799999997,
+      "height": 13.995,
+      "font": "g_d0_f73"
+    },
+    {
+      "str": "including to allow hunting activities and to minimize",
+      "x": 194.22736,
+      "y": 183.444625,
+      "width": 310.67500499999977,
+      "height": 13.995,
+      "font": "g_d0_f73"
+    },
+    {
+      "str": "disturbance to nests and young wildlife.",
+      "x": 233.38537,
+      "y": 167.70025,
+      "width": 232.35898499999985,
+      "height": 13.995,
+      "font": "g_d0_f73"
+    },
+    {
+      "str": "For updates on road closures, visit GeorgiaWildlife.com/closures",
+      "x": 183.5918,
+      "y": 60.7199,
+      "width": 337.05600000000004,
+      "height": 12,
+      "font": "g_d0_f74"
+    },
+    { "str": "Why", "x": 185.0617, "y": 227.303, "width": 52.51963500000001, "height": 27.3825, "font": "g_d0_f74" },
+    { "str": "Is", "x": 239.8267, "y": 227.303, "width": 20.04399, "height": 27.3825, "font": "g_d0_f74" },
+    { "str": "The", "x": 262.116055, "y": 227.303, "width": 42.169050000000055, "height": 27.3825, "font": "g_d0_f74" },
+    {
+      "str": "WMA",
+      "x": 306.53047000000015,
+      "y": 227.303,
+      "width": 67.11450750000006,
+      "height": 27.3825,
+      "font": "g_d0_f74"
+    },
+    {
+      "str": "Road",
+      "x": 375.89034250000026,
+      "y": 227.303,
+      "width": 55.75077000000009,
+      "height": 27.3825,
+      "font": "g_d0_f74"
+    },
+    {
+      "str": "Closed?",
+      "x": 433.8864775000004,
+      "y": 227.303,
+      "width": 83.43447750000017,
+      "height": 27.3825,
+      "font": "g_d0_f74"
+    }
+  ]
+}

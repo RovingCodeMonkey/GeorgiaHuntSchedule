@@ -1,0 +1,864 @@
+{
+  "page": 71,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "DEERSTANDS",
+      "x": 387.0751,
+      "y": 213.9714,
+      "width": 58.19625000000002,
+      "height": 8.75,
+      "font": "g_d0_f180"
+    },
+    {
+      "str": "Available in",
+      "x": 398.5053,
+      "y": 204.6714,
+      "width": 35.33600000000004,
+      "height": 7,
+      "font": "g_d0_f181"
+    },
+    {
+      "str": "5', 10', 13', 15' & 20'",
+      "x": 382.6083,
+      "y": 196.2714,
+      "width": 67.13700000000011,
+      "height": 7,
+      "font": "g_d0_f181"
+    },
+    { "str": "ONE MAN", "x": 393.0066, "y": 186.3714, "width": 35.81549999999999, "height": 6.75, "font": "g_d0_f180" },
+    { "str": "OR", "x": 430.7723, "y": 186.3714, "width": 8.56875, "height": 6.25, "font": "g_d0_f181" },
+    { "str": "TWO MAN", "x": 397.5271, "y": 178.2714, "width": 37.29374999999999, "height": 6.75, "font": "g_d0_f180" },
+    { "str": "229-769-5339", "x": 409.2952, "y": 65.8585, "width": 99.411, "height": 13, "font": "g_d0_f180" },
+    {
+      "str": "584 Davis Road · Norman Park, GA · 31771",
+      "x": 384.1177,
+      "y": 54.3585,
+      "width": 149.76750000000004,
+      "height": 7.5,
+      "font": "g_d0_f182"
+    },
+    {
+      "str": "Dealer Inquiries Welcomed",
+      "x": 406.4377,
+      "y": 42.6585,
+      "width": 105.11999999999998,
+      "height": 7.5,
+      "font": "g_d0_f180"
+    },
+    {
+      "str": "CUSTOM OUTDOORS",
+      "x": 381.7006,
+      "y": 236.5094,
+      "width": 96.12000000000032,
+      "height": 9,
+      "font": "g_d0_f180"
+    },
+    { "str": "OF", "x": 479.9616, "y": 236.5094, "width": 9.36700000000001, "height": 7.25, "font": "g_d0_f181" },
+    { "str": "GEORGIA", "x": 492.1459, "y": 236.5094, "width": 44.153999999999996, "height": 9, "font": "g_d0_f180" },
+    {
+      "str": "Win a $100 Gift Card!",
+      "x": 383.4374,
+      "y": 457.2776,
+      "width": 151.12799999999996,
+      "height": 18,
+      "font": "g_d0_f183"
+    },
+    {
+      "str": "Take the monthly",
+      "x": 418.1584,
+      "y": 441.2776,
+      "width": 81.68400000000003,
+      "height": 12,
+      "font": "g_d0_f183"
+    },
+    {
+      "str": "And be entered to win",
+      "x": 406.6984,
+      "y": 351.2776,
+      "width": 104.60399999999998,
+      "height": 12,
+      "font": "g_d0_f183"
+    },
+    {
+      "str": "a $100 gift certificate to your",
+      "x": 389.9944,
+      "y": 337.7776,
+      "width": 138.012,
+      "height": 12,
+      "font": "g_d0_f183"
+    },
+    {
+      "str": "sporting good retailer of choice.",
+      "x": 382.8784,
+      "y": 324.2776,
+      "width": 152.244,
+      "height": 12,
+      "font": "g_d0_f183"
+    },
+    {
+      "str": "Your anonymous participation advances",
+      "x": 385.7237,
+      "y": 310.2776,
+      "width": 146.56000000000003,
+      "height": 10,
+      "font": "g_d0_f184"
+    },
+    {
+      "str": "fish and wildlife conservation, helps",
+      "x": 392.9737,
+      "y": 299.2776,
+      "width": 132.04999999999995,
+      "height": 10,
+      "font": "g_d0_f184"
+    },
+    {
+      "str": "protect your right to hunt, fish and shoot,",
+      "x": 383.7837,
+      "y": 288.2776,
+      "width": 150.78999999999988,
+      "height": 10,
+      "font": "g_d0_f184"
+    },
+    {
+      "str": "and guides companies in developing",
+      "x": 391.7137,
+      "y": 277.2776,
+      "width": 134.55999999999995,
+      "height": 10,
+      "font": "g_d0_f184"
+    },
+    {
+      "str": "better outdoor products.",
+      "x": 414.3937,
+      "y": 266.2776,
+      "width": 89.18999999999996,
+      "height": 10,
+      "font": "g_d0_f184"
+    },
+    {
+      "str": "God’s Country Outfitters, LLC",
+      "x": 112.8302,
+      "y": 466.0001,
+      "width": 74.7096,
+      "height": 7,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "25,000 acres of private land!",
+      "x": 112.26320000000001,
+      "y": 459.0001,
+      "width": 75.84430000000008,
+      "height": 7,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "San Mateo, FL",
+      "x": 132.15720000000002,
+      "y": 452.0001,
+      "width": 36.21730000000001,
+      "height": 7,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "(386)972-9473",
+      "x": 129.97320000000002,
+      "y": 445.0001,
+      "width": 40.418,
+      "height": 7,
+      "font": "g_d0_f186"
+    },
+    {
+      "str": "www.godscountryoutfitters.net",
+      "x": 109.13420000000002,
+      "y": 438.0001,
+      "width": 82.10230000000001,
+      "height": 7,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Offering two-day trophy Alligator hunts!",
+      "x": 49.2088,
+      "y": 421.9601,
+      "width": 135.5841,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Meals, lodging, fully guided and",
+      "x": 62.8438,
+      "y": 411.9611,
+      "width": 110.06910000000002,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "all equipment included!",
+      "x": 76.4878,
+      "y": 401.96209999999996,
+      "width": 81.01799999999999,
+      "height": 9,
+      "font": "g_d0_f187"
+    },
+    {
+      "str": "Average 8-10 feet—Aug-Oct",
+      "x": 71.7178,
+      "y": 391.96309999999994,
+      "width": 90.549,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Single-day trophy alligator hunts year-round!",
+      "x": 40.44279999999999,
+      "y": 381.9640999999999,
+      "width": 153.1053,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Also offering:",
+      "x": 94.19979999999998,
+      "y": 365.8450999999999,
+      "width": 45.5841,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Osceola Turkey Hunts • Wild Hog Hunts",
+      "x": 50.14479999999999,
+      "y": 355.84609999999986,
+      "width": 133.704,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Bow Fishing Trips",
+      "x": 87.64779999999999,
+      "y": 345.84709999999984,
+      "width": 58.68809999999998,
+      "height": 9,
+      "font": "g_d0_f185"
+    },
+    {
+      "str": "Mention this ad for free hog hunt!",
+      "x": 60.08079999999999,
+      "y": 335.8480999999998,
+      "width": 113.82209999999999,
+      "height": 9,
+      "font": "g_d0_f187"
+    },
+    {
+      "str": "Make Hunting & Fishing",
+      "x": 41.76,
+      "y": 305.9747,
+      "width": 140.19957499999995,
+      "height": 13.25,
+      "font": "g_d0_f188"
+    },
+    {
+      "str": "Dreams Come True!",
+      "x": 41.76,
+      "y": 290.97569999999996,
+      "width": 111.55042499999999,
+      "height": 13.25,
+      "font": "g_d0_f188"
+    },
+    {
+      "str": "Hunt of a Lifetime",
+      "x": 41.76,
+      "y": 273.9747,
+      "width": 58.06350000000001,
+      "height": 7.5,
+      "font": "g_d0_f189"
+    },
+    {
+      "str": "is a",
+      "x": 101.34899999999999,
+      "y": 273.9747,
+      "width": 9.974999999999996,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "nonprofi t organization",
+      "x": 41.757999999999996,
+      "y": 265.5747,
+      "width": 68.94159999999997,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "that grants hunting and",
+      "x": 41.757999999999996,
+      "y": 257.17470000000003,
+      "width": 72.63690000000003,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "fi shing dreams to children,",
+      "x": 41.757999999999996,
+      "y": 248.77470000000002,
+      "width": 80.68129999999998,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "age 21 and under, who",
+      "x": 41.757999999999996,
+      "y": 240.37470000000002,
+      "width": 69.027,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "have been diagnosed with",
+      "x": 41.757999999999996,
+      "y": 231.9747,
+      "width": 79.646,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "life threatening illnesses.",
+      "x": 41.757999999999996,
+      "y": 223.5747,
+      "width": 75.90029999999997,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "If you are interested in helping a child live their",
+      "x": 41.76,
+      "y": 208.7247,
+      "width": 147.95430000000005,
+      "height": 7.375,
+      "font": "g_d0_f189"
+    },
+    { "str": "dream,", "x": 41.76, "y": 199.87470000000002, "width": 22.471625, "height": 7.375, "font": "g_d0_f189" },
+    {
+      "str": "please contact us for more information.",
+      "x": 65.7573,
+      "y": 199.8747,
+      "width": 119.72450000000003,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "814.572.4387 HuntofaLifetime.org",
+      "x": 46.26,
+      "y": 184.3747,
+      "width": 138.46320000000006,
+      "height": 9,
+      "font": "g_d0_f188"
+    },
+    {
+      "str": "Dreams Come True!",
+      "x": 41.76,
+      "y": 290.9747,
+      "width": 111.55042499999999,
+      "height": 13.25,
+      "font": "g_d0_f188"
+    },
+    {
+      "str": "If you are interested in helping a child live their",
+      "x": 41.76,
+      "y": 208.7247,
+      "width": 147.95430000000005,
+      "height": 7.375,
+      "font": "g_d0_f189"
+    },
+    {
+      "str": "fi shing dreams to children,",
+      "x": 41.76,
+      "y": 248.7747,
+      "width": 80.6813,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    { "str": "have been diagnosed with", "x": 41.76, "y": 231.9747, "width": 79.646, "height": 7, "font": "g_d0_f190" },
+    {
+      "str": "life threatening illnesses.",
+      "x": 41.76,
+      "y": 223.5747,
+      "width": 75.90029999999997,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "fi shing dreams to children,",
+      "x": 41.76,
+      "y": 248.7747,
+      "width": 80.6813,
+      "height": 7,
+      "font": "g_d0_f190"
+    },
+    {
+      "str": "shieldsofstrength.com | 800.326.7882",
+      "x": 217.545,
+      "y": 264.7969,
+      "width": 140.9119999999998,
+      "height": 8,
+      "font": "g_d0_f191"
+    },
+    { "str": "Ad code:", "x": 272.2962, "y": 342.2016, "width": 31.408000000000026, "height": 8, "font": "g_d0_f192" },
+    { "str": "FG2023", "x": 273.2082, "y": 332.2016, "width": 29.584000000000003, "height": 8, "font": "g_d0_f193" },
+    { "str": "20%", "x": 254.2864, "y": 428.6495, "width": 67.42794450000002, "height": 32.9721, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    {
+      "str": "ORDER NOW",
+      "x": 254.583,
+      "y": 457.6095,
+      "width": 66.83466360000003,
+      "height": 10.7124,
+      "font": "g_d0_f194"
+    },
+    { "str": "Ad code:", "x": 272.2962, "y": 342.2016, "width": 31.408000000000026, "height": 8, "font": "g_d0_f192" },
+    { "str": "FG2023", "x": 273.2082, "y": 332.2016, "width": 29.584000000000003, "height": 8, "font": "g_d0_f193" },
+    { "str": "20%", "x": 254.2864, "y": 428.6495, "width": 67.42794450000002, "height": 32.9721, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    {
+      "str": "ORDER NOW",
+      "x": 254.583,
+      "y": 457.6095,
+      "width": 66.83466360000003,
+      "height": 10.7124,
+      "font": "g_d0_f194"
+    },
+    { "str": "Ad code:", "x": 272.2962, "y": 342.2016, "width": 31.408000000000026, "height": 8, "font": "g_d0_f192" },
+    { "str": "FG2023", "x": 273.2082, "y": 332.2016, "width": 29.584000000000003, "height": 8, "font": "g_d0_f193" },
+    { "str": "20%", "x": 254.2864, "y": 428.6495, "width": 67.42794450000002, "height": 32.9721, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    {
+      "str": "ORDER NOW",
+      "x": 254.583,
+      "y": 457.6095,
+      "width": 66.83466360000003,
+      "height": 10.7124,
+      "font": "g_d0_f194"
+    },
+    { "str": "Ad code:", "x": 272.2962, "y": 342.2016, "width": 31.408000000000026, "height": 8, "font": "g_d0_f192" },
+    { "str": "FG2023", "x": 273.2082, "y": 332.2016, "width": 29.584000000000003, "height": 8, "font": "g_d0_f193" },
+    { "str": "20%", "x": 254.2864, "y": 428.6495, "width": 67.42794450000002, "height": 32.9721, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    {
+      "str": "ORDER NOW",
+      "x": 254.583,
+      "y": 457.6095,
+      "width": 66.83466360000003,
+      "height": 10.7124,
+      "font": "g_d0_f194"
+    },
+    { "str": "Ad code:", "x": 272.2962, "y": 342.2016, "width": 31.408000000000026, "height": 8, "font": "g_d0_f192" },
+    { "str": "FG2023", "x": 273.2082, "y": 332.2016, "width": 29.584000000000003, "height": 8, "font": "g_d0_f193" },
+    { "str": "20%", "x": 254.2864, "y": 428.6495, "width": 67.42794450000002, "height": 32.9721, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    {
+      "str": "ORDER NOW",
+      "x": 254.583,
+      "y": 457.6095,
+      "width": 66.83466360000003,
+      "height": 10.7124,
+      "font": "g_d0_f194"
+    },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    { "str": "OFF", "x": 253.5424, "y": 401.9522, "width": 68.915919, "height": 34.9827, "font": "g_d0_f194" },
+    {
+      "str": "ESTATE SALE - LOG HOMES PAY THE BALANCE OWED ONLY!!!",
+      "x": 212.8912,
+      "y": 219.4401,
+      "width": 150.21789999999996,
+      "height": 7,
+      "font": "g_d0_f195"
+    },
+    {
+      "str": "AMERICAN LOG HOMES IS ASSISTING JUST-RELEASED",
+      "x": 230.8151,
+      "y": 210.9201,
+      "width": 114.37019999999993,
+      "height": 6,
+      "font": "g_d0_f195"
+    },
+    {
+      "str": "ESTATE & ACCOUNT SETTLEMENT ON HOUSES.",
+      "x": 239.3531,
+      "y": 204.9201,
+      "width": 97.47479999999996,
+      "height": 6,
+      "font": "g_d0_f195"
+    },
+    {
+      "str": "4 Log Home Kits Selling for BALANCED OWED, FREE DELIVERY!",
+      "x": 210.83,
+      "y": 194.4401,
+      "width": 154.34090000000012,
+      "height": 7,
+      "font": "g_d0_f196"
+    },
+    {
+      "str": "NEW HOMES HAVE NOT BEEN MANUFACTURED",
+      "x": 224.984,
+      "y": 142.5211,
+      "width": 126.0259,
+      "height": 7,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "NO TIME LIMIT ON DELIVERY",
+      "x": 254.8894,
+      "y": 136.5201,
+      "width": 66.36539999999994,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "Comes with Complete Building Blueprints & Construction Manual",
+      "x": 214.14339999999999,
+      "y": 126.96210000000002,
+      "width": 147.71220000000002,
+      "height": 6,
+      "font": "g_d0_f198"
+    },
+    {
+      "str": "Make any plans designs you desire • Windows, Doors & Roofi ng not included",
+      "x": 219.5638,
+      "y": 119.9201,
+      "width": 136.87300000000008,
+      "height": 5,
+      "font": "g_d0_f199"
+    },
+    {
+      "str": "Serious Only Reply Call",
+      "x": 212.9468,
+      "y": 111.3601,
+      "width": 59.573399999999964,
+      "height": 6,
+      "font": "g_d0_f200"
+    },
+    {
+      "str": "704-602-3035",
+      "x": 277.3202,
+      "y": 111.3601,
+      "width": 36.720000000000006,
+      "height": 6,
+      "font": "g_d0_f200"
+    },
+    {
+      "str": "Ask for Acct Dept.",
+      "x": 318.7310000000001,
+      "y": 111.3601,
+      "width": 44.501999999999974,
+      "height": 6,
+      "font": "g_d0_f200"
+    },
+    { "str": "BBB", "x": 354.16, "y": 239.3001, "width": 6, "height": 4, "font": "g_d0_f195" },
+    {
+      "str": "A+ Rating",
+      "x": 349.75600000000003,
+      "y": 235.3001,
+      "width": 14.81199999999999,
+      "height": 4,
+      "font": "g_d0_f195"
+    },
+    {
+      "str": "Before Calling View House Plans at www.americanloghomesandcabins.com",
+      "x": 214.2587,
+      "y": 153.0001,
+      "width": 147.4840000000001,
+      "height": 5,
+      "font": "g_d0_f201"
+    },
+    {
+      "str": "1. Model #103 Waco",
+      "x": 214,
+      "y": 184.0001,
+      "width": 49.29539999999996,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "2. Model #302 Dakota",
+      "x": 214,
+      "y": 176.9981,
+      "width": 52.42739999999995,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "3. Model #303 Little Rock",
+      "x": 214,
+      "y": 169.99609999999998,
+      "width": 60.508799999999944,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "4. Model #403 Augusta",
+      "x": 214,
+      "y": 162.99409999999997,
+      "width": 55.391399999999976,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "$22,780 BALANCE OWED $14,500",
+      "x": 277.642,
+      "y": 183.99409999999997,
+      "width": 82.22999999999996,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "$49,950 BALANCE OWED $24,500",
+      "x": 277.642,
+      "y": 176.99209999999997,
+      "width": 82.2294,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "$38,525 BALANCE OWED $16,000",
+      "x": 277.642,
+      "y": 169.99009999999996,
+      "width": 82.2294,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    {
+      "str": "$42,450 BALANCE OWED $16,500",
+      "x": 277.642,
+      "y": 162.98809999999995,
+      "width": 82.22999999999996,
+      "height": 6,
+      "font": "g_d0_f197"
+    },
+    { "str": "Greenbrier", "x": 40.6031, "y": 151.4651, "width": 64.25800000000001, "height": 19, "font": "g_d0_f202" },
+    {
+      "str": "Outfitters,",
+      "x": 106.7611,
+      "y": 151.4651,
+      "width": 59.94500000000001,
+      "height": 19,
+      "font": "g_d0_f202"
+    },
+    { "str": "LLC", "x": 168.6061, "y": 151.4651, "width": 24.795, "height": 19, "font": "g_d0_f202" },
+    { "str": "Hogs", "x": 58.4631, "y": 128.6651, "width": 28.386000000000003, "height": 19, "font": "g_d0_f202" },
+    { "str": "•", "x": 88.7491, "y": 128.6651, "width": 5.491, "height": 19, "font": "g_d0_f202" },
+    { "str": "Deer", "x": 96.1401, "y": 128.6651, "width": 28.671, "height": 19, "font": "g_d0_f202" },
+    { "str": "•", "x": 126.71110000000002, "y": 128.6651, "width": 5.491, "height": 19, "font": "g_d0_f202" },
+    {
+      "str": "Turkey",
+      "x": 134.10210000000004,
+      "y": 128.6651,
+      "width": 41.43520000000001,
+      "height": 19,
+      "font": "g_d0_f202"
+    },
+    { "str": "Quail", "x": 48.830099999999995, "y": 105.8651, "width": 30.362, "height": 19, "font": "g_d0_f202" },
+    { "str": "•", "x": 81.09209999999999, "y": 105.8651, "width": 5.491, "height": 19, "font": "g_d0_f202" },
+    { "str": "Squirrel", "x": 88.4831, "y": 105.8651, "width": 47.842000000000006, "height": 19, "font": "g_d0_f202" },
+    { "str": "•", "x": 138.2251, "y": 105.8651, "width": 5.491, "height": 19, "font": "g_d0_f202" },
+    { "str": "Rabbit", "x": 145.6161, "y": 105.8651, "width": 39.558, "height": 19, "font": "g_d0_f202" },
+    { "str": "Predator", "x": 52.516099999999994, "y": 83.0651, "width": 52.668, "height": 19, "font": "g_d0_f202" },
+    { "str": "•", "x": 107.0841, "y": 83.0651, "width": 5.491, "height": 19, "font": "g_d0_f202" },
+    { "str": "Fishing", "x": 114.47510000000001, "y": 83.0651, "width": 42.769, "height": 19, "font": "g_d0_f202" },
+    { "str": "etc.", "x": 159.1441, "y": 83.0651, "width": 22.343999999999998, "height": 19, "font": "g_d0_f202" },
+    { "str": "50-Acre", "x": 38.5808, "y": 62.6651, "width": 45.407000000000004, "height": 17, "font": "g_d0_f202" },
+    { "str": "Hog", "x": 85.68780000000002, "y": 62.6651, "width": 19.448, "height": 17, "font": "g_d0_f202" },
+    {
+      "str": "Dog",
+      "x": 106.83580000000003,
+      "y": 62.6651,
+      "width": 19.941000000000003,
+      "height": 17,
+      "font": "g_d0_f202"
+    },
+    { "str": "Training", "x": 128.47680000000003, "y": 62.6651, "width": 44.54, "height": 17, "font": "g_d0_f202" },
+    { "str": "Pen", "x": 174.71679999999998, "y": 62.6651, "width": 20.706, "height": 17, "font": "g_d0_f202" },
+    { "str": "478-456-5301", "x": 57.251, "y": 32.6651, "width": 119.5, "height": 25, "font": "g_d0_f202" },
+    {
+      "str": "WILDLIFE VIOLATOR",
+      "x": 305.3,
+      "y": 684.2001,
+      "width": 110.38439999999994,
+      "height": 12,
+      "font": "g_d0_f3"
+    },
+    { "str": "COMPACT", "x": 304.3, "y": 668.2001, "width": 72.94719999999998, "height": 16, "font": "g_d0_f11" },
+    {
+      "str": "Georgia, along with 48 other states, is a member of the",
+      "x": 304.3,
+      "y": 653.7001,
+      "width": 202.88430000000022,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "Wildlife Violator Compact (WVC). This allows Wildlife",
+      "x": 304.3,
+      "y": 643.7011,
+      "width": 202.87620000000052,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "Officers to treat non-residents hunting in WVC member",
+      "x": 304.3,
+      "y": 633.7021,
+      "width": 207.43020000000047,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "states as if they were a resident of that state in regards to",
+      "x": 304.3,
+      "y": 623.7031,
+      "width": 209.98800000000048,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "wildlife violations. All wildlife law violators will be held more",
+      "x": 304.3,
+      "y": 613.7040999999999,
+      "width": 219.83490000000063,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "responsible due to the fact that their illegal activities in one",
+      "x": 304.3,
+      "y": 603.7050999999999,
+      "width": 216.59400000000068,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "state can affect their hunting privileges in all WVC member",
+      "x": 304.3,
+      "y": 593.7060999999999,
+      "width": 218.73870000000053,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "states. For more information visit",
+      "x": 304.3,
+      "y": 583.7070999999999,
+      "width": 121.87890000000029,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "gadnrle.org",
+      "x": 428.0329000000004,
+      "y": 583.7070999999999,
+      "width": 44.823599999999956,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": ".", "x": 472.969, "y": 583.7070999999999, "width": 1.971, "height": 9, "font": "g_d0_f45" },
+    {
+      "str": "Member States",
+      "x": 493.0377,
+      "y": 519.6401,
+      "width": 29.85134856000008,
+      "height": 4.5254,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Member (48)",
+      "x": 505.9649645,
+      "y": 512.4216714,
+      "width": 24.567754639999933,
+      "height": 4.1371,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "In Process (2)",
+      "x": 505.9649645,
+      "y": 506.52997139999997,
+      "width": 25.313673769999976,
+      "height": 4.1371,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "As of June 1, 2022",
+      "x": 493.036527,
+      "y": 498.36333599999995,
+      "width": 32.48823259000001,
+      "height": 4.1371,
+      "font": "g_d0_f1"
+    },
+    {
+      "str": "Interstate Wildlife",
+      "x": 304.6877,
+      "y": 564.871,
+      "width": 55.2253302,
+      "height": 6.8637,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Violator Compact",
+      "x": 304.6877,
+      "y": 557.6435239,
+      "width": 52.273939199999994,
+      "height": 6.8637,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Member States",
+      "x": 304.6877,
+      "y": 550.4160478,
+      "width": 45.85363421999995,
+      "height": 6.8637,
+      "font": "g_d0_f3"
+    },
+    { "str": "INTERACTIVE", "x": 49.8, "y": 539.2001, "width": 73.5084, "height": 12, "font": "g_d0_f3" },
+    { "str": "MAPS & MORE", "x": 48.8, "y": 523.2001, "width": 88.24740000000003, "height": 14.25, "font": "g_d0_f11" },
+    {
+      "str": "georgiawildlife.com/locations/hunting",
+      "x": 48.8,
+      "y": 508.7001,
+      "width": 145.65689999999995,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "or scan the QR code to the right.",
+      "x": 48.80000000000001,
+      "y": 498.7011,
+      "width": 114.59340000000005,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "Bryce and Josie’s",
+      "x": 201.16,
+      "y": 604.842,
+      "width": 59.010699999999986,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "first duck hunt.",
+      "x": 201.16,
+      "y": 596.841,
+      "width": 50.02829999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "69", "x": 553.0845, "y": 22.6062, "width": 9.831999999999953, "height": 8, "font": "g_d0_f20" },
+    {
+      "str": "PUBLIC HUNTING OPPORTUNITIES",
+      "x": 351.37109999999996,
+      "y": 734.136,
+      "width": 188.6304,
+      "height": 11.52,
+      "font": "g_d0_f3"
+    }
+  ]
+}

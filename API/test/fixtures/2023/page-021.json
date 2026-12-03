@@ -1,0 +1,251 @@
+{
+  "page": 21,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "EF2200iS",
+      "x": 193.6494,
+      "y": 584.3393,
+      "width": 81.15021720000001,
+      "height": 26.6766,
+      "font": "g_d0_f79"
+    },
+    {
+      "str": "High power meets bold features.",
+      "x": 63.3456,
+      "y": 628.2957,
+      "width": 212.47860000000003,
+      "height": 20.3616,
+      "font": "g_d0_f79"
+    },
+    {
+      "str": "Lightweight generator offers high power",
+      "x": 129.2405,
+      "y": 571.3382,
+      "width": 145.53520128000005,
+      "height": 8.2944,
+      "font": "g_d0_f80"
+    },
+    {
+      "str": "output, sophisticated quiet technology,",
+      "x": 134.3083784,
+      "y": 560.2817648,
+      "width": 140.47561728000005,
+      "height": 8.2944,
+      "font": "g_d0_f80"
+    },
+    {
+      "str": "rich features and rugged design.",
+      "x": 155.8323464,
+      "y": 549.2253296,
+      "width": 118.94999040000002,
+      "height": 8.2944,
+      "font": "g_d0_f80"
+    },
+    {
+      "str": "©2023 Yamaha Motor Corporation, U.S.A. All rights reserved. Please read the Owner’s Manual and the product warning labels before operation.",
+      "x": 143.3899,
+      "y": 405.7952,
+      "width": 289.22812799999946,
+      "height": 6.72,
+      "font": "g_d0_f81"
+    },
+    {
+      "str": "HIGH POWER OUTPUT",
+      "x": 88.3956,
+      "y": 424.4508,
+      "width": 65.49204599999999,
+      "height": 8.6004,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "QUIET OPERATION",
+      "x": 175.8969,
+      "y": 424.4508,
+      "width": 54.10425635999999,
+      "height": 8.6004,
+      "font": "g_d0_f82"
+    },
+    { "str": "EFFICIENT", "x": 269.4932, "y": 424.4508, "width": 30.6862272, "height": 8.6004, "font": "g_d0_f82" },
+    {
+      "str": "SAFE FOR ELECTRONICS",
+      "x": 331.2259,
+      "y": 424.4508,
+      "width": 72.17541683999998,
+      "height": 8.6004,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "NEW! Carbon monoxide detection",
+      "x": 160.3484,
+      "y": 524.8589,
+      "width": 114.36336000000003,
+      "height": 10.366630691309497,
+      "font": "g_d0_f79",
+      "rotated": true
+    },
+    {
+      "str": "& shut-off feature",
+      "x": 213.8331,
+      "y": 514.9388,
+      "width": 60.89656319999997,
+      "height": 10.366630691309497,
+      "font": "g_d0_f79",
+      "rotated": true
+    },
+    {
+      "str": "CO EMISSIONS DETECTION",
+      "x": 421.5449,
+      "y": 424.3862,
+      "width": 78.75300275999997,
+      "height": 8.6004,
+      "font": "g_d0_f82"
+    },
+    {
+      "str": "REAL TOOLS FOR REAL FOOD PLOTS",
+      "x": 214.1536,
+      "y": 331.134,
+      "width": 317.73984805999964,
+      "height": 42.2538,
+      "font": "g_d0_f83"
+    },
+    {
+      "str": "With more than 50 years",
+      "x": 213.5899,
+      "y": 309.1313,
+      "width": 135.98404516000025,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "experience, Kasco knows",
+      "x": 213.5899,
+      "y": 296.313675,
+      "width": 136.44875036000025,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "that serious sportsmen",
+      "x": 213.5899,
+      "y": 283.49604999999997,
+      "width": 126.36213560000022,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "want serious food plots.",
+      "x": 213.5899,
+      "y": 270.67842499999995,
+      "width": 132.18099828000027,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "Our line of No-Till Drills,",
+      "x": 213.5899,
+      "y": 257.8607999999999,
+      "width": 133.39927948000022,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "Overseeders, and",
+      "x": 213.5899,
+      "y": 245.04317499999993,
+      "width": 95.46551960000019,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "Broadcast Spreaders will",
+      "x": 213.5899,
+      "y": 232.22554999999994,
+      "width": 134.4894527600002,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "ensure quality plots.",
+      "x": 213.5899,
+      "y": 219.40792499999995,
+      "width": 111.19139476000016,
+      "height": 10.2541,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "Rugged enough for the toughest",
+      "x": 369.8214,
+      "y": 203.3948,
+      "width": 166.65638650000017,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "terrain, with precision metering",
+      "x": 369.8214,
+      "y": 189.7781,
+      "width": 157.50846300000026,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "systems for the most accurate",
+      "x": 369.8214,
+      "y": 176.16135,
+      "width": 150.90347650000024,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "and simplest calibration on the",
+      "x": 369.8214,
+      "y": 162.5446,
+      "width": 155.9251465000002,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "market, Kasco's Seeding",
+      "x": 369.8214,
+      "y": 148.92785,
+      "width": 121.65626150000014,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "Equipment are the most versatile",
+      "x": 369.8214,
+      "y": 135.3111,
+      "width": 166.3135830000002,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "on the market.",
+      "x": 369.8214,
+      "y": 121.6943,
+      "width": 73.53765650000018,
+      "height": 10.8934,
+      "font": "g_d0_f84"
+    },
+    {
+      "str": "1-800-458-9129",
+      "x": 303.9204,
+      "y": 54.1631,
+      "width": 90.23733180000005,
+      "height": 12.0181,
+      "font": "g_d0_f85"
+    },
+    {
+      "str": "www.kascomfg.com",
+      "x": 297.4226,
+      "y": 39.813,
+      "width": 113.37544647,
+      "height": 12.0181,
+      "font": "g_d0_f85"
+    },
+    { "str": "19", "x": 553.2797, "y": 22.6062, "width": 9.440000000000014, "height": 8, "font": "g_d0_f20" }
+  ]
+}

@@ -1,0 +1,1467 @@
+{
+  "page": 80,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "78", "x": 13.1917, "y": 22.6062, "width": 9.616000000000001, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "A Georgia fishing license and Saltwater Infor-",
+      "x": 35.5926,
+      "y": 653.35,
+      "width": 164.192,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mation Permit (SIP) are required to recreation-",
+      "x": 36.477,
+      "y": 643.85,
+      "width": 163.30605084999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ally fish for any seafood, whether for personal",
+      "x": 36.207,
+      "y": 634.35,
+      "width": 161.43266425,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "consumption or bait.", "x": 36.255, "y": 624.85, "width": 74.0648, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is illegal to sell any",
+      "x": 112.13580000000002,
+      "y": 624.85,
+      "width": 85.50239999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "seafood or bait harvested with a recre-",
+      "x": 36.381,
+      "y": 615.35,
+      "width": 163.10867851,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "ational license!",
+      "x": 36.2226,
+      "y": 605.85,
+      "width": 60.938399999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "SHRIMP", "x": 36.2632, "y": 582.1, "width": 38.62045, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "It is unlawful for any person to sell or other-",
+      "x": 36.429,
+      "y": 567.85,
+      "width": 163.35999999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "wise dispose of, for human consumption, any",
+      "x": 36.269000000000005,
+      "y": 558.354,
+      "width": 161.66000000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimp taken as bait.",
+      "x": 36.365,
+      "y": 548.8580000000001,
+      "width": 75.1512,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "SHRIMP “BAITING” PROHIBITED",
+      "x": 36.4302,
+      "y": 529.85,
+      "width": 131.9480999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "It is unlawful to place, deposit, distribute, or",
+      "x": 36.429,
+      "y": 520.35,
+      "width": 161.25520000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "scatter any bait of any kind in, on, or over any",
+      "x": 36.365,
+      "y": 510.85400000000004,
+      "width": 161.5672,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waters so as to lure, attract, or entice shrimp",
+      "x": 36.269000000000005,
+      "y": 501.35800000000006,
+      "width": 161.26320000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "toward the bait or to cause shrimp to congre-",
+      "x": 36.429,
+      "y": 491.8620000000001,
+      "width": 163.35999999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gate in the area where bait is placed. It is illegal",
+      "x": 36.0618,
+      "y": 482.35,
+      "width": 161.59076908,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to knowingly fish for shrimp in baited waters.",
+      "x": 36.429,
+      "y": 472.85,
+      "width": 162.74240000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "SHRIMPING SEASON",
+      "x": 36.4302,
+      "y": 453.85,
+      "width": 82.66500000000002,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Unless otherwise designated, there is no closed",
+      "x": 36.3666,
+      "y": 444.35,
+      "width": 161.31272325000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "season for the harvest of bait shrimp, regard-",
+      "x": 36.3654,
+      "y": 434.85,
+      "width": 163.42399999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "less of the approved gear used. The season",
+      "x": 36.4374,
+      "y": 425.35,
+      "width": 161.07862391999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for the recreational harvest of food shrimp is",
+      "x": 36.4218,
+      "y": 415.85,
+      "width": 161.08159999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the same as that established for commercial",
+      "x": 36.429,
+      "y": 406.35,
+      "width": 161.19173987999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimping. The Commissioner of DNR may",
+      "x": 36.3654,
+      "y": 396.85,
+      "width": 161.59276750000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "open the season from May 15 through the end",
+      "x": 36.207,
+      "y": 387.35,
+      "width": 161.49632436,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of February; however, it is generally opened",
+      "x": 36.207,
+      "y": 377.85,
+      "width": 161.46188591999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mid-June through mid-January. The opening",
+      "x": 36.477,
+      "y": 368.35,
+      "width": 161.2632000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and closing of the food shrimping season is",
+      "x": 36.207,
+      "y": 358.85,
+      "width": 161.29161789999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "announced via coastal media outlets, posted",
+      "x": 36.207,
+      "y": 349.35,
+      "width": 161.4328,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "at marinas, and at",
+      "x": 36.207,
+      "y": 339.85,
+      "width": 60.50883813999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "www.CoastalGADNR.org",
+      "x": 98.15687714,
+      "y": 339.85,
+      "width": 99.15360942000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 197.1983192, "y": 339.85, "width": 1.94735, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "TRAWL NETS (Sport Bait Shrimping)",
+      "x": 35.9442,
+      "y": 320.85,
+      "width": 143.14770000000007,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "Gear", "x": 36.4098, "y": 311.35, "width": 20.75244, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Power-drawn trawl nets 10 feet or",
+      "x": 57.34764,
+      "y": 311.35,
+      "width": 140.33214400000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "smaller may be used in saltwaters to harvest",
+      "x": 36.3654,
+      "y": 301.85,
+      "width": 161.28240000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimp for bait. Information on the specific net",
+      "x": 36.3654,
+      "y": 292.35,
+      "width": 161.27729864999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dimensions for bait trawls is available from",
+      "x": 36.183,
+      "y": 282.85,
+      "width": 161.3563523299999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "DNR offices in Brunswick.", "x": 36.429, "y": 273.35, "width": 95.3512, "height": 8, "font": "g_d0_f10" },
+    { "str": "Areas", "x": 35.9154, "y": 259.1, "width": 22.874937499999994, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Unless designated otherwise, a 10-foot",
+      "x": 58.678946499999995,
+      "y": 259.1,
+      "width": 138.95629424999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sport bait trawl may be used at any season",
+      "x": 36.3654,
+      "y": 249.6,
+      "width": 161.13739836000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to take shrimp only in rivers and creeks or",
+      "x": 36.429,
+      "y": 240.1,
+      "width": 161.292483,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "portions thereof that have been opened to",
+      "x": 36.399,
+      "y": 230.6,
+      "width": 161.04173600000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bait shrimping by DNR. Charts of estab-",
+      "x": 36.73684,
+      "y": 221.10399999999998,
+      "width": 163.08195999999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "lished “Bait Zones” are also available at",
+      "x": 36.43772799999999,
+      "y": 211.6,
+      "width": 161.16780799999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GeorgiaOutdoorMap.com",
+      "x": 36.4098,
+      "y": 202.1,
+      "width": 102.71279999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 139.1698, "y": 202.1, "width": 2, "height": 8, "font": "g_d0_f10" },
+    { "str": "Hours", "x": 36.537800000000004, "y": 187.852, "width": 24.6568, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Trawling for bait shrimp is legal only",
+      "x": 61.09780000000001,
+      "y": 187.852,
+      "width": 136.83520000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "between the hours of ½ hour before official",
+      "x": 36.7338,
+      "y": 178.35,
+      "width": 160.85843018000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sunrise to ½ hour after official sunset.",
+      "x": 36.3654,
+      "y": 168.85,
+      "width": 135.66400000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Harvest Limit", "x": 36.5382, "y": 154.6, "width": 53.800660199999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": A sport bait shrimper may not",
+      "x": 90.36243630000001,
+      "y": 154.6,
+      "width": 107.30426154000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "possess at any time more than two (2) quarts",
+      "x": 36.399,
+      "y": 145.1,
+      "width": 161.09679999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of shrimp, no more than ½ pint of which may",
+      "x": 36.207,
+      "y": 135.60399999999998,
+      "width": 161.7424,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be dead, and may not take more than four",
+      "x": 36.7338,
+      "y": 126.1,
+      "width": 160.94919960000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(4) quarts of shrimp within a 24-hour period.",
+      "x": 36.1254,
+      "y": 116.6,
+      "width": 163.04640000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "When two or more persons occupy the same",
+      "x": 36.1094,
+      "y": 107.104,
+      "width": 161.36239999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "boat, there may be no more than four (4) quarts",
+      "x": 36.7338,
+      "y": 97.6,
+      "width": 160.79011984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of shrimp on board the boat at any time; no",
+      "x": 36.207,
+      "y": 88.1,
+      "width": 161.27368535,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "more than one pint of which may be dead, and",
+      "x": 36.477,
+      "y": 78.6,
+      "width": 161.1711012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "no more than eight (8) quarts of shrimp may",
+      "x": 36.5574,
+      "y": 69.1,
+      "width": 161.39119999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be taken within a 24-hour period.",
+      "x": 36.7334,
+      "y": 59.60399999999999,
+      "width": 120.16480000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Commercial licenses are required to use",
+      "x": 36.4098,
+      "y": 50.1,
+      "width": 160.98977475000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "trawl nets (power-drawn or hand-retrieved)",
+      "x": 207.703,
+      "y": 653.35,
+      "width": 161.31947394000017,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "to harvest shrimp for food. Trawling for",
+      "x": 207.703,
+      "y": 643.85,
+      "width": 160.83009319999982,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "food shrimp may only be conducted in the",
+      "x": 207.662,
+      "y": 634.35,
+      "width": 160.79280000000006,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "waters seaward of the sound boundary",
+      "x": 207.443,
+      "y": 624.85,
+      "width": 161.1957265100001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "when those waters are open to the harvest",
+      "x": 207.443,
+      "y": 615.35,
+      "width": 161.09760000000006,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "of food shrimp.",
+      "x": 207.21900000000002,
+      "y": 605.854,
+      "width": 59.29279999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "SEINES", "x": 207.475, "y": 586.85, "width": 29.099700000000006, "height": 9, "font": "g_d0_f2" },
+    { "str": "Gear and Areas", "x": 207.455, "y": 577.35, "width": 63.20400000000002, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Seines equal to or smaller",
+      "x": 270.559,
+      "y": 577.35,
+      "width": 98.19919999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "than 12 feet long, with a maximum depth of",
+      "x": 207.47100000000003,
+      "y": 567.854,
+      "width": 161.21679999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "four feet, and a maximum stretch mesh of one",
+      "x": 207.467,
+      "y": 558.35,
+      "width": 161.04604121999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(1) inch may be used throughout Georgia’s",
+      "x": 207.17,
+      "y": 548.85,
+      "width": 161.35280514000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "saltwaters. The use of seines over 12 feet long",
+      "x": 207.41,
+      "y": 539.35,
+      "width": 161.3895999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "in any inlet or tidal slough is prohibited. Seines",
+      "x": 207.623,
+      "y": 529.85,
+      "width": 160.9650343300001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "less than 100 feet long and with a minimum",
+      "x": 207.482,
+      "y": 520.35,
+      "width": 161.1216000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "stretch mesh of 1 ", "x": 207.41, "y": 510.85, "width": 58.965, "height": 8, "font": "g_d0_f10" },
+    { "str": "1", "x": 266.375, "y": 513.41, "width": 2.1299999999999755, "height": 4.4, "font": "g_d0_f10" },
+    {
+      "str": "⁄4 inches may be used on sand",
+      "x": 268.505,
+      "y": 510.85,
+      "width": 100.22547119999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "beaches of any barrier island in Georgia. Seines",
+      "x": 207.779,
+      "y": 501.35,
+      "width": 160.78373344000028,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from 100 to 300 feet long and with a minimum",
+      "x": 207.467,
+      "y": 491.85,
+      "width": 161.12495547000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mesh size of 2 ",
+      "x": 207.522,
+      "y": 482.35,
+      "width": 52.800000000000075,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "1", "x": 260.322, "y": 484.91, "width": 2.2, "height": 4.4, "font": "g_d0_f10" },
+    {
+      "str": "⁄2 inches may be used only on",
+      "x": 262.522,
+      "y": 482.35,
+      "width": 106.06800000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the oceanfront sides of beaches. Seines over 300",
+      "x": 207.474,
+      "y": 472.85,
+      "width": 161.01569816,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "feet long are also prohibited. It is unlawful to",
+      "x": 207.467,
+      "y": 463.35,
+      "width": 161.0448000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "use any seine in saltwaters such that it blocks",
+      "x": 207.363,
+      "y": 453.85400000000004,
+      "width": 161.1647999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "more than ",
+      "x": 207.523,
+      "y": 444.35800000000006,
+      "width": 38.88900000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "1", "x": 246.412, "y": 446.91, "width": 2.2, "height": 4.4, "font": "g_d0_f10" },
+    {
+      "str": "⁄2 of the entrance of any tidal river,",
+      "x": 248.612,
+      "y": 444.35,
+      "width": 121.85759999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "creek, slough, or inlet to the ocean.",
+      "x": 207.3,
+      "y": 434.85400000000004,
+      "width": 124.57360000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Hours", "x": 207.583, "y": 420.6, "width": 24.67774902, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Unless otherwise designated, seines",
+      "x": 232.1638982,
+      "y": 420.6,
+      "width": 136.37956169999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may be used any time of day during the open",
+      "x": 207.522,
+      "y": 411.1,
+      "width": 161.03999999999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "season for bait shrimp and food shrimp.",
+      "x": 207.41,
+      "y": 401.60400000000004,
+      "width": 144.06239999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Harvest", "x": 207.583, "y": 387.35, "width": 34.84036799999999, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Limits",
+      "x": 249.06975199999997,
+      "y": 387.35,
+      "width": 28.274736000000022,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ":", "x": 277.59828, "y": 387.35, "width": 2.06, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Recreational",
+      "x": 285.28208,
+      "y": 387.35,
+      "width": 49.714392000000046,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "seiners", "x": 340.624392, "y": 387.35, "width": 27.878391999999945, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "collecting bait shrimp are limited to two quarts",
+      "x": 207.3,
+      "y": 377.85,
+      "width": 161.26053019999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "per person at any time and no more than four",
+      "x": 207.444,
+      "y": 368.35,
+      "width": 161.27797355999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "quarts per person per day, or a maximum of",
+      "x": 207.228,
+      "y": 358.85,
+      "width": 161.4608000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "four quarts per group at any time or eight",
+      "x": 207.467,
+      "y": 349.35,
+      "width": 161.2336665900002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "quarts per day. No one person taking food",
+      "x": 207.228,
+      "y": 339.85,
+      "width": 161.47929223999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimp solely by means of a seine, whether",
+      "x": 207.41,
+      "y": 330.35,
+      "width": 161.35499205000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "such person is acting alone or in a group of",
+      "x": 207.41,
+      "y": 320.85,
+      "width": 161.27760000000032,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "persons, may possess more than 24 quarts",
+      "x": 207.444,
+      "y": 311.35,
+      "width": 161.09300850000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of shrimp with heads on or 15 quarts of tails",
+      "x": 207.252,
+      "y": 301.85,
+      "width": 161.30960000000022,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "taken by such seine in any 24-hour period. If",
+      "x": 207.476,
+      "y": 292.35400000000004,
+      "width": 161.21600000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "any person or group of persons occupying",
+      "x": 207.252,
+      "y": 282.85,
+      "width": 161.52964276000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the same boat is in possession of a cast net",
+      "x": 207.474,
+      "y": 273.35,
+      "width": 161.16854407999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and a seine, such person or persons shall be",
+      "x": 207.252,
+      "y": 263.85,
+      "width": 161.2616000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "subject to the limits imposed for shrimp taken",
+      "x": 207.41,
+      "y": 254.35,
+      "width": 161.17867524000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "by cast net.", "x": 207.779, "y": 244.85, "width": 40.29919999999994, "height": 8, "font": "g_d0_f10" },
+    { "str": "CAST NETS", "x": 207.308, "y": 225.85, "width": 45.93690000000002, "height": 9, "font": "g_d0_f2" },
+    { "str": "Gear", "x": 207.455, "y": 216.35, "width": 19.744800000000026, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": A cast net is a cone shaped net with a",
+      "x": 227.247,
+      "y": 216.35,
+      "width": 141.37439999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "weighted circumference thrown and retrieved",
+      "x": 207.314,
+      "y": 206.85,
+      "width": 161.4139644600002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "by hand without mechanical assistance. Two",
+      "x": 207.779,
+      "y": 197.35,
+      "width": 160.7415999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "types of cast nets are defined: a “Bait shrimp",
+      "x": 207.475,
+      "y": 187.85399999999998,
+      "width": 161.10239999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "cast net” having a minimum bar mesh of",
+      "x": 207.3,
+      "y": 178.35,
+      "width": 152.9074636799998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "3", "x": 362.882, "y": 180.91, "width": 2.19799999999999, "height": 4.4, "font": "g_d0_f10" },
+    { "str": "⁄8", "x": 365.08, "y": 178.35, "width": 3.5748500000000503, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "inch and a “Food shrimp cast net” having a",
+      "x": 207.623,
+      "y": 168.85,
+      "width": 160.9775999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "minimum bar mesh of ",
+      "x": 207.522,
+      "y": 159.35,
+      "width": 79.24300000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "5", "x": 286.765, "y": 161.91, "width": 2.0980000000000114, "height": 4.4, "font": "g_d0_f10" },
+    {
+      "str": "⁄8 inch. Bait shrimp cast",
+      "x": 288.863,
+      "y": 159.35,
+      "width": 79.81912481999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nets cannot be used to take shrimp for personal",
+      "x": 207.602,
+      "y": 149.85,
+      "width": 161.0650082700001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "consumption; however, food shrimp cast nets",
+      "x": 207.3,
+      "y": 140.35,
+      "width": 161.23199999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may be used to take bait. There are no length",
+      "x": 207.524,
+      "y": 130.85399999999998,
+      "width": 161.02239999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "restrictions on either net and cast nets can be",
+      "x": 207.484,
+      "y": 121.35799999999999,
+      "width": 161.01359999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "modified with the addition of duct tape or other",
+      "x": 207.522,
+      "y": 111.85,
+      "width": 161.25815278000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "materials to enhance performance.",
+      "x": 207.522,
+      "y": 102.35,
+      "width": 124.59600000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Areas and Hours", "x": 206.96, "y": 88.1, "width": 68.88979275000003, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": During the open season",
+      "x": 275.7495865,
+      "y": 88.1,
+      "width": 92.83988815000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and unless designated otherwise, cast nets",
+      "x": 207.252,
+      "y": 78.6,
+      "width": 161.25018699999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may be used to harvest bait or food shrimp at",
+      "x": 207.522,
+      "y": 69.1,
+      "width": 161.15759999999966,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "any time of day in all of Georgia’s saltwaters.",
+      "x": 207.25,
+      "y": 59.60399999999999,
+      "width": 161.24719999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Harvest Limits", "x": 378.628, "y": 653.35, "width": 63.26412128000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Recreational cast netters",
+      "x": 441.8542366,
+      "y": 653.35,
+      "width": 97.6790587400002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "collecting bait shrimp are limited to two quarts",
+      "x": 378.345,
+      "y": 643.85,
+      "width": 161.22258198000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "per person at any time, provided that person",
+      "x": 378.489,
+      "y": 634.35,
+      "width": 161.13679999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may take a maximum of four quarts of bait",
+      "x": 378.567,
+      "y": 624.85,
+      "width": 161.15444477999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimp per day. When two or more persons",
+      "x": 378.455,
+      "y": 615.35,
+      "width": 161.1340150999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "occupy the same boat, there may be no more",
+      "x": 378.297,
+      "y": 605.85,
+      "width": 161.26160000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "than four quarts of bait onboard the boat at any",
+      "x": 378.519,
+      "y": 596.35,
+      "width": 161.51766617999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "time, and the persons occupying the boat may",
+      "x": 378.519,
+      "y": 586.85,
+      "width": 161.5377731600001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "take no more than eight quarts of bait shrimp",
+      "x": 378.519,
+      "y": 577.35,
+      "width": 161.14239999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "per day. Bait shrimp may be alive or dead when",
+      "x": 378.489,
+      "y": 567.85,
+      "width": 161.15619028000035,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "caught with a cast. No person taking food",
+      "x": 378.345,
+      "y": 558.35,
+      "width": 161.36546676000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimp with a cast net may possess more than",
+      "x": 378.455,
+      "y": 548.85,
+      "width": 161.2204227600003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "48 quarts of heads-on shrimp or 30 quarts of",
+      "x": 378.244,
+      "y": 539.35,
+      "width": 161.51600000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shrimp tails in any day. When one or more",
+      "x": 378.455,
+      "y": 529.85,
+      "width": 161.10051764999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "persons occupy the same boat, there may be",
+      "x": 378.489,
+      "y": 520.35,
+      "width": 161.0824000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "no more than 48 quarts of heads-on shrimp or",
+      "x": 378.647,
+      "y": 510.85,
+      "width": 161.11507473,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "30 quarts of shrimp tails on board at any time.",
+      "x": 378.716,
+      "y": 501.35,
+      "width": 162.55920000000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "No vessel owner shall allow the vessel to be",
+      "x": 378.556,
+      "y": 491.85400000000004,
+      "width": 161.01600000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "used to take more than the allowable catch",
+      "x": 378.409,
+      "y": 482.35,
+      "width": 161.23107359999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "limits in any day.",
+      "x": 378.527,
+      "y": 472.85,
+      "width": 61.83839999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "STONE CRABS",
+      "x": 378.353,
+      "y": 449.1,
+      "width": 67.15202500000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Georgia does not regulate the harvest of stone",
+      "x": 378.659,
+      "y": 434.85,
+      "width": 160.92327660000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "crab; however, the harvest of the whole crab",
+      "x": 378.345,
+      "y": 425.35,
+      "width": 161.26640000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is discouraged. It is recommended that only",
+      "x": 378.665,
+      "y": 415.85400000000004,
+      "width": 161.35600000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "one claw measuring at least 2 ",
+      "x": 378.297,
+      "y": 406.35800000000006,
+      "width": 110.15,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "3", "x": 488.447, "y": 408.91, "width": 2.1730000000000134, "height": 4.4, "font": "g_d0_f10" },
+    { "str": "⁄4 inches from", "x": 490.62, "y": 406.35, "width": 49.02399999999997, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "the elbow to the tip of the lower, immovable",
+      "x": 378.516,
+      "y": 396.85400000000004,
+      "width": 161.02080000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "finger be removed. A properly removed claw",
+      "x": 378.36400000000003,
+      "y": 387.35800000000006,
+      "width": 161.63679999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "should not have meat from the body attached.",
+      "x": 378.45200000000006,
+      "y": 377.8620000000001,
+      "width": 162.78000000000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BLUE CRABS", "x": 378.629, "y": 354.1, "width": 58.3768000000001, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "AREAS, SEASONS, HOURS",
+      "x": 377.992,
+      "y": 339.85,
+      "width": 106.1811000000001,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Unless otherwise designated, the saltwaters of",
+      "x": 378.457,
+      "y": 330.35,
+      "width": 161.29133477999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia are open year-round for recreational",
+      "x": 378.659,
+      "y": 320.85,
+      "width": 161.04239999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "crabbing at any time of the day.",
+      "x": 378.347,
+      "y": 311.35400000000004,
+      "width": 112.49599999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GEAR", "x": 378.353, "y": 292.35, "width": 23.08139999999996, "height": 9, "font": "g_d0_f2" },
+    { "str": "Traps:", "x": 378.368, "y": 282.85, "width": 25.984015999999976, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Up to six standard size crab traps",
+      "x": 408.06496,
+      "y": 282.85,
+      "width": 131.50380800000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(2 x 2 feet or smaller) may be used recreation-",
+      "x": 378.215,
+      "y": 273.35,
+      "width": 163.6640000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ally. Two unobstructed escapement rings (2",
+      "x": 378.297,
+      "y": 263.85,
+      "width": 161.45197100999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "3", "x": 378.908, "y": 256.91, "width": 2.282999999999939, "height": 4.4, "font": "g_d0_f10" },
+    {
+      "str": "⁄8 inch inside diameter) must be installed",
+      "x": 381.191,
+      "y": 254.35,
+      "width": 158.55192800000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on an outside vertical wall. Each trap must",
+      "x": 378.297,
+      "y": 244.85,
+      "width": 161.39456899000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be marked with a fluorescent green or lime",
+      "x": 378.824,
+      "y": 235.35,
+      "width": 160.73995510999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "green float bearing the owner's name and",
+      "x": 378.152,
+      "y": 225.85,
+      "width": 161.61853600000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "address in one-inch letters. Traps should be",
+      "x": 378.297,
+      "y": 216.35,
+      "width": 161.27579214999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sufficiently weighted to prevent loss in strong",
+      "x": 378.455,
+      "y": 206.85,
+      "width": 161.40108124999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tidal currents. It is unlawful to place or set",
+      "x": 378.519,
+      "y": 197.35,
+      "width": 161.19584279999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "crab traps in the channel of any stream with",
+      "x": 378.345,
+      "y": 187.85,
+      "width": 161.29199999999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a lawfully established system of waterway",
+      "x": 378.297,
+      "y": 178.35,
+      "width": 161.7529450799998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "markers. Disposal of crab traps in public waters",
+      "x": 378.567,
+      "y": 168.85,
+      "width": 161.0400257400002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is a violation of State and Federal laws.",
+      "x": 378.668,
+      "y": 159.35,
+      "width": 138.97680000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Other Gear:", "x": 378.5, "y": 145.1, "width": 51.61536000000004, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Subject to other restrictions",
+      "x": 433.22184,
+      "y": 145.1,
+      "width": 106.33720000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "outlined in these regulations, legal crabs may",
+      "x": 378.297,
+      "y": 135.6,
+      "width": 161.74160000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be taken with other legal fishing gear such",
+      "x": 378.824,
+      "y": 126.1,
+      "width": 160.80346477000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "as seines, cast nets, hand-lines, and lift rings.",
+      "x": 378.297,
+      "y": 116.6,
+      "width": 160.95919999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "SIZE AND HARVEST LIMITS",
+      "x": 378.52,
+      "y": 97.6,
+      "width": 110.56680000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "It is unlawful to take or possess any crab",
+      "x": 378.519,
+      "y": 88.1,
+      "width": 161.0887040000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "less than 5 inches from spike to spike across",
+      "x": 378.527,
+      "y": 78.6,
+      "width": 161.02560000000022,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the back (other than a “peeler” or a “mature",
+      "x": 378.519,
+      "y": 69.104,
+      "width": 161.04080000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "adult female” crab). Peelers must measure at",
+      "x": 378.295,
+      "y": 59.608,
+      "width": 161.4016000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "least 3 inches from spike to spike across the",
+      "x": 378.52700000000004,
+      "y": 50.111999999999995,
+      "width": 161.02400000000043,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 197.4432,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Shrimp, Crab, Shellfish & Bait Minnows",
+      "x": 36,
+      "y": 683.76,
+      "width": 471.7560000000003,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

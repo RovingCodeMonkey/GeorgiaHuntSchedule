@@ -1,0 +1,792 @@
+{
+  "page": 4,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "2", "x": 15.4801, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "As Georgians, hunting and fishing play an important role in",
+      "x": 36,
+      "y": 653.35,
+      "width": 210.93280000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "our lives, and the Department of Natural Resources works",
+      "x": 36,
+      "y": 643.854,
+      "width": 210.95839999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hard to make sure that everyone has access to enjoy the",
+      "x": 36,
+      "y": 634.35,
+      "width": 210.9540998399999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "great outdoors.", "x": 36, "y": 624.85, "width": 53.836800000000004, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "From wildlife management areas to lakes and streams, DNR",
+      "x": 36,
+      "y": 610.6,
+      "width": 210.97998020000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "manages wildlife and wildlands statewide while helping",
+      "x": 36,
+      "y": 601.1,
+      "width": 210.9616542,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunters, anglers, wildlife viewers and others experience",
+      "x": 36,
+      "y": 591.6,
+      "width": 210.95530875000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia’s natural wonders.",
+      "x": 36,
+      "y": 582.1,
+      "width": 95.86879999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "As part of our efforts to make the outdoors more accessible,",
+      "x": 36,
+      "y": 567.852,
+      "width": 210.9079999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "this year, we’ve combined the hunting and fishing regulations",
+      "x": 36,
+      "y": 558.35,
+      "width": 210.92433804000024,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "into one guidebook. This way you’ve got all the information",
+      "x": 36,
+      "y": 548.85,
+      "width": 210.92159999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "you need in one place.",
+      "x": 36,
+      "y": 539.354,
+      "width": 78.80879999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "On a broader scale, our new initiative, Outdoors Beyond Barriers is aimed at giving those with",
+      "x": 36,
+      "y": 525.106,
+      "width": 332.9703999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mobility impairments more opportunities to hunt, fish, hike or simply enjoy getting outside.",
+      "x": 36,
+      "y": 515.61,
+      "width": 333.0007999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "This adaptive program seeks to educate, encourage and empower people of all abilities to get",
+      "x": 36,
+      "y": 506.11400000000003,
+      "width": 332.9591999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "outside and experience the outdoors by providing a gateway to enjoy hunting, fishing and",
+      "x": 36,
+      "y": 496.6,
+      "width": 333.0153957899997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "other recreational activities.",
+      "x": 36,
+      "y": 487.1,
+      "width": 100.11120000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "The program includes track chairs that disabled hunters and anglers can use to reach some of",
+      "x": 36,
+      "y": 472.85200000000003,
+      "width": 333.0264,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the best hunting and fishing opportunities in Georgia. ADA-compliant kayak launches and",
+      "x": 36,
+      "y": 463.35,
+      "width": 332.97610522,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "accessible horse ramps are also available at some state parks. In all, we’re working to remove",
+      "x": 36,
+      "y": 453.85,
+      "width": 332.9455999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "barriers to nature, ensuring that the outdoors is available for all to enjoy.",
+      "x": 36,
+      "y": 444.35400000000004,
+      "width": 256.39920000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Our sportsmen and sportswomen benefit from the wide range of landscapes, terrains and",
+      "x": 36,
+      "y": 430.1,
+      "width": 333.0262476199999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waterways. The mountains and the piedmont, the lakes and streams, the swamps and marshes",
+      "x": 36,
+      "y": 420.6,
+      "width": 332.9720000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "all make Georgia a great place to get outdoors. We look forward to seeing you in the field.",
+      "x": 36,
+      "y": 411.10400000000004,
+      "width": 317.3967999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Walter Rabon",
+      "x": 36,
+      "y": 396.85600000000005,
+      "width": 55.12479999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Commissioner, Georgia Department of Natural Resources",
+      "x": 36,
+      "y": 387.36000000000007,
+      "width": 208.08559999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "STATEWIDE CHANGES", "x": 162.585, "y": 360.908, "width": 79.704585, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "Federal Duck Stamp",
+      "x": 40.1,
+      "y": 341.552,
+      "width": 65.22110000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "The Electronic Federal Duck Stamp will be valid all season long; new pricing.",
+      "x": 116.09899999999999,
+      "y": 345.80100000000004,
+      "width": 243.1674000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "See page 17 for more information.",
+      "x": 116.09899999999999,
+      "y": 337.30300000000005,
+      "width": 107.89379999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Electronic Calls for",
+      "x": 40.099999999999994,
+      "y": 322.2250000000001,
+      "width": 59.921400000000034,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bobcat and Fox",
+      "x": 40.099999999999994,
+      "y": 313.7270000000001,
+      "width": 50.5155,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bobcat and foxes may be hunted using recorded calls or sounds",
+      "x": 116.09899999999999,
+      "y": 322.2250000000001,
+      "width": 204.99569999999974,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(e.g. electronic calls).",
+      "x": 116.09899999999999,
+      "y": 313.7270000000001,
+      "width": 66.7317,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Quail",
+      "x": 40.099999999999994,
+      "y": 298.6490000000001,
+      "width": 16.475199999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide quail season opens the 2nd Saturday in November.",
+      "x": 116.09899999999999,
+      "y": 298.6490000000001,
+      "width": 195.433,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "New Public Hunting",
+      "x": 40.099999999999994,
+      "y": 283.57100000000014,
+      "width": 62.70180000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Opportunities",
+      "x": 40.099999999999994,
+      "y": 275.07300000000015,
+      "width": 43.814400000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Featherfield WMA (Seminole County) and Cochrans Creek (Dawson County)",
+      "x": 116.09899999999999,
+      "y": 279.3220000000002,
+      "width": 241.1730999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Black Bass",
+      "x": 40.099999999999994,
+      "y": 259.9950000000002,
+      "width": 35.62860000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Updates to creel and length limits. See pages 54-55 for more information.",
+      "x": 116.09899999999999,
+      "y": 259.9950000000002,
+      "width": 233.5928,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Commissioner's Message", "x": 36, "y": 682.6, "width": 311.259, "height": 30, "font": "g_d0_f4" },
+    { "str": "GENERAL REGULATIONS", "x": 35.508, "y": 724.136, "width": 133.9212, "height": 11.52, "font": "g_d0_f2" },
+    {
+      "str": "About This Guide",
+      "x": 391.869,
+      "y": 601.585,
+      "width": 135.62260000000012,
+      "height": 17,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "This high-quality guide is brought to you",
+      "x": 389.243,
+      "y": 568.585,
+      "width": 140.91986075999984,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "by the Georgia Department of Natural",
+      "x": 389.243,
+      "y": 558.085,
+      "width": 140.89908041999988,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "Resources Wildlife Resources Division",
+      "x": 389.243,
+      "y": 547.585,
+      "width": 140.8928499000004,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "through a partnership with Kalkomey, a",
+      "x": 389.243,
+      "y": 537.085,
+      "width": 140.91119999999992,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "trusted leader in outdoor safety educa-",
+      "x": 389.243,
+      "y": 526.589,
+      "width": 140.90400000000017,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "tion since 1995. In addition to producing",
+      "x": 389.243,
+      "y": 516.085,
+      "width": 140.91910482999998,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "this guide, Kalkomey also offers a suite",
+      "x": 389.243,
+      "y": 505.585,
+      "width": 140.90079999999995,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "of educational courses to help people",
+      "x": 389.243,
+      "y": 495.085,
+      "width": 140.91082576000014,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "enjoy the outdoors safely.",
+      "x": 389.243,
+      "y": 484.585,
+      "width": 91.76160000000006,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "The revenue generated through ad sales",
+      "x": 389.243,
+      "y": 466.885,
+      "width": 140.89059808000005,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "in this publication significantly lowers",
+      "x": 389.243,
+      "y": 456.385,
+      "width": 140.91538622000022,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "production costs and generates savings.",
+      "x": 389.243,
+      "y": 445.885,
+      "width": 140.90978699999982,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "These savings translate into additional",
+      "x": 389.243,
+      "y": 435.385,
+      "width": 140.8932195600001,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "funds for other important agency pro-",
+      "x": 389.243,
+      "y": 424.885,
+      "width": 140.89998379000016,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "grams and we thank the advertisers for",
+      "x": 389.243,
+      "y": 414.385,
+      "width": 140.8816000000001,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "their support.",
+      "x": 389.243,
+      "y": 403.889,
+      "width": 48.36399999999999,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "Related education & courses include:",
+      "x": 388.523,
+      "y": 217.516,
+      "width": 142.34400000000036,
+      "height": 8,
+      "font": "g_d0_f15"
+    },
+    { "str": "Visit", "x": 397.651, "y": 129.676, "width": 15.02559999999996, "height": 8, "font": "g_d0_f16" },
+    { "str": "Kalkomey.com", "x": 414.659, "y": 129.676, "width": 56.52880000000005, "height": 8, "font": "g_d0_f15" },
+    {
+      "str": "to explore the",
+      "x": 473.171,
+      "y": 129.676,
+      "width": 48.55200000000005,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "complete suite of educational courses.",
+      "x": 391.123,
+      "y": 119.67599999999999,
+      "width": 137.11840000000012,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "Have questions or feedback?",
+      "x": 396.858,
+      "y": 272.125,
+      "width": 125.66879999999998,
+      "height": 9,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "Interested in advertising?",
+      "x": 404.67900000000003,
+      "y": 261.127,
+      "width": 110.03490000000012,
+      "height": 9,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "Please contact us at 413.884.1001",
+      "x": 393.246,
+      "y": 247.965,
+      "width": 132.90685000000028,
+      "height": 8.5,
+      "font": "g_d0_f17"
+    },
+    {
+      "str": "The fishing and hunting regulations",
+      "x": 392.794,
+      "y": 93.9464,
+      "width": 133.8000000000001,
+      "height": 8,
+      "font": "g_d0_f18"
+    },
+    {
+      "str": "in this guide are online at:",
+      "x": 411.25,
+      "y": 83.9464,
+      "width": 96.88480000000003,
+      "height": 8,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "2024-2025 HUNTING REGULATIONS PUBLIC INPUT MEETINGS",
+      "x": 92.0151,
+      "y": 236.268,
+      "width": 220.97025000000005,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "DATE", "x": 49.2822, "y": 221.342, "width": 19.295595000000006, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "TIME", "x": 98.3493, "y": 221.342, "width": 18.586439999999996, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "LOCATION", "x": 232.3926, "y": 221.342, "width": 37.643355, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "1/13/25", "x": 40.1, "y": 198.846, "width": 23.5648, "height": 7, "font": "g_d0_f14" },
+    { "str": "7:00 PM", "x": 94.749, "y": 198.846, "width": 25.7859, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Citizens are encouraged to participate in a virtual public meeting on",
+      "x": 137.519,
+      "y": 207.344,
+      "width": 214.65990000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "the Georgia WRD Facebook page to hear about proposed changes to",
+      "x": 137.519,
+      "y": 198.846,
+      "width": 220.99840000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunting regulations and ask questions live via chat.",
+      "x": 137.519,
+      "y": 190.348,
+      "width": 161.8414,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1/14/25",
+      "x": 40.10000000000001,
+      "y": 172.09900000000002,
+      "width": 23.476600000000012,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "7:00 PM",
+      "x": 94.74900000000001,
+      "y": 172.09900000000002,
+      "width": 25.7859,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Augusta Technical College",
+      "x": 137.52,
+      "y": 176.348,
+      "width": 88.41217499999996,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "—Burke Auditorium, 216 GA-24,",
+      "x": 225.875,
+      "y": 176.348,
+      "width": 101.53639999999986,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Waynesboro, GA 30830",
+      "x": 137.52100000000002,
+      "y": 167.85000000000002,
+      "width": 75.6574,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1/14/25",
+      "x": 40.10200000000002,
+      "y": 149.60100000000003,
+      "width": 23.47660000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "7:00 PM",
+      "x": 94.75100000000002,
+      "y": 149.60100000000003,
+      "width": 25.7859,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "North Georgia Technical College",
+      "x": 137.52,
+      "y": 153.85,
+      "width": 108.02834999999993,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "—Conference Center, 121 Meeks",
+      "x": 245.495,
+      "y": 153.85,
+      "width": 105.11759999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Ave, Blairsville, GA 30512",
+      "x": 137.51999999999998,
+      "y": 145.352,
+      "width": 80.57560000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1/15/25",
+      "x": 40.100999999999985,
+      "y": 131.352,
+      "width": 23.542399999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "7:00 PM", "x": 94.74999999999999, "y": 131.352, "width": 25.7859, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Cartersville Civic Center",
+      "x": 137.52,
+      "y": 131.352,
+      "width": 80.95274999999998,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "—435 West Main St, Cartersville GA, 30120",
+      "x": 218.361,
+      "y": 131.352,
+      "width": 137.95389999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1/15/25",
+      "x": 40.09899999999999,
+      "y": 113.10300000000001,
+      "width": 23.542399999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "7:00 PM",
+      "x": 94.74799999999999,
+      "y": 113.10300000000001,
+      "width": 25.7859,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Coastal Pines Technical College",
+      "x": 137.52,
+      "y": 117.354,
+      "width": 106.46369999999997,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "—Jesup Campus,1777 W Cherry St.,",
+      "x": 243.922,
+      "y": 117.354,
+      "width": 115.99280000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Jesup, GA 31545",
+      "x": 137.522,
+      "y": 108.856,
+      "width": 54.15899999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1/16/25",
+      "x": 40.102999999999994,
+      "y": 90.607,
+      "width": 23.612399999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "7:00 PM", "x": 94.752, "y": 90.607, "width": 25.7859, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Oakland Library and Conference Center",
+      "x": 137.52,
+      "y": 94.8559,
+      "width": 132.27434999999986,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "—The Bindery at Oakland,",
+      "x": 269.671,
+      "y": 94.8559,
+      "width": 83.3112000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "445 Oakland Pkwy, Leesburg, GA 31763",
+      "x": 137.51799999999997,
+      "y": 86.3579,
+      "width": 127.89350000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1/16/25",
+      "x": 40.098999999999975,
+      "y": 72.3579,
+      "width": 23.612399999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "7:00 PM", "x": 94.74799999999998, "y": 72.3579, "width": 25.7859, "height": 7, "font": "g_d0_f14" },
+    { "str": "Dodge County PFA", "x": 137.52, "y": 72.3579, "width": 62.354475, "height": 6.75, "font": "g_d0_f19" },
+    {
+      "str": "—325 Dodge Lake Rd., Eastman GA 31023",
+      "x": 199.733,
+      "y": 72.3579,
+      "width": 136.39360000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "For more information about public meetings and changes to hunting regulations, visit",
+      "x": 40.09800000000001,
+      "y": 59.6179,
+      "width": 269.82480000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "www.georgiawildlife.com.",
+      "x": 40.09800000000001,
+      "y": 51.1199,
+      "width": 81.83210000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    }
+  ]
+}

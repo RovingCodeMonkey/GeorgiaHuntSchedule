@@ -1,0 +1,1412 @@
+{
+  "page": 25,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "23", "x": 553.0985, "y": 22.6062, "width": 9.800000000000027, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.0299,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "AREA", "x": 82.6202, "y": 634.1065, "width": 20.336759999999998, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "DATE", "x": 206.642, "y": 634.1065, "width": 19.29559499999999, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "Appling County Dove Field VPA",
+      "x": 40,
+      "y": 622.267,
+      "width": 97.34985000000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sep. 6",
+      "x": 153.58225000000002,
+      "y": 622.267,
+      "width": 19.806524999999993,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "Buck Shoals", "x": 40, "y": 612.40525, "width": 38.936024999999994, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Q25",
+      "x": 153.58225000000002,
+      "y": 612.40525,
+      "width": 13.088925000000003,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 6, 13",
+      "x": 168.547,
+      "y": 612.40525,
+      "width": 33.251850000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Di-Lane",
+      "x": 40.000000000000014,
+      "y": 602.5435,
+      "width": 24.630749999999995,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q75",
+      "x": 153.58225000000004,
+      "y": 602.5435,
+      "width": 12.874274999999997,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 6, Field 2",
+      "x": 168.33100000000005,
+      "y": 602.5435,
+      "width": 46.58107500000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Featherfield WMA",
+      "x": 40.00675000000005,
+      "y": 592.68175,
+      "width": 55.5552,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 6",
+      "x": 153.58900000000006,
+      "y": 592.68175,
+      "width": 22.13460000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Flint River",
+      "x": 40.00675000000004,
+      "y": 582.8199999999999,
+      "width": 30.8151,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 6",
+      "x": 153.58900000000006,
+      "y": 582.8199999999999,
+      "width": 22.13460000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Indian Ford Farm Dove Fields",
+      "x": 40.00675000000004,
+      "y": 572.9582499999999,
+      "width": 90.8847,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q50",
+      "x": 153.58900000000006,
+      "y": 572.9582499999999,
+      "width": 13.13955,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 13",
+      "x": 168.60100000000006,
+      "y": 572.9582499999999,
+      "width": 25.652025,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "J. L. Lester",
+      "x": 40.00675000000007,
+      "y": 563.0964999999999,
+      "width": 34.436475,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 6, 13",
+      "x": 153.58900000000008,
+      "y": 563.0964999999999,
+      "width": 33.25117500000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Paradise PFA",
+      "x": 40.00675000000007,
+      "y": 553.2347499999998,
+      "width": 41.51317499999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 6",
+      "x": 153.58900000000008,
+      "y": 553.2347499999998,
+      "width": 22.13460000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Redlands",
+      "x": 40.00675000000007,
+      "y": 543.3729999999998,
+      "width": 29.45294999999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q80",
+      "x": 153.58900000000008,
+      "y": 543.3729999999998,
+      "width": 13.348124999999996,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 6",
+      "x": 168.81025000000008,
+      "y": 543.3729999999998,
+      "width": 22.13527500000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "River Creek",
+      "x": 40.006750000000096,
+      "y": 533.5112499999998,
+      "width": 36.128024999999994,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q15",
+      "x": 153.5890000000001,
+      "y": 533.5112499999998,
+      "width": 12.50775,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 6, 13",
+      "x": 167.9732500000001,
+      "y": 533.5112499999998,
+      "width": 33.251850000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Walton",
+      "x": 40.006750000000096,
+      "y": 523.6494999999998,
+      "width": 21.504825,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q80",
+      "x": 153.5890000000001,
+      "y": 523.6494999999998,
+      "width": 13.348124999999996,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 6",
+      "x": 168.8102500000001,
+      "y": 523.6494999999998,
+      "width": 22.13527500000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Wilson Shoals",
+      "x": 40.006750000000125,
+      "y": 513.7877499999997,
+      "width": 43.907399999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q15",
+      "x": 153.58900000000014,
+      "y": 513.7877499999997,
+      "width": 12.50775,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Sept. 6",
+      "x": 167.97325000000012,
+      "y": 513.7877499999997,
+      "width": 22.13527500000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "C", "x": 35.5, "y": 695.5601, "width": 4.94, "height": 6.175, "font": "g_d0_f45" },
+    {
+      "str": "YOUTH HUNT: DOVE",
+      "x": 42.51425,
+      "y": 695.5601,
+      "width": 99.80837500000001,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "QUOTA APPLICATION DEADLINE: AUG. 15",
+      "x": 35.49450000000003,
+      "y": 684.5612375000001,
+      "width": 194.11705000000012,
+      "height": 10.2125,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "for designated quota hunts only",
+      "x": 35.5,
+      "y": 676.0601,
+      "width": 100.83570000000009,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "One adult may supervise two children. For designated quota hunts, group",
+      "x": 35.5,
+      "y": 663.5601,
+      "width": 226.01970000000014,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "applications with up to three children allowed. Youth under 16 must bring",
+      "x": 35.5,
+      "y": 656.5603500000001,
+      "width": 223.70310000000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "supervising adult.",
+      "x": 35.5,
+      "y": 649.5606000000001,
+      "width": 54.620325000000015,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "AREA", "x": 333.5002, "y": 633.5417, "width": 20.336759999999984, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "DATE", "x": 457.522, "y": 633.5417, "width": 19.295595000000016, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "B.F Grant", "x": 297, "y": 621.7021, "width": 29.886975000000064, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "Q3", "x": 398.33775, "y": 621.7021, "width": 9.33525000000001, "height": 6.75, "font": "g_d0_f46" },
+    {
+      "str": "Nov. 15 (Child), Nov. 29 (Adult and Child)",
+      "x": 409.5495000000001,
+      "y": 621.7021,
+      "width": 125.13892500000024,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "Conasauga", "x": 297, "y": 611.84035, "width": 35.48542499999998, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Nov. 15, 22, 29",
+      "x": 398.33775,
+      "y": 611.84035,
+      "width": 45.75082500000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Lula Bridge",
+      "x": 297,
+      "y": 601.9785999999999,
+      "width": 35.43210000000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 15-16",
+      "x": 398.33775,
+      "y": 601.9785999999999,
+      "width": 32.85225000000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Mead Farm",
+      "x": 297,
+      "y": 592.1168499999999,
+      "width": 35.23094999999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 15, 22, 29",
+      "x": 398.33775,
+      "y": 592.1168499999999,
+      "width": 45.75082500000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oconee - Dan Denton",
+      "x": 297,
+      "y": 582.2550999999999,
+      "width": 67.52632500000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q3",
+      "x": 398.33775,
+      "y": 582.2550999999999,
+      "width": 9.33525000000001,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Pond 1 &",
+      "x": 409.5495,
+      "y": 582.2550999999999,
+      "width": 28.04422499999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q2",
+      "x": 439.470225,
+      "y": 582.2550999999999,
+      "width": 9.355499999999985,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Pond 3",
+      "x": 450.70425,
+      "y": 582.2550999999999,
+      "width": 21.914549999999963,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 15, 29",
+      "x": 474.498,
+      "y": 582.2550999999999,
+      "width": 34.44052500000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Phinizy Swamp",
+      "x": 297.00675,
+      "y": 572.3933499999998,
+      "width": 47.372175000000084,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 15",
+      "x": 398.34450000000004,
+      "y": 572.3933499999998,
+      "width": 23.049225000000057,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Pleasant Valley VPA",
+      "x": 297.00675,
+      "y": 562.5315999999998,
+      "width": 61.48170000000007,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Saturdays only during statewide season",
+      "x": 398.34450000000004,
+      "y": 562.5315999999998,
+      "width": 123.82335000000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "River Creek",
+      "x": 297.00675,
+      "y": 552.6698499999998,
+      "width": 36.128025000000065,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q3",
+      "x": 398.34450000000004,
+      "y": 552.6698499999998,
+      "width": 9.33525000000001,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Dec. 20, Jan. 3, 10",
+      "x": 409.55625000000003,
+      "y": 552.6698499999998,
+      "width": 57.34395000000024,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Rum Creek (MARSH Project)",
+      "x": 297.00675,
+      "y": 542.8080999999997,
+      "width": 88.95082499999997,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Q3",
+      "x": 398.34450000000004,
+      "y": 542.8080999999997,
+      "width": 9.33525000000001,
+      "height": 6.75,
+      "font": "g_d0_f46"
+    },
+    {
+      "str": "Dec. 20, Jan. 10",
+      "x": 409.55625000000003,
+      "y": 542.8080999999997,
+      "width": 49.757625000000196,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "West Point - Glovers Creek",
+      "x": 297.00675,
+      "y": 532.9463499999997,
+      "width": 84.00240000000021,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 15",
+      "x": 398.34450000000004,
+      "y": 532.9463499999997,
+      "width": 23.049225000000057,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "C", "x": 292.5, "y": 695.0001, "width": 4.94, "height": 6.175, "font": "g_d0_f45" },
+    {
+      "str": "YOUTH HUNT: WATERFOWL",
+      "x": 299.51425,
+      "y": 695.0001,
+      "width": 136.0648999999999,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "QUOTA APPLICATION DEADLINE: OCT. 15",
+      "x": 292.4945,
+      "y": 684.0012375,
+      "width": 192.58947500000014,
+      "height": 10.2125,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "for designated quota hunts only",
+      "x": 292.5,
+      "y": 675.5001,
+      "width": 100.83569999999989,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "One adult may supervise two children. For designated quota hunts, no group",
+      "x": 292.5,
+      "y": 663.0001,
+      "width": 238.00567499999997,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "applications allowed. Selected child may bring one other child and must bring",
+      "x": 292.5,
+      "y": 656.00035,
+      "width": 240.84810000000007,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "only one supervising adult.",
+      "x": 292.5,
+      "y": 649.0006000000001,
+      "width": 83.32132500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "QUOTA HUNT", "x": 36.18, "y": 430.1, "width": 72.7699329, "height": 10, "font": "g_d0_f46" },
+    {
+      "str": "— A hunt that allows a",
+      "x": 112.0328264,
+      "y": 430.1,
+      "width": 86.14913272000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "predetermined number of hunters to participate.",
+      "x": 36.18,
+      "y": 420.6,
+      "width": 161.96497749,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "A quota is used to conserve the natural",
+      "x": 36.18,
+      "y": 411.1,
+      "width": 162.03148799999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "resources (wildlife and their habitats) and to",
+      "x": 36.18,
+      "y": 401.6,
+      "width": 162.01991904,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "provide a quality hunting experience. A list of",
+      "x": 36.18,
+      "y": 392.1,
+      "width": 162.01199999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Youth Quota Hunts is on pages 22-23. A list of",
+      "x": 36.18,
+      "y": 382.60400000000004,
+      "width": 162.01599999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Mobility Impaired Quota Hunts is on page 26.",
+      "x": 36.18,
+      "y": 373.10800000000006,
+      "width": 162.00639999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "A list of General Quota Hunts is on pages 24-25.",
+      "x": 36.18,
+      "y": 363.6,
+      "width": 161.99156532000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "PRIORITY POINTS",
+      "x": 36.18,
+      "y": 339.85,
+      "width": 87.03952500000003,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "An applicant is awarded one priority point if",
+      "x": 36.18,
+      "y": 325.6,
+      "width": 161.9888,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "not selected for the quota hunt. Each person",
+      "x": 36.18,
+      "y": 316.10400000000004,
+      "width": 161.99439999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "listed on a group application that is not selected",
+      "x": 36.18,
+      "y": 306.6,
+      "width": 161.95222132000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "is awarded a priority point. Priority points",
+      "x": 36.18,
+      "y": 297.1,
+      "width": 161.99194445999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "may be used on an application to increase",
+      "x": 36.18,
+      "y": 287.6,
+      "width": 162.02087999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the likelihood of selection. You may wager as",
+      "x": 36.18,
+      "y": 278.1,
+      "width": 162.00959999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "many points as you have when applying for",
+      "x": 36.18,
+      "y": 268.6,
+      "width": 161.99290496,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a quota hunt, not exceeding the lowest held",
+      "x": 36.18,
+      "y": 259.1,
+      "width": 162.03232799999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by any group member. Only the number of",
+      "x": 36.18,
+      "y": 249.6,
+      "width": 161.99786998999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "points needed to win the hunt will be taken if",
+      "x": 36.18,
+      "y": 240.1,
+      "width": 161.99840000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "you are selected. Visit the quota hunt webpage",
+      "x": 36.18,
+      "y": 230.6,
+      "width": 162.00169960000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "at", "x": 36.18, "y": 221.1, "width": 6.5455368000000025, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 45.42738,
+      "y": 221.1,
+      "width": 84.38676516000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "to determine how",
+      "x": 132.5216172,
+      "y": 221.1,
+      "width": 65.66041859999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "many priority points may be required to get",
+      "x": 36.18,
+      "y": 211.6,
+      "width": 162.00320000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "selected for your favorite hunt.",
+      "x": 36.18,
+      "y": 202.10399999999998,
+      "width": 110.2544,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "APPLICATION DEADLINES",
+      "x": 36.18,
+      "y": 178.35,
+      "width": 125.08592499999996,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "The official application deadlines are 11:59 p.m.",
+      "x": 36.18,
+      "y": 164.1,
+      "width": 161.97952189999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(EST) on the dates listed in the tables below. No",
+      "x": 36.18,
+      "y": 154.6,
+      "width": 162.01999971000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "applications are accepted after the deadline.",
+      "x": 36.18,
+      "y": 145.1,
+      "width": 157.85359999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GENERAL QUOTA HUNT APPLICATIONS",
+      "x": 207.18,
+      "y": 464.9956,
+      "width": 189.138725,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "APPLICATION", "x": 210.979, "y": 448.6957, "width": 49.41976499999998, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "DEADLINES",
+      "x": 214.81165000000001,
+      "y": 441.69169999999997,
+      "width": 41.748345000000036,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "QUOTA HUNT",
+      "x": 266.77045000000004,
+      "y": 445.1937,
+      "width": 49.28742000000003,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "APPLICATION RESTRICTIONS",
+      "x": 377.01460000000003,
+      "y": 445.1937,
+      "width": 104.784345,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "Feb. 15", "x": 210.68, "y": 430.1043, "width": 22.70969999999997, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Turkey",
+      "x": 281.25800000000004,
+      "y": 430.1043,
+      "width": 20.32897499999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Application with up to three hunters allowed.",
+      "x": 322.14275000000004,
+      "y": 430.1043,
+      "width": 138.15764999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "July 15", "x": 210.68, "y": 419.74305000000004, "width": 21.620925, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Alligator",
+      "x": 278.666,
+      "y": 419.74305000000004,
+      "width": 25.510950000000083,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Application with up to three hunters allowed.",
+      "x": 322.14275,
+      "y": 419.74305000000004,
+      "width": 138.15764999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Aug. 15",
+      "x": 210.67999999999995,
+      "y": 409.38180000000006,
+      "width": 23.325299999999988,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dove",
+      "x": 283.51249999999993,
+      "y": 409.38180000000006,
+      "width": 15.810525000000071,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Application with up to five hunters allowed.",
+      "x": 322.1359999999999,
+      "y": 409.38180000000006,
+      "width": 132.90007500000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Aug. 15",
+      "x": 210.67324999999988,
+      "y": 387.01905000000005,
+      "width": 23.325299999999988,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dog-Bear",
+      "x": 276.2427499999999,
+      "y": 387.01905000000005,
+      "width": 30.34800000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Selected hunters may bring a hunting party totaling no more",
+      "x": 322.1359999999999,
+      "y": 399.02055000000007,
+      "width": 188.29462500000037,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "than 10 members, including the administrator and designated",
+      "x": 322.1359999999999,
+      "y": 391.0218000000001,
+      "width": 192.6477000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "coadministrator. Participating hunters may not exceed their personal",
+      "x": 322.1359999999999,
+      "y": 383.0230500000001,
+      "width": 214.55550000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "bag limit or a total of 5 bears per hunting party during the hunt",
+      "x": 322.1359999999999,
+      "y": 375.02430000000015,
+      "width": 194.70240000000047,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 1",
+      "x": 210.67324999999988,
+      "y": 359.47905000000014,
+      "width": 22.13460000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Deer",
+      "x": 284.03224999999986,
+      "y": 364.66305000000017,
+      "width": 14.760900000000031,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Application with up to five hunters allowed.",
+      "x": 322.13599999999985,
+      "y": 359.47905000000014,
+      "width": 132.90007500000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "State Park Deer",
+      "x": 266.9614999999999,
+      "y": 354.2950500000001,
+      "width": 48.915225000000085,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 30",
+      "x": 210.6799999999999,
+      "y": 335.9283000000001,
+      "width": 26.044875000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dog-Deer",
+      "x": 276.15499999999986,
+      "y": 335.9283000000001,
+      "width": 30.53092500000011,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Applications with an administrator and assistant administrator only.",
+      "x": 322.14274999999986,
+      "y": 343.92705000000007,
+      "width": 206.2935000000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Selected administrators may bring a hunting party totaling no more",
+      "x": 322.14274999999986,
+      "y": 335.9283000000001,
+      "width": 205.4652750000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "than twenty members including administrators.",
+      "x": 322.14274999999986,
+      "y": 327.9295500000001,
+      "width": 144.7497000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 15",
+      "x": 210.67999999999984,
+      "y": 302.0230500000001,
+      "width": 22.34114999999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Waterfowl",
+      "x": 275.83774999999986,
+      "y": 317.56830000000014,
+      "width": 31.165425,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "No group applications. Selected hunters may bring up to two",
+      "x": 322.14274999999986,
+      "y": 311.20305000000013,
+      "width": 188.81910000000033,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunters.",
+      "x": 322.14274999999986,
+      "y": 303.20430000000016,
+      "width": 25.36244999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Quail",
+      "x": 283.39774999999986,
+      "y": 307.20705000000015,
+      "width": 16.051500000000036,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Rabbit",
+      "x": 281.14999999999986,
+      "y": 296.84580000000017,
+      "width": 20.54497499999994,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Feral Hog",
+      "x": 276.3507499999999,
+      "y": 286.4845500000002,
+      "width": 30.14415000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Application with up to five hunters allowed.",
+      "x": 322.14274999999986,
+      "y": 286.4845500000002,
+      "width": 132.90007500000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "NOTE", "x": 211.68, "y": 274.2705, "width": 20.931000000000004, "height": 7.5, "font": "g_d0_f44" },
+    {
+      "str": ": Youth may participate in general quota hunts provided that adult supervision restrictions",
+      "x": 232.60500000000002,
+      "y": 274.2705,
+      "width": 300.0300000000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "are followed.",
+      "x": 211.68,
+      "y": 265.2705,
+      "width": 42.95400000000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "YOUTH HUNT QUOTA APPLICATIONS",
+      "x": 207,
+      "y": 240.4001,
+      "width": 178.98535000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "(see page 22 for a list of hunts)",
+      "x": 387.6645,
+      "y": 240.4001,
+      "width": 130.0793,
+      "height": 10.2125,
+      "font": "g_d0_f11"
+    },
+    { "str": "APPLICATION", "x": 210.799, "y": 224.1002, "width": 49.41976499999998, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "DEADLINES",
+      "x": 214.63165,
+      "y": 217.0962,
+      "width": 41.748345000000036,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "QUOTA", "x": 277.98895, "y": 224.1002, "width": 26.497305000000004, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "HUNT", "x": 280.62055, "y": 217.0962, "width": 21.231810000000007, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "APPLICATION RESTRICTIONS",
+      "x": 376.83459999999997,
+      "y": 220.59820000000002,
+      "width": 104.784345,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "Feb. 15", "x": 210.5, "y": 197.5088, "width": 22.70969999999997, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Youth Hunt",
+      "x": 273.95,
+      "y": 201.51155,
+      "width": 34.58092500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "Turkey", "x": 281.078, "y": 193.5128, "width": 20.32897499999998, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Group applications with up to three children allowed. Selected",
+      "x": 321.96274999999997,
+      "y": 205.5143,
+      "width": 193.09657500000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "children MUST bring supervising adults (one adult may supervise",
+      "x": 321.96274999999997,
+      "y": 197.51555,
+      "width": 201.69405000000017,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "one child).",
+      "x": 321.96274999999997,
+      "y": 189.5168,
+      "width": 31.990949999999987,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Aug. 15",
+      "x": 210.49999999999994,
+      "y": 171.15005,
+      "width": 23.325299999999988,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Hunt",
+      "x": 273.94999999999993,
+      "y": 175.15279999999998,
+      "width": 34.58092500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dove",
+      "x": 283.33924999999994,
+      "y": 167.15404999999998,
+      "width": 15.810525000000071,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Group applications with up to three children allowed. Selected",
+      "x": 321.9627499999999,
+      "y": 179.15554999999998,
+      "width": 193.09657500000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "children MUST bring supervising adults (one adult may supervise up",
+      "x": 321.9627499999999,
+      "y": 171.15679999999998,
+      "width": 211.44172500000013,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "to two children).",
+      "x": 321.9627499999999,
+      "y": 163.15804999999997,
+      "width": 49.582799999999985,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 1",
+      "x": 210.4999999999999,
+      "y": 148.79404999999997,
+      "width": 22.13460000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Hunt",
+      "x": 273.9499999999999,
+      "y": 152.79679999999996,
+      "width": 34.58092500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Deer",
+      "x": 283.85899999999987,
+      "y": 144.79804999999996,
+      "width": 14.760900000000031,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Group applications with up to five children allowed. Selected children",
+      "x": 321.96274999999986,
+      "y": 152.79679999999996,
+      "width": 214.55752500000025,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "MUST bring supervising adults (one adult may supervise one child).",
+      "x": 321.96274999999986,
+      "y": 144.79804999999996,
+      "width": 208.83352500000046,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 15",
+      "x": 210.49999999999983,
+      "y": 108.07129999999997,
+      "width": 22.34114999999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Hunt",
+      "x": 273.9499999999998,
+      "y": 134.43679999999998,
+      "width": 34.58092500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Waterfowl",
+      "x": 275.6577499999998,
+      "y": 126.43804999999998,
+      "width": 31.165425,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Selected child may bring one other child and MUST bring only one",
+      "x": 321.9627499999998,
+      "y": 134.43679999999998,
+      "width": 205.49092500000026,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "supervising adult.",
+      "x": 321.9627499999998,
+      "y": 126.43804999999998,
+      "width": 55.19340000000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Hunt",
+      "x": 273.9499999999998,
+      "y": 116.07679999999998,
+      "width": 34.58092500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Quail",
+      "x": 283.2177499999998,
+      "y": 108.07804999999998,
+      "width": 16.051500000000036,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Selected child may bring one other child and MUST bring only one",
+      "x": 321.9627499999998,
+      "y": 116.07679999999998,
+      "width": 205.49092500000026,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "supervising adult.",
+      "x": 321.9627499999998,
+      "y": 108.07804999999998,
+      "width": 55.19340000000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Small",
+      "x": 272.7417499999998,
+      "y": 93.71404999999997,
+      "width": 37.002150000000036,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Game",
+      "x": 281.9487499999998,
+      "y": 85.71529999999997,
+      "width": 18.58274999999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Group applications with up to three children allowed. Selected",
+      "x": 321.9627499999998,
+      "y": 97.71679999999998,
+      "width": 193.09657500000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "children MUST bring supervising adults (one adult may supervise up",
+      "x": 321.9627499999998,
+      "y": 89.71804999999998,
+      "width": 211.44172500000013,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "to two children).",
+      "x": 321.9627499999998,
+      "y": 81.71929999999998,
+      "width": 49.582799999999985,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "Youth", "x": 210.5, "y": 69.0647, "width": 21.344250000000013, "height": 7.5, "font": "g_d0_f44" },
+    {
+      "str": "= Under 16 years of age",
+      "x": 233.93,
+      "y": 69.0647,
+      "width": 81.81524999999993,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "NOTE", "x": 210.5, "y": 58.264700000000005, "width": 21.156, "height": 7.5, "font": "g_d0_f44" },
+    { "str": ":", "x": 231.725, "y": 58.264700000000005, "width": 2.085, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "ONLY the youth (or youth when group applications are allowed) may submit an",
+      "x": 235.895,
+      "y": 58.264700000000005,
+      "width": 288.86024999999995,
+      "height": 7.5,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "application for any Youth Hunt. ONLY youth can hunt on Youth Big Game Quota hunts.",
+      "x": 210.5,
+      "y": 49.264700000000005,
+      "width": 316.7452499999997,
+      "height": 7.5,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "SUBMIT QUOTA HUNT",
+      "x": 48.608,
+      "y": 112.0955,
+      "width": 120.42000000000007,
+      "height": 12,
+      "font": "g_d0_f2"
+    },
+    { "str": "APPLICATIONS", "x": 47, "y": 96.0955, "width": 102.9296, "height": 16, "font": "g_d0_f7" },
+    { "str": "GoOutdoorsGeorgia.com", "x": 47, "y": 79.4355, "width": 96.9363, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Questions about quota hunt",
+      "x": 47,
+      "y": 69.43650000000001,
+      "width": 103.82939999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "applications: 1-800-366-2661",
+      "x": 47,
+      "y": 59.43750000000001,
+      "width": 110.58389999999997,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "Q", "x": 35.7098, "y": 457.6355, "width": 25.47, "height": 30, "font": "g_d0_f46" },
+    { "str": "uota Hunts", "x": 60.5798, "y": 457.6355, "width": 135.59699999999998, "height": 30, "font": "g_d0_f4" }
+  ]
+}

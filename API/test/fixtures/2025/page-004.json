@@ -1,0 +1,511 @@
+{
+  "page": 4,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "2", "x": 15.4801, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Every year, I’m honored to connect with hunters and anglers across Georgia through our",
+      "x": 36,
+      "y": 468.1,
+      "width": 332.96012628999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Regulations Guide. This publication serves not only as a practical resource for rules and seasons,",
+      "x": 36,
+      "y": 458.6,
+      "width": 332.95125442000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "but also as a bridge between our agency and the passionate hunters and anglers who make",
+      "x": 36,
+      "y": 449.1,
+      "width": 332.995558,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "conservation possible through their participation and support.",
+      "x": 36,
+      "y": 439.6,
+      "width": 221.924,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hunting and fishing are an important part of life in Georgia. They are traditions that run deep",
+      "x": 36,
+      "y": 425.35200000000003,
+      "width": 332.9591999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in our state’s cultural fabric. Our diverse geography—from the mountains in the north to the",
+      "x": 36,
+      "y": 415.85600000000005,
+      "width": 333.0016000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "coastal plains in the south—provides for many opportunities to get outside and create lasting",
+      "x": 36,
+      "y": 406.36000000000007,
+      "width": 333.0055999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "memories with family and friends.",
+      "x": 36,
+      "y": 396.8640000000001,
+      "width": 123.53920000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "DNR’s Wildlife Resources Division and Coastal Resources Division staff work tirelessly to",
+      "x": 36,
+      "y": 382.6,
+      "width": 333.02038473000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "create and maintain habitat and water bodies for our wildlife and fisheries. Our biologists and",
+      "x": 36,
+      "y": 373.1,
+      "width": 333.00239999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "technicians monitor the populations of game and fish species across the state, collecting data and",
+      "x": 36,
+      "y": 363.6,
+      "width": 332.99630701999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "using it to guide our management decisions. From deer to turkey to trout, our staff’s dedication",
+      "x": 36,
+      "y": 354.1,
+      "width": 333.0423999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to Georgia’s natural resources is awe-inspiring. Their expertise and passion together with our",
+      "x": 36,
+      "y": 344.60400000000004,
+      "width": 332.9831999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunter and angler support ensures our hunting and fishing opportunities remain sustainable",
+      "x": 36,
+      "y": 335.10800000000006,
+      "width": 332.99359999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for future generations.",
+      "x": 36,
+      "y": 325.6120000000001,
+      "width": 79.82159999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "As stewards of Georgia’s wildlife, we recognize the outdoor traditions we cherish depend on",
+      "x": 36,
+      "y": 311.3640000000001,
+      "width": 333.0191999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "healthy ecosystems and engaged hunters and anglers.",
+      "x": 36,
+      "y": 301.8680000000001,
+      "width": 191.22080000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Our hunters and anglers are a critical part of success and why Georgia is the best state to hunt and",
+      "x": 36,
+      "y": 287.6,
+      "width": 333.00528864,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish. This year I challenge each of you to take someone with you, either to the range, afield, or on",
+      "x": 36,
+      "y": 278.1,
+      "width": 333.03589374999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the water. Take the time to mentor a new hunter or angler. Pass down this great tradition we love.",
+      "x": 36,
+      "y": 268.6,
+      "width": 333.00803640000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "I look forward to seeing you in the field or on the water this year.",
+      "x": 36,
+      "y": 254.35,
+      "width": 230.1896000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Walter Rabon", "x": 36, "y": 230.598, "width": 55.1288, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Commissioner, Georgia Department of Natural Resources",
+      "x": 36,
+      "y": 221.10199999999998,
+      "width": 208.08559999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "STATEWIDE CHANGES", "x": 162.6447, "y": 186.2278, "width": 79.704585, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "Bowfishing", "x": 40.22, "y": 171.122, "width": 35.35, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Updated catfish regulations. See page 56 for more information",
+      "x": 131.75900000000001,
+      "y": 171.122,
+      "width": 198.44999999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bass Limits",
+      "x": 40.22000000000001,
+      "y": 151.79500000000002,
+      "width": 36.88299999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "PFA Bass Regulations - Evans County PFA and Paradise PFA have new",
+      "x": 131.75900000000001,
+      "y": 156.044,
+      "width": 225.6393999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "bass limits.",
+      "x": 131.75900000000001,
+      "y": 147.54600000000002,
+      "width": 35.8575,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Definition",
+      "x": 40.22000000000001,
+      "y": 132.46800000000002,
+      "width": 50.29640000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth is now defined as persons under 16 years of age.",
+      "x": 131.75900000000001,
+      "y": 132.46800000000002,
+      "width": 175.61040000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Early Antlerless-only",
+      "x": 40.22000000000001,
+      "y": 113.14100000000002,
+      "width": 65.53190000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Firearms Season",
+      "x": 40.22000000000001,
+      "y": 104.64300000000001,
+      "width": 53.78100000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "To support venison donation in areas with deer-related crop damage,",
+      "x": 131.75900000000001,
+      "y": 117.39000000000001,
+      "width": 219.64809999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "a 2-day early October antlerless only firearms season was added for",
+      "x": 131.75900000000001,
+      "y": 108.89200000000001,
+      "width": 216.61359999999985,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "private lands in select counties. See pages 12-13.",
+      "x": 131.75900000000001,
+      "y": 100.394,
+      "width": 156.84200000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Deer Carcass Disposal",
+      "x": 40.22000000000001,
+      "y": 81.06700000000001,
+      "width": 72.95120000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Inedible parts of deer carcasses must be disposed of onsite or, if moved,",
+      "x": 131.75900000000001,
+      "y": 85.316,
+      "width": 231.4066999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "in accordance with Dept of Agriculture laws. See page 10.",
+      "x": 131.75900000000001,
+      "y": 76.818,
+      "width": 183.5343999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Blaze Pink",
+      "x": 40.22000000000001,
+      "y": 57.491,
+      "width": 33.26050000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "HB 167 authorizes wearing either fluorescent pink or fluorescent orange",
+      "x": 131.75900000000001,
+      "y": 61.74,
+      "width": 227.70089999999985,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(at least 500 square inches) during the Georgia hunting seasons.",
+      "x": 131.75900000000001,
+      "y": 53.242000000000004,
+      "width": 204.2670000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Commissioner's Message", "x": 36, "y": 682.6003, "width": 311.259, "height": 30, "font": "g_d0_f4" },
+    { "str": "GENERAL REGULATIONS", "x": 35.508, "y": 724.136, "width": 133.9212, "height": 11.52, "font": "g_d0_f2" },
+    {
+      "str": "About This Guide",
+      "x": 391.8687,
+      "y": 571.5851,
+      "width": 135.62260000000012,
+      "height": 17,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "This high-quality guide is brought to you",
+      "x": 389.2426,
+      "y": 538.5851,
+      "width": 140.91986075999984,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "by the Georgia Department of Natural",
+      "x": 389.2426,
+      "y": 528.0851,
+      "width": 140.89908041999988,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "Resources Wildlife Resources Division",
+      "x": 389.2426,
+      "y": 517.5851,
+      "width": 140.8928499000004,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "through a partnership with Kalkomey, a",
+      "x": 389.2426,
+      "y": 507.0851,
+      "width": 140.91119999999992,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "trusted leader in outdoor safety educa-",
+      "x": 389.2426,
+      "y": 496.58910000000003,
+      "width": 140.90400000000017,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "tion since 1995. In addition to producing",
+      "x": 389.2426,
+      "y": 486.0851,
+      "width": 140.91910482999998,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "this guide, Kalkomey also offers a suite",
+      "x": 389.2426,
+      "y": 475.5851,
+      "width": 140.90079999999995,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "of educational courses to help people",
+      "x": 389.2426,
+      "y": 465.0851,
+      "width": 140.91082576000014,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "enjoy the outdoors safely.",
+      "x": 389.2426,
+      "y": 454.5851,
+      "width": 91.76160000000006,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "Related education & courses include:",
+      "x": 388.5226,
+      "y": 217.5164,
+      "width": 142.34400000000036,
+      "height": 8,
+      "font": "g_d0_f15"
+    },
+    { "str": "Visit", "x": 397.6506, "y": 129.6764, "width": 15.02559999999996, "height": 8, "font": "g_d0_f16" },
+    {
+      "str": "Kalkomey.com",
+      "x": 414.6586,
+      "y": 129.6764,
+      "width": 56.52880000000005,
+      "height": 8,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "to explore the",
+      "x": 473.1706,
+      "y": 129.6764,
+      "width": 48.55200000000005,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "complete suite of educational courses.",
+      "x": 391.1226,
+      "y": 119.6764,
+      "width": 137.11840000000012,
+      "height": 8,
+      "font": "g_d0_f16"
+    },
+    {
+      "str": "Have questions or feedback?",
+      "x": 396.8583,
+      "y": 278.7451,
+      "width": 125.66879999999998,
+      "height": 9,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "Interested in advertising?",
+      "x": 404.6793,
+      "y": 267.7471,
+      "width": 110.03490000000012,
+      "height": 9,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "Please contact us at 413.884.1001",
+      "x": 393.246,
+      "y": 254.585,
+      "width": 132.90685000000028,
+      "height": 8.5,
+      "font": "g_d0_f17"
+    },
+    {
+      "str": "The fishing and hunting regulations",
+      "x": 392.7942,
+      "y": 93.9464,
+      "width": 133.8000000000001,
+      "height": 8,
+      "font": "g_d0_f18"
+    },
+    {
+      "str": "in this guide are online at:",
+      "x": 411.2502,
+      "y": 83.9464,
+      "width": 96.88480000000003,
+      "height": 8,
+      "font": "g_d0_f15"
+    },
+    {
+      "str": "Commissioner Rabon and his",
+      "x": 153.5793,
+      "y": 496.1221,
+      "width": 97.96779999999995,
+      "height": 7,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "two oldest grandchildren.",
+      "x": 159.84429999999998,
+      "y": 488.1211,
+      "width": 85.44549999999992,
+      "height": 7,
+      "font": "g_d0_f19"
+    }
+  ]
+}

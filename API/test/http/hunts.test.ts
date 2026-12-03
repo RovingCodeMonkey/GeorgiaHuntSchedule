@@ -1,0 +1,217 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config/env.js';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { createLogger } from '../../src/lib/logger.js';
+import { COMMA_NAME, seedHunts } from '../helpers/hunt-fixture.js';
+import { memoryStores } from '../helpers/stores.js';
+
+interface HuntJson {
+  readonly public_land_id: number | null;
+  readonly location_name: string;
+  readonly animal: string;
+  readonly specifications: string[];
+  readonly specifications_text: string;
+  readonly distance_miles: number | null;
+  readonly start_date: string | null;
+}
+interface SearchJson {
+  readonly total: number;
+  readonly limit: number;
+  readonly offset: number;
+  readonly hunts: HuntJson[];
+}
+
+describe('/api/hunts', () => {
+  let app: ReturnType<typeof createApp>;
+
+  beforeEach(async () => {
+    const stores = memoryStores();
+    await seedHunts(stores);
+    app = createApp({
+      config: loadConfig({ LLM_PROVIDER: 'none' }),
+      logger: createLogger('error'),
+      profile: georgiaProfile,
+      llm: null,
+      stores,
+    });
+  });
+
+  const get = async (query: string): Promise<SearchJson> => {
+    const res = await app.request(`/api/hunts?${query}`);
+    expect(res.status).toBe(200);
+    return (await res.json()) as SearchJson;
+  };
+  const status = async (query: string): Promise<number> => (await app.request(`/api/hunts?${query}`)).status;
+
+  it('pages everything by default', async () => {
+    const body = await get('limit=3');
+    expect(body).toMatchObject({ total: 9, limit: 3, offset: 0 });
+    expect(body.hunts).toHaveLength(3);
+  });
+
+  it('takes several values by repeating a key, and "all" for no filter', async () => {
+    expect((await get('animal=Deer&animal=Bear')).total).toBe(6);
+    expect((await get('animal=all')).total).toBe(9);
+    expect((await get('location_type=wma&location_type=Statewide')).total).toBe(9);
+  });
+
+  it('searches one side: public land or statewide', async () => {
+    expect((await get('scope=statewide')).hunts.map((h) => h.location_name)).toEqual(['Statewide']);
+    expect((await get('scope=public')).total).toBe(8);
+    expect(await status('scope=everywhere')).toBe(400);
+    const res = await app.request('/api/hunts/filters?scope=statewide');
+    expect(await res.json()).toMatchObject({ locationTypes: ['Statewide'], publicLands: [] });
+    expect((await app.request('/api/hunts/filters?scope=nope')).status).toBe(400);
+  });
+
+  it('counts matching hunts per location name, for the zone map', async () => {
+    const names = async (body: object) => {
+      const res = await app.request('/api/hunts/names/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      expect(res.status).toBe(200);
+      return ((await res.json()) as { names: { location_name: string; hunt_count: number }[] }).names;
+    };
+    expect(await names({ scope: 'statewide' })).toEqual([{ location_name: 'Statewide', hunt_count: 1 }]);
+    const all = await names({});
+    expect(all.reduce((sum, n) => sum + n.hunt_count, 0)).toBe(9);
+    expect(all.map((n) => n.hunt_count)).toEqual([...all.map((n) => n.hunt_count)].sort((a, b) => b - a));
+  });
+
+  it('filters by the counties a hunt lists', async () => {
+    expect((await get('county=bibb&county=Fulton')).hunts.map((h) => h.location_name)).toEqual(['Near WMA']);
+    expect((await get('county=Fulton')).total).toBe(0);
+  });
+
+  it('keeps commas inside location names', async () => {
+    const body = await get(`location_name=${encodeURIComponent(COMMA_NAME)}`);
+    expect(body.hunts.map((h) => h.location_name)).toEqual([COMMA_NAME]);
+  });
+
+  it('combines specifications (all required), dates and seasons', async () => {
+    const body = await get('specification=Quota&specification=youth&season=2026');
+    expect(body.hunts.map((h) => h.specifications)).toEqual([
+      ['Quota', 'Youth'],
+      ['Bonus', 'Quota', 'Youth'],
+    ]);
+    expect(body.hunts[0]?.specifications_text).toBe('Quota; Youth; Quota: 30');
+    expect((await get('start_date=2026-10-16&end_date=2026-10-17')).total).toBe(4);
+    expect((await get('start_date=2026-01-01&include_undated=true')).hunts.some((h) => h.start_date === null)).toBe(
+      true,
+    );
+  });
+
+  it('searches by distance and sorts by several keys', async () => {
+    const body = await get('lat=32.9&lon=-84.0&radius_miles=50&sort=distance&sort=-start_date&animal=Deer');
+    expect(body.hunts.map((h) => [h.location_name, h.start_date])).toEqual([
+      ['Near WMA', '2026-10-17'],
+      ['Near WMA', '2026-09-12'],
+      ['Near WMA', '2025-09-13'],
+      ['Far WMA', '2026-11-01'],
+    ]);
+    expect(body.hunts[0]?.distance_miles).toBeGreaterThan(6);
+    expect((await get('animal=Deer')).hunts[0]?.distance_miles).toBeNull();
+  });
+
+  it('near a point without a radius, keeps every hunt and lists unmeasured ones last', async () => {
+    const all = await get('');
+    const near = await get('lat=32.9&lon=-84.0&sort=distance');
+    expect(near.total).toBe(all.total);
+    expect(near.hunts[0]?.location_name).toBe('Near WMA');
+    expect(near.hunts.at(-1)?.distance_miles).toBeNull();
+  });
+
+  it('filters by public land id', async () => {
+    const land = (await get('location_name=Far%20WMA')).hunts[0]?.public_land_id ?? 0;
+    const body = await get(`public_land=${String(land)}`);
+    expect(body.total).toBeGreaterThan(0);
+    expect(body.hunts.every((h) => h.public_land_id === land)).toBe(true);
+  });
+
+  it('rejects invalid searches with 400', async () => {
+    expect(await status('location_type=Swamp')).toBe(400);
+    expect(await status('specification=Free%20Beer')).toBe(400);
+    expect(await status('start_date=2026-13-01')).toBe(400);
+    expect(await status('start_date=2026-10-02&end_date=2026-10-01')).toBe(400);
+    expect(await status('lat=33')).toBe(400);
+    expect(await status('radius_miles=50')).toBe(400);
+    expect(await status('public_land=abc')).toBe(400);
+    expect(await status('sort=distance')).toBe(400);
+    expect(await status('sort=colour')).toBe(400);
+    expect(await status('limit=5000')).toBe(400);
+  });
+
+  it('accepts the same search as a JSON body', async () => {
+    const viaGet = await get('animal=Deer&weapon=Archery&sort=-start_date');
+    const res = await app.request('/api/hunts/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ animal: ['Deer'], weapon: ['Archery'], sort: ['-start_date'] }),
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(viaGet);
+  });
+
+  it('exports every match as CSV, with distance when searching near a point', async () => {
+    const res = await app.request('/api/hunts/export?format=csv&lat=32.9&lon=-84.0&radius_miles=50&limit=1');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="hunts.csv"');
+    expect(res.headers.get('x-total-count')).toBe('6');
+    const lines = (await res.text()).trim().split('\n');
+    expect(lines[0]).toMatch(/^Location Type,Location Name,.*,Distance \(mi\)$/);
+    expect(lines).toHaveLength(1 + 6); // header + every match, ignoring limit
+  });
+
+  it('exports XLSX, and search itself always returns JSON', async () => {
+    const xlsx = await app.request('/api/hunts/export?format=xlsx&animal=Deer');
+    expect(xlsx.headers.get('content-type')).toContain('spreadsheetml');
+    const json = await app.request('/api/hunts?format=csv');
+    expect(json.headers.get('content-type')).toContain('application/json');
+    expect((await app.request('/api/hunts/export?format=pdf')).status).toBe(400);
+  });
+
+  it('returns every matching public land as GeoJSON for the map', async () => {
+    const res = await app.request('/api/hunts/locations?season=2026&limit=1');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as {
+      type: string;
+      unmapped: number;
+      features: { geometry: { coordinates: number[] }; properties: Record<string, unknown> }[];
+    };
+    expect(body.type).toBe('FeatureCollection');
+    // Near WMA (incl. its sub-area row) and Far WMA; Other WMA has no position, Statewide/comma rows no land.
+    expect(body.features.map((f) => [f.properties.name, f.properties.hunt_count])).toEqual([
+      ['Far WMA', 2],
+      ['Near WMA', 3],
+    ]);
+    expect(body.features[1]?.geometry.coordinates).toEqual([-84, 33]);
+    expect(body.features[1]?.properties.animals).toEqual(['Deer', 'Turkey']);
+    expect(body.unmapped).toBe(3); // Other WMA dove (no position) + statewide squirrel + comma-name deer
+  });
+
+  it('orders map points by distance and applies the filters', async () => {
+    const res = await app.request('/api/hunts/locations?lat=32.9&lon=-84.0&radius_miles=50&animal=Bear');
+    const body = (await res.json()) as { unmapped: number; features: { properties: Record<string, unknown> }[] };
+    expect(body.features.map((f) => f.properties.name)).toEqual(['Far WMA']);
+    expect(body.features[0]?.properties.distance_miles).toBeCloseTo(41.4, 0);
+    expect(body.unmapped).toBe(0);
+
+    const viaPost = await app.request('/api/hunts/locations/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lat: 32.9, lon: -84.0, radius_miles: 50, animal: ['Bear'] }),
+    });
+    expect(await viaPost.json()).toEqual(body);
+  });
+
+  it('lists filter options', async () => {
+    const res = await app.request('/api/hunts/filters?season=2025');
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { publicLands: { id: number; name: string }[] };
+    expect(body).toMatchObject({ seasons: [2025, 2026], animals: ['Deer'], weaponTypes: ['Archery'] });
+    expect(body.publicLands.map((l) => l.name)).toEqual(['Near WMA']);
+  });
+});

@@ -1,0 +1,56 @@
+{
+  "page": 71,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "69", "x": 553.085, "y": 22.6062, "width": 9.831999999999953, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Fish length and weight are some of the key",
+      "x": 52.8555,
+      "y": 138.043,
+      "width": 209.2907999999999,
+      "height": 12,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "data collected by biologists during fisheries",
+      "x": 51.1635,
+      "y": 123.643,
+      "width": 212.66519999999997,
+      "height": 12,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "surveys. These data allow for assessments",
+      "x": 53.1075,
+      "y": 109.243,
+      "width": 208.76279999999994,
+      "height": 12,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "of fish population size structure, body",
+      "x": 64.9755,
+      "y": 94.84299999999999,
+      "width": 185.02799999999988,
+      "height": 12,
+      "font": "g_d0_f60"
+    },
+    {
+      "str": "condition and year class strength.",
+      "x": 74.89949999999999,
+      "y": 80.44299999999998,
+      "width": 165.16799999999992,
+      "height": 12,
+      "font": "g_d0_f60"
+    }
+  ]
+}

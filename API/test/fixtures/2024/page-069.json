@@ -1,0 +1,293 @@
+{
+  "page": 69,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "67", "x": 553.158, "y": 22.6062, "width": 9.684000000000042, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "THREADFIN SHAD",
+      "x": 292.499,
+      "y": 57.3161,
+      "width": 64.76249999999985,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 292.499, "y": 47.3161, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Mouth at end of snout",
+      "x": 301.499,
+      "y": 47.3161,
+      "width": 82.27350000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 37.317099999999996, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Elongated dorsal fin ray",
+      "x": 301.499,
+      "y": 37.317099999999996,
+      "width": 86.80230000000009,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 27.318099999999994, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Pointed snout",
+      "x": 301.499,
+      "y": 27.318099999999994,
+      "width": 50.98319999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 17.31909999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Yellow tail fin",
+      "x": 301.499,
+      "y": 17.31909999999999,
+      "width": 49.3056000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "AMERICAN SHAD", "x": 292.499, "y": 181.4, "width": 62.17274999999991, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 292.499, "y": 171.4, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Bluish or green above with a silvery side",
+      "x": 301.499,
+      "y": 171.4,
+      "width": 145.41660000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 161.401, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Deeply forked tail",
+      "x": 301.499,
+      "y": 161.401,
+      "width": 65.20770000000014,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "CHAIN PICKEREL (JACKFISH)",
+      "x": 292.499,
+      "y": 307.087,
+      "width": 102.08100000000006,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 292.499, "y": 297.087, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Elongated body with chain-like markings",
+      "x": 301.499,
+      "y": 297.087,
+      "width": 149.1282000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 287.08799999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Sharp needle-like teeth",
+      "x": 301.499,
+      "y": 287.08799999999997,
+      "width": 85.20660000000012,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "REDBREAST SUNFISH",
+      "x": 35.9988,
+      "y": 350.94,
+      "width": 76.38675000000002,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 35.9988, "y": 340.94, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    { "str": "Long, dark ear flap", "x": 44.9988, "y": 340.94, "width": 68.0769, "height": 9, "font": "g_d0_f9" },
+    { "str": "•", "x": 35.9988, "y": 330.941, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    { "str": "Blue lines on head", "x": 44.9988, "y": 330.941, "width": 66.7314, "height": 9, "font": "g_d0_f9" },
+    { "str": "•", "x": 35.9988, "y": 320.94199999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Ear flap (operculum) not wider than eye",
+      "x": 44.9988,
+      "y": 320.94199999999995,
+      "width": 146.29229999999987,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "REDEAR SUNFISH",
+      "x": 35.9988,
+      "y": 486.26,
+      "width": 62.46000000000001,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "(SHELLCRACKER)", "x": 35.9988, "y": 476.7575, "width": 62.1465, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 35.9988, "y": 466.76, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Red edge on operculum ear flap",
+      "x": 44.9988,
+      "y": 466.76,
+      "width": 116.90279999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 35.9988, "y": 456.76099999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Spotted body",
+      "x": 44.9988,
+      "y": 456.76099999999997,
+      "width": 49.66470000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "RAINBOW TROUT", "x": 292.499, "y": 628.44, "width": 63.17624999999994, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 292.499, "y": 618.44, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Small black dots throughout the body that extend into the tail",
+      "x": 301.499,
+      "y": 618.44,
+      "width": 225.44370000000023,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 608.441, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Red stripe along side on silvery body",
+      "x": 301.499,
+      "y": 608.441,
+      "width": 134.18280000000036,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "BLACK CRAPPIE", "x": 36.9988, "y": 605.77, "width": 56.187, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 36.9988, "y": 595.77, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "7–8 dorsal spines",
+      "x": 45.9988,
+      "y": 595.77,
+      "width": 64.18619999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 36.9988, "y": 585.771, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Body color pattern irregular arranged spots",
+      "x": 45.9988,
+      "y": 585.771,
+      "width": 159.09749999999985,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "BROWN TROUT", "x": 292.499, "y": 522.72, "width": 54.93075000000002, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 292.499, "y": 512.72, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Black and red-orange spots inside light circles on brown body",
+      "x": 301.499,
+      "y": 512.72,
+      "width": 225.5508000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 502.721, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Caudal fin (tail) square",
+      "x": 301.499,
+      "y": 502.721,
+      "width": 84.63600000000025,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "BROOK TROUT", "x": 292.499, "y": 414.07, "width": 52.787250000000036, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 292.499, "y": 404.07, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Light, wormlike markings on dark upper body",
+      "x": 301.499,
+      "y": 404.07,
+      "width": 166.3389000000005,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 292.499, "y": 394.07099999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "White leading edge on lower fins (pectoral, pelvic and anal)",
+      "x": 301.499,
+      "y": 394.07099999999997,
+      "width": 219.1644000000008,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "GIZZARD SHAD", "x": 35.9988, "y": 88.3701, "width": 55.63275000000001, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 35.9988, "y": 78.3701, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Mouth below end of snout",
+      "x": 44.9988,
+      "y": 78.3701,
+      "width": 97.36919999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 35.9988, "y": 68.3711, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Elongated dorsal fin ray",
+      "x": 44.9988,
+      "y": 68.3711,
+      "width": 86.80229999999999,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 35.9988, "y": 58.372099999999996, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Deep body",
+      "x": 44.9988,
+      "y": 58.372099999999996,
+      "width": 40.477500000000006,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 35.9988, "y": 48.373099999999994, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Blunt snout",
+      "x": 44.9988,
+      "y": 48.373099999999994,
+      "width": 42.25950000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "BLUEGILL", "x": 35.9988, "y": 205.044, "width": 33.513, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 35.9988, "y": 195.044, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Black spot on soft dorsal fin",
+      "x": 44.9988,
+      "y": 195.044,
+      "width": 101.87369999999994,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 35.9988, "y": 185.04500000000002, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Vertical bars on body",
+      "x": 44.9988,
+      "y": 185.04500000000002,
+      "width": 78.79050000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GEORGIA FRESHWATER FISH",
+      "x": 354.561,
+      "y": 709.242,
+      "width": 185.4356,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+import { getRouteApi } from '@tanstack/react-router';
+import { useCallback, useMemo } from 'react';
+import { useSeasons } from '../api/queries';
+import { useUiStore, type LocationSource } from '../state/ui';
+import { toApiBody, type ApiSearchBody } from './request';
+import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
+import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
+
+const route = getRouteApi('/');
+
+/** Drops undefined values and empty lists so URLs stay short and readable. */
+function compact(search: SearchState): SearchState {
+  return Object.fromEntries(
+    (Object.entries(search) as [string, unknown][]).filter(
+      ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
+    ),
+  );
+}
+
+export interface SearchController {
+  readonly search: SearchState;
+  /** Merge changes into the URL. Any filter change returns to page 1 unless `page` is given. */
+  readonly update: (patch: Partial<SearchState>, options?: { replace?: boolean }) => void;
+  /** Clear all filters, dates included ("any time"); keeps the side, hunt year and view. */
+  readonly reset: () => void;
+}
+
+export function useSearchController(): SearchController {
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+
+  const update = useCallback(
+    (patch: Partial<SearchState>, options: { replace?: boolean } = {}) => {
+      void navigate({
+        search: (prev) => compact({ ...prev, page: undefined, ...patch }),
+        replace: options.replace ?? false,
+      });
+    },
+    [navigate],
+  );
+  const reset = useCallback(() => {
+    void navigate({
+      search: (prev) => {
+        const current: SearchState = prev;
+        return compact({ scope: current.scope, season: current.season, view: current.view, when: 'any' });
+      },
+    });
+  }, [navigate]);
+
+  return { search, update, reset };
+}
+
+/**
+ * Number of active filters (for the badge on the filters button). `dates` is the window in
+ * effect; a radius only counts with a search point (without one it isn't applied).
+ */
+export function activeFilterCount(search: SearchState, dates: DateWindow, hasLocation: boolean): number {
+  let n = LIST_FILTERS.reduce((sum, key) => sum + (search[key]?.length ?? 0), 0);
+  n += search.public_land?.length ?? 0;
+  n += search.county?.length ?? 0;
+  if (dates.start || dates.end) n++;
+  if (hasLocation && search.radius_miles !== undefined) n++;
+  return n;
+}
+
+export interface ResolvedSearch {
+  /** The hunt year in effect: the URL's, else the latest available (null while loading). */
+  readonly season: number | null;
+  readonly seasons: readonly number[];
+  /** Search point: a shared link's `near`, else the user's own location. */
+  readonly location: LatLon | null;
+  readonly locationSource: LocationSource | null;
+  /** The date mode in effect (the URL's, or the default for this hunt year). */
+  readonly when: When;
+  /** The dates searched (from `when`; either end may be open). */
+  readonly dates: DateWindow;
+  /** The user's local date (YYYY-MM-DD). */
+  readonly today: string;
+  /** Request bodies (null until the hunt year is known). */
+  readonly pageBody: ApiSearchBody | null;
+  readonly allBody: ApiSearchBody | null;
+}
+
+/** Combines the URL, available hunt years and the user's location into API requests. */
+export function useResolvedSearch(search: SearchState): ResolvedSearch {
+  const seasonsQuery = useSeasons();
+  const userLocation = useUiStore((s) => s.userLocation);
+  const seasons = useMemo(() => seasonsQuery.data ?? [], [seasonsQuery.data]);
+  const latest = seasons.length > 0 ? (seasons[seasons.length - 1] ?? null) : null;
+  const season = search.season !== undefined && seasons.includes(search.season) ? search.season : latest;
+
+  const shared = parseNear(search.near);
+  const lat = shared?.lat ?? userLocation?.lat;
+  const lon = shared?.lon ?? userLocation?.lon;
+  // Stable identity while the coordinates are unchanged, so requests aren't rebuilt needlessly.
+  // Statewide hunts have no distance, so the statewide side searches without a point.
+  const statewide = scopeOf(search) === 'statewide';
+  const location = useMemo<LatLon | null>(
+    () => (statewide || lat === undefined || lon === undefined ? null : { lat, lon }),
+    [statewide, lat, lon],
+  );
+  const locationSource = statewide ? null : shared ? 'shared' : (userLocation?.source ?? null);
+
+  // Re-read on each render, so a page left open overnight moves on to the new day.
+  const today = todayIso();
+  const isLatestSeason = season !== null && season === latest;
+  const when = resolveWhen(search, isLatestSeason);
+  const dates = useMemo(() => dateWindow(when, today, search), [when, today, search]);
+
+  const pageBody = useMemo(
+    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason })),
+    [search, season, location, today, isLatestSeason],
+  );
+  const allBody = useMemo(
+    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason }, false)),
+    [search, season, location, today, isLatestSeason],
+  );
+  return { season, seasons, location, locationSource, when, dates, today, pageBody, allBody };
+}

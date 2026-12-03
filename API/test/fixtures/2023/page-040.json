@@ -1,0 +1,945 @@
+{
+  "page": 40,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "38", "x": 13.0661, "y": 22.6062, "width": 9.868, "height": 8, "font": "g_d0_f20" },
+    { "str": "2023–2024", "x": 174.1729, "y": 27.25, "width": 43.6118, "height": 8.5, "font": "g_d0_f20" },
+    {
+      "str": "GEORGIA HUNTING SEASONS & REGULATIONS",
+      "x": 220.29389999999998,
+      "y": 27.25,
+      "width": 181.52599999999998,
+      "height": 8.5,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.71189999999999,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f23"
+    },
+    { "str": "ROAD CLOSURES", "x": 36, "y": 696.1, "width": 82.6245, "height": 10.2125, "font": "g_d0_f12" },
+    {
+      "str": "There are reasons why roads may be closed to motor vehicles. Some",
+      "x": 36,
+      "y": 681.85,
+      "width": 247.49279999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "roads are intended for Official Use Only (e.g., timber harvest, habitat",
+      "x": 36,
+      "y": 672.354,
+      "width": 247.46880000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "management, emergency response). Roads that are typically closed may",
+      "x": 36,
+      "y": 662.85,
+      "width": 247.46359923999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "be open during managed hunts or during certain high-use periods to",
+      "x": 36,
+      "y": 653.35,
+      "width": 247.51439999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "improve access and evenly distribute hunters. Before visiting a WMA:",
+      "x": 36,
+      "y": 643.854,
+      "width": 247.50400000000013,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36, "y": 629.606, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    { "str": "Go to", "x": 43.2, "y": 629.606, "width": 19.550400000000003, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 64.75040000000001,
+      "y": 629.606,
+      "width": 83.664,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "for notices of road closures.",
+      "x": 150.416,
+      "y": 629.606,
+      "width": 98.46239999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36, "y": 615.358, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Obtain a WMA map that denotes area specific access.",
+      "x": 43.2,
+      "y": 615.358,
+      "width": 191.3607999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36, "y": 601.1099999999999, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Contact the Game Management Region Office (page 4) regarding",
+      "x": 43.2,
+      "y": 601.1,
+      "width": 240.2803249000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "questions pertaining to the specific status of roads or access features.",
+      "x": 43.2,
+      "y": 591.6,
+      "width": 240.3047236199998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "HUNTING, FISHING & TRAPPING",
+      "x": 36,
+      "y": 567.85,
+      "width": 155.71267500000005,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Sign-in is required for all bear, deer, and turkey hunts unless otherwise",
+      "x": 36,
+      "y": 553.6,
+      "width": 247.52015910000026,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "noted for a specific area listing. Sign in only once for each hunt segment",
+      "x": 36,
+      "y": 544.1,
+      "width": 247.51301391999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or season. Sign-in can be done online at",
+      "x": 36,
+      "y": 534.6,
+      "width": 144.0752,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 182.41920000000002,
+      "y": 534.6,
+      "width": 101.0703999999999,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "except for some State Park Hunts and some coastal island WMA hunts.",
+      "x": 36,
+      "y": 525.1,
+      "width": 247.49452800000014,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Sign-in available the day prior to the hunt.",
+      "x": 36,
+      "y": 515.6,
+      "width": 151.51520000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Bag limits are the same as statewide limits unless otherwise speci-",
+      "x": 36,
+      "y": 501.35200000000003,
+      "width": 247.50399999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "fied below or for a specific area listing. All alligator, bear, deer, and",
+      "x": 36.00000000000003,
+      "y": 491.85600000000005,
+      "width": 247.5000000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "turkey are to be recorded on your harvest record and reported in",
+      "x": 36.00000000000003,
+      "y": 482.36000000000007,
+      "width": 247.48160000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Georgia Game Check (pg. 14) except as otherwise specified below.",
+      "x": 36.00000000000003,
+      "y": 472.8640000000001,
+      "width": 243.2192000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "DEER", "x": 36, "y": 453.85, "width": 21.662100000000002, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "All deer hunts or seasons are either-sex unless otherwise noted in the",
+      "x": 36,
+      "y": 444.35,
+      "width": 247.4943999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "area listing. On areas with antler restrictions in effect, all deer hunts are",
+      "x": 36,
+      "y": 434.85,
+      "width": 247.53058423000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "quality buck and antlerless unless otherwise noted in the area listing.",
+      "x": 36,
+      "y": 425.35,
+      "width": 247.48959999999988,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "BONUS DEER HUNTS:", "x": 36, "y": 411.1, "width": 74.35125, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "No more than two (2) deer may be killed unless",
+      "x": 112.4397,
+      "y": 411.1,
+      "width": 171.07520000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "otherwise noted in area listing. On areas with antler restrictions in",
+      "x": 36,
+      "y": 401.6,
+      "width": 247.48848500999986,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "effect, no more than one (1) of the two (2) deer may be an antlered",
+      "x": 36,
+      "y": 392.1,
+      "width": 247.49367106999983,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "buck. Deer killed on bonus hunts are not to be recorded on your deer",
+      "x": 36,
+      "y": 382.6,
+      "width": 247.4952,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "harvest record or reported in Georgia Game Check. Instead, deer are to",
+      "x": 36,
+      "y": 373.1,
+      "width": 247.4899985700001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "be taken on day of kill to the check station where agency staff will tag",
+      "x": 36,
+      "y": 363.6,
+      "width": 247.52239999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the deer. Deer can be brought to the check station whole, field dressed,",
+      "x": 36,
+      "y": 354.1,
+      "width": 247.52598060000014,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "or quartered along with head.", "x": 36, "y": 344.6, "width": 107.1784, "height": 8, "font": "g_d0_f24" },
+    { "str": "TURKEY", "x": 36, "y": 325.6, "width": 34.108200000000004, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Bag limit is statewide limit except that no more than one (1) gobbler per",
+      "x": 36,
+      "y": 316.1,
+      "width": 247.49068275,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "season may be taken per a single WMA, department-managed land,",
+      "x": 36,
+      "y": 306.6,
+      "width": 247.48800000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or National Forest lands outside of WMAs unless otherwise noted in",
+      "x": 36,
+      "y": 297.10400000000004,
+      "width": 247.51599999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the specific area listing.",
+      "x": 36,
+      "y": 287.60800000000006,
+      "width": 84.40160000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "BEAR", "x": 36, "y": 268.6, "width": 22.117499999999996, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "All harvested bears must be Game Checked and tagged (See page 30",
+      "x": 36,
+      "y": 259.1,
+      "width": 247.50399999999988,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "for specific requirements by bear zone). Bear killed during bonus deer",
+      "x": 36,
+      "y": 249.604,
+      "width": 247.50159999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunts are to be taken on day of kill to the check station where agency",
+      "x": 36,
+      "y": 240.108,
+      "width": 247.5047999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "staff will tag the bear.",
+      "x": 36,
+      "y": 230.612,
+      "width": 78.05119999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "MIGRATORY BIRDS", "x": 36, "y": 211.6, "width": 78.28739999999999, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "CROWS, SNIPE, SORA, RAILS AND WOODCOCK",
+      "x": 36,
+      "y": 197.35,
+      "width": 181.34978249999992,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "may be hunted",
+      "x": 221.85623999999999,
+      "y": 197.35,
+      "width": 61.65497600000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "during the statewide seasons (pages 34-35) for each species unless",
+      "x": 36,
+      "y": 187.85,
+      "width": 247.49507839999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "otherwise specified.", "x": 36, "y": 178.35, "width": 72.08, "height": 8, "font": "g_d0_f24" },
+    { "str": "DOVE:", "x": 36, "y": 164.1, "width": 22.4835, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "On managed dove fields on opening day, legal hours are 1/2",
+      "x": 61.1246,
+      "y": 164.1,
+      "width": 222.3383999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hour before sunrise to sunset unless otherwise noted in area listing.",
+      "x": 35.9966,
+      "y": 154.60399999999998,
+      "width": 247.49120000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Dove hunters may not enter the field prior to 1 hour before sunrise.",
+      "x": 35.9966,
+      "y": 145.10799999999998,
+      "width": 240.15199999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "DUCK", "x": 36, "y": 130.85, "width": 20.749934010000004, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "hunting on managed impoundments at Altamaha (Butler &",
+      "x": 59.5026685,
+      "y": 130.85,
+      "width": 223.95270579000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Champney Islands), B. F. Grant, Oconee, Rum Creek, and West Point",
+      "x": 36,
+      "y": 121.35,
+      "width": 247.52400000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "(Glovers Creek) WMAs and Cordele Hatchery is by quota only. Hunters",
+      "x": 36,
+      "y": 111.85,
+      "width": 247.52654368000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must hunt from assigned areas or ponds. Shooting hours end at noon,",
+      "x": 36,
+      "y": 102.35,
+      "width": 247.4912000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "except the last Saturday of the season when hunting is allowed until",
+      "x": 36,
+      "y": 92.854,
+      "width": 247.46640000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "sunset. See page 70 for quota hunt information.",
+      "x": 36,
+      "y": 83.358,
+      "width": 169.34879999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Waterfowl on all other WMA locations may be hunted any day of the",
+      "x": 36,
+      "y": 69.11,
+      "width": 247.50639999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "waterfowl season or as otherwise specified.",
+      "x": 36,
+      "y": 59.614,
+      "width": 155.57359999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "GOOSE", "x": 292.5, "y": 696.1, "width": 25.171499999999977, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "hunting is allowed on WMAs when the area is open for small",
+      "x": 319.4246,
+      "y": 696.1,
+      "width": 220.55599999999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "game, except on managed waterfowl impoundments and managed",
+      "x": 292.4966,
+      "y": 686.604,
+      "width": 247.51199999999986,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "dove fields. On managed waterfowl impoundments, geese may be",
+      "x": 292.5,
+      "y": 677.1,
+      "width": 247.51354565000014,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "taken by drawn hunters during the statewide goose season.",
+      "x": 292.5,
+      "y": 667.6,
+      "width": 218.16239999999965,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "SMALL GAME, ALLIGATORS, FALCONRY",
+      "x": 292.5,
+      "y": 648.6,
+      "width": 159.52319999999992,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Small game and furbearers may be hunted subject to statewide seasons",
+      "x": 292.5,
+      "y": 639.1,
+      "width": 247.49886135999978,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and bag limits (page 33) except as otherwise specified below and noted",
+      "x": 292.5,
+      "y": 629.6,
+      "width": 247.49039672000026,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "for a specific area listing.",
+      "x": 292.5,
+      "y": 620.1,
+      "width": 89.25840000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Small game and furbearer hunting are not allowed during quota hunts",
+      "x": 292.5,
+      "y": 605.85,
+      "width": 247.47890067000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "unless otherwise noted in the specific area listing.",
+      "x": 292.5,
+      "y": 596.35,
+      "width": 179.37200000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Daylight fluorescent orange is required on small game hunts (except",
+      "x": 292.5,
+      "y": 582.102,
+      "width": 247.4751999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "dove and waterfowl) concurrent with firearms deer or bear hunts.",
+      "x": 292.5,
+      "y": 572.606,
+      "width": 235.59039999999985,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "ALLIGATORS", "x": 292.5, "y": 558.35, "width": 44.52899999999997, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "may be taken on small game dates and big game dates,",
+      "x": 339.5517,
+      "y": 558.35,
+      "width": 200.43519999999975,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "day or night, during statewide alligator season by quota permit holders",
+      "x": 292.5,
+      "y": 548.85,
+      "width": 247.48610586000044,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "only, unless otherwise noted in the specific area listing. See page 31 for",
+      "x": 292.5,
+      "y": 539.35,
+      "width": 247.5008000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "more information.",
+      "x": 292.5,
+      "y": 529.854,
+      "width": 65.11120000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "COYOTES", "x": 292.5, "y": 515.6, "width": 34.76308014, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "may be taken anytime a WMA is open to hunting, but",
+      "x": 330.196317,
+      "y": 515.6,
+      "width": 209.81132100000062,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunters may only use weapons legal for the species for which the area",
+      "x": 292.5,
+      "y": 506.1,
+      "width": 247.49085122000054,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "is open. During small game hunts and dates, centerfire firearms are",
+      "x": 292.5,
+      "y": 496.6,
+      "width": 247.52239999999992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "not allowed. Additionally, coyote season is May 16-31 on all WMAs",
+      "x": 292.5,
+      "y": 487.10400000000004,
+      "width": 247.49119999999965,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "with any legal weapon, unless otherwise specified in the WMA specific",
+      "x": 292.5,
+      "y": 477.6,
+      "width": 247.49036899999982,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "area listings. Hunters are required to wear fluorescent orange and",
+      "x": 292.5,
+      "y": 468.1,
+      "width": 247.49680000000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "no night hunting or baiting is allowed. Electronic calls may be used.",
+      "x": 292.5,
+      "y": 458.60400000000004,
+      "width": 247.50639999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "FALCONRY:", "x": 292.5, "y": 444.35, "width": 39.82650000000003, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "Small game may be taken on WMAs (including field trial",
+      "x": 334.3957,
+      "y": 444.35,
+      "width": 205.5952000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and archery only areas) by permitted falconers during the state falconry",
+      "x": 292.5,
+      "y": 434.85,
+      "width": 247.51675728,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "season unless otherwise noted in the specific area listing.",
+      "x": 292.5,
+      "y": 425.35,
+      "width": 205.5568000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "FERAL HOGS", "x": 292.5, "y": 411.1, "width": 44.96250000000002, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "may be taken anytime a WMA is open to hunting, but",
+      "x": 340.01669999999996,
+      "y": 411.1,
+      "width": 199.9736,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunters may only use weapons legal for the species for which the area",
+      "x": 292.5,
+      "y": 401.6,
+      "width": 247.49837190000014,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "is open. During small game hunts and dates, centerfire firearms are",
+      "x": 292.5,
+      "y": 392.1,
+      "width": 247.52000000000018,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "not allowed. On some WMAs during the May 16-31 coyote season,",
+      "x": 292.5,
+      "y": 382.6,
+      "width": 247.53569599999966,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "feral hogs may be taken unless otherwise noted in the specific area",
+      "x": 292.5,
+      "y": 373.1,
+      "width": 247.46240000000043,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "listing. On WMAs where feral hogs can be taken during May 16-31,",
+      "x": 292.5,
+      "y": 363.60400000000004,
+      "width": 247.4952000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "any legal weapon may be used and hunters are required to wear",
+      "x": 292.5,
+      "y": 354.1,
+      "width": 247.5192988099998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "fluorescent orange. Electronic calls may be used. No night hunting or",
+      "x": 292.5,
+      "y": 344.6,
+      "width": 247.5128000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "baiting allowed. Dogs are NOT allowed unless otherwise specified.",
+      "x": 292.5,
+      "y": 335.10400000000004,
+      "width": 244.13440000000026,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "FOX SQUIRREL", "x": 292.5, "y": 320.85, "width": 50.68663742999998, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "bag limit is one per person per day on all WMAs, VPAs,",
+      "x": 344.79256,
+      "y": 320.85,
+      "width": 195.25153976999982,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and department-managed lands.",
+      "x": 292.5,
+      "y": 311.35,
+      "width": 117.612,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "RACCOONS, OPOSSUMS, FOXES & BOBCATS",
+      "x": 292.5,
+      "y": 297.1,
+      "width": 157.33761044999997,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "may be hunted at night",
+      "x": 452.561745,
+      "y": 297.1,
+      "width": 87.43966989999991,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "unless otherwise noted in the specific area listing but is restricted to",
+      "x": 292.5,
+      "y": 287.6,
+      "width": 247.4816000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "small game weapons only (no centerfire rifles). Hunters must pick up",
+      "x": 292.5,
+      "y": 278.10400000000004,
+      "width": 247.52080000000012,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "their dogs by noon on the day following the hunt. No electronic calls.",
+      "x": 292.5,
+      "y": 268.60800000000006,
+      "width": 247.50880000000018,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "No centerfire rifles during small game dates, day or night.",
+      "x": 292.5,
+      "y": 259.1120000000001,
+      "width": 207.74320000000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "AFTER YOUR SUCCESSFUL HUNT", "x": 292.5, "y": 240.1, "width": 131.9364, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "All hunters must make an effort to properly dispose of all portions",
+      "x": 292.5,
+      "y": 230.6,
+      "width": 247.50720000000035,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "of their game carcasses after processing (see page 21). Please do not",
+      "x": 292.5,
+      "y": 221.10399999999998,
+      "width": 247.45599999999973,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "discard carcasses within 1,500 feet of any campground or within 125",
+      "x": 292.5,
+      "y": 211.60799999999998,
+      "width": 247.4984000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "feet of any road or trail. Do not dump multiple game carcasses in one",
+      "x": 292.5,
+      "y": 202.11199999999997,
+      "width": 247.48960000000022,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "spot. Spread carcasses out so scavengers across the WMA can access",
+      "x": 292.5,
+      "y": 192.61599999999996,
+      "width": 247.48800000000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the carcasses, facilitating quick clean up.",
+      "x": 292.5,
+      "y": 183.11999999999995,
+      "width": 147.24240000000043,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "FISHING", "x": 292.5, "y": 164.1, "width": 33.89759999999998, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Fishing is allowed on WMAs unless otherwise posted. A fishing",
+      "x": 292.5,
+      "y": 154.6,
+      "width": 247.48871783999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "license is required to fish on all WMAs (a trout license is additionally",
+      "x": 292.5,
+      "y": 145.1,
+      "width": 247.51840000000036,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "required to fish in mountain trout waters).",
+      "x": 292.5,
+      "y": 135.60399999999998,
+      "width": 153.14800000000034,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "TREE STANDS & HUNTING STRUCTURES",
+      "x": 292.5,
+      "y": 116.6,
+      "width": 161.0495999999999,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Hunting structure: any portable tree stand, ground blind, stool, chair,",
+      "x": 292.5,
+      "y": 107.1,
+      "width": 247.50879999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "bucket, waterfowl blind, or other similar device used for the purpose",
+      "x": 292.5,
+      "y": 97.604,
+      "width": 247.50719999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "of hunting.", "x": 292.5, "y": 88.108, "width": 39.6464, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Hunters may not construct or hunt from any tree stand that is not",
+      "x": 292.5,
+      "y": 73.85,
+      "width": 247.5121152,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "portable or natural. Tree stands may not be placed on utility poles or",
+      "x": 292.5,
+      "y": 64.35,
+      "width": 247.45520000000027,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "other structures supporting utility lines. For big game and feral hog",
+      "x": 292.5,
+      "y": 54.85399999999999,
+      "width": 247.4664,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "GENERAL WMA REGULATIONS", "x": 36, "y": 719.242, "width": 196.8778, "height": 13.44, "font": "g_d0_f12" },
+    {
+      "str": "PUBLIC HUNTING OPPORTUNITIES",
+      "x": 36,
+      "y": 734.136,
+      "width": 188.63040000000007,
+      "height": 11.52,
+      "font": "g_d0_f3"
+    }
+  ]
+}

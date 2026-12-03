@@ -1,0 +1,85 @@
+{
+  "page": 5,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Fertile Ground for",
+      "x": 30.24,
+      "y": 592.8644,
+      "width": 231.37728800000005,
+      "height": 14.972,
+      "font": "g_d0_f6"
+    },
+    { "str": "GROWING", "x": 30.24, "y": 556.8644, "width": 257.032, "height": 38, "font": "g_d0_f6" },
+    { "str": "MEMORIES", "x": 30.24, "y": 520.8784, "width": 286.102, "height": 38, "font": "g_d0_f6" },
+    {
+      "str": "Premium Hunting and",
+      "x": 30.5154,
+      "y": 481.514,
+      "width": 248.51760000000002,
+      "height": 24,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "Recreational Properties",
+      "x": 30.5154,
+      "y": 455.522,
+      "width": 268.36560000000003,
+      "height": 24,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "We are looking for passionate, dedicated real estate agents to join our team. Contact us to learn more!",
+      "x": 45.9891,
+      "y": 74.4721,
+      "width": 484.03440000000023,
+      "height": 12,
+      "font": "g_d0_f7"
+    },
+    { "str": "Buying or selling", "x": 28, "y": 395.9982, "width": 211.005, "height": 15, "font": "g_d0_f6" },
+    { "str": "recreational,", "x": 28, "y": 377.9982, "width": 167.9835, "height": 15, "font": "g_d0_f6" },
+    { "str": "investment, or", "x": 28, "y": 359.9982, "width": 178.09500000000006, "height": 15, "font": "g_d0_f6" },
+    {
+      "str": "agricultural land?",
+      "x": 28,
+      "y": 341.9982,
+      "width": 238.52850000000004,
+      "height": 15,
+      "font": "g_d0_f6"
+    },
+    {
+      "str": "1-833-GOT-LAND (468-5263) | info@LandandRivers.com | 912-764-LAND (5263)",
+      "x": 80.584,
+      "y": 29.9412,
+      "width": 414.8364000000003,
+      "height": 12,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "LandandRivers.com",
+      "x": 198.1974,
+      "y": 48.8322,
+      "width": 179.60800000000012,
+      "height": 22,
+      "font": "g_d0_f8"
+    },
+    { "str": "Contact us!", "x": 28, "y": 310.8501, "width": 92.862, "height": 21, "font": "g_d0_f9" },
+    {
+      "str": "Ridge Creek, 6",
+      "x": 164.7232,
+      "y": 121.5964,
+      "width": 70.21320000000011,
+      "height": 12,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "River Leigh, 8",
+      "x": 388.9576,
+      "y": 121.5611,
+      "width": 67.48800000000007,
+      "height": 12,
+      "font": "g_d0_f7"
+    }
+  ]
+}

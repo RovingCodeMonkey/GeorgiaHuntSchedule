@@ -1,0 +1,1182 @@
+{
+  "page": 20,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "18", "x": 13.2777, "y": 22.6062, "width": 9.447999999999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "POSSESSION OF MIGRATORY",
+      "x": 36,
+      "y": 686.6,
+      "width": 119.29769999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "BIRDS HARVESTED BY ANOTHER",
+      "x": 36,
+      "y": 677.096,
+      "width": 134.12519999999998,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Persons possessing migratory birds harvested",
+      "x": 36,
+      "y": 667.6,
+      "width": 161.56417930999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by another hunter must possess, in writing, the",
+      "x": 36,
+      "y": 658.1,
+      "width": 161.5602714000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunter’s signature, address, total number of",
+      "x": 36,
+      "y": 648.6,
+      "width": 161.56415238000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "birds harvested by species and dates of harvest.",
+      "x": 36,
+      "y": 639.1,
+      "width": 161.57847943999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "BANDED BIRDS", "x": 36, "y": 620.1, "width": 62.4879, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Hunters harvesting any banded migratory",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.55984000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bird should go to the Bird Banding Laboratory",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.58906302000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "website at", "x": 36, "y": 591.6, "width": 36.966708640000014, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "www.reportband.gov",
+      "x": 75.71853264000002,
+      "y": 591.6,
+      "width": 86.38865831999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "to report",
+      "x": 164.87439279999998,
+      "y": 591.6,
+      "width": 32.71028439999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the band number and how, when and where",
+      "x": 36,
+      "y": 582.1,
+      "width": 161.59359999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "it was recovered.", "x": 36, "y": 572.604, "width": 60.41040000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "FALCONRY (FOR MIGRATORY BIRDS)",
+      "x": 36,
+      "y": 553.6,
+      "width": 150.49529999999993,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Valid falconry permit and hunting license",
+      "x": 36,
+      "y": 544.1,
+      "width": 161.573712,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "required. For season dates and limits for",
+      "x": 36,
+      "y": 534.604,
+      "width": 161.58024,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "waterfowl see page 17.",
+      "x": 36,
+      "y": 525.1,
+      "width": 79.44160000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "CAUTION:", "x": 36, "y": 510.85, "width": 44.19408402, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "More restrictive regulations may",
+      "x": 81.77321321999997,
+      "y": 510.85,
+      "width": 115.82593666000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "apply to National Wildlife Refuges open to",
+      "x": 36,
+      "y": 501.35,
+      "width": 161.58575290000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "public hunting. For additional information on",
+      "x": 36,
+      "y": 491.85,
+      "width": 161.56587594000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Federal Regulations, contact Special Agent-",
+      "x": 36,
+      "y": 482.35,
+      "width": 161.57886982999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in-Charge, U.S. Fish and Wildlife Service,",
+      "x": 36,
+      "y": 472.85,
+      "width": 161.59166400000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "75 Spring Street, S.W. Atlanta, GA 30303 or",
+      "x": 36,
+      "y": 463.35,
+      "width": 161.57823425,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "call 404-679-7057.", "x": 36, "y": 453.85, "width": 61.1072, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "SPECIAL REGULATIONS",
+      "x": 207,
+      "y": 686.6,
+      "width": 112.76534999999997,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "LAKES ALLATOONA &", "x": 207, "y": 672.35, "width": 88.54559999999996, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "LANIER RESTRICTIONS:",
+      "x": 207,
+      "y": 662.846,
+      "width": 95.89499999999997,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "No hunting allowed within 600 feet of a dock,",
+      "x": 207,
+      "y": 653.35,
+      "width": 162.04153139999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "house, structure, bridge, road, boat ramp,",
+      "x": 207,
+      "y": 643.85,
+      "width": 162.00537599999979,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "marina or open recreation area. Contact the",
+      "x": 207,
+      "y": 634.35,
+      "width": 161.9997647400001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "local Game Management Region Office (see",
+      "x": 207,
+      "y": 624.85,
+      "width": 162.0024506999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "page 1) for open dates, closed recreation areas",
+      "x": 207,
+      "y": 615.35,
+      "width": 162.03610422999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "open for hunting and other special rules",
+      "x": 207,
+      "y": 605.85,
+      "width": 162.01843200000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for waterfowl hunting on Lakes Allatoona",
+      "x": 207,
+      "y": 596.354,
+      "width": 161.98089600000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "& Lanier, or visit",
+      "x": 207,
+      "y": 586.8580000000001,
+      "width": 69.66844800000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "georgiawildlife.com/",
+      "x": 280.723968,
+      "y": 586.8580000000001,
+      "width": 88.26345599999988,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "migratory-bird-info",
+      "x": 207,
+      "y": 577.35,
+      "width": 79.94399999999995,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 286.76800000000003, "y": 577.35, "width": 2, "height": 8, "font": "g_d0_f12" },
+    { "str": "GEORGIA POWER LAKES", "x": 207, "y": 558.35, "width": 99.69480000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "(IN NORTH GEORGIA):",
+      "x": 207,
+      "y": 548.846,
+      "width": 91.06829999999995,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "No hunting allowed within 300 feet of any",
+      "x": 207,
+      "y": 539.35,
+      "width": 162.00296406,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dock, house, boat ramp, marina or open",
+      "x": 207,
+      "y": 529.85,
+      "width": 161.99966400000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "recreation area without permission from the",
+      "x": 207,
+      "y": 520.35,
+      "width": 162.01279999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "lease or property owner.",
+      "x": 207,
+      "y": 510.85400000000004,
+      "width": 87.78160000000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lakes open for duck and goose hunting: Lake",
+      "x": 207,
+      "y": 496.60600000000005,
+      "width": 162.01200000000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Burton, Lake Seed, Lake Rabun, Tallulah Falls",
+      "x": 207,
+      "y": 487.1,
+      "width": 162.02427203999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lake, Lake Tugalo and Lake Yonah. Contact",
+      "x": 207,
+      "y": 477.6,
+      "width": 161.98529488999975,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the Game Management Region 2 Office at",
+      "x": 207,
+      "y": 468.1,
+      "width": 162.00292800000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "770-535-5700 for dates and other special rules",
+      "x": 207,
+      "y": 458.6,
+      "width": 162.00720000000018,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for waterfowl hunting on Georgia Power Lakes",
+      "x": 207,
+      "y": 449.1,
+      "width": 162.01089624000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in North Georgia, or visit",
+      "x": 207,
+      "y": 439.6,
+      "width": 94.86102533999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "georgiawildlife.",
+      "x": 304.5888881399999,
+      "y": 439.6,
+      "width": 64.40258093999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "com/migratory-bird-info",
+      "x": 207,
+      "y": 430.1,
+      "width": 98.34560000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 305.128, "y": 430.1, "width": 2, "height": 8, "font": "g_d0_f12" },
+    { "str": "HUNTING REGULATIONS", "x": 35.508, "y": 724.136, "width": 135.0144, "height": 11.52, "font": "g_d0_f2" },
+    {
+      "str": "MIGRATORY BIRDS 2025-2026 SPECIAL REGULATIONS",
+      "x": 36,
+      "y": 709.242,
+      "width": 350.36679999999996,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "LAKE WALTER F. GEORGE (LWFG):",
+      "x": 378,
+      "y": 686.6,
+      "width": 136.3302000000002,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "No hunting allowed on the portions of LWFG",
+      "x": 378,
+      "y": 677.1,
+      "width": 161.9888,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in Georgia within 600 feet of a dock, house,",
+      "x": 378,
+      "y": 667.6,
+      "width": 162.00837705,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "structure, bridge, road, boat ramp, marina,",
+      "x": 378,
+      "y": 658.1,
+      "width": 162.01190399999982,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or open recreation area. Waterfowl hunting",
+      "x": 378,
+      "y": 648.6,
+      "width": 161.99612583999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "from land is prohibited outside of the specified",
+      "x": 378,
+      "y": 639.1,
+      "width": 162.0187719999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "“Hunting Areas”. A Corps permit",
+      "x": 378,
+      "y": 629.6,
+      "width": 117.96249962000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "is required",
+      "x": 497.4676083800004,
+      "y": 629.6,
+      "width": 42.50893689999986,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "to hunt waterfowl on all areas of the lake, except",
+      "x": 378,
+      "y": 620.1,
+      "width": 161.9567161799999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the Eufaula NWR. Information on how to",
+      "x": 378,
+      "y": 610.6,
+      "width": 161.99803200000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "purchase a permit (in person or by mail only):",
+      "x": 378,
+      "y": 601.1,
+      "width": 162.01759999999976,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.sam.usace.army.mil",
+      "x": 378,
+      "y": 591.604,
+      "width": 101.38799999999992,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or 229-768-2516.",
+      "x": 481.31199999999995,
+      "y": 591.604,
+      "width": 55.158400000000036,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "LAKE BLACKSHEAR, LAKE",
+      "x": 378,
+      "y": 572.6,
+      "width": 105.28289999999994,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "OCONEE, LAKE SEMINOLE, LAKE",
+      "x": 378,
+      "y": 563.096,
+      "width": 131.59350000000006,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SINCLAIR & LAKE OLIVER (SOUTH",
+      "x": 378,
+      "y": 553.592,
+      "width": 137.07900000000015,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "OF STANDING BOY CREEK):", "x": 378, "y": 544.088, "width": 111.3795, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "No hunting allowed within 300 feet of a dock,",
+      "x": 378,
+      "y": 534.6,
+      "width": 162.0144,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "house, structure, bridge, road, boat ramp,",
+      "x": 378,
+      "y": 525.1,
+      "width": 161.9751839999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "marina or open recreation area.",
+      "x": 378,
+      "y": 515.6,
+      "width": 113.0936,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "S", "x": 207.27, "y": 196.9444, "width": 8.22375, "height": 10.2125, "font": "g_d0_f45" },
+    {
+      "str": "DNR FIREARMS RANGES",
+      "x": 217.09550000000002,
+      "y": 196.9444,
+      "width": 114.03922500000013,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "LOCATION", "x": 252.8255, "y": 181.8575, "width": 37.64335500000006, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "RANGE HOURS",
+      "x": 410.88980000000004,
+      "y": 181.8575,
+      "width": 53.50333499999998,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Cedar Creek WMA",
+      "x": 211.37,
+      "y": 161.442,
+      "width": 57.939975000000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Thursday–Sunday:",
+      "x": 339.1205,
+      "y": 169.44075,
+      "width": 62.17829999999999,
+      "height": 6.75,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "10:00 a.m. - 6:00 p.m.",
+      "x": 403.18475,
+      "y": 169.44075,
+      "width": 66.68865000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "CLOSED:", "x": 339.12725, "y": 161.442, "width": 30.84412500000007, "height": 6.75, "font": "g_d0_f44" },
+    {
+      "str": "Mondays–Wednesdays, Easter, Thanksgiving Day,",
+      "x": 371.84450000000004,
+      "y": 161.442,
+      "width": 155.94120000000015,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "& Christmas",
+      "x": 339.12725,
+      "y": 153.44325,
+      "width": 37.82092499999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Beaverdam, Mike Commander",
+      "x": 211.37675000000002,
+      "y": 141.5295,
+      "width": 93.62249999999992,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(Chickasawhatchee), Clybel, Richmond",
+      "x": 211.37675000000002,
+      "y": 133.53075,
+      "width": 120.13785000000016,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hill, and Wilson Shoals WMAs",
+      "x": 211.37675000000002,
+      "y": 125.53200000000001,
+      "width": 92.19150000000008,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Tues.–Sat.",
+      "x": 339.12725,
+      "y": 142.43400000000003,
+      "width": 34.960274999999996,
+      "height": 6.75,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "9:00 a.m. - 6:00 p.m.",
+      "x": 375.96875,
+      "y": 142.43400000000003,
+      "width": 64.12095000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sunday",
+      "x": 339.12725,
+      "y": 134.43525000000002,
+      "width": 24.871049999999997,
+      "height": 6.75,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "1:00 p.m. - 6:00 p.m.",
+      "x": 365.8748,
+      "y": 134.43525000000002,
+      "width": 63.960299999999975,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "CLOSED:",
+      "x": 339.12725,
+      "y": 124.63425000000002,
+      "width": 30.84412500000007,
+      "height": 6.75,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "Mondays, Easter, Thanksgiving Day, & Christmas",
+      "x": 371.84450000000004,
+      "y": 124.63425000000002,
+      "width": 151.81020000000024,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Cohutta WMA (USFS - Sumac Creek",
+      "x": 211.37675000000002,
+      "y": 113.62500000000003,
+      "width": 113.5977750000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Shooting Range)",
+      "x": 211.37675000000002,
+      "y": 105.62625000000003,
+      "width": 51.61927499999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "https://www.fs.usda.gov/recarea/conf/recreation/",
+      "x": 339.12725,
+      "y": 113.62500000000003,
+      "width": 153.87165000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "otheractivities/recarea/?recid=10483&actid=106",
+      "x": 339.12725,
+      "y": 105.62625000000003,
+      "width": 149.52195,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Big Lazer Creek, Bullard Creek,",
+      "x": 211.37675000000002,
+      "y": 94.61700000000003,
+      "width": 97.84800000000007,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dixon Memorial, Hannahatchee,",
+      "x": 211.37675000000002,
+      "y": 86.61825000000003,
+      "width": 99.54562500000026,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Mayhaw, Ocmulgee, West Point, and",
+      "x": 211.37675000000002,
+      "y": 78.61950000000003,
+      "width": 114.06487500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Yuchi WMAs",
+      "x": 211.37675000000002,
+      "y": 70.62075000000003,
+      "width": 39.37342499999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Tuesday–Sunday:",
+      "x": 339.12725,
+      "y": 86.61825000000003,
+      "width": 58.671674999999965,
+      "height": 6.75,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "sunrise to sunset",
+      "x": 399.6815,
+      "y": 86.61825000000003,
+      "width": 52.86667499999988,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "CLOSED:",
+      "x": 339.12725,
+      "y": 78.61950000000003,
+      "width": 30.84412500000007,
+      "height": 6.75,
+      "font": "g_d0_f44"
+    },
+    {
+      "str": "Mondays",
+      "x": 371.84450000000004,
+      "y": 78.61950000000003,
+      "width": 28.549124999999993,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "John’s Mountain WMA (USFS -",
+      "x": 211.37675000000002,
+      "y": 59.60475000000003,
+      "width": 95.97892500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Chestnut Mountain Shooting Range)",
+      "x": 211.37675000000002,
+      "y": 51.60600000000003,
+      "width": 112.7958750000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "https://www.fs.usda.gov/recarea/conf/recreation/",
+      "x": 339.12725,
+      "y": 59.60475000000003,
+      "width": 153.87165000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "otheractivities/recarea/?recid=10474&actid=106",
+      "x": 339.12725,
+      "y": 51.60600000000003,
+      "width": 148.5823500000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "ARCHERY AND", "x": 36.27, "y": 311.35, "width": 72.31955, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "FIREARMS RANGES",
+      "x": 36.27,
+      "y": 301.852375,
+      "width": 94.06035000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "DNR provides recreational archery and target",
+      "x": 36.27,
+      "y": 287.6,
+      "width": 162.01551644000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "firearms shooting ranges around the state.",
+      "x": 36.27,
+      "y": 278.1,
+      "width": 162.01027199999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "For the convenience of range visitors, rules",
+      "x": 36.27,
+      "y": 268.6,
+      "width": 161.97096762000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are posted at all ranges. Hearing and eye",
+      "x": 36.27,
+      "y": 259.1,
+      "width": 161.97681599999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "protection are required at all firearms ranges.",
+      "x": 36.27,
+      "y": 249.6,
+      "width": 161.99599999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Please visit", "x": 36.27, "y": 240.1, "width": 40.738146480000005, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 79.67501028000002,
+      "y": 240.1,
+      "width": 83.81560501999991,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or call at",
+      "x": 166.16148339999998,
+      "y": 240.1,
+      "width": 32.10327395999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "706-557-3355 for hours, complete rules, and",
+      "x": 36.27,
+      "y": 230.6,
+      "width": 161.99012231,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "specific range information. We hope you will",
+      "x": 36.27,
+      "y": 221.1,
+      "width": 161.9856000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "enjoy visiting one of our ranges soon.",
+      "x": 36.27,
+      "y": 211.60399999999998,
+      "width": 134.22319999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Land Access:", "x": 36.27, "y": 197.356, "width": 50.836800000000004, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Any person, ages 16 and older,",
+      "x": 89.33080000000001,
+      "y": 197.356,
+      "width": 108.9328,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "entering a WMA or PFA must possess a valid",
+      "x": 36.27,
+      "y": 187.85999999999999,
+      "width": 162.0152,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "license for hunting or fishing or a Lands Pass",
+      "x": 36.27,
+      "y": 178.36399999999998,
+      "width": 162.02159999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(exclusions apply). Visit",
+      "x": 36.27,
+      "y": 168.85,
+      "width": 78.32787200000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.georgiawildlife.",
+      "x": 115.85227200000006,
+      "y": 168.85,
+      "width": 82.41799999999995,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "com/LandAccess", "x": 36.27, "y": 159.35, "width": 69.49382399999999, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "for a list of all public",
+      "x": 110.15064000000001,
+      "y": 159.35,
+      "width": 88.11576,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "properties and access requirements.",
+      "x": 36.27,
+      "y": 149.85,
+      "width": 126.41999999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Amicalola Falls State Park",
+      "x": 211.99,
+      "y": 286.5833,
+      "width": 80.71515000000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bullard Creek WMA",
+      "x": 211.99,
+      "y": 276.72155,
+      "width": 60.93495000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Carters Lake WMA",
+      "x": 211.99,
+      "y": 266.85979999999995,
+      "width": 58.498874999999984,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Chickasawhatchee WMA",
+      "x": 211.99,
+      "y": 256.9980499999999,
+      "width": 77.56695000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Clarks Hill WMA",
+      "x": 211.99,
+      "y": 247.13629999999992,
+      "width": 49.93042499999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Clybel WMA",
+      "x": 211.99,
+      "y": 237.27454999999992,
+      "width": 38.18542500000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dodge County PFA",
+      "x": 211.99,
+      "y": 227.41279999999992,
+      "width": 59.393250000000066,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Evans County PFA",
+      "x": 211.99,
+      "y": 217.55104999999992,
+      "width": 57.274424999999944,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Flat Creek PFA",
+      "x": 324.67,
+      "y": 286.5833,
+      "width": 46.07347500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "General Coffee State Park",
+      "x": 324.67,
+      "y": 276.72155,
+      "width": 81.20587500000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Georgia Veterans State Park",
+      "x": 324.67,
+      "y": 266.85979999999995,
+      "width": 87.8553000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "J. L. Lester WMA",
+      "x": 324.67,
+      "y": 256.9980499999999,
+      "width": 53.079300000000046,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "McDuffie PFA",
+      "x": 324.67,
+      "y": 247.13629999999992,
+      "width": 42.44737500000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Ocmulgee WMA",
+      "x": 324.67,
+      "y": 237.27454999999992,
+      "width": 50.4846,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oconee WMA",
+      "x": 324.67,
+      "y": 227.41279999999992,
+      "width": 43.02855000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Panola Mountain State Park",
+      "x": 324.67,
+      "y": 217.55104999999992,
+      "width": 86.46547500000023,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Richmond Hill WMA",
+      "x": 437.35,
+      "y": 286.5833,
+      "width": 61.99199999999993,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Rich Mountain WMA -",
+      "x": 437.35,
+      "y": 276.72155,
+      "width": 68.07577500000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Cartecay Tract",
+      "x": 437.35,
+      "y": 268.7228,
+      "width": 45.580050000000064,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "River Bend WMA", "x": 437.35, "y": 258.86105, "width": 52.76475, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Rocky Mountain PFA",
+      "x": 437.35,
+      "y": 248.99929999999998,
+      "width": 65.02882500000015,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Unicoi State Park",
+      "x": 437.35,
+      "y": 239.13754999999998,
+      "width": 53.90212500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Victoria Bryant State Park",
+      "x": 437.35,
+      "y": 229.27579999999998,
+      "width": 80.09212500000008,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Walton WMA",
+      "x": 437.35,
+      "y": 219.41404999999997,
+      "width": 40.14764999999991,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "A", "x": 207.81, "y": 314.4005, "width": 8.22375, "height": 10.2125, "font": "g_d0_f45" },
+    {
+      "str": "DNR ARCHERY RANGES",
+      "x": 218.06550000000001,
+      "y": 314.4005,
+      "width": 114.5294250000001,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "LOCATION", "x": 355.4894, "y": 299.1229, "width": 37.64335500000006, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "Shooting Range Opportunities",
+      "x": 36.27,
+      "y": 343.1603,
+      "width": 367.137,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

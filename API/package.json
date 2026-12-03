@@ -1,0 +1,89 @@
+{
+  "name": "@ga-hunts/api",
+  "version": "1.0.0",
+  "description": "Extract hunting seasons from state regulation PDFs, store them in SQLite and serve search APIs",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "plan": "tsx src/cli/plan.ts",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "test": "node scripts/vitest.mjs run",
+    "test:watch": "node scripts/vitest.mjs",
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "extract": "tsx src/cli/extract.ts",
+    "dump-text": "tsx src/cli/dump-text.ts",
+    "verify-booklets": "tsx src/cli/verify-booklets.ts",
+    "import-locations": "tsx src/cli/import-locations.ts",
+    "import-geometries": "tsx src/cli/import-geometries.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/cli/migrate.ts",
+    "db:seed": "tsx src/cli/seed.ts",
+    "db:backup": "tsx src/cli/backup.ts",
+    "user:invite": "tsx src/cli/invite.ts",
+    "import-harvest": "tsx src/cli/import-harvest.ts",
+    "extract-zones": "tsx src/cli/extract-zones.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule.git"
+  },
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/issues"
+  },
+  "homepage": "https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule#readme",
+  "dependencies": {
+    "@better-auth/passkey": "^1.7.29",
+    "@fast-csv/format": "^5.0.8",
+    "@google/genai": "^3.6.1",
+    "@hono/node-server": "^2.1.11",
+    "@hono/zod-validator": "^0.9.1",
+    "@turf/bbox": "^7.4.0",
+    "@turf/boolean-point-in-polygon": "^7.4.0",
+    "@turf/distance": "^7.4.0",
+    "@turf/helpers": "^7.4.0",
+    "@turf/point-to-polygon-distance": "^7.4.0",
+    "better-auth": "^1.7.29",
+    "better-sqlite3": "^13.2.0",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^0.45.4",
+    "exceljs": "^4.4.0",
+    "hono": "^4.13.23",
+    "nodemailer": "^10.6.2",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/geojson": "^7946.0.16",
+    "@types/node": "^26.6.11",
+    "@types/nodemailer": "^8.0.2",
+    "drizzle-kit": "^0.31.11",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "private": true,
+  "exports": {
+    "./rpc": {
+      "types": "./src/http/rpc.ts"
+    },
+    "./permissions": "./src/domain/permissions.ts",
+    "./vocabulary": "./src/domain/vocabulary.ts"
+  }
+}

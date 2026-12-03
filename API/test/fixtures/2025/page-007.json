@@ -1,0 +1,738 @@
+{
+  "page": 7,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "5", "x": 555.48, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "LICENSE", "x": 126.1777, "y": 636.3955, "width": 29.826585000000033, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "TERM", "x": 284.58625, "y": 636.3955, "width": 21.021434999999997, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "RESIDENT", "x": 376.06495, "y": 636.3955, "width": 36.62819999999998, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "NON-RESIDENT",
+      "x": 464.03995000000003,
+      "y": 636.3955,
+      "width": 56.52508499999996,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "SPORTSMAN’S LICENSES",
+      "x": 243.51340000000002,
+      "y": 621.4694999999999,
+      "width": 89.84159999999993,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Sportsman’s License (Residents 16-64; All non-residents)",
+      "x": 40.5,
+      "y": 593.292,
+      "width": 178.53750000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Annual",
+      "x": 284.37075,
+      "y": 607.47375,
+      "width": 21.462300000000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$65.00",
+      "x": 383.71725,
+      "y": 607.47375,
+      "width": 21.333374999999982,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$400.00",
+      "x": 479.66175,
+      "y": 607.47375,
+      "width": 25.307774999999946,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "One-Day", "x": 281.21175, "y": 593.292, "width": 27.78367500000003, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "$25.00", "x": 383.832, "y": 593.292, "width": 21.10184999999995, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "$170.00", "x": 480.17475, "y": 593.292, "width": 24.268274999999967, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "+ Additional Day",
+      "x": 269.57475,
+      "y": 579.1102500000001,
+      "width": 51.046200000000056,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$3.00",
+      "x": 385.64775,
+      "y": 579.1102500000001,
+      "width": 17.462249999999962,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$20.00",
+      "x": 481.734,
+      "y": 579.1102500000001,
+      "width": 21.157874999999983,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Optional Youth Sportsman’s License (Residents 15 and under)",
+      "x": 40.5,
+      "y": 564.9285000000001,
+      "width": 192.62339999999992,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Multi-Year",
+      "x": 278.38349999999997,
+      "y": 564.9285000000001,
+      "width": 31.248400000000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "4", "x": 309.6319, "y": 567.1807, "width": 2.1880268000000003, "height": 3.9353, "font": "g_d0_f14" },
+    { "str": "$15.00", "x": 384.0258, "y": 564.933, "width": 20.708999999999996, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "Not Offered", "x": 473.99655, "y": 564.933, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Non-resident Youth Sportsman’s License",
+      "x": 40.50479999999999,
+      "y": 550.75125,
+      "width": 127.95367499999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(Nonresidents 15 and under)",
+      "x": 40.50479999999999,
+      "y": 542.7525,
+      "width": 87.83032500000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "Annual", "x": 284.37555, "y": 546.75525, "width": 21.461625, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "–", "x": 392.69954999999993, "y": 546.75525, "width": 3.375, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "$50.00",
+      "x": 481.6780499999999,
+      "y": 546.75525,
+      "width": 21.275999999999947,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Senior Sportsman’s License (Residents 65+); also see",
+      "x": 40.50479999999999,
+      "y": 528.5775000000001,
+      "width": 166.79655000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "lifetime licenses",
+      "x": 40.50479999999999,
+      "y": 520.5787500000001,
+      "width": 49.579424999999986,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Annual",
+      "x": 284.37555,
+      "y": 524.5815000000001,
+      "width": 21.462300000000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$7.00",
+      "x": 386.10479999999995,
+      "y": 524.5815000000001,
+      "width": 16.563824999999987,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Not Offered",
+      "x": 474.00329999999997,
+      "y": 524.5815000000001,
+      "width": 36.631575,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "One-Time Honorary Veteran’s License",
+      "x": 40.51154999999994,
+      "y": 506.4037500000001,
+      "width": 117.87660000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "One-Year",
+      "x": 280.5752999999999,
+      "y": 506.4037500000001,
+      "width": 29.072249999999944,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "FREE",
+      "x": 385.88204999999994,
+      "y": 506.4037500000001,
+      "width": 17.024174999999993,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Not Offered",
+      "x": 474.0100499999999,
+      "y": 506.4037500000001,
+      "width": 36.631575,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Disability Sportsman’s License",
+      "x": 40.5182999999999,
+      "y": 485.1345000000001,
+      "width": 95.87227499999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Annual",
+      "x": 284.3890499999999,
+      "y": 492.2220000000001,
+      "width": 21.462300000000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$5.00",
+      "x": 385.69304999999986,
+      "y": 492.2220000000001,
+      "width": 17.41904999999995,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Not Offered",
+      "x": 474.0167999999999,
+      "y": 492.2220000000001,
+      "width": 36.631575,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Three-Year",
+      "x": 278.1317999999999,
+      "y": 478.04025000000007,
+      "width": 33.98962499999991,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$15.00",
+      "x": 384.0527999999999,
+      "y": 478.04025000000007,
+      "width": 20.708999999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Not Offered",
+      "x": 474.0235499999999,
+      "y": 478.04025000000007,
+      "width": 36.631575,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "LICENSE", "x": 126.1777, "y": 444.0155, "width": 29.826585000000033, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "AGE",
+      "x": 254.78185000000002,
+      "y": 444.0155,
+      "width": 14.910614999999984,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "TERM", "x": 301.04905, "y": 444.0155, "width": 21.021434999999997, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "RESIDENT",
+      "x": 376.40920000000006,
+      "y": 444.0155,
+      "width": 36.62819999999998,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "NON-RESIDENT",
+      "x": 464.12410000000006,
+      "y": 444.0155,
+      "width": 56.52508499999996,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "LIFETIME LICENSES",
+      "x": 253.42015000000006,
+      "y": 429.0895,
+      "width": 69.31588499999998,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Infant Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 414.913,
+      "width": 114.14480000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Under 2",
+      "x": 249.68099999999998,
+      "y": 414.913,
+      "width": 25.12090000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Lifetime",
+      "x": 299.05199999999996,
+      "y": 414.913,
+      "width": 25.02219999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$500.00",
+      "x": 381.85499999999996,
+      "y": 414.913,
+      "width": 25.741800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$500.00",
+      "x": 479.52599999999995,
+      "y": 414.913,
+      "width": 25.741800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Youth Lifetime Sportsman’s License",
+      "x": 40.50699999999995,
+      "y": 400.556,
+      "width": 114.46890000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2-15",
+      "x": 255.51899999999995,
+      "y": 400.556,
+      "width": 13.449099999999987,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Lifetime",
+      "x": 299.05199999999996,
+      "y": 400.556,
+      "width": 25.02219999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "$600.00", "x": 381.799, "y": 400.556, "width": 25.845399999999984, "height": 7, "font": "g_d0_f14" },
+    { "str": "Not Offered", "x": 474.0743, "y": 400.6443, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Adult Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 386.197,
+      "width": 112.76860000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "16-49", "x": 253.034, "y": 386.197, "width": 18.40999999999997, "height": 7, "font": "g_d0_f14" },
+    { "str": "Lifetime", "x": 299.052, "y": 386.197, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    { "str": "$750.00", "x": 382.12100000000004, "y": 386.197, "width": 25.1986, "height": 7, "font": "g_d0_f14" },
+    { "str": "Not Offered", "x": 474.0743, "y": 386.2863, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Older Adult Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 371.839,
+      "width": 132.1964000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "50-59", "x": 252.901, "y": 371.839, "width": 18.680900000000015, "height": 7, "font": "g_d0_f14" },
+    { "str": "Lifetime", "x": 299.052, "y": 371.839, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    { "str": "$375.00", "x": 382.107, "y": 371.839, "width": 25.238499999999984, "height": 7, "font": "g_d0_f14" },
+    { "str": "Not Offered", "x": 474.0743, "y": 371.9283, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Senior Discount Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 357.481,
+      "width": 147.0140000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "60-64", "x": 252.754, "y": 357.481, "width": 18.974899999999998, "height": 7, "font": "g_d0_f14" },
+    { "str": "Lifetime", "x": 299.052, "y": 357.481, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "$315.00",
+      "x": 382.21200000000005,
+      "y": 357.481,
+      "width": 25.017300000000034,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Not Offered", "x": 474.0743, "y": 357.5703, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Senior Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 343.123,
+      "width": 116.70750000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "65+",
+      "x": 256.20500000000004,
+      "y": 343.123,
+      "width": 12.072900000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Lifetime", "x": 299.052, "y": 343.123, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    { "str": "$70.00", "x": 384.053, "y": 343.123, "width": 21.335299999999954, "height": 7, "font": "g_d0_f14" },
+    { "str": "Not Offered", "x": 474.0743, "y": 343.2122, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Senior Lifetime Hunting License",
+      "x": 40.5,
+      "y": 328.765,
+      "width": 101.15420000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "65+",
+      "x": 256.20500000000004,
+      "y": 328.765,
+      "width": 12.072900000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Lifetime", "x": 299.052, "y": 328.765, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "$35.00",
+      "x": 383.86400000000003,
+      "y": 328.765,
+      "width": 21.714699999999986,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Not Offered", "x": 474.0743, "y": 328.8542, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Senior Lifetime Fishing License",
+      "x": 40.5,
+      "y": 314.407,
+      "width": 99.07800000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "65+",
+      "x": 256.20500000000004,
+      "y": 314.407,
+      "width": 12.072900000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Lifetime", "x": 299.052, "y": 314.407, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "$35.00",
+      "x": 383.86400000000003,
+      "y": 314.407,
+      "width": 21.714699999999986,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Not Offered", "x": 474.0743, "y": 314.4962, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Free Senior Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 300.049,
+      "width": 132.57860000000008,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(born on or before June 30, 1952)",
+      "x": 40.5,
+      "y": 291.551,
+      "width": 105.27160000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "See", "x": 256.121, "y": 300.049, "width": 12.23949999999999, "height": 7, "font": "g_d0_f14" },
+    { "str": "Page 10", "x": 249.527, "y": 291.551, "width": 25.43380000000003, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Lifetime",
+      "x": 299.05199999999996,
+      "y": 295.8,
+      "width": 25.02219999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "FREE", "x": 386.013, "y": 295.8, "width": 17.421599999999994, "height": 7, "font": "g_d0_f14" },
+    { "str": "Not Offered", "x": 474.0743, "y": 295.8882, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Military and Veterans Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 277.191,
+      "width": 163.0713000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "–", "x": 260.5525, "y": 277.2802, "width": 3.375, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "Lifetime", "x": 299.0502, "y": 277.191, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "$600.00",
+      "x": 381.79720000000003,
+      "y": 277.191,
+      "width": 25.845399999999984,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Not Offered", "x": 474.0743, "y": 277.2802, "width": 36.631575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Non-resident Grandchild Lifetime Sportsman’s License",
+      "x": 40.5,
+      "y": 262.833,
+      "width": 175.15470000000008,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "2-15", "x": 255.512, "y": 262.833, "width": 13.449099999999987, "height": 7, "font": "g_d0_f14" },
+    { "str": "Lifetime", "x": 299.045, "y": 262.833, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "$1,500.00",
+      "x": 476.87300000000005,
+      "y": 262.833,
+      "width": 31.020500000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Shooting Preserve Lifetime License",
+      "x": 40.49300000000005,
+      "y": 248.47600000000003,
+      "width": 112.53200000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "–", "x": 260.5525, "y": 248.5642, "width": 3.375, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "Lifetime", "x": 299.0502, "y": 248.475, "width": 25.02219999999998, "height": 7, "font": "g_d0_f14" },
+    { "str": "$75.00", "x": 384.0862, "y": 248.475, "width": 21.277199999999986, "height": 7, "font": "g_d0_f14" },
+    { "str": "$75.00", "x": 481.7572, "y": 248.475, "width": 21.277199999999986, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "4 - Privileges for the multi-year resident Youth License are valid until the person’s 17th birthday.",
+      "x": 40.5,
+      "y": 235.7356,
+      "width": 291.45892499999997,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "+ - Additional Day – days can be added for up to 11 consecutive days",
+      "x": 40.5,
+      "y": 227.73685,
+      "width": 212.2065000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Transaction fees apply: $3 online and at retail outlets; and $5 by telephone",
+      "x": 36,
+      "y": 653.35,
+      "width": 298.12479999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "LICENSES, PERMITS, AND PASSES",
+      "x": 323.5485,
+      "y": 709.242,
+      "width": 216.45820000000003,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "GENERAL REGULATIONS",
+      "x": 406.07919999999996,
+      "y": 724.136,
+      "width": 133.92119999999994,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "The Wildlife and Sport Fish",
+      "x": 53.8785,
+      "y": 138.6698,
+      "width": 144.04800000000006,
+      "height": 12,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "Restoration Program creates a direct",
+      "x": 53.8785,
+      "y": 122.16980000000001,
+      "width": 196.06799999999998,
+      "height": 12,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "link among sportsmen and women and",
+      "x": 53.8785,
+      "y": 105.66980000000001,
+      "width": 206.08800000000008,
+      "height": 12,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "industries needed to expand and",
+      "x": 53.8785,
+      "y": 89.16980000000001,
+      "width": 174.1080000000001,
+      "height": 12,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "enhance recreational opportunities.",
+      "x": 53.8785,
+      "y": 72.66980000000001,
+      "width": 187.4280000000001,
+      "height": 12,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "MAKE A DIFFERENCE",
+      "x": 52.2352,
+      "y": 157.019,
+      "width": 191.052225,
+      "height": 19.995,
+      "font": "g_d0_f23"
+    },
+    { "str": "YOUR DOLLARS", "x": 52.2, "y": 176.73, "width": 131.094, "height": 18, "font": "g_d0_f23" },
+    {
+      "str": "1.Anglers, hunters, boaters purchase",
+      "x": 393.899,
+      "y": 168.335,
+      "width": 115.48600000000013,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "fishing/hunting equipment & boat motor",
+      "x": 400.444,
+      "y": 159.00400000000002,
+      "width": 121.78600000000012,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    { "str": "fuels.", "x": 400.444, "y": 149.67300000000003, "width": 16.73, "height": 7, "font": "g_d0_f22" },
+    {
+      "str": "2.Manufacturers pay excise tax on that",
+      "x": 393.899,
+      "y": 140.34200000000004,
+      "width": 120.93200000000014,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "equipment and boaters pay fuel taxes.",
+      "x": 400.444,
+      "y": 131.01100000000005,
+      "width": 118.67800000000018,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "3.US Fish & Wildlife Service allocates",
+      "x": 393.899,
+      "y": 121.68000000000005,
+      "width": 117.40400000000017,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "funds to state fish & wildlife agencies.",
+      "x": 400.444,
+      "y": 112.34900000000005,
+      "width": 116.33300000000014,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "4.States receive grants.",
+      "x": 393.899,
+      "y": 103.01800000000004,
+      "width": 74.24200000000006,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "5.State agencies implement programs &",
+      "x": 393.899,
+      "y": 93.68700000000004,
+      "width": 125.2020000000001,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    { "str": "projects.", "x": 400.444, "y": 84.35600000000004, "width": 26.453, "height": 7, "font": "g_d0_f22" },
+    {
+      "str": "6.Better fishing, boating, hunting and",
+      "x": 393.899,
+      "y": 75.02500000000003,
+      "width": 114.72300000000017,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "wildlife-associated recreation.",
+      "x": 400.444,
+      "y": 65.69400000000003,
+      "width": 91.80500000000005,
+      "height": 7,
+      "font": "g_d0_f22"
+    },
+    { "str": "HOW IT WORKS", "x": 393.623, "y": 179.357, "width": 88.05599999999995, "height": 12, "font": "g_d0_f23" }
+  ]
+}

@@ -1,0 +1,534 @@
+/**
+ * Hunt search over the SQLite schema. Only the Drizzle query builder and plain SQL
+ * fragments are used (lower(), CASE, IN, GROUP BY … HAVING, correlated subquery), so
+ * the same logic ports to Postgres; the one dialect-specific function is `group_concat`
+ * (Postgres: `string_agg`) in the counties sort key.
+ */
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  max,
+  min,
+  notInArray,
+  or,
+  sql,
+  type AnyColumn,
+  type SQL,
+} from 'drizzle-orm';
+import { LocationTypeSchema } from '../../../domain/hunt.js';
+import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
+import type {
+  CountyList,
+  FilterOptions,
+  HuntFilter,
+  HuntPage,
+  HuntSearchResult,
+  HuntSort,
+  HuntSortKey,
+  LandHuntSummary,
+  LocationNameCount,
+  LocationSummary,
+  SeasonStats,
+  StoredHunt,
+} from '../../../domain/stores.js';
+import { ValidationError } from '../../../domain/errors.js';
+import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
+import type { SqliteDb } from './client.js';
+import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
+import {
+  animals,
+  counties,
+  huntCounties,
+  hunts,
+  huntSpecifications,
+  publicLands,
+  specifications,
+  weaponTypes,
+} from './schema.js';
+
+const SPEC_SEPARATOR = '; ';
+
+/** The database or a transaction on it. */
+type Queryable = SqliteDb | SqliteTx;
+
+/** A radius search that found no lands matches nothing. */
+const noLandsInRadius = (filter: HuntFilter): boolean =>
+  filter.restrictToLands === true && filter.landDistances?.size === 0;
+
+/** Default order: by distance when searching near a point, then date and names. */
+export function defaultSort(hasDistance: boolean): HuntSort[] {
+  const keys: HuntSortKey[] = hasDistance
+    ? ['distance', 'start_date', 'location_name', 'animal', 'weapon']
+    : ['start_date', 'location_name', 'animal', 'weapon'];
+  return keys.map((key) => ({ key, descending: false }));
+}
+
+export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntSearchResult {
+  if (noLandsInRadius(filter)) return { total: 0, hunts: [] };
+  const where = and(...conditions(db, filter));
+  const distance = filter.landDistances ? distanceExpression(filter.landDistances) : null;
+
+  const total =
+    db
+      .select({ n: count() })
+      .from(hunts)
+      .innerJoin(animals, eq(animals.id, hunts.animalId))
+      .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+      .where(where)
+      .get()?.n ?? 0;
+
+  const sort = page.sort && page.sort.length > 0 ? page.sort : defaultSort(distance !== null);
+  const rows = db
+    .select({
+      id: hunts.id,
+      importId: hunts.importId,
+      seasonStartYear: hunts.seasonStartYear,
+      publicLandId: hunts.publicLandId,
+      locationType: hunts.locationType,
+      locationName: hunts.locationName,
+      animal: animals.name,
+      weaponType: weaponTypes.name,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
+      specificationsText: hunts.specificationsText,
+      bagLimitNotes: hunts.bagLimitNotes,
+      sourcePage: hunts.sourcePage,
+      sourceText: hunts.sourceText,
+      origin: hunts.origin,
+      version: hunts.version,
+      editedAt: hunts.editedAt,
+      editedBy: hunts.editedBy,
+      revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
+      distance: distance ?? sql<number | null>`NULL`,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(where)
+    .orderBy(...orderBy(sort, distance))
+    .limit(page.limit ?? DEFAULT_PAGE_SIZE)
+    .offset(page.offset ?? 0)
+    .all();
+
+  return { total, hunts: toStoredHunts(db, rows) };
+}
+
+/** One hunt by id (no distance), or null. */
+export function getHunt(db: Queryable, id: number): StoredHunt | null {
+  const row = db
+    .select({
+      id: hunts.id,
+      importId: hunts.importId,
+      seasonStartYear: hunts.seasonStartYear,
+      publicLandId: hunts.publicLandId,
+      locationType: hunts.locationType,
+      locationName: hunts.locationName,
+      animal: animals.name,
+      weaponType: weaponTypes.name,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
+      specificationsText: hunts.specificationsText,
+      bagLimitNotes: hunts.bagLimitNotes,
+      sourcePage: hunts.sourcePage,
+      sourceText: hunts.sourceText,
+      origin: hunts.origin,
+      version: hunts.version,
+      editedAt: hunts.editedAt,
+      editedBy: hunts.editedBy,
+      revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
+      distance: sql<number | null>`NULL`,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(eq(hunts.id, id))
+    .get();
+  return row ? (toStoredHunts(db, [row])[0] ?? null) : null;
+}
+
+interface HuntRow {
+  id: number;
+  importId: number;
+  seasonStartYear: number;
+  publicLandId: number | null;
+  locationType: string;
+  locationName: string;
+  animal: string;
+  weaponType: string;
+  startDate: string | null;
+  endDate: string | null;
+  specificationsText: string;
+  bagLimitNotes: string;
+  sourcePage: number;
+  sourceText: string;
+  origin: string;
+  version: number;
+  editedAt: string | null;
+  editedBy: string | null;
+  revertible: number;
+  distance: number | null;
+}
+
+/** Rows plus their counties and canonical tags (two queries per page). */
+function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
+  const ids = rows.map((r) => r.id);
+  const countiesByHunt = namesByHunt(db, ids, 'counties');
+  const tagsByHunt = namesByHunt(db, ids, 'specifications');
+  return rows.map((r) => ({
+    id: r.id,
+    importId: r.importId,
+    seasonStartYear: r.seasonStartYear,
+    publicLandId: r.publicLandId,
+    location_type: LocationTypeSchema.parse(r.locationType),
+    location_name: r.locationName,
+    counties: countiesByHunt.get(r.id) ?? [],
+    animal: r.animal,
+    weapon_type: r.weaponType,
+    start_date: r.startDate,
+    end_date: r.endDate,
+    specifications: r.specificationsText === '' ? [] : r.specificationsText.split(SPEC_SEPARATOR),
+    specificationTags: tagsByHunt.get(r.id) ?? [],
+    bag_limit_notes: r.bagLimitNotes,
+    source_page: r.sourcePage,
+    source_text: r.sourceText,
+    distanceMiles: r.distance,
+    origin: r.origin === 'manual' ? 'manual' : 'import',
+    version: r.version,
+    editedAt: r.editedAt,
+    editedBy: r.editedBy,
+    revertible: Boolean(r.revertible),
+  }));
+}
+
+/** Hunt counts per year and how many of them staff added or edited. */
+export function seasonStats(db: SqliteDb): SeasonStats[] {
+  return db
+    .select({
+      seasonStartYear: hunts.seasonStartYear,
+      hunts: count(),
+      manual: sql<number>`sum(CASE WHEN ${hunts.origin} = 'manual' THEN 1 ELSE 0 END)`,
+    })
+    .from(hunts)
+    .groupBy(hunts.seasonStartYear)
+    .orderBy(desc(hunts.seasonStartYear))
+    .all()
+    .map((r) => ({ seasonStartYear: r.seasonStartYear, hunts: r.hunts, manual: r.manual }));
+}
+
+/**
+ * Matching hunts per public land (count + distinct animals) and the count of matching
+ * hunts with no public land. Two grouped queries; animals are aggregated in code so the
+ * SQL stays portable (no group_concat).
+ */
+export function locationSummary(db: SqliteDb, filter: HuntFilter): LocationSummary {
+  if (noLandsInRadius(filter)) return { lands: [], unmapped: 0 };
+  const where = and(...conditions(db, filter));
+
+  const counts = db
+    .select({ landId: hunts.publicLandId, n: count() })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(where)
+    .groupBy(hunts.publicLandId)
+    .all();
+  const pairs = db
+    .selectDistinct({ landId: hunts.publicLandId, animal: animals.name })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(where, isNotNull(hunts.publicLandId)))
+    .orderBy(asc(animals.name))
+    .all();
+
+  const animalsByLand = new Map<number, string[]>();
+  for (const { landId, animal } of pairs) {
+    if (landId !== null) animalsByLand.set(landId, [...(animalsByLand.get(landId) ?? []), animal]);
+  }
+  let unmapped = 0;
+  const lands: LandHuntSummary[] = [];
+  for (const { landId, n } of counts) {
+    if (landId === null) unmapped += n;
+    else lands.push({ publicLandId: landId, huntCount: n, animals: animalsByLand.get(landId) ?? [] });
+  }
+  return { lands, unmapped };
+}
+
+/** Matching hunts per location name (as printed in the booklet), most first, then by name. */
+export function countByLocationName(db: SqliteDb, filter: HuntFilter): LocationNameCount[] {
+  if (noLandsInRadius(filter)) return [];
+  const n = count();
+  return db
+    .select({ locationName: hunts.locationName, huntCount: n })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(...conditions(db, filter)))
+    .groupBy(hunts.locationName)
+    .orderBy(desc(n), asc(hunts.locationName))
+    .all();
+}
+
+export function countyLists(db: SqliteDb, seasonStartYear: number): CountyList[] {
+  const rows = db
+    .selectDistinct({ locationName: hunts.locationName, county: counties.name })
+    .from(hunts)
+    .innerJoin(huntCounties, eq(huntCounties.huntId, hunts.id))
+    .innerJoin(counties, eq(counties.id, huntCounties.countyId))
+    .where(and(eq(hunts.seasonStartYear, seasonStartYear), scopeWhere('statewide')))
+    .orderBy(asc(hunts.locationName), asc(counties.name))
+    .all();
+  const lists = new Map<string, string[]>();
+  for (const { locationName, county } of rows) {
+    const list = lists.get(locationName) ?? [];
+    list.push(county);
+    lists.set(locationName, list);
+  }
+  return [...lists].map(([locationName, names]) => ({ locationName, counties: names }));
+}
+
+export function filterOptions(
+  db: SqliteDb,
+  seasonStartYears: readonly number[] = [],
+  searchScope?: SearchScope,
+): FilterOptions {
+  const scope = and(
+    seasonStartYears.length > 0 ? inArray(hunts.seasonStartYear, [...seasonStartYears]) : undefined,
+    scopeWhere(searchScope),
+  );
+  const distinctText = (column: typeof hunts.locationType | typeof hunts.locationName): string[] =>
+    db
+      .selectDistinct({ v: column })
+      .from(hunts)
+      .where(scope)
+      .orderBy(asc(column))
+      .all()
+      .map((r) => r.v);
+  const animalNames = db
+    .selectDistinct({ v: animals.name })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .where(scope)
+    .orderBy(asc(animals.name))
+    .all()
+    .map((r) => r.v);
+  const weaponNames = db
+    .selectDistinct({ v: weaponTypes.name })
+    .from(hunts)
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(scope)
+    .orderBy(asc(weaponTypes.name))
+    .all()
+    .map((r) => r.v);
+  const specNames = db
+    .selectDistinct({ v: specifications.name })
+    .from(huntSpecifications)
+    .innerJoin(specifications, eq(specifications.id, huntSpecifications.specificationId))
+    .innerJoin(hunts, eq(hunts.id, huntSpecifications.huntId))
+    .where(scope)
+    .orderBy(asc(specifications.name))
+    .all()
+    .map((r) => r.v);
+  const range = db
+    .select({ min: min(hunts.startDate), max: max(hunts.endDate) })
+    .from(hunts)
+    .where(scope)
+    .get();
+
+  const groups = new Map<string, string[]>();
+  for (const row of db
+    .selectDistinct({ type: hunts.locationType, name: hunts.locationName })
+    .from(hunts)
+    .where(scope)
+    .orderBy(asc(hunts.locationType), asc(hunts.locationName))
+    .all()) {
+    groups.set(row.type, [...(groups.get(row.type) ?? []), row.name]);
+  }
+
+  const lands = db
+    .selectDistinct({ id: publicLands.id, name: publicLands.name })
+    .from(hunts)
+    .innerJoin(publicLands, eq(publicLands.id, hunts.publicLandId))
+    .where(scope)
+    .orderBy(asc(publicLands.name))
+    .all();
+
+  return {
+    seasons: seasons(db),
+    locationTypes: distinctText(hunts.locationType),
+    locationNames: distinctText(hunts.locationName),
+    locationGroups: [...groups].map(([locationType, names]) => ({ locationType, names })),
+    animals: animalNames,
+    weaponTypes: weaponNames,
+    specifications: specNames,
+    dateRange: { min: range?.min ?? null, max: range?.max ?? null },
+    publicLands: lands,
+  };
+}
+
+export function seasons(db: SqliteDb): number[] {
+  return db
+    .selectDistinct({ v: hunts.seasonStartYear })
+    .from(hunts)
+    .orderBy(asc(hunts.seasonStartYear))
+    .all()
+    .map((r) => r.v);
+}
+
+// ---------------------------------------------------------------------------
+
+/** One side of the public search: statewide location types, or every other type (public land). */
+function scopeWhere(scope: SearchScope | undefined): SQL | undefined {
+  if (scope === undefined) return undefined;
+  const statewide = [...STATEWIDE_LOCATION_TYPES];
+  return scope === 'statewide' ? inArray(hunts.locationType, statewide) : notInArray(hunts.locationType, statewide);
+}
+
+function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
+  const out: (SQL | undefined)[] = [];
+  const lowered = (values: readonly string[]): string[] => [...new Set(values.map((v) => v.trim().toLowerCase()))];
+
+  out.push(scopeWhere(filter.scope));
+  if (filter.seasonStartYears?.length) out.push(inArray(hunts.seasonStartYear, [...filter.seasonStartYears]));
+  if (filter.locationTypes?.length) out.push(inArray(hunts.locationType, [...filter.locationTypes]));
+  if (filter.locationNames?.length) {
+    out.push(inArray(sql`lower(${hunts.locationName})`, lowered(filter.locationNames)));
+  }
+  if (filter.counties?.length) {
+    const listing = db
+      .select({ huntId: huntCounties.huntId })
+      .from(huntCounties)
+      .innerJoin(counties, eq(counties.id, huntCounties.countyId))
+      .where(inArray(sql`lower(${counties.name})`, lowered(filter.counties)));
+    out.push(inArray(hunts.id, listing));
+  }
+  if (filter.publicLandIds?.length) out.push(inArray(hunts.publicLandId, [...filter.publicLandIds]));
+  if (filter.animals?.length) out.push(inArray(sql`lower(${animals.name})`, lowered(filter.animals)));
+  if (filter.weaponTypes?.length) out.push(inArray(sql`lower(${weaponTypes.name})`, lowered(filter.weaponTypes)));
+
+  // ALL listed specifications: the hunt's tags must include every one of them.
+  if (filter.specifications?.length) {
+    const wanted = lowered(filter.specifications);
+    const withAll = db
+      .select({ huntId: huntSpecifications.huntId })
+      .from(huntSpecifications)
+      .innerJoin(specifications, eq(specifications.id, huntSpecifications.specificationId))
+      .where(inArray(sql`lower(${specifications.name})`, wanted))
+      .groupBy(huntSpecifications.huntId)
+      .having(sql`count(distinct ${huntSpecifications.specificationId}) = ${wanted.length}`);
+    out.push(inArray(hunts.id, withAll));
+  }
+
+  // Open during the window (overlap, inclusive); undated rows only when asked for.
+  if (filter.dateFrom !== undefined || filter.dateTo !== undefined) {
+    const dated = and(
+      isNotNull(hunts.startDate),
+      filter.dateFrom === undefined ? undefined : gte(hunts.endDate, filter.dateFrom),
+      filter.dateTo === undefined ? undefined : lte(hunts.startDate, filter.dateTo),
+    );
+    out.push(filter.includeUndated ? or(dated, isNull(hunts.startDate)) : dated);
+  }
+
+  if (filter.origins?.length) out.push(inArray(hunts.origin, [...filter.origins]));
+  const text = filter.text?.trim().toLowerCase();
+  if (text) {
+    // instr() rather than LIKE, so % and _ in the search text need no escaping.
+    const found = (column: AnyColumn): SQL => sql`instr(lower(${column}), ${text}) > 0`;
+    out.push(or(found(hunts.locationName), found(hunts.bagLimitNotes), found(hunts.sourceText)));
+  }
+
+  if (filter.restrictToLands && filter.landDistances) {
+    out.push(inArray(hunts.publicLandId, [...filter.landDistances.keys()]));
+  }
+  return out;
+}
+
+/**
+ * `CASE public_land_id WHEN 12 THEN 3.41 … END`: distance as a column, sortable in SQL.
+ * Hunts at no measured land get NULL.
+ */
+function distanceExpression(distances: ReadonlyMap<number, number>): SQL<number | null> {
+  if (distances.size === 0) return sql<number | null>`NULL`;
+  const branches = [...distances].map(([id, miles]) => sql`WHEN ${id} THEN ${miles}`);
+  return sql<number | null>`(CASE ${hunts.publicLandId} ${sql.join(branches, sql` `)} END)`;
+}
+
+const countiesText = sql`(SELECT group_concat(${counties.name}, ', ') FROM ${huntCounties}
+  INNER JOIN ${counties} ON ${counties.id} = ${huntCounties.countyId}
+  WHERE ${huntCounties.huntId} = ${hunts.id})`;
+
+/** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
+function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; nullsLast?: SQL } {
+  switch (key) {
+    case 'distance':
+      if (!distance) throw new ValidationError('Sorting by distance needs lat and lon');
+      return { value: distance, nullsLast: sql`(${distance} IS NULL)` };
+    case 'start_date':
+      return { value: sql`${hunts.startDate}`, nullsLast: sql`(${hunts.startDate} IS NULL)` };
+    case 'end_date':
+      return { value: sql`${hunts.endDate}`, nullsLast: sql`(${hunts.endDate} IS NULL)` };
+    case 'season':
+      return { value: sql`${hunts.seasonStartYear}` };
+    case 'location_type':
+      return { value: sql`lower(${hunts.locationType})` };
+    case 'location_name':
+      return { value: sql`lower(${hunts.locationName})` };
+    case 'animal':
+      return { value: sql`lower(${animals.name})` };
+    case 'weapon':
+      return { value: sql`lower(${weaponTypes.name})` };
+    case 'specifications':
+      return { value: sql`lower(${hunts.specificationsText})` };
+    case 'counties':
+      return { value: sql`lower(${countiesText})` };
+  }
+}
+
+/** Requested keys in order (undated rows last for date keys), then id for stable paging. */
+function orderBy(sort: readonly HuntSort[], distance: SQL | null): SQL[] {
+  const out: SQL[] = [];
+  for (const { key, descending } of sort) {
+    const { value, nullsLast } = sortExpressions(key, distance);
+    if (nullsLast) out.push(asc(nullsLast));
+    out.push(descending ? desc(value) : asc(value));
+  }
+  out.push(asc(hunts.id));
+  return out;
+}
+
+/** hunt id → county names or canonical specification tags, for one page of hunts. */
+function namesByHunt(
+  db: Queryable,
+  ids: readonly number[],
+  kind: 'counties' | 'specifications',
+): Map<number, string[]> {
+  const out = new Map<number, string[]>();
+  for (const part of chunks(ids, IN_CHUNK)) {
+    const rows =
+      kind === 'counties'
+        ? db
+            .select({ huntId: huntCounties.huntId, name: counties.name })
+            .from(huntCounties)
+            .innerJoin(counties, eq(counties.id, huntCounties.countyId))
+            .where(inArray(huntCounties.huntId, part))
+            .orderBy(asc(counties.name))
+            .all()
+        : db
+            .select({ huntId: huntSpecifications.huntId, name: specifications.name })
+            .from(huntSpecifications)
+            .innerJoin(specifications, eq(specifications.id, huntSpecifications.specificationId))
+            .where(inArray(huntSpecifications.huntId, part))
+            .orderBy(asc(specifications.name))
+            .all();
+    for (const { huntId, name } of rows) out.set(huntId, [...(out.get(huntId) ?? []), name]);
+  }
+  return out;
+}

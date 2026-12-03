@@ -1,0 +1,992 @@
+{
+  "page": 13,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "11", "x": 553.4885, "y": 22.6062, "width": 9.02399999999996, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Deer Hunting Regulations",
+      "x": 36,
+      "y": 682.6003,
+      "width": 313.5269999999998,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Archers may not possess any firearms while",
+      "x": 36,
+      "y": 629.6,
+      "width": 161.9820468499999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunting during archery deer season and",
+      "x": 36,
+      "y": 620.1,
+      "width": 162.02496,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "primitive weapons hunters may not possess",
+      "x": 36,
+      "y": 610.6,
+      "width": 162.00685855999976,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "any centerfire or rimfire firearm while hunting",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.99625761999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "during the primitive weapons season unless the",
+      "x": 36,
+      "y": 591.6,
+      "width": 161.99164799999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "person is a lawful weapons carrier as defined",
+      "x": 36,
+      "y": 582.1,
+      "width": 161.97840000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in O.C.G.A. Section 16-11-125.1, subject to the",
+      "x": 36,
+      "y": 572.6,
+      "width": 161.9900964,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "limitations of O.C.G.A. §§ 16-11-126 and 16-11-",
+      "x": 36,
+      "y": 563.1,
+      "width": 161.97999999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "127, except where prohibited by federal law.",
+      "x": 36,
+      "y": 553.604,
+      "width": 154.40480000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "ARCHERY", "x": 36, "y": 534.6, "width": 40.092299999999994, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 525.1, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "Archery Only Counties:", "x": 43.2, "y": 525.1, "width": 97.7808384, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Clayton, Cobb,",
+      "x": 143.71453439999996,
+      "y": 525.1,
+      "width": 54.28442879999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "DeKalb and Fulton (north of GA Hwy 92)",
+      "x": 43.2,
+      "y": 515.6,
+      "width": 154.78441285999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Counties in accordance with statewide bag",
+      "x": 43.2,
+      "y": 506.1,
+      "width": 154.80640000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "limits and other regulations.",
+      "x": 43.2,
+      "y": 496.60400000000004,
+      "width": 102.51440000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 482.35600000000005, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Extended Archery Season:",
+      "x": 43.2,
+      "y": 482.356,
+      "width": 102.27600000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Baker, Barrow,",
+      "x": 147.07600000000005,
+      "y": 482.356,
+      "width": 50.92319999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Bibb, Calhoun, Chatham, Cherokee, Clarke,",
+      "x": 43.2,
+      "y": 472.86,
+      "width": 154.80319999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Clayton, Cobb, Columbia, Decatur, DeKalb,",
+      "x": 43.2,
+      "y": 463.35,
+      "width": 154.80923170000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Douglas, Early, Fayette, Forsyth, Fulton,",
+      "x": 43.2,
+      "y": 453.85,
+      "width": 154.78377600000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Grady,",
+      "x": 43.2,
+      "y": 444.35400000000004,
+      "width": 25.078128000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Gwinnett,",
+      "x": 73.55356800000003,
+      "y": 444.35400000000004,
+      "width": 38.477664,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hall,",
+      "x": 117.30667200000006,
+      "y": 444.35400000000004,
+      "width": 18.768816000000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Henry,",
+      "x": 141.35092800000007,
+      "y": 444.35400000000004,
+      "width": 25.99857599999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Miller,",
+      "x": 172.624128,
+      "y": 444.35400000000004,
+      "width": 25.36780799999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Mitchell, Muscogee, Paulding, Richmond,",
+      "x": 43.2,
+      "y": 434.85800000000006,
+      "width": 154.79275199999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Rockdale, Seminole, and Thomas counties",
+      "x": 43.2,
+      "y": 425.35,
+      "width": 154.8079148,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "only in accordance with statewide bag limits",
+      "x": 43.2,
+      "y": 415.85,
+      "width": 154.80159999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and other regulations.",
+      "x": 43.2,
+      "y": 406.35400000000004,
+      "width": 78.05360000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 392.10600000000005, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Chattahoochee NF & Oconee NF:",
+      "x": 43.2,
+      "y": 392.1,
+      "width": 127.45061568000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "During", "x": 172.09358447999998, "y": 392.1, "width": 25.89653292, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "firearms deer season, archers must follow",
+      "x": 43.2,
+      "y": 382.6,
+      "width": 154.80006054,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "firearms either-sex dates on the National",
+      "x": 43.2,
+      "y": 373.1,
+      "width": 154.816416,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Forest.", "x": 43.2, "y": 363.6, "width": 22.819888000000006, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All Chattahoochee National Forest",
+      "x": 67.27664,
+      "y": 363.6,
+      "width": 130.73592,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "land east of I-75 is closed to antlerless",
+      "x": 43.2,
+      "y": 354.1,
+      "width": 154.77920000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "deer hunting. Antlered bucks only.",
+      "x": 43.2,
+      "y": 344.60400000000004,
+      "width": 137.37120000000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "Archery", "x": 36, "y": 330.35, "width": 34.220592, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "hunting",
+      "x": 76.50379200000002,
+      "y": 330.35,
+      "width": 33.74486399999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "is", "x": 116.53185600000002, "y": 330.35, "width": 7.027392000000005, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "allowed",
+      "x": 129.84244800000002,
+      "y": 330.35,
+      "width": 33.23812800000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "during", "x": 169.363776, "y": 330.35, "width": 28.62283199999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "primitive weapon and firearm deer seasons.",
+      "x": 36,
+      "y": 320.85,
+      "width": 162.0096800000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Deer of either sex may be taken, except as",
+      "x": 36,
+      "y": 311.35,
+      "width": 161.98660800000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "otherwise specified on WMAs. Hunting on",
+      "x": 36,
+      "y": 301.85400000000004,
+      "width": 161.99803200000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the Chattahoochee & Oconee National Forests",
+      "x": 36,
+      "y": 292.35,
+      "width": 162.01359999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "is buck-only except as otherwise specified, see",
+      "x": 36,
+      "y": 282.85400000000004,
+      "width": 162.00159999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "pages 48-49 for details. Archery hunters must",
+      "x": 36,
+      "y": 273.35800000000006,
+      "width": 161.98639999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "wear at least 500 square inches of daylight",
+      "x": 207,
+      "y": 629.6,
+      "width": 162.00292799999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fluorescent orange or blaze pink during",
+      "x": 207,
+      "y": 620.104,
+      "width": 162.02006400000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "primitive weapons and firearms deer seasons,",
+      "x": 207,
+      "y": 610.6,
+      "width": 162.01199999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "except in archery-only counties or WMAs.",
+      "x": 207,
+      "y": 601.104,
+      "width": 150.2375999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "PRIMITIVE WEAPONS", "x": 207, "y": 582.1, "width": 88.87859999999999, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Statewide, excluding archery-only counties.",
+      "x": 207,
+      "y": 572.6,
+      "width": 155.2783999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Scopes are legal. Air rifles of .30 cal or larger",
+      "x": 207,
+      "y": 563.104,
+      "width": 161.9991999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and air bows are legal. During the statewide",
+      "x": 207,
+      "y": 553.6080000000001,
+      "width": 162.00079999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "primitive weapons deer season and WMA",
+      "x": 207,
+      "y": 544.1,
+      "width": 161.99558399999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "primitive weapons hunts,",
+      "x": 207,
+      "y": 534.604,
+      "width": 95.54788800000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "youth under 16",
+      "x": 305.328,
+      "y": 534.604,
+      "width": 63.67166400000011,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "years of age may hunt deer with any legal",
+      "x": 207,
+      "y": 525.1,
+      "width": 161.9912,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "deer firearm.", "x": 207, "y": 515.604, "width": 51.649600000000014, "height": 8, "font": "g_d0_f13" },
+    { "str": "SEASON LIMIT", "x": 207, "y": 496.6, "width": 59.6034, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "10 antlerless deer and 2 antlered deer. One of",
+      "x": 207,
+      "y": 487.1,
+      "width": 162.01440000000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the two antlered deer must have a minimum of",
+      "x": 207,
+      "y": 477.6,
+      "width": 161.97483644999977,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "4 points, 1 inch or longer, on either antler or a",
+      "x": 207,
+      "y": 468.1,
+      "width": 162.0208000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "minimum 15-inch outside antler spread to be",
+      "x": 207,
+      "y": 458.60400000000004,
+      "width": 162.0000000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "legal. (Special county antler restrictions noted",
+      "x": 207,
+      "y": 449.10800000000006,
+      "width": 161.99120000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in next section).",
+      "x": 207,
+      "y": 439.6120000000001,
+      "width": 54.964000000000055,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "COUNTY-WIDE ANTLER RESTRICTIONS",
+      "x": 207,
+      "y": 420.6,
+      "width": 159.27030000000008,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "Dooly & Macon:", "x": 207, "y": 411.1, "width": 66.29999999999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "antlered bucks must have",
+      "x": 275.77199999999993,
+      "y": 411.1,
+      "width": 93.21919999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a minimum outside antler spread of 15 inches",
+      "x": 207,
+      "y": 401.60400000000004,
+      "width": 162.01600000000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "to be legal.", "x": 207, "y": 392.10800000000006, "width": 38.548, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Hancock, Harris, Meriwether, Montgomery",
+      "x": 207,
+      "y": 377.85,
+      "width": 162.00340800000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Randolph, Talbot & Troup:",
+      "x": 207,
+      "y": 368.35,
+      "width": 107.17760000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "antlered bucks",
+      "x": 316.55360000000013,
+      "y": 368.35,
+      "width": 52.45119999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "must have a minimum of 4 points, 1-inch or",
+      "x": 207,
+      "y": 358.85,
+      "width": 161.97096587999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "longer, on either antler or a minimum 15-inch",
+      "x": 207,
+      "y": 349.35,
+      "width": 162.0032000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "outside antler spread to be legal.",
+      "x": 207,
+      "y": 339.85400000000004,
+      "width": 113.37280000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "CHECKING YOUR DEER", "x": 207, "y": 320.85, "width": 92.8368, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "All deer hunters are required to have a Harvest",
+      "x": 207,
+      "y": 311.35,
+      "width": 162.03358136000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Record for the current season. Additionally,",
+      "x": 207,
+      "y": 301.85,
+      "width": 162.01535435999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "harvested deer must be reported through",
+      "x": 207,
+      "y": 292.35,
+      "width": 161.99231999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia Game Check within 24 hours (see",
+      "x": 207,
+      "y": 282.85400000000004,
+      "width": 161.9866080000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia Game Check on page 8).",
+      "x": 207,
+      "y": 273.35,
+      "width": 114.58720000000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "ANTLERS", "x": 378, "y": 672.35, "width": 38.13299999999995, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Antlerless deer are those having no visible",
+      "x": 378,
+      "y": 662.85,
+      "width": 161.96539199999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "antlers above the hairline (including “button",
+      "x": 378,
+      "y": 653.35,
+      "width": 162.00540460000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bucks”) and may only be taken during either-sex",
+      "x": 378,
+      "y": 643.85,
+      "width": 162.00027200000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or antlerless seasons or hunts. During “buck-",
+      "x": 378,
+      "y": 634.35,
+      "width": 162.00560000000021,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "only” hunts or seasons, a deer must have antlers",
+      "x": 378,
+      "y": 624.85,
+      "width": 161.96685439999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "visible above the hairline to be legal for harvest.",
+      "x": 378,
+      "y": 615.35,
+      "width": 162.00607336000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "HEAD OF DEER", "x": 378, "y": 596.35, "width": 60.49890000000005, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "It is unlawful to remove the head of a deer",
+      "x": 378,
+      "y": 586.85,
+      "width": 162.02638412999974,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "until the deer is processed, surrendered to a",
+      "x": 378,
+      "y": 577.35,
+      "width": 162.00719999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "storage facility for storage or processing, or",
+      "x": 378,
+      "y": 567.85,
+      "width": 162.0100975999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "head is submitted for Chronic Wasting Disease",
+      "x": 378,
+      "y": 558.35,
+      "width": 162.0013888599998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "(CWD) testing.", "x": 378, "y": 548.85, "width": 53.25600000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "TRANSPORTING DEER HARVESTED",
+      "x": 378,
+      "y": 529.85,
+      "width": 143.61749999999986,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "BY ANOTHER HUNTER", "x": 378, "y": 520.346, "width": 91.37880000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Persons transporting deer harvested by another",
+      "x": 378,
+      "y": 510.8499,
+      "width": 161.99478400000035,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunter must possess, in writing, the complete",
+      "x": 378,
+      "y": 501.3499,
+      "width": 162.00239999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "name, address, telephone and hunting license",
+      "x": 378,
+      "y": 491.8539,
+      "width": 161.98079999999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "number of the person who harvested the deer,",
+      "x": 378,
+      "y": 482.35790000000003,
+      "width": 162.00720000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and the Game Check confirmation number.",
+      "x": 378,
+      "y": 472.86190000000005,
+      "width": 154.08559999999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "COOLER LOCKERS", "x": 378, "y": 453.8499, "width": 73.0233, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Whole or field-dressed deer received by a cold-",
+      "x": 378,
+      "y": 444.3499,
+      "width": 161.99039999999977,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "storage or meat processing facility must be",
+      "x": 378,
+      "y": 434.8499,
+      "width": 162.007824,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "marked with the hunter’s name, date, county of",
+      "x": 378,
+      "y": 425.3499,
+      "width": 162.00399999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "harvest and sex of deer. Hunters must provide the",
+      "x": 378,
+      "y": 415.8499,
+      "width": 161.98537600000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Game Check confirmation number to the facility",
+      "x": 378,
+      "y": 406.3499,
+      "width": 162.0079950500001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "when dropping off a deer. A list of processors is",
+      "x": 378,
+      "y": 396.8499,
+      "width": 162.02479999999989,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "available at", "x": 378, "y": 387.3539, "width": 38.892799999999966, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 418.60479999999984,
+      "y": 387.3539,
+      "width": 81.36079999999991,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 499.872, "y": 387.3539, "width": 2, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "LAKES, STREAMS AND PONDS",
+      "x": 378,
+      "y": 368.3499,
+      "width": 123.52499999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "It is unlawful to take a deer by any means while",
+      "x": 378,
+      "y": 358.8499,
+      "width": 161.9704799999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "it is in a lake, stream, or pond.",
+      "x": 378,
+      "y": 349.3499,
+      "width": 107.74640000000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "RIGHTS-OF-WAY/", "x": 378, "y": 330.3499, "width": 73.81890000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "TRANSMISSION TOWERS",
+      "x": 378,
+      "y": 320.8459,
+      "width": 103.91040000000002,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Hunting from a stand or platform attached",
+      "x": 378,
+      "y": 311.3499,
+      "width": 162.01028287000034,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to a transmission tower is trespassing and",
+      "x": 378,
+      "y": 301.8499,
+      "width": 162.00047999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "is prohibited. Written permission must be",
+      "x": 378,
+      "y": 292.3539,
+      "width": 161.997216,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "obtained from the landowner to hunt on power",
+      "x": 378,
+      "y": 282.8499,
+      "width": 162.01302912000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "line, gas line, railroad, or other rights-of-way.",
+      "x": 378,
+      "y": 273.3499,
+      "width": 161.95519999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Looking for season dates and either-sex days? Go to pages 12-13",
+      "x": 38.16,
+      "y": 655.2405,
+      "width": 245.37240000000014,
+      "height": 9,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "HUNTING REGULATIONS",
+      "x": 404.9864,
+      "y": 724.136,
+      "width": 135.01440000000002,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Need Advice on Managing",
+      "x": 62.2035,
+      "y": 220.45,
+      "width": 198.87932025000018,
+      "height": 15.9975,
+      "font": "g_d0_f29"
+    },
+    {
+      "str": "Deer and Turkeys on your",
+      "x": 64.2351825,
+      "y": 205.444345,
+      "width": 194.81115600000007,
+      "height": 15.9975,
+      "font": "g_d0_f29"
+    },
+    {
+      "str": "property or hunt club?",
+      "x": 76.28129999999999,
+      "y": 190.43869,
+      "width": 170.72212050000013,
+      "height": 15.9975,
+      "font": "g_d0_f29"
+    },
+    {
+      "str": "Georgia’s Deer Management Assistance",
+      "x": 64.5867,
+      "y": 166.212,
+      "width": 200.0628,
+      "height": 12,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Program has biologists dedicated to",
+      "x": 75.9267,
+      "y": 154.212,
+      "width": 177.3828,
+      "height": 12,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "helping hunt clubs and landowners meet",
+      "x": 64.2147,
+      "y": 142.212,
+      "width": 200.79599999999994,
+      "height": 12,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "their objectives through habitat and herd",
+      "x": 63.63869999999999,
+      "y": 130.212,
+      "width": 201.94799999999998,
+      "height": 12,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "management recommendations.",
+      "x": 82.6947,
+      "y": 118.21199999999999,
+      "width": 161.11199999999997,
+      "height": 12,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Scan the QR code to",
+      "x": 82.7852,
+      "y": 92.8593,
+      "width": 85.8565305,
+      "height": 9.9975,
+      "font": "g_d0_f29"
+    },
+    {
+      "str": "learn more or visit",
+      "x": 87.3940475,
+      "y": 82.361925,
+      "width": 78.69932025000001,
+      "height": 9.9975,
+      "font": "g_d0_f29"
+    },
+    {
+      "str": "GeorgiaWildlife.com/DMAP",
+      "x": 64.98965,
+      "y": 71.86455,
+      "width": 123.51611324999998,
+      "height": 9.9975,
+      "font": "g_d0_f29"
+    }
+  ]
+}

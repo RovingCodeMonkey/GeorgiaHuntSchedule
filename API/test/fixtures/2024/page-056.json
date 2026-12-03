@@ -1,0 +1,816 @@
+{
+  "page": 56,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "54", "x": 13.0909, "y": 22.6062, "width": 9.816, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "FRESHWATER GAME", "x": 36, "y": 401.6, "width": 99.51167500000003, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "SPECIES DAILY LIMITS",
+      "x": 36,
+      "y": 392.102375,
+      "width": 106.50025000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 377.85, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is unlawful to take in one day or to possess",
+      "x": 43.2,
+      "y": 377.85,
+      "width": 154.88813058000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "at any one time, except at a residence or",
+      "x": 43.2,
+      "y": 368.35,
+      "width": 154.93671999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "commercial storage facility, more than the",
+      "x": 43.2,
+      "y": 358.85,
+      "width": 154.9046785600001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "daily limit for each species. It is unlawful to",
+      "x": 43.2,
+      "y": 349.35,
+      "width": 154.93039999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "possess more than a total of 50 individuals of",
+      "x": 43.2,
+      "y": 339.85,
+      "width": 154.89727729999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "all the game fish listed in this section, except",
+      "x": 43.2,
+      "y": 330.35,
+      "width": 154.90542716999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "channel and flathead catfish.",
+      "x": 43.2,
+      "y": 320.85,
+      "width": 100.64066562000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "New:", "x": 145.39751322, "y": 320.85, "width": 20.39549787000001, "height": 8, "font": "g_d0_f13" },
+    { "str": "See page", "x": 167.6366046, "y": 320.85, "width": 30.48402918000004, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "55 for actual creel limits.",
+      "x": 43.2,
+      "y": 311.35,
+      "width": 88.10480000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 301.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Once the daily limit for a particular species",
+      "x": 43.2,
+      "y": 301.85400000000004,
+      "width": 154.91680000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is taken, it is unlawful to continue to fish",
+      "x": 43.2,
+      "y": 292.35,
+      "width": 154.93229639999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "for that species.", "x": 43.2, "y": 282.85, "width": 56.06, "height": 8, "font": "g_d0_f10" },
+    { "str": "Exception", "x": 36, "y": 268.6, "width": 41.954784, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Daily limits differ on certain",
+      "x": 78.12288000000001,
+      "y": 268.6,
+      "width": 119.97687199999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waters shared by Georgia and South Carolina.",
+      "x": 36,
+      "y": 259.1,
+      "width": 162.11508829999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "See", "x": 36, "y": 249.6, "width": 12.611275739999998, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Agreements with Bordering States",
+      "x": 51.4842345,
+      "y": 249.6,
+      "width": 146.63774349000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "(pages 58-59).", "x": 36, "y": 240.1, "width": 48.571199999999976, "height": 8, "font": "g_d0_f10" },
+    { "str": "SEASONS", "x": 36, "y": 216.35, "width": 46.88397500000002, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "There is no closed season for fishing in fresh-",
+      "x": 36,
+      "y": 202.1,
+      "width": 162.12,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "water in Georgia except for the following:",
+      "x": 36,
+      "y": 192.60399999999998,
+      "width": 149.55520000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 183.10799999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Flint, Chattahoochee and Spring Creeks:",
+      "x": 43.2,
+      "y": 183.1,
+      "width": 154.91096834000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "The Flint River and its tributaries from the",
+      "x": 43.2,
+      "y": 173.6,
+      "width": 154.91600000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia Power Co. dams at Albany to the US",
+      "x": 43.2,
+      "y": 164.1,
+      "width": 154.90174375000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 84 bridge; the Chattahoochee River and",
+      "x": 43.2,
+      "y": 154.6,
+      "width": 154.92988526000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "its tributaries from the Columbia Lock and",
+      "x": 43.2,
+      "y": 145.1,
+      "width": 154.94000000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Dam to the GA Hwy 91 bridge; and Spring",
+      "x": 43.2,
+      "y": 135.60399999999998,
+      "width": 154.94320000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Creek and its tributaries downstream to GA",
+      "x": 43.2,
+      "y": 126.1,
+      "width": 154.90733895000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 253 are CLOSED to striped bass fishing",
+      "x": 43.2,
+      "y": 116.6,
+      "width": 154.91318832000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and spear fishing from May 1–October 31",
+      "x": 43.2,
+      "y": 107.1,
+      "width": 154.92078129,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "each year.", "x": 43.2, "y": 97.6, "width": 35.58719999999998, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 36, "y": 88.104, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Lake Seminole:", "x": 43.2, "y": 88.1, "width": 66.63440800000002, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "All fishing, including",
+      "x": 113.24412,
+      "y": 88.1,
+      "width": 84.88518400000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "spear fishing, for any species in the marked",
+      "x": 43.2,
+      "y": 78.6,
+      "width": 154.94135179999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "areas around five fish refuges in Lake Semi-",
+      "x": 43.2,
+      "y": 69.1,
+      "width": 154.92016410000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nole is prohibited from May 1–October 31",
+      "x": 43.2,
+      "y": 59.6,
+      "width": 154.9,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "each year.", "x": 43.2, "y": 50.104, "width": 36.308800000000005, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 392.104, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Coosa River:", "x": 214.2, "y": 392.1, "width": 52.84173150000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "The season for taking lake",
+      "x": 270.27487449999995,
+      "y": 392.1,
+      "width": 98.72662000000021,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sturgeon from the Coosa River and its tribu-",
+      "x": 214.2,
+      "y": 382.6,
+      "width": 154.79991085999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "taries is CLOSED. See", "x": 214.2, "y": 373.1, "width": 75.09917244, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoFishGeorgia.com",
+      "x": 290.8169968000001,
+      "y": 373.1,
+      "width": 78.18925456999995,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "for more information on this closure and how",
+      "x": 214.2,
+      "y": 363.6,
+      "width": 154.78348158,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to identify this fish.",
+      "x": 214.2,
+      "y": 354.1,
+      "width": 70.17919999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 344.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Noodling or Grabbling:",
+      "x": 214.2,
+      "y": 344.6,
+      "width": 89.22783519999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "The season is open",
+      "x": 305.1457345999999,
+      "y": 344.6,
+      "width": 63.86016140000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "March 1–July 15 statewide in freshwater.",
+      "x": 214.2,
+      "y": 335.1,
+      "width": 144.9216,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "LENGTH LIMITS", "x": 207, "y": 311.35, "width": 75.6198, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "Note:", "x": 207, "y": 297.1, "width": 22.101616350000015, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "There are no minimum length limits",
+      "x": 231.84295860000003,
+      "y": 297.1,
+      "width": 137.14971719999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on freshwater game fish unless they are listed",
+      "x": 207,
+      "y": 287.6,
+      "width": 161.97759999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "below, or on pages 59-62. All lengths are Total",
+      "x": 207,
+      "y": 278.10400000000004,
+      "width": 162.00480000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Length (see “How to Measure Fish,” page 74).",
+      "x": 207,
+      "y": 268.60800000000006,
+      "width": 161.99439999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "You must release all fish shorter than the",
+      "x": 207,
+      "y": 259.1,
+      "width": 162.00581599999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "minimum length indicated for that species.",
+      "x": 207,
+      "y": 249.6,
+      "width": 155.27759999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "LARGEMOUTH BASS", "x": 207, "y": 230.6, "width": 83.69909999999994, "height": 9, "font": "g_d0_f2" },
+    { "str": "12 inches statewide", "x": 207, "y": 221.1, "width": 69.40319999999994, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "except:",
+      "x": 278.4031999999999,
+      "y": 221.1,
+      "width": 28.166399999999978,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 207, "y": 211.60399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Blackshear: 14 inches",
+      "x": 214.2,
+      "y": 211.60399999999998,
+      "width": 95.05360000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 202.10799999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Blue Ridge: no minimum (0 inches)",
+      "x": 214.2,
+      "y": 202.10799999999998,
+      "width": 145.352,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 192.61199999999997, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Burton: no minimum (0 inches)",
+      "x": 214.2,
+      "y": 192.61199999999997,
+      "width": 131.7071999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 183.11599999999996, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Juliette: no minimum (0 inches)",
+      "x": 214.2,
+      "y": 183.11599999999996,
+      "width": 132.304,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 173.61999999999995, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Lanier: 14 inches",
+      "x": 214.2,
+      "y": 173.61999999999995,
+      "width": 79.59759999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 164.12399999999994, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Oconee: 14 inches",
+      "x": 214.2,
+      "y": 164.12399999999994,
+      "width": 82.93920000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 154.62799999999993, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Lindsay Grace: bass between 15 and",
+      "x": 214.2,
+      "y": 154.6,
+      "width": 154.77604,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "22 inches must be released immediately. All",
+      "x": 214.2,
+      "y": 145.1,
+      "width": 154.77759999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "others may be kept. In addition, only one bass",
+      "x": 214.2,
+      "y": 135.6,
+      "width": 154.82936546,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may be greater than 22 inches.",
+      "x": 214.2,
+      "y": 126.1,
+      "width": 105.5168,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 116.604, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Walter F. George: 14 inches",
+      "x": 214.2,
+      "y": 116.604,
+      "width": 115.66480000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 107.108, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "West Point Reservoir: 14 inches",
+      "x": 214.2,
+      "y": 107.108,
+      "width": 111.45679999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 97.61200000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Public Fishing Area lakes operated by the",
+      "x": 214.2,
+      "y": 97.6,
+      "width": 154.80082475000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Department of Natural Resources: 14 inches.",
+      "x": 214.2,
+      "y": 88.1,
+      "width": 154.8093988400002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "This limit will not apply to lakes which have",
+      "x": 214.2,
+      "y": 78.6,
+      "width": 154.8034422000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "been posted as having a different length limit",
+      "x": 214.2,
+      "y": 69.1,
+      "width": 154.81383375000019,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for largemouth bass.",
+      "x": 214.2,
+      "y": 59.6,
+      "width": 73.45040000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "SHOAL BASS", "x": 378, "y": 392.1, "width": 51.94349999999997, "height": 9, "font": "g_d0_f2" },
+    { "str": "15-inches statewide", "x": 378, "y": 382.6, "width": 70.1288, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "except:",
+      "x": 450.12879999999996,
+      "y": 382.6,
+      "width": 28.167199999999948,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 378, "y": 373.10400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Flint River downstream of Warwick Dam",
+      "x": 385.2,
+      "y": 373.1,
+      "width": 154.80178778999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(Lake Blackshear): Bass between 15 and",
+      "x": 385.2,
+      "y": 363.6,
+      "width": 154.7867520000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "20 inches must be released immediately. All",
+      "x": 385.2,
+      "y": 354.1,
+      "width": 154.81743172000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "others may be kept.",
+      "x": 385.2,
+      "y": 344.6,
+      "width": 70.22479999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "SPOTTED BASS", "x": 378, "y": 325.6, "width": 62.65800000000004, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 316.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lake Lanier: 14 inches",
+      "x": 385.2,
+      "y": 316.1,
+      "width": 79.59759999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "STRIPED BASS, WHITE BASS, &",
+      "x": 378,
+      "y": 297.1,
+      "width": 124.66620000000027,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "HYBRID WHITE-STRIPED BASS",
+      "x": 378,
+      "y": 287.596,
+      "width": 124.57980000000005,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "You may only keep two fish of the total limit",
+      "x": 378,
+      "y": 278.1,
+      "width": 162.01679999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "that are 22 inches or longer,",
+      "x": 378,
+      "y": 268.60400000000004,
+      "width": 98.62000000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "except:",
+      "x": 478.62000000000006,
+      "y": 268.60400000000004,
+      "width": 28.167199999999948,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 378, "y": 259.10800000000006, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "See agreement with South Carolina",
+      "x": 385.2,
+      "y": 259.1,
+      "width": 154.8139440000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "(page 58)", "x": 385.2, "y": 249.6, "width": 37.05759999999992, "height": 8, "font": "g_d0_f13" },
+    { "str": "•", "x": 378, "y": 240.10399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "The minimum length for all fish is 22 inches",
+      "x": 385.2,
+      "y": 240.1,
+      "width": 154.80879150000038,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on the North Newport River, Medway",
+      "x": 385.2,
+      "y": 230.6,
+      "width": 154.79993600000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "River including Mount Hope Creek, Little",
+      "x": 385.2,
+      "y": 221.1,
+      "width": 154.79200000000026,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Ogeechee River, Ogeechee River; Oconee",
+      "x": 385.2,
+      "y": 211.6,
+      "width": 154.80346880999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "River downstream of GA Hwy 22 in Milled-",
+      "x": 385.2,
+      "y": 202.1,
+      "width": 154.80017914999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "geville; Ocmulgee River downstream of GA",
+      "x": 385.2,
+      "y": 192.6,
+      "width": 154.79405207999991,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 96 bridge between Houston and Twiggs",
+      "x": 385.2,
+      "y": 183.1,
+      "width": 154.81606363999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "counties; Altamaha River, Saint Mary's River,",
+      "x": 385.2,
+      "y": 173.6,
+      "width": 154.8079996399999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Satilla River, and the tributaries to these river",
+      "x": 385.2,
+      "y": 164.1,
+      "width": 154.80451667999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sections; and from saltwater.",
+      "x": 385.2,
+      "y": 154.6,
+      "width": 104.02400000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 145.10399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "The minimum length is 27 inches on",
+      "x": 385.2,
+      "y": 145.1,
+      "width": 154.787576,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Savannah River and its tributaries",
+      "x": 385.2,
+      "y": 135.60399999999998,
+      "width": 154.77686400000024,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "downstream of J. Strom Thurmond Dam",
+      "x": 385.2,
+      "y": 126.1,
+      "width": 154.79759784000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "(2 fish limit).", "x": 385.2, "y": 116.6, "width": 44.782399999999924, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 378, "y": 107.104, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "See table on page 55 for full details.",
+      "x": 385.2,
+      "y": 107.104,
+      "width": 126.71600000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GEORGIA", "x": 36.108, "y": 681.6, "width": 129.51600000000002, "height": 30, "font": "g_d0_f2" },
+    { "str": "FRESHWATER", "x": 34.0335, "y": 631.365, "width": 387.37200000000007, "height": 60, "font": "g_d0_f6" },
+    { "str": "FISHING", "x": 34.0335, "y": 581.145, "width": 235.65600000000003, "height": 60, "font": "g_d0_f6" },
+    {
+      "str": "With more than 500,000 acres of lakes, 12,000 miles of warm water streams and 4,000 miles of trout streams, Georgia",
+      "x": 36.0864,
+      "y": 551.38,
+      "width": 479.42699999999996,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "is home to excellent freshwater fishing opportunities. Our commitment to conservation ensures that the fisheries in these",
+      "x": 36.5424,
+      "y": 539.6285,
+      "width": 483.2906500000005,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "waters remain vibrant and healthy. Discover the freshwater fishing experience, where pristine lakes, winding rivers and",
+      "x": 36.4569,
+      "y": 527.8770000000001,
+      "width": 472.35234999999994,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "streams beckon anglers of all levels.",
+      "x": 36.447399999999995,
+      "y": 516.1255000000001,
+      "width": 143.22485000000006,
+      "height": 9.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "General Regulations",
+      "x": 36,
+      "y": 433.268,
+      "width": 245.64599999999996,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

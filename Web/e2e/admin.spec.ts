@@ -1,0 +1,119 @@
+import { expect, test } from '@playwright/test';
+import { ADMIN_E2E_URL } from './support/admin-env';
+import { acceptInviteAndSignIn, invite, PASSWORD, signIn, totp } from './support/accounts';
+
+/**
+ * Staff flows against the admin e2e server: a fresh database of its own (see playwright.config.ts),
+ * so these tests may write. Each project (phone, desktop) uses its own accounts.
+ */
+test.use({ baseURL: ADMIN_E2E_URL });
+
+/**
+ * Each test is its own client address, so Better Auth's per-address sign-in limits (5 a minute)
+ * apply per test as they would per person, instead of to every test at once.
+ */
+test.beforeEach(async ({ context }, testInfo) => {
+  let hash = 7;
+  for (let i = 0; i < testInfo.testId.length; i++) hash = (hash * 31 + testInfo.testId.charCodeAt(i)) % 250;
+  await context.setExtraHTTPHeaders({ 'x-forwarded-for': `10.0.0.${String(hash + 1)}` });
+});
+
+interface HuntRow {
+  readonly id: number;
+  readonly location_name: string;
+  readonly animal: string;
+  readonly weapon_type: string;
+  readonly start_date: string | null;
+  readonly origin: string;
+}
+
+test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
+  page,
+  context,
+}, testInfo) => {
+  const email = `admin-${testInfo.project.name}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'admin'), email);
+
+  // The admin area stays closed until MFA is set up.
+  await expect(page).toHaveURL(/\/account/);
+  await expect(page.getByText('One more step')).toBeVisible();
+  const authenticator = page.getByRole('region', { name: 'Authenticator app' });
+  await authenticator.getByLabel('Your password').fill(PASSWORD);
+  await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
+  const secret = (
+    await page
+      .getByText(/Can’t scan\? Enter this key instead/)
+      .locator('code')
+      .innerText()
+  ).trim();
+  await page.getByLabel('2. Enter the 6-digit code it shows').fill(totp(secret));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.getByRole('button', { name: 'I’ve saved them' }).click();
+
+  // Signing in again now asks for the code.
+  await context.clearCookies();
+  expect((await page.request.get('/api/admin/overview')).status()).toBe(401);
+  await page.goto('/login?redirect=%2Fadmin%2Fhunts');
+  await signIn(page, email);
+  await page.getByRole('textbox', { name: 'Code', exact: true }).fill(totp(secret));
+  await page.getByRole('button', { name: 'Verify' }).click();
+  await expect(page.getByRole('heading', { name: 'Hunts', exact: true, level: 1 })).toBeVisible();
+
+  // Any dated booklet hunt of the latest year.
+  const search = await page.request.post('/api/admin/hunts/search', {
+    data: { season: [2026], origin: 'import', animal: ['Deer'], weapon: ['Archery'], limit: 50 },
+  });
+  expect(search.ok()).toBe(true);
+  const { hunts } = (await search.json()) as { hunts: HuntRow[] };
+  const hunt = hunts.find((h) => h.start_date !== null);
+  if (!hunt?.start_date) throw new Error('no dated archery deer hunt in 2026');
+
+  const note = `E2E ${testInfo.project.name} ${String(Date.now())}`;
+  await page.goto(`/admin/hunts/${String(hunt.id)}`);
+  const notes = page.getByLabel('Bag limits and notes');
+  await notes.fill(note);
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Hunt saved')).toBeVisible();
+  await expect(page.getByText('Staff edit').first()).toBeVisible();
+
+  // The public search shows the correction to anyone, signed in or not.
+  await context.clearCookies();
+  const publicSearch = await page.request.post('/api/hunts/search', {
+    data: {
+      season: [2026],
+      location_name: [hunt.location_name],
+      animal: ['Deer'],
+      weapon: ['Archery'],
+      start_date: hunt.start_date,
+      end_date: hunt.start_date,
+    },
+  });
+  expect(publicSearch.ok()).toBe(true);
+  const found = ((await publicSearch.json()) as { hunts: { id: number; bag_limit_notes: string }[] }).hunts;
+  expect(found.find((h) => h.id === hunt.id)?.bag_limit_notes).toBe(note);
+
+  const list = (values: string[]): string => encodeURIComponent(JSON.stringify(values));
+  await page.goto(
+    `/?season=2026&when=dates&start_date=${hunt.start_date}&end_date=${hunt.start_date}` +
+      `&location_name=${list([hunt.location_name])}&animal=${list(['Deer'])}&weapon=${list(['Archery'])}&view=list`,
+  );
+  await expect(page.getByText(/^\d+ hunts? in 2026–2027$/)).toBeVisible();
+  // Phones show results as cards with the notes under "Details"; desktop shows a table without them.
+  if ((page.viewportSize()?.width ?? 1440) < 1200) {
+    await page.getByRole('button', { name: 'Details', exact: true }).click();
+    await expect(page.getByText(note)).toBeVisible();
+  }
+});
+
+test('accounts without admin access are kept out of the admin area and its API', async ({ page }, testInfo) => {
+  const email = `user-${testInfo.project.name}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'user'), email);
+  await expect(page).toHaveURL(/\/account/);
+
+  await page.goto('/admin/hunts');
+  await expect(page).not.toHaveURL(/\/admin/);
+  expect((await page.request.get('/api/admin/overview')).status()).toBe(403);
+  expect((await page.request.get('/api/admin/users')).status()).toBe(403);
+  const write = await page.request.post('/api/admin/lookups/animal', { data: { name: 'Unicorn' } });
+  expect(write.status()).toBe(403);
+});

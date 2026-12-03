@@ -1,0 +1,113 @@
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { hc } from 'hono/client';
+import { afterEach, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config/env.js';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import type { ApiRoutes } from '../../src/http/rpc.js';
+import { createLogger } from '../../src/lib/logger.js';
+import { seedHunts } from '../helpers/hunt-fixture.js';
+import { memoryStores } from '../helpers/stores.js';
+
+function appWith(env: Record<string, string> = {}) {
+  const stores = memoryStores();
+  const app = createApp({
+    config: loadConfig({ LLM_PROVIDER: 'none', ...env }),
+    logger: createLogger('error'),
+    profile: georgiaProfile,
+    llm: null,
+    stores,
+  });
+  return { app, stores };
+}
+
+describe('typed RPC client (what the Web workspace uses)', () => {
+  it('calls search, locations and filters with typed inputs and outputs', async () => {
+    const { app, stores } = appWith();
+    await seedHunts(stores);
+    const api = hc<ApiRoutes>('http://localhost/api', { fetch: app.request });
+
+    const search = await api.hunts.$get({ query: { animal: ['Deer', 'Bear'], season: '2026', sort: ['-start_date'] } });
+    expect(search.ok).toBe(true);
+    const body = await search.json();
+    // Typed: `body.hunts[0].location_name` is a string at compile time.
+    expect(body.hunts.map((h) => h.animal)).toEqual(['Deer', 'Deer', 'Deer', 'Deer', 'Bear']);
+
+    const locations = await (await api.hunts.locations.$get({ query: { season: '2026' } })).json();
+    expect(locations.features.map((f) => f.properties.name)).toEqual(['Far WMA', 'Near WMA']);
+
+    const filters = await (await api.hunts.filters.$get({ query: { season: '2025' } })).json();
+    expect(filters.animals).toEqual(['Deer']);
+  });
+});
+
+describe('serving the built Web app', () => {
+  let dist: string | null = null;
+  afterEach(() => {
+    if (dist) rmSync(dist, { recursive: true, force: true });
+    dist = null;
+  });
+
+  function fakeDist(): string {
+    dist = mkdtempSync(join(tmpdir(), 'web-dist-'));
+    mkdirSync(join(dist, 'assets'));
+    writeFileSync(join(dist, 'index.html'), '<!doctype html><title>Hunts</title><div id="root"></div>');
+    writeFileSync(join(dist, 'assets', 'app-1a2b3c.js'), 'console.log("app")');
+    return dist;
+  }
+
+  it('serves index.html for app routes and caches hashed assets', async () => {
+    const { app } = appWith({ WEB_DIST: fakeDist() });
+
+    const home = await app.request('/');
+    expect(home.status).toBe(200);
+    expect(await home.text()).toContain('<title>Hunts</title>');
+
+    const deepLink = await app.request('/?animal=Bear&season=2026');
+    expect(await deepLink.text()).toContain('<div id="root">');
+    const clientRoute = await app.request('/some/client/route');
+    expect(clientRoute.headers.get('cache-control')).toBe('no-cache');
+
+    const asset = await app.request('/assets/app-1a2b3c.js');
+    expect(asset.status).toBe(200);
+    expect(asset.headers.get('cache-control')).toContain('immutable');
+  });
+
+  it('keeps JSON 404s for unknown API paths and still serves the API', async () => {
+    const { app } = appWith({ WEB_DIST: fakeDist() });
+    const missing = await app.request('/api/nope');
+    expect(missing.status).toBe(404);
+    expect(((await missing.json()) as { error: { code: string } }).error.code).toBe('NOT_FOUND');
+    expect((await app.request('/api/hunts/filters')).status).toBe(200);
+    expect((await app.request('/health')).status).toBe(200);
+  });
+
+  it('sends a Content-Security-Policy that allows the inline theme script by hash', async () => {
+    const root = fakeDist();
+    const inline = "document.documentElement.dataset.theme = 'dark';";
+    writeFileSync(
+      join(root, 'index.html'),
+      `<!doctype html><script>${inline}</script><script type="module" src="/assets/app-1a2b3c.js"></script>`,
+    );
+    const { app } = appWith({ WEB_DIST: root });
+    const csp = (await app.request('/some/client/route')).headers.get('content-security-policy') ?? '';
+    const hash = createHash('sha256').update(inline).digest('base64');
+    expect(csp).toContain(`script-src 'self' 'sha256-${hash}'`);
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).toContain('connect-src');
+    expect((await app.request('/')).headers.get('content-security-policy')).toBe(csp);
+    // Not on scripts; API responses get their own, stricter policy.
+    expect((await app.request('/assets/app-1a2b3c.js')).headers.get('content-security-policy')).toBeNull();
+    expect((await app.request('/api/hunts/filters')).headers.get('content-security-policy')).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+  });
+
+  it('mounts nothing when there is no build', async () => {
+    const { app } = appWith({ WEB_DIST: join(tmpdir(), 'definitely-not-a-dist-folder') });
+    expect((await app.request('/')).status).toBe(404);
+  });
+});

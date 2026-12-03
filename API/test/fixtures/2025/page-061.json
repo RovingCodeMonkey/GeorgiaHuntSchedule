@@ -1,0 +1,2192 @@
+{
+  "page": 61,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "59", "x": 553.1021, "y": 22.6062, "width": 9.796000000000008, "height": 8, "font": "g_d0_f10" },
+    { "str": "59", "x": 553.1020999999998, "y": 22.6062, "width": 9.796000000000008, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "WWW.GOFISHGEORGIA.COM",
+      "x": 228.9616,
+      "y": 27.25,
+      "width": 116.31314999999991,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2566,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Public Fishing Areas",
+      "x": 36.2363,
+      "y": 513.9604,
+      "width": 244.75499999999994,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    { "str": "•", "x": 36, "y": 696.1, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A nonresident fishing license is required to",
+      "x": 43.2,
+      "y": 696.1,
+      "width": 155.5288,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish, castnet, seine, crab, gig, sport bait trawl,",
+      "x": 43.2,
+      "y": 686.6,
+      "width": 155.52167273999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or harvest shell fish in saltwater in Georgia.",
+      "x": 43.2,
+      "y": 677.1,
+      "width": 155.5312,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 667.604, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A Florida saltwater fishing license is required",
+      "x": 43.2,
+      "y": 667.6,
+      "width": 155.51502399999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to fish for or to possess saltwater fish on the",
+      "x": 43.2,
+      "y": 658.1,
+      "width": 155.52079999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Florida side of the St. Mary's River.",
+      "x": 43.2,
+      "y": 648.604,
+      "width": 124.79760000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "CREEL AND POSSESSION LIMITS",
+      "x": 36,
+      "y": 629.6,
+      "width": 130.65299999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 620.1, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "The limit for striped bass, white bass, and",
+      "x": 43.2,
+      "y": 620.1,
+      "width": 155.51428031999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hybrid white-striped bass on the St. Mary's",
+      "x": 43.2,
+      "y": 610.6,
+      "width": 155.50639999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "River is two fish which must be 22 inches",
+      "x": 43.2,
+      "y": 601.1,
+      "width": 155.4836847,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "or longer.", "x": 43.2, "y": 591.6, "width": 34.09359999999999, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 36, "y": 582.104, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "For all other species in the waters covered,",
+      "x": 43.2,
+      "y": 582.104,
+      "width": 155.51679999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia's statewide creel and possession",
+      "x": 43.2,
+      "y": 572.6,
+      "width": 155.53531199999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "limits (page 55) apply.",
+      "x": 43.2,
+      "y": 563.1,
+      "width": 78.35360000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 205.92000000000002, "y": 696.1, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All other fishing regulations of the State of",
+      "x": 213.12,
+      "y": 696.1,
+      "width": 155.84939271000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia apply on the Georgia side of the",
+      "x": 213.12,
+      "y": 686.6,
+      "width": 155.89761599999989,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "St. Mary's River and the Georgia portion of",
+      "x": 213.12,
+      "y": 677.1,
+      "width": 155.87124766000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lake Seminole. Florida laws and regulations",
+      "x": 213.12,
+      "y": 667.6,
+      "width": 155.87119999999982,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "apply on the Florida side of the St. Mary's River",
+      "x": 213.12,
+      "y": 658.1,
+      "width": 155.8960480000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and the Florida portion of Lake Seminole.",
+      "x": 213.12,
+      "y": 648.6,
+      "width": 146.3552000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "NORTH CAROLINA",
+      "x": 205.92,
+      "y": 624.85,
+      "width": 90.22582499999999,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "WATERS COVERED", "x": 205.92, "y": 610.6, "width": 76.8384, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Lake Chatuge and all tributary branches lying in",
+      "x": 205.92,
+      "y": 601.1,
+      "width": 163.10360275000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia or North Carolina which are accessible",
+      "x": 205.92,
+      "y": 591.6,
+      "width": 163.10320776000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by boat from the main body of the reservoir.",
+      "x": 205.92,
+      "y": 582.1,
+      "width": 155.0864000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "LICENSES", "x": 378, "y": 696.1, "width": 38.88900000000001, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 686.6, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Holders of a valid Georgia or North Carolina",
+      "x": 385.2,
+      "y": 686.6,
+      "width": 154.79077031999978,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fishing license may fish with hook and line",
+      "x": 385.2,
+      "y": 677.1,
+      "width": 154.78720000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in Lake Chatuge only from boats. Boats may",
+      "x": 385.2,
+      "y": 667.6,
+      "width": 154.7668865099999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "not be anchored to the shore or to a pier or",
+      "x": 385.2,
+      "y": 658.1,
+      "width": 154.8128,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "boat dock connecting to the shore.",
+      "x": 385.2,
+      "y": 648.604,
+      "width": 122.65680000000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 639.1080000000001, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Senior citizen and youth license exemptions",
+      "x": 385.2,
+      "y": 639.1,
+      "width": 154.7824434799996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "authorized by either state are honored by",
+      "x": 385.2,
+      "y": 629.6,
+      "width": 154.7942957699997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "both states on Lake Chatuge.",
+      "x": 385.2,
+      "y": 620.1,
+      "width": 103.45360000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 610.604, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All other laws and regulations of Georgia",
+      "x": 385.2,
+      "y": 610.6,
+      "width": 154.79529589999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "apply to the Georgia portion of Lake Chatuge.",
+      "x": 385.2,
+      "y": 601.1,
+      "width": 154.82984922000009,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All other laws and regulations of North",
+      "x": 385.2,
+      "y": 591.6,
+      "width": 154.77806399999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Carolina apply to the North Carolina portion",
+      "x": 385.2,
+      "y": 582.1,
+      "width": 154.81095624000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "of Lake Chatuge.", "x": 385.2, "y": 572.6, "width": 60.29039999999979, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.6946,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Public Fishing Areas (PFAs) are great places for",
+      "x": 36,
+      "y": 491.85,
+      "width": 161.9994623999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "family outings! You can fish from the bank or a",
+      "x": 36,
+      "y": 482.35,
+      "width": 161.99586201000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "boat, picnic, hike, watch wildlife, and enjoy the",
+      "x": 36,
+      "y": 472.85,
+      "width": 161.9914213200001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "outdoors. Good bank fishing opportunities are",
+      "x": 36,
+      "y": 463.35,
+      "width": 161.9780787,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "available at all PFAs and many of them have",
+      "x": 36,
+      "y": 453.85,
+      "width": 162.0072,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "special kids fishing areas for young anglers.",
+      "x": 36,
+      "y": 444.35400000000004,
+      "width": 157.76640000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "LICENSES:", "x": 36, "y": 425.35, "width": 41.3595, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 415.85, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Anglers 16 years of age and older must",
+      "x": 43.2,
+      "y": 415.85,
+      "width": 154.80662400000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "possess a valid fishing license.",
+      "x": 43.2,
+      "y": 406.35,
+      "width": 108.04799999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 396.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "To enter a PFA, visitors 16 years of age and",
+      "x": 43.2,
+      "y": 396.85,
+      "width": 154.80183051,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "older must have a valid license that allows",
+      "x": 43.2,
+      "y": 387.35,
+      "width": 154.7661266,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fishing or hunting or a Lands Pass (see page 8).",
+      "x": 43.2,
+      "y": 377.85,
+      "width": 154.8239603399999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 368.35, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Not all PFAs have the ability to sell licenses on",
+      "x": 43.2,
+      "y": 368.35,
+      "width": 154.79510838000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "site. Please call each PFA for details. Licenses",
+      "x": 43.2,
+      "y": 358.85,
+      "width": 154.80431147999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "can also be obtained online or by phone.",
+      "x": 43.2,
+      "y": 349.35,
+      "width": 141.88079999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "LENGTH AND DAILY LIMITS:",
+      "x": 36,
+      "y": 330.35,
+      "width": 113.60699999999997,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Unless different length limits or daily limits",
+      "x": 36,
+      "y": 320.85,
+      "width": 161.98,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are posted or detailed in the information",
+      "x": 36,
+      "y": 311.35,
+      "width": 161.98497600000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "section for a specific PFA in this regulation",
+      "x": 36,
+      "y": 301.85,
+      "width": 161.9837060800001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "guide, the following apply:",
+      "x": 36,
+      "y": 292.35,
+      "width": 96.71440000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "LENGTH LIMIT:", "x": 36, "y": 273.35, "width": 60.56459999999997, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Largemouth bass: 14 inches minimum unless",
+      "x": 36,
+      "y": 263.85,
+      "width": 161.9848,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "otherwise posted.", "x": 36, "y": 254.354, "width": 64.18879999999999, "height": 8, "font": "g_d0_f12" },
+    { "str": "DAILY LIMITS:", "x": 36, "y": 235.3499, "width": 57.51359999999998, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Largemouth bass (unless otherwise posted)",
+      "x": 36,
+      "y": 225.8499,
+      "width": 147.99440000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "....", "x": 185.3964, "y": 225.8499, "width": 7.400000000000034, "height": 8, "font": "g_d0_f12" },
+    { "str": "5", "x": 194, "y": 225.8499, "width": 4, "height": 8, "font": "g_d0_f12" },
+    { "str": "Bream or sunfish", "x": 36, "y": 211.6019, "width": 58.45120000000003, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "(of any one species or a combination)",
+      "x": 36,
+      "y": 202.1059,
+      "width": 125.0072,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "...............", "x": 162, "y": 202.1059, "width": 27.20000000000016, "height": 8, "font": "g_d0_f12" },
+    { "str": "15", "x": 190.424, "y": 202.1059, "width": 7.575999999999993, "height": 8, "font": "g_d0_f12" },
+    { "str": "Channel catfish", "x": 36, "y": 187.8579, "width": 53.469600000000014, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": ".........................................................",
+      "x": 90,
+      "y": 187.8579,
+      "width": 102.80000000000034,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "5", "x": 194, "y": 187.8579, "width": 4, "height": 8, "font": "g_d0_f12" },
+    { "str": "All other species", "x": 36, "y": 173.6099, "width": 56.76240000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "....................................",
+      "x": 93.60000000000001,
+      "y": 173.6099,
+      "width": 65.00000000000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "see page 55", "x": 159.648, "y": 173.6099, "width": 38.35520000000005, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Grass carp must be released immediately.",
+      "x": 36,
+      "y": 159.3499,
+      "width": 162.01388837000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "HOURS OF OPERATION", "x": 36, "y": 140.3499, "width": 94.16879999999999, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Public Fishing Areas hours of operation are",
+      "x": 36,
+      "y": 130.8499,
+      "width": 162.02788139999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "open seven days a week, 24 hours a day, unless",
+      "x": 36,
+      "y": 121.3499,
+      "width": 162.00785782999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "otherwise indicated in the following PFA",
+      "x": 36,
+      "y": 111.8499,
+      "width": 162.00456,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "listing or posted at the site.",
+      "x": 36,
+      "y": 102.3499,
+      "width": 96.73679999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "HUNTING ON PUBLIC FISHING AREAS",
+      "x": 36,
+      "y": 83.3499,
+      "width": 151.68239999999994,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "There are hunting opportunities available at",
+      "x": 36,
+      "y": 73.8499,
+      "width": 161.98687950000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "several PFAs located around the state. Refer to",
+      "x": 36,
+      "y": 64.3499,
+      "width": 161.99280000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the Hunting Regulations section of this guide",
+      "x": 36,
+      "y": 54.8539,
+      "width": 162.0160000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for a complete list of PFA hunting opportunities",
+      "x": 207,
+      "y": 491.85,
+      "width": 162.0223231199999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and regulations or visit",
+      "x": 207,
+      "y": 482.35,
+      "width": 78.54974399999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 286.89822399999986,
+      "y": 482.35,
+      "width": 80.20398399999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 367.03792, "y": 482.35, "width": 1.96, "height": 8, "font": "g_d0_f12" },
+    { "str": "BIG LAZER CREEK", "x": 207, "y": 466.35, "width": 69.66630000000006, "height": 9, "font": "g_d0_f2" },
+    { "str": "Talbot County, 229-430-4256", "x": 207, "y": 453.85, "width": 105.7536, "height": 8, "font": "g_d0_f4" },
+    { "str": "Fish Species:", "x": 207, "y": 439.6, "width": 48.278719999999986, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass, Hybrid striped",
+      "x": 256.58016,
+      "y": 439.6,
+      "width": 112.43579199999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bass, Bluegill and Red",
+      "x": 207,
+      "y": 430.1,
+      "width": 83.85787200000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "ear sunfish, Channel",
+      "x": 290.8766,
+      "y": 430.1,
+      "width": 78.11164000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "catfish, Black crappie. Live fish (minnows) are",
+      "x": 207,
+      "y": 420.6,
+      "width": 161.97919999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "allowed for bait.",
+      "x": 207,
+      "y": 411.10400000000004,
+      "width": 57.675200000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Water:",
+      "x": 207,
+      "y": 396.85600000000005,
+      "width": 26.664800000000017,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "195 acre lake.",
+      "x": 235.664,
+      "y": 396.85600000000005,
+      "width": 47.32159999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Facilities:", "x": 207, "y": 382.6, "width": 36.52831854000002, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Concrete two-lane boat ramp, fishing",
+      "x": 244.73950440000002,
+      "y": 382.6,
+      "width": 124.25323336000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "piers, fish cleaning station, shooting range,",
+      "x": 207,
+      "y": 373.1,
+      "width": 162.01516799999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "restrooms, picnic tables, primitive camping, some",
+      "x": 207,
+      "y": 363.6,
+      "width": 162.0049759999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "facilities accessible to persons with disabilities.",
+      "x": 207,
+      "y": 354.1,
+      "width": 160.3927999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Directions from Talbotton:",
+      "x": 207,
+      "y": 339.85,
+      "width": 104.53574184000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "East on US Hwy",
+      "x": 313.027394,
+      "y": 339.85,
+      "width": 55.977249569999934,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "80 for 4 mi.; left on Po Biddy Road for 6.4 mi.;",
+      "x": 207,
+      "y": 330.35,
+      "width": 162.01920000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "left on Bunkham Road; left into area.",
+      "x": 207,
+      "y": 320.85400000000004,
+      "width": 132.15839999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "MARBEN PFA (CHARLIE ELLIOTT",
+      "x": 207,
+      "y": 300.1,
+      "width": 130.76099999999994,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "WILDLIFE CENTER)", "x": 207, "y": 290.596, "width": 77.11020000000015, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Jasper/Newton Counties, 478-825-6151 or",
+      "x": 207,
+      "y": 278.1,
+      "width": 149.03599999999997,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "770-784-3059",
+      "x": 207,
+      "y": 268.60400000000004,
+      "width": 52.26879999999997,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    { "str": "Fish Species:", "x": 207, "y": 254.35, "width": 55.466784000000004, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass, Bluegill,",
+      "x": 266.06208,
+      "y": 254.35,
+      "width": 102.9384000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Redear sunfish, Black crappie, Channel catfish.",
+      "x": 207,
+      "y": 244.85,
+      "width": 161.99858146999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Live fish (minnows) are allowed for bait.",
+      "x": 207,
+      "y": 235.35,
+      "width": 144.68879999999982,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Note:", "x": 207, "y": 221.1, "width": 20.52905958, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Daily Bag Limit is five (5) largemouth bass,",
+      "x": 228.7115422,
+      "y": 221.1,
+      "width": 140.32153245999973,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "only one (1) of which can be 16 inches or longer.",
+      "x": 207,
+      "y": 211.6,
+      "width": 162.0008000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Water:", "x": 207, "y": 197.352, "width": 26.664800000000017, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "20 ponds, totaling 293 acres, ranging",
+      "x": 236.064,
+      "y": 197.352,
+      "width": 132.9128,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in size from 1 to 95 acres.",
+      "x": 207,
+      "y": 187.856,
+      "width": 89.95679999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Facilities:", "x": 207, "y": 173.6, "width": 36.433264000000015, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Kids only ponds, concrete boat ramps",
+      "x": 244.45952,
+      "y": 173.6,
+      "width": 124.53369599999972,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(6 lakes), boat docks, restrooms, fishing piers,",
+      "x": 207,
+      "y": 164.1,
+      "width": 161.9823999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish cleaning station, picnic areas, primitive",
+      "x": 207,
+      "y": 154.6,
+      "width": 162.01883859000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "camping, (visit", "x": 207, "y": 145.1, "width": 51.01948775000002, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 259.7140075,
+      "y": 145.1,
+      "width": 97.9696025000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "for", "x": 359.088475, "y": 145.1, "width": 9.91298, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "pricing and reservations) shooting and archery",
+      "x": 207,
+      "y": 135.6,
+      "width": 161.98855365000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "ranges, and some fishing areas accessible to",
+      "x": 207,
+      "y": 126.1,
+      "width": 162.00748767999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "persons with disabilities.",
+      "x": 207,
+      "y": 116.6,
+      "width": 89.20719999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Note:", "x": 207, "y": 102.35199999999999, "width": 21.72160000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Check information board for lakes that",
+      "x": 230.456,
+      "y": 102.35199999999999,
+      "width": 138.56399999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are open for fishing when you visit.",
+      "x": 207,
+      "y": 92.856,
+      "width": 127.28640000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Directions from Mansfield:",
+      "x": 207,
+      "y": 78.6,
+      "width": 111.33464624999992,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "South on GA",
+      "x": 321.0352462499999,
+      "y": 78.6,
+      "width": 47.96297749999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hwy 11 for 2.7 mi.; left on Marben Farm Rd.",
+      "x": 207,
+      "y": 69.1,
+      "width": 161.96720000000022,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Follow signs.",
+      "x": 207,
+      "y": 59.60399999999999,
+      "width": 47.18879999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "DODGE COUNTY", "x": 378, "y": 257.35, "width": 66.91949999999991, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "478-374-6765 or 912-285-6094",
+      "x": 378,
+      "y": 244.85,
+      "width": 112.87760000000003,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    { "str": "Fish Species:", "x": 378, "y": 230.6, "width": 49.71332976000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass, Bluegill, Red",
+      "x": 429.21178679999997,
+      "y": 230.6,
+      "width": 108.24255539999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "-", "x": 537.3634, "y": 230.6, "width": 2.6345628000000003, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "ear sunfish, Channel catfish, Black crappie.",
+      "x": 378,
+      "y": 221.1,
+      "width": 162.01066059999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Live fish (minnows) are allowed for bait.",
+      "x": 378,
+      "y": 211.6,
+      "width": 144.68879999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Note:", "x": 378, "y": 197.35, "width": 22.29047143999997, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass between 16 and 24",
+      "x": 403.5925528,
+      "y": 197.35,
+      "width": 136.41017567999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "inches must be released immediately. Bass up",
+      "x": 378,
+      "y": 187.85,
+      "width": 162.00720000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to 16 inches and over 24 inches can be kept",
+      "x": 378,
+      "y": 178.35,
+      "width": 161.99826150999962,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(limit 5 total per person, only 1 over 24 inches).",
+      "x": 378,
+      "y": 168.85,
+      "width": 161.99917335000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Water:", "x": 378, "y": 154.6, "width": 26.66479999999996, "height": 8, "font": "g_d0_f13" },
+    { "str": "104 acre lake.", "x": 406.664, "y": 154.6, "width": 47.371199999999945, "height": 8, "font": "g_d0_f12" },
+    { "str": "Facilities:", "x": 378, "y": 140.35, "width": 35.33373265999987, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Concrete boat ramps, fishing piers, fish",
+      "x": 414.37376750000004,
+      "y": 140.35,
+      "width": 125.63244383999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "cleaning station, 3-D archery range, restrooms,",
+      "x": 378,
+      "y": 130.85,
+      "width": 161.99199999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "picnic tables, nature trail, some facilities accessible",
+      "x": 378,
+      "y": 121.35,
+      "width": 161.98151455000024,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to persons with disabilities. Primitive camping is",
+      "x": 378,
+      "y": 111.85,
+      "width": 162.00181938000023,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "allowed in designated areas.",
+      "x": 378,
+      "y": 102.35,
+      "width": 96.86240000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Directions from Eastman:",
+      "x": 378,
+      "y": 88.1,
+      "width": 99.36211522000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "South on US Hwy",
+      "x": 478.81645572000014,
+      "y": 88.1,
+      "width": 61.17585047000009,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "23/341 for 3 mi.; left on County Rd. 49 for 0.6",
+      "x": 378,
+      "y": 78.6,
+      "width": 161.9984000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "mi. to lake.", "x": 378, "y": 69.104, "width": 39.492000000000026, "height": 8, "font": "g_d0_f12" },
+    { "str": "BAKER", "x": 417.0903, "y": 331.5901, "width": 5.675745000000072, "height": 1.8609, "font": "g_d0_f130" },
+    {
+      "str": "BEN HILL",
+      "x": 460.2573,
+      "y": 348.0006,
+      "width": 8.061418800000125,
+      "height": 1.8609,
+      "font": "g_d0_f131"
+    },
+    { "str": "BERRIEN", "x": 458.35, "y": 330.1659, "width": 7.473374400000114, "height": 1.8609, "font": "g_d0_f132" },
+    {
+      "str": "BLECKLEY",
+      "x": 454.2675,
+      "y": 376.7198,
+      "width": 8.822526900000135,
+      "height": 1.8609,
+      "font": "g_d0_f133"
+    },
+    {
+      "str": "BROOKS",
+      "x": 446.3112,
+      "y": 311.5823,
+      "width": 7.075141800000092,
+      "height": 1.8609,
+      "font": "g_d0_f134"
+    },
+    { "str": "BUTTS", "x": 434.4003, "y": 412.1713, "width": 5.685049500000077, "height": 1.8609, "font": "g_d0_f135" },
+    {
+      "str": "CALHOUN",
+      "x": 409.8448,
+      "y": 339.4191,
+      "width": 8.567583600000061,
+      "height": 1.8609,
+      "font": "g_d0_f136"
+    },
+    {
+      "str": "CARROLL",
+      "x": 393.0655,
+      "y": 422.8485,
+      "width": 8.065140600000062,
+      "height": 1.8609,
+      "font": "g_d0_f137"
+    },
+    {
+      "str": "CHATTAHO-",
+      "x": 402.4064,
+      "y": 372.9297,
+      "width": 10.305664200000034,
+      "height": 1.8609,
+      "font": "g_d0_f138"
+    },
+    {
+      "str": "OCHEE",
+      "x": 406.1282,
+      "y": 371.2753599,
+      "width": 5.947436400000077,
+      "height": 1.8609,
+      "font": "g_d0_f138"
+    },
+    { "str": "CLAY", "x": 401.448, "y": 341.0143, "width": 4.350784200000058, "height": 1.8609, "font": "g_d0_f139" },
+    { "str": "CLAY-", "x": 421.1457, "y": 423.938, "width": 5.12677950000002, "height": 1.8609, "font": "g_d0_f140" },
+    {
+      "str": "TON",
+      "x": 421.1457,
+      "y": 422.2836599,
+      "width": 3.673416600000037,
+      "height": 1.8609,
+      "font": "g_d0_f140"
+    },
+    {
+      "str": "COLQUITT",
+      "x": 439.1165,
+      "y": 324.7265,
+      "width": 9.097940100000079,
+      "height": 1.8609,
+      "font": "g_d0_f141"
+    },
+    { "str": "COOK", "x": 452.9604, "y": 322.2285, "width": 4.970463900000056, "height": 1.8609, "font": "g_d0_f142" },
+    {
+      "str": "COWETA",
+      "x": 404.8489,
+      "y": 414.2734,
+      "width": 7.452904500000094,
+      "height": 1.8609,
+      "font": "g_d0_f143"
+    },
+    {
+      "str": "CRAWFORD",
+      "x": 430.8623,
+      "y": 388.6546,
+      "width": 9.909292500000078,
+      "height": 1.8609,
+      "font": "g_d0_f144"
+    },
+    { "str": "CRISP", "x": 441.5343, "y": 354.751, "width": 5.015125500000078, "height": 1.8609, "font": "g_d0_f145" },
+    {
+      "str": "DECATUR",
+      "x": 412.3782,
+      "y": 312.664,
+      "width": 8.133993900000116,
+      "height": 1.8609,
+      "font": "g_d0_f146"
+    },
+    { "str": "DOOLY", "x": 439.9715, "y": 364.557, "width": 5.8841658000000745, "height": 1.8609, "font": "g_d0_f147" },
+    {
+      "str": "DOUGHERTY",
+      "x": 422.7088,
+      "y": 336.8229,
+      "width": 11.001640800000153,
+      "height": 1.8609,
+      "font": "g_d0_f148"
+    },
+    { "str": "EARLY", "x": 402.5992, "y": 332.1378, "width": 5.413358100000073, "height": 1.8609, "font": "g_d0_f149" },
+    {
+      "str": "FAYET-",
+      "x": 415.2487,
+      "y": 419.7732,
+      "width": 6.122361000000029,
+      "height": 1.8609,
+      "font": "g_d0_f150"
+    },
+    {
+      "str": "TE",
+      "x": 415.2487,
+      "y": 418.11885989999996,
+      "width": 2.171670300000018,
+      "height": 1.8609,
+      "font": "g_d0_f150"
+    },
+    { "str": "GRADY", "x": 424.8042, "y": 311.5823, "width": 6.008846100000078, "height": 1.8609, "font": "g_d0_f151" },
+    {
+      "str": "HARRIS",
+      "x": 400.1552,
+      "y": 389.9086,
+      "width": 6.353112600000041,
+      "height": 1.8609,
+      "font": "g_d0_f152"
+    },
+    { "str": "HEARD", "x": 394.0378, "y": 413.3437, "width": 5.904635700000077, "height": 1.8609, "font": "g_d0_f153" },
+    { "str": "HENRY", "x": 428.7763, "y": 417.7615, "width": 5.878583100000079, "height": 1.8609, "font": "g_d0_f154" },
+    {
+      "str": "HOUSTON",
+      "x": 443.0575,
+      "y": 376.2548,
+      "width": 8.614106100000114,
+      "height": 1.8609,
+      "font": "g_d0_f155"
+    },
+    { "str": "IRWIN", "x": 457.369, "y": 341.939, "width": 5.227268100000072, "height": 1.8609, "font": "g_d0_f156" },
+    {
+      "str": "JASPER",
+      "x": 443.2901,
+      "y": 412.3841,
+      "width": 6.464766600000089,
+      "height": 1.8609,
+      "font": "g_d0_f157"
+    },
+    { "str": "JONES", "x": 447.8275, "y": 402.1289, "width": 5.592004500000018, "height": 1.8609, "font": "g_d0_f158" },
+    { "str": "LAMAR", "x": 427.7937, "y": 403.4074, "width": 5.908357500000077, "height": 1.8609, "font": "g_d0_f159" },
+    { "str": "LEE", "x": 429.2011, "y": 349.7101, "width": 3.120729300000039, "height": 1.8609, "font": "g_d0_f149" },
+    { "str": "LOWNDES", "x": 458.35, "y": 313.1593, "width": 8.554557300000114, "height": 1.8609, "font": "g_d0_f160" },
+    { "str": "MACON", "x": 431.3804, "y": 373.8245, "width": 6.340086300000077, "height": 1.8609, "font": "g_d0_f161" },
+    {
+      "str": "MARION",
+      "x": 414.2333,
+      "y": 374.5996,
+      "width": 6.9206871000000385,
+      "height": 1.8609,
+      "font": "g_d0_f162"
+    },
+    {
+      "str": "MERIWETHER",
+      "x": 406.6128,
+      "y": 402.3668,
+      "width": 10.471551999999885,
+      "height": 1.664,
+      "font": "g_d0_f163"
+    },
+    { "str": "MILLER", "x": 407.1772, "y": 324.3399, "width": 6.26006760000004, "height": 1.8609, "font": "g_d0_f164" },
+    {
+      "str": "MITCHELL",
+      "x": 425.0595,
+      "y": 325.6374,
+      "width": 8.772282600000135,
+      "height": 1.8609,
+      "font": "g_d0_f165"
+    },
+    {
+      "str": "MONROE",
+      "x": 436.3389,
+      "y": 400.3169,
+      "width": 7.5552540000000965,
+      "height": 1.8609,
+      "font": "g_d0_f166"
+    },
+    {
+      "str": "MORGAN",
+      "x": 450.4513,
+      "y": 422.6343,
+      "width": 7.661325300000096,
+      "height": 1.8609,
+      "font": "g_d0_f167"
+    },
+    {
+      "str": "MUSCOGEE",
+      "x": 401.4479,
+      "y": 381.0674,
+      "width": 9.020436200000026,
+      "height": 1.7327,
+      "font": "g_d0_f168"
+    },
+    {
+      "str": "NEWTON",
+      "x": 436.3371,
+      "y": 422.1192,
+      "width": 7.719013200000097,
+      "height": 1.8609,
+      "font": "g_d0_f169"
+    },
+    { "str": "PEACH", "x": 439.9902, "y": 384.4846, "width": 5.426207599999957, "height": 1.7314, "font": "g_d0_f170" },
+    { "str": "PIKE", "x": 420.6671, "y": 403.5823, "width": 3.904168200000054, "height": 1.8609, "font": "g_d0_f171" },
+    {
+      "str": "PULASKI",
+      "x": 450.437,
+      "y": 366.8386,
+      "width": 7.322641500000113,
+      "height": 1.8609,
+      "font": "g_d0_f172"
+    },
+    { "str": "PUTNAM", "x": 453.645, "y": 412.882, "width": 7.391494800000095, "height": 1.8609, "font": "g_d0_f173" },
+    { "str": "QUIT-", "x": 398.001, "y": 353.4366, "width": 5.115614100000018, "height": 1.8609, "font": "g_d0_f174" },
+    { "str": "MAN", "x": 398.001, "y": 351.7822599, "width": 3.788792400000039, "height": 1.8609, "font": "g_d0_f174" },
+    {
+      "str": "RANDOLPH",
+      "x": 404.8528,
+      "y": 347.7361,
+      "width": 9.60410490000008,
+      "height": 1.8609,
+      "font": "g_d0_f175"
+    },
+    {
+      "str": "ROCK-",
+      "x": 433.2766,
+      "y": 428.3304,
+      "width": 4.5847460000000675,
+      "height": 1.5308,
+      "font": "g_d0_f176"
+    },
+    { "str": "DALE", "x": 433.2766, "y": 426.9695188, "width": 3.436646, "height": 1.5308, "font": "g_d0_f176" },
+    {
+      "str": "SCHLEY",
+      "x": 421.8947,
+      "y": 367.0312,
+      "width": 6.684352800000099,
+      "height": 1.8609,
+      "font": "g_d0_f177"
+    },
+    {
+      "str": "SEMIN-",
+      "x": 402.5992,
+      "y": 318.1823,
+      "width": 6.0609512999999815,
+      "height": 1.8609,
+      "font": "g_d0_f178"
+    },
+    {
+      "str": "OLE",
+      "x": 402.5992,
+      "y": 316.5279599,
+      "width": 3.3775335000000393,
+      "height": 1.8609,
+      "font": "g_d0_f178"
+    },
+    {
+      "str": "SPALDING",
+      "x": 422.0548,
+      "y": 410.7348,
+      "width": 8.586192600000073,
+      "height": 1.8609,
+      "font": "g_d0_f179"
+    },
+    {
+      "str": "STEWART",
+      "x": 402.8556,
+      "y": 362.4963,
+      "width": 8.271700500000113,
+      "height": 1.8609,
+      "font": "g_d0_f180"
+    },
+    {
+      "str": "SUMTER",
+      "x": 424.8042,
+      "y": 360.6678,
+      "width": 7.043506500000095,
+      "height": 1.8609,
+      "font": "g_d0_f181"
+    },
+    {
+      "str": "TALBOT",
+      "x": 413.7849,
+      "y": 388.6546,
+      "width": 6.835085700000033,
+      "height": 1.8609,
+      "font": "g_d0_f182"
+    },
+    {
+      "str": "TAYLOR",
+      "x": 425.0595,
+      "y": 381.6824,
+      "width": 6.706683600000089,
+      "height": 1.8609,
+      "font": "g_d0_f183"
+    },
+    {
+      "str": "TERRELL",
+      "x": 416.3868,
+      "y": 351.4359,
+      "width": 7.676212500000119,
+      "height": 1.8609,
+      "font": "g_d0_f184"
+    },
+    { "str": "THOMAS", "x": 435.057, "y": 311.5823, "width": 7.326363300000095, "height": 1.8609, "font": "g_d0_f185" },
+    { "str": "TIFT", "x": 450.8652, "y": 335.8809, "width": 3.9358035000000533, "height": 1.8609, "font": "g_d0_f186" },
+    {
+      "str": "TROUP",
+      "x": 396.8314,
+      "y": 401.2297,
+      "width": 6.0311769000000774,
+      "height": 1.8609,
+      "font": "g_d0_f187"
+    },
+    {
+      "str": "TURNER",
+      "x": 444.7357,
+      "y": 347.1299,
+      "width": 7.097472600000098,
+      "height": 1.8609,
+      "font": "g_d0_f188"
+    },
+    {
+      "str": "TWIGGS",
+      "x": 451.4335,
+      "y": 387.0698,
+      "width": 7.060254600000089,
+      "height": 1.8609,
+      "font": "g_d0_f189"
+    },
+    { "str": "UPSON", "x": 421.8947, "y": 395.6013, "width": 5.951158200000017, "height": 1.8609, "font": "g_d0_f190" },
+    {
+      "str": "WILCOX",
+      "x": 450.8652,
+      "y": 357.5454,
+      "width": 6.911382600000091,
+      "height": 1.8609,
+      "font": "g_d0_f191"
+    },
+    { "str": "WORTH", "x": 438.3297, "y": 337.5983, "width": 6.557811600000073, "height": 1.8609, "font": "g_d0_f192" },
+    {
+      "str": "APPLING",
+      "x": 490.2234,
+      "y": 348.6266,
+      "width": 7.631550900000116,
+      "height": 1.8609,
+      "font": "g_d0_f193"
+    },
+    {
+      "str": "ATKINSON",
+      "x": 470.1443,
+      "y": 328.8925,
+      "width": 8.803917900000013,
+      "height": 1.8609,
+      "font": "g_d0_f194"
+    },
+    { "str": "BACON", "x": 485.8838, "y": 339.8918, "width": 6.075838500000074, "height": 1.8609, "font": "g_d0_f195" },
+    {
+      "str": "BALDWIN",
+      "x": 457.3989,
+      "y": 403.5823,
+      "width": 8.078166900000113,
+      "height": 1.8609,
+      "font": "g_d0_f196"
+    },
+    {
+      "str": "BRANTLEY",
+      "x": 500.3802,
+      "y": 324.7265,
+      "width": 9.148184400000133,
+      "height": 1.8609,
+      "font": "g_d0_f197"
+    },
+    { "str": "BRYAN", "x": 517.084, "y": 363.4539, "width": 5.6813276999999, "height": 1.8609, "font": "g_d0_f198" },
+    {
+      "str": "BULLOCH",
+      "x": 509.4617,
+      "y": 374.5996,
+      "width": 8.27914409999989,
+      "height": 1.8609,
+      "font": "g_d0_f199"
+    },
+    { "str": "BURKE", "x": 501.047, "y": 402.6347, "width": 5.779955400000079, "height": 1.8609, "font": "g_d0_f200" },
+    {
+      "str": "CAMDEN",
+      "x": 509.9113,
+      "y": 314.4497,
+      "width": 7.315197899999984,
+      "height": 1.8609,
+      "font": "g_d0_f201"
+    },
+    {
+      "str": "CANDLER",
+      "x": 497.3503,
+      "y": 373.7488,
+      "width": 8.111663100000063,
+      "height": 1.8609,
+      "font": "g_d0_f202"
+    },
+    {
+      "str": "CHARLTON",
+      "x": 493.9666,
+      "y": 313.4442,
+      "width": 9.58363500000008,
+      "height": 1.8609,
+      "font": "g_d0_f203"
+    },
+    {
+      "str": "CHATHAM",
+      "x": 527.0846,
+      "y": 361.6988,
+      "width": 8.558279099999773,
+      "height": 1.8609,
+      "font": "g_d0_f204"
+    },
+    { "str": "CLINCH", "x": 475.706, "y": 314.3427, "width": 6.54850710000004, "height": 1.8609, "font": "g_d0_f205" },
+    {
+      "str": "COFFEE",
+      "x": 472.6789,
+      "y": 339.8918,
+      "width": 6.779258700000092,
+      "height": 1.8609,
+      "font": "g_d0_f206"
+    },
+    {
+      "str": "COLUMBIA",
+      "x": 491.7314,
+      "y": 422.8485,
+      "width": 9.146323500000138,
+      "height": 1.8609,
+      "font": "g_d0_f207"
+    },
+    { "str": "DODGE", "x": 461.4131, "y": 363.5914, "width": 6.159579000000078, "height": 1.8609, "font": "g_d0_f208" },
+    {
+      "str": "ECHOLS",
+      "x": 468.5408,
+      "y": 305.3119,
+      "width": 6.877886400000041,
+      "height": 1.8609,
+      "font": "g_d0_f209"
+    },
+    {
+      "str": "EFFINGHAM",
+      "x": 521.134,
+      "y": 375.5546,
+      "width": 10.288916099999694,
+      "height": 1.8609,
+      "font": "g_d0_f210"
+    },
+    {
+      "str": "EMANUEL",
+      "x": 489.8047,
+      "y": 383.913,
+      "width": 8.299614000000059,
+      "height": 1.8609,
+      "font": "g_d0_f211"
+    },
+    { "str": "EVANS", "x": 505.4733, "y": 365.8533, "width": 5.502681300000073, "height": 1.8609, "font": "g_d0_f212" },
+    { "str": "GLYNN", "x": 515.4772, "y": 329.6255, "width": 5.867417699999845, "height": 1.8609, "font": "g_d0_f213" },
+    {
+      "str": "GREENE",
+      "x": 460.2982,
+      "y": 425.6593,
+      "width": 6.980235900000098,
+      "height": 1.8609,
+      "font": "g_d0_f214"
+    },
+    {
+      "str": "HANCOCK",
+      "x": 465.8629,
+      "y": 411.3481,
+      "width": 8.60480160000006,
+      "height": 1.8609,
+      "font": "g_d0_f215"
+    },
+    { "str": "JEFF", "x": 478.7773, "y": 350.5908, "width": 4.118171700000053, "height": 1.8609, "font": "g_d0_f216" },
+    {
+      "str": "DAVIS",
+      "x": 478.7773,
+      "y": 348.9364599,
+      "width": 4.743434099999999,
+      "height": 1.8609,
+      "font": "g_d0_f216"
+    },
+    {
+      "str": "JEFFERSON",
+      "x": 483.5652,
+      "y": 403.7077,
+      "width": 9.996754800000035,
+      "height": 1.8609,
+      "font": "g_d0_f217"
+    },
+    {
+      "str": "JENKINS",
+      "x": 502.4037,
+      "y": 392.013,
+      "width": 7.296588900000058,
+      "height": 1.8609,
+      "font": "g_d0_f218"
+    },
+    {
+      "str": "JOHNSON",
+      "x": 477.9056,
+      "y": 388.6546,
+      "width": 8.437320600000056,
+      "height": 1.8609,
+      "font": "g_d0_f219"
+    },
+    {
+      "str": "LANIER",
+      "x": 464.7681,
+      "y": 321.5766,
+      "width": 5.917580399999898,
+      "height": 1.8609,
+      "font": "g_d0_f220"
+    },
+    {
+      "str": "LAURENS",
+      "x": 469.4428,
+      "y": 379.1358,
+      "width": 7.959069300000062,
+      "height": 1.8609,
+      "font": "g_d0_f221"
+    },
+    {
+      "str": "LIBERTY",
+      "x": 515.8747,
+      "y": 353.4562,
+      "width": 7.255649099999826,
+      "height": 1.8609,
+      "font": "g_d0_f222"
+    },
+    {
+      "str": "LINCOLN",
+      "x": 486.3265,
+      "y": 431.2018,
+      "width": 7.692960600000061,
+      "height": 1.8609,
+      "font": "g_d0_f223"
+    },
+    { "str": "LONG", "x": 510.6693, "y": 347.4186, "width": 4.916497799999945, "height": 1.8609, "font": "g_d0_f224" },
+    { "str": "MCDU-", "x": 486.4299, "y": 417.5471, "width": 5.826477900000083, "height": 1.8609, "font": "g_d0_f225" },
+    {
+      "str": "FFIE",
+      "x": 486.4299,
+      "y": 415.8927599,
+      "width": 3.747852600000053,
+      "height": 1.8609,
+      "font": "g_d0_f225"
+    },
+    {
+      "str": "MCINTOSH",
+      "x": 518.4213,
+      "y": 338.5775,
+      "width": 9.196567799999904,
+      "height": 1.8609,
+      "font": "g_d0_f226"
+    },
+    {
+      "str": "MONTG-",
+      "x": 482.9093,
+      "y": 369.2424,
+      "width": 6.059448000000001,
+      "height": 1.6624,
+      "font": "g_d0_f227"
+    },
+    {
+      "str": "OMORY",
+      "x": 482.9093,
+      "y": 367.76452639999997,
+      "width": 5.334641599999999,
+      "height": 1.6624,
+      "font": "g_d0_f227"
+    },
+    {
+      "str": "PIERCE",
+      "x": 493.9666,
+      "y": 332.1378,
+      "width": 6.207962400000095,
+      "height": 1.8609,
+      "font": "g_d0_f228"
+    },
+    {
+      "str": "RICHMOND",
+      "x": 495.4704,
+      "y": 414.458,
+      "width": 9.475702800000137,
+      "height": 1.8609,
+      "font": "g_d0_f229"
+    },
+    {
+      "str": "SCREVEN",
+      "x": 513.0846,
+      "y": 388.6546,
+      "width": 7.919990399999772,
+      "height": 1.8609,
+      "font": "g_d0_f230"
+    },
+    { "str": "TALIA-", "x": 471.857, "y": 424.5204, "width": 5.744598300000034, "height": 1.8609, "font": "g_d0_f231" },
+    {
+      "str": "FERRO",
+      "x": 471.857,
+      "y": 422.8660599,
+      "width": 5.394749099999999,
+      "height": 1.8609,
+      "font": "g_d0_f231"
+    },
+    {
+      "str": "TATTNALL",
+      "x": 498.9648,
+      "y": 358.8298,
+      "width": 8.880214800000074,
+      "height": 1.8609,
+      "font": "g_d0_f232"
+    },
+    {
+      "str": "TELFAIR",
+      "x": 468.5407,
+      "y": 356.0663,
+      "width": 7.14957780000005,
+      "height": 1.8609,
+      "font": "g_d0_f233"
+    },
+    { "str": "TOOMBS", "x": 489.396, "y": 362.4963, "width": 7.285423500000093, "height": 1.8609, "font": "g_d0_f234" },
+    {
+      "str": "TREUTLEN",
+      "x": 480.9531,
+      "y": 375.151,
+      "width": 9.220759500000133,
+      "height": 1.8609,
+      "font": "g_d0_f235"
+    },
+    { "str": "WARE", "x": 484.9272, "y": 322.857, "width": 4.970463900000058, "height": 1.8609, "font": "g_d0_f236" },
+    {
+      "str": "WARREN",
+      "x": 477.1403,
+      "y": 416.1871,
+      "width": 7.424991000000039,
+      "height": 1.8609,
+      "font": "g_d0_f237"
+    },
+    {
+      "str": "WASHINGTON",
+      "x": 470.7967,
+      "y": 399.1594,
+      "width": 12.008387700000112,
+      "height": 1.8609,
+      "font": "g_d0_f238"
+    },
+    { "str": "WAYNE", "x": 504.5433, "y": 339.4191, "width": 6.090725700000075, "height": 1.8609, "font": "g_d0_f239" },
+    {
+      "str": "WHEELER",
+      "x": 473.5886,
+      "y": 364.0318,
+      "width": 8.374050000000056,
+      "height": 1.8609,
+      "font": "g_d0_f240"
+    },
+    {
+      "str": "WILKES",
+      "x": 474.8861,
+      "y": 432.9648,
+      "width": 6.474071100000033,
+      "height": 1.8609,
+      "font": "g_d0_f241"
+    },
+    {
+      "str": "WILKINSON",
+      "x": 459.5203,
+      "y": 392.7531,
+      "width": 9.899988000000032,
+      "height": 1.8609,
+      "font": "g_d0_f242"
+    },
+    { "str": "BANKS", "x": 450.1549, "y": 456.5712, "width": 5.675745000000074, "height": 1.8609, "font": "g_d0_f243" },
+    { "str": "BARROW", "x": 442.384, "y": 441.7749, "width": 7.618524600000095, "height": 1.8609, "font": "g_d0_f244" },
+    {
+      "str": "BARTOW",
+      "x": 402.4064,
+      "y": 452.1282,
+      "width": 7.547810400000038,
+      "height": 1.8609,
+      "font": "g_d0_f245"
+    },
+    {
+      "str": "CHEROKEE",
+      "x": 414.9714,
+      "y": 452.2809,
+      "width": 9.377075100000079,
+      "height": 1.8609,
+      "font": "g_d0_f246"
+    },
+    {
+      "str": "CATOOSA",
+      "x": 392.8013,
+      "y": 480.2399,
+      "width": 7.2905248000000356,
+      "height": 1.6592,
+      "font": "g_d0_f247"
+    },
+    {
+      "str": "CHATTOOGA",
+      "x": 384.4758,
+      "y": 463.7979,
+      "width": 11.022110700000093,
+      "height": 1.8609,
+      "font": "g_d0_f248"
+    },
+    { "str": "COBB", "x": 413.0993, "y": 440.2486, "width": 4.750877700000057, "height": 1.8609, "font": "g_d0_f249" },
+    { "str": "DADE", "x": 381.2289, "y": 480.2399, "width": 4.652250000000059, "height": 1.8609, "font": "g_d0_f250" },
+    {
+      "str": "DAWSON",
+      "x": 427.6421,
+      "y": 456.9564,
+      "width": 7.553393100000038,
+      "height": 1.8609,
+      "font": "g_d0_f251"
+    },
+    {
+      "str": "DEKALB",
+      "x": 425.0109,
+      "y": 430.6447,
+      "width": 6.764371500000095,
+      "height": 1.8609,
+      "font": "g_d0_f252"
+    },
+    { "str": "ELBERT", "x": 471.857, "y": 446.1127, "width": 6.582003300000037, "height": 1.8609, "font": "g_d0_f253" },
+    {
+      "str": "MADISON",
+      "x": 459.1565,
+      "y": 445.7163,
+      "width": 7.966512900000056,
+      "height": 1.8609,
+      "font": "g_d0_f254"
+    },
+    {
+      "str": "FANNIN",
+      "x": 418.3615,
+      "y": 479.5909,
+      "width": 6.515010900000032,
+      "height": 1.8609,
+      "font": "g_d0_f255"
+    },
+    { "str": "FLOYD", "x": 390.5616, "y": 452.2809, "width": 5.744598300000074, "height": 1.8609, "font": "g_d0_f256" },
+    {
+      "str": "FRANKLIN",
+      "x": 457.369,
+      "y": 457.4671,
+      "width": 8.709012000000131,
+      "height": 1.8609,
+      "font": "g_d0_f257"
+    },
+    {
+      "str": "GILMER",
+      "x": 416.3868,
+      "y": 470.2372,
+      "width": 6.580142400000092,
+      "height": 1.8609,
+      "font": "g_d0_f258"
+    },
+    {
+      "str": "GORDON",
+      "x": 400.9774,
+      "y": 461.7021,
+      "width": 7.638994500000095,
+      "height": 1.8609,
+      "font": "g_d0_f259"
+    },
+    {
+      "str": "GWINNETT",
+      "x": 429.4424,
+      "y": 438.8967,
+      "width": 9.542695200000129,
+      "height": 1.8609,
+      "font": "g_d0_f260"
+    },
+    {
+      "str": "HABER-",
+      "x": 448.8643,
+      "y": 467.7923,
+      "width": 6.593168700000095,
+      "height": 1.8609,
+      "font": "g_d0_f261"
+    },
+    {
+      "str": "SHAM",
+      "x": 448.8643,
+      "y": 466.1379599,
+      "width": 4.806704700000057,
+      "height": 1.8609,
+      "font": "g_d0_f261"
+    },
+    { "str": "HALL", "x": 439.9903, "y": 451.2867, "width": 4.473603600000059, "height": 1.8609, "font": "g_d0_f262" },
+    {
+      "str": "HARALSON",
+      "x": 389.3592,
+      "y": 434.6666,
+      "width": 9.419875800000021,
+      "height": 1.8609,
+      "font": "g_d0_f263"
+    },
+    { "str": "HART", "x": 469.6306, "y": 455.9592, "width": 4.721103300000058, "height": 1.8609, "font": "g_d0_f264" },
+    {
+      "str": "JACKSON",
+      "x": 446.0695,
+      "y": 447.489,
+      "width": 8.063279700000054,
+      "height": 1.8609,
+      "font": "g_d0_f265"
+    },
+    {
+      "str": "LUMPKIN",
+      "x": 431.3804,
+      "y": 464.4244,
+      "width": 7.834389000000115,
+      "height": 1.8609,
+      "font": "g_d0_f266"
+    },
+    {
+      "str": "MURRAY",
+      "x": 406.9938,
+      "y": 474.7807,
+      "width": 6.919471599999999,
+      "height": 1.7954,
+      "font": "g_d0_f267"
+    },
+    {
+      "str": "OCONEE",
+      "x": 451.3587,
+      "y": 435.2064,
+      "width": 6.866355200000007,
+      "height": 1.7588,
+      "font": "g_d0_f268"
+    },
+    {
+      "str": "OGLETHORPE",
+      "x": 461.9505,
+      "y": 439.4326,
+      "width": 11.952560700000117,
+      "height": 1.8609,
+      "font": "g_d0_f269"
+    },
+    {
+      "str": "PAULDING",
+      "x": 400.9774,
+      "y": 436.8934,
+      "width": 8.895102000000074,
+      "height": 1.8609,
+      "font": "g_d0_f270"
+    },
+    {
+      "str": "DOUGLAS",
+      "x": 405.5653,
+      "y": 429.7467,
+      "width": 7.525479600000098,
+      "height": 1.8609,
+      "font": "g_d0_f271"
+    },
+    {
+      "str": "PICKENS",
+      "x": 415.2487,
+      "y": 460.2861,
+      "width": 7.372885800000059,
+      "height": 1.8609,
+      "font": "g_d0_f272"
+    },
+    { "str": "POLK", "x": 392.8184, "y": 441.1609, "width": 4.5833967000000575, "height": 1.8609, "font": "g_d0_f273" },
+    { "str": "RABUN", "x": 451.8266, "y": 477.5927, "width": 5.995819800000077, "height": 1.8609, "font": "g_d0_f274" },
+    { "str": "TOWNS", "x": 440.903, "y": 480.2399, "width": 6.338225400000074, "height": 1.8609, "font": "g_d0_f275" },
+    { "str": "UNION", "x": 433.4686, "y": 476.1297, "width": 5.720406600000078, "height": 1.8609, "font": "g_d0_f276" },
+    {
+      "str": "WALKER",
+      "x": 386.2491,
+      "y": 468.5662,
+      "width": 7.170047700000038,
+      "height": 1.8609,
+      "font": "g_d0_f277"
+    },
+    { "str": "WALTON", "x": 440.903, "y": 432.9647, "width": 7.369164000000091, "height": 1.8609, "font": "g_d0_f278" },
+    { "str": "WHITE", "x": 441.6256, "y": 464.8009, "width": 5.768790000000018, "height": 1.8609, "font": "g_d0_f279" },
+    {
+      "str": "WHITFIELD",
+      "x": 396.545,
+      "y": 473.149,
+      "width": 8.407376300000024,
+      "height": 1.6103,
+      "font": "g_d0_f280"
+    },
+    { "str": "FULTON", "x": 422.387, "y": 443.6925, "width": 6.937435200000092, "height": 1.8609, "font": "g_d0_f281" },
+    {
+      "str": "FORSYTH",
+      "x": 427.6533,
+      "y": 452.2528,
+      "width": 8.126550300000108,
+      "height": 1.8609,
+      "font": "g_d0_f282"
+    },
+    { "str": "WEBS-", "x": 414.2333, "y": 361.5547, "width": 5.58642180000007, "height": 1.8609, "font": "g_d0_f283" },
+    {
+      "str": "TER",
+      "x": 414.2333,
+      "y": 359.9003599,
+      "width": 3.3477591000000353,
+      "height": 1.8609,
+      "font": "g_d0_f283"
+    },
+    { "str": "BIBB", "x": 444.8761, "y": 391.6393, "width": 3.9562734000000535, "height": 1.8609, "font": "g_d0_f284" },
+    {
+      "str": "GLASC-",
+      "x": 479.9767,
+      "y": 409.9733,
+      "width": 6.4498794000000945,
+      "height": 1.8609,
+      "font": "g_d0_f285"
+    },
+    {
+      "str": "OCK",
+      "x": 479.9748391,
+      "y": 408.3189599,
+      "width": 3.623172300000039,
+      "height": 1.8609,
+      "font": "g_d0_f285"
+    },
+    {
+      "str": "CLARKE",
+      "x": 453.1843,
+      "y": 440.2486,
+      "width": 6.764371500000098,
+      "height": 1.8609,
+      "font": "g_d0_f286"
+    },
+    {
+      "str": "STEPH-",
+      "x": 456.8334,
+      "y": 464.7368,
+      "width": 6.367069350000106,
+      "height": 1.8609,
+      "font": "g_d0_f287"
+    },
+    {
+      "str": "ENS",
+      "x": 456.8334,
+      "y": 463.0824599,
+      "width": 3.2621577000000426,
+      "height": 1.8609,
+      "font": "g_d0_f287"
+    },
+    {
+      "str": "Download",
+      "x": 513.8239,
+      "y": 474.406,
+      "width": 21.18681590000002,
+      "height": 4.9583,
+      "font": "g_d0_f288"
+    },
+    {
+      "str": "PFA Fishing Guides at",
+      "x": 490.2769333,
+      "y": 468.45604000000003,
+      "width": 44.733782599999955,
+      "height": 4.9583,
+      "font": "g_d0_f288"
+    },
+    {
+      "str": "gofishgeorgia.com",
+      "x": 496.321101,
+      "y": 462.50608000000005,
+      "width": 38.69011073000004,
+      "height": 4.9583,
+      "font": "g_d0_f289"
+    },
+    {
+      "str": "Public Fishing Area",
+      "x": 506.0339,
+      "y": 443.0332,
+      "width": 32.38236499999994,
+      "height": 4.0102,
+      "font": "g_d0_f289"
+    },
+    {
+      "str": "Rocky Mountain",
+      "x": 394.811003,
+      "y": 454.69085140000004,
+      "width": 27.8749002,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Ocmulgee",
+      "x": 458.693489,
+      "y": 372.73439400000007,
+      "width": 17.35614560000001,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Hugh M. Gillis",
+      "x": 484.6354728,
+      "y": 381.0675896000001,
+      "width": 24.36998539999998,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Dodge County",
+      "x": 470.8684562,
+      "y": 363.60316860000006,
+      "width": 24.346325219999944,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Paradise",
+      "x": 463.2169946,
+      "y": 331.369181,
+      "width": 14.87784199999997,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Silver Lake",
+      "x": 410.49489520000003,
+      "y": 306.3936554,
+      "width": 18.67510037999996,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Evans",
+      "x": 517.3988068000001,
+      "y": 366.3742168,
+      "width": 10.113724399999935,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "County",
+      "x": 517.3988068000001,
+      "y": 361.5619768,
+      "width": 12.271211999999984,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Marben",
+      "x": 426.5036136000001,
+      "y": 418.48676580000006,
+      "width": 13.466251600000001,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "(Charlie Elliott Wildlife Center)",
+      "x": 398.6353,
+      "y": 414.7665,
+      "width": 41.33710214999998,
+      "height": 3.1015,
+      "font": "g_d0_f290"
+    },
+    { "str": "McDuffie", "x": 470.1298, "y": 415.2669, "width": 16.2292794, "height": 4.0102, "font": "g_d0_f290" },
+    {
+      "str": "Big Lazer Creek",
+      "x": 391.1729722,
+      "y": 389.70187500000003,
+      "width": 26.55955459999995,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "Flat Creek",
+      "x": 422.6730932,
+      "y": 373.74929940000004,
+      "width": 17.320053799999968,
+      "height": 4.0102,
+      "font": "g_d0_f290"
+    },
+    {
+      "str": "PUBLIC FISHING AREAS",
+      "x": 378,
+      "y": 491.85,
+      "width": 113.09645000000008,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    }
+  ]
+}

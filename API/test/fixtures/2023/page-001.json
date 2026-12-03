@@ -1,0 +1,57 @@
+{
+  "page": 1,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Major Changes to Bear Reporting, Deer Season for Southwest GA, etc. — Page 6",
+      "x": 209.5511,
+      "y": 68.4198,
+      "width": 331.1345117599999,
+      "height": 9.8878,
+      "font": "g_d0_f1"
+    },
+    {
+      "str": "New Ducks Unlimited Motor Vehicle License Plate to Conserve Wetlands — Page 24",
+      "x": 193.26589339999998,
+      "y": 51.570988799999995,
+      "width": 347.41576323999965,
+      "height": 9.8878,
+      "font": "g_d0_f1"
+    },
+    {
+      "str": "WMA Interactive Map — Page 40",
+      "x": 399.594616,
+      "y": 34.722177599999995,
+      "width": 141.09099575999983,
+      "height": 9.8878,
+      "font": "g_d0_f1"
+    },
+    { "str": "»", "x": 27.4, "y": 59.6675, "width": 12.745220000000002, "height": 23.69, "font": "g_d0_f2" },
+    {
+      "str": "2023-2024",
+      "x": 41.3771,
+      "y": 57.67753999999999,
+      "width": 115.064699,
+      "height": 23.69,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "GEORGIA DEPARTMENT OF NATURAL RESOURCES",
+      "x": 84.1692,
+      "y": 676.5477,
+      "width": 412.68471630000016,
+      "height": 17.2005,
+      "font": "g_d0_f4"
+    },
+    { "str": "HUNTING", "x": 27.4225, "y": 570.1565, "width": 521.1563226, "height": 122.7391, "font": "g_d0_f5" },
+    {
+      "str": "R E G U L A T I O N S",
+      "x": 146.2797,
+      "y": 545.4316,
+      "width": 283.0828000000001,
+      "height": 24.5,
+      "font": "g_d0_f3"
+    }
+  ]
+}

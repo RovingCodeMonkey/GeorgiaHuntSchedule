@@ -1,0 +1,1601 @@
+{
+  "page": 9,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "7", "x": 555.48, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GA WATERFOWL & MIGRATORY BIRD LICENSE",
+      "x": 36,
+      "y": 681.85,
+      "width": 162.01125,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "is required for any person who hunts migratory",
+      "x": 36,
+      "y": 672.35,
+      "width": 161.98450584999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "birds (doves, ducks, geese, woodcock, snipe,",
+      "x": 36,
+      "y": 662.85,
+      "width": 162.00205434,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "coots, rails, or gallinules) and is required by",
+      "x": 36,
+      "y": 653.35,
+      "width": 161.98639999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "age to have a hunting license to hunt. A free",
+      "x": 36,
+      "y": 643.854,
+      "width": 162.01279999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GA Waterfowl & Migratory Bird License is",
+      "x": 36,
+      "y": 634.35,
+      "width": 162.0011454,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "available for all resident Landowners hunting",
+      "x": 36,
+      "y": 624.85,
+      "width": 162.0075443100001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "their own land and hunters with a valid Sports-",
+      "x": 36,
+      "y": 615.35,
+      "width": 162.00045066,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "man’s License, Youth Sportsman’s License,",
+      "x": 36,
+      "y": 605.85,
+      "width": 162.00911199999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Disability Sportsman’s License, Disability",
+      "x": 36,
+      "y": 596.354,
+      "width": 161.98356799999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hunting License, Honorary License or Life-",
+      "x": 36,
+      "y": 586.85,
+      "width": 161.99980470999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "time Sportsman’s License.", "x": 36, "y": 577.35, "width": 93.2736, "height": 8, "font": "g_d0_f10" },
+    { "str": "FEDERAL DUCK STAMP", "x": 36, "y": 563.1, "width": 77.73309963999995, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "is required for all water-",
+      "x": 115.145002,
+      "y": 563.1,
+      "width": 82.85525779999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fowl hunters 16 years of age or older including",
+      "x": 36,
+      "y": 553.6,
+      "width": 162.01680000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "resident landowners and their immediate family.",
+      "x": 36,
+      "y": 544.1,
+      "width": 162.00939999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Due to the passing of the Duck Stamp Modern-",
+      "x": 36,
+      "y": 534.6,
+      "width": 161.99975007999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ization Act of 2023 and related to purchasing this",
+      "x": 36,
+      "y": 525.1,
+      "width": 162.01722512000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Stamp through", "x": 36, "y": 515.6, "width": 55.422848340000016, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 94.01995529999999,
+      "y": 515.6,
+      "width": 101.97306153000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ",", "x": 195.9677943, "y": 515.6, "width": 2.034075, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "electronic Duck Stamps are now valid when",
+      "x": 36,
+      "y": 506.1,
+      "width": 162.00046444999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "purchased and between July 1st and June 30th",
+      "x": 36,
+      "y": 496.6,
+      "width": 161.98799999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of the following year. Physical Duck Stamps are",
+      "x": 36,
+      "y": 487.1,
+      "width": 161.98577849999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "no longer required, but they will be mailed by a",
+      "x": 36,
+      "y": 477.6,
+      "width": 162.0062914500001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "federal fulfillment center following March 10th",
+      "x": 36,
+      "y": 468.1,
+      "width": 161.99421067999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "after the electronical Duck Stamp purchase.",
+      "x": 36,
+      "y": 458.6,
+      "width": 162.01538567999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "This Stamp is also available at US Post Offices,",
+      "x": 36,
+      "y": 449.1,
+      "width": 161.97119999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "1-800-STAMP24, or", "x": 36, "y": 439.60400000000004, "width": 67.3024, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "usps.com.",
+      "x": 105.14240000000001,
+      "y": 439.60400000000004,
+      "width": 38.65359999999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "SPORTSMAN’S LICENSE",
+      "x": 36,
+      "y": 425.35,
+      "width": 88.12989000000002,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "includes Hunting,",
+      "x": 127.74548,
+      "y": 425.35,
+      "width": 70.25918400000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Big Game, Fishing and Trout Licenses. Duck",
+      "x": 36,
+      "y": 415.85,
+      "width": 161.99040000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunters must obtain a Federal Duck Stamp.",
+      "x": 36,
+      "y": 406.35,
+      "width": 161.98471377000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Migratory Bird hunters must obtain a Free",
+      "x": 36,
+      "y": 396.85,
+      "width": 162.00459647999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GA Waterfowl & Migratory Bird License. Salt-",
+      "x": 36,
+      "y": 387.35,
+      "width": 161.9998963199999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "water anglers must obtain a Free SIP license.",
+      "x": 36,
+      "y": 377.85,
+      "width": 161.99680000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Alligator, bear, deer and turkey hunters must",
+      "x": 36,
+      "y": 368.35400000000004,
+      "width": 161.99999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "obtain a Free Harvest Record.",
+      "x": 36,
+      "y": 358.85800000000006,
+      "width": 106.53760000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "RESIDENT OPTIONAL YOUTH SPORTSMAN’S",
+      "x": 36,
+      "y": 344.6,
+      "width": 161.99975206,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "LICENSE:", "x": 36, "y": 335.1, "width": 31.185000000000002, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "this optional multi-year license can",
+      "x": 69.65429999999999,
+      "y": 335.1,
+      "width": 128.336,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be purchased by resident youth through age",
+      "x": 35.9983,
+      "y": 325.60400000000004,
+      "width": 162.00880000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "15 and does not expire until the sportsman’s",
+      "x": 35.9983,
+      "y": 316.10800000000006,
+      "width": 162.01439999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "17th birthday. The license includes privileges",
+      "x": 35.9983,
+      "y": 306.6120000000001,
+      "width": 162.008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for all hunting and fishing including big game",
+      "x": 36,
+      "y": 297.1,
+      "width": 161.97726424000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and trout. A Harvest Record, GA Waterfowl &",
+      "x": 36,
+      "y": 287.6,
+      "width": 161.96730164000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Migratory Bird License (16+), Quota Alligator",
+      "x": 36,
+      "y": 278.1,
+      "width": 162.0024,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Harvest Permit if selected, and SIP (16+) are",
+      "x": 36,
+      "y": 268.6,
+      "width": 161.97917200000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "free but must be obtained each year. Hunter",
+      "x": 36,
+      "y": 259.1,
+      "width": 162.02000000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "education is required at age 16.",
+      "x": 36,
+      "y": 249.604,
+      "width": 110.86880000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "NONRESIDENT YOUTH SPORTSMAN’S LICENSE:",
+      "x": 36,
+      "y": 235.35,
+      "width": 162.0138985,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "this annual license can be purchased by nonres-",
+      "x": 36,
+      "y": 225.85,
+      "width": 161.99966145,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ident youth through age 15. The license includes",
+      "x": 36,
+      "y": 216.35,
+      "width": 161.97448000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "privileges for all hunting and fishing including",
+      "x": 36,
+      "y": 206.85,
+      "width": 161.97687612000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "big game and trout (except for the Quota Alli-",
+      "x": 36,
+      "y": 197.35,
+      "width": 162,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gator Harvest Permit). A harvest record, GA",
+      "x": 36,
+      "y": 187.85,
+      "width": 161.99870514000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Waterfowl & Migratory Bird License (16+), and",
+      "x": 36,
+      "y": 178.35,
+      "width": 162.00160217999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "SIP (16+) are free but must be obtained. Hunter",
+      "x": 36,
+      "y": 168.85,
+      "width": 162.00784275,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "education is required at age 16.",
+      "x": 36,
+      "y": 159.35,
+      "width": 110.86880000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "DISABILITY HUNTING LICENSE:",
+      "x": 36,
+      "y": 145.1,
+      "width": 111.45628768,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Georgia resi-",
+      "x": 150.1673212,
+      "y": 145.1,
+      "width": 47.83277984400001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dents who are permanently and totally disabled",
+      "x": 36,
+      "y": 135.6,
+      "width": 161.99931200000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may obtain a Disability License. A qualifying",
+      "x": 36,
+      "y": 126.1,
+      "width": 162.00320000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "disability is an impairment of a permanent",
+      "x": 36,
+      "y": 116.6,
+      "width": 161.98544038000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and total nature and is certified as such by",
+      "x": 36,
+      "y": 107.1,
+      "width": 162.03487860000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Department of Veterans Affairs, Social",
+      "x": 36,
+      "y": 97.6,
+      "width": 161.99693580000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Security Administration, Medicaid, Medicare,",
+      "x": 36,
+      "y": 88.1,
+      "width": 161.99483300000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or Railroad Retirement System.",
+      "x": 36,
+      "y": 78.6,
+      "width": 112.41999999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LIFETIME SPORTSMAN’S LICENSES:",
+      "x": 36,
+      "y": 64.35,
+      "width": 127.84810260000006,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "cover all", "x": 166.022, "y": 64.35, "width": 31.980346499999968, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "state paid hunting and fishing privileges (free",
+      "x": 36,
+      "y": 54.85,
+      "width": 162.0032,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "required state licenses and the Federal Duck",
+      "x": 207,
+      "y": 681.85,
+      "width": 161.99280000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "stamp are not included) and are valid for the life",
+      "x": 207,
+      "y": 672.35,
+      "width": 161.97370400000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of the license holder. These privileges specifi-",
+      "x": 207,
+      "y": 662.85,
+      "width": 162.00000000000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "cally include Hunting, Big Game, Fishing, and",
+      "x": 207,
+      "y": 653.35,
+      "width": 161.9759781000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Trout Licenses. Lifetime License applications",
+      "x": 207,
+      "y": 643.85,
+      "width": 162.00320000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "may be obtained at", "x": 207, "y": 634.35, "width": 65.9729505500001, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoHuntGeorgia.com",
+      "x": 274.5076651500001,
+      "y": 634.35,
+      "width": 82.31370559000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": ", by",
+      "x": 356.78498060000004,
+      "y": 634.35,
+      "width": 12.216011779999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "calling 1-800-366-2661, or by visiting any WRD",
+      "x": 207,
+      "y": 624.85,
+      "width": 162.00088269000022,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "office. For identification and proof of residency",
+      "x": 207,
+      "y": 615.35,
+      "width": 161.99546318999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "requirements see information on page 6.",
+      "x": 207,
+      "y": 605.85,
+      "width": 144.88880000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Excluded from Lifetime Sportsman’s License:",
+      "x": 207,
+      "y": 591.602,
+      "width": 162.0072,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Free GA Waterfowl & Migratory Bird License,",
+      "x": 207,
+      "y": 582.106,
+      "width": 161.9816000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Federal Duck Stamp, Free SIP permit, and a Free",
+      "x": 207,
+      "y": 572.6,
+      "width": 161.97137600000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Alligator Harvest Permit, and Harvest Record",
+      "x": 207,
+      "y": 563.1,
+      "width": 161.98160820000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(bear, deer, turkey). Lifetime license holders",
+      "x": 207,
+      "y": 553.6,
+      "width": 161.97659999000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "will need to obtain these annually.",
+      "x": 207,
+      "y": 544.1,
+      "width": 124.18,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "RESIDENT / NONRESIDENT SHOOTING PRESERVE",
+      "x": 207,
+      "y": 529.85,
+      "width": 161.99388000000002,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "LICENSE:", "x": 207, "y": 520.35, "width": 32.73005250000002, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "Persons with an active Georgia",
+      "x": 243.7762,
+      "y": 520.35,
+      "width": 125.22739999999979,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunting license do not additionally need a",
+      "x": 207.00108,
+      "y": 510.85400000000004,
+      "width": 161.99345600000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shooting preserve license. A 2-year ($12) or",
+      "x": 207,
+      "y": 501.35,
+      "width": 162.00794609999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "lifetime ($75) shooting preserve license is",
+      "x": 207,
+      "y": 491.85,
+      "width": 161.97697599999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "available to residents and nonresidents. This",
+      "x": 207,
+      "y": 482.35,
+      "width": 161.99783651999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license covers hunting pen-raised game birds",
+      "x": 207,
+      "y": 472.85,
+      "width": 162.00400000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and fishing in any private or state waters located",
+      "x": 207,
+      "y": 463.35,
+      "width": 161.99482580000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "within the boundaries of licensed private or",
+      "x": 207,
+      "y": 453.85,
+      "width": 161.993145,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "commercial shooting preserves. Hunter safety",
+      "x": 207,
+      "y": 444.35,
+      "width": 161.98933904999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "requirements for hunting pen-raised game",
+      "x": 207,
+      "y": 434.85,
+      "width": 161.98274399999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "birds on properly licensed shooting preserves",
+      "x": 207,
+      "y": 425.35,
+      "width": 162.00159999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may be met by hunter education instruction",
+      "x": 207,
+      "y": 415.85,
+      "width": 161.9820259800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "that, at minimum, demonstrates techniques",
+      "x": 207,
+      "y": 406.35,
+      "width": 162.0025913000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for proper firearm handling, unloading, and",
+      "x": 207,
+      "y": 396.85,
+      "width": 162.01442600000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "safety. Appropriate licenses, hunter safety certi-",
+      "x": 207,
+      "y": 387.35,
+      "width": 161.99990208,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fication requirements, and state seasons and",
+      "x": 207,
+      "y": 377.85,
+      "width": 162.01890558000022,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "regulations apply when hunting wild game",
+      "x": 207,
+      "y": 368.35,
+      "width": 161.99734428000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "birds or other wildlife on shooting preserves.",
+      "x": 207,
+      "y": 358.85,
+      "width": 162.0040000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Exception: it shall be lawful to hunt bobwhite",
+      "x": 207,
+      "y": 349.35400000000004,
+      "width": 162.0039999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "quail between October 1 and March 31 of the",
+      "x": 207,
+      "y": 339.85800000000006,
+      "width": 162.00479999999968,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "following year on licensed shooting preserves.",
+      "x": 207,
+      "y": 330.35,
+      "width": 161.9971005900002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "WHO NEEDS A FISHING LICENSE",
+      "x": 207,
+      "y": 306.6,
+      "width": 155.12680000000003,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Anglers age 16 and older must have a current",
+      "x": 207,
+      "y": 292.35,
+      "width": 162.00480000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia fishing license in their possession",
+      "x": 207,
+      "y": 282.85,
+      "width": 162.00993600000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "while fishing in fresh or salt water in Georgia.",
+      "x": 207,
+      "y": 273.35,
+      "width": 161.98639999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Additionally, a free SIP is required to fish in",
+      "x": 207,
+      "y": 263.85,
+      "width": 161.9960449299998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "saltwater. A temporary authorization number",
+      "x": 207,
+      "y": 254.35,
+      "width": 161.9912,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "obtained by telephone or internet sale may",
+      "x": 207,
+      "y": 244.85,
+      "width": 162.00894976000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be used for seven days until the paper copy",
+      "x": 207,
+      "y": 235.35,
+      "width": 162.00233407000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is received or printed. Game Wardens may",
+      "x": 207,
+      "y": 225.85,
+      "width": 162.00970028999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "require photo identification when checking",
+      "x": 207,
+      "y": 216.35,
+      "width": 161.99668206000027,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "fishing licenses.", "x": 207, "y": 206.85, "width": 56.64080000000004, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Exception:",
+      "x": 265.60880000000003,
+      "y": 206.85,
+      "width": 41.636800000000015,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "A fishing license",
+      "x": 309.592,
+      "y": 206.85,
+      "width": 59.40879999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is not required to fish in private ponds (does not",
+      "x": 207,
+      "y": 197.35,
+      "width": 161.96355499999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "include ponds owned by governments—city,",
+      "x": 207,
+      "y": 187.85,
+      "width": 162.01469856000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "county, state, or federal) nor by a resident and",
+      "x": 207,
+      "y": 178.35,
+      "width": 161.98640000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "their immediate family when fishing on their",
+      "x": 207,
+      "y": 168.85399999999998,
+      "width": 162.0176,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "land. See definition of", "x": 207, "y": 159.35, "width": 73.1560218, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "immediate family",
+      "x": 281.5137888500001,
+      "y": 159.35,
+      "width": 52.80741212,
+      "height": 8,
+      "font": "g_d0_f20"
+    },
+    {
+      "str": "on page 3.",
+      "x": 335.68208038,
+      "y": 159.35,
+      "width": 33.33493177999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "RESIDENTS", "x": 207, "y": 140.35, "width": 46.51019999999998, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "(see definition, page 3)",
+      "x": 255.213,
+      "y": 140.35,
+      "width": 84.7035000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 207, "y": 126.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Proof of residency is a Georgia driver’s license",
+      "x": 214.2,
+      "y": 126.1,
+      "width": 154.78675348000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or official State of Georgia ID card and is",
+      "x": 214.2,
+      "y": 116.6,
+      "width": 154.81476800000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "required to purchase a resident fishing license.",
+      "x": 214.2,
+      "y": 107.1,
+      "width": 154.8311401000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 97.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Georgia resident military veterans that were",
+      "x": 214.2,
+      "y": 97.6,
+      "width": 154.79281217999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on active duty for 90 or more consecutive",
+      "x": 214.2,
+      "y": 88.1,
+      "width": 154.80156471999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "days and who were honorably discharged on",
+      "x": 214.2,
+      "y": 78.6,
+      "width": 154.82241959999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or after July 1, 2005 may obtain one annual",
+      "x": 214.2,
+      "y": 69.1,
+      "width": 154.82640000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Honorary Hunting and Fishing License free",
+      "x": 214.2,
+      "y": 59.6,
+      "width": 154.80439847999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of charge. Such veterans may obtain this",
+      "x": 214.2,
+      "y": 50.1,
+      "width": 154.80056031,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license by providing a copy of their DD Form",
+      "x": 385.2,
+      "y": 681.85,
+      "width": 154.82760875999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "214 and a completed DNR application.",
+      "x": 385.2,
+      "y": 672.35,
+      "width": 136.82400000000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 662.854, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Senior Citizens:", "x": 385.2, "y": 662.85, "width": 66.21106513999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Georgia residents born",
+      "x": 454.658408,
+      "y": 662.85,
+      "width": 85.33565880999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on or before June 30, 1952 may obtain a Life-",
+      "x": 385.2,
+      "y": 653.35,
+      "width": 154.80000000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "time Sportsman’s License free of charge. An",
+      "x": 385.2,
+      "y": 643.85,
+      "width": 154.81748385000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "optional Lifetime Sportsman’s Plastic Card",
+      "x": 385.2,
+      "y": 634.35,
+      "width": 154.80080000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may be purchased for $10. Reduced cost",
+      "x": 385.2,
+      "y": 624.85,
+      "width": 154.80405599999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "licenses are available for residents age 65",
+      "x": 385.2,
+      "y": 615.35,
+      "width": 154.8297712500002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and older born after June 30, 1952 (see page 6).",
+      "x": 385.2,
+      "y": 605.85,
+      "width": 154.79546268,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 596.35, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Discount Disability License:",
+      "x": 385.2,
+      "y": 596.35,
+      "width": 121.09833600000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Georgia",
+      "x": 509.8744959999998,
+      "y": 596.35,
+      "width": 30.13944800000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "residents who are permanently and totally",
+      "x": 385.2,
+      "y": 586.85,
+      "width": 154.79119999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "disabled may obtain a discounted Disability",
+      "x": 385.2,
+      "y": 577.35,
+      "width": 154.80432399999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "License. A qualifying disability is an impair-",
+      "x": 385.2,
+      "y": 567.85,
+      "width": 154.8000914800002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ment of a permanent and total nature and",
+      "x": 385.2,
+      "y": 558.35,
+      "width": 154.7928000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is certified as such by the Department of",
+      "x": 385.2,
+      "y": 548.85,
+      "width": 154.80616657000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Veterans Affairs, Social Security Admin-",
+      "x": 385.2,
+      "y": 539.35,
+      "width": 154.8022309600003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "istration, Medicaid, Medicare or Railroad",
+      "x": 385.2,
+      "y": 529.85,
+      "width": 154.78541571999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Retirement System.",
+      "x": 385.2,
+      "y": 520.35,
+      "width": 69.63920000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 510.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Any resident who is totally blind",
+      "x": 385.2,
+      "y": 510.85,
+      "width": 135.96380650000026,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "may", "x": 524.3247565, "y": 510.85, "width": 15.671828, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "apply for a Lifetime Honorary Fishing License",
+      "x": 385.2,
+      "y": 501.35,
+      "width": 154.78733660000037,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and must provide a Physician’s Certification",
+      "x": 385.2,
+      "y": 491.85,
+      "width": 154.78959999999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of Blindness with the application.",
+      "x": 385.2,
+      "y": 482.35400000000004,
+      "width": 118.93999999999973,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "NONRESIDENTS", "x": 378, "y": 463.35, "width": 66.00510000000003, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 449.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Nonresidents 16 or older, regardless of phys-",
+      "x": 385.2,
+      "y": 449.1,
+      "width": 154.80021420000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ical condition, must have a valid nonresident",
+      "x": 385.2,
+      "y": 439.6,
+      "width": 154.79382023000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia fishing license to fish in Georgia",
+      "x": 385.2,
+      "y": 430.1,
+      "width": 154.8106407599999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "freshwater and saltwater, except in private",
+      "x": 385.2,
+      "y": 420.6,
+      "width": 154.79999999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "ponds. See also", "x": 385.2, "y": 411.1, "width": 52.623647999999996, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Agreements for Bordering",
+      "x": 439.30540799999994,
+      "y": 411.1,
+      "width": 100.6993120000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "States", "x": 385.2, "y": 401.6, "width": 24.58479999999998, "height": 8, "font": "g_d0_f13" },
+    { "str": "on pages 58–59.", "x": 411.784, "y": 401.6, "width": 55.59840000000001, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 378, "y": 392.10400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Nonresidents under 16 do not require a",
+      "x": 385.2,
+      "y": 392.1,
+      "width": 154.8230080000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fishing license or trout license.",
+      "x": 385.2,
+      "y": 382.6,
+      "width": 109.55519999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "RECIPROCAL AGREEMENTS",
+      "x": 378,
+      "y": 358.85,
+      "width": 132.34324999999993,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "FOR BORDERING STATES",
+      "x": 378,
+      "y": 349.352375,
+      "width": 119.52602499999996,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Georgia DNR has Agreements with Alabama,",
+      "x": 378,
+      "y": 335.1,
+      "width": 162.0230040000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Florida, North Carolina, and South Carolina",
+      "x": 378,
+      "y": 325.6,
+      "width": 161.99999999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "allowing holders of Georgia fishing licenses to",
+      "x": 378,
+      "y": 316.1,
+      "width": 161.98771977999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish in the waters covered without obtaining",
+      "x": 378,
+      "y": 306.6,
+      "width": 161.98239999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a fishing license from the bordering state.",
+      "x": 378,
+      "y": 297.1,
+      "width": 161.99510400000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "See", "x": 378, "y": 287.6, "width": 12.619622399999955, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Agreements with Bordering States",
+      "x": 393.4376761,
+      "y": 287.6,
+      "width": 146.56754805000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "on page 58.", "x": 378, "y": 278.1, "width": 40.01760000000005, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "TROUT LICENSES",
+      "x": 378,
+      "y": 254.35,
+      "width": 82.91367500000008,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 378, "y": 240.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Landowners and their immediate families",
+      "x": 385.2,
+      "y": 240.1,
+      "width": 154.79466187,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(see definition on page 3) may fish on their",
+      "x": 385.2,
+      "y": 230.6,
+      "width": 154.78400000000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "premises without a trout license.",
+      "x": 385.2,
+      "y": 221.10399999999998,
+      "width": 117.24000000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 211.60799999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All resident anglers ages 16 and older must",
+      "x": 385.2,
+      "y": 211.60799999999998,
+      "width": 154.80960000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "have a trout license and Georgia fishing",
+      "x": 385.2,
+      "y": 202.1,
+      "width": 154.81559200000027,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "license to fish in designated trout waters",
+      "x": 385.2,
+      "y": 192.6,
+      "width": 154.7966251199998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and to fish for or to possess trout. See pages",
+      "x": 385.2,
+      "y": 183.1,
+      "width": 154.81840000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "61–64 for special trout regulations.",
+      "x": 385.2,
+      "y": 173.60399999999998,
+      "width": 123.81440000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 164.10799999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All nonresident anglers, 16 or older, regard-",
+      "x": 385.2,
+      "y": 164.10799999999998,
+      "width": 154.80000000000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "less of physical condition, must possess a",
+      "x": 385.2,
+      "y": 154.6,
+      "width": 154.80685193999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nonresident fishing license and nonresident",
+      "x": 385.2,
+      "y": 145.1,
+      "width": 154.79418228000011,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trout license to fish for or possess trout or to",
+      "x": 385.2,
+      "y": 135.6,
+      "width": 154.82639999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish in designated trout waters.",
+      "x": 385.2,
+      "y": 126.104,
+      "width": 111.29520000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 116.608, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Lifetime Sportsman’s, Sportsman’s, Honorary",
+      "x": 385.2,
+      "y": 116.6,
+      "width": 154.80353559999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(free), and Discount Disability licenses",
+      "x": 385.2,
+      "y": 107.1,
+      "width": 154.80076000000028,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "include the trout fishing privilege.",
+      "x": 385.2,
+      "y": 97.6,
+      "width": 122.90799999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 88.104, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "State park visitors", "x": 385.2, "y": 88.1, "width": 79.0504400000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "are not required to",
+      "x": 467.20860000000005,
+      "y": 88.1,
+      "width": 72.78968799999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "have a trout license to fish in the impounded",
+      "x": 385.2,
+      "y": 78.6,
+      "width": 154.80151076,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waters of the Park. However, those visitors",
+      "x": 385.2,
+      "y": 69.1,
+      "width": 154.80240000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "wishing to harvest trout will need to have a",
+      "x": 385.2,
+      "y": 59.60399999999999,
+      "width": 154.81519999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trout license in their possession.",
+      "x": 385.2,
+      "y": 50.10799999999999,
+      "width": 115.49840000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LICENSE REQUIREMENTS",
+      "x": 378.558,
+      "y": 709.242,
+      "width": 161.43539999999985,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "GENERAL REGULATIONS",
+      "x": 406.079,
+      "y": 724.136,
+      "width": 133.92119999999994,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    }
+  ]
+}

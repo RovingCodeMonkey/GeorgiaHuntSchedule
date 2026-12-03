@@ -1,0 +1,161 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season from a state regulations booklet PDF (Georgia DNR today), verifies the result, stores it in SQLite (Drizzle ORM, WAL), and serves search APIs. The early decisions log is `../docs/history/2026-12-01-extraction.md` (historical; this file and `src/http/rpc.ts` are current).
+
+**Repo layout:** this is the `API/` folder. The front end lives in the sibling `../Web/` folder and consumes only the HTTP API. One git repository at the root covers both. Run every command below from `API/`.
+
+## Commands
+
+- `npm run dev`: start the API (tsx watch, default port 3000).
+- `npm run check`: typecheck + lint + tests. **Run it before calling work done.**
+- `npm test -- test/infra/db/hunt-search.test.ts`: run a single test file.
+  - Tests go through `scripts/vitest.mjs`, which works around a Windows drive-letter casing bug. Don't call vitest directly.
+- `npm run verify-booklets -- [--only=2025] [--no-llm] [--verbose]`: the build/test cycle.
+  - Extracts every `data/*.pdf` and verifies it against the PDF.
+  - Writes `data/<name>-output.xlsx` and `-output-report.md`.
+  - **Imports only verified seasons** into the DB.
+- `npm run db:seed`: loads committed hunt years (`seed/hunts-YYYY.json`) that the database lacks. The server does this at start-up too.
+  - `npm run db:seed -- --export [--season=2026]`: writes the database's years back to `seed/`. Run it after importing a new booklet and commit the file.
+  - The full yearly import procedure is in the root `README.md`.
+- Other commands:
+  - `npm run extract -- <pdf>`: one-off import that also writes a file.
+  - `npm run import-locations [csv]`: loads the public_lands table.
+  - `npm run import-geometries -- <file.geojson>`: loads area polygons.
+  - `npm run db:generate`: creates a migration after a schema change.
+  - `npm run db:migrate`: applies migrations. They also run automatically when the DB is opened.
+  - `npm run dump-text`: writes page fixtures.
+  - `npm run user:invite -- --email <e> --name <n> [--role admin]`: invites a user and prints the single-use link (how the first admin gets in).
+  - `npm run db:backup [-- --to <file.db>]`: online copy of the database (safe with WAL) into `BACKUP_DIR`, pruned to `BACKUP_KEEP`.
+  - `npm run extract-zones -- <pdf> [--page N] [--force]`: stores a year's zone maps in the database (after a backup, replacing that year's) and writes them as seed files.
+    - Deer zones come from the colour map: county fills and legend from the pdf.js operator list (`infra/pdf/page-shapes.ts` + `parser/zone-map.ts`), written to `seed/deer-zones-YYYY.json`.
+    - Bear zones come from the county lists (`parser/county-zones.ts`), written to `seed/bear-zones-YYYY.json`. "… and all counties north" is a flood fill over county borders from the northernmost county that never crosses a listed one (`domain/county-graph.ts`). Names and colours are in the profile.
+    - Tables: `zone_maps` (one per hunt year and layer), `zone_map_zones`, `zone_map_counties`. Counties go through the `counties` lookup, matched case-insensitively, so staff county merges move them and a county in a zone can't be deleted. Port: `ZoneMapStore` (`stores.zoneMaps`).
+    - Start-up loads each committed zone map (`seed/<layer>-YYYY.json`) the database lacks (`seedMissingZoneMaps`); a stored one is left alone. `db:seed -- --export` writes them back with the hunt years.
+    - `GET /api/statewide/zones?season=` serves the stored zones with the county outlines (`seed/ga-counties.geojson`, still a file: static geometry read once), plus the statewide hunt names whose hunts list counties (`HuntStore.countyLists`). ETag-revalidated, not cached for a time.
+  - `npm run import-harvest -- --year=2025 [--year=2024] [--json]`: fetches a season's harvest statistics from the DNR ArcGIS layer, stores and links them, and prints the fuzzy matches and gaps.
+
+## Architecture (dependencies point down only)
+
+- **`src/domain`**: types, Zod schemas, typed errors, and the **storage interfaces** (`stores.ts`). No I/O.
+- **`src/parser`**: the deterministic PDF text parser. It is pure, profile-driven and unit-tested against fixtures:
+  - XY-cut layout;
+  - listings state machine;
+  - unruled-table engine;
+  - dates, legend, county zones.
+- **`src/services`**: orchestration. Main pieces:
+  - `pipeline.ts`: triage → parse → LLM gap fill → state seasons → normalise;
+  - `import-booklet.ts`: extract, then persist;
+  - `hunt-search.ts`, `verify.ts`, `export.ts`.
+- **`src/infra`**: adapters.
+  - `pdf/`: pdfjs and pdf-lib.
+  - `llm/`: Gemini with model rotation.
+  - `db/`: storage. `db/index.ts` `createStores(DATABASE_URL)` picks the dialect; SQLite lives in `db/sqlite/`.
+- **`src/http`**: Hono sub-apps, `zValidator` + `rejectInvalid`, and one error handler.
+  - `src/app.ts` builds the app from injected deps.
+  - `src/bootstrap.ts` opens the stores, seeds public lands, then loads missing seeded hunt years (`services/seed.ts` through the `SeedFiles` port in `domain/seed.ts`; the files are read by `infra/data/seed-files.ts`).
+- **`src/config/profiles/georgia.ts`**: all Georgia-specific vocabulary, table specs and regexes. A new state means a new profile, not parser edits.
+
+## Durable rules
+
+- **Parser first, LLM only for gaps.**
+  - Gemini free tier allows about 20 requests/day/model. Rotate 3.8 → 3.6 → 3.1-flash-lite; use flash-lite while testing (`GEMINI_MODELS=…`).
+  - Never retry a daily-quota 429.
+  - LLM gap filling is **additive**: parser rows are kept, and only LLM rows with a new (area, animal, weapon, first date) identity are added.
+- **Verification gates the DB.** Only booklets that pass every check in `services/verify.ts` are imported.
+  - If an output is wrong, fix the parser and re-run. Don't hand-edit outputs.
+  - Diff parser output across all four booklets after every parser change; fixes for one year have broken others.
+- **Booklet defects are notices, not gaps.**
+  - Missing dates become rows tagged "Dates Not Published" plus a report warning.
+  - Typos go to the LLM.
+- **One row per animal and per date range.**
+  - Deer-only tags stay on deer rows.
+  - "State Season" rows copy statewide dates: deer zones come from the locations data, bear zones from the booklet's county lists.
+- **Database portability.**
+  - Services use only the interfaces in `src/domain/stores.ts`, and interfaces stay async.
+  - Dialect-specific SQL is allowed only inside `src/infra/db/sqlite`: PRAGMAs, the R*Tree query, `group_concat`.
+  - Dates are ISO `YYYY-MM-DD` text.
+  - Commit migrations in `drizzle/sqlite` and never edit an applied one.
+  - **Backups:** `Stores.backup(reason)` writes a copy through SQLite's backup API (`infra/db/sqlite/backup.ts`). It runs automatically before every import (`persistExtraction`) and lookup merge. Copies hold account data: never commit them (`data/backups/` is ignored).
+  - **CSV exports** pass every cell through `csvSafe` (a leading `'` on text starting with `= + - @`, tab or CR), because staff-edited text reaches public exports.
+- **Re-import rule:** a new row replaces rows from _earlier_ imports when all of these hold:
+  - same location type, location name, animal and weapon type;
+  - dates overlap (inclusive), or both rows are undated in the same season.
+  - Rows from the same import never replace each other. Everything else is kept (merge).
+  - **Staff rows (`origin='manual'`) are never replaced or deleted by an import.** A new booklet row that matches one (by its current values, or by the booklet values it was edited from, kept in `imported_json`) is skipped. The import gets a warning, and `imported_json` becomes the new booklet row, so "revert" restores the latest booklet version.
+  - Seed exports mark staff rows with `"origin":"manual"`, so they stay protected when replayed.
+- **Spatial search:**
+  - Every public-land location is a row in `public_land_geometries` (a point from the CSV, or polygons).
+  - The R*Tree, synced by triggers, picks candidates; Turf computes exact distance (0 inside a polygon; nearest of a land's shapes).
+  - SpatiaLite and H3 were considered and rejected.
+- **Search API semantics are a contract with the front end. Don't change them silently:**
+  - multi-value filters use repeated keys, never commas (location names contain commas);
+  - specifications are ALL-match; other lists are ANY-match;
+  - dates use the overlap rule;
+  - location names match exactly;
+  - `public_land` (ids from `filterOptions.publicLands`) matches every hunt linked to that land, including sub-areas listed under other names. The map's "Show these hunts" uses it;
+  - `county` (names) matches hunts that list one of those counties in `hunt_counties`; hunts listing none never match. The Statewide map's county-list layers use it;
+  - `scope` = `public` | `statewide` splits the public search into two sides (`STATEWIDE_LOCATION_TYPES` in `domain/vocabulary.ts`; every other type is public land). It is ANDed with `location_type`; absent = every hunt (staff pages). `GET /api/hunts/filters?scope=` gives each side's options;
+  - `lat`/`lon` go together.
+    - **With `radius_miles`**, hunts with no public land, or with land outside the radius, are dropped.
+    - **Without a radius**, every hunt is kept; the distance sort puts unmeasured hunts (statewide/zone) last. The Web's "Any distance" sends no radius.
+  - every sort ends with id as a tie-break.
+- **The Web app is typed against this API (Hono RPC).**
+  - `src/http/rpc.ts` exports `ApiRoutes` and the response DTOs. It is the API's public type surface, imported by `../Web` type-only.
+  - Keep routes chained (`new Hono().get(...).post(...)`, `src/http/api.ts`) and return `c.json(typedValue)`, or the client loses its types.
+  - After changing a route or DTO, run `npm run check` at the repo root: a Web typecheck failure is a contract break.
+  - Search endpoints always return JSON. Files come from `GET /api/hunts/export`; map points from `/api/hunts/locations` (GeoJSON); hunt counts per location name (the zone map) from `POST /api/hunts/names/search`.
+- **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
+  - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
+  - **Staff endpoints live under `/api/admin`** (`src/http/routes/admin/`). The router uses `requireStaff` (signed in, admin-area access, MFA by passkey or TOTP, sign-in under 12 hours old). **Every route then starts with `allow({ resource: ['action'] })`, before any validator.**
+    - `test/http/admin-routes.test.ts` walks every admin route (404 with auth off, 401, 403, MFA_REQUIRED); `admin-permissions.test.ts` proves each route names its own permission. A new route is covered automatically.
+    - `requirePermission` (both in one) is for a lone staff endpoint outside the router. `requireSession` is for a user's own account features.
+  - **Staff writes go through store methods that take an `AuditActor` and write the audit entry in the same transaction.** Hunts and public lands carry a `version`; edits send the version they read, and a stale one is a 409 `CONFLICT`.
+  - Editable lookup lists are animal, weapon, county and zone. Specification tags are a fixed vocabulary in code and are not editable.
+  - Uploaded shapes are validated by `src/domain/geojson.ts` (closed rings, WGS84 ranges, size caps). The audit log keeps a summary, never coordinates.
+  - Booklet uploads are `POST /api/admin/imports` (multipart, as `/api/extract` was).
+  - Check permissions, never role names. Roles and statements live in `src/domain/permissions.ts`; a new tier is only a new entry there.
+  - `SIGNUP_MODE` (invite | open | approval) is enforced on the server.
+    - In invite mode, `/sign-up/email` is disabled, OAuth sign-up is off, and `validateUserInfo` refuses self-made accounts.
+    - Self-registered users always get role `user`.
+  - The last admin can't be demoted, banned or deleted.
+  - **Client address:** Better Auth's sign-in rate limits key on `CLIENT_IP_HEADER`. `app.ts` replaces that header with the socket address unless the connection comes from `TRUSTED_PROXIES` (`http/client-address.ts`); otherwise any client could forge a fresh address per request and guess passwords or TOTP codes without limit.
+  - **Admin write limit:** `rateLimit` (`http/middleware/rate-limit.ts`, in memory, per user, per app instance) allows 120 staff changes a minute; reads and `/search` POSTs don't count. Booklet uploads are also limited to 10 an hour. Refusals are 429 `RATE_LIMITED` with `Retry-After`.
+  - **User management** is `/api/admin/users` (`routes/admin/users.ts` → `AuthService.users`, `infra/auth/users.ts`). It calls Better Auth's admin API with the acting admin's headers, so Better Auth re-checks the permission and our `hooks.before` (staff MFA, last admin) runs too. Its `APIError`s become our typed errors in `translate`.
+    - Nobody changes the role of, disables, signs out or deletes their own account there (409); the account page covers that.
+    - Invitation links go by email only, never in a response. Re-sending deletes the user's earlier `reset-password:` tokens.
+    - "Disable" is Better Auth's ban (it revokes sessions); "enable" also approves a `pending-approval` registration (`user.approve` in the audit log).
+    - Session listings never include tokens or ids; sessions are revoked per user, all at once.
+  - Account events and admin changes go to `audit_log` (append-only). Never put secrets in audit or log fields; the logger redacts secret-looking keys as a safety net.
+  - Invitations reuse Better Auth's `reset-password:<token>` verification format with a 72-hour expiry (`infra/auth/index.ts`). Tests cover it; re-check after upgrading Better Auth.
+  - Auth tables are in `src/infra/db/sqlite/auth-schema.ts`. Their property names must match Better Auth's field names.
+  - Tests: `test/helpers/auth.ts` builds an app with sign-in on and walks the real invite → password → TOTP flow.
+- **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
+  - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
+  - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).
+  - One row per source row and animal: deer get hunters, bucks (`harvested_male`), does and total; bear gets hunters and total (male/female null). `Deer/Bear` labels give both, with one hunter count.
+  - The place is a public land or, for areas without one (some parks and tracts), a hunt `location_name`. Area names go through `services/harvest-names.ts` (alias, exact, loose, tokens, prefix, parent; ambiguous means no match). Label words, weapons and aliases are in the profile's `harvest` section.
+  - Links use hunt ids, which re-imports replace: `relinkHarvestStats` runs after every booklet import and seed load. Undated statistics ("Deer Archery Either Sex") cover every hunt of that weapon not taken by a dated one. When a place has no hunt with the statistic's weapon, `WEAPON_FALLBACKS` allows close ones ("Firearms" ↔ "Shotgun Only").
+  - Staff import: `POST /api/admin/harvest-stats/import` (`harvestStats: ['run']`, 10 an hour). Public read: `GET /api/harvest-stats?season=&public_land=&animal=&hunt_id=`.
+- **Public limits** (`src/app.ts`), for everything outside `/api/admin`:
+  - request bodies up to `PUBLIC_MAX_BODY_BYTES` (64 KB, 413 beyond) and `PUBLIC_TIMEOUT_MS` (30 s); staff routes keep `MAX_UPLOAD_MB` and `REQUEST_TIMEOUT_MS`;
+  - filter lists up to `MAX_FILTER_VALUES` (500) values of `MAX_FILTER_VALUE_LENGTH` (300) characters (`domain/hunt-search.ts`), so a huge selection is a 400, not an SQLite "too many variables" 500;
+  - `rateLimit` keyed by `byAddress`: `PUBLIC_REQUESTS_PER_MINUTE` (300) on `/api/*` except admin and auth (Better Auth limits its own), plus `EXPORTS_PER_MINUTE` (10) on `/api/hunts/export`. In memory, per process.
+- **Client address:** `clientAddress(c, header, trustedProxies)` (`http/client-address.ts`) is the socket address, or, when the socket is a trusted proxy, the right-most address in `CLIENT_IP_HEADER` that isn't one. Every rate-limit key uses it (`byAddress`); never key on a raw header.
+- **Content-Security-Policy:** API responses get `default-src 'none'; frame-ancestors 'none'`. HTML pages get `documentCsp` (`http/web.ts`): self-only scripts plus the hashes of `index.html`'s inline scripts, inline styles (Mantine), and the map hosts (`MAP_HOSTS`) in img/connect. It is computed once at start-up, so a rebuilt Web needs a restart. A new map tile host must be added to `MAP_HOSTS`.
+- **Serving the Web app:** when `WEB_DIST/index.html` exists, `src/http/web.ts` serves it from the same origin, with an SPA fallback for non-`/api` paths. So no CORS. Unknown `/api/*` paths still get JSON 404s.
+- **Editing code with regexes:** use the Edit/Write tools. Writing backslash code through bash heredocs, `node -` or sed on this Windows machine has silently corrupted regexes (`\s` → `s`, `\b` → backspace).
+- **Toolchain pins:**
+  - TypeScript is pinned to ~6.0, because typescript-eslint doesn't support TS 7.
+  - ESLint runs `strictTypeChecked`. Avoid non-null `!`, and use `String(n)` inside template literals.
+- **Config:**
+  - A blank env value (`KEY=`) counts as unset.
+  - `GEMINI_API_KEY` is optional for serving; without it the LLM is off (`llm.missingKey`) and the server logs a warning.
+  - The extraction CLIs call `requireLlmProvider` and refuse to run without a key unless given `--no-llm`.
+- **Secrets and git:**
+  - Never print or read `.env` (it holds `GEMINI_API_KEY`).
+  - These stay out of git: data PDFs, `data/*-output*`, `data/*.db*`.
+  - The seed JSON (`seed/`) and `data/ga-locations-2026.csv` **are** committed: a fresh clone gets its data from them.

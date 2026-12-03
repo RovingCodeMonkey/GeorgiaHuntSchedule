@@ -1,0 +1,117 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { HuntInput, SeasonImport, Stores } from '../../../src/domain/stores.js';
+import { listAll, memoryStores } from '../../helpers/stores.js';
+
+const hunt = (overrides: Partial<HuntInput> = {}): HuntInput => ({
+  location_type: 'WMA',
+  location_name: 'Allatoona WMA',
+  counties: ['Bartow', 'Cherokee'],
+  animal: 'Deer',
+  weapon_type: 'Archery',
+  start_date: '2026-09-12',
+  end_date: '2026-10-16',
+  specifications: ['Quota', 'Sign-in Required', 'Quota: 30', 'Days: Wed, Sat'],
+  bag_limit_notes: '',
+  source_page: 34,
+  source_text: '» Q30 Sept. 12-Oct. 16',
+  publicLandKey: 'ALLATOONA WMA',
+  ...overrides,
+});
+
+const season = (records: HuntInput[], seasonStartYear = 2026): SeasonImport => ({
+  seasonStartYear,
+  sourceFile: 'regs.pdf',
+  fileSha256: 'abc',
+  llmCalls: 0,
+  warnings: [],
+  records,
+});
+
+describe('SqliteHuntStore.importSeason', () => {
+  let stores: Stores;
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Allatoona WMA', locationType: 'WMA', zones: ['Green'], counties: ['Bartow'], position: null },
+    ]);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('stores rows with lookups, counties, full specification text and a public land link', async () => {
+    const summary = await stores.hunts.importSeason(season([hunt()]));
+    expect(summary).toEqual({ importId: 1, seasonStartYear: 2026, rowsInserted: 1, rowsReplaced: 0, rowsKept: 0 });
+
+    const [stored] = await listAll(stores);
+    expect(stored).toMatchObject({
+      animal: 'Deer',
+      weapon_type: 'Archery',
+      counties: ['Bartow', 'Cherokee'],
+      specifications: ['Quota', 'Sign-in Required', 'Quota: 30', 'Days: Wed, Sat'],
+    });
+    expect(stored?.publicLandId).not.toBeNull();
+  });
+
+  it('replaces every row on an identical re-import', async () => {
+    const records = [hunt(), hunt({ start_date: '2026-11-01', end_date: '2026-11-05', weapon_type: 'Firearms' })];
+    await stores.hunts.importSeason(season(records));
+    const again = await stores.hunts.importSeason(season(records));
+
+    expect(again).toMatchObject({ rowsInserted: 2, rowsReplaced: 2 });
+    const stored = await listAll(stores);
+    expect(stored).toHaveLength(2);
+    expect(stored.every((h) => h.importId === 2)).toBe(true);
+  });
+
+  it('replaces an overlapping range and keeps a non-overlapping one', async () => {
+    await stores.hunts.importSeason(
+      season([hunt(), hunt({ start_date: '2026-12-01', end_date: '2026-12-31', source_text: 'december' })]),
+    );
+    const summary = await stores.hunts.importSeason(
+      season([hunt({ start_date: '2026-10-10', end_date: '2026-10-25' })]),
+    );
+
+    expect(summary.rowsReplaced).toBe(1);
+    const dates = (await listAll(stores)).map((h) => [h.start_date, h.end_date]).sort();
+    expect(dates).toEqual([
+      ['2026-10-10', '2026-10-25'],
+      ['2026-12-01', '2026-12-31'],
+    ]);
+  });
+
+  it('treats touching ranges as overlapping (inclusive) but ignores other weapons and animals', async () => {
+    await stores.hunts.importSeason(season([hunt(), hunt({ weapon_type: 'Firearms' }), hunt({ animal: 'Bear' })]));
+    const summary = await stores.hunts.importSeason(
+      season([hunt({ start_date: '2026-10-16', end_date: '2026-10-20' })]),
+    );
+
+    expect(summary.rowsReplaced).toBe(1);
+    expect(await listAll(stores)).toHaveLength(3);
+  });
+
+  it('matches undated rows within the same season only', async () => {
+    const undated = hunt({ start_date: null, end_date: null, specifications: ['Dates Not Published'] });
+    await stores.hunts.importSeason(season([undated], 2025));
+    await stores.hunts.importSeason(season([undated], 2026));
+    const summary = await stores.hunts.importSeason(season([undated], 2026));
+
+    expect(summary.rowsReplaced).toBe(1);
+    expect((await listAll(stores)).map((h) => h.seasonStartYear).sort()).toEqual([2025, 2026]);
+  });
+
+  it('never lets rows of one import replace each other', async () => {
+    const summary = await stores.hunts.importSeason(
+      season([hunt({ bag_limit_notes: 'Zone Orange portion' }), hunt({ bag_limit_notes: 'Zone Green portion' })]),
+    );
+    expect(summary.rowsReplaced).toBe(0);
+    expect(await listAll(stores)).toHaveLength(2);
+  });
+
+  it('filters by season and location', async () => {
+    await stores.hunts.importSeason(season([hunt()], 2025));
+    await stores.hunts.importSeason(season([hunt({ location_name: 'Other WMA', publicLandKey: null })], 2026));
+    expect(await listAll(stores, { seasonStartYears: [2025] })).toHaveLength(1);
+    expect(await listAll(stores, { locationNames: ['Other WMA'] })).toHaveLength(1);
+  });
+});

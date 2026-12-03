@@ -1,0 +1,200 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config/env.js';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { createLogger } from '../../src/lib/logger.js';
+import type { AdminHuntDto, AdminHuntSearchResponse, AuditPage, PublicLandDetail } from '../../src/http/rpc.js';
+import { ADMIN_ROUTES } from '../helpers/admin-routes.js';
+import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { seedHunts } from '../helpers/hunt-fixture.js';
+import { memoryStores } from '../helpers/stores.js';
+
+const errorCode = async (res: Response): Promise<string> =>
+  ((await res.json()) as { error: { code: string } }).error.code;
+
+describe('every /api/admin route', () => {
+  let ctx: AuthApp;
+  let userCookie: string;
+  let adminWithoutMfa: string;
+  beforeAll(async () => {
+    ctx = authApp();
+    userCookie = (await signedInUser(ctx, { email: 'user@example.org', role: 'user' })).cookie;
+    adminWithoutMfa = (await signedInUser(ctx, { email: 'admin@example.org' })).cookie;
+  });
+
+  it('is found by the walk', () => {
+    expect(ADMIN_ROUTES.length).toBeGreaterThanOrEqual(20);
+    expect(ADMIN_ROUTES).toContainEqual({ method: 'PUT', path: '/api/admin/hunts/1' });
+  });
+
+  it.each(ADMIN_ROUTES)('$method $path is 404 while sign-in is off', async ({ method, path }) => {
+    const app = createApp({
+      config: loadConfig({ LLM_PROVIDER: 'none' }),
+      logger: createLogger('error'),
+      profile: georgiaProfile,
+      llm: null,
+      stores: memoryStores(),
+    });
+    expect((await app.request(path, { method })).status).toBe(404);
+  });
+
+  it.each(ADMIN_ROUTES)('$method $path needs a session (401)', async ({ method, path }) => {
+    const res = await ctx.request(path, { method, json: method === 'GET' ? undefined : {} });
+    expect(res.status).toBe(401);
+  });
+
+  it.each(ADMIN_ROUTES)('$method $path refuses a role without admin access (403)', async ({ method, path }) => {
+    const res = await ctx.request(path, { method, cookie: userCookie, json: method === 'GET' ? undefined : {} });
+    expect(res.status).toBe(403);
+    expect(await errorCode(res)).toBe('FORBIDDEN');
+  });
+
+  it.each(ADMIN_ROUTES)('$method $path requires MFA', async ({ method, path }) => {
+    const res = await ctx.request(path, { method, cookie: adminWithoutMfa, json: method === 'GET' ? undefined : {} });
+    expect(res.status).toBe(403);
+    expect(await errorCode(res)).toBe('MFA_REQUIRED');
+  });
+});
+
+describe('editing through the staff API', () => {
+  let ctx: AuthApp;
+  let cookie: string;
+  let labels: Map<string, number>;
+  beforeAll(async () => {
+    ctx = authApp();
+    labels = await seedHunts(ctx.stores);
+    cookie = (await signedInUser(ctx, { email: 'editor@example.org', totp: true })).cookie;
+  });
+
+  const call = (path: string, init: { method?: string; json?: unknown } = {}) =>
+    ctx.request(`/api/admin${path}`, { ...init, cookie });
+
+  it('finds, edits, protects against stale edits, reverts and audits a hunt', async () => {
+    const search = await call('/hunts/search', { json: { q: 'nearDeerArchery', season: 2026 } });
+    expect(search.status).toBe(200);
+    const found = ((await search.json()) as AdminHuntSearchResponse).hunts;
+    expect(found.map((h) => h.id)).toEqual([labels.get('nearDeerArchery')]);
+    const hunt = found[0];
+    if (!hunt) throw new Error('hunt not found');
+    expect(hunt).toMatchObject({ origin: 'import', version: 1, revertible: false });
+
+    const edit = {
+      location_type: hunt.location_type,
+      location_name: hunt.location_name,
+      public_land_id: hunt.public_land_id,
+      counties: hunt.counties,
+      animal: hunt.animal,
+      weapon_type: hunt.weapon_type,
+      start_date: hunt.start_date,
+      end_date: '2026-10-18',
+      specifications: ['Quota', 'Youth', 'Quota: 30'],
+      bag_limit_notes: 'Corrected from the DNR website',
+      source_page: hunt.source_page,
+      source_text: hunt.source_text,
+      version: 1,
+    };
+    const saved = await call(`/hunts/${String(hunt.id)}`, { method: 'PUT', json: edit });
+    expect(saved.status).toBe(200);
+    expect(await saved.json()).toMatchObject({ origin: 'manual', version: 2, edited_by: 'editor@example.org' });
+
+    const stale = await call(`/hunts/${String(hunt.id)}`, { method: 'PUT', json: { ...edit, bag_limit_notes: 'x' } });
+    expect(stale.status).toBe(409);
+    expect(await errorCode(stale)).toBe('CONFLICT');
+
+    const invalid = await call(`/hunts/${String(hunt.id)}`, {
+      method: 'PUT',
+      json: { ...edit, version: 2, start_date: null, end_date: null, specifications: [] },
+    });
+    expect(invalid.status).toBe(400);
+
+    // The public search sees the change at once.
+    const pub = await ctx.request('/api/hunts/search', {
+      json: { location_name: hunt.location_name, animal: 'Deer', weapon: 'Archery', season: 2026 },
+    });
+    expect(((await pub.json()) as { hunts: { end_date: string }[] }).hunts[0]?.end_date).toBe('2026-10-18');
+
+    const reverted = await call(`/hunts/${String(hunt.id)}/revert`, { json: { version: 2 } });
+    expect(await reverted.json()).toMatchObject({ origin: 'import', version: 3, end_date: '2026-10-16' });
+
+    const audit = (await (await call(`/audit?entity=hunt&entity_id=${String(hunt.id)}`)).json()) as AuditPage;
+    expect(audit.entries.map((e) => e.action)).toEqual(['hunt.revert', 'hunt.update']);
+    expect(audit.entries[0]?.actorLabel).toBe('editor@example.org');
+  });
+
+  it('adds and deletes a hunt by hand', async () => {
+    const created = await call('/hunts', {
+      json: {
+        season_start_year: 2026,
+        location_type: 'WMA',
+        location_name: 'Far WMA',
+        public_land_id: null,
+        counties: [],
+        animal: 'Feral Hog',
+        weapon_type: 'Firearms',
+        start_date: null,
+        end_date: null,
+        specifications: ['Dates Not Published'],
+        bag_limit_notes: '',
+        source_page: 12,
+        source_text: '',
+      },
+    });
+    expect(created.status).toBe(201);
+    const { id } = (await created.json()) as AdminHuntDto;
+    expect((await call(`/hunts/${String(id)}?version=1`, { method: 'DELETE' })).status).toBe(200);
+    expect((await call(`/hunts/${String(id)}`)).status).toBe(404);
+  });
+
+  it('edits lookups and public lands, validating uploaded shapes', async () => {
+    const animals = (await (await call('/lookups/animal')).json()) as { entries: { name: string }[] };
+    expect(animals.entries.map((e) => e.name)).toContain('Deer');
+    expect((await call('/lookups/specification')).status).toBe(400);
+    expect((await call('/lookups/animal', { json: { name: 'deer' } })).status).toBe(409);
+
+    const lands = (await (await call('/public-lands')).json()) as { lands: PublicLandDetail[] };
+    const far = lands.lands.find((l) => l.name === 'Far WMA');
+    if (!far) throw new Error('Far WMA not found');
+    const open = await call(`/public-lands/${String(far.id)}/geometries`, {
+      method: 'PUT',
+      json: {
+        version: far.version,
+        source: 'bounds.geojson',
+        geojson: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [0, 0],
+              [1, 0],
+              [1, 1],
+              [0, 1],
+            ],
+          ],
+        },
+      },
+    });
+    expect(open.status).toBe(400);
+    const ok = await call(`/public-lands/${String(far.id)}/geometries`, {
+      method: 'PUT',
+      json: {
+        version: far.version,
+        source: 'bounds.geojson',
+        geojson: {
+          type: 'Polygon',
+          coordinates: [
+            [
+              [-84.1, 33.4],
+              [-83.9, 33.4],
+              [-83.9, 33.6],
+              [-84.1, 33.4],
+            ],
+          ],
+        },
+      },
+    });
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as PublicLandDetail).version).toBe(far.version + 1);
+
+    const overview = await call('/overview');
+    expect(await overview.json()).toMatchObject({ publicLands: { total: 3, withoutLocation: 1 } });
+  });
+});

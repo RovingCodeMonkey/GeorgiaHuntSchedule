@@ -1,0 +1,1915 @@
+{
+  "page": 59,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "FEDERAL AREA REGULATIONS",
+      "x": 548.001,
+      "y": 495.8428,
+      "width": 264.0771999999999,
+      "height": 18.24,
+      "font": "g_d0_f85",
+      "rotated": true
+    },
+    {
+      "str": "for information regarding hunting",
+      "x": 36,
+      "y": 690.5051,
+      "width": 119.25046847999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "opportunities at: Hartwell — https://",
+      "x": 36,
+      "y": 682.5051,
+      "width": 119.25591340000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bit.ly/3BnnipP — Richard B. Russell",
+      "x": 36,
+      "y": 674.5051,
+      "width": 119.25144444000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "— https://bit.ly/3zp546r — Clarks",
+      "x": 36,
+      "y": 666.5051,
+      "width": 119.25040280000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "Hill", "x": 36, "y": 658.5051, "width": 11.966024999999995, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "—", "x": 54.261900000000004, "y": 658.5051, "width": 7.725, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "https://bit.ly/3ylRHmp.",
+      "x": 68.282775,
+      "y": 658.5051,
+      "width": 86.96882250000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "An online USACE hunting map",
+      "x": 36,
+      "y": 650.5025999999999,
+      "width": 119.22842249999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "application powered by ArcGIS",
+      "x": 36,
+      "y": 642.5000999999999,
+      "width": 119.24541749999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Online is also available at https://",
+      "x": 36,
+      "y": 634.5051,
+      "width": 119.24013446999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bit.ly/3zmNJeF. Information is also",
+      "x": 36,
+      "y": 626.5051,
+      "width": 119.24325,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "available at each lake project office:",
+      "x": 36,
+      "y": 618.5051,
+      "width": 119.23799319999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hartwell 1-888-893-0678; Richard",
+      "x": 36,
+      "y": 610.5051,
+      "width": 119.25374999999993,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "B. Russell 1-800-944-7207; Clarks",
+      "x": 36,
+      "y": 602.5025999999999,
+      "width": 119.25225,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hill 1-800-533-3478.",
+      "x": 36,
+      "y": 594.5000999999999,
+      "width": 71.21249999999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "LAKE SEMINOLE/W.F.", "x": 36, "y": 570.5051, "width": 90.85360000000003, "height": 8, "font": "g_d0_f8" },
+    { "str": "GEORGE LAKE/G.W.", "x": 36, "y": 562.5051, "width": 83.704, "height": 8, "font": "g_d0_f8" },
+    { "str": "ANDREWS LAKE/", "x": 36, "y": 554.5051, "width": 71.7456, "height": 8, "font": "g_d0_f8" },
+    { "str": "WEST POINT LAKE/", "x": 36, "y": 546.5051, "width": 81.412, "height": 8, "font": "g_d0_f8" },
+    { "str": "ALLATOONA LAKE/", "x": 36, "y": 538.5051, "width": 79.7568, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "CARTERS LAKE (USACE)",
+      "x": 36,
+      "y": 530.5051,
+      "width": 101.89599999999997,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "Hunting opportunity may vary by area",
+      "x": 36,
+      "y": 507.2519,
+      "width": 119.21948920000011,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "so please contact the appropriate",
+      "x": 36,
+      "y": 499.2519,
+      "width": 119.24919612000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "COE office as provided herein. Some",
+      "x": 36,
+      "y": 491.2519,
+      "width": 119.24207625000007,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "COE properties require a special",
+      "x": 36,
+      "y": 483.2519,
+      "width": 119.26704750000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permit for species-specific hunting;",
+      "x": 36,
+      "y": 475.2519,
+      "width": 119.25000000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "please call or check online well before",
+      "x": 36,
+      "y": 467.2519,
+      "width": 119.24112438000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the season opens as some permits",
+      "x": 36,
+      "y": 459.2519,
+      "width": 119.24699999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "can only be obtained onsite or by",
+      "x": 36,
+      "y": 451.2519,
+      "width": 119.21964010000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "US mail. Contact the Corps resource",
+      "x": 36,
+      "y": 443.2519,
+      "width": 119.24097722000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "manager’s office at the appropriate",
+      "x": 36,
+      "y": 435.2519,
+      "width": 119.2485,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "lake", "x": 36, "y": 427.2519, "width": 14.6535525, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "project",
+      "x": 55.5512025,
+      "y": 427.2519,
+      "width": 25.695667500000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for",
+      "x": 86.14452000000001,
+      "y": 427.2519,
+      "width": 9.779850000000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunting",
+      "x": 100.82202000000002,
+      "y": 427.2519,
+      "width": 27.218264999999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "areas:",
+      "x": 132.93793500000004,
+      "y": 427.2519,
+      "width": 22.32215999999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Allatoona 678-721-6700; Walter F.",
+      "x": 36,
+      "y": 419.2519,
+      "width": 119.25941047999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "George 229-768-2516; Seminole",
+      "x": 36,
+      "y": 411.2519,
+      "width": 119.25700500000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "229-662-2001; Carters 706-334-",
+      "x": 36,
+      "y": 403.2494,
+      "width": 119.25082500000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "2640; West Point 706-645-2937",
+      "x": 36,
+      "y": 395.2469,
+      "width": 119.2485075,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "OR visit the website http://www.",
+      "x": 36,
+      "y": 387.2444,
+      "width": 119.24773500000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "sam.usace.army.mil/Missions/Civil-",
+      "x": 36,
+      "y": 379.2519,
+      "width": 119.23908847999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Works/Recreation/Hunting.aspx.",
+      "x": 36,
+      "y": 371.2519,
+      "width": 110.11800000000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "LAKE SIDNEY", "x": 36, "y": 347.2519, "width": 56.924800000000005, "height": 8, "font": "g_d0_f8" },
+    { "str": "LANIER (USACE)", "x": 36, "y": 339.2519, "width": 67.90959999999998, "height": 8, "font": "g_d0_f8" },
+    { "str": "Q", "x": 36, "y": 332.0019, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f45" },
+    { "str": "DEER", "x": 36, "y": 316.0019, "width": 20.573, "height": 7, "font": "g_d0_f8" },
+    { "str": "ARCHERY", "x": 36, "y": 308.0009, "width": 34.3343, "height": 7, "font": "g_d0_f13" },
+    {
+      "str": "Buford Dam Unit",
+      "x": 36,
+      "y": 300.0019,
+      "width": 58.854000000000006,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 40.4999, "y": 292.0019, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Nov. 11-13",
+      "x": 45.000899999999994,
+      "y": 292.0019,
+      "width": 32.342800000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 40.4999, "y": 284.0009, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Pre-hunt meeting: Nov. 10",
+      "x": 45.000899999999994,
+      "y": 284.0009,
+      "width": 82.89890000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "Islands Unit", "x": 36, "y": 276.0019, "width": 41.27025, "height": 7.5, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.4999, "y": 268.0019, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Nov. 7-10, 14-17, 21-24; Dec. 5-8,",
+      "x": 45,
+      "y": 268.0019,
+      "width": 110.24701613999994,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "12-15, 19-22", "x": 45, "y": 260.0019, "width": 39.256, "height": 7, "font": "g_d0_f12" },
+    { "str": "AREA NOTES", "x": 35.998, "y": 248.0039, "width": 47.827499999999986, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "For hunt information and hunt maps",
+      "x": 36,
+      "y": 240.0019,
+      "width": 119.25750000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "visit https://www.sam.usace.army.",
+      "x": 36,
+      "y": 232.0019,
+      "width": 119.24349347999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "mil/Missions/Civil-Works/Recreation/",
+      "x": 36,
+      "y": 224.0019,
+      "width": 119.24765056000007,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lake-Sidney-Lanier/Hunting/.",
+      "x": 36,
+      "y": 216.0019,
+      "width": 98.68950000000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "OCONEE NATIONAL FOREST",
+      "x": 36,
+      "y": 192.0019,
+      "width": 117.52160000000003,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "(OUTSIDE OF WMAS)", "x": 36, "y": 184.0019, "width": 85.63280000000002, "height": 8, "font": "g_d0_f8" },
+    { "str": "706.485.1776", "x": 36, "y": 165.5019, "width": 40.6399, "height": 7, "font": "g_d0_f72" },
+    { "str": "DEER", "x": 36, "y": 153.50390000000002, "width": 20.573, "height": 7, "font": "g_d0_f8" },
+    { "str": "ARCHERY", "x": 36, "y": 145.5029, "width": 34.3343, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.501, "y": 137.5019, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Oct. 9",
+      "x": 45.001999999999995,
+      "y": 137.5019,
+      "width": 47.97450000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "PRIMITIVE", "x": 36, "y": 129.5009, "width": 35.505399999999995, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.4999, "y": 121.5019, "width": 3.1425, "height": 7.5, "font": "g_d0_f46" },
+    { "str": "Oct. 10-16", "x": 44.9999, "y": 121.5019, "width": 34.42349999999998, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "FIREARMS", "x": 36, "y": 113.5019, "width": 36.9621, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.501, "y": 105.5009, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Buck Only:", "x": 45, "y": 105.5019, "width": 36.58188885, "height": 7, "font": "g_d0_f13" },
+    {
+      "str": "Oct. 17-30, Nov. 2-20,",
+      "x": 84.03553050000001,
+      "y": 105.5019,
+      "width": 71.21377455000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Nov. 23-Dec. 11, 14-25, Dec. 28-",
+      "x": 45,
+      "y": 97.5019,
+      "width": 110.24738899999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "Jan. 10", "x": 45, "y": 89.5019, "width": 22.8466, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 40.499, "y": 81.5009, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Oct. 31-Nov. 1, Nov. 21-22, Dec.",
+      "x": 45,
+      "y": 81.5009,
+      "width": 101.72120000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "12-13, 26-27", "x": 45, "y": 73.4999, "width": 39.410000000000004, "height": 7, "font": "g_d0_f12" },
+    { "str": "TURKEY", "x": 164.25, "y": 690.8621, "width": 30.468899999999998, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "Bag Limit: 1 gobbler",
+      "x": 164.25,
+      "y": 682.8621,
+      "width": 68.62200000000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 168.7499, "y": 674.8621, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Apr. 3-May 15",
+      "x": 173.2509,
+      "y": 674.8621,
+      "width": 44.46190000000003,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 164.2489,
+      "y": 662.8641,
+      "width": 87.64350000000003,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 168.7499, "y": 654.8631, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 173.2509,
+      "y": 654.8631,
+      "width": 46.22729999999996,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 164.2489,
+      "y": 642.8651,
+      "width": 85.08709999999994,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 168.7499, "y": 634.8641, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 173.2509,
+      "y": 634.8641,
+      "width": 46.64659999999992,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "DOG TRAINING", "x": 164.2489, "y": 622.8661, "width": 54.89889999999998, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 168.7499, "y": 614.8651, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Aug. 1 - Sept. 7, Jan. 2 - Mar. 31",
+      "x": 173.2509,
+      "y": 614.8651,
+      "width": 101.83320000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "HITCHITI EXPERIMENTAL FOREST",
+      "x": 164.25,
+      "y": 602.8621,
+      "width": 119.24979469999992,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "Hitchiti Experimental Forest is only",
+      "x": 164.25,
+      "y": 594.8621,
+      "width": 119.24771759999993,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "open during Piedmont Refuge hunting",
+      "x": 164.25,
+      "y": 586.8621,
+      "width": 119.25915182999992,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "seasons with a valid Piedmont Refuge",
+      "x": 164.25,
+      "y": 578.8621,
+      "width": 119.26271169999991,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunting permit and in accordance with",
+      "x": 164.25,
+      "y": 570.8621,
+      "width": 119.25034500000008,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Refuge regulations. See Piedmont",
+      "x": 164.25,
+      "y": 562.8621,
+      "width": 119.25933250000016,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "NWR listing.",
+      "x": 164.25,
+      "y": 554.8621,
+      "width": 40.75499999999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "AREA NOTES", "x": 164.25, "y": 542.8621, "width": 47.82750000000001, "height": 7, "font": "g_d0_f8" },
+    { "str": "On", "x": 164.25, "y": 534.8621, "width": 10.585567499999994, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "all", "x": 180.6215925, "y": 534.8621, "width": 8.285834999999988, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "National",
+      "x": 194.69345249999995,
+      "y": 534.8621,
+      "width": 30.989610000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Forest",
+      "x": 231.46908749999992,
+      "y": 534.8621,
+      "width": 23.656267499999977,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "lands,",
+      "x": 260.9113799999999,
+      "y": 534.8621,
+      "width": 22.599487499999956,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "discharging", "x": 164.25, "y": 526.8596, "width": 44.02863749999998, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "a", "x": 214.33503749999994, "y": 526.8596, "width": 4.148325, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "firearm",
+      "x": 224.53976249999994,
+      "y": 526.8596,
+      "width": 26.470485000000018,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "or", "x": 257.0666475, "y": 526.8596, "width": 7.408275000000005, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "any", "x": 270.5313225, "y": 526.8596, "width": 12.99190500000003, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "implement capable of causing injury",
+      "x": 164.25,
+      "y": 518.8621,
+      "width": 119.24726572000012,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or property damage is prohibited",
+      "x": 164.25,
+      "y": 510.8621,
+      "width": 119.24481717000016,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "within 150 yards of a residence,",
+      "x": 164.25,
+      "y": 502.8621,
+      "width": 119.27400000000007,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "building,", "x": 164.25, "y": 494.8596, "width": 32.1970275, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "campsite,",
+      "x": 202.20755999999992,
+      "y": 494.8596,
+      "width": 36.5523825,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "developed",
+      "x": 244.52124749999993,
+      "y": 494.8596,
+      "width": 38.97262499999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "recreation site, or occupied area;",
+      "x": 164.25,
+      "y": 486.8621,
+      "width": 119.24998229999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "across or on a Forest Service road;",
+      "x": 164.25,
+      "y": 478.8621,
+      "width": 119.24699999999991,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "across any water body; or into or",
+      "x": 164.25,
+      "y": 470.8621,
+      "width": 119.27503640000013,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "within a cave. Hogs may be taken",
+      "x": 164.25,
+      "y": 462.8621,
+      "width": 119.22319578000014,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "during daylight hours only. Coyotes",
+      "x": 164.25,
+      "y": 454.8621,
+      "width": 119.2365,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "may be taken during hunts using legal",
+      "x": 164.25,
+      "y": 446.8621,
+      "width": 119.24525249999989,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "firearms or archery equipment for the",
+      "x": 164.25,
+      "y": 438.8621,
+      "width": 119.23127,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "specified game species; electronic",
+      "x": 164.25,
+      "y": 430.8621,
+      "width": 119.25075000000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "calls are allowed; night hunting is",
+      "x": 164.25,
+      "y": 422.8621,
+      "width": 119.23037542,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "prohibited. Pursuit of bears with",
+      "x": 164.25,
+      "y": 414.8621,
+      "width": 119.24850749999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dogs is prohibited. Placing, leaving,",
+      "x": 164.25,
+      "y": 406.8621,
+      "width": 119.2380000000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or depositing food, bait, or refuse",
+      "x": 164.25,
+      "y": 398.8621,
+      "width": 119.24349869999989,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in any manner likely to attract or",
+      "x": 164.25,
+      "y": 390.8621,
+      "width": 119.25777749999988,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "concentrate wildlife — whether for",
+      "x": 164.25,
+      "y": 382.8621,
+      "width": 119.24934120000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunting or viewing — is prohibited,",
+      "x": 164.25,
+      "y": 374.8621,
+      "width": 119.24699999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "as is failing to properly store food",
+      "x": 164.25,
+      "y": 366.8621,
+      "width": 119.26362600000007,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or refuse to prevent wildlife access.",
+      "x": 164.25,
+      "y": 358.8621,
+      "width": 119.25150000000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Transportation of any loaded weapon",
+      "x": 164.25,
+      "y": 350.8621,
+      "width": 119.2460250000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in a motor vehicle is prohibited.",
+      "x": 164.25,
+      "y": 342.8621,
+      "width": 105.9045000000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "OKEFENOKEE -", "x": 164.25, "y": 318.8621, "width": 64.51760000000003, "height": 8, "font": "g_d0_f8" },
+    { "str": "COWHOUSE UNIT", "x": 164.25, "y": 310.8621, "width": 72.5216, "height": 8, "font": "g_d0_f8" },
+    { "str": "b", "x": 164.25, "y": 302.8621, "width": 5.845, "height": 7, "font": "g_d0_f44" },
+    { "str": "912.496.7836", "x": 164.25, "y": 291.6131, "width": 41.14180000000001, "height": 7, "font": "g_d0_f72" },
+    {
+      "str": "Visit https://www.fws.gov/refuge/",
+      "x": 164.25,
+      "y": 279.6089,
+      "width": 119.24387250000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "okefenokee/visit-us/activities/hunting",
+      "x": 164.25,
+      "y": 271.6089,
+      "width": 119.24806599999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for a list of hunting opportunities",
+      "x": 164.25,
+      "y": 263.6089,
+      "width": 119.2485075000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "at Okefenokee.",
+      "x": 164.25,
+      "y": 255.6089,
+      "width": 50.30324999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Bears and alligators may not be",
+      "x": 164.25,
+      "y": 243.6057,
+      "width": 119.23460250000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "taken. Foot travel only on ONWR",
+      "x": 164.25,
+      "y": 235.6057,
+      "width": 119.25080472000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "portion of Cowhouse Island. No",
+      "x": 164.25,
+      "y": 227.6057,
+      "width": 119.24696249999987,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dogs allowed except pointing dogs",
+      "x": 164.25,
+      "y": 219.6057,
+      "width": 119.24624999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for hunting quail. Sign-in at Dixon",
+      "x": 164.25,
+      "y": 211.6057,
+      "width": 119.24739665999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Memorial WMA. Feral hogs may be",
+      "x": 164.25,
+      "y": 203.6057,
+      "width": 119.2372499999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "taken May 16-31, no dogs allowed.",
+      "x": 164.25,
+      "y": 195.60320000000002,
+      "width": 119.24249999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "No coyote hunting.",
+      "x": 164.25,
+      "y": 187.60070000000002,
+      "width": 64.07550000000009,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "OKEFENOKEE -", "x": 164.25, "y": 163.6057, "width": 64.51760000000003, "height": 8, "font": "g_d0_f8" },
+    { "str": "POCKET UNIT", "x": 164.25, "y": 155.6057, "width": 57.72319999999999, "height": 8, "font": "g_d0_f8" },
+    { "str": "912.496.7836", "x": 164.25, "y": 137.1057, "width": 42.29680000000001, "height": 7, "font": "g_d0_f72" },
+    {
+      "str": "Visit https://www.fws.gov/refuge/",
+      "x": 164.25,
+      "y": 125.1025,
+      "width": 119.24387250000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "okefenokee/visit-us/activities/hunting",
+      "x": 164.25,
+      "y": 117.1025,
+      "width": 119.24806599999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for a list of hunting opportunities",
+      "x": 164.25,
+      "y": 109.1025,
+      "width": 119.2485075000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "at Okefenokee.",
+      "x": 164.25,
+      "y": 101.1025,
+      "width": 50.30324999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Sign-in/sign-out required. Bears",
+      "x": 164.25,
+      "y": 89.0992,
+      "width": 119.25314250000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and alligators may not be taken.",
+      "x": 164.25,
+      "y": 81.0967,
+      "width": 119.25855000000008,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Foot travel only off paved road. No",
+      "x": 164.25,
+      "y": 73.0992,
+      "width": 119.2387500000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dogs allowed. No May 16-31 coyote",
+      "x": 164.25,
+      "y": 65.0992,
+      "width": 119.25029336,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "season, no coyote hunting.",
+      "x": 164.25,
+      "y": 57.0992,
+      "width": 91.45125000000007,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "OKEFENOKEE NWR -", "x": 292.5, "y": 684.9681, "width": 86.7815999999999, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "SUWANNEE CANAL UNIT",
+      "x": 292.5,
+      "y": 676.9681,
+      "width": 102.40480000000011,
+      "height": 8,
+      "font": "g_d0_f8"
+    },
+    { "str": "Q", "x": 292.5, "y": 668.9681, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f45" },
+    { "str": "W C b", "x": 299.6305, "y": 668.9681, "width": 21.8671, "height": 6.5, "font": "g_d0_f44" },
+    {
+      "str": "912.496.7836",
+      "x": 292.4966,
+      "y": 657.7191,
+      "width": 41.14179999999992,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "Visit https://www.fws.gov/refuge/",
+      "x": 292.5,
+      "y": 645.7149,
+      "width": 119.24387249999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "okefenokee/visit-us/activities/hunting",
+      "x": 292.5,
+      "y": 637.7149,
+      "width": 119.24806600000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for a list of hunting opportunities",
+      "x": 292.5,
+      "y": 629.7149,
+      "width": 119.24850750000016,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "at Okefenokee.",
+      "x": 292.5,
+      "y": 621.7149,
+      "width": 50.303250000000055,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Youth are those 16 and under and",
+      "x": 292.5,
+      "y": 609.7149,
+      "width": 119.24775000000034,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "supervised by an adult 21 or older.",
+      "x": 292.5,
+      "y": 601.7123999999999,
+      "width": 119.23650000000016,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Hunter Education is required for",
+      "x": 292.5,
+      "y": 593.7117,
+      "width": 119.25391499999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "youth",
+      "x": 292.5,
+      "y": 585.7091999999999,
+      "width": 20.436487500000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunters.",
+      "x": 317.8063275,
+      "y": 585.7091999999999,
+      "width": 30.214792499999962,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Shooting",
+      "x": 352.89096,
+      "y": 585.7091999999999,
+      "width": 33.172695000000125,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hours",
+      "x": 390.9334950000001,
+      "y": 585.7091999999999,
+      "width": 20.81810250000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "close",
+      "x": 292.5,
+      "y": 577.7066999999998,
+      "width": 19.80303749999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "at",
+      "x": 317.87276249999996,
+      "y": 577.7066999999998,
+      "width": 6.939367499999991,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "noon;",
+      "x": 330.381855,
+      "y": 577.7066999999998,
+      "width": 20.922389999999965,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Shotguns",
+      "x": 356.87396999999993,
+      "y": 577.7066999999998,
+      "width": 35.49405750000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and",
+      "x": 397.9377525,
+      "y": 577.7066999999998,
+      "width": 13.796850000000036,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "muzzleloaders only; hunters are",
+      "x": 292.5,
+      "y": 569.7041999999998,
+      "width": 119.26241249999984,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "charged",
+      "x": 292.5,
+      "y": 561.7016999999997,
+      "width": 30.618037499999993,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a",
+      "x": 328.63368749999995,
+      "y": 561.7016999999997,
+      "width": 4.148325,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "$15.00",
+      "x": 338.29766249999994,
+      "y": 561.7016999999997,
+      "width": 24.791842500000055,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permit",
+      "x": 368.60515499999997,
+      "y": 561.7016999999997,
+      "width": 23.970675000000032,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fee;",
+      "x": 398.09148,
+      "y": 561.7016999999997,
+      "width": 13.66475250000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "check-out required; hunters are not",
+      "x": 292.5,
+      "y": 553.7117,
+      "width": 119.25900000000017,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "required to tag deer prior to check",
+      "x": 292.5,
+      "y": 545.7091999999999,
+      "width": 119.23349999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "out — special NWR tags provided",
+      "x": 292.5,
+      "y": 537.7117,
+      "width": 119.25927017999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for two harvested deer; hunt area",
+      "x": 292.5,
+      "y": 529.7117,
+      "width": 119.24198902000022,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "zoned; Chesser Island zone is for",
+      "x": 292.5,
+      "y": 521.7117,
+      "width": 119.23262934,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "mobility-impaired or youth hunters",
+      "x": 292.5,
+      "y": 513.7117,
+      "width": 119.24775000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "only. No dogs allowed. Feral hogs",
+      "x": 292.5,
+      "y": 505.7117,
+      "width": 119.24779260999983,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "may be taken: no limit. No May 16-31",
+      "x": 292.5,
+      "y": 497.7117,
+      "width": 119.27400919,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "coyote season, no coyote hunting.",
+      "x": 292.5,
+      "y": 489.7117,
+      "width": 116.97900000000013,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "PIEDMONT NWR", "x": 292.5, "y": 465.7117, "width": 67.67360000000001, "height": 8, "font": "g_d0_f8" },
+    { "str": "C", "x": 292.5, "y": 457.8117, "width": 4.94, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "Q", "x": 300.495, "y": 457.8117, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f45" },
+    { "str": "W b", "x": 307.6255, "y": 457.8117, "width": 13.872099999999993, "height": 6.5, "font": "g_d0_f44" },
+    {
+      "str": "478-775-4907",
+      "x": 292.4966,
+      "y": 446.56269999999995,
+      "width": 43.840299999999985,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "NOTE: The Hitchiti Experimental",
+      "x": 292.5,
+      "y": 434.5585,
+      "width": 119.24699999999986,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "Forest is open for hunting only",
+      "x": 292.5,
+      "y": 426.5585,
+      "width": 119.25356862999975,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "during refuge hunting seasons",
+      "x": 292.5,
+      "y": 418.5585,
+      "width": 119.24000999999996,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "with a valid Piedmont Refuge",
+      "x": 292.5,
+      "y": 410.556,
+      "width": 119.25236999999997,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "hunting permit and in accordance",
+      "x": 292.5,
+      "y": 402.5585,
+      "width": 119.24076213999997,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": "with refuge regulations.",
+      "x": 292.5,
+      "y": 394.5585,
+      "width": 87.37200000000004,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    { "str": "DEER", "x": 292.5, "y": 382.5585, "width": 20.57300000000004, "height": 7, "font": "g_d0_f8" },
+    { "str": "ARCHERY", "x": 292.5, "y": 374.5575, "width": 34.33429999999997, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 297.001, "y": 366.5565, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Oct. 4",
+      "x": 301.50199999999995,
+      "y": 366.5565,
+      "width": 48.46590000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "PRIMITIVE", "x": 292.5, "y": 358.5555, "width": 35.50540000000002, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 297.001, "y": 350.5545, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Q1250",
+      "x": 301.50199999999995,
+      "y": 350.5545,
+      "width": 20.512100000000054,
+      "height": 7,
+      "font": "g_d0_f45"
+    },
+    { "str": "Oct. 29-31", "x": 325.022, "y": 350.5545, "width": 33.96400000000004, "height": 7, "font": "g_d0_f12" },
+    { "str": "FIREARMS", "x": 292.507, "y": 342.5535, "width": 36.96210000000003, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 297.008, "y": 334.5525, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "W", "x": 301.5, "y": 334.5585, "width": 4.9725, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "Oct. 17-18", "x": 308.351, "y": 334.5585, "width": 32.139799999999966, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 297.004, "y": 326.5575, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "C", "x": 301.5, "y": 326.5585, "width": 4.94, "height": 6.5, "font": "g_d0_f44" },
+    { "str": "Oct. 17-18", "x": 309.495, "y": 326.5585, "width": 32.139799999999966, "height": 7, "font": "g_d0_f12" },
+    { "str": "»", "x": 297, "y": 318.5575, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q1250", "x": 301.501, "y": 318.5575, "width": 20.512800000000052, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Nov. 5-7, 12-14",
+      "x": 325.441,
+      "y": 318.5575,
+      "width": 46.80690000000004,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "TURKEY",
+      "x": 292.49899999999997,
+      "y": 307.3085,
+      "width": 29.943900000000045,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "Bag Limit: 1 gobbler",
+      "x": 292.5,
+      "y": 299.3085,
+      "width": 68.6219999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 296.9999, "y": 291.3085, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Q300", "x": 301.5009, "y": 291.3085, "width": 17.468499999999942, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Apr. 6-10, 20-24, May 4-8",
+      "x": 320.8419,
+      "y": 291.3085,
+      "width": 80.82829999999998,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 292.4989,
+      "y": 279.3105,
+      "width": 85.85850000000012,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    {
+      "str": "RABBIT/QUAIL/SQUIRREL",
+      "x": 292.4989,
+      "y": 271.3095,
+      "width": 89.1709000000001,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 296.9999, "y": 263.3085, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Nov. 15-Jan. 31",
+      "x": 301.5009,
+      "y": 263.3085,
+      "width": 49.690199999999955,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "RACCOON & OPOSSUM",
+      "x": 292.4989,
+      "y": 255.30749999999998,
+      "width": 81.23220000000012,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    { "str": "»", "x": 296.9999, "y": 247.3065, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "Fri. & Sat", "x": 301.5009, "y": 247.3065, "width": 30.916199999999943, "height": 7, "font": "g_d0_f13" },
+    {
+      "str": ".: Dec. 4-5, 11-12, 18-19,",
+      "x": 332.49690000000004,
+      "y": 247.30649999999997,
+      "width": 79.25329999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "25-26, Jan. 1-2, 8-9, 15-16, 22-23,",
+      "x": 301.50090000000006,
+      "y": 239.30549999999997,
+      "width": 110.25349999999989,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "29-30",
+      "x": 301.50090000000006,
+      "y": 231.30449999999996,
+      "width": 18.823699999999977,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SQUIRREL",
+      "x": 292.49890000000005,
+      "y": 223.30349999999996,
+      "width": 36.17950000000003,
+      "height": 7,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Limit 1 fox squirrel/day",
+      "x": 292.5,
+      "y": 215.3085,
+      "width": 77.079,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "»", "x": 296.9999, "y": 207.3085, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Aug. 15-Sept. 11, Oct. 5-16, 19-28,",
+      "x": 301.5009,
+      "y": 207.3085,
+      "width": 110.22759999999978,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Nov. 1-4, 8-11",
+      "x": 301.5009,
+      "y": 199.3075,
+      "width": 44.06149999999997,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "AREA NOTES", "x": 420.75, "y": 690.6021, "width": 47.827499999999915, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "Refuge permits are required for all",
+      "x": 420.75,
+      "y": 682.6021,
+      "width": 119.2543992000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunts. Quota deer and turkey hunt",
+      "x": 420.75,
+      "y": 674.6021,
+      "width": 119.2522499999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permits must be purchased from",
+      "x": 420.75,
+      "y": 666.6021,
+      "width": 119.22764999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Piedmont Refuge’s Recreation.gov",
+      "x": 420.75,
+      "y": 658.6021,
+      "width": 119.24558992000011,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "page at recreation.gov/camping/",
+      "x": 420.75,
+      "y": 650.6021,
+      "width": 119.26859250000015,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "gateways/1565. Permit fee required",
+      "x": 420.75,
+      "y": 642.6021,
+      "width": 119.2575,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for all quota hunts. Feral hogs may",
+      "x": 420.75,
+      "y": 634.5995999999999,
+      "width": 119.23574999999975,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "be taken on quota deer hunts.",
+      "x": 420.75,
+      "y": 626.5970999999998,
+      "width": 101.85299999999987,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "Information", "x": 420.75, "y": 614.5989, "width": 41.43303750000009, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "will",
+      "x": 467.9497500000001,
+      "y": 614.5989,
+      "width": 11.592907500000011,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "be",
+      "x": 485.3132325000001,
+      "y": 614.5989,
+      "width": 8.986492500000017,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "posted",
+      "x": 500.0664375000001,
+      "y": 614.5989,
+      "width": 25.20667499999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "on", "x": 531.0436875, "y": 614.5989, "width": 8.967180000000006, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "Recreation.gov and the refuge web",
+      "x": 420.75,
+      "y": 606.5989,
+      "width": 119.24521496999988,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "page for how and when you buy hunt",
+      "x": 420.75,
+      "y": 598.5989,
+      "width": 119.23574999999985,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permits. These are limited quota",
+      "x": 420.75,
+      "y": 590.5989,
+      "width": 119.26318500000006,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunts but will no longer be selected",
+      "x": 420.75,
+      "y": 582.5989,
+      "width": 119.24549999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by lottery. Mobility-impaired hunters",
+      "x": 420.75,
+      "y": 574.5963999999999,
+      "width": 119.24475000000015,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "must provide medical documentation",
+      "x": 420.75,
+      "y": 566.5989,
+      "width": 119.24792795999991,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "stating that they are confined to a",
+      "x": 420.75,
+      "y": 558.5989,
+      "width": 119.27013750000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "wheelchair for mobility to be eligible",
+      "x": 420.75,
+      "y": 550.5989,
+      "width": 119.25750000000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to participate in the mobility-impaired",
+      "x": 420.75,
+      "y": 542.5989,
+      "width": 119.2466717999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "deer hunt. Baiting is prohibited. No",
+      "x": 420.75,
+      "y": 534.5989,
+      "width": 119.23164356000008,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "May 16-31 coyote season. Contact",
+      "x": 420.75,
+      "y": 526.5989,
+      "width": 119.2360312600001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the refuge office to obtain general hunt",
+      "x": 420.75,
+      "y": 518.5989,
+      "width": 119.22445160999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permits and refuge specific hunting",
+      "x": 420.75,
+      "y": 510.5988,
+      "width": 119.23910856000015,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "regulations (478-775-4907) or email",
+      "x": 420.75,
+      "y": 502.5988,
+      "width": 119.24595699999998,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "piedmont@fws.gov",
+      "x": 420.75,
+      "y": 494.5988,
+      "width": 62.81625000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "SAVANNAH NWR", "x": 420.75, "y": 470.5988, "width": 68.16560000000008, "height": 8, "font": "g_d0_f8" },
+    { "str": "843.784.2468", "x": 420.75, "y": 452.0988, "width": 42.90020000000003, "height": 7, "font": "g_d0_f72" },
+    {
+      "str": "Hunting for deer, turkey, waterfowl,",
+      "x": 420.75,
+      "y": 440.0956,
+      "width": 119.24849999999994,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "dove,", "x": 420.75, "y": 432.0956, "width": 19.822350000000025, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "squirrel,",
+      "x": 445.26837750000004,
+      "y": 432.0956,
+      "width": 29.531130000000076,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "raccoon,",
+      "x": 479.49553500000013,
+      "y": 432.0956,
+      "width": 32.110507499999976,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "rabbit,",
+      "x": 516.3020700000002,
+      "y": 432.0956,
+      "width": 23.69720999999988,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "opossum, beaver, armadillo, feral",
+      "x": 420.75,
+      "y": 424.0931,
+      "width": 119.2523699999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hog, and coyote is offered. No",
+      "x": 420.75,
+      "y": 416.0906,
+      "width": 119.26241249999988,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "alligator hunting. All hunters 16",
+      "x": 420.75,
+      "y": 408.0881,
+      "width": 119.26395750000009,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "years of age or older must purchase",
+      "x": 420.75,
+      "y": 400.0956,
+      "width": 119.2485000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a $25 Savannah Coastal Refuges",
+      "x": 420.75,
+      "y": 392.0956,
+      "width": 119.24619853999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Complex Annual Hunt Permit at",
+      "x": 420.75,
+      "y": 384.0956,
+      "width": 119.24619000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.recreation.gov/activitypass/",
+      "x": 420.75,
+      "y": 376.0931,
+      "width": 119.2508250000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "savannah-complex-hunt-permit. Visit",
+      "x": 420.75,
+      "y": 368.0956,
+      "width": 119.25637819999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.fws.gov/refuge/savannah for",
+      "x": 420.75,
+      "y": 360.0956,
+      "width": 119.24569499999988,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "season dates, refuge regulations, and",
+      "x": 420.75,
+      "y": 352.0956,
+      "width": 119.24713668000008,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "more information.",
+      "x": 420.75,
+      "y": 344.0956,
+      "width": 59.42175000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "WASSAW NWR", "x": 420.75, "y": 320.0956, "width": 59.890399999999985, "height": 8, "font": "g_d0_f8" },
+    { "str": "843.784.2468", "x": 420.75, "y": 301.5956, "width": 42.90020000000003, "height": 7, "font": "g_d0_f72" },
+    {
+      "str": "No alligator hunting. No May 16-31",
+      "x": 420.75,
+      "y": 289.5924,
+      "width": 119.24849999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "coyote season. Hunting for deer and",
+      "x": 420.75,
+      "y": 281.5924,
+      "width": 119.25389132999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "feral hogs is offered. All hunters 16",
+      "x": 420.75,
+      "y": 273.5924,
+      "width": 119.25674999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "years of age or older must purchase",
+      "x": 420.75,
+      "y": 265.5899,
+      "width": 119.2485000000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a $25 Savannah Coastal Refuges",
+      "x": 420.75,
+      "y": 257.5924,
+      "width": 119.24619853999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Complex Annual Hunt Permit at",
+      "x": 420.75,
+      "y": 249.5924,
+      "width": 119.24619000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "www.recreation.gov/activitypass/",
+      "x": 420.75,
+      "y": 241.5899,
+      "width": 119.2508250000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "savannah-complex-hunt-permit.",
+      "x": 420.75,
+      "y": 233.5874,
+      "width": 119.24927999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Visit www.fws.gov/refuge/wassaw",
+      "x": 420.75,
+      "y": 225.5924,
+      "width": 119.25665901,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for season dates, refuge regulations,",
+      "x": 420.75,
+      "y": 217.5924,
+      "width": 119.23446863999982,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and more information.",
+      "x": 420.75,
+      "y": 209.5924,
+      "width": 74.11424999999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All federal area special regulations can be found at",
+      "x": 37.32,
+      "y": 710.1423,
+      "width": 166.5014999999999,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "georgiawildlife.com/specialfederalregulations",
+      "x": 205.38899999999984,
+      "y": 710.1423,
+      "width": 171.0652499999999,
+      "height": 7.5,
+      "font": "g_d0_f43"
+    },
+    {
+      "str": ".",
+      "x": 376.71000000000004,
+      "y": 710.1423,
+      "width": 1.9425000000000001,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.0299,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    { "str": "57", "x": 553.2157, "y": 22.6062, "width": 9.568000000000056, "height": 8, "font": "g_d0_f8" }
+  ]
+}

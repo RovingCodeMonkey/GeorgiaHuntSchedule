@@ -1,0 +1,529 @@
+/**
+ * Storage ports. Services depend on these interfaces only; the database
+ * dialect (SQLite today) lives behind them in `infra/db`. All methods are
+ * async so a networked database can implement them without API changes.
+ */
+import type { Geometry } from 'geojson';
+import type {
+  HarvestCandidateHunt,
+  HarvestStat,
+  HarvestStatFilter,
+  HarvestStatForMatch,
+  HarvestStatInput,
+  HarvestStatLink,
+} from './harvest.js';
+import type { HuntRecord, LocationType } from './hunt.js';
+import type { ZoneMapSeed } from './zone-map.js';
+import type { LocationInfo } from './location.js';
+import type { SearchScope } from './vocabulary.js';
+
+// ---------------------------------------------------------------------------
+// Hunts
+// ---------------------------------------------------------------------------
+
+/** Where a hunt row came from: a booklet import, or staff (added or edited by hand). */
+export const HUNT_ORIGINS = ['import', 'manual'] as const;
+export type HuntOrigin = (typeof HUNT_ORIGINS)[number];
+
+/** One exported row plus the public land it was matched to (by `LocationInfo.key`). */
+export interface HuntInput extends HuntRecord {
+  readonly publicLandKey: string | null;
+  /** Set to "manual" only for staff rows replayed from a seed file; absent means "import". */
+  readonly origin?: HuntOrigin;
+}
+
+export interface SeasonImport {
+  readonly seasonStartYear: number;
+  readonly sourceFile: string;
+  readonly fileSha256: string;
+  readonly llmCalls: number;
+  readonly warnings: readonly string[];
+  readonly records: readonly HuntInput[];
+}
+
+export interface ImportSummary {
+  readonly importId: number;
+  readonly seasonStartYear: number;
+  readonly rowsInserted: number;
+  /** Rows from earlier imports removed because a new row matched or overlapped them. */
+  readonly rowsReplaced: number;
+  /**
+   * New rows not stored because a staff-edited row covers them (the staff row is kept, and the
+   * booklet's version becomes what "revert" restores). Each is also a warning on the import.
+   */
+  readonly rowsKept: number;
+}
+
+export interface StoredHunt extends HuntRecord {
+  readonly id: number;
+  readonly importId: number;
+  readonly seasonStartYear: number;
+  readonly publicLandId: number | null;
+  /** Canonical tags from the specification key table ("Quota", "Youth"…). */
+  readonly specificationTags: readonly string[];
+  /** Miles from the search point to the hunt's public land; null without a distance search. */
+  readonly distanceMiles: number | null;
+  readonly origin: HuntOrigin;
+  /** Optimistic concurrency token: edits must name the version they read. */
+  readonly version: number;
+  /** Last staff edit (ISO timestamp) and who made it; null for untouched booklet rows. */
+  readonly editedAt: string | null;
+  readonly editedBy: string | null;
+  /** True when the booklet's version is kept, so the row can be reverted to it. */
+  readonly revertible: boolean;
+}
+
+/** A hunt as staff write it: the booklet fields plus its public land. */
+export interface HuntChange extends HuntRecord {
+  readonly publicLandId: number | null;
+}
+
+/** One booklet import (or seed load) and what it did. */
+export interface ImportRun {
+  readonly id: number;
+  readonly seasonStartYear: number;
+  readonly sourceFile: string;
+  readonly fileSha256: string;
+  /** ISO timestamp. */
+  readonly importedAt: string;
+  readonly rowsInserted: number;
+  readonly rowsReplaced: number;
+  readonly llmCalls: number;
+  readonly warnings: readonly string[];
+}
+
+/** Hunt counts per year, for the admin overview. */
+export interface SeasonStats {
+  readonly seasonStartYear: number;
+  readonly hunts: number;
+  /** Rows added or edited by staff. */
+  readonly manual: number;
+}
+
+/**
+ * Hunt search filters. Every list is "any of these values"; omitted or empty means all.
+ * Specifications are the exception: a hunt must carry ALL listed tags.
+ */
+export interface HuntFilter {
+  /** One side of the public search (`STATEWIDE_LOCATION_TYPES`); absent = every hunt. */
+  readonly scope?: SearchScope;
+  readonly seasonStartYears?: readonly number[];
+  readonly locationTypes?: readonly LocationType[];
+  /** Exact names (case-insensitive); sub-areas "(…)" are separate names. */
+  readonly locationNames?: readonly string[];
+  /** Hunts that list one of these counties (case-insensitive; hunts listing none never match). */
+  readonly counties?: readonly string[];
+  /** Hunts linked to these public lands (a land's hunts may use several booklet names). */
+  readonly publicLandIds?: readonly number[];
+  readonly animals?: readonly string[];
+  readonly weaponTypes?: readonly string[];
+  readonly specifications?: readonly string[];
+  /** Hunts open on or after this ISO date (end_date >= dateFrom). */
+  readonly dateFrom?: string;
+  /** Hunts open on or before this ISO date (start_date <= dateTo). */
+  readonly dateTo?: string;
+  /** Staff search: rows from these origins only. */
+  readonly origins?: readonly HuntOrigin[];
+  /** Staff search: text found (case-insensitive) in the location name, notes or source text. */
+  readonly text?: string;
+  /** With a date filter, also return undated rows (Dates Not Published, unresolved State Season). */
+  readonly includeUndated?: boolean;
+  /**
+   * Distance search: public land id → miles from the search point (from
+   * `PublicLandStore.landDistances`). Enables the `distance` sort; hunts with no distance
+   * (no public land, or a land with no known position) sort after every measured one.
+   */
+  readonly landDistances?: ReadonlyMap<number, number>;
+  /**
+   * Radius search: only hunts at the lands in `landDistances`. Without it every matching hunt
+   * is returned and distances only order them ("any distance").
+   */
+  readonly restrictToLands?: boolean;
+}
+
+export const HUNT_SORT_KEYS = [
+  'distance',
+  'start_date',
+  'end_date',
+  'season',
+  'location_type',
+  'location_name',
+  'animal',
+  'weapon',
+  'specifications',
+  'counties',
+] as const;
+export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
+
+export interface HuntSort {
+  readonly key: HuntSortKey;
+  readonly descending: boolean;
+}
+
+export interface HuntPage {
+  readonly limit?: number;
+  readonly offset?: number;
+  /** Applied in order; the row id is always the final tie-break. */
+  readonly sort?: readonly HuntSort[];
+}
+
+export interface HuntSearchResult {
+  /** Matching rows before paging. */
+  readonly total: number;
+  readonly hunts: StoredHunt[];
+}
+
+export interface LandHuntSummary {
+  readonly publicLandId: number;
+  readonly huntCount: number;
+  readonly animals: readonly string[];
+}
+
+/** Matching hunts under one booklet location name (e.g. "Zone Cyan"). */
+export interface LocationNameCount {
+  readonly locationName: string;
+  readonly huntCount: number;
+}
+
+/** A statewide hunt name whose hunts list their counties ("Dog-Deer Permit Counties"). */
+export interface CountyList {
+  readonly locationName: string;
+  /** Every county its hunts list that year, sorted. */
+  readonly counties: readonly string[];
+}
+
+export interface LocationSummary {
+  readonly lands: readonly LandHuntSummary[];
+  /** Matching hunts with no public land (Statewide, County Zone, unlinked names). */
+  readonly unmapped: number;
+}
+
+/** A public land's representative map point. */
+export interface LandPoint {
+  readonly id: number;
+  readonly name: string;
+  readonly locationType: LocationType | null;
+  readonly lat: number;
+  readonly lon: number;
+}
+
+/** Distinct values present in the data, for building search forms. */
+export interface FilterOptions {
+  readonly seasons: readonly number[];
+  readonly locationTypes: readonly string[];
+  readonly locationNames: readonly string[];
+  /** The same names grouped by location type (for grouped pickers). */
+  readonly locationGroups: readonly { readonly locationType: string; readonly names: readonly string[] }[];
+  readonly animals: readonly string[];
+  readonly weaponTypes: readonly string[];
+  readonly specifications: readonly string[];
+  readonly dateRange: { readonly min: string | null; readonly max: string | null };
+  /** Public lands with hunts, for labelling a `public_land` filter (id → the land's own name). */
+  readonly publicLands: readonly { readonly id: number; readonly name: string }[];
+}
+
+export interface HuntStore {
+  /**
+   * Stores a season's records. Rows from earlier imports with the same location type,
+   * location name, animal and weapon type whose dates overlap a new row (or that are
+   * both undated in the same season) are replaced; all other rows are kept.
+   *
+   * Staff rows (origin "manual") are never replaced. A new row that matches one, by its current
+   * values or by the booklet values it was edited from, is not stored; the import gets a warning
+   * and the staff row's revert target becomes the new booklet row.
+   */
+  importSeason(input: SeasonImport): Promise<ImportSummary>;
+  searchHunts(filter?: HuntFilter, page?: HuntPage): Promise<HuntSearchResult>;
+  /** Matching hunts grouped by public land (for maps), plus how many have no public land. */
+  locationSummary(filter?: HuntFilter): Promise<LocationSummary>;
+  /** Matching hunts per location name, most first (zone and county maps). */
+  countByLocationName(filter?: HuntFilter): Promise<LocationNameCount[]>;
+  /** Statewide-side hunt names whose hunts list counties, in a hunt year (the county map). */
+  countyLists(seasonStartYear: number): Promise<CountyList[]>;
+  /** Options across all data, or only the given seasons and side of the search. */
+  filterOptions(seasonStartYears?: readonly number[], scope?: SearchScope): Promise<FilterOptions>;
+  /** Hunt years present, ascending. */
+  seasons(): Promise<number[]>;
+  /**
+   * A season's current rows as an import (records linked to lands by name key), described by
+   * its latest import. Replaying it into an empty database rebuilds the season (seed files).
+   */
+  exportSeason(seasonStartYear: number): Promise<SeasonImport>;
+
+  // ----- staff edits: each writes its audit entry in the same transaction -----
+
+  getHunt(id: number): Promise<StoredHunt | null>;
+  /**
+   * Adds a hunt by hand (origin "manual"), attached to the season's latest import.
+   * Throws ValidationError when the season has no import or the public land doesn't exist.
+   */
+  createHunt(seasonStartYear: number, change: HuntChange, actor: AuditActor): Promise<StoredHunt>;
+  /**
+   * Replaces a hunt's fields and marks it "manual" (keeping the booklet's version for revert).
+   * Throws NotFoundError, or ConflictError when `expectedVersion` is stale.
+   */
+  updateHunt(id: number, change: HuntChange, expectedVersion: number, actor: AuditActor): Promise<StoredHunt>;
+  deleteHunt(id: number, expectedVersion: number, actor: AuditActor): Promise<void>;
+  /** Restores the booklet's version of an edited row. ConflictError when there is none. */
+  revertHunt(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredHunt>;
+
+  /** Imports, newest first. */
+  listImports(): Promise<ImportRun[]>;
+  seasonStats(): Promise<SeasonStats[]>;
+}
+
+// ---------------------------------------------------------------------------
+// Lookup lists
+// ---------------------------------------------------------------------------
+
+/**
+ * Lookup lists staff can edit. Specification tags are not among them: they are a fixed
+ * vocabulary in code (`SpecificationTagSchema`) that the parser and search depend on.
+ */
+export const LOOKUP_KINDS = ['animal', 'weapon', 'county', 'zone'] as const;
+export type LookupKind = (typeof LOOKUP_KINDS)[number];
+
+export interface LookupEntry {
+  readonly id: number;
+  readonly name: string;
+  /** Hunts using it. */
+  readonly hunts: number;
+  /** Public lands using it (counties, zones, generally available animals). */
+  readonly publicLands: number;
+}
+
+export interface LookupStore {
+  /** Every entry, by name. */
+  list(kind: LookupKind): Promise<LookupEntry[]>;
+  /** ConflictError when the name exists (case-insensitive). */
+  create(kind: LookupKind, name: string, actor: AuditActor): Promise<LookupEntry>;
+  /** Renames everywhere it is used. ConflictError when another entry has the name. */
+  rename(kind: LookupKind, id: number, name: string, actor: AuditActor): Promise<LookupEntry>;
+  /** Moves every use of `id` onto `intoId`, then deletes `id` (two spellings of one thing). */
+  merge(kind: LookupKind, id: number, intoId: number, actor: AuditActor): Promise<LookupEntry>;
+  /** ConflictError while anything uses it (merge it instead). */
+  remove(kind: LookupKind, id: number, actor: AuditActor): Promise<void>;
+}
+
+// ---------------------------------------------------------------------------
+// Public lands
+// ---------------------------------------------------------------------------
+
+export interface PublicLandInput {
+  readonly name: string;
+  readonly locationType: LocationType | null;
+  readonly zones: readonly string[];
+  readonly counties: readonly string[];
+  readonly position: { readonly lat: number; readonly lon: number } | null;
+}
+
+/** Point / polygon / multipolygon in WGS84 longitude-latitude (GeoJSON order). */
+export type LandGeometry = Extract<Geometry, { type: 'Point' | 'MultiPoint' | 'Polygon' | 'MultiPolygon' }>;
+
+export interface NearQuery {
+  readonly lat: number;
+  readonly lon: number;
+  /** Omitted: no limit (every land is measured). */
+  readonly radiusMiles?: number | undefined;
+  /** Only lands where this animal is generally available (from imported hunts). */
+  readonly animal?: string | undefined;
+  readonly limit?: number | undefined;
+}
+
+export interface NearbyLand {
+  readonly id: number;
+  readonly name: string;
+  readonly locationType: LocationType | null;
+  /** Distance from the query point to the closest of the land's geometries (0 when inside). */
+  readonly distanceMiles: number;
+  readonly closestGeometry: LandGeometry['type'];
+  readonly animals: readonly string[];
+}
+
+export interface PublicLandStore {
+  /** Inserts or updates lands by name key; replaces their zones, counties and "csv" point. */
+  upsertLands(lands: readonly PublicLandInput[]): Promise<{ readonly inserted: number; readonly updated: number }>;
+  count(): Promise<number>;
+  list(): Promise<LocationInfo[]>;
+  /**
+   * Replaces a land's geometries from one source (e.g. a GeoJSON file name).
+   * Returns false when no land has that name key.
+   */
+  replaceGeometries(nameKey: string, source: string, geometries: readonly LandGeometry[]): Promise<boolean>;
+  findNear(query: NearQuery): Promise<NearbyLand[]>;
+  /** Every public land within the radius → miles (closest of its shapes; 0 inside). */
+  landDistances(query: Omit<NearQuery, 'limit'>): Promise<Map<number, number>>;
+  /**
+   * One point per land: its locations-file point, else the centre of its first shape's bounds.
+   * Lands without any geometry are absent from the map.
+   */
+  points(ids: readonly number[]): Promise<Map<number, LandPoint>>;
+
+  // ----- staff edits: each writes its audit entry in the same transaction -----
+
+  /** Every land with its links and a geometry summary (no shapes), by name. */
+  listDetailed(): Promise<PublicLandDetail[]>;
+  get(id: number): Promise<PublicLandDetail | null>;
+  /** A land's stored shapes. NotFoundError for an unknown land. */
+  geometries(id: number): Promise<StoredGeometry[]>;
+  /** ConflictError when another land has the same name key. */
+  create(input: PublicLandInput, actor: AuditActor): Promise<PublicLandDetail>;
+  /**
+   * Replaces name, type, zones, counties and the locations-file point. Hunts stay linked by id.
+   * NotFoundError; ConflictError for a stale version or a name another land already has.
+   */
+  update(id: number, input: PublicLandInput, expectedVersion: number, actor: AuditActor): Promise<PublicLandDetail>;
+  /** Deletes the land and its shapes; its hunts lose the link (they are not deleted). */
+  remove(id: number, expectedVersion: number, actor: AuditActor): Promise<{ readonly huntsUnlinked: number }>;
+  /** Replaces the land's shapes from one source (the locations-file source is set by `update`). */
+  setGeometries(
+    id: number,
+    source: string,
+    geometries: readonly LandGeometry[],
+    expectedVersion: number,
+    actor: AuditActor,
+  ): Promise<PublicLandDetail>;
+}
+
+export interface GeometrySummary {
+  readonly source: string;
+  readonly kind: LandGeometry['type'];
+  readonly count: number;
+}
+
+export interface PublicLandDetail {
+  readonly id: number;
+  readonly name: string;
+  readonly nameKey: string;
+  readonly locationType: LocationType | null;
+  readonly zones: readonly string[];
+  readonly counties: readonly string[];
+  /** The locations-file point. */
+  readonly position: { readonly lat: number; readonly lon: number } | null;
+  readonly geometries: readonly GeometrySummary[];
+  /** Hunts linked to it, across all years. */
+  readonly hunts: number;
+  readonly version: number;
+}
+
+export interface StoredGeometry {
+  readonly id: number;
+  readonly source: string;
+  readonly geometry: LandGeometry;
+}
+
+// ---------------------------------------------------------------------------
+// Audit log
+// ---------------------------------------------------------------------------
+
+/** Who made a change and in which request. */
+export interface AuditActor {
+  readonly userId: string | null;
+  /** Human-readable, kept after the user is deleted (their email at the time). */
+  readonly label: string | null;
+  readonly requestId: string | null;
+}
+
+export interface AuditEntryInput {
+  readonly actor: AuditActor;
+  /** "<entity>.<verb>", e.g. "user.invite", "hunt.update". */
+  readonly action: string;
+  readonly entity: string;
+  readonly entityId: string | null;
+  /** JSON-serialisable snapshots; secrets must never be included. */
+  readonly before?: unknown;
+  readonly after?: unknown;
+}
+
+export interface AuditEntry {
+  readonly id: number;
+  /** ISO timestamp. */
+  readonly at: string;
+  readonly actorUserId: string | null;
+  readonly actorLabel: string | null;
+  readonly action: string;
+  readonly entity: string;
+  readonly entityId: string | null;
+  readonly before: unknown;
+  readonly after: unknown;
+  readonly requestId: string | null;
+}
+
+export interface AuditQuery {
+  readonly entity?: string;
+  readonly entityId?: string;
+  readonly actorUserId?: string;
+  readonly limit?: number;
+  readonly offset?: number;
+}
+
+/** Append-only: entries are never updated or deleted. */
+export interface AuditStore {
+  record(entry: AuditEntryInput): Promise<void>;
+  /** Newest first. */
+  list(query?: AuditQuery): Promise<{ readonly total: number; readonly entries: AuditEntry[] }>;
+}
+
+// ---------------------------------------------------------------------------
+// Harvest statistics
+// ---------------------------------------------------------------------------
+
+export interface HarvestStatStore {
+  /** The season's deer and bear hunts outside statewide and zone rules (what statistics can describe). */
+  candidateHunts(seasonStartYear: number): Promise<HarvestCandidateHunt[]>;
+  /**
+   * Replaces the season's statistics (dropping their hunt links) in one transaction and records an
+   * audit entry whose `after` is `auditSummary` (counts only). Returns the stored rows for matching.
+   */
+  replaceSeason(
+    seasonStartYear: number,
+    stats: readonly HarvestStatInput[],
+    fetchedAt: string,
+    actor: AuditActor,
+    auditSummary: unknown,
+  ): Promise<HarvestStatForMatch[]>;
+  /** The season's statistics, for matching them to hunts again. */
+  statsForMatch(seasonStartYear: number): Promise<HarvestStatForMatch[]>;
+  /** Replaces every hunt link of the season's statistics. */
+  replaceLinks(seasonStartYear: number, links: readonly HarvestStatLink[]): Promise<void>;
+  /** Matching statistics, by place, animal, weapon and start date. */
+  list(filter?: HarvestStatFilter): Promise<HarvestStat[]>;
+  /** Seasons that have statistics, ascending. */
+  seasons(): Promise<number[]>;
+}
+
+/** One layer of a hunt year's Statewide county map ("deer-zones", "bear-zones"). */
+export interface StoredZoneMap {
+  readonly layer: string;
+  readonly seed: ZoneMapSeed;
+}
+
+/**
+ * Zone maps by hunt year and layer: which county is in which zone. County names are kept
+ * through the `counties` lookup (matched case-insensitively), so lookup merges and renames apply.
+ */
+export interface ZoneMapStore {
+  /** Replaces a hunt year's zones of one layer (its zones and their counties) in one transaction. */
+  replace(layer: string, seed: ZoneMapSeed): Promise<void>;
+  /** The hunt year's zone maps, every layer, zones in legend order and counties sorted. */
+  forSeason(seasonStartYear: number): Promise<StoredZoneMap[]>;
+  /** Every stored (hunt year, layer). */
+  list(): Promise<{ seasonStartYear: number; layer: string }[]>;
+}
+
+/** All stores over one database connection. */
+export interface Stores {
+  readonly hunts: HuntStore;
+  readonly zoneMaps: ZoneMapStore;
+  readonly harvestStats: HarvestStatStore;
+  readonly publicLands: PublicLandStore;
+  readonly lookups: LookupStore;
+  readonly audit: AuditStore;
+  /**
+   * Copies the whole database (consistently, while in use) into the backup folder and prunes old
+   * copies. Returns the file written, or null when there is nothing to keep (an in-memory database).
+   * `reason` becomes part of the file name, e.g. "before-import".
+   */
+  backup(reason: string): Promise<string | null>;
+  close(): Promise<void>;
+}

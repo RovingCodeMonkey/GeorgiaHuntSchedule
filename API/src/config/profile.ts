@@ -1,0 +1,173 @@
+import type { HarvestAnimal } from '../domain/harvest.js';
+import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
+import type { LegendEntry } from '../domain/legend.js';
+import type { TableSpec } from '../domain/table-spec.js';
+
+/** What an inline qualifier ("Buck Only:", "Dog/Bear:", "Youth or Veteran:") does to a hunt. */
+export interface QualifierEffect {
+  readonly tags?: readonly SpecificationTag[];
+  /** Replaces the box species for this hunt only (e.g. "Bear Only" in a DEER & BEAR box). */
+  readonly animals?: readonly string[];
+  readonly weapon?: string;
+}
+
+export interface Qualifier {
+  readonly pattern: RegExp;
+  readonly effect: QualifierEffect;
+}
+
+/** Meaning of a SEASON / EQUIPMENT cell in a statewide table. Matching rules combine. */
+export interface SeasonLabelRule {
+  readonly pattern: RegExp;
+  readonly weapon?: string;
+  readonly location?: string;
+  readonly locationType?: LocationType;
+  readonly tags?: readonly SpecificationTag[];
+  /** Row has no open season (e.g. "Closed"). */
+  readonly skip?: boolean;
+}
+
+/**
+ * Booklet-specific vocabulary. Supporting another state's booklet should mean
+ * adding a profile, not changing parser/service code.
+ */
+export interface BookletProfile {
+  readonly id: string;
+
+  /** Upper-case substrings used by heuristic page triage. Checked in this order. */
+  readonly triage: {
+    readonly nonHunting: readonly string[];
+    readonly referenceLegend: readonly string[];
+    readonly propertyIndex: readonly string[];
+    readonly summaryTables: readonly string[];
+    readonly areaListings: readonly string[];
+    readonly rulesOnly: readonly string[];
+  };
+
+  /** Area-name pattern → location type (first match wins); falls back to the section's type. */
+  readonly locationSuffixes: readonly { readonly pattern: RegExp; readonly type: LocationType }[];
+
+  /** Used when the legend cannot be detected from the PDF itself. */
+  readonly defaultLegend: readonly LegendEntry[];
+
+  readonly listings: {
+    /** Big section titles that set the default location type for following areas. */
+    readonly sectionTitles: readonly { readonly pattern: RegExp; readonly type: LocationType }[];
+    /** Upper-case word/phrase → canonical animal. Multi-species headers are split on & / , */
+    readonly speciesAliases: Readonly<Record<string, string>>;
+    /** Header words stripped before species lookup ("SMALL GAME SEASONS" → "SMALL GAME"). */
+    readonly headerNoise: RegExp;
+    /** Upper-case weapon sub-header → canonical weapon type. */
+    readonly weaponHeaders: Readonly<Record<string, string>>;
+    readonly qualifiers: readonly Qualifier[];
+    /** Box headers that contain no hunts (dog training etc.). */
+    readonly nonHuntBoxes: RegExp;
+    readonly areaNotesHeader: RegExp;
+    readonly directionsHeader: RegExp;
+    /** Matches the acres/phone line that terminates an area header. */
+    readonly areaInfoLine: RegExp;
+    /** Text meaning "use the statewide season" (no explicit dates). */
+    readonly stateSeasonText: RegExp;
+    /** Text meaning "dates are not printed here" (e.g. "visit the refuge website"). */
+    readonly datesNotPublishedText: RegExp;
+    /** Box/line text stating there is no season (not a parsing gap). */
+    readonly noSeasonText: RegExp;
+    /** Verb marking an area-notes sentence as a season ("… hunting … allowed on Wed., Dec. 9-Jan. 28"). */
+    readonly notesHuntText: RegExp;
+    /** Label of a dated line that is logistics, not a hunt ("Pre-hunt meeting: Nov. 10"). */
+    readonly infoLineLabel: RegExp;
+    /** Area text pointing at another area's seasons; group 1 captures that area's name. */
+    readonly sameSeasonsAsText: RegExp;
+    /** Area text stating there are no hunts at all this year (coverage: covered, not a gap). */
+    readonly noHuntsText: RegExp;
+    /** Note text that also opens feral hog hunting alongside another season. */
+    readonly alsoFeralHogText: RegExp;
+    readonly weekdayWords: Readonly<Record<string, Weekday>>;
+    /** Animals whose seasons default to small-game weapons when no weapon sub-header is given. */
+    readonly smallGameAnimals: readonly string[];
+    /** Animals for which the booklet requires sign-in on public land (added as a tag). */
+    readonly signInRequiredAnimals: readonly string[];
+    /** Acronyms kept upper-case when title-casing area names. */
+    readonly acronyms: readonly string[];
+  };
+
+  readonly statewide: {
+    /**
+     * The colour-coded deer zone map (`npm run extract-zones`): each county is a filled shape
+     * labelled with its name, and a legend names the colours. A zone's hunts are listed as
+     * `locationName` with "$1" replaced by the colour name ("Zone Cyan").
+     */
+    readonly zoneMap: {
+      readonly legend: readonly string[];
+      readonly locationName: string;
+      /** Map layer id (seed file `<id>-YYYY.json`) and its label on the Statewide map. */
+      readonly map: { readonly id: string; readonly label: string };
+    };
+    readonly tables: readonly TableSpec[];
+    /** Zones defined by county lists in prose (bear zones), matched to statewide rows by name. */
+    readonly countyZones: readonly {
+      /** Whole-line zone header; groups feed `locationName` ("$1 Zone (Bear)"). */
+      readonly header: RegExp;
+      readonly locationName: string;
+      readonly animal: string;
+      /** "and all counties north" */
+      readonly northText: RegExp;
+      /** Line that ends the county list ("Restrictions: …"). */
+      readonly endText: RegExp;
+      /**
+       * Map layer (`npm run extract-zones`, seed file `<id>-YYYY.json`). The booklet prints no
+       * colours for these zones, so each location name gets a short name and a colour here.
+       */
+      readonly map: {
+        readonly id: string;
+        readonly label: string;
+        readonly areas: Readonly<Record<string, { readonly name: string; readonly color: string }>>;
+      };
+    }[];
+    /** Colour of county-list hunt names (Extended Archery, Dog-Deer Permit) on the Statewide map. */
+    readonly countyListColor: string;
+    readonly seasonLabels: readonly SeasonLabelRule[];
+    /** OPPORTUNITY cell text → tags ("Antlered Bucks Only" → Buck Only). */
+    readonly opportunityTags: readonly { readonly pattern: RegExp; readonly tags: readonly SpecificationTag[] }[];
+    /** Date cell meaning "open all year". */
+    readonly yearRoundText: RegExp;
+    /** Upper-case printed species → canonical animal (e.g. "MOURNING DOVES" → "Dove"). */
+    readonly animalAliases: Readonly<Record<string, string>>;
+    /** Rotated row-band label marking trapping seasons. */
+    readonly trappingCategory: RegExp;
+  };
+
+  /** How "State Season(s)" listings borrow dates from statewide tables. */
+  readonly stateSeasons: {
+    /** Listing animal → statewide animals it covers ("Small Game" → Squirrel, Rabbit, …). */
+    readonly expansion: Readonly<Record<string, readonly string[]>>;
+    /** Listing notes that narrow an expansion ("No furbearers."). */
+    readonly exclusions: readonly {
+      readonly pattern: RegExp;
+      readonly remove?: readonly string[];
+      readonly keepOnly?: readonly string[];
+    }[];
+    /** Statewide location variants for public land, most preferred first; "Statewide" is the fallback. */
+    readonly publicLandPreference: readonly string[];
+    /** Weapons that are separate methods, not the general season (Falconry, Trapping). */
+    readonly specialWeapons: readonly string[];
+    /** Animals whose state season comes from deer zone tables ("Zone <Colour>"). */
+    readonly zoneAnimals: readonly string[];
+  };
+
+  /** Words in the state's published harvest summaries (`services/harvest-stats.ts`). */
+  readonly harvest: {
+    /** Hunt-label start → species reported; first match wins. */
+    readonly species: readonly { readonly pattern: RegExp; readonly animals: readonly HarvestAnimal[] }[];
+    /** Labels for species we don't store (skipped, counted). Checked after `species`. */
+    readonly otherSpecies: RegExp;
+    /** Species when a label names none ("Archery Either Sex"). */
+    readonly defaultAnimals: readonly HarvestAnimal[];
+    /** Label text → canonical weapon type; first match wins. */
+    readonly weapons: readonly { readonly pattern: RegExp; readonly weapon: string }[];
+    /** Label text → tags used to choose between hunts with the same dates. */
+    readonly tags: readonly { readonly pattern: RegExp; readonly tag: SpecificationTag }[];
+    /** `areaKey` of a source area name → our public land or hunt location name, where no rule finds it. */
+    readonly areaAliases: Readonly<Record<string, string>>;
+  };
+}

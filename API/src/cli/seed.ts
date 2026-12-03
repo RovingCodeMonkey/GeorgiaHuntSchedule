@@ -1,0 +1,47 @@
+/**
+ * Committed hunt data (SEED_DIR, default `seed/`):
+ *   npm run db:seed                         load every seeded hunt year the database doesn't have
+ *   npm run db:seed -- --export             write the database's hunt years and zone maps to the seed files
+ *   npm run db:seed -- --export --season=2026
+ *
+ * The server also loads missing years on start-up, so `db:seed` is only needed to seed without
+ * starting it. Run `--export` after importing a new booklet, then commit the changed file.
+ */
+import 'dotenv/config';
+import { parseArgs } from 'node:util';
+import { openStores } from '../bootstrap.js';
+import { loadConfig } from '../config/env.js';
+import { georgiaProfile } from '../config/profiles/georgia.js';
+import { seedFiles } from '../infra/data/seed-files.js';
+import { zoneMapSeedFiles } from '../infra/data/zone-map-files.js';
+import { createLogger } from '../lib/logger.js';
+import { exportSeeds, exportZoneMapSeeds } from '../services/seed.js';
+
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    options: { export: { type: 'boolean', default: false }, season: { type: 'string', multiple: true } },
+  });
+  const config = loadConfig();
+  const logger = createLogger('info');
+  const stores = await openStores(config, georgiaProfile, logger); // loads missing seeded years
+  try {
+    const years = await stores.hunts.seasons();
+    if (values.export) {
+      const wanted = values.season?.map(Number);
+      const paths = [
+        ...(await exportSeeds(stores, seedFiles(config.seedDir), wanted)),
+        ...(await exportZoneMapSeeds(stores, zoneMapSeedFiles(config.seedDir), wanted)),
+      ];
+      console.log(`Wrote ${String(paths.length)} seed file(s):\n  ${paths.join('\n  ')}`);
+    } else {
+      console.log(`Database ${config.databaseUrl} has hunt years: ${years.join(', ') || '(none)'}`);
+    }
+  } finally {
+    await stores.close();
+  }
+}
+
+main().catch((err: unknown) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exitCode = 1;
+});

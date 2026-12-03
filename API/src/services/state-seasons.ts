@@ -1,0 +1,228 @@
+import type { BookletProfile } from '../config/profile.js';
+import type { DraftHunt, LocationType, SpecificationTag } from '../domain/hunt.js';
+import type { CountyZone } from '../domain/county-zone.js';
+import type { LocationIndex, LocationInfo } from './locations.js';
+
+const PUBLIC_AREA_TYPES: ReadonlySet<LocationType> = new Set(['WMA', 'PFA', 'VPA', 'State Park', 'Federal Land']);
+
+export interface StateSeasonResult {
+  readonly drafts: DraftHunt[];
+  readonly warnings: string[];
+}
+
+/**
+ * Fills "State Season(s)" listings with the matching statewide dates and
+ * enriches area drafts with counties from the locations file.
+ *
+ * For each state-season draft and each animal it covers (after expansion and
+ * note-based exclusions), the statewide rows for that animal are cloned:
+ *  - deer use the area's zone colour tables ("Zone Green"), one set per zone;
+ *  - animals with county-defined zones (bear) use the zone holding the area's county;
+ *  - other animals use the public-land variant if one exists, else "Statewide";
+ *  - special methods (falconry, trapping) are not part of the general season.
+ * Every resolved row is tagged "State Season".
+ */
+export function resolveStateSeasons(
+  drafts: readonly DraftHunt[],
+  statewide: readonly DraftHunt[],
+  locations: LocationIndex,
+  profile: BookletProfile,
+  countyZones: readonly CountyZone[] = [],
+): StateSeasonResult {
+  const config = profile.stateSeasons;
+  const warnings: string[] = [];
+  const out: DraftHunt[] = [];
+
+  for (const draft of drafts) {
+    const location = PUBLIC_AREA_TYPES.has(draft.location_type) ? locations.find(draft.location_name) : null;
+    const counties = draft.counties.length > 0 ? draft.counties : (location?.counties ?? []);
+    const enriched: DraftHunt = { ...draft, counties };
+
+    if (!draft.follows_state_season) {
+      out.push(enriched);
+      continue;
+    }
+
+    const animals = coveredAnimals(draft, profile);
+    let resolvedAny = false;
+    for (const animal of animals) {
+      let sources = config.zoneAnimals.includes(animal)
+        ? zoneSources(animal, location?.zones ?? [], statewide)
+        : generalSources(animal, draft, statewide, profile);
+      if (sources.length === 0 && location) {
+        sources = countyZoneSources(animal, location, countyZones, statewide, locations);
+      }
+      if (sources.length === 0) {
+        // Area not in the locations file, or its zone is not in this year's tables.
+        sources = unzonedSources(animal, draft, statewide, profile);
+        if (sources.length > 0) {
+          warnings.push(
+            `Zone not determined for ${draft.location_name} (${animal}); used ${[...new Set(sources.map((s) => s.source.location_name))].join(', ')} dates — review`,
+          );
+        }
+      }
+
+      if (sources.length === 0) continue;
+      resolvedAny = true;
+      for (const { source, zoneNote } of sources) {
+        out.push({
+          ...enriched,
+          animals: [animal],
+          weapon_type: isGenericWeapon(draft.weapon_type) ? source.weapon_type : draft.weapon_type,
+          date_ranges: source.date_ranges,
+          follows_state_season: true,
+          specifications: mergeTags(draft.specifications, source.specifications, ['State Season']),
+          bag_limit_notes: [draft.bag_limit_notes, zoneNote].filter(Boolean).join('; '),
+          source_text: `${draft.source_text} → ${source.location_name}: ${source.source_text}`,
+        });
+      }
+    }
+
+    if (!resolvedAny) {
+      warnings.push(
+        `No statewide season found for ${draft.location_name} (${draft.animals.join(', ')}); left without dates`,
+      );
+      out.push({ ...enriched, specifications: mergeTags(draft.specifications, [], ['State Season']) });
+    }
+  }
+  return { drafts: out, warnings };
+}
+
+/** Animals a state-season draft covers, after expansion ("Small Game") and note exclusions. */
+export function coveredAnimals(draft: DraftHunt, profile: BookletProfile): string[] {
+  const { expansion, exclusions } = profile.stateSeasons;
+  let animals = [...new Set(draft.animals.flatMap((a) => expansion[a] ?? [a]))];
+  const notes = `${draft.bag_limit_notes} ${draft.source_text}`;
+  for (const rule of exclusions) {
+    if (!rule.pattern.test(notes)) continue;
+    if (rule.keepOnly) animals = animals.filter((a) => rule.keepOnly?.includes(a));
+    if (rule.remove) animals = animals.filter((a) => !rule.remove?.includes(a));
+  }
+  return animals;
+}
+
+interface Source {
+  readonly source: DraftHunt;
+  readonly zoneNote: string;
+}
+
+function zoneSources(animal: string, zones: readonly string[], statewide: readonly DraftHunt[]): Source[] {
+  const multiZone = zones.length > 1;
+  return zones.flatMap((zone) =>
+    statewide
+      .filter((s) => s.location_name.toLowerCase() === `zone ${zone.toLowerCase()}` && s.animals.includes(animal))
+      .map((source) => ({ source, zoneNote: multiZone ? `Zone ${zone} portion` : '' })),
+  );
+}
+
+function generalSources(
+  animal: string,
+  draft: DraftHunt,
+  statewide: readonly DraftHunt[],
+  profile: BookletProfile,
+): Source[] {
+  const { publicLandPreference, specialWeapons } = profile.stateSeasons;
+  const wantsSpecial = specialWeapons.includes(draft.weapon_type);
+  const candidates = statewide.filter(
+    (s) =>
+      s.location_type === 'Statewide' &&
+      s.animals.includes(animal) &&
+      (wantsSpecial ? s.weapon_type === draft.weapon_type : !specialWeapons.includes(s.weapon_type)),
+  );
+  for (const preferred of [...publicLandPreference, 'Statewide']) {
+    const match = candidates.filter((c) => c.location_name === preferred);
+    if (match.length > 0) return match.map((source) => ({ source, zoneNote: '' }));
+  }
+  return candidates.map((source) => ({ source, zoneNote: '' }));
+}
+
+/**
+ * Zone by county: an explicit county list, or — for "… and all counties north" zones —
+ * a position north of the boundary traced by locations in the listed counties.
+ */
+function countyZoneSources(
+  animal: string,
+  location: LocationInfo,
+  zones: readonly CountyZone[],
+  statewide: readonly DraftHunt[],
+  locations: LocationIndex,
+): Source[] {
+  const candidates = zones.filter((z) => z.animal === animal);
+  const sameCounty = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
+  const zone =
+    candidates.find((z) => location.counties.some((c) => z.counties.some((zc) => sameCounty(c, zc)))) ??
+    candidates.find((z) => z.includesNorth && isNorthOf(location, z, locations));
+  if (!zone) return [];
+  return statewide
+    .filter((s) => s.location_name === zone.name && s.animals.includes(animal))
+    .map((source) => ({ source, zoneNote: '' }));
+}
+
+/**
+ * True when the location lies north of the line through the zone's boundary counties
+ * (approximated by the positions of known locations in those counties).
+ */
+function isNorthOf(location: LocationInfo, zone: CountyZone, locations: LocationIndex): boolean {
+  const here = location.position ?? countyPosition(location.counties, locations);
+  if (!here) return false;
+  const boundary = locations.all
+    .filter(
+      (l) => l.position && l.counties.some((c) => zone.counties.some((zc) => zc.toLowerCase() === c.toLowerCase())),
+    )
+    .map((l) => l.position)
+    .filter((p): p is NonNullable<typeof p> => p !== null)
+    .sort((a, b) => a.lon - b.lon);
+  const first = boundary[0];
+  const last = boundary.at(-1);
+  if (!first || !last) return false;
+  // Boundary latitude at this longitude: linear between neighbouring points, flat beyond the ends.
+  let boundaryLat = here.lon <= first.lon ? first.lat : last.lat;
+  for (let k = 1; k < boundary.length; k++) {
+    const a = boundary[k - 1];
+    const b = boundary[k];
+    if (!a || !b || here.lon < a.lon || here.lon > b.lon) continue;
+    const t = b.lon === a.lon ? 0 : (here.lon - a.lon) / (b.lon - a.lon);
+    boundaryLat = a.lat + t * (b.lat - a.lat);
+    break;
+  }
+  return here.lat > boundaryLat;
+}
+
+/** Mean position of the known locations in any of these counties (for rows without coordinates). */
+function countyPosition(counties: readonly string[], locations: LocationIndex): LocationInfo['position'] {
+  const wanted = new Set(counties.map((c) => c.toLowerCase()));
+  const points = locations.all
+    .filter((l) => l.counties.some((c) => wanted.has(c.toLowerCase())))
+    .map((l) => l.position)
+    .filter((p): p is NonNullable<typeof p> => p !== null);
+  if (points.length === 0) return null;
+  return {
+    lat: points.reduce((sum, p) => sum + p.lat, 0) / points.length,
+    lon: points.reduce((sum, p) => sum + p.lon, 0) / points.length,
+  };
+}
+
+/**
+ * Fallback when the area's zone is unknown: the statewide rows for the animal if the
+ * booklet has them, otherwise every zone's rows, each labelled with its zone.
+ */
+function unzonedSources(
+  animal: string,
+  draft: DraftHunt,
+  statewide: readonly DraftHunt[],
+  profile: BookletProfile,
+): Source[] {
+  const general = generalSources(animal, draft, statewide, profile);
+  if (general.length > 0) return general.map((s) => ({ ...s, zoneNote: 'Statewide dates; area zone not determined' }));
+  return statewide
+    .filter((s) => s.animals.includes(animal) && !profile.stateSeasons.specialWeapons.includes(s.weapon_type))
+    .map((source) => ({ source, zoneNote: `${source.location_name} dates; area zone not determined` }));
+}
+
+function isGenericWeapon(weapon: string): boolean {
+  return weapon === 'Not Specified' || weapon === 'Small Game Weapons';
+}
+
+function mergeTags(...groups: readonly (readonly SpecificationTag[])[]): SpecificationTag[] {
+  return [...new Set(groups.flat())];
+}

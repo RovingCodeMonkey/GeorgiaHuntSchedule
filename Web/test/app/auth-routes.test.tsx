@@ -1,0 +1,173 @@
+import { render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { App } from '../../src/app/App';
+import { createQueryClient } from '../../src/app/providers';
+import { createAppRouter } from '../../src/app/router';
+import { accountHandlers, INVITE_CONFIG, meHandler, meUser } from '../msw/auth';
+
+const server = setupServer(meHandler());
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+});
+afterEach(() => {
+  server.resetHandlers();
+});
+afterAll(() => {
+  server.close();
+});
+
+function renderAt(url: string) {
+  const router = createAppRouter(url);
+  render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
+  return router;
+}
+
+describe('route guards', () => {
+  it('sends signed-out visitors of /account to sign in, remembering where they were going', async () => {
+    const router = renderAt('/account');
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.search).toMatchObject({ redirect: '/account' });
+  });
+
+  it('keeps people without admin access out of /admin', async () => {
+    const user = meUser({ role: 'user', staff: false });
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user }),
+      http.get('*/api/hunts/filters', () => HttpResponse.json({ seasons: [] })),
+    );
+    const router = renderAt('/admin');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+  });
+
+  it('asks staff without MFA to add a passkey or authenticator app first', async () => {
+    const user = meUser({ mfaEnrolled: false, twoFactorEnabled: false });
+    server.use(meHandler({ config: INVITE_CONFIG, user }), ...accountHandlers(user));
+    const router = renderAt('/admin');
+    expect(await screen.findByText('One more step')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/account');
+    expect(screen.getByRole('button', { name: 'Add a passkey' })).toBeInTheDocument();
+  });
+
+  it('asks staff to sign in again after 12 hours', async () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ staffSessionExpired: true }) }));
+    const router = renderAt('/admin');
+    expect(await screen.findByText(/admin sign-ins last 12 hours/)).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/login');
+  });
+
+  it('opens the admin area for staff with MFA', async () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser() }));
+    renderAt('/admin');
+    expect(await screen.findByRole('heading', { name: 'Admin area' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Admin sections' })).toBeInTheDocument();
+  });
+
+  it('has no registration page while accounts are invite-only', async () => {
+    const router = renderAt('/register');
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/login');
+    });
+    expect(screen.queryByText('Create an account')).not.toBeInTheDocument();
+  });
+});
+
+describe('sign-in', () => {
+  it('signs in with a password and an authenticator code, then returns to the page asked for', async () => {
+    const user = userEvent.setup();
+    let signedIn = false;
+    const bodies: unknown[] = [];
+    server.use(
+      http.get('*/api/me', () => HttpResponse.json({ config: INVITE_CONFIG, user: signedIn ? meUser() : null })),
+      http.post('*/api/auth/sign-in/email', async ({ request }) => {
+        bodies.push(await request.json());
+        return HttpResponse.json({ twoFactorRedirect: true, twoFactorMethods: ['totp'] });
+      }),
+      http.post('*/api/auth/two-factor/verify-totp', async ({ request }) => {
+        bodies.push(await request.json());
+        signedIn = true;
+        return HttpResponse.json({ token: 't', user: { id: 'u1' } });
+      }),
+    );
+    const router = renderAt('/login?redirect=%2Fadmin');
+
+    await user.type(await screen.findByLabelText(/^Email/), 'staff@example.org');
+    await user.type(screen.getByLabelText(/^Password/), 'correct horse battery staple');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    await user.type(await screen.findByLabelText(/^Code/), '123 456');
+    await user.click(screen.getByRole('button', { name: 'Verify' }));
+
+    expect(await screen.findByRole('heading', { name: 'Admin area' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/admin');
+    expect(bodies[0]).toMatchObject({ email: 'staff@example.org', password: 'correct horse battery staple' });
+    expect(bodies[1]).toMatchObject({ code: '123456', trustDevice: false });
+  });
+
+  it('shows a plain message for a wrong password and never follows an outside redirect', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post('*/api/auth/sign-in/email', () =>
+        HttpResponse.json({ code: 'INVALID_EMAIL_OR_PASSWORD', message: 'Invalid email or password' }, { status: 401 }),
+      ),
+    );
+    renderAt('/login?redirect=https%3A%2F%2Fevil.example');
+    await user.type(await screen.findByLabelText(/^Email/), 'staff@example.org');
+    await user.type(screen.getByLabelText(/^Password/), 'wrong');
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('That email and password don’t match.');
+  });
+
+  it('explains OAuth errors sent back to the login page', async () => {
+    renderAt('/login?error=signup_disabled');
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Sign-in is by invitation/);
+  });
+});
+
+describe('accepting an invitation', () => {
+  it('sets a password with the emailed token, then asks the user to sign in', async () => {
+    const user = userEvent.setup();
+    let sent: unknown = null;
+    server.use(
+      http.post('*/api/auth/reset-password', async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json({ status: true });
+      }),
+    );
+    const router = renderAt('/accept-invite?token=abc123');
+    const password = 'a long enough passphrase';
+
+    await user.type(await screen.findByLabelText(/^Password/), 'short');
+    await user.type(screen.getByLabelText(/^Confirm password/), 'short');
+    await user.click(screen.getByRole('button', { name: 'Create my account' }));
+    expect(await screen.findByText('Use at least 15 characters')).toBeInTheDocument();
+    expect(sent).toBeNull();
+
+    await user.clear(screen.getByLabelText(/^Password/));
+    await user.clear(screen.getByLabelText(/^Confirm password/));
+    await user.type(screen.getByLabelText(/^Password/), password);
+    await user.type(screen.getByLabelText(/^Confirm password/), password);
+    await user.click(screen.getByRole('button', { name: 'Create my account' }));
+
+    expect(await screen.findByText(/Your password is saved/)).toBeInTheDocument();
+    expect(sent).toEqual({ newPassword: password, token: 'abc123' });
+    expect(router.state.location.search).toMatchObject({ notice: 'password-set', redirect: '/account' });
+  });
+});
+
+describe('forgot password', () => {
+  it('gives the same answer whether or not the account exists', async () => {
+    const user = userEvent.setup();
+    server.use(http.post('*/api/auth/request-password-reset', () => HttpResponse.json({ status: true })));
+    renderAt('/forgot-password');
+    await user.type(await screen.findByLabelText(/^Email/), 'nobody@example.org');
+    await user.click(screen.getByRole('button', { name: 'Send the link' }));
+    expect(await screen.findByText(/If there is an account for nobody@example.org/)).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,101 @@
+import { Button, CloseButton, Group, Pill } from '@mantine/core';
+import type { JSX } from 'react';
+import { LIST_FILTERS, type SearchState } from '../../search/schema';
+import { CLEAR_DATES } from '../../search/when';
+
+export interface ActiveChipsProps {
+  readonly search: SearchState;
+  /** The date filter in effect ("Open now", "Open from Oct 1, 2026"…), or null for any time. */
+  readonly datesLabel: string | null;
+  /** Whether a search point exists (a radius only applies with one). */
+  readonly hasLocation: boolean;
+  /** Public land id → name, for the map's "Show these hunts" filter. */
+  readonly landNames: ReadonlyMap<number, string>;
+  readonly update: (patch: Partial<SearchState>) => void;
+  readonly onClearAll: () => void;
+}
+
+interface Chip {
+  readonly key: string;
+  readonly label: string;
+  readonly remove: () => void;
+}
+
+/** Every active filter as a removable chip, plus "Clear all". */
+export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
+  const { search, datesLabel, hasLocation, landNames, update, onClearAll } = props;
+  const chips: Chip[] = [];
+  for (const filter of LIST_FILTERS) {
+    for (const value of search[filter] ?? []) {
+      chips.push({
+        key: `${filter}:${value}`,
+        label: value,
+        remove: () => {
+          update({ [filter]: (search[filter] ?? []).filter((v) => v !== value) });
+        },
+      });
+    }
+  }
+  for (const id of search.public_land ?? []) {
+    chips.push({
+      key: `land:${String(id)}`,
+      label: landNames.get(id) ?? 'Selected area',
+      remove: () => {
+        update({ public_land: (search.public_land ?? []).filter((v) => v !== id) });
+      },
+    });
+  }
+  for (const county of search.county ?? []) {
+    chips.push({
+      key: `county:${county}`,
+      label: `${county} County`,
+      remove: () => {
+        update({ county: (search.county ?? []).filter((v) => v !== county) });
+      },
+    });
+  }
+  if (datesLabel) {
+    chips.push({
+      key: 'dates',
+      label: datesLabel,
+      remove: () => {
+        update(CLEAR_DATES);
+      },
+    });
+  }
+  if (hasLocation && search.radius_miles !== undefined) {
+    chips.push({
+      key: 'radius',
+      label: `Within ${String(search.radius_miles)} mi`,
+      remove: () => {
+        update({ radius_miles: undefined });
+      },
+    });
+  }
+  if (chips.length === 0) return null;
+
+  return (
+    <Group gap={6} aria-label="Active filters">
+      {chips.map((chip) => (
+        <Pill
+          key={chip.key}
+          size="md"
+          withRemoveButton
+          onRemove={chip.remove}
+          removeButtonProps={{ 'aria-label': `Remove ${chip.label}` }}
+        >
+          {chip.label}
+        </Pill>
+      ))}
+      <Button
+        size="compact-sm"
+        variant="subtle"
+        color="gray"
+        onClick={onClearAll}
+        rightSection={<CloseButton component="span" size="xs" />}
+      >
+        Clear all
+      </Button>
+    </Group>
+  );
+}

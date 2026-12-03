@@ -1,0 +1,57 @@
+import { defineConfig, devices } from '@playwright/test';
+import { ADMIN_E2E_URL } from './e2e/support/admin-env';
+import { PUBLIC_E2E_URL } from './e2e/support/public-env';
+
+/**
+ * End-to-end tests of the production setup: the built app (npm run build) served by the API
+ * from one origin. Each run starts two servers with fresh databases in the temp folder, seeded
+ * from the committed data: public search on :3200 (e2e/support/public-env.ts) and staff flows,
+ * with sign-in on, on :3100 (e2e/support/admin-env.ts). A developer's own server and database are
+ * never used.
+ *   npm run test:e2e        (builds first; from the repo root or Web/)
+ * First run: `npx playwright install chromium`.
+ */
+const webgl = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
+
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  // One browser at a time: software WebGL (SwiftShader) is CPU-heavy and two maps at once starve each other.
+  workers: 1,
+  retries: 0,
+  reporter: [['list']],
+  use: {
+    baseURL: PUBLIC_E2E_URL,
+    trace: 'retain-on-failure',
+    screenshot: 'only-on-failure',
+    geolocation: { latitude: 33.749, longitude: -84.388 },
+  },
+  projects: [
+    { name: 'phone', use: { ...devices['Pixel 7'], launchOptions: webgl } },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, launchOptions: webgl },
+    },
+  ],
+  webServer: [
+    // Public search: sign-in off, a fresh throwaway database, port 3200. Never reused, so a stale
+    // server can't stand in for the code under test. Plain tsx, not `tsx watch`: Playwright gives
+    // the server an open stdin pipe, and on Windows `tsx watch` never starts the app with one.
+    {
+      command: 'npx tsx e2e/support/public-server.ts',
+      url: `${PUBLIC_E2E_URL}/health`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+    // Staff flows (admin.spec.ts): sign-in on, a fresh throwaway database in the temp folder, port
+    // 3100. Never reused, so every run starts from the committed seed data.
+    {
+      command: 'npx tsx e2e/support/admin-server.ts',
+      url: `${ADMIN_E2E_URL}/health`,
+      reuseExistingServer: false,
+      timeout: 180_000,
+    },
+  ],
+});

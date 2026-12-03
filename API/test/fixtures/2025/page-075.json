@@ -1,0 +1,928 @@
+{
+  "page": 75,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "73", "x": 553.1877, "y": 22.6062, "width": 9.623999999999983, "height": 8, "font": "g_d0_f10" },
+    { "str": "COASTALGADNR.ORG", "x": 244.1484, "y": 27.25, "width": 85.93585, "height": 8.5, "font": "g_d0_f4" },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.25390000000002,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "FIVE THINGS YOU CAN DO",
+      "x": 51.5,
+      "y": 330.5801,
+      "width": 140.99280000000002,
+      "height": 12,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "TO BE A RESPONSIBLE ANGLER",
+      "x": 51.5,
+      "y": 314.5801,
+      "width": 211.4896000000001,
+      "height": 16,
+      "font": "g_d0_f7"
+    },
+    { "str": "•", "x": 51.5, "y": 295.5801, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Buy a fishing license and obtain your free Saltwater",
+      "x": 60.5,
+      "y": 295.5801,
+      "width": 187.52399999999994,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Information Permit (SIP). Funds from license sales",
+      "x": 60.5,
+      "y": 285.5811,
+      "width": 183.95549999999983,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "support fishery management, boating and fishing access",
+      "x": 60.50000000000001,
+      "y": 275.58209999999997,
+      "width": 208.53359999999992,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "projects, and conservation law enforcement. Your SIP",
+      "x": 60.50000000000001,
+      "y": 265.58309999999994,
+      "width": 197.09369999999987,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "identifies you as a Georgia saltwater angler, which",
+      "x": 60.50000000000001,
+      "y": 255.58409999999995,
+      "width": 184.4343000000001,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "informs fishery management.",
+      "x": 60.50000000000001,
+      "y": 245.58509999999995,
+      "width": 108.87479999999992,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 51.50000000000001,
+      "y": 235.58609999999996,
+      "width": 3.7529999999999997,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Handle the fish as little as possible. Leaving a fish in the",
+      "x": 60.5,
+      "y": 235.5861,
+      "width": 203.28659999999994,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "water is the best option when releasing it, but if you must",
+      "x": 60.50000000000001,
+      "y": 225.58710000000002,
+      "width": 210.28229999999982,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "remove it from the water, wet your hands first to avoid",
+      "x": 60.50000000000001,
+      "y": 215.58810000000003,
+      "width": 199.25729999999982,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "removing its protective slime.",
+      "x": 60.50000000000001,
+      "y": 205.58910000000003,
+      "width": 108.73349999999992,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 51.50000000000001,
+      "y": 195.59010000000004,
+      "width": 3.7529999999999997,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "When taking a photograph with the fish, be sure to",
+      "x": 60.5,
+      "y": 195.5901,
+      "width": 186.52949999999984,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "support its weight by holding the fish horizontally and",
+      "x": 60.5,
+      "y": 185.5911,
+      "width": 197.34839999999994,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "support its weight with your hands.",
+      "x": 60.5,
+      "y": 175.59210000000002,
+      "width": 130.0319999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 51.5, "y": 165.59310000000002, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "If a fish looks lethargic, gently force water through the",
+      "x": 60.5,
+      "y": 165.5931,
+      "width": 200.44889999999995,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "mouth and over the gills by holding it in the current, or",
+      "x": 60.50000000000001,
+      "y": 155.59410000000003,
+      "width": 201.23190000000005,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "slowly moving the fish in a figure-eight motion.",
+      "x": 60.50000000000001,
+      "y": 145.59510000000003,
+      "width": 174.30390000000017,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "•",
+      "x": 51.50000000000001,
+      "y": 135.59610000000004,
+      "width": 3.7529999999999997,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Use non-stainless steel non-offset circle hooks when",
+      "x": 60.5,
+      "y": 135.5961,
+      "width": 194.8274999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "possible. It is believed that these hooks reduce the rate",
+      "x": 60.5,
+      "y": 125.59710000000001,
+      "width": 201.71789999999984,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "of gut hooking in fish and helps increase their chance of",
+      "x": 60.5,
+      "y": 115.59810000000002,
+      "width": 203.77079999999995,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "survival after release. Non-stainless steel hooks also rust",
+      "x": 60.5,
+      "y": 105.59910000000002,
+      "width": 209.58389999999991,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "quicker than stainless if it is left in the fish.",
+      "x": 60.5,
+      "y": 95.60010000000003,
+      "width": 155.24009999999987,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 342.5569,
+      "y": 724.136,
+      "width": 197.44319999999985,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SALTWATER FINFISH",
+      "x": 36.3082,
+      "y": 677.1,
+      "width": 100.74040000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "LANDING REQUIREMENTS/",
+      "x": 36.63,
+      "y": 662.85,
+      "width": 112.00140000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "TRANSFER PROHIBITION",
+      "x": 35.991,
+      "y": 653.346,
+      "width": 101.73869999999998,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "All saltwater finfish (including sharks) under",
+      "x": 35.6376,
+      "y": 643.85,
+      "width": 162.1264,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "state or federal regulation must be landed",
+      "x": 36.4104,
+      "y": 634.35,
+      "width": 161.29056000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "with head and fins intact. Anglers must make",
+      "x": 36.3144,
+      "y": 624.85,
+      "width": 161.18800000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "catches available for inspection by government",
+      "x": 36.3,
+      "y": 615.35,
+      "width": 161.39481200000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "officials. Saltwater finfish subject to size and",
+      "x": 36.252,
+      "y": 605.85,
+      "width": 161.45999999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "bag limits cannot be transferred to another",
+      "x": 36.7788,
+      "y": 596.35,
+      "width": 160.9615865199999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "person or vessel on the water. A commercial",
+      "x": 36.444,
+      "y": 586.85,
+      "width": 161.2208,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "license is required to sell any seafood.",
+      "x": 36.484,
+      "y": 577.354,
+      "width": 136.5256,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "GEAR", "x": 36.3084, "y": 558.35, "width": 23.081399999999995, "height": 9, "font": "g_d0_f2" },
+    { "str": "A", "x": 35.6376, "y": 548.85, "width": 6.34848, "height": 8, "font": "g_d0_f12" },
+    { "str": "seine", "x": 44.56464, "y": 548.85, "width": 20.998943999999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "may not be used as a gill net (a net",
+      "x": 68.1552,
+      "y": 548.85,
+      "width": 129.48859200000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "constructed of single webbing attached to a",
+      "x": 36.298559999999995,
+      "y": 539.354,
+      "width": 161.3076959999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "float line and lead line and fished in a stationary",
+      "x": 36.324,
+      "y": 529.85,
+      "width": 161.65782160000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "manner to ensnare or entangle fish in the",
+      "x": 36.522,
+      "y": 520.35,
+      "width": 160.9747680000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "meshes; see page 78).",
+      "x": 36.522,
+      "y": 510.85,
+      "width": 72.30079999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Only flounder may be taken with a",
+      "x": 36.617999999999995,
+      "y": 496.60200000000003,
+      "width": 128.27280000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "gig",
+      "x": 167.37080000000003,
+      "y": 496.60200000000003,
+      "width": 12.671999999999981,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "(any",
+      "x": 182.518,
+      "y": 496.60200000000003,
+      "width": 15.485600000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "handheld shaft with single or multiple points,",
+      "x": 36.610000000000014,
+      "y": 487.10600000000005,
+      "width": 162.84960000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "barbed or barbless).",
+      "x": 36.786000000000016,
+      "y": 477.61000000000007,
+      "width": 70.04480000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All seasons, hours, creel limits, minimum",
+      "x": 35.97000000000001,
+      "y": 463.3620000000001,
+      "width": 161.52079999999995,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "size limits, and other regulations applicable",
+      "x": 36.426,
+      "y": 453.85,
+      "width": 161.03595200000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "to saltwater finfish apply regardless of the",
+      "x": 36.7032,
+      "y": 444.35,
+      "width": 160.75588490000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "gear used.", "x": 36.258, "y": 434.85, "width": 39.917599999999986, "height": 8, "font": "g_d0_f13" },
+    { "str": "Sharks", "x": 36.6804, "y": 420.6, "width": 28.880688, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ": Recreational harvest of sharks is",
+      "x": 65.58312,
+      "y": 420.6,
+      "width": 131.948832,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "limited to hook and line gear only. Additionally,",
+      "x": 36.4824,
+      "y": 411.1,
+      "width": 162.9543999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "anglers", "x": 36.252, "y": 401.6, "width": 28.227071999999996, "height": 8, "font": "g_d0_f12" },
+    { "str": "must", "x": 69.391392, "y": 401.6, "width": 18.985056000000007, "height": 8, "font": "g_d0_f12" },
+    { "str": "use", "x": 93.288768, "y": 401.6, "width": 13.051919999999992, "height": 8, "font": "g_d0_f12" },
+    { "str": "non-offset,", "x": 111.253008, "y": 401.6, "width": 41.549904000000005, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "corrodible,",
+      "x": 157.71523199999996,
+      "y": 401.6,
+      "width": 41.75472000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "non-stainless steel circle hooks when fishing",
+      "x": 36.6024,
+      "y": 392.1,
+      "width": 161.16720000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for sharks recreationally, except when fishing",
+      "x": 36.4664,
+      "y": 382.60400000000004,
+      "width": 161.3264,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "with flies or artificial lures.",
+      "x": 36.3144,
+      "y": 373.10800000000006,
+      "width": 97.00079999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "RELATED DEFINITIONS",
+      "x": 207.63,
+      "y": 677.1,
+      "width": 93.42360000000004,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Maximum Size:",
+      "x": 207.6072,
+      "y": 662.85,
+      "width": 63.792607589999946,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "the specific size in length",
+      "x": 274.5915684899999,
+      "y": 662.85,
+      "width": 93.98811285000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "above which it is unlawful to take that finfish",
+      "x": 207.252,
+      "y": 653.35,
+      "width": 161.30959999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "species.", "x": 207.412, "y": 643.854, "width": 27.71759999999998, "height": 8, "font": "g_d0_f12" },
+    { "str": "Minimum Size:", "x": 207.6072, "y": 629.6, "width": 63.17388839999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "the specific size in length",
+      "x": 273.54396,
+      "y": 629.6,
+      "width": 95.02902936000018,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "below which it is unlawful to take that finfish",
+      "x": 207.7788,
+      "y": 620.1,
+      "width": 160.80800000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "species.", "x": 207.4108, "y": 610.604, "width": 27.71759999999998, "height": 8, "font": "g_d0_f12" },
+    { "str": "Open Season:", "x": 207.4588, "y": 596.356, "width": 55.00240000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "that specified period of time",
+      "x": 265.3412,
+      "y": 596.356,
+      "width": 103.18160000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "during which one may take certain finfish",
+      "x": 207.228,
+      "y": 586.85,
+      "width": 161.36318400000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "species from any waters of the state.",
+      "x": 207.4104,
+      "y": 577.35,
+      "width": 129.1048,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Daily Creel Limit:",
+      "x": 207.4428,
+      "y": 563.1,
+      "width": 74.08924405999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "the lawful amount of a",
+      "x": 284.20801865999994,
+      "y": 563.1,
+      "width": 84.4053664999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "species of finfish that a person may take in",
+      "x": 207.4104,
+      "y": 553.6,
+      "width": 161.1433561499998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "one day.", "x": 207.252, "y": 544.1, "width": 29.55359999999998, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Possession Limit:",
+      "x": 207.6228,
+      "y": 529.85,
+      "width": 74.68358399999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "the lawful amount of", "x": 285.81192, "y": 529.85, "width": 82.863168, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "a species that a person can legally have at",
+      "x": 207.2556,
+      "y": 520.354,
+      "width": 161.37134400000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "one time.", "x": 207.252, "y": 510.85, "width": 33.18480000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Bushel:",
+      "x": 207.524,
+      "y": 496.60200000000003,
+      "width": 29.519199999999977,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "8 gallons.",
+      "x": 239.044,
+      "y": 496.60200000000003,
+      "width": 34.16240000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "SALTWATER DEMARCATION LINE",
+      "x": 207.3083,
+      "y": 472.85,
+      "width": 161.13497499999988,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "This line is established in this state as the",
+      "x": 207.0709,
+      "y": 458.6,
+      "width": 161.43743999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "separation point between saltwaters and",
+      "x": 207.41362,
+      "y": 449.10400000000004,
+      "width": 161.27750399999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "freshwaters for commercial fishing and sport",
+      "x": 207.4669,
+      "y": 439.6,
+      "width": 161.1999999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fishing. The saltwater demarcation line is",
+      "x": 207.3241,
+      "y": 430.1,
+      "width": 161.20488000000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "defined below:", "x": 207.2281, "y": 420.6, "width": 52.45200000000003, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 204.3881, "y": 411.10400000000004, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "The point at which U.S. Highway 17 crosses",
+      "x": 214.2761,
+      "y": 411.104,
+      "width": 154.26159999999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the following bodies of water and their",
+      "x": 214.6741,
+      "y": 401.6,
+      "width": 154.06488000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tributaries shall be the line of demarcation",
+      "x": 214.6741,
+      "y": 392.1,
+      "width": 153.91040000000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for them: St. Mary's River, Satilla River,",
+      "x": 214.6669,
+      "y": 382.6,
+      "width": 155.8233599999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "South Altamaha River, Champney River,",
+      "x": 214.93618,
+      "y": 373.10400000000004,
+      "width": 155.5475519999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Butler River, Darien River, Little Ogeechee",
+      "x": 385.6428,
+      "y": 677.1,
+      "width": 153.87199999999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "System (except Salt Creek), North Newport",
+      "x": 385.9388,
+      "y": 667.604,
+      "width": 153.73280000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "River, Medway River, Big Ogeechee River,",
+      "x": 385.674,
+      "y": 658.1,
+      "width": 155.81303423999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and the point at which Georgia Highway",
+      "x": 385.452,
+      "y": 648.6,
+      "width": 154.54693500000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "25/South Carolina 170 crosses the Savannah",
+      "x": 385.722,
+      "y": 639.1,
+      "width": 153.88258821000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "River and its tributaries. All water seaward",
+      "x": 385.674,
+      "y": 629.6,
+      "width": 154.0384,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "of these points shall be considered saltwater.",
+      "x": 385.452,
+      "y": 620.1,
+      "width": 155.74762984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 375.3852, "y": 610.6, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "The following streams and their tributaries",
+      "x": 385.2732,
+      "y": 610.6,
+      "width": 154.2575999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are designated as salt water for their entire",
+      "x": 385.4572,
+      "y": 601.104,
+      "width": 154.0576000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "length: Crooked River, Little Satilla River,",
+      "x": 385.6824,
+      "y": 591.6,
+      "width": 155.7863325,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "South Brunswick River, Turtle River, Sapelo",
+      "x": 385.9368,
+      "y": 582.1,
+      "width": 153.5831219999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "River, South Newport River, Salt Creek",
+      "x": 385.674,
+      "y": 572.6,
+      "width": 154.15953599999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(Little Ogeechee System), and all other rivers,",
+      "x": 385.3704,
+      "y": 563.1,
+      "width": 156.0748571100002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "streams, and tributaries in the six coastal",
+      "x": 385.6104,
+      "y": 553.6,
+      "width": 154.04523551999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "counties which are not enumerated in this",
+      "x": 385.5,
+      "y": 544.1,
+      "width": 154.01359999999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "subsection.", "x": 385.612, "y": 534.604, "width": 40.27760000000003, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 375.38800000000003, "y": 525.1080000000001, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "For purposes of crabbing, that portion of the",
+      "x": 385.674,
+      "y": 525.1,
+      "width": 153.85823207999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "St. Mary's River and the Satilla River System",
+      "x": 385.9368,
+      "y": 515.6,
+      "width": 153.67917034,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(including the Satilla River and White Oak",
+      "x": 385.3704,
+      "y": 506.1,
+      "width": 154.49680000000038,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Creek) which is seaward of the points at",
+      "x": 385.8144,
+      "y": 496.6,
+      "width": 153.82497600000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "which the Seaboard Coastline Railroad",
+      "x": 385.51248,
+      "y": 487.10400000000004,
+      "width": 154.18891199999987,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "crosses such streams and that portion of the",
+      "x": 385.5,
+      "y": 477.6,
+      "width": 154.0160464399999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Altamaha River System which is seaward of",
+      "x": 384.8376,
+      "y": 468.1,
+      "width": 154.87039849999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the points at which I-95 crosses the streams",
+      "x": 385.674,
+      "y": 458.6,
+      "width": 153.87840000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "of that system shall be considered salt water.",
+      "x": 385.452,
+      "y": 449.1,
+      "width": 155.78615008000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "It shall be unlawful to place any crab trap",
+      "x": 385.674,
+      "y": 439.6,
+      "width": 153.8984000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in the waters of this state other than that",
+      "x": 385.8228,
+      "y": 430.1,
+      "width": 153.86050239999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "described as salt water in Code Section 27-4-1",
+      "x": 385.428,
+      "y": 420.6,
+      "width": 154.74658497000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or by this subsection.",
+      "x": 385.452,
+      "y": 411.1,
+      "width": 76.27839999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    }
+  ]
+}

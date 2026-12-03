@@ -1,0 +1,132 @@
+import { zValidator } from '@hono/zod-validator';
+import { Hono } from 'hono';
+import {
+  FilterOptionsQuerySchema,
+  HuntExportSchema,
+  HuntSearchSchema,
+  MAX_EXPORT_ROWS,
+  type HuntSearchInput,
+} from '../../domain/hunt-search.js';
+import type { LocationType } from '../../domain/hunt.js';
+import type { StoredHunt, Stores } from '../../domain/stores.js';
+import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
+import { locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
+import type { AppEnv } from '../types.js';
+import { rejectInvalid } from '../validation.js';
+
+/** One hunt as returned by the API (snake_case like the import records). */
+export interface HuntDto {
+  readonly id: number;
+  readonly season_start_year: number;
+  readonly import_id: number;
+  readonly public_land_id: number | null;
+  readonly location_type: LocationType;
+  readonly location_name: string;
+  readonly counties: readonly string[];
+  readonly animal: string;
+  readonly weapon_type: string;
+  readonly start_date: string | null;
+  readonly end_date: string | null;
+  /** Canonical tags ("Quota", "Youth"…). */
+  readonly specifications: readonly string[];
+  /** Full text including derived details ("Quota: 30", "Days: Wed, Sat"). */
+  readonly specifications_text: string;
+  readonly bag_limit_notes: string;
+  readonly source_page: number;
+  readonly source_text: string;
+  /** Miles from the search point; null without a distance search. */
+  readonly distance_miles: number | null;
+}
+
+export interface HuntSearchResponse {
+  readonly total: number;
+  readonly limit: number;
+  readonly offset: number;
+  readonly hunts: readonly HuntDto[];
+}
+
+/**
+ * GET  /api/hunts                    search (repeat a query key for several values)
+ * POST /api/hunts/search             the same search with a JSON body, for long selections
+ * GET  /api/hunts/locations          map points: every public land with matching hunts (GeoJSON)
+ * POST /api/hunts/locations/search   the same with a JSON body
+ * POST /api/hunts/names/search       matching hunts per location name (the zone map)
+ * GET  /api/hunts/export             every match as format=csv|xlsx
+ * GET  /api/hunts/filters            distinct values present, for building search forms
+ *
+ * Routes are chained so their types flow into the RPC client (see http/rpc.ts).
+ */
+export const huntRoutes = new Hono<AppEnv>()
+  .get('/', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) =>
+    c.json(await searchResponse(c.var.deps.stores, c.req.valid('query'))),
+  )
+  .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) =>
+    c.json(await searchResponse(c.var.deps.stores, c.req.valid('json'))),
+  )
+  .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) =>
+    c.json(await locationsForSearch(c.var.deps.stores, c.req.valid('query'))),
+  )
+  .post('/locations/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) =>
+    c.json(await locationsForSearch(c.var.deps.stores, c.req.valid('json'))),
+  )
+  .post('/names/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
+    const names = await namesForSearch(c.var.deps.stores, c.req.valid('json'));
+    return c.json({ names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) });
+  })
+  .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), async (c) => {
+    const input = c.req.valid('query');
+    // Exports return every match (up to a cap), not one page.
+    const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 });
+    const extras = input.near ? [DISTANCE_COLUMN] : [];
+    const body =
+      input.format === 'csv'
+        ? await toCsv(result.hunts, extras)
+        : await toXlsx(result.hunts, 'Hunting Seasons', [], extras);
+    c.header('Content-Type', CONTENT_TYPES[input.format]);
+    c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
+    c.header('X-Total-Count', String(result.total));
+    if (result.total > MAX_EXPORT_ROWS) c.header('X-Truncated', 'true');
+    return c.body(new Uint8Array(body));
+  })
+  .get('/filters', zValidator('query', FilterOptionsQuerySchema, rejectInvalid), async (c) => {
+    const { seasons, scope } = c.req.valid('query');
+    return c.json(await c.var.deps.stores.hunts.filterOptions(seasons, scope));
+  });
+
+const CONTENT_TYPES = {
+  csv: 'text/csv; charset=utf-8',
+  xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+} as const;
+
+const DISTANCE_COLUMN: ExtraColumn<StoredHunt> = {
+  header: 'Distance (mi)',
+  value: (h) => h.distanceMiles,
+  width: 12,
+};
+
+async function searchResponse(stores: Stores, input: HuntSearchInput): Promise<HuntSearchResponse> {
+  const result = await searchHunts(stores, input);
+  return { total: result.total, limit: input.limit, offset: input.offset, hunts: result.hunts.map(toDto) };
+}
+
+export function toDto(h: StoredHunt): HuntDto {
+  return {
+    id: h.id,
+    season_start_year: h.seasonStartYear,
+    import_id: h.importId,
+    public_land_id: h.publicLandId,
+    location_type: h.location_type,
+    location_name: h.location_name,
+    counties: h.counties,
+    animal: h.animal,
+    weapon_type: h.weapon_type,
+    start_date: h.start_date,
+    end_date: h.end_date,
+    specifications: h.specificationTags,
+    specifications_text: h.specifications.join('; '),
+    bag_limit_notes: h.bag_limit_notes,
+    source_page: h.source_page,
+    source_text: h.source_text,
+    distance_miles: h.distanceMiles,
+  };
+}

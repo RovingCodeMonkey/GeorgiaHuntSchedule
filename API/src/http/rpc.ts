@@ -1,0 +1,38 @@
+/**
+ * The API's public type surface for clients (the Web workspace imports this, types only):
+ *
+ *   import type { ApiRoutes } from '@ga-hunts/api/rpc';
+ *   const api = hc<ApiRoutes>('/api');
+ *
+ * Keep this file type-only so importing it never pulls server code into a bundle.
+ */
+import type { apiRoutes } from './api.js';
+
+export type ApiRoutes = typeof apiRoutes;
+
+export type { HuntDto, HuntSearchResponse } from './routes/hunts.js';
+export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
+export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
+export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';
+export type { FilterOptions, HuntSortKey, NearbyLand } from '../domain/stores.js';
+export type { LocationType, SpecificationTag } from '../domain/hunt.js';
+export type { SearchScope } from '../domain/vocabulary.js';
+export type { CountyFeature, CountyProperties, MapLayer, MapLayerKind, ZoneMapResponse } from '../domain/zone-map.js';
+export type { ErrorBody } from './middleware/error-handler.js';
+export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
+export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
+export type { MeResponse, MeUser } from './routes/auth.js';
+export type { AdminHuntDto, AdminHuntSearchResponse } from './routes/admin/hunts.js';
+export type { ImportRunSummary } from './routes/admin/imports.js';
+export type { AdminOverview, AuditPage } from './routes/admin/index.js';
+export type {
+  AuditEntry,
+  GeometrySummary,
+  HuntOrigin,
+  ImportRun,
+  ImportSummary,
+  LookupEntry,
+  LookupKind,
+  PublicLandDetail,
+  SeasonStats,
+} from '../domain/stores.js';

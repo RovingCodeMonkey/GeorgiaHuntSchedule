@@ -1,0 +1,32 @@
+import type { AppConfig } from '../config/env.js';
+import type { SignedInSession } from '../domain/auth.js';
+import type { AuthService } from '../infra/auth/index.js';
+import type { BookletProfile } from '../config/profile.js';
+import type { HarvestSource } from '../domain/harvest.js';
+import type { LlmProvider } from '../infra/llm/index.js';
+import type { Logger } from '../lib/logger.js';
+import type { Stores } from '../domain/stores.js';
+
+/** Everything route handlers need, injected once at startup (and replaceable in tests). */
+export interface AppDeps {
+  readonly config: AppConfig;
+  readonly logger: Logger;
+  readonly profile: BookletProfile;
+  readonly llm: LlmProvider | null;
+  /** Database access (hunts, public lands). */
+  readonly stores: Stores;
+  /** Sign-in and the admin area; absent or null when BETTER_AUTH_SECRET is unset (all of it 404s). */
+  readonly auth?: AuthService | null;
+  /** The state's harvest summaries; absent or null when harvest imports are off (HARVEST_STATS_URL=off). */
+  readonly harvestSource?: HarvestSource | null;
+}
+
+export interface AppEnv {
+  Variables: {
+    deps: AppDeps;
+    requestId: string;
+    log: Logger;
+    /** Set by `requireSession` / `requirePermission`. */
+    session: SignedInSession;
+  };
+}

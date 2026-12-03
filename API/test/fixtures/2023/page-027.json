@@ -1,0 +1,88 @@
+{
+  "page": 27,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "25", "x": 553.0825, "y": 22.6062, "width": 9.831999999999953, "height": 8, "font": "g_d0_f20" },
+    {
+      "str": "Georgia’s Deer Management",
+      "x": 46.2661,
+      "y": 125.0928,
+      "width": 118.15899999999999,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "Assistance Program has biologists",
+      "x": 46.2661,
+      "y": 111.0928,
+      "width": 140.277,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "dedicated to helping hunt clubs and",
+      "x": 46.2661,
+      "y": 97.0928,
+      "width": 146.68900000000008,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "landowners meet their objectives",
+      "x": 46.2661,
+      "y": 83.0928,
+      "width": 137.14999999999992,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "through habitat and herd management",
+      "x": 46.2661,
+      "y": 69.0928,
+      "width": 156.64899999999994,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "recommendations. Learn more at",
+      "x": 46.2661,
+      "y": 55.0928,
+      "width": 130.50999999999996,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "georgiawildlife.com/DMAP",
+      "x": 46.266099999999994,
+      "y": 41.0928,
+      "width": 111.75900000000001,
+      "height": 10,
+      "font": "g_d0_f97"
+    },
+    {
+      "str": "Need advice on how to manage deer and",
+      "x": 47.0464,
+      "y": 158.4443,
+      "width": 208.62120000000004,
+      "height": 12,
+      "font": "g_d0_f98"
+    },
+    {
+      "str": "turkeys on your property or hunt club?",
+      "x": 47.0464,
+      "y": 143.4443,
+      "width": 199.4640000000001,
+      "height": 12,
+      "font": "g_d0_f98"
+    },
+    {
+      "str": "Scan to learn more!",
+      "x": 209.3716,
+      "y": 59.3516,
+      "width": 60.1324251,
+      "height": 7.6065,
+      "font": "g_d0_f99"
+    }
+  ]
+}

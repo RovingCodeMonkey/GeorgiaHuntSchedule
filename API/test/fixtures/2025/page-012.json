@@ -1,0 +1,598 @@
+{
+  "page": 12,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "10", "x": 13.2797, "y": 22.6062, "width": 9.44, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "HUNTING REGULATIONS", "x": 35.508, "y": 724.136, "width": 135.0144, "height": 11.52, "font": "g_d0_f2" },
+    {
+      "str": "Chronic Wasting Disease",
+      "x": 36,
+      "y": 682.6003,
+      "width": 305.3639999999999,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Chronic Wasting Disease (CWD) has been confirmed in a Georgia deer",
+      "x": 36,
+      "y": 656.6324,
+      "width": 247.52391622000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for the first time. It is a fatal neurological disease of the deer family",
+      "x": 36,
+      "y": 647.1324,
+      "width": 247.5143999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "that can cause population declines if left unmanaged. CWD hasn’t been",
+      "x": 36,
+      "y": 637.6324,
+      "width": 247.51796097999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "shown to infect humans, pets, or livestock.",
+      "x": 36,
+      "y": 628.1324,
+      "width": 152.98560000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "The original positive deer was discovered through routine surveillance",
+      "x": 43.2,
+      "y": 618.6324,
+      "width": 240.29884713000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "of a hunter-harvested deer on the Lanier-Berrien County line. Immediately",
+      "x": 36,
+      "y": 609.1324,
+      "width": 247.54069305000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "following the positive confirmation, WRD staff implemented the CWD",
+      "x": 36,
+      "y": 599.6324,
+      "width": 247.48559999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Response Plan and established a CWD Management Area. The CWD",
+      "x": 36,
+      "y": 590.1324,
+      "width": 247.48313652000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Management Area (CMA) includes the county where the positive sample",
+      "x": 36,
+      "y": 580.6324,
+      "width": 247.49940924999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "was found and any county that touches a 5-mile radius around the location",
+      "x": 36,
+      "y": 571.1324,
+      "width": 247.4624657000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "of the positive sample. The current CWD Management Area includes",
+      "x": 36,
+      "y": 561.6324,
+      "width": 247.50027024000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lanier and Berrien counties.",
+      "x": 36,
+      "y": 552.1324,
+      "width": 98.73199999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "HOW WILL DNR MANAGE CWD?",
+      "x": 36,
+      "y": 528.3908,
+      "width": 155.19560000000007,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Participation from hunters and landowners is crucial to managing",
+      "x": 36,
+      "y": 514.1408,
+      "width": 247.52758948000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "CWD. DNR will work directly with them in the affected area to provide",
+      "x": 36,
+      "y": 504.6408,
+      "width": 247.50861102000022,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "guidance and support.", "x": 36, "y": 495.1408, "width": 81.324, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "CWD MANAGEMENT ACTIONS",
+      "x": 36,
+      "y": 471.3992,
+      "width": 148.372575,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "HUNTING OUT OF STATE?",
+      "x": 36,
+      "y": 457.1492,
+      "width": 105.02729999999997,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "If you harvest a white-tailed deer, mule deer, elk, moose, caribou, or",
+      "x": 36,
+      "y": 447.6492,
+      "width": 247.49519999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "any other species of deer outside the state of Georgia, you may bring",
+      "x": 36,
+      "y": 438.1532,
+      "width": 247.53199999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "back only the following carcass parts:",
+      "x": 36,
+      "y": 428.65720000000005,
+      "width": 134.7744,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "1.", "x": 43.2, "y": 414.4012, "width": 5.704000000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "boned-out meat or products thereof;",
+      "x": 54,
+      "y": 414.4012,
+      "width": 129.41599999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "2.", "x": 43.19199999999999, "y": 402.0172, "width": 6.059199999999997, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "hides with no heads attached;",
+      "x": 54,
+      "y": 402.0172,
+      "width": 106.66160000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "3.", "x": 43.20000000000001, "y": 389.6332, "width": 5.856000000000002, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "antlers, skulls, skull plates, teeth or jawbones with no soft tissue",
+      "x": 54,
+      "y": 389.6332,
+      "width": 229.4752000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "attached (velvet antlers are okay);",
+      "x": 54,
+      "y": 380.1372,
+      "width": 119.63359999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "4.", "x": 43.2, "y": 367.7532, "width": 5.975999999999999, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "finished taxidermy products.",
+      "x": 54,
+      "y": 367.7532,
+      "width": 104.36879999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "REQUIRED DEER CARCASS DISPOSAL",
+      "x": 36,
+      "y": 348.7572,
+      "width": 150.94710000000006,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Transporting and discarding deer carcass parts on the landscape",
+      "x": 36,
+      "y": 339.2572,
+      "width": 247.49606399999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "presents risk for spreading CWD to new areas of Georgia. Proper deer",
+      "x": 36,
+      "y": 329.7572,
+      "width": 247.46079999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "carcass disposal is now required across Georgia for anyone transporting",
+      "x": 36,
+      "y": 320.2572,
+      "width": 247.53319749999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or disposing of carcasses or parts, including hunters and taxidermists.",
+      "x": 36,
+      "y": 310.7572,
+      "width": 247.50733305,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Proper disposal methods for carcasses or unused parts include:",
+      "x": 36,
+      "y": 301.2572,
+      "width": 227.41440000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 287.0092, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Leave them on the property where the deer was killed",
+      "x": 43.2,
+      "y": 287.0092,
+      "width": 194.46559999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 35.99199999999999, "y": 274.6252, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Use a commercial deer processor, they are required to properly",
+      "x": 43.2,
+      "y": 274.6272,
+      "width": 240.25892534999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "dispose of unused carcass parts",
+      "x": 43.2,
+      "y": 265.1272,
+      "width": 114.0144,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 252.7432, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Permitted solid waste landfill (as you would for household garbage)",
+      "x": 43.2,
+      "y": 252.7432,
+      "width": 240.29360000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36.008, "y": 240.3592, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Deep burial, incineration, or any other approved method in the Dead",
+      "x": 43.2,
+      "y": 240.3672,
+      "width": 240.3097592000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Animal Disposal Act (O.C.G.A. § 4-5-1 to 4-5-11)",
+      "x": 43.2,
+      "y": 230.8672,
+      "width": 171.17360000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "CWD TESTING", "x": 36, "y": 211.8672, "width": 58.605300000000014, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Routine surveillance for CWD in hunter-harvested deer will be",
+      "x": 36,
+      "y": 202.3672,
+      "width": 247.45444799999981,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "continued statewide and additional testing will be encouraged and",
+      "x": 36,
+      "y": 192.8672,
+      "width": 247.52592413999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "available within Berrien and Lanier Counties. DNR has established",
+      "x": 36,
+      "y": 183.3672,
+      "width": 247.47721711999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "relationships with taxidermists and processors to collect tissue samples",
+      "x": 36,
+      "y": 173.8672,
+      "width": 247.50680904,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "for CWD testing. Hunters who use these services may have their deer",
+      "x": 36,
+      "y": 164.3672,
+      "width": 247.49999999999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tested as part of routine sampling and DNR will directly contact the",
+      "x": 36,
+      "y": 154.8712,
+      "width": 247.4832,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hunter if a deer tests positive.",
+      "x": 36,
+      "y": 145.37519999999998,
+      "width": 105.54320000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "What if I want my deer tested for CWD?",
+      "x": 36,
+      "y": 131.1172,
+      "width": 156.22829999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "If you hunt in the CWD Management Area (CMA, Berrien and Lanier",
+      "x": 36,
+      "y": 121.6172,
+      "width": 247.50639999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Counties), testing is strongly encouraged:",
+      "x": 36,
+      "y": 112.1212,
+      "width": 148.50400000000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 97.8732, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Use a participating deer processor or taxidermist",
+      "x": 43.2,
+      "y": 97.8732,
+      "width": 175.78079999999989,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 85.4892, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Submit the head and 4 inches of neck at any self-serve CWD",
+      "x": 43.2,
+      "y": 85.4892,
+      "width": 215.24079999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Sampling Site", "x": 43.2, "y": 75.9932, "width": 49.3912, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 36, "y": 63.6092, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All sampling locations can be found here:",
+      "x": 43.2,
+      "y": 63.6092,
+      "width": 149.2624,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "https://",
+      "x": 194.4624,
+      "y": 63.609199999999994,
+      "width": 28.76240000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "georgiawildlife.com/cwd",
+      "x": 43.20000000000001,
+      "y": 54.11319999999999,
+      "width": 98.80160000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "If you hunt outside the CMA (any other Georgia County):",
+      "x": 292.504,
+      "y": 306.6092,
+      "width": 205.53600000000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 292.504, "y": 292.3612, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Hunters who wish to have their deer tested outside the CMA",
+      "x": 299.704,
+      "y": 292.3612,
+      "width": 218.1823999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "can see a list of participating processors and taxidermists here:",
+      "x": 299.70399999999995,
+      "y": 282.8652,
+      "width": 225.22080000000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "https://georgiawildlife.com/cwd",
+      "x": 299.70399999999995,
+      "y": 273.36920000000003,
+      "width": 127.38239999999995,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 292.50399999999996, "y": 259.12120000000004, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Deer harvested inside the CMA are the highest testing priority, so",
+      "x": 299.704,
+      "y": 259.1212,
+      "width": 231.2448000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "samples collected in other counties may take months for test results.",
+      "x": 299.704,
+      "y": 249.62519999999998,
+      "width": 238.88880000000023,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "DEER BAITING/FEEDING",
+      "x": 292.5,
+      "y": 230.6,
+      "width": 99.44280000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "If you choose to bait or feed deer in the CMA, here are practices that",
+      "x": 292.5,
+      "y": 221.1,
+      "width": 247.4463999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "may reduce transmission risk:",
+      "x": 292.5,
+      "y": 211.60399999999998,
+      "width": 107.01199999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 292.5, "y": 197.356, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Broadcast the bait/feed over large areas (500+ square feet)",
+      "x": 299.7,
+      "y": 197.356,
+      "width": 207.29839999999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 292.5, "y": 183.108, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Avoid trough and gravity feeders or piles on the ground",
+      "x": 299.7,
+      "y": 183.108,
+      "width": 201.7352000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 292.5, "y": 168.86, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Move feeding locations periodically to minimize buildup of",
+      "x": 299.7,
+      "y": 168.85,
+      "width": 240.27364800000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "excrement in soil",
+      "x": 299.7,
+      "y": 159.35,
+      "width": 61.05919999999991,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 292.5, "y": 145.102, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Limit baiting/feeding to when you are actively hunting",
+      "x": 299.7,
+      "y": 145.102,
+      "width": 198.81440000000026,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Scan this QR code to learn",
+      "x": 300.24,
+      "y": 98.9381,
+      "width": 127.45189275000006,
+      "height": 11.3775,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "more about CWD in Georgia:",
+      "x": 300.24,
+      "y": 86.73004250000001,
+      "width": 140.53943100000004,
+      "height": 11.3775,
+      "font": "g_d0_f2"
+    }
+  ]
+}

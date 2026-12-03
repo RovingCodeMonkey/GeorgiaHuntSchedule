@@ -1,0 +1,1032 @@
+{
+  "page": 63,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "61", "x": 553.239, "y": 22.6062, "width": 9.520000000000055, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    { "str": "Trout Fishing", "x": 32.274, "y": 319.16, "width": 158.69399999999996, "height": 30, "font": "g_d0_f4" },
+    { "str": "Water:", "x": 36, "y": 677.1, "width": 26.664799999999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Thirty ponds totaling more than 480",
+      "x": 65.048,
+      "y": 677.1,
+      "width": 132.95839999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "acres.", "x": 36, "y": 667.604, "width": 20.2776, "height": 8, "font": "g_d0_f10" },
+    { "str": "Facilities:", "x": 36, "y": 653.356, "width": 38.74960000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Five ponds with concrete boat",
+      "x": 79.528,
+      "y": 653.356,
+      "width": 118.49119999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ramps with accompanying service piers, rest-",
+      "x": 36.008,
+      "y": 643.86,
+      "width": 161.99999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "rooms and primitive camping in designated",
+      "x": 36.00800000000001,
+      "y": 634.364,
+      "width": 162.01440000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "areas. Some facilities are accessible to persons",
+      "x": 36.00800000000001,
+      "y": 624.868,
+      "width": 161.98639999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with disabilities.",
+      "x": 36.00800000000001,
+      "y": 615.3720000000001,
+      "width": 59.92480000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from Bainbridge:",
+      "x": 36.00800000000001,
+      "y": 601.124,
+      "width": 109.48400000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "South on Hwy",
+      "x": 147.40800000000002,
+      "y": 601.124,
+      "width": 50.59600000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "253 (Spring Creek Rd.) to Hwy 310 (Yates Spring",
+      "x": 36.00800000000001,
+      "y": 591.628,
+      "width": 162.02400000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Rd.): left for 2.5 mi: right on Silver Lake Rd. for",
+      "x": 36.00800000000001,
+      "y": 582.1320000000001,
+      "width": 162.01920000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "0.8 mi.",
+      "x": 36.00800000000001,
+      "y": 572.6360000000001,
+      "width": 22.5744,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "PUBLIC FISHING AREAS",
+      "x": 222.5,
+      "y": 668,
+      "width": 125.01959999999998,
+      "height": 12,
+      "font": "g_d0_f2"
+    },
+    { "str": "UNLAWFUL ACTIVITIES", "x": 222.5, "y": 652, "width": 163.1471999999999, "height": 16, "font": "g_d0_f7" },
+    { "str": "•", "x": 222.5, "y": 633, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Operate boats on ponds or lakes",
+      "x": 231.5,
+      "y": 633,
+      "width": 119.85390000000032,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "posted as closed to boats.",
+      "x": 231.5,
+      "y": 623.001,
+      "width": 95.71050000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 613.002, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Operate gas outboard motors unless",
+      "x": 231.5,
+      "y": 613.002,
+      "width": 135.34650000000008,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "lake is posted as being open to the",
+      "x": 231.5,
+      "y": 603.0029999999999,
+      "width": 126.30060000000026,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "use of outboard motors. NOTE: Gas",
+      "x": 231.5,
+      "y": 593.0039999999999,
+      "width": 131.61330000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "motors, if allowed, must be operated",
+      "x": 231.5,
+      "y": 583.0049999999999,
+      "width": 135.1521000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "at idle speed only.",
+      "x": 231.5,
+      "y": 573.0059999999999,
+      "width": 66.02220000000008,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 563.0069999999998, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Fish in a pond or lake that has been",
+      "x": 231.5,
+      "y": 563.0069999999998,
+      "width": 129.00420000000045,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "posted “closed.”",
+      "x": 231.5,
+      "y": 553.0079999999998,
+      "width": 59.986800000000116,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 543.0089999999998, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Fish with any gear other than pole",
+      "x": 231.5,
+      "y": 543.0089999999998,
+      "width": 124.45830000000022,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and line.",
+      "x": 231.5,
+      "y": 533.0099999999998,
+      "width": 30.630599999999966,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 523.0109999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Fish with more than two poles",
+      "x": 231.5,
+      "y": 523.0109999999997,
+      "width": 110.80260000000034,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and lines.",
+      "x": 231.5,
+      "y": 513.0119999999997,
+      "width": 34.60589999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 503.0129999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Use or possess live fish (minnows)",
+      "x": 231.5,
+      "y": 503.0129999999997,
+      "width": 127.4760000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "for bait, unless otherwise posted.",
+      "x": 231.5,
+      "y": 493.01399999999967,
+      "width": 122.19030000000005,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 483.01499999999965, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Consume alcoholic beverages",
+      "x": 231.5,
+      "y": 483.01499999999965,
+      "width": 110.18160000000015,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "except at campsites on the area.",
+      "x": 231.5,
+      "y": 473.0159999999996,
+      "width": 118.95390000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "No alcoholic beverages are allowed",
+      "x": 231.5,
+      "y": 463.0169999999996,
+      "width": 130.02030000000028,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "anywhere on Rocky Mountain PFA.",
+      "x": 231.5,
+      "y": 453.0179999999996,
+      "width": 129.49560000000008,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 443.01899999999955, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Operate personal watercraft (jet",
+      "x": 231.5,
+      "y": 443.01899999999955,
+      "width": 120.04200000000017,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "skis), sailboats, or sailboards.",
+      "x": 231.5,
+      "y": 433.0199999999995,
+      "width": 107.60309999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 222.5, "y": 423.0209999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Allow children under 14 years of",
+      "x": 231.5,
+      "y": 423.0209999999995,
+      "width": 118.17900000000012,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "age to be on PFA without adult",
+      "x": 231.5,
+      "y": 413.0219999999995,
+      "width": 112.82040000000006,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "supervision.",
+      "x": 231.5,
+      "y": 403.02299999999946,
+      "width": 44.74170000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 633.0269999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Fish at night at Rocky Mountain PFA.",
+      "x": 388.505,
+      "y": 633.0269999999995,
+      "width": 135.70290000000026,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 623.0279999999995, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Drive on any closed road or block",
+      "x": 388.505,
+      "y": 623.0279999999995,
+      "width": 122.55120000000036,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "any gate.",
+      "x": 388.505,
+      "y": 613.0289999999994,
+      "width": 32.93009999999999,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 603.0299999999994, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Camp any place other than",
+      "x": 388.505,
+      "y": 603.0299999999994,
+      "width": 99.32940000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "designated camping areas. NOTE:",
+      "x": 388.505,
+      "y": 593.0309999999994,
+      "width": 125.32410000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Contact the PFA before visiting for",
+      "x": 388.505,
+      "y": 583.0319999999994,
+      "width": 126.45270000000036,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "regulations regarding camping.",
+      "x": 388.505,
+      "y": 573.0329999999993,
+      "width": 114.2874000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 563.0339999999993, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Swim, except at Rocky Mountain",
+      "x": 388.505,
+      "y": 563.0339999999993,
+      "width": 120.87990000000013,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Recreation and PFA beach.",
+      "x": 388.505,
+      "y": 553.0349999999993,
+      "width": 98.62650000000028,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 543.0359999999993, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Ride horses in restricted areas or",
+      "x": 388.505,
+      "y": 543.0359999999993,
+      "width": 121.1139000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "areas not designated as open to",
+      "x": 388.505,
+      "y": 533.0369999999992,
+      "width": 117.05130000000032,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "equestrian use.",
+      "x": 388.505,
+      "y": 523.0379999999992,
+      "width": 56.448000000000036,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 513.0389999999992, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Operate a motor vehicle, including",
+      "x": 388.505,
+      "y": 513.0389999999992,
+      "width": 126.87750000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "off-road vehicles, in a reckless and",
+      "x": 388.505,
+      "y": 503.03999999999917,
+      "width": 126.6066000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "negligent manner, or in a manner",
+      "x": 388.505,
+      "y": 493.04099999999914,
+      "width": 121.46670000000005,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "that willfully causes damage to",
+      "x": 388.505,
+      "y": 483.0419999999991,
+      "width": 113.62590000000017,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "roads, ditches, wildlife habitat,",
+      "x": 388.505,
+      "y": 473.0429999999991,
+      "width": 112.06080000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "berms, firebreaks, campgrounds or",
+      "x": 388.505,
+      "y": 463.0439999999991,
+      "width": 129.4020000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "parking areas.",
+      "x": 388.505,
+      "y": 453.04499999999905,
+      "width": 51.81660000000011,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 379.505, "y": 443.045999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Hold an organized event of more",
+      "x": 388.505,
+      "y": 443.045999999999,
+      "width": 120.15180000000021,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "than 8 people without first obtaining",
+      "x": 388.505,
+      "y": 433.046999999999,
+      "width": 134.49600000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "a Right-of-Entry permit from the",
+      "x": 388.505,
+      "y": 423.047999999999,
+      "width": 118.6659000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "public fishing area.",
+      "x": 388.505,
+      "y": 413.04899999999895,
+      "width": 69.0903000000001,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "WRD uses special regulations (see below) and",
+      "x": 36,
+      "y": 292.35,
+      "width": 161.97405,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "stocking to provide quality trout fishing in",
+      "x": 36,
+      "y": 282.85,
+      "width": 162.02797333,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia. About one million rainbow trout and",
+      "x": 36,
+      "y": 273.35,
+      "width": 161.99507973000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "brown trout are stocked each year from March",
+      "x": 36,
+      "y": 263.85,
+      "width": 162.00284799000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "through mid-September. The number of trout",
+      "x": 36,
+      "y": 254.35,
+      "width": 162,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "stocked and the stocking frequency depend on",
+      "x": 36,
+      "y": 244.85,
+      "width": 161.9934591,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a stream's fishing pressure, public access, and",
+      "x": 36,
+      "y": 235.35,
+      "width": 162.00959999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "water conditions. Streams with greater public",
+      "x": 36,
+      "y": 225.85399999999998,
+      "width": 161.99039999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "access are stocked more often with more trout.",
+      "x": 36,
+      "y": 216.35,
+      "width": 162.01616760000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "General information about trout stocking and",
+      "x": 36,
+      "y": 206.85,
+      "width": 162.00599834,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Trout Streams of Georgia Map are available",
+      "x": 36,
+      "y": 197.35,
+      "width": 162.02457162000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from WRD offices and at",
+      "x": 36,
+      "y": 187.85,
+      "width": 93.69698911999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GoFishGeorgia.", "x": 132.47927632, "y": 187.85, "width": 65.53224664, "height": 8, "font": "g_d0_f13" },
+    { "str": "com", "x": 36, "y": 178.35, "width": 15.582482880000004, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ". The map includes Georgia's trout streams,",
+      "x": 51.5700144,
+      "y": 178.35,
+      "width": 146.41813991999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "roads, and a list of recommended streams.",
+      "x": 36,
+      "y": 168.85,
+      "width": 151.92479999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Trout need clean, cold water to survive. Geor-",
+      "x": 36,
+      "y": 154.602,
+      "width": 161.99999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gians can be good trout managers by using",
+      "x": 36,
+      "y": 145.1,
+      "width": 161.9900746,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "proper land use practices. Trees and other",
+      "x": 36,
+      "y": 135.6,
+      "width": 162.00499200000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "vegetation left along stream banks provide",
+      "x": 36,
+      "y": 126.1,
+      "width": 161.98039208,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shade to keep water cold and help prevent soil",
+      "x": 36,
+      "y": 116.6,
+      "width": 161.99101260000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "from washing into the stream.", "x": 36, "y": 107.1, "width": 108.636, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Many trout streams are bounded by private",
+      "x": 36,
+      "y": 92.85,
+      "width": 162.03321816000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "property. It is your responsibility to know",
+      "x": 36,
+      "y": 83.35,
+      "width": 161.972856,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "when you cross a property line. Obtain permis-",
+      "x": 36,
+      "y": 73.85,
+      "width": 161.9999020799999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sion from the landowner before fishing on",
+      "x": 36,
+      "y": 64.35,
+      "width": 161.99688454999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "private property.", "x": 36, "y": 54.85, "width": 60.49679999999998, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Note: While fishing any specially regu-",
+      "x": 207,
+      "y": 292.35,
+      "width": 162.0003092400003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "lated waters with a minimum size limit,",
+      "x": 207,
+      "y": 282.85,
+      "width": 162.0191999999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "it is unlawful to possess a trout which",
+      "x": 207,
+      "y": 273.35,
+      "width": 161.99070384000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "is less than the specified minimum size",
+      "x": 207,
+      "y": 263.85,
+      "width": 161.99590836000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "regardless of where the fish was caught.",
+      "x": 207,
+      "y": 254.35,
+      "width": 160.30960000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "TROUT SEASON", "x": 207, "y": 230.6, "width": 77.74507500000004, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "All designated trout waters are now open year",
+      "x": 207,
+      "y": 216.35,
+      "width": 162.00558699000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "round (see pages 62–64 for stream listings).",
+      "x": 207,
+      "y": 206.85,
+      "width": 154.11279999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "TROUT FISHING HOURS", "x": 207, "y": 183.1, "width": 115.013175, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 207, "y": 168.85, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Fishing 24 hours a day is allowed on all trout",
+      "x": 214.2,
+      "y": 168.85,
+      "width": 154.8163543500002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "streams and all impoundments on trout",
+      "x": 214.2,
+      "y": 159.35,
+      "width": 154.81394400000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "streams", "x": 214.2, "y": 149.85, "width": 28.083166159999966, "height": 8, "font": "g_d0_f10" },
+    { "str": "except", "x": 243.8500176, "y": 149.85, "width": 25.380765200000027, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "those in the next paragraph.",
+      "x": 270.7944512,
+      "y": 149.85,
+      "width": 98.19678400000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 140.35, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Fishing hours on Dockery Lake, Rock Creek",
+      "x": 214.2,
+      "y": 140.35,
+      "width": 154.79906575000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lake, the Chattahoochee River from Buford",
+      "x": 214.2,
+      "y": 130.85,
+      "width": 154.79984760000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Dam to Peachtree Creek, the Conasauga",
+      "x": 214.2,
+      "y": 121.35,
+      "width": 154.7949920000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "River watershed upstream of the Georgia-",
+      "x": 214.2,
+      "y": 111.85,
+      "width": 154.80653603999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Tennessee state line and Smith Creek down-",
+      "x": 214.2,
+      "y": 102.35,
+      "width": 154.80010076999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "stream of Unicoi dam are 30 minutes before",
+      "x": 214.2,
+      "y": 92.85,
+      "width": 154.81999999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sunrise until 30 minutes after sunset. Night",
+      "x": 214.2,
+      "y": 83.354,
+      "width": 154.79520000000022,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "fishing is not allowed.", "x": 214.2, "y": 73.858, "width": 79.212, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "TROUT FISHING RULES",
+      "x": 378,
+      "y": 292.35,
+      "width": 110.30574999999997,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 378, "y": 278.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Trout anglers are restricted to the use of",
+      "x": 385.2,
+      "y": 278.1,
+      "width": 154.81641600000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "one pole and line which must be hand held.",
+      "x": 385.2,
+      "y": 268.6,
+      "width": 154.81119999999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "No other type of gear may be used in trout",
+      "x": 385.2,
+      "y": 259.10400000000004,
+      "width": 154.82079999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "streams.",
+      "x": 385.2,
+      "y": 249.60800000000003,
+      "width": 30.269600000000047,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 240.11200000000002, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is unlawful to use live fish for bait in trout",
+      "x": 385.2,
+      "y": 240.11200000000002,
+      "width": 154.78159999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "streams. Seining or trapping bait-fish is not",
+      "x": 385.2,
+      "y": 230.616,
+      "width": 154.79760000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "allowed in any trout stream.",
+      "x": 385.2,
+      "y": 221.12,
+      "width": 101.60719999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "IMPOUNDMENTS ON",
+      "x": 378,
+      "y": 197.35,
+      "width": 102.73130000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "TROUT STREAMS",
+      "x": 378,
+      "y": 187.852375,
+      "width": 84.88737499999999,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "ANGLERS CAN:", "x": 378, "y": 173.6, "width": 61.394399999999976, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 164.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Fish for fish species other than trout without",
+      "x": 385.2,
+      "y": 164.1,
+      "width": 154.8168752200001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a trout license on Dockery and Rock Creek",
+      "x": 385.2,
+      "y": 154.6,
+      "width": 154.81359999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "lakes.",
+      "x": 385.2,
+      "y": 145.10399999999998,
+      "width": 20.462399999999946,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 135.60799999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Fish at night,",
+      "x": 385.2,
+      "y": 135.60799999999998,
+      "width": 46.75119999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "except",
+      "x": 434.1271999999999,
+      "y": 135.60799999999998,
+      "width": 25.58319999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "on Dockery and Rock",
+      "x": 461.888,
+      "y": 135.60799999999998,
+      "width": 78.10400000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Creek lakes. See Trout Fishing Hours for",
+      "x": 385.2,
+      "y": 126.1,
+      "width": 154.80701880000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "details.", "x": 385.2, "y": 116.6, "width": 26.13759999999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "IMPOUNDMENT NOTES:", "x": 378, "y": 97.6, "width": 99.25020000000002, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 88.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "If you fish for or possess trout, you must",
+      "x": 385.2,
+      "y": 88.1,
+      "width": 154.79344061999976,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "possess a trout license. If you catch a trout",
+      "x": 385.2,
+      "y": 78.6,
+      "width": 154.81919999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and do not possess a trout license you must",
+      "x": 385.2,
+      "y": 69.104,
+      "width": 154.77840000000026,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "release the trout immediately.",
+      "x": 385.2,
+      "y": 59.608,
+      "width": 106.9432000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    }
+  ]
+}

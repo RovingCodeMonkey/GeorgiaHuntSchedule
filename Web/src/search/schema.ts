@@ -1,0 +1,116 @@
+import { z } from 'zod';
+import type { HuntSortKey, SearchScope } from '../api/client';
+
+/**
+ * The search lives in the URL (shareable, back/forward work). Every field is optional and
+ * every invalid value falls back to "not set" instead of breaking the page, so hand-edited
+ * or outdated links still load. Defaults are applied when building the API request.
+ *
+ * The user's own location is deliberately NOT here (privacy): it lives in the UI store.
+ * `near` only appears when the user chooses to share a link with their (rounded) location.
+ */
+const list = z.array(z.string().min(1)).optional().catch(undefined);
+const isoDate = z.iso.date().optional().catch(undefined);
+
+/**
+ * Every sort the API offers, with its label. Keyed by the API's own type, so a sort key added
+ * to the API doesn't compile here until it has a label.
+ */
+export const SORT_LABELS: Readonly<Record<HuntSortKey, string>> = {
+  distance: 'Distance',
+  start_date: 'Start date',
+  end_date: 'End date',
+  season: 'Hunt year',
+  location_type: 'Location type',
+  location_name: 'Location name',
+  animal: 'Animal',
+  weapon: 'Weapon',
+  specifications: 'Specifications',
+  counties: 'Counties',
+};
+export type SortKey = HuntSortKey;
+export const SORT_KEYS = Object.keys(SORT_LABELS) as readonly SortKey[];
+
+/** "start_date" or "-start_date" (descending). */
+const sortToken = z.string().regex(new RegExp(`^-?(${SORT_KEYS.join('|')})$`));
+
+/**
+ * Which dates to search. The quick choices are relative ("open now" means today whenever the
+ * link is opened); "dates" uses `start_date`/`end_date`, either of which may be left open.
+ */
+export const WHENS = ['now', 'weekend', 'week', 'any', 'dates'] as const;
+export type When = (typeof WHENS)[number];
+
+export const RADIUS_CHOICES = [10, 25, 50, 100, 250] as const;
+export const PAGE_SIZES = [25, 50, 100] as const;
+export const VIEWS = ['list', 'map', 'split'] as const;
+export type View = (typeof VIEWS)[number];
+
+/**
+ * The two separate sides of the search: hunts on public land, and statewide rules (statewide
+ * seasons, zones, county lists). Absent from the URL = public land.
+ */
+export const SCOPES = ['public', 'statewide'] as const satisfies readonly SearchScope[];
+export const SCOPE_LABELS: Readonly<Record<SearchScope, string>> = { public: 'Public land', statewide: 'Statewide' };
+
+export const searchSchema = z.object({
+  scope: z.enum(SCOPES).optional().catch(undefined),
+  season: z.number().int().min(1900).max(2200).optional().catch(undefined),
+  location_type: list,
+  location_name: list,
+  /** Public land ids (the map's "Show these hunts": every hunt linked to that land, whatever its booklet name). */
+  public_land: z.array(z.number().int().positive()).optional().catch(undefined),
+  /** County names (the Statewide map's "Show these hunts" for a county-list hunt): hunts listing that county. */
+  county: list,
+  animal: list,
+  weapon: list,
+  specification: list,
+  /** Absent: "open now" on the latest hunt year, "any" on older ones, "dates" if dates are given. */
+  when: z.enum(WHENS).optional().catch(undefined),
+  start_date: isoDate,
+  end_date: isoDate,
+  include_undated: z.boolean().optional().catch(undefined),
+  /** Miles around the search point; absent = any distance (results still sorted by distance). */
+  radius_miles: z.number().positive().max(500).optional().catch(undefined),
+  sort: z.array(sortToken).optional().catch(undefined),
+  page: z.number().int().min(1).optional().catch(undefined),
+  page_size: z
+    .number()
+    .refine((n) => (PAGE_SIZES as readonly number[]).includes(n))
+    .optional()
+    .catch(undefined),
+  view: z.enum(VIEWS).optional().catch(undefined),
+  /** Shared search point "lat,lon" (rounded); only present on links shared with a location. */
+  near: z
+    .string()
+    .regex(/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/)
+    .optional()
+    .catch(undefined),
+});
+
+export type SearchState = z.infer<typeof searchSchema>;
+
+/** The side of the search in effect. */
+export function scopeOf(search: Pick<SearchState, 'scope'>): SearchScope {
+  return search.scope ?? 'public';
+}
+
+/** The multi-value filters, in display order. */
+export const LIST_FILTERS = ['location_type', 'location_name', 'animal', 'weapon', 'specification'] as const;
+export type ListFilter = (typeof LIST_FILTERS)[number];
+
+export interface LatLon {
+  readonly lat: number;
+  readonly lon: number;
+}
+
+export function parseNear(near: string | undefined): LatLon | null {
+  if (!near) return null;
+  const [lat, lon] = near.split(',').map(Number);
+  return lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon) ? null : { lat, lon };
+}
+
+/** Two decimals is about 1 km: enough to share "near here" without exposing an exact spot. */
+export function formatNear({ lat, lon }: LatLon): string {
+  return `${lat.toFixed(2)},${lon.toFixed(2)}`;
+}

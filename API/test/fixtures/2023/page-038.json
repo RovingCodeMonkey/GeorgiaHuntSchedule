@@ -1,0 +1,835 @@
+{
+  "page": 38,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "36", "x": 13.0909, "y": 22.6062, "width": 9.816, "height": 8, "font": "g_d0_f20" },
+    { "str": "2023–2024", "x": 174.1729, "y": 27.25, "width": 43.6118, "height": 8.5, "font": "g_d0_f20" },
+    {
+      "str": "GEORGIA HUNTING SEASONS & REGULATIONS",
+      "x": 220.29389999999998,
+      "y": 27.25,
+      "width": 181.52599999999998,
+      "height": 8.5,
+      "font": "g_d0_f22"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.71189999999999,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f23"
+    },
+    {
+      "str": "WILDLIFE MANAGEMENT AREAS (WMAS)",
+      "x": 36,
+      "y": 529.85,
+      "width": 203.128775,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WMAs, VPAs, and State Parks offer unique hunting opportunities",
+      "x": 36,
+      "y": 515.6,
+      "width": 247.5142743000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "based upon factors such as size, habitat, topography, access, wildlife",
+      "x": 36,
+      "y": 506.1,
+      "width": 247.49760000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "population dynamics and public desires. Therefore, each area has",
+      "x": 36,
+      "y": 496.6,
+      "width": 247.53183069999983,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "specific rules and regulations. Being familiar with Unlawful Actions",
+      "x": 36,
+      "y": 487.1,
+      "width": 247.4872000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "(pg. 43), information that follows, and regulations for a specific area",
+      "x": 36,
+      "y": 477.60400000000004,
+      "width": 247.4648,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "can ensure you have an enjoyable experience.",
+      "x": 36,
+      "y": 468.10800000000006,
+      "width": 162.70559999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Land Access:", "x": 36, "y": 453.86000000000007, "width": 49.7848, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Any person, age 16 and older, entering any WMA or PFA",
+      "x": 87.4168,
+      "y": 453.86000000000007,
+      "width": 196.10879999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "must have a valid GA license that allows hunting or fishing or a Lands",
+      "x": 36,
+      "y": 444.3640000000001,
+      "width": 247.45920000000018,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Pass (exclusions apply). Visit",
+      "x": 36,
+      "y": 434.85,
+      "width": 97.04770874000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "www.georgiawildlife.com/LandAccess",
+      "x": 134.3887932,
+      "y": 434.85,
+      "width": 149.10718572000005,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "for a list of all public properties and access requirements. Areas that",
+      "x": 36,
+      "y": 425.35,
+      "width": 247.49360949999976,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "require a valid license to hunt or fish or a Lands Pass are marked with",
+      "x": 36,
+      "y": 415.85,
+      "width": 247.5055999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "signage at the site or entrance. Passes and licenses may be purchased",
+      "x": 36,
+      "y": 406.35,
+      "width": 247.4903733999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "at", "x": 36, "y": 396.85, "width": 6.501877199999998, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 45.0019748,
+      "y": 396.85,
+      "width": 100.81237712000002,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": ", by calling 1-800-366-2661, or through",
+      "x": 145.72830960000002,
+      "y": 396.85,
+      "width": 137.7870348399999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "license vendors.", "x": 36, "y": 387.35, "width": 55.657599999999995, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Any individual(s) or organization(s) desiring to sponsor or conduct an",
+      "x": 36,
+      "y": 373.10200000000003,
+      "width": 247.5200000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "event, activity, or series of events or activities involving more than eight",
+      "x": 36,
+      "y": 363.6,
+      "width": 247.4998899999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "individuals or are engaged in commercial activities on a WMA or PFA",
+      "x": 36,
+      "y": 354.1,
+      "width": 247.4656,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "may be required to obtain a “Right of Entry” agreement (ROEA) from",
+      "x": 36,
+      "y": 344.60400000000004,
+      "width": 247.47520000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the Department. Contact the respective Game Management office for",
+      "x": 36,
+      "y": 335.10800000000006,
+      "width": 247.47359999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "more details (see page 4).",
+      "x": 36,
+      "y": 325.6120000000001,
+      "width": 89.43840000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Maps:", "x": 36, "y": 311.35, "width": 24.306035599999994, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "Interactive maps for all areas are available at",
+      "x": 61.8870458,
+      "y": 311.35,
+      "width": 156.2245685,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "georgiawildlife.",
+      "x": 219.69661694999994,
+      "y": 311.35,
+      "width": 63.77619478999996,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": "com/AllWMAs", "x": 36, "y": 301.85, "width": 59.23650588000001, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": ". Maps may also be found at check stations, kiosks,",
+      "x": 95.1915726,
+      "y": 301.85,
+      "width": 188.32500503999984,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "and region offices.", "x": 36, "y": 292.35, "width": 65.82159999999999, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Fees on National Forest Lands:",
+      "x": 36,
+      "y": 278.10200000000003,
+      "width": 123.0824,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "Fees may be charged for camping,",
+      "x": 161.07439999999997,
+      "y": 278.10200000000003,
+      "width": 122.44319999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ATV/ORV trails, shooting ranges, and boat ramps on the National",
+      "x": 36,
+      "y": 268.6,
+      "width": 247.5267498000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Forest. These fees apply to all users. For more information, visit",
+      "x": 36,
+      "y": 259.1,
+      "width": 247.5007600000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "www.fs.usda.gov/visit/passes-permits/recreation-fees-passes",
+      "x": 36,
+      "y": 249.6,
+      "width": 247.50253280000007,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "or contact any U. S. Forest Service Office.",
+      "x": 36,
+      "y": 240.1,
+      "width": 145.86079999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "WMA ACTIVITIES", "x": 36, "y": 216.35, "width": 85.261475, "height": 10.2125, "font": "g_d0_f12" },
+    { "str": "CAMPING", "x": 36, "y": 202.1, "width": 34.2044356, "height": 7.5, "font": "g_d0_f3" },
+    {
+      "str": "is allowed year-round unless otherwise indicated in the area",
+      "x": 71.4251,
+      "y": 202.1,
+      "width": 212.08144285000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "listing. Camping and campfires must be in designated campgrounds",
+      "x": 36,
+      "y": 192.6,
+      "width": 247.48559999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "unless otherwise posted at the check station. Camping, or establish-",
+      "x": 36,
+      "y": 183.10399999999998,
+      "width": 247.5040000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ment of a campsite, is limited to a maximum of 14 consecutive days,",
+      "x": 36.00000000000003,
+      "y": 173.60799999999998,
+      "width": 247.53919999999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "after which the campsite must be vacated and all personally owned",
+      "x": 36.00000000000003,
+      "y": 164.11199999999997,
+      "width": 247.4896,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "property or physical features of the camp must be removed for a period",
+      "x": 36,
+      "y": 154.6,
+      "width": 247.49349103999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "of not less than 7 days. During that 7-day period a new campsite may",
+      "x": 36,
+      "y": 145.1,
+      "width": 247.4527999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "not be established within the boundaries of the same WMA or within 1",
+      "x": 36,
+      "y": 135.6,
+      "width": 247.53076051999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "mile straight-line radius of the vacated campsite by the same person(s).",
+      "x": 36,
+      "y": 126.1,
+      "width": 247.52258589,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Designated DNR-managed campgrounds may have a fee and/or",
+      "x": 36,
+      "y": 111.85,
+      "width": 247.5106480000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "require reservations. Payments and reservations may be made online",
+      "x": 36,
+      "y": 102.35,
+      "width": 247.47519999999977,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "at", "x": 36, "y": 92.854, "width": 6.495999999999999, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 44.495999999999995,
+      "y": 92.854,
+      "width": 101.07039999999996,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "or by calling 1-800-366-2661.",
+      "x": 147.56799999999998,
+      "y": 92.854,
+      "width": 100.63360000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "No musical instruments, radios, televisions, generators or other noise",
+      "x": 35.999999999999986,
+      "y": 78.606,
+      "width": 247.46000000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "making devices may be used after 10:00 p.m. in a manner that they",
+      "x": 36,
+      "y": 69.1,
+      "width": 247.51204883999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "may be heard by other WMA users. (Note: Medically needed devices",
+      "x": 36,
+      "y": 59.6,
+      "width": 247.4695999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or aids to disabled persons are permitted.)",
+      "x": 36,
+      "y": 50.104,
+      "width": 151.69839999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Loaded firearms are prohibited in camping areas, except that any",
+      "x": 292.5,
+      "y": 529.85,
+      "width": 247.51323788000033,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "lawful weapons carrier as defined in O.C.G.A. Section 16-11-125.1 may",
+      "x": 292.5,
+      "y": 520.35,
+      "width": 247.4864,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "carry such firearm subject to the limitations of OCGA §§ 16-11-126 and",
+      "x": 292.5,
+      "y": 510.85400000000004,
+      "width": 247.47439999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "16-11-127, except where prohibited by federal law.",
+      "x": 292.5,
+      "y": 501.35800000000006,
+      "width": 175.73999999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "No carving, cutting, chopping or damaging of live or standing trees.",
+      "x": 292.5,
+      "y": 487.11000000000007,
+      "width": 245.83440000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "NATIONAL FOREST LANDS:",
+      "x": 292.5,
+      "y": 472.85,
+      "width": 91.00280246999992,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Camping is allowed anywhere unless other-",
+      "x": 384.4987,
+      "y": 472.85,
+      "width": 155.50137979999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "wise indicated or signed. Forest Service regulations apply on WMAs",
+      "x": 292.5,
+      "y": 463.35,
+      "width": 247.46800000000016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "located on National Forest lands.",
+      "x": 292.5,
+      "y": 453.85400000000004,
+      "width": 117.92800000000011,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "HIKING & OTHER RECREATIONAL USES",
+      "x": 292.5,
+      "y": 439.6,
+      "width": 132.52349999999998,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "are allowed year-round, unless",
+      "x": 427.3008,
+      "y": 439.6,
+      "width": 112.70239999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "otherwise posted at the WMA check station or at a specific recreation",
+      "x": 292.5008,
+      "y": 430.10400000000004,
+      "width": 247.4864,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "site. All WMA visitors are encouraged to wear daylight fluorescent",
+      "x": 292.5,
+      "y": 420.6,
+      "width": 247.51964473999988,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "orange during open hunting seasons. Specific recreation sites may be",
+      "x": 292.5,
+      "y": 411.1,
+      "width": 247.4744000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "closed as needed for management purposes.",
+      "x": 292.5,
+      "y": 401.60400000000004,
+      "width": 159.15200000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "COLLECTING FIREWOOD:",
+      "x": 292.5,
+      "y": 387.35,
+      "width": 86.09489838000005,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Only trees that are dead and down may be cut",
+      "x": 379.812,
+      "y": 387.35,
+      "width": 160.17778545999988,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and used for firewood on WMAs. Annual firewood cutting permits",
+      "x": 292.5,
+      "y": 377.85,
+      "width": 247.4896,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "are issued for personal use by the Game Management Region Office.",
+      "x": 292.5,
+      "y": 368.35400000000004,
+      "width": 247.47919999999976,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "On National Forests, firewood permits are available from the district",
+      "x": 292.5,
+      "y": 358.85800000000006,
+      "width": 247.50800000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "U. S. Forest Service offices.",
+      "x": 292.5,
+      "y": 349.3620000000001,
+      "width": 95.00319999999991,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "MOTOR VEHICLES, ATVS, HORSES & BICYCLES",
+      "x": 292.5,
+      "y": 325.6,
+      "width": 224.56642500000012,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "All motor vehicles are restricted to roads open for vehicular access. ATVs",
+      "x": 292.5,
+      "y": 311.35,
+      "width": 247.47761487000017,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "may only be operated on open roads within WMAs during the period",
+      "x": 292.5,
+      "y": 301.85,
+      "width": 247.52319999999978,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "between 2 hours before sunrise and 2 hours after sunset one day prior",
+      "x": 292.5,
+      "y": 292.35400000000004,
+      "width": 247.49360000000027,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "to and during big game, small game, and hog only hunts by hunters",
+      "x": 292.5,
+      "y": 282.85800000000006,
+      "width": 247.53040000000016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "actively participating in the hunt (except where otherwise specified).",
+      "x": 292.5,
+      "y": 273.3620000000001,
+      "width": 245.8136,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "“Open Roads” are roads not closed with a gate, sign, earthen berm or",
+      "x": 292.5,
+      "y": 259.1140000000001,
+      "width": 247.46240000000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "similar device intended to prevent vehicular access. Motor vehicles",
+      "x": 292.5,
+      "y": 249.6,
+      "width": 247.46308465000016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "(including ATVs, dirt bikes, utility vehicles, golf carts, and other off-",
+      "x": 292.5,
+      "y": 240.1,
+      "width": 247.5304000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "road vehicles) must meet applicable safety, licensing, insurance and",
+      "x": 292.5,
+      "y": 230.60399999999998,
+      "width": 247.4952000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "registration requirements for use on public roads. Vehicle and ATV",
+      "x": 292.5,
+      "y": 221.1,
+      "width": 247.50949403999974,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "operators must be at least 16 years old. Roads may be closed at the",
+      "x": 292.5,
+      "y": 211.6,
+      "width": 247.51573907999992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "discretion of DNR. Vehicles may not be parked in such a way as to",
+      "x": 292.5,
+      "y": 202.1,
+      "width": 247.4850126699997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "block an open or closed roadway, or gate.",
+      "x": 292.5,
+      "y": 192.6,
+      "width": 147.42239999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ON NATIONAL FOREST LANDS",
+      "x": 292.5,
+      "y": 178.35,
+      "width": 102.47654735999997,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": ", including WMAs on the National Forest,",
+      "x": 394.8155,
+      "y": 178.35,
+      "width": 145.18362474000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ATVs are restricted to designated ATV trails unless posted otherwise.",
+      "x": 292.5,
+      "y": 168.85,
+      "width": 247.51680000000005,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "HORSES AND BICYCLES",
+      "x": 292.5,
+      "y": 149.85,
+      "width": 95.31000000000003,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Horses and bicycles are allowed on open roads, designated trails, or",
+      "x": 292.5,
+      "y": 140.35,
+      "width": 247.51016447999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "designated areas (some specific area restrictions may apply). Bicycles may",
+      "x": 292.5,
+      "y": 130.85,
+      "width": 247.48418236999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "be used on closed roads for the purpose of hunter access. Electric bicycles",
+      "x": 292.5,
+      "y": 121.35,
+      "width": 247.5181442799999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "(750 watts or less) may be used the same as pedal powered bicycles. Those",
+      "x": 292.5,
+      "y": 111.85,
+      "width": 247.50346608000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "exceeding 750 watts are restricted to roads open for vehicular access.",
+      "x": 292.5,
+      "y": 102.35,
+      "width": 247.49520000000018,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Horses may be used off roads and trails during permitted field trials.",
+      "x": 292.5,
+      "y": 92.854,
+      "width": 245.37199999999976,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ON NATIONAL FOREST LANDS",
+      "x": 292.5,
+      "y": 78.6,
+      "width": 101.63417407999998,
+      "height": 7.5,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": ", horses and bicycles may be used on lands",
+      "x": 393.9544,
+      "y": 78.6,
+      "width": 146.06790599999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "not otherwise closed. Electric bicycles are restricted to roads open for",
+      "x": 292.5,
+      "y": 69.1,
+      "width": 247.50239999999985,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "motor vehicles. Horses, bicycles, and electric bicycles are prohibited",
+      "x": 292.5,
+      "y": 59.60399999999999,
+      "width": 247.49279999999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "on the Appalachian Trail.",
+      "x": 292.5,
+      "y": 50.10799999999999,
+      "width": 91.46240000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "GEORGIA", "x": 209.4924, "y": 686.2752, "width": 157.00624200000001, "height": 35.46, "font": "g_d0_f3" },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 36.691,
+      "y": 636.0402,
+      "width": 502.62356800000003,
+      "height": 59.66,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "OPPORTUNITIES",
+      "x": 113.5128,
+      "y": 596.6401,
+      "width": 348.9523200000001,
+      "height": 43.9,
+      "font": "g_d0_f4"
+    }
+  ]
+}

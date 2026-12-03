@@ -1,0 +1,59 @@
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  /* Notched phones: keep content clear of the home indicator and rounded corners. */
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Map popups follow the app's colour scheme. */
+.maplibregl-popup-content {
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  border-radius: var(--mantine-radius-md);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+/* Popup arrow, matching the popup background on each side. */
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--mantine-color-body);
+}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--mantine-color-body);
+}
+.maplibregl-popup-close-button {
+  color: var(--mantine-color-dimmed);
+}
+
+/* MapLibre's own controls (zoom, attribution, scale) in dark mode. */
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-group {
+  background: var(--mantine-color-dark-6);
+  box-shadow: 0 0 0 1px var(--mantine-color-dark-4);
+}
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--mantine-color-dark-4);
+}
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib,
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: rgba(36, 36, 36, 0.8);
+  color: var(--mantine-color-dark-1);
+}
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib a {
+  color: var(--mantine-color-dark-0);
+}
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+[data-mantine-color-scheme='dark'] .maplibregl-ctrl-scale {
+  background: rgba(36, 36, 36, 0.7);
+  color: var(--mantine-color-dark-0);
+  border-color: var(--mantine-color-dark-0);
+}

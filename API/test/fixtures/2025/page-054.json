@@ -1,0 +1,192 @@
+{
+  "page": 54,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Explore Georgia's aquatic life & outdoors like never before!",
+      "x": 47.1316,
+      "y": 724.0132,
+      "width": 483.1864488,
+      "height": 20.5227,
+      "font": "g_d0_f114"
+    },
+    { "str": "GOFISH", "x": 241.9216, "y": 301.9095, "width": 111.643488, "height": 27.3636, "font": "g_d0_f115" },
+    {
+      "str": "Prici",
+      "x": 38.3362,
+      "y": 274.4189,
+      "width": 32.130702400000004,
+      "height": 16.6136,
+      "font": "g_d0_f116"
+    },
+    { "str": "5", "x": 46.6625, "y": 250.1922, "width": 8.6156564, "height": 15.6364, "font": "g_d0_f117" },
+    { "str": "I", "x": 61.6734, "y": 250.1922, "width": 1.4170444, "height": 24.4318, "font": "g_d0_f118" },
+    { "str": "I", "x": 80.6814, "y": 250.1922, "width": 1.407276, "height": 11.7273, "font": "g_d0_f119" },
+    {
+      "str": "s (2 & under: free)",
+      "x": 92.8387,
+      "y": 250.1922,
+      "width": 132.57947196000006,
+      "height": 15.6364,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "$6",
+      "x": 37.986208800000014,
+      "y": 225.9714164,
+      "width": 17.9349508,
+      "height": 15.6364,
+      "font": "g_d0_f117"
+    },
+    { "str": "I", "x": 62.2598, "y": 225.9754, "width": 1.4170444, "height": 24.4318, "font": "g_d0_f118" },
+    {
+      "str": "Seniors & Active Military",
+      "x": 69.2668,
+      "y": 225.9754,
+      "width": 181.7887864000001,
+      "height": 15.6364,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "$71 Adults",
+      "x": 37.978363599999994,
+      "y": 201.7702528,
+      "width": 78.35400040000003,
+      "height": 15.6364,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "(plus tax)",
+      "x": 37.74,
+      "y": 186.4154,
+      "width": 38.22524299999999,
+      "height": 8.7955,
+      "font": "g_d0_f120"
+    },
+    { "str": "Hours", "x": 38.3362, "y": 145.282, "width": 44.26693720000001, "height": 16.6136, "font": "g_d0_f116" },
+    {
+      "str": "Fri.-Sat. 9 a.m.-5 p.m.",
+      "x": 38.688,
+      "y": 121.1825,
+      "width": 157.5210936,
+      "height": 15.6364,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "Sun. 1 p.m.-5 p.m.",
+      "x": 37.24945119999998,
+      "y": 96.99298920000001,
+      "width": 129.64139240000006,
+      "height": 15.6364,
+      "font": "g_d0_f117"
+    },
+    {
+      "str": "September 1-May 31 open Fri.-Sun.",
+      "x": 37.2514,
+      "y": 81.6225,
+      "width": 142.30767180000004,
+      "height": 8.7955,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "June 1-August 31 open Wed.-Sun.",
+      "x": 37.268991,
+      "y": 68.4556365,
+      "width": 137.31534600000003,
+      "height": 8.7955,
+      "font": "g_d0_f120"
+    },
+    { "str": "•", "x": 325.7618, "y": 276.8034, "width": 4.802301, "height": 12.7045, "font": "g_d0_f121" },
+    {
+      "str": "Aquarium exhibits housing native",
+      "x": 340.194112,
+      "y": 274.5292945,
+      "width": 202.45891200000023,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "Georgia fish, turtles & alligators",
+      "x": 340.53713350000004,
+      "y": 254.7610925,
+      "width": 190.52938650000007,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "•",
+      "x": 325.76180000000005,
+      "y": 237.2542915,
+      "width": 4.802301,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "Interactive fishing, hunting &",
+      "x": 341.12154050000004,
+      "y": 235.01829949999998,
+      "width": 173.0098810000001,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "boating simulators",
+      "x": 339.8764995,
+      "y": 215.1738705,
+      "width": 112.80325549999996,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    { "str": "•", "x": 325.76180000000005, "y": 197.603547, "width": 4.802301, "height": 12.7045, "font": "g_d0_f121" },
+    {
+      "str": "Catch & release casting pond",
+      "x": 340.549838,
+      "y": 195.3802595,
+      "width": 176.18600600000008,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "where bait & poles are provided",
+      "x": 340.194112,
+      "y": 175.57394399999998,
+      "width": 192.14285799999988,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "For field trip information, other",
+      "x": 339.5970004999999,
+      "y": 136.113767,
+      "width": 185.57336105000036,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "educational opportunities & general",
+      "x": 338.41548199999994,
+      "y": 116.3328605,
+      "width": 217.19613199999995,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "information, please visit our website",
+      "x": 338.517118,
+      "y": 96.47572699999999,
+      "width": 219.25426100000013,
+      "height": 12.7045,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "GoFishEducationCenter.com",
+      "x": 339.1407,
+      "y": 73.0225,
+      "width": 210.80997040000003,
+      "height": 16.6136,
+      "font": "g_d0_f116"
+    },
+    { "str": ")", "x": 443.7382, "y": 14.1418, "width": 12.3234232, "height": 31.7614, "font": "g_d0_f122" }
+  ]
+}

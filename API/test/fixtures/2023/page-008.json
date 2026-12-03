@@ -1,0 +1,552 @@
+{
+  "page": 8,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "6", "x": 15.4801, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f20" },
+    { "str": "STATEWIDE CHANGES", "x": 162.5847, "y": 685.7192, "width": 79.704585, "height": 8.5, "font": "g_d0_f12" },
+    { "str": "Bear Harvest", "x": 40.1, "y": 640.1277, "width": 41.6983, "height": 7, "font": "g_d0_f30" },
+    { "str": "Reporting", "x": 40.1, "y": 631.6297, "width": 31.639300000000006, "height": 7, "font": "g_d0_f30" },
+    {
+      "str": "All harvested bears must be reported via Georgia Game Check - northern, central,",
+      "x": 101.518,
+      "y": 652.8816999999999,
+      "width": 261.17559999999986,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "and southern zones, public and private land. Hunters have 24 hours to report their",
+      "x": 101.518,
+      "y": 644.3836999999999,
+      "width": 259.6628999999998,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "harvest online, by phone, or via the GoOutdoorsGA smartphone app. All bears",
+      "x": 101.518,
+      "y": 635.8856999999998,
+      "width": 248.7548,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "must be presented for collection of biological samples in accordance with the",
+      "x": 101.518,
+      "y": 627.3876999999998,
+      "width": 246.4952,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "zone-specific requirements on page 30.",
+      "x": 101.518,
+      "y": 618.8896999999997,
+      "width": 126.37170000000006,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Central Bear",
+      "x": 40.10000000000001,
+      "y": 580.8656999999997,
+      "width": 39.99730000000001,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Zone",
+      "x": 40.10000000000001,
+      "y": 572.3676999999997,
+      "width": 16.156699999999994,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "If fewer than 6 female bears are harvested on December 16, 2023, a 2nd hunt",
+      "x": 101.518,
+      "y": 585.1146999999996,
+      "width": 244.83199999999994,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "day will be opened. To see if the 2nd day will be offered and when, please visit",
+      "x": 101.518,
+      "y": 576.6166999999996,
+      "width": 247.71180000000004,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "www.georgiawildlife.com after December 18.",
+      "x": 101.518,
+      "y": 568.1186999999995,
+      "width": 142.83639999999997,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Either-sex Deer",
+      "x": 40.10000000000001,
+      "y": 534.3436999999996,
+      "width": 49.021699999999996,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Opportunity",
+      "x": 40.10000000000001,
+      "y": 525.8456999999995,
+      "width": 38.4531,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "The number of “doe days” has been increased in most counties; check pages 22-",
+      "x": 101.518,
+      "y": 534.3436999999996,
+      "width": 258.39519999999993,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "23 to see when you can harvest antlerless deer in your location.",
+      "x": 101.518,
+      "y": 525.8456999999995,
+      "width": 201.66650000000004,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Extended",
+      "x": 40.10000000000001,
+      "y": 492.07069999999953,
+      "width": 30.662799999999997,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Archery Deer",
+      "x": 40.10000000000001,
+      "y": 483.57269999999954,
+      "width": 42.045500000000004,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Season",
+      "x": 40.10000000000001,
+      "y": 475.07469999999955,
+      "width": 24.0163,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Archery deer season has been extended to January 31 in Baker, Early, Grady,",
+      "x": 101.518,
+      "y": 487.82169999999957,
+      "width": 245.5921999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Miller, Mitchell, Richmond, and Thomas Counties.",
+      "x": 101.518,
+      "y": 479.3236999999996,
+      "width": 157.87310000000014,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Southwest GA",
+      "x": 40.10000000000001,
+      "y": 441.2996999999996,
+      "width": 45.763200000000005,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Archery Buck",
+      "x": 40.10000000000001,
+      "y": 432.8016999999996,
+      "width": 43.22570000000002,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Only Days",
+      "x": 40.10000000000001,
+      "y": 424.3036999999996,
+      "width": 32.29730000000001,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "& Firearms",
+      "x": 40.10000000000001,
+      "y": 415.8056999999996,
+      "width": 34.171900000000015,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Extension",
+      "x": 40.10000000000001,
+      "y": 407.3076999999996,
+      "width": 31.6015,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "The first 16 days of archery season in Baker, Decatur, Early, Grady, Miller, Mitchell,",
+      "x": 101.518,
+      "y": 437.0576999999996,
+      "width": 260.75209999999987,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Seminole, and Thomas Counties is antlered deer only. Additionally, firearms deer",
+      "x": 101.518,
+      "y": 428.5596999999996,
+      "width": 256.1545,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "season ends January 15 in Baker, Decatur, Early, Grady, Miller, Mitchell, Seminole,",
+      "x": 101.518,
+      "y": 420.06169999999963,
+      "width": 260.4790999999998,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "and Thomas Counties.",
+      "x": 101.518,
+      "y": 411.56369999999964,
+      "width": 71.9593,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "MAJOR CHANGES", "x": 36, "y": 719.242, "width": 114.562, "height": 13.44, "font": "g_d0_f12" },
+    { "str": "2023-2024", "x": 36, "y": 734.136, "width": 59.2956, "height": 11.52, "font": "g_d0_f3" },
+    {
+      "str": "About This Guide",
+      "x": 387.9389,
+      "y": 545.4888,
+      "width": 142.1164250000001,
+      "height": 27.5,
+      "font": "g_d0_f31"
+    },
+    {
+      "str": "This high-quality guide is offered to you",
+      "x": 387,
+      "y": 512.9888,
+      "width": 143.98003199999997,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "by the Wildlife Resources Division through",
+      "x": 387,
+      "y": 502.9888,
+      "width": 144.00111443000017,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "its unique partnership with J.F. Griffin",
+      "x": 387,
+      "y": 492.9888,
+      "width": 143.99198015999974,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    { "str": "Publishing, LLC.", "x": 387, "y": 482.9888, "width": 56.98190400000004, "height": 8, "font": "g_d0_f32" },
+    {
+      "str": "The revenue generated through ad sales",
+      "x": 387,
+      "y": 467.58880000000005,
+      "width": 143.99492799999987,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "significantly lowers production costs and",
+      "x": 387,
+      "y": 457.58880000000005,
+      "width": 144.0051199999998,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "generates savings. These savings translate",
+      "x": 387,
+      "y": 447.5888,
+      "width": 144.00244188000008,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "into additional funds for other important",
+      "x": 387,
+      "y": 437.5888,
+      "width": 144.0043973599998,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    { "str": "agency programs.", "x": 387, "y": 427.5888, "width": 63.71959999999998, "height": 8, "font": "g_d0_f32" },
+    {
+      "str": "If you have any feedback or are inter-",
+      "x": 387,
+      "y": 412.1888,
+      "width": 144.00003440000006,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "ested in advertising, please contact us at",
+      "x": 387,
+      "y": 402.1888,
+      "width": 143.99100800000028,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "413.884.1001 or at www.JFGriffin.com",
+      "x": 387,
+      "y": 392.1888,
+      "width": 133.011088,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "Graphic Design:",
+      "x": 430.904,
+      "y": 372.1888,
+      "width": 56.19163200000008,
+      "height": 8,
+      "font": "g_d0_f33"
+    },
+    {
+      "str": "Jon Gulley, Dane Fay, Evelyn Haddad,",
+      "x": 393.7251,
+      "y": 362.1888,
+      "width": 130.5493280000001,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "Chris Sobolowski",
+      "x": 428.50334,
+      "y": 352.1888,
+      "width": 60.98736000000004,
+      "height": 8,
+      "font": "g_d0_f32"
+    },
+    {
+      "str": "Williamstown, MA",
+      "x": 404.2078,
+      "y": 602.412,
+      "width": 54.405399999999894,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    { "str": "|", "x": 462.1118, "y": 602.412, "width": 1.75, "height": 7, "font": "g_d0_f34" },
+    {
+      "str": "Birmingham, AL",
+      "x": 467.3618,
+      "y": 602.412,
+      "width": 46.42959999999995,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "This guide is also",
+      "x": 412.0245,
+      "y": 86.6746,
+      "width": 93.23160000000001,
+      "height": 12,
+      "font": "g_d0_f33"
+    },
+    {
+      "str": "available online at",
+      "x": 409.6965,
+      "y": 72.27459999999999,
+      "width": 97.86599999999987,
+      "height": 12,
+      "font": "g_d0_f33"
+    },
+    {
+      "str": "The Lowcountry Awaits",
+      "x": 220.2891,
+      "y": 113.6621,
+      "width": 135.4219037,
+      "height": 13.483,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "PROFESSIONAL FISHING GUIDE",
+      "x": 233.6172,
+      "y": 97.2128,
+      "width": 108.76736100000001,
+      "height": 8.0898,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "FLY AND CONVENTIONAL",
+      "x": 243.7860786,
+      "y": 87.50504000000001,
+      "width": 88.43041277999998,
+      "height": 8.0898,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "INSHORE × NEARSHORE × OFFSHORE",
+      "x": 223.221807,
+      "y": 69.97444340000001,
+      "width": 129.55814700000005,
+      "height": 8.0898,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "Charleston, SC",
+      "x": 263.58990900000003,
+      "y": 59.19074000000001,
+      "width": 50.496531600000004,
+      "height": 8.0898,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "(843)860-4231 × john@fl yrightcharters.com",
+      "x": 210.30239640000005,
+      "y": 48.40703660000001,
+      "width": 155.39615921999996,
+      "height": 8.0898,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "www.flyrightcharters.com",
+      "x": 242.50789020000005,
+      "y": 37.62333320000001,
+      "width": 90.97384590000001,
+      "height": 8.0898,
+      "font": "g_d0_f35"
+    },
+    {
+      "str": "Foresters/Real Estate Brokers",
+      "x": 71.0658,
+      "y": 233.8148,
+      "width": 91.869,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Farm and timberland management,",
+      "x": 62.5558,
+      "y": 222.8148,
+      "width": 108.9,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Forestry consulting, timber sales,",
+      "x": 65.1258,
+      "y": 211.8148,
+      "width": 103.77000000000002,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Real estate acquisitions and sales.",
+      "x": 63.6458,
+      "y": 200.8148,
+      "width": 106.73000000000003,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "If you need help managing your farm",
+      "x": 59.915800000000004,
+      "y": 178.8148,
+      "width": 114.17800000000001,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "and/or timberland assets or you are",
+      "x": 61.6458,
+      "y": 167.8148,
+      "width": 110.71800000000003,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "looking to acquire or sell your farm",
+      "x": 62.4658,
+      "y": 156.8148,
+      "width": 109.07900000000004,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "and/or timberland assets, we can help!",
+      "x": 56.555800000000005,
+      "y": 145.8148,
+      "width": 120.898,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Jimmy Thwaite",
+      "x": 93.89580000000001,
+      "y": 123.81479999999999,
+      "width": 46.218999999999994,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Georgia Registered Forester #2039",
+      "x": 63.435800000000015,
+      "y": 112.81479999999999,
+      "width": 107.14900000000002,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Georgia Licensed Real Estate Broker #46363",
+      "x": 48.70580000000001,
+      "y": 101.81479999999999,
+      "width": 136.61800000000002,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "P. O. Box 1204, Forsyth, GA 31029",
+      "x": 66.16580000000002,
+      "y": 90.81479999999999,
+      "width": 101.69900000000004,
+      "height": 10,
+      "font": "g_d0_f36"
+    },
+    {
+      "str": "Offi ce tel: 478-994-1909",
+      "x": 78.95580000000001,
+      "y": 79.81479999999999,
+      "width": 76.11,
+      "height": 10,
+      "font": "g_d0_f37"
+    },
+    {
+      "str": "farmandtimberproperties.com",
+      "x": 42.9144,
+      "y": 37.3541,
+      "width": 149.2304,
+      "height": 16,
+      "font": "g_d0_f36"
+    }
+  ]
+}

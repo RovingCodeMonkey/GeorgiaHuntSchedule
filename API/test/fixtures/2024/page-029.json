@@ -1,0 +1,993 @@
+{
+  "page": 29,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "27", "x": 553.164, "y": 22.6062, "width": 9.671999999999985, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.03,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "DOG TRAINING AREAS",
+      "x": 378,
+      "y": 653.845,
+      "width": 104.95869999999991,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "BIRD",
+      "x": 485.354,
+      "y": 632.329,
+      "width": 17.881875000000115,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    {
+      "str": "RABBIT",
+      "x": 505.8305,
+      "y": 637.14085,
+      "width": 27.50251500000014,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    {
+      "str": "FURBEARER",
+      "x": 526.307,
+      "y": 645.18865,
+      "width": 43.595055000000094,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Albany Nursery WMA", "x": 381.5, "y": 589.253, "width": 66.3552, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "✓", "x": 485.76725, "y": 588.9155000000001, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Alexander WMA",
+      "x": 381.5,
+      "y": 576.9882500000001,
+      "width": 49.90342500000004,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 576.6507500000001, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 576.6507500000001, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Beaverdam WMA",
+      "x": 381.5,
+      "y": 564.7235000000002,
+      "width": 54.049950000000024,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 564.3860000000002, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Berry College WMA",
+      "x": 381.5,
+      "y": 552.4587500000002,
+      "width": 61.12260000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 552.1212500000003, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 552.1212500000003, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Carters Lake WMA",
+      "x": 381.5,
+      "y": 540.1940000000003,
+      "width": 58.498874999999934,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 506.24, "y": 539.8565000000003, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Ceylon WMA",
+      "x": 381.5,
+      "y": 527.9292500000004,
+      "width": 40.22459999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 527.5917500000004, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Chickasawhatchee WMA",
+      "x": 381.5,
+      "y": 515.6645000000004,
+      "width": 77.56695000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 515.3270000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 515.3270000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Collins Road VPA",
+      "x": 381.5,
+      "y": 503.39975000000044,
+      "width": 54.086400000000076,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 503.06225000000046, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Crockford-Pigeon Mtn WMA",
+      "x": 381.5,
+      "y": 491.13500000000045,
+      "width": 88.42365000000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 490.79750000000047, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 490.79750000000047, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 490.79750000000047, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Elbert County WMA",
+      "x": 381.5,
+      "y": 478.87025000000045,
+      "width": 61.48170000000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 478.5327500000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Elmodel WMA",
+      "x": 381.5,
+      "y": 466.60550000000046,
+      "width": 43.76497500000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 466.2680000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 466.2680000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Fishing Creek WMA",
+      "x": 381.5,
+      "y": 454.34075000000047,
+      "width": 61.25895000000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 454.0032500000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Flat Creek PFA",
+      "x": 381.5,
+      "y": 442.0760000000005,
+      "width": 46.07347500000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 441.7385000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 441.7385000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Germany Creek WMA",
+      "x": 381.5,
+      "y": 429.8112500000005,
+      "width": 67.294125,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 429.4737500000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Hart County WMA",
+      "x": 381.5,
+      "y": 417.5465000000005,
+      "width": 56.52314999999997,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 417.2090000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 417.2090000000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Horse Creek WMA",
+      "x": 381.5,
+      "y": 405.2817500000005,
+      "width": 57.580200000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 404.9442500000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 404.9442500000005, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "J. L. Lester WMA",
+      "x": 381.5,
+      "y": 393.0170000000005,
+      "width": 53.079300000000046,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 392.67950000000053, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 392.67950000000053, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "Joe Kurz WMA", "x": 381.5, "y": 380.7522500000005, "width": 45.927, "height": 6.75, "font": "g_d0_f14" },
+    { "str": "✓", "x": 485.76725, "y": 380.41475000000054, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Little River WMA",
+      "x": 381.5,
+      "y": 368.4875000000005,
+      "width": 50.66482500000014,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 368.15000000000055, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 368.15000000000055, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 368.15000000000055, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Little Satilla WMA",
+      "x": 381.5,
+      "y": 356.22275000000053,
+      "width": 54.75465000000006,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 355.88525000000055, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Lower Broad River WMA",
+      "x": 381.5,
+      "y": 343.95800000000054,
+      "width": 76.04347500000014,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 343.62050000000056, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Mead Farm WMA",
+      "x": 381.5,
+      "y": 331.69325000000055,
+      "width": 53.87512499999998,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 331.35575000000057, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Ocmulgee WMA",
+      "x": 381.5,
+      "y": 319.7660000000006,
+      "width": 50.486625,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "-", "x": 433.85975, "y": 319.7660000000006, "width": 2.62575, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Gum Swamp Creek Tract",
+      "x": 381.5,
+      "y": 311.7672500000006,
+      "width": 77.8781250000002,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 315.43250000000063, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Otting WMA",
+      "x": 381.5,
+      "y": 299.8467500000006,
+      "width": 37.92352500000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 299.50925000000063, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Paulding Forest WMA",
+      "x": 381.5,
+      "y": 287.5820000000006,
+      "width": 67.31505,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 287.24450000000064, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 287.24450000000064, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Penholoway Swamp WMA",
+      "x": 381.5,
+      "y": 275.3172500000006,
+      "width": 81.45630000000018,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 274.97975000000065, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Pine Log WMA",
+      "x": 381.5,
+      "y": 263.05250000000063,
+      "width": 45.8156250000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 262.71500000000066, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 506.24, "y": 262.71500000000066, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Redlands WMA",
+      "x": 381.5,
+      "y": 250.78775000000067,
+      "width": 48.09307500000003,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 250.45025000000066, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Redlands WMA -",
+      "x": 381.5,
+      "y": 238.86050000000066,
+      "width": 52.593975000000064,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Watson’s Spring Area",
+      "x": 381.5,
+      "y": 230.86175000000065,
+      "width": 67.00455000000012,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 234.52700000000067, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Richmond Hill WMA",
+      "x": 381.5,
+      "y": 218.94125000000068,
+      "width": 61.99199999999993,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 218.60375000000067, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    { "str": "✓", "x": 526.71275, "y": 218.60375000000067, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Rogers WMA",
+      "x": 381.5,
+      "y": 206.6765000000007,
+      "width": 41.049450000000014,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 206.33900000000068, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Sandhills WMA",
+      "x": 381.5,
+      "y": 194.4117500000007,
+      "width": 46.97122500000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 194.0742500000007, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Sansavilla WMA",
+      "x": 381.5,
+      "y": 182.1470000000007,
+      "width": 49.92637500000007,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 181.8095000000007, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Sapelo Island WMA",
+      "x": 381.5,
+      "y": 169.8822500000007,
+      "width": 60.8796000000001,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 169.5447500000007, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Sheffield WMA",
+      "x": 381.5,
+      "y": 157.61750000000072,
+      "width": 46.09440000000009,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 157.2800000000007, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Soap Creek WMA",
+      "x": 381.5,
+      "y": 145.35275000000073,
+      "width": 55.24335000000005,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 145.01525000000072, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Sprewell Bluff WMA - West",
+      "x": 381.5,
+      "y": 133.08800000000073,
+      "width": 83.77694999999999,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 132.75050000000073, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Walton WMA",
+      "x": 381.5,
+      "y": 120.82325000000073,
+      "width": 40.14764999999991,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 120.48575000000072, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "West Point WMA",
+      "x": 381.5,
+      "y": 108.55850000000072,
+      "width": 52.14375,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 108.22100000000071, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "West Point - Dixie Creek Tract",
+      "x": 381.5,
+      "y": 96.29375000000071,
+      "width": 91.73182500000011,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 485.76725, "y": 95.95625000000071, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "Yuchi WMA",
+      "x": 381.5,
+      "y": 84.0290000000007,
+      "width": 35.826299999999996,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "✓", "x": 526.71275, "y": 83.6915000000007, "width": 5.09625, "height": 6.75, "font": "g_d0_f35" },
+    {
+      "str": "TRAINING DOGS ON WMAS",
+      "x": 36,
+      "y": 653.35,
+      "width": 133.99015000000003,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "& NATIONAL FORESTS",
+      "x": 36,
+      "y": 643.852375,
+      "width": 107.37530000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Unless otherwise specified, training dogs",
+      "x": 36,
+      "y": 629.6,
+      "width": 162.00828800000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for the purpose to pursue any small game or",
+      "x": 36,
+      "y": 620.1,
+      "width": 161.97679999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "furbearer on a WMA is allowed when a WMA",
+      "x": 36,
+      "y": 610.6,
+      "width": 162.031359,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "has an open season for small game.",
+      "x": 36,
+      "y": 601.1,
+      "width": 125.416,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Except for bears and hogs (dates provided under",
+      "x": 36,
+      "y": 586.85,
+      "width": 162.00078975000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Training Dogs on Chattahoochee National",
+      "x": 36,
+      "y": 577.35,
+      "width": 161.99510400000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Forest), the training season for dogs on the Chat-",
+      "x": 36,
+      "y": 567.85,
+      "width": 161.99971227999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tahoochee National Forest is Aug 15 - May 31,",
+      "x": 36,
+      "y": 558.35,
+      "width": 162.0244662300001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and the training season for dogs on the Oconee",
+      "x": 36,
+      "y": 548.85,
+      "width": 162.0024,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "National Forest is Aug. 1 - Sept. 13, Jan. 2 - Mar. 19).",
+      "x": 36,
+      "y": 539.35,
+      "width": 161.9896546800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "All dogs must be confined or kept on a leash",
+      "x": 36,
+      "y": 525.1,
+      "width": 161.97520000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "except when hunting or training during desig-",
+      "x": 36,
+      "y": 515.6,
+      "width": 162.00008720000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nated seasons or on designated areas. Hunters",
+      "x": 36,
+      "y": 506.1,
+      "width": 162.02073653999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "must remove their dogs upon departure. Review",
+      "x": 36,
+      "y": 496.6,
+      "width": 162.01560800000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "specific area listing for seasons and restrictions.",
+      "x": 36,
+      "y": 487.1,
+      "width": 162.0030375499999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Restrictions:", "x": 36, "y": 472.85, "width": 50.211900000000014, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 463.35, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is unlawful to run deer with dogs unless",
+      "x": 43.2,
+      "y": 463.35,
+      "width": 154.7824,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "otherwise specified (see Dixon Memorial,",
+      "x": 43.2,
+      "y": 453.85,
+      "width": 154.80628149999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Paulks Pasture, Sansavilla, and Townsend",
+      "x": 43.2,
+      "y": 444.35,
+      "width": 154.80186183000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "WMAs). Hunters whose dogs are found",
+      "x": 43.2,
+      "y": 434.85,
+      "width": 154.790872,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "chasing deer may be appropriately charged.",
+      "x": 43.2,
+      "y": 425.35,
+      "width": 154.79298726000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 411.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Hunters are allowed to hunt raccoons with",
+      "x": 43.2,
+      "y": 411.1,
+      "width": 154.80800000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trail dogs only.",
+      "x": 43.2,
+      "y": 401.60400000000004,
+      "width": 53.6336,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 387.35600000000005, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Trail dogs for rabbits are limited to beagles,",
+      "x": 43.2,
+      "y": 387.35600000000005,
+      "width": 154.81359999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "basset hounds and dachshunds.",
+      "x": 43.2,
+      "y": 377.86000000000007,
+      "width": 114.79520000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BIRD DOG TRAINING ON WMAS", "x": 36, "y": 358.85, "width": 129.6549, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Some WMAs allow bird dog training year round",
+      "x": 36,
+      "y": 349.35,
+      "width": 162.01463590000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "during daylight hours (see list to right) except",
+      "x": 36,
+      "y": 339.85,
+      "width": 161.97439999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "as otherwise noted in the area specific listing.",
+      "x": 36,
+      "y": 330.35400000000004,
+      "width": 161.98,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "All participants must have a hunting license.",
+      "x": 36,
+      "y": 320.85800000000006,
+      "width": 157.18719999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 306.61000000000007, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Pigeons and pen-raised quail may be used",
+      "x": 43.2,
+      "y": 306.61000000000007,
+      "width": 154.81039999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for the training of pointing, flushing and",
+      "x": 43.2,
+      "y": 297.1,
+      "width": 154.8119919600001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "retrieving dogs in designated areas only.",
+      "x": 43.2,
+      "y": 287.6,
+      "width": 146.20640000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 653.3520000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Dog trainer must maintain proof of purchase",
+      "x": 214.2,
+      "y": 653.35,
+      "width": 154.7948061400002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for pen-raised quail used in training.",
+      "x": 214.2,
+      "y": 643.85,
+      "width": 132.9256,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 629.602, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Shotguns may be used to harvest released",
+      "x": 214.2,
+      "y": 629.6,
+      "width": 154.79644320000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "birds during training with No. 6 or smaller",
+      "x": 214.2,
+      "y": 620.1,
+      "width": 154.81234188000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "shot only.", "x": 214.2, "y": 610.6, "width": 33.41839999999998, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "FURBEARER DOG TRAINING ON WMAs",
+      "x": 207,
+      "y": 591.6,
+      "width": 157.92299999999992,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Some WMAs allow furbearer dog training Aug.",
+      "x": 207,
+      "y": 582.1,
+      "width": 161.99090145999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "1-14 and Mar. 1-19 (see list to right) except as",
+      "x": 207,
+      "y": 572.6,
+      "width": 161.98503159999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "otherwise noted in the area specific listing.",
+      "x": 207,
+      "y": 563.1,
+      "width": 152.44399999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "TRAINING BEAR & HOG DOGS ON",
+      "x": 207,
+      "y": 544.1,
+      "width": 135.23040000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "CHATTAHOOCHEE NATIONAL FOREST",
+      "x": 207,
+      "y": 534.596,
+      "width": 155.34089999999995,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "The pursuit of bears and hogs for the purpose of",
+      "x": 207,
+      "y": 525.1,
+      "width": 161.97207516000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "training dogs: Aug. 1 - Sept. 12 and Jan. 2 - Mar. 16",
+      "x": 207,
+      "y": 515.6,
+      "width": 162.03833181999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "during legal daylight hours.",
+      "x": 207,
+      "y": 506.1,
+      "width": 96.26959999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Requirements for all participants:",
+      "x": 207,
+      "y": 491.85200000000003,
+      "width": 135.95760000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 207, "y": 482.35600000000005, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Possess a valid Hunting license and Big",
+      "x": 214.2,
+      "y": 482.35,
+      "width": 154.81064800000024,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Game license.", "x": 214.2, "y": 472.85, "width": 49.78480000000003, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 458.60200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Sign-in once per season online at",
+      "x": 214.2,
+      "y": 458.60200000000003,
+      "width": 117.96800000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "www.georgiawildlife.com",
+      "x": 214.2,
+      "y": 449.10600000000005,
+      "width": 103.25680000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Requirements and restrictions for dogs:",
+      "x": 207,
+      "y": 434.85800000000006,
+      "width": 159.27680000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 207, "y": 425.3620000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Each dog must be marked with hunter’s",
+      "x": 214.2,
+      "y": 425.35,
+      "width": 154.77274400000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "name, address and telephone number.",
+      "x": 214.2,
+      "y": 415.85,
+      "width": 136.67360000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 401.60200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All dogs must be removed from area upon",
+      "x": 214.2,
+      "y": 401.60200000000003,
+      "width": 154.80319999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "departure.",
+      "x": 214.2,
+      "y": 392.10600000000005,
+      "width": 38.02319999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 377.85800000000006, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is unlawful to allow dogs to pursue bears",
+      "x": 214.2,
+      "y": 377.85800000000006,
+      "width": 154.8096,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "onto lands not authorized for such activity.",
+      "x": 214.2,
+      "y": 368.3620000000001,
+      "width": 154.0767999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LOOK FOR THESE SYMBOLS IN",
+      "x": 207,
+      "y": 349.35,
+      "width": 123.20639999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "A SPECIFIC WMA LISTING:",
+      "x": 207,
+      "y": 339.846,
+      "width": 106.15770000000002,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "B", "x": 207, "y": 330.35, "width": 7, "height": 8, "font": "g_d0_f22" },
+    {
+      "str": "Bird dog training allowed",
+      "x": 221,
+      "y": 330.35,
+      "width": 93.20879999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "F", "x": 207, "y": 320.85400000000004, "width": 7.024, "height": 8, "font": "g_d0_f22" },
+    {
+      "str": "Furbearer dog training allowed",
+      "x": 221,
+      "y": 320.85400000000004,
+      "width": 113.33279999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "R", "x": 207, "y": 311.35800000000006, "width": 7.024, "height": 8, "font": "g_d0_f22" },
+    {
+      "str": "Rabbit dog training allowed",
+      "x": 221,
+      "y": 311.35800000000006,
+      "width": 100.97839999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Dog Training", "x": 36, "y": 682.6, "width": 155.81999999999996, "height": 30, "font": "g_d0_f4" },
+    {
+      "str": "Dogs are not allowed for pursuing, catching",
+      "x": 378,
+      "y": 69.1,
+      "width": 162.02492000000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or killing bears or hogs on WMAs, unless",
+      "x": 378,
+      "y": 59.6,
+      "width": 162.02000000000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "specified otherwise.",
+      "x": 378,
+      "y": 50.104,
+      "width": 78.65200000000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    }
+  ]
+}

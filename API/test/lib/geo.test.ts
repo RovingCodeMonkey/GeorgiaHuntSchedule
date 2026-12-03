@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import { distanceMiles, geometryBounds, searchBox } from '../../src/lib/geo.js';
+
+describe('geo helpers', () => {
+  it('widens the search box east–west at Georgia latitudes', () => {
+    const box = searchBox(33.75, -84.39, 69);
+    expect(box.maxLat - box.minLat).toBeCloseTo(2, 5); // ±1° of latitude
+    expect((box.maxLon - box.minLon) / 2).toBeCloseTo(1 / Math.cos((33.75 * Math.PI) / 180), 5);
+  });
+
+  it('measures point-to-point great-circle miles', () => {
+    // Atlanta → Macon is about 78 miles in a straight line.
+    const miles = distanceMiles(33.749, -84.388, { type: 'Point', coordinates: [-83.6324, 32.8407] });
+    expect(miles).toBeGreaterThan(74);
+    expect(miles).toBeLessThan(82);
+  });
+
+  it('is 0 inside a polygon and the edge distance outside; multipolygons use the closest part', () => {
+    const near = [
+      [
+        [-84.05, 32.95],
+        [-83.95, 32.95],
+        [-83.95, 33.05],
+        [-84.05, 33.05],
+        [-84.05, 32.95],
+      ],
+    ];
+    const far = [
+      [
+        [-84.05, 35.45],
+        [-83.95, 35.45],
+        [-83.95, 35.55],
+        [-84.05, 35.55],
+        [-84.05, 35.45],
+      ],
+    ];
+    expect(distanceMiles(33.0, -84.0, { type: 'Polygon', coordinates: near })).toBe(0);
+    const outside = distanceMiles(32.9, -84.0, { type: 'MultiPolygon', coordinates: [far, near] });
+    expect(outside).toBeGreaterThan(3.3);
+    expect(outside).toBeLessThan(3.6);
+  });
+
+  it('computes geometry bounds', () => {
+    expect(
+      geometryBounds({
+        type: 'MultiPoint',
+        coordinates: [
+          [-84, 33],
+          [-83, 34],
+        ],
+      }),
+    ).toEqual({
+      minLon: -84,
+      minLat: 33,
+      maxLon: -83,
+      maxLat: 34,
+    });
+  });
+});

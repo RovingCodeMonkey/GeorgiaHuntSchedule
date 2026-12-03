@@ -1,0 +1,269 @@
+import { z } from 'zod';
+import { ConfigError } from '../domain/errors.js';
+import type { LogLevel } from '../lib/logger.js';
+import {
+  DEFAULT_DATABASE_URL,
+  DEFAULT_GEMINI_MODELS,
+  DEFAULT_GEMINI_RPM,
+  DEFAULT_HARVEST_STATS_RPM,
+  DEFAULT_HARVEST_STATS_URL,
+  DEFAULT_LOCATIONS_CSV,
+  DEFAULT_SEED_DIR,
+  DEFAULT_WEB_DIST,
+} from './defaults.js';
+
+const csvList = z
+  .string()
+  .transform((s) =>
+    s
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean),
+  )
+  .pipe(z.array(z.string()).min(1));
+
+/** "model-a=5,model-b=15" -> { "model-a": 5, "model-b": 15 } */
+const rpmMap = z
+  .string()
+  .regex(/^\s*[\w.-]+\s*=\s*\d+(\s*,\s*[\w.-]+\s*=\s*\d+)*\s*$/, 'Expected "model=rpm,model=rpm"')
+  .transform((s) =>
+    Object.fromEntries(
+      s.split(',').map((pair) => {
+        const [model = '', rpm = '0'] = pair.split('=').map((x) => x.trim());
+        return [model, Number(rpm)];
+      }),
+    ),
+  );
+
+export const SIGNUP_MODES = ['invite', 'open', 'approval'] as const;
+export type SignupMode = (typeof SIGNUP_MODES)[number];
+
+const EnvSchema = z.object({
+  PORT: z.coerce.number().int().positive().default(3000),
+  LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+
+  /** "none" runs the deterministic parser only (no gap filling). */
+  LLM_PROVIDER: z.enum(['gemini', 'none']).default('gemini'),
+  GEMINI_API_KEY: z.string().min(1).optional(),
+  /** Ordered rotation list. Falls back to the legacy single GEMINI_MODEL. */
+  GEMINI_MODELS: csvList.optional(),
+  GEMINI_MODEL: z.string().min(1).optional(),
+  GEMINI_RPM: rpmMap.optional(),
+
+  TRIAGE_MODE: z.enum(['heuristic', 'llm', 'auto']).default('heuristic'),
+  MAX_UPLOAD_MB: z.coerce.number().positive().default(60),
+  PAGES_PER_CHUNK: z.coerce.number().int().min(1).max(10).default(5),
+  EXTRACTION_CONCURRENCY: z.coerce.number().int().min(1).max(10).default(2),
+  REQUEST_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15 * 60 * 1000),
+  LOCATIONS_CSV: z.string().min(1).default(DEFAULT_LOCATIONS_CSV),
+  /** Seed files loaded into the database for any hunt year it doesn't have. */
+  SEED_DIR: z.string().min(1).default(DEFAULT_SEED_DIR),
+  /** "sqlite:<path>" (or "sqlite::memory:"). Other dialects would add schemes here. */
+  DATABASE_URL: z.string().startsWith('sqlite:', 'Expected sqlite:<path>').default(DEFAULT_DATABASE_URL),
+  /** Database copies (automatic before imports and merges, and `npm run db:backup`). Default: `backups/` beside the database. */
+  BACKUP_DIR: z.string().min(1).optional(),
+  /** How many copies to keep; older ones are deleted. */
+  BACKUP_KEEP: z.coerce.number().int().min(1).max(1000).default(20),
+  /** Built front end to serve (the Web workspace's `vite build` output). Ignored if missing. */
+  WEB_DIST: z.string().min(1).default(DEFAULT_WEB_DIST),
+  /**
+   * Harvest summaries feature layer (…/FeatureServer/0). Set to "off" to disable harvest imports
+   * (tests and e2e servers never call out). A blank value means the default, like every key.
+   */
+  HARVEST_STATS_URL: z.union([z.literal('off'), z.url({ protocol: /^https?$/ })]).default(DEFAULT_HARVEST_STATS_URL),
+  /** Requests per minute to it; kept low on purpose so we are never taken for a bot. */
+  HARVEST_STATS_RPM: z.coerce.number().int().min(1).max(10).default(DEFAULT_HARVEST_STATS_RPM),
+
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+
+  // --- Sign-in and admin area (all off unless BETTER_AUTH_SECRET is set) ---
+  /** Signs session cookies and tokens. Unset = no sign-in; every admin endpoint is disabled (404). */
+  BETTER_AUTH_SECRET: z.string().min(32, 'Use at least 32 characters (e.g. openssl rand -base64 32)').optional(),
+  /** The origin people open in the browser (OAuth callbacks, email links, passkeys). */
+  APP_URL: z.url({ protocol: /^https?$/ }).optional(),
+  /** Extra browser origins allowed to call the API (e.g. the LAN dev server). */
+  TRUSTED_ORIGINS: csvList.pipe(z.array(z.url())).optional(),
+  /** invite: admins create accounts. open: anyone may register. approval: register, then an admin approves. */
+  SIGNUP_MODE: z.enum(SIGNUP_MODES).default('invite'),
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  MICROSOFT_CLIENT_ID: z.string().min(1).optional(),
+  MICROSOFT_CLIENT_SECRET: z.string().min(1).optional(),
+  /** "common" (work and personal accounts), "organizations", "consumers" or a tenant id. */
+  MICROSOFT_TENANT_ID: z.string().min(1).default('common'),
+  /** smtp(s)://user:pass@host:port. Unset outside production: emails are written to the log instead. */
+  SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+  MAIL_FROM: z.string().min(3).default('Georgia Hunts <no-reply@localhost>'),
+  /** Reject passwords found in breaches (Have I Been Pwned range API; only a hash prefix is sent). */
+  PWNED_PASSWORD_CHECK: z.enum(['true', 'false']).default('true'),
+  /** Header carrying the client IP, set by the reverse proxy (for sign-in rate limits). */
+  CLIENT_IP_HEADER: z.string().min(1).default('x-forwarded-for'),
+  /**
+   * Addresses of reverse proxies in front of the API (exact IPs, comma-separated). Only requests
+   * arriving from one of them may say who the client is in CLIENT_IP_HEADER; for everyone else the
+   * header is replaced with the connection's address, so it can't be forged to dodge rate limits.
+   */
+  TRUSTED_PROXIES: csvList.pipe(z.array(z.union([z.ipv4(), z.ipv6()]))).optional(),
+
+  // --- Public API limits (per client address, per API process) ---
+  /** Public API requests a client may make per minute (search, map, filters). */
+  PUBLIC_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(300),
+  /** File exports (CSV/XLSX, up to 50,000 rows each) a client may request per minute. */
+  EXPORTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
+});
+
+export type TriageMode = 'heuristic' | 'llm' | 'auto';
+
+export interface OAuthClientConfig {
+  readonly clientId: string;
+  readonly clientSecret: string;
+}
+
+/** Sign-in settings; present only when BETTER_AUTH_SECRET is set. */
+export interface AuthConfig {
+  readonly secret: string;
+  /** Browser-visible origin, without a trailing slash. */
+  readonly appUrl: string;
+  readonly trustedOrigins: readonly string[];
+  readonly signupMode: SignupMode;
+  readonly google: OAuthClientConfig | null;
+  readonly microsoft: (OAuthClientConfig & { readonly tenantId: string }) | null;
+  /** null: write emails to the log (never in production). */
+  readonly smtpUrl: string | null;
+  readonly mailFrom: string;
+  readonly pwnedPasswordCheck: boolean;
+  readonly clientIpHeader: string;
+  /** Proxies allowed to set `clientIpHeader` (exact addresses). */
+  readonly trustedProxies: readonly string[];
+  /** Secure (`__Secure-`) cookies: on whenever the app is served over HTTPS. */
+  readonly secureCookies: boolean;
+}
+
+export interface AppConfig {
+  readonly port: number;
+  readonly logLevel: LogLevel;
+  /**
+   * The LLM used to fill parser gaps during extraction. Serving search never needs one, so a
+   * missing GEMINI_API_KEY only disables it (`missingKey`); extraction commands refuse to run
+   * without it unless told to use the parser alone (see `requireLlmProvider`).
+   */
+  readonly llm:
+    | { readonly provider: 'none'; readonly missingKey: boolean }
+    | {
+        readonly provider: 'gemini';
+        readonly apiKey: string;
+        readonly models: readonly string[];
+        readonly rpm: Readonly<Record<string, number>>;
+      };
+  readonly triageMode: TriageMode;
+  readonly maxUploadBytes: number;
+  readonly pagesPerChunk: number;
+  readonly extractionConcurrency: number;
+  readonly requestTimeoutMs: number;
+  readonly locationsCsvPath: string;
+  readonly seedDir: string;
+  readonly databaseUrl: string;
+  readonly backup: BackupConfig;
+  readonly nodeEnv: 'development' | 'test' | 'production';
+  /** null: sign-in and the admin area are off (their endpoints return 404). */
+  readonly auth: AuthConfig | null;
+  readonly webDistPath: string;
+  /** null: harvest imports are off (HARVEST_STATS_URL=off). */
+  readonly harvestStats: { readonly url: string; readonly rpm: number } | null;
+  /** How to tell who the client is (rate limits): CLIENT_IP_HEADER, believed only from TRUSTED_PROXIES. */
+  readonly clientAddress: { readonly header: string; readonly trustedProxies: readonly string[] };
+  readonly publicLimits: { readonly requestsPerMinute: number; readonly exportsPerMinute: number };
+}
+
+export interface BackupConfig {
+  /** null: a `backups` folder beside the database file. */
+  readonly dir: string | null;
+  readonly keep: number;
+}
+
+/** Validates environment variables into a typed config. Throws ConfigError; never exits the process. */
+export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
+  // `KEY=` (as in a fresh copy of .env.example) means "not set": defaults apply.
+  const given = Object.fromEntries(
+    Object.entries(source).filter(([, value]) => value !== undefined && value.trim() !== ''),
+  );
+  const parsed = EnvSchema.safeParse(given);
+  if (!parsed.success) {
+    throw new ConfigError(`Invalid environment configuration:\n${z.prettifyError(parsed.error)}`);
+  }
+  const env = parsed.data;
+
+  const llm: AppConfig['llm'] =
+    env.LLM_PROVIDER === 'none' || !env.GEMINI_API_KEY
+      ? { provider: 'none', missingKey: env.LLM_PROVIDER === 'gemini' }
+      : {
+          provider: 'gemini',
+          apiKey: env.GEMINI_API_KEY,
+          models: env.GEMINI_MODELS ?? (env.GEMINI_MODEL ? [env.GEMINI_MODEL] : DEFAULT_GEMINI_MODELS),
+          rpm: { ...DEFAULT_GEMINI_RPM, ...env.GEMINI_RPM },
+        };
+
+  return {
+    port: env.PORT,
+    logLevel: env.LOG_LEVEL,
+    llm,
+    triageMode: env.TRIAGE_MODE,
+    maxUploadBytes: Math.round(env.MAX_UPLOAD_MB * 1024 * 1024),
+    pagesPerChunk: env.PAGES_PER_CHUNK,
+    extractionConcurrency: env.EXTRACTION_CONCURRENCY,
+    requestTimeoutMs: env.REQUEST_TIMEOUT_MS,
+    locationsCsvPath: env.LOCATIONS_CSV,
+    seedDir: env.SEED_DIR,
+    databaseUrl: env.DATABASE_URL,
+    backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
+    nodeEnv: env.NODE_ENV,
+    auth: authConfig(env),
+    webDistPath: env.WEB_DIST,
+    harvestStats: env.HARVEST_STATS_URL === 'off' ? null : { url: env.HARVEST_STATS_URL, rpm: env.HARVEST_STATS_RPM },
+    clientAddress: { header: env.CLIENT_IP_HEADER.toLowerCase(), trustedProxies: env.TRUSTED_PROXIES ?? [] },
+    publicLimits: { requestsPerMinute: env.PUBLIC_REQUESTS_PER_MINUTE, exportsPerMinute: env.EXPORTS_PER_MINUTE },
+  };
+}
+
+type Env = z.infer<typeof EnvSchema>;
+
+const DEV_APP_URL = 'http://localhost:5173';
+
+function authConfig(env: Env): AuthConfig | null {
+  if (!env.BETTER_AUTH_SECRET) return null;
+  const production = env.NODE_ENV === 'production';
+  if (production && !env.APP_URL) throw new ConfigError('APP_URL is required in production when sign-in is enabled');
+  if (production && !env.SMTP_URL) {
+    throw new ConfigError('SMTP_URL is required in production when sign-in is enabled (emails carry sign-in links)');
+  }
+  const appUrl = (env.APP_URL ?? DEV_APP_URL).replace(/\/+$/, '');
+  if (production && !appUrl.startsWith('https://')) throw new ConfigError('APP_URL must use https in production');
+
+  const pair = (id: string | undefined, secret: string | undefined, name: string): OAuthClientConfig | null => {
+    if (!id && !secret) return null;
+    if (!id || !secret) throw new ConfigError(`Set both ${name}_CLIENT_ID and ${name}_CLIENT_SECRET, or neither`);
+    return { clientId: id, clientSecret: secret };
+  };
+  const microsoft = pair(env.MICROSOFT_CLIENT_ID, env.MICROSOFT_CLIENT_SECRET, 'MICROSOFT');
+
+  // The dev server answers on both names; a cookie set on one isn't sent to the other.
+  const devOrigins = production ? [] : [DEV_APP_URL, 'http://127.0.0.1:5173', `http://localhost:${String(env.PORT)}`];
+  return {
+    secret: env.BETTER_AUTH_SECRET,
+    appUrl,
+    trustedOrigins: [...new Set([appUrl, ...devOrigins, ...(env.TRUSTED_ORIGINS ?? []).map((o) => new URL(o).origin)])],
+    signupMode: env.SIGNUP_MODE,
+    google: pair(env.GOOGLE_CLIENT_ID, env.GOOGLE_CLIENT_SECRET, 'GOOGLE'),
+    microsoft: microsoft && { ...microsoft, tenantId: env.MICROSOFT_TENANT_ID },
+    smtpUrl: env.SMTP_URL ?? null,
+    mailFrom: env.MAIL_FROM,
+    pwnedPasswordCheck: env.PWNED_PASSWORD_CHECK === 'true',
+    clientIpHeader: env.CLIENT_IP_HEADER.toLowerCase(),
+    trustedProxies: env.TRUSTED_PROXIES ?? [],
+    secureCookies: appUrl.startsWith('https://'),
+  };
+}

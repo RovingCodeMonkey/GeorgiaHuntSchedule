@@ -1,0 +1,21 @@
+import { Hono } from 'hono';
+import { adminRoutes } from './routes/admin/index.js';
+import { authConfigRoutes, meRoutes } from './routes/auth.js';
+import { harvestStatRoutes } from './routes/harvest-stats.js';
+import { huntRoutes } from './routes/hunts.js';
+import { publicLandRoutes } from './routes/public-lands.js';
+import { statewideRoutes } from './routes/statewide.js';
+import type { AppEnv } from './types.js';
+
+/**
+ * Everything under /api. Built by chaining so the route types accumulate into
+ * `ApiRoutes` (http/rpc.ts), which the Web client uses for end-to-end typing.
+ */
+export const apiRoutes = new Hono<AppEnv>()
+  .route('/auth-config', authConfigRoutes)
+  .route('/me', meRoutes)
+  .route('/hunts', huntRoutes)
+  .route('/public-lands', publicLandRoutes)
+  .route('/statewide', statewideRoutes)
+  .route('/harvest-stats', harvestStatRoutes)
+  .route('/admin', adminRoutes);

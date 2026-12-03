@@ -1,0 +1,940 @@
+{
+  "page": 57,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "55", "x": 553.076, "y": 22.6062, "width": 9.84800000000003, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Game Species Daily Limits",
+      "x": 35.8695,
+      "y": 440.16,
+      "width": 320.9520000000001,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    { "str": "SPECIES", "x": 111.592, "y": 409.35, "width": 29.461680000000005, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "DAILY LIMIT", "x": 219.06685, "y": 409.35, "width": 44.06093999999998, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "EXCEPTIONS",
+      "x": 380.10699999999997,
+      "y": 409.35,
+      "width": 46.267965000000025,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "Bass", "x": 40.5397, "y": 385.372, "width": 16.01460000000001, "height": 7, "font": "g_d0_f14" },
+    { "str": "All black bass species", "x": 123.8047, "y": 389.369, "width": 71.316, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "(Genus",
+      "x": 125.8207,
+      "y": 381.36800000000005,
+      "width": 22.761200000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Micropterus",
+      "x": 150.52790000000002,
+      "y": 381.36800000000005,
+      "width": 38.85839999999996,
+      "height": 7,
+      "font": "g_d0_f39"
+    },
+    {
+      "str": ").",
+      "x": 189.3597,
+      "y": 381.36800000000005,
+      "width": 3.7310000000000088,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "10",
+      "x": 237.30270000000002,
+      "y": 385.36500000000007,
+      "width": 7.566999999999988,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "•", "x": 270.0697, "y": 394.26200000000006, "width": 3.5, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Total daily limit of 10 black bass, only 5 of which may be Altamaha, Bartrams,",
+      "x": 277.2727,
+      "y": 394.26200000000006,
+      "width": 247.62010000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Chattahoochee, Coosa, Shoal, Smallmouth, Suwannee, Tallapoosa.",
+      "x": 277.2727,
+      "y": 386.2610000000001,
+      "width": 217.73850000000053,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "•", "x": 270.0697, "y": 376.46100000000007, "width": 3.5, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Lake Lindsay Grace (Wayne Co.) — Only one bass may be greater than 22 inches.",
+      "x": 277.2727,
+      "y": 376.46100000000007,
+      "width": 259.1427999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Catfish",
+      "x": 40.53269999999998,
+      "y": 358.5060000000001,
+      "width": 22.745800000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Channel and/or Flathead",
+      "x": 119.81469999999999,
+      "y": 358.5060000000001,
+      "width": 79.2813,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "No limit",
+      "x": 228.88169999999997,
+      "y": 358.5060000000001,
+      "width": 24.404799999999966,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 399.73069999999996, "y": 358.5060000000001, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Crappie",
+      "x": 40.53269999999998,
+      "y": 340.5510000000001,
+      "width": 25.538799999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Black and/or White",
+      "x": 128.90769999999998,
+      "y": 340.5510000000001,
+      "width": 61.09599999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "30",
+      "x": 237.12069999999997,
+      "y": 340.5510000000001,
+      "width": 7.930999999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 399.73069999999996, "y": 340.5510000000001, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Pickerel",
+      "x": 40.53269999999998,
+      "y": 322.5960000000001,
+      "width": 25.559100000000008,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Chain, Grass and/or Redfin",
+      "x": 115.83169999999997,
+      "y": 322.5960000000001,
+      "width": 87.2473,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15",
+      "x": 237.32369999999997,
+      "y": 322.5960000000001,
+      "width": 7.528499999999989,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 399.73069999999996, "y": 322.5960000000001, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Shad",
+      "x": 40.53269999999998,
+      "y": 304.64100000000013,
+      "width": 16.725099999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "American and/or Hickory",
+      "x": 119.38769999999998,
+      "y": 304.64100000000013,
+      "width": 80.13320000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "8",
+      "x": 239.14369999999997,
+      "y": 304.64100000000013,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 399.73769999999996, "y": 304.64100000000013, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Striped Bass,",
+      "x": 40.53969999999998,
+      "y": 247.98300000000015,
+      "width": 43.5064,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "White Bass",
+      "x": 40.53969999999998,
+      "y": 239.98200000000014,
+      "width": 36.23270000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "and/or Hybrid",
+      "x": 40.53969999999998,
+      "y": 231.98100000000014,
+      "width": 44.300899999999984,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "White",
+      "x": 40.53969999999998,
+      "y": 223.98000000000013,
+      "width": 18.271399999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "-", "x": 59.05469999999998, "y": 223.98000000000013, "width": 2.723, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Striped",
+      "x": 61.95269999999998,
+      "y": 223.98000000000013,
+      "width": 23.49550000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bass",
+      "x": 40.53969999999998,
+      "y": 215.97900000000013,
+      "width": 16.01460000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 155.96269999999998, "y": 231.98100000000014, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "15, only two",
+      "x": 221.8467,
+      "y": 243.97900000000013,
+      "width": 38.50489999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "of which can",
+      "x": 220.7757,
+      "y": 235.97800000000012,
+      "width": 40.651099999999964,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "be 22 inches",
+      "x": 220.6917,
+      "y": 227.97700000000012,
+      "width": 40.82540000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "or longer.",
+      "x": 225.96269999999998,
+      "y": 219.9760000000001,
+      "width": 30.284099999999974,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "•", "x": 270.08369999999996, "y": 286.6790000000001, "width": 3.5, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Limit taken from the North Newport River, Medway River including Mount Hope",
+      "x": 277.28669999999994,
+      "y": 286.6790000000001,
+      "width": 254.01389999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Creek, Little Ogeechee River, Ogeechee River, Oconee River downstream of GA",
+      "x": 277.28669999999994,
+      "y": 278.6780000000001,
+      "width": 256.45830000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hwy 22 in Milledgeville, Ocmulgee River downstream of the GA Hwy 96 bridge",
+      "x": 277.28669999999994,
+      "y": 270.67700000000013,
+      "width": 251.05220000000023,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "between Houston and Twiggs counties, Altamaha River, St. Mary’s River, Satilla",
+      "x": 277.28669999999994,
+      "y": 262.67600000000016,
+      "width": 254.96940000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "River, and the tributaries to these river sections; and from saltwater is a two fish",
+      "x": 277.28669999999994,
+      "y": 254.67500000000015,
+      "width": 255.01980000000057,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "limit, both of which must be 22 inches in length or longer.",
+      "x": 277.28669999999994,
+      "y": 246.67400000000015,
+      "width": 183.05140000000029,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "•", "x": 270.08369999999996, "y": 236.87400000000014, "width": 3.5, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Limit taken from the Savannah River and its tributaries downstream of J. Strom",
+      "x": 277.28669999999994,
+      "y": 236.87400000000014,
+      "width": 252.9681000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Thurmond Dam is a two fish limit, both of which must be 27 inches in length or",
+      "x": 277.28669999999994,
+      "y": 228.87300000000013,
+      "width": 250.86810000000062,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "longer.",
+      "x": 277.28669999999994,
+      "y": 220.87200000000013,
+      "width": 21.85120000000009,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "•", "x": 270.08369999999996, "y": 211.07200000000012, "width": 3.5, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Limit taken from Lake Richard B. Russell from the Russell Dam to Lake Hartwell",
+      "x": 277.28669999999994,
+      "y": 211.07200000000012,
+      "width": 255.37400000000025,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dam and Lake Secession Dam, all tributaries to Lake Richard B. Russell is two",
+      "x": 277.28669999999994,
+      "y": 203.0710000000001,
+      "width": 251.6360000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(2) striped bass per day, only one (1) of which can exceed 34 inches in length.",
+      "x": 277.28669999999994,
+      "y": 195.0700000000001,
+      "width": 247.20080000000024,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "•", "x": 270.08369999999996, "y": 185.2700000000001, "width": 3.5, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "See the Fishing Regulations for shared waters for Georgia and South Carolina",
+      "x": 277.28669999999994,
+      "y": 185.2700000000001,
+      "width": 249.20490000000018,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "on page 58.",
+      "x": 277.28669999999994,
+      "y": 177.2690000000001,
+      "width": 37.91480000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sunfish or Bream",
+      "x": 40.54669999999993,
+      "y": 147.30900000000008,
+      "width": 55.51420000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bluegill, Flier, Redbreast,",
+      "x": 119.82169999999992,
+      "y": 159.30700000000007,
+      "width": 79.29109999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Redear, Rock bass, Spot-",
+      "x": 118.54069999999992,
+      "y": 151.30600000000007,
+      "width": 81.85099999999993,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "ted sunfish, Warmouth and/or",
+      "x": 112.2616999999999,
+      "y": 143.30500000000006,
+      "width": 94.409,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Shadow bass",
+      "x": 137.89569999999992,
+      "y": 135.30400000000006,
+      "width": 43.15150000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "50",
+      "x": 237.16269999999992,
+      "y": 147.30200000000005,
+      "width": 7.882000000000015,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Bream: See South Carolina Agreement on page 58.",
+      "x": 270.0906999999999,
+      "y": 147.30200000000005,
+      "width": 164.13390000000032,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Trout",
+      "x": 40.553699999999935,
+      "y": 109.34100000000005,
+      "width": 16.469600000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Brook, Rainbow, Brown trout,",
+      "x": 111.98869999999994,
+      "y": 113.33800000000005,
+      "width": 94.98019999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "and any hybrids of these species",
+      "x": 106.82269999999994,
+      "y": 105.33700000000005,
+      "width": 105.30029999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "8",
+      "x": 239.15769999999995,
+      "y": 109.33400000000005,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "See Amicalola Creek, Chattahoochee River, Chattooga River, Smithgall Woods,",
+      "x": 270.09069999999997,
+      "y": 117.33500000000005,
+      "width": 254.86860000000013,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Smith Creek, Toccoa River, and Waters Creek on pages 61–64. See the new limits",
+      "x": 270.09069999999997,
+      "y": 109.33400000000005,
+      "width": 261.9862000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "for shared waters of Georgia and South Carolina on page 58.",
+      "x": 270.09069999999997,
+      "y": 101.33300000000004,
+      "width": 195.1495000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Walleye",
+      "x": 40.55369999999999,
+      "y": 83.37800000000004,
+      "width": 24.718400000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 155.9767, "y": 83.37800000000004, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "8",
+      "x": 239.16469999999998,
+      "y": 83.37800000000004,
+      "width": 3.8920000000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "—", "x": 399.7587, "y": 83.37800000000004, "width": 7, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "See page 59 for special limits on Public Fishing Areas.",
+      "x": 40.5398,
+      "y": 67.6087,
+      "width": 180.39577499999993,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "See table on page 74 for other species that may be found in freshwater.",
+      "x": 40.5398,
+      "y": 57.8077,
+      "width": 237.06404999999987,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "Sturgeon – May not be taken in fresh or saltwater in Georgia.",
+      "x": 40.5398,
+      "y": 48.006699999999995,
+      "width": 202.50135000000003,
+      "height": 6.75,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "FISHING GEAR MUST BE",
+      "x": 36,
+      "y": 672.35,
+      "width": 115.55712500000003,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "REGULARLY CHECKED", "x": 36, "y": 662.852375, "width": 106.916275, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 648.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Attend to gear such as limb lines and minnow",
+      "x": 43.2,
+      "y": 648.6,
+      "width": 154.78599850000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "traps. (Anglers are encouraged to check all",
+      "x": 43.2,
+      "y": 639.1,
+      "width": 154.7702681400001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gear within 24 hours).",
+      "x": 43.2,
+      "y": 629.6,
+      "width": 76.67040000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 620.104, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Make every reasonable effort to retrieve lost",
+      "x": 43.2,
+      "y": 620.104,
+      "width": 154.78159999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gear (including hooks, line and lead sinkers).",
+      "x": 43.2,
+      "y": 610.6,
+      "width": 154.80512629999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 601.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Recycle used fishing line.",
+      "x": 43.2,
+      "y": 601.1,
+      "width": 90.63760000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "CREEL AND POSSESSION",
+      "x": 36,
+      "y": 577.35,
+      "width": 119.18954999999997,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "NOTE TO ANGLERS", "x": 36, "y": 567.852375, "width": 92.20705, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Creel and possession limits are per person. For",
+      "x": 36,
+      "y": 553.6,
+      "width": 162.00144810000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Game Wardens to correctly determine compli-",
+      "x": 36,
+      "y": 544.1,
+      "width": 162.00004649999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ance with these limits, each individual should",
+      "x": 36,
+      "y": 534.6,
+      "width": 161.98088920000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "keep trout or other fish on separate stringers",
+      "x": 36,
+      "y": 525.1,
+      "width": 161.98559999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or in separate creels. It is unlawful for one",
+      "x": 36,
+      "y": 515.6,
+      "width": 161.97801374999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "individual to possess more than the legal limit",
+      "x": 36,
+      "y": 506.1,
+      "width": 162.0127612799999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of any fish species. For possession restrictions",
+      "x": 207,
+      "y": 677.1,
+      "width": 161.97919999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on Dukes Creek see page 62.",
+      "x": 207,
+      "y": 667.604,
+      "width": 101.87199999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FRESHWATER TURTLES", "x": 207, "y": 648.6, "width": 95.48460000000004, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Individuals may not possess more than 10",
+      "x": 207,
+      "y": 639.1,
+      "width": 162.03218400000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "freshwater turtles (any combination of species)",
+      "x": 207,
+      "y": 629.6,
+      "width": 161.99110788000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "without a valid permit. There is no closed season",
+      "x": 207,
+      "y": 620.1,
+      "width": 162.00396800000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for the harvest of freshwater turtles, however,",
+      "x": 207,
+      "y": 610.6,
+      "width": 161.9999999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "taking of species protected by federal or state",
+      "x": 207,
+      "y": 601.104,
+      "width": 161.97759999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "law is prohibited (for a list of species access:",
+      "x": 207,
+      "y": 591.6,
+      "width": 162.0368413,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GeorgiaWildlife.com/species#reptiles",
+      "x": 207,
+      "y": 582.1,
+      "width": 145.25762140000012,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "). For",
+      "x": 351.79825600000004,
+      "y": 582.1,
+      "width": 17.201467440000055,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "more information on turtling regulations see",
+      "x": 207,
+      "y": 572.6,
+      "width": 161.98799999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GeorgiaWildlife.com/turtling",
+      "x": 207,
+      "y": 563.104,
+      "width": 117.55200000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 324.456, "y": 563.104, "width": 2, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "FISHING ON WILDLIFE",
+      "x": 207,
+      "y": 539.35,
+      "width": 106.2089249999999,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "MANAGEMENT AREAS",
+      "x": 207,
+      "y": 529.852375,
+      "width": 110.37025000000007,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "According to statewide regulations or as other-",
+      "x": 207,
+      "y": 515.6,
+      "width": 162.0000490500002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "wise posted, fishing is allowed on WMAs.",
+      "x": 207,
+      "y": 506.1,
+      "width": 161.9654400000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Alcohol use is prohibited on WMAs except in",
+      "x": 378,
+      "y": 677.1,
+      "width": 162.01519999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "designated camping areas. Refer to the Hunting",
+      "x": 378,
+      "y": 667.6,
+      "width": 161.99977295999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Regulations section of this guide for a complete",
+      "x": 378,
+      "y": 658.1,
+      "width": 161.96207699999954,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "list of WMA regulations.",
+      "x": 378,
+      "y": 648.6,
+      "width": 89.15200000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "FISHING WITHOUT PERMISSION",
+      "x": 378,
+      "y": 624.85,
+      "width": 156.413575,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "It is unlawful to fish on someone else’s prop-",
+      "x": 378,
+      "y": 610.6,
+      "width": 161.99999999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "erty without permission. Game Wardens and",
+      "x": 378,
+      "y": 601.104,
+      "width": 161.98640000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "other law enforcement officers are charged",
+      "x": 378,
+      "y": 591.6,
+      "width": 161.99779074999972,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with enforcing this law. Always ask permission",
+      "x": 378,
+      "y": 582.1,
+      "width": 161.99733935000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "before entering private land.",
+      "x": 378,
+      "y": 572.6,
+      "width": 102.11680000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Permission is not required to fish in the Chat-",
+      "x": 385.2,
+      "y": 563.1,
+      "width": 154.7999666199996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tahoochee or Oconee National Forests, on Wild-",
+      "x": 378,
+      "y": 553.6,
+      "width": 161.99989123999973,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "life Resources Division Public Fishing Areas",
+      "x": 378,
+      "y": 544.1,
+      "width": 162.01520000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(PFAs) or Wildlife Management Areas (WMAs),",
+      "x": 378,
+      "y": 534.6,
+      "width": 162.0131644500002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "or in Georgia State Parks (", "x": 378, "y": 525.1, "width": 91.8984, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "gastateparks.org",
+      "x": 470.008,
+      "y": 525.1,
+      "width": 67.34799999999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ")", "x": 537.336, "y": 525.1, "width": 2.664, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "as long as all applicable state regulations",
+      "x": 378,
+      "y": 515.6,
+      "width": 161.9827440000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "are followed.", "x": 378, "y": 506.1, "width": 46.70319999999987, "height": 8, "font": "g_d0_f10" }
+  ]
+}

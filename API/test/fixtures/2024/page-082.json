@@ -1,0 +1,866 @@
+{
+  "page": 82,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "80", "x": 13.0797, "y": 22.6062, "width": 9.840000000000002, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Many marine fish have gas-filled organs called",
+      "x": 36,
+      "y": 658.1,
+      "width": 161.83412928000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "swim bladders. These organs control buoyancy",
+      "x": 36,
+      "y": 648.6,
+      "width": 161.86615335999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and allow the fish to maintain depth. When",
+      "x": 36,
+      "y": 639.1,
+      "width": 161.87511092000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "some fish are brought quickly to the surface,",
+      "x": 36,
+      "y": 629.6,
+      "width": 161.84399999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the gas in the swim bladder can over-expand",
+      "x": 36,
+      "y": 620.104,
+      "width": 161.87359999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and rupture the bladder, a condition known",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.85288161000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "as ”", "x": 36, "y": 601.1, "width": 14.226284759999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "barotrauma", "x": 50.3576832, "y": 601.1, "width": 47.067081449999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ".” Escaping gas fills the gut",
+      "x": 97.4207586,
+      "y": 601.1,
+      "width": 100.42606503000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "cavity which can lead to everted stomachs or",
+      "x": 36,
+      "y": 591.6,
+      "width": 161.86479999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "intestines. If released in this condition, the fish",
+      "x": 36,
+      "y": 582.1,
+      "width": 161.85941212000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "cannot descend and may float away and die.",
+      "x": 36,
+      "y": 572.6,
+      "width": 161.86079999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Generally, fish caught deeper than 30 feet will",
+      "x": 36,
+      "y": 563.104,
+      "width": 161.83999999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "suffer some effects of barotrauma.",
+      "x": 36,
+      "y": 553.6080000000001,
+      "width": 122.47039999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 544.1120000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Recompression",
+      "x": 43.2,
+      "y": 544.1120000000001,
+      "width": 58.788000000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": ". The",
+      "x": 101.832,
+      "y": 544.1120000000001,
+      "width": 17.10160000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "best and first choice",
+      "x": 120.7096,
+      "y": 544.1120000000001,
+      "width": 77.14720000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "for release should be to return fish to the depth",
+      "x": 43.2,
+      "y": 534.6,
+      "width": 154.62267106,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from which they are caught, a technique known",
+      "x": 43.2,
+      "y": 525.1,
+      "width": 154.64385178000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "as recompression. A variety of recompression",
+      "x": 43.2,
+      "y": 515.6,
+      "width": 154.65999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tools are on the market, including descender",
+      "x": 43.2,
+      "y": 506.10400000000004,
+      "width": 154.648,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "devices, release weights, and release baskets",
+      "x": 43.2,
+      "y": 496.60800000000006,
+      "width": 154.64720000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "(see", "x": 43.2, "y": 487.1, "width": 13.238788079999999, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "TakeMeFishing.org/FishSmart",
+      "x": 58.78022800000001,
+      "y": 487.1,
+      "width": 118.35606312000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "). Fish",
+      "x": 176.70132640000003,
+      "y": 487.1,
+      "width": 21.156267440000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "should be returned to the depth of capture",
+      "x": 43.2,
+      "y": 477.6,
+      "width": 154.64235599999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "when practical. If catching fish at great depth,",
+      "x": 43.2,
+      "y": 468.1,
+      "width": 154.66800000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "returning them to at least 60 to 100 feet will",
+      "x": 43.2,
+      "y": 458.6,
+      "width": 154.65259646,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dramatically improve survival.",
+      "x": 43.2,
+      "y": 449.1,
+      "width": 107.01199999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 439.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Venting", "x": 43.2, "y": 439.6, "width": 31.624463520000003, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ". If recompression is not possible,",
+      "x": 74.7866304,
+      "y": 439.6,
+      "width": 123.08643360000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "venting is a second option. Venting helps the",
+      "x": 43.2,
+      "y": 430.1,
+      "width": 154.6709156000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gas escape and allows the fish to descend. A",
+      "x": 43.2,
+      "y": 420.6,
+      "width": 154.68036622000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "simple venting tool can be made by mounting",
+      "x": 43.2,
+      "y": 411.1,
+      "width": 154.64046528000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a sharpened football needle in a 1\" x 3\" dowel",
+      "x": 43.2,
+      "y": 401.6,
+      "width": 154.6263689799999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "rod with a hole drilled lengthwise through",
+      "x": 43.2,
+      "y": 392.1,
+      "width": 154.62960000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the rod to allow gas to pass. Hold the fish",
+      "x": 43.2,
+      "y": 382.6,
+      "width": 154.66281011999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gently on its side. Insert a needle through the",
+      "x": 43.2,
+      "y": 373.1,
+      "width": 154.6600662200001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "thin lower body wall below the rear end of",
+      "x": 43.2,
+      "y": 363.6,
+      "width": 154.6799999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the pectoral fin. Insert the needle only as far",
+      "x": 43.2,
+      "y": 354.1,
+      "width": 154.6280647,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "as needed to allow the gas to escape. Squeeze",
+      "x": 43.2,
+      "y": 344.6,
+      "width": 154.60830435999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gently to help push the gas out.",
+      "x": 43.2,
+      "y": 335.1,
+      "width": 112.09840000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 206.856, "y": 658.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Do not puncture a protruding stomach",
+      "x": 214.05599999999998,
+      "y": 658.1,
+      "width": 154.80640000000014,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or try to push the stomach back into the",
+      "x": 214.054,
+      "y": 648.6,
+      "width": 154.80902303999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "throat. Remember a knife is not a proper",
+      "x": 214.054,
+      "y": 639.1,
+      "width": 154.80994308000012,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "venting tool!", "x": 214.054, "y": 629.6, "width": 51.22559999999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "By developing a few simple habits, anglers can",
+      "x": 206.854,
+      "y": 610.6,
+      "width": 162.00544749999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "greatly increase the chances that the fish they",
+      "x": 206.854,
+      "y": 601.1,
+      "width": 162.01360000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "release will survive. Try these tips the next time",
+      "x": 206.854,
+      "y": 591.6,
+      "width": 161.9955050000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "you go fishing. For more information about best",
+      "x": 206.854,
+      "y": 582.1,
+      "width": 161.97438788,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fishing practices, please visit",
+      "x": 206.854,
+      "y": 572.6,
+      "width": 97.7626461299999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "CoastalGaDNR.",
+      "x": 306.07930402999983,
+      "y": 572.6,
+      "width": 62.75819211999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "org/FishSmart", "x": 206.854, "y": 563.1, "width": 57.863200000000006, "height": 8, "font": "g_d0_f13" },
+    { "str": ".", "x": 264.774, "y": 563.1, "width": 2, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 206.85399999999998, "y": 553.604, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Plan Ahead", "x": 214.054, "y": 553.6, "width": 44.96935261000003, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ". Before you go, decide whether",
+      "x": 259.0337166,
+      "y": 553.6,
+      "width": 109.82162142000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "you might release fish on your trip and",
+      "x": 214.054,
+      "y": 544.1,
+      "width": 154.7669759999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "prepare the equipment necessary to do so.",
+      "x": 214.054,
+      "y": 534.6,
+      "width": 151.3872,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 206.854, "y": 525.104, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Avoid Encounter.",
+      "x": 214.054,
+      "y": 525.104,
+      "width": 68.18399999999995,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "If catching fish that you",
+      "x": 284.198,
+      "y": 525.104,
+      "width": 84.64959999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "don’t want or cannot keep due to regula-",
+      "x": 214.054,
+      "y": 515.6,
+      "width": 154.7998930000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tion, change your fishing depth, move to a",
+      "x": 214.054,
+      "y": 506.1,
+      "width": 154.80559999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "different area, or use different bait.",
+      "x": 214.054,
+      "y": 496.60400000000004,
+      "width": 125.43520000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 206.854, "y": 487.10800000000006, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Use Appropriate Gear.",
+      "x": 214.054,
+      "y": 487.10800000000006,
+      "width": 89.77440000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Use non-stainless",
+      "x": 305.76439999999997,
+      "y": 487.10800000000006,
+      "width": 63.08719999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "steel hooks that dissolve quickly. Use non-",
+      "x": 214.054,
+      "y": 477.6120000000001,
+      "width": 154.78159999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "offset circle hooks when fishing with natural",
+      "x": 214.054,
+      "y": 468.1,
+      "width": 154.79944527999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bait to avoid gut-hooking. Flatten barbs so",
+      "x": 214.054,
+      "y": 458.6,
+      "width": 154.80559999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the hook can be removed with less damage",
+      "x": 214.054,
+      "y": 449.10400000000004,
+      "width": 154.77759999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to the fish.",
+      "x": 214.054,
+      "y": 439.60800000000006,
+      "width": 37.455199999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 206.854, "y": 430.1120000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Don’t Exhaust Fish.",
+      "x": 214.054,
+      "y": 430.1,
+      "width": 84.07354399999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Use gear and line",
+      "x": 301.07746399999996,
+      "y": 430.1,
+      "width": 67.7822400000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "strength to minimize playing time, landing",
+      "x": 214.054,
+      "y": 420.6,
+      "width": 154.81360000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish as quickly as possible. If possible leave",
+      "x": 214.054,
+      "y": 411.10400000000004,
+      "width": 154.79280000000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the fish in the water rather than bringing",
+      "x": 214.054,
+      "y": 401.6,
+      "width": 154.82933990000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "them on board.", "x": 214.054, "y": 392.1, "width": 54.73679999999998, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 206.854, "y": 382.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Handling the Fish.",
+      "x": 214.054,
+      "y": 382.60400000000004,
+      "width": 73.5056,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "If you must handle the",
+      "x": 289.1676,
+      "y": 382.60400000000004,
+      "width": 79.66720000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish, use knot-less rubberized landing nets,",
+      "x": 214.054,
+      "y": 373.10800000000006,
+      "width": 154.79280000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "rubberized gloves, or wet towels or wet hands",
+      "x": 214.054,
+      "y": 363.6,
+      "width": 154.80346399999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to avoid removing the slime layer. Make sure",
+      "x": 214.054,
+      "y": 354.1,
+      "width": 154.78390591999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to wet your measuring board or boat deck.",
+      "x": 214.054,
+      "y": 344.6,
+      "width": 154.81439999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Don’t put your fingers in the gills.",
+      "x": 214.054,
+      "y": 335.10400000000004,
+      "width": 121.59600000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 377.774, "y": 449.10400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Keep horizontal and support the body",
+      "x": 384.974,
+      "y": 449.10400000000004,
+      "width": 154.96160000000017,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "of the fish.",
+      "x": 384.974,
+      "y": 439.60800000000006,
+      "width": 43.82719999999992,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "The lower jaw is not meant to",
+      "x": 431.35319999999996,
+      "y": 439.60800000000006,
+      "width": 108.57200000000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "support the full weight of any fish.",
+      "x": 384.974,
+      "y": 430.1120000000001,
+      "width": 124.25760000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 377.774, "y": 420.6160000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Time is of the Essence!",
+      "x": 384.974,
+      "y": 420.6,
+      "width": 97.46896522000006,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Release fish as",
+      "x": 485.24932262000016,
+      "y": 420.6,
+      "width": 54.68142394000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "soon as practical and do not keep them out",
+      "x": 384.974,
+      "y": 411.1,
+      "width": 154.94720000000024,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of the water longer than necessary. Have your",
+      "x": 384.974,
+      "y": 401.6,
+      "width": 154.93764700000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "camera always on the ready.",
+      "x": 384.974,
+      "y": 392.1,
+      "width": 100.96959999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 377.774, "y": 382.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Some Fish May Need a Little Assistance.",
+      "x": 384.974,
+      "y": 382.6,
+      "width": 154.9641183999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "If the fish does not immediately swim away,",
+      "x": 384.974,
+      "y": 373.1,
+      "width": 154.96066384999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "support the fish horizontally in the water and",
+      "x": 384.974,
+      "y": 363.6,
+      "width": 154.9337771200005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gently move it back and forth so that water",
+      "x": 384.974,
+      "y": 354.1,
+      "width": 154.92479999999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "runs over the gills. Release the fish when it",
+      "x": 384.974,
+      "y": 344.60400000000004,
+      "width": 154.9304000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is able to swim away on its own.",
+      "x": 384.974,
+      "y": 335.10800000000006,
+      "width": 115.51600000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "RANGER", "x": 393.354, "y": 640.66, "width": 46.28999999999997, "height": 12, "font": "g_d0_f2" },
+    { "str": "HOTLINE", "x": 393.354, "y": 624.66, "width": 62.56959999999991, "height": 16, "font": "g_d0_f7" },
+    {
+      "str": "TO REPORT VIOLATIONS",
+      "x": 393.354,
+      "y": 604.66,
+      "width": 124.5001999999999,
+      "height": 11,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Please refer to call out box on page 1.",
+      "x": 393.354,
+      "y": 590.16,
+      "width": 124.95599999999968,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "TO REPORT VIOLATIONS",
+      "x": 393.354,
+      "y": 570.16,
+      "width": 124.50679999999996,
+      "height": 11,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "IN FEDERAL WATERS",
+      "x": 393.354,
+      "y": 559.16,
+      "width": 104.79259999999992,
+      "height": 11,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 393.354, "y": 544.66, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "U.S. Coast Guard stations in",
+      "x": 402.354,
+      "y": 544.66,
+      "width": 103.52790000000032,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Brunswick 912-267-7999 and",
+      "x": 402.354,
+      "y": 534.661,
+      "width": 108.09180000000018,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Tybee Island 912-786-5440",
+      "x": 402.354,
+      "y": 524.6619999999999,
+      "width": 103.50180000000029,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 393.354, "y": 514.6629999999999, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "NOAA’s toll-free, 24-hour",
+      "x": 402.354,
+      "y": 514.6629999999999,
+      "width": 96.00660000000009,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Fisheries Enforcement hotline",
+      "x": 402.354,
+      "y": 504.6639999999999,
+      "width": 109.72529999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "800-853-1964",
+      "x": 402.3539999999999,
+      "y": 494.66499999999985,
+      "width": 56.26710000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "•",
+      "x": 393.3539999999999,
+      "y": 484.6659999999998,
+      "width": 3.7529999999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "DNR LE 800-241-4113",
+      "x": 402.3539999999999,
+      "y": 484.6659999999998,
+      "width": 82.01790000000013,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 197.4432,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "General Guidelines", "x": 36, "y": 683.76, "width": 231.82199999999997, "height": 30, "font": "g_d0_f4" }
+  ]
+}

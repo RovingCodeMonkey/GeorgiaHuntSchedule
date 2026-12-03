@@ -1,0 +1,661 @@
+{
+  "page": 59,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "57", "x": 553.216, "y": 22.6062, "width": 9.568000000000056, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "BOAT REGISTRATION",
+      "x": 36,
+      "y": 415.85,
+      "width": 103.40317499999998,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 401.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All boats that carry any means of mechanical",
+      "x": 43.2,
+      "y": 401.6,
+      "width": 154.78788325,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "propulsion (electric trolling motor and/or gas",
+      "x": 43.2,
+      "y": 392.1,
+      "width": 154.80472500000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "motor) and all sailboats 12 feet and longer",
+      "x": 43.2,
+      "y": 382.6,
+      "width": 154.81209057999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "must be registered.", "x": 43.2, "y": 373.1, "width": 68.6336, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 36, "y": 363.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "You", "x": 43.2, "y": 363.6, "width": 14.811400000000003, "height": 8, "font": "g_d0_f10" },
+    { "str": "may", "x": 63.0172, "y": 363.6, "width": 16.414904000000003, "height": 8, "font": "g_d0_f10" },
+    { "str": "register", "x": 84.43790400000002, "y": 363.6, "width": 29.851048, "height": 8, "font": "g_d0_f10" },
+    { "str": "or", "x": 119.29392800000002, "y": 363.6, "width": 7.984560000000005, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "renew",
+      "x": 132.28428800000003,
+      "y": 363.6,
+      "width": 24.00311999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "online", "x": 161.293208, "y": 363.6, "width": 24.798279999999995, "height": 8, "font": "g_d0_f10" },
+    { "str": "at", "x": 191.097288, "y": 363.6, "width": 6.9183040000000045, "height": 8, "font": "g_d0_f10" },
+    { "str": "GoBoatGeorgia.com", "x": 43.2, "y": 354.1, "width": 81.5736, "height": 8, "font": "g_d0_f13" },
+    { "str": "•", "x": 36, "y": 344.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "A Boat Registration Application by mail can",
+      "x": 43.2,
+      "y": 344.6,
+      "width": 154.78815828000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "be obtained from", "x": 43.2, "y": 335.1, "width": 61.88239999999999, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoBoatGeorgia.com",
+      "x": 107.08239999999998,
+      "y": 335.1,
+      "width": 81.5736,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 36, "y": 325.60400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Register or renew by phone at",
+      "x": 43.2,
+      "y": 325.6,
+      "width": 98.66296799999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "800-366-2661", "x": 143.05800799999997, "y": 325.6, "width": 53.22196, "height": 8, "font": "g_d0_f13" },
+    { "str": ".", "x": 196.05648000000002, "y": 325.6, "width": 1.94, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 36, "y": 316.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Georgia honors all other states’ registrations,",
+      "x": 43.2,
+      "y": 316.1,
+      "width": 154.81803167,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "provided the boat is not used in excess of 60",
+      "x": 43.2,
+      "y": 306.6,
+      "width": 154.82239999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "consecutive days in Georgia.",
+      "x": 43.2,
+      "y": 297.10400000000004,
+      "width": 102.94559999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "PERSONAL FLOTATION DEVICES",
+      "x": 36,
+      "y": 273.35,
+      "width": 155.01392500000006,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 259.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "A wearable personal flotation device (PFD)",
+      "x": 43.2,
+      "y": 259.1,
+      "width": 154.77839999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is required for each person aboard a vessel.",
+      "x": 43.2,
+      "y": 249.604,
+      "width": 154.8135999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "PFDs must be readily accessible to all occu-",
+      "x": 43.2,
+      "y": 240.108,
+      "width": 154.8,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "pants, in good and serviceable condition,",
+      "x": 43.2,
+      "y": 230.6,
+      "width": 154.81353246,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "legibly marked with the US Coast Guard",
+      "x": 43.2,
+      "y": 221.1,
+      "width": 154.80169984000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "approved number, and of appropriate size",
+      "x": 43.2,
+      "y": 211.6,
+      "width": 154.80578375999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for the occupants. One Type IV throwable",
+      "x": 43.2,
+      "y": 202.1,
+      "width": 154.76346479999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "device must also be on board all vessels",
+      "x": 43.2,
+      "y": 192.6,
+      "width": 154.79664000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "except Class A vessels (boats less than 15’",
+      "x": 43.2,
+      "y": 183.1,
+      "width": 154.76371455,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "11” which also includes personal-watercraft,",
+      "x": 43.2,
+      "y": 173.6,
+      "width": 154.8016021199999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "canoes and kayaks).", "x": 43.2, "y": 164.1, "width": 71.4152, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 36, "y": 154.60399999999998, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Children under age 13 must wear a PFD when",
+      "x": 43.2,
+      "y": 154.6,
+      "width": 154.78155119999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the vessel is under way, unless the child is",
+      "x": 43.2,
+      "y": 145.1,
+      "width": 154.79999999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "within a fully enclosed cabin.",
+      "x": 43.2,
+      "y": 135.60399999999998,
+      "width": 106.14559999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 126.10799999999999, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "PFDs must be worn by each person aboard a",
+      "x": 43.2,
+      "y": 126.10799999999999,
+      "width": 154.80800000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "vessel in an area marked as “hazardous area.”",
+      "x": 43.2,
+      "y": 116.6,
+      "width": 154.82549852000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "OUTBOARD MOTOR", "x": 36, "y": 92.85, "width": 97.61430000000001, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "RESTRICTIONS",
+      "x": 36,
+      "y": 83.352375,
+      "width": 72.35180000000001,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 69.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "No motor in excess of 9.9 hp may be operated",
+      "x": 43.2,
+      "y": 69.1,
+      "width": 154.8147760499999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on the Ogeechee River upstream of State",
+      "x": 43.2,
+      "y": 59.6,
+      "width": 154.80323039999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Hwy 119.", "x": 43.2, "y": 50.1, "width": 32.72160000000001, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 415.85200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "No motor in excess of 25 hp may be operated",
+      "x": 214.2,
+      "y": 415.85,
+      "width": 154.81532240999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on Lake Juliette or Lake Tugalo.",
+      "x": 214.2,
+      "y": 406.35,
+      "width": 113.49839999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 396.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Georgia State Park lakes often have boat and",
+      "x": 214.2,
+      "y": 396.85,
+      "width": 154.81082294999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "motor restrictions. Check with the Park Office",
+      "x": 214.2,
+      "y": 387.35,
+      "width": 154.7996215600003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "at each park for details.",
+      "x": 214.2,
+      "y": 377.85,
+      "width": 83.62479999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BOATING SAFETY", "x": 207, "y": 354.1, "width": 85.69900000000005, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 207, "y": 339.85, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "No vessel may be operated above idle speed",
+      "x": 214.2,
+      "y": 339.85,
+      "width": 154.83912807999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "within 100 feet of any moored or anchored",
+      "x": 214.2,
+      "y": 330.35,
+      "width": 154.7887999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "vessel, vessel adrift, or any wharf, pier, piling,",
+      "x": 214.2,
+      "y": 320.85,
+      "width": 154.79440575999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or persons in the water, or shoreline next to",
+      "x": 214.2,
+      "y": 311.35,
+      "width": 154.8024000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "a full or part-time residence, public park,",
+      "x": 385.2,
+      "y": 415.85,
+      "width": 154.8225762000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "public beach, public swimming area, marina,",
+      "x": 385.2,
+      "y": 406.35,
+      "width": 154.79606012000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "restaurant, or other public use area.",
+      "x": 385.2,
+      "y": 396.85,
+      "width": 127.3303999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 387.35400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Tybee, Sea, St. Simons, and Jekyll Islands",
+      "x": 385.2,
+      "y": 387.35,
+      "width": 154.81145690999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "have temporal (May 1 – Sept. 30) 1,000 ft.",
+      "x": 385.2,
+      "y": 377.85,
+      "width": 154.7991804800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "safety zones.", "x": 385.2, "y": 368.35, "width": 46.22160000000013, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 378, "y": 358.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is unlawful to operate a vessel while under",
+      "x": 385.2,
+      "y": 358.85,
+      "width": 154.79827080000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the influence of alcohol or drugs.",
+      "x": 385.2,
+      "y": 349.35,
+      "width": 117.90799999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 339.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "To learn about boating education please visit",
+      "x": 385.2,
+      "y": 339.85,
+      "width": 154.79765588000026,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GoBoatGeorgia.com", "x": 385.2, "y": 330.35, "width": 81.5736000000001, "height": 8, "font": "g_d0_f13" },
+    { "str": "•", "x": 378, "y": 320.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Visit", "x": 385.2, "y": 320.85, "width": 17.119146809999997, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoBoatGeorgia.com",
+      "x": 405.1472703,
+      "y": 320.85,
+      "width": 84.84123903000011,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "for complete",
+      "x": 492.8264955,
+      "y": 320.85,
+      "width": 47.17895166999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "boating regulations.",
+      "x": 385.2,
+      "y": 311.35,
+      "width": 72.39999999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "IN GEORGIA", "x": 51.5, "y": 665.5, "width": 64.74000000000002, "height": 12, "font": "g_d0_f2" },
+    { "str": "IT IS UNLAWFUL TO:", "x": 51.5, "y": 649.5, "width": 141.9104, "height": 16, "font": "g_d0_f7" },
+    { "str": "•", "x": 51.5, "y": 630.5, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Possess or use live blueback herring for bait in all fresh",
+      "x": 60.5,
+      "y": 630.5,
+      "width": 202.74570000000014,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "waters except the following: Lakes Allatoona, Bartlett’s",
+      "x": 60.5,
+      "y": 620.501,
+      "width": 204.4611000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Ferry, Blue Ridge, Chatuge, Goat Rock, Juliette, Lanier,",
+      "x": 60.5,
+      "y": 610.502,
+      "width": 200.73150000000015,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Nottely, Oliver, and West Point; and the Altamaha River",
+      "x": 60.5,
+      "y": 600.5029999999999,
+      "width": 207.04140000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "watershed downstream of the following: Juliette dam on",
+      "x": 60.5,
+      "y": 590.5039999999999,
+      "width": 209.079,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "the Ocmulgee River, Lake Juliette dam on Rum Creek, Lake",
+      "x": 60.5,
+      "y": 580.5049999999999,
+      "width": 217.90350000000018,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Tobesofkee dam on Tobesofkee Creek, Lake Sinclair dam",
+      "x": 60.5,
+      "y": 570.5059999999999,
+      "width": 211.14270000000008,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "on the Oconee River; and watersheds of all other streams",
+      "x": 60.5,
+      "y": 560.5069999999998,
+      "width": 213.29640000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "that flow directly into the Atlantic Ocean (this drainage",
+      "x": 60.5,
+      "y": 550.5079999999998,
+      "width": 204.87780000000004,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "includes Lakes Hartwell, Russell, Clarks Hill, Burton,",
+      "x": 60.5,
+      "y": 540.5089999999998,
+      "width": 192.98610000000005,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Tugaloo, and Rabun).",
+      "x": 60.5,
+      "y": 530.5099999999998,
+      "width": 78.83010000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 51.5, "y": 520.5109999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Possess and fish with live blueback herring in Alabama waters.",
+      "x": 60.5,
+      "y": 520.5109999999997,
+      "width": 221.51250000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.996, "y": 630.5089999999998, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Fish for game fish, except American shad, hickory shad,",
+      "x": 302.996,
+      "y": 630.5089999999998,
+      "width": 204.43230000000034,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "channel catfish, blue catfish, or flathead catfish, by any",
+      "x": 302.996,
+      "y": 620.5099999999998,
+      "width": 201.93300000000022,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "means other than pole and line.",
+      "x": 302.996,
+      "y": 610.5109999999997,
+      "width": 115.84980000000024,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.996, "y": 600.5119999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Take any fish from public freshwater by any method other",
+      "x": 302.996,
+      "y": 600.5119999999997,
+      "width": 211.77630000000013,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "than the methods listed on this page. Snagging fish is illegal.",
+      "x": 302.996,
+      "y": 590.5129999999997,
+      "width": 220.2867000000003,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.996, "y": 580.5139999999997, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Use electronic devices, explosives, poisons, or firearms to",
+      "x": 302.996,
+      "y": 580.5139999999997,
+      "width": 211.89870000000045,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "take fish.",
+      "x": 302.996,
+      "y": 570.5149999999996,
+      "width": 33.05700000000009,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.996, "y": 560.5159999999996, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Stock or release fish or bait into any public waters except",
+      "x": 302.996,
+      "y": 560.5159999999996,
+      "width": 208.75500000000048,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "the water from which it was taken.",
+      "x": 302.996,
+      "y": 550.5169999999996,
+      "width": 126.68220000000034,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.996, "y": 540.5179999999996, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Discard fish caught in public waters.",
+      "x": 302.996,
+      "y": 540.5179999999996,
+      "width": 133.33590000000012,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 293.996, "y": 530.5189999999996, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Take protected species.",
+      "x": 302.996,
+      "y": 530.5189999999996,
+      "width": 86.89950000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "Boating", "x": 36, "y": 447.12, "width": 93.40800000000002, "height": 30, "font": "g_d0_f4" }
+  ]
+}

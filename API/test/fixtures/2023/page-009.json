@@ -1,0 +1,322 @@
+{
+  "page": 9,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Loans for land, farms, and homes",
+      "x": 324.5932,
+      "y": 88.2903,
+      "width": 189.07020000000028,
+      "height": 11.88,
+      "font": "g_d0_f38"
+    },
+    {
+      "str": "GeorgiaFarmCredit.com",
+      "x": 378.0778,
+      "y": 68.8236,
+      "width": 137.71600709999998,
+      "height": 14.2401,
+      "font": "g_d0_f39"
+    },
+    { "str": "Large Acreage", "x": 79.3856, "y": 94.3226, "width": 68.02881, "height": 12.135, "font": "g_d0_f40" },
+    { "str": "Timberland", "x": 79.3856, "y": 80.8226, "width": 53.503215, "height": 12.135, "font": "g_d0_f40" },
+    {
+      "str": "Farmland",
+      "x": 79.3856,
+      "y": 67.3226,
+      "width": 45.409169999999996,
+      "height": 12.135,
+      "font": "g_d0_f40"
+    },
+    {
+      "str": "Small Acreage & Lots",
+      "x": 79.3856,
+      "y": 53.8226,
+      "width": 102.10389000000002,
+      "height": 12.135,
+      "font": "g_d0_f40"
+    },
+    { "str": "LOANS FOR:", "x": 58.7488, "y": 107.8226, "width": 82.025775, "height": 14.1375, "font": "g_d0_f39" },
+    { "str": "7", "x": 555.48, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f20" },
+    {
+      "str": "Hunting has played an integral role in the lives of many Georgians by",
+      "x": 297,
+      "y": 696.1,
+      "width": 243.0236074953836,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "connecting them with nature, fostering family bonds, and cultivating",
+      "x": 297,
+      "y": 686.602,
+      "width": 243.00745907599207,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "a deep appreciation for conservation. The numbers are in and the",
+      "x": 297,
+      "y": 677.1039999999999,
+      "width": 242.9923272211522,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "increased participation in outdoor recreation we saw during Covid",
+      "x": 297,
+      "y": 667.6059999999999,
+      "width": 243.006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "shutdowns has resulted in current numbers exceeding those in 2019",
+      "x": 297,
+      "y": 658.108,
+      "width": 243.00089599999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "by 10%. This shows that the folks who were reactivated or who were",
+      "x": 297,
+      "y": 648.6099999999999,
+      "width": 242.992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "mentored these past 3 years are becoming hunters and anglers.",
+      "x": 297,
+      "y": 639.112,
+      "width": 226.00599999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Moving forward, it’s essential to build upon this momentum and",
+      "x": 297,
+      "y": 624.8499999999999,
+      "width": 242.98576503084016,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "continue promoting these activities to ensure their long-term sustain-",
+      "x": 297,
+      "y": 615.35,
+      "width": 242.98974128000026,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ability. Encouraging others to participate, mentoring newcomers,",
+      "x": 297,
+      "y": 605.85,
+      "width": 242.99319060351996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and fostering a sense of community can help maintain and grow the",
+      "x": 297,
+      "y": 596.35,
+      "width": 243.02700000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "number of hunters and anglers. By sharing the joy and benefits of",
+      "x": 297,
+      "y": 586.85,
+      "width": 243.0082277567999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunting and fishing, we can preserve these time-honored traditions",
+      "x": 297,
+      "y": 577.35,
+      "width": 242.97600000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and create a positive impact on individuals, the environment, and",
+      "x": 297,
+      "y": 567.85,
+      "width": 243.02543018800023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "future generations.", "x": 297, "y": 558.35, "width": 68.490096, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "It is hard to explain in words the value gained from our experiences",
+      "x": 297,
+      "y": 544.102,
+      "width": 243.00699999999992,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "outdoors. They say a picture is worth a thousand words but most of",
+      "x": 297,
+      "y": 534.602,
+      "width": 243.041,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "the", "x": 297, "y": 525.102, "width": 11.096, "height": 8, "font": "g_d0_f41" },
+    { "str": "time", "x": 313.765, "y": 525.102, "width": 15.832, "height": 8, "font": "g_d0_f24" },
+    { "str": "we’re", "x": 335.10299999999995, "y": 525.102, "width": 19.72, "height": 8, "font": "g_d0_f24" },
+    { "str": "simply", "x": 360.33, "y": 525.102, "width": 24.368, "height": 8, "font": "g_d0_f24" },
+    { "str": "sharing", "x": 390.2049999999999, "y": 525.102, "width": 26.64, "height": 8, "font": "g_d0_f24" },
+    { "str": "the", "x": 422.3509999999999, "y": 525.102, "width": 11.096, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "result",
+      "x": 438.9539999999999,
+      "y": 525.102,
+      "width": 20.144000000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "of", "x": 464.6039999999999, "y": 525.102, "width": 7.032, "height": 8, "font": "g_d0_f24" },
+    { "str": "an", "x": 477.1429999999999, "y": 525.102, "width": 8.655999999999999, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "extraordinary",
+      "x": 491.3059999999999,
+      "y": 525.102,
+      "width": 48.73600000000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "experience. The", "x": 297, "y": 515.602, "width": 55.583379872000016, "height": 8, "font": "g_d0_f24" },
+    { "str": "sight", "x": 354.651, "y": 515.602, "width": 17.129926967999943, "height": 8, "font": "g_d0_f41" },
+    {
+      "str": ", smell, and sound of sunrise afield is something",
+      "x": 371.7572122559999,
+      "y": 515.602,
+      "width": 168.2996431885435,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "words cannot possibly capture, and that experience is needed to",
+      "x": 297,
+      "y": 506.102,
+      "width": 243.04721204802362,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "spread our passion to others. When you consider taking someone",
+      "x": 297,
+      "y": 496.602,
+      "width": 243.04507232228758,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "afield for the first time, picture the bond that can be forged as you",
+      "x": 296.99999999999994,
+      "y": 487.102,
+      "width": 243.0409999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "explore", "x": 297, "y": 477.602, "width": 26.456, "height": 8, "font": "g_d0_f24" },
+    { "str": "the", "x": 328.32599999999996, "y": 477.602, "width": 11.096, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "great",
+      "x": 344.29299999999995,
+      "y": 477.602,
+      "width": 18.048000000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "outdoors",
+      "x": 367.21199999999993,
+      "y": 477.602,
+      "width": 31.976000000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "together, honing skills, and creating",
+      "x": 404.058,
+      "y": 477.602,
+      "width": 135.99381357830404,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "memories that will last a lifetime.",
+      "x": 297,
+      "y": 468.102,
+      "width": 113.64016104319995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Georgia DNR invites you to be a part of the solution to preserve the",
+      "x": 297,
+      "y": 453.852,
+      "width": 243.04100000000037,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunting heritage. Doing your part is simple – find a friend, co-worker,",
+      "x": 297,
+      "y": 444.35299999999995,
+      "width": 243.04569049779184,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "child, or family member who’s never been hunting and take them into",
+      "x": 297,
+      "y": 434.8539999999999,
+      "width": 243.05208759705525,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the field with you. Together, we can reignite and share our passion for",
+      "x": 297,
+      "y": 425.355,
+      "width": 243.04460583894385,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunting and ensure its continuation for generations to come. So, let’s",
+      "x": 297,
+      "y": 415.856,
+      "width": 243.04110400000022,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "grab our gear, embrace the thrill of the hunt, and share the true gift",
+      "x": 297,
+      "y": 406.35699999999997,
+      "width": 243.04100000000022,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "that Georgia has to offer – its natural resources.",
+      "x": 297,
+      "y": 396.858,
+      "width": 165.27699999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "DEPARTMENT MESSAGE", "x": 382.3657, "y": 719.242, "width": 157.64, "height": 13.44, "font": "g_d0_f12" },
+    { "str": "2023-2024", "x": 480.7045, "y": 734.136, "width": 59.29560000000011, "height": 11.52, "font": "g_d0_f3" }
+  ]
+}

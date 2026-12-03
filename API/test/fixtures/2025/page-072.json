@@ -1,0 +1,351 @@
+{
+  "page": 72,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "70", "x": 13.2101, "y": 22.6062, "width": 9.58, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "DRIVE",
+      "x": 124.6467,
+      "y": 637.1826,
+      "width": 105.05913404441398,
+      "height": 37.64211180380293,
+      "font": "g_d0_f313",
+      "rotated": true
+    },
+    {
+      "str": "DRIVE",
+      "x": 122.7643,
+      "y": 638.5955,
+      "width": 105.05913404441398,
+      "height": 37.64211180380293,
+      "font": "g_d0_f314",
+      "rotated": true
+    },
+    {
+      "str": "GEORGIA",
+      "x": 104.2426,
+      "y": 590.3354,
+      "width": 158.6615012530294,
+      "height": 37.64211180380293,
+      "font": "g_d0_f314",
+      "rotated": true
+    },
+    {
+      "str": "GEORGIA",
+      "x": 102.3613,
+      "y": 591.7484,
+      "width": 158.6615012530294,
+      "height": 37.64211180380293,
+      "font": "g_d0_f314",
+      "rotated": true
+    },
+    { "str": "Ă", "x": 281.8144, "y": 622.9149, "width": 303.6432, "height": 151.8216, "font": "g_d0_f314" },
+    {
+      "str": "Wild",
+      "x": 281.8144,
+      "y": 622.9149,
+      "width": 178.84584479999998,
+      "height": 151.8216,
+      "font": "g_d0_f315"
+    },
+    {
+      "str": "GADNR.ORG/LICENSE-PLATES",
+      "x": 137.7839,
+      "y": 412.2372,
+      "width": 301.75939099999994,
+      "height": 21.661,
+      "font": "g_d0_f316"
+    },
+    {
+      "str": "GADNR.ORG/LICENSE-PLATES",
+      "x": 136.3284,
+      "y": 413.6923,
+      "width": 301.75939099999994,
+      "height": 21.661,
+      "font": "g_d0_f316"
+    },
+    {
+      "str": "If you hook or entangle a sea turtle while fishing,",
+      "x": 53.3248,
+      "y": 242.6639,
+      "width": 210.58780169000002,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "contact Georgia DNR Hotline: 1-800-2-SaveMe.",
+      "x": 53.3248,
+      "y": 231.51700830000001,
+      "width": 207.88701738,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Keep hands away from turtle’s mouth and",
+      "x": 70.4134,
+      "y": 212.7562,
+      "width": 180.83193316999999,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "flippers.",
+      "x": 70.4134,
+      "y": 201.6093083,
+      "width": 36.42088555000002,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Do not lift the turtle by the hook or by pulling on",
+      "x": 70.4134,
+      "y": 190.4717,
+      "width": 207.87998147000013,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "the line.",
+      "x": 70.4134,
+      "y": 179.3348596,
+      "width": 35.04888310000002,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Safely land the turtle using a net or by walking it",
+      "x": 70.4134,
+      "y": 168.1872,
+      "width": 209.24092749000005,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "to shore.",
+      "x": 70.4134,
+      "y": 157.05035959999998,
+      "width": 38.29545300000003,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Leave the hook in place as removing it can cause",
+      "x": 70.4134,
+      "y": 145.9034,
+      "width": 208.18051534000003,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "more damage.",
+      "x": 70.4134,
+      "y": 134.7665596,
+      "width": 61.650653680000026,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Keep the turtle out of direct sunlight and cover",
+      "x": 70.4134,
+      "y": 123.6195,
+      "width": 202.2663304200001,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "with damp towel.",
+      "x": 70.4134,
+      "y": 112.4726083,
+      "width": 74.42083033000003,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Use non-stainless, barbless hooks when possible.",
+      "x": 70.4134,
+      "y": 101.3352,
+      "width": 214.15500806000003,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "If you cannot reach Georgia DNR, cut the line as short",
+      "x": 53.32619,
+      "y": 82.5694229,
+      "width": 231.43118250000003,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "as possible and release the turtle.",
+      "x": 53.32619,
+      "y": 71.42253120000001,
+      "width": 145.9599529500001,
+      "height": 10.0513,
+      "font": "g_d0_f317"
+    },
+    { "str": "Guidelines", "x": 53.3248, "y": 322.5692, "width": 83.2931262, "height": 18.0954, "font": "g_d0_f317" },
+    {
+      "str": "for Sea Turtle",
+      "x": 53.3248,
+      "y": 301.45186820000004,
+      "width": 98.34849899999999,
+      "height": 18.0954,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "Protection",
+      "x": 53.3248,
+      "y": 280.33453640000005,
+      "width": 75.74734440000002,
+      "height": 18.0954,
+      "font": "g_d0_f317"
+    },
+    {
+      "str": "HOW DO I REPORT POACHING?",
+      "x": 338.8847384,
+      "y": 191.0535,
+      "width": 108.40200770000001,
+      "height": 7.5949,
+      "font": "g_d0_f318"
+    },
+    {
+      "str": "Scan the QR code for the Hunt Regs App. You can",
+      "x": 345.5983,
+      "y": 179.3092,
+      "width": 156.66759719999993,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "download the app to report, or report directly without it.",
+      "x": 345.5983,
+      "y": 168.6915298,
+      "width": 175.8902890999999,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Call the Ranger Hotline.",
+      "x": 345.5983,
+      "y": 158.0713,
+      "width": 74.36926079999996,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Poaching is the illegal fishing & hunting of wildlife.",
+      "x": 345.5927,
+      "y": 320.6768,
+      "width": 156.8270901,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Poachers rob you of hunting opportunities.",
+      "x": 345.5927,
+      "y": 310.5503,
+      "width": 133.73099919999996,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Poachers steal everyone’s wildlife.",
+      "x": 345.5927,
+      "y": 300.4237,
+      "width": 107.36150639999997,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Poachers give ethical anglers & hunters a bad name.",
+      "x": 345.5927,
+      "y": 290.2972,
+      "width": 163.50300719999993,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Rewards are paid if an arrest is made.",
+      "x": 345.5927,
+      "y": 280.1706,
+      "width": 117.56905199999996,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "Anonymity is respected.",
+      "x": 345.5927,
+      "y": 270.0441,
+      "width": 76.38950419999998,
+      "height": 7.5949,
+      "font": "g_d0_f319"
+    },
+    {
+      "str": "REPORT POACHERS",
+      "x": 344.4074,
+      "y": 331.6473,
+      "width": 152.58615619999998,
+      "height": 16.8734,
+      "font": "g_d0_f318"
+    },
+    {
+      "str": "WE ARE AVAILABLE",
+      "x": 335.7289,
+      "y": 118.0519,
+      "width": 76.96801410000003,
+      "height": 8.4367,
+      "font": "g_d0_f318"
+    },
+    {
+      "str": "24-7-365",
+      "x": 357.6052631,
+      "y": 106.662355,
+      "width": 34.9363747,
+      "height": 8.4367,
+      "font": "g_d0_f318"
+    },
+    {
+      "str": "1-800-241-4113",
+      "x": 345.4901619,
+      "y": 95.27281,
+      "width": 59.1750138,
+      "height": 8.4367,
+      "font": "g_d0_f318"
+    },
+    {
+      "str": "RangerHotline@dnr.ga.gov",
+      "x": 328.6167619,
+      "y": 83.88326500000001,
+      "width": 93.20022490000056,
+      "height": 8.4367,
+      "font": "g_d0_f318"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    }
+  ]
+}

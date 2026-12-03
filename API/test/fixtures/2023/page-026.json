@@ -1,0 +1,239 @@
+{
+  "page": 26,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "24", "x": 13.0889, "y": 22.6062, "width": 9.824, "height": 8, "font": "g_d0_f20" },
+    { "str": "COUNTY", "x": 236.4975, "y": 603.2755, "width": 31.29003000000005, "height": 8.5, "font": "g_d0_f12" },
+    {
+      "str": "EITHER SEX",
+      "x": 482.66685000000007,
+      "y": 603.2755,
+      "width": 42.17444999999991,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Atkinson (south of US Hwy 82), Jefferson, and Johnson (east of GA Hwy 15)",
+      "x": 39.884,
+      "y": 587.6559,
+      "width": 233.76869999999997,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Nov. 23 - Jan. 14",
+      "x": 478.364,
+      "y": 587.6559,
+      "width": 50.76877500000014,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Brantley, Bryan, Bulloch, Burke, Calhoun, Camden, Candler, Charlton, Chatham, Clinch, Dougherty, Echols, Effingham, Emanuel, Evans,",
+      "x": 39.884000000000015,
+      "y": 572.0364,
+      "width": 421.24994999999996,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Glynn (except Jekyll Island), Jenkins, Lanier (east of the Alapaha River and southeast of US Hwy 221), Liberty, Long, McIntosh, Pierce",
+      "x": 39.884000000000015,
+      "y": 564.03765,
+      "width": 412.595775,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "(southeast of US Hwy 84 and portion lying northwest of US Hwy 84 and east of Scenic Drive), Screven, Tattnall, Ware (south of US Hwy",
+      "x": 39.884000000000015,
+      "y": 556.0389,
+      "width": 417.8796750000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "82; and that portion lying north of US Hwy 82 and southeast of US Hwy 84), Washington (north of GA Hwy 24), and Wayne (north of US",
+      "x": 39.884000000000015,
+      "y": 548.04015,
+      "width": 415.7851499999999,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Hwy 341 and west of Beard’s Bluff Rd.; north of GA Hwy 169; and southeast of US Hwy 84)",
+      "x": 39.884000000000015,
+      "y": 540.0414000000001,
+      "width": 281.5371,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oct. 21 - Jan. 14",
+      "x": 478.24249999999995,
+      "y": 556.0389,
+      "width": 51.00975000000004,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Baker, Decatur, Early, Grady, Seminole, and Thomas",
+      "x": 39.884000000000015,
+      "y": 524.4219,
+      "width": 162.058725,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oct. 21 - Jan. 15",
+      "x": 478.20200000000006,
+      "y": 524.4219,
+      "width": 51.10222499999996,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Colquitt, Marion, Stewart, Terrell, and Webster",
+      "x": 39.884000000000015,
+      "y": 508.80240000000003,
+      "width": 143.93024999999994,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Dec. 9 - Jan. 14",
+      "x": 479.54525000000007,
+      "y": 508.80240000000003,
+      "width": 48.40897500000014,
+      "height": 6.75,
+      "font": "g_d0_f30"
+    },
+    { "str": "DOG-DEER SEASONS", "x": 36, "y": 691.35, "width": 102.994675, "height": 10.2125, "font": "g_d0_f12" },
+    {
+      "str": "Hunting deer with dogs is allowed in select counties by permit only. Hunting deer with dogs is allowed on leased properties of at least 1,000",
+      "x": 36,
+      "y": 677.1,
+      "width": 503.93919999999974,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "contiguous acres or privately-owned properties of at least 250 acres that are permitted by DNR. Permits are specific to only one piece of property",
+      "x": 36,
+      "y": 667.6,
+      "width": 503.90610647999927,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "and only one permit application per property should be submitted. Applications for a permit must be received at least 30 days prior to hunting",
+      "x": 36,
+      "y": 658.1,
+      "width": 504.04959999999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "deer with dogs. Applicants wishing to hunt on opening day must submit an application by September 21, 2023. Applications are available at",
+      "x": 36,
+      "y": 648.604,
+      "width": 503.99359999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "gadnrle.org/special-permits",
+      "x": 36,
+      "y": 639.1080000000001,
+      "width": 111.51920000000001,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": ". The permit number must be clearly marked on all dogs and all vehicles being used during the hunt. Call (770)",
+      "x": 147.45600000000002,
+      "y": 639.1080000000001,
+      "width": 392.54560000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "918-6408 for specific rules and regulations.",
+      "x": 36.000000000000014,
+      "y": 629.6120000000001,
+      "width": 152.86319999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "DOG-DEER HUNTING",
+      "x": 36,
+      "y": 719.242,
+      "width": 134.88300000000004,
+      "height": 13.44,
+      "font": "g_d0_f12"
+    },
+    { "str": "DEER HUNTING", "x": 36, "y": 734.136, "width": 84.76080000000003, "height": 11.52, "font": "g_d0_f3" },
+    {
+      "str": "VIEW THIS POPULAR GUIDE",
+      "x": 50.5,
+      "y": 457.5801,
+      "width": 149.84879999999998,
+      "height": 12,
+      "font": "g_d0_f3"
+    },
+    { "str": "ONLINE", "x": 50.5, "y": 441.5801, "width": 53.6288, "height": 16, "font": "g_d0_f11" },
+    {
+      "str": "Information in this printed hunting regulations guide may become outdated. For the most up-to-date",
+      "x": 50.5,
+      "y": 422.5801,
+      "width": 373.23629999999963,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "rules, regulations, and hunting information, please visit",
+      "x": 50.5,
+      "y": 412.5811,
+      "width": 203.83020000000005,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "eregulations.com/georgia/hunting",
+      "x": 256.27419999999995,
+      "y": 412.5811,
+      "width": 136.5633,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "or scan the", "x": 394.786, "y": 412.5811, "width": 41.27849999999994, "height": 9, "font": "g_d0_f45" },
+    {
+      "str": "QR code to the right.",
+      "x": 50.5,
+      "y": 402.58209999999997,
+      "width": 76.23359999999998,
+      "height": 9,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "Introducing:",
+      "x": 90.4432,
+      "y": 313.3926,
+      "width": 139.54914475947928,
+      "height": 53.48759860462984,
+      "font": "g_d0_f96",
+      "rotated": true
+    },
+    {
+      "str": "Introducing:",
+      "x": 89.1058,
+      "y": 314.2795,
+      "width": 139.54878567025665,
+      "height": 53.48759860462984,
+      "font": "g_d0_f96",
+      "rotated": true
+    }
+  ]
+}

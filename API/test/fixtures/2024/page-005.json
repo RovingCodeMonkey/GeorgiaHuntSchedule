@@ -1,0 +1,749 @@
+{
+  "page": 5,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "3", "x": 555.48, "y": 22.6062, "width": 5.04, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    { "str": "ARTIFICIAL LURE", "x": 36, "y": 653.35, "width": 81.8462, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Any lure made completely of natural or colored",
+      "x": 36,
+      "y": 639.1,
+      "width": 162.00930023999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "wood, cork, feathers, hair, rubber, metal, plastic,",
+      "x": 36,
+      "y": 629.6,
+      "width": 162.00504487999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tinsel, styrofoam, sponge, string, or any combi-",
+      "x": 36,
+      "y": 620.1,
+      "width": 162.00014176000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nation of such materials, in imitation of or as a",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.9599115,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "substitute for natural bait. This does not include",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.98093802,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "any item sprayed with or containing scented",
+      "x": 36,
+      "y": 591.6,
+      "width": 161.99599999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or chemical attractants.",
+      "x": 36,
+      "y": 582.104,
+      "width": 83.83440000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BAITING", "x": 36, "y": 558.35, "width": 41.57347500000001, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Bait: corn, wheat, other grains, salts, apples,",
+      "x": 36,
+      "y": 544.1,
+      "width": 161.98605759000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and other feed that has been placed, exposed,",
+      "x": 36,
+      "y": 534.6,
+      "width": 161.98301600000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "deposited, distributed, or scattered so as to",
+      "x": 36,
+      "y": 525.1,
+      "width": 161.98665989999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "constitute a lure, attraction, or enticement",
+      "x": 36,
+      "y": 515.6,
+      "width": 161.98720000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "to game animals or game birds.",
+      "x": 36,
+      "y": 506.10400000000004,
+      "width": 120.93600000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "IT IS UNLAWFUL FOR ANY PERSON TO:",
+      "x": 36,
+      "y": 487.1,
+      "width": 157.34429999999992,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 477.6, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Hunt any game animal (except as noted",
+      "x": 43.2,
+      "y": 477.6,
+      "width": 154.81312000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "below) or game bird upon, over, around, or",
+      "x": 43.2,
+      "y": 468.1,
+      "width": 154.816,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "within 200 yards of bait.",
+      "x": 43.2,
+      "y": 458.60400000000004,
+      "width": 86.85520000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 444.35600000000005, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Hunt any area for a period of 10 days",
+      "x": 43.2,
+      "y": 444.35,
+      "width": 154.799112,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "following complete removal of all bait.",
+      "x": 43.2,
+      "y": 434.85,
+      "width": 138.12800000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 420.60200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Hunt any game or feral hog over bait, or place",
+      "x": 43.2,
+      "y": 420.6,
+      "width": 154.76268674999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bait, on any State or Federal managed lands.",
+      "x": 43.2,
+      "y": 411.1,
+      "width": 154.79246550000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 396.85, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Place bait in a manner that will cause hunting",
+      "x": 43.2,
+      "y": 396.85,
+      "width": 154.77571733000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on an adjacent property to be prohibited.",
+      "x": 43.2,
+      "y": 387.35,
+      "width": 146.4544,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Taking of any big game, other than deer,",
+      "x": 36,
+      "y": 373.10200000000003,
+      "width": 161.99199999999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "over bait is subject to a fine of $5,000 and/",
+      "x": 36,
+      "y": 363.6,
+      "width": 162.0330127999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "or imprisonment up to 12 months.",
+      "x": 36,
+      "y": 354.1,
+      "width": 136.23280000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "EXCEPTIONS FOR DEER", "x": 36, "y": 335.1, "width": 94.52250000000001, "height": 9, "font": "g_d0_f2" },
+    { "str": "AND FERAL HOGS:", "x": 36, "y": 325.596, "width": 75.17610000000002, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 316.1, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Deer and feral hogs may be hunted over or",
+      "x": 43.2,
+      "y": 316.1,
+      "width": 154.81840000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "near any bait on private lands in all counties,",
+      "x": 43.2,
+      "y": 306.6,
+      "width": 154.76586055000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "provided the hunter has written permission",
+      "x": 43.2,
+      "y": 297.1,
+      "width": 154.78447781999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from the landowner. It is unlawful to hunt",
+      "x": 43.2,
+      "y": 287.6,
+      "width": 154.81520000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "deer over bait, or place bait, on any state or",
+      "x": 43.2,
+      "y": 278.10400000000004,
+      "width": 154.81679999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "federally managed lands.",
+      "x": 43.2,
+      "y": 268.60800000000006,
+      "width": 91.17040000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 254.36000000000007, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Placing bait for deer or hogs may make a prop-",
+      "x": 43.2,
+      "y": 254.35,
+      "width": 154.80035999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "erty (or portion of a property) un-huntable for",
+      "x": 43.2,
+      "y": 244.85,
+      "width": 154.81915129999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "other species, such as turkeys. Hunters are",
+      "x": 43.2,
+      "y": 235.35,
+      "width": 154.80879999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "urged to communicate with others who may",
+      "x": 43.2,
+      "y": 225.85,
+      "width": 154.76868544000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunt other species on or near an area where",
+      "x": 43.2,
+      "y": 216.35,
+      "width": 154.80319999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "baiting for deer or hogs is being considered.",
+      "x": 43.2,
+      "y": 206.85399999999998,
+      "width": 154.7855999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BIG GAME", "x": 36, "y": 183.1, "width": 49.32744999999998, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Bear, deer, and wild turkey. All other game",
+      "x": 36,
+      "y": 168.85,
+      "width": 161.99427999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "animals (including alligators, furbearers, migra-",
+      "x": 36,
+      "y": 159.35,
+      "width": 162.0001215,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tory game birds, and upland game birds) are",
+      "x": 36,
+      "y": 149.85,
+      "width": 161.98793029999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "considered \"small game\" for regulatory purposes.",
+      "x": 36,
+      "y": 140.35,
+      "width": 162.0062959999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "DAILY LIMIT", "x": 36, "y": 116.6, "width": 59.240025, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "The number of fish or game animals that may",
+      "x": 36,
+      "y": 102.35,
+      "width": 161.99199999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be taken, caught, or killed during any one day.",
+      "x": 36,
+      "y": 92.8499,
+      "width": 161.99154846000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HUNTING", "x": 207, "y": 653.35, "width": 47.34730000000001, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "“Hunting” means pursuing, shooting, killing,",
+      "x": 207,
+      "y": 639.1,
+      "width": 162.01297148999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "taking, or capturing wildlife or feral hogs. This",
+      "x": 207,
+      "y": 629.6,
+      "width": 161.9839359599998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "term also includes acts such as placing, setting,",
+      "x": 207,
+      "y": 620.1,
+      "width": 161.98030760999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "drawing, or using any device used to take wild-",
+      "x": 207,
+      "y": 610.6,
+      "width": 161.99980503999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "life or feral hogs, whether any such act results",
+      "x": 207,
+      "y": 601.1,
+      "width": 162.0159999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "in taking or not, and includes every act of assis-",
+      "x": 207,
+      "y": 591.6,
+      "width": 161.9998875600002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tance to any person in taking or attempting to",
+      "x": 207,
+      "y": 582.1,
+      "width": 161.9839999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "take such wildlife or feral hogs.",
+      "x": 207,
+      "y": 572.604,
+      "width": 111.82319999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FISHING", "x": 207, "y": 548.85, "width": 40.48665000000001, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Catching, capturing, taking, or killing fish,",
+      "x": 207,
+      "y": 534.6,
+      "width": 162.01202880999972,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mussels and all seafood and includes all lesser",
+      "x": 207,
+      "y": 525.1,
+      "width": 162.00923370000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "acts such as attempting to catch, capture, or kill",
+      "x": 207,
+      "y": 515.6,
+      "width": 161.97655814999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "by any device or method and directly assisting",
+      "x": 207,
+      "y": 506.1,
+      "width": 161.99307207999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "any person in catching or attempting to catch",
+      "x": 207,
+      "y": 496.6,
+      "width": 162.00959999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish or seafood.",
+      "x": 207,
+      "y": 487.10400000000004,
+      "width": 54.71520000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GAME FISH", "x": 207, "y": 463.35, "width": 54.56270000000001, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Fish that are listed under Daily Limits",
+      "x": 207,
+      "y": 449.1,
+      "width": 161.99592800000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(see pages 55 and 74).",
+      "x": 207,
+      "y": 439.6,
+      "width": 75.52559999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "IMMEDIATE FAMILY", "x": 207, "y": 415.85, "width": 97.15205, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "All persons living in one household under one",
+      "x": 207,
+      "y": 401.6,
+      "width": 161.98160000000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "head of household and bearing a blood or depen-",
+      "x": 207,
+      "y": 392.1,
+      "width": 162.00033128999968,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dent relationship to the head of household.",
+      "x": 207,
+      "y": 382.6,
+      "width": 150.3696000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "MOUNTAIN TROUT", "x": 378, "y": 696.1, "width": 93.38739999999997, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Brook, Brown, and Rainbow trout and any",
+      "x": 378,
+      "y": 681.85,
+      "width": 162.0092808,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hybrids of these species. Referred to in this",
+      "x": 378,
+      "y": 672.35,
+      "width": 162.0056038200001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Guide as “Trout.”", "x": 378, "y": 662.85, "width": 62.4928, "height": 8, "font": "g_d0_f10" },
+    { "str": "NONGAME FISH", "x": 378, "y": 639.1, "width": 77.62145000000005, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Any fish not designated as game fish under",
+      "x": 378,
+      "y": 624.85,
+      "width": 162.00856128000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Daily Limits (see pages 55 and 74).",
+      "x": 378,
+      "y": 615.35,
+      "width": 122.4119999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "PUBLIC FISHING AREA",
+      "x": 378,
+      "y": 591.6,
+      "width": 107.05280000000005,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Designated areas owned and/or operated by",
+      "x": 378,
+      "y": 577.35,
+      "width": 161.9959999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Department of Natural Resources, Wildlife",
+      "x": 378,
+      "y": 567.85,
+      "width": 161.99930804000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Resources Division, Fisheries Section for the",
+      "x": 378,
+      "y": 558.35,
+      "width": 161.98800000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "primary purpose of fishing and are open to",
+      "x": 378,
+      "y": 548.85,
+      "width": 162.04247579999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the public. These are listed on pages 59–61.",
+      "x": 378,
+      "y": 539.35,
+      "width": 153.44959999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "RESIDENT", "x": 378, "y": 515.6, "width": 49.143624999999965, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Resident means any person who has been",
+      "x": 378,
+      "y": 501.35,
+      "width": 161.97285600000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "domiciled within the State of Georgia (declared",
+      "x": 378,
+      "y": 491.85,
+      "width": 161.99223375999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia the only state of legal residence) for a",
+      "x": 378,
+      "y": 482.35,
+      "width": 161.99039999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "period of at least three months. A valid Georgia",
+      "x": 378,
+      "y": 472.85,
+      "width": 161.96120378,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "driver’s license or Georgia ID is required to",
+      "x": 378,
+      "y": 463.35,
+      "width": 162.01721718000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "show residency. Nonresident full time Georgia",
+      "x": 378,
+      "y": 453.85,
+      "width": 162.01377191999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "college students with a valid college ID living in",
+      "x": 378,
+      "y": 444.35,
+      "width": 162.00046421999957,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia, and nonresident active duty military",
+      "x": 378,
+      "y": 434.85,
+      "width": 162.01040000000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "personnel with a valid U.S. DOD Common",
+      "x": 378,
+      "y": 425.35,
+      "width": 161.9991786600003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Access Card with Uniformed Services affiliation",
+      "x": 378,
+      "y": 415.85,
+      "width": 161.9993513700001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and the dependents of such military personnel",
+      "x": 378,
+      "y": 406.35,
+      "width": 161.99608720000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "may obtain resident hunting and fishing",
+      "x": 378,
+      "y": 396.85,
+      "width": 161.98768800000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "licenses other than resident lifetime, disability",
+      "x": 378,
+      "y": 387.35,
+      "width": 161.97994148000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and honorary licenses. Nonresident landowners",
+      "x": 378,
+      "y": 377.85,
+      "width": 161.98951295999967,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "must purchase a nonresident license.",
+      "x": 378,
+      "y": 368.35,
+      "width": 131.13679999999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Definitions", "x": 36, "y": 682.6, "width": 133.62900000000002, "height": 30, "font": "g_d0_f4" },
+    {
+      "str": "GENERAL REGULATIONS",
+      "x": 406.079,
+      "y": 724.136,
+      "width": 133.92119999999994,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    }
+  ]
+}

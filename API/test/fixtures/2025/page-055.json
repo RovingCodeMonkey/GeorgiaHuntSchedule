@@ -1,0 +1,263 @@
+{
+  "page": 55,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "With over 500,000 acres of",
+      "x": 440.837,
+      "y": 677.9987,
+      "width": 119.09630000000013,
+      "height": 10.3562,
+      "font": "g_d0_f123"
+    },
+    {
+      "str": "lakes and 16,000 miles of",
+      "x": 445.9840314,
+      "y": 663.8728432,
+      "width": 108.81259340000013,
+      "height": 10.3562,
+      "font": "g_d0_f123"
+    },
+    {
+      "str": "streams in Georgia, there are",
+      "x": 437.2433986,
+      "y": 649.7469864000001,
+      "width": 126.2627904,
+      "height": 10.3562,
+      "font": "g_d0_f123"
+    },
+    {
+      "str": "plenty of opportunities to",
+      "x": 444.5548758,
+      "y": 635.6211296000001,
+      "width": 111.67090460000006,
+      "height": 10.3562,
+      "font": "g_d0_f123"
+    },
+    {
+      "str": "get kids hooked on fishing.",
+      "x": 442.079744,
+      "y": 621.4952728000002,
+      "width": 116.6315244000001,
+      "height": 10.3562,
+      "font": "g_d0_f123"
+    },
+    {
+      "str": "FISHING WITH KIDS: GeorgiaWildlife.com/kidsfishing",
+      "x": 19.3893,
+      "y": 479.9933,
+      "width": 322.03937760000036,
+      "height": 11.3028,
+      "font": "g_d0_f124"
+    },
+    {
+      "str": "Find out more about introducing your child to fishing, such as:",
+      "x": 19.3893,
+      "y": 466.0141,
+      "width": 286.71026489999946,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Kids Fishing Event locations and dates",
+      "x": 35.3943,
+      "y": 452.592,
+      "width": 176.38420769999976,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Places to take kids fishing",
+      "x": 35.3943,
+      "y": 439.17,
+      "width": 119.42258939999995,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Tips for fishing with kids",
+      "x": 35.3943,
+      "y": 425.7479,
+      "width": 113.81965289999994,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Downloading a “My First Fish” Certificate",
+      "x": 35.3943,
+      "y": 412.3249,
+      "width": 191.4603443999997,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "YOUTH FISHING CAMPS & PROGRAMS",
+      "x": 20.6062,
+      "y": 375.9169,
+      "width": 229.0286364000001,
+      "height": 11.3028,
+      "font": "g_d0_f124"
+    },
+    {
+      "str": "Find out more about youth angler camps and programs:",
+      "x": 19.3893,
+      "y": 357.8606,
+      "width": 254.8441520999996,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Fishing Workshops & Summer Fishing Day Camps at Go Fish Education",
+      "x": 35.3943,
+      "y": 344.4385,
+      "width": 326.4110720999994,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Center (GoFishEducationCenter.com/education-gfec).",
+      "x": 35.3943,
+      "y": 331.0197025,
+      "width": 250.19230229999943,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Fish-n-Learn Education Programs for youth ages 7–15.",
+      "x": 35.3943,
+      "y": 317.5944,
+      "width": 248.10179489999956,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "(GeorgiaWildlife.com/FishAndLearn)",
+      "x": 35.3943,
+      "y": 304.1756025,
+      "width": 171.9112751999998,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "The Charlie Elliott Center offers multiple day and overnight camps for",
+      "x": 35.3943,
+      "y": 290.7503,
+      "width": 322.1641403999994,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "youth, including the Gone Fishin' Overnight Camp for youth ages 11–13.",
+      "x": 35.3943,
+      "y": 277.3315025,
+      "width": 327.0890744999992,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "(GeorgiaWildlife.com/camps).",
+      "x": 35.3943,
+      "y": 263.912705,
+      "width": 141.3164168999999,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "EDUCATIONAL PROGRAMS:",
+      "x": 21.8231,
+      "y": 227.4826,
+      "width": 165.30344999999994,
+      "height": 11.3028,
+      "font": "g_d0_f124"
+    },
+    {
+      "str": "GeorgiaWildlife.com/educational-resources",
+      "x": 21.82310000000001,
+      "y": 214.76694999999998,
+      "width": 259.5801048000001,
+      "height": 11.3028,
+      "font": "g_d0_f124"
+    },
+    {
+      "str": "Plan a school trip to one of the regional wildlife education centers",
+      "x": 20.6062,
+      "y": 199.5036,
+      "width": 304.41366089999946,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "in Georgia. Each center offers hands-on, nature based programming",
+      "x": 20.6062,
+      "y": 186.0848025,
+      "width": 312.07885469999945,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "around fishing and wildlife conservation.",
+      "x": 20.6062,
+      "y": 172.66600499999998,
+      "width": 187.26991289999978,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "The Go Fish Education Center in Perry, GA offers interactive, hands-",
+      "x": 20.6062,
+      "y": 159.24720749999997,
+      "width": 315.21461579999936,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "on lessons, live fish and wildlife exhibits, fishing simulators and so",
+      "x": 20.6062,
+      "y": 145.82840999999996,
+      "width": 307.6718390999994,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "much more!",
+      "x": 20.6062,
+      "y": 132.40961249999995,
+      "width": 53.872940699999994,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "GIVE THE GIFT OF FISHING!",
+      "x": 20.6062,
+      "y": 95.9873,
+      "width": 166.09464599999995,
+      "height": 11.3028,
+      "font": "g_d0_f124"
+    },
+    {
+      "str": "Got a young angler in the house? Gift them a lifetime license as a",
+      "x": 19.3893,
+      "y": 80.7569,
+      "width": 301.6734011999994,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "child and save hundreds. It’s never too early!",
+      "x": 19.3893,
+      "y": 67.3381025,
+      "width": 206.95081589999975,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    },
+    {
+      "str": "Visit https://georgiawildlife.com/lifetime license",
+      "x": 19.3893,
+      "y": 53.919305,
+      "width": 229.01414399999962,
+      "height": 9.4167,
+      "font": "g_d0_f125"
+    }
+  ]
+}

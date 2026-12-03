@@ -1,0 +1,406 @@
+{
+  "page": 28,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "The American Hunting Lease Association is a trade association promoting and protecting the hunting lease concept. The AHLA is not an insurance agency and makes no claims as such. All liability",
+      "x": 55.66,
+      "y": 44.2,
+      "width": 465.4864999999989,
+      "height": 5,
+      "font": "g_d0_f100"
+    },
+    {
+      "str": "insurance is produced by Assured Partners and made available through an exclusive partnership with the AHLA.",
+      "x": 55.66,
+      "y": 38.2,
+      "width": 266.031,
+      "height": 5,
+      "font": "g_d0_f100"
+    },
+    { "str": "300+ Reviews", "x": 218.88, "y": 370.0177, "width": 26.7087758, "height": 7.9823, "font": "g_d0_f100" },
+    {
+      "str": "300+ Reviews",
+      "x": 69.8784,
+      "y": 328.4852,
+      "width": 76.33242700000001,
+      "height": 11.2751,
+      "font": "g_d0_f101"
+    },
+    { "str": "4.9 RATING", "x": 70.9709, "y": 342.1522, "width": 52.28000000000001, "height": 10, "font": "g_d0_f102" },
+    {
+      "str": "HUNTING",
+      "x": 186.6716,
+      "y": 140.9722,
+      "width": 327.98245139999995,
+      "height": 73.1777,
+      "font": "g_d0_f103"
+    },
+    {
+      "str": "LEASE INSURANCE",
+      "x": 189.29254400000002,
+      "y": 106.7473,
+      "width": 287.84189862000005,
+      "height": 32.7618,
+      "font": "g_d0_f104"
+    },
+    {
+      "str": "FOR HUNTERS & LANDOWNERS",
+      "x": 190.1829,
+      "y": 84.4961,
+      "width": 234.44455440000007,
+      "height": 14.6126,
+      "font": "g_d0_f106"
+    },
+    {
+      "str": "(866) 761-5380 • insurance.ahuntinglease.org/georgia",
+      "x": 166.137,
+      "y": 57.4747,
+      "width": 245.7963,
+      "height": 9,
+      "font": "g_d0_f107"
+    },
+    {
+      "str": "CERTIFICATES EMAILED IMMEDIATELY",
+      "x": 268.7304,
+      "y": 333.9838,
+      "width": 213.82679999999982,
+      "height": 11,
+      "font": "g_d0_f106"
+    },
+    {
+      "str": "MONTHLY START DATES",
+      "x": 347.4684,
+      "y": 251.68179999999995,
+      "width": 135.08989999999997,
+      "height": 11,
+      "font": "g_d0_f106"
+    },
+    {
+      "str": "UP TO 7 LANDOWNERS FOR FREE",
+      "x": 296.0544,
+      "y": 293.92179999999996,
+      "width": 186.5038999999999,
+      "height": 11,
+      "font": "g_d0_f106"
+    },
+    { "str": "$", "x": 500.4171, "y": 290.9573, "width": 11.914272, "height": 18.162, "font": "g_d0_f101" },
+    {
+      "str": "Scan to get an",
+      "x": 86.6141,
+      "y": 97.1391,
+      "width": 56.46400000000001,
+      "height": 8,
+      "font": "g_d0_f108"
+    },
+    {
+      "str": "instant quote.",
+      "x": 87.8941,
+      "y": 87.5391,
+      "width": 53.912000000000006,
+      "height": 8,
+      "font": "g_d0_f108"
+    },
+    { "str": "26", "x": 13.1001, "y": 22.6062, "width": 9.799999999999999, "height": 8, "font": "g_d0_f20" },
+    { "str": "BAITING", "x": 36, "y": 686.6, "width": 42.15290000000001, "height": 10.2125, "font": "g_d0_f12" },
+    {
+      "str": "Bait: corn, wheat, other grains, salts, apples, and other feed that",
+      "x": 36,
+      "y": 672.35,
+      "width": 247.4872,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "has been placed, exposed, deposited, distributed, or scattered so",
+      "x": 36,
+      "y": 662.85,
+      "width": 247.4915365499999,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "as to constitute a lure, attraction, or enticement to game animals",
+      "x": 36,
+      "y": 653.35,
+      "width": 247.5075174000001,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": "or game birds.", "x": 36, "y": 643.85, "width": 56.30399999999999, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "IT IS UNLAWFUL FOR ANY PERSON TO:",
+      "x": 36,
+      "y": 624.85,
+      "width": 157.34429999999992,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "•", "x": 36, "y": 615.35, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Hunt any game animal (except as noted below) or game bird upon,",
+      "x": 43.2,
+      "y": 615.35,
+      "width": 240.30000000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "over, around, or within 200 yards of bait.",
+      "x": 43.2,
+      "y": 605.854,
+      "width": 146.0272,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36, "y": 591.606, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Hunt any area for a period of 10 days following complete removal",
+      "x": 43.2,
+      "y": 591.606,
+      "width": 240.32799999999986,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "of all bait.", "x": 43.2, "y": 582.11, "width": 35.479199999999985, "height": 8, "font": "g_d0_f24" },
+    { "str": "•", "x": 36, "y": 567.862, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Hunt any game or feral hog over bait, or place bait, on any State or",
+      "x": 43.2,
+      "y": 567.862,
+      "width": 240.33119999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Federal managed lands.",
+      "x": 43.2,
+      "y": 558.366,
+      "width": 85.93680000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36, "y": 544.1179999999999, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Place bait in a manner that will cause hunting on an adjacent property",
+      "x": 43.2,
+      "y": 544.1,
+      "width": 240.34980892000013,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "to be prohibited.", "x": 43.2, "y": 534.6, "width": 59.128799999999984, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Taking of any big game, other than deer, over bait is subject to",
+      "x": 36,
+      "y": 520.352,
+      "width": 247.48879999999994,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "a fine of $5,000 and/or imprisonment up to 12 months.",
+      "x": 36,
+      "y": 510.856,
+      "width": 217.6336,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "EXCEPTIONS FOR DEER AND FERAL HOGS:",
+      "x": 36,
+      "y": 491.85,
+      "width": 171.4086,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    { "str": "•", "x": 36, "y": 482.35, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Deer and feral hogs may be hunted over or near any bait on private",
+      "x": 43.2,
+      "y": 482.35,
+      "width": 240.30480000000009,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "lands in all counties, provided the hunter has written permission",
+      "x": 43.2,
+      "y": 472.85,
+      "width": 240.3228446100001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "from the landowner. It is unlawful to hunt deer over bait, or place",
+      "x": 43.2,
+      "y": 463.35,
+      "width": 240.3183999999999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "bait, on any state or federally managed lands.",
+      "x": 43.2,
+      "y": 453.85400000000004,
+      "width": 162.8784,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "•", "x": 36, "y": 439.60600000000005, "width": 4.848, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Placing bait for deer or hogs may make a property (or portion of a",
+      "x": 43.2,
+      "y": 439.60600000000005,
+      "width": 240.25359999999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "property) un-huntable for other species, such as turkeys. Hunters are",
+      "x": 43.2,
+      "y": 430.1,
+      "width": 240.31140804999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "urged to communicate with others who may hunt other species on",
+      "x": 43.2,
+      "y": 420.6,
+      "width": 240.30160000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or near an area where baiting for deer or hogs is being considered.",
+      "x": 43.2,
+      "y": 411.10400000000004,
+      "width": 237.43119999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "HUNTING REGULATIONS",
+      "x": 36,
+      "y": 719.242,
+      "width": 158.67460000000003,
+      "height": 13.44,
+      "font": "g_d0_f12"
+    },
+    { "str": "2023-2024", "x": 36, "y": 734.136, "width": 59.2956, "height": 11.52, "font": "g_d0_f3" },
+    {
+      "str": "Did you know season timing and length is more",
+      "x": 324.5479,
+      "y": 528.8582,
+      "width": 189.2660250000002,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "effective than bag limits when managing wildlife",
+      "x": 322.86115,
+      "y": 517.1582,
+      "width": 192.64147500000027,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "populations? Bag limits effectively protect wildlife",
+      "x": 319.85815,
+      "y": 505.4582,
+      "width": 198.65722500000027,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "populations by preventing the commercialization of",
+      "x": 316.56265,
+      "y": 493.7582,
+      "width": 205.25115000000025,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "meat and parts from decimating wildlife numbers.",
+      "x": 319.42915,
+      "y": 482.0582,
+      "width": 199.51327500000022,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "However, truly increasing or decreasing harvest",
+      "x": 324.5869,
+      "y": 470.3582,
+      "width": 189.19777500000023,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "numbers requires adjusting season length and timing",
+      "x": 313.2964,
+      "y": 458.6582,
+      "width": 211.79047500000013,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "and cutting back some hunting opportunities. For",
+      "x": 321.06715,
+      "y": 446.95820000000003,
+      "width": 196.24800000000022,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "most species, many hunters don’t come close to",
+      "x": 322.93915000000004,
+      "y": 435.25820000000004,
+      "width": 192.49620000000016,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "killing the actual bag limit. For example, less than",
+      "x": 321.52540000000005,
+      "y": 423.55820000000006,
+      "width": 195.3315000000002,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "10% of successful deer hunters kill more than 2 deer",
+      "x": 314.66140000000007,
+      "y": 411.85820000000007,
+      "width": 209.0712,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "annually while nearly half don’t kill any.",
+      "x": 341.19115000000005,
+      "y": 400.1582000000001,
+      "width": 156.00975000000025,
+      "height": 9.75,
+      "font": "g_d0_f109"
+    },
+    {
+      "str": "MANAGING WILDLIFE",
+      "x": 367.3579,
+      "y": 562.5623,
+      "width": 101.07900000000006,
+      "height": 10,
+      "font": "g_d0_f110"
+    },
+    {
+      "str": "POPULATIONS",
+      "x": 384.55789999999996,
+      "y": 550.5623,
+      "width": 66.67899999999997,
+      "height": 10,
+      "font": "g_d0_f110"
+    }
+  ]
+}

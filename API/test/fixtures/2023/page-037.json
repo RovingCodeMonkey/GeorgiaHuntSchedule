@@ -1,0 +1,608 @@
+{
+  "page": 37,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "NOW HIRING",
+      "x": 231.4656,
+      "y": 240.7722,
+      "width": 244.44000000000017,
+      "height": 47.88,
+      "font": "g_d0_f130"
+    },
+    {
+      "str": "JOIN OUR TEAM TODAY",
+      "x": 231.4655,
+      "y": 199.5657,
+      "width": 236.46959999999996,
+      "height": 27.36,
+      "font": "g_d0_f131"
+    },
+    {
+      "str": "MAKE A DIFFERENCE • CAREER PATHWAYS",
+      "x": 231.4655,
+      "y": 176.875,
+      "width": 197.87601801000017,
+      "height": 12.92,
+      "font": "g_d0_f131"
+    },
+    {
+      "str": "BENEFIT PLANS • PAID LEAVE AND TRAINING",
+      "x": 231.4655,
+      "y": 158.63196,
+      "width": 210.81977994000007,
+      "height": 12.92,
+      "font": "g_d0_f131"
+    },
+    {
+      "str": "$40,040 - $44,044",
+      "x": 226.5057,
+      "y": 98.607,
+      "width": 231.6562518,
+      "height": 34.96,
+      "font": "g_d0_f130"
+    },
+    {
+      "str": "CORRECTIONAL OFFICER STARTING SALARY",
+      "x": 226.5057,
+      "y": 76.7268,
+      "width": 182.25800000000007,
+      "height": 11.4,
+      "font": "g_d0_f132"
+    },
+    { "str": "35", "x": 553.0629, "y": 22.6062, "width": 9.87200000000003, "height": 8, "font": "g_d0_f20" },
+    {
+      "str": "POSSESSION OF MIGRATORY",
+      "x": 36,
+      "y": 696.1,
+      "width": 119.29769999999996,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "BIRDS HARVESTED BY ANOTHER",
+      "x": 36,
+      "y": 686.596,
+      "width": 134.12519999999998,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Persons possessing migratory birds harvested",
+      "x": 36,
+      "y": 677.1,
+      "width": 161.57309238000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "by another hunter must possess, in writing, the",
+      "x": 36,
+      "y": 667.6,
+      "width": 161.57678933999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunter’s signature, address, total number of",
+      "x": 36,
+      "y": 658.1,
+      "width": 161.60539769999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "birds harvested by species and dates of harvest.",
+      "x": 36,
+      "y": 648.6,
+      "width": 161.55326919,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "BANDED BIRDS", "x": 36, "y": 629.6, "width": 62.4879, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "Hunters harvesting any banded migratory",
+      "x": 36,
+      "y": 620.1,
+      "width": 161.57404000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "bird should go to the Bird Banding Laboratory",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.57600000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "website at", "x": 36, "y": 601.1, "width": 36.93904149, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "www.reportband.gov",
+      "x": 75.59649694000001,
+      "y": 601.1,
+      "width": 86.64454825,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": "to report", "x": 164.9050724, "y": 601.1, "width": 32.67479072000002, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "the band number and how, when and where it",
+      "x": 36,
+      "y": 591.6,
+      "width": 161.55279999999996,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "was recovered.", "x": 36, "y": 582.104, "width": 52.53760000000001, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "FALCONRY (FOR MIGRATORY BIRDS)",
+      "x": 36,
+      "y": 563.1,
+      "width": 150.49529999999993,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "Valid falconry permit and hunting license",
+      "x": 36,
+      "y": 553.6,
+      "width": 161.58557599999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "required.", "x": 36, "y": 544.1, "width": 33.3256, "height": 8, "font": "g_d0_f24" },
+    { "str": "Limits:", "x": 36, "y": 529.85, "width": 26.811000000000007, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "3 per day, 9 in possession",
+      "x": 36,
+      "y": 520.35,
+      "width": 90.43200000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "Dates:", "x": 36, "y": 506.0999, "width": 25.7301, "height": 9, "font": "g_d0_f3" },
+    { "str": "Sept. 2-24", "x": 36, "y": 496.5999, "width": 33.70400000000001, "height": 8, "font": "g_d0_f24" },
+    { "str": "Oct. 7-22", "x": 36, "y": 487.1039, "width": 30.760799999999996, "height": 8, "font": "g_d0_f24" },
+    { "str": "Nov. 11-12", "x": 36, "y": 477.60790000000003, "width": 36.124, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "Nov. 18 - Dec. 2",
+      "x": 36,
+      "y": 468.11190000000005,
+      "width": 54.832800000000006,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Dec. 9 - Jan. 28",
+      "x": 36,
+      "y": 458.61590000000007,
+      "width": 51.880800000000015,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "CAUTION:",
+      "x": 36,
+      "y": 444.3679000000001,
+      "width": 43.567200000000014,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "More restrictive regulations may",
+      "x": 81.90320000000001,
+      "y": 444.3679000000001,
+      "width": 115.66799999999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "apply to National Wildlife Refuges open to public",
+      "x": 36,
+      "y": 434.85,
+      "width": 161.57364853000013,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "hunting. For additional information on Federal",
+      "x": 36,
+      "y": 425.35,
+      "width": 161.58000000000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Regulations, contact Special Agent-in-Charge,",
+      "x": 36,
+      "y": 415.85,
+      "width": 161.5840395,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "U.S. Fish and Wildlife Service, 75 Spring Street,",
+      "x": 36,
+      "y": 406.35,
+      "width": 161.57919999999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "S.W. Atlanta, GA 30303 or call 404-679-7057.",
+      "x": 36,
+      "y": 396.85400000000004,
+      "width": 149.69439999999997,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "SPECIAL REGULATIONS",
+      "x": 207,
+      "y": 696.1,
+      "width": 114.54985000000005,
+      "height": 10.2125,
+      "font": "g_d0_f12"
+    },
+    { "str": "LAKES ALLATOONA &", "x": 207, "y": 681.85, "width": 88.54559999999996, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "LANIER RESTRICTIONS:",
+      "x": 207,
+      "y": 672.346,
+      "width": 95.89499999999997,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "No hunting allowed within 600 feet of a dock,",
+      "x": 207,
+      "y": 662.85,
+      "width": 161.9912000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "house, structure, bridge, road, boat ramp,",
+      "x": 207,
+      "y": 653.35,
+      "width": 161.98274399999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "marina or open recreation area. Contact the",
+      "x": 207,
+      "y": 643.85,
+      "width": 162.0122906399999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "local Game Management Region Office (see",
+      "x": 207,
+      "y": 634.35,
+      "width": 162.01027879999987,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "page 4) for open dates, closed recreation areas",
+      "x": 207,
+      "y": 624.85,
+      "width": 161.98400000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "open for hunting and other special rules",
+      "x": 207,
+      "y": 615.35,
+      "width": 162.00664000000003,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "for waterfowl hunting on Lakes Allatoona",
+      "x": 207,
+      "y": 605.854,
+      "width": 161.96873599999995,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "& Lanier, or visit",
+      "x": 207,
+      "y": 596.3580000000001,
+      "width": 69.6230560000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "georgiawildlife.com/",
+      "x": 280.627696,
+      "y": 596.3580000000001,
+      "width": 88.342688,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "migratory-bird-info",
+      "x": 207,
+      "y": 586.85,
+      "width": 79.22480000000003,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": ".", "x": 286.008, "y": 586.85, "width": 2, "height": 8, "font": "g_d0_f24" },
+    { "str": "GEORGIA POWER LAKES", "x": 207, "y": 567.85, "width": 99.69480000000001, "height": 9, "font": "g_d0_f3" },
+    {
+      "str": "(IN NORTH GEORGIA):",
+      "x": 207,
+      "y": 558.346,
+      "width": 91.06829999999995,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "No hunting allowed within 300 feet of any",
+      "x": 207,
+      "y": 548.85,
+      "width": 161.99120448000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "dock, house, boat ramp, marina or open recre-",
+      "x": 207,
+      "y": 539.35,
+      "width": 162.00321119999984,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "ation area without permission from the lease",
+      "x": 207,
+      "y": 529.85,
+      "width": 161.99280000000007,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or property owner.",
+      "x": 207,
+      "y": 520.354,
+      "width": 68.02800000000009,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Lakes open for duck and goose hunting: Lake",
+      "x": 207,
+      "y": 506.10600000000005,
+      "width": 162.01200000000023,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Burton, Lake Seed, Lake Rabun, Tallulah Falls",
+      "x": 207,
+      "y": 496.6,
+      "width": 162.01048527999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Lake, Lake Tugalo and Lake Yonah. Contact",
+      "x": 207,
+      "y": 487.1,
+      "width": 161.98976876999978,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the Game Management Region 2 Office at",
+      "x": 207,
+      "y": 477.6,
+      "width": 161.98109599999998,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "770-535-5700 for dates and other special rules",
+      "x": 207,
+      "y": 468.1,
+      "width": 162.0040000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "for waterfowl hunting on Georgia Power Lakes",
+      "x": 207,
+      "y": 458.6,
+      "width": 162.01896182000004,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "in North Georgia, or visit", "x": 207, "y": 449.1, "width": 94.8667824, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "georgiawildlife.",
+      "x": 304.58684650000004,
+      "y": 449.1,
+      "width": 64.39963945999993,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "com/migratory-bird-info",
+      "x": 207,
+      "y": 439.6,
+      "width": 98.34560000000005,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    { "str": ".", "x": 305.128, "y": 439.6, "width": 2, "height": 8, "font": "g_d0_f24" },
+    {
+      "str": "LAKE WALTER F. GEORGE (LWFG):",
+      "x": 207,
+      "y": 420.6,
+      "width": 136.33020000000013,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "No hunting allowed on the portions of LWFG",
+      "x": 207,
+      "y": 411.1,
+      "width": 162.00320000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "in Georgia within 600 feet of a dock, house,",
+      "x": 207,
+      "y": 401.6,
+      "width": 162.00382559999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "structure, bridge, road, boat ramp, marina,",
+      "x": 207,
+      "y": 392.1,
+      "width": 162.01055616,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "or open recreation area. Waterfowl hunting",
+      "x": 378,
+      "y": 525.1,
+      "width": 162.0053364599999,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "from land is prohibited outside of the specified",
+      "x": 378,
+      "y": 515.6,
+      "width": 162.02356060000025,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "“Hunting Areas”. A Corps permit",
+      "x": 378,
+      "y": 506.1,
+      "width": 117.98234741999993,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    { "str": "is required", "x": 497.528723, "y": 506.1, "width": 42.47732653999983, "height": 8, "font": "g_d0_f42" },
+    {
+      "str": "to hunt waterfowl on all areas of the lake, except",
+      "x": 378,
+      "y": 496.6,
+      "width": 161.99090865999972,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "the Eufaula NWR. Information on how to",
+      "x": 378,
+      "y": 487.1,
+      "width": 161.9868640000001,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "purchase a permit (in person or by mail only):",
+      "x": 378,
+      "y": 477.6,
+      "width": 161.9744000000002,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "www.sam.usace.army.mil",
+      "x": 378,
+      "y": 468.10400000000004,
+      "width": 102.22799999999995,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "or 229-768-2516.",
+      "x": 482.23199999999997,
+      "y": 468.10400000000004,
+      "width": 55.759999999999714,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "LAKE BLACKSHEAR, LAKE",
+      "x": 378,
+      "y": 449.1,
+      "width": 105.28289999999994,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "OCONEE, LAKE SEMINOLE, LAKE",
+      "x": 378,
+      "y": 439.596,
+      "width": 131.59350000000006,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "SINCLAIR & LAKE OLIVER (SOUTH",
+      "x": 378,
+      "y": 430.092,
+      "width": 137.07900000000015,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "OF STANDING BOY CREEK):",
+      "x": 378,
+      "y": 420.58799999999997,
+      "width": 111.3795,
+      "height": 9,
+      "font": "g_d0_f3"
+    },
+    {
+      "str": "No hunting allowed within 300 feet of a dock,",
+      "x": 378,
+      "y": 411.1,
+      "width": 162.0144,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "house, structure, bridge, road, boat ramp,",
+      "x": 378,
+      "y": 401.6,
+      "width": 161.98274399999994,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "marina or open recreation area.",
+      "x": 378,
+      "y": 392.1,
+      "width": 113.0936,
+      "height": 8,
+      "font": "g_d0_f24"
+    },
+    {
+      "str": "Destiny Sentell on opening day of dove season.",
+      "x": 381,
+      "y": 548.3221,
+      "width": 157.48809999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    }
+  ]
+}

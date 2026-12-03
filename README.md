@@ -1,0 +1,208 @@
+# Georgia Hunting Seasons
+
+Search every hunting season in Georgia's annual hunting regulations booklet by animal, weapon, place, date and
+distance, on a phone, tablet or PC.
+
+- **`API/`**: Node + Hono. It extracts the Georgia DNR booklet PDF into structured hunts (a deterministic parser,
+  with optional Gemini gap filling), verifies the result against the PDF, stores it in SQLite and serves search.
+- **`Web/`**: React + Mantine + MapLibre. It offers a list, a map, or both, with filters kept in the URL so searches can be shared.
+
+The design brief for visual work is [DESIGN.md](DESIGN.md). Working notes for Claude Code are in
+[CLAUDE.md](CLAUDE.md) and [API/CLAUDE.md](API/CLAUDE.md).
+
+## Getting started
+
+Requires Node 24 or later (`.nvmrc`; the API uses Node 24 features).
+
+```sh
+npm install        # once, at the repo root (npm workspaces)
+npm run dev        # API on :3000, Web on http://localhost:5173
+```
+
+Open http://localhost:5173.
+
+**No setup is needed for data.** The hunt data is committed in [`API/seed/`](API/seed), one file per hunt year
+(`hunts-2026.json` is the 2026–2027 season). On start-up the API creates `API/data/hunts.db` and loads any seeded year
+the database doesn't have yet. Public lands come from the committed `API/data/ga-locations-2026.csv`.
+
+To seed without starting the server, or to see which years the database holds:
+
+```sh
+cd API
+npm run db:seed
+```
+
+### Configuration (optional)
+
+Copy `API/.env.example` to `API/.env` to change settings. Every value has a default, and a blank value counts as unset.
+
+- `GEMINI_API_KEY` is needed only to *import* booklets with LLM gap filling. Search never needs it.
+- `BETTER_AUTH_SECRET` (32+ characters) turns on sign-in and the admin area. Without it, every admin endpoint returns 404.
+
+### Sign-in and the admin area
+
+Accounts are invite-only (`SIGNUP_MODE=invite`). To let in the first administrator:
+
+```sh
+cd API
+# in API/.env: BETTER_AUTH_SECRET=<openssl rand -base64 32>
+npm run user:invite -- --email you@example.org --name "Your Name"
+```
+
+Links in emails start with `APP_URL`, which defaults to the dev site (`http://localhost:5173`, `npm run dev`). If you
+run the built app with `npm start`, set `APP_URL=http://localhost:3000` in `API/.env` first.
+
+1. Open the printed link and choose a password (15+ characters). In development, emails are written to the API log
+   instead of being sent.
+2. Add a passkey or an authenticator app from your account page. The admin area stays closed until you do.
+3. Invite everyone else from the admin area.
+
+Optional settings, all in `API/.env.example`:
+
+- **Google / Microsoft sign-in:** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID` and
+  `MICROSOFT_CLIENT_SECRET`. Register the redirect URI `<APP_URL>/api/auth/callback/google` (or `/microsoft`).
+- **Production:** `NODE_ENV=production` requires an `https` `APP_URL` and `SMTP_URL`.
+  - Run behind a reverse proxy that terminates HTTPS and sets `X-Forwarded-For`; sign-in and public rate limits key on it.
+    Put the proxy's address in `TRUSTED_PROXIES`. From any other address the header is ignored (it could be forged),
+    and every client behind an unlisted proxy shares one rate-limit bucket.
+- **Opening registration later:** set `SIGNUP_MODE=open` (anyone, as a plain `user`) or `approval` (an admin approves
+  each new account).
+
+### Production
+
+```sh
+npm run build
+npm start          # one server on :3000: API plus the built Web app
+```
+
+### Deploying
+
+- **One server process, one persistent disk.** The database is SQLite (`API/data/hunts.db`, WAL mode). Run a single
+  instance with `API/data/` on storage that survives restarts and redeploys. Several instances would each need their own
+  database, and the rate limits below would be counted per instance.
+- **Reverse proxy:** terminate HTTPS there and set `TRUSTED_PROXIES` to its address (see above). `CLIENT_IP_HEADER`
+  names the header it sets (default `x-forwarded-for`).
+- **Public limits**, per client address and per process: `PUBLIC_REQUESTS_PER_MINUTE` (default 300) for searches,
+  filters and map data, and `EXPORTS_PER_MINUTE` (default 10) for CSV/Excel downloads. Refusals are `429` with
+  `Retry-After`. Public request bodies are capped at 64 KB and requests at 30 seconds; staff routes have their own limits
+  (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`).
+- **Content-Security-Policy:** pages are sent with a strict policy that allows the inline dark-mode script in
+  `index.html` by its hash. The hash is computed when the server starts, so **restart the server after rebuilding Web**.
+- **Backups:** keep `BACKUP_DIR` on the persistent disk too, and copy it off the machine regularly (next section).
+
+### Backups
+
+The API copies the database into `API/data/backups/` (`BACKUP_DIR`) before every booklet import and lookup merge,
+keeping the newest 20 (`BACKUP_KEEP`). For regular copies, schedule `npm run db:backup` (from `API/`) on the host;
+`npm run db:backup -- --to <file.db>` writes a one-off copy elsewhere. Copies are safe to take while the server runs.
+
+Copies contain account data (password hashes, sessions): keep them private and out of git (`data/backups/` is ignored).
+
+To restore, follow these steps in order:
+
+1. Stop the server.
+2. Replace `API/data/hunts.db` with the copy.
+3. Delete `hunts.db-wal` and `hunts.db-shm` beside it, if present.
+4. Start the server.
+
+## Importing a new year's booklet
+
+Georgia DNR publishes the new booklet each summer. Its regulations page says the booklet is made available in August.
+Each booklet covers July 1 to June 30.
+
+1. **Download the PDF.**
+   - Start at the Wildlife Resources Division's [regulations page](https://georgiawildlife.com/regulations).
+   - The full guide PDF is also under "PDF Downloads" on [eRegulations](https://www.eregulations.com/georgia/hunting), DNR's publishing partner.
+   - Save it in `API/data/` with the same naming as earlier years, e.g. `API/data/2027-2028 Hunting and Fishing Regulations.pdf`.
+   - PDFs are gitignored; they are large and can be downloaded again.
+
+2. **Set the LLM key (recommended).**
+   - Put `GEMINI_API_KEY=…` in `API/.env`. A free Google AI Studio key works.
+   - Gemini fills the gaps the parser can't read; the free tier allows about 20 requests per model per day, which is enough for one booklet.
+   - Without a key, add `--no-llm` to step 3 to use the parser alone.
+
+3. **Extract, verify and import:**
+
+   ```sh
+   cd API
+   npm run verify-booklets -- --only=2027 --verbose
+   ```
+
+   `--only` matches part of the file name. The hunt year is read from the booklet itself. The command:
+   - writes `data/<name>-output.xlsx` (every hunt, for review) and `data/<name>-output-report.md` (checks and warnings);
+   - **imports into the database only if every verification check passes**;
+   - deletes the outputs of a failed booklet, so only verified results remain.
+
+   If it fails, read the report. A new booklet layout usually needs a parser or profile fix (`API/src/config/profiles/georgia.ts`), not a hand edit of the output. After any parser change, re-run all booklets (`npm run verify-booklets`), because fixes for one year have broken others.
+
+4. **Check it in the app.** Run `npm run dev` from the root. The new year is the default in the Hunt year picker.
+
+5. **Update the seed and commit:**
+
+   ```sh
+   npm run db:seed -- --export --season=2027    # writes API/seed/hunts-2027.json
+   git add API/seed/hunts-2027.json
+   ```
+
+   Everyone else gets the new year the next time their server starts.
+
+6. **Zone maps:** read which county is in which deer zone (from the booklet's colour zone map) and bear zone (from its county lists) into the database, then commit the two seed files it also writes:
+
+   ```sh
+   npm run extract-zones -- "data/2027-2028 Hunting and Fishing Regulations.pdf"
+   # writes API/seed/deer-zones-2027.json and API/seed/bear-zones-2027.json
+   ```
+
+   It finds the zone map page by its legend and county names (or pass `--page N`). It refuses to write if a county, legend colour or bear zone is missing or unknown. Check each layer of the Statewide map before committing (no restart needed). Other databases pick the files up at their next start. Extended Archery and Dog-Deer Permit counties need no step: they come from the hunts themselves. County outlines (`API/seed/ga-counties.geojson`, U.S. Census Bureau, public domain) don't change yearly.
+
+   A seed file is loaded only for a year the database doesn't have. So a *corrected* seed for a year that already exists does not replace that year in an existing database. To pick it up, delete `API/data/hunts.db*` and restart.
+
+**Harvest statistics:** once the state publishes a finished season's check-in results (Georgia DNR "WMA Hunt Summaries"), load them from `API/`:
+
+```sh
+npm run import-harvest -- --year=2026          # the 2026-2027 season; repeat --year for more
+```
+
+The command matches each summary to our deer and bear hunts by area name, weapon and dates, then prints what it matched loosely, what it couldn't place, and which statistics describe none of our hunts. Staff can run the same import from `POST /api/admin/harvest-stats/import`. Statistics are not in the seed files; a fresh database needs this command again. If an area name isn't found, add it to `harvest.areaAliases` in `API/src/config/profiles/georgia.ts`.
+
+**New public lands:** if the booklet adds areas that aren't in `API/data/ga-locations-2026.csv`, add them to the CSV (or to a new year's CSV set with `LOCATIONS_CSV`) and run `npm run import-locations`. Map points and distance search come from this file.
+
+## Commands
+
+Run from the repo root.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | API (watch mode) and Web dev server |
+| `npm run check` | Typecheck, lint and unit tests for both workspaces. Run before committing. |
+| `npm run test:e2e` | Builds Web and runs Playwright (phone and desktop) against two throwaway servers seeded from the committed data: public search on :3200, staff flows on :3100. Your own database and a server on :3000 are never touched. First time: `npx playwright install chromium` in `Web/`. |
+| `npm run build` / `npm start` | Production build, then serve |
+
+API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed in [API/CLAUDE.md](API/CLAUDE.md).
+
+## Data and privacy
+
+- Hunt data comes from Georgia DNR's published regulations. The app is a search aid; the official booklet is authoritative.
+- `API/data/ga-locations-2026.csv` (public land names, positions, deer zones and counties) was compiled by the author from
+  Georgia DNR's public pages and the booklet.
+- County outlines (`API/seed/ga-counties.geojson`) are from the U.S. Census Bureau (public domain). Deer and bear zones
+  are read from the booklet.
+- Harvest statistics, when imported, come from the DNR's public ArcGIS layer behind its "WMA Hunt Summaries" dashboard.
+- The user's location stays in the browser. It is never put in a URL, unless the user chooses to share it with a link, and then it is rounded to about 1 km.
+- Base maps are free and need no API keys: OpenFreeMap, plus USGS Topo and Imagery. Their attributions must stay visible.
+
+## Known dependency advisories
+
+`npm audit` reports moderate advisories that don't affect this app (checked December 2026):
+
+- **esbuild ≤ 0.24.2** (GHSA-67mh-4wv8-2f99), via `drizzle-kit`, a development tool for writing migrations. The
+  advisory is about esbuild's own dev server, which nothing here runs.
+- **uuid < 11.1.1** (GHSA-w5hq-g745-h8pq), via `exceljs`. The bug is in `v3`/`v5`/`v6` when given a buffer; exceljs
+  calls only `v4()`. Forcing a newer uuid with npm `overrides` would rewrite the lockfile, so it waits for an exceljs
+  release.
+
+Re-check these when upgrading either package.
+
+## Licence
+
+[MIT](LICENSE). The licence covers the code. Hunt regulations are Georgia DNR's; see "Data and privacy" above.

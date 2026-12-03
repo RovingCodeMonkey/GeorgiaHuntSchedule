@@ -1,0 +1,388 @@
+{
+  "page": 73,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "71", "x": 553.272, "y": 22.6062, "width": 9.455999999999976, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "PROTECTED SPECIES MAY BE ENCOUNTERED WHILE FISHING",
+      "x": 51.5,
+      "y": 682.3,
+      "width": 419.4895999999998,
+      "height": 16,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "It is unlawful to capture, kill, or harm any protected species. If you accidentally capture a protected species while fishing or",
+      "x": 51.5,
+      "y": 663.3,
+      "width": 448.87500000000034,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "collecting bait, please release it unharmed immediately.",
+      "x": 51.5,
+      "y": 653.3009999999999,
+      "width": 204.65909999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "There are 58 fishes, 10 salamanders, one frog, one snail, 27 mussels, 20 crayfish and 14 turtles under protection in Georgia.",
+      "x": 51.5,
+      "y": 638.8019999999999,
+      "width": 453.56130000000053,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Exception: all native crayfish, including state",
+      "x": 51.5,
+      "y": 624.3029999999999,
+      "width": 162.40589999999992,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "protected species, can be used as bait as long",
+      "x": 51.5,
+      "y": 614.3039999999999,
+      "width": 167.83559999999994,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "as they are not harvested from burrows. Bait",
+      "x": 51.5,
+      "y": 604.3049999999998,
+      "width": 163.43999999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "species should never be transferred between",
+      "x": 51.5,
+      "y": 594.3059999999998,
+      "width": 165.43079999999992,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "water ways.",
+      "x": 51.5,
+      "y": 584.3069999999998,
+      "width": 44.155799999999985,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "For more information contact DNR’s Wildlife",
+      "x": 51.5,
+      "y": 569.8079999999998,
+      "width": 165.01139999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Conservation Section at",
+      "x": 51.5,
+      "y": 559.8089999999997,
+      "width": 88.47989999999994,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "(706)",
+      "x": 141.83389999999991,
+      "y": 559.8089999999997,
+      "width": 22.603499999999976,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "557-3213",
+      "x": 165.19339999999988,
+      "y": 559.8089999999997,
+      "width": 36.16830000000003,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": ".", "x": 201.476, "y": 559.8089999999997, "width": 1.971, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Search the rare species data portal at",
+      "x": 51.5,
+      "y": 545.3099999999997,
+      "width": 137.29949999999997,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "GeorgiaBiodiversity.org",
+      "x": 51.5,
+      "y": 535.3109999999997,
+      "width": 92.28420000000007,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "for a list of",
+      "x": 145.631,
+      "y": 535.3109999999997,
+      "width": 38.675699999999985,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "protected species in your watershed.",
+      "x": 51.500000000000014,
+      "y": 525.3119999999997,
+      "width": 134.93339999999995,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Up to 29\" in length,",
+      "x": 278.252,
+      "y": 509.502,
+      "width": 63.70070000000007,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "11–20\" typical",
+      "x": 278.252,
+      "y": 501.50100000000003,
+      "width": 46.52550000000004,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "EASTERN HELLBENDER",
+      "x": 239.852,
+      "y": 456.48,
+      "width": 81.80250000000001,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Large, harmless salamander",
+      "x": 239.852,
+      "y": 440.48,
+      "width": 94.74570000000013,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "found in clear, rocky mountain",
+      "x": 239.852,
+      "y": 432.47900000000004,
+      "width": 100.83710000000015,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "streams such as trout streams.",
+      "x": 239.852,
+      "y": 424.47800000000007,
+      "width": 103.31160000000007,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    { "str": "ALLIGATOR", "x": 375.528, "y": 571.925, "width": 41.082000000000065, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "SNAPPING TURTLE",
+      "x": 375.528,
+      "y": 562.4224999999999,
+      "width": 67.02600000000008,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Huge aquatic turtle that may weigh",
+      "x": 375.528,
+      "y": 546.425,
+      "width": 116.1734,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "more than 100 lbs. Occurs in large",
+      "x": 375.528,
+      "y": 538.424,
+      "width": 113.7304000000002,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "streams, rivers, reservoirs in the",
+      "x": 375.528,
+      "y": 530.423,
+      "width": 107.25470000000001,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "southwest corner of the state. Jaws",
+      "x": 375.528,
+      "y": 522.422,
+      "width": 118.44489999999998,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    { "str": "are powerful", "x": 375.528, "y": 514.421, "width": 41.71860000000006, "height": 7, "font": "g_d0_f34" },
+    {
+      "str": "—keep a safe distance!",
+      "x": 417.14300000000003,
+      "y": 514.421,
+      "width": 77.53270000000015,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "ALTAMAHA SHINER",
+      "x": 376.608,
+      "y": 456.48,
+      "width": 70.59974999999984,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "A state protected minnow that is",
+      "x": 376.608,
+      "y": 440.48,
+      "width": 108.0471000000001,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "common in rocky sections of large",
+      "x": 376.608,
+      "y": 432.47900000000004,
+      "width": 114.8518,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "rivers and streams in the Oconee and",
+      "x": 376.608,
+      "y": 424.47800000000007,
+      "width": 124.4089000000001,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "Ocmulgee river systems.",
+      "x": 376.608,
+      "y": 416.4770000000001,
+      "width": 82.2388,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "REDHORSE SUCKER",
+      "x": 51.1678,
+      "y": 453.85,
+      "width": 69.68849999999999,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "There are several protected species",
+      "x": 51.1678,
+      "y": 437.85,
+      "width": 119.75249999999994,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "of redhorse suckers that can easily be",
+      "x": 51.1678,
+      "y": 429.84900000000005,
+      "width": 126.85820000000004,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "confused with common carp while bow",
+      "x": 51.1678,
+      "y": 421.84800000000007,
+      "width": 130.20909999999998,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "fishing. For more information on sport",
+      "x": 51.1678,
+      "y": 413.8470000000001,
+      "width": 125.95380000000003,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "fish and carp identification, please visit",
+      "x": 51.1678,
+      "y": 405.8460000000001,
+      "width": 130.20139999999998,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "GeorgiaWildlife.com/fishing/identification",
+      "x": 51.1678,
+      "y": 397.84500000000014,
+      "width": 135.34570000000002,
+      "height": 7,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": ".",
+      "x": 186.6738,
+      "y": 397.84500000000014,
+      "width": 1.9460000000000002,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    { "str": "MAP TURTLE", "x": 239.003, "y": 571.094, "width": 46.22924999999997, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "Aquatic turtle with prominent spiny",
+      "x": 239.003,
+      "y": 555.094,
+      "width": 116.61160000000002,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "keel on midline of shell. Found in",
+      "x": 239.003,
+      "y": 547.0930000000001,
+      "width": 108.52800000000016,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "large streams, rivers in northwest and",
+      "x": 239.003,
+      "y": 539.0920000000001,
+      "width": 125.86000000000006,
+      "height": 7,
+      "font": "g_d0_f34"
+    },
+    {
+      "str": "southwest portions of state.",
+      "x": 239.003,
+      "y": 531.0910000000001,
+      "width": 93.31279999999997,
+      "height": 7,
+      "font": "g_d0_f34"
+    }
+  ]
+}

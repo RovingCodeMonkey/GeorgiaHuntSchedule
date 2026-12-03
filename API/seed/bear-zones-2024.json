@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "seasonStartYear": 2024,
+  "source": {
+    "file": "2024-2025 Hunting and Fishing Regulations.pdf",
+    "page": 17
+  },
+  "zones": [
+    {
+      "name": "Northern",
+      "color": "#1c7ed6",
+      "locationName": "Northern Zone (Bear)",
+      "counties": [
+        "Banks",
+        "Barrow",
+        "Bartow",
+        "Carroll",
+        "Catoosa",
+        "Chattooga",
+        "Cherokee",
+        "Cobb",
+        "Dade",
+        "Dawson",
+        "DeKalb",
+        "Douglas",
+        "Fannin",
+        "Floyd",
+        "Forsyth",
+        "Franklin",
+        "Fulton",
+        "Gilmer",
+        "Gordon",
+        "Gwinnett",
+        "Habersham",
+        "Hall",
+        "Haralson",
+        "Hart",
+        "Jackson",
+        "Lumpkin",
+        "Madison",
+        "Murray",
+        "Paulding",
+        "Pickens",
+        "Polk",
+        "Rabun",
+        "Stephens",
+        "Towns",
+        "Union",
+        "Walker",
+        "Walton",
+        "White",
+        "Whitfield"
+      ]
+    },
+    {
+      "name": "Central",
+      "color": "#f08c00",
+      "locationName": "Central Zone (Bear)",
+      "counties": [
+        "Bibb",
+        "Bleckley",
+        "Houston",
+        "Twiggs"
+      ]
+    },
+    {
+      "name": "Southern",
+      "color": "#ae3ec9",
+      "locationName": "Southern Zone (Bear)",
+      "counties": [
+        "Brantley",
+        "Camden",
+        "Charlton",
+        "Clinch",
+        "Echols",
+        "Lanier",
+        "Lowndes",
+        "Ware"
+      ]
+    }
+  ]
+}

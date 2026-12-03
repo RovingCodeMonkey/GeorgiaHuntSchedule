@@ -1,0 +1,107 @@
+import type { AdminHuntDto, ImportRunSummary, LookupEntry, ManagedUser, PublicLandDetail } from '@ga-hunts/api/rpc';
+import { http, HttpResponse } from 'msw';
+
+export function adminHunt(overrides: Partial<AdminHuntDto> = {}): AdminHuntDto {
+  return {
+    id: 7,
+    season_start_year: 2026,
+    import_id: 1,
+    public_land_id: 3,
+    location_type: 'WMA',
+    location_name: 'Allatoona WMA',
+    counties: ['Bartow'],
+    animal: 'Deer',
+    weapon_type: 'Archery',
+    start_date: '2026-09-12',
+    end_date: '2026-10-16',
+    specifications: ['Quota'],
+    specifications_text: 'Quota; Quota: 30',
+    bag_limit_notes: '',
+    source_page: 34,
+    source_text: 'Sept. 12-Oct. 16',
+    distance_miles: null,
+    origin: 'import',
+    version: 1,
+    edited_at: null,
+    edited_by: null,
+    revertible: false,
+    ...overrides,
+  };
+}
+
+export const LAND: PublicLandDetail = {
+  id: 3,
+  name: 'Allatoona WMA',
+  nameKey: 'ALLATOONA WMA',
+  locationType: 'WMA',
+  zones: [],
+  counties: ['Bartow'],
+  position: { lat: 34.2, lon: -84.7 },
+  geometries: [{ source: 'csv', kind: 'Point', count: 1 }],
+  hunts: 12,
+  version: 1,
+};
+
+export const ANIMALS: LookupEntry[] = [
+  { id: 1, name: 'Deer', hunts: 500, publicLands: 90 },
+  { id: 2, name: 'Feral Hog', hunts: 40, publicLands: 20 },
+  { id: 3, name: 'Hog', hunts: 2, publicLands: 1 },
+];
+
+export const IMPORTS: ImportRunSummary[] = [
+  {
+    id: 4,
+    seasonStartYear: 2026,
+    sourceFile: '2026-2027 Regs.pdf',
+    fileSha256: 'abc',
+    importedAt: '2026-11-30T15:00:00.000Z',
+    rowsInserted: 1100,
+    rowsReplaced: 1090,
+    llmCalls: 0,
+    warningCount: 1,
+  },
+];
+
+/** The reads every admin page makes (lists for pickers, seasons, history). */
+export function adminReadHandlers() {
+  return [
+    http.get('*/api/hunts/filters', () =>
+      HttpResponse.json({
+        seasons: [2025, 2026],
+        locationTypes: ['WMA'],
+        locationNames: ['Allatoona WMA'],
+        locationGroups: [],
+        animals: ['Deer'],
+        weaponTypes: ['Archery'],
+        specifications: ['Quota'],
+        dateRange: { min: null, max: null },
+        publicLands: [],
+      }),
+    ),
+    http.get('*/api/admin/lookups/:kind', ({ params }) =>
+      HttpResponse.json({ kind: params.kind, entries: params.kind === 'animal' ? ANIMALS : [] }),
+    ),
+    http.get('*/api/admin/public-lands', () => HttpResponse.json({ lands: [LAND] })),
+    http.get('*/api/admin/audit', () => HttpResponse.json({ total: 0, limit: 20, offset: 0, entries: [] })),
+    http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
+    http.get('*/api/admin/imports/:id', () =>
+      HttpResponse.json({ ...IMPORTS[0], warnings: ['Kept staff-edited hunt #7 (Allatoona WMA, Deer, Archery)'] }),
+    ),
+  ];
+}
+
+export function managedUser(overrides: Partial<ManagedUser> = {}): ManagedUser {
+  return {
+    id: 'u1',
+    email: 'staff@example.org',
+    name: 'Sam Staff',
+    role: 'admin',
+    status: 'active',
+    disabledReason: null,
+    emailVerified: true,
+    mfaEnrolled: true,
+    signInMethods: ['password', 'passkey'],
+    createdAt: '2026-11-01T12:00:00.000Z',
+    ...overrides,
+  };
+}

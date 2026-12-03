@@ -1,0 +1,516 @@
+{
+  "page": 71,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "69", "x": 553.0845, "y": 22.6062, "width": 9.831999999999953, "height": 8, "font": "g_d0_f10" },
+    { "str": "69", "x": 553.0844999999999, "y": 22.6062, "width": 9.831999999999953, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.6946,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "GET REWARDED FOR FISHING",
+      "x": 103.30305,
+      "y": 671.4849,
+      "width": 375.0429375000001,
+      "height": 27.5625,
+      "font": "g_d0_f302"
+    },
+    {
+      "str": "Angler Recognition Programs",
+      "x": 187.3173,
+      "y": 649.5714,
+      "width": 201.36374999999998,
+      "height": 15.75,
+      "font": "g_d0_f302"
+    },
+    {
+      "str": "Add a little challenge to your fishing trip by participating in these angler reward programs!",
+      "x": 90.4585,
+      "y": 633.8214,
+      "width": 395.0624999999997,
+      "height": 10.5,
+      "font": "g_d0_f303"
+    },
+    {
+      "str": "ANGLER AWARDS",
+      "x": 66.80199999999999,
+      "y": 606.3114,
+      "width": 88.536,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "This program",
+      "x": 66.80199999999999,
+      "y": 591.8739,
+      "width": 62.307,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "recognizes anglers",
+      "x": 66.80199999999999,
+      "y": 577.4364,
+      "width": 84.72449999999999,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "who catch fish that",
+      "x": 66.80199999999999,
+      "y": 562.9989,
+      "width": 86.037,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "meet or exceed a",
+      "x": 66.80199999999999,
+      "y": 548.5614,
+      "width": 77.0595,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "specific weight or",
+      "x": 66.80199999999999,
+      "y": 534.1239,
+      "width": 80.49300000000001,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "length for that",
+      "x": 66.80199999999999,
+      "y": 519.6864,
+      "width": 65.8245,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "species. Categories",
+      "x": 66.80199999999999,
+      "y": 505.24890000000005,
+      "width": 86.64599999999999,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "include: adult, youth,",
+      "x": 66.80199999999999,
+      "y": 490.81140000000005,
+      "width": 95.3085,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "public fishing area",
+      "x": 66.80199999999999,
+      "y": 476.37390000000005,
+      "width": 83.601,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "and trophy bass.",
+      "x": 66.80199999999999,
+      "y": 461.93640000000005,
+      "width": 74.0355,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "BASS SLAM",
+      "x": 185.935,
+      "y": 606.3114,
+      "width": 55.618500000000004,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "If you can catch (at a",
+      "x": 185.935,
+      "y": 591.8739,
+      "width": 94.03800000000001,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "minimum) 5 of the 10",
+      "x": 185.935,
+      "y": 577.4364,
+      "width": 96.08550000000001,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "different black bass",
+      "x": 185.935,
+      "y": 562.9989,
+      "width": 88.977,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "species found in",
+      "x": 185.935,
+      "y": 548.5614,
+      "width": 73.17450000000004,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "Georgia within a",
+      "x": 185.935,
+      "y": 534.1239,
+      "width": 74.88600000000001,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "calendar year, you",
+      "x": 185.935,
+      "y": 519.6864,
+      "width": 83.21250000000002,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "earn a Georgia Bass",
+      "x": 185.935,
+      "y": 505.24890000000005,
+      "width": 89.22900000000001,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    { "str": "Slam!", "x": 185.935, "y": 490.81140000000005, "width": 25.263, "height": 10.5, "font": "g_d0_f304" },
+    {
+      "str": "TROUT SLAM",
+      "x": 305.068,
+      "y": 606.3114,
+      "width": 67.26299999999999,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "If you can catch all 3",
+      "x": 305.068,
+      "y": 591.8739,
+      "width": 92.34749999999993,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "species of trout",
+      "x": 305.068,
+      "y": 577.4364,
+      "width": 70.28699999999998,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "(rainbow, brown,",
+      "x": 305.068,
+      "y": 562.9989,
+      "width": 78.08849999999998,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "brook) available in",
+      "x": 305.068,
+      "y": 548.5614,
+      "width": 86.71949999999998,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "Georgia waters, you",
+      "x": 305.068,
+      "y": 534.1239,
+      "width": 90.48899999999996,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "earn a Georgia Trout",
+      "x": 305.068,
+      "y": 519.6864,
+      "width": 95.57099999999993,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    { "str": "Slam!", "x": 305.068, "y": 505.24890000000005, "width": 25.263, "height": 10.5, "font": "g_d0_f304" },
+    { "str": "STATE RECORDS", "x": 424.243, "y": 606.3114, "width": 85.1655, "height": 10.5, "font": "g_d0_f304" },
+    {
+      "str": "This program is for",
+      "x": 424.243,
+      "y": 591.8739,
+      "width": 87.70649999999995,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "anglers that legally",
+      "x": 424.243,
+      "y": 577.4364,
+      "width": 85.95299999999996,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "catch a freshwater",
+      "x": 424.243,
+      "y": 562.9989,
+      "width": 84.17849999999997,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "fish that exceeds the",
+      "x": 424.243,
+      "y": 548.5614,
+      "width": 93.35549999999995,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "existing state record",
+      "x": 424.243,
+      "y": 534.1239,
+      "width": 93.56549999999994,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "catch weight by one",
+      "x": 424.243,
+      "y": 519.6864,
+      "width": 90.21599999999995,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "ounce or more.",
+      "x": 424.243,
+      "y": 505.24890000000005,
+      "width": 68.61749999999998,
+      "height": 10.5,
+      "font": "g_d0_f304"
+    },
+    {
+      "str": "Rewards and Rules Vary with Program. Find Out More at GeorgiaWildlife.com/fishing/angler-resources",
+      "x": 54.0708,
+      "y": 396.0201,
+      "width": 472.22699999999975,
+      "height": 10.5,
+      "font": "g_d0_f302"
+    },
+    {
+      "str": "Black Crappie Illustration: Duane Raver/USFWS",
+      "x": 460.8265,
+      "y": 386.2843,
+      "width": 65.51377919999993,
+      "height": 3.3952,
+      "font": "g_d0_f305"
+    },
+    {
+      "str": "With the free Go Outdoors Georgia app, you can:",
+      "x": 55.254,
+      "y": 303.6818,
+      "width": 206.10729548198395,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "View digital copy of license(s)",
+      "x": 72.2546,
+      "y": 290.1751,
+      "width": 126.818536745824,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "Have access to Interactive Maps",
+      "x": 72.2546,
+      "y": 276.6684,
+      "width": 136.6591439248639,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "Use Game Check",
+      "x": 72.2546,
+      "y": 263.1617,
+      "width": 71.85853431017601,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "View Regulations",
+      "x": 72.2546,
+      "y": 249.6551,
+      "width": 73.36666577488003,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "Buy a License",
+      "x": 72.2546,
+      "y": 236.1484,
+      "width": 57.02575609756801,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "and more!",
+      "x": 72.2546,
+      "y": 222.6417,
+      "width": 42.730360025728004,
+      "height": 9.146481028736,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "Scan the",
+      "x": 146.3565,
+      "y": 139.4887,
+      "width": 29.052908954879985,
+      "height": 7.319086834559999,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "QR Code",
+      "x": 146.3565,
+      "y": 130.148032,
+      "width": 29.906760947519984,
+      "height": 7.319086834559999,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "for more",
+      "x": 146.3565,
+      "y": 120.807364,
+      "width": 29.179700318879995,
+      "height": 7.319086834559999,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "info.",
+      "x": 146.3565,
+      "y": 111.46669600000001,
+      "width": 15.061290401759997,
+      "height": 7.319086834559999,
+      "font": "g_d0_f306"
+    },
+    {
+      "str": "Go Outdoors G\u0005or\u0006\u0007\u0003 App",
+      "x": 55.254,
+      "y": 321.8917,
+      "width": 200.63254462159998,
+      "height": 16.631081562004002,
+      "font": "g_d0_f309"
+    },
+    {
+      "str": "On Free Fishing Days, Georgia residents do NOT",
+      "x": 313.9,
+      "y": 143.8857,
+      "width": 207.97409920000058,
+      "height": 10.8512,
+      "font": "g_d0_f311"
+    },
+    {
+      "str": "need a fishing license or a trout license to fish on any",
+      "x": 305.7724512,
+      "y": 128.802532,
+      "width": 224.2291968000006,
+      "height": 10.8512,
+      "font": "g_d0_f311"
+    },
+    {
+      "str": "public waters in the state including lakes, streams,",
+      "x": 310.73144959999996,
+      "y": 113.71936400000001,
+      "width": 214.30034880000056,
+      "height": 10.8512,
+      "font": "g_d0_f311"
+    },
+    {
+      "str": "ponds and any of the 11 Public Fishing Areas.",
+      "x": 323.23203199999995,
+      "y": 98.63619600000001,
+      "width": 189.31003520000064,
+      "height": 10.8512,
+      "font": "g_d0_f311"
+    },
+    {
+      "str": "Georgia Offers THREE",
+      "x": 337.2768,
+      "y": 333.8929,
+      "width": 157.82471869999995,
+      "height": 16.2857,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "Free Fishing Days Each Year!",
+      "x": 315.7308189,
+      "y": 312.8517756,
+      "width": 204.2389636999999,
+      "height": 16.2857,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "NATIONAL HUNTING & FISHING DAY",
+      "x": 311.6183,
+      "y": 279.6072,
+      "width": 212.50802430000002,
+      "height": 12.6621,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "September 27, 2025",
+      "x": 361.70956759999996,
+      "y": 263.32373939999997,
+      "width": 112.28750280000001,
+      "height": 12.6621,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "NATIONAL FISHING & BOATING WEEK",
+      "x": 307.8576563,
+      "y": 230.75681819999997,
+      "width": 220.01664960000008,
+      "height": 12.6621,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "June 6 & June 13, 2026",
+      "x": 354.96066829999995,
+      "y": 214.47335759999996,
+      "width": 125.78530140000004,
+      "height": 12.6621,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "More About Fishing at",
+      "x": 376.342,
+      "y": 69.157,
+      "width": 115.92152549999997,
+      "height": 12.6621,
+      "font": "g_d0_f312"
+    },
+    {
+      "str": "GoFishGeorgia.com",
+      "x": 383.1542098,
+      "y": 51.5186947,
+      "width": 102.28444379999995,
+      "height": 12.6621,
+      "font": "g_d0_f312"
+    }
+  ]
+}

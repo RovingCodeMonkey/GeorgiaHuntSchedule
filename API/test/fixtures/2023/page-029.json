@@ -1,0 +1,23 @@
+{
+  "page": 29,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "SCAN THE QR CODE FOR A FREE",
+      "x": 209.4984,
+      "y": 83.2895,
+      "width": 197.98584,
+      "height": 20.47,
+      "font": "g_d0_f111"
+    },
+    {
+      "str": "ONE-MONTH ONX HUNT ELITE TRIAL.",
+      "x": 209.4984,
+      "y": 65.84906000000001,
+      "width": 225.53845999999993,
+      "height": 20.47,
+      "font": "g_d0_f111"
+    }
+  ]
+}

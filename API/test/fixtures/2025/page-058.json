@@ -1,0 +1,1505 @@
+{
+  "page": 58,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "56", "x": 13.1021, "y": 22.6062, "width": 9.796000000000001, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "HOOK & LINE", "x": 36, "y": 653.35, "width": 63.408875, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 639.1, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "There is no restriction on the number of poles",
+      "x": 43.2,
+      "y": 639.1,
+      "width": 154.79556347999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and lines used to fish for game fish",
+      "x": 43.2,
+      "y": 629.6,
+      "width": 124.71119999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "except:",
+      "x": 169.83119999999997,
+      "y": 629.6,
+      "width": 28.167200000000033,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "–", "x": 45, "y": 620.104, "width": 4, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Fishing for trout in designated trout",
+      "x": 54,
+      "y": 620.1,
+      "width": 143.96198400000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "waters: 1 pole", "x": 54, "y": 610.6, "width": 49.0008, "height": 8, "font": "g_d0_f12" },
+    { "str": "–", "x": 45, "y": 601.104, "width": 4, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Fishing on Public Fishing Areas: 2 poles",
+      "x": 54,
+      "y": 601.104,
+      "width": 143.3936,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "–", "x": 45, "y": 591.608, "width": 4, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Sport shad fishing: 2 poles",
+      "x": 54,
+      "y": 591.608,
+      "width": 94.46880000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 35.992, "y": 582.1120000000001, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Anglers using more than two poles and lines",
+      "x": 43.2,
+      "y": 582.1,
+      "width": 154.77673799999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to fish for shad must abide by commercial",
+      "x": 43.2,
+      "y": 572.6,
+      "width": 154.8184159500001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "shad regulations.", "x": 43.2, "y": 563.1, "width": 62.081600000000016, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 36, "y": 553.604, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Landing nets may be used to land fish legally",
+      "x": 43.2,
+      "y": 553.6,
+      "width": 154.78391120000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "caught.", "x": 43.2, "y": 544.1, "width": 26.14959999999999, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 36, "y": 534.604, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Game fish may be used as live bait (where",
+      "x": 43.2,
+      "y": 534.604,
+      "width": 154.81920000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "live bait is legal) if they are taken legally and",
+      "x": 43.2,
+      "y": 525.1,
+      "width": 154.7969487200001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "you do not exceed daily creel and possession",
+      "x": 43.2,
+      "y": 515.6,
+      "width": 154.78702848,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "limits.", "x": 43.2, "y": 506.0999, "width": 22.753600000000002, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "SPORT TROTLINES",
+      "x": 36,
+      "y": 482.3499,
+      "width": 90.38170000000001,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 36, "y": 468.0999, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A sport trotline is one line or a combination",
+      "x": 43.2,
+      "y": 468.0999,
+      "width": 154.81760000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "of lines using less than 51 hooks. Sport",
+      "x": 43.2,
+      "y": 458.5999,
+      "width": 154.79520000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "trotlines must be:",
+      "x": 43.2,
+      "y": 449.0999,
+      "width": 62.65440000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "1.", "x": 43.2, "y": 439.6039, "width": 5.704000000000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Marked with the owner’s name and",
+      "x": 54,
+      "y": 439.5999,
+      "width": 143.99544000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "address and with visible buoys, and",
+      "x": 54,
+      "y": 430.0999,
+      "width": 128.84720000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "2.", "x": 43.2, "y": 420.6039, "width": 6.059199999999997, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Submerged at least three feet below the",
+      "x": 54,
+      "y": 420.6039,
+      "width": 143.98639999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "surface of the water, and",
+      "x": 54,
+      "y": 411.10790000000003,
+      "width": 87.86399999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "3.", "x": 43.2, "y": 401.61190000000005, "width": 5.856000000000002, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Attended regularly and removed after",
+      "x": 54,
+      "y": 401.5999,
+      "width": 143.99364989999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the completed fishing trip.",
+      "x": 54,
+      "y": 392.0999,
+      "width": 94.88399999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 382.6039, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Unmarked or unattended trotlines will be",
+      "x": 43.2,
+      "y": 382.5999,
+      "width": 154.80448123999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "confiscated by DNR. It is unlawful to use",
+      "x": 43.2,
+      "y": 373.0999,
+      "width": 154.80655196000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "any sport trotline within one-half mile below",
+      "x": 43.2,
+      "y": 363.5999,
+      "width": 154.77701289999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "any lock or dam.",
+      "x": 43.2,
+      "y": 354.0999,
+      "width": 59.927199999999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 344.6039, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Only catfish and nongame fish (year-round)",
+      "x": 43.2,
+      "y": 344.5999,
+      "width": 154.7792857800001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and American and Hickory shad during",
+      "x": 43.2,
+      "y": 335.0999,
+      "width": 154.8025440000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "shad season may be taken with trotlines.",
+      "x": 43.2,
+      "y": 325.5999,
+      "width": 146.17440000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 316.1039, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "Trotlines", "x": 43.2, "y": 316.0999, "width": 34.95825600000002, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "are",
+      "x": 83.78865600000002,
+      "y": 316.0999,
+      "width": 12.039263999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "not",
+      "x": 101.45832000000001,
+      "y": 316.0999,
+      "width": 12.444815999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "permitted",
+      "x": 119.53353600000001,
+      "y": 316.0999,
+      "width": 38.987664000000045,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "on",
+      "x": 164.15160000000003,
+      "y": 316.0999,
+      "width": 9.543936000000013,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lake",
+      "x": 179.32593600000007,
+      "y": 316.0999,
+      "width": 18.69048000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Tobesofkee or any State Park Lake or at any",
+      "x": 43.2,
+      "y": 306.5999,
+      "width": 154.80160000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Public Fishing Area.",
+      "x": 43.2,
+      "y": 297.1039,
+      "width": 72.97999999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 287.60790000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Use of 51 or more hooks is considered",
+      "x": 43.2,
+      "y": 287.5999,
+      "width": 154.78132799999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Commercial Fishing (see page 64).",
+      "x": 43.2,
+      "y": 278.0999,
+      "width": 122.08479999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "SET HOOKS & JUGS", "x": 36, "y": 254.3499, "width": 93.302475, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 240.0999, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Only catfish and nongame fish (year round)",
+      "x": 43.2,
+      "y": 240.0999,
+      "width": 154.8112,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and American and Hickory shad during",
+      "x": 43.2,
+      "y": 230.5999,
+      "width": 154.8025440000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "shad season may be taken with set hooks",
+      "x": 43.2,
+      "y": 221.0999,
+      "width": 154.82179255000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "and jugs.", "x": 43.2, "y": 211.5999, "width": 32.379999999999995, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 36, "y": 202.10389999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "It is illegal to use jugs and set hooks on Lake",
+      "x": 43.2,
+      "y": 202.0999,
+      "width": 154.7507575799999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Tobesofkee, any State Park Lake, or at any",
+      "x": 43.2,
+      "y": 192.5999,
+      "width": 154.81223310000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Public Fishing Area.",
+      "x": 43.2,
+      "y": 183.0999,
+      "width": 72.97999999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 173.60389999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A sport fishing license is required to fish",
+      "x": 43.2,
+      "y": 173.5999,
+      "width": 154.8007322400001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "with set hooks and jugs in Georgia.",
+      "x": 43.2,
+      "y": 164.0999,
+      "width": 126.63839999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 154.60389999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "There are no other restrictions on the use of",
+      "x": 43.2,
+      "y": 154.6039,
+      "width": 154.81039999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "set hooks and jugs (number of, dimensions,",
+      "x": 43.2,
+      "y": 145.10789999999997,
+      "width": 154.79919999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "materials, etc.).",
+      "x": 43.2,
+      "y": 135.61189999999996,
+      "width": 53.3904,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 36, "y": 126.11589999999997, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "DNR", "x": 43.2, "y": 126.0999, "width": 19.083792000000003, "height": 8, "font": "g_d0_f12" },
+    { "str": "encourages", "x": 67.710192, "y": 126.0999, "width": 43.68700800000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "anglers",
+      "x": 116.82360000000003,
+      "y": 126.0999,
+      "width": 28.464527999999977,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "using",
+      "x": 150.71452799999997,
+      "y": 126.0999,
+      "width": 21.575039999999987,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "these",
+      "x": 177.71596799999998,
+      "y": 126.0999,
+      "width": 20.272704000000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "methods to check them regularly, remove",
+      "x": 43.2,
+      "y": 116.5999,
+      "width": 154.81119693999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "them at the end of the fishing day, and avoid",
+      "x": 43.2,
+      "y": 107.0999,
+      "width": 154.83930551999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "areas popular with recreational boaters.",
+      "x": 43.2,
+      "y": 97.5999,
+      "width": 143.24479999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "SPEAR FISHING", "x": 36, "y": 73.8499, "width": 74.64477500000004, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 36, "y": 59.5999, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "“Spearing” is the use of a handheld spear or",
+      "x": 43.2,
+      "y": 59.5999,
+      "width": 154.81439999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "similar device and the use of a weapon, other",
+      "x": 43.2,
+      "y": 50.0999,
+      "width": 154.78155579999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "than a firearm, which propels the spear to",
+      "x": 214.2,
+      "y": 653.35,
+      "width": 154.83782732000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "which a wire, rope, line, etc. is attached and",
+      "x": 214.2,
+      "y": 643.85,
+      "width": 154.80159999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "secured to the weapon or the person using",
+      "x": 214.2,
+      "y": 634.354,
+      "width": 154.78,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the weapon.",
+      "x": 214.2,
+      "y": 624.8580000000001,
+      "width": 43.31840000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 615.3620000000001, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Only nongame fish, and catfish as described",
+      "x": 214.2,
+      "y": 615.362,
+      "width": 154.7968000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "below, may be speared in freshwater and",
+      "x": 214.2,
+      "y": 605.85,
+      "width": 154.81560000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are not to be sold or used for commercial",
+      "x": 214.2,
+      "y": 596.35,
+      "width": 154.77257005999982,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "purposes.", "x": 214.2, "y": 586.85, "width": 35.144000000000034, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 207, "y": 577.354, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "The taking of flathead and channel catfish",
+      "x": 214.2,
+      "y": 577.354,
+      "width": 154.78400000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "by spear may be done any time day or at",
+      "x": 214.2,
+      "y": 567.85,
+      "width": 154.82256801999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "night by light in the Savannah River and",
+      "x": 214.2,
+      "y": 558.35,
+      "width": 154.76003400000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "its tributaries and impoundments in the",
+      "x": 214.2,
+      "y": 548.85,
+      "width": 154.80417600000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Savannah River Basin only.",
+      "x": 214.2,
+      "y": 539.35,
+      "width": 97.96799999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 529.854, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All spears must have barbs or other devices",
+      "x": 214.2,
+      "y": 529.854,
+      "width": 154.79360000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to recover fish and must be attached to a",
+      "x": 214.2,
+      "y": 520.35,
+      "width": 154.79254193999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "line secured to the person using the weapon.",
+      "x": 214.2,
+      "y": 510.8499,
+      "width": 154.8058597200001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 501.3499, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A sport fishing license is required to spear",
+      "x": 214.2,
+      "y": 501.3499,
+      "width": 154.82160000000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish in Georgia.",
+      "x": 214.2,
+      "y": 491.8539,
+      "width": 55.10720000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 482.35790000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "The person spearing fish must be completely",
+      "x": 214.2,
+      "y": 482.3499,
+      "width": 154.81939888999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "submerged.", "x": 214.2, "y": 472.8499, "width": 42.16800000000003, "height": 8, "font": "g_d0_f12" },
+    { "str": "Note:", "x": 207, "y": 458.6019, "width": 21.72160000000001, "height": 8, "font": "g_d0_f13" },
+    { "str": "See", "x": 230.72, "y": 458.6019, "width": 12.183199999999996, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Seasons",
+      "x": 244.90319999999997,
+      "y": 458.6019,
+      "width": 32.082400000000085,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "on page 54.", "x": 278.976, "y": 458.6019, "width": 40.18160000000004, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "CAST NETS, BOW NETS,",
+      "x": 207,
+      "y": 434.8499,
+      "width": 114.87772499999991,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "MINNOW SEINES & TRAPS",
+      "x": 207,
+      "y": 425.35227499999996,
+      "width": 127.18540000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 207, "y": 411.0999, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Dip nets and cast nets may be used to take",
+      "x": 214.2,
+      "y": 411.0999,
+      "width": 154.82319999999973,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "threadfin shad, gizzard shad, and blueback",
+      "x": 214.2,
+      "y": 401.6039,
+      "width": 154.80320000000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "herring for bait except cast nets may not be",
+      "x": 214.20000000000002,
+      "y": 392.10790000000003,
+      "width": 154.78800000000015,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "used in State Park Lakes or at any Public",
+      "x": 214.2,
+      "y": 382.5999,
+      "width": 154.77049839999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Fishing Area.", "x": 214.2, "y": 373.0999, "width": 48.46960000000001, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 207, "y": 363.6039, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Bow nets are considered sport shad fishing",
+      "x": 214.2,
+      "y": 363.6039,
+      "width": 154.79360000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "gear and shall have a minimum legal size of",
+      "x": 214.2,
+      "y": 354.0999,
+      "width": 154.83932171999973,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "3½ inches stretched mesh.",
+      "x": 214.2,
+      "y": 344.5999,
+      "width": 93.61280000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 335.1039, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Up to 50 nongame fish 5 inches in length",
+      "x": 214.2,
+      "y": 335.0999,
+      "width": 154.80224490000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or less may be taken using a minnow seine",
+      "x": 214.2,
+      "y": 325.5999,
+      "width": 154.78639999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or trap and are not to be sold or used for",
+      "x": 214.2,
+      "y": 316.0999,
+      "width": 154.79976564000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "commercial purposes.",
+      "x": 214.2,
+      "y": 306.5999,
+      "width": 79.61280000000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 297.1039, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "All other fish and eels taken in a minnow",
+      "x": 214.2,
+      "y": 297.0999,
+      "width": 154.75685237,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "seine or trap must be released immediately",
+      "x": 214.2,
+      "y": 287.5999,
+      "width": 154.7831999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "unharmed into the water.",
+      "x": 214.2,
+      "y": 278.1039,
+      "width": 91.74800000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 268.60790000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A minnow seine must be less than 20 feet",
+      "x": 214.2,
+      "y": 268.5999,
+      "width": 154.82900765999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in length and have a 3⁄8 inch or less mesh",
+      "x": 214.2,
+      "y": 259.0999,
+      "width": 154.81696295999978,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(square or diameter).",
+      "x": 214.2,
+      "y": 249.5999,
+      "width": 74.57840000000009,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 240.10389999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "A minnow trap must be less than 24 inches",
+      "x": 214.2,
+      "y": 240.1039,
+      "width": 154.8064,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in length, 18 inches in width, or 9 inches in",
+      "x": 214.2,
+      "y": 230.60789999999997,
+      "width": 154.8112000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "height for a rectangular trap; or, 30 inches",
+      "x": 214.2,
+      "y": 221.0999,
+      "width": 154.80772229999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in circumference for cylindrical traps. The",
+      "x": 214.2,
+      "y": 211.5999,
+      "width": 154.7872000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "throat opening must be no larger than 1 inch,",
+      "x": 214.2,
+      "y": 202.0999,
+      "width": 154.78867712000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and bar mesh must not be smaller than",
+      "x": 214.2,
+      "y": 192.5999,
+      "width": 154.77561600000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "1/4 inch (square or diameter).",
+      "x": 214.2,
+      "y": 183.0999,
+      "width": 105.71440000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 173.60389999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Each minnow trap must have an attached",
+      "x": 214.2,
+      "y": 173.5999,
+      "width": 154.80476255999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tag or float bearing the name and address",
+      "x": 214.2,
+      "y": 164.0999,
+      "width": 154.81920959999985,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "of trap owner.",
+      "x": 214.2,
+      "y": 154.5999,
+      "width": 50.367200000000025,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 145.10389999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "An individual may deploy up to 2 traps at",
+      "x": 214.2,
+      "y": 145.1039,
+      "width": 154.79919999999984,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "any time.",
+      "x": 214.2,
+      "y": 135.60789999999997,
+      "width": 33.44399999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 207, "y": 126.11189999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "In addition to designated trout waters,",
+      "x": 214.2,
+      "y": 126.0999,
+      "width": 154.81723199999976,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "minnow seines and traps may not be used",
+      "x": 214.2,
+      "y": 116.5999,
+      "width": 154.7927999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in the following water bodies:",
+      "x": 214.2,
+      "y": 107.10390000000001,
+      "width": 107.15519999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "–", "x": 216, "y": 97.6079, "width": 4, "height": 8, "font": "g_d0_f126" },
+    {
+      "str": "Mainstem of Etowah River upstream of",
+      "x": 225,
+      "y": 97.6079,
+      "width": 144.0048,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Lake Allatoona and all Etowah River",
+      "x": 225,
+      "y": 88.0999,
+      "width": 144.00604800000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tributary streams that enter the Etowah",
+      "x": 225,
+      "y": 78.5999,
+      "width": 143.98880000000014,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "River", "x": 225, "y": 69.0999, "width": 20.710895999999966, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "within",
+      "x": 251.04753599999995,
+      "y": 69.0999,
+      "width": 25.828031999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "or", "x": 282.2122079999999, "y": 69.0999, "width": 7.93886400000002, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "upstream",
+      "x": 295.48771199999993,
+      "y": 69.0999,
+      "width": 36.80241599999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "of", "x": 337.6267679999999, "y": 69.0999, "width": 7.401935999999977, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Lake",
+      "x": 350.3653439999999,
+      "y": 69.0999,
+      "width": 18.624383999999942,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Allatoona.", "x": 225, "y": 59.5999, "width": 37.55120000000003, "height": 8, "font": "g_d0_f12" },
+    { "str": "–", "x": 387, "y": 653.3519, "width": 4, "height": 8, "font": "g_d0_f126" },
+    {
+      "str": "Raccoon Creek and its tributary streams",
+      "x": 396,
+      "y": 653.3519,
+      "width": 143.9824000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in Paulding and Bartow counties.",
+      "x": 395.99999999999994,
+      "y": 643.8559,
+      "width": 119.82720000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "–", "x": 387, "y": 634.3599, "width": 4, "height": 8, "font": "g_d0_f126" },
+    {
+      "str": "Entire mainstem of the Conasauga River",
+      "x": 396,
+      "y": 634.3599,
+      "width": 143.99599999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "and all Conasauga River tributary streams",
+      "x": 396,
+      "y": 624.85,
+      "width": 144.00276799999986,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "entering the Conasauga mainstem from",
+      "x": 396,
+      "y": 615.35,
+      "width": 144.00959999999975,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "the east.", "x": 396, "y": 605.854, "width": 29.428, "height": 8, "font": "g_d0_f12" },
+    { "str": "–", "x": 387, "y": 596.358, "width": 4, "height": 8, "font": "g_d0_f126" },
+    {
+      "str": "Coosawattee River and all tributary",
+      "x": 396,
+      "y": 596.35,
+      "width": 144.00441600000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "streams upstream from Carter’s Lake",
+      "x": 396,
+      "y": 586.854,
+      "width": 144.0084960000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dam and the Coosawattee River between",
+      "x": 396,
+      "y": 577.35,
+      "width": 144.0092797799999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Carter’s Lake and its confluence with the",
+      "x": 396,
+      "y": 567.85,
+      "width": 143.98480000000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "Conasauga River.", "x": 396, "y": 558.354, "width": 62.671200000000084, "height": 8, "font": "g_d0_f12" },
+    { "str": "–", "x": 387, "y": 548.858, "width": 4, "height": 8, "font": "g_d0_f126" },
+    {
+      "str": "Mainstem of Talking Rock Creek.",
+      "x": 396,
+      "y": 548.858,
+      "width": 120.18880000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "–", "x": 387, "y": 539.362, "width": 4, "height": 8, "font": "g_d0_f126" },
+    {
+      "str": "Mainstem of South Chickamauga Creek",
+      "x": 396,
+      "y": 539.362,
+      "width": 144.0112000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "downstream from Swanson Mill Dam.",
+      "x": 396,
+      "y": 529.8660000000001,
+      "width": 138.22000000000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "BOW FISHING", "x": 378, "y": 506.0999, "width": 67.10794999999999, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Nongame fish (see note below for catfish",
+      "x": 378,
+      "y": 491.8499,
+      "width": 161.98415999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "information) may be taken by bow and",
+      "x": 378,
+      "y": 482.3539,
+      "width": 162.0167999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "arrow from freshwater under the following",
+      "x": 378,
+      "y": 472.8499,
+      "width": 162.0008708800001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "conditions:", "x": 378, "y": 463.3499, "width": 39.67760000000009, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 378, "y": 453.8539, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Possession of a sport fishing license is",
+      "x": 385.2,
+      "y": 453.8499,
+      "width": 154.79112,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "required to bow fish in Georgia.",
+      "x": 385.2,
+      "y": 444.3499,
+      "width": 114.96480000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 434.8539, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Arrows must be equipped with barbs or",
+      "x": 385.2,
+      "y": 434.8499,
+      "width": 154.79683199999965,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "similar devices for recovering fish and must",
+      "x": 385.2,
+      "y": 425.3499,
+      "width": 154.78375464999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "be attached to the person or bow by a line",
+      "x": 385.2,
+      "y": 415.8499,
+      "width": 154.7920000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "sufficient for recovering the arrow and fish.",
+      "x": 385.2,
+      "y": 406.3539,
+      "width": 154.79839999999962,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 396.85790000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Poisonous or exploding arrowheads are",
+      "x": 385.2,
+      "y": 396.8499,
+      "width": 154.79601600000012,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "illegal.", "x": 385.2, "y": 387.3499, "width": 24.26000000000001, "height": 8, "font": "g_d0_f12" },
+    { "str": "•", "x": 378, "y": 377.8539, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Arrows cannot be discharged into the water",
+      "x": 385.2,
+      "y": 377.8499,
+      "width": 154.78746529999987,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "closer than 150 feet to anyone engaged in any",
+      "x": 385.2,
+      "y": 368.3499,
+      "width": 154.76689767000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "other means of recreation.",
+      "x": 385.2,
+      "y": 358.8499,
+      "width": 93.73600000000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 349.3539, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Legal hours for fishing with bow and arrow",
+      "x": 385.2,
+      "y": 349.3539,
+      "width": 154.77200000000028,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are from sunrise to sunset, except that fish",
+      "x": 385.2,
+      "y": 339.85790000000003,
+      "width": 154.79199999999955,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(nongame) may be taken at night while using",
+      "x": 385.2,
+      "y": 330.3499,
+      "width": 154.79154504000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "a light in reservoirs over 500 acres in size.",
+      "x": 385.2,
+      "y": 320.8499,
+      "width": 149.24000000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 311.3539, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "Any", "x": 385.2, "y": 311.3499, "width": 16.195152000000043, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "game",
+      "x": 406.4951520000001,
+      "y": 311.3499,
+      "width": 20.706815999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish",
+      "x": 432.3019680000001,
+      "y": 311.3499,
+      "width": 14.460335999999947,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "with",
+      "x": 451.86230400000005,
+      "y": 311.3499,
+      "width": 17.615807999999927,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "an", "x": 474.578112, "y": 311.3499, "width": 9.304848000000003, "height": 8, "font": "g_d0_f12" },
+    { "str": "open", "x": 488.98296, "y": 311.3499, "width": 18.973632000000038, "height": 8, "font": "g_d0_f12" },
+    { "str": "wound", "x": 513.056592, "y": 311.3499, "width": 26.94105600000001, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "possessed by a person bow fishing will be",
+      "x": 385.2,
+      "y": 301.8499,
+      "width": 154.8168000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "considered evidence of taking fish illegally.",
+      "x": 385.2,
+      "y": 292.3539,
+      "width": 154.8016000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 282.85790000000003, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Know your target – the take of protected",
+      "x": 385.2,
+      "y": 282.8499,
+      "width": 154.77880685000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "species is unlawful.",
+      "x": 385.2,
+      "y": 273.3499,
+      "width": 70.92480000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 263.8539, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "Note:", "x": 385.2, "y": 263.8499, "width": 20.990032000000017, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Any catfish species, even those that are",
+      "x": 407.609072,
+      "y": 263.8499,
+      "width": 132.40191999999988,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "game fish, may be taken by bow and arrow",
+      "x": 385.2,
+      "y": 254.3499,
+      "width": 154.77360000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in the waters of Georgia any time during the",
+      "x": 385.2,
+      "y": 244.8499,
+      "width": 154.78951487999967,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "day or at night by the use of a light.",
+      "x": 385.2,
+      "y": 235.3499,
+      "width": 126.5,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "NOODLING", "x": 378, "y": 211.5999, "width": 54.275675, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 197.3499, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    { "str": "Is", "x": 385.2, "y": 197.3499, "width": 6.550032000000027, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "legal",
+      "x": 397.06627199999997,
+      "y": 197.3499,
+      "width": 18.42528000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in",
+      "x": 420.80779199999995,
+      "y": 197.3499,
+      "width": 7.608384000000021,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Georgia’s",
+      "x": 433.73241599999994,
+      "y": 197.3499,
+      "width": 36.02068800000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "freshwater",
+      "x": 475.073424,
+      "y": 197.3499,
+      "width": 41.05295999999992,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "from",
+      "x": 521.4426239999999,
+      "y": 197.3499,
+      "width": 18.572976000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "March 1 - July 15 with a sport fishing license.",
+      "x": 385.2,
+      "y": 187.8499,
+      "width": 154.79832355999983,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 178.3499, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "The only species of fish that may be taken by",
+      "x": 385.2,
+      "y": 178.3499,
+      "width": 154.76954706000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "hand,", "x": 385.2, "y": 168.8499, "width": 20.480800000000052, "height": 8, "font": "g_d0_f12" },
+    { "str": "without", "x": 407.848, "y": 168.8499, "width": 31.328799999999966, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "the aid of any device, hook,",
+      "x": 441.344,
+      "y": 168.8499,
+      "width": 98.65359999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "snare, net or other artificial element and",
+      "x": 385.2,
+      "y": 159.3499,
+      "width": 154.81233599999982,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "without the use of any scuba equipment, air",
+      "x": 385.2,
+      "y": 149.8499,
+      "width": 154.79440000000017,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hose or other artificial breathing apparatus",
+      "x": 385.2,
+      "y": 140.35389999999998,
+      "width": 154.80880000000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "are flathead, channel and blue catfish.",
+      "x": 385.2,
+      "y": 130.85789999999997,
+      "width": 135.3192000000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "•", "x": 378, "y": 121.36189999999998, "width": 4.848, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "It is not legal to alter any natural or man-made",
+      "x": 385.2,
+      "y": 121.3499,
+      "width": 154.79923200000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "features in order to attract or capture fish by",
+      "x": 385.2,
+      "y": 111.8499,
+      "width": 154.7845530000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "hand. It is not legal to raise any part of a",
+      "x": 385.2,
+      "y": 102.3499,
+      "width": 154.77461740000007,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "natural or artificial device out of the water",
+      "x": 385.2,
+      "y": 92.8499,
+      "width": 154.79599999999982,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "to aid in the hand capture of enclosed fish.",
+      "x": 385.2,
+      "y": 83.35390000000001,
+      "width": 152.49360000000019,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "Fishing Methods", "x": 36, "y": 682.6003, "width": 202.491, "height": 30, "font": "g_d0_f4" }
+  ]
+}

@@ -1,0 +1,1207 @@
+{
+  "page": 65,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "63", "x": 553.078, "y": 22.6062, "width": 9.84800000000003, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "TROUT STREAMS DESTINATIONS BY COUNTY",
+      "x": 245.778,
+      "y": 709.242,
+      "width": 294.2282000000001,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 334.695,
+      "y": 724.136,
+      "width": 205.30679999999995,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "PAULDING COUNTY", "x": 378.331, "y": 680.1, "width": 81.25470000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Possum Cr. watershed upstream from Paulding",
+      "x": 378.095,
+      "y": 667.6,
+      "width": 161.89279040000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Co Rd. 64; Powder Cr. (Powder Springs Cr.)",
+      "x": 378.311,
+      "y": 658.1,
+      "width": 161.75392083000048,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Pyle Cr. watershed; Pumpkinvine",
+      "x": 378.001,
+      "y": 648.6,
+      "width": 161.6632000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from Paulding Co Rd.",
+      "x": 378.311,
+      "y": 639.1,
+      "width": 162.9271822999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "231; Raccoon Cr. watershed upstream from",
+      "x": 378.144,
+      "y": 629.6,
+      "width": 161.63402051999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "State Route 2299 (Paulding Co Rd. 471); Tall-",
+      "x": 378.505,
+      "y": 620.1,
+      "width": 163.36346231999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "apoosa R. watershed; Thompson Cr. watershed;",
+      "x": 378.338,
+      "y": 610.6,
+      "width": 161.71589433999952,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Ward Cr. watershed.",
+      "x": 377.87,
+      "y": 601.1,
+      "width": 73.61040000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "PICKENS COUNTY", "x": 378.331, "y": 580.35, "width": 73.61370000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Amicalola Cr. watershed; Ball Cr. watershed;",
+      "x": 377.216,
+      "y": 567.85,
+      "width": 162.86904576000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Bluff Cr. watershed; Cartecay R. watershed; Cove",
+      "x": 378.173,
+      "y": 558.35,
+      "width": 161.51047428999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from Pickens Co Rd.",
+      "x": 378.311,
+      "y": 548.85,
+      "width": 162.90653599999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "294; Fausett Cr. watershed; Fisher Cr. watershed;",
+      "x": 378.144,
+      "y": 539.35,
+      "width": 161.91062523999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hobson Cr. watershed; Little Scarecorn Cr. water-",
+      "x": 378.095,
+      "y": 529.85,
+      "width": 163.72835640000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Long Swamp Cr. watershed, including",
+      "x": 378.456,
+      "y": 520.35,
+      "width": 161.56608356000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Darnell Cr. watershed, upstream from Cove",
+      "x": 378.095,
+      "y": 510.85,
+      "width": 161.55151219999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr.; Mud Cr. watershed; Pin Hook Cr. water-",
+      "x": 378.311,
+      "y": 501.35,
+      "width": 163.58919629999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Rock Cr. watershed; Salacoa Cr. watershed;",
+      "x": 378.456,
+      "y": 491.85,
+      "width": 161.64648780000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Scarecorn Cr. watershed upstream from GA Hwy",
+      "x": 378.505,
+      "y": 482.35,
+      "width": 161.73314400000038,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "53; Sevenmile Cr. watershed; Sharp Mountain",
+      "x": 378.383,
+      "y": 472.85,
+      "width": 161.29999999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Soap Cr. watershed; Talking Rock",
+      "x": 378.311,
+      "y": 463.35,
+      "width": 161.73263865999976,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from S1011 (GA Hwy",
+      "x": 378.311,
+      "y": 453.85,
+      "width": 161.8888000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "136); Town Cr. watershed; Wildcat Cr. watershed.",
+      "x": 377.681,
+      "y": 444.35,
+      "width": 163.51472091999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "POLK COUNTY", "x": 378.331, "y": 423.6, "width": 60.098400000000005, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Cedar Cr. watershed upstream from Polk Co Rd.",
+      "x": 378.311,
+      "y": 411.1,
+      "width": 162.88007199999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "121; Little Cedar Cr. watershed; Pumpkinpile",
+      "x": 377.681,
+      "y": 401.6,
+      "width": 161.95679999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from Polk Co Rd. 437;",
+      "x": 378.311,
+      "y": 392.1,
+      "width": 161.72980275000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Silver Cr. watershed; Spring Cr. watershed;",
+      "x": 378.505,
+      "y": 382.6,
+      "width": 161.54771820000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Tallapoosa R. watershed; Thompson Cr. water-",
+      "x": 377.79,
+      "y": 373.1,
+      "width": 164.0583973599997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed upstream of Polk Co Rd. 441.",
+      "x": 378.456,
+      "y": 363.6,
+      "width": 121.96239999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "RABUN COUNTY", "x": 378.331, "y": 342.85, "width": 68.11649999999999, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Bad Branch watershed Bad Cr. watershed; Crow",
+      "x": 378.173,
+      "y": 330.35,
+      "width": 162.00309906000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed (includes Slick Shoal Cr.); Dicks",
+      "x": 378.311,
+      "y": 320.85,
+      "width": 161.256,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Dickenson Branch; Falls Branch",
+      "x": 378.311,
+      "y": 311.35400000000004,
+      "width": 161.3624,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Flat Cr. watershed; Joe Cr. watershed;",
+      "x": 378.001,
+      "y": 301.85,
+      "width": 162.0273285899998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "LaCounts Cr. watershed; Moccasin Cr. water-",
+      "x": 378.095,
+      "y": 292.35,
+      "width": 163.7927549999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Popcorn Cr. watershed; Seals Cr. watershed;",
+      "x": 378.456,
+      "y": 282.85,
+      "width": 161.60044799999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Timpson Cr. watershed; Wildcat Cr. watershed;",
+      "x": 377.79,
+      "y": 273.35,
+      "width": 162.2832,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Worse Cr. watershed; and all other streams or",
+      "x": 377.87,
+      "y": 263.85400000000004,
+      "width": 162.10639999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "parts of streams not listed above, except: Tallulah",
+      "x": 378.317,
+      "y": 254.35,
+      "width": 161.38443657000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R. downstream from Lake Burton Dam, Chat-",
+      "x": 378.095,
+      "y": 244.85,
+      "width": 163.76967260000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tooga R. below Warwoman Cr., and tributaries",
+      "x": 378.204,
+      "y": 235.35,
+      "width": 161.37359999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to Burton, Seed, Rabun, Tallulah Falls, Tugaloo",
+      "x": 378.204,
+      "y": 225.85399999999998,
+      "width": 161.34880000000035,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and Yonah reservoirs not listed above.",
+      "x": 378.34000000000003,
+      "y": 216.35799999999998,
+      "width": 132.792,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "STEPHENS COUNTY", "x": 378.278, "y": 195.6, "width": 81.31320000000012, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Little Toccoa Cr. watershed; Middle Fork Broad",
+      "x": 378.095,
+      "y": 183.1,
+      "width": 161.73843373000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R. watershed upstream from NRCS flood",
+      "x": 378.095,
+      "y": 173.6,
+      "width": 161.73554400000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "control structure No.44; North Fork Broad R.",
+      "x": 378.28,
+      "y": 164.1,
+      "width": 162.95119999999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed upstream from NRCS flood control",
+      "x": 378.001,
+      "y": 154.6,
+      "width": 161.80820552,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "structure No. 1; Panther Cr. watershed; Toccoa",
+      "x": 378.456,
+      "y": 145.1,
+      "width": 161.39026500000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from Toccoa Falls.",
+      "x": 378.311,
+      "y": 135.6,
+      "width": 153.05279999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "TOWNS COUNTY", "x": 377.709, "y": 114.85, "width": 70.16310000000006, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Bearmeat Cr. watershed; Bell Cr. watershed;",
+      "x": 378.173,
+      "y": 102.35,
+      "width": 161.88713189999976,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Bugscuffle Branch watershed (Allen Mill Cr.);",
+      "x": 378.173,
+      "y": 92.85,
+      "width": 161.89039999999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Burch Branch watershed; Fodder Cr. watershed;",
+      "x": 378.173,
+      "y": 83.35,
+      "width": 161.90048477999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hightower Cr. watershed; Hiwassee R. water-",
+      "x": 378.095,
+      "y": 73.85,
+      "width": 163.76799999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed downstream to Towns Co Rd. 87; Hog Cr.",
+      "x": 378.456,
+      "y": 64.35,
+      "width": 162.74767759999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Shake Rag Branch watershed; and",
+      "x": 378.001,
+      "y": 54.85,
+      "width": 161.84719999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Perennial Spring watershed; Raccoon Cr.",
+      "x": 36.0954,
+      "y": 677.1,
+      "width": 163.14376000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed upstream from GA Hwy 48; Ruff",
+      "x": 36.0009,
+      "y": 667.6,
+      "width": 161.85457079999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Storey Mill Cr. watershed; Talia-",
+      "x": 36.3114,
+      "y": 658.1,
+      "width": 163.52922335999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ferro Cr. watershed.",
+      "x": 36.1971,
+      "y": 648.6,
+      "width": 71.29199999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "CHEROKEE COUNTY", "x": 36.1458, "y": 627.85, "width": 82.66590000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Bluff Cr. watershed upstream from Cherokee",
+      "x": 36.1728,
+      "y": 615.35,
+      "width": 161.49279999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Co Rd. 114; Boston Cr. watershed; Pine Log",
+      "x": 36.3114,
+      "y": 605.85,
+      "width": 161.68452876000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Salacoa Cr. watershed; Soap",
+      "x": 36.3114,
+      "y": 596.35,
+      "width": 161.44674128999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from Cherokee Co Rd.",
+      "x": 36.3114,
+      "y": 586.85,
+      "width": 162.90774452999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "116; Stamp Cr. watershed; Wiley Cr. watershed.",
+      "x": 35.6814,
+      "y": 577.35,
+      "width": 163.51110815999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "COBB COUNTY", "x": 36.1458, "y": 556.6, "width": 60.65820000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Chattahoochee R. upstream from the mouth",
+      "x": 36.3114,
+      "y": 544.1,
+      "width": 161.36000000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of Peachtree Cr.",
+      "x": 36.3354,
+      "y": 534.604,
+      "width": 56.237599999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "DADE COUNTY", "x": 36.3312, "y": 513.85, "width": 61.57080000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Allison Cr. watershed; East Fork Little R. water-",
+      "x": 35.2161,
+      "y": 501.35,
+      "width": 164.6105274000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Lookout Cr. watershed, upstream from",
+      "x": 36.4563,
+      "y": 491.85,
+      "width": 161.3551999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Dade Co Rd. 197; Rock Cr. watershed.",
+      "x": 36.0963,
+      "y": 482.35400000000004,
+      "width": 133.85119999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "DAWSON COUNTY", "x": 36.3312, "y": 461.6, "width": 76.84290000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Amicalola Cr. watershed upstream from GA",
+      "x": 35.2161,
+      "y": 449.1,
+      "width": 163.3508834999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 53; Anderson Cr. watershed; Long Swamp",
+      "x": 36.0954,
+      "y": 439.6,
+      "width": 161.67750585000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Nimblewill Cr. watershed; Shoal",
+      "x": 36.3114,
+      "y": 430.1,
+      "width": 161.48129600000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed upstream from the mouth of Burt",
+      "x": 36.3114,
+      "y": 420.6,
+      "width": 161.46504591999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr.; Sweetwater Cr. watershed.",
+      "x": 36.3114,
+      "y": 411.1,
+      "width": 109.63519999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FANNIN COUNTY", "x": 36.3312, "y": 390.35, "width": 70.4565, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Charlie Cr. watershed; Flat Cr. watershed;",
+      "x": 36.3114,
+      "y": 377.85,
+      "width": 161.74625600000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Rock Cr. Lake; Star Cr. watershed; Wilscot",
+      "x": 36.0954,
+      "y": 368.35,
+      "width": 161.65254247000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; and all other streams or parts",
+      "x": 36.3114,
+      "y": 358.85,
+      "width": 161.25599999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of streams not listed above except: Toccoa R.",
+      "x": 36.3354,
+      "y": 349.35400000000004,
+      "width": 162.8824,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed below the mouth of Stanley Cr. to",
+      "x": 35.9994,
+      "y": 339.85800000000006,
+      "width": 161.58799999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Blue Ridge Reservoir and tributaries of Blue",
+      "x": 36.1674,
+      "y": 330.3620000000001,
+      "width": 161.46320000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Ridge Reservoir not listed above.",
+      "x": 36.0874,
+      "y": 320.8660000000001,
+      "width": 118.12559999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FLOYD COUNTY", "x": 36.3312, "y": 300.1, "width": 65.43900000000004, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Dykes Cr. watershed; Johns Cr. watershed",
+      "x": 36.0954,
+      "y": 287.6,
+      "width": 161.7264799999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Floyd Co Rd. 212; Kings Cr.",
+      "x": 36.2367,
+      "y": 278.1,
+      "width": 163.00963950000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Lavender Cr. watershed upstream",
+      "x": 36.0009,
+      "y": 268.6,
+      "width": 161.79519999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from Floyd Co Rd. 893; Little Cedar Cr. water-",
+      "x": 36.200900000000004,
+      "y": 259.10400000000004,
+      "width": 163.664,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Mt. Hope Cr. watershed; Silver Cr. water-",
+      "x": 36.4563,
+      "y": 249.6,
+      "width": 163.39443987999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed upstream from GA Hwy 1E (Floyd Co Rd.",
+      "x": 36.4563,
+      "y": 240.1,
+      "width": 162.72888446999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "631); Spring Cr. watershed, which flows into",
+      "x": 36.2322,
+      "y": 230.6,
+      "width": 161.32787774999989,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Etowah R.; Toms Cr. watershed.",
+      "x": 36.0954,
+      "y": 221.1,
+      "width": 113.49439999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FORSYTH COUNTY", "x": 36.3312, "y": 200.35, "width": 77.82570000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Chattahoochee R.",
+      "x": 36.3114,
+      "y": 187.85,
+      "width": 63.682400000000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "FULTON COUNTY", "x": 36.3312, "y": 167.1, "width": 70.9407, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Chattahoochee R. upstream from the mouth",
+      "x": 36.3114,
+      "y": 154.6,
+      "width": 161.36000000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of Peachtree Cr.",
+      "x": 36.3354,
+      "y": 145.10399999999998,
+      "width": 56.237599999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GILMER COUNTY", "x": 36.1458, "y": 124.35, "width": 70.06770000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Harris Cr. watershed; Johnson Cr. watershed;",
+      "x": 36.0954,
+      "y": 111.85,
+      "width": 161.96799999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Mountaintown Cr. watershed; Tails Cr. water-",
+      "x": 36.1434,
+      "y": 102.354,
+      "width": 163.71999999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; and all other streams or parts of streams",
+      "x": 36.4563,
+      "y": 92.85,
+      "width": 161.14450699999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "not listed above, except: Coosawattee R. down-",
+      "x": 36.4401,
+      "y": 83.35,
+      "width": 163.4090820099999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "stream from old GA Hwy 5 (Gilmer Co Rd. 239),",
+      "x": 36.4563,
+      "y": 73.85,
+      "width": 162.97175387000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Talking Rock Cr., and tributaries to Carters",
+      "x": 35.7903,
+      "y": 64.35,
+      "width": 161.7987303799999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Reservoir not listed above.",
+      "x": 36.0954,
+      "y": 54.85,
+      "width": 95.14639999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GORDON COUNTY", "x": 207.146, "y": 680.1, "width": 75.74219999999997, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Johns Cr. watershed upstream of Floyd Co",
+      "x": 207.062,
+      "y": 667.6,
+      "width": 161.50163777999973,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Rd. 212; Pin Hook Cr. watershed upstream",
+      "x": 207.095,
+      "y": 658.1,
+      "width": 161.69562655999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from Gordon Co Rd. 275; Pine Log Cr. water-",
+      "x": 207.197,
+      "y": 648.6,
+      "width": 163.664,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed upstream from GA Hwy 53; Rocky Cr.",
+      "x": 207.456,
+      "y": 639.1,
+      "width": 162.75703288000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed upstream from Gordon Co Rd. 210;",
+      "x": 207.001,
+      "y": 629.6,
+      "width": 162.07840000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Salacoa Cr. watershed upstream from US Hwy",
+      "x": 207.505,
+      "y": 620.1,
+      "width": 161.71389359999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "411; Snake Cr. watershed.", "x": 206.918, "y": 610.6, "width": 90.3952, "height": 8, "font": "g_d0_f10" },
+    { "str": "GWINNETT COUNTY", "x": 207.146, "y": 589.85, "width": 84.58020000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Chattahoochee R.",
+      "x": 207.311,
+      "y": 577.35,
+      "width": 63.68239999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HABERSHAM COUNTY", "x": 207.331, "y": 556.6, "width": 92.5965, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Amy’s Cr. watershed upstream from GA Hwy",
+      "x": 206.216,
+      "y": 544.1,
+      "width": 162.99120000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "17; Chattahoochee R. watershed upstream from",
+      "x": 206.681,
+      "y": 534.6,
+      "width": 162.11867391999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GA Hwy 255 crossing of the Chattahoochee",
+      "x": 207.311,
+      "y": 525.1,
+      "width": 161.35617980000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R.; Liberty Cr. watershed; Middle Fork Broad",
+      "x": 207.095,
+      "y": 515.6,
+      "width": 161.7399999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R. watershed; Nancytown Cr. watershed",
+      "x": 207.095,
+      "y": 506.1,
+      "width": 161.750376,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Nancytown Lake; North Fork",
+      "x": 207.237,
+      "y": 496.6,
+      "width": 161.84480000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Broad R. watershed; Panther Cr. watershed;",
+      "x": 207.173,
+      "y": 487.1,
+      "width": 161.88561639999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Roberts Branch watershed; Soque R. watershed",
+      "x": 207.095,
+      "y": 477.6,
+      "width": 161.77186920000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from the mouth of Deep Cr.; Toccoa",
+      "x": 207.237,
+      "y": 468.1,
+      "width": 161.57919999999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed.",
+      "x": 207.309,
+      "y": 458.60400000000004,
+      "width": 51.74480000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HARALSON COUNTY", "x": 207.331, "y": 437.85, "width": 85.28130000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Flatwood Cr. watershed; Lassetter Cr. watershed;",
+      "x": 207.095,
+      "y": 425.35,
+      "width": 161.94809600000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Mann Cr. watershed upstream from Haralson",
+      "x": 207.144,
+      "y": 415.85,
+      "width": 161.52239999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Co Rd. 162; Tallapoosa Cr. watershed; Tallapoosa",
+      "x": 207.311,
+      "y": 406.35,
+      "width": 161.54835852999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R. watershed upstream from Co Rd. 222.",
+      "x": 207.095,
+      "y": 396.85,
+      "width": 142.04880000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HART COUNTY", "x": 207.331, "y": 376.1, "width": 61.710299999999975, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Savannah R. from Hartwell Dam downstream",
+      "x": 207.505,
+      "y": 363.6,
+      "width": 161.30950679999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to Richard B. Russell Reservoir.",
+      "x": 207.204,
+      "y": 354.1,
+      "width": 112.76559999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "LUMPKIN COUNTY", "x": 207.331, "y": 333.35, "width": 76.82219999999995, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Amicalola Cr. watershed; Cane Cr. watershed",
+      "x": 206.216,
+      "y": 320.85,
+      "width": 162.63760000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from the GA Hwy 52 bridge; Cavender",
+      "x": 207.237,
+      "y": 311.35,
+      "width": 161.73101396999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Chestatee R. watershed upstream",
+      "x": 207.311,
+      "y": 301.85,
+      "width": 161.48199949999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from the mouth of Tesnatee Cr.; Dockery Lake;",
+      "x": 207.197,
+      "y": 292.35,
+      "width": 161.84160000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Etowah R. watershed upstream from Castle-",
+      "x": 207.095,
+      "y": 282.85,
+      "width": 163.8022269599997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "berry Bridge; Shoal Cr. watershed; Yahoola Cr.",
+      "x": 207.4,
+      "y": 273.35,
+      "width": 162.7952,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed upstream from GA Hwy 52.",
+      "x": 207,
+      "y": 263.85400000000004,
+      "width": 136.6032000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "MURRAY COUNTY", "x": 207.31, "y": 243.1, "width": 75.46229999999998, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Conasauga R. watershed upstream from the",
+      "x": 207.311,
+      "y": 230.6,
+      "width": 161.34510083999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia-Tennessee state line (includes Jacks R.",
+      "x": 207.311,
+      "y": 221.1,
+      "width": 162.90239999999991,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed); Holly Cr. watershed upstream from",
+      "x": 207.001,
+      "y": 211.6,
+      "width": 161.7841627499999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the mouth of Dill Cr., including Dill Cr. water-",
+      "x": 207.204,
+      "y": 202.1,
+      "width": 163.65600000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Mill Cr. watershed upstream from Murray",
+      "x": 207.456,
+      "y": 192.6,
+      "width": 161.77198046999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Co Rd. 27; Mill Cr. (Hasslers Mill Cr.) watershed,",
+      "x": 207.311,
+      "y": 183.1,
+      "width": 163.11355226000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "which is within Holly Cr. watershed; North",
+      "x": 207.001,
+      "y": 173.6,
+      "width": 161.70014789999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Prong Sumac Cr. watershed; Rock Cr. watershed,",
+      "x": 207.095,
+      "y": 164.1,
+      "width": 163.32236239999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the most southern of two Rock Cr. watersheds",
+      "x": 207.204,
+      "y": 154.6,
+      "width": 161.3935999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "which are in the Holly Cr. watershed, upstream",
+      "x": 207.001,
+      "y": 145.1,
+      "width": 161.76897596000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from Murray Co Rd. 4; Rock Cr. watershed,",
+      "x": 207.197,
+      "y": 135.6,
+      "width": 163.29783855000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the most northern of two Rock Cr. watersheds",
+      "x": 207.204,
+      "y": 126.1,
+      "width": 161.36639999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "which are in the Holly Cr. watershed, upstream",
+      "x": 207.001,
+      "y": 116.6,
+      "width": 161.76897596000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from Murray Co Rd. 301; Sugar Cr. watershed",
+      "x": 207.197,
+      "y": 107.1,
+      "width": 161.65039999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Murray Co Rd. 4; Sumac Cr.",
+      "x": 207.237,
+      "y": 97.6,
+      "width": 163.03615487999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed upstream from Coffey Lake.",
+      "x": 207.001,
+      "y": 88.1,
+      "width": 139.06639999999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+import 'dotenv/config';
+import { serve } from '@hono/node-server';
+import { createApp } from './app.js';
+import { loadConfig } from './config/env.js';
+import { georgiaProfile } from './config/profiles/georgia.js';
+import { ConfigError } from './domain/errors.js';
+import { openServices } from './bootstrap.js';
+import { createHarvestSource } from './infra/harvest/index.js';
+import { createLlmProvider } from './infra/llm/index.js';
+import { createLogger } from './lib/logger.js';
+
+async function main(): Promise<void> {
+  let config;
+  try {
+    config = loadConfig();
+  } catch (err) {
+    if (err instanceof ConfigError) {
+      process.stderr.write(`${err.message}\n`);
+      process.exit(1);
+    }
+    throw err;
+  }
+
+  const logger = createLogger(config.logLevel);
+  if (config.llm.provider === 'none' && config.llm.missingKey) {
+    logger.warn('GEMINI_API_KEY is not set: search works, but booklet imports run without LLM gap filling');
+  }
+  const { stores, auth } = await openServices(config, georgiaProfile, logger);
+  if (!auth) logger.info('sign-in is off (BETTER_AUTH_SECRET unset): the admin area and its API are disabled');
+  else if (config.auth?.smtpUrl === null) logger.warn('SMTP_URL is not set: sign-in emails are written to the log');
+  const app = createApp({
+    config,
+    logger,
+    profile: georgiaProfile,
+    llm: createLlmProvider(config, logger),
+    stores,
+    auth,
+    harvestSource: createHarvestSource(config, logger),
+  });
+
+  const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
+    logger.info('server listening', { port: info.port, llm: config.llm.provider });
+  });
+
+  const shutdown = (signal: NodeJS.Signals): void => {
+    logger.info('shutting down', { signal });
+    server.close(() => {
+      // Closing checkpoints the WAL into the main database file.
+      void stores.close().finally(() => process.exit(0));
+    });
+    setTimeout(() => process.exit(1), 10_000).unref();
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
+}
+
+main().catch((err: unknown) => {
+  process.stderr.write(`${err instanceof Error ? (err.stack ?? err.message) : String(err)}\n`);
+  process.exit(1);
+});

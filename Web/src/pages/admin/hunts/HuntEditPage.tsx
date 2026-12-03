@@ -1,0 +1,222 @@
+import { Alert, Button, Group, Paper, Stack, Text, Timeline, Title } from '@mantine/core';
+import { IconArrowLeft, IconRefresh } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
+import { AnchorLink } from '../../../components/AnchorLink';
+import { useState, type JSX } from 'react';
+import { adminWrites, refreshAfterWrite, useAdminHunt, useAudit, type AdminHuntDto } from '../../../admin/api';
+import { saved, whenLabel } from '../../../admin/format';
+import { isConflict } from '../../../admin/messages';
+import { AdminPageHeader, ConfirmButton, OriginBadge, QueryView } from '../../../admin/ui';
+import { useSeasons } from '../../../api/queries';
+import { can, useMe } from '../../../auth/session';
+import { HuntForm } from './HuntForm';
+import { emptyHuntValues, huntBody, huntValues } from './hunt-form';
+
+const editRoute = getRouteApi('/signed-in/admin/hunts/$huntId');
+
+const BackLink = (): JSX.Element => (
+  <AnchorLink to="/admin/hunts" size="sm">
+    <Group gap={4}>
+      <IconArrowLeft size={14} /> All hunts
+    </Group>
+  </AnchorLink>
+);
+
+/** Edit one hunt: save (with the version read), revert to the booklet, delete, and its history. */
+export function HuntEditPage(): JSX.Element {
+  const huntId = Number(editRoute.useParams().huntId);
+  const hunt = useAdminHunt(huntId);
+  return (
+    <Stack gap="md">
+      <BackLink />
+      <QueryView query={hunt}>{(data) => <HuntEditor key={data.version} hunt={data} />}</QueryView>
+    </Stack>
+  );
+}
+
+function HuntEditor({ hunt }: { readonly hunt: AdminHuntDto }): JSX.Element {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const user = useMe().data?.user;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  const reload = async (): Promise<void> => {
+    setError(null);
+    await queryClient.invalidateQueries({ queryKey: ['admin', 'hunts', hunt.id] });
+  };
+  const afterWrite = async (updated: AdminHuntDto, message: string): Promise<void> => {
+    queryClient.setQueryData(['admin', 'hunts', hunt.id], updated);
+    await refreshAfterWrite(queryClient);
+    saved(message);
+  };
+
+  return (
+    <Stack gap="lg">
+      <AdminPageHeader
+        title={`${hunt.location_name}: ${hunt.animal}, ${hunt.weapon_type}`}
+        description={
+          <Group gap="xs" component="span">
+            <OriginBadge origin={hunt.origin} />
+            <span>
+              {hunt.season_start_year}–{hunt.season_start_year + 1}
+              {hunt.edited_by && ` · edited by ${hunt.edited_by}, ${whenLabel(hunt.edited_at)}`}
+            </span>
+          </Group>
+        }
+      />
+      {isConflict(error) && (
+        <Alert color="orange" title="This hunt changed while you were editing" role="alert">
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">Reload it to see the latest version, then make your change again.</Text>
+            <Button size="xs" variant="light" leftSection={<IconRefresh size={14} />} onClick={() => void reload()}>
+              Reload
+            </Button>
+          </Stack>
+        </Alert>
+      )}
+      <Paper withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
+        <HuntForm
+          initialValues={huntValues(hunt)}
+          submitLabel="Save changes"
+          readOnly={!can(user, { hunt: ['update'] })}
+          busy={busy}
+          error={isConflict(error) ? null : error}
+          onSubmit={async (values) => {
+            setBusy(true);
+            setError(null);
+            try {
+              await afterWrite(
+                await adminWrites.updateHunt(hunt.id, { ...huntBody(values), version: hunt.version }),
+                'Hunt saved',
+              );
+            } catch (err) {
+              setError(err);
+            } finally {
+              setBusy(false);
+            }
+          }}
+          actions={
+            <>
+              {hunt.revertible && can(user, { hunt: ['revert'] }) && (
+                <ConfirmButton
+                  label="Revert to booklet"
+                  color="orange"
+                  title="Go back to the booklet's version?"
+                  message="Your edits to this hunt are replaced by the booklet's values, and the next import may update it again."
+                  confirmLabel="Revert"
+                  onConfirm={async () =>
+                    afterWrite(await adminWrites.revertHunt(hunt.id, hunt.version), 'Hunt reverted')
+                  }
+                />
+              )}
+              {can(user, { hunt: ['delete'] }) && (
+                <ConfirmButton
+                  label="Delete"
+                  title="Delete this hunt?"
+                  message={
+                    hunt.origin === 'import'
+                      ? 'It disappears from search now. If the same booklet is imported again, the row comes back.'
+                      : 'It disappears from search now.'
+                  }
+                  confirmLabel="Delete hunt"
+                  onConfirm={async () => {
+                    await adminWrites.deleteHunt(hunt.id, hunt.version);
+                    await refreshAfterWrite(queryClient);
+                    saved('Hunt deleted');
+                    await navigate({ to: '/admin/hunts' });
+                  }}
+                />
+              )}
+            </>
+          }
+        />
+      </Paper>
+      {can(user, { audit: ['read'] }) && <HuntHistory huntId={hunt.id} />}
+    </Stack>
+  );
+}
+
+const ACTION_LABELS: Readonly<Record<string, string>> = {
+  'hunt.create': 'Added',
+  'hunt.update': 'Edited',
+  'hunt.revert': 'Reverted to the booklet',
+  'hunt.delete': 'Deleted',
+};
+
+function HuntHistory({ huntId }: { readonly huntId: number }): JSX.Element {
+  const audit = useAudit({ entity: 'hunt', entity_id: String(huntId), limit: '20' });
+  return (
+    <Stack gap="xs">
+      <Title order={2} size="h4">
+        History
+      </Title>
+      <QueryView query={audit}>
+        {(page) =>
+          page.entries.length === 0 ? (
+            <Text size="sm" c="dimmed">
+              Not changed since it was imported.
+            </Text>
+          ) : (
+            <Timeline bulletSize={12} lineWidth={2}>
+              {page.entries.map((e) => (
+                <Timeline.Item key={e.id} title={ACTION_LABELS[e.action] ?? e.action}>
+                  <Text size="xs" c="dimmed">
+                    {e.actorLabel ?? 'Unknown'} · {whenLabel(e.at)}
+                  </Text>
+                </Timeline.Item>
+              ))}
+            </Timeline>
+          )
+        }
+      </QueryView>
+    </Stack>
+  );
+}
+
+/** Add a hunt by hand; it is protected from re-imports like an edited row. */
+export function HuntNewPage(): JSX.Element {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const seasons = useSeasons();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  return (
+    <Stack gap="md">
+      <BackLink />
+      <AdminPageHeader title="Add a hunt" description="For a season the booklet missed or printed wrongly." />
+      <QueryView query={seasons}>
+        {(years) => (
+          <Paper withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
+            <HuntForm
+              initialValues={emptyHuntValues(years.at(-1))}
+              seasons={years}
+              submitLabel="Add hunt"
+              busy={busy}
+              error={error}
+              onSubmit={async (values) => {
+                setBusy(true);
+                setError(null);
+                try {
+                  const created = await adminWrites.createHunt({
+                    ...huntBody(values),
+                    season_start_year: Number(values.season_start_year),
+                  });
+                  await refreshAfterWrite(queryClient);
+                  saved('Hunt added');
+                  await navigate({ to: '/admin/hunts/$huntId', params: { huntId: String(created.id) } });
+                } catch (err) {
+                  setError(err);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            />
+          </Paper>
+        )}
+      </QueryView>
+    </Stack>
+  );
+}

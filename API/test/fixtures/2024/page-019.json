@@ -1,0 +1,1308 @@
+{
+  "page": 19,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "17", "x": 553.385, "y": 22.6062, "width": 9.232000000000044, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.069,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.254,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "HUNTING REGULATIONS",
+      "x": 404.986,
+      "y": 724.136,
+      "width": 135.01440000000002,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "FEDERALLY REGULATED",
+      "x": 36,
+      "y": 259.1,
+      "width": 116.89980000000003,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "MIGRATORY BIRDS",
+      "x": 36,
+      "y": 249.60237500000002,
+      "width": 93.59595,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "The U. S. Fish and Wildlife Service (USFWS)",
+      "x": 36,
+      "y": 235.35,
+      "width": 161.99839999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "regulates the harvest of migratory birds by",
+      "x": 36,
+      "y": 225.85,
+      "width": 161.9722416,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "establishing framework (opening and closing",
+      "x": 36,
+      "y": 216.35,
+      "width": 161.9928,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dates, maximum season length, and maximum",
+      "x": 36,
+      "y": 206.85,
+      "width": 161.97029504,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bag limits) within which states can set their",
+      "x": 36,
+      "y": 197.35,
+      "width": 161.95307418000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "migratory bird hunting seasons. Georgia annu-",
+      "x": 36,
+      "y": 187.85,
+      "width": 162.0000890999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ally establishes waterfowl and late-season",
+      "x": 36,
+      "y": 178.35,
+      "width": 161.98686400000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "migratory bird hunting season dates and bag",
+      "x": 36,
+      "y": 168.85,
+      "width": 161.99520000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "limits that maximize opportunity within the",
+      "x": 36,
+      "y": 159.35399999999998,
+      "width": 162.00640000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "framework adopted by the USFWS.",
+      "x": 36,
+      "y": 149.85799999999998,
+      "width": 126.20080000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "In addition to State regulations, Federal",
+      "x": 36,
+      "y": 135.60999999999999,
+      "width": 162.00639999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "rules apply to the taking, possession,",
+      "x": 36,
+      "y": 126.1,
+      "width": 161.97120800000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "shipping, transporting, and storage of",
+      "x": 36,
+      "y": 116.6,
+      "width": 162.00274151999992,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "migratory birds. Each hunter should also",
+      "x": 36,
+      "y": 107.1,
+      "width": 161.99680000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "consult official Federal Regulations, which",
+      "x": 36,
+      "y": 97.6,
+      "width": 161.99631791999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "may be found in: Title 50, Code of Federal",
+      "x": 36,
+      "y": 88.1,
+      "width": 162.00881087999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "Regulations, Part 20.", "x": 36, "y": 78.6, "width": 84.74799999999998, "height": 8, "font": "g_d0_f13" },
+    { "str": "GA WATERFOWL AND", "x": 207.09, "y": 259.1, "width": 89.43209999999999, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "MIGRATORY BIRD LICENSE",
+      "x": 207.09,
+      "y": 249.59600000000003,
+      "width": 109.52819999999998,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "A GA Waterfowl & Migratory Bird License",
+      "x": 207.09,
+      "y": 240.1,
+      "width": 161.99970327000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is required for any person age 16 and older",
+      "x": 207.09,
+      "y": 230.6,
+      "width": 161.99641200000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "who hunts migratory birds (doves, ducks,",
+      "x": 207.09,
+      "y": 221.1,
+      "width": 161.98439200000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "geese, woodcock, snipe, coots, soras, rails, or",
+      "x": 207.09,
+      "y": 211.6,
+      "width": 161.9942462700002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "gallinules). A free GA Waterfowl & Migra-",
+      "x": 207.09,
+      "y": 202.1,
+      "width": 162.000048,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tory Bird License is available for all resident",
+      "x": 207.09,
+      "y": 192.6,
+      "width": 162.0290662200001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Landowners hunting their own land and also",
+      "x": 207.09,
+      "y": 183.1,
+      "width": 162.00479999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for any Sportsman’s License, Youth Sports-",
+      "x": 207.09,
+      "y": 173.6,
+      "width": 161.99867499999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "man’s License, Disability Sportsman’s License,",
+      "x": 207.09,
+      "y": 164.1,
+      "width": 161.98944342,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Disability Hunting License, Honorary License",
+      "x": 207.09,
+      "y": 154.6,
+      "width": 162.00237312000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "or Lifetime Sportsman’s License holder.",
+      "x": 207.09,
+      "y": 145.1,
+      "width": 140.34879999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "FEDERAL DUCK STAMP",
+      "x": 207.09,
+      "y": 126.1,
+      "width": 94.20479999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Federal Duck Stamp is required for all waterfowl",
+      "x": 207.09,
+      "y": 116.6,
+      "width": 162.01343807999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hunters 16 years of age or older including resident",
+      "x": 207.09,
+      "y": 107.1,
+      "width": 161.96706786000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "landowners and their immediate family. Due",
+      "x": 207.09,
+      "y": 97.6,
+      "width": 162.0002959999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to the passing of the Duck Stamp Moderniza-",
+      "x": 207.09,
+      "y": 88.1,
+      "width": 161.99965379999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tion Act of 2023 and related to purchasing this",
+      "x": 207.09,
+      "y": 78.6,
+      "width": 162.01919999999973,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Stamp through", "x": 207.09, "y": 69.1, "width": 55.38838998000005, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 264.9833553000001,
+      "y": 69.1,
+      "width": 102.1296264999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ",", "x": 367.0306358, "y": 69.1, "width": 2.05865, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "electronic Duck Stamps are now valid when",
+      "x": 207.09,
+      "y": 59.6,
+      "width": 162.01803590000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "purchased and between July 1st and June 30th",
+      "x": 207.09,
+      "y": 50.1,
+      "width": 162.02319999999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of the following year. Physical Duck Stamps are",
+      "x": 378.09000000000003,
+      "y": 259.1,
+      "width": 162.01999999999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "no longer required, but they will be mailed by a",
+      "x": 378.09000000000003,
+      "y": 249.604,
+      "width": 162.0152,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "federal fulfillment center following March 10th",
+      "x": 378.09000000000003,
+      "y": 240.108,
+      "width": 161.9823999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "after the electronical Duck Stamp purchase. This",
+      "x": 378.09,
+      "y": 230.6,
+      "width": 161.99761074000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Stamp is also available at US Post Offices, 1-800-",
+      "x": 378.09,
+      "y": 221.1,
+      "width": 161.9863999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "STAMP24, or",
+      "x": 378.09,
+      "y": 211.60399999999998,
+      "width": 45.22799999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "usps.com",
+      "x": 424.9979999999999,
+      "y": 211.60399999999998,
+      "width": 35.612800000000014,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": ".", "x": 460.4987999999999, "y": 211.60399999999998, "width": 2, "height": 8, "font": "g_d0_f10" },
+    { "str": "LEGAL HOURS", "x": 378.09, "y": 192.6, "width": 57.77640000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "ALL MIGRATORY BIRDS:",
+      "x": 378.09,
+      "y": 183.1,
+      "width": 83.28485375000005,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "½ hour before sunrise",
+      "x": 462.98288,
+      "y": 183.1,
+      "width": 77.11718015999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "to sunset.", "x": 378.09, "y": 173.6, "width": 34.46880000000004, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "FEDERAL YOUTH, ACTIVE",
+      "x": 378.09,
+      "y": 154.6,
+      "width": 104.46119999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "DUTY MILITARY, & VETERANS",
+      "x": 378.09,
+      "y": 145.096,
+      "width": 122.63940000000002,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "WATERFOWL DAYS", "x": 378.09, "y": 135.592, "width": 78.51690000000006, "height": 9, "font": "g_d0_f2" },
+    { "str": "Nov. 16-17, 2024", "x": 378.09, "y": 126.1, "width": 66.30959999999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Youth 16 years of age or younger may hunt",
+      "x": 378.09,
+      "y": 116.6,
+      "width": 162.01640195999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waterfowl or geese on these days. An adult at",
+      "x": 378.09,
+      "y": 107.1,
+      "width": 162.00719999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "least 18 years of age must accompany the youth",
+      "x": 378.09,
+      "y": 97.6,
+      "width": 161.98410529999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "into the field but may not hunt. Additionally,",
+      "x": 378.09,
+      "y": 88.1,
+      "width": 162.00640000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "active duty military and veterans may hunt",
+      "x": 378.09,
+      "y": 78.6,
+      "width": 161.99225512000027,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waterfowl or geese on these days in accor-",
+      "x": 378.09,
+      "y": 69.1,
+      "width": 161.9997032699999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "dance with all other license requirements and",
+      "x": 378.09,
+      "y": 59.6,
+      "width": 162.02059020000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "bag limits.", "x": 378.09, "y": 50.1, "width": 37.573599999999985, "height": 8, "font": "g_d0_f10" },
+    { "str": "SPECIES", "x": 91.5856, "y": 619.928, "width": 29.461680000000033, "height": 8.5, "font": "g_d0_f5" },
+    { "str": "SEASON", "x": 164.88025, "y": 619.928, "width": 30.153240000000043, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "DATES",
+      "x": 233.43189999999998,
+      "y": 619.928,
+      "width": 23.824394999999996,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "LIMIT*",
+      "x": 313.95579999999995,
+      "y": 619.928,
+      "width": 24.274980000000035,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "MIGRATORY BIRDS",
+      "x": 51.1212,
+      "y": 428.113,
+      "width": 69.48265500000005,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Canada Goose", "x": 63.8178, "y": 592.492, "width": 47.716199999999986, "height": 7, "font": "g_d0_f14" },
+    { "str": "Statewide", "x": 164.2118, "y": 592.492, "width": 31.487400000000004, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Sept. 7-29",
+      "x": 229.08780000000002,
+      "y": 605.2389999999999,
+      "width": 32.49610000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 12-27",
+      "x": 228.9058,
+      "y": 596.7409999999999,
+      "width": 32.86290000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.1698,
+      "y": 588.2429999999998,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 26",
+      "x": 220.5968,
+      "y": 579.7449999999998,
+      "width": 49.471800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "5 per day, combined",
+      "x": 287.5798,
+      "y": 592.4919999999997,
+      "width": 65.02229999999994,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Brant",
+      "x": 63.81079999999997,
+      "y": 567.5439999999998,
+      "width": 17.38659999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Closed",
+      "x": 168.76879999999997,
+      "y": 567.5439999999998,
+      "width": 22.36009999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Common (Wilson’s) Snipe",
+      "x": 63.81079999999997,
+      "y": 555.3429999999997,
+      "width": 81.79360000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.20479999999998,
+      "y": 555.3429999999997,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 15 - Feb. 28",
+      "x": 218.77679999999998,
+      "y": 555.3429999999997,
+      "width": 53.113200000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "8 per day",
+      "x": 287.5798,
+      "y": 555.3429999999997,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Coot",
+      "x": 63.81079999999997,
+      "y": 538.8929999999997,
+      "width": 15.5582,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.20479999999998,
+      "y": 538.8929999999997,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.16279999999998,
+      "y": 543.1419999999997,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 26",
+      "x": 220.5898,
+      "y": 534.6439999999997,
+      "width": 49.471800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15 per day",
+      "x": 287.57280000000003,
+      "y": 538.8929999999997,
+      "width": 33.22339999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Crow",
+      "x": 63.803800000000024,
+      "y": 522.4429999999996,
+      "width": 16.852500000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.19780000000003,
+      "y": 522.4429999999996,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 2 - Feb. 28",
+      "x": 220.55480000000003,
+      "y": 522.4429999999996,
+      "width": 49.54669999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "No limit",
+      "x": 287.57980000000003,
+      "y": 522.4429999999996,
+      "width": 24.16049999999993,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Doves",
+      "x": 63.81080000000003,
+      "y": 501.74399999999963,
+      "width": 19.90799999999999,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.20480000000003,
+      "y": 501.74399999999963,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 7 - Oct. 13",
+      "x": 219.56080000000003,
+      "y": 510.2419999999996,
+      "width": 51.54799999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.16980000000004,
+      "y": 501.74399999999963,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 19 - Jan. 31",
+      "x": 218.88180000000006,
+      "y": 493.24599999999964,
+      "width": 52.89760000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15 per day",
+      "x": 287.5798000000001,
+      "y": 501.74399999999963,
+      "width": 33.22339999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Ducks",
+      "x": 63.810800000000086,
+      "y": 472.5469999999996,
+      "width": 20.079500000000007,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.2048000000001,
+      "y": 472.5469999999996,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.1628000000001,
+      "y": 476.79599999999965,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 26",
+      "x": 220.5898000000001,
+      "y": 468.29799999999966,
+      "width": 49.471800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "6 per day; no more than",
+      "x": 287.57280000000014,
+      "y": 481.0449999999997,
+      "width": 75.58249999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "4 may be sea ducks",
+      "x": 287.57280000000014,
+      "y": 472.5469999999997,
+      "width": 63.22469999999985,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "See Species Limits",
+      "x": 287.57280000000014,
+      "y": 464.0489999999997,
+      "width": 60.85729999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Gallinules",
+      "x": 63.80380000000014,
+      "y": 447.5989999999997,
+      "width": 31.092599999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.19780000000014,
+      "y": 447.5989999999997,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.15580000000014,
+      "y": 451.84799999999973,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 26",
+      "x": 220.58280000000016,
+      "y": 443.34999999999974,
+      "width": 49.471800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15 per day",
+      "x": 287.5658000000002,
+      "y": 447.59899999999976,
+      "width": 33.22339999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Harlequin",
+      "x": 63.79680000000019,
+      "y": 431.1489999999998,
+      "width": 30.71599999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Closed",
+      "x": 168.7548000000002,
+      "y": 431.1489999999998,
+      "width": 22.36009999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Mergansers",
+      "x": 63.79680000000019,
+      "y": 414.6989999999998,
+      "width": 37.971499999999985,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.1908000000002,
+      "y": 414.6989999999998,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.1488000000002,
+      "y": 418.9479999999998,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 26",
+      "x": 220.5758000000002,
+      "y": 410.4499999999998,
+      "width": 49.471800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "5 per day",
+      "x": 287.55880000000025,
+      "y": 414.69899999999984,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Snow Goose & White-",
+      "x": 63.78980000000024,
+      "y": 393.99999999999983,
+      "width": 70.0833,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "fronted Goose",
+      "x": 63.78980000000024,
+      "y": 385.50199999999984,
+      "width": 45.8185,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.18380000000025,
+      "y": 389.75099999999986,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 12-27",
+      "x": 228.87780000000026,
+      "y": 398.24899999999985,
+      "width": 32.86290000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Nov. 23 - Dec. 1",
+      "x": 220.14180000000027,
+      "y": 389.75099999999986,
+      "width": 50.334200000000045,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 26",
+      "x": 220.56880000000027,
+      "y": 381.2529999999999,
+      "width": 49.471800000000016,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "5 per day",
+      "x": 287.5518000000003,
+      "y": 389.75099999999986,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sora and Rails",
+      "x": 63.78280000000029,
+      "y": 354.4569999999999,
+      "width": 46.23360000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.1768000000003,
+      "y": 354.4569999999999,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 16-23",
+      "x": 226.9458000000003,
+      "y": 359.7069999999999,
+      "width": 36.70940000000002,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 15-Dec. 15",
+      "x": 220.5268000000003,
+      "y": 349.2069999999999,
+      "width": 49.55160000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "King & Clapper:",
+      "x": 287.5518000000003,
+      "y": 369.05899999999986,
+      "width": 49.95970000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "15 per day",
+      "x": 287.5518000000003,
+      "y": 360.56099999999986,
+      "width": 33.22339999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sora and Virginia:",
+      "x": 287.5518000000003,
+      "y": 348.35999999999984,
+      "width": 56.21210000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "25 per day",
+      "x": 287.5518000000003,
+      "y": 339.86199999999985,
+      "width": 33.455799999999954,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Teal",
+      "x": 63.78280000000029,
+      "y": 327.66099999999983,
+      "width": 12.871600000000011,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.1768000000003,
+      "y": 327.66099999999983,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Sept. 14-29",
+      "x": 227.0438000000003,
+      "y": 327.66099999999983,
+      "width": 36.523900000000054,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "6 per day",
+      "x": 287.5588000000003,
+      "y": 327.66099999999983,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Woodcock",
+      "x": 63.7898000000003,
+      "y": 315.4599999999998,
+      "width": 34.372099999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Statewide",
+      "x": 164.1838000000003,
+      "y": 315.4599999999998,
+      "width": 31.487400000000004,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Dec. 7 - Jan. 20",
+      "x": 220.5758000000003,
+      "y": 315.4599999999998,
+      "width": 49.47600000000005,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "3 per day",
+      "x": 287.5658000000003,
+      "y": 315.4599999999998,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "*", "x": 40.1, "y": 303.811, "width": 2.376, "height": 6.75, "font": "g_d0_f14" },
+    {
+      "str": "Possession limits are 3 times the daily bag limit.",
+      "x": 45.783500000000004,
+      "y": 303.811,
+      "width": 146.4165,
+      "height": 6.75,
+      "font": "g_d0_f14"
+    },
+    { "str": "SPECIES", "x": 417.607, "y": 619.868, "width": 29.46167999999996, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "LIMIT*",
+      "x": 487.19905000000006,
+      "y": 619.868,
+      "width": 24.274980000000035,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "DUCKS",
+      "x": 395.052,
+      "y": 494.029,
+      "width": 25.29243000000001,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Black or", "x": 409.19, "y": 599.434, "width": 26.170899999999975, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Mottled",
+      "x": 409.19,
+      "y": 590.9359999999999,
+      "width": 24.612699999999982,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "1 per day", "x": 462.691, "y": 595.185, "width": 29.621899999999975, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Canvasback",
+      "x": 409.19,
+      "y": 567.3599999999999,
+      "width": 39.35400000000003,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2 per day",
+      "x": 462.691,
+      "y": 567.3599999999999,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Fulvous",
+      "x": 409.19,
+      "y": 543.7839999999999,
+      "width": 24.582599999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Whistling",
+      "x": 409.19,
+      "y": 535.2859999999998,
+      "width": 29.257899999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1 per day",
+      "x": 462.691,
+      "y": 539.5349999999999,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Mallard",
+      "x": 409.19,
+      "y": 507.46099999999984,
+      "width": 23.74469999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2 per day",
+      "x": 462.691,
+      "y": 511.70999999999987,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "(only 1 may be a hen)",
+      "x": 462.691,
+      "y": 503.2119999999999,
+      "width": 66.82759999999982,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Pintail",
+      "x": 409.19,
+      "y": 479.63599999999985,
+      "width": 19.462099999999992,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1 per day",
+      "x": 462.691,
+      "y": 479.63599999999985,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Redhead",
+      "x": 409.19,
+      "y": 456.05999999999983,
+      "width": 28.865199999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "2 per day",
+      "x": 462.691,
+      "y": 456.05999999999983,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Scaup",
+      "x": 409.19,
+      "y": 432.4839999999998,
+      "width": 20.46939999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1 per day",
+      "x": 462.691,
+      "y": 432.4839999999998,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Wood Duck",
+      "x": 409.19,
+      "y": 408.9079999999998,
+      "width": 37.20500000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "3 per day",
+      "x": 462.691,
+      "y": 408.9079999999998,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "SEA DUCKS",
+      "x": 386.552,
+      "y": 335.167,
+      "width": 41.20137000000005,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    {
+      "str": "(SCOTER, EIDER,",
+      "x": 395.052,
+      "y": 325.888468,
+      "width": 59.75950499999999,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    {
+      "str": "LONG-TAILED DUCK)",
+      "x": 403.552,
+      "y": 318.406768,
+      "width": 74.7121949999999,
+      "height": 8.5,
+      "font": "g_d0_f5",
+      "rotated": true
+    },
+    { "str": "Eider", "x": 409.19, "y": 381.092, "width": 16.423400000000008, "height": 7, "font": "g_d0_f14" },
+    { "str": "3 per day", "x": 462.691, "y": 385.341, "width": 29.621899999999975, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "(only 1 may be a hen)",
+      "x": 462.691,
+      "y": 376.843,
+      "width": 66.82759999999982,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Long-tailed", "x": 409.19, "y": 353.267, "width": 36.39579999999992, "height": 7, "font": "g_d0_f14" },
+    { "str": "duck", "x": 409.19, "y": 344.769, "width": 15.691199999999979, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "3 per day",
+      "x": 462.691,
+      "y": 349.01800000000003,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Scoter",
+      "x": 409.19,
+      "y": 321.19300000000004,
+      "width": 20.99789999999995,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "3 per day",
+      "x": 462.691,
+      "y": 321.19300000000004,
+      "width": 29.621899999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Migratory Birds", "x": 36, "y": 682.6, "width": 191.41799999999998, "height": 30, "font": "g_d0_f4" },
+    {
+      "str": "2024-2025 Species, Dates & Limits",
+      "x": 36,
+      "y": 652.6,
+      "width": 429.4380000000001,
+      "height": 30,
+      "font": "g_d0_f4"
+    }
+  ]
+}

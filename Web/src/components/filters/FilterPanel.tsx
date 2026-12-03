@@ -1,0 +1,134 @@
+import { Button, Divider, Stack, Text } from '@mantine/core';
+import { IconRestore } from '@tabler/icons-react';
+import type { JSX } from 'react';
+import type { FilterOptions } from '../../api/client';
+import type { GeoStatus } from '../../hooks/useGeolocation';
+import type { SearchState, When } from '../../search/schema';
+import type { LocationSource } from '../../state/ui';
+import type { DateWindow } from '../../search/when';
+import { locationPickerGroups } from '../../search/options';
+import { DateFilter } from './DateFilter';
+import { DistanceFilter } from './DistanceFilter';
+import { MultiFilter } from './MultiFilter';
+
+export interface FilterPanelProps {
+  readonly search: SearchState;
+  readonly update: (patch: Partial<SearchState>) => void;
+  readonly onReset: () => void;
+  readonly options: FilterOptions | undefined;
+  readonly optionsLoading: boolean;
+  readonly locationSource: LocationSource | null;
+  readonly geoStatus: GeoStatus;
+  readonly onLocate: () => void;
+  readonly onPickOnMap: () => void;
+  readonly onClearLocation: () => void;
+  /** The date mode and dates in effect (see useResolvedSearch). */
+  readonly when: When;
+  readonly dates: DateWindow;
+  /** The distance filter (hidden on the statewide side, whose hunts have no distance). */
+  readonly showDistance: boolean;
+}
+
+/** Every search filter. Empty = all. Values come from the selected hunt year. */
+export function FilterPanel(props: FilterPanelProps): JSX.Element {
+  const { search, update, onReset, options, optionsLoading } = props;
+  const groups = locationPickerGroups(options?.locationGroups ?? []);
+
+  return (
+    <Stack gap="md">
+      <MultiFilter
+        label="Location type"
+        data={[...(options?.locationTypes ?? [])]}
+        value={search.location_type}
+        onChange={(location_type) => {
+          update({ location_type });
+        }}
+        loading={optionsLoading}
+      />
+      <MultiFilter
+        label="Location"
+        data={groups}
+        value={search.location_name}
+        onChange={(location_name) => {
+          update({ location_name });
+        }}
+        loading={optionsLoading}
+      />
+      <MultiFilter
+        label="Animal"
+        data={[...(options?.animals ?? [])]}
+        value={search.animal}
+        onChange={(animal) => {
+          update({ animal });
+        }}
+        loading={optionsLoading}
+      />
+      <MultiFilter
+        label="Weapon"
+        data={[...(options?.weaponTypes ?? [])]}
+        value={search.weapon}
+        onChange={(weapon) => {
+          update({ weapon });
+        }}
+        loading={optionsLoading}
+      />
+      <MultiFilter
+        label="Specifications"
+        description="Hunts must have all selected"
+        data={[...(options?.specifications ?? [])]}
+        value={search.specification}
+        onChange={(specification) => {
+          update({ specification });
+        }}
+        loading={optionsLoading}
+      />
+      <DateFilter
+        when={props.when}
+        dates={props.dates}
+        start={search.start_date}
+        end={search.end_date}
+        includeUndated={search.include_undated ?? false}
+        min={options?.dateRange.min ?? null}
+        max={options?.dateRange.max ?? null}
+        onWhenChange={(when) => {
+          // Quick choices are relative to today, so picked dates are dropped.
+          update({
+            when,
+            ...(when === 'dates' ? {} : { start_date: undefined, end_date: undefined }),
+            ...(when === 'any' ? { include_undated: undefined } : {}),
+          });
+        }}
+        onDatesChange={({ start, end }) => {
+          update({ when: 'dates', start_date: start, end_date: end });
+        }}
+        onIncludeUndatedChange={(include) => {
+          update({ include_undated: include || undefined });
+        }}
+      />
+      {props.showDistance && (
+        <>
+          <Divider />
+          <DistanceFilter
+            locationSource={props.locationSource}
+            radiusMiles={search.radius_miles}
+            geoStatus={props.geoStatus}
+            onLocate={props.onLocate}
+            onPickOnMap={props.onPickOnMap}
+            onClear={props.onClearLocation}
+            onRadiusChange={(radius_miles) => {
+              update({ radius_miles });
+            }}
+          />
+        </>
+      )}
+      <Divider />
+      <Button variant="subtle" color="gray" leftSection={<IconRestore size={16} />} onClick={onReset}>
+        Reset all filters
+      </Button>
+      <Text size="xs" c="dimmed">
+        Map data © OpenStreetMap contributors (OpenFreeMap) and USGS The National Map. Always confirm dates with the
+        official Georgia DNR regulations.
+      </Text>
+    </Stack>
+  );
+}

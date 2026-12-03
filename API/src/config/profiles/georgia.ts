@@ -1,0 +1,331 @@
+import type { BookletProfile } from '../profile.js';
+
+export const georgiaProfile: BookletProfile = {
+  id: 'georgia',
+
+  triage: {
+    nonHunting: ['FRESHWATER FISHING', 'SALTWATER FISHING', 'FISH RECORDS'],
+    referenceLegend: ['HOW TO READ A HUNT LISTING', 'GUIDE TO HUNTING TERMS'],
+    propertyIndex: ['MAP OF STATE PROPERTIES'],
+    // Section keywords (nonHunting, propertyIndex, areaListings, summaryTables) are
+    // matched against a page's headline text: side tab, running header, big titles.
+    summaryTables: ['YOUTH HUNT', 'QUOTA HUNT', 'MOBILITY-IMPAIRED HUNT', 'DOG TRAINING'],
+    areaListings: [
+      'SPECIFIC WMA',
+      'STATE PARK OPPORTUNITIES',
+      'STATE PARK HUNTING',
+      'VPA REGULATIONS',
+      'FEDERAL AREA REGULATIONS',
+    ],
+    rulesOnly: ['HUNTING REGULATIONS', 'PUBLIC HUNTING', 'LICENSE'],
+  },
+
+  locationSuffixes: [
+    { pattern: /\bSTATE PARK\b/, type: 'State Park' },
+    { pattern: /\bVPA\b/, type: 'VPA' },
+    { pattern: /\bPFA\b/, type: 'PFA' },
+    { pattern: /\b(NWR|NATIONAL FOREST|NS|USACE|FORT|ARMY AIRFIELD)\b/, type: 'Federal Land' },
+    { pattern: /\bOKEFENOKEE\b/, type: 'Federal Land' },
+    { pattern: /\b(WMA|NATURAL AREA|DOVE FIELDS?|DOVE FIELD|FISH HATCHERY|RECREATION AREA)\b/, type: 'WMA' },
+  ],
+
+  defaultLegend: [
+    { glyph: 's', description: 'Sign-in', effect: { kind: 'tag', tag: 'Sign-in Required' } },
+    { glyph: 'b', description: 'Bonus Deer hunt', effect: { kind: 'tag', tag: 'Bonus' } },
+    { glyph: 'C', description: 'Youth Hunt', effect: { kind: 'tag', tag: 'Youth' } },
+    { glyph: 'Q', description: 'Quota Hunt', effect: { kind: 'quota' } },
+    { glyph: 'a', description: 'Archery Only Area', effect: { kind: 'tag', tag: 'Archery Only Area' } },
+    { glyph: 'HC', description: 'Specialty Hunt', effect: { kind: 'tag', tag: 'Specialty' } },
+    { glyph: 'l', description: 'Hunt & Learn', effect: { kind: 'tag', tag: 'Hunt & Learn' } },
+    { glyph: 'Q', description: 'Antler Restricted Area', effect: { kind: 'tag', tag: 'Antler Restricted' } },
+    { glyph: 'W', description: 'Mobility-Impaired Hunt', effect: { kind: 'tag', tag: 'Mobility-Impaired' } },
+    { glyph: 'B', description: 'Bird Dog Training', effect: { kind: 'area-attribute', name: 'Bird Dog Training' } },
+    {
+      glyph: 'F',
+      description: 'Furbearer Dog Training',
+      effect: { kind: 'area-attribute', name: 'Furbearer Dog Training' },
+    },
+    { glyph: 'R', description: 'Rabbit Dog Training', effect: { kind: 'area-attribute', name: 'Rabbit Dog Training' } },
+    { glyph: 'A', description: 'Archery Range', effect: { kind: 'area-attribute', name: 'Archery Range' } },
+    {
+      glyph: 'S',
+      description: 'Firearms Shooting Range',
+      effect: { kind: 'area-attribute', name: 'Firearms Shooting Range' },
+    },
+  ],
+
+  listings: {
+    sectionTitles: [
+      { pattern: /SPECIFIC WMA/i, type: 'WMA' },
+      { pattern: /STATE PARK HUNTING/i, type: 'State Park' },
+      { pattern: /VOLUNTARY PUBLIC|VPA\) LANDS/i, type: 'VPA' },
+      { pattern: /FEDERAL AREA/i, type: 'Federal Land' },
+    ],
+
+    speciesAliases: {
+      DEER: 'Deer',
+      BEAR: 'Bear',
+      TURKEY: 'Turkey',
+      ALLIGATOR: 'Alligator',
+      'FERAL HOG': 'Feral Hog',
+      'FERAL HOGS': 'Feral Hog',
+      HOG: 'Feral Hog',
+      HOGS: 'Feral Hog',
+      COYOTE: 'Coyote',
+      DOVE: 'Dove',
+      WATERFOWL: 'Waterfowl',
+      'EARLY TEAL': 'Teal',
+      TEAL: 'Teal',
+      QUAIL: 'Quail',
+      RABBIT: 'Rabbit',
+      SQUIRREL: 'Squirrel',
+      FOX: 'Fox',
+      BOBCAT: 'Bobcat',
+      RACCOON: 'Raccoon',
+      OPOSSUM: 'Opossum',
+      GROUSE: 'Grouse',
+      WOODCOCK: 'Woodcock',
+      'SMALL GAME': 'Small Game',
+      BEAVER: 'Beaver',
+      ARMADILLO: 'Armadillo',
+    },
+    headerNoise: /\b(SEASONS?|HUNTS?)\b|:$/g,
+
+    weaponHeaders: {
+      ARCHERY: 'Archery',
+      'ARCHERY ONLY': 'Archery',
+      PRIMITIVE: 'Primitive Weapons',
+      'PRIMITIVE WEAPONS': 'Primitive Weapons',
+      FIREARMS: 'Firearms',
+      'SHOTGUN ONLY': 'Shotgun Only',
+      'SMALL GAME WEAPONS': 'Small Game Weapons',
+      'SHOTGUN & ARCHERY': 'Shotgun & Archery',
+      'SHOTGUN & ARCHERY ONLY': 'Shotgun & Archery',
+    },
+
+    // Order matters: more specific patterns first.
+    qualifiers: [
+      { pattern: /either[- ]sex last two days/i, effect: { tags: ['Either-Sex Last Two Days'] } },
+      { pattern: /either[- ]sex last day/i, effect: { tags: ['Either-Sex Last Day'] } },
+      { pattern: /antlerless last day/i, effect: { tags: ['Antlerless Last Day'] } },
+      { pattern: /ant?lerless only|anterless only/i, effect: { tags: ['Antlerless Only'] } },
+      { pattern: /buck only/i, effect: { tags: ['Buck Only'] } },
+      { pattern: /\bbear only\b/i, effect: { animals: ['Bear'], tags: ['Bear Only'] } },
+      { pattern: /dog\s*\/\s*bear/i, effect: { animals: ['Bear'], tags: ['Dog Hunting'] } },
+      { pattern: /dog[- ]?deer|dog hunting/i, effect: { animals: ['Deer'], tags: ['Dog Hunting'] } },
+      { pattern: /buckshot only/i, effect: { weapon: 'Shotgun (Buckshot Only)' } },
+      { pattern: /youth or veteran/i, effect: { tags: ['Youth', 'Veteran'] } },
+      { pattern: /youth only|youth & adult/i, effect: { tags: ['Youth'] } },
+      { pattern: /night hunting only/i, effect: { tags: ['Night Hunting Only'] } },
+      { pattern: /archery only/i, effect: { weapon: 'Archery' } },
+      { pattern: /(legal|shooting) hours end at (12 )?noon/i, effect: { tags: ['Shooting Hours End at Noon'] } },
+    ],
+
+    nonHuntBoxes: /DOG TRAINING|RABBIT DOG|BIRD DOG/i,
+    areaNotesHeader: /^AREA NOTES?:?$|^ARE NOTES$/i,
+    directionsHeader: /^DIRECTIONS:?$/i,
+    areaInfoLine: /\bacres\b|^\s*\(?\d{3}\)?[\s.-]+\d{3}[\s.-]+\d{4}\s*\.?$/i,
+    stateSeasonText:
+      /\bstate(wide)?\s+(\w+\s+)?seasons?\b|\b2nd season\b|\bsmall game dates\b|\bduring (the )?season\b/i,
+    datesNotPublishedText:
+      /for (season dates|a list of hunting opportunities|info and hunt regulations)|isportsman|visit each project|contact the appropriate (coe|corps)|hunting opportunit(y|ies) (may )?vary|\bsee page \d+/i,
+    noSeasonText: /^no\b.*\bseason\b|^no (coyote|hog|small game|turkey)|closed to|no .*hunting\.?$/i,
+    infoLineLabel: /\b(meeting|orientation)\b/i,
+    notesHuntText: /\bhunting\b.*\b(allowed|open|permitted)\b/i,
+    noHuntsText: /\bno (\w+ )?hunts?( \w+)? (this year|will be held)\b/i,
+    sameSeasonsAsText: /same season dates (?:and regulations )?as ([A-Z][A-Za-z.'’ -]+?(?:WMA|PFA|VPA|State Park))/,
+    alsoFeralHogText: /feral hogs? may (also )?be (hunted|taken)|hogs may be taken/i,
+
+    weekdayWords: {
+      SUNDAY: 'Sun',
+      MONDAY: 'Mon',
+      TUESDAY: 'Tue',
+      WEDNESDAY: 'Wed',
+      THURSDAY: 'Thu',
+      FRIDAY: 'Fri',
+      SATURDAY: 'Sat',
+    },
+
+    smallGameAnimals: ['Small Game', 'Quail', 'Rabbit', 'Squirrel', 'Grouse', 'Fox', 'Bobcat', 'Raccoon', 'Opossum'],
+    signInRequiredAnimals: ['Deer', 'Bear', 'Turkey'],
+
+    acronyms: ['WMA', 'WMAS', 'PFA', 'VPA', 'NWR', 'NS', 'USACE', 'GA', 'HWY', 'US', 'II', 'III', 'SP', 'MARSH'],
+  },
+
+  statewide: {
+    zoneMap: {
+      legend: ['Yellow', 'Magenta', 'Orange', 'Green', 'Cyan', 'Gray'],
+      locationName: 'Zone $1',
+      map: { id: 'deer-zones', label: 'Deer zones' },
+    },
+    countyZones: [
+      {
+        header: /^(Northern|Central|Southern) Bear Zone$/i,
+        locationName: '$1 Zone (Bear)',
+        animal: 'Bear',
+        northText: /\band all counties north\b/i,
+        endText: /^Restrictions:/i,
+        map: {
+          id: 'bear-zones',
+          label: 'Bear zones',
+          areas: {
+            'Northern Zone (Bear)': { name: 'Northern', color: '#1c7ed6' },
+            'Central Zone (Bear)': { name: 'Central', color: '#f08c00' },
+            'Southern Zone (Bear)': { name: 'Southern', color: '#ae3ec9' },
+          },
+        },
+      },
+    ],
+    countyListColor: '#e8590c',
+    tables: [
+      {
+        name: 'zone',
+        headers: ['EQUIPMENT', 'STARTING', 'ENDING', 'OPPORTUNITY'],
+        anchor: 'STARTING',
+        anchorPattern: /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d/i,
+        values: ['ENDING', 'OPPORTUNITY'],
+        labels: ['EQUIPMENT'],
+        paragraphs: [],
+        notesBelow: true,
+      },
+      {
+        name: 'zone-counties',
+        headers: ['COUNTIES', 'STARTING', 'ENDING', 'OPPORTUNITY'],
+        anchor: 'STARTING',
+        anchorPattern: /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d/i,
+        values: ['ENDING', 'OPPORTUNITY'],
+        labels: [],
+        paragraphs: [{ column: 'COUNTIES', groupBy: null }],
+        notesBelow: false,
+      },
+      {
+        name: 'dog-deer',
+        headers: ['COUNTY', 'EITHER SEX'],
+        anchor: 'EITHER SEX',
+        anchorPattern: /\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*\d/i,
+        values: [],
+        labels: [],
+        paragraphs: [{ column: 'COUNTY', groupBy: null }],
+        notesBelow: false,
+      },
+      {
+        name: 'summary',
+        headers: ['SPECIES', 'SEASON', 'DATES', 'LIMITS & RESTRICTIONS'],
+        anchor: 'SEASON',
+        maxAnchorWidth: 130,
+        values: ['DATES'],
+        labels: ['SPECIES'],
+        paragraphs: [{ column: 'LIMITS & RESTRICTIONS', groupBy: 'SPECIES' }],
+        notesBelow: false,
+      },
+      {
+        // Older booklets print small game / trapping as a separate table with a "LIMIT" column.
+        name: 'species-limit',
+        headers: ['SPECIES', 'SEASON', 'DATES', 'LIMIT'],
+        anchor: 'SEASON',
+        maxAnchorWidth: 80,
+        values: ['DATES', 'LIMIT'],
+        labels: ['SPECIES'],
+        paragraphs: [],
+        notesBelow: false,
+      },
+      {
+        name: 'migratory',
+        headers: ['SPECIES', 'SEASON', 'DATES', 'LIMIT*'],
+        anchor: 'SEASON',
+        maxAnchorWidth: 80,
+        values: ['DATES', 'LIMIT*'],
+        labels: ['SPECIES'],
+        paragraphs: [],
+        notesBelow: false,
+      },
+    ],
+
+    seasonLabels: [
+      { pattern: /^closed$/i, skip: true },
+      {
+        pattern: /extended archery/i,
+        weapon: 'Archery',
+        location: 'Extended Archery Counties',
+        locationType: 'County Zone',
+      },
+      { pattern: /primitive weapons/i, weapon: 'Primitive Weapons' },
+      { pattern: /^archery/i, weapon: 'Archery' },
+      { pattern: /^firearms/i, weapon: 'Firearms' },
+      { pattern: /^falconry/i, weapon: 'Falconry' },
+      { pattern: /^(northern|central|southern) zone/i, locationType: 'County Zone' },
+      { pattern: /special opportunity/i, tags: ['Youth', 'Mobility-Impaired'] },
+      { pattern: /^private lands/i, location: 'Statewide (Private Lands)' },
+      { pattern: /^public lands/i, location: 'Statewide (Public Lands)' },
+      { pattern: /wmas, vpas/i, location: 'Statewide (WMAs, VPAs & National Forest)' },
+      { pattern: /quota/i, tags: ['Quota'] },
+    ],
+
+    opportunityTags: [
+      { pattern: /antlered bucks only|buck only/i, tags: ['Buck Only'] },
+      { pattern: /antlerless only/i, tags: ['Antlerless Only'] },
+      { pattern: /either[- ]sex/i, tags: ['Either-Sex'] },
+    ],
+
+    yearRoundText: /no closed season/i,
+
+    animalAliases: {
+      'MOURNING DOVES': 'Dove',
+      'MOURNING DOVE': 'Dove',
+      "COMMON (WILSON'S) SNIPE": 'Snipe',
+      DUCKS: 'Duck',
+      MERGANSERS: 'Merganser',
+      GALLINULES: 'Gallinule',
+      RAILS: 'Rail',
+      'FOX SQUIRREL': 'Squirrel',
+    },
+
+    trappingCategory: /TRAPPING/i,
+  },
+
+  stateSeasons: {
+    expansion: {
+      'Small Game': ['Squirrel', 'Rabbit', 'Quail', 'Grouse', 'Raccoon', 'Opossum', 'Fox', 'Bobcat'],
+      Waterfowl: ['Duck', 'Canada Goose', 'Snow Goose', 'White-Fronted Goose', 'Coot', 'Merganser'],
+      Furbearers: ['Raccoon', 'Opossum', 'Fox', 'Bobcat'],
+    },
+    exclusions: [
+      { pattern: /no furbearers?/i, remove: ['Raccoon', 'Opossum', 'Fox', 'Bobcat'] },
+      { pattern: /no fox or bobcat|no bobcat,? or fox|no fox squirrel, bobcat,? or fox/i, remove: ['Fox', 'Bobcat'] },
+      { pattern: /no quail/i, remove: ['Quail'] },
+      { pattern: /squirrel only/i, keepOnly: ['Squirrel'] },
+    ],
+    publicLandPreference: ['Statewide (WMAs, VPAs & National Forest)', 'Statewide (Public Lands)'],
+    specialWeapons: ['Falconry', 'Trapping'],
+    zoneAnimals: ['Deer'],
+  },
+
+  harvest: {
+    // "Deer/Bear Firearms …" is one check-in reporting both species.
+    species: [
+      { pattern: /^\s*deer\s*\/\s*bear\b/i, animals: ['Deer', 'Bear'] },
+      { pattern: /^\s*bear\b/i, animals: ['Bear'] },
+      { pattern: /^\s*deer\b/i, animals: ['Deer'] },
+    ],
+    otherSpecies: /^\s*(feral|hogs?\b|turkey|small game|waterfowl|dove)/i,
+    // Older labels start with the weapon ("Archery Either Sex", "Buckshot Only Dog Deer…").
+    defaultAnimals: ['Deer'],
+    weapons: [
+      // Deer dog hunts are buckshot only.
+      { pattern: /\bbuckshot\b|\bdog\s+deer\b/i, weapon: 'Shotgun (Buckshot Only)' },
+      { pattern: /\bprimitive\b|\bmuzzle-?loaders?\b/i, weapon: 'Primitive Weapons' },
+      { pattern: /\barchery\b/i, weapon: 'Archery' },
+      { pattern: /\bfirearms?\b/i, weapon: 'Firearms' },
+    ],
+    tags: [
+      { pattern: /\byouth\b/i, tag: 'Youth' },
+      { pattern: /\bspecialty\b/i, tag: 'Specialty' },
+      { pattern: /\bmobility[\s-]*impaired\b/i, tag: 'Mobility-Impaired' },
+      { pattern: /\bhunt[\s-]*(?:and|&)[\s-]*learn\b/i, tag: 'Hunt & Learn' },
+      { pattern: /\bbonus\b/i, tag: 'Bonus' },
+    ],
+    areaAliases: {
+      'STANDING BOY STATE PARK': 'Standing Boy Creek Recreation Area',
+    },
+  },
+};

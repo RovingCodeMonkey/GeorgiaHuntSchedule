@@ -1,0 +1,23 @@
+{
+  "name": "ga-hunts",
+  "private": true,
+  "description": "Georgia hunting seasons: booklet extraction API (API/) and web app (Web/)",
+  "workspaces": [
+    "API",
+    "Web"
+  ],
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names api,web --prefix-colors blue,green \"npm run dev -w API\" \"npm run dev -w Web\"",
+    "check": "npm run check -w API && npm run check -w Web",
+    "build": "npm run build -w Web && npm run build -w API",
+    "start": "npm run start -w API",
+    "test:e2e": "npm run test:e2e -w Web"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "license": "MIT"
+}

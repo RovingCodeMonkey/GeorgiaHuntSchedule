@@ -1,0 +1,239 @@
+{
+  "page": 78,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "76", "x": 13.2233, "y": 22.6062, "width": 9.552000000000001, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dark spot or spots",
+      "x": 464.15,
+      "y": 254.128,
+      "width": 67.94550000000011,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "Barbels", "x": 66.7085, "y": 315.653, "width": 27.688499999999994, "height": 9, "font": "g_d0_f9" },
+    { "str": "2 Spines", "x": 171.6395, "y": 312.449, "width": 31.217399999999998, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "7–8 diagonal dusky bands",
+      "x": 437.82,
+      "y": 527.92,
+      "width": 96.04620000000007,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "Barbels", "x": 326.96, "y": 456.078, "width": 27.688500000000026, "height": 9, "font": "g_d0_f9" },
+    { "str": "Spots on fins", "x": 408.04, "y": 133.488, "width": 47.60910000000004, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Distinct dark spots",
+      "x": 473.29,
+      "y": 125.694,
+      "width": 69.65369999999994,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "on upper body",
+      "x": 473.29,
+      "y": 115.69500000000001,
+      "width": 53.57520000000016,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "Tiny barbels", "x": 43.92, "y": 577.539, "width": 45.53999999999998, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Dorsal fin spotted",
+      "x": 170.49599999999998,
+      "y": 650.556,
+      "width": 66.3749999999999,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "3 Spines", "x": 450.576, "y": 305.431, "width": 31.109400000000026, "height": 9, "font": "g_d0_f9" },
+    { "str": "Large flat", "x": 328.57, "y": 304.648, "width": 34.67070000000004, "height": 9, "font": "g_d0_f9" },
+    { "str": "incisor teeth", "x": 328.57, "y": 294.649, "width": 45.80369999999999, "height": 9, "font": "g_d0_f9" },
+    { "str": "No barbels", "x": 350.287, "y": 322.513, "width": 40.399200000000086, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Brownish spot on",
+      "x": 307.29,
+      "y": 652.248,
+      "width": 63.86040000000012,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "the shoulder", "x": 307.29, "y": 642.249, "width": 46.33379999999992, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Distinctly forked",
+      "x": 465.29400000000004,
+      "y": 578.25,
+      "width": 60.97140000000006,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "tail fin",
+      "x": 465.29400000000004,
+      "y": 568.251,
+      "width": 22.802400000000063,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "Notch", "x": 167.15, "y": 546.208, "width": 22.715100000000017, "height": 9, "font": "g_d0_f9" },
+    { "str": "Short white", "x": 217.29, "y": 463.548, "width": 42.696900000000014, "height": 9, "font": "g_d0_f9" },
+    { "str": "tabs on tail", "x": 217.29, "y": 453.549, "width": 40.581899999999955, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Indistinct dark freckles",
+      "x": 203.076,
+      "y": 126.24,
+      "width": 83.89800000000002,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "on upper body", "x": 203.076, "y": 116.241, "width": 53.57519999999992, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "No spots on fins",
+      "x": 125.17199999999998,
+      "y": 134.592,
+      "width": 59.83829999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "ATLANTIC", "x": 35.79, "y": 636.548, "width": 36.511500000000005, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "CROAKER",
+      "x": 35.790000000000006,
+      "y": 627.0455,
+      "width": 34.59524999999999,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SPOT",
+      "x": 295.20000000000005,
+      "y": 591.9454999999999,
+      "width": 19.197750000000035,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "BLACK SEA BASS",
+      "x": 35.79000000000002,
+      "y": 463.5155,
+      "width": 59.751000000000005,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SOUTHERN KINGFISH",
+      "x": 293.82000000000005,
+      "y": 518.0405,
+      "width": 76.81050000000006,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "(Whiting)",
+      "x": 293.82000000000005,
+      "y": 508.53799999999995,
+      "width": 33.81750000000007,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "BLACK DRUM (Young)",
+      "x": 35.639999999999986,
+      "y": 407.21299999999997,
+      "width": 77.34,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 35.64, "y": 397.219, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Loses vertical bars",
+      "x": 44.64,
+      "y": 397.219,
+      "width": 68.51519999999996,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "with age", "x": 44.64, "y": 387.21999999999997, "width": 31.3056, "height": 9, "font": "g_d0_f9" },
+    { "str": "SHEEPSHEAD", "x": 295.92, "y": 406.928, "width": 48.28200000000001, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 295.92, "y": 396.928, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f9" },
+    {
+      "str": "Keeps vertical bars",
+      "x": 304.92,
+      "y": 396.928,
+      "width": 70.29900000000018,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "throughout life",
+      "x": 304.91999999999996,
+      "y": 386.929,
+      "width": 54.64079999999998,
+      "height": 9,
+      "font": "g_d0_f9"
+    },
+    { "str": "TRIPLETAIL", "x": 36.79, "y": 244.953, "width": 40.751250000000006, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "RED DRUM",
+      "x": 297.79,
+      "y": 183.97050000000002,
+      "width": 38.60774999999995,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "WEAKFISH", "x": 36.077499999999986, "y": 135.8805, "width": 38.793, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "(Summer Trout)",
+      "x": 36.07749999999998,
+      "y": 126.37800000000001,
+      "width": 54.56250000000001,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SPOTTED",
+      "x": 299.2975,
+      "y": 59.10300000000001,
+      "width": 33.923250000000046,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SEATROUT",
+      "x": 299.2975,
+      "y": 49.60050000000001,
+      "width": 38.95875000000005,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 197.4432,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "Georgia Saltwater Fish", "x": 36, "y": 683.76, "width": 275.109, "height": 30, "font": "g_d0_f4" }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "page": 13,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "Your RV is all checked in for great protection",
+      "x": 115.8024,
+      "y": 140.9279,
+      "width": 344.39520000000005,
+      "height": 16,
+      "font": "g_d0_f50"
+    },
+    {
+      "str": "Get coverage from a leader in RV insurance.",
+      "x": 157.4563,
+      "y": 115.9279,
+      "width": 261.0868,
+      "height": 13,
+      "font": "g_d0_f51"
+    },
+    {
+      "str": "1 - 8 0 0 - P R O G R E S S I V E",
+      "x": 166.1424,
+      "y": 90.9279,
+      "width": 118.84319999999995,
+      "height": 9,
+      "font": "g_d0_f50"
+    },
+    { "str": "/", "x": 291.37559999999985, "y": 90.9279, "width": 3.6900000000000004, "height": 9, "font": "g_d0_f50" },
+    {
+      "str": "P R O G R E S S I V E . C O M",
+      "x": 301.2755999999998,
+      "y": 90.9279,
+      "width": 108.58140000000002,
+      "height": 9,
+      "font": "g_d0_f50"
+    },
+    {
+      "str": "Progressive Casualty Insurance Co. & affiliates.",
+      "x": 26.46,
+      "y": 20.7153,
+      "width": 148.36919999999998,
+      "height": 7,
+      "font": "g_d0_f51",
+      "rotated": true
+    },
+    { "str": "Quote in", "x": 460.2435, "y": 54.5189, "width": 36.22500000000003, "height": 9, "font": "g_d0_f51" },
+    {
+      "str": "as little as",
+      "x": 455.4105,
+      "y": 43.520900000000005,
+      "width": 41.05800000000004,
+      "height": 9,
+      "font": "g_d0_f51"
+    },
+    {
+      "str": "4 minutes",
+      "x": 454.8075,
+      "y": 32.52290000000001,
+      "width": 41.66010000000002,
+      "height": 9,
+      "font": "g_d0_f51"
+    }
+  ]
+}

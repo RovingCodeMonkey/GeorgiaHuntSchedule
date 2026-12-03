@@ -1,0 +1,88 @@
+import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { toQueryParams, type ApiSearchBody } from '../search/request';
+import {
+  api,
+  unwrap,
+  type FilterOptions,
+  type HuntLocations,
+  type HuntSearchResponse,
+  type SearchScope,
+  type ZoneMapResponse,
+} from './client';
+
+/** Every hunt year in the database (unscoped options), newest last. */
+export function useSeasons(): UseQueryResult<readonly number[]> {
+  return useQuery({
+    queryKey: ['filters', 'all'],
+    queryFn: async () => (await unwrap(api.hunts.filters.$get({ query: {} }))).seasons,
+  });
+}
+
+/**
+ * Values present in one hunt year, for the filter pickers: on one side of the search, or (no
+ * scope, for staff) across every hunt.
+ */
+export function useFilterOptions(season: number | null, scope?: SearchScope): UseQueryResult<FilterOptions> {
+  return useQuery({
+    queryKey: ['filters', season, scope ?? 'every'],
+    queryFn: () =>
+      unwrap(api.hunts.filters.$get({ query: { season: String(season), ...(scope === undefined ? {} : { scope }) } })),
+    enabled: season !== null,
+  });
+}
+
+/**
+ * One page of results. POST with a JSON body: long selections (many location names, which
+ * contain commas) never hit URL length limits. Keeps showing the previous page while loading.
+ */
+export function useHuntSearch(body: ApiSearchBody | null): UseQueryResult<HuntSearchResponse> {
+  return useQuery({
+    queryKey: ['hunts', body],
+    queryFn: () => unwrap(api.hunts.search.$post({ json: body ?? { season: [] } })),
+    enabled: body !== null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Every matching public land as GeoJSON points (not paged), for the map. */
+export function useHuntLocations(body: ApiSearchBody | null, enabled = true): UseQueryResult<HuntLocations> {
+  return useQuery({
+    queryKey: ['locations', body],
+    queryFn: () => unwrap(api.hunts.locations.search.$post({ json: body ?? { season: [] } })),
+    enabled: enabled && body !== null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Matching hunts per location name (every match), for the zone map. */
+export function useHuntNames(
+  body: ApiSearchBody | null,
+  enabled = true,
+): UseQueryResult<{ names: { location_name: string; hunt_count: number }[] }> {
+  return useQuery({
+    queryKey: ['names', body],
+    queryFn: () => unwrap(api.hunts.names.search.$post({ json: body ?? { season: [] } })),
+    enabled: enabled && body !== null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * County outlines and one hunt year's map layers (deer zones, bear zones, county lists). Zones
+ * change only with a deploy and county lists with staff edits (`refreshAfterWrite`), so the data
+ * never goes stale on its own.
+ */
+export function useZoneMap(season: number | null, enabled = true): UseQueryResult<ZoneMapResponse> {
+  return useQuery({
+    queryKey: ['zone-map', season],
+    queryFn: () => unwrap(api.statewide.zones.$get({ query: { season: String(season) } })),
+    enabled: enabled && season !== null,
+    staleTime: Infinity,
+  });
+}
+
+/** Download link for every match (not just the page) as CSV or XLSX. */
+export function exportUrl(body: ApiSearchBody, format: 'csv' | 'xlsx'): string {
+  const { limit: _limit, offset: _offset, ...filters } = body;
+  return api.hunts.export.$url({ query: { ...toQueryParams(filters), format } }).toString();
+}

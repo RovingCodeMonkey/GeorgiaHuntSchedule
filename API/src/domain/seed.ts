@@ -1,0 +1,26 @@
+import type { ZoneMapSeed } from './zone-map.js';
+import type { SeasonImport } from './stores.js';
+
+/**
+ * Committed seed data: one verified hunt year per entry, stored in the same shape a booklet
+ * import produces, so a fresh database can be filled without the PDFs or an LLM key.
+ * Implemented by `infra/data/seed-files.ts` (JSON files in `API/seed/`).
+ */
+export interface SeedFiles {
+  /** Hunt years available, ascending. */
+  seasons(): Promise<number[]>;
+  read(seasonStartYear: number): Promise<SeasonImport>;
+  /** Writes (or replaces) a hunt year; returns where it was written. */
+  write(season: SeasonImport): Promise<string>;
+}
+
+/**
+ * Committed zone maps (`<layer>-YYYY.json`, e.g. `deer-zones-2026.json`): which county is in
+ * which zone, per hunt year and layer. Implemented by `infra/data/zone-map-files.ts`.
+ */
+export interface ZoneMapSeedFiles {
+  /** A layer's zone maps by hunt year. */
+  read(layer: string): Promise<Map<number, ZoneMapSeed>>;
+  /** Writes (or replaces) a hunt year's zone map of one layer; returns where it was written. */
+  write(layer: string, seed: ZoneMapSeed): Promise<string>;
+}

@@ -1,0 +1,691 @@
+{
+  "page": 70,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "68", "x": 13.0697, "y": 22.6062, "width": 9.863999999999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "2025–2026", "x": 140.9716, "y": 27.25, "width": 44.12605, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.9141,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7201,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "GUIDELINES FOR GEORGIA",
+      "x": 378,
+      "y": 282.85,
+      "width": 128.75059999999996,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Please note: Lakes and rivers in the Fish",
+      "x": 378,
+      "y": 268.6,
+      "width": 162.0207999999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Consumption Guidelines have been tested",
+      "x": 378,
+      "y": 259.1,
+      "width": 162.01470959999997,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and the fish found to contain little or no",
+      "x": 378,
+      "y": 249.6,
+      "width": 161.98399999999992,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "contamination.", "x": 378, "y": 240.10399999999998, "width": 60.824, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "If the lake or stream where",
+      "x": 441.29600000000005,
+      "y": 240.10399999999998,
+      "width": 98.71760000000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "you fish is listed, it is safe to eat the amount",
+      "x": 378,
+      "y": 230.60799999999998,
+      "width": 161.99360000000016,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "listed for a given species from that body of",
+      "x": 378,
+      "y": 221.1,
+      "width": 161.98528320000037,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "water. Water bodies are listed alphabetically.",
+      "x": 378,
+      "y": 211.6,
+      "width": 160.14400000000035,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "THE HEALTH BENEFITS",
+      "x": 36,
+      "y": 653.35,
+      "width": 110.30467500000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "OF EATING FISH",
+      "x": 36,
+      "y": 643.852375,
+      "width": 76.95065000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Sport fish caught in Georgia are generally good",
+      "x": 36,
+      "y": 629.6,
+      "width": 162.0143397599999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "quality and safe to eat. Fish provide a high",
+      "x": 36,
+      "y": 620.1,
+      "width": 161.98883880000002,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "protein, low fat diet which is low in saturated",
+      "x": 36,
+      "y": 610.6,
+      "width": 161.99440000000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fats. Fish may have substantial health benefits",
+      "x": 36,
+      "y": 601.104,
+      "width": 161.9904000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "when they replace a high fat source of protein",
+      "x": 36,
+      "y": 591.6080000000001,
+      "width": 161.97199999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in the diet.",
+      "x": 36,
+      "y": 582.1120000000001,
+      "width": 38.53039999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WHAT ARE THE GUIDELINES?",
+      "x": 36,
+      "y": 558.35,
+      "width": 142.13435,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Georgia DNR samples fish from water bodies",
+      "x": 36,
+      "y": 544.1,
+      "width": 162.01199999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "each year to test for contaminants such as",
+      "x": 36,
+      "y": 534.6,
+      "width": 162.01924799999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "PCBs, chlordane, and mercury. Many of the",
+      "x": 36,
+      "y": 525.1,
+      "width": 162.0217023599999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish tested have few or no contaminants and",
+      "x": 36,
+      "y": 515.6,
+      "width": 161.98879999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "are safe to eat.", "x": 36, "y": 506.0999, "width": 49.227824, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Waters where fish have been",
+      "x": 86.787984,
+      "y": 506.0999,
+      "width": 111.2115480000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "tested and found to be clean are listed",
+      "x": 36,
+      "y": 496.5999,
+      "width": 161.99355624,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "to the right.", "x": 36, "y": 487.0999, "width": 50.080048379999994, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Fish from waters listed in the",
+      "x": 88.7806206,
+      "y": 487.0999,
+      "width": 109.21268513999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tables had some level of contaminants so you",
+      "x": 36,
+      "y": 477.5999,
+      "width": 162.00639999999993,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "should restrict the amount of fish you eat from",
+      "x": 36,
+      "y": 468.0999,
+      "width": 162.03001841999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "these waters. Recommendations are made to",
+      "x": 36,
+      "y": 458.5999,
+      "width": 162.00159999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "limit how often you eat a meal of fish from",
+      "x": 36,
+      "y": 449.0999,
+      "width": 161.98696286999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "these sources to either once per week or month.",
+      "x": 36,
+      "y": 439.5999,
+      "width": 161.99994589999991,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "A meal of fish is about 4 to 8 ounces. These",
+      "x": 36,
+      "y": 430.0999,
+      "width": 162.01583309999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "guidelines are based on eating fish from a",
+      "x": 36,
+      "y": 420.5999,
+      "width": 161.98089600000006,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "listed area for at least 30 years. That is because",
+      "x": 36,
+      "y": 411.0999,
+      "width": 161.98401567,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "it would take months or years of regularly",
+      "x": 36,
+      "y": 401.5999,
+      "width": 161.98089600000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "eating contaminated food to accumulate levels",
+      "x": 36,
+      "y": 392.0999,
+      "width": 162.0053024000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "in your body that would affect your health.",
+      "x": 36,
+      "y": 382.5999,
+      "width": 154.93280000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "“One meal per week” means that eating a",
+      "x": 36,
+      "y": 368.3499,
+      "width": 161.99133144999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "4- to 8-ounce serving no more than once",
+      "x": 36,
+      "y": 358.8499,
+      "width": 162.0008,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "per week should cause no significant",
+      "x": 36,
+      "y": 349.3499,
+      "width": 162.00700800000007,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "health risks.", "x": 36, "y": 339.8499, "width": 49.935199999999995, "height": 8, "font": "g_d0_f13" },
+    { "str": "SPECIAL NOTICE FOR", "x": 36, "y": 316.0999, "width": 101.287575, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "PREGNANT WOMEN, NURSING",
+      "x": 36,
+      "y": 306.60227499999996,
+      "width": 149.23580000000004,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "MOTHERS AND CHILDREN",
+      "x": 36,
+      "y": 297.10464999999994,
+      "width": 127.00910000000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "If you are pregnant or a nursing mother, or",
+      "x": 36,
+      "y": 282.8499,
+      "width": 162.01296839000003,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "plan to become pregnant soon, you and also",
+      "x": 36,
+      "y": 273.3499,
+      "width": 161.9856,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "children under 6 years of age are sensitive to",
+      "x": 36,
+      "y": 263.8539,
+      "width": 162.01279999999997,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "the effects of some contaminants. Women and",
+      "x": 36,
+      "y": 254.3499,
+      "width": 162.0038694,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "children in these categories may wish to eat",
+      "x": 36,
+      "y": 244.8499,
+      "width": 162.0070517999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish less often than recommended in the tables.",
+      "x": 36,
+      "y": 235.3499,
+      "width": 162.0046928,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "HOW TO REDUCE YOUR", "x": 36, "y": 211.5999, "width": 114.755175, "height": 10.2125, "font": "g_d0_f2" },
+    { "str": "HEALTH RISK", "x": 36, "y": 202.102275, "width": 64.4398, "height": 10.2125, "font": "g_d0_f2" },
+    {
+      "str": "Eat smaller fish and vary the kind of fish",
+      "x": 36,
+      "y": 187.8499,
+      "width": 161.9792,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "you eat.", "x": 36, "y": 178.3499, "width": 28.888832000000008, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Contaminants build up in top predators",
+      "x": 66.049152,
+      "y": 178.3499,
+      "width": 131.9487680000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "(bass), bottom feeders (catfish), and older (larger)",
+      "x": 36,
+      "y": 168.8499,
+      "width": 161.99829480000008,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish to a greater extent than panfish, such as",
+      "x": 36,
+      "y": 159.3499,
+      "width": 161.96423202000005,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "bream and crappie.", "x": 36, "y": 149.8499, "width": 67.036, "height": 8, "font": "g_d0_f12" },
+    {
+      "str": "Clean and cook fish properly.",
+      "x": 36,
+      "y": 135.5999,
+      "width": 107.09988799999999,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Some chemicals",
+      "x": 144.55028799999994,
+      "y": 135.5999,
+      "width": 53.44920000000001,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "have a tendency to concentrate in the fatty",
+      "x": 36,
+      "y": 126.0999,
+      "width": 162.007824,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "tissues of fish. By removing the fish's skin and",
+      "x": 36,
+      "y": 116.5999,
+      "width": 162.0104,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "trimming the fat, you can substantially reduce",
+      "x": 36,
+      "y": 107.10390000000001,
+      "width": 162.00639999999996,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "contaminants.",
+      "x": 36,
+      "y": 97.60790000000001,
+      "width": 49.78479999999999,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Cook fish so fat drips away.",
+      "x": 207,
+      "y": 282.85,
+      "width": 116.84831597999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Broil, bake,",
+      "x": 327.14824337999994,
+      "y": 282.85,
+      "width": 41.84811873000004,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "or grill fish and do not use the drippings.",
+      "x": 207,
+      "y": 273.35,
+      "width": 162.026592,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Deep-fat frying removes some contaminants,",
+      "x": 207,
+      "y": 263.85,
+      "width": 162.00319999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "but discard the oil once you have cooked the",
+      "x": 207,
+      "y": 254.354,
+      "width": 162.00159999999994,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "fish. Pan frying removes few contaminants.",
+      "x": 207,
+      "y": 244.858,
+      "width": 156.05599999999998,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "“", "x": 204.6105, "y": 169.54, "width": 3.492, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "These guidelines are non-binding recommendations EPD determines based on the body",
+      "x": 208.2825,
+      "y": 169.54,
+      "width": 323.4383999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "of water a fish comes from, the species of fish and the amount of fish a person consumes.",
+      "x": 208.4445,
+      "y": 159.541,
+      "width": 328.4910000000006,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "The purpose of these guidelines is to provide detailed information in an understandable",
+      "x": 207.1935,
+      "y": 149.542,
+      "width": 320.9886000000004,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "format for people who eat fish. Waters listed in the fish consumption guidelines are not",
+      "x": 208.3725,
+      "y": 139.543,
+      "width": 320.27220000000034,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "necessarily assessed as impaired using USEPA guidelines for Section 303(d) of the Clean",
+      "x": 208.4895,
+      "y": 129.544,
+      "width": 327.04380000000026,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Water Act.”",
+      "x": 207.90449999999998,
+      "y": 119.54500000000002,
+      "width": 44.16209999999996,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "More details and most recent results from fish contaminant testing are available in the",
+      "x": 207.00449999999998,
+      "y": 105.04600000000002,
+      "width": 313.35210000000006,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "publication “Guidelines for Eating Fish from Georgia Waters” available at:",
+      "x": 207.2025,
+      "y": 95.04700000000003,
+      "width": 266.3064000000003,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "www.gaepd.org",
+      "x": 475.2729000000001,
+      "y": 95.04700000000003,
+      "width": 61.55189999999982,
+      "height": 9,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "Call for a copy or more information:",
+      "x": 207.1395,
+      "y": 80.54800000000003,
+      "width": 134.9676,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Environmental Protection Division: 404-656-4713 | Coastal Resources Division: 912-264-7218 |",
+      "x": 207.0936,
+      "y": 66.04,
+      "width": 332.8141249999994,
+      "height": 8.75,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Wildlife Resources Division: 706-557-3305",
+      "x": 206.62985,
+      "y": 56.03875000000001,
+      "width": 149.56987499999997,
+      "height": 8.75,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Fish Consumption Guidelines",
+      "x": 36.2363,
+      "y": 682.6003,
+      "width": 353.7029999999999,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Scan the",
+      "x": 471.8707,
+      "y": 558.5886,
+      "width": 41.68604555999999,
+      "height": 11.3004,
+      "font": "g_d0_f301"
+    },
+    {
+      "str": "QR Code",
+      "x": 470.6728576,
+      "y": 543.1748544000001,
+      "width": 44.094160800000004,
+      "height": 11.3004,
+      "font": "g_d0_f301"
+    },
+    {
+      "str": "or go to",
+      "x": 475.01221119999997,
+      "y": 527.7611088000001,
+      "width": 37.788537600000005,
+      "height": 11.3004,
+      "font": "g_d0_f301"
+    },
+    {
+      "str": "gaepd.org",
+      "x": 468.53708199999994,
+      "y": 512.3473632000001,
+      "width": 48.38492268000004,
+      "height": 11.3004,
+      "font": "g_d0_f301"
+    },
+    {
+      "str": "for more",
+      "x": 471.21527679999997,
+      "y": 496.9336176000001,
+      "width": 43.030793159999995,
+      "height": 11.3004,
+      "font": "g_d0_f301"
+    },
+    {
+      "str": "info",
+      "x": 484.21073679999995,
+      "y": 481.5198720000001,
+      "width": 19.4027868,
+      "height": 11.3004,
+      "font": "g_d0_f301"
+    }
+  ]
+}

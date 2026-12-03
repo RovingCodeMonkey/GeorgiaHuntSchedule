@@ -1,0 +1,782 @@
+{
+  "page": 34,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "THINKING ABOUT SELLING YOUR LAND?",
+      "x": 56.7638,
+      "y": 344.4215,
+      "width": 335.7595703700002,
+      "height": 15.5043,
+      "font": "g_d0_f119"
+    },
+    {
+      "str": "WE CAN HELP.",
+      "x": 397.79483237000005,
+      "y": 344.4215,
+      "width": 121.44518189999998,
+      "height": 15.5043,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "W H I T E TA I L P R O P E R T I E S . C O M",
+      "x": 164.0001,
+      "y": 68.4402,
+      "width": 248.00099999999975,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "Whitetail Properties Real Estate, LLC DBA Whitetail Properties, DBA Whitetail Properties Real Estate. In the States of Nebraska & North Dakota DBA Whitetail Trophy Properties Real Estate LLC. Licensed in CO, MN, ND, SD, TN & WI - Jeffrey Evans, Broker. Licensed in FL, KS & MO - Jefferson",
+      "x": 55.182,
+      "y": 51.4383,
+      "width": 407.53649999999925,
+      "height": 3.5,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "Kirk Gilbert, Broker. Licensed in TX- Joey Bellington, Broker. Licensed in IN - Dan Bates, Broker. Licensed in AL, GA, LA, & MS - Sybil Stewart, Broker. Licensed in TN - Tim Burnette, Broker. Licensed in TN & MS- Josh Monk, Broker. Licensed in AR - Anthony Chrisco, Broker. Licensed in NC, SC,",
+      "x": 54.8005,
+      "y": 47.238299999999995,
+      "width": 408.23300000000035,
+      "height": 3.5,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "VA - Chip Camp, Broker. Licensed in IA, NC - Richard F. Baugh, Broker. Licensed in MI - Edmund Joel Nogaski, Broker. Licensed in IL, MD, WV - Debbie S. Laux, Broker. Licensed in ID, MT, OR, UT, WA, WY & NV - Aaron Milliken, Broker. Licensed in NY - John Myers, Real Estate Broker. Licensed",
+      "x": 55.0595,
+      "y": 43.03829999999999,
+      "width": 407.78534999999886,
+      "height": 3.5,
+      "font": "g_d0_f121"
+    },
+    {
+      "str": "in OK - Dean Anderson, Broker. Licensed in KY, ME, NH & NM - Derek Fisher, Broker. Licensed in OH - Jeremy Schaefer, Principal Broker. Licensed in NE & SD- Jason Schendt, Broker. Licensed in MS- Chipper Gibbes, Broker. Licensed in PA- Jack Brown, Broker.",
+      "x": 76.973,
+      "y": 38.83829999999999,
+      "width": 363.9544999999992,
+      "height": 3.5,
+      "font": "g_d0_f121"
+    },
+    { "str": "DALE BURLEY", "x": 90.5432, "y": 300.7202, "width": 87.804, "height": 12, "font": "g_d0_f120" },
+    { "str": "South Central Georgia", "x": 84.9453, "y": 289.8748, "width": 98.9991, "height": 9, "font": "g_d0_f122" },
+    {
+      "str": "770.598.1768",
+      "x": 88.8801,
+      "y": 274.8748,
+      "width": 91.12999999999997,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    { "str": "CAL HARDIE", "x": 95.3971, "y": 245.0002, "width": 78.096, "height": 12, "font": "g_d0_f120" },
+    { "str": "West Georgia", "x": 104.124, "y": 234.1548, "width": 60.642, "height": 9, "font": "g_d0_f122" },
+    {
+      "str": "770.296.2163",
+      "x": 88.3278,
+      "y": 219.1548,
+      "width": 92.23499999999994,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "CAMERON BRUCE",
+      "x": 78.4173,
+      "y": 188.1201,
+      "width": 112.05599999999998,
+      "height": 12,
+      "font": "g_d0_f120"
+    },
+    { "str": "Southeast Georgia", "x": 93.0587, "y": 177.2748, "width": 82.7721, "height": 9, "font": "g_d0_f122" },
+    {
+      "str": "912.674.4130",
+      "x": 89.4587,
+      "y": 162.2748,
+      "width": 89.97299999999994,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    { "str": "DANIEL FOWLER", "x": 233.2328, "y": 300.7202, "width": 106.044, "height": 12, "font": "g_d0_f120" },
+    {
+      "str": "Southwest Georgia",
+      "x": 243.7793,
+      "y": 289.8748,
+      "width": 84.95009999999999,
+      "height": 9,
+      "font": "g_d0_f122"
+    },
+    {
+      "str": "229.561.5097",
+      "x": 239.8775,
+      "y": 274.8748,
+      "width": 92.75369999999985,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "GRANTSON MARTIN",
+      "x": 223.5249,
+      "y": 245.0002,
+      "width": 125.46000000000002,
+      "height": 12,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "Central Georgia",
+      "x": 251.2538,
+      "y": 234.1548,
+      "width": 70.00109999999995,
+      "height": 9,
+      "font": "g_d0_f122"
+    },
+    {
+      "str": "478.636.0237",
+      "x": 238.9479,
+      "y": 219.1548,
+      "width": 94.61269999999992,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "JASON MCGEE",
+      "x": 240.6006,
+      "y": 188.1201,
+      "width": 91.30799999999999,
+      "height": 12,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "Northwest Georgia",
+      "x": 244.0539,
+      "y": 177.2748,
+      "width": 84.40109999999999,
+      "height": 9,
+      "font": "g_d0_f122"
+    },
+    {
+      "str": "706.574.9025",
+      "x": 238.4734,
+      "y": 162.2748,
+      "width": 95.56299999999995,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "MATT GLANDER",
+      "x": 388.1325,
+      "y": 300.7202,
+      "width": 99.86400000000003,
+      "height": 12,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "East Central Georgia",
+      "x": 392.0792,
+      "y": 289.8748,
+      "width": 91.97009999999997,
+      "height": 9,
+      "font": "g_d0_f122"
+    },
+    {
+      "str": "404.538.7000",
+      "x": 388.3069,
+      "y": 274.8748,
+      "width": 99.5149999999999,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "JAMES WALKER",
+      "x": 387.8384,
+      "y": 245.0002,
+      "width": 100.45200000000003,
+      "height": 12,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "Central Georgia",
+      "x": 403.0635,
+      "y": 234.1548,
+      "width": 70.00109999999995,
+      "height": 9,
+      "font": "g_d0_f122"
+    },
+    {
+      "str": "404.216.9061",
+      "x": 391.3751,
+      "y": 219.1548,
+      "width": 93.37899999999988,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "JACKSON PRYOR",
+      "x": 384.5625,
+      "y": 188.1201,
+      "width": 107.00399999999996,
+      "height": 12,
+      "font": "g_d0_f120"
+    },
+    {
+      "str": "Northern Georgia",
+      "x": 398.9775,
+      "y": 177.2748,
+      "width": 78.17399999999996,
+      "height": 9,
+      "font": "g_d0_f122"
+    },
+    {
+      "str": "678.544.7098",
+      "x": 389.9841,
+      "y": 162.2748,
+      "width": 96.16099999999989,
+      "height": 13,
+      "font": "g_d0_f120"
+    },
+    { "str": "32", "x": 13.1137, "y": 22.6062, "width": 9.776000000000002, "height": 8, "font": "g_d0_f20" },
+    { "str": "SPECIES", "x": 69.2918, "y": 657.322, "width": 29.461680000000033, "height": 8.5, "font": "g_d0_f12" },
+    {
+      "str": "SEASON",
+      "x": 143.83339999999998,
+      "y": 657.322,
+      "width": 30.153240000000043,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DATES", "x": 257.6654, "y": 657.322, "width": 23.824394999999996, "height": 8.5, "font": "g_d0_f12" },
+    {
+      "str": "LIMITS & RESTRICTIONS",
+      "x": 390.90545,
+      "y": 657.322,
+      "width": 87.03099000000003,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "BIG GAME",
+      "x": 51.2392,
+      "y": 504.0758,
+      "width": 36.18067500000001,
+      "height": 8.5,
+      "font": "g_d0_f12",
+      "rotated": true
+    },
+    { "str": "Deer", "x": 64.0538, "y": 587.0762, "width": 15.180200000000001, "height": 7, "font": "g_d0_f30" },
+    { "str": "Archery", "x": 146.5138, "y": 644.0772, "width": 24.782099999999986, "height": 7, "font": "g_d0_f30" },
+    {
+      "str": "Sept. 9 - Oct. 13",
+      "x": 243.7928,
+      "y": 644.0772,
+      "width": 51.54799999999989,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "See pages 22-23 for either sex days.",
+      "x": 333.32280000000003,
+      "y": 644.0772,
+      "width": 113.46020000000003,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "12 per season, Statewide. No more than 10 may be antlerless",
+      "x": 333.32280000000003,
+      "y": 631.5752,
+      "width": 192.7365999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "and no more than 2 may be antlered. One of the 2 antlered deer",
+      "x": 333.32280000000003,
+      "y": 623.0772,
+      "width": 201.63079999999997,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "must have at least 4 points, one inch or longer, on one side of",
+      "x": 333.32280000000003,
+      "y": 614.5791999999999,
+      "width": 194.59649999999982,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "the antlers or at least a 15-inch outside spread. See page 20 for",
+      "x": 333.32280000000003,
+      "y": 606.0811999999999,
+      "width": 201.7749999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "requirements in counties with antler restrictions.",
+      "x": 333.32280000000003,
+      "y": 597.5831999999998,
+      "width": 152.94649999999987,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "*", "x": 333.32280000000003, "y": 585.0811999999999, "width": 2.464, "height": 7, "font": "g_d0_f30" },
+    {
+      "str": "Firearms deer hunting is not allowed in Clayton, Cobb, DeKalb,",
+      "x": 335.88480000000004,
+      "y": 585.0811999999999,
+      "width": 199.4824999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Fulton (north of GA Hwy 92), and that portion of Glynn County",
+      "x": 335.88480000000004,
+      "y": 576.5831999999998,
+      "width": 195.7465999999997,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "lying within Jekyll Island. In the portion of Forsyth County",
+      "x": 335.88480000000004,
+      "y": 568.0851999999998,
+      "width": 181.8019,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "south of GA Hwy 20 only shotguns and muzzleloaders may be",
+      "x": 335.88480000000004,
+      "y": 559.5871999999997,
+      "width": 196.87919999999994,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "used (no other firearms allowed).",
+      "x": 335.88480000000004,
+      "y": 551.0891999999997,
+      "width": 103.63499999999988,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "In Baker, Decatur, Early, Grady, Miller, Mitchell, Seminole, &",
+      "x": 333.32280000000003,
+      "y": 538.5871999999997,
+      "width": 187.88349999999986,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Thomas Cos., the first 2 weeks of archery is buck only.",
+      "x": 333.32280000000003,
+      "y": 530.0891999999997,
+      "width": 173.29129999999978,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Extended Archery: See",
+      "x": 122.39880000000002,
+      "y": 634.7741999999996,
+      "width": 73.01420000000005,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "page 20 for counties.",
+      "x": 125.69580000000002,
+      "y": 626.2761999999996,
+      "width": 66.43070000000006,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Jan. 15 - 31",
+      "x": 251.31780000000003,
+      "y": 630.5251999999996,
+      "width": 36.50779999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Primitive Weapons & Youth-",
+      "x": 115.02780000000004,
+      "y": 616.9591999999996,
+      "width": 87.75480000000005,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Only Firearms (see page 20)",
+      "x": 115.06280000000004,
+      "y": 608.4611999999995,
+      "width": 87.68270000000011,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oct. 14 - Oct. 20",
+      "x": 243.58980000000005,
+      "y": 612.7101999999995,
+      "width": 51.951199999999886,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Firearms*",
+      "x": 143.90280000000007,
+      "y": 564.6201999999995,
+      "width": 30.002700000000026,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oct. 21 - Jan. 14",
+      "x": 243.71580000000006,
+      "y": 578.3681999999995,
+      "width": 51.71039999999988,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oct. 21-Jan. 15 (Baker, Decatur,",
+      "x": 219.55180000000007,
+      "y": 567.8681999999995,
+      "width": 100.04330000000003,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Early, Grady, Miller, Mitchell,",
+      "x": 225.21480000000008,
+      "y": 559.3701999999995,
+      "width": 88.71939999999996,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Seminole, & Thomas Counties)",
+      "x": 221.2458000000001,
+      "y": 550.8721999999995,
+      "width": 96.66719999999987,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Bear",
+      "x": 64.06080000000009,
+      "y": 489.0341999999995,
+      "width": 14.990500000000008,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Northern Zone",
+      "x": 135.9088000000001,
+      "y": 506.0371999999995,
+      "width": 46.0131,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Archery: Sept. 9 - Oct. 13",
+      "x": 229.5268000000001,
+      "y": 520.7861999999994,
+      "width": 80.10029999999986,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Primitive Weapons & Youth Only",
+      "x": 220.4968000000001,
+      "y": 510.28619999999944,
+      "width": 98.16589999999995,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Firearms: Oct. 14 - 20",
+      "x": 236.66680000000008,
+      "y": 501.78819999999945,
+      "width": 65.82589999999998,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Firearms: Oct. 21 - Jan. 14",
+      "x": 228.05680000000007,
+      "y": 491.28819999999945,
+      "width": 83.04309999999987,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Two per season, provided, however,",
+      "x": 333.33680000000004,
+      "y": 520.7861999999994,
+      "width": 114.23720000000003,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "no more than one of",
+      "x": 449.4500000000003,
+      "y": 520.7861999999994,
+      "width": 68.70009999999995,
+      "height": 7,
+      "font": "g_d0_f78"
+    },
+    {
+      "str": "these may be taken from the Central or Southern Zones",
+      "x": 333.33680000000004,
+      "y": 512.2881999999994,
+      "width": 190.37480000000005,
+      "height": 7,
+      "font": "g_d0_f78"
+    },
+    { "str": ".", "x": 523.7228, "y": 512.2881999999994, "width": 1.9460000000000002, "height": 7, "font": "g_d0_f30" },
+    {
+      "str": "See pages 14 & 30 for bear harvest and reporting requirements.",
+      "x": 333.33680000000004,
+      "y": 503.7901999999994,
+      "width": 202.17889999999971,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "See page 38 for reporting requirements for bears harvested on",
+      "x": 333.33680000000004,
+      "y": 495.2921999999994,
+      "width": 199.1331999999998,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "WMAs.",
+      "x": 333.33680000000004,
+      "y": 486.7941999999994,
+      "width": 22.95509999999998,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    { "str": "*", "x": 333.33680000000004, "y": 474.2921999999994, "width": 2.464, "height": 7, "font": "g_d0_f30" },
+    {
+      "str": "If fewer than 6 female bears are harvested on December 16",
+      "x": 335.89180000000005,
+      "y": 474.2921999999994,
+      "width": 187.83309999999977,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "then a 2nd hunt day will be opened (please visit",
+      "x": 335.89180000000005,
+      "y": 465.7941999999994,
+      "width": 150.2885999999997,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "www.georgiawildlife.com after December 18).",
+      "x": 335.89180000000005,
+      "y": 457.29619999999943,
+      "width": 144.53739999999993,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Central Zone",
+      "x": 138.52680000000004,
+      "y": 481.97819999999945,
+      "width": 40.77920000000003,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Firearms: Dec. 16*",
+      "x": 240.74080000000004,
+      "y": 481.97819999999945,
+      "width": 57.67790000000008,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Southern Zone",
+      "x": 135.49580000000003,
+      "y": 464.97519999999946,
+      "width": 46.844000000000044,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Firearms: Sept. 21-23, Sept. 28-30,",
+      "x": 214.31580000000002,
+      "y": 469.2241999999995,
+      "width": 110.53139999999995,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Oct. 5-7, Oct. 12-14",
+      "x": 239.16580000000002,
+      "y": 460.7261999999995,
+      "width": 60.83699999999987,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Turkey",
+      "x": 64.06780000000003,
+      "y": 421.63819999999953,
+      "width": 20.865600000000004,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Special Opportunity,",
+      "x": 127.76780000000002,
+      "y": 443.7301999999995,
+      "width": 62.3028,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Statewide",
+      "x": 143.73480000000004,
+      "y": 435.2321999999995,
+      "width": 30.36670000000003,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Mar. 23-24, 2024",
+      "x": 243.14880000000005,
+      "y": 439.48119999999955,
+      "width": 52.86959999999993,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Only for youth 16 years of age or younger and mobility impaired",
+      "x": 333.33680000000004,
+      "y": 447.97919999999954,
+      "width": 201.4879999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "persons (see page 30). This season does not apply to public",
+      "x": 333.33680000000004,
+      "y": 439.48119999999955,
+      "width": 190.68559999999977,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "lands unless otherwise specified.",
+      "x": 333.33680000000004,
+      "y": 430.98319999999956,
+      "width": 105.64819999999997,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Private Lands",
+      "x": 138.22580000000002,
+      "y": 420.22419999999954,
+      "width": 41.38259999999995,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Mar. 30 - May 15, 2024",
+      "x": 233.7758,
+      "y": 420.22419999999954,
+      "width": 71.61209999999987,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "2 Gobblers per season; Daily bag limit of 1 (including Special",
+      "x": 333.33680000000004,
+      "y": 421.2321999999995,
+      "width": 192.97249999999988,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Opportunity season). On WMAs, VPAs, & National Forest lands:",
+      "x": 333.33680000000004,
+      "y": 412.73419999999953,
+      "width": 201.39139999999978,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "1 gobbler per area per person. See individual WMA listings",
+      "x": 333.33680000000004,
+      "y": 404.23619999999954,
+      "width": 186.6962999999998,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "for specifics pages 42-66.",
+      "x": 333.33680000000004,
+      "y": 395.73819999999955,
+      "width": 82.7336999999999,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "WMAs, VPAs & National Forest",
+      "x": 112.13680000000002,
+      "y": 402.38819999999953,
+      "width": 93.56549999999996,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Apr. 6 - May 15, 2024",
+      "x": 236.3168,
+      "y": 402.38819999999953,
+      "width": 66.52939999999991,
+      "height": 7,
+      "font": "g_d0_f30"
+    },
+    {
+      "str": "Hunting seasons, dates, and bag limits on WMAs, PFAs, State Parks, and federal lands may differ from those below.",
+      "x": 36,
+      "y": 696.1,
+      "width": 468.0279999999999,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "See pages 42-66 for specific dates in the area specific listing.",
+      "x": 36,
+      "y": 686.604,
+      "width": 242.5039999999999,
+      "height": 8,
+      "font": "g_d0_f42"
+    },
+    {
+      "str": "2023-2024 SEASONS, DATES & LIMITS",
+      "x": 36,
+      "y": 719.242,
+      "width": 244.68359999999998,
+      "height": 13.44,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "BIG GAME HUNTING",
+      "x": 36,
+      "y": 734.136,
+      "width": 111.29520000000004,
+      "height": 11.52,
+      "font": "g_d0_f3"
+    }
+  ]
+}

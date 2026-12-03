@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.env
+.env.*
+!.env.example
+
+# Claude Code local state (CLAUDE.md files are committed; these folders are per-machine)
+.claude/
+**/.claude/

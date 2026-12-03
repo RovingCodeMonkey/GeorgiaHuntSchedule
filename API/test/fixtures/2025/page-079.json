@@ -1,0 +1,492 @@
+{
+  "page": 79,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "77", "x": 553.1881, "y": 22.6062, "width": 9.623999999999983, "height": 8, "font": "g_d0_f10" },
+    { "str": "COASTALGADNR.ORG", "x": 244.1484, "y": 27.25, "width": 85.93585, "height": 8.5, "font": "g_d0_f4" },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.25390000000002,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "Lacks black", "x": 66.01, "y": 676.8001, "width": 42.57900000000001, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "patch",
+      "x": 66.01000000000002,
+      "y": 666.8011,
+      "width": 20.81609999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Dull gold spots",
+      "x": 125.35600000000002,
+      "y": 696.6001,
+      "width": 55.18439999999992,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "in young fish",
+      "x": 125.35600000000002,
+      "y": 686.6011,
+      "width": 46.64159999999998,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Lateral line",
+      "x": 201.35200000000003,
+      "y": 630.8011,
+      "width": 40.57379999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "drops sharply",
+      "x": 201.35200000000003,
+      "y": 620.8021,
+      "width": 50.246099999999984,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Bright gold spots",
+      "x": 373.71,
+      "y": 680.2801,
+      "width": 62.32860000000019,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Gradually sloping",
+      "x": 456.06899999999996,
+      "y": 613.4371,
+      "width": 64.54440000000022,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "lateral line",
+      "x": 456.06899999999996,
+      "y": 603.4381,
+      "width": 38.30670000000004,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Evenly rounded edge",
+      "x": 315.1429,
+      "y": 486.2955,
+      "width": 76.91760000000002,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "with no indentations",
+      "x": 315.1429,
+      "y": 476.2965,
+      "width": 75.59910000000004,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Pointed snout",
+      "x": 143.4756,
+      "y": 252.8904,
+      "width": 50.98320000000004,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Similar in size",
+      "x": 297.37559999999996,
+      "y": 268.7304,
+      "width": 50.125500000000095,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "Sharp, pointed", "x": 117, "y": 220.3784, "width": 53.5725, "height": 9, "font": "g_d0_f11" },
+    { "str": "irregular teeth", "x": 117, "y": 210.3794, "width": 52.42499999999994, "height": 9, "font": "g_d0_f11" },
+    { "str": "Spine", "x": 300.7143, "y": 571.7601, "width": 20.573099999999982, "height": 9, "font": "g_d0_f11" },
+    { "str": "Spine", "x": 372.7143, "y": 563.8401, "width": 20.573099999999982, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "No anal fin",
+      "x": 394.71029999999996,
+      "y": 523.8801,
+      "width": 39.884400000000106,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "White spots",
+      "x": 322.43129999999996,
+      "y": 518.5971,
+      "width": 45.34469999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "White", "x": 193.7114, "y": 310.11, "width": 23.176800000000036, "height": 9, "font": "g_d0_f11" },
+    { "str": "anal fin", "x": 193.7114, "y": 300.111, "width": 26.92259999999998, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Snout shorter than",
+      "x": 301.6364,
+      "y": 367.91,
+      "width": 69.16589999999992,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "width of mouth",
+      "x": 301.6364,
+      "y": 357.911,
+      "width": 56.39399999999998,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Interdorsal ridge",
+      "x": 428.6354,
+      "y": 369.107,
+      "width": 61.04520000000009,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "White on", "x": 107.16, "y": 423.5401, "width": 34.46009999999999, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "rear edge",
+      "x": 107.15999999999998,
+      "y": 413.5411,
+      "width": 34.892099999999985,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Scattered white",
+      "x": 35.30399999999999,
+      "y": 488.1241,
+      "width": 58.19309999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "spots on the body",
+      "x": 35.30399999999998,
+      "y": 478.1251,
+      "width": 65.9079,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Second dorsal",
+      "x": 189.99599999999995,
+      "y": 429.03909999999996,
+      "width": 52.43219999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "fin begins above",
+      "x": 189.99599999999995,
+      "y": 419.04009999999994,
+      "width": 59.846399999999996,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "middle of anal fin",
+      "x": 189.99599999999995,
+      "y": 409.0410999999999,
+      "width": 63.38069999999991,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "SMALL SHARK", "x": 35, "y": 552.4406, "width": 93.5998, "height": 13.44, "font": "g_d0_f5" },
+    { "str": "COMPOSITE", "x": 35, "y": 539.44412, "width": 78.1942, "height": 13.44, "font": "g_d0_f5" },
+    {
+      "str": "First dorsal fin",
+      "x": 121.0576,
+      "y": 164.2665,
+      "width": 46.80891820000002,
+      "height": 7.2617,
+      "font": "g_d0_f324"
+    },
+    {
+      "str": "Second dorsal fin",
+      "x": 195.9019,
+      "y": 151.5345,
+      "width": 55.48664970000002,
+      "height": 7.2617,
+      "font": "g_d0_f324"
+    },
+    {
+      "str": "Pectoral fins",
+      "x": 40.5954,
+      "y": 153.9567,
+      "width": 39.54721820000001,
+      "height": 7.2617,
+      "font": "g_d0_f324"
+    },
+    {
+      "str": "Interdorsal ridge:",
+      "x": 122.6889185,
+      "y": 108.5638133,
+      "width": 57.68694480000001,
+      "height": 7.2617,
+      "font": "g_d0_f325"
+    },
+    {
+      "str": "raised line on the dorsal (top)",
+      "x": 122.6889185,
+      "y": 99.3051458,
+      "width": 94.50376380000002,
+      "height": 7.2617,
+      "font": "g_d0_f324"
+    },
+    {
+      "str": "midline between the two",
+      "x": 122.6889185,
+      "y": 90.0464783,
+      "width": 79.9004851,
+      "height": 7.2617,
+      "font": "g_d0_f324"
+    },
+    {
+      "str": "dorsal fins of some sharks.",
+      "x": 122.6889185,
+      "y": 80.7878108,
+      "width": 85.10712400000003,
+      "height": 7.2617,
+      "font": "g_d0_f324"
+    },
+    {
+      "str": "SHARKS FOUND IN GEORGIA WATERS THAT CAN BE HARVESTED",
+      "x": 303.4667,
+      "y": 171.7378,
+      "width": 230.88618000000025,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "(NOT INCLUDING SMALL SHARK COMPOSITE ABOVE)",
+      "x": 323.73155,
+      "y": 162.7363,
+      "width": 190.36030500000004,
+      "height": 8.5,
+      "font": "g_d0_f5"
+    },
+    { "str": "Blacknose", "x": 301.9182, "y": 148.891, "width": 33.43200000000003, "height": 7, "font": "g_d0_f14" },
+    { "str": "Blacktip", "x": 422.5072, "y": 148.891, "width": 26.116999999999994, "height": 7, "font": "g_d0_f14" },
+    { "str": "Bull", "x": 301.9182, "y": 135.934, "width": 12.001499999999949, "height": 7, "font": "g_d0_f14" },
+    { "str": "Finetooth", "x": 422.5072, "y": 135.934, "width": 30.020199999999967, "height": 7, "font": "g_d0_f14" },
+    { "str": "Lemon", "x": 301.9182, "y": 122.977, "width": 21.934499999999975, "height": 7, "font": "g_d0_f14" },
+    { "str": "Nurse", "x": 422.5072, "y": 122.977, "width": 19.000800000000023, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Scalloped Hammerhead",
+      "x": 301.9182,
+      "y": 108.935,
+      "width": 77.27719999999997,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Smooth Hammerhead",
+      "x": 422.5072,
+      "y": 108.935,
+      "width": 70.28560000000006,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "Thresher", "x": 301.9182, "y": 94.893, "width": 28.238699999999966, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "Tiger (has interdorsal ridge)",
+      "x": 422.5072,
+      "y": 94.893,
+      "width": 87.0247,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Most sharks with an interdorsal ridge caught in Georgia waters will be",
+      "x": 302.3172,
+      "y": 81.124,
+      "width": 221.2076999999998,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "included in the “prohibited” or “no harvest” categories.",
+      "x": 302.3172,
+      "y": 72.62599999999999,
+      "width": 174.36299999999972,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "If you are not sure of the species and whether you may keep it, release it.",
+      "x": 302.3172,
+      "y": 64.12799999999999,
+      "width": 231.0538999999996,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "See the complete Seasons, Limits, Sizes list on page 74.",
+      "x": 301.9112,
+      "y": 50.87699999999999,
+      "width": 178.85559999999975,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Fish identification pictures by:",
+      "x": 37.3171,
+      "y": 51.8081,
+      "width": 122.148,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Duane Raver",
+      "x": 161.83309999999997,
+      "y": 51.8081,
+      "width": 46.83359999999995,
+      "height": 8,
+      "font": "g_d0_f12"
+    },
+    { "str": "KING MACKEREL", "x": 35.36, "y": 616.0001, "width": 59.3355, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 35.36, "y": 606.0001, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    { "str": "Up to 60 lbs.", "x": 44.36, "y": 606.0001, "width": 47.56050000000001, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "SPANISH MACKEREL",
+      "x": 287.04,
+      "y": 613.0001,
+      "width": 72.91499999999999,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 287.04, "y": 603.0001, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Averages 2–4 lbs.",
+      "x": 296.04,
+      "y": 603.0001,
+      "width": 66.50820000000006,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "ATLANTIC", "x": 34.28, "y": 431.7401, "width": 36.51150000000001, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "SHARPNOSE", "x": 34.28, "y": 422.2376, "width": 44.42775000000003, "height": 7.5, "font": "g_d0_f2" },
+    {
+      "str": "SPINY DOGFISH",
+      "x": 224.9975,
+      "y": 520.3376,
+      "width": 56.53725000000002,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 225, "y": 510.343, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Offshore in winter",
+      "x": 234,
+      "y": 510.343,
+      "width": 67.19490000000016,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "BONNETHEAD", "x": 325.5714, "y": 418.7471, "width": 51.23325, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 325.5714, "y": 408.7471, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Shovel or bonnet-shaped head",
+      "x": 334.5714,
+      "y": 408.7471,
+      "width": 112.34699999999992,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "BLACKTIP", "x": 35.36, "y": 312.7386, "width": 35.6565, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 35.36, "y": 302.7386, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    { "str": "Color dark to", "x": 44.36, "y": 302.7386, "width": 47.97090000000001, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "bluish-grey with a",
+      "x": 44.36,
+      "y": 292.7396,
+      "width": 65.80889999999997,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Z-shaped pattern",
+      "x": 44.36,
+      "y": 282.7406,
+      "width": 63.963899999999995,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "SANDBAR", "x": 297.8182, "y": 325.31, "width": 35.53349999999989, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "•", "x": 297.8182, "y": 315.31, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Harvest prohibited",
+      "x": 306.8182,
+      "y": 315.31,
+      "width": 69.41790000000009,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "•", "x": 297.8182, "y": 305.311, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Color brownish-grey",
+      "x": 306.8182,
+      "y": 305.311,
+      "width": 75.75479999999999,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "above white below",
+      "x": 306.8182,
+      "y": 295.31199999999995,
+      "width": 68.89050000000013,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "SAND TIGER",
+      "x": 184.6429,
+      "y": 206.2113,
+      "width": 43.950000000000024,
+      "height": 7.5,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 184.6429, "y": 196.2113, "width": 3.7529999999999997, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "Harvest prohibited",
+      "x": 193.6429,
+      "y": 196.2113,
+      "width": 69.41790000000002,
+      "height": 9,
+      "font": "g_d0_f11"
+    },
+    { "str": "SHARK ANATOMY", "x": 35.44, "y": 183.5812, "width": 65.13150000000002, "height": 7.5, "font": "g_d0_f2" },
+    { "str": "(view from above)", "x": 35.44, "y": 173.5812, "width": 67.0545, "height": 9, "font": "g_d0_f11" },
+    {
+      "str": "GEORGIA SALTWATER FISH",
+      "x": 364.4044,
+      "y": 709.242,
+      "width": 175.60060000000004,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    },
+    {
+      "str": "SALTWATER FISHING REGULATIONS",
+      "x": 342.5569,
+      "y": 724.136,
+      "width": 197.44319999999985,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    }
+  ]
+}

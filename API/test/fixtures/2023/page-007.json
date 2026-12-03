@@ -1,0 +1,132 @@
+{
+  "page": 7,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "Our Passion", "x": 175.6602, "y": 684.3585, "width": 221.4941665, "height": 43.9037, "font": "g_d0_f28" },
+    {
+      "str": "is to Fuel Theirs.",
+      "x": 175.6602,
+      "y": 638.9620742000001,
+      "width": 299.0281007,
+      "height": 43.9037,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "Find the right formula for your partner at victorpetfood.com",
+      "x": 33.2383,
+      "y": 24.7041,
+      "width": 297.72120000000007,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "Your loyal companion is just as",
+      "x": 34.5605,
+      "y": 371.225,
+      "width": 153.79080000000008,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "excited for the hunt as you are. Let",
+      "x": 34.5605,
+      "y": 356.021,
+      "width": 171.4788000000001,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "VICTOR Pet Food",
+      "x": 34.5605,
+      "y": 340.817,
+      "width": 89.41199999999999,
+      "height": 12,
+      "font": "g_d0_f29"
+    },
+    {
+      "str": "help them get out",
+      "x": 126.50449999999998,
+      "y": 340.817,
+      "width": 86.72400000000002,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "there and thrive this season. Each bag,",
+      "x": 34.5605,
+      "y": 325.613,
+      "width": 189.5172000000001,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "including the exclusive",
+      "x": 34.5605,
+      "y": 310.409,
+      "width": 115.16400000000004,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    { "str": "Realtree®", "x": 152.34050000000002, "y": 310.409, "width": 47.172, "height": 12, "font": "g_d0_f29" },
+    { "str": "line,", "x": 202.12850000000006, "y": 310.409, "width": 21.528, "height": 12, "font": "g_d0_f28" },
+    {
+      "str": "features VICTOR’s proprietary",
+      "x": 34.5605,
+      "y": 295.205,
+      "width": 150.73319999999995,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    { "str": "VPRO®", "x": 187.46569999999997, "y": 295.205, "width": 36.12, "height": 12, "font": "g_d0_f29" },
+    { "str": "Blend", "x": 34.5605, "y": 280.001, "width": 29.891999999999996, "height": 12, "font": "g_d0_f29" },
+    {
+      "str": "of vitamins and supplements. With",
+      "x": 66.9845,
+      "y": 280.001,
+      "width": 173.82000000000005,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "the optimal protein-to-fat ratios to fuel active",
+      "x": 34.5605,
+      "y": 264.79699999999997,
+      "width": 225.86280000000005,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "hunting dogs plus added glucosamine and",
+      "x": 34.5605,
+      "y": 249.59299999999996,
+      "width": 208.69200000000006,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "chondrotin for joint support, these formulas are",
+      "x": 34.5605,
+      "y": 234.38899999999995,
+      "width": 235.88040000000007,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "designed to keep hunting dogs running strong all",
+      "x": 34.5605,
+      "y": 219.18499999999995,
+      "width": 242.61600000000013,
+      "height": 12,
+      "font": "g_d0_f28"
+    },
+    {
+      "str": "season long – on and off the field.",
+      "x": 34.5605,
+      "y": 203.98099999999994,
+      "width": 167.26800000000006,
+      "height": 12,
+      "font": "g_d0_f28"
+    }
+  ]
+}

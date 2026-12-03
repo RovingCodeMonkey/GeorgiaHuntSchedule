@@ -1,0 +1,432 @@
+{
+  "page": 53,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "From hunting to fishing or hiking to paddling, enjoying the",
+      "x": 34,
+      "y": 622.2401,
+      "width": 245.79582923999988,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "outdoors should be accessible for everyone. The Georgia",
+      "x": 34,
+      "y": 611.4401,
+      "width": 245.78527053,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "Department of Natural Resources (DNR) meets that challenge",
+      "x": 34,
+      "y": 600.6401,
+      "width": 245.81259719999997,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    { "str": "head on with the", "x": 34, "y": 589.8401, "width": 64.65571854, "height": 9.5, "font": "g_d0_f7" },
+    {
+      "str": "Outdoors Beyond Barriers",
+      "x": 100.23749244000001,
+      "y": 589.8401,
+      "width": 105.57535688000006,
+      "height": 9.5,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "adaptive program.",
+      "x": 207.3794685,
+      "y": 589.8401,
+      "width": 72.41209367000008,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "This program seeks to educate, encourage, and empower those",
+      "x": 34,
+      "y": 579.0401,
+      "width": 245.8239783999999,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "with disabilities, such as mobility impairments, to connect with",
+      "x": 34,
+      "y": 568.2401,
+      "width": 245.7972887999999,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "nature by providing gateways to enjoy hunting, fishing, and",
+      "x": 34,
+      "y": 557.4401,
+      "width": 245.83038071999997,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "other outdoor recreational opportunities.",
+      "x": 34,
+      "y": 546.6401,
+      "width": 167.30609599999988,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    { "str": "OPPORTUNITIES:", "x": 34, "y": 525.6401, "width": 78.211, "height": 10, "font": "g_d0_f2" },
+    { "str": "•", "x": 34, "y": 511.5401, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Adaptive Hunting Programs:",
+      "x": 41.2,
+      "y": 511.5401,
+      "width": 106.93947574000003,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "These application-based, multi-day",
+      "x": 150.6107772,
+      "y": 511.5401,
+      "width": 129.18995858000002,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "programs provide guided experiences with specialty equipment, such",
+      "x": 41.2,
+      "y": 501.0401,
+      "width": 238.6046979999998,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "as EcoRover Chairs, and will take place across the seasons and state.",
+      "x": 41.2,
+      "y": 490.5401,
+      "width": 238.62098999999995,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 34, "y": 476.4401, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Adaptive Fishing Programs:",
+      "x": 41.2013,
+      "y": 476.4401,
+      "width": 102.878075,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "These single-day programs pair with",
+      "x": 146.38500000000002,
+      "y": 476.4401,
+      "width": 133.41037500000013,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "local community fishing and small group events across the state to",
+      "x": 41.201250000000016,
+      "y": 465.9401,
+      "width": 238.592375,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "provide specialty equipment, such as EcoRover Chairs, for those who",
+      "x": 41.2,
+      "y": 455.4401,
+      "width": 238.6151203499999,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "need it to the enjoy the experience.",
+      "x": 41.2,
+      "y": 444.9401,
+      "width": 125.69462499999996,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 430.84385, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Specialty Hunts:",
+      "x": 41.2,
+      "y": 430.8438,
+      "width": 60.732874999999986,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "DNR offers specialty hunts that provide disability",
+      "x": 103.71000000000001,
+      "y": 430.84385,
+      "width": 176.09637500000008,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "license holders with dedicated public land access opportunities and",
+      "x": 41.2,
+      "y": 420.3401,
+      "width": 238.5916957599999,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "early opportunity hunts on private land.",
+      "x": 41.2,
+      "y": 409.8401,
+      "width": 141.96349999999995,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 395.74385, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    { "str": "Fishing Access:", "x": 41.2, "y": 395.7401, "width": 59.14487619, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "All Georgia DNR Public Fishing Areas (11 areas",
+      "x": 102.93451900000001,
+      "y": 395.7401,
+      "width": 176.84311745000005,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "around the state) and many Georgia State Parks offer accessible",
+      "x": 41.2,
+      "y": 385.2401,
+      "width": 238.57465605000004,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "fishing piers and facilities, and all coastal public fishing piers are",
+      "x": 41.2,
+      "y": 374.7401,
+      "width": 238.61510496000014,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "ADA-accessible.",
+      "x": 41.2,
+      "y": 364.2401,
+      "width": 60.15799999999998,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 350.14385, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Birding and Wildlife Viewing:",
+      "x": 41.2,
+      "y": 350.1438,
+      "width": 106.957375,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "DNR sites (Parks, WMAs, PFAs, and",
+      "x": 149.721875,
+      "y": 350.14385,
+      "width": 130.07750000000007,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Education Centers) offer a multitude of accessible piers and trails.",
+      "x": 41.2,
+      "y": 339.64385,
+      "width": 235.90262499999997,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 325.5476, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Shooting Ranges:",
+      "x": 41.2,
+      "y": 325.5476,
+      "width": 64.24249999999999,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Six accessible DNR public shooting ranges.",
+      "x": 107.245,
+      "y": 325.5476,
+      "width": 153.84862500000003,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.998750000000015, "y": 311.45135, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Overnight Accommodations:",
+      "x": 41.2,
+      "y": 311.4401,
+      "width": 108.88332311999997,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "State Parks, Wildlife Management",
+      "x": 152.6043184,
+      "y": 311.4401,
+      "width": 127.19719668000019,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Areas, and Public Fishing Areas accessible cottages, cabins, yurts,",
+      "x": 41.2,
+      "y": 300.9401,
+      "width": 238.60724999999996,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "and campsites across the state.",
+      "x": 41.2,
+      "y": 290.4401,
+      "width": 112.97999999999996,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 276.34385, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    { "str": "Water Access:", "x": 41.2, "y": 276.3401, "width": 51.12157749999999, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Accessible kayak launches and equipment are available",
+      "x": 93.3334275,
+      "y": 276.3401,
+      "width": 186.49253000000007,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "at several parks with more fully accessible offerings coming soon.",
+      "x": 41.2,
+      "y": 265.8401,
+      "width": 232.61787499999977,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 251.74385, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Horseback Riding Access:",
+      "x": 41.2,
+      "y": 251.7401,
+      "width": 94.63938047999997,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Accessible horse ramps at Charlie Elliott",
+      "x": 137.2219852,
+      "y": 251.7401,
+      "width": 142.57696044,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Wildlife Center/Clybel WMA and other State Parks.",
+      "x": 41.2,
+      "y": 241.2401,
+      "width": 186.65587499999998,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    { "str": "•", "x": 33.99875, "y": 227.14385000000001, "width": 3.94625, "height": 8.75, "font": "g_d0_f4" },
+    {
+      "str": "Accessible Hiking Equipment:",
+      "x": 41.2,
+      "y": 227.1401,
+      "width": 108.95963750000004,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "State Parks and Historic Sites across",
+      "x": 151.5497745,
+      "y": 227.1401,
+      "width": 128.25194129999997,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "the state have free equipment available to visitors that allow those",
+      "x": 41.2,
+      "y": 216.6401,
+      "width": 238.6291250000001,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "with mobility challenges to enjoy hiking trails and scenic views,",
+      "x": 41.2,
+      "y": 206.1401,
+      "width": 238.55998401,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "including Action Trackchairs, GRIT Freedom Chairs, and Enchroma",
+      "x": 41.2,
+      "y": 195.6401,
+      "width": 238.61512500000003,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Colorblind Glasses.",
+      "x": 41.2,
+      "y": 185.1401,
+      "width": 69.71999999999998,
+      "height": 8.75,
+      "font": "g_d0_f9"
+    },
+    {
+      "str": "Georgia DNR is actively working to expand accessible offer-",
+      "x": 34,
+      "y": 165.3401,
+      "width": 245.80471,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "ings at all properties across the state. Visit division websites",
+      "x": 34.00000000000003,
+      "y": 154.5386,
+      "width": 245.82389999999995,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    {
+      "str": "for the most up-to-date information.",
+      "x": 34.00000000000003,
+      "y": 143.7371,
+      "width": 147.85511199999996,
+      "height": 9.5,
+      "font": "g_d0_f7"
+    },
+    { "str": "gadnr.org/OBB", "x": 132.05, "y": 103.0976, "width": 73.02020000000002, "height": 11, "font": "g_d0_f2" },
+    {
+      "str": "Check the website or scan the",
+      "x": 132.05,
+      "y": 88.0976,
+      "width": 110.72425000000005,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "QR code for more information!",
+      "x": 132.05,
+      "y": 77.5976,
+      "width": 113.76400000000011,
+      "height": 8.75,
+      "font": "g_d0_f4"
+    },
+    { "str": "51", "x": 553.2997, "y": 22.6062, "width": 9.40000000000005, "height": 8, "font": "g_d0_f8" },
+    { "str": "51", "x": 553.2997, "y": 22.6062, "width": 9.40000000000005, "height": 8, "font": "g_d0_f8" }
+  ]
+}

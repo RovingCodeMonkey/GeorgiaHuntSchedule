@@ -1,0 +1,1658 @@
+{
+  "page": 62,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "60", "x": 13.0845, "y": 22.6062, "width": 9.831999999999999, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Directions from Eastman:",
+      "x": 36,
+      "y": 677.1,
+      "width": 98.93840000000003,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "South on US Hwy",
+      "x": 136.54640000000003,
+      "y": 677.1,
+      "width": 61.45040000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "23/341 for 3 mi.; left on County Rd. 49 for 0.6 mi.",
+      "x": 36,
+      "y": 667.604,
+      "width": 161.98560000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to lake.",
+      "x": 36,
+      "y": 658.1080000000001,
+      "width": 24.478399999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "EVANS COUNTY", "x": 36, "y": 637.35, "width": 64.85310000000001, "height": 9, "font": "g_d0_f2" },
+    { "str": "912-727-2112", "x": 36, "y": 624.85, "width": 43.249600000000015, "height": 8, "font": "g_d0_f4" },
+    { "str": "Fish Species:", "x": 36, "y": 610.602, "width": 48.44239999999998, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Hybrid striped bass, Largemouth",
+      "x": 85.712,
+      "y": 610.602,
+      "width": 112.28319999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bass, Bluegill, Redear sunfish, Channel catfish,",
+      "x": 36,
+      "y": 601.106,
+      "width": 161.97840000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Black crappie, Brown bullhead. Live fish (min-",
+      "x": 36,
+      "y": 591.61,
+      "width": 162,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nows) are allowed for bait.",
+      "x": 35.99999999999997,
+      "y": 582.114,
+      "width": 89.67999999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Water:",
+      "x": 35.99999999999997,
+      "y": 567.866,
+      "width": 26.664799999999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Three ponds encompassing 122 acres",
+      "x": 64.72799999999998,
+      "y": 567.866,
+      "width": 133.2704,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(8, 30, 84 acres).",
+      "x": 35.99999999999997,
+      "y": 558.37,
+      "width": 54.52480000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Facilities:",
+      "x": 35.99999999999997,
+      "y": 544.122,
+      "width": 38.74960000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Concrete boat ramps, picnic pavil-",
+      "x": 76.47999999999998,
+      "y": 544.122,
+      "width": 121.52000000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ion, event center (visit",
+      "x": 35.99999999999997,
+      "y": 534.626,
+      "width": 75.93279999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.",
+      "x": 113.10079999999998,
+      "y": 534.626,
+      "width": 84.90400000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "com", "x": 35.99999999999997, "y": 525.13, "width": 16.119999999999997, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "for pricing and reservations), static and",
+      "x": 54.66399999999997,
+      "y": 525.13,
+      "width": 143.33200000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "3D archery ranges, fishing piers, fish clean-",
+      "x": 35.99999999999997,
+      "y": 515.634,
+      "width": 162,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "ing", "x": 35.99999999999997, "y": 506.13800000000003, "width": 11.716, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "station,",
+      "x": 53.26799999999997,
+      "y": 506.13800000000003,
+      "width": 26.278399999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "restrooms,",
+      "x": 85.09839999999997,
+      "y": 506.13800000000003,
+      "width": 38.128000000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "picnic",
+      "x": 128.77839999999995,
+      "y": 506.13800000000003,
+      "width": 21.612000000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tables,",
+      "x": 155.94239999999994,
+      "y": 506.13800000000003,
+      "width": 22.682399999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tent",
+      "x": 184.17679999999993,
+      "y": 506.13800000000003,
+      "width": 13.817599999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "and RV camping in designated areas (visit",
+      "x": 35.99999999999997,
+      "y": 496.64200000000005,
+      "width": 161.98800000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 35.99999999999997,
+      "y": 487.1460000000001,
+      "width": 101.07039999999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "for pricing and",
+      "x": 140.76799999999997,
+      "y": 487.1460000000001,
+      "width": 57.22799999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "reservations), some facilities accessible to per-",
+      "x": 35.99999999999997,
+      "y": 477.6500000000001,
+      "width": 162.00000000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sons with disabilities.",
+      "x": 35.99999999999997,
+      "y": 468.1540000000001,
+      "width": 78.12880000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from Claxton:",
+      "x": 35.99999999999997,
+      "y": 453.9060000000001,
+      "width": 94.4992,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "East on US Hwy 280",
+      "x": 131.464,
+      "y": 453.9060000000001,
+      "width": 66.53840000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for 8.5 miles; right on Old Reidsville-Savannah",
+      "x": 35.999999999999986,
+      "y": 444.41000000000014,
+      "width": 161.97920000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Road for 1 mile; left on Old Sunbury Road (dirt),",
+      "x": 35.999999999999986,
+      "y": 434.91400000000016,
+      "width": 161.99759999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "PFA 0.3 miles on right marked by Wildlife Re-",
+      "x": 35.999999999999986,
+      "y": 425.4180000000002,
+      "width": 162,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "sources sign.", "x": 36, "y": 415.9220000000002, "width": 43.8304, "height": 8, "font": "g_d0_f10" },
+    { "str": "FLAT CREEK", "x": 36, "y": 395.1, "width": 47.6181, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Houston County, 478-825-6151",
+      "x": 36,
+      "y": 382.6,
+      "width": 103.87759999999994,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Fish species:",
+      "x": 36,
+      "y": 368.35200000000003,
+      "width": 48.80240000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Largemouth Bass, Bluegill, Red-",
+      "x": 86.392,
+      "y": 368.35200000000003,
+      "width": 111.60800000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ear sunfish, Channel catfish, Black crappie.",
+      "x": 36,
+      "y": 358.85600000000005,
+      "width": 162.00239999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Live fish (minnows) are allowed for bait.",
+      "x": 36,
+      "y": 349.36000000000007,
+      "width": 141.56719999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Water:", "x": 36, "y": 335.1120000000001, "width": 26.664799999999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "102 acre lake and Kids Only special",
+      "x": 65.57600000000001,
+      "y": 335.1120000000001,
+      "width": 132.40160000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "event pond.",
+      "x": 36,
+      "y": 325.6160000000001,
+      "width": 42.182399999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Facilities:",
+      "x": 36,
+      "y": 311.3680000000001,
+      "width": 38.74960000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Concrete two-lane boat ramp, fish",
+      "x": 76.74400000000001,
+      "y": 311.3680000000001,
+      "width": 121.25199999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "cleaning",
+      "x": 36.00000000000001,
+      "y": 301.8720000000001,
+      "width": 30.81199999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "station,",
+      "x": 72.436,
+      "y": 301.8720000000001,
+      "width": 26.278399999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "restrooms,",
+      "x": 104.33840000000001,
+      "y": 301.8720000000001,
+      "width": 38.128000000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "picnic",
+      "x": 148.0904,
+      "y": 301.8720000000001,
+      "width": 21.612000000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tables,",
+      "x": 175.3224,
+      "y": 301.8720000000001,
+      "width": 22.682399999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "grills, pavilion, bank fishing, archery range,",
+      "x": 36.00000000000001,
+      "y": 292.37600000000015,
+      "width": 161.99920000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fishing pier and some facilities accessible to",
+      "x": 36.00000000000001,
+      "y": 282.88000000000017,
+      "width": 162.0112,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "persons with disabilities.",
+      "x": 36.00000000000001,
+      "y": 273.3840000000002,
+      "width": 90.20640000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from I-75:",
+      "x": 36.00000000000001,
+      "y": 259.1360000000002,
+      "width": 86.62400000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take I-75 to exit 134",
+      "x": 125.30400000000003,
+      "y": 259.1360000000002,
+      "width": 72.67920000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(South Perry Parkway), Turn west onto South",
+      "x": 36.00000000000001,
+      "y": 249.64000000000019,
+      "width": 161.9872,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Perry Parkway, Travel approx. 0.25 miles and",
+      "x": 36.00000000000001,
+      "y": 240.14400000000018,
+      "width": 161.97360000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "turn left (South) on Georgia Highway 41,",
+      "x": 36.00000000000001,
+      "y": 230.64800000000017,
+      "width": 161.9976,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Drive about 2 miles and turn left into Flat",
+      "x": 36.00000000000001,
+      "y": 221.15200000000016,
+      "width": 162.00160000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Creek Public Fishing Area.",
+      "x": 36.00000000000001,
+      "y": 211.65600000000015,
+      "width": 96.23440000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "HUGH M. GILLIS", "x": 36, "y": 190.85, "width": 63.10890000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Laurens County, 478-296-6192 or 912-285-6094",
+      "x": 36,
+      "y": 178.35,
+      "width": 161.82399999999998,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    { "str": "Fish species:", "x": 36, "y": 164.102, "width": 48.994399999999985, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass, Bluegill, Red",
+      "x": 86.42399999999999,
+      "y": 164.102,
+      "width": 109.02000000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "-", "x": 195.336, "y": 164.102, "width": 2.664, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "ear sunfish, Channel catfish, Black crappie,",
+      "x": 36,
+      "y": 154.606,
+      "width": 162.0056,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Brown bullhead.",
+      "x": 36,
+      "y": 145.10999999999999,
+      "width": 59.37040000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Note:", "x": 36, "y": 130.862, "width": 21.72160000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass between 16 and 24",
+      "x": 61.18,
+      "y": 130.862,
+      "width": 136.81840000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "inches must be released immediately. Bass up",
+      "x": 36,
+      "y": 121.366,
+      "width": 162.00720000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to 16 inches and over 24 inches can be kept",
+      "x": 36,
+      "y": 111.87,
+      "width": 162.00719999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(limit 5 per person).",
+      "x": 36,
+      "y": 102.37400000000001,
+      "width": 70.79359999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Water:", "x": 36, "y": 88.126, "width": 26.0648, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "109 acre lake and two 1 acre Kids’",
+      "x": 66.672,
+      "y": 88.126,
+      "width": 131.35119999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Fishing Event ponds. Live fish (minnows) are",
+      "x": 36,
+      "y": 78.63000000000001,
+      "width": 161.99839999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "allowed for bait.",
+      "x": 36,
+      "y": 69.13400000000001,
+      "width": 56.39519999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Facilities:", "x": 207, "y": 677.1, "width": 38.74960000000003, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Concrete boat ramps, fishing pier,",
+      "x": 247.812,
+      "y": 677.1,
+      "width": 121.1912000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "fish", "x": 207, "y": 667.604, "width": 13.072799999999994, "height": 8, "font": "g_d0_f10" },
+    { "str": "cleaning", "x": 225.1128, "y": 667.604, "width": 30.812799999999996, "height": 8, "font": "g_d0_f10" },
+    { "str": "station,", "x": 260.9656, "y": 667.604, "width": 26.278400000000055, "height": 8, "font": "g_d0_f10" },
+    { "str": "restrooms,", "x": 292.28400000000005, "y": 667.604, "width": 38.128, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "primitive",
+      "x": 335.4520000000001,
+      "y": 667.604,
+      "width": 33.55599999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "camping, picnic tables, open-air covered pa-",
+      "x": 207,
+      "y": 658.1080000000001,
+      "width": 162.00000000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "vilion (first come, first serve), some facilities",
+      "x": 207,
+      "y": 648.6120000000001,
+      "width": 162.01439999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "accessible to persons with disabilities.",
+      "x": 207,
+      "y": 639.1160000000001,
+      "width": 136.16240000000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from East Dublin:",
+      "x": 207,
+      "y": 624.868,
+      "width": 119.09199999999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "East on US", "x": 328.88800000000003, "y": 624.868, "width": 40.1168, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Hwy 80 for 10 mi.; left on Keens Crossing Rd.",
+      "x": 207,
+      "y": 615.3720000000001,
+      "width": 162.01040000000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for 1.4 mi., PFA entrance on right.",
+      "x": 207,
+      "y": 605.8760000000001,
+      "width": 119.3568000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "MCDUFFIE", "x": 207, "y": 585.1, "width": 41.90310000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "McDuffie County, 706-595-1684 or 706-595-1619",
+      "x": 207,
+      "y": 572.6,
+      "width": 160.83919999999998,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    { "str": "Fish Species:", "x": 207, "y": 558.352, "width": 49.8224, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass, Bluegill, Red",
+      "x": 258.28,
+      "y": 558.352,
+      "width": 108.19280000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "-", "x": 366.336, "y": 558.352, "width": 2.664, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "ear sunfish, Channel catfish.",
+      "x": 207,
+      "y": 548.856,
+      "width": 99.71199999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Water:", "x": 207, "y": 534.608, "width": 26.664800000000017, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "7 ponds varying in size from 5 to 37",
+      "x": 236.21599999999998,
+      "y": 534.608,
+      "width": 132.81200000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "acres (102 total acres).",
+      "x": 207,
+      "y": 525.112,
+      "width": 76.89119999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Facilities:", "x": 207, "y": 510.864, "width": 36.66960000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Concrete boat ramps, courtesy docks,",
+      "x": 244.668,
+      "y": 510.864,
+      "width": 124.3311999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fish cleaning station, fishing piers, rest",
+      "x": 207,
+      "y": 501.368,
+      "width": 138.3399999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "rooms,", "x": 345.392, "y": 501.368, "width": 23.606399999999976, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "picnic tables, tent and RV camping in designat-",
+      "x": 207,
+      "y": 491.872,
+      "width": 162.0000000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ed areas (visit",
+      "x": 207,
+      "y": 482.37600000000003,
+      "width": 49.063200000000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 259.4752,
+      "y": 482.37600000000003,
+      "width": 96.91040000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "for",
+      "x": 359.20799999999997,
+      "y": 482.37600000000003,
+      "width": 9.792000000000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "pricing and reservations), archery range, hiking",
+      "x": 206.99999999999997,
+      "y": 472.88000000000005,
+      "width": 161.99840000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trails, picnic tables, pavilions and some facilities",
+      "x": 206.99999999999997,
+      "y": 463.38400000000007,
+      "width": 161.99519999999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "accessible to persons with disabilities.",
+      "x": 206.99999999999997,
+      "y": 453.8880000000001,
+      "width": 128.0535999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from Thomson:",
+      "x": 206.99999999999997,
+      "y": 439.6400000000001,
+      "width": 106.93599999999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "South on Hwy",
+      "x": 316.33599999999996,
+      "y": 439.6400000000001,
+      "width": 52.65919999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "17 to US Hwy 278; left (east) for 5.6 mi.; right",
+      "x": 206.99999999999994,
+      "y": 430.1440000000001,
+      "width": 162.01599999999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on Ellington Airline Road for 2.8 mi.; right on",
+      "x": 206.99999999999994,
+      "y": 420.64800000000014,
+      "width": 162.00719999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Fish Hatchery Road for 0.8 mi.",
+      "x": 206.99999999999994,
+      "y": 411.15200000000016,
+      "width": 108.78159999999991,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "OCMULGEE", "x": 207, "y": 390.35, "width": 46.69019999999999, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Bleckley/Pulaski Counties, 478-783-2557 (PFA)",
+      "x": 207,
+      "y": 377.85,
+      "width": 161.7495999999998,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "or 912-285-6094",
+      "x": 207,
+      "y": 368.35400000000004,
+      "width": 58.62559999999997,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "(Waycross)",
+      "x": 266.24159999999995,
+      "y": 368.35400000000004,
+      "width": 39.72240000000002,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    { "str": "Fish", "x": 207, "y": 354.10600000000005, "width": 16.32399999999999, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Species:",
+      "x": 230.5392,
+      "y": 354.10600000000005,
+      "width": 31.330400000000033,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Largemouth",
+      "x": 267.928,
+      "y": 354.10600000000005,
+      "width": 43.26319999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bass,",
+      "x": 317.24719999999996,
+      "y": 354.10600000000005,
+      "width": 16.871999999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Bluegill,",
+      "x": 340.1751999999999,
+      "y": 354.10600000000005,
+      "width": 28.817599999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "White crappie, Redear sunfish, yellow bullhead",
+      "x": 207,
+      "y": 344.61000000000007,
+      "width": 162.00719999999978,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Note:", "x": 207, "y": 330.3620000000001, "width": 21.72160000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass are catch-and-release.",
+      "x": 229.888,
+      "y": 330.3620000000001,
+      "width": 139.0984000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Water:", "x": 207, "y": 316.1140000000001, "width": 25.4656, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "106 acre lake and Kids only Special Event",
+      "x": 233.56799999999998,
+      "y": 316.1140000000001,
+      "width": 135.4192,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Pond. Live fish (minnows) are allowed for bait.",
+      "x": 207,
+      "y": 306.6180000000001,
+      "width": 156.34479999999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Facilities:",
+      "x": 207,
+      "y": 292.3700000000001,
+      "width": 37.549600000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Two-lane Concrete Boat ramp, cour-",
+      "x": 245.872,
+      "y": 292.3700000000001,
+      "width": 123.12799999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tesy dock, fish cleaning station, 2 fishing piers,",
+      "x": 207,
+      "y": 282.87400000000014,
+      "width": 161.98640000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "restrooms, picnic tables, bank fishing, and na-",
+      "x": 207,
+      "y": 273.37800000000016,
+      "width": 162.00000000000026,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ture trail. Some facilities accessible to person’s",
+      "x": 207,
+      "y": 263.8820000000002,
+      "width": 161.98879999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "with disabilities. Primitive (tent only) camping",
+      "x": 207,
+      "y": 254.38600000000017,
+      "width": 162.00000000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "is allowed in designated area near WMA.",
+      "x": 207,
+      "y": 244.89000000000016,
+      "width": 144.11599999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "From Hawkinsville:",
+      "x": 207,
+      "y": 230.64200000000017,
+      "width": 76.50160000000014,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY 341/27 south",
+      "x": 285.232,
+      "y": 230.64200000000017,
+      "width": 83.76959999999984,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "over the Ocmulgee River. In approximately a",
+      "x": 207.00000000000003,
+      "y": 221.14600000000016,
+      "width": 161.9951999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mile turn left onto HWY ALT 129/26. Continue",
+      "x": 207.00000000000003,
+      "y": 211.65000000000015,
+      "width": 161.97199999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "0.3 miles and turn left onto Upper River Road.",
+      "x": 207.00000000000003,
+      "y": 202.15400000000014,
+      "width": 161.9864,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Travel approximately six miles then turn left",
+      "x": 207.00000000000003,
+      "y": 192.65800000000013,
+      "width": 161.9744,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "onto Allison’s Landing Rd. In approximately a",
+      "x": 207.00000000000003,
+      "y": 183.16200000000012,
+      "width": 161.98559999999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mile, fork right at the PFA sign.",
+      "x": 207.00000000000003,
+      "y": 173.6660000000001,
+      "width": 107.82239999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "From Cochran:",
+      "x": 207.00000000000003,
+      "y": 159.41800000000012,
+      "width": 57.26160000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY Alt 129 North turn",
+      "x": 266.064,
+      "y": 159.41800000000012,
+      "width": 102.94959999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "left onto Porter Rd. Travel about eight miles and",
+      "x": 207.00000000000003,
+      "y": 149.9220000000001,
+      "width": 161.9992000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "turn right onto Allison’s Landing Rd. then turn",
+      "x": 207.00000000000006,
+      "y": 140.4260000000001,
+      "width": 162.00239999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "right into the PFA at the sign.",
+      "x": 207.00000000000006,
+      "y": 130.9300000000001,
+      "width": 100.00639999999979,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "PARADISE", "x": 207, "y": 110.1, "width": 41.33790000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Berrien County, 229-533-4792 or 912-285-6094",
+      "x": 207,
+      "y": 97.6,
+      "width": 160.48720000000017,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Fish Species:",
+      "x": 207,
+      "y": 83.35199999999999,
+      "width": 49.74480000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Largemouth bass, Bluegill, Red-",
+      "x": 258.47200000000004,
+      "y": 83.35199999999999,
+      "width": 110.52800000000018,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ear sunfish, Channel catfish, Black crappie,",
+      "x": 207,
+      "y": 73.856,
+      "width": 162.00559999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Brown bullhead, Hybrid striped bass. Live fish",
+      "x": 207,
+      "y": 64.36,
+      "width": 161.9888000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(minnows) are allowed for bait.",
+      "x": 207,
+      "y": 54.864,
+      "width": 108.5423999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Note:", "x": 378, "y": 677.1, "width": 21.72160000000001, "height": 8, "font": "g_d0_f13" },
+    { "str": "Daily", "x": 404.624, "y": 677.1, "width": 19.66159999999997, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "creel",
+      "x": 429.1895999999999,
+      "y": 677.1,
+      "width": 17.168000000000056,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "limit", "x": 451.2616, "y": 677.1, "width": 17.223199999999956, "height": 8, "font": "g_d0_f10" },
+    { "str": "is", "x": 473.3887999999999, "y": 677.1, "width": 5.891199999999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "five", "x": 484.18399999999986, "y": 677.1, "width": 12.97359999999997, "height": 8, "font": "g_d0_f10" },
+    { "str": "(5)", "x": 502.06159999999977, "y": 677.1, "width": 9.057600000000004, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "hybrid",
+      "x": 516.0231999999997,
+      "y": 677.1,
+      "width": 23.98239999999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "striped bass.", "x": 378, "y": 667.604, "width": 45.08079999999997, "height": 8, "font": "g_d0_f10" },
+    { "str": "Water:", "x": 378, "y": 653.356, "width": 26.66479999999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "68 lakes encompassing 525 acres of",
+      "x": 408.06,
+      "y": 653.356,
+      "width": 131.93839999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "water.", "x": 378, "y": 643.86, "width": 21.891200000000037, "height": 8, "font": "g_d0_f10" },
+    { "str": "Facilities:", "x": 378, "y": 629.612, "width": 36.26880000000006, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Restrooms, fish cleaning station, pic-",
+      "x": 416.08,
+      "y": 629.612,
+      "width": 123.92000000000021,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "nic area, concrete boat ramps, archery range,",
+      "x": 378,
+      "y": 620.116,
+      "width": 161.98159999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "primitive", "x": 378, "y": 610.62, "width": 31.57280000000003, "height": 8, "font": "g_d0_f10" },
+    { "str": "camping,", "x": 410.0608, "y": 610.62, "width": 31.723199999999967, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "(visit",
+      "x": 442.27199999999993,
+      "y": 610.62,
+      "width": 16.549599999999966,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.",
+      "x": 459.3095999999998,
+      "y": 610.62,
+      "width": 80.68720000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "com", "x": 378, "y": 601.124, "width": 15.62400000000001, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "for pricing and reservations), fishing piers,",
+      "x": 395.608,
+      "y": 601.124,
+      "width": 144.37920000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "boat dock, nature trail, numerous bank fishing",
+      "x": 378,
+      "y": 591.628,
+      "width": 161.99600000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "opportunities, some facilities accessible to per-",
+      "x": 378,
+      "y": 582.1320000000001,
+      "width": 162.00000000000017,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sons with disabilities.",
+      "x": 378,
+      "y": 572.6360000000001,
+      "width": 72.67440000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from Tifton:",
+      "x": 378,
+      "y": 558.388,
+      "width": 93.23519999999988,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "East on US Hwy 82",
+      "x": 472.928,
+      "y": 558.388,
+      "width": 67.08079999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for 8 mi. to Whitley Road near Brookfield; fol-",
+      "x": 378,
+      "y": 548.892,
+      "width": 162.00000000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "low signs from US Hwy 82 to the area.",
+      "x": 378,
+      "y": 539.3960000000001,
+      "width": 137.33200000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ROCKY MOUNTAIN RECREATION",
+      "x": 378,
+      "y": 518.6,
+      "width": 130.9886999999999,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "& PUBLIC FISHING AREA",
+      "x": 378,
+      "y": 509.096,
+      "width": 95.21369999999995,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Floyd County, 706-802-5087",
+      "x": 378,
+      "y": 496.6,
+      "width": 101.97360000000006,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Fish Species:",
+      "x": 378,
+      "y": 482.35200000000003,
+      "width": 49.508799999999965,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Largemouth bass, Bluegill, Red-",
+      "x": 430.00800000000004,
+      "y": 482.35200000000003,
+      "width": 109.99200000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ear sunfish, Channel catfish, Black crappie, Wall-",
+      "x": 378,
+      "y": 472.85600000000005,
+      "width": 162.00000000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "eye. Live fish (minnows) are allowed for bait.",
+      "x": 378,
+      "y": 463.36000000000007,
+      "width": 150.0887999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Water:", "x": 378, "y": 449.1120000000001, "width": 26.66479999999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Two lakes (202 and 357 acres). Heath",
+      "x": 407.168,
+      "y": 449.1120000000001,
+      "width": 132.84960000000035,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lake is open the 1",
+      "x": 378,
+      "y": 439.6160000000001,
+      "width": 64.56300000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "st", "x": 442.563, "y": 442.264, "width": 3.590000000000041, "height": 4.664, "font": "g_d0_f10" },
+    { "str": "–10", "x": 446.153, "y": 439.6, "width": 11.449999999999989, "height": 8, "font": "g_d0_f10" },
+    { "str": "th ", "x": 457.603, "y": 442.264, "width": 6.405999999999997, "height": 4.664, "font": "g_d0_f10" },
+    { "str": "of each month", "x": 464.009, "y": 439.6, "width": 50.86480000000002, "height": 8, "font": "g_d0_f10" },
+    { "str": "only", "x": 516.8738000000001, "y": 439.6, "width": 17.396, "height": 8, "font": "g_d0_f13" },
+    { "str": ".", "x": 533.761, "y": 439.6, "width": 2, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Facilities:",
+      "x": 377.99299999999994,
+      "y": 425.35200000000003,
+      "width": 37.948799999999956,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Concrete boat ramps, fishing jetties,",
+      "x": 417.11699999999996,
+      "y": 425.35200000000003,
+      "width": 122.87439999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "restrooms, picnic shelters, scenic overlooks,",
+      "x": 377.99299999999994,
+      "y": 415.85600000000005,
+      "width": 161.996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hiking trails, biking trails, swimming beach,",
+      "x": 377.99299999999994,
+      "y": 406.36000000000007,
+      "width": 161.98719999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "some facilities accessible to persons with dis-",
+      "x": 377.99299999999994,
+      "y": 396.8640000000001,
+      "width": 162.0000000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "abilities. Reservations required for tent and RV",
+      "x": 377.99299999999994,
+      "y": 387.3680000000001,
+      "width": 161.98000000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "camping, group primitive camping, and group",
+      "x": 377.99299999999994,
+      "y": 377.8720000000001,
+      "width": 162.00400000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "picnic area (visit",
+      "x": 377.99299999999994,
+      "y": 368.37600000000015,
+      "width": 59.58000000000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GoOutdoorsGeorgia.com",
+      "x": 440.509,
+      "y": 368.37600000000015,
+      "width": 99.47119999999988,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "for pricing and reservations).",
+      "x": 377.99299999999994,
+      "y": 358.88000000000017,
+      "width": 101.8032,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Fee:",
+      "x": 377.99299999999994,
+      "y": 344.6320000000002,
+      "width": 15.864799999999994,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Daily or annual Rocky Mtn. PFA parking",
+      "x": 395.55299999999994,
+      "y": 344.6320000000002,
+      "width": 144.42559999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "permit required (one per vehicle).",
+      "x": 377.99299999999994,
+      "y": 335.1360000000002,
+      "width": 119.00879999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Restrictions:",
+      "x": 377.99299999999994,
+      "y": 320.8880000000002,
+      "width": 51.25840000000005,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 377.99299999999994, "y": 311.3920000000002, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All activities prohibited on upper and lower",
+      "x": 385.2,
+      "y": 311.35,
+      "width": 154.78462240000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "reservoirs.", "x": 385.2, "y": 301.85, "width": 37.96960000000007, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 378, "y": 292.35400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "It is illegal to possess alcoholic beverages.",
+      "x": 385.2,
+      "y": 292.35400000000004,
+      "width": 149.01040000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 282.85800000000006, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Day fishing",
+      "x": 385.2,
+      "y": 282.85800000000006,
+      "width": 41.580799999999975,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "only.",
+      "x": 428.7807999999999,
+      "y": 282.85800000000006,
+      "width": 19.433600000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "•", "x": 378, "y": 273.3620000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "No one may rappel, rock climb or hang glide.",
+      "x": 385.2,
+      "y": 273.35,
+      "width": 154.83814279999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Directions from Rome:",
+      "x": 378,
+      "y": 259.1,
+      "width": 88.56799999999981,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "North on US Hwy 27",
+      "x": 468.08,
+      "y": 259.1,
+      "width": 71.93519999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "for 10.4 mi.; left on Sike Storey Road 0.4 mi.; left",
+      "x": 378,
+      "y": 249.604,
+      "width": 162.00479999999982,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on Big Texas Valley Road 5.4 mi. to entrance.",
+      "x": 378,
+      "y": 240.108,
+      "width": 153.6543999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "SILVER LAKE", "x": 378, "y": 219.35, "width": 51.75360000000002, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Decatur County, (229) 430-4256",
+      "x": 378,
+      "y": 206.85,
+      "width": 116.17999999999981,
+      "height": 8,
+      "font": "g_d0_f4"
+    },
+    { "str": "Fish Species:", "x": 378, "y": 192.602, "width": 49.665600000000055, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Largemouth bass, Bluegill, Red-",
+      "x": 429.67199999999997,
+      "y": 192.602,
+      "width": 110.336,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ear sunfish, Channel catfish, Black crappie,",
+      "x": 378.0079999999999,
+      "y": 183.106,
+      "width": 162.00559999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Brown bullhead. Live fish (minnows) are al-",
+      "x": 378.0079999999999,
+      "y": 173.60999999999999,
+      "width": 162.0000000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "lowed for bait except in Panic Pond.",
+      "x": 378.0079999999999,
+      "y": 164.11399999999998,
+      "width": 123.70399999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Note:",
+      "x": 378.0079999999999,
+      "y": 149.86599999999999,
+      "width": 21.402399999999986,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "The harvest for largemouth bass in Pan-",
+      "x": 401.02399999999994,
+      "y": 149.86599999999999,
+      "width": 138.9840000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "ic Pond is one fish greater than 24 inches per",
+      "x": 378.0079999999999,
+      "y": 140.36999999999998,
+      "width": 162.01599999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "day. Panic Pond is open to fishing Saturday",
+      "x": 378.0079999999999,
+      "y": 130.87399999999997,
+      "width": 161.99759999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "– Monday and is closed to all fishing during",
+      "x": 378.0079999999999,
+      "y": 121.37799999999997,
+      "width": 162.02559999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "July and August. The harvest of hybrid striped",
+      "x": 378.0079999999999,
+      "y": 111.88199999999998,
+      "width": 162.0040000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "bass in House Pond is one fish not less than 18",
+      "x": 378.008,
+      "y": 102.38599999999998,
+      "width": 161.98880000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "inches in total length and for Bluegill, redear",
+      "x": 378.008,
+      "y": 92.88999999999999,
+      "width": 161.9992000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "sunfish, and warmouth is five (5) singly or in",
+      "x": 378.008,
+      "y": 83.39399999999999,
+      "width": 162.00559999999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "combination and not less than 8 inches in total",
+      "x": 378.008,
+      "y": 73.898,
+      "width": 161.98240000000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "length. House Pond is open only from sunrise",
+      "x": 378.008,
+      "y": 64.402,
+      "width": 161.99680000000026,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on Thursday through sunset on Saturday.",
+      "x": 378.008,
+      "y": 54.906,
+      "width": 146.6400000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "PUBLIC FISHING AREAS",
+      "x": 36,
+      "y": 709.242,
+      "width": 150.98860000000002,
+      "height": 13.44,
+      "font": "g_d0_f5"
+    }
+  ]
+}

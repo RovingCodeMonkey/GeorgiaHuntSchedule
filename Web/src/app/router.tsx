@@ -1,0 +1,249 @@
+import type { QueryClient } from '@tanstack/react-query';
+import {
+  createMemoryHistory,
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  Outlet,
+  redirect,
+} from '@tanstack/react-router';
+import { z } from 'zod';
+import { meQuery } from '../auth/session';
+import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
+import { searchSchema } from '../search/schema';
+import { ErrorScreen } from './ErrorScreen';
+
+/** Given to every route's `beforeLoad` (set by `App` on the RouterProvider). */
+export interface RouterContext {
+  readonly queryClient: QueryClient;
+}
+
+const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Outlet, errorComponent: ErrorScreen });
+
+/** The search page. Its URL search params are the filter state, validated by `searchSchema`. */
+const searchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  validateSearch: searchSchema,
+  component: SearchPage,
+});
+
+// ----- Signed-out pages (lazy: public visitors never download them) ----------------------------
+
+const optionalText = z.string().max(2000).optional().catch(undefined);
+
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  validateSearch: z.object({
+    /** Path to return to after signing in (checked by `safeRedirect`). */
+    redirect: optionalText,
+    /** OAuth callback error code. */
+    error: optionalText,
+    /** Shown after a password was set or an email confirmed. */
+    notice: z.enum(['password-set', 'verified', 'expired', 'signed-out']).optional().catch(undefined),
+  }),
+  component: lazyRouteComponent(() => import('../pages/auth/LoginPage'), 'LoginPage'),
+});
+
+const forgotPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/forgot-password',
+  component: lazyRouteComponent(() => import('../pages/auth/ForgotPasswordPage'), 'ForgotPasswordPage'),
+});
+
+const tokenSearch = z.object({ token: optionalText, error: optionalText });
+
+const resetPasswordRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/reset-password',
+  validateSearch: tokenSearch,
+  component: lazyRouteComponent(() => import('../pages/auth/SetPasswordPage'), 'ResetPasswordPage'),
+});
+
+const acceptInviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/accept-invite',
+  validateSearch: tokenSearch,
+  component: lazyRouteComponent(() => import('../pages/auth/SetPasswordPage'), 'AcceptInvitePage'),
+});
+
+/** Self-registration exists, but only opens when the server's SIGNUP_MODE allows it. */
+const registerRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/register',
+  beforeLoad: async ({ context }) => {
+    const me = await context.queryClient.query(meQuery);
+    if (!me.config.enabled || me.config.signupMode === 'invite') throw redirect({ to: '/login' });
+  },
+  component: lazyRouteComponent(() => import('../pages/auth/RegisterPage'), 'RegisterPage'),
+});
+
+// ----- Signed-in pages -------------------------------------------------------------------------
+
+/** Pathless layout: everything under it needs a session (else → /login?redirect=…). */
+const signedInRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: 'signed-in',
+  beforeLoad: async ({ context, location }) => {
+    const me = await context.queryClient.query(meQuery);
+    if (!me.user) throw redirect({ to: '/login', search: { redirect: location.href } });
+    return { user: me.user };
+  },
+  component: Outlet,
+});
+
+const accountRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/account',
+  validateSearch: z.object({
+    /** The admin area sent the user here to set up MFA. */
+    mfa: z.enum(['required']).optional().catch(undefined),
+  }),
+  component: lazyRouteComponent(() => import('../pages/account/AccountPage'), 'AccountPage'),
+});
+
+/**
+ * The admin area: staff only, with MFA and a recent sign-in. These checks only steer the UI;
+ * every admin API request is checked again on the server.
+ */
+const adminRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/admin',
+  beforeLoad: ({ context, location }) => {
+    const { user } = context;
+    if (!user.staff) throw redirect({ to: '/' });
+    if (user.staffSessionExpired)
+      throw redirect({ to: '/login', search: { redirect: location.href, notice: 'expired' } });
+    if (!user.mfaEnrolled) throw redirect({ to: '/account', search: { mfa: 'required' } });
+  },
+  component: lazyRouteComponent(() => import('../pages/admin/AdminLayout'), 'AdminLayout'),
+});
+
+const adminHomeRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/',
+  component: lazyRouteComponent(() => import('../pages/admin/AdminHome'), 'AdminHome'),
+});
+
+const page = z.coerce.number().int().min(1).optional().catch(undefined);
+
+const adminHuntsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/hunts',
+  validateSearch: z.object({
+    season: z.coerce.number().int().optional().catch(undefined),
+    q: z.string().max(200).optional().catch(undefined),
+    origin: z.enum(['import', 'manual']).optional().catch(undefined),
+    page,
+  }),
+  component: lazyRouteComponent(() => import('../pages/admin/hunts/HuntsPage'), 'HuntsPage'),
+});
+
+const adminHuntNewRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/hunts/new',
+  component: lazyRouteComponent(() => import('../pages/admin/hunts/HuntEditPage'), 'HuntNewPage'),
+});
+
+const adminHuntRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/hunts/$huntId',
+  component: lazyRouteComponent(() => import('../pages/admin/hunts/HuntEditPage'), 'HuntEditPage'),
+});
+
+const adminLookupsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/lookups',
+  validateSearch: z.object({
+    kind: z.enum(['animal', 'weapon', 'county', 'zone']).optional().catch(undefined),
+  }),
+  component: lazyRouteComponent(() => import('../pages/admin/LookupsPage'), 'LookupsPage'),
+});
+
+const adminLandsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/public-lands',
+  validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+  component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandsPage'), 'PublicLandsPage'),
+});
+
+const adminLandNewRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/public-lands/new',
+  component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandEditPage'), 'PublicLandNewPage'),
+});
+
+const adminLandRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/public-lands/$landId',
+  component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandEditPage'), 'PublicLandEditPage'),
+});
+
+const adminImportsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/imports',
+  component: lazyRouteComponent(() => import('../pages/admin/ImportsPage'), 'ImportsPage'),
+});
+
+const adminUsersRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/users',
+  component: lazyRouteComponent(() => import('../pages/admin/UsersPage'), 'UsersPage'),
+});
+
+const adminAuditRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/audit',
+  validateSearch: z.object({
+    entity: z.string().max(50).optional().catch(undefined),
+    entity_id: z.string().max(100).optional().catch(undefined),
+    page,
+  }),
+  component: lazyRouteComponent(() => import('../pages/admin/AuditPage'), 'AuditPage'),
+});
+
+const routeTree = rootRoute.addChildren([
+  searchRoute,
+  loginRoute,
+  forgotPasswordRoute,
+  resetPasswordRoute,
+  acceptInviteRoute,
+  registerRoute,
+  signedInRoute.addChildren([
+    accountRoute,
+    adminRoute.addChildren([
+      adminHomeRoute,
+      adminHuntsRoute,
+      adminHuntNewRoute,
+      adminHuntRoute,
+      adminLookupsRoute,
+      adminLandsRoute,
+      adminLandNewRoute,
+      adminLandRoute,
+      adminImportsRoute,
+      adminUsersRoute,
+      adminAuditRoute,
+    ]),
+  ]),
+]);
+
+/** `initialUrl` gives tests an in-memory history; the app uses the browser's. */
+export function createAppRouter(initialUrl?: string): ReturnType<typeof createRouter<typeof routeTree>> {
+  return createRouter({
+    routeTree,
+    // The real query client is passed by `App` on the RouterProvider.
+    context: { queryClient: undefined as unknown as QueryClient },
+    ...(initialUrl ? { history: createMemoryHistory({ initialEntries: [initialUrl] }) } : {}),
+    scrollRestoration: true,
+    // New results start at the top, in the window and in the split view's own list.
+    scrollToTopSelectors: [`#${RESULTS_LIST_ID}`],
+  });
+}
+
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: ReturnType<typeof createAppRouter>;
+  }
+}

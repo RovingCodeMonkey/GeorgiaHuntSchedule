@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import { authErrorMessage, oauthErrorMessage } from '../../src/auth/messages';
+
+describe('auth messages', () => {
+  it('maps known codes to plain language', () => {
+    expect(authErrorMessage({ code: 'INVALID_EMAIL_OR_PASSWORD' })).toBe('That email and password don’t match.');
+    expect(authErrorMessage({ code: 'MFA_REQUIRED' })).toMatch(/passkey/);
+  });
+
+  it('says to wait when rate-limited, whatever the code', () => {
+    expect(authErrorMessage({ status: 429, code: 'INVALID_EMAIL_OR_PASSWORD' })).toMatch(/Too many attempts/);
+  });
+
+  it('falls back to a short server message, else a generic one', () => {
+    expect(authErrorMessage({ message: 'Invalid origin' })).toBe('Invalid origin');
+    expect(authErrorMessage({ message: 'x'.repeat(500) })).toBe('Something went wrong. Try again.');
+    expect(authErrorMessage(null)).toBe('Something went wrong. Try again.');
+  });
+
+  it('explains OAuth callback errors', () => {
+    expect(oauthErrorMessage(undefined)).toBeNull();
+    expect(oauthErrorMessage('signup_disabled')).toMatch(/invitation/);
+    expect(oauthErrorMessage('weird')).toBe('Sign-in didn’t complete. Try again.');
+  });
+});

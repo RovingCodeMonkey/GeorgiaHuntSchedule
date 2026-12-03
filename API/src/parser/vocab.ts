@@ -1,0 +1,81 @@
+import type { BookletProfile } from '../config/profile.js';
+import type { Weekday } from '../domain/hunt.js';
+import { normalizeHeader } from './text.js';
+
+type Listings = BookletProfile['listings'];
+
+const SPECIES_SEPARATOR = /\s*(?:&|\/|,|\bAND\b)\s*/;
+
+/**
+ * Resolves a species header ("DEER & BEAR", "SMALL GAME SEASONS", "RABBIT/FOX:")
+ * to canonical animals. Returns null unless every part is a known species.
+ */
+export function speciesOf(text: string, vocab: Listings): string[] | null {
+  const cleaned = normalizeHeader(text)
+    .replace(/^[^A-Z]+/, '') // stray glyphs/digits before a box label ("0DOVE")
+    .replace(vocab.headerNoise, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (cleaned === '') return null;
+  const parts = cleaned.split(SPECIES_SEPARATOR).filter(Boolean);
+  const animals: string[] = [];
+  for (const part of parts) {
+    const animal = vocab.speciesAliases[part] ?? vocab.speciesAliases[part.replace(/S$/, '')];
+    if (!animal) return null;
+    if (!animals.includes(animal)) animals.push(animal);
+  }
+  return animals.length > 0 ? animals : null;
+}
+
+/** Resolves a weapon sub-header ("ARCHERY", "SHOTGUN ONLY") to a canonical weapon type. */
+export function weaponOf(text: string, vocab: Listings): string | null {
+  return vocab.weaponHeaders[normalizeHeader(text).replace(/:$/, '')] ?? null;
+}
+
+/** "RABBIT ARCHERY" → { animals: ['Rabbit'], weapon: 'Archery' } */
+export function speciesWithWeapon(text: string, vocab: Listings): { animals: string[]; weapon: string } | null {
+  const header = normalizeHeader(text).replace(/:$/, '');
+  for (const [weaponHeader, weapon] of Object.entries(vocab.weaponHeaders)) {
+    if (!header.endsWith(` ${weaponHeader}`)) continue;
+    const animals = speciesOf(header.slice(0, -weaponHeader.length), vocab);
+    if (animals) return { animals, weapon };
+  }
+  return null;
+}
+
+/** Full or abbreviated weekday names: "Saturdays", "Sat.", "Thurs.", "Wed". */
+const WEEKDAY_RE = /\b(sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:days?)?\b\.?/gi;
+const WEEK_ORDER: readonly Weekday[] = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/**
+ * Extracts weekday restrictions: "Wednesdays, Saturdays", "Saturdays-Sundays",
+ * abbreviations ("Sun., Mon., & Thurs.") and ranges ("Wed.-Sun." → Wed…Sun).
+ */
+export function weekdaysOf(text: string, vocab: Listings): Weekday[] {
+  const days: Weekday[] = [];
+  const add = (d: Weekday): void => {
+    if (!days.includes(d)) days.push(d);
+  };
+  let previous: { day: Weekday; end: number } | null = null;
+  for (const m of text.matchAll(WEEKDAY_RE)) {
+    const stem = (m[1] ?? '').toUpperCase().slice(0, 3);
+    const day = Object.entries(vocab.weekdayWords).find(([word]) => word.startsWith(stem))?.[1];
+    if (!day) continue;
+    // A dash between two weekdays is a range ("Wed.-Sun.").
+    if (previous && /^\s*[-–]\s*$/.test(text.slice(previous.end, m.index))) {
+      const from = WEEK_ORDER.indexOf(previous.day);
+      const to = WEEK_ORDER.indexOf(day);
+      for (let k = 1; k <= (to - from + 7) % 7; k++) add(WEEK_ORDER[(from + k) % 7] ?? day);
+    }
+    add(day);
+    previous = { day, end: m.index + m[0].length };
+  }
+  return days;
+}
+
+/** True when a label consists only of weekday words (plus separators/"and"). */
+export function isWeekdayLabel(text: string, vocab: Listings): boolean {
+  if (weekdaysOf(text, vocab).length === 0) return false;
+  const rest = text.replace(WEEKDAY_RE, '').replace(/\b(and|only|during|state|seasons?|holidays?)\b/gi, '');
+  return /^[\s,:;&/-]*$/.test(rest);
+}

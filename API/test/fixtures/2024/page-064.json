@@ -1,0 +1,1241 @@
+{
+  "page": 64,
+  "width": 576,
+  "height": 756,
+  "items": [
+    { "str": "62", "x": 13.1173, "y": 22.6062, "width": 9.767999999999999, "height": 8, "font": "g_d0_f8" },
+    { "str": "2024–2025", "x": 140.779, "y": 27.25, "width": 47.727499999999985, "height": 8.5, "font": "g_d0_f8" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 187.10399999999998,
+      "y": 27.25,
+      "width": 248.10905000000025,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.7145,
+      "y": 17.747,
+      "width": 320.5681500000002,
+      "height": 8.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "FRESHWATER FISHING REGULATIONS",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 205.30679999999998,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Trout Streams Destinations by County",
+      "x": 32.274,
+      "y": 234.18,
+      "width": 463.1400000000001,
+      "height": 30,
+      "font": "g_d0_f4"
+    },
+    { "str": "•", "x": 36, "y": 677.099, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "State park visitors",
+      "x": 43.2,
+      "y": 677.099,
+      "width": 79.05044000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "are not required to",
+      "x": 125.20860000000002,
+      "y": 677.099,
+      "width": 72.78968800000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "have a trout license to fish in the impounded",
+      "x": 43.2,
+      "y": 667.599,
+      "width": 154.80151076000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "waters of the Park. However, those visitors",
+      "x": 43.2,
+      "y": 658.099,
+      "width": 154.80240000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "wishing to harvest trout will need to have a",
+      "x": 43.2,
+      "y": 648.6030000000001,
+      "width": 154.81520000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trout license in their possession.",
+      "x": 43.2,
+      "y": 639.1070000000001,
+      "width": 115.4983999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "DELAYED HARVEST STREAMS",
+      "x": 36,
+      "y": 615.35,
+      "width": 145.47545,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Anglers fishing delayed harvest streams must",
+      "x": 36,
+      "y": 601.1,
+      "width": 161.99415062,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "release all trout immediately and use and",
+      "x": 36,
+      "y": 591.6,
+      "width": 162.0272400000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "possess only artificial lures with one single",
+      "x": 36,
+      "y": 582.1,
+      "width": 162.01995651,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "hook per lure from Nov. 1–May 14 annually.",
+      "x": 36,
+      "y": 572.6,
+      "width": 162.01310847000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "The use of additional “dropper” lures on one",
+      "x": 36,
+      "y": 563.1,
+      "width": 162.00399999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "line is permitted as long as each lure contains",
+      "x": 36,
+      "y": 553.604,
+      "width": 161.97359999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "one single hook. These restrictions do not apply",
+      "x": 36,
+      "y": 544.1,
+      "width": 162.01771710000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from May 15–Oct. 31 of each year. The following",
+      "x": 36,
+      "y": 534.6,
+      "width": 162.01948799999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "streams are delayed harvest streams:",
+      "x": 36,
+      "y": 525.1,
+      "width": 132.73039999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 510.85200000000003, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Amicalola Creek", "x": 43.2, "y": 510.85, "width": 68.10733080000003, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "from County Road 192",
+      "x": 114.02652,
+      "y": 510.85,
+      "width": 83.96536440000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(Steele Bridge Road) downstream to GA",
+      "x": 43.2,
+      "y": 501.35,
+      "width": 154.794992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Hwy 53.", "x": 43.2, "y": 491.85, "width": 29.72239999999999, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 36, "y": 482.35400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Chattahoochee River", "x": 43.2, "y": 482.35, "width": 81.9260112, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "from Sope Creek (off",
+      "x": 126.62501759999999,
+      "y": 482.35,
+      "width": 71.37631104000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Columns Drive) downstream to US Hwy 41",
+      "x": 43.2,
+      "y": 472.85,
+      "width": 154.78960000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(Cobb Parkway).",
+      "x": 43.2,
+      "y": 463.35400000000004,
+      "width": 58.804800000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 453.85800000000006, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Chattooga River", "x": 43.2, "y": 453.85, "width": 65.22306360000002, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "from GA Hwy 28 bridge",
+      "x": 110.80662000000001,
+      "y": 453.85,
+      "width": 87.2149572,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream to the mouth of Reed Creek.",
+      "x": 43.2,
+      "y": 444.35,
+      "width": 131.16799999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 36, "y": 434.85400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Smith Creek", "x": 43.2, "y": 434.85, "width": 53.044175999999986, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "on Unicoi State Park from",
+      "x": 99.11993599999998,
+      "y": 434.85,
+      "width": 98.88824000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Unicoi Dam downstream to the Unicoi State",
+      "x": 43.2,
+      "y": 425.35,
+      "width": 154.79669568,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Park property boundary.", "x": 43.2, "y": 415.85, "width": 89.1328, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 36, "y": 406.35400000000004, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Toccoa River", "x": 43.2, "y": 406.35, "width": 52.897019140000005, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "on U.S. Forest Service land",
+      "x": 98.73005780000001,
+      "y": 406.35,
+      "width": 99.25926303999992,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from 0.4 miles above the Shallowford Bridge",
+      "x": 43.2,
+      "y": 396.85,
+      "width": 154.7784,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream to a point 450 feet upstream of the",
+      "x": 43.2,
+      "y": 387.35400000000004,
+      "width": 154.79999999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Sandy Bottom Canoe Access.",
+      "x": 43.2,
+      "y": 377.85800000000006,
+      "width": 101.90079999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Visit", "x": 36, "y": 363.6, "width": 17.194407999999996, "height": 8, "font": "g_d0_f10" },
+    { "str": "GoFishGeorgia.com", "x": 56.58352, "y": 363.6, "width": 83.402808, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "to see maps of",
+      "x": 142.86456,
+      "y": 363.6,
+      "width": 55.138784000000065,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Delayed Harvest Streams and learn more about",
+      "x": 36,
+      "y": 354.1,
+      "width": 162.00970138000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "this program.", "x": 36, "y": 344.6, "width": 49.1664, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "ARTIFICIAL LURES ONLY",
+      "x": 36,
+      "y": 320.85,
+      "width": 116.81917499999999,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "In streams listed here only artificial lures may",
+      "x": 36,
+      "y": 306.6,
+      "width": 162.02336844,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be used. It is unlawful to possess any other",
+      "x": 36,
+      "y": 297.1,
+      "width": 161.98058799999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "type bait on an “artificial lures only” stream",
+      "x": 207,
+      "y": 677.099,
+      "width": 162.01360000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "(see definitions on page 3).",
+      "x": 207,
+      "y": 667.6030000000001,
+      "width": 94.63199999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 653.355, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Chattahoochee River",
+      "x": 214.2,
+      "y": 653.355,
+      "width": 84.04560000000006,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "from GA Hwy 20 to",
+      "x": 299.86400000000003,
+      "y": 653.355,
+      "width": 69.12480000000015,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the boat ramp at the National Park Service",
+      "x": 214.2,
+      "y": 643.859,
+      "width": 154.78239999999977,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Medlock Bridge Park immediately upstream",
+      "x": 214.2,
+      "y": 634.349,
+      "width": 154.79543879999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "of GA Hwy 141.", "x": 214.2, "y": 624.849, "width": 56.16559999999998, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 615.3530000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Coleman River",
+      "x": 214.2,
+      "y": 615.3530000000001,
+      "width": 59.431999999999974,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and its tributaries from its",
+      "x": 275.528,
+      "y": 615.3530000000001,
+      "width": 93.46719999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "junction with the Tallulah River upstream",
+      "x": 214.2,
+      "y": 605.849,
+      "width": 154.81394725999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "to Forest Service Bridge No. 54.",
+      "x": 214.2,
+      "y": 596.349,
+      "width": 111.59360000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 586.8530000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Conasauga River", "x": 214.2, "y": 586.849, "width": 65.90262336000004, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "and its tributaries (except",
+      "x": 281.5716288,
+      "y": 586.849,
+      "width": 87.43194284999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Jacks River watershed) upstream of the",
+      "x": 214.2,
+      "y": 577.349,
+      "width": 154.8114720000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Georgia-Tennessee state line are restricted to",
+      "x": 214.2,
+      "y": 567.849,
+      "width": 154.80855000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "using only artificial lures from Nov. 1 through",
+      "x": 214.2,
+      "y": 558.349,
+      "width": 154.78239411999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the last Saturday in March of each year.",
+      "x": 214.2,
+      "y": 548.849,
+      "width": 140.19359999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 539.3530000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Hoods Creek", "x": 214.2, "y": 539.349, "width": 55.15279199999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "and its tributaries on the",
+      "x": 272.45680000000004,
+      "y": 539.349,
+      "width": 96.53489600000027,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Warwoman WMA.", "x": 214.2, "y": 529.849, "width": 68.30079999999997, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 520.3530000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Jones Creek",
+      "x": 214.2,
+      "y": 520.3530000000001,
+      "width": 46.282399999999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and its tributaries on US Forest",
+      "x": 262.2383999999999,
+      "y": 520.3530000000001,
+      "width": 106.75840000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Service property.",
+      "x": 214.2,
+      "y": 510.8570000000001,
+      "width": 61.3832,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 501.3610000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Mountaintown Creek",
+      "x": 214.2,
+      "y": 501.349,
+      "width": 86.84804058000009,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and its tributaries",
+      "x": 303.7146735,
+      "y": 501.349,
+      "width": 65.28848949,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream of Mountaintown Creek Watershed",
+      "x": 214.2,
+      "y": 491.849,
+      "width": 154.79994678000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Structure No. 2 (Hills Lake).",
+      "x": 214.2,
+      "y": 482.349,
+      "width": 100.80959999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 472.853, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Noontootla Creek",
+      "x": 214.2,
+      "y": 472.849,
+      "width": 78.44067999999996,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and its tributaries",
+      "x": 296.78952,
+      "y": 472.849,
+      "width": 72.19311200000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "on Blue Ridge WMA.",
+      "x": 214.2,
+      "y": 463.349,
+      "width": 78.76045699999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Note:",
+      "x": 295.67063299999995,
+      "y": 463.349,
+      "width": 21.975817000000063,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "All trout less",
+      "x": 320.848652,
+      "y": 463.349,
+      "width": 48.14756720000012,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "than 16 inches in length caught from this",
+      "x": 214.2,
+      "y": 453.849,
+      "width": 154.81349719999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "section of Noontootla Creek must be released",
+      "x": 214.2,
+      "y": 444.349,
+      "width": 154.77777839999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "immediately.", "x": 214.2, "y": 434.849, "width": 46.92080000000002, "height": 8, "font": "g_d0_f10" },
+    { "str": "•", "x": 207, "y": 425.353, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Stanley Creek", "x": 214.2, "y": 425.349, "width": 58.538493809999956, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "and its tributaries on the",
+      "x": 275.516037,
+      "y": 425.349,
+      "width": 93.4552490099999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Rich Mountain WMA.",
+      "x": 214.2,
+      "y": 415.849,
+      "width": 80.11679999999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 207, "y": 406.353, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Walnut Fork Creek",
+      "x": 214.2,
+      "y": 406.353,
+      "width": 76.58640000000001,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "and its tributaries on",
+      "x": 293.08239999999995,
+      "y": 406.353,
+      "width": 75.90319999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Warwoman WMA.",
+      "x": 214.2,
+      "y": 396.857,
+      "width": 81.65039999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "OTHER TROUT STREAM",
+      "x": 207,
+      "y": 373.099,
+      "width": 115.35179999999995,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "REGULATIONS",
+      "x": 207,
+      "y": 363.60137499999996,
+      "width": 70.55977500000002,
+      "height": 10.2125,
+      "font": "g_d0_f2"
+    },
+    { "str": "MOCCASIN CREEK", "x": 207, "y": 349.349, "width": 74.63790000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "That portion of Moccasin Creek between",
+      "x": 207,
+      "y": 339.849,
+      "width": 161.97615200000016,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lake Burton Hatchery water intake and a sign",
+      "x": 207,
+      "y": 330.349,
+      "width": 161.97544660000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "marking the approximate normal pool level of",
+      "x": 207,
+      "y": 320.849,
+      "width": 162.01129994999974,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Lake Burton is restricted to anglers under 12",
+      "x": 207,
+      "y": 311.349,
+      "width": 162.01680000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "years of age and holders of Honorary Licenses.",
+      "x": 207,
+      "y": 301.849,
+      "width": 162.00569349999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "SMITHGALL WOODS-DUKES",
+      "x": 378,
+      "y": 677.099,
+      "width": 115.16040000000011,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "CREEK CONSERVATION AREA",
+      "x": 378,
+      "y": 667.595,
+      "width": 118.97189999999993,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Dukes Creek and its tributaries within the",
+      "x": 378,
+      "y": 658.099,
+      "width": 161.99299313999987,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Dukes Creek Conservation Area are open to",
+      "x": 378,
+      "y": 648.599,
+      "width": 161.99279999999993,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fishing year round by reservation only. For",
+      "x": 378,
+      "y": 639.099,
+      "width": 162.0210244499998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "reservations call 706-878-3087.",
+      "x": 378,
+      "y": 629.599,
+      "width": 107.84080000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 615.351, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "Only artificial lures with barbless hooks may",
+      "x": 385.2,
+      "y": 615.349,
+      "width": 154.8036894,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "be used or possessed on the portion of Dukes",
+      "x": 385.2,
+      "y": 605.849,
+      "width": 154.83237484000048,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Creek and its tributaries in White County on",
+      "x": 385.2,
+      "y": 596.349,
+      "width": 154.8040632599998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the Conservation Area, including the GA",
+      "x": 385.2,
+      "y": 586.849,
+      "width": 154.77395359,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 75 Alternate right-of-way. Possession",
+      "x": 385.2,
+      "y": 577.349,
+      "width": 154.79338836000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "of any bait, lure, or gear not legal for use on",
+      "x": 385.2,
+      "y": 567.849,
+      "width": 154.7640000000001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "the stream is unlawful.",
+      "x": 385.2,
+      "y": 558.3530000000001,
+      "width": 83.22880000000009,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 548.8570000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "All fish caught from Dukes Creek and its trib-",
+      "x": 385.2,
+      "y": 548.849,
+      "width": 154.79972936999988,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "utaries in White County on the Conservation",
+      "x": 385.2,
+      "y": 539.349,
+      "width": 154.76388304000042,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Area, including the GA Hwy 75 Alternate",
+      "x": 385.2,
+      "y": 529.849,
+      "width": 154.80086560000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "right-of-way, must be immediately released",
+      "x": 385.2,
+      "y": 520.349,
+      "width": 154.7951999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "where caught.",
+      "x": 385.2,
+      "y": 510.85300000000007,
+      "width": 50.42800000000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "•", "x": 378, "y": 501.3570000000001, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "No trout may be possessed while fishing on",
+      "x": 385.2,
+      "y": 501.3570000000001,
+      "width": 154.79600000000005,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "any stream on the Conservation Area or the",
+      "x": 385.2,
+      "y": 491.8610000000001,
+      "width": 154.79760000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "GA Hwy 75 Alternate right-of-way.",
+      "x": 385.2,
+      "y": 482.3650000000001,
+      "width": 125.67359999999994,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "WATERS CREEK", "x": 378, "y": 463.349, "width": 63.84330000000005, "height": 9, "font": "g_d0_f2" },
+    { "str": "•", "x": 378, "y": 453.849, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Size limits:", "x": 385.2, "y": 453.849, "width": 42.20845544999996, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "22 inches for brown and rainbow",
+      "x": 428.763576,
+      "y": 453.849,
+      "width": 111.22910610000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "trout and 18 inches for brook trout. It is a",
+      "x": 385.2,
+      "y": 444.349,
+      "width": 154.8537690499999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "violation to possess a trout smaller than these",
+      "x": 385.2,
+      "y": 434.849,
+      "width": 154.77569207999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "limits while fishing on Waters creek.",
+      "x": 385.2,
+      "y": 425.349,
+      "width": 129.79759999999976,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "NOONTOOTLA CREEK AND ITS",
+      "x": 378,
+      "y": 406.349,
+      "width": 125.26739999999997,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "TRIBUTARIES ON BLUE RIDGE WMA",
+      "x": 378,
+      "y": 396.84499999999997,
+      "width": 144.66510000000002,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    { "str": "•", "x": 378, "y": 387.349, "width": 4.848, "height": 8, "font": "g_d0_f10" },
+    { "str": "Size limit:", "x": 385.2, "y": 387.349, "width": 40.41100940000007, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "16 inches for all mountain trout.",
+      "x": 427.21120799999994,
+      "y": 387.349,
+      "width": 112.80920550000013,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "CATOOSA COUNTY", "x": 378.146, "y": 205.1, "width": 79.08660000000003, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Dry Cr. watershed, which is a part of the East",
+      "x": 378.095,
+      "y": 192.6,
+      "width": 161.69360000000006,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Chickamauga Cr. watershed, upstream of",
+      "x": 378.311,
+      "y": 183.1,
+      "width": 161.53201600000008,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Catoosa Co Rd. 257; Hurricane Cr. watershed",
+      "x": 378.311,
+      "y": 173.6,
+      "width": 161.53439999999986,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Peters Branch; Little Chicka-",
+      "x": 378.237,
+      "y": 164.1,
+      "width": 163.63841796000023,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "mauga Cr. watershed upstream from Catoosa",
+      "x": 378.36,
+      "y": 154.6,
+      "width": 161.47199999999995,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Co Rd. 387; Tiger Cr. watershed upstream from",
+      "x": 378.311,
+      "y": 145.1,
+      "width": 161.50676360000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "GA Hwy 2.", "x": 378.311, "y": 135.6, "width": 40.187199999999976, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "CHATTOOGA COUNTY",
+      "x": 378.146,
+      "y": 114.85,
+      "width": 92.35799999999996,
+      "height": 9,
+      "font": "g_d0_f2"
+    },
+    {
+      "str": "Allgood Branch watershed; Chappel Cr. water-",
+      "x": 377.216,
+      "y": 102.35,
+      "width": 164.63175739999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "shed; Chelsea Cr. watershed; East Fork Little",
+      "x": 378.456,
+      "y": 92.85,
+      "width": 161.1935999999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "R. watershed, including Gilreath Cr.; Hinton",
+      "x": 378.096,
+      "y": 83.354,
+      "width": 161.5864000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. watershed; Kings Cr. watershed; Little",
+      "x": 378.311,
+      "y": 73.85,
+      "width": 161.3260160000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Armuchee Cr. watershed upstream from Co",
+      "x": 377.216,
+      "y": 64.35,
+      "width": 162.38391319999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Rd. 326; Mt. Hope Cr. (Coon Cr.) watershed;",
+      "x": 378.095,
+      "y": 54.85,
+      "width": 161.97584699999985,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "All", "x": 35.6283, "y": 206.85, "width": 12.778592, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "Trout",
+      "x": 53.505804000000005,
+      "y": 206.85,
+      "width": 23.534264000000004,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Streams",
+      "x": 82.05658000000001,
+      "y": 206.85,
+      "width": 33.24015999999998,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "are open to fishing",
+      "x": 119.55681999999999,
+      "y": 206.85,
+      "width": 78.479408,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "throughout the year.",
+      "x": 36.2043,
+      "y": 197.35,
+      "width": 73.71839999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Watershed:", "x": 36.0763, "y": 183.102, "width": 45.2528, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "the stream and all its tribu-",
+      "x": 83.69710000000002,
+      "y": 183.102,
+      "width": 97.76319999999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "taries (streams flowing into that stream).",
+      "x": 36.20429999999999,
+      "y": 173.606,
+      "width": 145.47520000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Abbreviations used throughout this section:",
+      "x": 35.2161,
+      "y": 159.35,
+      "width": 163.12225599999996,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr. = Creek and R. = River",
+      "x": 36.1521,
+      "y": 149.85,
+      "width": 104.68640000000002,
+      "height": 8,
+      "font": "g_d0_f13"
+    },
+    { "str": "NOTE:", "x": 36.2718, "y": 135.6, "width": 28.569728, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": "The following trout streams have",
+      "x": 68.07820000000001,
+      "y": 135.6,
+      "width": 129.57235199999997,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "special regulations (see pages 61–62 before",
+      "x": 36.4563,
+      "y": 126.1,
+      "width": 161.1804490800001,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "fishing): Amicalola Cr., Chattahoochee R., Chat-",
+      "x": 36.0882,
+      "y": 116.6,
+      "width": 163.73451792,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "tooga R., Coleman R., Conasauga R., Hoods",
+      "x": 36.2043,
+      "y": 107.1,
+      "width": 161.3626959,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr., Jones Cr., Moccasin Cr., Mountaintown",
+      "x": 36.3114,
+      "y": 97.6,
+      "width": 161.36374268000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr., Noontootla Cr., Smithgall Woods-Dukes",
+      "x": 36.3114,
+      "y": 88.1,
+      "width": 161.27360000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Cr., Smith Cr., Stanley Cr., Toccoa R",
+      "x": 36.3114,
+      "y": 78.604,
+      "width": 128.58480000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": ".", "x": 164.9674, "y": 78.604, "width": 2.368, "height": 8, "font": "g_d0_f13" },
+    {
+      "str": ", Walnut",
+      "x": 167.11939999999998,
+      "y": 78.604,
+      "width": 30.661600000000025,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Fork Cr., and Waters Cr.",
+      "x": 36.095399999999984,
+      "y": 69.108,
+      "width": 85.42639999999999,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "BARTOW COUNTY", "x": 207.331, "y": 205.1, "width": 75.90959999999997, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Boston Cr. watershed upstream from GA",
+      "x": 207.173,
+      "y": 192.6,
+      "width": 162.41369600000004,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Hwy 20; Connesena Cr. watershed; Dykes Cr.",
+      "x": 207.095,
+      "y": 183.1,
+      "width": 163.14160000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Pine Log Cr. watershed; Pyle Cr.",
+      "x": 207.001,
+      "y": 173.6,
+      "width": 163.22689342,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Salacoa Cr. watershed; Spring Cr.",
+      "x": 207.001,
+      "y": 164.1,
+      "width": 163.21999999999983,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Stamp Cr. watershed upstream",
+      "x": 207.001,
+      "y": 154.6,
+      "width": 161.7779099999998,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "from Bartow Co Rd. 269; Toms Cr. watershed",
+      "x": 207.197,
+      "y": 145.1,
+      "width": 161.6472000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "upstream from Bartow Co Rd. 82; Two Run Cr.",
+      "x": 207.237,
+      "y": 135.6,
+      "width": 163.01825092000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "watershed; Ward Cr. watershed.",
+      "x": 207.001,
+      "y": 126.1,
+      "width": 114.83040000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "CARROLL COUNTY", "x": 207.146, "y": 105.35, "width": 76.33890000000001, "height": 9, "font": "g_d0_f2" },
+    {
+      "str": "Tallapoosa R. watershed north of I-20, not",
+      "x": 206.79,
+      "y": 92.85,
+      "width": 161.98604000000014,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "including Little Tallapoosa R. watershed.",
+      "x": 207.32,
+      "y": 83.35,
+      "width": 147.32240000000002,
+      "height": 8,
+      "font": "g_d0_f10"
+    }
+  ]
+}

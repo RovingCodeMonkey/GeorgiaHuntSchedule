@@ -1,0 +1,1254 @@
+{
+  "page": 47,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "STATE PARK OPPORTUNITIES",
+      "x": 548.001,
+      "y": 492.6205,
+      "width": 257.6494999999999,
+      "height": 18.24,
+      "font": "g_d0_f68",
+      "rotated": true
+    },
+    {
+      "str": "be reserved by calling the park office",
+      "x": 36,
+      "y": 701.2451,
+      "width": 116.99788204000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "at (706) 541-0321. All park access",
+      "x": 36,
+      "y": 693.2451,
+      "width": 116.99100000000003,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "is closed to the public during the",
+      "x": 36,
+      "y": 685.2451,
+      "width": 117.0002155,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "hunt. No ATVs.", "x": 36, "y": 677.2451, "width": 50.45625000000002, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "PANOLA MOUNTAIN", "x": 36, "y": 653.2451, "width": 82.38480000000001, "height": 8, "font": "g_d0_f10" },
+    { "str": "STATE PARK", "x": 36, "y": 645.2451, "width": 51.866399999999985, "height": 8, "font": "g_d0_f10" },
+    { "str": "Q", "x": 36, "y": 637.2451, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f46" },
+    { "str": "b", "x": 43.3252, "y": 637.2451, "width": 6.262499999999999, "height": 7.5, "font": "g_d0_f45" },
+    { "str": "A", "x": 51.5976, "y": 637.2451, "width": 4.9725, "height": 6.5, "font": "g_d0_f45" },
+    {
+      "str": "1,635 acres • 770.389.7801",
+      "x": 36,
+      "y": 625.2451,
+      "width": 86.22319999999999,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    { "str": "DEER", "x": 36, "y": 613.2470999999999, "width": 20.573, "height": 7, "font": "g_d0_f10" },
+    { "str": "FIREARMS", "x": 36, "y": 605.2461, "width": 36.9621, "height": 7, "font": "g_d0_f19" },
+    {
+      "str": "Bag limit: 5, no more than 2 antlered",
+      "x": 36,
+      "y": 597.2451,
+      "width": 116.99457228000007,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "»", "x": 40.4999, "y": 589.2451, "width": 2.933, "height": 7, "font": "g_d0_f63" },
+    {
+      "str": "Q60",
+      "x": 45.000899999999994,
+      "y": 589.2451,
+      "width": 13.596800000000002,
+      "height": 7,
+      "font": "g_d0_f46"
+    },
+    { "str": "b", "x": 60.47089999999999, "y": 589.2451, "width": 5.845, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Nov. 12-13. NOTE: Archery",
+      "x": 68.19189999999999,
+      "y": 589.2451,
+      "width": 84.7987,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "option for up to 4 selected hunters.",
+      "x": 45,
+      "y": 581.2451,
+      "width": 107.98338494000014,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    { "str": "AREA NOTES", "x": 36, "y": 569.2451, "width": 47.8275, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "Prior to hunting, hunters must check",
+      "x": 36,
+      "y": 561.2451,
+      "width": 116.99957721999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "in with the Park Office or Check-in",
+      "x": 36,
+      "y": 553.2451,
+      "width": 117.01050000000004,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Station for site specific information,",
+      "x": 36,
+      "y": 545.2451,
+      "width": 117.01226068000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "or", "x": 36, "y": 537.2451, "width": 7.334115, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "attend",
+      "x": 48.417165000000004,
+      "y": 537.2451,
+      "width": 23.653950000000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "a", "x": 77.154165, "y": 537.2451, "width": 4.148325, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "pre-hunt", "x": 86.38554, "y": 537.2451, "width": 31.91274750000002, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "meeting",
+      "x": 123.38133750000003,
+      "y": 537.2451,
+      "width": 29.618422499999994,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "scheduled the day before the hunt.",
+      "x": 36,
+      "y": 529.2451,
+      "width": 117.01575000000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hunt participants will be charged a",
+      "x": 36,
+      "y": 521.2425999999999,
+      "width": 116.99400000000011,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$30 nonrefundable, nontransferable",
+      "x": 36,
+      "y": 513.2451,
+      "width": 117.0102776,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunt fee and a ParkPass is required.",
+      "x": 36,
+      "y": 505.2451,
+      "width": 117.00657036000003,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hunting within 50 yards of the PATH",
+      "x": 36,
+      "y": 497.2451,
+      "width": 116.99507064000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Trail is prohibited. All park access",
+      "x": 36,
+      "y": 489.2451,
+      "width": 116.985,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "is closed to the public during the",
+      "x": 36,
+      "y": 481.2451,
+      "width": 117.0002155,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "hunt. No ATVs.", "x": 36, "y": 473.2451, "width": 50.45625000000002, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "DIRECTIONS", "x": 36, "y": 461.2451, "width": 46.274899999999995, "height": 7, "font": "g_d0_f10" },
+    { "str": "From Atlanta:", "x": 36, "y": 453.2451, "width": 47.83200000000002, "height": 7.5, "font": "g_d0_f19" },
+    {
+      "str": "Take I-20 to Exit 71;",
+      "x": 85.92,
+      "y": 453.2451,
+      "width": 67.07325000000004,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "turn right on Panola Rd; go 3.6 mi to",
+      "x": 36,
+      "y": 445.2451,
+      "width": 116.99630368000008,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Snapfinger Rd/GA Hwy 155; go left;",
+      "x": 36,
+      "y": 437.2451,
+      "width": 117.00450425000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "go 1.5 mi to park entrance on left.",
+      "x": 36,
+      "y": 429.2451,
+      "width": 115.37925,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "RED TOP MOUNTAIN", "x": 36, "y": 405.2451, "width": 85.31760000000001, "height": 8, "font": "g_d0_f10" },
+    { "str": "STATE PARK", "x": 36, "y": 397.2451, "width": 51.866399999999985, "height": 8, "font": "g_d0_f10" },
+    { "str": "Q", "x": 36, "y": 389.2451, "width": 6.3675, "height": 7.5, "font": "g_d0_f46" },
+    { "str": "b", "x": 44.3775, "y": 389.2451, "width": 6.262499999999999, "height": 7.5, "font": "g_d0_f45" },
+    {
+      "str": "1,776 acres • 770.975.0055",
+      "x": 36,
+      "y": 377.2451,
+      "width": 85.82000000000001,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    { "str": "DEER", "x": 36, "y": 365.2471, "width": 20.573, "height": 7, "font": "g_d0_f10" },
+    { "str": "FIREARMS", "x": 36, "y": 357.2461, "width": 36.9621, "height": 7, "font": "g_d0_f19" },
+    {
+      "str": "Bag limit: 5, no more than 2 antlered",
+      "x": 36,
+      "y": 349.2451,
+      "width": 116.99457228000007,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "»", "x": 40.4999, "y": 341.2451, "width": 2.933, "height": 7, "font": "g_d0_f63" },
+    {
+      "str": "Q50",
+      "x": 45.000899999999994,
+      "y": 341.2451,
+      "width": 13.540799999999997,
+      "height": 7,
+      "font": "g_d0_f46"
+    },
+    { "str": "b", "x": 60.414899999999996, "y": 341.2451, "width": 5.845, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Nov. 12-13",
+      "x": 68.13589999999999,
+      "y": 341.2451,
+      "width": 33.31230000000001,
+      "height": 7,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "AREA NOTES",
+      "x": 35.99889999999999,
+      "y": 329.2471,
+      "width": 47.82959999999999,
+      "height": 7,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Prior to hunting, hunters must check",
+      "x": 36,
+      "y": 321.2451,
+      "width": 116.99957721999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "in with the Park Office or Check-in",
+      "x": 36,
+      "y": 313.2451,
+      "width": 117.01050000000004,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Station for site specific information,",
+      "x": 36,
+      "y": 305.2451,
+      "width": 117.01226068000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "or", "x": 36, "y": 297.2451, "width": 7.334115, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "attend",
+      "x": 48.417165000000004,
+      "y": 297.2451,
+      "width": 23.653950000000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "a", "x": 77.154165, "y": 297.2451, "width": 4.148325, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "pre-hunt", "x": 86.38554, "y": 297.2451, "width": 31.91274750000002, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "meeting",
+      "x": 123.38133750000003,
+      "y": 297.2451,
+      "width": 29.618422499999994,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "scheduled the day before the hunt.",
+      "x": 36,
+      "y": 289.2451,
+      "width": 117.01575000000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hunt participants will be charged a",
+      "x": 36,
+      "y": 281.2426,
+      "width": 116.99400000000011,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$30 nonrefundable, nontransferable",
+      "x": 36,
+      "y": 273.2451,
+      "width": 117.0102776,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunt fee and a ParkPass is required.",
+      "x": 36,
+      "y": 265.2451,
+      "width": 117.00657036000003,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Cabins and campsites (hunters only)",
+      "x": 36,
+      "y": 257.2451,
+      "width": 117.00306251999997,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "are available and may be reserved",
+      "x": 36,
+      "y": 249.2451,
+      "width": 117.00450000000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "through the park office at (770) 975-",
+      "x": 36,
+      "y": 241.2451,
+      "width": 117.00523776,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "0055. All park access is closed to",
+      "x": 36,
+      "y": 233.2451,
+      "width": 116.9895000000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "the public during the hunt. No ATVs.",
+      "x": 36,
+      "y": 225.2451,
+      "width": 117.01297696000007,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "DIRECTIONS", "x": 36, "y": 213.2451, "width": 46.274899999999995, "height": 7, "font": "g_d0_f10" },
+    { "str": "From Atlanta:", "x": 36, "y": 205.2451, "width": 49.54103331999998, "height": 7.5, "font": "g_d0_f19" },
+    {
+      "str": "Take I-75 North to",
+      "x": 88.399828,
+      "y": 205.2451,
+      "width": 64.59552672000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Acworth exit 285, turn right on Red",
+      "x": 36,
+      "y": 197.2451,
+      "width": 116.98634805,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Top Mountain Rd, follow signs.",
+      "x": 36,
+      "y": 189.2451,
+      "width": 105.54974999999996,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "REED BINGHAM", "x": 36, "y": 165.2451, "width": 65.68319999999997, "height": 8, "font": "g_d0_f10" },
+    { "str": "STATE PARK", "x": 36, "y": 157.2451, "width": 51.14559999999999, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "375 acres • 229.896.3551",
+      "x": 36,
+      "y": 137.2451,
+      "width": 80.81219999999999,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    { "str": "ALLIGATOR", "x": 36, "y": 125.2471, "width": 41.84670000000002, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "No alligator hunt scheduled this year.",
+      "x": 36,
+      "y": 117.2451,
+      "width": 117.01410546000008,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "DIRECTIONS", "x": 36, "y": 105.2451, "width": 46.274899999999995, "height": 7, "font": "g_d0_f10" },
+    { "str": "From Tifton:", "x": 36, "y": 97.2451, "width": 46.33300499999999, "height": 7.5, "font": "g_d0_f19" },
+    {
+      "str": "Take I-75 South to",
+      "x": 85.53269999999999,
+      "y": 97.2451,
+      "width": 67.46397000000003,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Adel exit 39, turn right on HWY 37,",
+      "x": 36,
+      "y": 89.2451,
+      "width": 116.98424999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "follow signs.", "x": 36, "y": 81.2426, "width": 42.11550000000001, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "RICHARD B. RUSSELL",
+      "x": 164.435,
+      "y": 695.2881,
+      "width": 91.16560000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "STATE PARK", "x": 164.435, "y": 687.2881, "width": 51.86640000000001, "height": 8, "font": "g_d0_f10" },
+    { "str": "Q", "x": 164.435, "y": 679.2881, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f46" },
+    {
+      "str": "W b",
+      "x": 171.76049999999998,
+      "y": 679.2881,
+      "width": 14.484700000000018,
+      "height": 6.5,
+      "font": "g_d0_f45"
+    },
+    {
+      "str": "2,508 acres • 706.213.2045",
+      "x": 164.435,
+      "y": 667.2881,
+      "width": 86.8945,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    {
+      "str": "DEER",
+      "x": 164.435,
+      "y": 655.2900999999999,
+      "width": 20.572999999999986,
+      "height": 7,
+      "font": "g_d0_f10"
+    },
+    { "str": "FIREARMS", "x": 164.435, "y": 647.2891, "width": 36.96209999999999, "height": 7, "font": "g_d0_f19" },
+    {
+      "str": "Bag limit: 5, no more than 2 antlered",
+      "x": 164.435,
+      "y": 639.2881,
+      "width": 119.24282343000009,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "»", "x": 168.9349, "y": 631.2881, "width": 2.933, "height": 7, "font": "g_d0_f63" },
+    { "str": "Q60", "x": 173.4359, "y": 631.2881, "width": 13.596799999999995, "height": 7, "font": "g_d0_f46" },
+    { "str": "&", "x": 188.9059, "y": 631.2881, "width": 4.41, "height": 7, "font": "g_d0_f14" },
+    { "str": "W", "x": 195.191, "y": 631.2881, "width": 4.9725, "height": 6.5, "font": "g_d0_f45" },
+    { "str": "Q20", "x": 200.6567, "y": 631.2881, "width": 13.516299999999994, "height": 7, "font": "g_d0_f46" },
+    { "str": "b", "x": 217.354, "y": 631.2881, "width": 5.845, "height": 7, "font": "g_d0_f45" },
+    { "str": "Dec. 2-3", "x": 226.3815, "y": 631.2881, "width": 27.0641, "height": 7, "font": "g_d0_f14" },
+    {
+      "str": "AREA NOTES",
+      "x": 164.4315,
+      "y": 619.2900999999999,
+      "width": 47.82750000000001,
+      "height": 7,
+      "font": "g_d0_f10"
+    },
+    {
+      "str": "Prior to hunting, hunters must check",
+      "x": 164.435,
+      "y": 611.2881,
+      "width": 119.25014631000009,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "in with the Park Office or Check-in",
+      "x": 164.435,
+      "y": 603.2881,
+      "width": 119.23650000000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Station for site specific information,",
+      "x": 164.435,
+      "y": 595.2881,
+      "width": 119.23900275999996,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "or", "x": 164.435, "y": 587.2881, "width": 7.389735000000004, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "attend", "x": 177.2051975, "y": 587.2881, "width": 23.9312775, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "a", "x": 206.5169375, "y": 587.2881, "width": 4.148325, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "pre-hunt",
+      "x": 216.0495875,
+      "y": 587.2881,
+      "width": 32.30208750000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "meeting", "x": 253.736, "y": 587.2881, "width": 29.95214249999999, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "scheduled the day before the hunt.",
+      "x": 164.435,
+      "y": 579.2881,
+      "width": 119.259,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hunt participants will be charged a",
+      "x": 164.435,
+      "y": 571.2855999999999,
+      "width": 119.24249999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$30 nonrefundable, nontransferable",
+      "x": 164.435,
+      "y": 563.2881,
+      "width": 119.25459608000011,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunt fee and a ParkPass is required.",
+      "x": 164.435,
+      "y": 555.2881,
+      "width": 119.25323744000013,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Cabins and campsites (hunters only)",
+      "x": 164.435,
+      "y": 547.2881,
+      "width": 119.25116639999992,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "may be reserved through the park",
+      "x": 164.435,
+      "y": 539.2881,
+      "width": 119.26274999999995,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "office at (706) 213-2045. All park",
+      "x": 164.435,
+      "y": 531.2881,
+      "width": 119.26360489999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "access is closed to the public during",
+      "x": 164.435,
+      "y": 523.2881,
+      "width": 119.2558591500001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "the hunt. No ATVs. Mobility-impaired",
+      "x": 164.435,
+      "y": 515.2881,
+      "width": 119.23629479000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunters must apply by letter by",
+      "x": 164.435,
+      "y": 507.2881,
+      "width": 119.23769249999998,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Oct. 15 to: Mobility-impaired Hunt",
+      "x": 164.435,
+      "y": 499.2881,
+      "width": 119.24799691999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "RBR State Park, 2650 Russell State",
+      "x": 164.435,
+      "y": 491.2881,
+      "width": 119.25318924000008,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Park Drive, Elberton, GA 30635.",
+      "x": 164.435,
+      "y": 483.2881,
+      "width": 109.19699999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "DIRECTIONS", "x": 164.435, "y": 471.2881, "width": 46.274900000000024, "height": 7, "font": "g_d0_f10" },
+    { "str": "From", "x": 164.435, "y": 463.2881, "width": 20.023199999999974, "height": 7.5, "font": "g_d0_f19" },
+    { "str": "Elber ton:", "x": 191.627, "y": 463.2881, "width": 36.49908000000003, "height": 7.5, "font": "g_d0_f19" },
+    {
+      "str": "Take",
+      "x": 235.25779999999997,
+      "y": 463.2881,
+      "width": 17.395927499999978,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "GA-77",
+      "x": 259.74527749999993,
+      "y": 463.2881,
+      "width": 23.94672750000003,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Northeast 1.2 miles, turn right on",
+      "x": 164.435,
+      "y": 455.2881,
+      "width": 119.25568000000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Ruckersville Rd, travel 7.9 miles, turn",
+      "x": 164.435,
+      "y": 447.2881,
+      "width": 119.25283691999998,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "right on Russell State Park Rd.",
+      "x": 164.435,
+      "y": 439.2881,
+      "width": 103.6927500000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "STANDING BOY CREEK",
+      "x": 164.435,
+      "y": 415.2881,
+      "width": 95.45520000000003,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "RECREATION AREA", "x": 164.435, "y": 407.2881, "width": 80.844, "height": 8, "font": "g_d0_f10" },
+    { "str": "Q", "x": 164.435, "y": 399.2881, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f46" },
+    { "str": "C", "x": 171.76049999999998, "y": 399.2881, "width": 4.94, "height": 6.5, "font": "g_d0_f45" },
+    {
+      "str": "1,580 acres • 229.430.4254",
+      "x": 164.435,
+      "y": 387.2881,
+      "width": 86.60679999999996,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    { "str": "DEER", "x": 164.435, "y": 375.2901, "width": 20.572999999999986, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "Archery only:",
+      "x": 164.435,
+      "y": 367.2881,
+      "width": 44.282088679999994,
+      "height": 7.5,
+      "font": "g_d0_f19"
+    },
+    { "str": "Q20", "x": 210.0999416, "y": 367.2881, "width": 13.955376260000016, "height": 7.5, "font": "g_d0_f46" },
+    {
+      "str": "Oct. 3-5, Nov. 7-9,",
+      "x": 225.4315718,
+      "y": 367.2881,
+      "width": 58.26239442000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "14-16, Dec. 5-7.",
+      "x": 164.435,
+      "y": 359.2881,
+      "width": 52.26000000000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "TURKEY", "x": 164.435, "y": 347.2881, "width": 30.468899999999998, "height": 7, "font": "g_d0_f10" },
+    { "str": "Q10", "x": 164.435, "y": 339.2881, "width": 13.850999999999976, "height": 7.5, "font": "g_d0_f46" },
+    { "str": "C", "x": 180.2944, "y": 339.2881, "width": 4.94, "height": 6.5, "font": "g_d0_f45" },
+    {
+      "str": "Apr. 10-12, 17-19",
+      "x": 187.2493,
+      "y": 339.2881,
+      "width": 56.327250000000085,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "Q10", "x": 164.435, "y": 331.2881, "width": 13.062479400000012, "height": 7.5, "font": "g_d0_f46" },
+    {
+      "str": "Archery Only:",
+      "x": 178.62795640000002,
+      "y": 331.2881,
+      "width": 43.87344770000005,
+      "height": 7.5,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "Apr. 24-26, May 1-3",
+      "x": 223.62823440000003,
+      "y": 331.2881,
+      "width": 60.06041966000008,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "AREA NOTES", "x": 164.435, "y": 319.2881, "width": 47.82750000000001, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "No camping. No ATVs. No small game",
+      "x": 164.435,
+      "y": 311.2881,
+      "width": 119.23487531999996,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "season. No alligator hunting. No",
+      "x": 164.435,
+      "y": 303.2881,
+      "width": 119.26550249999984,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "coyote season. This area is managed",
+      "x": 164.435,
+      "y": 295.2881,
+      "width": 119.25757753999997,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "by a biking club, which charges a",
+      "x": 164.435,
+      "y": 287.2881,
+      "width": 119.24032600999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "parking fee. The area is not closed",
+      "x": 164.435,
+      "y": 279.2881,
+      "width": 119.2584022599999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "to other users during quota hunts.",
+      "x": 164.435,
+      "y": 271.2881,
+      "width": 119.26807983000005,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Please visit www.standingboy.org for",
+      "x": 164.435,
+      "y": 263.2881,
+      "width": 119.24925696000008,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "more information.",
+      "x": 164.435,
+      "y": 255.2881,
+      "width": 58.82174999999994,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "DIRECTIONS", "x": 164.435, "y": 243.2881, "width": 46.274900000000024, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "From Columbus:",
+      "x": 164.435,
+      "y": 235.2881,
+      "width": 62.31680249999993,
+      "height": 7.5,
+      "font": "g_d0_f19"
+    },
+    { "str": "Take HWY 219", "x": 229.8812, "y": 235.2881, "width": 53.81853, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "north. Turn left on Old River Rd., go",
+      "x": 164.435,
+      "y": 227.2881,
+      "width": 119.24024999999995,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "1.5 miles. Tract on left.",
+      "x": 164.435,
+      "y": 219.2856,
+      "width": 77.46299999999998,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "TUGALOO STATE PARK",
+      "x": 164.435,
+      "y": 195.2881,
+      "width": 95.54400000000007,
+      "height": 8,
+      "font": "g_d0_f10"
+    },
+    { "str": "Q", "x": 164.435, "y": 187.2881, "width": 5.5184999999999995, "height": 6.5, "font": "g_d0_f46" },
+    { "str": "b", "x": 171.7602, "y": 187.2881, "width": 5.845, "height": 7, "font": "g_d0_f45" },
+    { "str": "a", "x": 179.6176, "y": 187.2881, "width": 5.0115, "height": 6.5, "font": "g_d0_f45" },
+    {
+      "str": "Archery Only Area",
+      "x": 187.87910000000002,
+      "y": 187.2881,
+      "width": 56.57534999999989,
+      "height": 6.5,
+      "font": "g_d0_f19"
+    },
+    {
+      "str": "393 acres • 706.356.4362",
+      "x": 164.435,
+      "y": 175.2881,
+      "width": 81.63049999999998,
+      "height": 7,
+      "font": "g_d0_f62"
+    },
+    { "str": "DEER", "x": 164.435, "y": 163.2901, "width": 20.572999999999986, "height": 7, "font": "g_d0_f10" },
+    { "str": "ARCHERY", "x": 164.435, "y": 155.2891, "width": 34.33429999999998, "height": 7, "font": "g_d0_f19" },
+    {
+      "str": "Bag limit 5, no more than 2 antlered",
+      "x": 164.435,
+      "y": 147.2881,
+      "width": 119.26499999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "Q40", "x": 164.435, "y": 139.2856, "width": 14.692499999999972, "height": 7.5, "font": "g_d0_f46" },
+    { "str": "b", "x": 182.3051, "y": 139.2881, "width": 5.845, "height": 7, "font": "g_d0_f45" },
+    {
+      "str": "Nov. 18-19",
+      "x": 190.1952,
+      "y": 139.2881,
+      "width": 35.94974999999998,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "AREA NOTES", "x": 164.435, "y": 127.2881, "width": 47.82750000000001, "height": 7, "font": "g_d0_f10" },
+    {
+      "str": "Prior to hunting, hunters must check",
+      "x": 164.435,
+      "y": 119.2881,
+      "width": 119.25014631000009,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "in with the Park Office or Check-in",
+      "x": 164.435,
+      "y": 111.2881,
+      "width": 119.23650000000002,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Station for site specific information,",
+      "x": 164.435,
+      "y": 103.2881,
+      "width": 119.23900275999996,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "or", "x": 164.435, "y": 95.2881, "width": 7.389735000000004, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "attend", "x": 177.2051975, "y": 95.2881, "width": 23.9312775, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "a", "x": 206.5169375, "y": 95.2881, "width": 4.148325, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "pre-hunt",
+      "x": 216.0495875,
+      "y": 95.2881,
+      "width": 32.30208750000001,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "meeting", "x": 253.736, "y": 95.2881, "width": 29.95214249999999, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "scheduled the day before the hunt.",
+      "x": 164.435,
+      "y": 87.2881,
+      "width": 119.259,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Hunt participants will be charged a",
+      "x": 164.435,
+      "y": 79.2856,
+      "width": 119.24249999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "$30 nonrefundable, nontransferable",
+      "x": 292.5,
+      "y": 125.6851,
+      "width": 119.25459607999993,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunt fee and a Park Pass is required.",
+      "x": 292.5,
+      "y": 117.6851,
+      "width": 119.23919713999992,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Cabins and campsites may be",
+      "x": 292.5,
+      "y": 109.6851,
+      "width": 119.24696250000011,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "reserved by calling the Park office",
+      "x": 292.5,
+      "y": 101.6851,
+      "width": 119.23650000000016,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "at (706) 356-4362. All park access",
+      "x": 292.5,
+      "y": 93.68260000000001,
+      "width": 119.24699999999979,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "is closed to the public during the",
+      "x": 292.5,
+      "y": 85.6851,
+      "width": 119.24769716999982,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "hunt. No ATVs.",
+      "x": 292.5,
+      "y": 77.6851,
+      "width": 50.94299999999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "DIRECTIONS", "x": 420.75, "y": 126.0421, "width": 46.274899999999995, "height": 7, "font": "g_d0_f10" },
+    { "str": "From", "x": 420.75, "y": 118.0421, "width": 19.29087000000007, "height": 7.5, "font": "g_d0_f19" },
+    {
+      "str": "Lavonia:",
+      "x": 444.887535,
+      "y": 118.0421,
+      "width": 31.871032500000013,
+      "height": 7.5,
+      "font": "g_d0_f19"
+    },
+    { "str": "Take", "x": 481.599825, "y": 118.0421, "width": 16.77561000000004, "height": 7.5, "font": "g_d0_f14" },
+    { "str": "GA-328N/", "x": 503.2221, "y": 118.0421, "width": 36.77795249999988, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "Gumlog Rd. 4.0 miles to Tugaloo SP",
+      "x": 420.75,
+      "y": 110.0421,
+      "width": 119.25524999999989,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    {
+      "str": "Rd; turn right, go 1.9 miles to park",
+      "x": 420.75,
+      "y": 102.0421,
+      "width": 119.24697359999999,
+      "height": 7.5,
+      "font": "g_d0_f14"
+    },
+    { "str": "entrance.", "x": 420.75, "y": 94.0421, "width": 31.721250000000072, "height": 7.5, "font": "g_d0_f14" },
+    {
+      "str": "WWW.GOHUNTGEORGIA.COM",
+      "x": 226.0686,
+      "y": 27.25,
+      "width": 122.09910000000005,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Ranger Hotline 1-800-241-4113",
+      "x": 231.2536,
+      "y": 17.747,
+      "width": 111.72229999999985,
+      "height": 8.5,
+      "font": "g_d0_f11"
+    },
+    { "str": "45", "x": 553.0609, "y": 22.6062, "width": 9.879999999999955, "height": 8, "font": "g_d0_f10" },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 445.0299,
+      "y": 724.136,
+      "width": 94.96919999999986,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "HOG", "x": 337.6476, "y": 636.9399, "width": 57.89394230000004, "height": 18.5617, "font": "g_d0_f69" },
+    {
+      "str": "DOWN",
+      "x": 407.6252090000001,
+      "y": 636.9399,
+      "width": 87.25855170000007,
+      "height": 18.5617,
+      "font": "g_d0_f69"
+    },
+    {
+      "str": "AWARDS",
+      "x": 325.7716,
+      "y": 621.8994,
+      "width": 83.55380403000001,
+      "height": 12.1351,
+      "font": "g_d0_f69"
+    },
+    {
+      "str": "PROGRAM",
+      "x": 417.2253541300001,
+      "y": 621.8994,
+      "width": 89.53276780000007,
+      "height": 12.1351,
+      "font": "g_d0_f69"
+    },
+    {
+      "str": "SCAN QR CODE FOR",
+      "x": 327.1182,
+      "y": 277.2204,
+      "width": 174.24807416999997,
+      "height": 13.0563,
+      "font": "g_d0_f69"
+    },
+    {
+      "str": "RULES & ENTRY DET",
+      "x": 303.0162702,
+      "y": 263.04125819999996,
+      "width": 184.92682194,
+      "height": 13.0563,
+      "font": "g_d0_f69"
+    },
+    {
+      "str": "AILS*",
+      "x": 484.8082745100001,
+      "y": 263.04125819999996,
+      "width": 46.83817062000001,
+      "height": 13.0563,
+      "font": "g_d0_f69"
+    },
+    { "str": "W I N", "x": 315.8151, "y": 533.8448, "width": 46.16999274999996, "height": 15.5575, "font": "g_d0_f70" },
+    { "str": "A", "x": 372.19081274999996, "y": 533.8448, "width": 15.5730575, "height": 15.5575, "font": "g_d0_f70" },
+    {
+      "str": "H O G",
+      "x": 397.96959024999995,
+      "y": 533.8448,
+      "width": 47.19678775000002,
+      "height": 15.5575,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "T R AP",
+      "x": 455.372098,
+      "y": 533.8448,
+      "width": 61.30432875000002,
+      "height": 15.5575,
+      "font": "g_d0_f70"
+    },
+    {
+      "str": "Feral hogs are an invasive species that",
+      "x": 313.28,
+      "y": 518.0339,
+      "width": 194.36687231000002,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "spread disease and cause extensive",
+      "x": 313.28,
+      "y": 501.91726420000003,
+      "width": 181.69733789999992,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "damage to wildlife habitat and",
+      "x": 313.28,
+      "y": 485.80062840000005,
+      "width": 154.78206699,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "agricultural crops. Trapping to remove",
+      "x": 313.28,
+      "y": 469.68399260000007,
+      "width": 194.33018800999997,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "large groups is the most efficient way",
+      "x": 313.28,
+      "y": 453.5673568000001,
+      "width": 190.52480328999994,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "to combat this destructive species, but",
+      "x": 313.28,
+      "y": 437.4507210000001,
+      "width": 197.3248497,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "traps are expensive.",
+      "x": 313.28,
+      "y": 421.3340852000001,
+      "width": 101.84662209000001,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "To reward significant hog control efforts",
+      "x": 313.28,
+      "y": 396.3276207000001,
+      "width": 203.83019889999994,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "and arm individuals with better tools,",
+      "x": 313.28,
+      "y": 380.21098490000014,
+      "width": 189.9892125099999,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "the Georgia DNR will award 20 hog",
+      "x": 313.28,
+      "y": 364.09434910000016,
+      "width": 180.04654439999996,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "traps valued at $3,500 each through",
+      "x": 313.28,
+      "y": 347.9777133000002,
+      "width": 185.50027699999993,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "quarterly drawings (5 traps/quarter)",
+      "x": 313.28,
+      "y": 331.8610775000002,
+      "width": 187.1266143,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "beginning July 1, 2025. Details at link.",
+      "x": 313.28,
+      "y": 315.7444417000002,
+      "width": 190.61039999,
+      "height": 12.2281,
+      "font": "g_d0_f71"
+    },
+    {
+      "str": "*Rules and Details Subject to Change",
+      "x": 358.7524,
+      "y": 162.4225,
+      "width": 117.22126919999965,
+      "height": 8.8932,
+      "font": "g_d0_f72"
+    },
+    {
+      "str": "GeorgiaWildlife.com/HogDownAwardsProgram",
+      "x": 305.4802,
+      "y": 247.6371,
+      "width": 223.6865512699999,
+      "height": 11.1137,
+      "font": "g_d0_f73"
+    }
+  ]
+}

@@ -1,0 +1,227 @@
+/**
+ * Staff API queries (`/api/admin/*`), typed by the API's routes. Every key starts with "admin",
+ * so signing out drops them all; every write calls `refreshAfterWrite` so the admin lists and
+ * the public search show the change at once.
+ */
+import type {
+  AdminHuntDto,
+  AdminHuntSearchResponse,
+  AdminOverview,
+  AuditPage,
+  ImportRun,
+  ImportRunSummary,
+  ImportSummary,
+  LookupEntry,
+  LookupKind,
+  ManagedSession,
+  ManagedUser,
+  PublicLandDetail,
+  UserListResponse,
+} from '@ga-hunts/api/rpc';
+import type { RoleName } from '@ga-hunts/api/permissions';
+import { keepPreviousData, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import type { InferRequestType } from 'hono/client';
+import { api, unwrap } from '../api/client';
+
+export type {
+  AdminHuntDto,
+  AdminOverview,
+  AuditPage,
+  ImportRun,
+  ImportRunSummary,
+  LookupEntry,
+  LookupKind,
+  ManagedSession,
+  ManagedUser,
+  PublicLandDetail,
+  RoleName,
+};
+
+export type AdminHuntSearchBody = InferRequestType<typeof api.admin.hunts.search.$post>['json'];
+export type HuntCreateBody = InferRequestType<typeof api.admin.hunts.$post>['json'];
+export type HuntUpdateBody = InferRequestType<(typeof api.admin.hunts)[':id']['$put']>['json'];
+export type PublicLandBody = InferRequestType<(typeof api.admin)['public-lands']['$post']>['json'];
+export type AuditQuery = InferRequestType<typeof api.admin.audit.$get>['query'];
+
+/** One stored shape, as GET /public-lands/:id/geometries returns it. */
+export interface LandShapes {
+  readonly type: 'FeatureCollection';
+  readonly features: readonly {
+    readonly type: 'Feature';
+    readonly id: number;
+    readonly geometry: { readonly type: string; readonly coordinates: unknown };
+    readonly properties: { readonly source: string };
+  }[];
+}
+
+/** POST /api/admin/imports?format=json: what was stored, plus the parser's warnings. */
+export interface BookletImportResult {
+  readonly import: ImportSummary;
+  readonly warnings: readonly unknown[];
+}
+
+const id = (n: number): { id: string } => ({ id: String(n) });
+
+export function useOverview(): UseQueryResult<AdminOverview> {
+  return useQuery({ queryKey: ['admin', 'overview'], queryFn: () => unwrap(api.admin.overview.$get()) });
+}
+
+export function useAdminHunts(body: AdminHuntSearchBody): UseQueryResult<AdminHuntSearchResponse> {
+  return useQuery({
+    queryKey: ['admin', 'hunts', 'search', body],
+    queryFn: () => unwrap(api.admin.hunts.search.$post({ json: body })),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAdminHunt(huntId: number): UseQueryResult<AdminHuntDto> {
+  return useQuery({
+    queryKey: ['admin', 'hunts', huntId],
+    queryFn: () => unwrap(api.admin.hunts[':id'].$get({ param: id(huntId) })),
+  });
+}
+
+export function useLookups(kind: LookupKind): UseQueryResult<readonly LookupEntry[]> {
+  return useQuery({
+    queryKey: ['admin', 'lookups', kind],
+    queryFn: async () => (await unwrap(api.admin.lookups[':kind'].$get({ param: { kind } }))).entries,
+    staleTime: 60_000,
+  });
+}
+
+export function usePublicLands(): UseQueryResult<readonly PublicLandDetail[]> {
+  return useQuery({
+    queryKey: ['admin', 'public-lands'],
+    queryFn: async () => (await unwrap(api.admin['public-lands'].$get())).lands,
+    staleTime: 60_000,
+  });
+}
+
+export function usePublicLand(landId: number): UseQueryResult<PublicLandDetail> {
+  return useQuery({
+    queryKey: ['admin', 'public-lands', landId],
+    queryFn: () => unwrap(api.admin['public-lands'][':id'].$get({ param: id(landId) })),
+  });
+}
+
+export function useLandShapes(landId: number): UseQueryResult<LandShapes> {
+  return useQuery({
+    queryKey: ['admin', 'public-lands', landId, 'geometries'],
+    queryFn: async () =>
+      (await unwrap(api.admin['public-lands'][':id'].geometries.$get({ param: id(landId) }))) as LandShapes,
+  });
+}
+
+export function useImports(): UseQueryResult<readonly ImportRunSummary[]> {
+  return useQuery({
+    queryKey: ['admin', 'imports'],
+    queryFn: async () => (await unwrap(api.admin.imports.$get())).imports,
+  });
+}
+
+export function useImport(importId: number | null): UseQueryResult<ImportRun> {
+  return useQuery({
+    queryKey: ['admin', 'imports', importId],
+    queryFn: () => unwrap(api.admin.imports[':id'].$get({ param: id(importId ?? 0) })),
+    enabled: importId !== null,
+  });
+}
+
+export function useAudit(query: AuditQuery, enabled = true): UseQueryResult<AuditPage> {
+  return useQuery({
+    queryKey: ['admin', 'audit', query],
+    queryFn: () => unwrap(api.admin.audit.$get({ query })),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useUsers(): UseQueryResult<UserListResponse> {
+  return useQuery({ queryKey: ['admin', 'users'], queryFn: () => unwrap(api.admin.users.$get()) });
+}
+
+export function useUserSessions(userId: string | null): UseQueryResult<readonly ManagedSession[]> {
+  return useQuery({
+    queryKey: ['admin', 'users', userId, 'sessions'],
+    queryFn: async () => (await unwrap(api.admin.users[':id'].sessions.$get({ param: { id: userId ?? '' } }))).sessions,
+    enabled: userId !== null,
+  });
+}
+
+/** After a staff write: admin data and the public search, map and filter lists are re-read. */
+export async function refreshAfterWrite(queryClient: QueryClient): Promise<void> {
+  await Promise.all(
+    ['admin', 'hunts', 'locations', 'names', 'filters', 'zone-map'].map((key) =>
+      queryClient.invalidateQueries({ queryKey: [key] }),
+    ),
+  );
+}
+
+// ----- writes (thin wrappers, so pages stay declarative) ---------------------------------------
+
+export const adminWrites = {
+  createHunt: (json: HuntCreateBody) => unwrap(api.admin.hunts.$post({ json })),
+  updateHunt: (huntId: number, json: HuntUpdateBody) =>
+    unwrap(api.admin.hunts[':id'].$put({ param: id(huntId), json })),
+  deleteHunt: (huntId: number, version: number) =>
+    unwrap(api.admin.hunts[':id'].$delete({ param: id(huntId), query: { version: String(version) } })),
+  revertHunt: (huntId: number, version: number) =>
+    unwrap(api.admin.hunts[':id'].revert.$post({ param: id(huntId), json: { version } })),
+
+  createLookup: (kind: LookupKind, name: string) =>
+    unwrap(api.admin.lookups[':kind'].$post({ param: { kind }, json: { name } })),
+  renameLookup: (kind: LookupKind, entryId: number, name: string) =>
+    unwrap(api.admin.lookups[':kind'][':id'].$put({ param: { kind, id: String(entryId) }, json: { name } })),
+  mergeLookup: (kind: LookupKind, entryId: number, into: number) =>
+    unwrap(api.admin.lookups[':kind'][':id'].merge.$post({ param: { kind, id: String(entryId) }, json: { into } })),
+  deleteLookup: (kind: LookupKind, entryId: number) =>
+    unwrap(api.admin.lookups[':kind'][':id'].$delete({ param: { kind, id: String(entryId) } })),
+
+  createLand: (json: PublicLandBody) => unwrap(api.admin['public-lands'].$post({ json })),
+  updateLand: (landId: number, json: PublicLandBody & { version: number }) =>
+    unwrap(api.admin['public-lands'][':id'].$put({ param: id(landId), json })),
+  deleteLand: (landId: number, version: number) =>
+    unwrap(api.admin['public-lands'][':id'].$delete({ param: id(landId), query: { version: String(version) } })),
+  uploadShapes: (landId: number, version: number, source: string, geojson: unknown) =>
+    unwrap(
+      api.admin['public-lands'][':id'].geometries.$put({
+        param: id(landId),
+        // Validated on the server (closed rings, coordinate ranges, size).
+        json: { version, source, geojson: geojson as never },
+      }),
+    ),
+  /** Can take minutes: the server reads the whole booklet. */
+  importBooklet: async (
+    file: File,
+    options: { useLlm: boolean; season: number | null },
+  ): Promise<BookletImportResult> => {
+    // The route also serves CSV/XLSX files, so its typed response is a union; format=json is JSON.
+    const body: unknown = await unwrap(
+      api.admin.imports.$post({
+        query: { format: 'json' },
+        form: {
+          file,
+          use_llm: options.useLlm ? 'true' : 'false',
+          ...(options.season === null ? {} : { season_start_year: String(options.season) }),
+        },
+      }),
+    );
+    return body as BookletImportResult;
+  },
+  inviteUser: (json: { email: string; name: string; role: RoleName }) => unwrap(api.admin.users.invite.$post({ json })),
+  resendInvite: (userId: string) => unwrap(api.admin.users[':id']['resend-invite'].$post({ param: { id: userId } })),
+  setUserRole: (userId: string, role: RoleName) =>
+    unwrap(api.admin.users[':id'].role.$put({ param: { id: userId }, json: { role } })),
+  disableUser: (userId: string, reason: string) =>
+    unwrap(api.admin.users[':id'].disable.$post({ param: { id: userId }, json: reason ? { reason } : {} })),
+  enableUser: (userId: string) => unwrap(api.admin.users[':id'].enable.$post({ param: { id: userId } })),
+  signOutUser: (userId: string) => unwrap(api.admin.users[':id'].sessions.$delete({ param: { id: userId } })),
+  deleteUser: (userId: string) => unwrap(api.admin.users[':id'].$delete({ param: { id: userId } })),
+  deleteShapes: (landId: number, version: number, source: string) =>
+    unwrap(
+      api.admin['public-lands'][':id'].geometries.$delete({
+        param: id(landId),
+        query: { version: String(version), source },
+      }),
+    ),
+};

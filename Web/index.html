@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- viewport-fit=cover: use the full screen on notched phones (safe-area padding in CSS) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Filled in at build time from the default accent (vite.config.ts), so it matches the app. -->
+    <meta name="theme-color" content="%DEFAULT_THEME_COLOR%" />
+    <meta name="description" content="Search Georgia hunting seasons by year, place, animal, weapon and distance." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Georgia Hunting Seasons</title>
+    <!--
+      Apply the saved colour scheme before anything paints, so dark mode never flashes white.
+      Same logic and storage key as Mantine's ColorSchemeScript (default: follow the system).
+    -->
+    <script>
+      try {
+        var saved = window.localStorage.getItem('mantine-color-scheme-value');
+        var scheme = saved === 'light' || saved === 'dark' || saved === 'auto' ? saved : 'auto';
+        var computed =
+          scheme !== 'auto' ? scheme : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-mantine-color-scheme', computed);
+      } catch (e) {}
+    </script>
+    <style>
+      /* Until the app's CSS loads (Mantine's dark body colour). */
+      html[data-mantine-color-scheme='dark'],
+      html[data-mantine-color-scheme='dark'] body {
+        background: #242424;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,358 @@
+{
+  "page": 52,
+  "width": 576,
+  "height": 756,
+  "items": [
+    {
+      "str": "SPECIFIC WMA REGULATIONS",
+      "x": 27.999,
+      "y": 233.8472,
+      "width": 260.51279999999997,
+      "height": 18.24,
+      "font": "g_d0_f71",
+      "rotated": true
+    },
+    {
+      "str": "PUBLIC HUNTING",
+      "x": 35.508,
+      "y": 724.136,
+      "width": 94.96920000000001,
+      "height": 11.52,
+      "font": "g_d0_f2"
+    },
+    { "str": "SMALL GAME SEASONS", "x": 38.205, "y": 701.6017, "width": 87.6407, "height": 7, "font": "g_d0_f8" },
+    { "str": "»", "x": 40.627, "y": 693.6007, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "State Seasons", "x": 45.366, "y": 693.6007, "width": 46.2266, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 36.399,
+      "y": 681.6027,
+      "width": 85.08640000000001,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.62, "y": 673.6017, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.358999999999995,
+      "y": 673.6017,
+      "width": 46.226600000000005,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "AREA NOTES", "x": 35.993, "y": 661.6037, "width": 47.827499999999986, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "Camping in designated sites only.",
+      "x": 36.1928,
+      "y": 653.6017,
+      "width": 115.51425000000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "DIRECTIONS", "x": 36.4997, "y": 641.6017, "width": 46.274899999999995, "height": 7, "font": "g_d0_f8" },
+    {
+      "str": "From Waynesboro:",
+      "x": 36.3781,
+      "y": 633.6017,
+      "width": 61.24722904999998,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take HWY 80 east",
+      "x": 98.7513714,
+      "y": 633.6017,
+      "width": 56.273693130000005,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "8 miles to Shell Bluff Community, turn",
+      "x": 36.3258,
+      "y": 625.6017,
+      "width": 118.50998077999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "right on HWY 23, travel 7 miles south,",
+      "x": 36.4902,
+      "y": 617.6017,
+      "width": 119.98499999999996,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "turn left on Ebenezer Church Rd., go 1",
+      "x": 36.4474,
+      "y": 609.6017,
+      "width": 119.23069200000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "mile to Check Station on right.",
+      "x": 36.4683,
+      "y": 601.6017,
+      "width": 98.18475000000001,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "ZAHND WMA", "x": 36.323, "y": 577.6017, "width": 53.51840000000001, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "1,642 acres • 706.295.6041",
+      "x": 35.4908,
+      "y": 557.6017,
+      "width": 86.48079999999999,
+      "height": 7,
+      "font": "g_d0_f72"
+    },
+    { "str": "DEER & BEAR", "x": 36.4988, "y": 545.6037, "width": 50.542800000000014, "height": 7, "font": "g_d0_f8" },
+    { "str": "ARCHERY", "x": 36.1068, "y": 537.6027, "width": 34.3343, "height": 7, "font": "g_d0_f13" },
+    { "str": "»", "x": 40.6288, "y": 529.6017, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Sept. 12-Jan. 1",
+      "x": 45.3678,
+      "y": 529.6017,
+      "width": 48.28669999999999,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "TURKEY",
+      "x": 36.043800000000005,
+      "y": 517.6037,
+      "width": 30.46890000000001,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6288, "y": 509.6027, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "Apr. 3-May 15",
+      "x": 44.989799999999995,
+      "y": 509.6027,
+      "width": 44.91830000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "COYOTE",
+      "x": 36.22580000000001,
+      "y": 497.60470000000004,
+      "width": 30.38,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6288, "y": 489.6037, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    { "str": "May 16-31", "x": 45.388799999999996, "y": 489.6037, "width": 33.838, "height": 7, "font": "g_d0_f12" },
+    {
+      "str": "SMALL GAME SEASONS",
+      "x": 38.2068,
+      "y": 477.60570000000007,
+      "width": 87.6407,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6288, "y": 469.6047, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.3678,
+      "y": 469.6047,
+      "width": 46.22730000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "WATERFOWL SEASONS",
+      "x": 36.400800000000004,
+      "y": 457.60670000000005,
+      "width": 85.08710000000002,
+      "height": 7,
+      "font": "g_d0_f8"
+    },
+    { "str": "»", "x": 40.6218, "y": 449.6057, "width": 2.933, "height": 7, "font": "g_d0_f46" },
+    {
+      "str": "State Seasons",
+      "x": 45.3608,
+      "y": 449.6057,
+      "width": 46.22730000000001,
+      "height": 7,
+      "font": "g_d0_f12"
+    },
+    { "str": "AREA NOTES", "x": 35.9948, "y": 437.6077000000001, "width": 47.8275, "height": 7, "font": "g_d0_f8" },
+    { "str": "No ATVs.", "x": 36.3705, "y": 429.6017, "width": 31.250250000000005, "height": 7.5, "font": "g_d0_f12" },
+    { "str": "DIRECTIONS", "x": 36.4997, "y": 417.6017, "width": 46.274899999999995, "height": 7, "font": "g_d0_f8" },
+    { "str": "From", "x": 36.3781, "y": 409.6017, "width": 19.84011750000001, "height": 7.5, "font": "g_d0_f13" },
+    {
+      "str": "Cloudland:",
+      "x": 63.02548750000001,
+      "y": 409.6017,
+      "width": 42.76173749999996,
+      "height": 7.5,
+      "font": "g_d0_f13"
+    },
+    {
+      "str": "Take",
+      "x": 112.59294999999999,
+      "y": 409.6017,
+      "width": 17.328719999999997,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "HWY", "x": 136.7281675, "y": 409.6017, "width": 18.84899999999998, "height": 7.5, "font": "g_d0_f12" },
+    {
+      "str": "157 north 8.2 miles, turn right on",
+      "x": 35.5174,
+      "y": 401.6017,
+      "width": 119.34643644000002,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dougherty Gap Rd. and go 3.5 miles,",
+      "x": 36.3629,
+      "y": 393.6017,
+      "width": 120.10447404,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Dougherty Gap Rd. becomes West",
+      "x": 36.3629,
+      "y": 385.6017,
+      "width": 118.63875000000003,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "Cove Rd., Continue straight for 3.5",
+      "x": 36.190400000000004,
+      "y": 377.5992,
+      "width": 118.90424999999995,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "miles, Turn left on S. Cedar Lane to",
+      "x": 36.46790000000001,
+      "y": 369.5967,
+      "width": 118.38525000000004,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    {
+      "str": "end of road.",
+      "x": 36.242900000000006,
+      "y": 361.5942,
+      "width": 40.97924999999999,
+      "height": 7.5,
+      "font": "g_d0_f12"
+    },
+    { "str": "2026–2027", "x": 141.1147, "y": 27.25, "width": 43.839599999999976, "height": 8.5, "font": "g_d0_f5" },
+    {
+      "str": "GEORGIA HUNTING AND FISHING REGULATIONS AND SEASONS",
+      "x": 186.76819999999998,
+      "y": 27.25,
+      "width": 248.10735000000022,
+      "height": 8.5,
+      "font": "g_d0_f4"
+    },
+    {
+      "str": "Purchase a License by phone 1-800-366-2661 or online at www.GoOutdoorsGeorgia.com",
+      "x": 127.71869999999998,
+      "y": 17.747,
+      "width": 320.56985000000014,
+      "height": 8.5,
+      "font": "g_d0_f9"
+    },
+    { "str": "50", "x": 13.0921, "y": 22.6062, "width": 9.816, "height": 8, "font": "g_d0_f8" },
+    {
+      "str": "Need Advice on Managing",
+      "x": 62.2035,
+      "y": 222.97,
+      "width": 198.87932025000018,
+      "height": 15.9975,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "Deer and Turkeys on your",
+      "x": 64.2351825,
+      "y": 207.964345,
+      "width": 194.81115600000007,
+      "height": 15.9975,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "property or hunt club?",
+      "x": 76.28129999999999,
+      "y": 192.95869000000002,
+      "width": 170.72212050000013,
+      "height": 15.9975,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "Georgia’s Deer Management Assistance",
+      "x": 64.5867,
+      "y": 168.732,
+      "width": 200.0628,
+      "height": 12,
+      "font": "g_d0_f76"
+    },
+    {
+      "str": "Program has biologists dedicated to",
+      "x": 75.9267,
+      "y": 156.732,
+      "width": 177.3828,
+      "height": 12,
+      "font": "g_d0_f76"
+    },
+    {
+      "str": "helping hunt clubs and landowners meet",
+      "x": 64.2147,
+      "y": 144.732,
+      "width": 200.79599999999994,
+      "height": 12,
+      "font": "g_d0_f76"
+    },
+    {
+      "str": "their objectives through habitat and herd",
+      "x": 63.63869999999999,
+      "y": 132.732,
+      "width": 201.94799999999998,
+      "height": 12,
+      "font": "g_d0_f76"
+    },
+    {
+      "str": "management recommendations.",
+      "x": 82.6947,
+      "y": 120.732,
+      "width": 161.11199999999997,
+      "height": 12,
+      "font": "g_d0_f76"
+    },
+    {
+      "str": "Scan the QR code to",
+      "x": 82.7852,
+      "y": 95.3793,
+      "width": 85.8565305,
+      "height": 9.9975,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "learn more or visit",
+      "x": 87.3940475,
+      "y": 84.881925,
+      "width": 78.69932025000001,
+      "height": 9.9975,
+      "font": "g_d0_f75"
+    },
+    {
+      "str": "GeorgiaWildlife.com/DMAP",
+      "x": 64.98965,
+      "y": 74.38454999999999,
+      "width": 123.51611324999998,
+      "height": 9.9975,
+      "font": "g_d0_f75"
+    }
+  ]
+}
