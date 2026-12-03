@@ -4,6 +4,7 @@ node_modules/
 .env.*
 !.env.example
 
-# Claude Code local state (CLAUDE.md files are committed; these folders are per-machine)
-.claude/
-**/.claude/
+# Claude Code local state (CLAUDE.md files are committed; worktrees and local settings are per-machine).
+# Only the shared project settings (.claude/settings.json: git workflow guard rails) are committed.
+**/.claude/*
+!/.claude/settings.json
