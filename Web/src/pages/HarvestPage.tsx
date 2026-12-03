@@ -142,7 +142,8 @@ export function HarvestPage(): JSX.Element {
     <Stack gap="sm">
       <Text size="xs" c="dimmed">
         Check-in results as Georgia DNR reported them (WMA Hunt Summaries). Hunters are check-ins: one person in three
-        hunts counts three times. Success is harvest ÷ hunters.
+        hunts counts three times. Success is harvest ÷ hunters, so it passes 100% where hunters may take more than one
+        (bonus hunts).
       </Text>
 
       {stats.error && (
