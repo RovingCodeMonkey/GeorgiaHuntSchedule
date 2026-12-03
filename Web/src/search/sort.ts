@@ -28,6 +28,14 @@ export interface SortPreset {
 
 const asc = (key: SortKey): SortRule => ({ key, descending: false });
 
+/** Keys whose first click sorts highest first (harvest figures: the best hunts on top). */
+export const DESCENDING_FIRST: ReadonlySet<SortKey> = new Set([
+  'last_hunters',
+  'last_harvest',
+  'last_success',
+  'avg_success',
+]);
+
 /** One-tap sorts; anything else is "Custom" (the advanced builder). */
 export const SORT_PRESETS: readonly SortPreset[] = [
   { id: 'nearest', label: 'Nearest', rules: [asc('distance'), asc('start_date')], needsLocation: true },
@@ -36,6 +44,7 @@ export const SORT_PRESETS: readonly SortPreset[] = [
   { id: 'ending', label: 'Ending soonest', rules: [asc('end_date'), asc('location_name')] },
   { id: 'az', label: 'Location A–Z', rules: [asc('location_name'), asc('start_date')] },
   { id: 'animal', label: 'Animal', rules: [asc('animal'), asc('start_date')] },
+  { id: 'success', label: 'Best success rate', rules: [{ key: 'avg_success', descending: true }, asc('start_date')] },
 ];
 
 /** The sort when the URL has none: nearest first with a search point, else soonest. */

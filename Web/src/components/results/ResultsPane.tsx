@@ -21,7 +21,7 @@ import { exportUrl } from '../../api/queries';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
 import { PAGE_SIZES, SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from '../../search/schema';
-import { formatSort, type SortRule } from '../../search/sort';
+import { DESCENDING_FIRST, formatSort, type SortRule } from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
 import { ActiveChips } from '../filters/ActiveChips';
@@ -66,7 +66,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   };
   const sortByColumn = (key: SortKey): void => {
     const first = sort[0];
-    const descending = first?.key === key ? !first.descending : false;
+    const descending = first?.key === key ? !first.descending : DESCENDING_FIRST.has(key);
     setSort([{ key, descending }, ...sort.filter((r) => r.key !== key)]);
   };
 

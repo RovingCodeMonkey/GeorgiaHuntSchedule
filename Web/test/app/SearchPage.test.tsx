@@ -41,6 +41,13 @@ const hunt = (id: number, animal: string): HuntDto => ({
   source_page: 34,
   source_text: '» Q30 Sept. 12-Oct. 16',
   distance_miles: null,
+  last_season: null,
+  last_hunters: null,
+  last_harvest: null,
+  last_success: null,
+  avg_success: null,
+  avg_seasons: null,
+  avg_first_season: null,
 });
 
 /** Search request bodies the page sent, newest last. */
