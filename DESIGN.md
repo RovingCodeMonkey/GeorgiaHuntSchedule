@@ -219,6 +219,12 @@ Planned:
 - **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
   shouldn't hard-code "Georgia" in more places than the title.
 
+Next up, with mockups and a build plan in [docs/plans/2026-12-future-pages](docs/plans/2026-12-future-pages/README.md):
+- **Area page** per public land: map, seasons timeline, past harvest, booklet link.
+- **Harvest results page**: browse the DNR check-in results themselves, per season and area, with bucks/does and
+  trends since 2019. Hunt cards and the table already show each hunt's history; this page shows the source rows.
+- **Season calendar** view: what opens and closes week by week.
+
 Open questions for design:
 - A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
 - A hunt detail view or page: a map of the area, all of its seasons in a timeline, and a link to the booklet page.
