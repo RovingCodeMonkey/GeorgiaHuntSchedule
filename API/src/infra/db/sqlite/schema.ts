@@ -302,4 +302,34 @@ export const harvestStatHunts = sqliteTable(
   (t) => [primaryKey({ columns: [t.harvestStatId, t.huntId] }), index('harvest_stat_hunts_hunt_idx').on(t.huntId)],
 );
 
+/**
+ * What earlier seasons' statistics say about each hunt (one row per hunt with any; rebuilt whole by
+ * `refreshHarvestHistory`): the latest matching season's figures and a success rate weighted toward
+ * recent seasons. Kept 1:1 with hunts so search can sort on it.
+ */
+export const huntHarvestHistory = sqliteTable(
+  'hunt_harvest_history',
+  {
+    huntId: integer('hunt_id')
+      .primaryKey()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+    lastSeason: integer('last_season').notNull(),
+    lastStatId: integer('last_stat_id').references(() => harvestStats.id, { onDelete: 'set null' }),
+    lastHunters: integer('last_hunters').notNull(),
+    lastHarvest: integer('last_harvest').notNull(),
+    /** lastHarvest ÷ lastHunters. */
+    lastSuccess: real('last_success'),
+    /** Σ w·harvest ÷ Σ w·hunters over every matched earlier season. */
+    avgSuccess: real('avg_success'),
+    avgSeasons: integer('avg_seasons').notNull(),
+    avgFirstSeason: integer('avg_first_season'),
+    /** ISO timestamp. */
+    computedAt: text('computed_at').notNull(),
+  },
+  (t) => [
+    index('hunt_harvest_history_last_success_idx').on(t.lastSuccess),
+    index('hunt_harvest_history_avg_success_idx').on(t.avgSuccess),
+  ],
+);
+
 export * from './auth-schema.js';

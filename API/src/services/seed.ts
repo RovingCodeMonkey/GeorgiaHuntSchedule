@@ -2,10 +2,14 @@
  * Committed seed data (`SeedFiles`): loads verified hunt years into a database that doesn't
  * have them, and refreshes the seed from the database after a booklet import.
  */
-import type { SeedFiles, ZoneMapSeedFiles } from '../domain/seed.js';
-import type { Stores } from '../domain/stores.js';
+import type { BookletProfile } from '../config/profile.js';
+import type { HarvestSeedFiles, SeedFiles, ZoneMapSeedFiles } from '../domain/seed.js';
+import type { AuditActor, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
-import { relinkHarvestStats } from './harvest-stats.js';
+import { refreshHarvestHistory } from './harvest-history.js';
+import { importHarvestStats, relinkHarvestStats } from './harvest-stats.js';
+
+const SEED_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
 
 export interface SeedResult {
   readonly seeded: readonly number[];
@@ -75,4 +79,40 @@ export async function exportZoneMapSeeds(
     for (const { layer, seed } of await stores.zoneMaps.forSeason(year)) paths.push(await seeds.write(layer, seed));
   }
   return paths;
+}
+
+/**
+ * Loads each committed harvest season the database has no statistics for, oldest first, through
+ * the same matching as a live import (no network). Then makes sure hunts have their history: a
+ * database that had statistics before history existed gets it computed once.
+ */
+export async function seedMissingHarvest(
+  stores: Stores,
+  seeds: HarvestSeedFiles,
+  profile: BookletProfile,
+  logger: Logger,
+): Promise<SeedResult> {
+  const present = new Set(await stores.harvestStats.seasons());
+  const seeded: number[] = [];
+  const skipped: number[] = [];
+  for (const year of await seeds.seasons()) {
+    if (present.has(year)) {
+      skipped.push(year);
+      continue;
+    }
+    const seed = await seeds.read(year);
+    const source = { fetchSeason: () => Promise.resolve([...seed.rows]) };
+    const summary = await importHarvestStats(
+      year,
+      { source, stores, profile, logger, now: () => new Date(seed.fetchedAt), skipBackup: true },
+      SEED_ACTOR,
+    );
+    logger.info('seeded harvest season', { season: year, stats: summary.statsStored });
+    seeded.push(year);
+  }
+  if (seeded.length === 0 && present.size > 0 && (await stores.harvestStats.historyCount()) === 0) {
+    const history = await refreshHarvestHistory(stores);
+    logger.info('computed harvest history', history);
+  }
+  return { seeded, skipped };
 }

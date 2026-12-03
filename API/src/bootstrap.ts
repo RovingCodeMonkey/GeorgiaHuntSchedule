@@ -2,6 +2,7 @@
 import type { AppConfig } from './config/env.js';
 import type { BookletProfile } from './config/profile.js';
 import type { Stores } from './domain/stores.js';
+import { harvestSeedFiles } from './infra/data/harvest-seed-files.js';
 import { readLocationsFile } from './infra/data/locations-file.js';
 import { seedFiles } from './infra/data/seed-files.js';
 import { zoneMapSeedFiles } from './infra/data/zone-map-files.js';
@@ -10,12 +11,13 @@ import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
 import type { Logger } from './lib/logger.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
-import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
+import { seedMissingHarvest, seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
 
 /**
  * Opens the database (migrating it), seeds public lands from the locations CSV on first run,
- * then loads any committed hunt year and zone map (SEED_DIR) the database doesn't have yet.
+ * then loads any committed hunt year, zone map and harvest season (SEED_DIR) the database doesn't
+ * have yet (harvest last: it is matched to the hunts).
  */
 export async function openStores(config: AppConfig, profile: BookletProfile, logger: Logger): Promise<Stores> {
   return (await openServices(config, profile, logger)).stores;
@@ -44,6 +46,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       zoneMapKinds(profile).map((k) => k.id),
       logger,
     );
+    await seedMissingHarvest(stores, harvestSeedFiles(config.seedDir), profile, logger);
     const auth =
       config.auth &&
       createAuthService({

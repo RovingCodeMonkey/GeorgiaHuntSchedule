@@ -15,11 +15,12 @@ import type {
   HarvestStatInput,
   HarvestStatLink,
 } from '../domain/harvest.js';
-import type { SpecificationTag } from '../domain/hunt.js';
 import type { AuditActor, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { parseHarvestLabel } from '../parser/harvest-label.js';
+import { refreshHarvestHistory } from './harvest-history.js';
 import { createAreaResolver, type AreaResolution } from './harvest-names.js';
+import { dayNumber, DEER_ONLY_TIE_BREAKS, isFallbackWeapon, tagAgreement } from './harvest-rules.js';
 
 export interface HarvestImportDeps {
   readonly source: HarvestSource;
@@ -27,32 +28,12 @@ export interface HarvestImportDeps {
   readonly profile: BookletProfile;
   readonly logger: Logger;
   readonly now?: () => Date;
+  /** Skip the database copy taken before the season is replaced (start-up seeding: nothing to lose). */
+  readonly skipBackup?: boolean;
 }
 
-/** Tags that tell apart hunts on the same dates (a youth hunt and a general one). */
-const TIE_BREAK_TAGS: readonly SpecificationTag[] = [
-  'Youth',
-  'Specialty',
-  'Mobility-Impaired',
-  'Hunt & Learn',
-  'Bonus',
-];
-/** Booklets only put "Bonus" on deer rows. */
-const DEER_ONLY_TIE_BREAKS: ReadonlySet<SpecificationTag> = new Set(['Bonus']);
-/**
- * Weapon types a statistic may describe when the place has no hunt with its own weapon type:
- * the summaries say "Firearms" where the booklet says "Shotgun Only", and some booklet hunts
- * name no weapon at all.
- */
-const WEAPON_FALLBACKS: Readonly<Record<string, readonly string[]>> = {
-  Firearms: ['Shotgun Only', 'Shotgun (Buckshot Only)', 'Not Specified'],
-  'Shotgun (Buckshot Only)': ['Shotgun Only', 'Firearms', 'Not Specified'],
-  Archery: ['Not Specified'],
-  'Primitive Weapons': ['Not Specified'],
-};
 /** A dated statistic that overlaps no hunt may still be one that moved by a few days. */
 const NEAR_DATE_DAYS = 3;
-const DAY_MS = 86_400_000;
 
 /** Fetches, matches and stores a season's statistics (replacing the season's earlier ones). */
 export async function importHarvestStats(
@@ -70,8 +51,11 @@ export async function importHarvestStats(
     stores.harvestStats.candidateHunts(seasonStartYear),
     stores.publicLands.listDetailed(),
   ]);
+  // Seasons older than our booklets have no hunts of their own: match their areas against every
+  // season's hunt locations, so places without a public land still get history.
+  const huntPlaces = hunts.length > 0 ? hunts : await stores.harvestStats.historyCandidates();
   const resolver = createAreaResolver({
-    huntPlaces: hunts,
+    huntPlaces,
     lands: lands.map((l) => ({ id: l.id, name: l.name })),
     aliases: profile.harvest.areaAliases,
   });
@@ -144,7 +128,7 @@ export async function importHarvestStats(
     .map(([name]) => name || '(no area name)')
     .sort((a, b) => a.localeCompare(b));
 
-  await stores.backup(`before-harvest-${String(seasonStartYear)}`);
+  if (!deps.skipBackup) await stores.backup(`before-harvest-${String(seasonStartYear)}`);
   const stored = await stores.harvestStats.replaceSeason(
     seasonStartYear,
     stats,
@@ -161,6 +145,7 @@ export async function importHarvestStats(
   );
   const links = matchStatsToHunts(stored, hunts);
   await stores.harvestStats.replaceLinks(seasonStartYear, links);
+  const history = await refreshHarvestHistory(stores);
 
   const linkedStats = new Set(links.map((l) => l.harvestStatId));
   const placeName = new Map(
@@ -170,8 +155,9 @@ export async function importHarvestStats(
     ]),
   );
   const huntLabel = new Map(stats.map((s) => [statKey(s.sourceObjectId, s.animal), s.sourceHunt]));
+  // A season older than our booklets has no hunts to link to: every statistic would be listed.
   const unlinkedStats = stored
-    .filter((s) => !linkedStats.has(s.id))
+    .filter((s) => hunts.length > 0 && !linkedStats.has(s.id))
     .map((s) => ({
       place: placeName.get(statKey(s.sourceObjectId, s.animal)) ?? '',
       hunt: `${s.animal}: ${huntLabel.get(statKey(s.sourceObjectId, s.animal)) ?? ''}`,
@@ -184,6 +170,7 @@ export async function importHarvestStats(
     statsStored: stored.length,
     statsLinked: linkedStats.size,
     huntsLinked: new Set(links.map((l) => l.huntId)).size,
+    huntsWithHistory: history.withHistory,
     fuzzyWmas,
     unmatchedWmas,
     unparsedLabels,
@@ -196,19 +183,25 @@ export async function importHarvestStats(
     statsLinked: summary.statsLinked,
     huntsLinked: summary.huntsLinked,
     unmatchedWmas: unmatchedWmas.length,
+    huntsWithHistory: summary.huntsWithHistory,
   });
   return summary;
 }
 
-/** Links a season's stored statistics to its current hunts again (after hunts were re-imported). */
+/**
+ * Links a season's stored statistics to its current hunts again and recomputes every hunt's history
+ * (after hunts were re-imported: their ids and dates changed).
+ */
 export async function relinkHarvestStats(
   stores: Stores,
   seasonStartYear: number,
 ): Promise<{ readonly statsLinked: number; readonly huntsLinked: number }> {
   const stats = await stores.harvestStats.statsForMatch(seasonStartYear);
-  if (stats.length === 0) return { statsLinked: 0, huntsLinked: 0 };
-  const links = matchStatsToHunts(stats, await stores.harvestStats.candidateHunts(seasonStartYear));
-  await stores.harvestStats.replaceLinks(seasonStartYear, links);
+  const links =
+    stats.length === 0 ? [] : matchStatsToHunts(stats, await stores.harvestStats.candidateHunts(seasonStartYear));
+  if (stats.length > 0) await stores.harvestStats.replaceLinks(seasonStartYear, links);
+  // The season's hunts may have earlier seasons' history even when it has no statistics of its own.
+  if ((await stores.harvestStats.seasons()).length > 0) await refreshHarvestHistory(stores);
   return {
     statsLinked: new Set(links.map((l) => l.harvestStatId)).size,
     huntsLinked: new Set(links.map((l) => l.huntId)).size,
@@ -238,8 +231,7 @@ export function matchStatsToHunts(
     );
     const same = atPlace.filter((h) => h.weaponType === s.weaponType);
     if (same.length > 0) return same;
-    const fallbacks = WEAPON_FALLBACKS[s.weaponType] ?? [];
-    return atPlace.filter((h) => fallbacks.includes(h.weaponType));
+    return atPlace.filter((h) => isFallbackWeapon(s.weaponType, h.weaponType));
   };
 
   // Hunts taken by dated statistics, per place/animal/weapon.
@@ -287,15 +279,9 @@ function matchDated(
 
 /** The candidates whose tie-break tags agree most with the statistic's label. */
 function bestByTags(stat: HarvestStatForMatch, hunts: readonly HarvestCandidateHunt[]): HarvestCandidateHunt[] {
-  const relevant = TIE_BREAK_TAGS.filter((t) => stat.animal === 'Deer' || !DEER_ONLY_TIE_BREAKS.has(t));
-  const score = (h: HarvestCandidateHunt): number =>
-    relevant.filter((t) => stat.tags.includes(t) === h.tags.includes(t)).length;
+  const score = (h: HarvestCandidateHunt): number => tagAgreement(stat.animal, stat.tags, h.tags);
   const best = Math.max(...hunts.map(score));
   return hunts.filter((h) => score(h) === best);
-}
-
-function dayNumber(iso: string): number {
-  return Math.round(Date.parse(`${iso}T00:00:00Z`) / DAY_MS);
 }
 
 function statKey(objectId: number, animal: string): string {

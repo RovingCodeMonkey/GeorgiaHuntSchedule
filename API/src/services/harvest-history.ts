@@ -1,0 +1,204 @@
+/**
+ * Harvest history: what earlier seasons' check-in statistics say about each hunt. A hunt of season Y
+ * is matched to at most one statistic of every earlier season S, directly (not through the earlier
+ * season's hunts, which our booklets may not have), so history reaches back as far as the
+ * statistics do.
+ *
+ * - Place: the statistic's public land (which covers sub-areas), or its location name compared
+ *   loosely with the hunt's.
+ * - Animal: the same. Weapon: the same, else a compatible one (`WEAPON_FALLBACKS`).
+ * - Who may hunt: youth, mobility-impaired and Hunt & Learn hunts only match statistics of the
+ *   same kind, and open hunts only open ones (`PARTICIPANT_TAGS`).
+ * - Dates: hunts move a few days a year (most follow weekdays), so the statistic's dates are moved
+ *   forward Y − S years and must land within `DATE_TOLERANCE_DAYS` of the hunt's, start and end
+ *   both. The closest wins; ties go to the statistic whose tags, then name, agree with the hunt.
+ *   When none is close, the season's undated statistic ("Deer Archery Either Sex", the whole weapon
+ *   season) is used. An undated hunt only matches undated statistics.
+ * - Seasons nobody hunted (0 hunters) are ignored.
+ *
+ * Only seasons before the hunt's own count: the history a hunter has when choosing.
+ */
+import type { HarvestStatForHistory, HistoryCandidateHunt, HuntHarvestHistory } from '../domain/harvest.js';
+import type { Stores } from '../domain/stores.js';
+import { dayNumber, isFallbackWeapon, sameParticipants, tagAgreement } from './harvest-rules.js';
+import { looseKey } from './locations.js';
+
+/**
+ * Weight of each earlier season against the next more recent one. For a hunt of season Y, season S
+ * weighs `HISTORY_DECAY ** (Y − 1 − S)`, so two adjacent seasons share the weight 0.7 / 0.3, three
+ * ≈ 0.61 / 0.26 / 0.11. A missing season keeps its place in the sequence (older ones are not
+ * promoted).
+ */
+export const HISTORY_DECAY = 3 / 7;
+
+/** How far a moved statistic's start and end may each be from the hunt's. */
+export const DATE_TOLERANCE_DAYS = 7;
+
+export interface HarvestHistoryOptions {
+  readonly decay?: number;
+  readonly toleranceDays?: number;
+}
+
+/** Each hunt's history; hunts no earlier season matches are left out. Pure. */
+export function buildHarvestHistory(
+  hunts: readonly HistoryCandidateHunt[],
+  stats: readonly HarvestStatForHistory[],
+  options: HarvestHistoryOptions = {},
+): HuntHarvestHistory[] {
+  const decay = options.decay ?? HISTORY_DECAY;
+  const tolerance = options.toleranceDays ?? DATE_TOLERANCE_DAYS;
+
+  // Statistics by place key, so each hunt only looks at its own places.
+  const byPlace = new Map<string, HarvestStatForHistory[]>();
+  const add = (key: string, stat: HarvestStatForHistory): void => {
+    const list = byPlace.get(key) ?? [];
+    list.push(stat);
+    byPlace.set(key, list);
+  };
+  for (const stat of stats) {
+    if (stat.hunterNumber <= 0) continue;
+    if (stat.publicLandId !== null) add(landKey(stat.publicLandId), stat);
+    add(nameKey(stat.locationName ?? stat.sourceWma), stat);
+  }
+
+  const result: HuntHarvestHistory[] = [];
+  for (const hunt of hunts) {
+    const atPlace = new Map<number, HarvestStatForHistory>();
+    const keys = [nameKey(hunt.locationName)];
+    if (hunt.publicLandId !== null) keys.push(landKey(hunt.publicLandId));
+    for (const key of keys) {
+      for (const stat of byPlace.get(key) ?? []) {
+        if (stat.animal === hunt.animal && stat.seasonStartYear < hunt.seasonStartYear && placeMatches(stat, hunt)) {
+          atPlace.set(stat.id, stat);
+        }
+      }
+    }
+    if (atPlace.size === 0) continue;
+
+    const bySeason = new Map<number, HarvestStatForHistory[]>();
+    for (const stat of atPlace.values()) {
+      const list = bySeason.get(stat.seasonStartYear) ?? [];
+      list.push(stat);
+      bySeason.set(stat.seasonStartYear, list);
+    }
+    const matched: HarvestStatForHistory[] = [];
+    for (const [season, seasonStats] of bySeason) {
+      const stat = matchSeason(hunt, hunt.seasonStartYear - season, seasonStats, tolerance);
+      if (stat) matched.push(stat);
+    }
+    if (matched.length === 0) continue;
+    matched.sort((a, b) => b.seasonStartYear - a.seasonStartYear);
+
+    const [last] = matched as [HarvestStatForHistory, ...HarvestStatForHistory[]];
+    let weightedHarvest = 0;
+    let weightedHunters = 0;
+    for (const stat of matched) {
+      const weight = decay ** (hunt.seasonStartYear - 1 - stat.seasonStartYear);
+      weightedHarvest += weight * stat.harvestedTotal;
+      weightedHunters += weight * stat.hunterNumber;
+    }
+    result.push({
+      huntId: hunt.id,
+      lastSeason: last.seasonStartYear,
+      lastStatId: last.id,
+      lastHunters: last.hunterNumber,
+      lastHarvest: last.harvestedTotal,
+      lastSuccess: last.harvestedTotal / last.hunterNumber,
+      avgSuccess: weightedHunters > 0 ? weightedHarvest / weightedHunters : null,
+      avgSeasons: matched.length,
+      avgFirstSeason: matched.at(-1)?.seasonStartYear ?? null,
+    });
+  }
+  return result;
+}
+
+/** Recomputes every hunt's history from every stored statistic. */
+export async function refreshHarvestHistory(
+  stores: Stores,
+): Promise<{ readonly hunts: number; readonly withHistory: number }> {
+  const [hunts, stats] = await Promise.all([
+    stores.harvestStats.historyCandidates(),
+    stores.harvestStats.allStatsForMatch(),
+  ]);
+  const rows = buildHarvestHistory(hunts, stats);
+  await stores.harvestStats.replaceHistory(rows, new Date().toISOString());
+  return { hunts: hunts.length, withHistory: rows.length };
+}
+
+/** The one statistic of an earlier season (`yearsBack` before the hunt's) that describes the hunt. */
+function matchSeason(
+  hunt: HistoryCandidateHunt,
+  yearsBack: number,
+  stats: readonly HarvestStatForHistory[],
+  tolerance: number,
+): HarvestStatForHistory | null {
+  const eligible = stats.filter((s) => sameParticipants(s.tags, hunt.tags));
+  const sameWeapon = eligible.filter((s) => s.weaponType === hunt.weaponType);
+  const candidates =
+    sameWeapon.length > 0 ? sameWeapon : eligible.filter((s) => isFallbackWeapon(s.weaponType, hunt.weaponType));
+  if (candidates.length === 0) return null;
+
+  if (hunt.startDate !== null && hunt.endDate !== null) {
+    const huntStart = dayNumber(hunt.startDate);
+    const huntEnd = dayNumber(hunt.endDate);
+    const near: { stat: HarvestStatForHistory; days: number }[] = [];
+    for (const stat of candidates) {
+      if (stat.startDate === null || stat.endDate === null) continue;
+      const startDays = Math.abs(dayNumber(shiftYears(stat.startDate, yearsBack)) - huntStart);
+      const endDays = Math.abs(dayNumber(shiftYears(stat.endDate, yearsBack)) - huntEnd);
+      if (startDays <= tolerance && endDays <= tolerance) near.push({ stat, days: startDays + endDays });
+    }
+    if (near.length > 0) {
+      const closest = Math.min(...near.map((n) => n.days));
+      return best(
+        hunt,
+        near.filter((n) => n.days === closest).map((n) => n.stat),
+      );
+    }
+  }
+  return best(
+    hunt,
+    candidates.filter((s) => s.startDate === null || s.endDate === null),
+  );
+}
+
+/** The statistic whose tags, then area name, agree best with the hunt; then the lowest id. */
+function best(hunt: HistoryCandidateHunt, stats: readonly HarvestStatForHistory[]): HarvestStatForHistory | null {
+  const huntName = looseKey(hunt.locationName);
+  const score = (s: HarvestStatForHistory): [number, number] => [
+    tagAgreement(s.animal, s.tags, hunt.tags),
+    looseKey(s.locationName ?? s.sourceWma) === huntName ? 1 : 0,
+  ];
+  let chosen: HarvestStatForHistory | null = null;
+  let chosenScore: [number, number] = [-1, -1];
+  for (const stat of [...stats].sort((a, b) => a.id - b.id)) {
+    const [tags, name] = score(stat);
+    if (tags > chosenScore[0] || (tags === chosenScore[0] && name > chosenScore[1])) {
+      chosen = stat;
+      chosenScore = [tags, name];
+    }
+  }
+  return chosen;
+}
+
+function placeMatches(stat: HarvestStatForHistory, hunt: HistoryCandidateHunt): boolean {
+  if (stat.publicLandId !== null && stat.publicLandId === hunt.publicLandId) return true;
+  return looseKey(stat.locationName ?? stat.sourceWma) === looseKey(hunt.locationName);
+}
+
+/** The same month and day `years` later (29 February becomes the 28th outside leap years). */
+export function shiftYears(iso: string, years: number): string {
+  const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
+  const year = y + years;
+  const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const day = m === 2 && d === 29 && !leap ? 28 : d;
+  return `${String(year)}-${String(m).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function landKey(id: number): string {
+  return `land:${String(id)}`;
+}
+
+function nameKey(name: string): string {
+  return `name:${looseKey(name)}`;
+}

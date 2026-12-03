@@ -6,11 +6,15 @@
 import type { Geometry } from 'geojson';
 import type {
   HarvestCandidateHunt,
+  HarvestHistory,
   HarvestStat,
   HarvestStatFilter,
   HarvestStatForMatch,
+  HarvestStatForHistory,
   HarvestStatInput,
   HarvestStatLink,
+  HistoryCandidateHunt,
+  HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -71,6 +75,8 @@ export interface StoredHunt extends HuntRecord {
   readonly editedBy: string | null;
   /** True when the booklet's version is kept, so the row can be reverted to it. */
   readonly revertible: boolean;
+  /** Earlier seasons' check-in results for this hunt; null when none match. */
+  readonly harvest: HarvestHistory | null;
 }
 
 /** A hunt as staff write it: the booklet fields plus its public land. */
@@ -152,6 +158,10 @@ export const HUNT_SORT_KEYS = [
   'weapon',
   'specifications',
   'counties',
+  'last_hunters',
+  'last_harvest',
+  'last_success',
+  'avg_success',
 ] as const;
 export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
 
@@ -490,6 +500,14 @@ export interface HarvestStatStore {
   list(filter?: HarvestStatFilter): Promise<HarvestStat[]>;
   /** Seasons that have statistics, ascending. */
   seasons(): Promise<number[]>;
+  /** Deer and bear hunts of every season outside statewide and zone rules, for history. */
+  historyCandidates(): Promise<HistoryCandidateHunt[]>;
+  /** Every season's statistics, for history. */
+  allStatsForMatch(): Promise<HarvestStatForHistory[]>;
+  /** Replaces every hunt's harvest history in one transaction. */
+  replaceHistory(rows: readonly HuntHarvestHistory[], computedAt: string): Promise<void>;
+  /** How many hunts have a harvest history. */
+  historyCount(): Promise<number>;
 }
 
 /** One layer of a hunt year's Statewide county map ("deer-zones", "bear-zones"). */
