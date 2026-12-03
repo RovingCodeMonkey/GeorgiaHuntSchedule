@@ -11,7 +11,7 @@ npm-workspaces monorepo, one git repository:
 
 Run `npm install` once at the root; dependencies are hoisted to the root `node_modules`.
 
-- **Data:** the hunt data is committed as `API/seed/hunts-YYYY.json` and loaded into `API/data/hunts.db` at start-up, so a fresh clone works without a Gemini key.
+- **Data:** the hunt data is committed as `API/seed/hunts-YYYY.json` (and DNR harvest summaries as `API/seed/harvest-YYYY.json`) and loaded into `API/data/hunts.db` at start-up, so a fresh clone works without a Gemini key or network calls.
 - **Yearly booklet import:** the steps are in `README.md`.
 - **Design brief:** `DESIGN.md` is the brief for visual and UX work. Keep it current when screens, filters, themes or rules change.
 
@@ -62,6 +62,7 @@ Every change goes through a pull request; the owner reviews and merges.
     - The API matches hunts open on any day in the window: a start alone means "on or after", an end alone "on or before".
   - "Any distance" sends no `radius_miles`, so statewide and zone hunts stay in the results (nearest first, unmeasured last). A radius is sent only together with a search point.
   - A distance sort is dropped when there is no search point.
+  - Harvest history comes with each hunt (`last_season`, `last_hunters`, `last_harvest`, `last_success`, `avg_success`, `avg_seasons`, `avg_first_season`; null without history). The desktop table shows Hunters, Harvest, Success and Avg success, sortable (`DESCENDING_FIRST` in `src/search/sort.ts`: highest first on the first click); cards add one line. Labels are in `src/components/results/harvest.ts`.
   - `public_land` (ids) is set by the map popup's "Show these hunts". It covers sub-areas listed under other names. Chip labels come from `filterOptions.publicLands` (`src/search/options.ts`).
   - **Two sides:** `scope` (`public` | `statewide`; absent = public) is always sent, and filter options are fetched per side (`useFilterOptions(season, scope)`; staff pages pass no scope and get everything). The statewide side (location types `STATEWIDE_LOCATION_TYPES` from the API's vocabulary) sends no search point. Switching side (`ScopeSwitch`) clears only the location filters; "Clear all" keeps the side.
 - **Shared links** (`src/search/share.ts`): without `near`, a shared URL also drops `radius_miles` and any distance sort, so the recipient doesn't get a dangling radius.

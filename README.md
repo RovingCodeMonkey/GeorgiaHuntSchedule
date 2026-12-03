@@ -160,10 +160,10 @@ Each booklet covers July 1 to June 30.
 **Harvest statistics:** once the state publishes a finished season's check-in results (Georgia DNR "WMA Hunt Summaries"), load them from `API/`:
 
 ```sh
-npm run import-harvest -- --year=2026          # the 2026-2027 season; repeat --year for more
+npm run import-harvest -- --year=2026          # the 2026-2027 season; repeat --year for more (run oldest first)
 ```
 
-The command matches each summary to our deer and bear hunts by area name, weapon and dates, then prints what it matched loosely, what it couldn't place, and which statistics describe none of our hunts. Staff can run the same import from `POST /api/admin/harvest-stats/import`. Statistics are not in the seed files; a fresh database needs this command again. If an area name isn't found, add it to `harvest.areaAliases` in `API/src/config/profiles/georgia.ts`.
+The command matches each summary to our deer and bear hunts by area name, weapon and dates, then prints what it matched loosely, what it couldn't place, and which statistics describe none of our hunts. It also recomputes every hunt's **history** (last season's hunters, harvest and success, and an average success rate weighted toward recent seasons), and writes the raw rows to `API/seed/harvest-YYYY.json`: **commit that file**, so other databases load the season at their next start without calling the DNR. Staff can run the same import from `POST /api/admin/harvest-stats/import` (that one doesn't write a seed file). If an area name isn't found, add it to `harvest.areaAliases` in `API/src/config/profiles/georgia.ts`. The ArcGIS layer is queried slowly on purpose (`HARVEST_STATS_RPM`, default 4 a minute).
 
 **New public lands:** if the booklet adds areas that aren't in `API/data/ga-locations-2026.csv`, add them to the CSV (or to a new year's CSV set with `LOCATIONS_CSV`) and run `npm run import-locations`. Map points and distance search come from this file.
 
