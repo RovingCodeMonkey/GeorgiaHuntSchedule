@@ -93,8 +93,8 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 > - **"Hunter check-ins"**, not "hunters": one person in three hunts counts three times. Success passes 100% on bonus
 >   hunts (several deer per hunter); the source note says so.
 > - **Search → Harvest opens hunt year − 1** (2026 hunts → 2025 results), so the first view isn't an empty season.
-> - **No Map view or Export yet** (`view` param not added). The map needs a success-coloured layer; export needs
->   `services/export.ts` made generic. Both are follow-ups.
+> - **No Map view or Export yet** (`view` param not added). Both are parked in
+>   [2026-12-harvest-map-export](../2026-12-harvest-map-export/README.md).
 > - **API:** `season` repeats (for the area page's trend), and rows carry `tags` and `locationType`; ETag-revalidated.
 >   The Web still fetches the compared season as a second query, so each season caches on its own.
 > - **Bear figures are missing for 2019 and 2020** in DNR's data: that season shows "No bear figures for 2019–2020".

@@ -256,8 +256,10 @@ Planned:
 Next up, with mockups and a build plan in [docs/plans/2026-12-future-pages](docs/plans/2026-12-future-pages/README.md):
 - **Area page** per public land: map, seasons timeline, past harvest, booklet link. The harvest page's "Hunts here
   this year" links will lead there.
-- **Harvest results, next steps:** a map coloured by success, and CSV/Excel export.
 - **Season calendar** view: what opens and closes week by week.
+
+Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
+results map coloured by success, and CSV/Excel export of harvest rows.
 
 Open questions for design:
 - A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
