@@ -154,7 +154,7 @@ describe('harvest seed files', () => {
     await expect(files.read(2024)).rejects.toThrow(/Invalid harvest seed file/);
   });
 
-  it("loads seasons the database lacks once, giving hunts their history, and computes it when it's missing", async () => {
+  it('loads seasons the database lacks once, giving hunts their history, and recomputes it at every start', async () => {
     const files = harvestSeedFiles(dir);
     await files.write(SEED);
     expect(await seedMissingHarvest(stores, files, georgiaProfile, logger)).toEqual({ seeded: [2024], skipped: [] });
@@ -164,9 +164,9 @@ describe('harvest seed files', () => {
     expect(hunts[0]?.harvest).toMatchObject({ lastSeason: 2024, lastHunters: 461, lastHarvest: 85 });
     expect((await stores.audit.list({ entity: 'harvest' })).entries[0]?.actorLabel).toBe('seed');
 
-    // A database from before history existed: statistics, no history.
+    // A database from before history existed (or from an older formula): statistics, no history.
     await stores.harvestStats.replaceHistory([], new Date().toISOString());
     expect(await seedMissingHarvest(stores, files, georgiaProfile, logger)).toEqual({ seeded: [], skipped: [2024] });
-    expect(await stores.harvestStats.historyCount()).toBe(1);
+    expect((await stores.hunts.searchHunts()).hunts[0]?.harvest?.lastHunters).toBe(461);
   });
 });

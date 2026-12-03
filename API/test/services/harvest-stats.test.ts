@@ -267,8 +267,10 @@ describe('harvest history', () => {
       ).hunts.map((h) => h.harvest?.avgSuccess ?? null);
     const ascending = await order(false);
     const descending = await order(true);
-    expect(ascending.slice(0, 2)).toEqual([85 / 461, 0.5]);
-    expect(descending.slice(0, 2)).toEqual([0.5, 85 / 461]);
+    // The youth hunt (5 of 10) beats the open one (85 of 461) even after both are steadied.
+    const [low = 0, high = 0] = ascending.map((v) => v ?? 0);
+    expect(low).toBeLessThan(high);
+    expect(descending.slice(0, 2)).toEqual([high, low]);
     for (const list of [ascending, descending]) expect(list.slice(2).every((v) => v === null)).toBe(true);
   });
 

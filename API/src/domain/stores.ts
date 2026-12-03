@@ -506,8 +506,6 @@ export interface HarvestStatStore {
   allStatsForMatch(): Promise<HarvestStatForHistory[]>;
   /** Replaces every hunt's harvest history in one transaction. */
   replaceHistory(rows: readonly HuntHarvestHistory[], computedAt: string): Promise<void>;
-  /** How many hunts have a harvest history. */
-  historyCount(): Promise<number>;
 }
 
 /** One layer of a hunt year's Statewide county map ("deer-zones", "bear-zones"). */

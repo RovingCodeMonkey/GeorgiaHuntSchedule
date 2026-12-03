@@ -65,8 +65,12 @@ describe('harvest labels', () => {
     expect(lastSeasonIsOlder(hunt())).toBe(false);
     expect(lastSeasonIsOlder(hunt({ last_season: 2023 }))).toBe(true);
     expect(lastSeasonIsOlder(hunt(NO_HISTORY))).toBe(false);
-    expect(averageHint(hunt())).toBe('Weighted toward recent seasons: 6 seasons since 2020');
-    expect(averageHint(hunt({ avg_seasons: 1, avg_first_season: 2025 }))).toBe('From the 2025 season only');
+    expect(averageHint(hunt())).toBe(
+      'Weighted toward recent seasons (6 since 2020); small hunts lean toward the typical rate',
+    );
+    expect(averageHint(hunt({ avg_seasons: 1, avg_first_season: 2025 }))).toBe(
+      'From the 2025 season; small hunts lean toward the typical rate',
+    );
   });
 });
 

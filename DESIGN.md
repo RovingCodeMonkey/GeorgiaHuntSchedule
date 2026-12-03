@@ -209,6 +209,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    permission.
 9. **Harvest figures are the state's check-in results, labelled as such.** Success is harvest ÷ hunters who checked in.
    History only uses seasons before the hunt's own, and shows "—" rather than a guess when no earlier hunt matches.
+   The average leans toward the typical rate for small hunts, and its tooltip says so; last season's figures are shown as reported.
 
 ## Where it's going
 

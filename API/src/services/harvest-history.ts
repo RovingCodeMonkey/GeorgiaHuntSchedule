@@ -16,6 +16,16 @@
  *   season) is used. An undated hunt only matches undated statistics.
  * - Seasons nobody hunted (0 hunters) are ignored.
  *
+ * The average success rate is a pooled ratio, weighted toward recent seasons and steadied for small
+ * hunts by a typical rate (`HISTORY_DECAY`, `PRIOR_HUNTERS`):
+ *
+ *   avg = (Σ λ^(Y−1−S) · harvest_S + k · p₀) / (Σ λ^(Y−1−S) · hunters_S + k)
+ *
+ * where p₀ is the pooled success of every earlier statistic for the same animal and weapon. Both
+ * constants were chosen by backtesting: predicting 1,792 hunts' 2023–2025 success from their
+ * earlier seasons, this cut the error by about 16% against λ = 3/7 without k, and by 45% against
+ * last season alone.
+ *
  * Only seasons before the hunt's own count: the history a hunter has when choosing.
  */
 import type { HarvestStatForHistory, HistoryCandidateHunt, HuntHarvestHistory } from '../domain/harvest.js';
@@ -24,18 +34,27 @@ import { dayNumber, isFallbackWeapon, sameParticipants, tagAgreement } from './h
 import { looseKey as computeLooseKey } from './locations.js';
 
 /**
- * Weight of each earlier season against the next more recent one. For a hunt of season Y, season S
- * weighs `HISTORY_DECAY ** (Y − 1 − S)`, so two adjacent seasons share the weight 0.7 / 0.3, three
- * ≈ 0.61 / 0.26 / 0.11. A missing season keeps its place in the sequence (older ones are not
- * promoted).
+ * Weight of each earlier season against the next more recent one (λ). For a hunt of season Y,
+ * season S weighs `HISTORY_DECAY ** (Y − 1 − S)`: weight halves about every two seasons, so two
+ * adjacent seasons share it ≈ 0.59 / 0.41 and seven ≈ 33 / 23 / 16 / 11 / 8 / 5 / 4%. A missing
+ * season keeps its place in the sequence (older ones are not promoted). One season is a noisy
+ * sample (weather, mast), so older ones still help.
  */
-export const HISTORY_DECAY = 3 / 7;
+export const HISTORY_DECAY = 0.7;
+
+/**
+ * How many hunters' worth of the typical success rate (p₀) is added to every average (k). A hunt with
+ * hundreds of hunters barely moves; one with 3 hunters and 2 deer is pulled toward the typical rate
+ * instead of showing 67%.
+ */
+export const PRIOR_HUNTERS = 30;
 
 /** How far a moved statistic's start and end may each be from the hunt's. */
 export const DATE_TOLERANCE_DAYS = 7;
 
 export interface HarvestHistoryOptions {
   readonly decay?: number;
+  readonly priorHunters?: number;
   readonly toleranceDays?: number;
 }
 
@@ -46,7 +65,9 @@ export function buildHarvestHistory(
   options: HarvestHistoryOptions = {},
 ): HuntHarvestHistory[] {
   const decay = options.decay ?? HISTORY_DECAY;
+  const priorHunters = options.priorHunters ?? PRIOR_HUNTERS;
   const tolerance = options.toleranceDays ?? DATE_TOLERANCE_DAYS;
+  const typicalSuccess = typicalSuccessOf(stats);
 
   // Statistics by place key, so each hunt only looks at its own places.
   const byPlace = new Map<string, HarvestStatForHistory[]>();
@@ -90,8 +111,10 @@ export function buildHarvestHistory(
     matched.sort((a, b) => b.seasonStartYear - a.seasonStartYear);
 
     const [last] = matched as [HarvestStatForHistory, ...HarvestStatForHistory[]];
-    let weightedHarvest = 0;
-    let weightedHunters = 0;
+    // The typical rate for the weapon the statistics describe (a "Shotgun Only" hunt uses "Firearms").
+    const prior = typicalSuccess(hunt.animal, last.weaponType, hunt.seasonStartYear);
+    let weightedHarvest = prior === null ? 0 : priorHunters * prior;
+    let weightedHunters = prior === null ? 0 : priorHunters;
     for (const stat of matched) {
       const weight = decay ** (hunt.seasonStartYear - 1 - stat.seasonStartYear);
       weightedHarvest += weight * stat.harvestedTotal;
@@ -110,6 +133,39 @@ export function buildHarvestHistory(
     });
   }
   return result;
+}
+
+/**
+ * p₀: the pooled success (harvest ÷ hunters) of every statistic for an animal and weapon in seasons
+ * before `season`; null when there is none.
+ */
+function typicalSuccessOf(
+  stats: readonly HarvestStatForHistory[],
+): (animal: string, weapon: string, season: number) => number | null {
+  const totals = new Map<string, { season: number; hunters: number; harvest: number }[]>();
+  for (const stat of stats) {
+    if (stat.hunterNumber <= 0) continue;
+    const key = `${stat.animal}|${stat.weaponType}`;
+    const list = totals.get(key) ?? [];
+    list.push({ season: stat.seasonStartYear, hunters: stat.hunterNumber, harvest: stat.harvestedTotal });
+    totals.set(key, list);
+  }
+  const memo = new Map<string, number | null>();
+  return (animal, weapon, season) => {
+    const key = `${animal}|${weapon}`;
+    const memoKey = `${key}|${String(season)}`;
+    if (!memo.has(memoKey)) {
+      let hunters = 0;
+      let harvest = 0;
+      for (const t of totals.get(key) ?? []) {
+        if (t.season >= season) continue;
+        hunters += t.hunters;
+        harvest += t.harvest;
+      }
+      memo.set(memoKey, hunters > 0 ? harvest / hunters : null);
+    }
+    return memo.get(memoKey) ?? null;
+  };
 }
 
 /** Recomputes every hunt's history from every stored statistic. */

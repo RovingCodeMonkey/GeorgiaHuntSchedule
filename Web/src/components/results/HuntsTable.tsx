@@ -67,7 +67,11 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
             {header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
             {header('last_harvest', 'Harvest', 'Animals taken last season')}
             {header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
-            {header('avg_success', 'Avg success', 'Success over every earlier season, weighted toward recent ones')}
+            {header(
+              'avg_success',
+              'Avg success',
+              'Success over every earlier season, weighted toward recent ones; small hunts lean toward the typical rate',
+            )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>

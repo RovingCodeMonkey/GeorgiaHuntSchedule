@@ -29,11 +29,18 @@ export function lastSeasonIsOlder(h: History): boolean {
   return h.last_season !== null && h.last_season !== h.season_start_year - 1;
 }
 
-/** "Weighted toward recent seasons: 7 seasons since 2019", or null without history. */
+/**
+ * What the average covers: "Weighted toward recent seasons (7 since 2019); small hunts lean toward
+ * the typical rate", or null without history. The API adds 30 hunters at the typical rate for the
+ * animal and weapon, so a hunt with few hunters isn't ranked on luck.
+ */
 export function averageHint(h: History): string | null {
   if (h.avg_seasons === null || h.avg_first_season === null) return null;
-  if (h.avg_seasons === 1) return `From the ${String(h.avg_first_season)} season only`;
-  return `Weighted toward recent seasons: ${String(h.avg_seasons)} seasons since ${String(h.avg_first_season)}`;
+  const covers =
+    h.avg_seasons === 1
+      ? `From the ${String(h.avg_first_season)} season`
+      : `Weighted toward recent seasons (${String(h.avg_seasons)} since ${String(h.avg_first_season)})`;
+  return `${covers}; small hunts lean toward the typical rate`;
 }
 
 /**

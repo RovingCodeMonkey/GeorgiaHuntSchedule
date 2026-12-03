@@ -83,8 +83,8 @@ export async function exportZoneMapSeeds(
 
 /**
  * Loads each committed harvest season the database has no statistics for, oldest first, through
- * the same matching as a live import (no network). Then makes sure hunts have their history: a
- * database that had statistics before history existed gets it computed once.
+ * the same matching as a live import (no network). When nothing was loaded, history is recomputed
+ * anyway (≈0.3 s), so a database from before history existed, or from an older formula, catches up.
  */
 export async function seedMissingHarvest(
   stores: Stores,
@@ -110,7 +110,7 @@ export async function seedMissingHarvest(
     logger.info('seeded harvest season', { season: year, stats: summary.statsStored });
     seeded.push(year);
   }
-  if (seeded.length === 0 && present.size > 0 && (await stores.harvestStats.historyCount()) === 0) {
+  if (seeded.length === 0 && present.size > 0) {
     const history = await refreshHarvestHistory(stores);
     logger.info('computed harvest history', history);
   }

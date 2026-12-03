@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql, type SQL } from 'drizzle-orm';
 import type {
   HarvestCandidateHunt,
   HarvestStat,
@@ -210,10 +210,6 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
         }
       });
     });
-  }
-
-  historyCount(): Promise<number> {
-    return settle(() => this.db.select({ n: count() }).from(huntHarvestHistory).get()?.n ?? 0);
   }
 }
 
