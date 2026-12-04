@@ -161,12 +161,17 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   tables `hunt_marks`, `user_settings`):
   - Hunt marks: one per user and hunt, `interested` or `going` (a new one replaces the old). At most
     `MAX_MARKS_PER_USER` (5,000; changing an existing mark is still allowed). An unknown hunt is a 404.
+  - A mark may cover some days of its hunt: `PUT /api/me/marks/:huntId` takes optional `from`/`to` (both or neither,
+    inside the hunt's dates; an undated hunt takes none, else a 400). Left out, the stored days stay; `null` clears
+    them (the whole hunt). Days are **clamped at read time** (`markDay()` in `hunt-mark-store.ts`): days that a
+    re-import or staff edit put outside the hunt read as null, so nothing rewrites marks when dates move.
   - `user_settings.hunt_filter` is the "Show hunts" choice (`all` default), returned as `MeUser.hunt_filter` by
     `GET /api/me`.
   - Routes use `requireSession` (404 with sign-in off, 401 signed out) and are `no-store`; writes are limited to 120 a
     minute per user. Marks are personal and high volume, so they are **not audited**.
   - Marks follow their hunt: a staff delete cascades, a re-import keeps the id, and `absorbHunts` moves them with
-    `moveMarks` (when a user marked both hunts, `going` wins, then the newer mark). A user's deletion cascades too.
+    `moveMarks` (when a user marked both hunts, `going` wins, then the newer mark; days are kept only if they fit the
+    kept hunt). A user's deletion cascades too.
   - `GET`/`PUT /api/me/profile` are the friend settings in `user_settings`: `phone` (US numbers only, stored as
     E.164, unverified, so indexed but **not unique**), `findable_by_name` (false), `share_marks` (true),
     `email_notices` (true). Only the user themself ever gets `phone`.
@@ -193,6 +198,9 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     Limited to 5 a day and 20 in 30 days per user (in memory, per process).
   - Request emails (`friendRequestEmail`, linking to `/friends`) go only to users with `email_notices` on, at most one
     a day per sender and recipient (in memory). Failures are logged, never thrown.
+  - `GET /marks?season=` gives friends' marks on that hunt year's hunts: `{ friends: FriendDto[], marks: [{ hunt_id,
+user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on and who aren't disabled. Search
+    responses stay the same for everyone; the Web merges.
   - Friendships are personal data and **not audited**; deleting either user deletes the row.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
@@ -219,7 +227,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - filter lists up to `MAX_FILTER_VALUES` (500) values of `MAX_FILTER_VALUE_LENGTH` (300) characters (`domain/hunt-search.ts`), so a huge selection is a 400, not an SQLite "too many variables" 500;
   - `rateLimit` keyed by `byAddress`: `PUBLIC_REQUESTS_PER_MINUTE` (300) on `/api/*` except admin and auth (Better Auth limits its own), plus `EXPORTS_PER_MINUTE` (10) on `/api/hunts/export`. In memory, per process.
 - **Client address:** `clientAddress(c, header, trustedProxies)` (`http/client-address.ts`) is the socket address, or, when the socket is a trusted proxy, the right-most address in `CLIENT_IP_HEADER` that isn't one. Every rate-limit key uses it (`byAddress`); never key on a raw header.
-- **Content-Security-Policy:** API responses get `default-src 'none'; frame-ancestors 'none'`. HTML pages get `documentCsp` (`http/web.ts`): self-only scripts plus the hashes of `index.html`'s inline scripts, inline styles (Mantine), and the map hosts (`MAP_HOSTS`) in img/connect. It is computed once at start-up, so a rebuilt Web needs a restart. A new map tile host must be added to `MAP_HOSTS`.
+- **Content-Security-Policy:** API responses get `default-src 'none'; frame-ancestors 'none'`. HTML pages get `documentCsp` (`http/web.ts`): self-only scripts plus the hashes of `index.html`'s inline scripts, inline styles (Mantine), and the map hosts (`MAP_HOSTS`) in img/connect, plus sign-in photo hosts (`AVATAR_HOSTS`: Google's; Microsoft's photo is a data: URL) in img. It is computed once at start-up, so a rebuilt Web needs a restart. A new map tile host must be added to `MAP_HOSTS`.
 - **Serving the Web app:** when `WEB_DIST/index.html` exists, `src/http/web.ts` serves it from the same origin, with an SPA fallback for non-`/api` paths. So no CORS. Unknown `/api/*` paths still get JSON 404s.
 - **Editing code with regexes:** use the Edit/Write tools. Writing backslash code through bash heredocs, `node -` or sed on this Windows machine has silently corrupted regexes (`\s` → `s`, `\b` → backspace).
 - **Toolchain pins:**

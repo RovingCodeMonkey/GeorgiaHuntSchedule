@@ -1,6 +1,6 @@
 # Plan: Friends, friends' marks and hunt invites
 
-Status: **in progress** (Dec 4, 2026): phase 1 in `feat/friends`. Builds on
+Status: **in progress** (Dec 4, 2026): phase 1 in `feat/friends` (PR #21), phase 2 in `feat/friend-marks`. Builds on
 [Interested / Going marks](../history/2026-12-hunt-marks.md) (merged in PR #20). Three PRs: `feat/friends`,
 `feat/friend-marks`, `feat/hunt-invites`.
 

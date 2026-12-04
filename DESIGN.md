@@ -54,7 +54,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - nearest-first on a phone: `nearest-phone.png`;
 - season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
 - hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
-- the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`.
+- the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
+- a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`.
 
 ### Header
 
@@ -91,6 +92,10 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
   season rows. Unmarked it reads "Mark"; marked it is a text badge, **Interested** (light, star) or **Going** (filled
   green, check). It opens a menu: Interested, Going, Not marked, with the current one checked. Its accessible name
   says which hunt: "Mark Allatoona WMA, Deer · Archery, Sep 12 – Oct 16" or "Going: Allatoona WMA, …".
+- **Days:** hunts run for weeks, so a marked, dated hunt's menu also offers **Set my days…** (then **Change my
+  days…** and **Whole hunt**). It opens a dialog with a range calendar bounded by the hunt's dates (one day: pick it
+  twice), "Picked: Oct 3–6", and **Whole hunt**, Cancel, **Save days**. The badge then reads "Going · Oct 3–6".
+  Changing Interested ↔ Going keeps the days. Days a booklet change puts outside the hunt read as the whole hunt.
 - The change shows at once; if saving fails it goes back and a message says so.
 - **Show hunts:** All | Interested | Going | Both, a segmented control in the account menu, so it is on every page. It is
   **saved on the account** (it follows the user to other devices) and is never in the URL: a shared link shows the
@@ -122,6 +127,11 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   item repeats the number. Its accessible name says so: "Account menu (1 friend request)".
 - **Account page, Friends section:** phone number (optional, unverified), "Let people find me by name" (off), "Share my
   Interested and Going marks with friends" (on), "Email me about friend requests and invitations" (on).
+- **Friend bubbles** on hunt cards (left of the Mark button), under the location in the desktop table, and on the area
+  page's season rows: up to three small avatars and "+N" for friends **going**, then for friends **interested**, each
+  group followed by its word (colour is never the only signal). Its accessible name lists them: "2 friends going: Ann,
+  Bob. 1 friend interested: Cy." Tapping opens a popover, Going then Interested, each friend with their days ("Ann ·
+  Oct 3–6"). Nothing shows when no friend marked the hunt, or for friends who turned off "Share my … marks".
 - Emails: a friend request (at most one a day from the same person) and a site invitation.
 - Signing out, or another user signing in, drops the previous user's friends from the page.
 
@@ -429,5 +439,6 @@ Open questions for design:
 | Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                                                                                   |
 | Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
 | Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx` |
+| Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`                                                |
 
 Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.
