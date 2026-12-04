@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
+import { markStatuses, MARKED_FILTERS, type HuntMark } from './marks.js';
 import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
 import { SEARCH_SCOPES } from './vocabulary.js';
 
@@ -15,7 +16,12 @@ export const MAX_EXPORT_ROWS = 50_000;
 export const MAX_RADIUS_MILES = 500;
 
 export interface HuntSearchInput {
-  readonly filter: Omit<HuntFilter, 'landDistances' | 'restrictToLands'>;
+  readonly filter: Omit<HuntFilter, 'landDistances' | 'restrictToLands' | 'markedBy'>;
+  /**
+   * Only the signed-in user's hunts with these marks (`marked`); the user comes from the session,
+   * never the request. Absent: every hunt. Public searches only.
+   */
+  readonly marked?: readonly HuntMark[];
   /**
    * Distance search, when lat/lon are given: distances are added and sortable. With a radius
    * only hunts at lands within it are returned; without one nothing is dropped ("any distance").
@@ -84,12 +90,18 @@ export const SearchFields = z.object({
   offset: optionalNumber.pipe(z.number().int().min(0).optional()),
 });
 
+/**
+ * The public search's fields: the shared ones plus `marked` (interested | going | both), which keeps
+ * only the signed-in user's marked hunts. Staff searches don't take it.
+ */
+export const PublicSearchFields = SearchFields.extend({ marked: z.enum(MARKED_FILTERS).optional() });
+
 /** Search (JSON results) and map locations. */
-export const HuntSearchSchema = SearchFields.transform((input, ctx) => toSearchInput(input, ctx));
+export const HuntSearchSchema = PublicSearchFields.transform((input, ctx) => toPublicSearchInput(input, ctx));
 
 /** File export: the same filters plus the file format. */
-export const HuntExportSchema = SearchFields.extend({ format: z.enum(['csv', 'xlsx']).default('csv') }).transform(
-  (input, ctx): HuntExportInput => ({ ...toSearchInput(input, ctx), format: input.format }),
+export const HuntExportSchema = PublicSearchFields.extend({ format: z.enum(['csv', 'xlsx']).default('csv') }).transform(
+  (input, ctx): HuntExportInput => ({ ...toPublicSearchInput(input, ctx), format: input.format }),
 );
 
 export interface HuntExportInput extends HuntSearchInput {
@@ -103,6 +115,7 @@ export interface CalendarSearchInput {
   /** The search's filters without its own date window (the calendar's window replaces it). */
   readonly filter: HuntSearchInput['filter'];
   readonly near: HuntSearchInput['near'];
+  readonly marked?: HuntSearchInput['marked'];
   readonly window: CalendarWindow;
 }
 
@@ -110,9 +123,9 @@ export interface CalendarSearchInput {
  * The season calendar: the search's filters plus the days shown (`from`, `to`, inclusive). The
  * search's `start_date`, `end_date` and `include_undated` are ignored; sort and paging don't apply.
  */
-export const CalendarSearchSchema = SearchFields.extend({ from: z.iso.date(), to: z.iso.date() }).transform(
+export const CalendarSearchSchema = PublicSearchFields.extend({ from: z.iso.date(), to: z.iso.date() }).transform(
   (input, ctx): CalendarSearchInput => {
-    const { filter, near } = toSearchInput(input, ctx);
+    const { filter, near, marked } = toPublicSearchInput(input, ctx);
     const days = (Date.parse(input.to) - Date.parse(input.from)) / 86_400_000 + 1;
     if (days < 1) ctx.addIssue({ code: 'custom', path: ['to'], message: 'to must be on or after from' });
     if (days > MAX_CALENDAR_DAYS) {
@@ -123,9 +136,15 @@ export const CalendarSearchSchema = SearchFields.extend({ from: z.iso.date(), to
       });
     }
     const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
-    return { filter: rest, near, window: { from: input.from, to: input.to } };
+    return { filter: rest, near, ...(marked ? { marked } : {}), window: { from: input.from, to: input.to } };
   },
 );
+
+/** `toSearchInput` plus the public-only `marked` filter. */
+function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.RefinementCtx): HuntSearchInput {
+  const search = toSearchInput(input, ctx);
+  return input.marked === undefined ? search : { ...search, marked: markStatuses(input.marked) };
+}
 
 /** Validates cross-field rules and maps request parameters to the store's filter, sort and paging. */
 export function toSearchInput(input: z.output<typeof SearchFields>, ctx: z.RefinementCtx): HuntSearchInput {

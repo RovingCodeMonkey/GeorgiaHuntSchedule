@@ -1,0 +1,93 @@
+import { zValidator } from '@hono/zod-validator';
+import { Hono } from 'hono';
+import {
+  HuntFilterBodySchema,
+  HuntIdParamSchema,
+  HuntMarkBodySchema,
+  type HuntFilterChoice,
+  type HuntMark,
+} from '../../domain/marks.js';
+import type { StoredHuntMark } from '../../domain/stores.js';
+import { requireSession } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rate-limit.js';
+import type { AppEnv } from '../types.js';
+import { rejectInvalid } from '../validation.js';
+
+/** One of the user's marks, with the hunt's place, animal and weapon (so pages can filter without a search). */
+export interface HuntMarkDto {
+  readonly hunt_id: number;
+  readonly status: HuntMark;
+  readonly updated_at: string;
+  readonly season_start_year: number;
+  readonly public_land_id: number | null;
+  readonly location_name: string;
+  readonly animal: string;
+  readonly weapon_type: string;
+}
+
+export interface MyMarksResponse {
+  readonly marks: readonly HuntMarkDto[];
+}
+
+export interface MySettingsResponse {
+  readonly hunt_filter: HuntFilterChoice;
+}
+
+/** Marking is quick to click; this only stops a runaway script. Per user. */
+export const MARK_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
+
+const toDto = (m: StoredHuntMark): HuntMarkDto => ({
+  hunt_id: m.huntId,
+  status: m.status,
+  updated_at: m.updatedAt,
+  season_start_year: m.seasonStartYear,
+  public_land_id: m.publicLandId,
+  location_name: m.locationName,
+  animal: m.animal,
+  weapon_type: m.weaponType,
+});
+
+const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a short time. Wait a moment.' });
+
+/**
+ * The signed-in user's own data, beside GET /api/me (404 with sign-in off, 401 signed out). Never
+ * cached, never audited; the user is always the session's, never one named in the request.
+ *
+ * GET    /api/me/marks            every mark, newest first
+ * PUT    /api/me/marks/:huntId    { status: "interested" | "going" } (replaces an earlier mark)
+ * DELETE /api/me/marks/:huntId
+ * PUT    /api/me/settings         { hunt_filter: "all" | "interested" | "going" | "both" }
+ */
+export const myDataRoutes = new Hono<AppEnv>()
+  .get('/marks', requireSession, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const marks = await c.var.deps.stores.marks.list(c.var.session.user.id);
+    const body: MyMarksResponse = { marks: marks.map(toDto) };
+    return c.json(body);
+  })
+  .put(
+    '/marks/:huntId',
+    requireSession,
+    limit,
+    zValidator('param', HuntIdParamSchema, rejectInvalid),
+    zValidator('json', HuntMarkBodySchema, rejectInvalid),
+    async (c) => {
+      c.header('Cache-Control', 'no-store');
+      const { huntId } = c.req.valid('param');
+      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, c.req.valid('json').status);
+      return c.json(toDto(mark));
+    },
+  )
+  .delete('/marks/:huntId', requireSession, limit, zValidator('param', HuntIdParamSchema, rejectInvalid), async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const { huntId } = c.req.valid('param');
+    await c.var.deps.stores.marks.clear(c.var.session.user.id, huntId);
+    return c.json({ cleared: huntId });
+  })
+  .put('/settings', requireSession, limit, zValidator('json', HuntFilterBodySchema, rejectInvalid), async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const { hunt_filter } = c.req.valid('json');
+    await c.var.deps.stores.marks.setFilter(c.var.session.user.id, hunt_filter);
+    const body: MySettingsResponse = { hunt_filter };
+    return c.json(body);
+  });

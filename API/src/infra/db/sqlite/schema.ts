@@ -7,6 +7,7 @@
  * sync triggers, which live in a custom migration (drizzle/sqlite).
  */
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { user } from './auth-schema.js';
 
 export const imports = sqliteTable('imports', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -341,5 +342,37 @@ export const huntHarvestHistory = sqliteTable(
     index('hunt_harvest_history_avg_success_idx').on(t.avgSuccess),
   ],
 );
+
+/**
+ * A user's own marks on hunts ("interested" or "going"; one per hunt). Personal data, not audited.
+ * Keyed by hunt id, which re-imports keep; a re-import that merges hunts moves marks first
+ * (`absorbHunts`). Deleting the user or the hunt deletes the mark.
+ */
+export const huntMarks = sqliteTable(
+  'hunt_marks',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    huntId: integer('hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+    status: text('status', { enum: ['interested', 'going'] }).notNull(),
+    /** ISO timestamp. */
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.huntId] }), index('hunt_marks_hunt_idx').on(t.huntId)],
+);
+
+/** Per-user settings kept on the account (one row once the user changes one). */
+export const userSettings = sqliteTable('user_settings', {
+  userId: text('user_id')
+    .primaryKey()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  /** Which hunts every page shows: all, or only the user's marked ones. */
+  huntFilter: text('hunt_filter', { enum: ['all', 'interested', 'going', 'both'] })
+    .notNull()
+    .default('all'),
+});
 
 export * from './auth-schema.js';

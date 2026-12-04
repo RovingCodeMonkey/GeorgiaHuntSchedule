@@ -1,0 +1,127 @@
+import { and, count, desc, eq, ne } from 'drizzle-orm';
+import { ConflictError, NotFoundError } from '../../../domain/errors.js';
+import { MAX_MARKS_PER_USER, type HuntFilterChoice, type HuntMark } from '../../../domain/marks.js';
+import type { HuntMarkStore, StoredHuntMark } from '../../../domain/stores.js';
+import type { SqliteDb } from './client.js';
+import { settle, type SqliteTx } from './lookups.js';
+import { animals, huntMarks, hunts, userSettings, weaponTypes } from './schema.js';
+
+/** A user's marks and "Show hunts" choice (personal data: no audit entries). */
+export class SqliteHuntMarkStore implements HuntMarkStore {
+  constructor(private readonly db: SqliteDb) {}
+
+  list(userId: string): Promise<StoredHuntMark[]> {
+    return settle(() => marksOf(this.db, userId));
+  }
+
+  set(userId: string, huntId: number, status: HuntMark): Promise<StoredHuntMark> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        if (!tx.select({ id: hunts.id }).from(hunts).where(eq(hunts.id, huntId)).get()) {
+          throw new NotFoundError(`No hunt ${String(huntId)}`);
+        }
+        const others =
+          tx
+            .select({ n: count() })
+            .from(huntMarks)
+            .where(and(eq(huntMarks.userId, userId), ne(huntMarks.huntId, huntId)))
+            .get()?.n ?? 0;
+        if (others >= MAX_MARKS_PER_USER) {
+          throw new ConflictError(`You can mark at most ${String(MAX_MARKS_PER_USER)} hunts; clear some first`);
+        }
+        const updatedAt = new Date().toISOString();
+        tx.insert(huntMarks)
+          .values({ userId, huntId, status, updatedAt })
+          .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt } })
+          .run();
+        const [mark] = marksOf(tx, userId, huntId);
+        if (!mark) throw new NotFoundError(`No hunt ${String(huntId)}`);
+        return mark;
+      }),
+    );
+  }
+
+  clear(userId: string, huntId: number): Promise<void> {
+    return settle(() => {
+      this.db
+        .delete(huntMarks)
+        .where(and(eq(huntMarks.userId, userId), eq(huntMarks.huntId, huntId)))
+        .run();
+    });
+  }
+
+  getFilter(userId: string): Promise<HuntFilterChoice> {
+    return settle(
+      () =>
+        this.db
+          .select({ filter: userSettings.huntFilter })
+          .from(userSettings)
+          .where(eq(userSettings.userId, userId))
+          .get()?.filter ?? 'all',
+    );
+  }
+
+  setFilter(userId: string, filter: HuntFilterChoice): Promise<void> {
+    return settle(() => {
+      this.db
+        .insert(userSettings)
+        .values({ userId, huntFilter: filter })
+        .onConflictDoUpdate({ target: userSettings.userId, set: { huntFilter: filter } })
+        .run();
+    });
+  }
+}
+
+/** The user's marks (one hunt's, when given), newest first, with the hunt's place, animal and weapon. */
+function marksOf(db: SqliteDb | SqliteTx, userId: string, huntId?: number): StoredHuntMark[] {
+  return db
+    .select({
+      huntId: huntMarks.huntId,
+      status: huntMarks.status,
+      updatedAt: huntMarks.updatedAt,
+      seasonStartYear: hunts.seasonStartYear,
+      publicLandId: hunts.publicLandId,
+      locationName: hunts.locationName,
+      animal: animals.name,
+      weaponType: weaponTypes.name,
+    })
+    .from(huntMarks)
+    .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(eq(huntMarks.userId, userId), huntId === undefined ? undefined : eq(huntMarks.huntId, huntId)))
+    .orderBy(desc(huntMarks.updatedAt), desc(huntMarks.huntId))
+    .all();
+}
+
+/**
+ * Moves every mark on the dropped hunts to the kept one (a re-import merged them). A user who marked
+ * both keeps one mark: "going" wins over "interested", then the newer one.
+ */
+export function moveMarks(tx: SqliteTx, keepId: number, dropIds: readonly number[]): void {
+  if (dropIds.length === 0) return;
+  const rank = (status: HuntMark): number => (status === 'going' ? 1 : 0);
+  for (const dropId of dropIds) {
+    for (const moving of tx.select().from(huntMarks).where(eq(huntMarks.huntId, dropId)).all()) {
+      const kept = tx
+        .select()
+        .from(huntMarks)
+        .where(and(eq(huntMarks.userId, moving.userId), eq(huntMarks.huntId, keepId)))
+        .get();
+      const better =
+        !kept ||
+        rank(moving.status) > rank(kept.status) ||
+        (rank(moving.status) === rank(kept.status) && moving.updatedAt > kept.updatedAt);
+      if (better) {
+        tx.insert(huntMarks)
+          .values({ ...moving, huntId: keepId })
+          .onConflictDoUpdate({
+            target: [huntMarks.userId, huntMarks.huntId],
+            set: { status: moving.status, updatedAt: moving.updatedAt },
+          })
+          .run();
+      }
+    }
+    // The dropped hunt's own rows go with it (cascade), so nothing else to delete here.
+  }
+}

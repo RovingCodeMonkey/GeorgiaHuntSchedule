@@ -64,6 +64,13 @@
       "when": 1796401961867,
       "tag": "0008_stable_hunt_ids",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1796406893060,
+      "tag": "0009_hunt_marks",
+      "breakpoints": true
     }
   ]
 }

@@ -55,6 +55,7 @@ import {
   counties,
   huntCounties,
   huntHarvestHistory,
+  huntMarks,
   hunts,
   huntSpecifications,
   publicLands,
@@ -528,6 +529,15 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
       filter.dateTo === undefined ? undefined : lte(hunts.startDate, filter.dateTo),
     );
     out.push(filter.includeUndated ? or(dated, isNull(hunts.startDate)) : dated);
+  }
+
+  if (filter.markedBy) {
+    const { userId, statuses } = filter.markedBy;
+    const marked = db
+      .select({ huntId: huntMarks.huntId })
+      .from(huntMarks)
+      .where(and(eq(huntMarks.userId, userId), inArray(huntMarks.status, [...statuses])));
+    out.push(inArray(hunts.id, marked));
   }
 
   if (filter.origins?.length) out.push(inArray(hunts.origin, [...filter.origins]));

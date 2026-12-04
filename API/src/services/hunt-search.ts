@@ -1,3 +1,4 @@
+import { UnauthorizedError } from '../domain/errors.js';
 import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
 import type { CalendarEvents, HuntFilter, HuntSearchResult, LocationNameCount, Stores } from '../domain/stores.js';
@@ -7,13 +8,17 @@ import type { CalendarEvents, HuntFilter, HuntSearchResult, LocationNameCount, S
  * (spatial index + exact distance; only lands within the radius when one is given), then the
  * hunt store sorts by those distances (and, with a radius, keeps only those lands' hunts), so
  * geometry code never leaves the public-land store.
+ *
+ * `viewer` is the signed-in user's id (from the session), needed when the search asks for their
+ * marked hunts (`marked`); without one such a search is refused (401).
  */
 export async function searchHunts(
   stores: Stores,
   input: HuntSearchInput,
   page: { readonly limit: number; readonly offset: number } = input,
+  viewer: string | null = null,
 ): Promise<HuntSearchResult> {
-  const filter = await withDistances(stores, input);
+  const filter = await resolveFilter(stores, input, viewer);
   return stores.hunts.searchHunts(filter, { sort: input.sort, limit: page.limit, offset: page.offset });
 }
 
@@ -46,8 +51,12 @@ export interface HuntLocations {
  * points. Hunts without a public land, or at a land with no known position, are counted
  * in `unmapped`.
  */
-export async function locationsForSearch(stores: Stores, input: HuntSearchInput): Promise<HuntLocations> {
-  const filter = await withDistances(stores, input);
+export async function locationsForSearch(
+  stores: Stores,
+  input: HuntSearchInput,
+  viewer: string | null = null,
+): Promise<HuntLocations> {
+  const filter = await resolveFilter(stores, input, viewer);
   const summary = await stores.hunts.locationSummary(filter);
   const points = await stores.publicLands.points(summary.lands.map((l) => l.publicLandId));
 
@@ -81,19 +90,39 @@ export async function locationsForSearch(stores: Stores, input: HuntSearchInput)
   return { type: 'FeatureCollection', features, unmapped };
 }
 
-/** Adds distances for a search near a point; a radius also limits results to the lands within it. */
-async function withDistances(stores: Stores, input: Pick<HuntSearchInput, 'filter' | 'near'>): Promise<HuntFilter> {
-  if (!input.near) return input.filter;
+/**
+ * The store's filter for a search: the viewer's marks when `marked` asks for them, and distances for a
+ * search near a point (a radius also limits results to the lands within it).
+ */
+async function resolveFilter(
+  stores: Stores,
+  input: Pick<HuntSearchInput, 'filter' | 'near' | 'marked'>,
+  viewer: string | null,
+): Promise<HuntFilter> {
+  let filter: HuntFilter = input.filter;
+  if (input.marked) {
+    if (viewer === null) throw new UnauthorizedError('Sign in to see your marked hunts');
+    filter = { ...filter, markedBy: { userId: viewer, statuses: input.marked } };
+  }
+  if (!input.near) return filter;
   const landDistances = await stores.publicLands.landDistances(input.near);
-  return { ...input.filter, landDistances, restrictToLands: input.near.radiusMiles !== undefined };
+  return { ...filter, landDistances, restrictToLands: input.near.radiusMiles !== undefined };
 }
 
 /** Matching hunts per location name (every match, not one page), for the zone map. */
-export async function namesForSearch(stores: Stores, input: HuntSearchInput): Promise<LocationNameCount[]> {
-  return stores.hunts.countByLocationName(await withDistances(stores, input));
+export async function namesForSearch(
+  stores: Stores,
+  input: HuntSearchInput,
+  viewer: string | null = null,
+): Promise<LocationNameCount[]> {
+  return stores.hunts.countByLocationName(await resolveFilter(stores, input, viewer));
 }
 
 /** Matching hunts that open or close in the calendar's window, grouped by day, animal and weapon. */
-export async function calendarForSearch(stores: Stores, input: CalendarSearchInput): Promise<CalendarEvents> {
-  return stores.hunts.calendarEvents(await withDistances(stores, input), input.window);
+export async function calendarForSearch(
+  stores: Stores,
+  input: CalendarSearchInput,
+  viewer: string | null = null,
+): Promise<CalendarEvents> {
+  return stores.hunts.calendarEvents(await resolveFilter(stores, input, viewer), input.window);
 }

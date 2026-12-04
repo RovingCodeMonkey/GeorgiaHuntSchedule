@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import {
   CalendarSearchSchema,
   FilterOptionsQuerySchema,
@@ -12,6 +12,7 @@ import type { LocationType } from '../../domain/hunt.js';
 import type { CalendarEvent, CalendarEventKind, StoredHunt, Stores } from '../../domain/stores.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
 import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
+import { optionalSessionUser } from '../middleware/auth.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -91,27 +92,36 @@ export interface HuntSearchResponse {
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * GET  /api/hunts/filters            distinct values present, for building search forms
  *
+ * `marked` (interested | going | both) keeps only the signed-in user's marked hunts: 401 when signed
+ * out, and the response is never cached.
+ *
  * Routes are chained so their types flow into the RPC client (see http/rpc.ts).
  */
 export const huntRoutes = new Hono<AppEnv>()
-  .get('/', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) =>
-    c.json(await searchResponse(c.var.deps.stores, c.req.valid('query'))),
-  )
-  .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) =>
-    c.json(await searchResponse(c.var.deps.stores, c.req.valid('json'))),
-  )
-  .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) =>
-    c.json(await locationsForSearch(c.var.deps.stores, c.req.valid('query'))),
-  )
-  .post('/locations/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) =>
-    c.json(await locationsForSearch(c.var.deps.stores, c.req.valid('json'))),
-  )
+  .get('/', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
+    const input = c.req.valid('query');
+    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input)));
+  })
+  .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
+    const input = c.req.valid('json');
+    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input)));
+  })
+  .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
+    const input = c.req.valid('query');
+    return c.json(await locationsForSearch(c.var.deps.stores, input, await viewerFor(c, input)));
+  })
+  .post('/locations/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
+    const input = c.req.valid('json');
+    return c.json(await locationsForSearch(c.var.deps.stores, input, await viewerFor(c, input)));
+  })
   .post('/names/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const names = await namesForSearch(c.var.deps.stores, c.req.valid('json'));
+    const input = c.req.valid('json');
+    const names = await namesForSearch(c.var.deps.stores, input, await viewerFor(c, input));
     return c.json({ names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) });
   })
   .post('/calendar/search', zValidator('json', CalendarSearchSchema, rejectInvalid), async (c) => {
-    const result = await calendarForSearch(c.var.deps.stores, c.req.valid('json'));
+    const input = c.req.valid('json');
+    const result = await calendarForSearch(c.var.deps.stores, input, await viewerFor(c, input));
     const body: CalendarResponse = {
       events: result.events.map(toCalendarDto),
       undated: result.undated,
@@ -122,7 +132,8 @@ export const huntRoutes = new Hono<AppEnv>()
   .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), async (c) => {
     const input = c.req.valid('query');
     // Exports return every match (up to a cap), not one page.
-    const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 });
+    const viewer = await viewerFor(c, input);
+    const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer);
     const extras = [...(input.near ? [DISTANCE_COLUMN] : []), ...HISTORY_COLUMNS];
     const body =
       input.format === 'csv'
@@ -163,8 +174,22 @@ const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
   { header: 'Avg seasons', value: (h) => h.harvest?.avgSeasons ?? null, width: 11 },
 ];
 
-async function searchResponse(stores: Stores, input: HuntSearchInput): Promise<HuntSearchResponse> {
-  const result = await searchHunts(stores, input);
+/**
+ * The signed-in user's id when the search asks for their marked hunts (`marked`), else null. Such a
+ * response is personal, so it is never cached.
+ */
+async function viewerFor(c: Context<AppEnv>, input: Pick<HuntSearchInput, 'marked'>): Promise<string | null> {
+  if (!input.marked) return null;
+  c.header('Cache-Control', 'private, no-store');
+  return optionalSessionUser(c);
+}
+
+async function searchResponse(
+  stores: Stores,
+  input: HuntSearchInput,
+  viewer: string | null,
+): Promise<HuntSearchResponse> {
+  const result = await searchHunts(stores, input, input, viewer);
   return { total: result.total, limit: input.limit, offset: input.offset, hunts: result.hunts.map(toDto) };
 }
 
