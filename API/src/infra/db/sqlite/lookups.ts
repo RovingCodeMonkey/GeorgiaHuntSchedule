@@ -1,4 +1,5 @@
 import { inArray } from 'drizzle-orm';
+import { LocationTypeSchema, type LocationType } from '../../../domain/hunt.js';
 import type { SqliteDb } from './client.js';
 import type { animals, counties, specifications, weaponTypes, zones } from './schema.js';
 
@@ -51,6 +52,12 @@ export function settle<T>(work: () => T): Promise<T> {
   } catch (err) {
     return Promise.reject(err instanceof Error ? err : new Error(String(err)));
   }
+}
+
+/** A stored `location_type` (free text in SQLite) as the domain's type; anything unknown reads as null. */
+export function toLocationType(value: string | null): LocationType | null {
+  const parsed = LocationTypeSchema.safeParse(value);
+  return parsed.success ? parsed.data : null;
 }
 
 export { IN_CHUNK };

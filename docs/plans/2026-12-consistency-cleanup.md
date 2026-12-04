@@ -1,6 +1,6 @@
 # Plan: consistency cleanup after the harvest and area pages
 
-Status: **todo** (Dec 4, 2026); items 1 and 2 done in PR #10, except the two notes in item 2. Found by a read-only architecture audit after PRs #4 and #6. None of these is a bug a
+Status: **in progress** (Dec 4, 2026); items 1 and 2 done in PR #10, except the two notes in item 2; items 3, 4 and 7 in `refactor/shared-states-and-labels`; items 5 and 6 next. Found by a read-only architecture audit after PRs #4 and #6. None of these is a bug a
 user sees today; they are duplication and drift that make the next page (the season calendar) harder to build the
 same way. The small bugs the audit found are fixed separately (`fix/area-harvest-review`).
 
@@ -40,7 +40,7 @@ The original findings:
 - The rule that the Statewide side drops land filters lives in `HarvestPage.tsx`; move it into
   `searchFromHarvest(state, scope)` in `harvest/links.ts`, where it is tested.
 
-## 3. Shared error and empty states (Web)
+## 3. Shared error and empty states (Web): done in `refactor/shared-states-and-labels`
 
 - Error alerts differ: `ResultsPane` shows the message, the request id and "Try again"; `HarvestPage` has no request
   id; the area page has neither, and only `ResultsPane` shows the offline note. Add one
@@ -50,7 +50,7 @@ The original findings:
 - No page sets `document.title`, so a shared area link's tab says "Georgia Hunting Seasons". Add `useDocumentTitle`
   (area name, "Harvest results", the search).
 
-## 4. Harvest labels in one place (Web)
+## 4. Harvest labels in one place (Web): done in `refactor/shared-states-and-labels`
 
 - `percentLabel` lives in `components/results/harvest.ts` but is used by the harvest components; move it with the
   other wording to `harvest/labels.ts` (or `search/format.ts`).
@@ -78,14 +78,14 @@ Four maps (`HuntMap`, `ZoneMap`, `AreaMap`, admin `LandShapesMap`) each repeat `
 Add `map/setup.ts` (worker), a `BasemapSwitch` component, a `useBasemapFallback(mapRef)` hook and one tested
 `geometryBounds` in `map/layers.ts`.
 
-## 6. API tidying
+## 6. API tidying: done in `refactor/api-tidy`
 
 - `GET /api/public-lands/:id` builds its DTO in the route from three store calls; move it to
   `services/public-lands.ts`, as `hunts.ts` does.
 - The public route imports `IdParamSchema` from `domain/admin.ts`; move the schema to a neutral domain module.
 - `HarvestStat.locationType` is `string | null`; use `LocationType | null` like `PublicLandDto`.
 
-## 7. Accessibility and small things
+## 7. Accessibility and small things: done in `refactor/shared-states-and-labels`
 
 (`PageShell.tsx` now uses `AnchorLink`, done in PR #10.)
 

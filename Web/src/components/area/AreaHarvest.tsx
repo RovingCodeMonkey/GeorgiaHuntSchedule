@@ -1,11 +1,11 @@
 import { Group, SegmentedControl, Skeleton, Stack, Table, Text, Title } from '@mantine/core';
-import type { JSX } from 'react';
+import { useId, type JSX } from 'react';
 import type { HarvestStatDto } from '../../api/client';
 import { areaAnimals, areaTrend, latestRows } from '../../area/harvest';
-import { gameNoun, harvestDates, huntLabel } from '../../harvest/labels';
-import { successOf } from '../../harvest/rows';
+import { bucksDoesLabel, HARVEST_SOURCE_NOTE } from '../../harvest/labels';
 import type { HarvestAnimal } from '../../harvest/schema';
 import { seasonLabelShort } from '../../search/format';
+import { HarvestRowCells } from '../harvest/HarvestRowCells';
 import { SuccessCell } from '../harvest/SuccessCell';
 import { AnchorLink } from '../AnchorLink';
 
@@ -29,6 +29,8 @@ export function AreaHarvest({
   readonly animal: HarvestAnimal | undefined;
   readonly onAnimalChange: (animal: HarvestAnimal) => void;
 }): JSX.Element {
+  const trendId = useId();
+  const latestId = useId();
   if (loading) return <Skeleton height={200} radius="md" />;
   const animals = areaAnimals(stats);
   const [only] = animals;
@@ -47,8 +49,7 @@ export function AreaHarvest({
   return (
     <Stack gap="md">
       <Text size="xs" c="dimmed">
-        Check-in results as Georgia DNR reported them (WMA Hunt Summaries). Hunters are check-ins; success is harvest ÷
-        hunters, so it passes 100% where hunters may take more than one.
+        {HARVEST_SOURCE_NOTE}
       </Text>
       {animals.length > 1 && (
         <SegmentedControl
@@ -63,8 +64,8 @@ export function AreaHarvest({
         />
       )}
 
-      <Stack gap={6} component="section" aria-labelledby="harvest-trend">
-        <Title order={2} size="h5" id="harvest-trend">
+      <Stack gap={6} component="section" aria-labelledby={trendId}>
+        <Title order={2} size="h5" id={trendId}>
           {deer ? 'Deer' : 'Bear'} harvest by season
         </Title>
         <Table.ScrollContainer minWidth={360}>
@@ -92,13 +93,7 @@ export function AreaHarvest({
                     <>
                       <Table.Td ta="right">{totals.hunters.toLocaleString()}</Table.Td>
                       <Table.Td ta="right">{totals.harvest.toLocaleString()}</Table.Td>
-                      {deer && (
-                        <Table.Td ta="right">
-                          {totals.bucks === null || totals.does === null
-                            ? '—'
-                            : `${totals.bucks.toLocaleString()} · ${totals.does.toLocaleString()}`}
-                        </Table.Td>
-                      )}
+                      {deer && <Table.Td ta="right">{bucksDoesLabel(totals.bucks, totals.does) ?? '—'}</Table.Td>}
                       <Table.Td>
                         <SuccessCell rate={totals.success} />
                       </Table.Td>
@@ -112,9 +107,9 @@ export function AreaHarvest({
       </Stack>
 
       {latest && (
-        <Stack gap={6} component="section" aria-labelledby="harvest-latest">
+        <Stack gap={6} component="section" aria-labelledby={latestId}>
           <Group justify="space-between" align="baseline" gap="xs">
-            <Title order={2} size="h5" id="harvest-latest">
+            <Title order={2} size="h5" id={latestId}>
               {seasonLabelShort(latest.season)} hunts
             </Title>
             <AnchorLink
@@ -141,30 +136,7 @@ export function AreaHarvest({
               <Table.Tbody>
                 {latest.rows.map((r) => (
                   <Table.Tr key={r.id}>
-                    <Table.Td>
-                      <Text size="sm">{huntLabel(r)}</Text>
-                      <Text size="xs" c="dimmed">
-                        DNR: {r.sourceHunt}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td style={{ whiteSpace: 'nowrap' }}>
-                      <Text size="sm" c={r.startDate === null ? 'dimmed' : undefined}>
-                        {harvestDates(r)}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td ta="right">{r.hunterNumber.toLocaleString()}</Table.Td>
-                    {deer && <Table.Td ta="right">{r.harvestedMale?.toLocaleString() ?? '—'}</Table.Td>}
-                    {deer && <Table.Td ta="right">{r.harvestedFemale?.toLocaleString() ?? '—'}</Table.Td>}
-                    <Table.Td ta="right">
-                      {r.harvestedTotal.toLocaleString()}
-                      <Text span size="xs" c="dimmed" visibleFrom="sm">
-                        {' '}
-                        {gameNoun(animal, r.harvestedTotal)}
-                      </Text>
-                    </Table.Td>
-                    <Table.Td>
-                      <SuccessCell rate={successOf(r)} />
-                    </Table.Td>
+                    <HarvestRowCells row={r} deer={deer} />
                   </Table.Tr>
                 ))}
               </Table.Tbody>

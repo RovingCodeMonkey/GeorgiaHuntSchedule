@@ -1,5 +1,6 @@
 /** The area page's seasons: request, sections around today, booklet pages and notes. Pure. */
 import type { HuntDto } from '../api/client';
+import { huntTitle } from '../search/format';
 import type { ApiSearchBody } from '../search/request';
 import type { SearchState } from '../search/schema';
 import { formatSort } from '../search/sort';
@@ -18,11 +19,6 @@ export function areaHuntsBody(publicLandId: number, season: number): ApiSearchBo
 /** The search page filtered to this land and year, at any date. */
 export function areaSearchLink(publicLandId: number, season: number | undefined): SearchState {
   return { public_land: [publicLandId], season, when: 'any' };
-}
-
-/** "Deer · Archery". */
-export function huntTitle(hunt: Pick<HuntDto, 'animal' | 'weapon_type'>): string {
-  return `${hunt.animal} · ${hunt.weapon_type}`;
 }
 
 export interface SeasonSections {

@@ -1,7 +1,19 @@
-/** Labels for harvest results. Pure. */
+/** Wording for DNR check-in results: harvest results, the area page and the hunts' history. Pure. */
 import type { HarvestStatDto } from '../api/client';
 import { dateRangeLabel } from '../search/format';
-import type { HarvestAnimal } from './schema';
+
+/** Under the harvest results and the area page's harvest: where the figures come from and how to read them. */
+export const HARVEST_SOURCE_NOTE =
+  'Check-in results as Georgia DNR reported them (WMA Hunt Summaries). Hunters are check-ins: one person in three ' +
+  'hunts counts three times. Success is harvest ÷ hunters, so it passes 100% where hunters may take more than one ' +
+  '(bonus hunts).';
+
+/** 0.184 → "18%"; under half a percent but above zero → "<1%"; null → null. */
+export function percentLabel(rate: number | null): string | null {
+  if (rate === null) return null;
+  if (rate > 0 && rate < 0.005) return '<1%';
+  return `${String(Math.round(rate * 100))}%`;
+}
 
 /** "Archery · Youth · Bonus": the weapon and the label's tags. */
 export function huntLabel(row: Pick<HarvestStatDto, 'weaponType' | 'tags'>): string {
@@ -13,9 +25,16 @@ export function harvestDates(row: Pick<HarvestStatDto, 'startDate' | 'endDate'>)
   return dateRangeLabel(row.startDate, row.endDate) ?? 'Whole season';
 }
 
-/** "deer" / "bear" / "bears". */
-export function gameNoun(animal: HarvestAnimal, count: number): string {
-  return animal === 'Bear' ? (count === 1 ? 'bear' : 'bears') : 'deer';
+/** "deer" / "bear" / "bears"; other animals in lower case ("turkey"). */
+export function gameNoun(animal: string, count: number): string {
+  if (animal === 'Bear') return count === 1 ? 'bear' : 'bears';
+  return animal.toLowerCase();
+}
+
+/** "58 bucks · 12 does", or null when DNR didn't split the harvest (bears, some deer rows). */
+export function bucksDoesLabel(bucks: number | null, does: number | null): string | null {
+  if (bucks === null || does === null) return null;
+  return `${bucks.toLocaleString()} ${bucks === 1 ? 'buck' : 'bucks'} · ${does.toLocaleString()} ${does === 1 ? 'doe' : 'does'}`;
 }
 
 /** Relative change as "▲ 12%" / "▼ 4%" / "No change"; null without a comparison. */

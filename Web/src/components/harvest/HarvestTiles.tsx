@@ -1,10 +1,9 @@
 import { Paper, SimpleGrid, Text } from '@mantine/core';
 import type { JSX } from 'react';
-import { changeColor, changeLabel, gameNoun, pointsLabel } from '../../harvest/labels';
+import { bucksDoesLabel, changeColor, changeLabel, gameNoun, percentLabel, pointsLabel } from '../../harvest/labels';
 import { change, type HarvestComparison, type HarvestTotals } from '../../harvest/rows';
 import type { HarvestAnimal } from '../../harvest/schema';
 import { seasonLabelShort } from '../../search/format';
-import { percentLabel } from '../results/harvest';
 
 export interface HarvestTilesProps {
   readonly totals: HarvestTotals;
@@ -18,12 +17,9 @@ export interface HarvestTilesProps {
 /** Totals of the rows shown (every page), and their change from the compared season. */
 export function HarvestTiles({ totals, areas, animal, comparison }: HarvestTilesProps): JSX.Element {
   const c = comparison?.result;
-  const harvestSub =
-    totals.bucks !== null && totals.does !== null
-      ? `${totals.bucks.toLocaleString()} bucks · ${totals.does.toLocaleString()} does`
-      : undefined;
+  const harvestSub = bucksDoesLabel(totals.bucks, totals.does) ?? undefined;
   return (
-    <SimpleGrid cols={{ base: 2, md: 4 }} spacing="xs" aria-label="Totals">
+    <SimpleGrid cols={{ base: 2, md: 4 }} spacing="xs" role="group" aria-label="Totals">
       <Tile
         label="Hunter check-ins"
         value={totals.hunters.toLocaleString()}

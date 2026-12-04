@@ -20,7 +20,7 @@ import type {
 } from '@ga-hunts/api/rpc';
 import type { RoleName } from '@ga-hunts/api/permissions';
 import { keepPreviousData, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
-import type { InferRequestType } from 'hono/client';
+import type { InferRequestType, InferResponseType } from 'hono/client';
 import { api, unwrap } from '../api/client';
 
 export type {
@@ -43,16 +43,8 @@ export type HuntUpdateBody = InferRequestType<(typeof api.admin.hunts)[':id']['$
 export type PublicLandBody = InferRequestType<(typeof api.admin)['public-lands']['$post']>['json'];
 export type AuditQuery = InferRequestType<typeof api.admin.audit.$get>['query'];
 
-/** One stored shape, as GET /public-lands/:id/geometries returns it. */
-export interface LandShapes {
-  readonly type: 'FeatureCollection';
-  readonly features: readonly {
-    readonly type: 'Feature';
-    readonly id: number;
-    readonly geometry: { readonly type: string; readonly coordinates: unknown };
-    readonly properties: { readonly source: string };
-  }[];
-}
+/** A land's stored shapes, as GET /public-lands/:id/geometries returns them (a GeoJSON FeatureCollection). */
+export type LandShapes = InferResponseType<(typeof api.admin)['public-lands'][':id']['geometries']['$get'], 200>;
 
 /** POST /api/admin/imports?format=json: what was stored, plus the parser's warnings. */
 export interface BookletImportResult {
@@ -107,8 +99,7 @@ export function usePublicLand(landId: number): UseQueryResult<PublicLandDetail> 
 export function useLandShapes(landId: number): UseQueryResult<LandShapes> {
   return useQuery({
     queryKey: ['admin', 'public-lands', landId, 'geometries'],
-    queryFn: async () =>
-      (await unwrap(api.admin['public-lands'][':id'].geometries.$get({ param: id(landId) }))) as LandShapes,
+    queryFn: () => unwrap(api.admin['public-lands'][':id'].geometries.$get({ param: id(landId) })),
   });
 }
 

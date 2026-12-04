@@ -187,9 +187,9 @@ describe('AreaPage (phone layout)', () => {
     const rows = within(trend).getAllByRole('row');
     expect(rows.map((r) => r.textContent)).toEqual([
       'SeasonCheck-insDeerBucks · doesSuccess',
-      '2025–264125858 · 014%',
+      '2025–264125858 bucks · 0 does14%',
       '2024–25No figures',
-      '2023–243003020 · 1010%',
+      '2023–243003020 bucks · 10 does10%',
     ]);
     expect(harvestQueries.at(-1)?.getAll('season')).toEqual(['2023', '2024', '2025']);
     expect(harvestQueries.at(-1)?.get('public_land')).toBe('1');
@@ -217,6 +217,82 @@ describe('AreaPage (phone layout)', () => {
     expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
     expect(searches.map((s) => s.season)).toEqual([['2026']]); // never asked for 1999
     expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
+  });
+
+  it('names the tab after the area', async () => {
+    renderAt('/area/1');
+    await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
+    await waitFor(() => {
+      expect(document.title).toBe('Cedar Creek WMA · Georgia Hunting Seasons');
+    });
+  });
+
+  it('changes the hunt year from the header', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/area/1');
+    await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38');
+    await user.click(screen.getByRole('combobox', { name: 'Hunt year' }));
+    await user.click(screen.getByRole('option', { name: '2025–26', hidden: true }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ season: 2025 });
+    });
+    await waitFor(() => {
+      expect(searches.at(-1)?.season).toEqual(['2025']);
+    });
+  });
+
+  it('goes Back to the page before, or to the search when opened directly', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/area/1');
+    await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
+    await router.navigate({ to: '/area/$publicLandId', params: { publicLandId: '1' }, search: { tab: 'notes' } });
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({});
+    });
+    expect(router.state.location.pathname).toBe('/area/1');
+
+    await user.click(screen.getByRole('button', { name: 'Back' }));
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/');
+    });
+  });
+
+  it('offers Try again when the area fails to load', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(
+        '*/api/public-lands/:id',
+        () =>
+          HttpResponse.json(
+            { error: { code: 'INTERNAL', message: 'Something went wrong', requestId: 'req-7' } },
+            { status: 500 },
+          ),
+        { once: true },
+      ),
+    );
+    renderAt('/area/1');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText('Could not load this area')).toBeInTheDocument();
+    expect(within(alert).getByText('Reference: req-7')).toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' })).toBeInTheDocument();
+  });
+
+  it('offers Try again when the harvest figures fail to load', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(
+        '*/api/harvest-stats',
+        () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Something went wrong' } }, { status: 500 }),
+        { once: true },
+      ),
+    );
+    renderAt('/area/1?tab=harvest');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText('Could not load the harvest figures')).toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('region', { name: 'Deer harvest by season' })).toBeInTheDocument();
   });
 
   it('says so for an unknown area', async () => {

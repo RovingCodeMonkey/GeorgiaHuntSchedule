@@ -1,8 +1,44 @@
 import type { BookletProfile } from '../config/profile.js';
+import type { LocationType } from '../domain/hunt.js';
 import type { LocationInfo } from '../domain/location.js';
-import type { PublicLandInput, PublicLandStore } from '../domain/stores.js';
+import type { LandGeometry, PublicLandInput, PublicLandStore } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { normalizeHeader, toTitleCase } from '../parser/text.js';
+
+/** A land's boundary shape: what the area page outlines (points are drawn as its map point instead). */
+export type LandOutline = Extract<LandGeometry, { type: 'Polygon' | 'MultiPolygon' }>;
+
+/** One public land as the area page shows it. */
+export interface AreaLand {
+  readonly id: number;
+  readonly name: string;
+  readonly locationType: LocationType | null;
+  readonly counties: readonly string[];
+  readonly zones: readonly string[];
+  /** The land's map point (its locations-file point, else the centre of its first shape); null without one. */
+  readonly point: { readonly lat: number; readonly lon: number } | null;
+  /** Boundary shapes, when `import-geometries` loaded any (polygons only; empty otherwise). */
+  readonly outline: readonly LandOutline[];
+}
+
+const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
+
+/** One land for its area page, or null when there is no land with that id. */
+export async function areaLand(store: PublicLandStore, id: number): Promise<AreaLand | null> {
+  const land = await store.get(id);
+  if (!land) return null;
+  const [points, shapes] = await Promise.all([store.points([id]), store.geometries(id)]);
+  const point = points.get(id);
+  return {
+    id: land.id,
+    name: land.name,
+    locationType: land.locationType,
+    counties: land.counties,
+    zones: land.zones,
+    point: point ? { lat: point.lat, lon: point.lon } : null,
+    outline: shapes.map((s) => s.geometry).filter(isOutline),
+  };
+}
 
 /** Locations-file rows → public lands (display-cased names, type from the name's suffix). */
 export function toPublicLandInputs(locations: readonly LocationInfo[], profile: BookletProfile): PublicLandInput[] {

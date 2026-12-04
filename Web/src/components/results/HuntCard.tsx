@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
-import { dateRangeLabel, milesLabel } from '../../search/format';
+import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
 import { AnchorLink } from '../AnchorLink';
 import { averageHint, historyLine } from './harvest';
@@ -38,9 +38,7 @@ export function HuntCard({
         <Group gap="xs">
           <Group gap={4}>
             <IconTarget size={15} aria-hidden />
-            <Text size="sm">
-              {hunt.animal} · {hunt.weapon_type}
-            </Text>
+            <Text size="sm">{huntTitle(hunt)}</Text>
           </Group>
           {distance && (
             <Group gap={4}>

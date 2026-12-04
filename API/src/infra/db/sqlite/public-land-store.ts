@@ -1,7 +1,6 @@
 import { and, asc, count, eq, inArray, isNotNull, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import type { LocationInfo } from '../../../domain/location.js';
-import { LocationTypeSchema, type LocationType } from '../../../domain/hunt.js';
 import type {
   AuditActor,
   GeometrySummary,
@@ -18,7 +17,7 @@ import { distanceMiles, geometryBounds, searchBox } from '../../../lib/geo.js';
 import { areaKey } from '../../../parser/text.js';
 import { recordAuditTx } from './audit-store.js';
 import type { SqliteDb } from './client.js';
-import { chunks, IN_CHUNK, lookupIds, settle, type SqliteTx } from './lookups.js';
+import { chunks, IN_CHUNK, lookupIds, settle, toLocationType, type SqliteTx } from './lookups.js';
 import {
   animals,
   counties,
@@ -584,9 +583,4 @@ function groupNames(rows: readonly { landId: number; name: string }[]): Map<numb
 /** Hundredths of a mile: stable for sorting and display. */
 function roundMiles(miles: number): number {
   return Math.round(miles * 100) / 100;
-}
-
-function toLocationType(value: string | null): LocationType | null {
-  const parsed = LocationTypeSchema.safeParse(value);
-  return parsed.success ? parsed.data : null;
 }

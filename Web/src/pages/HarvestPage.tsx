@@ -1,21 +1,10 @@
-import {
-  Alert,
-  Button,
-  Center,
-  Container,
-  Group,
-  SegmentedControl,
-  Select,
-  SimpleGrid,
-  Skeleton,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Button, Container, Group, SegmentedControl, Select, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconAlertTriangle, IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
+import { IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
-import { useCallback, useMemo, type JSX, type ReactNode } from 'react';
+import { useCallback, useMemo, type JSX } from 'react';
 import { useHarvestStats, useSeasons } from '../api/queries';
+import { EmptyState } from '../components/EmptyState';
 import { HarvestCard } from '../components/harvest/HarvestCard';
 import { HarvestChips } from '../components/harvest/HarvestChips';
 import { HarvestFilters } from '../components/harvest/HarvestFilters';
@@ -26,7 +15,9 @@ import { Header } from '../components/layout/Header';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
+import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { PagerRow } from '../components/results/PagerRow';
+import { HARVEST_SOURCE_NOTE } from '../harvest/labels';
 import { searchFromHarvest } from '../harvest/links';
 import { compareTotals, filterRows, harvestOptions, placeKey, sortRows, summarise } from '../harvest/rows';
 import {
@@ -43,6 +34,7 @@ import {
 import { countLabel, seasonLabel } from '../search/format';
 import { DEFAULT_PAGE_SIZE } from '../search/request';
 import { compactSearch, withPatch } from '../search/url';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
 const route = getRouteApi('/harvest');
 
@@ -57,6 +49,7 @@ export function HarvestPage(): JSX.Element {
   const navigate = useNavigate();
   const { isDesktop, isTablet } = useBreakpoints();
   const [drawerOpen, drawer] = useDisclosure(false);
+  useDocumentTitle('Harvest results');
 
   const update = useCallback(
     (patch: Partial<HarvestState>, options: { replace?: boolean } = {}) => {
@@ -126,26 +119,17 @@ export function HarvestPage(): JSX.Element {
   const results = (
     <Stack gap="sm">
       <Text size="xs" c="dimmed">
-        Check-in results as Georgia DNR reported them (WMA Hunt Summaries). Hunters are check-ins: one person in three
-        hunts counts three times. Success is harvest ÷ hunters, so it passes 100% where hunters may take more than one
-        (bonus hunts).
+        {HARVEST_SOURCE_NOTE}
       </Text>
 
       {stats.error && (
-        <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load harvest results">
-          {stats.error.message}
-          <Button
-            size="compact-sm"
-            variant="light"
-            color="red"
-            mt="xs"
-            onClick={() => {
-              void stats.refetch();
-            }}
-          >
-            Try again
-          </Button>
-        </Alert>
+        <QueryErrorAlert
+          title="Could not load harvest results"
+          error={stats.error}
+          onRetry={() => {
+            void stats.refetch();
+          }}
+        />
       )}
 
       {data && seasons.length === 0 && (
@@ -324,30 +308,5 @@ export function HarvestPage(): JSX.Element {
         {results}
       </Container>
     </FilteredPageShell>
-  );
-}
-
-function EmptyState({
-  icon,
-  title,
-  children,
-  action,
-}: {
-  readonly icon: JSX.Element;
-  readonly title: string;
-  readonly children: ReactNode;
-  readonly action?: JSX.Element;
-}): JSX.Element {
-  return (
-    <Center py="xl">
-      <Stack align="center" gap="xs" maw={380} ta="center">
-        {icon}
-        <Text fw={600}>{title}</Text>
-        <Text size="sm" c="dimmed">
-          {children}
-        </Text>
-        {action}
-      </Stack>
-    </Center>
   );
 }

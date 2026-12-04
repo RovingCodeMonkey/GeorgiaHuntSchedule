@@ -4,7 +4,7 @@
  */
 import dayjs from 'dayjs';
 import type { HuntDto } from '../api/client';
-import { huntTitle } from './seasons';
+import { huntTitle } from '../search/format';
 
 export interface TimelineWindow {
   /** First day shown (ISO). */
