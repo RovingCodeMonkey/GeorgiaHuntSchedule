@@ -8,8 +8,17 @@ import { colorFor } from '../../map/layers';
 import { AnchorLink } from '../AnchorLink';
 import { averageHint, historyLine } from './harvest';
 
-/** One hunt, compact; tap "Details" for counties, notes and the booklet source. */
-export function HuntCard({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
+/**
+ * One hunt, compact; tap "Details" for counties, notes and the booklet source.
+ * `areaLink` (default on) links to the hunt's area page; the area page itself turns it off.
+ */
+export function HuntCard({
+  hunt,
+  areaLink = true,
+}: {
+  readonly hunt: HuntDto;
+  readonly areaLink?: boolean;
+}): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
@@ -69,7 +78,7 @@ export function HuntCard({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
           <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
             {opened ? 'Hide details' : 'Details'}
           </Anchor>
-          {hunt.public_land_id !== null && (
+          {areaLink && hunt.public_land_id !== null && (
             <AnchorLink
               to="/area/$publicLandId"
               params={{ publicLandId: String(hunt.public_land_id) }}

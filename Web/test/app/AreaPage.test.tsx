@@ -162,6 +162,7 @@ describe('AreaPage (phone layout)', () => {
 
     const open = screen.getByRole('region', { name: 'Open now · Fri Dec 4' });
     expect(within(open).getByText('Deer · Firearms')).toBeInTheDocument(); // a hunt card
+    expect(within(open).queryByRole('link', { name: 'Area page' })).not.toBeInTheDocument(); // not to itself
     const coming = screen.getByRole('region', { name: 'Coming up' });
     expect(within(coming).getByText('Deer · Archery')).toBeInTheDocument();
     const undated = screen.getByRole('region', { name: 'Dates not published' });

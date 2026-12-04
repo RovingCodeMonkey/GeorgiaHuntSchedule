@@ -54,7 +54,7 @@ export function AreaSeasons({
           ) : (
             <SimpleGrid cols={{ base: 1, md: 2 }} spacing="sm">
               {open.map((h) => (
-                <HuntCard key={h.id} hunt={h} />
+                <HuntCard key={h.id} hunt={h} areaLink={false} />
               ))}
             </SimpleGrid>
           )}
