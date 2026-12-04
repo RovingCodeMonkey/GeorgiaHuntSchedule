@@ -3,6 +3,8 @@ import { hc, type InferRequestType } from 'hono/client';
 
 export type {
   FilterOptions,
+  HarvestStatDto,
+  HarvestStatsResponse,
   HuntDto,
   HuntLocationFeature,
   HuntLocationProperties,

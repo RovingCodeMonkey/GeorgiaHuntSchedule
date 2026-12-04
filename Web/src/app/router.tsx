@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-router';
 import { z } from 'zod';
 import { meQuery } from '../auth/session';
+import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
 import { searchSchema } from '../search/schema';
 import { ErrorScreen } from './ErrorScreen';
@@ -27,6 +28,17 @@ const searchRoute = createRoute({
   path: '/',
   validateSearch: searchSchema,
   component: SearchPage,
+});
+
+/**
+ * DNR check-in results, season by season (lazy: search users never download it). Its URL search
+ * params are the filter state, validated by `harvestSchema`.
+ */
+const harvestRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/harvest',
+  validateSearch: harvestSchema,
+  component: lazyRouteComponent(() => import('../pages/HarvestPage'), 'HarvestPage'),
 });
 
 // ----- Signed-out pages (lazy: public visitors never download them) ----------------------------
@@ -206,6 +218,7 @@ const adminAuditRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   searchRoute,
+  harvestRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

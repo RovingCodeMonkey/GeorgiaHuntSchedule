@@ -5,6 +5,7 @@ import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { HarvestImportSummary, HarvestSource } from '../../src/domain/harvest.js';
 import type { HarvestStatsResponse } from '../../src/http/routes/harvest-stats.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { importHarvestStats } from '../../src/services/harvest-stats.js';
 import { authApp, signedInUser } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
@@ -79,6 +80,52 @@ describe('harvest statistics over HTTP', () => {
     const { cookie } = await signedInUser(ctx, { totp: true });
     const res = await ctx.request('/api/admin/harvest-stats/import', { json: { year: 2025 }, cookie });
     expect(res.status).toBe(404);
+  });
+
+  it('serves several seasons at once, with tags and location type, revalidated by ETag', async () => {
+    const ctx = authApp();
+    await seedHunts(ctx.stores);
+    const row = (objectId: number, hunt: string) => ({
+      objectId,
+      wmaName: 'Near WMA',
+      hunt,
+      numHunters: 20,
+      numBucks: 2,
+      numDoes: 1,
+      totalDeer: 3,
+      totalBears: 0,
+    });
+    const deps = { stores: ctx.stores, profile: georgiaProfile, logger: createLogger('error') };
+    const actor = { userId: null, label: 'test', requestId: null };
+    await importHarvestStats(
+      2024,
+      { ...deps, source: { fetchSeason: () => Promise.resolve([row(1, 'Deer Youth Archery Either Sex')]) } },
+      actor,
+    );
+    await importHarvestStats(
+      2025,
+      { ...deps, source: { fetchSeason: () => Promise.resolve([row(2, 'Deer Archery Either Sex')]) } },
+      actor,
+    );
+
+    const res = await ctx.request('/api/harvest-stats?season=2025&season=2024');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-cache');
+    const body = (await res.json()) as HarvestStatsResponse;
+    expect(body.season).toBe(2025);
+    expect(body.seasons).toEqual([2024, 2025]);
+    expect(body.stats.map((s) => [s.seasonStartYear, s.tags, s.locationType])).toEqual([
+      [2024, ['Youth'], 'WMA'],
+      [2025, [], 'WMA'],
+    ]);
+
+    const tag = res.headers.get('etag') ?? '';
+    expect(tag).not.toBe('');
+    const again = await ctx.request('/api/harvest-stats?season=2025&season=2024', {
+      headers: { 'If-None-Match': tag },
+    });
+    expect(again.status).toBe(304);
+    expect((await ctx.request('/api/harvest-stats?season=1999')).status).toBe(400);
   });
 
   it('lists nothing before any import', async () => {

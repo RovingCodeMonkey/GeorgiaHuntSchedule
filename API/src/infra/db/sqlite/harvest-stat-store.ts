@@ -133,6 +133,7 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
           seasonStartYear: harvestStats.seasonStartYear,
           publicLandId: harvestStats.publicLandId,
           publicLandName: publicLands.name,
+          locationType: publicLands.locationType,
           locationName: harvestStats.locationName,
           animal: animals.name,
           weaponType: weaponTypes.name,
@@ -145,6 +146,7 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
           sourceObjectId: harvestStats.sourceObjectId,
           sourceWma: harvestStats.sourceWma,
           sourceHunt: harvestStats.sourceHunt,
+          tagsJson: harvestStats.tagsJson,
           fetchedAt: harvestStats.fetchedAt,
         })
         .from(harvestStats)
@@ -179,7 +181,7 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
           huntIds.set(link.harvestStatId, list);
         }
       }
-      return rows.map((r) => ({ ...r, huntIds: huntIds.get(r.id) ?? [] }));
+      return rows.map(({ tagsJson, ...r }) => ({ ...r, tags: parseTags(tagsJson), huntIds: huntIds.get(r.id) ?? [] }));
     });
   }
 

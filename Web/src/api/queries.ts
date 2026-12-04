@@ -4,6 +4,7 @@ import {
   api,
   unwrap,
   type FilterOptions,
+  type HarvestStatsResponse,
   type HuntLocations,
   type HuntSearchResponse,
   type SearchScope,
@@ -77,6 +78,20 @@ export function useZoneMap(season: number | null, enabled = true): UseQueryResul
     queryKey: ['zone-map', season],
     queryFn: () => unwrap(api.statewide.zones.$get({ query: { season: String(season) } })),
     enabled: enabled && season !== null,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * DNR check-in statistics of one season (absent = the latest with any), plus the list of seasons
+ * that have them. Statistics change only when a season is imported, and the API revalidates by
+ * ETag, so the data is kept for the session.
+ */
+export function useHarvestStats(season: number | undefined, enabled = true): UseQueryResult<HarvestStatsResponse> {
+  return useQuery({
+    queryKey: ['harvest-stats', season ?? 'latest'],
+    queryFn: () => unwrap(api['harvest-stats'].$get({ query: season === undefined ? {} : { season: String(season) } })),
+    enabled,
     staleTime: Infinity,
   });
 }

@@ -74,6 +74,10 @@ export interface HarvestStat extends Omit<HarvestStatInput, 'tags' | 'animal'> {
   /** "Deer" or "Bear" (as the animal list spells it now). */
   readonly animal: string;
   readonly publicLandName: string | null;
+  /** The public land's location type ("WMA", "State Park"…); null without a public land. */
+  readonly locationType: string | null;
+  /** Tags from the source label (Youth, Specialty, Bonus…). */
+  readonly tags: readonly string[];
   /** ISO timestamp of the import that stored it. */
   readonly fetchedAt: string;
   /** Hunts this statistic describes, ascending. */
@@ -187,8 +191,11 @@ const ids = z
 
 /** Query of GET /api/harvest-stats; lists use repeated keys. */
 export const HarvestStatsQuerySchema = z.object({
-  /** Default: the latest season that has statistics. */
-  season: z.coerce.number().int().min(2000).max(2200).optional(),
+  /** Repeat for several seasons (a season and the one it is compared with). Default: the latest with statistics. */
+  season: z
+    .union([z.coerce.number().int().min(2000).max(2200), z.array(z.coerce.number().int().min(2000).max(2200)).max(20)])
+    .transform((v) => (Array.isArray(v) ? v : [v]))
+    .optional(),
   public_land: ids.optional(),
   hunt_id: ids.optional(),
   animal: z

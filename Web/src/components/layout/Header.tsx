@@ -11,9 +11,12 @@ export interface HeaderProps {
   readonly seasons: readonly number[];
   readonly season: number | null;
   readonly onSeasonChange: (season: number) => void;
-  readonly view: View;
-  readonly views: readonly View[];
-  readonly onViewChange: (view: View) => void;
+  /** What the year picker picks (its accessible name and placeholder); default "Hunt year". */
+  readonly yearLabel?: string;
+  /** View switch; left out on pages with one view. */
+  readonly view?: View;
+  readonly views?: readonly View[];
+  readonly onViewChange?: (view: View) => void;
   /** Phone/tablet: open the filters drawer. */
   readonly showFilterButton: boolean;
   readonly filtersOpen: boolean;
@@ -32,7 +35,7 @@ const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> 
  * (when signed in), and the share/settings menu.
  */
 export function Header(props: HeaderProps): JSX.Element {
-  const { seasons, season, onSeasonChange, view, views, onViewChange } = props;
+  const { seasons, season, onSeasonChange, view, views = [], onViewChange, yearLabel = 'Hunt year' } = props;
   const isNarrow = useMediaQuery('(max-width: 36em)');
 
   return (
@@ -53,7 +56,7 @@ export function Header(props: HeaderProps): JSX.Element {
 
       <Group gap="xs" wrap="nowrap">
         <Select
-          aria-label="Hunt year"
+          aria-label={yearLabel}
           size="sm"
           w={{ base: 112, sm: 150 }}
           // Compact "2026–27" on phones; full "2026–2027" where there is room.
@@ -65,10 +68,10 @@ export function Header(props: HeaderProps): JSX.Element {
             if (value) onSeasonChange(Number(value));
           }}
           allowDeselect={false}
-          placeholder="Hunt year"
+          placeholder={yearLabel}
           comboboxProps={{ shadow: 'md' }}
         />
-        {views.length > 1 && (
+        {view && onViewChange && views.length > 1 && (
           <SegmentedControl
             size="sm"
             value={view}

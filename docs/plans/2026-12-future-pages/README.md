@@ -85,6 +85,22 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 
 ## 2. Harvest results
 
+> **Status: built** (branch `feat/harvest-results`; DESIGN.md "Harvest results" is now the reference). Built before
+> the area page, so rows link to the search filtered to that area ("Hunts here this year") until the area page exists.
+> Differences from the plan below:
+> - **Compare is like-for-like:** changes count only the areas both seasons report, and the tiles say so. About one
+>   area in ten joins or leaves the data each season, so raw totals would partly measure coverage.
+> - **"Hunter check-ins"**, not "hunters": one person in three hunts counts three times. Success passes 100% on bonus
+>   hunts (several deer per hunter); the source note says so.
+> - **Search → Harvest opens hunt year − 1** (2026 hunts → 2025 results), so the first view isn't an empty season.
+> - **No Map view or Export yet** (`view` param not added). Both are parked in
+>   [2026-12-harvest-map-export](../2026-12-harvest-map-export/README.md).
+> - **API:** `season` repeats (for the area page's trend), and rows carry `tags` and `locationType`; ETag-revalidated.
+>   The Web still fetches the compared season as a second query, so each season caches on its own.
+> - **Bear figures are missing for 2019 and 2020** in DNR's data: that season shows "No bear figures for 2019–2020".
+> - **"Not in our booklet"** marks unlinked rows only in seasons we have a booklet for; 2019–2022 rows are unmarked.
+> - Sort also offers `dates`; the Area filter covers places without a public land through `location_name`.
+
 The search already answers "which hunts have good odds" (history columns, "Best success rate" sort). This page
 answers what the search can't: **what DNR actually reported**, season by season, with the bucks/does split, bears,
 whole-area and statewide totals, and the rows that match none of our hunts. It shows statistics, not hunts.

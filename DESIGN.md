@@ -25,9 +25,9 @@ text it came from.
 
 ## Screens and layouts
 
-The public app is one search page with three views (staff screens are under "Accounts and the admin area"). The view is stored in the URL (`view=list|map|split`).
+The public app is a search page with three views, plus a **Harvest results** page (`/harvest`, below). Staff screens are under "Accounts and the admin area". The search page's view is stored in the URL (`view=list|map|split`).
 
-The page has two separate sides, chosen by a **Public land | Statewide** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default):
+The search page has two separate sides, chosen by a **Public land | Statewide | Harvest** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default). **Harvest** opens the harvest results page; there the same switch leads back:
 
 - **Public land:** WMA, PFA, VPA, State Park and Federal Land hunts. The map shows them as points; distance search applies.
 - **Statewide:** location types Statewide and County Zone (statewide seasons, the deer and bear zones, Extended Archery Counties, Dog-Deer Permit Counties). No distance filter: these hunts belong to no single place. The map is the **county map** (deer zones, bear zones, county-list hunts).
@@ -114,6 +114,38 @@ All filters are in the URL, so any search can be bookmarked or shared.
 - Legend: the "Map shows" select, then each area's colour and hunt count. County names appear from zoom 7.
 - **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do.
 - A year with no layers shows grey counties and "No zone map for this hunt year".
+
+### Harvest results (`/harvest`)
+
+Georgia DNR's check-in results themselves, one row per statistic, season by season since 2019, as reported (rule 9).
+Screenshots: `harvest-phone.png`, `harvest-desktop.png`.
+
+- **Header:** the year picker becomes **Harvest season** (latest with results by default); no view toggle.
+- **Getting there:** the switch's **Harvest** carries Animal (Deer or Bear), Weapon and the map's public land. It opens
+  the season before the hunt year (2026 hunts → 2025 results), because a hunt year's results come after it. Public land
+  or Statewide leads back with the same filters (Statewide drops the areas).
+- **Filters** (sidebar on desktop, drawer elsewhere): **Animal** Deer | Bear (default Deer; switching clears the
+  others), **Weapon**, **Area** (public lands, plus places without one by name), **Hunt type** (Youth, Bonus,
+  Specialty, Hunt & Learn, Mobility-Impaired; a row must have all picked), and **Compare with** another season.
+- **Source note** above the results: DNR's WMA Hunt Summaries; hunters are check-ins (one person in three hunts counts
+  three times); success is harvest ÷ hunters, so it passes 100% on bonus hunts.
+- **Summary line** "455 results in 2025–2026", then four **tiles** over every matching row: Hunter check-ins, Deer (or
+  Bears) harvested with bucks · does, Success (all harvest ÷ all check-ins), Areas.
+  - **Compare:** the changes (▲/▼ %, success in points) count only the areas both seasons report, and say so ("Changes
+    compare the same N areas in 2024–25"). About one area in ten joins or leaves the data each season, so raw totals
+    would partly measure coverage.
+- **Sort:** best success (default), most hunters, most harvested, area A–Z, dates. Desktop table headers sort (numbers
+  highest first on the first click); phones get a Sort select beside a Deer | Bear control. Rows nobody checked in sort
+  last on success, "Whole season" rows last on dates.
+- **Desktop table:** Area (with type badge and "Hunts here this year"), Hunt (weapon · tags, DNR's own label dimmed
+  under it), Dates ("Whole season" when DNR reports the weapon's season as one), Hunters, Bucks, Does, Total, Success
+  (with a small bar; "—" when nobody checked in). Bears: Hunters, Bears, Success (DNR doesn't split them by sex).
+- **Card:** the same figures in one line: "38 hunters · 60 deer (21 bucks, 39 does)" and success.
+- **"Hunts here this year"** opens the search filtered to that area and animal, any dates (until the area page exists).
+- **"Not in our booklet"** (dimmed) marks a row that matches none of our hunts, in seasons we have a booklet for.
+- **Empty states:** a season DNR hasn't published ("No results for 2026–2027 yet", with a button to the latest); a
+  season without bear figures (2019 and 2020: "No bear figures for 2019–2020"); no rows matching the filters.
+- Not yet: a map coloured by success, and export.
 
 ### States
 
@@ -210,6 +242,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 9. **Harvest figures are the state's check-in results, labelled as such.** Success is harvest ÷ hunters who checked in.
    History only uses seasons before the hunt's own, and shows "—" rather than a guess when no earlier hunt matches.
    The average leans toward the typical rate for small hunts, and its tooltip says so; last season's figures are shown as reported.
+   The harvest results page shows DNR's rows as reported: no averaging, "—" when nobody checked in, the "hunters" count
+   named as check-ins, and season comparisons only over areas both seasons report.
 
 ## Where it's going
 
@@ -220,10 +254,12 @@ Planned:
   shouldn't hard-code "Georgia" in more places than the title.
 
 Next up, with mockups and a build plan in [docs/plans/2026-12-future-pages](docs/plans/2026-12-future-pages/README.md):
-- **Area page** per public land: map, seasons timeline, past harvest, booklet link.
-- **Harvest results page**: browse the DNR check-in results themselves, per season and area, with bucks/does and
-  trends since 2019. Hunt cards and the table already show each hunt's history; this page shows the source rows.
+- **Area page** per public land: map, seasons timeline, past harvest, booklet link. The harvest page's "Hunts here
+  this year" links will lead there.
 - **Season calendar** view: what opens and closes week by week.
+
+Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
+results map coloured by success, and CSV/Excel export of harvest rows.
 
 Open questions for design:
 - A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
@@ -242,7 +278,8 @@ Open questions for design:
 | Cards, table, results | `Web/src/components/results/` (harvest labels: `harvest.ts`) |
 | Map | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/` |
 | County map (Statewide) | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts` |
-| Public land / Statewide switch | `Web/src/components/layout/ScopeSwitch.tsx` |
+| Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx` |
+| Harvest results page | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links) |
 | Theme | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html` |
 | URL state (filters) | `Web/src/search/schema.ts` |
 | Sign-in pages | `Web/src/pages/auth/`, `Web/src/components/auth/` |
