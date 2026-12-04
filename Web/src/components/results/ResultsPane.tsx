@@ -1,9 +1,9 @@
-import { ActionIcon, Alert, Button, Center, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
+import { ActionIcon, Alert, Button, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { useMediaQuery, useNetwork } from '@mantine/hooks';
-import { IconAlertTriangle, IconDownload, IconFilterOff, IconWifiOff } from '@tabler/icons-react';
+import { IconDownload, IconFilterOff, IconWifiOff } from '@tabler/icons-react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { JSX } from 'react';
-import { ApiError, type HuntSearchResponse } from '../../api/client';
+import type { HuntSearchResponse } from '../../api/client';
 import { exportUrl } from '../../api/queries';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
@@ -11,7 +11,9 @@ import { SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from
 import { DESCENDING_FIRST, formatSort, type SortRule } from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
+import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
+import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
@@ -79,25 +81,13 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         </Alert>
       )}
       {result.error && (
-        <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Search failed">
-          {result.error.message}
-          {result.error instanceof ApiError && result.error.requestId && (
-            <Text size="xs" c="dimmed" mt={4}>
-              Reference: {result.error.requestId}
-            </Text>
-          )}
-          <Button
-            size="compact-sm"
-            variant="light"
-            color="red"
-            mt="xs"
-            onClick={() => {
-              void result.refetch();
-            }}
-          >
-            Try again
-          </Button>
-        </Alert>
+        <QueryErrorAlert
+          title="Search failed"
+          error={result.error}
+          onRetry={() => {
+            void result.refetch();
+          }}
+        />
       )}
 
       <Group justify="space-between" gap="xs">
@@ -161,13 +151,10 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
       )}
 
       {data?.total === 0 && (
-        <Center py="xl">
-          <Stack align="center" gap="xs" maw={360} ta="center">
-            <IconFilterOff size={32} opacity={0.5} />
-            <Text fw={600}>No hunts match these filters</Text>
-            <Text size="sm" c="dimmed">
-              Try removing a filter, widening the dates or distance, or switching the hunt year.
-            </Text>
+        <EmptyState
+          icon={<IconFilterOff size={32} opacity={0.5} />}
+          title="No hunts match these filters"
+          action={
             <Group gap="xs" justify="center">
               {datesLabel && (
                 <Button
@@ -183,8 +170,10 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                 Clear filters
               </Button>
             </Group>
-          </Stack>
-        </Center>
+          }
+        >
+          Try removing a filter, widening the dates or distance, or switching the hunt year.
+        </EmptyState>
       )}
 
       {data && data.total > 0 && (

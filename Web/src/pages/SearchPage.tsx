@@ -12,6 +12,7 @@ import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { ResultsPane } from '../components/results/ResultsPane';
 import { harvestFromSearch } from '../harvest/links';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useAutoLocate, useGeolocation } from '../hooks/useGeolocation';
 import { countLabel } from '../search/format';
 import { landNameMap } from '../search/options';
@@ -52,6 +53,7 @@ export function SearchPage(): JSX.Element {
   const view: View =
     search.view && views.includes(search.view) ? search.view : views.includes('split') ? 'split' : 'list';
   const calendar = view === 'calendar';
+  useDocumentTitle(calendar ? 'Season calendar' : null);
   const showList = view === 'list' || view === 'split';
   const showMap = view === 'map' || view === 'split';
   const hasLocation = resolved.location !== null;

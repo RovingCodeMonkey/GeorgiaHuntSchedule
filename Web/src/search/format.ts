@@ -25,6 +25,24 @@ export function dateLabel(iso: string | null): string | null {
   return iso ? dayjs(iso).format('MMM D, YYYY') : null;
 }
 
+/** "Fri Dec 4": a day near today, where the year goes without saying. */
+export function weekdayLabel(iso: string): string {
+  return dayjs(iso).format('ddd MMM D');
+}
+
+/** "Deer · Archery". */
+export function huntTitle(hunt: { readonly animal: string; readonly weapon_type: string }): string {
+  return `${hunt.animal} · ${hunt.weapon_type}`;
+}
+
+/** "Jasper County" / "Jasper and Jones counties" / "Jasper, Jones and Putnam counties"; null for none. */
+export function countiesLabel(counties: readonly string[]): string | null {
+  const last = counties.at(-1);
+  if (last === undefined) return null;
+  if (counties.length === 1) return `${last} County`;
+  return `${counties.slice(0, -1).join(', ')} and ${last} counties`;
+}
+
 export function milesLabel(miles: number | null): string | null {
   if (miles === null) return null;
   return miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;

@@ -134,7 +134,7 @@ export function useAreaHarvest(
 }
 
 /** One public land for its area page (name, type, counties, map point, outline). */
-export function usePublicLand(id: number): UseQueryResult<PublicLandDto> {
+export function useAreaLand(id: number): UseQueryResult<PublicLandDto> {
   return useQuery({
     queryKey: ['public-land', id],
     queryFn: () => unwrap(api['public-lands'][':id'].$get({ param: { id: String(id) } })),

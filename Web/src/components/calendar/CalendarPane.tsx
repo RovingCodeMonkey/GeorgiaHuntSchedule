@@ -1,16 +1,5 @@
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Center,
-  Group,
-  SegmentedControl,
-  Skeleton,
-  Stack,
-  Text,
-  Title,
-} from '@mantine/core';
-import { IconAlertTriangle, IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
+import { ActionIcon, Button, Group, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core';
+import { IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useMemo, type JSX } from 'react';
 import { useCalendarEvents } from '../../api/queries';
 import { eventsByDay, toCalendarBody } from '../../calendar/events';
@@ -18,7 +7,9 @@ import { dayTitle, holdsDay, rangeOf, rangeTitle, step, type CalendarSpan } from
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
+import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
+import { QueryErrorAlert } from '../QueryErrorAlert';
 import { DayList } from './DayList';
 import { MonthGrid } from './MonthGrid';
 
@@ -121,20 +112,13 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
       />
 
       {result.error && (
-        <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load the calendar">
-          {result.error.message}
-          <Button
-            size="compact-sm"
-            variant="light"
-            color="red"
-            mt="xs"
-            onClick={() => {
-              void result.refetch();
-            }}
-          >
-            Try again
-          </Button>
-        </Alert>
+        <QueryErrorAlert
+          title="Could not load the calendar"
+          error={result.error}
+          onRetry={() => {
+            void result.refetch();
+          }}
+        />
       )}
 
       {data && data.undated > 0 && (
@@ -147,14 +131,12 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
       {!data && result.isLoading && <Skeleton height={span === 'week' ? 320 : 560} radius="md" aria-busy />}
 
       {empty ? (
-        <Center py="xl">
-          <Stack align="center" gap="xs" maw={380} ta="center">
-            <IconCalendarOff size={32} opacity={0.5} />
-            <Text fw={600}>
-              Nothing {search.events === 'open' ? 'opens' : search.events === 'close' ? 'closes' : 'opens or closes'}{' '}
-              this {period}
-            </Text>
-            {data.next_open !== null && search.events !== 'close' && (
+        <EmptyState
+          icon={<IconCalendarOff size={32} opacity={0.5} />}
+          title={`Nothing ${search.events === 'open' ? 'opens' : search.events === 'close' ? 'closes' : 'opens or closes'} this ${period}`}
+          action={
+            data.next_open !== null &&
+            search.events !== 'close' && (
               <Button
                 variant="light"
                 onClick={() => {
@@ -163,9 +145,9 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
               >
                 Next opening: {dayTitle(data.next_open)}
               </Button>
-            )}
-          </Stack>
-        </Center>
+            )
+          }
+        />
       ) : (
         data &&
         (span === 'week' ? (

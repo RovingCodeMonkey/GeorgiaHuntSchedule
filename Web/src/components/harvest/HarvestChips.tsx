@@ -64,7 +64,7 @@ export function HarvestChips({
   if (chips.length === 0) return null;
 
   return (
-    <Group gap={6} aria-label="Active filters">
+    <Group gap={6} role="group" aria-label="Active filters">
       {chips.map((chip) => (
         <Pill
           key={chip.key}

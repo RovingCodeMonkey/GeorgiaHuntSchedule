@@ -1,6 +1,5 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { Box, useComputedColorScheme } from '@mantine/core';
-import type { FeatureCollection } from 'geojson';
 import { setWorkerUrl } from 'maplibre-gl';
 // The worker is a standalone file; Vite copies it and gives its URL (MapLibre can't find it once bundled).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
@@ -52,7 +51,7 @@ export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes 
         style={{ width: '100%', height: '100%' }}
       >
         <NavigationControl position="top-right" showCompass={false} />
-        <Source id="land-shapes" type="geojson" data={shapes as unknown as FeatureCollection}>
+        <Source id="land-shapes" type="geojson" data={shapes}>
           <Layer
             id="land-fill"
             type="fill"

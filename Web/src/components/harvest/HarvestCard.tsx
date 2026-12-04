@@ -2,10 +2,11 @@ import { Badge, Card, Group, Stack, Text } from '@mantine/core';
 import { IconCalendarEvent, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HarvestStatDto } from '../../api/client';
-import { gameNoun, harvestDates, huntLabel } from '../../harvest/labels';
+import { bucksDoesLabel, gameNoun, harvestDates, huntLabel } from '../../harvest/labels';
 import { placeName, successOf } from '../../harvest/rows';
 import type { HarvestAnimal } from '../../harvest/schema';
 import { colorFor } from '../../map/layers';
+import { countLabel } from '../../search/format';
 import { PlaceLink } from './PlaceLink';
 import { SuccessCell } from './SuccessCell';
 
@@ -19,10 +20,8 @@ export function HarvestCard({
   readonly animal: HarvestAnimal;
   readonly hasBooklet: boolean;
 }): JSX.Element {
-  const figures =
-    animal === 'Deer' && row.harvestedMale !== null && row.harvestedFemale !== null
-      ? `${row.harvestedTotal.toLocaleString()} deer (${row.harvestedMale.toLocaleString()} bucks, ${row.harvestedFemale.toLocaleString()} does)`
-      : `${row.harvestedTotal.toLocaleString()} ${gameNoun(animal, row.harvestedTotal)}`;
+  const split = animal === 'Deer' ? bucksDoesLabel(row.harvestedMale, row.harvestedFemale) : null;
+  const figures = `${row.harvestedTotal.toLocaleString()} ${gameNoun(animal, row.harvestedTotal)}${split ? ` (${split})` : ''}`;
 
   return (
     <Card withBorder padding="sm" radius="md">
@@ -54,7 +53,7 @@ export function HarvestCard({
         </Group>
         <Group justify="space-between" align="flex-end" wrap="nowrap">
           <Text size="sm">
-            {row.hunterNumber.toLocaleString()} {row.hunterNumber === 1 ? 'hunter' : 'hunters'} · {figures}
+            {countLabel(row.hunterNumber, 'hunter')} · {figures}
           </Text>
           <SuccessCell rate={successOf(row)} />
         </Group>

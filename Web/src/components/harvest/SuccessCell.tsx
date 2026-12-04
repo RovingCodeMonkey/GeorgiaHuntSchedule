@@ -1,6 +1,6 @@
 import { Progress, Stack, Text } from '@mantine/core';
 import type { JSX } from 'react';
-import { percentLabel } from '../results/harvest';
+import { percentLabel } from '../../harvest/labels';
 
 /** Success as reported ("18%", or "—" when nobody checked in) with a small bar under it. */
 export function SuccessCell({
