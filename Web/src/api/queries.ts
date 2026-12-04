@@ -7,6 +7,7 @@ import {
   type HarvestStatsResponse,
   type HuntLocations,
   type HuntSearchResponse,
+  type PublicLandDto,
   type SearchScope,
   type ZoneMapResponse,
 } from './client';
@@ -92,6 +93,36 @@ export function useHarvestStats(season: number | undefined, enabled = true): Use
     queryKey: ['harvest-stats', season ?? 'latest'],
     queryFn: () => unwrap(api['harvest-stats'].$get({ query: season === undefined ? {} : { season: String(season) } })),
     enabled,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * One public land's statistics over several seasons (the area page's trend), in one request.
+ * Waits until the seasons are known.
+ */
+export function useAreaHarvest(
+  publicLandId: number,
+  seasons: readonly number[] | undefined,
+): UseQueryResult<HarvestStatsResponse> {
+  return useQuery({
+    queryKey: ['harvest-stats', 'land', publicLandId, seasons],
+    queryFn: () =>
+      unwrap(
+        api['harvest-stats'].$get({
+          query: { public_land: String(publicLandId), season: (seasons ?? []).map(String) },
+        }),
+      ),
+    enabled: seasons !== undefined && seasons.length > 0,
+    staleTime: Infinity,
+  });
+}
+
+/** One public land for its area page (name, type, counties, map point, outline). */
+export function usePublicLand(id: number): UseQueryResult<PublicLandDto> {
+  return useQuery({
+    queryKey: ['public-land', id],
+    queryFn: () => unwrap(api['public-lands'][':id'].$get({ param: { id: String(id) } })),
     staleTime: Infinity,
   });
 }

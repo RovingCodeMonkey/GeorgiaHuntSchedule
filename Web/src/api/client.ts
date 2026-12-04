@@ -12,6 +12,7 @@ export type {
   HuntSearchResponse,
   HuntSortKey,
   LocationType,
+  PublicLandDto,
   SearchScope,
   ZoneMapResponse,
 } from '@ga-hunts/api/rpc';
