@@ -19,6 +19,7 @@ import type {
   CountyList,
   LocationNameCount,
   LocationSummary,
+  PendingImport,
   SeasonImport,
   SeasonStats,
   StoredHunt,
@@ -186,12 +187,76 @@ export class SqliteHuntStore implements HuntStore {
             editedAt: null,
             editedBy: null,
             importedJson: null,
+            // A booklet row again: nothing waits for staff to decide on.
+            ...NO_PENDING,
           })
           .where(eq(hunts.id, id))
           .run();
         writeLinks(tx, id, booklet, ids);
         const after = mustGet(tx, id);
         recordAuditTx(tx, { actor, action: 'hunt.revert', entity: 'hunt', entityId: String(id), before, after });
+        return after;
+      }),
+    );
+  }
+
+  pendingImport(id: number): Promise<PendingImport | null> {
+    return settle(() => pendingImportOf(this.db, id));
+  }
+
+  acceptPendingImport(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredHunt> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const before = currentVersion(tx, id, expectedVersion);
+        const pending = pendingImportOf(tx, id);
+        if (!pending) throw new ConflictError('No newer booklet data is waiting on this hunt');
+        const ids = resolveIds(tx, pending.values);
+        tx.update(hunts)
+          .set({
+            ...huntColumns(pending.values, ids),
+            importId: pending.importId,
+            origin: 'import',
+            version: before.version + 1,
+            editedAt: null,
+            editedBy: null,
+            importedJson: null,
+            ...NO_PENDING,
+          })
+          .where(eq(hunts.id, id))
+          .run();
+        writeLinks(tx, id, pending.values, ids);
+        const after = mustGet(tx, id);
+        recordAuditTx(tx, {
+          actor,
+          action: 'hunt.accept-import',
+          entity: 'hunt',
+          entityId: String(id),
+          before,
+          after,
+        });
+        return after;
+      }),
+    );
+  }
+
+  dismissPendingImport(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredHunt> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        currentVersion(tx, id, expectedVersion);
+        const pending = pendingImportOf(tx, id);
+        if (!pending) throw new ConflictError('No newer booklet data is waiting on this hunt');
+        tx.update(hunts)
+          .set({ pendingImportJson: null, pendingImportId: null, pendingDismissedJson: JSON.stringify(pending.values) })
+          .where(eq(hunts.id, id))
+          .run();
+        const after = mustGet(tx, id);
+        recordAuditTx(tx, {
+          actor,
+          action: 'hunt.dismiss-import',
+          entity: 'hunt',
+          entityId: String(id),
+          before: pending,
+        });
         return after;
       }),
     );
@@ -212,6 +277,7 @@ export class SqliteHuntStore implements HuntStore {
           importedAt: r.importedAt,
           rowsInserted: r.rowsInserted,
           rowsReplaced: r.rowsReplaced,
+          rowsUpdated: r.rowsUpdated,
           llmCalls: r.llmCalls,
           warnings: JSON.parse(r.warningsJson) as string[],
         })),
@@ -326,6 +392,30 @@ function writeLinks(tx: SqliteTx, huntId: number, change: HuntChange, ids: HuntI
   }
 }
 
+const NO_PENDING = { pendingImportJson: null, pendingImportId: null, pendingDismissedJson: null } as const;
+
+/** The booklet version waiting on a staff row, with the import it came from; null when none. */
+function pendingImportOf(db: SqliteDb | SqliteTx, id: number): PendingImport | null {
+  const row = db
+    .select({
+      json: hunts.pendingImportJson,
+      importId: imports.id,
+      importedAt: imports.importedAt,
+      sourceFile: imports.sourceFile,
+    })
+    .from(hunts)
+    .innerJoin(imports, eq(imports.id, hunts.pendingImportId))
+    .where(eq(hunts.id, id))
+    .get();
+  if (row?.json == null) return null;
+  return {
+    importId: row.importId,
+    importedAt: row.importedAt,
+    sourceFile: row.sourceFile,
+    values: HuntChangeSchema.parse(JSON.parse(row.json)),
+  };
+}
+
 /** The editable fields of a stored hunt. */
 function changeOf(h: StoredHunt): HuntChange {
   return {
@@ -434,24 +524,33 @@ interface HuntIdentity {
   readonly end_date: string | null;
 }
 
-/** A staff row of the season being imported: its current values and the booklet values it came from. */
+/**
+ * A staff row of the season being imported: its current values, the booklet values it was edited
+ * from, and the booklet version waiting on it (any of them identifies it).
+ */
 interface ManualRow {
   readonly id: number;
   readonly current: HuntIdentity;
-  booklet: HuntIdentity | null;
+  readonly booklet: HuntIdentity | null;
+  pending: HuntIdentity | null;
 }
 
 /**
- * The re-import rule, in one transaction:
+ * The re-import rule, in one transaction. Hunt ids stay stable: a matched row is updated, never
+ * deleted and inserted again.
  *  1. record the import;
- *  2. per new row, delete booklet rows from *earlier* imports with the same location type,
- *     location name, animal and weapon type whose dates overlap it (or, for undated
- *     rows, that are undated in the same season);
- *  3. if a staff row of the season matches the new row (by its current values or by the
- *     booklet values it was edited from), keep the staff row, skip the new one, remember it
- *     as the staff row's revert target, and warn;
- *  4. otherwise insert the row with its county and specification links.
- * Rows of the same import never replace each other, and staff rows are never deleted.
+ *  2. per new row, find booklet rows from *earlier* imports with the same location type, location
+ *     name, animal and weapon type whose dates overlap it (or, for undated rows, that are undated
+ *     in the same season);
+ *  3. if a staff row of the season covers the new row (by its current values, the booklet values it
+ *     was edited from, or the version already waiting on it), skip the new row: its values wait on
+ *     the staff row as pending import data (unless they equal the row's values or the version staff
+ *     dismissed), and the matched booklet rows are absorbed into the staff row;
+ *  4. otherwise update the closest match in place (`assignMatches`: every record takes its own
+ *     row before any is merged away) and absorb its other matches that no record took;
+ *  5. otherwise insert the row.
+ * Rows of the same import never match each other (an updated row carries this import's id), so a
+ * range the booklet now prints as two keeps its id on the first and adds the second.
  */
 function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
   const { records, seasonStartYear } = input;
@@ -495,92 +594,258 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
   );
   const manualRows = manualRowsOf(tx, seasonStartYear);
 
-  let rowsReplaced = 0;
-  let rowsInserted = 0;
-  const warnings: string[] = [];
-  for (const record of records) {
+  // First pass, before any write: each record's matches and the staff rows covering it.
+  const plans = records.map((record): RecordPlan => {
     const animalId = idOf(animalIds, record.animal);
     const weaponTypeId = idOf(weaponIds, record.weapon_type);
-    rowsReplaced += tx
-      .delete(hunts)
-      .where(
-        and(
-          ne(hunts.importId, importId),
-          eq(hunts.origin, 'import'),
-          eq(hunts.locationType, record.location_type),
-          eq(hunts.locationName, record.location_name),
-          eq(hunts.animalId, animalId),
-          eq(hunts.weaponTypeId, weaponTypeId),
-          sameDates(record, seasonStartYear),
-        ),
-      )
-      .returning({ id: hunts.id })
-      .all().length;
-
     const publicLandId = record.publicLandKey === null ? null : (landIds.get(record.publicLandKey) ?? null);
-    if (record.origin !== 'manual') {
-      const covering = manualRows.filter(
-        (m) => sameHunt(record, m.current) || (m.booklet !== null && sameHunt(record, m.booklet)),
-      );
-      if (covering.length > 0) {
-        const booklet: HuntChange = { ...recordFields(record), publicLandId };
-        for (const row of covering) {
-          tx.update(hunts)
-            .set({ importedJson: JSON.stringify(booklet) })
-            .where(eq(hunts.id, row.id))
-            .run();
-          row.booklet = record;
+    const covering =
+      record.origin === 'manual'
+        ? []
+        : manualRows.filter(
+            (m) =>
+              sameHunt(record, m.current) ||
+              (m.booklet !== null && sameHunt(record, m.booklet)) ||
+              (m.pending !== null && sameHunt(record, m.pending)),
+          );
+    // A later record of this import may match the version now waiting on the staff row.
+    for (const row of covering) row.pending = record;
+    return {
+      record,
+      change: { ...recordFields(record), publicLandId },
+      ids: { animalId, weaponTypeId, countyIds, specIds },
+      covering,
+      matches: tx
+        .select({
+          id: hunts.id,
+          startDate: hunts.startDate,
+          endDate: hunts.endDate,
+          specificationsText: hunts.specificationsText,
+          bagLimitNotes: hunts.bagLimitNotes,
+          sourceText: hunts.sourceText,
+        })
+        .from(hunts)
+        .where(
+          and(
+            ne(hunts.importId, importId),
+            eq(hunts.origin, 'import'),
+            eq(hunts.locationType, record.location_type),
+            eq(hunts.locationName, record.location_name),
+            eq(hunts.animalId, animalId),
+            eq(hunts.weaponTypeId, weaponTypeId),
+            sameDates(record, seasonStartYear),
+          ),
+        )
+        .all(),
+    };
+  });
+  const assigned = assignMatches(plans);
+  const claimed = new Set(assigned.values());
+  const gone = new Set<number>();
+  /** A plan's matches no record updates and no earlier record absorbed. */
+  const leftovers = (plan: RecordPlan): number[] => {
+    const out = plan.matches.map((m) => m.id).filter((id) => !claimed.has(id) && !gone.has(id));
+    for (const id of out) gone.add(id);
+    return out;
+  };
+
+  let rowsReplaced = 0;
+  let rowsUpdated = 0;
+  let rowsInserted = 0;
+  let rowsKept = 0;
+  const warnings: string[] = [];
+  for (const [index, plan] of plans.entries()) {
+    const { record, change, ids, covering } = plan;
+    const [keeper] = covering;
+    if (keeper) {
+      for (const row of covering) {
+        if (offerPending(tx, row.id, change, importId)) {
           warnings.push(
-            `Kept staff-edited hunt #${String(row.id)} (${record.location_name}, ${record.animal}, ` +
-              `${record.weapon_type}) instead of the booklet's row; revert the hunt to use the booklet's version`,
+            `Newer booklet data is waiting on staff-edited hunt #${String(row.id)} (${record.location_name}, ` +
+              `${record.animal}, ${record.weapon_type}); use it or keep the hunt's values on its edit page`,
           );
         }
-        continue;
       }
+      rowsReplaced += absorbHunts(tx, keeper.id, leftovers(plan));
+      rowsKept++;
+      continue;
     }
 
-    const hunt = tx
-      .insert(hunts)
-      .values({
+    const best = assigned.get(index);
+    if (best === undefined) {
+      const id = tx
+        .insert(hunts)
+        .values({ importId, seasonStartYear, ...huntColumns(change, ids), origin: record.origin ?? 'import' })
+        .returning({ id: hunts.id })
+        .get().id;
+      writeLinks(tx, id, change, ids);
+      rowsInserted++;
+      rowsReplaced += absorbHunts(tx, id, leftovers(plan));
+      continue;
+    }
+
+    const before = mustGet(tx, best);
+    tx.update(hunts)
+      .set({
         importId,
         seasonStartYear,
-        locationType: record.location_type,
-        locationName: record.location_name,
-        publicLandId,
-        animalId,
-        weaponTypeId,
-        startDate: record.start_date,
-        endDate: record.end_date,
-        specificationsText: record.specifications.join(SPEC_SEPARATOR),
-        bagLimitNotes: record.bag_limit_notes,
-        sourcePage: record.source_page,
-        sourceText: record.source_text,
+        ...huntColumns(change, ids),
         origin: record.origin ?? 'import',
+        // An open staff edit form must see the change (409), so the version moves only with the values.
+        ...(sameValues(changeOf(before), change) ? {} : { version: before.version + 1 }),
       })
-      .returning({ id: hunts.id })
-      .get();
-    rowsInserted++;
-
-    const countyLinks = record.counties.map((c) => ({ huntId: hunt.id, countyId: idOf(countyIds, c) }));
-    if (countyLinks.length > 0) tx.insert(huntCounties).values(countyLinks).onConflictDoNothing().run();
-    const specLinks = record.specifications
-      .filter((s) => CANONICAL_TAGS.has(s))
-      .map((s) => ({ huntId: hunt.id, specificationId: idOf(specIds, s) }));
-    if (specLinks.length > 0) tx.insert(huntSpecifications).values(specLinks).onConflictDoNothing().run();
-    if (publicLandId !== null) {
-      tx.insert(publicLandAnimals).values({ publicLandId, animalId }).onConflictDoNothing().run();
-    }
+      .where(eq(hunts.id, best))
+      .run();
+    writeLinks(tx, best, change, ids);
+    rowsUpdated++;
+    rowsReplaced += absorbHunts(tx, best, leftovers(plan));
   }
 
   tx.update(imports)
-    .set({ rowsInserted, rowsReplaced, warningsJson: JSON.stringify([...input.warnings, ...warnings]) })
+    .set({
+      rowsInserted,
+      rowsReplaced,
+      rowsUpdated,
+      warningsJson: JSON.stringify([...input.warnings, ...warnings]),
+    })
     .where(eq(imports.id, importId))
     .run();
-  return { importId, seasonStartYear, rowsInserted, rowsReplaced, rowsKept: records.length - rowsInserted };
+  return { importId, seasonStartYear, rowsInserted, rowsReplaced, rowsUpdated, rowsKept };
 }
 
-/** The season's staff rows, with the booklet values each was edited from (if any). */
+/**
+ * Hands the hunts being dropped over to the one kept, then deletes them; returns how many went.
+ * Every table keyed by hunt id that holds user data (not rebuilt from the booklet or the harvest
+ * reports) must be moved here, or a re-import that merges hunts loses it.
+ */
+function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly number[]): number {
+  let dropped = 0;
+  for (const part of chunks(
+    dropIds.filter((id) => id !== keepId),
+    IN_CHUNK,
+  )) {
+    dropped += tx.delete(hunts).where(inArray(hunts.id, part)).returning({ id: hunts.id }).all().length;
+  }
+  return dropped;
+}
+
+/** An earlier booklet row a record matches, with what tells close matches apart. */
+interface Match {
+  readonly id: number;
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+  readonly specificationsText: string;
+  readonly bagLimitNotes: string;
+  readonly sourceText: string;
+}
+
+/** One record of an import: what it would store, the rows it matches and the staff rows covering it. */
+interface RecordPlan {
+  readonly record: HuntInput;
+  readonly change: HuntChange;
+  readonly ids: HuntIds;
+  readonly covering: readonly ManualRow[];
+  readonly matches: readonly Match[];
+}
+
+/**
+ * Which earlier row each record updates (record index → hunt id). A booklet can print several
+ * overlapping hunts with the same identity (a quota hunt inside a longer season, say), so each
+ * record takes its closest row before any row is merged away: same dates and details first, then
+ * same dates, then same details, then the most overlapping days, then the lowest id. A row goes
+ * to one record only; records a staff row covers take none.
+ */
+function assignMatches(plans: readonly RecordPlan[]): Map<number, number> {
+  const pairs = plans.flatMap((plan, index) =>
+    plan.covering.length > 0 ? [] : plan.matches.map((m) => ({ index, id: m.id, score: matchScore(plan.record, m) })),
+  );
+  pairs.sort((a, b) => {
+    for (let i = 0; i < a.score.length; i++) {
+      const diff = (b.score[i] ?? 0) - (a.score[i] ?? 0);
+      if (diff !== 0) return diff;
+    }
+    return a.id - b.id || a.index - b.index;
+  });
+  const assigned = new Map<number, number>();
+  const taken = new Set<number>();
+  for (const { index, id } of pairs) {
+    if (assigned.has(index) || taken.has(id)) continue;
+    assigned.set(index, id);
+    taken.add(id);
+  }
+  return assigned;
+}
+
+function matchScore(record: HuntInput, m: Match): readonly number[] {
+  const sameDates = m.startDate === record.start_date && m.endDate === record.end_date;
+  const sameDetails =
+    m.specificationsText === record.specifications.join(SPEC_SEPARATOR) &&
+    m.bagLimitNotes === record.bag_limit_notes &&
+    m.sourceText === record.source_text;
+  return [sameDates && sameDetails ? 1 : 0, sameDates ? 1 : 0, sameDetails ? 1 : 0, overlapDays(record, m)];
+}
+
+const DAY_MS = 86_400_000;
+
+function overlapDays(record: HuntInput, m: Match): number {
+  if (record.start_date === null || record.end_date === null || m.startDate === null || m.endDate === null) return 0;
+  const start = Math.max(Date.parse(record.start_date), Date.parse(m.startDate));
+  const end = Math.min(Date.parse(record.end_date), Date.parse(m.endDate));
+  return Math.max(0, Math.round((end - start) / DAY_MS) + 1);
+}
+
+/**
+ * Leaves a booklet version on a staff row for staff to decide on, replacing an older one. Nothing
+ * waits when it equals the row's values or the booklet version the row was edited from (the
+ * booklet says nothing new) or the version staff dismissed (not offered again).
+ * Returns true when a version now waits. The row's version doesn't move: its values don't change.
+ */
+function offerPending(tx: SqliteTx, huntId: number, booklet: HuntChange, importId: number): boolean {
+  const row = tx
+    .select({ editedFrom: hunts.importedJson, dismissed: hunts.pendingDismissedJson })
+    .from(hunts)
+    .where(eq(hunts.id, huntId))
+    .get();
+  const same = (json: string | null | undefined): boolean =>
+    json != null && sameValues(HuntChangeSchema.parse(JSON.parse(json)), booklet);
+  // The newest booklet version is the one that counts, so an older waiting version goes too.
+  if (sameValues(changeOf(mustGet(tx, huntId)), booklet) || same(row?.editedFrom) || same(row?.dismissed)) {
+    tx.update(hunts).set({ pendingImportJson: null, pendingImportId: null }).where(eq(hunts.id, huntId)).run();
+    return false;
+  }
+  tx.update(hunts)
+    .set({ pendingImportJson: JSON.stringify(booklet), pendingImportId: importId })
+    .where(eq(hunts.id, huntId))
+    .run();
+  return true;
+}
+
+/** True when two versions of a hunt store the same values (county order and padding ignored). */
+function sameValues(a: HuntChange, b: HuntChange): boolean {
+  return JSON.stringify(comparable(a)) === JSON.stringify(comparable(b));
+}
+
+function comparable(c: HuntChange): unknown[] {
+  return [
+    c.location_type,
+    c.location_name.trim(),
+    [...new Set(c.counties.map((n) => n.trim()).filter(Boolean))].sort(),
+    c.animal.trim(),
+    c.weapon_type.trim(),
+    c.start_date,
+    c.end_date,
+    c.specifications.join(SPEC_SEPARATOR),
+    c.bag_limit_notes,
+    c.source_page,
+    c.source_text,
+    c.publicLandId,
+  ];
+}
+
+/** The season's staff rows, with the booklet values each was edited from and any waiting version. */
 function manualRowsOf(tx: SqliteTx, seasonStartYear: number): ManualRow[] {
+  const identity = (json: string | null): HuntIdentity | null =>
+    json === null ? null : HuntChangeSchema.parse(JSON.parse(json));
   return tx
     .select({
       id: hunts.id,
@@ -591,16 +856,18 @@ function manualRowsOf(tx: SqliteTx, seasonStartYear: number): ManualRow[] {
       start_date: hunts.startDate,
       end_date: hunts.endDate,
       importedJson: hunts.importedJson,
+      pendingImportJson: hunts.pendingImportJson,
     })
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .where(and(eq(hunts.seasonStartYear, seasonStartYear), eq(hunts.origin, 'manual')))
     .all()
-    .map(({ id, importedJson, ...current }) => ({
+    .map(({ id, importedJson, pendingImportJson, ...current }) => ({
       id,
       current,
-      booklet: importedJson === null ? null : HuntChangeSchema.parse(JSON.parse(importedJson)),
+      booklet: identity(importedJson),
+      pending: identity(pendingImportJson),
     }));
 }
 

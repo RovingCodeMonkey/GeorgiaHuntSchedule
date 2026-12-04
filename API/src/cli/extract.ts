@@ -63,7 +63,8 @@ async function main(): Promise<void> {
     const { stats } = result;
     console.log(`Wrote ${result.records.length} records to ${out}`);
     console.log(
-      `Stored import #${summary.importId}: ${summary.rowsInserted} rows inserted, ${summary.rowsReplaced} replaced`,
+      `Stored import #${summary.importId}: ${summary.rowsUpdated} rows updated, ${summary.rowsInserted} inserted, ` +
+        `${summary.rowsReplaced} merged away, ${summary.rowsKept} covered by staff-edited rows`,
     );
     console.log(
       `Season ${result.seasonStartYear}-${result.seasonStartYear + 1} | areas ${stats.parsedAreas} | ` +

@@ -4,13 +4,14 @@ import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { useState, type JSX } from 'react';
-import { adminWrites, refreshAfterWrite, useAdminHunt, useAudit, type AdminHuntDto } from '../../../admin/api';
+import { adminWrites, refreshAfterWrite, useAdminHunt, useAudit, type AdminHuntDetailDto } from '../../../admin/api';
 import { saved, whenLabel } from '../../../admin/format';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, OriginBadge, QueryView } from '../../../admin/ui';
 import { useSeasons } from '../../../api/queries';
 import { can, useMe } from '../../../auth/session';
 import { HuntForm } from './HuntForm';
+import { PendingImportPanel } from './PendingImportPanel';
 import { emptyHuntValues, huntBody, huntValues } from './hunt-form';
 
 const editRoute = getRouteApi('/signed-in/admin/hunts/$huntId');
@@ -35,7 +36,7 @@ export function HuntEditPage(): JSX.Element {
   );
 }
 
-function HuntEditor({ hunt }: { readonly hunt: AdminHuntDto }): JSX.Element {
+function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Element {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const user = useMe().data?.user;
@@ -46,7 +47,7 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDto }): JSX.Element {
     setError(null);
     await queryClient.invalidateQueries({ queryKey: ['admin', 'hunts', hunt.id] });
   };
-  const afterWrite = async (updated: AdminHuntDto, message: string): Promise<void> => {
+  const afterWrite = async (updated: AdminHuntDetailDto, message: string): Promise<void> => {
     queryClient.setQueryData(['admin', 'hunts', hunt.id], updated);
     await refreshAfterWrite(queryClient);
     saved(message);
@@ -76,6 +77,17 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDto }): JSX.Element {
           </Stack>
         </Alert>
       )}
+      <PendingImportPanel
+        hunt={hunt}
+        canAccept={can(user, { hunt: ['revert'] })}
+        canDismiss={can(user, { hunt: ['update'] })}
+        onAccept={async () =>
+          afterWrite(await adminWrites.acceptPendingImport(hunt.id, hunt.version), 'Hunt updated from the import')
+        }
+        onDismiss={async () =>
+          afterWrite(await adminWrites.dismissPendingImport(hunt.id, hunt.version), "Kept this hunt's values")
+        }
+      />
       <Paper withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
         <HuntForm
           initialValues={huntValues(hunt)}
@@ -142,6 +154,8 @@ const ACTION_LABELS: Readonly<Record<string, string>> = {
   'hunt.create': 'Added',
   'hunt.update': 'Edited',
   'hunt.revert': 'Reverted to the booklet',
+  'hunt.accept-import': 'Updated from a newer import',
+  'hunt.dismiss-import': 'Kept its values over a newer import',
   'hunt.delete': 'Deleted',
 };
 

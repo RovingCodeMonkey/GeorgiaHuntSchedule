@@ -2,8 +2,9 @@
  * Harvest statistics: fetch a season's check-in summaries, match each to one of our places,
  * store one statistic per animal, then link statistics to the hunts they describe.
  *
- * Links use hunt ids, which a booklet re-import replaces, so `relinkHarvestStats` runs again after
- * every import (`persistExtraction`).
+ * Links use hunt ids. A booklet re-import updates hunts in place, so links survive it, but a hunt's
+ * dates or place may have moved, so `relinkHarvestStats` still runs after every import
+ * (`persistExtraction`).
  */
 import type { BookletProfile } from '../config/profile.js';
 import { NotFoundError } from '../domain/errors.js';

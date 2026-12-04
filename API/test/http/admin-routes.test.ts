@@ -3,7 +3,13 @@ import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import { createLogger } from '../../src/lib/logger.js';
-import type { AdminHuntDto, AdminHuntSearchResponse, AuditPage, PublicLandDetail } from '../../src/http/rpc.js';
+import type {
+  AdminHuntDetailDto,
+  AdminHuntDto,
+  AdminHuntSearchResponse,
+  AuditPage,
+  PublicLandDetail,
+} from '../../src/http/rpc.js';
 import { ADMIN_ROUTES } from '../helpers/admin-routes.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
@@ -119,6 +125,74 @@ describe('editing through the staff API', () => {
     const audit = (await (await call(`/audit?entity=hunt&entity_id=${String(hunt.id)}`)).json()) as AuditPage;
     expect(audit.entries.map((e) => e.action)).toEqual(['hunt.revert', 'hunt.update']);
     expect(audit.entries[0]?.actorLabel).toBe('editor@example.org');
+  });
+
+  it('shows newer booklet data on a staff row, filters by it, and dismisses or accepts it', async () => {
+    const id = labels.get('nearDeerArchery') ?? 0;
+    const path = `/hunts/${String(id)}`;
+    const read = async (): Promise<AdminHuntDetailDto> => (await (await call(path)).json()) as AdminHuntDetailDto;
+    const reimport = async (sourceText: string): Promise<void> => {
+      const exported = await ctx.stores.hunts.exportSeason(2026);
+      await ctx.stores.hunts.importSeason({
+        ...exported,
+        records: exported.records.map((r) =>
+          r.origin === 'manual' ? { ...r, origin: 'import', source_text: sourceText, bag_limit_notes: '' } : r,
+        ),
+      });
+    };
+
+    const hunt = await read();
+    expect(hunt).toMatchObject({ has_pending_import: false, pending_import: null });
+    const { version } = hunt;
+    const edit = {
+      location_type: hunt.location_type,
+      location_name: hunt.location_name,
+      public_land_id: hunt.public_land_id,
+      counties: hunt.counties,
+      animal: hunt.animal,
+      weapon_type: hunt.weapon_type,
+      start_date: hunt.start_date,
+      end_date: hunt.end_date,
+      specifications: hunt.specifications_text.split('; '),
+      bag_limit_notes: 'Staff note',
+      source_page: hunt.source_page,
+      source_text: hunt.source_text,
+      version,
+    };
+    expect((await call(path, { method: 'PUT', json: edit })).status).toBe(200);
+
+    await reimport('first reprint');
+    const waiting = await read();
+    expect(waiting).toMatchObject({
+      origin: 'manual',
+      version: version + 1,
+      bag_limit_notes: 'Staff note',
+      has_pending_import: true,
+      pending_import: { values: { source_text: 'first reprint', bag_limit_notes: '' } },
+    });
+    expect(waiting.pending_import?.import_id).toBeGreaterThan(1);
+    const filtered = await call('/hunts/search', { json: { pending: true, season: 2026, when: 'any' } });
+    expect(((await filtered.json()) as AdminHuntSearchResponse).hunts.map((h) => h.id)).toEqual([id]);
+
+    const dismissed = await call(`${path}/pending/dismiss`, { json: { version: waiting.version } });
+    expect(await dismissed.json()).toMatchObject({ bag_limit_notes: 'Staff note', pending_import: null });
+    expect((await call(`${path}/pending/dismiss`, { json: { version: waiting.version } })).status).toBe(409);
+
+    await reimport('second reprint');
+    const again = await read();
+    expect(again.pending_import?.values.source_text).toBe('second reprint');
+    const accepted = await call(`${path}/pending/accept`, { json: { version: again.version } });
+    expect(await accepted.json()).toMatchObject({
+      origin: 'import',
+      version: again.version + 1,
+      source_text: 'second reprint',
+      bag_limit_notes: '',
+      has_pending_import: false,
+      pending_import: null,
+    });
+
+    const audit = (await (await call(`/audit?entity=hunt&entity_id=${String(id)}`)).json()) as AuditPage;
+    expect(audit.entries.slice(0, 2).map((e) => e.action)).toEqual(['hunt.accept-import', 'hunt.dismiss-import']);
   });
 
   it('adds and deletes a hunt by hand', async () => {

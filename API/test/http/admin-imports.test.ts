@@ -153,7 +153,7 @@ describe('POST /api/admin/imports', () => {
     );
   });
 
-  it('stores the import, and a re-import replaces the same rows instead of duplicating them', async () => {
+  it('stores the import, and a re-import updates the same rows in place instead of duplicating them', async () => {
     const app = await testApp();
     const stores = app.stores;
     const upload = async (): Promise<Response> =>
@@ -170,10 +170,18 @@ describe('POST /api/admin/imports', () => {
     expect(stored).toHaveLength(firstBody.import.rowsInserted);
     expect(stored.some((h) => h.location_name === 'Sample Creek WMA' && h.animal === 'Turkey')).toBe(true);
 
-    const second = (await (await upload()).json()) as { import: ImportSummary };
-    expect(second.import.importId).toBe(2);
-    expect(second.import.rowsReplaced).toBe(second.import.rowsInserted);
-    expect(await listAll(stores, { seasonStartYears: [2026] })).toHaveLength(stored.length);
+    const secondRes = await upload();
+    expect(secondRes.headers.get('x-rows-updated')).toBe(String(stored.length));
+    const second = (await secondRes.json()) as { import: ImportSummary };
+    expect(second.import).toMatchObject({
+      importId: 2,
+      rowsInserted: 0,
+      rowsReplaced: 0,
+      rowsUpdated: stored.length,
+      rowsKept: 0,
+    });
+    const again = await listAll(stores, { seasonStartYears: [2026] });
+    expect(again.map((h) => h.id)).toEqual(stored.map((h) => h.id));
   });
 
   it('returns an xlsx attachment named after the upload', async () => {

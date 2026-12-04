@@ -185,11 +185,13 @@ describe('importHarvestStats', () => {
     expect(await stores.harvestStats.list()).toHaveLength(9);
   });
 
-  it('links again after the season is re-imported (hunt ids change)', async () => {
+  it('keeps its links when the season is re-imported (hunt ids stay), and relinking agrees', async () => {
     await run();
-    // Same booklet rows again: they replace the old ones under new ids.
+    // Same booklet rows again: they update the old ones in place.
+    const before = ids;
     ids = await seed();
-    expect(await huntsOf('Deer Youth Firearms Either Sex Nov 22-Nov 23')).toEqual([]);
+    expect(ids).toEqual(before);
+    expect(await huntsOf('Deer Youth Firearms Either Sex Nov 22-Nov 23')).toEqual(['deerFirearmsYouth']);
     await relinkHarvestStats(stores, 2025);
     expect(await huntsOf('Deer Youth Firearms Either Sex Nov 22-Nov 23')).toEqual(['deerFirearmsYouth']);
     const youth = ids.get('deerFirearmsYouth') ?? 0;
@@ -274,10 +276,10 @@ describe('harvest history', () => {
     for (const list of [ascending, descending]) expect(list.slice(2).every((v) => v === null)).toBe(true);
   });
 
-  it('is recomputed when the season is re-imported (hunt ids change)', async () => {
+  it('survives a re-import of the season (hunt ids stay), and relinking recomputes it', async () => {
     await importYear(2024, ROWS.slice(0, 1));
     await importBooklet('y');
-    expect((await byLabel()).get('deerFirearms')?.harvest).toBeNull();
+    expect((await byLabel()).get('deerFirearms')?.harvest?.lastHunters).toBe(461);
     await relinkHarvestStats(stores, 2025);
     expect((await byLabel()).get('deerFirearms')?.harvest?.lastHunters).toBe(461);
   });

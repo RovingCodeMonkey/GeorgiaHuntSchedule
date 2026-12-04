@@ -49,11 +49,16 @@ export interface ImportSummary {
   readonly importId: number;
   readonly seasonStartYear: number;
   readonly rowsInserted: number;
-  /** Rows from earlier imports removed because a new row matched or overlapped them. */
-  readonly rowsReplaced: number;
   /**
-   * New rows not stored because a staff-edited row covers them (the staff row is kept, and the
-   * booklet's version becomes what "revert" restores). Each is also a warning on the import.
+   * Earlier booklet rows removed: when a new row matched several, the others merged into the one
+   * kept, or rows a staff row now covers.
+   */
+  readonly rowsReplaced: number;
+  /** Earlier booklet rows a new row matched and updated in place (the hunt keeps its id). */
+  readonly rowsUpdated: number;
+  /**
+   * New rows not stored because a staff-edited row covers them. The staff row keeps its values; the
+   * booklet's version waits on it as pending import data when it differs (also a warning).
    */
   readonly rowsKept: number;
 }
@@ -75,6 +80,8 @@ export interface StoredHunt extends HuntRecord {
   readonly editedBy: string | null;
   /** True when the booklet's version is kept, so the row can be reverted to it. */
   readonly revertible: boolean;
+  /** True when a later import's version of this staff row is waiting for staff to decide on it. */
+  readonly hasPendingImport: boolean;
   /** Earlier seasons' check-in results for this hunt; null when none match. */
   readonly harvest: HarvestHistory | null;
 }
@@ -82,6 +89,15 @@ export interface StoredHunt extends HuntRecord {
 /** A hunt as staff write it: the booklet fields plus its public land. */
 export interface HuntChange extends HuntRecord {
   readonly publicLandId: number | null;
+}
+
+/** A later import's version of a staff row, waiting for staff to use it or keep their values. */
+export interface PendingImport {
+  readonly importId: number;
+  /** ISO timestamp of that import. */
+  readonly importedAt: string;
+  readonly sourceFile: string;
+  readonly values: HuntChange;
 }
 
 /** One booklet import (or seed load) and what it did. */
@@ -94,6 +110,7 @@ export interface ImportRun {
   readonly importedAt: string;
   readonly rowsInserted: number;
   readonly rowsReplaced: number;
+  readonly rowsUpdated: number;
   readonly llmCalls: number;
   readonly warnings: readonly string[];
 }
@@ -104,6 +121,8 @@ export interface SeasonStats {
   readonly hunts: number;
   /** Rows added or edited by staff. */
   readonly manual: number;
+  /** Staff rows with a newer booklet version waiting for a decision. */
+  readonly pending: number;
 }
 
 /**
@@ -130,6 +149,8 @@ export interface HuntFilter {
   readonly dateTo?: string;
   /** Staff search: rows from these origins only. */
   readonly origins?: readonly HuntOrigin[];
+  /** Staff search: only staff rows with a newer booklet version waiting for a decision. */
+  readonly pendingImport?: boolean;
   /** Staff search: text found (case-insensitive) in the location name, notes or source text. */
   readonly text?: string;
   /** With a date filter, also return undated rows (Dates Not Published, unresolved State Season). */
@@ -269,13 +290,19 @@ export interface FilterOptions {
 
 export interface HuntStore {
   /**
-   * Stores a season's records. Rows from earlier imports with the same location type,
-   * location name, animal and weapon type whose dates overlap a new row (or that are
-   * both undated in the same season) are replaced; all other rows are kept.
+   * Stores a season's records. Hunt ids are stable: a record that matches booklet rows of earlier
+   * imports (same location type, location name, animal and weapon type, overlapping dates, or both
+   * undated in the same season) **updates** its closest match in place (same dates and details
+   * first, then the most overlapping days, then the lowest id; each row goes to one record).
+   * Matches no record takes are merged into it and deleted. Other rows are kept; records matching
+   * nothing are inserted. Rows of the same import never match each other.
    *
-   * Staff rows (origin "manual") are never replaced. A new row that matches one, by its current
-   * values or by the booklet values it was edited from, is not stored; the import gets a warning
-   * and the staff row's revert target becomes the new booklet row.
+   * Staff rows (origin "manual") are never changed. A record that matches one, by its current
+   * values, the booklet values it was edited from, or its pending ones, is not stored: when it
+   * differs from the row, from what the row was edited from and from a version staff dismissed, it
+   * waits on the row as pending import data (the latest import's only) and the import gets a
+   * warning; otherwise any older waiting version is dropped. Booklet rows it matched are merged
+   * into the staff row.
    */
   importSeason(input: SeasonImport): Promise<ImportSummary>;
   searchHunts(filter?: HuntFilter, page?: HuntPage): Promise<HuntSearchResult>;
@@ -314,8 +341,23 @@ export interface HuntStore {
    */
   updateHunt(id: number, change: HuntChange, expectedVersion: number, actor: AuditActor): Promise<StoredHunt>;
   deleteHunt(id: number, expectedVersion: number, actor: AuditActor): Promise<void>;
-  /** Restores the booklet's version of an edited row. ConflictError when there is none. */
+  /**
+   * Restores the booklet's version an edited row came from, and drops any pending import data.
+   * ConflictError when there is none.
+   */
   revertHunt(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredHunt>;
+  /** A staff row's waiting booklet version, or null. */
+  pendingImport(id: number): Promise<PendingImport | null>;
+  /**
+   * Uses a staff row's waiting booklet version: the row takes its values and becomes a booklet row
+   * of that import again. ConflictError when nothing is waiting or `expectedVersion` is stale.
+   */
+  acceptPendingImport(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredHunt>;
+  /**
+   * Keeps the staff values: the waiting version is dropped and remembered, so a later import offers
+   * only a different one. ConflictError when nothing is waiting or `expectedVersion` is stale.
+   */
+  dismissPendingImport(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredHunt>;
 
   /** Imports, newest first. */
   listImports(): Promise<ImportRun[]>;

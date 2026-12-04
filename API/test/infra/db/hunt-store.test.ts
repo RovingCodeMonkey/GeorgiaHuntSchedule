@@ -41,7 +41,14 @@ describe('SqliteHuntStore.importSeason', () => {
 
   it('stores rows with lookups, counties, full specification text and a public land link', async () => {
     const summary = await stores.hunts.importSeason(season([hunt()]));
-    expect(summary).toEqual({ importId: 1, seasonStartYear: 2026, rowsInserted: 1, rowsReplaced: 0, rowsKept: 0 });
+    expect(summary).toEqual({
+      importId: 1,
+      seasonStartYear: 2026,
+      rowsInserted: 1,
+      rowsReplaced: 0,
+      rowsUpdated: 0,
+      rowsKept: 0,
+    });
 
     const [stored] = await listAll(stores);
     expect(stored).toMatchObject({
@@ -53,31 +60,113 @@ describe('SqliteHuntStore.importSeason', () => {
     expect(stored?.publicLandId).not.toBeNull();
   });
 
-  it('replaces every row on an identical re-import', async () => {
+  it('keeps every id and version on an identical re-import', async () => {
     const records = [hunt(), hunt({ start_date: '2026-11-01', end_date: '2026-11-05', weapon_type: 'Firearms' })];
     await stores.hunts.importSeason(season(records));
+    const before = await listAll(stores);
     const again = await stores.hunts.importSeason(season(records));
 
-    expect(again).toMatchObject({ rowsInserted: 2, rowsReplaced: 2 });
+    expect(again).toMatchObject({ rowsInserted: 0, rowsUpdated: 2, rowsReplaced: 0, rowsKept: 0 });
     const stored = await listAll(stores);
-    expect(stored).toHaveLength(2);
+    expect(stored.map((h) => [h.id, h.version])).toEqual(before.map((h) => [h.id, h.version]));
     expect(stored.every((h) => h.importId === 2)).toBe(true);
   });
 
-  it('replaces an overlapping range and keeps a non-overlapping one', async () => {
+  it('updates a changed hunt in place: same id, new values and links, next version', async () => {
+    await stores.hunts.importSeason(season([hunt()]));
+    const [old] = await listAll(stores);
+    await stores.hunts.importSeason(
+      season([
+        hunt({
+          start_date: '2026-09-19',
+          end_date: '2026-10-20',
+          counties: ['Bartow', 'Paulding'],
+          specifications: ['Youth'],
+          bag_limit_notes: 'Two deer',
+          source_page: 36,
+          source_text: 'reprinted',
+        }),
+      ]),
+    );
+
+    const stored = await listAll(stores);
+    expect(stored).toHaveLength(1);
+    expect(stored[0]).toMatchObject({
+      id: old?.id,
+      importId: 2,
+      version: (old?.version ?? 0) + 1,
+      start_date: '2026-09-19',
+      end_date: '2026-10-20',
+      counties: ['Bartow', 'Paulding'],
+      specifications: ['Youth'],
+      specificationTags: ['Youth'],
+      bag_limit_notes: 'Two deer',
+      source_page: 36,
+      source_text: 'reprinted',
+    });
+  });
+
+  it('updates an overlapping range and keeps a non-overlapping one', async () => {
     await stores.hunts.importSeason(
       season([hunt(), hunt({ start_date: '2026-12-01', end_date: '2026-12-31', source_text: 'december' })]),
     );
+    const [first] = await listAll(stores);
     const summary = await stores.hunts.importSeason(
       season([hunt({ start_date: '2026-10-10', end_date: '2026-10-25' })]),
     );
 
-    expect(summary.rowsReplaced).toBe(1);
-    const dates = (await listAll(stores)).map((h) => [h.start_date, h.end_date]).sort();
-    expect(dates).toEqual([
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsReplaced: 0, rowsInserted: 0 });
+    const stored = await listAll(stores);
+    expect(stored.map((h) => [h.start_date, h.end_date])).toEqual([
       ['2026-10-10', '2026-10-25'],
       ['2026-12-01', '2026-12-31'],
     ]);
+    expect(stored[0]?.id).toBe(first?.id);
+  });
+
+  it('merges ranges the booklet now prints as one: keeps the best overlap, drops the other', async () => {
+    await stores.hunts.importSeason(
+      season([
+        hunt({ start_date: '2026-09-12', end_date: '2026-09-20', source_text: 'short' }),
+        hunt({ start_date: '2026-09-21', end_date: '2026-10-16', source_text: 'long' }),
+      ]),
+    );
+    const [, long] = await listAll(stores);
+    const summary = await stores.hunts.importSeason(season([hunt()]));
+
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsReplaced: 1, rowsInserted: 0 });
+    const stored = await listAll(stores);
+    expect(stored.map((h) => h.id)).toEqual([long?.id]);
+    expect(stored[0]?.source_text).toBe('» Q30 Sept. 12-Oct. 16');
+  });
+
+  it('splits a range the booklet now prints as two: the first keeps the id, the second is new', async () => {
+    await stores.hunts.importSeason(season([hunt()]));
+    const [old] = await listAll(stores);
+    const summary = await stores.hunts.importSeason(
+      season([
+        hunt({ start_date: '2026-09-12', end_date: '2026-09-30' }),
+        hunt({ start_date: '2026-10-01', end_date: '2026-10-16' }),
+      ]),
+    );
+
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsInserted: 1, rowsReplaced: 0 });
+    const stored = await listAll(stores);
+    expect(stored.map((h) => [h.id, h.start_date])).toEqual([
+      [old?.id, '2026-09-12'],
+      [expect.any(Number), '2026-10-01'],
+    ]);
+  });
+
+  it('keeps overlapping hunts of one booklet apart: each record updates its own row', async () => {
+    const season2 = [hunt(), hunt({ start_date: '2026-10-01', end_date: '2026-10-05', source_text: 'quota' })];
+    await stores.hunts.importSeason(season(season2));
+    const before = await listAll(stores);
+    const summary = await stores.hunts.importSeason(season([...season2].reverse()));
+
+    expect(summary).toMatchObject({ rowsUpdated: 2, rowsReplaced: 0, rowsInserted: 0 });
+    const after = await listAll(stores);
+    expect(after.map((h) => [h.id, h.source_text])).toEqual(before.map((h) => [h.id, h.source_text]));
   });
 
   it('treats touching ranges as overlapping (inclusive) but ignores other weapons and animals', async () => {
@@ -86,7 +175,7 @@ describe('SqliteHuntStore.importSeason', () => {
       season([hunt({ start_date: '2026-10-16', end_date: '2026-10-20' })]),
     );
 
-    expect(summary.rowsReplaced).toBe(1);
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsInserted: 0 });
     expect(await listAll(stores)).toHaveLength(3);
   });
 
@@ -96,7 +185,7 @@ describe('SqliteHuntStore.importSeason', () => {
     await stores.hunts.importSeason(season([undated], 2026));
     const summary = await stores.hunts.importSeason(season([undated], 2026));
 
-    expect(summary.rowsReplaced).toBe(1);
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsInserted: 0 });
     expect((await listAll(stores)).map((h) => h.seasonStartYear).sort()).toEqual([2025, 2026]);
   });
 
@@ -104,7 +193,7 @@ describe('SqliteHuntStore.importSeason', () => {
     const summary = await stores.hunts.importSeason(
       season([hunt({ bag_limit_notes: 'Zone Orange portion' }), hunt({ bag_limit_notes: 'Zone Green portion' })]),
     );
-    expect(summary.rowsReplaced).toBe(0);
+    expect(summary).toMatchObject({ rowsReplaced: 0, rowsUpdated: 0, rowsInserted: 2 });
     expect(await listAll(stores)).toHaveLength(2);
   });
 

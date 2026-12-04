@@ -48,8 +48,9 @@ export function ImportsPage(): JSX.Element {
                     <Table.Th>When</Table.Th>
                     <Table.Th>Year</Table.Th>
                     <Table.Th>File</Table.Th>
+                    <Table.Th ta="right">Updated</Table.Th>
                     <Table.Th ta="right">Added</Table.Th>
-                    <Table.Th ta="right">Replaced</Table.Th>
+                    <Table.Th ta="right">Merged away</Table.Th>
                     <Table.Th>Warnings</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
@@ -65,6 +66,7 @@ export function ImportsPage(): JSX.Element {
                           {run.sourceFile}
                         </Text>
                       </Table.Td>
+                      <Table.Td ta="right">{run.rowsUpdated.toLocaleString()}</Table.Td>
                       <Table.Td ta="right">{run.rowsInserted.toLocaleString()}</Table.Td>
                       <Table.Td ta="right">{run.rowsReplaced.toLocaleString()}</Table.Td>
                       <Table.Td>
@@ -201,10 +203,13 @@ function UploadBooklet(): JSX.Element {
           {result && (
             <Alert color="green" title={`Imported ${String(result.import.seasonStartYear)}`}>
               <Group gap="xs">
+                <Badge variant="light">{result.import.rowsUpdated} updated</Badge>
                 <Badge variant="light">{result.import.rowsInserted} added</Badge>
-                <Badge variant="light" color="gray">
-                  {result.import.rowsReplaced} replaced
-                </Badge>
+                {result.import.rowsReplaced > 0 && (
+                  <Badge variant="light" color="gray">
+                    {result.import.rowsReplaced} merged away
+                  </Badge>
+                )}
                 {result.import.rowsKept > 0 && (
                   <Badge variant="light" color="orange">
                     {result.import.rowsKept} staff edits kept

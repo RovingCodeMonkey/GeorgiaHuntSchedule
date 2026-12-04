@@ -74,6 +74,7 @@ export const adminImportRoutes = new Hono<AppEnv>()
 
       c.header('X-Import-Id', String(summary.importId));
       c.header('X-Rows-Inserted', String(summary.rowsInserted));
+      c.header('X-Rows-Updated', String(summary.rowsUpdated));
       c.header('X-Rows-Replaced', String(summary.rowsReplaced));
       c.header('X-Rows-Kept', String(summary.rowsKept));
       if (format === 'json') return c.json(toJsonBody(result, summary));

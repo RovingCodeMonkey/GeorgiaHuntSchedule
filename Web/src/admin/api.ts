@@ -4,6 +4,7 @@
  * the public search show the change at once.
  */
 import type {
+  AdminHuntDetailDto,
   AdminHuntDto,
   AdminHuntSearchResponse,
   AdminOverview,
@@ -24,6 +25,7 @@ import type { InferRequestType, InferResponseType } from 'hono/client';
 import { api, unwrap } from '../api/client';
 
 export type {
+  AdminHuntDetailDto,
   AdminHuntDto,
   AdminOverview,
   AuditPage,
@@ -66,7 +68,7 @@ export function useAdminHunts(body: AdminHuntSearchBody): UseQueryResult<AdminHu
   });
 }
 
-export function useAdminHunt(huntId: number): UseQueryResult<AdminHuntDto> {
+export function useAdminHunt(huntId: number): UseQueryResult<AdminHuntDetailDto> {
   return useQuery({
     queryKey: ['admin', 'hunts', huntId],
     queryFn: () => unwrap(api.admin.hunts[':id'].$get({ param: id(huntId) })),
@@ -161,6 +163,12 @@ export const adminWrites = {
     unwrap(api.admin.hunts[':id'].$delete({ param: id(huntId), query: { version: String(version) } })),
   revertHunt: (huntId: number, version: number) =>
     unwrap(api.admin.hunts[':id'].revert.$post({ param: id(huntId), json: { version } })),
+  /** Use the newer booklet data waiting on a staff row. */
+  acceptPendingImport: (huntId: number, version: number) =>
+    unwrap(api.admin.hunts[':id'].pending.accept.$post({ param: id(huntId), json: { version } })),
+  /** Keep the staff values; that booklet version isn't offered again. */
+  dismissPendingImport: (huntId: number, version: number) =>
+    unwrap(api.admin.hunts[':id'].pending.dismiss.$post({ param: id(huntId), json: { version } })),
 
   createLookup: (kind: LookupKind, name: string) =>
     unwrap(api.admin.lookups[':kind'].$post({ param: { kind }, json: { name } })),
