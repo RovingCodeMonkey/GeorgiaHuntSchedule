@@ -1,6 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
-import { IdParamSchema } from '../../../domain/admin.js';
+import { IdParamSchema } from '../../../domain/api.js';
 import { ExtractFormSchema, ExtractQuerySchema, type ExportFormat } from '../../../domain/api.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import type { ImportRun, ImportSummary } from '../../../domain/stores.js';

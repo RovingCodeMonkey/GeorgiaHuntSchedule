@@ -77,6 +77,44 @@ describe('GET /api/public-lands/:id', () => {
     expect(again.status).toBe(304);
   });
 
+  it('outlines polygons only: point shapes are left out of `outline`', async () => {
+    const stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Shaped WMA', locationType: 'WMA', zones: [], counties: ['Floyd'], position: { lat: 34.3, lon: -85.2 } },
+    ]);
+    const polygon = {
+      type: 'Polygon' as const,
+      coordinates: [
+        [
+          [-85.25, 34.25],
+          [-85.15, 34.25],
+          [-85.15, 34.35],
+          [-85.25, 34.35],
+          [-85.25, 34.25],
+        ],
+      ],
+    };
+    await stores.publicLands.replaceGeometries('SHAPED WMA', 'shapes.geojson', [
+      polygon,
+      { type: 'Point', coordinates: [-85.2, 34.3] },
+    ]);
+    const app = createApp({
+      config: loadConfig({ LLM_PROVIDER: 'none' }),
+      logger: createLogger('error'),
+      profile: georgiaProfile,
+      llm: null,
+      stores,
+    });
+    const [land] = await stores.publicLands.findNear({ lat: 34.3, lon: -85.2, radiusMiles: 5 });
+
+    const res = await app.request(`/api/public-lands/${String(land?.id ?? 0)}`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as PublicLandDto;
+    expect(body.outline).toEqual([polygon]);
+    expect(body.point).not.toBeNull();
+    expect(body.counties).toEqual(['Floyd']);
+  });
+
   it('answers 404 for an unknown land and 400 for a bad id', async () => {
     const app = await seededApp();
     expect((await app.request('/api/public-lands/9999')).status).toBe(404);
