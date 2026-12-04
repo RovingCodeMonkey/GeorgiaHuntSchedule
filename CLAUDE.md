@@ -64,8 +64,15 @@ Every change goes through a pull request; the owner reviews and merges.
   - A distance sort is dropped when there is no search point.
   - Harvest history comes with each hunt (`last_season`, `last_hunters`, `last_harvest`, `last_success`, `avg_success`, `avg_seasons`, `avg_first_season`; null without history). The desktop table shows Hunters, Harvest, Success and Avg success, sortable (`DESCENDING_FIRST` in `src/search/sort.ts`: highest first on the first click); cards add one line. Labels are in `src/components/results/harvest.ts`.
   - **Harvest results page** (`/harvest`, lazy route, `src/pages/HarvestPage.tsx`): DNR check-in rows as reported. URL state is `harvestSchema` (`src/harvest/schema.ts`: `season`, `animal`, `weapon`, `public_land`, `location_name`, `hunt_type`, `sort`, `compare`, `page`, `page_size`). `useHarvestStats(season)` fetches one season (absent = latest; `staleTime: Infinity`, the API revalidates by ETag); the compare season is a second query. A season is a few hundred rows, so filter, sort, totals and paging run in the browser (`src/harvest/rows.ts`, pure). `compareTotals` is like-for-like: only areas both seasons report. Components: `src/components/harvest/`.
+    - Row links (`placeLink` in `src/harvest/links.ts`, `components/harvest/PlaceLink.tsx`): a public land's row opens its area page on the Harvest tab; a place without one opens the search (`huntsHere`).
     - `ScopeSwitch` has a third choice, Harvest, which navigates (`src/harvest/links.ts`): search → harvest keeps animal (Deer/Bear), weapon and public land, and opens hunt year − 1; harvest → search keeps the same. `scope=harvest` is never sent to the API.
     - `Header` takes `yearLabel` ("Harvest season" there; "Hunt year" by default) and optional view props.
+  - **Area page** (`/area/$publicLandId`, lazy route, `src/pages/AreaPage.tsx`): one public land. URL state is `areaSearchSchema` (`src/area/schema.ts`: `season`, `tab` = `seasons` | `harvest` | `notes`, `animal` Deer/Bear); `parseLandId` turns a bad id into the "We don't know this area" state.
+    - Data: `usePublicLand(id)` (`GET /api/public-lands/:id`), the season's hunts via the normal search (`areaHuntsBody` in `src/area/seasons.ts`: `public_land=[id]`, no date filter, up to 1000), and `useAreaHarvest(id, seasons)` (one request, `season` repeated), fetched only on the Harvest tab.
+    - Pure helpers, unit-tested: `src/area/seasons.ts` (open now / coming up / past / undated sections, booklet page labels, notes, Directions URL), `src/area/timeline.ts` (Aug–May window, bar positions), `src/area/harvest.ts` (per-season trend).
+    - Components: `src/components/area/`. `AreaMap` is lazy, like the other maps, and exposes `data-map-idle`.
+    - Back uses `router.history.back()` when `useCanGoBack()`, else `/`.
+    - Entry points: `HuntCard` and `HuntsTable` (location name), the map popup, and harvest rows (`placeLink`).
   - `public_land` (ids) is set by the map popup's "Show these hunts". It covers sub-areas listed under other names. Chip labels come from `filterOptions.publicLands` (`src/search/options.ts`).
   - **Two sides:** `scope` (`public` | `statewide`; absent = public) is always sent, and filter options are fetched per side (`useFilterOptions(season, scope)`; staff pages pass no scope and get everything). The statewide side (location types `STATEWIDE_LOCATION_TYPES` from the API's vocabulary) sends no search point. Switching side (`ScopeSwitch`) clears only the location filters; "Clear all" keeps the side.
 - **Shared links** (`src/search/share.ts`): without `near`, a shared URL also drops `radius_miles` and any distance sort, so the recipient doesn't get a dangling radius.
@@ -88,7 +95,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map and filter lists.
   - Edits send the `version` they were read at; a 409 shows the "changed while you were editing" alert (`isConflict`, `adminErrorMessage` in `src/admin/messages.ts`). Edit forms are keyed on `version`, so Reload resets them.
   - Shared pieces: `AdminPageHeader`, `QueryView`, `ErrorAlert`, `OriginBadge`, `ConfirmButton` (`src/admin/ui.tsx`); `saved()` toast and date labels (`src/admin/format.ts`).
-  - Typed router links styled as Mantine anchors: `AnchorLink` (`src/components/AnchorLink.tsx`, built with `createLink`). `Anchor component={Link}` loses the typing of `params` and `search`.
+  - Typed router links styled as Mantine anchors: `AnchorLink` (`src/components/AnchorLink.tsx`, built with `createLink`). `Anchor component={Link}` loses the typing of `params` and `search`. `ButtonLink` (`src/components/ButtonLink.tsx`) is the same for a Mantine Button; external URLs use a plain `Button component="a"`.
   - Nav items in `AdminLayout` are gated by permission, as the API routes are.
 - **Bundle:** `vite.config.ts` splits React, Mantine core/hooks and TanStack into their own chunks (`codeSplitting.groups`) so app-only releases keep them cached. Heavy, rarely used pieces stay lazy: the maps, auth/admin pages, and the "Pick dates" pickers (`DateRangePickers`, which also imports `@mantine/dates/styles.css`). Don't import `@mantine/dates` from an eagerly loaded module.
 - **UI:** Mantine 9.
@@ -111,6 +118,8 @@ Every change goes through a pull request; the owner reviews and merges.
   - Put a `Tooltip` *outside* `Menu.Target`. Inside it, the menu's `aria-expanded` lands on the tooltip instead of the button.
   - msw 3 uses `onUnhandledFrame`, not `onUnhandledRequest`.
   - Every page renders the account menu, so any test that renders the app needs `meHandler()` from `test/msw/auth.ts` (`meUser()`, `INVITE_CONFIG` and `accountHandlers()` build the rest).
+  - Components with router links (`HuntCard`, `HuntsTable`, harvest rows) need a router: render them inside `InRouter` (`test/router.tsx`) and query with `findBy…`, since the router renders asynchronously.
+  - jsdom has no WebGL: page tests mock lazy maps, e.g. `vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }))`.
   - Admin pages also need `adminReadHandlers()` from `test/msw/admin.ts` (filters, lookups, public lands, audit, imports); `adminHunt()` builds a hunt row.
   - `test/setup.ts` stubs `document.fonts` (Mantine's autosize Textarea) and raises Testing Library's async timeout to 4 s: lazy route chunks load slowly when every file runs in parallel.
   - Mantine marks required labels with an asterisk; find those inputs with a regex such as `getByLabelText(/^Password/)`.
