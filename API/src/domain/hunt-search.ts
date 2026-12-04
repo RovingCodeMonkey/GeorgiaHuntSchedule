@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
-import { HUNT_SORT_KEYS, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
+import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
 import { SEARCH_SCOPES } from './vocabulary.js';
 
 /** Rows returned per page by default, the page-size cap, and the cap for file exports. */
@@ -95,6 +95,37 @@ export const HuntExportSchema = SearchFields.extend({ format: z.enum(['csv', 'xl
 export interface HuntExportInput extends HuntSearchInput {
   readonly format: 'csv' | 'xlsx';
 }
+
+/** The longest calendar window, in days: a month grid is 6 weeks. */
+export const MAX_CALENDAR_DAYS = 42;
+
+export interface CalendarSearchInput {
+  /** The search's filters without its own date window (the calendar's window replaces it). */
+  readonly filter: HuntSearchInput['filter'];
+  readonly near: HuntSearchInput['near'];
+  readonly window: CalendarWindow;
+}
+
+/**
+ * The season calendar: the search's filters plus the days shown (`from`, `to`, inclusive). The
+ * search's `start_date`, `end_date` and `include_undated` are ignored; sort and paging don't apply.
+ */
+export const CalendarSearchSchema = SearchFields.extend({ from: z.iso.date(), to: z.iso.date() }).transform(
+  (input, ctx): CalendarSearchInput => {
+    const { filter, near } = toSearchInput(input, ctx);
+    const days = (Date.parse(input.to) - Date.parse(input.from)) / 86_400_000 + 1;
+    if (days < 1) ctx.addIssue({ code: 'custom', path: ['to'], message: 'to must be on or after from' });
+    if (days > MAX_CALENDAR_DAYS) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['to'],
+        message: `A calendar shows at most ${String(MAX_CALENDAR_DAYS)} days`,
+      });
+    }
+    const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
+    return { filter: rest, near, window: { from: input.from, to: input.to } };
+  },
+);
 
 /** Validates cross-field rules and maps request parameters to the store's filter, sort and paging. */
 export function toSearchInput(input: z.output<typeof SearchFields>, ctx: z.RefinementCtx): HuntSearchInput {

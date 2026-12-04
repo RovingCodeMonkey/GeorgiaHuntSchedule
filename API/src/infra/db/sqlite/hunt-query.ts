@@ -10,6 +10,7 @@ import {
   count,
   desc,
   eq,
+  gt,
   gte,
   inArray,
   isNotNull,
@@ -26,19 +27,24 @@ import {
 import type { HarvestHistory } from '../../../domain/harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
-import type {
-  CountyList,
-  FilterOptions,
-  HuntFilter,
-  HuntPage,
-  HuntSearchResult,
-  HuntSort,
-  HuntSortKey,
-  LandHuntSummary,
-  LocationNameCount,
-  LocationSummary,
-  SeasonStats,
-  StoredHunt,
+import {
+  CALENDAR_EVENT_KINDS,
+  CALENDAR_NAMED_AREAS,
+  type CalendarEvent,
+  type CalendarEvents,
+  type CalendarWindow,
+  type CountyList,
+  type FilterOptions,
+  type HuntFilter,
+  type HuntPage,
+  type HuntSearchResult,
+  type HuntSort,
+  type HuntSortKey,
+  type LandHuntSummary,
+  type LocationNameCount,
+  type LocationSummary,
+  type SeasonStats,
+  type StoredHunt,
 } from '../../../domain/stores.js';
 import { ValidationError } from '../../../domain/errors.js';
 import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
@@ -294,6 +300,69 @@ export function countByLocationName(db: SqliteDb, filter: HuntFilter): LocationN
     .groupBy(hunts.locationName)
     .orderBy(desc(n), asc(hunts.locationName))
     .all();
+}
+
+/**
+ * Matching hunts that open (start date) or close (end date) in the window, grouped by day, animal
+ * and weapon. SQL groups down to location names; the names are folded into area counts here.
+ */
+export function calendarEvents(db: SqliteDb, filter: HuntFilter, window: CalendarWindow): CalendarEvents {
+  if (noLandsInRadius(filter)) return { events: [], undated: 0, nextOpen: null };
+  const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
+  const where = conditions(db, rest);
+  const groups = new Map<string, { event: Omit<CalendarEvent, 'areas' | 'names'>; names: Set<string> }>();
+  for (const kind of CALENDAR_EVENT_KINDS) {
+    const day = kind === 'open' ? hunts.startDate : hunts.endDate;
+    const n = count();
+    const rows = db
+      .select({ date: day, animal: animals.name, weaponType: weaponTypes.name, locationName: hunts.locationName, n })
+      .from(hunts)
+      .innerJoin(animals, eq(animals.id, hunts.animalId))
+      .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+      .where(and(...where, gte(day, window.from), lte(day, window.to)))
+      .groupBy(day, animals.name, weaponTypes.name, hunts.locationName)
+      .all();
+    for (const row of rows) {
+      if (row.date === null) continue;
+      const key = [row.date, kind, row.animal, row.weaponType].join('\u0000');
+      const group = groups.get(key) ?? {
+        event: { date: row.date, kind, animal: row.animal, weaponType: row.weaponType, hunts: 0 },
+        names: new Set<string>(),
+      };
+      group.event = { ...group.event, hunts: group.event.hunts + row.n };
+      group.names.add(row.locationName);
+      groups.set(key, group);
+    }
+  }
+
+  const events = [...groups.values()].map(({ event, names }): CalendarEvent => {
+    const sorted = [...names].sort((a, b) => a.localeCompare(b));
+    return { ...event, areas: names.size, names: names.size <= CALENDAR_NAMED_AREAS ? sorted : null };
+  });
+  events.sort(
+    (a, b) =>
+      a.date.localeCompare(b.date) ||
+      CALENDAR_EVENT_KINDS.indexOf(a.kind) - CALENDAR_EVENT_KINDS.indexOf(b.kind) ||
+      b.areas - a.areas ||
+      a.animal.localeCompare(b.animal) ||
+      a.weaponType.localeCompare(b.weaponType),
+  );
+
+  const undated = db
+    .select({ n: count() })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(...where, isNull(hunts.startDate)))
+    .get();
+  const next = db
+    .select({ day: min(hunts.startDate) })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(...where, gt(hunts.startDate, window.to)))
+    .get();
+  return { events, undated: undated?.n ?? 0, nextOpen: next?.day ?? null };
 }
 
 export function countyLists(db: SqliteDb, seasonStartYear: number): CountyList[] {
