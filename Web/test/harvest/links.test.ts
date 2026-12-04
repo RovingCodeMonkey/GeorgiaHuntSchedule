@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { harvestFromSearch, huntsHere, searchFromHarvest } from '../../src/harvest/links';
+import { harvestFromSearch, huntsHere, placeLink, searchFromHarvest } from '../../src/harvest/links';
 import { harvestStat } from '../msw/harvest';
 
 describe('harvest links', () => {
@@ -39,6 +39,22 @@ describe('harvest links', () => {
       location_name: ['Big Tract'],
       animal: ['Bear'],
       when: 'any',
+    });
+  });
+
+  it("leads a public land's statistic to its area page, and other places to the search", () => {
+    expect(placeLink(harvestStat({ publicLandId: 7 }))).toEqual({
+      kind: 'area',
+      publicLandId: 7,
+      search: { tab: 'harvest' },
+    });
+    expect(placeLink(harvestStat({ publicLandId: 7, animal: 'Bear' })).search).toEqual({
+      tab: 'harvest',
+      animal: 'Bear',
+    });
+    expect(placeLink(harvestStat({ publicLandId: null, locationName: 'Big Tract' }))).toEqual({
+      kind: 'search',
+      search: { location_name: ['Big Tract'], animal: ['Deer'], when: 'any' },
     });
   });
 });

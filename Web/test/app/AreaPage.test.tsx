@@ -1,0 +1,222 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { FilterOptions, HarvestStatsResponse, HuntSearchResponse, PublicLandDto } from '../../src/api/client';
+import { App } from '../../src/app/App';
+import { createQueryClient } from '../../src/app/providers';
+import { createAppRouter } from '../../src/app/router';
+import { meHandler } from '../msw/auth';
+import { harvestStat } from '../msw/harvest';
+import { huntDto } from '../msw/hunts';
+
+// MapLibre needs WebGL, which jsdom lacks; the map itself is covered by e2e.
+vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
+
+const LAND: PublicLandDto = {
+  id: 1,
+  name: 'Cedar Creek WMA',
+  locationType: 'WMA',
+  counties: ['Jasper', 'Jones', 'Putnam'],
+  zones: [],
+  point: { lat: 33.2, lon: -83.5 },
+  outline: [],
+};
+
+const HUNTS = [
+  huntDto({
+    id: 1,
+    location_name: 'Cedar Creek WMA',
+    weapon_type: 'Firearms',
+    start_date: '2026-11-30',
+    end_date: '2026-12-13',
+    specifications: ['Buck Only'],
+    bag_limit_notes: 'Bucks must have 4 points on one side.',
+    source_page: 37,
+  }),
+  huntDto({
+    id: 2,
+    location_name: 'Cedar Creek WMA',
+    start_date: '2026-12-14',
+    end_date: '2027-01-01',
+    source_page: 37,
+  }),
+  huntDto({
+    id: 3,
+    location_name: 'Cedar Creek WMA (Sub-area)',
+    animal: 'Squirrel',
+    weapon_type: 'All Legal Weapons',
+    start_date: null,
+    end_date: null,
+    source_page: 38,
+  }),
+];
+
+const STATS = [
+  harvestStat({
+    seasonStartYear: 2025,
+    publicLandName: 'Cedar Creek WMA',
+    hunterNumber: 412,
+    harvestedMale: 58,
+    harvestedFemale: 0,
+    harvestedTotal: 58,
+  }),
+  harvestStat({
+    seasonStartYear: 2023,
+    publicLandName: 'Cedar Creek WMA',
+    hunterNumber: 300,
+    harvestedMale: 20,
+    harvestedFemale: 10,
+    harvestedTotal: 30,
+  }),
+];
+
+const options: FilterOptions = {
+  seasons: [2025, 2026],
+  locationTypes: ['WMA'],
+  locationNames: ['Cedar Creek WMA'],
+  locationGroups: [{ locationType: 'WMA', names: ['Cedar Creek WMA'] }],
+  animals: ['Deer'],
+  weaponTypes: ['Archery', 'Firearms'],
+  specifications: ['Buck Only'],
+  dateRange: { min: '2026-08-15', max: '2027-06-30' },
+  publicLands: [{ id: 1, name: 'Cedar Creek WMA' }],
+};
+
+/** Search bodies and harvest queries the page sent. */
+const searches: Record<string, unknown>[] = [];
+const harvestQueries: URLSearchParams[] = [];
+
+const server = setupServer(
+  meHandler(),
+  http.get('*/api/hunts/filters', () => HttpResponse.json(options)),
+  http.get('*/api/public-lands/:id', ({ params }) =>
+    params.id === '1'
+      ? HttpResponse.json(LAND)
+      : HttpResponse.json(
+          { error: { code: 'NOT_FOUND', message: 'No public land', requestId: 'r1' } },
+          { status: 404 },
+        ),
+  ),
+  http.post('*/api/hunts/search', async ({ request }) => {
+    searches.push((await request.json()) as Record<string, unknown>);
+    const body: HuntSearchResponse = { total: HUNTS.length, limit: 1000, offset: 0, hunts: HUNTS };
+    return HttpResponse.json(body);
+  }),
+  http.get('*/api/harvest-stats', ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    harvestQueries.push(params);
+    const body: HarvestStatsResponse = {
+      season: 2025,
+      seasons: [2023, 2024, 2025],
+      stats: params.has('public_land') ? STATS : [],
+    };
+    return HttpResponse.json(body);
+  }),
+);
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-04T10:00:00'));
+});
+afterEach(() => {
+  server.resetHandlers();
+  searches.length = 0;
+  harvestQueries.length = 0;
+});
+afterAll(() => {
+  server.close();
+  vi.useRealTimers();
+});
+
+function renderAt(url: string) {
+  const router = createAppRouter(url);
+  render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
+  return router;
+}
+
+describe('AreaPage (phone layout)', () => {
+  it("shows the land and this year's seasons around today", async () => {
+    renderAt('/area/1');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' })).toBeInTheDocument();
+    expect(screen.getByText('Jasper, Jones and Putnam counties')).toBeInTheDocument();
+    expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
+    expect(searches.at(-1)).toEqual({
+      season: ['2026'],
+      public_land: ['1'],
+      sort: ['start_date'],
+      limit: 1000,
+      offset: 0,
+    });
+
+    expect(screen.getByRole('link', { name: 'Directions' })).toHaveAttribute(
+      'href',
+      'https://www.google.com/maps/dir/?api=1&destination=33.20000,-83.50000',
+    );
+    expect(screen.getByRole('link', { name: 'Hunts in the search' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('public_land=%5B1%5D'),
+    );
+
+    const open = screen.getByRole('region', { name: 'Open now · Fri Dec 4' });
+    expect(within(open).getByText('Deer · Firearms')).toBeInTheDocument(); // a hunt card
+    const coming = screen.getByRole('region', { name: 'Coming up' });
+    expect(within(coming).getByText('Deer · Archery')).toBeInTheDocument();
+    const undated = screen.getByRole('region', { name: 'Dates not published' });
+    expect(within(undated).getByText(/Squirrel · All Legal Weapons/)).toBeInTheDocument();
+    expect(within(undated).getByText(/Cedar Creek WMA \(Sub-area\)/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'All 3 seasons in 2026–27 in the search' })).toBeInTheDocument();
+    // The timeline needs room: tablets and up.
+    expect(screen.queryByRole('heading', { name: /^Seasons, / })).not.toBeInTheDocument();
+  });
+
+  it('shows the harvest by season, loading it only on its tab', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/area/1');
+    await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38');
+    expect(harvestQueries).toHaveLength(0);
+
+    await user.click(screen.getByRole('tab', { name: 'Harvest' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ tab: 'harvest' });
+    });
+    const trend = await screen.findByRole('region', { name: 'Deer harvest by season' });
+    const rows = within(trend).getAllByRole('row');
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'SeasonCheck-insDeerBucks · doesSuccess',
+      '2025–264125858 · 014%',
+      '2024–25No figures',
+      '2023–243003020 · 1010%',
+    ]);
+    expect(harvestQueries.at(-1)?.getAll('season')).toEqual(['2023', '2024', '2025']);
+    expect(harvestQueries.at(-1)?.get('public_land')).toBe('1');
+
+    const latest = screen.getByRole('region', { name: '2025–26 hunts' });
+    expect(within(latest).getByText('DNR: Deer Archery Either Sex')).toBeInTheDocument();
+    expect(within(latest).getByRole('link', { name: 'In harvest results' })).toHaveAttribute(
+      'href',
+      '/harvest?season=2025&public_land=%5B1%5D',
+    );
+  });
+
+  it("lists the booklet's notes once each", async () => {
+    const user = userEvent.setup();
+    renderAt('/area/1?tab=notes');
+    expect(await screen.findByText('Bucks must have 4 points on one side.')).toBeInTheDocument();
+    expect(screen.getByText('Deer · Firearms')).toBeInTheDocument();
+    expect(screen.getByText(/booklet pages 37–38/)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Seasons' }));
+    expect(await screen.findByRole('region', { name: 'Coming up' })).toBeInTheDocument();
+  });
+
+  it('says so for an unknown area', async () => {
+    renderAt('/area/99');
+    expect(await screen.findByText("We don't know this area")).toBeInTheDocument();
+    renderAt('/area/abc');
+    await waitFor(() => {
+      expect(screen.getAllByText("We don't know this area")).toHaveLength(2);
+    });
+  });
+});

@@ -1,0 +1,51 @@
+.grid {
+  display: grid;
+  grid-template-columns: minmax(110px, 170px) 1fr;
+  column-gap: var(--mantine-spacing-sm);
+  row-gap: 6px;
+  align-items: center;
+}
+
+.track {
+  position: relative;
+  height: 22px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-default-hover);
+}
+
+.months {
+  position: relative;
+  height: 18px;
+}
+
+.month {
+  position: absolute;
+  top: 0;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  padding-left: 3px;
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.bar {
+  position: absolute;
+  top: 3px;
+  height: 16px;
+  min-width: 3px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-primary-color-filled);
+}
+
+.bar:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}
+
+/* Drawn in every track; orange so it never reads as a season bar. */
+.today {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--mantine-color-orange-6);
+}

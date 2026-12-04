@@ -47,10 +47,10 @@ test('shows a season as reported, sorted and filtered', async ({ page }) => {
   if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();
   expect(await resultCount(page, '2025–2026')).toBeLessThan(all);
 
-  // A row links to this hunt year's hunts at that area.
-  await page.getByRole('link', { name: 'Hunts here this year' }).first().click();
-  await expect(page).toHaveURL(/\/\?.*when=any/);
-  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+  // A public land row leads to its area page, on the harvest tab.
+  await page.getByRole('link', { name: 'Area page' }).first().click();
+  await expect(page).toHaveURL(/\/area\/\d+\?tab=harvest/);
+  await expect(page.getByRole('heading', { name: /harvest by season$/ })).toBeVisible();
 });
 
 test('older seasons are listed in full, and say when they have no bear figures', async ({ page }) => {

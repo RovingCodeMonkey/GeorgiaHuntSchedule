@@ -1,0 +1,25 @@
+/* Desktop: map on the left, content scrolling on the right; both fill the height under the header. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(360px, 520px) 1fr;
+  height: calc(100dvh - var(--app-shell-header-height, 60px));
+}
+
+.splitMap {
+  height: 100%;
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.splitContent {
+  height: 100%;
+}
+
+/* Phones and tablets: a small map above the content. */
+.stackedMap {
+  height: 200px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.safeBottom {
+  padding-bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+}

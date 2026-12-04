@@ -44,6 +44,7 @@ import {
   toFeatureCollection,
 } from '../../map/layers';
 import { useUiStore, type Basemap } from '../../state/ui';
+import { ButtonLink } from '../ButtonLink';
 import classes from './HuntMap.module.css';
 
 setWorkerUrl(workerUrl);
@@ -221,6 +222,14 @@ export default function HuntMap({
               >
                 Show these hunts
               </Button>
+              <ButtonLink
+                size="compact-xs"
+                variant="default"
+                to="/area/$publicLandId"
+                params={{ publicLandId: String(selected.properties.public_land_id) }}
+              >
+                Area page
+              </ButtonLink>
             </Stack>
           </Popup>
         )}

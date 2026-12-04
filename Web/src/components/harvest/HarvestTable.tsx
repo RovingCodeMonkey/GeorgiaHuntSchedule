@@ -3,11 +3,10 @@ import { IconArrowDown, IconArrowUp, IconSelector } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import type { HarvestStatDto } from '../../api/client';
 import { harvestDates, huntLabel } from '../../harvest/labels';
-import { huntsHere } from '../../harvest/links';
 import { placeName, successOf } from '../../harvest/rows';
 import type { HarvestAnimal, HarvestSort, HarvestSortKey } from '../../harvest/schema';
 import { colorFor } from '../../map/layers';
-import { AnchorLink } from '../AnchorLink';
+import { PlaceLink } from './PlaceLink';
 import classes from '../results/HuntsTable.module.css';
 import { SuccessCell } from './SuccessCell';
 
@@ -99,9 +98,7 @@ export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: Harvest
                       </Badge>
                     )}
                   </Group>
-                  <AnchorLink to="/" search={huntsHere(r)} size="xs">
-                    Hunts here this year
-                  </AnchorLink>
+                  <PlaceLink row={r} />
                 </Stack>
               </Table.Td>
               <Table.Td>

@@ -3,11 +3,10 @@ import { IconCalendarEvent, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HarvestStatDto } from '../../api/client';
 import { gameNoun, harvestDates, huntLabel } from '../../harvest/labels';
-import { huntsHere } from '../../harvest/links';
 import { placeName, successOf } from '../../harvest/rows';
 import type { HarvestAnimal } from '../../harvest/schema';
 import { colorFor } from '../../map/layers';
-import { AnchorLink } from '../AnchorLink';
+import { PlaceLink } from './PlaceLink';
 import { SuccessCell } from './SuccessCell';
 
 /** One DNR statistic on phones and tablets: place, hunt, dates, then the figures. */
@@ -60,9 +59,7 @@ export function HarvestCard({
           <SuccessCell rate={successOf(row)} />
         </Group>
         <Group justify="space-between" gap="xs">
-          <AnchorLink to="/" search={huntsHere(row)} size="xs">
-            Hunts here this year
-          </AnchorLink>
+          <PlaceLink row={row} />
           {hasBooklet && row.huntIds.length === 0 && (
             <Text size="xs" c="dimmed" fs="italic">
               Not in our booklet

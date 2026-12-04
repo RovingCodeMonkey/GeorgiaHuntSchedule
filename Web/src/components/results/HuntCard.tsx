@@ -5,6 +5,7 @@ import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
+import { AnchorLink } from '../AnchorLink';
 import { averageHint, historyLine } from './harvest';
 
 /** One hunt, compact; tap "Details" for counties, notes and the booklet source. */
@@ -64,9 +65,21 @@ export function HuntCard({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
             ))}
           </Group>
         )}
-        <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
-          {opened ? 'Hide details' : 'Details'}
-        </Anchor>
+        <Group gap="md">
+          <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
+            {opened ? 'Hide details' : 'Details'}
+          </Anchor>
+          {hunt.public_land_id !== null && (
+            <AnchorLink
+              to="/area/$publicLandId"
+              params={{ publicLandId: String(hunt.public_land_id) }}
+              search={{ season: hunt.season_start_year }}
+              size="xs"
+            >
+              Area page
+            </AnchorLink>
+          )}
+        </Group>
         <Collapse expanded={opened}>
           <Stack gap={4}>
             {hunt.counties.length > 0 && <Detail label="Counties" value={hunt.counties.join(', ')} />}

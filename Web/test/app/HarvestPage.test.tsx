@@ -110,9 +110,11 @@ describe('HarvestPage (phone layout)', () => {
     expect(screen.getByText('Big Tract')).toBeInTheDocument();
     expect(screen.getByText('—')).toBeInTheDocument(); // nobody hunted Big Tract
     expect(screen.getByText(/^0 hunters/)).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: 'Hunts here this year' })[0]).toHaveAttribute(
+    // Public land rows lead to the area page's harvest; a place without one to its hunts in the search.
+    expect(screen.getAllByRole('link', { name: 'Area page' })[0]).toHaveAttribute('href', '/area/1?tab=harvest');
+    expect(screen.getByRole('link', { name: 'Hunts here this year' })).toHaveAttribute(
       'href',
-      expect.stringContaining('public_land=%5B1%5D'),
+      expect.stringContaining('location_name=%5B%22Big+Tract%22%5D'),
     );
   });
 
