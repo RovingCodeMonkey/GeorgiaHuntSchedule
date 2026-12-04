@@ -11,12 +11,14 @@ Wildlife Management Areas, public fishing areas, parks, federal land, zones and 
 the booklet into a searchable list and map.
 
 The questions it answers:
+
 - "What can I hunt **right now**?" This is the default view.
 - "What's open **this weekend** near me?"
 - "Where can I hunt **bear with archery** in **November**?"
 - "When does the **deer season at a given WMA** start and end?"
 
 **Users:**
+
 - Hunters, mostly on phones, often outdoors with a weak signal (there is an offline notice).
 - Desktop users planning a season, who compare many rows in a table and on a map, then export to CSV/Excel.
 
@@ -33,13 +35,14 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 - **Statewide:** location types Statewide and County Zone (statewide seasons, the deer and bear zones, Extended Archery Counties, Dog-Deer Permit Counties). No distance filter: these hunts belong to no single place. The map is the **county map** (deer zones, bear zones, county-list hunts).
 - Each side has its own filter options (only values with hunts on that side). Switching clears Location type, Location and the map's chosen area; Animal, Weapon, Specifications and dates carry over.
 
-| Width | Filters | Views | Results |
-| --- | --- | --- | --- |
-| Phone (< 36em) | Drawer (☰ button with an active-filter count badge) | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar shows a week |
-| Tablet (36–75em) | Drawer | List / Map / Calendar | Cards (two columns from 48em); the calendar shows a week |
-| Desktop (≥ 75em) | Fixed 340px sidebar | List / Map / **Both** (split) / Calendar | Sortable **table** in List; cards beside the map in Both; the calendar shows a month |
+| Width            | Filters                                              | Views                                      | Results                                                                              |
+| ---------------- | ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Phone (< 36em)   | Drawer (☰ button with an active-filter count badge) | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar shows a week                      |
+| Tablet (36–75em) | Drawer                                               | List / Map / Calendar                      | Cards (two columns from 48em); the calendar shows a week                             |
+| Desktop (≥ 75em) | Fixed 340px sidebar                                  | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; the calendar shows a month |
 
 The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
+
 - phone list: `home-phone.png`;
 - Statewide county map (deer zones) on a phone and on a desktop: `zones-phone.png`, `zones-desktop.png`;
 - desktop list: `home-desktop.png`;
@@ -50,7 +53,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - phone filters in dark mode: `dark-filters-phone.png`;
 - nearest-first on a phone: `nearest-phone.png`;
 - season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
-- hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`.
+- hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
+- the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`.
 
 ### Header
 
@@ -67,8 +71,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 
 All filters are in the URL, so any search can be bookmarked or shared.
 
-- Location type, Location (grouped by type), Animal, Weapon: multi-selects; a hunt matches *any* selected value.
-- Specifications (Quota, Youth, Sign-in, …): a hunt must have *all* selected values.
+- Location type, Location (grouped by type), Animal, Weapon: multi-selects; a hunt matches _any_ selected value.
+- Specifications (Quota, Youth, Sign-in, …): a hunt must have _all_ selected values.
 - **When**: chips for **Open now** (default), **This weekend**, **Next 7 days**, **Any time** and **Pick dates**.
   - Pick dates shows optional Start and End pickers; either may be left empty.
   - "Also show hunts without published dates".
@@ -91,13 +95,35 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
 - **Show hunts:** All | Interested | Going | Both, a segmented control in the account menu, so it is on every page. It is
   **saved on the account** (it follows the user to other devices) and is never in the URL: a shared link shows the
   recipient their own choice. While it isn't All:
-  - it *hides* unmarked hunts from the list, map, county map counts, calendar, export and the area page's seasons;
+  - it _hides_ unmarked hunts from the list, map, county map counts, calendar, export and the area page's seasons;
   - the harvest results keep only the places and animals of the user's marked hunts;
   - a chip, "Only going hunts" (or interested / marked), leads the active filters; its × shows all hunts again.
     "Clear all" leaves it, because it isn't a URL filter;
   - empty states say "Only your going hunts are shown." and offer **Show all hunts**; the area page shows the same
     sentence and button above its tabs.
 - Signing out, or another user signing in, drops the previous user's marks from the page.
+
+### Friends (signed-in users)
+
+Signed-in users find people they know and become friends. Like marks, this adds no sign-in entry (rule 8).
+
+- **Friends page** (`/friends`, from **Friends** in the account menu):
+  - **Find people:** one box, "Email, phone or name". An email or a 10-digit US phone number must match exactly; a
+    name (3 letters or more) finds only people who turned on "Let people find me by name". Results show the name and
+    avatar, never an email or phone, with **Add friend**, **Accept request**, "Request sent" or "Friends".
+  - When an email finds no one: "Invite them to the site" (with an optional name). We email them a link; once they
+    join, the two are friends. The reply is the same whether or not the address had an account.
+  - **Friend requests:** incoming ones with Accept and Decline, outgoing ones with Cancel request. A declined request
+    still looks sent to its sender.
+  - **Your friends:** each with a ⋯ menu, "Remove from friends". Empty: "No friends yet".
+- **Avatars** are round: the Google or Microsoft photo when the account has one, else coloured initials (the colour
+  follows the name). Photo upload is not offered yet.
+- **The account avatar** shows the number of waiting friend requests (red), else the marks dot; the **Friends** menu
+  item repeats the number. Its accessible name says so: "Account menu (1 friend request)".
+- **Account page, Friends section:** phone number (optional, unverified), "Let people find me by name" (off), "Share my
+  Interested and Going marks with friends" (on), "Email me about friend requests and invitations" (on).
+- Emails: a friend request (at most one a day from the same person) and a site invitation.
+- Signing out, or another user signing in, drops the previous user's friends from the page.
 
 ### Results
 
@@ -149,7 +175,7 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
 ### Calendar (`view=calendar`)
 
 What opens and what closes, day by day: "what starts this weekend, anywhere I could go?". The search's dates match
-hunts *open* on a day, so they can't answer it. Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
+hunts _open_ on a day, so they can't answer it. Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
 
 - **Same filters and side** as the other views; only **When** steps aside. The days shown come from `on=YYYY-MM-DD`
   (absent = today): phones and tablets show its Sunday-to-Saturday week, desktops its month (six whole weeks).
@@ -243,7 +269,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 
 ### Accounts and the admin area
 
-Public search needs no account. Accounts exist for staff who correct the imported data. They are invite-only today;
+Public search needs no account. Accounts exist for staff who correct the imported data, and for hunters who mark
+hunts and have friends. They are invite-only today (staff invite people, and users invite friends);
 a server setting (`SIGNUP_MODE`) opens registration later without design changes.
 
 - **Sign-in pages** (`/login`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/register`): one centred card
@@ -253,7 +280,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - Notices at the top of the card: password saved, email verified, signed out, admin session expired.
   - Forgot password gives the same answer whether or not the account exists.
   - `/register` redirects to sign-in while accounts are invite-only.
-- **Account and security** (`/account`): stacked sections for profile, passkeys, authenticator app (QR code, then
+- **Account and security** (`/account`): stacked sections for profile, friends (see Friends), passkeys, authenticator app (QR code, then
   backup codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
   - Staff without a passkey or authenticator app see a "One more step" banner here; the admin area stays closed until
     they add one.
@@ -317,12 +344,14 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - other `#495057`.
 
   Cluster colours step with size: green, then yellow, then orange.
+
 - **Map styles** follow the colour scheme ([Web/src/map/basemaps.ts](Web/src/map/basemaps.ts)):
   - dark OpenFreeMap streets;
   - dimmed USGS Topo;
   - unchanged satellite.
 
   MapLibre's controls are restyled for dark mode in [Web/src/styles.css](Web/src/styles.css).
+
 - **Type and shape:** system font stack, `md` radius.
 
 ## Rules a design must keep
@@ -330,6 +359,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 1. **Privacy.**
    - The user's location is never put in the URL or sent anywhere except the search request.
    - A shared link includes it only if the user opts in, and then rounded to about 1 km.
+   - Friends see each other's names, sign-in photos and (unless turned off) marks, never an email address or phone
+     number. Finding someone needs their exact email or phone, or their consent to be found by name.
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.
 3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
@@ -353,6 +384,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 ## Where it's going
 
 Planned:
+
 - **Proximity to the whole area, not one point.** Distance to the nearest edge of a WMA's boundary polygons, instead of
   its centre point. The API can already store boundary polygons (`import-geometries`); none are loaded yet. The area
   page's map already draws outlines when a land has them; the search map could too.
@@ -361,6 +393,7 @@ Planned:
 
 Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); finished ones are in
 [docs/history](docs/history/README.md). Next up:
+
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
 
@@ -368,6 +401,7 @@ Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-ma
 results map coloured by success, and CSV/Excel export of harvest rows.
 
 Open questions for design:
+
 - A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
 - A link to the booklet PDF page from the area page and hunt details, if DNR or we host the booklet somewhere stable.
 - **Saved searches or favourite areas** on the device, with no accounts. Notifications when a season opens.
@@ -375,24 +409,25 @@ Open questions for design:
 
 ## Where things live (for implementation)
 
-| Area | Files |
-| --- | --- |
-| Page layout and views | `Web/src/pages/SearchPage.tsx`; the frame shared with harvest results: `Web/src/components/layout/FilteredPageShell.tsx` |
-| Header, year picker and ⋮ menu | `Web/src/components/layout/` |
-| Filters | `Web/src/components/filters/` |
-| Cards, table, results | `Web/src/components/results/` (harvest labels: `harvest.ts`) |
-| Map | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/` |
-| Calendar | `Web/src/components/calendar/`, `Web/src/calendar/` (window, grouping, row links) |
-| County map (Statewide) | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts` |
-| Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx` |
-| Harvest results page | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links) |
-| Area page | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest) |
-| Theme | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html` |
-| URL state (filters) | `Web/src/search/schema.ts` |
-| Sign-in pages | `Web/src/pages/auth/`, `Web/src/components/auth/` |
-| Account page | `Web/src/pages/account/` |
-| Admin area | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI) |
-| Account menu | `Web/src/components/layout/AccountMenu.tsx` |
-| Hunt marks and Show hunts | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter) |
+| Area                                     | Files                                                                                                                                                                         |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page layout and views                    | `Web/src/pages/SearchPage.tsx`; the frame shared with harvest results: `Web/src/components/layout/FilteredPageShell.tsx`                                                      |
+| Header, year picker and ⋮ menu           | `Web/src/components/layout/`                                                                                                                                                  |
+| Filters                                  | `Web/src/components/filters/`                                                                                                                                                 |
+| Cards, table, results                    | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                  |
+| Map                                      | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/`                                                                                                                          |
+| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (window, grouping, row links)                                                                                             |
+| County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                  |
+| Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
+| Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
+| Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest)                                                             |
+| Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
+| URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |
+| Sign-in pages                            | `Web/src/pages/auth/`, `Web/src/components/auth/`                                                                                                                             |
+| Account page                             | `Web/src/pages/account/`                                                                                                                                                      |
+| Admin area                               | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI)                                                                                                           |
+| Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                                                                                   |
+| Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
+| Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx` |
 
 Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.

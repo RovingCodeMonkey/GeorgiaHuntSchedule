@@ -88,6 +88,12 @@ Every change goes through a pull request; the owner reviews and merges.
   - The choice is `me.user.hunt_filter` (`useHuntFilter`; saved with `useSetHuntFilter`, optimistic on `['me']`), never the URL (DESIGN.md rule 4). `RequestContext.marked` (from `useMarkedParam()` in `useResolvedSearch`) puts `marked` in every search body, so list, map, zone counts, calendar and export follow it and their query keys change with it; `areaHuntsBody(id, season, marked)` does the same for the area page. The harvest page filters rows with `harvestRowFilter` (place and animal of each marked hunt).
   - `useMarksOwner()` (in the root route, `src/app/Root.tsx`) drops `['marks']` and every query whose key holds a body with `marked` when the signed-in user changes; sign-out calls `dropPersonalQueries`. `refreshAfterWrite` refreshes `'marks'` too.
   - UI: the "Show hunts" control is in `AccountMenu` (a dot on the avatar while it isn't All); `MarkedChip` leads `ActiveChips` and `HarvestChips`; empty states and the area page use `markedOnlySentence` and `ShowAllHuntsButton`.
+- **Friends** (`src/friends/`, page `src/pages/FriendsPage.tsx` at `/friends` under the `signed-in` layout, lazy): find people, requests, friends, site invitations.
+  - Queries: `useFriends()` (key `['friends']`, `GET /api/me/friends`, only when signed in), `useFriendProfile()` (key `['friend-profile']`, `GET /api/me/profile`); search is a mutation (`useFriendSearch`), never cached.
+  - Writes (`useFriendActions`: request, accept, decline, cancel, remove, invite) put the returned lists in `['friends']`, call `refreshMe` (for `me.user.notices`), and toast; `friendErrorText` shows only our own plain messages (offline, limits, caps).
+  - The account menu shows `me.user.notices.friend_requests` on the avatar and the Friends item. `dropPersonalQueries` also drops the friend queries (`dropFriendQueries`).
+  - Avatars everywhere are `UserAvatar` (`src/components/UserAvatar.tsx`): `me.user.image` / `FriendDto.image` when set, else `initials()` (`src/friends/people.ts`).
+  - Friend settings are `FriendSettingsSection` on the account page (phone, findable by name, share marks, emails).
 - **Internal links** (every page): typed router links styled as Mantine components, built with `createLink`: `AnchorLink` (`src/components/AnchorLink.tsx`) and `ButtonLink` (`src/components/ButtonLink.tsx`). `Anchor component={Link}` loses the typing of `params` and `search`. External URLs use a plain `Anchor`/`Button component="a"`.
 - **Shared page pieces** (public pages): a failed query shows `QueryErrorAlert` (`src/components/QueryErrorAlert.tsx`: message, request id, offline note, "Try again"); "nothing to show" is `EmptyState` (`src/components/EmptyState.tsx`); sortable table headers are `SortableTh` (`src/components/results/SortableTh.tsx`, with `aria-sort`). Each page names the browser tab with `useDocumentTitle` (`src/hooks/useDocumentTitle.ts`: the area's name, "Harvest results", "Season calendar"; the search keeps the site's name).
 - **Accessibility:** a labelled `div` needs a role (`role="group"` on chip rows and totals); a section names itself with `aria-labelledby` and a `useId()` heading id, never a fixed id.
@@ -138,7 +144,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - `userEvent.setup()` replaces `navigator.clipboard` with its own stub; read copied text back with `navigator.clipboard.readText()`.
   - Put a `Tooltip` _outside_ `Menu.Target`. Inside it, the menu's `aria-expanded` lands on the tooltip instead of the button.
   - msw 3 uses `onUnhandledFrame`, not `onUnhandledRequest`.
-  - Every page renders the account menu, so any test that renders the app needs `meHandler()` from `test/msw/auth.ts` (`meUser()`, `INVITE_CONFIG` and `accountHandlers()` build the rest). Signed-in pages also read marks: `marksHandlers(initial)` answers `/api/me/marks` and `/api/me/settings` in memory (`huntMark()` builds one).
+  - Every page renders the account menu, so any test that renders the app needs `meHandler()` from `test/msw/auth.ts` (`meUser()`, `INVITE_CONFIG` and `accountHandlers()` build the rest). Signed-in pages also read marks: `marksHandlers(initial)` answers `/api/me/marks` and `/api/me/settings` in memory (`huntMark()` builds one). `meUser()` has `notices: { friend_requests: 0 }` and `image: null`; `accountHandlers()` also answers `GET /api/me/profile`. msw uses the first matching handler, so put an override before a list that has the same route.
   - Components with router links (`HuntCard`, `HuntsTable`, harvest rows) need a router: render them inside `InRouter` (`test/router.tsx`) and query with `findBy…`, since the router renders asynchronously. `InRouter` also provides a query client with `['me']` filled in (signed out unless `me` is passed).
   - jsdom has no WebGL: page tests mock lazy maps, e.g. `vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }))`.
   - Admin pages also need `adminReadHandlers()` from `test/msw/admin.ts` (filters, lookups, public lands, audit, imports); `adminHunt()` builds a hunt row.
@@ -158,6 +164,7 @@ Every change goes through a pull request; the owner reviews and merges.
     - Each test sends its own `X-Forwarded-For` address (localhost is the trusted proxy there), so Better Auth's 5-a-minute sign-in limit applies per test.
     - Mantine marks required labels with `*`: find those fields by role (`getByRole('textbox', { name: 'Password', exact: true })`).
     - `e2e/marks.spec.ts` uses the same server, with a `user` account per project.
+    - `e2e/friends.spec.ts` too: two hunters per project, the second in its own browser context (`browser.newContext` with `baseURL` and its own `x-forwarded-for`).
 - Vite binds to `127.0.0.1` (on this Windows machine `localhost` resolved to IPv6 only, which Playwright couldn't reach).
 
 ## Shared rules
