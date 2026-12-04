@@ -49,6 +49,9 @@ export const BASEMAP_LABELS: Readonly<Record<Basemap, string>> = {
   satellite: 'Satellite',
 };
 
+/** Every base map, in the switch's order. */
+export const BASEMAPS: readonly Basemap[] = ['streets', 'topo', 'satellite'];
+
 // Built once: MapLibre diffs styles by identity, so the same scheme must give the same object.
 const STYLES: Readonly<Record<Basemap, Readonly<Record<ColorScheme, string | StyleSpecification>>>> = {
   streets: OPENFREEMAP_STYLES,

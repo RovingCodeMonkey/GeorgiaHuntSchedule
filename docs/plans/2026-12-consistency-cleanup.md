@@ -66,7 +66,7 @@ The original findings:
   untested in `AreaPage.tsx`.
 - `harvest/labels.ts` has no unit tests; add them.
 
-## 5. Shared map setup (Web)
+## 5. Shared map setup (Web): done in `refactor/map-setup`
 
 Four maps (`HuntMap`, `ZoneMap`, `AreaMap`, admin `LandShapesMap`) each repeat `setWorkerUrl`, the basemap
 `SegmentedControl` (with an `as Basemap[]` cast) and the fallback to Topo when the style fails. They have drifted:

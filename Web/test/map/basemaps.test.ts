@@ -1,6 +1,14 @@
 import type { StyleSpecification } from 'maplibre-gl';
 import { describe, expect, it } from 'vitest';
-import { DARK_RASTER_PAINT, mapStyleFor } from '../../src/map/basemaps';
+import { BASEMAP_LABELS, BASEMAPS, DARK_RASTER_PAINT, mapStyleFor } from '../../src/map/basemaps';
+
+describe('BASEMAPS', () => {
+  it('lists every labelled base map once, streets first', () => {
+    expect([...BASEMAPS].sort()).toEqual(Object.keys(BASEMAP_LABELS).sort());
+    expect(new Set(BASEMAPS).size).toBe(BASEMAPS.length);
+    expect(BASEMAPS[0]).toBe('streets');
+  });
+});
 
 const rasterPaint = (style: string | StyleSpecification): unknown =>
   typeof style === 'string' ? null : (style.layers[0] as { paint?: unknown }).paint;

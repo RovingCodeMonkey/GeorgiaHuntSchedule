@@ -90,8 +90,12 @@ Every change goes through a pull request; the owner reviews and merges.
   - The statewide side shows `ZoneMap` instead of `HuntMap`: county outlines and a year's layers from `GET /api/statewide/zones?season=` (deer zones, bear zones, county-list hunt names), picked in the legend's "Map shows" select. Areas are faded where `POST /api/hunts/names/search` (counts per location name, without the Location and County filters) has none. Helpers and layers: `src/map/zones.ts`. It exposes `data-zone-counties` for e2e tests.
   - `county` (names) is set by a county-list layer's "Show these hunts", together with `location_name`: those hunts each list their own counties. Switching side clears it.
   - Free base maps with no keys: OpenFreeMap streets, plus USGS Topo and Imagery (`src/map/basemaps.ts`). Keep the attributions visible.
-  - The worker URL is set explicitly via `maplibre-gl-worker.mjs?url`, because MapLibre can't find its worker once bundled.
-  - Pure layer and geometry helpers are in `src/map/layers.ts`.
+  - Every map (`HuntMap`, `ZoneMap`, `AreaMap`, admin `LandShapesMap`) shares the same set-up:
+    - `import '…/map/setup'` loads MapLibre's CSS and sets the worker URL (`maplibre-gl-worker.mjs?url`), because MapLibre can't find its worker once bundled. Import it only from lazy map modules.
+    - `BasemapSwitch` (`src/components/map/`) is the Streets/Topo/Satellite control.
+    - `useBasemapFallback(mapRef)` (`src/map/useBasemapFallback.ts`) is the map's `onError`: it switches to Topo only when the street style itself failed to load, not on a later tile error.
+    - Each map also has a scale bar and compact attributions on narrow screens.
+  - Pure layer and geometry helpers are in `src/map/layers.ts`; `geometryBounds` fits GeoJSON geometries of any type.
 - **Auth (Better Auth client):**
   - `GET /api/me` is the one source of who is signed in: site auth config plus the user (`meQuery` in `src/auth/session.ts`, key `['me']`). Call `refreshMe(queryClient)` after anything that changes the session.
   - The router has `createRootRouteWithContext<{ queryClient }>`. Guards in `beforeLoad` use `queryClient.query(meQuery)` (`ensureQueryData` is deprecated): the pathless `signed-in` layout sends visitors to `/login?redirect=`; `/admin` also needs `staff`, MFA and a session under 12 hours.

@@ -3,6 +3,7 @@ import type { HuntLocationFeature } from '../../src/api/client';
 import {
   boundsOf,
   colorFor,
+  geometryBounds,
   LOCATION_TYPE_COLORS,
   OTHER_COLOR,
   radiusRing,
@@ -34,6 +35,32 @@ describe('map data shaping', () => {
       [-84, 33],
     ]);
     expect(boundsOf([])).toBeNull();
+  });
+
+  it('fits geometries of any type: points, polygons with holes, multi-polygons', () => {
+    const square = (lon: number, lat: number, size: number): number[][] => [
+      [lon, lat],
+      [lon + size, lat],
+      [lon + size, lat + size],
+      [lon, lat + size],
+      [lon, lat],
+    ];
+    expect(
+      geometryBounds([
+        { type: 'Polygon', coordinates: [square(-84, 33, 1), square(-83.8, 33.2, 0.2)] },
+        { type: 'MultiPolygon', coordinates: [[square(-82, 32, 0.5)], [square(-85, 34, 0.1)]] },
+        { type: 'Point', coordinates: [-81.5, 35] },
+      ]),
+    ).toEqual([
+      [-85, 32],
+      [-81.5, 35],
+    ]);
+    expect(geometryBounds([{ type: 'Point', coordinates: [-84, 33, 250] }])).toEqual([
+      [-84, 33],
+      [-84, 33],
+    ]); // a third (altitude) value is ignored
+    expect(geometryBounds([])).toBeNull();
+    expect(geometryBounds([{ type: 'Polygon', coordinates: [] }])).toBeNull();
   });
 
   it('colours points by location type', () => {
