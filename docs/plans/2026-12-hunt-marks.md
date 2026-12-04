@@ -1,7 +1,7 @@
 # Plan: Interested / Going marks and a "Show hunts" toggle
 
-Status: **todo** (Dec 4, 2026). Builds on stable hunt ids (`fix/stable-hunt-ids`): marks are keyed by hunt id, so
-they survive booklet re-imports. Branch: `feat/hunt-marks`.
+Status: **todo** (Dec 4, 2026). Builds on stable hunt ids (PR #17): marks are keyed by hunt id, so they survive
+booklet re-imports. Branch: `feat/hunt-marks`.
 
 Signed-in users flag hunts as **Interested** or **Going** and filter every page by them.
 

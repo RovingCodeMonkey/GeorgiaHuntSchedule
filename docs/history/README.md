@@ -9,6 +9,7 @@ Plans still to do are in [`docs/plans/`](../plans/README.md).
 
 | Record                                                                    | What                                                                               | Merged                                      |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| [Consistency cleanup](2026-12-consistency-cleanup.md)                     | Audit after the area and harvest pages, and the refactors that followed            | PRs #10, #14, #15, #16 (Dec 4, 2026)        |
 | [Season calendar](2026-12-season-calendar/README.md)                      | Plan, mockups and what changed while building the search page's Calendar view      | PR #11 (Dec 4, 2026)                        |
 | [Area page and harvest results](2026-12-area-and-harvest-pages/README.md) | Plan, mockups and what changed while building `/area/$publicLandId` and `/harvest` | PRs #4, #6 (Dec 4, 2026)                    |
 | [Extraction and search API](2026-12-01-extraction.md)                     | Decisions log for the booklet extractor and the first search API                   | Dec 1, 2026, before pull requests were used |
