@@ -8,6 +8,7 @@ import { SqliteHarvestStatStore } from './sqlite/harvest-stat-store.js';
 import { backupSqlite } from './sqlite/backup.js';
 import { openSqlite } from './sqlite/client.js';
 import { SqliteFriendStore } from './sqlite/friend-store.js';
+import { SqliteHuntInviteStore } from './sqlite/hunt-invite-store.js';
 import { SqliteHuntMarkStore } from './sqlite/hunt-mark-store.js';
 import { SqliteHuntStore } from './sqlite/hunt-store.js';
 import { SqliteLookupStore } from './sqlite/lookup-store.js';
@@ -42,6 +43,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
       hunts: new SqliteHuntStore(connection.db),
       marks: new SqliteHuntMarkStore(connection.db),
       friends: new SqliteFriendStore(connection.db),
+      invites: new SqliteHuntInviteStore(connection.db),
       zoneMaps: new SqliteZoneMapStore(connection.db),
       harvestStats: new SqliteHarvestStatStore(connection.db),
       publicLands: new SqlitePublicLandStore(connection.db),

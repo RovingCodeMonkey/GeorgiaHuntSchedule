@@ -126,7 +126,7 @@ describe('/api/me friends', () => {
     expect(requestMails('bob')).toHaveLength(1);
     expect(requestMails('bob')[0]?.text).toContain('/friends');
 
-    expect(await notices('bob')).toEqual({ friend_requests: 1 });
+    expect(await notices('bob')).toEqual({ friend_requests: 1, hunt_invites: 0 });
     expect(ids((await lists('bob')).incoming)).toEqual([who('ann').userId]);
     expect(ids((await lists('ann')).outgoing)).toEqual([who('bob').userId]);
     expect((await search('ann', 'bob@example.org')).results[0]?.relation).toBe('outgoing');
@@ -137,7 +137,7 @@ describe('/api/me friends', () => {
     expect(ids(((await accepted.json()) as FriendsResponse).friends)).toEqual([who('ann').userId]);
     expect(ids((await lists('ann')).friends)).toEqual([who('bob').userId]);
     expect((await search('ann', 'bob@example.org')).results[0]?.relation).toBe('friend');
-    expect(await notices('bob')).toEqual({ friend_requests: 0 });
+    expect(await notices('bob')).toEqual({ friend_requests: 0, hunt_invites: 0 });
     expect((await accept()).status).toBe(404); // nothing left to accept
 
     await as('ann', `/api/me/friends/${who('bob').userId}`, { method: 'DELETE' });

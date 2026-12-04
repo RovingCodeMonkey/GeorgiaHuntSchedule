@@ -6,6 +6,7 @@
  * Not modelled here: the R*Tree virtual table `public_land_geometry_rtree` and its
  * sync triggers, which live in a custom migration (drizzle/sqlite).
  */
+import { sql } from 'drizzle-orm';
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { user } from './auth-schema.js';
 
@@ -411,6 +412,41 @@ export const friendships = sqliteTable(
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.userA, t.userB] }), index('friendships_user_b_idx').on(t.userB)],
+);
+
+/**
+ * A user going on a hunt invites a friend to it, for some or all of their days (null: the whole
+ * hunt). At most one pending invite per hunt, sender and recipient. Personal data, not audited;
+ * deleting the hunt or either user deletes it, and `absorbHunts` moves it.
+ */
+export const huntInvites = sqliteTable(
+  'hunt_invites',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    huntId: integer('hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+    fromUserId: text('from_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    toUserId: text('to_user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    fromDate: text('from_date'),
+    toDate: text('to_date'),
+    note: text('note').notNull().default(''),
+    status: text('status', { enum: ['pending', 'accepted', 'declined'] }).notNull(),
+    /** ISO timestamps. */
+    createdAt: text('created_at').notNull(),
+    respondedAt: text('responded_at'),
+  },
+  (t) => [
+    uniqueIndex('hunt_invites_pending_idx')
+      .on(t.huntId, t.fromUserId, t.toUserId)
+      .where(sql`${t.status} = 'pending'`),
+    index('hunt_invites_to_idx').on(t.toUserId, t.status),
+    index('hunt_invites_from_idx').on(t.fromUserId),
+  ],
 );
 
 export * from './auth-schema.js';

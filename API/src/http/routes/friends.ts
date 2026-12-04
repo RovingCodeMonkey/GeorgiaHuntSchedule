@@ -17,6 +17,7 @@ import {
 import type { HuntMark } from '../../domain/marks.js';
 import type { FriendLink, FriendLists, FriendUser } from '../../domain/stores.js';
 import { actorOf, allow, authOrNotFound, requireSession } from '../middleware/auth.js';
+import { onceADay } from '../once-a-day.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
@@ -112,24 +113,6 @@ const listsDto = (lists: FriendLists): FriendsResponse => ({
   incoming: lists.incoming.map(linkDto),
   outgoing: lists.outgoing.map(linkDto),
 });
-
-/**
- * Notices sent per app instance, so a request cancelled and sent again (or an invite repeated)
- * emails the same person at most once a day.
- */
-const lastSent = new WeakMap<object, Map<string, number>>();
-function onceADay(deps: object, key: string, now = Date.now()): boolean {
-  let sent = lastSent.get(deps);
-  if (!sent) {
-    sent = new Map();
-    lastSent.set(deps, sent);
-  }
-  const last = sent.get(key);
-  if (last !== undefined && now - last < DAY) return false;
-  if (sent.size > 10_000) for (const [k, at] of sent) if (now - at >= DAY) sent.delete(k);
-  sent.set(key, now);
-  return true;
-}
 
 /** Emails the request's recipient, unless they turned emails off or were emailed by this sender today. */
 async function noticeRequest(c: Context<AppEnv>, toId: string): Promise<void> {

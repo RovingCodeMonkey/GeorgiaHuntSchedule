@@ -10,7 +10,7 @@ import {
 import type { HuntMarkStore, StoredHuntMark } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
-import { animals, huntMarks, hunts, userSettings, weaponTypes } from './schema.js';
+import { animals, huntInvites, huntMarks, hunts, userSettings, weaponTypes } from './schema.js';
 
 /** A user's marks and "Show hunts" choice (personal data: no audit entries). */
 export class SqliteHuntMarkStore implements HuntMarkStore {
@@ -23,31 +23,7 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
   set(userId: string, huntId: number, status: HuntMark, dates?: MarkDates | null): Promise<StoredHuntMark> {
     return settle(() =>
       this.db.transaction((tx) => {
-        const hunt = tx
-          .select({ start: hunts.startDate, end: hunts.endDate })
-          .from(hunts)
-          .where(eq(hunts.id, huntId))
-          .get();
-        if (!hunt) throw new NotFoundError(`No hunt ${String(huntId)}`);
-        if (dates && !datesWithin(dates, hunt.start, hunt.end)) {
-          throw new ValidationError('Pick days within the hunt’s own dates');
-        }
-        const others =
-          tx
-            .select({ n: count() })
-            .from(huntMarks)
-            .where(and(eq(huntMarks.userId, userId), ne(huntMarks.huntId, huntId)))
-            .get()?.n ?? 0;
-        if (others >= MAX_MARKS_PER_USER) {
-          throw new ConflictError(`You can mark at most ${String(MAX_MARKS_PER_USER)} hunts; clear some first`);
-        }
-        const updatedAt = new Date().toISOString();
-        // undefined keeps the stored days; null clears them (the whole hunt).
-        const days = dates === undefined ? {} : { fromDate: dates?.from ?? null, toDate: dates?.to ?? null };
-        tx.insert(huntMarks)
-          .values({ userId, huntId, status, updatedAt, ...days })
-          .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt, ...days } })
-          .run();
+        writeMark(tx, userId, huntId, status, dates);
         const [mark] = marksOf(tx, userId, huntId);
         if (!mark) throw new NotFoundError(`No hunt ${String(huntId)}`);
         return mark;
@@ -57,10 +33,12 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
 
   clear(userId: string, huntId: number): Promise<void> {
     return settle(() => {
-      this.db
-        .delete(huntMarks)
-        .where(and(eq(huntMarks.userId, userId), eq(huntMarks.huntId, huntId)))
-        .run();
+      this.db.transaction((tx) => {
+        tx.delete(huntMarks)
+          .where(and(eq(huntMarks.userId, userId), eq(huntMarks.huntId, huntId)))
+          .run();
+        withdrawInvites(tx, userId, huntId);
+      });
     });
   }
 
@@ -84,6 +62,50 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
         .run();
     });
   }
+}
+
+/**
+ * Marks a hunt inside a transaction (`set`, and accepting a hunt invite). NotFoundError for an
+ * unknown hunt, ValidationError for days outside it, ConflictError at the marks cap. `dates`:
+ * undefined keeps the stored days, null clears them. A mark that stops being Going withdraws the
+ * user's pending invites to the hunt.
+ */
+export function writeMark(
+  tx: SqliteTx,
+  userId: string,
+  huntId: number,
+  status: HuntMark,
+  dates: MarkDates | null | undefined,
+): void {
+  const hunt = tx.select({ start: hunts.startDate, end: hunts.endDate }).from(hunts).where(eq(hunts.id, huntId)).get();
+  if (!hunt) throw new NotFoundError(`No hunt ${String(huntId)}`);
+  if (dates && !datesWithin(dates, hunt.start, hunt.end)) {
+    throw new ValidationError('Pick days within the hunt’s own dates');
+  }
+  const others =
+    tx
+      .select({ n: count() })
+      .from(huntMarks)
+      .where(and(eq(huntMarks.userId, userId), ne(huntMarks.huntId, huntId)))
+      .get()?.n ?? 0;
+  if (others >= MAX_MARKS_PER_USER) {
+    throw new ConflictError(`You can mark at most ${String(MAX_MARKS_PER_USER)} hunts; clear some first`);
+  }
+  const updatedAt = new Date().toISOString();
+  // undefined keeps the stored days; null clears them (the whole hunt).
+  const days = dates === undefined ? {} : { fromDate: dates?.from ?? null, toDate: dates?.to ?? null };
+  tx.insert(huntMarks)
+    .values({ userId, huntId, status, updatedAt, ...days })
+    .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt, ...days } })
+    .run();
+  if (status !== 'going') withdrawInvites(tx, userId, huntId);
+}
+
+/** Deletes the user's pending invites to a hunt (they are no longer going). */
+function withdrawInvites(tx: SqliteTx, userId: string, huntId: number): void {
+  tx.delete(huntInvites)
+    .where(and(eq(huntInvites.fromUserId, userId), eq(huntInvites.huntId, huntId), eq(huntInvites.status, 'pending')))
+    .run();
 }
 
 /**
