@@ -3,6 +3,8 @@ import { toQueryParams, type ApiSearchBody } from '../search/request';
 import {
   api,
   unwrap,
+  type CalendarResponse,
+  type CalendarSearchBody,
   type FilterOptions,
   type HarvestStatsResponse,
   type HuntLocations,
@@ -65,6 +67,19 @@ export function useHuntNames(
     queryKey: ['names', body],
     queryFn: () => unwrap(api.hunts.names.search.$post({ json: body ?? { season: [] } })),
     enabled: enabled && body !== null,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * What opens and closes on each day shown, grouped by animal and weapon (the season calendar).
+ * Keyed under 'hunts', so staff edits refresh it too. Keeps the previous days while ‹ › loads.
+ */
+export function useCalendarEvents(body: CalendarSearchBody | null): UseQueryResult<CalendarResponse> {
+  return useQuery({
+    queryKey: ['hunts', 'calendar', body],
+    queryFn: () => unwrap(api.hunts.calendar.search.$post({ json: body ?? { from: '', to: '' } })),
+    enabled: body !== null,
     placeholderData: keepPreviousData,
   });
 }

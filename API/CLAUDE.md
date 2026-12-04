@@ -109,7 +109,8 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `src/http/rpc.ts` exports `ApiRoutes` and the response DTOs. It is the API's public type surface, imported by `../Web` type-only.
   - Keep routes chained (`new Hono().get(...).post(...)`, `src/http/api.ts`) and return `c.json(typedValue)`, or the client loses its types.
   - After changing a route or DTO, run `npm run check` at the repo root: a Web typecheck failure is a contract break.
-  - Search endpoints always return JSON. Files come from `GET /api/hunts/export`.
+  - Search endpoints always return JSON. Files come from `GET /api/hunts/export`; map points from `/api/hunts/locations` (GeoJSON); hunt counts per location name (the zone map) from `POST /api/hunts/names/search`.
+  - **Season calendar:** `POST /api/hunts/calendar/search` takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 42; the search's own dates, sort and paging are ignored) and returns `{ events, undated, next_open }`. Events group matching hunts that open (start date) or close (end date) in the window by day, kind, animal and weapon: `areas` counts distinct location names, `names` lists them when there are `CALENDAR_NAMED_AREAS` (5) or fewer, else null. Order: date, openings first, most areas. `HuntStore.calendarEvents` groups in SQL down to location names and folds them in TS (`infra/db/sqlite/hunt-query.ts`).
 - **Public endpoints** (mounted in `src/http/api.ts`; each route file's header comment has the details):
   - `GET /health` (outside `/api`, in `src/app.ts`).
   - `GET /api/auth-config` (sign-in options) and `GET /api/me` (that plus the signed-in user; the Web's one source of who is signed in).

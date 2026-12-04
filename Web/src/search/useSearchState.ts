@@ -13,7 +13,7 @@ export interface SearchController {
   readonly search: SearchState;
   /** Merge changes into the URL. Any filter change returns to page 1 unless `page` is given. */
   readonly update: (patch: Partial<SearchState>, options?: { replace?: boolean }) => void;
-  /** Clear all filters, dates included ("any time"); keeps the side, hunt year and view. */
+  /** Clear all filters, dates included ("any time"); keeps the side, hunt year, view and calendar day. */
   readonly reset: () => void;
 }
 
@@ -38,6 +38,8 @@ export function useSearchController(): SearchController {
           scope: current.scope,
           season: current.season,
           view: current.view,
+          on: current.on,
+          events: current.events,
           when: 'any',
         });
       },

@@ -1,5 +1,5 @@
 import { Burger, Group, Indicator, SegmentedControl, Text, Title } from '@mantine/core';
-import { IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
+import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
@@ -27,6 +27,7 @@ const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> 
   list: { label: 'List', icon: <IconList size={16} /> },
   map: { label: 'Map', icon: <IconMap size={16} /> },
   split: { label: 'Both', icon: <IconLayoutColumns size={16} /> },
+  calendar: { label: 'Calendar', icon: <IconCalendarEvent size={16} /> },
 };
 
 /**

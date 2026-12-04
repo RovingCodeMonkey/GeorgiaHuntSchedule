@@ -4,6 +4,7 @@ import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { COMMA_NAME, seedHunts } from '../helpers/hunt-fixture.js';
+import type { Stores } from '../../src/domain/stores.js';
 import { memoryStores } from '../helpers/stores.js';
 
 interface HuntJson {
@@ -24,9 +25,10 @@ interface SearchJson {
 
 describe('/api/hunts', () => {
   let app: ReturnType<typeof createApp>;
+  let stores: Stores;
 
   beforeEach(async () => {
-    const stores = memoryStores();
+    stores = memoryStores();
     await seedHunts(stores);
     app = createApp({
       config: loadConfig({ LLM_PROVIDER: 'none' }),
@@ -63,6 +65,110 @@ describe('/api/hunts', () => {
     const res = await app.request('/api/hunts/filters?scope=statewide');
     expect(await res.json()).toMatchObject({ locationTypes: ['Statewide'], publicLands: [] });
     expect((await app.request('/api/hunts/filters?scope=nope')).status).toBe(400);
+  });
+
+  describe('calendar', () => {
+    interface CalendarJson {
+      readonly events: {
+        date: string;
+        kind: string;
+        animal: string;
+        weapon_type: string;
+        areas: number;
+        hunts: number;
+        names: string[] | null;
+      }[];
+      readonly undated: number;
+      readonly next_open: string | null;
+    }
+    const post = async (body: object): Promise<Response> =>
+      app.request('/api/hunts/calendar/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const calendar = async (body: object): Promise<CalendarJson> => {
+      const res = await post(body);
+      expect(res.status).toBe(200);
+      return (await res.json()) as CalendarJson;
+    };
+    const september = { from: '2026-09-01', to: '2026-09-30' };
+
+    it('groups openings and closings by day, animal and weapon', async () => {
+      const body = await calendar({ ...september, season: 2026 });
+      expect(body.events).toEqual([
+        {
+          date: '2026-09-01',
+          kind: 'open',
+          animal: 'Bear',
+          weapon_type: 'Archery',
+          areas: 1,
+          hunts: 1,
+          names: ['Far WMA'],
+        },
+        {
+          date: '2026-09-12',
+          kind: 'open',
+          animal: 'Deer',
+          weapon_type: 'Archery',
+          areas: 2,
+          hunts: 2,
+          names: [COMMA_NAME, 'Near WMA'],
+        },
+        {
+          date: '2026-09-30',
+          kind: 'close',
+          animal: 'Bear',
+          weapon_type: 'Archery',
+          areas: 1,
+          hunts: 1,
+          names: ['Far WMA'],
+        },
+      ]);
+      expect(body).toMatchObject({ undated: 1, next_open: '2026-10-17' });
+    });
+
+    it("applies the search's filters and side, but not its dates", async () => {
+      const deer = await calendar({ ...september, animal: 'Deer', start_date: '2026-12-01', when: 'now' });
+      expect(deer.events.map((e) => e.date)).toEqual(['2026-09-12']);
+      expect(deer).toMatchObject({ undated: 0, next_open: '2026-10-17' });
+      const statewide = await calendar({ from: '2026-08-01', to: '2026-08-31', scope: 'statewide' });
+      expect(statewide.events.map((e) => `${e.kind} ${e.animal}`)).toEqual(['open Squirrel']);
+      expect(statewide.next_open).toBeNull();
+    });
+
+    it('names the areas only when there are five or fewer', async () => {
+      await stores.hunts.importSeason({
+        seasonStartYear: 2030,
+        sourceFile: '2030.pdf',
+        fileSha256: '2030',
+        llmCalls: 0,
+        warnings: [],
+        records: ['A', 'B', 'C', 'D', 'E', 'F'].map((letter) => ({
+          location_type: 'WMA',
+          location_name: `${letter} WMA`,
+          counties: [],
+          animal: 'Duck',
+          weapon_type: 'Shotgun',
+          start_date: '2030-11-21',
+          end_date: '2031-01-31',
+          specifications: [],
+          bag_limit_notes: '',
+          source_page: 1,
+          source_text: letter,
+          publicLandKey: null,
+        })),
+      });
+      const body = await calendar({ from: '2030-11-01', to: '2030-11-30' });
+      expect(body.events).toMatchObject([{ areas: 6, hunts: 6, names: null }]);
+    });
+
+    it('refuses a window over six weeks, or one ending before it starts', async () => {
+      expect((await post({ from: '2026-09-01', to: '2026-10-12' })).status).toBe(200);
+      expect((await post({ from: '2026-09-01', to: '2026-10-13' })).status).toBe(400);
+      expect((await post({ from: '2026-09-02', to: '2026-09-01' })).status).toBe(400);
+      expect((await post({ from: '2026-09-01' })).status).toBe(400);
+    });
   });
 
   it('counts matching hunts per location name, for the zone map', async () => {

@@ -1,6 +1,6 @@
-import type { HuntSearchInput } from '../domain/hunt-search.js';
+import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
-import type { HuntFilter, HuntSearchResult, LocationNameCount, Stores } from '../domain/stores.js';
+import type { CalendarEvents, HuntFilter, HuntSearchResult, LocationNameCount, Stores } from '../domain/stores.js';
 
 /**
  * Runs a hunt search. A distance search first asks the public-land store how far each land is
@@ -82,7 +82,7 @@ export async function locationsForSearch(stores: Stores, input: HuntSearchInput)
 }
 
 /** Adds distances for a search near a point; a radius also limits results to the lands within it. */
-async function withDistances(stores: Stores, input: HuntSearchInput): Promise<HuntFilter> {
+async function withDistances(stores: Stores, input: Pick<HuntSearchInput, 'filter' | 'near'>): Promise<HuntFilter> {
   if (!input.near) return input.filter;
   const landDistances = await stores.publicLands.landDistances(input.near);
   return { ...input.filter, landDistances, restrictToLands: input.near.radiusMiles !== undefined };
@@ -91,4 +91,9 @@ async function withDistances(stores: Stores, input: HuntSearchInput): Promise<Hu
 /** Matching hunts per location name (every match, not one page), for the zone map. */
 export async function namesForSearch(stores: Stores, input: HuntSearchInput): Promise<LocationNameCount[]> {
   return stores.hunts.countByLocationName(await withDistances(stores, input));
+}
+
+/** Matching hunts that open or close in the calendar's window, grouped by day, animal and weapon. */
+export async function calendarForSearch(stores: Stores, input: CalendarSearchInput): Promise<CalendarEvents> {
+  return stores.hunts.calendarEvents(await withDistances(stores, input), input.window);
 }

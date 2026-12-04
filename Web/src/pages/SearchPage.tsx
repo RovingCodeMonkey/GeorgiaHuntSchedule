@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
+import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { Header } from '../components/layout/Header';
@@ -47,11 +48,12 @@ export function SearchPage(): JSX.Element {
   const clearUserLocation = useUiStore((s) => s.clearUserLocation);
   const setRemoved = useUiStore((s) => s.setRemovedOnSeasonChange);
 
-  const views: View[] = isDesktop ? ['list', 'map', 'split'] : ['list', 'map'];
+  const views: View[] = isDesktop ? ['list', 'map', 'split', 'calendar'] : ['list', 'map', 'calendar'];
   const view: View =
     search.view && views.includes(search.view) ? search.view : views.includes('split') ? 'split' : 'list';
-  const showList = view !== 'map';
-  const showMap = view !== 'list';
+  const calendar = view === 'calendar';
+  const showList = view === 'list' || view === 'split';
+  const showMap = view === 'map' || view === 'split';
   const hasLocation = resolved.location !== null;
   const sort = effectiveSort(search, hasLocation);
 
@@ -101,7 +103,7 @@ export function SearchPage(): JSX.Element {
       onPickOnMap={() => {
         setPicking(true);
         drawer.close();
-        if (view === 'list') update({ view: 'map' }, { replace: false });
+        if (!showMap) update({ view: 'map' }, { replace: false });
       }}
       onClearLocation={() => {
         clearUserLocation();
@@ -110,6 +112,7 @@ export function SearchPage(): JSX.Element {
       when={resolved.when}
       dates={resolved.dates}
       showDistance={scope === 'public'}
+      showDates={!calendar}
     />
   );
 
@@ -187,7 +190,7 @@ export function SearchPage(): JSX.Element {
           }}
           showFilterButton={!isDesktop}
           filtersOpen={drawerOpen}
-          activeFilters={activeFilterCount(search, resolved.dates, hasLocation)}
+          activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation)}
           onToggleFilters={drawer.toggle}
         />
       }
@@ -215,11 +218,31 @@ export function SearchPage(): JSX.Element {
       filters={panel}
       drawerOpen={drawerOpen}
       onCloseDrawer={drawer.close}
-      drawerButtonLabel={resultCount === undefined ? 'Show results' : `Show ${countLabel(resultCount, 'hunt')}`}
+      drawerButtonLabel={
+        calendar
+          ? 'Show calendar'
+          : resultCount === undefined
+            ? 'Show results'
+            : `Show ${countLabel(resultCount, 'hunt')}`
+      }
     >
       {view === 'list' && (
         <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
           {results}
+        </Container>
+      )}
+      {calendar && (
+        <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
+          <CalendarPane
+            search={search}
+            update={update}
+            onReset={reset}
+            body={resolved.allBody}
+            today={resolved.today}
+            span={isDesktop ? 'month' : 'week'}
+            hasLocation={hasLocation}
+            landNames={landNames}
+          />
         </Container>
       )}
       {view === 'map' && <Box className={classes.fullMap}>{map}</Box>}

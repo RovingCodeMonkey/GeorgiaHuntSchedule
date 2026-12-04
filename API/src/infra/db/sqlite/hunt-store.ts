@@ -5,6 +5,8 @@ import { HuntRecordSchema, LocationTypeSchema, SpecificationTagSchema } from '..
 import type { SearchScope } from '../../../domain/vocabulary.js';
 import type {
   AuditActor,
+  CalendarEvents,
+  CalendarWindow,
   FilterOptions,
   HuntChange,
   HuntFilter,
@@ -24,6 +26,7 @@ import type {
 import { recordAuditTx } from './audit-store.js';
 import type { SqliteDb } from './client.js';
 import {
+  calendarEvents,
   countByLocationName,
   countyLists,
   filterOptions,
@@ -70,6 +73,10 @@ export class SqliteHuntStore implements HuntStore {
 
   countByLocationName(filter: HuntFilter = {}): Promise<LocationNameCount[]> {
     return settle(() => countByLocationName(this.db, filter));
+  }
+
+  calendarEvents(filter: HuntFilter, window: CalendarWindow): Promise<CalendarEvents> {
+    return settle(() => calendarEvents(this.db, filter, window));
   }
 
   countyLists(seasonStartYear: number): Promise<CountyList[]> {

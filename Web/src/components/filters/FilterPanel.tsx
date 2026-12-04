@@ -27,6 +27,8 @@ export interface FilterPanelProps {
   readonly dates: DateWindow;
   /** The distance filter (hidden on the statewide side, whose hunts have no distance). */
   readonly showDistance: boolean;
+  /** The date filter (hidden on the calendar, whose days replace it); default shown. */
+  readonly showDates?: boolean;
 }
 
 /** Every search filter. Empty = all. Values come from the selected hunt year. */
@@ -82,29 +84,31 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         }}
         loading={optionsLoading}
       />
-      <DateFilter
-        when={props.when}
-        dates={props.dates}
-        start={search.start_date}
-        end={search.end_date}
-        includeUndated={search.include_undated ?? false}
-        min={options?.dateRange.min ?? null}
-        max={options?.dateRange.max ?? null}
-        onWhenChange={(when) => {
-          // Quick choices are relative to today, so picked dates are dropped.
-          update({
-            when,
-            ...(when === 'dates' ? {} : { start_date: undefined, end_date: undefined }),
-            ...(when === 'any' ? { include_undated: undefined } : {}),
-          });
-        }}
-        onDatesChange={({ start, end }) => {
-          update({ when: 'dates', start_date: start, end_date: end });
-        }}
-        onIncludeUndatedChange={(include) => {
-          update({ include_undated: include || undefined });
-        }}
-      />
+      {props.showDates !== false && (
+        <DateFilter
+          when={props.when}
+          dates={props.dates}
+          start={search.start_date}
+          end={search.end_date}
+          includeUndated={search.include_undated ?? false}
+          min={options?.dateRange.min ?? null}
+          max={options?.dateRange.max ?? null}
+          onWhenChange={(when) => {
+            // Quick choices are relative to today, so picked dates are dropped.
+            update({
+              when,
+              ...(when === 'dates' ? {} : { start_date: undefined, end_date: undefined }),
+              ...(when === 'any' ? { include_undated: undefined } : {}),
+            });
+          }}
+          onDatesChange={({ start, end }) => {
+            update({ when: 'dates', start_date: start, end_date: end });
+          }}
+          onIncludeUndatedChange={(include) => {
+            update({ include_undated: include || undefined });
+          }}
+        />
+      )}
       {props.showDistance && (
         <>
           <Divider />

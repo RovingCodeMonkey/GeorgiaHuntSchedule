@@ -1,0 +1,62 @@
+.row {
+  display: block;
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
+  min-height: 44px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.row:hover,
+.compactRow:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.compactRow {
+  display: block;
+  padding: 1px 4px;
+  border-radius: var(--mantine-radius-xs);
+}
+
+.tag {
+  flex-shrink: 0;
+  width: 52px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--mantine-color-default-border);
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.weekday {
+  padding: 4px 6px;
+  border-right: 1px solid var(--mantine-color-default-border);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.cell {
+  min-height: 112px;
+  padding: 4px;
+  border-right: 1px solid var(--mantine-color-default-border);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+.otherMonth {
+  background: transparent;
+}
+
+.otherMonth .dayNumber {
+  opacity: 0.5;
+}
+
+.today {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.dayNumber {
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 600;
+  padding: 0 4px;
+}

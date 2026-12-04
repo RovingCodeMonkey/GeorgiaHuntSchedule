@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
+  CalendarSearchSchema,
   FilterOptionsQuerySchema,
   HuntExportSchema,
   HuntSearchSchema,
@@ -8,9 +9,9 @@ import {
   type HuntSearchInput,
 } from '../../domain/hunt-search.js';
 import type { LocationType } from '../../domain/hunt.js';
-import type { StoredHunt, Stores } from '../../domain/stores.js';
+import type { CalendarEvent, CalendarEventKind, StoredHunt, Stores } from '../../domain/stores.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
-import { locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
+import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -51,6 +52,28 @@ export interface HuntDto {
   readonly avg_first_season: number | null;
 }
 
+/** Matching hunts of one animal and weapon that open (or close) on one day. */
+export interface CalendarEventDto {
+  readonly date: string;
+  readonly kind: CalendarEventKind;
+  readonly animal: string;
+  readonly weapon_type: string;
+  /** Distinct location names. */
+  readonly areas: number;
+  readonly hunts: number;
+  /** The location names, sorted, when there are 5 or fewer; otherwise null. */
+  readonly names: readonly string[] | null;
+}
+
+export interface CalendarResponse {
+  /** By date, openings before closings, then most areas first. */
+  readonly events: readonly CalendarEventDto[];
+  /** Matching hunts without published dates. */
+  readonly undated: number;
+  /** The first day after the window on which a matching hunt opens, or null. */
+  readonly next_open: string | null;
+}
+
 export interface HuntSearchResponse {
   readonly total: number;
   readonly limit: number;
@@ -64,6 +87,7 @@ export interface HuntSearchResponse {
  * GET  /api/hunts/locations          map points: every public land with matching hunts (GeoJSON)
  * POST /api/hunts/locations/search   the same with a JSON body
  * POST /api/hunts/names/search       matching hunts per location name (the zone map)
+ * POST /api/hunts/calendar/search    hunts opening or closing per day, animal and weapon (from, to)
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * GET  /api/hunts/filters            distinct values present, for building search forms
  *
@@ -85,6 +109,15 @@ export const huntRoutes = new Hono<AppEnv>()
   .post('/names/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
     const names = await namesForSearch(c.var.deps.stores, c.req.valid('json'));
     return c.json({ names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) });
+  })
+  .post('/calendar/search', zValidator('json', CalendarSearchSchema, rejectInvalid), async (c) => {
+    const result = await calendarForSearch(c.var.deps.stores, c.req.valid('json'));
+    const body: CalendarResponse = {
+      events: result.events.map(toCalendarDto),
+      undated: result.undated,
+      next_open: result.nextOpen,
+    };
+    return c.json(body);
   })
   .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), async (c) => {
     const input = c.req.valid('query');
@@ -133,6 +166,18 @@ const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
 async function searchResponse(stores: Stores, input: HuntSearchInput): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input);
   return { total: result.total, limit: input.limit, offset: input.offset, hunts: result.hunts.map(toDto) };
+}
+
+function toCalendarDto(e: CalendarEvent): CalendarEventDto {
+  return {
+    date: e.date,
+    kind: e.kind,
+    animal: e.animal,
+    weapon_type: e.weaponType,
+    areas: e.areas,
+    hunts: e.hunts,
+    names: e.names,
+  };
 }
 
 export function toDto(h: StoredHunt): HuntDto {
