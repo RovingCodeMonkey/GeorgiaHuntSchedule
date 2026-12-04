@@ -7,6 +7,7 @@ import { dateLabel, milesLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
+import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
@@ -69,7 +70,7 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
             <Table.Tr key={h.id}>
               {marks.canMark && (
                 <Table.Td>
-                  <MarkButton hunt={h} status={marks.statusOf(h.id)} />
+                  <MarkButton hunt={h} mark={marks.markOf(h.id)} />
                 </Table.Td>
               )}
               <Table.Td>
@@ -92,6 +93,7 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
                   {h.location_type}
                   {h.counties.length > 0 && ` · ${h.counties.join(', ')}`}
                 </Text>
+                {marks.canMark && <FriendBubbles hunt={h} />}
               </Table.Td>
               <Table.Td>{h.animal}</Table.Td>
               <Table.Td>{h.weapon_type}</Table.Td>

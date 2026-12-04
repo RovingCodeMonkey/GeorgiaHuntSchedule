@@ -98,6 +98,8 @@ describe('serving the built Web app', () => {
     expect(csp).toContain(`script-src 'self' 'sha256-${hash}'`);
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain('connect-src');
+    // Google sign-in photos (avatars) are URLs on its image host.
+    expect(csp).toMatch(/img-src [^;]*https:\/\/\*\.googleusercontent\.com/);
     expect((await app.request('/')).headers.get('content-security-policy')).toBe(csp);
     // Not on scripts; API responses get their own, stricter policy.
     expect((await app.request('/assets/app-1a2b3c.js')).headers.get('content-security-policy')).toBeNull();

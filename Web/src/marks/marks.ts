@@ -4,7 +4,7 @@
  */
 import type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter } from '@ga-hunts/api/rpc';
 import type { HarvestStatDto, HuntDto } from '../api/client';
-import { dateRangeLabel, huntTitle } from '../search/format';
+import { dateRangeLabel, daysLabel, huntTitle } from '../search/format';
 
 export type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter };
 
@@ -55,8 +55,25 @@ export function markPasses(status: HuntMark, filter: HuntFilterChoice): boolean 
 }
 
 /** Hunt id → its mark. */
-export function marksById(marks: readonly HuntMarkDto[]): ReadonlyMap<number, HuntMark> {
-  return new Map(marks.map((m) => [m.hunt_id, m.status]));
+export function marksById(marks: readonly HuntMarkDto[]): ReadonlyMap<number, HuntMarkDto> {
+  return new Map(marks.map((m) => [m.hunt_id, m]));
+}
+
+/** The days of a hunt a mark covers (inclusive, ISO); none = the whole hunt. */
+export interface MarkDays {
+  readonly from: string;
+  readonly to: string;
+}
+
+/** A mark's own days, or null when it covers the whole hunt. */
+export function markDays(mark: Pick<HuntMarkDto, 'from' | 'to'> | null): MarkDays | null {
+  return mark?.from && mark.to ? { from: mark.from, to: mark.to } : null;
+}
+
+/** "Going · Oct 3–6" (or just "Going" for the whole hunt). */
+export function markLabel(mark: Pick<HuntMarkDto, 'status' | 'from' | 'to'>): string {
+  const days = markDays(mark);
+  return days ? `${MARK_LABELS[mark.status]} · ${daysLabel(days.from, days.to)}` : MARK_LABELS[mark.status];
 }
 
 /**

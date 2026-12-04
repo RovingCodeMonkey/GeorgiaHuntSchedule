@@ -25,6 +25,15 @@ export function dateLabel(iso: string | null): string | null {
   return iso ? dayjs(iso).format('MMM D, YYYY') : null;
 }
 
+/** "Oct 3–6", "Sep 28 – Oct 3", "Oct 3": days inside one hunt, where the year goes without saying. */
+export function daysLabel(from: string, to: string): string {
+  const s = dayjs(from);
+  const e = dayjs(to);
+  if (from === to) return s.format('MMM D');
+  if (s.month() === e.month() && s.year() === e.year()) return `${s.format('MMM D')}–${e.format('D')}`;
+  return `${s.format('MMM D')} – ${e.format('MMM D')}`;
+}
+
 /** "Fri Dec 4": a day near today, where the year goes without saying. */
 export function weekdayLabel(iso: string): string {
   return dayjs(iso).format('ddd MMM D');

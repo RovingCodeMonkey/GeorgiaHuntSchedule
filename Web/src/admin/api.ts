@@ -147,9 +147,18 @@ export function useUserSessions(userId: string | null): UseQueryResult<readonly 
  */
 export async function refreshAfterWrite(queryClient: QueryClient): Promise<void> {
   await Promise.all(
-    ['admin', 'hunts', 'locations', 'names', 'filters', 'zone-map', 'public-land', 'harvest-stats', 'marks'].map(
-      (key) => queryClient.invalidateQueries({ queryKey: [key] }),
-    ),
+    [
+      'admin',
+      'hunts',
+      'locations',
+      'names',
+      'filters',
+      'zone-map',
+      'public-land',
+      'harvest-stats',
+      'marks',
+      'friend-marks',
+    ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
   );
 }
 

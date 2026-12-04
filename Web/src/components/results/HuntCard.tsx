@@ -6,6 +6,7 @@ import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
 import { useMarkLookup } from '../../marks/useMarks';
+import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
 import { averageHint, historyLine } from './harvest';
@@ -91,8 +92,9 @@ export function HuntCard({
             </AnchorLink>
           )}
           {marks.canMark && (
-            <Group ml="auto">
-              <MarkButton hunt={hunt} status={marks.statusOf(hunt.id)} />
+            <Group ml="auto" gap="xs" wrap="nowrap">
+              <FriendBubbles hunt={hunt} />
+              <MarkButton hunt={hunt} mark={marks.markOf(hunt.id)} />
             </Group>
           )}
         </Group>

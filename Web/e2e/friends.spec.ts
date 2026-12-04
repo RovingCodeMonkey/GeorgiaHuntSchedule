@@ -1,11 +1,13 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
+import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite } from './support/accounts';
 
 /**
  * Friends against the sign-in e2e server (its own fresh database, so these tests may write).
  * Two hunters, each in their own browser context: one finds the other by email and asks to be
- * friends; the other sees the request on their avatar and accepts it.
+ * friends; the other sees the request on their avatar and accepts it. Then one marks a hunt
+ * Going for a day of it, and the other sees that on the hunt.
  */
 test.use({ baseURL: ADMIN_E2E_URL });
 
@@ -30,7 +32,7 @@ async function secondHunter(browser: Browser, project: string, email: string): P
   return page;
 }
 
-test('a hunter finds another by email, sends a friend request, and it is accepted', async ({
+test('a hunter finds another by email, they become friends, and each sees the other’s marks', async ({
   page,
   browser,
 }, testInfo) => {
@@ -62,5 +64,57 @@ test('a hunter finds another by email, sends a friend request, and it is accepte
   await page.reload();
   await expect(page.getByRole('region', { name: 'Your friends' }).getByText(`friends-bob-${project}`)).toBeVisible();
   await page.screenshot({ path: `test-results/friends-${project}.png`, fullPage: true });
+
+  // Ann marks a hunt Going for one of its days; Bob sees her bubble on it, with the day.
+  const landId = await landIdOf(page, LAND);
+  const list = `/?view=list&when=any&public_land=%5B${String(landId)}%5D`;
+  await page.goto(list);
+  await page
+    .getByRole('button', { name: /^Mark / })
+    .first()
+    .click();
+  await page.getByRole('menuitem', { name: 'Going' }).click();
+  await page.getByRole('button', { name: /^Going: / }).click();
+  await page.getByRole('menuitem', { name: 'Set my days…' }).click();
+  const hunt = await markedHunt(page, landId);
+  const day = dayjs(hunt.start_date);
+  const dialog = page.getByRole('dialog', { name: /^Your days: / });
+  // One day: the same day picked twice.
+  await dialog.getByRole('button', { name: day.format('D MMMM YYYY'), exact: true }).click();
+  await dialog.getByRole('button', { name: day.format('D MMMM YYYY'), exact: true }).click();
+  await dialog.getByRole('button', { name: 'Save days' }).click();
+  await expect(page.getByRole('button', { name: new RegExp(`^Going · ${day.format('MMM D')}: `) })).toBeVisible();
+
+  await bob.goto(list);
+  const bubbles = bob.getByRole('button', { name: `1 friend going: friends-ann-${project}.` });
+  await expect(bubbles).toBeVisible();
+  await bubbles.click();
+  await expect(bob.getByText(`friends-ann-${project} · ${day.format('MMM D')}`)).toBeVisible();
+  if (project === 'desktop') await bob.screenshot({ path: 'test-results/friend-bubbles-desktop.png' });
   await bob.context().close();
 });
+
+const LAND = 'Allatoona WMA';
+
+async function landIdOf(page: Page, name: string): Promise<number> {
+  const filters = (await (await page.request.get('/api/hunts/filters?season=2026')).json()) as {
+    publicLands: { id: number; name: string }[];
+  };
+  const id = filters.publicLands.find((l) => l.name === name)?.id;
+  if (id === undefined) throw new Error(`${name} is not in the seeded data`);
+  return id;
+}
+
+/** The one hunt the page's user marked, with its dates (from the API). */
+async function markedHunt(page: Page, landId: number): Promise<{ id: number; start_date: string }> {
+  const { marks } = (await (await page.request.get('/api/me/marks')).json()) as { marks: { hunt_id: number }[] };
+  const id = marks[0]?.hunt_id;
+  const { hunts } = (await (
+    await page.request.post('/api/hunts/search', {
+      data: { season: ['2026'], public_land: [String(landId)], limit: 1000 },
+    })
+  ).json()) as { hunts: { id: number; start_date: string | null }[] };
+  const hunt = hunts.find((h) => h.id === id);
+  if (!hunt?.start_date) throw new Error('the marked hunt has no dates');
+  return { id: hunt.id, start_date: hunt.start_date };
+}

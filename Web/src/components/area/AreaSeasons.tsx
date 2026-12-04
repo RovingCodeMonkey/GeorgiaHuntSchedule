@@ -6,6 +6,7 @@ import { huntFilterLabel } from '../../marks/marks';
 import { useHuntFilter, useMarkLookup } from '../../marks/useMarks';
 import { countLabel, dateRangeLabel, huntTitle, seasonLabelShort, weekdayLabel } from '../../search/format';
 import { AnchorLink } from '../AnchorLink';
+import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
 import { HuntCard } from '../results/HuntCard';
 
@@ -141,7 +142,8 @@ function SeasonRow({ hunt, landName }: { readonly hunt: HuntDto; readonly landNa
         <Text size="sm" c="dimmed" fs={dates ? undefined : 'italic'} style={{ whiteSpace: 'nowrap' }}>
           {dates ?? 'Dates not published'}
         </Text>
-        {marks.canMark && <MarkButton hunt={hunt} status={marks.statusOf(hunt.id)} />}
+        {marks.canMark && <FriendBubbles hunt={hunt} />}
+        {marks.canMark && <MarkButton hunt={hunt} mark={marks.markOf(hunt.id)} />}
       </Group>
     </Group>
   );

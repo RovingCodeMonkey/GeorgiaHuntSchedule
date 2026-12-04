@@ -30,8 +30,8 @@ describe('marks helpers', () => {
     expect(markPasses('going', 'both')).toBe(true);
     expect(markPasses('going', 'all')).toBe(true);
     const byId = marksById([huntMark({ hunt_id: 4, status: 'interested' }), huntMark({ hunt_id: 9 })]);
-    expect(byId.get(4)).toBe('interested');
-    expect(byId.get(9)).toBe('going');
+    expect(byId.get(4)?.status).toBe('interested');
+    expect(byId.get(9)?.status).toBe('going');
   });
 
   it('names what a mark button is about', () => {

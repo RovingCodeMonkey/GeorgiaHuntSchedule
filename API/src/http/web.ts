@@ -13,11 +13,17 @@ const IMMUTABLE = 'public, max-age=31536000, immutable';
 const MAP_HOSTS = ['https://tiles.openfreemap.org', 'https://basemap.nationalmap.gov'];
 
 /**
+ * Hosts of sign-in photos (avatars): Google stores a URL there. Microsoft's photo is stored as a
+ * data: URL, already allowed.
+ */
+const AVATAR_HOSTS = ['https://*.googleusercontent.com'];
+
+/**
  * The Content-Security-Policy for the app's pages. Scripts come only from the site itself plus
  * the inline scripts of `index.html` (the dark-mode script that runs before the bundle), allowed
  * by hash. Styles need 'unsafe-inline': Mantine sets style attributes and injects style tags.
  * MapLibre loads tiles with fetch (connect-src), draws images from data: and blob: URLs, and runs
- * its worker from /assets.
+ * its worker from /assets. Avatars may come from a sign-in provider (`AVATAR_HOSTS`).
  */
 export function documentCsp(indexHtml: string): string {
   const hashes = inlineScripts(indexHtml).map(
@@ -27,7 +33,7 @@ export function documentCsp(indexHtml: string): string {
     "default-src 'self'",
     `script-src 'self' ${hashes.join(' ')}`.trim(),
     "style-src 'self' 'unsafe-inline'",
-    `img-src 'self' data: blob: ${MAP_HOSTS.join(' ')}`,
+    `img-src 'self' data: blob: ${[...MAP_HOSTS, ...AVATAR_HOSTS].join(' ')}`,
     `connect-src 'self' ${MAP_HOSTS.join(' ')}`,
     "font-src 'self' data:",
     "worker-src 'self' blob:",
