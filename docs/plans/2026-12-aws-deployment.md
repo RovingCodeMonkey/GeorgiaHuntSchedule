@@ -112,8 +112,13 @@ total: about $13/month.**
 - us-east-1 (Virginia) is within about 15 ms of Georgia.
 - Searches are local SQLite reads with no network hop; the data is a few tens of MB and stays in the page cache.
 - `/assets/*` already has year-long immutable caching. Caddy adds zstd/gzip, which the app doesn't do today.
-- A CDN isn't needed for this audience. If it is ever wanted, CloudFront in front of Caddy works with no app change
-  except adding CloudFront's addresses to the trust rules (which would then need CIDR support, section 5 item 11).
+- A CDN isn't needed for this audience. If it is ever wanted, CloudFront goes **in front of** Caddy, not instead of
+  it: CloudFront still needs an HTTPS origin, which is Caddy's certificate. Adding it later means:
+  - a cache behaviour that never caches `/api/*` (searches are POSTs; sign-in and admin carry cookies) and forwards
+    cookies and the `Origin` header there;
+  - trusting CloudFront's address ranges for the client address, which needs CIDR support (section 5 item 11);
+  - letting only CloudFront reach ports 80/443. EC2 security groups can do that with AWS's managed prefix list;
+    Lightsail's firewall can't, so a CDN is also a reason to move to EC2.
 
 ### 3.3 Terraform (`infra/terraform/`)
 
@@ -171,6 +176,18 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
 - Deploy: SSH private key and host key (pin it in `known_hosts`, don't use `StrictHostKeyChecking=no`), `SITE_HOST`.
 - AWS for Terraform and the restore test: none stored, both use OIDC roles.
+
+Keeping them out of the public image and away from pull requests:
+
+- **Restrict the `production` environment to the `main` branch** (deployment branch rule), so a workflow run from a PR
+  branch can never read its secrets. Scope the OIDC roles' trust policies the same way
+  (`repo:RovingCodeMonkey/GeorgiaHuntSchedule:environment:production`, and `ref:refs/heads/main` for the restore test).
+- **Never pass a secret as a Docker build argument** or `ENV`: both stay readable in the published image's history.
+  `APP_VERSION` is the only build argument. Use BuildKit `--secret` if a build ever needs one.
+- `.dockerignore` excludes `.env*` and every database file, so a careless `COPY . .` can't leak them.
+- The Web bundle has no build-time configuration (no `import.meta.env` or `VITE_` variables today). Keep it that way:
+  anything given to Vite at build time is public in the JavaScript.
+- `.env` on the box is mode 600, owned by the `deploy` user; only that user and root can read it.
 
 ### 3.6 Image (`Dockerfile` at the root)
 
