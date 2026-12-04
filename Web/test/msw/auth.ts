@@ -1,4 +1,4 @@
-import type { MeResponse, MeUser } from '@ga-hunts/api/rpc';
+import type { HuntFilterChoice, HuntMark, HuntMarkDto, MeResponse, MeUser } from '@ga-hunts/api/rpc';
 import { http, HttpResponse } from 'msw';
 
 export const INVITE_CONFIG: MeResponse['config'] = {
@@ -19,6 +19,7 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     mfaEnrolled: true,
     staff: true,
     staffSessionExpired: false,
+    hunt_filter: 'all',
     ...overrides,
   };
 }
@@ -55,4 +56,49 @@ export function accountHandlers(user: MeUser) {
       }),
     ),
   ];
+}
+
+/** A mark as GET /api/me/marks lists it (Allatoona WMA deer archery unless overridden). */
+export function huntMark(overrides: Partial<HuntMarkDto> = {}): HuntMarkDto {
+  return {
+    hunt_id: 1,
+    status: 'going',
+    updated_at: '2026-12-01T10:00:00.000Z',
+    season_start_year: 2026,
+    public_land_id: 7,
+    location_name: 'Allatoona WMA',
+    animal: 'Deer',
+    weapon_type: 'Archery',
+    ...overrides,
+  };
+}
+
+/**
+ * The account's marks and "Show hunts" routes, kept in memory: `state.marks` and `state.filter`
+ * show what the page saved. Writes answer like the API.
+ */
+export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
+  const state: { marks: HuntMarkDto[]; filter: HuntFilterChoice | null } = { marks: [...initial], filter: null };
+  const handlers = [
+    http.get('*/api/me/marks', () => HttpResponse.json({ marks: state.marks })),
+    http.put('*/api/me/marks/:huntId', async ({ request, params }) => {
+      const huntId = Number(params.huntId);
+      const { status } = (await request.json()) as { status: HuntMark };
+      const mark = huntMark({ hunt_id: huntId, status });
+      state.marks = [mark, ...state.marks.filter((m) => m.hunt_id !== huntId)];
+      return HttpResponse.json(mark);
+    }),
+    http.delete('*/api/me/marks/:huntId', ({ params }) => {
+      const huntId = Number(params.huntId);
+      const cleared = state.marks.some((m) => m.hunt_id === huntId);
+      state.marks = state.marks.filter((m) => m.hunt_id !== huntId);
+      return HttpResponse.json({ cleared });
+    }),
+    http.put('*/api/me/settings', async ({ request }) => {
+      const { hunt_filter } = (await request.json()) as { hunt_filter: HuntFilterChoice };
+      state.filter = hunt_filter;
+      return HttpResponse.json({ hunt_filter });
+    }),
+  ];
+  return { state, handlers };
 }

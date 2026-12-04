@@ -2,10 +2,12 @@ import { Badge, Group, Table, Text, Tooltip } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
 import { percentLabel } from '../../harvest/labels';
+import { useMarkLookup } from '../../marks/useMarks';
 import { dateLabel, milesLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
+import { MarkButton } from '../marks/MarkButton';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
 import { SortableTh } from './SortableTh';
@@ -23,9 +25,11 @@ const NONE = '—';
 /**
  * Desktop results. Headers sort; the first sort key shows its direction. The last four columns are
  * the previous season's check-in results and a weighted average success rate (`harvest.ts`).
+ * Signed in, a first column shows and changes the user's mark on each hunt.
  */
 export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProps): JSX.Element {
   const primary = sort[0];
+  const marks = useMarkLookup();
   const header = (key: SortKey, label: string, hint?: string): ReactNode => (
     <SortableTh
       label={label}
@@ -42,6 +46,7 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
       <Table striped highlightOnHover stickyHeader verticalSpacing="xs" fz="sm">
         <Table.Thead>
           <Table.Tr>
+            {marks.canMark && <Table.Th w={1}>Mark</Table.Th>}
             {header('location_name', 'Location')}
             {header('animal', 'Animal')}
             {header('weapon', 'Weapon')}
@@ -62,6 +67,11 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
         <Table.Tbody>
           {hunts.map((h) => (
             <Table.Tr key={h.id}>
+              {marks.canMark && (
+                <Table.Td>
+                  <MarkButton hunt={h} status={marks.statusOf(h.id)} />
+                </Table.Td>
+              )}
               <Table.Td>
                 {h.public_land_id === null ? (
                   <Text size="sm" fw={500}>

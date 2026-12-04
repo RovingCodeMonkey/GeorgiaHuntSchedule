@@ -34,10 +34,13 @@ import layout from '../components/layout/layout.module.css';
 import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { SettingsMenu } from '../components/layout/SettingsMenu';
 import { HEADER_HEIGHT } from '../components/layout/sizes';
+import { ShowAllHuntsButton } from '../components/marks/ShowHunts';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { colorFor } from '../map/layers';
+import { markedOnlySentence, markedParam } from '../marks/marks';
+import { useHuntFilter } from '../marks/useMarks';
 import { countiesLabel, countLabel, seasonLabel } from '../search/format';
 import { todayIso } from '../search/when';
 import classes from './AreaPage.module.css';
@@ -71,7 +74,11 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const latest = huntYears.at(-1) ?? null;
   // A year we have no booklet for (an old or edited link) falls back to the latest, as the search page does.
   const season = search.season !== undefined && huntYears.includes(search.season) ? search.season : latest;
-  const body = useMemo(() => (season === null ? null : areaHuntsBody(id, season)), [id, season]);
+  // The account's "Show hunts" choice applies here too (a note says so).
+  const huntFilter = useHuntFilter();
+  const marked = markedParam(huntFilter);
+  const markedOnly = markedOnlySentence(huntFilter);
+  const body = useMemo(() => (season === null ? null : areaHuntsBody(id, season, marked)), [id, season, marked]);
   const hunts = useHuntSearch(body);
   // While another year loads, the query keeps the previous year's hunts: never show them under the new year.
   const huntData = hunts.isPlaceholderData ? undefined : hunts.data;
@@ -136,6 +143,14 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
         <Summary land={land.data} season={season} huntCount={huntData?.total} pages={huntList} />
       ) : (
         <Skeleton h={90} />
+      )}
+      {markedOnly && (
+        <Group gap="xs" justify="space-between" wrap="wrap" role="note">
+          <Text size="sm" c="dimmed">
+            {markedOnly}
+          </Text>
+          <ShowAllHuntsButton />
+        </Group>
       )}
       {isTablet && season !== null && huntData && <SeasonTimeline season={season} hunts={huntList} today={today} />}
       <Tabs

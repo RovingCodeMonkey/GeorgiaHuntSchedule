@@ -3,12 +3,15 @@ import { IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icon
 import { useMemo, type JSX } from 'react';
 import { useCalendarEvents } from '../../api/queries';
 import { eventsByDay, toCalendarBody } from '../../calendar/events';
+import { useHuntFilter } from '../../marks/useMarks';
 import { dayTitle, holdsDay, rangeOf, rangeTitle, step, type CalendarSpan } from '../../calendar/window';
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
+import { ShowAllHuntsButton } from '../marks/ShowHunts';
+import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { DayList } from './DayList';
 import { MonthGrid } from './MonthGrid';
@@ -45,6 +48,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
   const data = result.data;
   const byDay = useMemo(() => eventsByDay(data?.events ?? [], search.events), [data, search.events]);
   const period = span === 'week' ? 'week' : 'month';
+  const markedOnly = markedOnlySentence(useHuntFilter());
   const empty = data !== undefined && !result.isPlaceholderData && byDay.size === 0;
 
   const go = (next: string | undefined): void => {
@@ -135,19 +139,23 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           icon={<IconCalendarOff size={32} opacity={0.5} />}
           title={`Nothing ${search.events === 'open' ? 'opens' : search.events === 'close' ? 'closes' : 'opens or closes'} this ${period}`}
           action={
-            data.next_open !== null &&
-            search.events !== 'close' && (
-              <Button
-                variant="light"
-                onClick={() => {
-                  go(data.next_open ?? undefined);
-                }}
-              >
-                Next opening: {dayTitle(data.next_open)}
-              </Button>
-            )
+            <Group gap="xs" justify="center">
+              {data.next_open !== null && search.events !== 'close' && (
+                <Button
+                  variant="light"
+                  onClick={() => {
+                    go(data.next_open ?? undefined);
+                  }}
+                >
+                  Next opening: {dayTitle(data.next_open)}
+                </Button>
+              )}
+              <ShowAllHuntsButton />
+            </Group>
           }
-        />
+        >
+          {markedOnly ?? undefined}
+        </EmptyState>
       ) : (
         data &&
         (span === 'week' ? (

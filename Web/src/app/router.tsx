@@ -15,13 +15,14 @@ import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
 import { searchSchema } from '../search/schema';
 import { ErrorScreen } from './ErrorScreen';
+import { Root } from './Root';
 
 /** Given to every route's `beforeLoad` (set by `App` on the RouterProvider). */
 export interface RouterContext {
   readonly queryClient: QueryClient;
 }
 
-const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Outlet, errorComponent: ErrorScreen });
+const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Root, errorComponent: ErrorScreen });
 
 /** The search page. Its URL search params are the filter state, validated by `searchSchema`. */
 const searchRoute = createRoute({
