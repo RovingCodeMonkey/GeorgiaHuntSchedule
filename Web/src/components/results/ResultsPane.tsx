@@ -1,17 +1,4 @@
-import {
-  ActionIcon,
-  Alert,
-  Button,
-  Center,
-  Group,
-  Menu,
-  Pagination,
-  Select,
-  SimpleGrid,
-  Skeleton,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { ActionIcon, Alert, Button, Center, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { useMediaQuery, useNetwork } from '@mantine/hooks';
 import { IconAlertTriangle, IconDownload, IconFilterOff, IconWifiOff } from '@tabler/icons-react';
 import type { UseQueryResult } from '@tanstack/react-query';
@@ -20,7 +7,7 @@ import { ApiError, type HuntSearchResponse } from '../../api/client';
 import { exportUrl } from '../../api/queries';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
-import { PAGE_SIZES, SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from '../../search/schema';
+import { SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from '../../search/schema';
 import { DESCENDING_FIRST, formatSort, type SortRule } from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
@@ -28,6 +15,7 @@ import { ActiveChips } from '../filters/ActiveChips';
 import { SortControl } from '../filters/SortControl';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
+import { PagerRow } from './PagerRow';
 
 export interface ResultsPaneProps {
   readonly result: UseQueryResult<HuntSearchResponse>;
@@ -214,29 +202,17 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
       )}
 
       {data && data.total > size && (
-        <Group justify="space-between" gap="xs" mt="xs">
-          <Pagination
-            total={pages}
-            value={search.page ?? 1}
-            onChange={(page) => {
-              update({ page: page === 1 ? undefined : page });
-            }}
-            size="sm"
-            siblings={1}
-            boundaries={1}
-          />
-          <Select
-            aria-label="Results per page"
-            size="xs"
-            w={110}
-            data={PAGE_SIZES.map((n) => ({ value: String(n), label: `${String(n)} / page` }))}
-            value={String(size)}
-            allowDeselect={false}
-            onChange={(value) => {
-              update({ page_size: value === null ? undefined : Number(value) });
-            }}
-          />
-        </Group>
+        <PagerRow
+          pages={pages}
+          page={search.page ?? 1}
+          pageSize={size}
+          onPage={(page) => {
+            update({ page });
+          }}
+          onPageSize={(pageSize) => {
+            update({ page_size: pageSize });
+          }}
+        />
       )}
     </Stack>
   );

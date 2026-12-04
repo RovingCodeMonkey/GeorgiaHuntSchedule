@@ -1,10 +1,9 @@
-import { Anchor, AppShell, Group, Title } from '@mantine/core';
-import { Link } from '@tanstack/react-router';
+import { AppShell, Group, Title } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
+import { AnchorLink } from '../AnchorLink';
 import { AccountMenu } from './AccountMenu';
 import { SettingsMenu } from './SettingsMenu';
-
-const HEADER_HEIGHT = 60;
+import { HEADER_HEIGHT } from './sizes';
 
 /** Header (title back to search, account and settings menus) around a signed-in page. */
 export function PageShell({
@@ -32,14 +31,14 @@ export function PageShell({
         <Group h="100%" px="sm" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             {burger}
-            <Anchor component={Link} to="/" underline="never" c="inherit">
+            <AnchorLink to="/" underline="never" c="inherit">
               <Title order={1} size="h4" visibleFrom="sm" style={{ whiteSpace: 'nowrap' }}>
                 Georgia Hunting Seasons
               </Title>
               <Title order={1} size="h5" hiddenFrom="sm">
                 GA Hunts
               </Title>
-            </Anchor>
+            </AnchorLink>
           </Group>
           <Group gap="xs" wrap="nowrap">
             <AccountMenu />

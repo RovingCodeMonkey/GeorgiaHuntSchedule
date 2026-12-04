@@ -17,11 +17,3 @@
 .splitMap {
   height: 100%;
 }
-
-.safeBottom {
-  padding-bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
-}
-
-.scopeBar {
-  border-top: 1px solid var(--mantine-color-default-border);
-}

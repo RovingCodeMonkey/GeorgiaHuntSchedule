@@ -1,14 +1,9 @@
 import {
   Alert,
-  AppShell,
-  Box,
   Button,
   Center,
   Container,
-  Drawer,
   Group,
-  Pagination,
-  ScrollArea,
   SegmentedControl,
   Select,
   SimpleGrid,
@@ -16,7 +11,7 @@ import {
   Stack,
   Text,
 } from '@mantine/core';
-import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import { useDisclosure } from '@mantine/hooks';
 import { IconAlertTriangle, IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo, type JSX, type ReactNode } from 'react';
@@ -26,8 +21,12 @@ import { HarvestChips } from '../components/harvest/HarvestChips';
 import { HarvestFilters } from '../components/harvest/HarvestFilters';
 import { HarvestTable } from '../components/harvest/HarvestTable';
 import { HarvestTiles } from '../components/harvest/HarvestTiles';
+import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { Header } from '../components/layout/Header';
+import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
+import { useBreakpoints } from '../components/layout/useBreakpoints';
+import { PagerRow } from '../components/results/PagerRow';
 import { searchFromHarvest } from '../harvest/links';
 import { compareTotals, filterRows, harvestOptions, placeKey, sortRows, summarise } from '../harvest/rows';
 import {
@@ -42,23 +41,10 @@ import {
   type HarvestState,
 } from '../harvest/schema';
 import { countLabel, seasonLabel } from '../search/format';
-import { PAGE_SIZES } from '../search/schema';
-import classes from './SearchPage.module.css';
+import { DEFAULT_PAGE_SIZE } from '../search/request';
+import { compactSearch, withPatch } from '../search/url';
 
 const route = getRouteApi('/harvest');
-
-const HEADER_HEIGHT = 60;
-const SCOPE_BAR_HEIGHT = 48;
-const DEFAULT_PAGE_SIZE = 25;
-
-/** Drops undefined values and empty lists so URLs stay short. */
-function compact(state: HarvestState): HarvestState {
-  return Object.fromEntries(
-    (Object.entries(state) as [string, unknown][]).filter(
-      ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
-    ),
-  );
-}
 
 /**
  * Harvest results: what Georgia DNR reported from check-ins, season by season, one row per
@@ -69,21 +55,20 @@ export function HarvestPage(): JSX.Element {
   const state = route.useSearch();
   const navigateHere = route.useNavigate();
   const navigate = useNavigate();
-  const isDesktop = useMediaQuery('(min-width: 75em)', false, { getInitialValueInEffect: false });
-  const isTablet = useMediaQuery('(min-width: 48em)', false, { getInitialValueInEffect: false });
+  const { isDesktop, isTablet } = useBreakpoints();
   const [drawerOpen, drawer] = useDisclosure(false);
 
   const update = useCallback(
     (patch: Partial<HarvestState>, options: { replace?: boolean } = {}) => {
       void navigateHere({
-        search: (prev) => compact({ ...prev, page: undefined, ...patch }),
+        search: (prev) => withPatch<HarvestState>(prev, patch),
         replace: options.replace ?? false,
       });
     },
     [navigateHere],
   );
   const reset = useCallback(() => {
-    void navigateHere({ search: (prev) => compact({ season: prev.season, animal: prev.animal }) });
+    void navigateHere({ search: (prev) => compactSearch<HarvestState>({ season: prev.season, animal: prev.animal }) });
   }, [navigateHere]);
 
   const stats = useHarvestStats(state.season);
@@ -272,29 +257,17 @@ export function HarvestPage(): JSX.Element {
           )}
 
           {rows.length > size && (
-            <Group justify="space-between" gap="xs" mt="xs">
-              <Pagination
-                total={pages}
-                value={page}
-                onChange={(next) => {
-                  update({ page: next === 1 ? undefined : next });
-                }}
-                size="sm"
-                siblings={1}
-                boundaries={1}
-              />
-              <Select
-                aria-label="Results per page"
-                size="xs"
-                w={110}
-                data={PAGE_SIZES.map((n) => ({ value: String(n), label: `${String(n)} / page` }))}
-                value={String(size)}
-                allowDeselect={false}
-                onChange={(value) => {
-                  update({ page_size: value === null ? undefined : Number(value) });
-                }}
-              />
-            </Group>
+            <PagerRow
+              pages={pages}
+              page={page}
+              pageSize={size}
+              onPage={(next) => {
+                update({ page: next });
+              }}
+              onPageSize={(pageSize) => {
+                update({ page_size: pageSize });
+              }}
+            />
           )}
         </>
       )}
@@ -310,82 +283,47 @@ export function HarvestPage(): JSX.Element {
   );
 
   return (
-    <AppShell
-      header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT }}
-      navbar={{ width: 340, breakpoint: 'lg', collapsed: { mobile: true, desktop: false } }}
-      padding={0}
+    <FilteredPageShell
+      header={
+        <Header
+          seasons={seasons}
+          season={missing ? null : season}
+          yearLabel="Harvest season"
+          onSeasonChange={(next) => {
+            update({
+              season: next === latest ? undefined : next,
+              compare: state.compare === next ? undefined : state.compare,
+            });
+          }}
+          showFilterButton={!isDesktop}
+          filtersOpen={drawerOpen}
+          activeFilters={
+            (state.weapon?.length ?? 0) +
+            (state.public_land?.length ?? 0) +
+            (state.location_name?.length ?? 0) +
+            (state.hunt_type?.length ?? 0)
+          }
+          onToggleFilters={drawer.toggle}
+        />
+      }
+      scopeSwitch={
+        <ScopeSwitch
+          scope="harvest"
+          fullWidth={!isTablet}
+          onChange={(next) => {
+            if (next !== 'harvest') void navigate({ to: '/', search: searchFromHarvest(state, next) });
+          }}
+        />
+      }
+      filters={panel}
+      drawerOpen={drawerOpen}
+      onCloseDrawer={drawer.close}
+      drawerButtonLabel={data ? `Show ${countLabel(rows.length, 'result')}` : 'Show results'}
     >
-      <AppShell.Header>
-        <Box h={HEADER_HEIGHT}>
-          <Header
-            seasons={seasons}
-            season={missing ? null : season}
-            yearLabel="Harvest season"
-            onSeasonChange={(next) => {
-              update({
-                season: next === latest ? undefined : next,
-                compare: state.compare === next ? undefined : state.compare,
-              });
-            }}
-            showFilterButton={!isDesktop}
-            filtersOpen={drawerOpen}
-            activeFilters={
-              (state.weapon?.length ?? 0) +
-              (state.public_land?.length ?? 0) +
-              (state.location_name?.length ?? 0) +
-              (state.hunt_type?.length ?? 0)
-            }
-            onToggleFilters={drawer.toggle}
-          />
-        </Box>
-        <Group h={SCOPE_BAR_HEIGHT} px="sm" className={classes.scopeBar}>
-          <ScopeSwitch
-            scope="harvest"
-            fullWidth={!isTablet}
-            onChange={(next) => {
-              if (next === 'harvest') return;
-              const back = searchFromHarvest(state);
-              void navigate({
-                to: '/',
-                // Harvest areas are public land; the statewide side keeps only animal and weapon.
-                search:
-                  next === 'public' ? back : { ...back, scope: next, public_land: undefined, location_name: undefined },
-              });
-            }}
-          />
-        </Group>
-      </AppShell.Header>
-
-      {isDesktop && (
-        <AppShell.Navbar>
-          <ScrollArea p="md" type="auto">
-            {panel}
-          </ScrollArea>
-        </AppShell.Navbar>
-      )}
-
-      <AppShell.Main>
-        <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={classes.safeBottom}>
-          {results}
-        </Container>
-      </AppShell.Main>
-
-      {!isDesktop && (
-        <Drawer
-          opened={drawerOpen}
-          onClose={drawer.close}
-          title="Filters"
-          position="left"
-          size={isTablet ? 400 : '100%'}
-          scrollAreaComponent={ScrollArea.Autosize}
-        >
-          {panel}
-          <Button fullWidth mt="lg" onClick={drawer.close} className={classes.safeBottom}>
-            {data ? `Show ${countLabel(rows.length, 'result')}` : 'Show results'}
-          </Button>
-        </Drawer>
-      )}
-    </AppShell>
+      <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
+        {results}
+      </Container>
+    </FilteredPageShell>
   );
 }
 
