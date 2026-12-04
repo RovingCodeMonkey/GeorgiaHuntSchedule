@@ -39,6 +39,9 @@ export const ExtractFormSchema = z.object({
 });
 export type ExtractForm = z.infer<typeof ExtractFormSchema>;
 
+/** A positive integer `:id` path parameter (public lands, hunts, imports; public and staff routes alike). */
+export const IdParamSchema = z.object({ id: z.coerce.number().int().positive() });
+
 /** Query string for GET /api/public-lands/near. */
 export const NearQuerySchema = z.object({
   lat: z.coerce.number().min(-90).max(90),

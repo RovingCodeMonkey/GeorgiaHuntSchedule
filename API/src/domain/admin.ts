@@ -13,7 +13,6 @@ const label = (max: number): z.ZodString => z.string().trim().min(1).max(max);
 const id = z.coerce.number().int().positive();
 const version = z.number().int().min(1);
 
-export const IdParamSchema = z.object({ id });
 export const VersionQuerySchema = z.object({ version: z.coerce.number().int().min(1) });
 
 // ----- hunts ----------------------------------------------------------------

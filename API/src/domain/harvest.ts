@@ -4,7 +4,7 @@
  * linked to the hunts they describe. No I/O here.
  */
 import { z } from 'zod';
-import type { SpecificationTag } from './hunt.js';
+import type { LocationType, SpecificationTag } from './hunt.js';
 
 /** Species the harvest summaries report. */
 export const HARVEST_ANIMALS = ['Deer', 'Bear'] as const;
@@ -75,7 +75,7 @@ export interface HarvestStat extends Omit<HarvestStatInput, 'tags' | 'animal'> {
   readonly animal: string;
   readonly publicLandName: string | null;
   /** The public land's location type ("WMA", "State Park"…); null without a public land. */
-  readonly locationType: string | null;
+  readonly locationType: LocationType | null;
   /** Tags from the source label (Youth, Specialty, Bonus…). */
   readonly tags: readonly string[];
   /** ISO timestamp of the import that stored it. */

@@ -4,11 +4,11 @@ import {
   AdminHuntSearchSchema,
   HuntCreateSchema,
   HuntUpdateSchema,
-  IdParamSchema,
   toHuntChange,
   VersionBodySchema,
   VersionQuerySchema,
 } from '../../../domain/admin.js';
+import { IdParamSchema } from '../../../domain/api.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import type { HuntOrigin, Stores, StoredHunt } from '../../../domain/stores.js';
 import { relinkHarvestStats } from '../../../services/harvest-stats.js';

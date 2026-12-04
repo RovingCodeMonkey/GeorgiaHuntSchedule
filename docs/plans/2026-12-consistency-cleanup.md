@@ -78,7 +78,7 @@ Four maps (`HuntMap`, `ZoneMap`, `AreaMap`, admin `LandShapesMap`) each repeat `
 Add `map/setup.ts` (worker), a `BasemapSwitch` component, a `useBasemapFallback(mapRef)` hook and one tested
 `geometryBounds` in `map/layers.ts`.
 
-## 6. API tidying
+## 6. API tidying: done in `refactor/api-tidy`
 
 - `GET /api/public-lands/:id` builds its DTO in the route from three store calls; move it to
   `services/public-lands.ts`, as `hunts.ts` does.
