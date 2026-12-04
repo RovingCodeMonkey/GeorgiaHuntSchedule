@@ -11,21 +11,21 @@ as it can.
 
 These facts shape every choice below. Each was read from `main`, not assumed.
 
-| Question | Answer in the repo |
-| --- | --- |
-| Database | **SQLite** through better-sqlite3 and Drizzle ORM, WAL mode, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=ON` (`API/src/infra/db/sqlite/client.ts`). No Postgres anywhere. |
-| Schema changes | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (0000 to 0007, plus `meta/_journal.json`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`. |
-| When migrations run | **Every time any process opens the database**: `openSqlite()` calls Drizzle's `migrate()`. That covers the server and every CLI. `npm run db:migrate` only opens and closes the database. |
-| Database path | `DATABASE_URL`, default `sqlite:data/hunts.db`, **relative to the working directory** (`API/`). Backups go to `BACKUP_DIR` (default `backups/` beside the database), newest `BACKUP_KEEP` (20) kept. |
-| Other files read at start-up | `seed/` (`SEED_DIR`) and `data/ga-locations-2026.csv` (`LOCATIONS_CSV`), both relative to `API/` and both committed. |
-| Start-up writes | Opening the server seeds public lands if empty, then loads every committed hunt year, zone map and harvest season the database lacks, then may recompute harvest history (`src/bootstrap.ts`). A missing database file is created and seeded. |
-| Web app | **Served by the API itself** from `WEB_DIST` (default `../Web/dist`), same origin, SPA fallback, immutable caching on `/assets`, CSP with the inline-script hash computed once at start-up (`src/http/web.ts`). There is no separate web server. |
-| Builds | `npm run build` at the root: Vite builds `Web/dist`, then `tsc -p tsconfig.build.json` builds `API/dist` (CLIs included, as `dist/cli/*.js`). `npm start` runs `node dist/index.js` on :3000. Node 24 (`.nvmrc`). |
-| Health | `GET /health` exists, outside `/api` and its rate limit. It returns `status`, uptime and the LLM name. It does not touch the database or say which release is running. |
-| CI | `.github/workflows/check.yml`: `npm ci`, `npm run check`, `npm run build` on PRs and pushes to `main`. No Dockerfile, no images, no deploy. |
-| Proxy rules | `TRUSTED_PROXIES` takes **exact IP addresses** (no CIDR). Only those peers may set `CLIENT_IP_HEADER` (`x-forwarded-for`), which every rate limit keys on. |
-| Production config | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits are in memory, per process. |
-| Repository | Public, so GitHub-hosted runners and GHCR are free for it. |
+| Question                     | Answer in the repo                                                                                                                                                                                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Database                     | **SQLite** through better-sqlite3 and Drizzle ORM, WAL mode, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=ON` (`API/src/infra/db/sqlite/client.ts`). No Postgres anywhere.                                                           |
+| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (0000 to 0007, plus `meta/_journal.json`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                               |
+| When migrations run          | **Every time any process opens the database**: `openSqlite()` calls Drizzle's `migrate()`. That covers the server and every CLI. `npm run db:migrate` only opens and closes the database.                                                        |
+| Database path                | `DATABASE_URL`, default `sqlite:data/hunts.db`, **relative to the working directory** (`API/`). Backups go to `BACKUP_DIR` (default `backups/` beside the database), newest `BACKUP_KEEP` (20) kept.                                             |
+| Other files read at start-up | `seed/` (`SEED_DIR`) and `data/ga-locations-2026.csv` (`LOCATIONS_CSV`), both relative to `API/` and both committed.                                                                                                                             |
+| Start-up writes              | Opening the server seeds public lands if empty, then loads every committed hunt year, zone map and harvest season the database lacks, then may recompute harvest history (`src/bootstrap.ts`). A missing database file is created and seeded.    |
+| Web app                      | **Served by the API itself** from `WEB_DIST` (default `../Web/dist`), same origin, SPA fallback, immutable caching on `/assets`, CSP with the inline-script hash computed once at start-up (`src/http/web.ts`). There is no separate web server. |
+| Builds                       | `npm run build` at the root: Vite builds `Web/dist`, then `tsc -p tsconfig.build.json` builds `API/dist` (CLIs included, as `dist/cli/*.js`). `npm start` runs `node dist/index.js` on :3000. Node 24 (`.nvmrc`).                                |
+| Health                       | `GET /health` exists, outside `/api` and its rate limit. It returns `status`, uptime and the LLM name. It does not touch the database or say which release is running.                                                                           |
+| CI                           | `.github/workflows/check.yml`: `npm ci`, `npm run check`, `npm run build` on PRs and pushes to `main`. No Dockerfile, no images, no deploy.                                                                                                      |
+| Proxy rules                  | `TRUSTED_PROXIES` takes **exact IP addresses** (no CIDR). Only those peers may set `CLIENT_IP_HEADER` (`x-forwarded-for`), which every rate limit keys on.                                                                                       |
+| Production config            | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits are in memory, per process.                                                                       |
+| Repository                   | Public, so GitHub-hosted runners and GHCR are free for it.                                                                                                                                                                                       |
 
 ## 2. Corrections to the proposal
 
@@ -89,14 +89,14 @@ The proposal from the chat was mostly right. These are the places where the repo
 
 ### 3.1 Host: Lightsail over EC2
 
-| | Lightsail 2 GB (x86) | EC2 t4g.small (Graviton) |
-| --- | --- | --- |
-| Compute | about $12/month, 2 vCPU burst, 2 GB, 60 GB SSD | about $12.30/month, 2 vCPU burst, 2 GB |
-| Public IPv4 | included | about $3.65/month |
-| Disk | included | about $1.60/month (20 GB gp3) |
-| Data out | 3 TB included | 100 GB free, then $0.09/GB |
-| IAM role on the box | not supported (needs a scoped access key) | instance profile |
-| **Total** | **about $12** | **about $17.50** |
+|                     | Lightsail 2 GB (x86)                           | EC2 t4g.small (Graviton)               |
+| ------------------- | ---------------------------------------------- | -------------------------------------- |
+| Compute             | about $12/month, 2 vCPU burst, 2 GB, 60 GB SSD | about $12.30/month, 2 vCPU burst, 2 GB |
+| Public IPv4         | included                                       | about $3.65/month                      |
+| Disk                | included                                       | about $1.60/month (20 GB gp3)          |
+| Data out            | 3 TB included                                  | 100 GB free, then $0.09/GB             |
+| IAM role on the box | not supported (needs a scoped access key)      | instance profile                       |
+| **Total**           | **about $12**                                  | **about $17.50**                       |
 
 Pick **Lightsail**. The one cost is that Litestream needs an access key, because Lightsail instances can't take an
 IAM role. Scope that key's IAM user to the one bucket. The 1 GB plan ($7) is too tight: a staff booklet import runs
@@ -259,14 +259,14 @@ artifact.
 
 **Expand/contract rules** (the previous release must keep working on the new schema):
 
-| Change | Release N (expand) | Release N+1 or later (contract) |
-| --- | --- | --- |
-| Add a column | Nullable, or `NOT NULL DEFAULT …`. The old code's inserts don't name it. | none |
-| Add a table or index | Just add it. | none |
-| Rename a column | Add the new column, write both, backfill in the migration, read the new one. | Stop writing the old one; drop it. |
-| Drop a column | Stop reading and writing it (and remove it from Drizzle's schema). | `ALTER TABLE … DROP COLUMN`, or a rebuild if it is indexed, a key or in a constraint. |
-| Change a type or constraint, add a foreign key | Add a new column with the new shape, write both, backfill. | Rebuild the table without the old column. |
-| Make a column `NOT NULL` | Backfill, have the code always write it. | Rebuild with the constraint. |
+| Change                                         | Release N (expand)                                                           | Release N+1 or later (contract)                                                       |
+| ---------------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Add a column                                   | Nullable, or `NOT NULL DEFAULT …`. The old code's inserts don't name it.     | none                                                                                  |
+| Add a table or index                           | Just add it.                                                                 | none                                                                                  |
+| Rename a column                                | Add the new column, write both, backfill in the migration, read the new one. | Stop writing the old one; drop it.                                                    |
+| Drop a column                                  | Stop reading and writing it (and remove it from Drizzle's schema).           | `ALTER TABLE … DROP COLUMN`, or a rebuild if it is indexed, a key or in a constraint. |
+| Change a type or constraint, add a foreign key | Add a new column with the new shape, write both, backfill.                   | Rebuild the table without the old column.                                             |
+| Make a column `NOT NULL`                       | Backfill, have the code always write it.                                     | Rebuild with the constraint.                                                          |
 
 Why this works here: Drizzle selects columns by name, so extra columns are invisible to old code, and the server, the
 CLIs and the Web are all in one image, so there is no skew between them. The one outside reader is a browser tab
@@ -279,7 +279,7 @@ COLUMN` with limits. Anything else, and Drizzle Kit emits a rebuild: `CREATE TAB
 
 - **Foreign keys must be off during it**, or the `DROP` cascades into the child tables (section 2 item 5). The
   migrate change in section 5 does that for every migration and checks `foreign_key_check` afterwards.
-- **Triggers and virtual tables don't come along.** Rebuilding `public_land_geometries` drops the three R*Tree
+- **Triggers and virtual tables don't come along.** Rebuilding `public_land_geometries` drops the three R\*Tree
   triggers from `0001_spatial_rtree.sql`; the migration must create them again and refill
   `public_land_geometry_rtree`.
 - **Indexes** on the rebuilt table must be recreated in the same migration (Drizzle Kit usually does; check).
