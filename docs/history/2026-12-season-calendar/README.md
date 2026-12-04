@@ -1,8 +1,23 @@
 # Plan: season calendar
 
-Status: **todo** (Dec 4, 2026). Not started. Rewritten from section 3 of the first pages plan (now
-[docs/history/2026-12-area-and-harvest-pages](../../history/2026-12-area-and-harvest-pages/README.md)) after
-checking it against the 2026 data. Branch when built: `feat/season-calendar`.
+Status: **done** (Dec 4, 2026). Merged as PR #11, on top of the shared page shell (PR #10). Rewritten from section 3
+of the first pages plan ([docs/history/2026-12-area-and-harvest-pages](../2026-12-area-and-harvest-pages/README.md))
+after checking it against the 2026 data.
+
+> Historical record, kept for the reasoning behind the calendar (why events are grouped, why an aggregate endpoint).
+> The current behaviour is in [DESIGN.md](../../../DESIGN.md) ("Calendar") and the root and API `CLAUDE.md` files;
+> read those, not this, before changing the calendar.
+>
+> **How the build differed from this plan:**
+>
+> - The Openings / Closings choice is a **Both | Opens | Closes** switch in the calendar's toolbar on every screen
+>   size, not in the desktop sidebar.
+> - The undated note is text only ("N matching hunts without published dates are not on the calendar"): no list
+>   filter picks out exactly the undated hunts, so it has no link.
+> - The API also returns `next_open`, for the empty state's "Next opening" button.
+> - A group whose booklet weapon is "Not Specified" (dove, alligator, waterfowl) is titled by its animal alone.
+> - A month cell shows four groups, or three and "+N more", so a cell is never taller than four lines.
+> - "Add to my calendar" (.ics) on the area page is still to do: [docs/plans/2026-12-area-ics.md](../../plans/2026-12-area-ics.md).
 
 What opens and closes, week by week on a phone and month by month on a desktop. It answers "what's starting this
 weekend, anywhere I could go?", which the search can't: the search's dates match hunts that are _open_ on a day, not
@@ -111,4 +126,4 @@ colours fixed, phones first, colour never the only signal, no sign-in.
 - `DESIGN.md`: the Calendar view in "Screens and layouts", the URL params, the screenshots; remove it from "Next up".
 - Root `CLAUDE.md`: the view, `on` / `events`, `src/calendar/`, the query.
 - `API/CLAUDE.md`: the endpoint.
-- Move this plan to `docs/history/` and update [`docs/plans/README.md`](../README.md).
+- Move this plan to `docs/history/` and update [`docs/plans/README.md`](../../plans/README.md).

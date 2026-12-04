@@ -7,8 +7,8 @@ Status: **done** (Dec 4, 2026). Harvest results merged as PR #4, the area page a
 > [DESIGN.md](../../../DESIGN.md) ("Area page", "Harvest results") and the root and API `CLAUDE.md` files; read those,
 > not this, before changing either page.
 >
-> This plan first covered three pages. The third, the season calendar, is still to do and moved to
-> [docs/plans/2026-12-season-calendar](../../plans/2026-12-season-calendar/README.md) with its mockups. The fourth
+> This plan first covered three pages. The third, the season calendar, was rewritten as its own plan, built in
+> PR #11: [docs/history/2026-12-season-calendar](../2026-12-season-calendar/README.md), with its mockups. The fourth
 > mocked-up page, saved areas on the device, is parked (DESIGN.md "Open questions").
 
 - **Visual mockups:** design canvas at https://claude.ai/artifact/6R2cE8wLGvFKBb9bKt4BDH (phone and desktop for each

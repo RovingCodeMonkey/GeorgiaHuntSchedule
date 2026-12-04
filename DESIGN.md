@@ -25,7 +25,7 @@ text it came from.
 
 ## Screens and layouts
 
-The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/area/$id`) and a **Harvest results** page (`/harvest`), both below. Staff screens are under "Accounts and the admin area". The search page's view is stored in the URL (`view=list|map|split|calendar`).
+The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/area/$publicLandId`) and a **Harvest results** page (`/harvest`), both below. Staff screens are under "Accounts and the admin area". The search page's view is stored in the URL (`view=list|map|split|calendar`).
 
 The search page has two separate sides, chosen by a **Public land | Statewide | Harvest** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default). **Harvest** opens the harvest results page; there the same switch leads back:
 
@@ -324,6 +324,11 @@ Planned:
   page's map already draws outlines when a land has them; the search map could too.
 - **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
   shouldn't hard-code "Georgia" in more places than the title.
+
+Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); finished ones are in
+[docs/history](docs/history/README.md). Next up:
+- **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
+  ([plan](docs/plans/2026-12-area-ics.md)).
 
 Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
 results map coloured by success, and CSV/Excel export of harvest rows.

@@ -1,13 +1,13 @@
 # Plan: consistency cleanup after the harvest and area pages
 
-Status: **todo** (Dec 4, 2026). Found by a read-only architecture audit after PRs #4 and #6. None of these is a bug a
+Status: **todo** (Dec 4, 2026); items 1 and 2 done in PR #10, except the two notes in item 2. Found by a read-only architecture audit after PRs #4 and #6. None of these is a bug a
 user sees today; they are duplication and drift that make the next page (the season calendar) harder to build the
 same way. The small bugs the audit found are fixed separately (`fix/area-harvest-review`).
 
 Do them as two or three `refactor/…` PRs, each behaviour-neutral, with `npm run check` and `npm run test:e2e`. The
 first two items help the calendar most, so do them before or with it.
 
-## 1. One filtered-page shell (Web)
+## 1. One filtered-page shell (Web): done in PR #10
 
 `HarvestPage.tsx` copies `SearchPage.tsx`'s shell almost line for line: header and scope-bar heights, the AppShell with
 a 340px navbar from `lg`, the scope bar, and the filters Drawer with its "Show N" button. It even imports
@@ -19,7 +19,17 @@ a 340px navbar from `lg`, the scope bar, and the filters Drawer with its "Show N
 - Extract `SeasonSelect` (the year picker, with full labels on wide screens and short ones on phones) from
   `Header.tsx`, and use it on the area page.
 
-## 2. URL state helpers (Web)
+## 2. URL state helpers (Web): done in PR #10, with two exceptions
+
+PR #10 added `compactSearch` / `withPatch` (`search/url.ts`), `PagerRow`, the shared `DEFAULT_PAGE_SIZE` and
+`searchFromHarvest(state, scope)`. Two points were left on purpose:
+
+- No `useUrlStateController(route)`: the search and harvest pages each keep small `update` / `reset` callbacks over
+  `withPatch`, because their resets keep different fields. Revisit if a third page needs the same.
+- `harvestFromSearch` still writes `season` even when it is the latest: the link then names the season it opens, and
+  the e2e tests expect `season=2025`. Change it only together with those tests.
+
+The original findings:
 
 - `HarvestPage.tsx`'s `compact()` copies `search/useSearchState.ts` (cast included), and its `update`/`reset`
   callbacks copy `useSearchController`. Export one `compactSearch<T>` and a `useUrlStateController(route)`.
@@ -76,6 +86,8 @@ Add `map/setup.ts` (worker), a `BasemapSwitch` component, a `useBasemapFallback(
 - `HarvestStat.locationType` is `string | null`; use `LocationType | null` like `PublicLandDto`.
 
 ## 7. Accessibility and small things
+
+(`PageShell.tsx` now uses `AnchorLink`, done in PR #10.)
 
 - `aria-label` on plain `div`s (`HarvestTiles`, `HarvestChips`, the older `ActiveChips`) is ignored by screen readers:
   add `role="group"`.

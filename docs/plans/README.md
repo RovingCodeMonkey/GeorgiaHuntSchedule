@@ -4,12 +4,12 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                           | Status | Next step                                                                                                  | Mockups |
-| -------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- | ------- |
-| [Season calendar](2026-12-season-calendar/README.md)           | Todo   | Build as `feat/season-calendar`; then "Add to my calendar" (.ics) on the area page as `feat/area-ics`      | Yes     |
-| [Consistency cleanup](2026-12-consistency-cleanup.md)          | Todo   | Shared page shell and URL-state helpers first (they help the calendar), then the rest, as `refactor/…` PRs | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                     | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md) | Parked | Only if users ask for them                                                                                 | No      |
+| Plan                                                           | Status | Next step                                                                              | Mockups |
+| -------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)   | Todo   | Build as `feat/area-ics`                                                               | No      |
+| [Consistency cleanup](2026-12-consistency-cleanup.md)          | Todo   | Items 1–2 done in PR #10 (two points kept on purpose); items 3–7 as `refactor/…` PRs   | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md) | Parked | Only if users ask for them                                                             | No      |
 
 ## Status
 
