@@ -228,7 +228,10 @@ Use this for long selections. The body uses the same keys with arrays:
 
 ```json
 {
-  "location_name": ["Allatoona WMA", "Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake Tracts"],
+  "location_name": [
+    "Allatoona WMA",
+    "Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake Tracts"
+  ],
   "specification": ["Quota", "Youth"],
   "season": [2026],
   "sort": ["start_date"],
@@ -294,10 +297,12 @@ The repo is now an npm-workspaces monorepo: `API/` (this) and `Web/` (React fron
 - **`@anthropic-ai/sdk` removed** (it was unused).
 
 **Docs:**
+
 - `README.md`: getting started and the yearly import steps.
 - `DESIGN.md`: the brief for visual/UX work, with screenshots in `docs/design/screenshots/`.
 
 **Checks:**
+
 - API: 133 tests.
 - Web: 50 unit tests.
 - e2e: 20 passed, 2 skipped by layout.

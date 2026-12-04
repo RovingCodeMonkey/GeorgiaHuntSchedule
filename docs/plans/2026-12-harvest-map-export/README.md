@@ -5,6 +5,7 @@ They were cut from the first version, because the table and filters already answ
 Pick them up only if users ask for them.
 
 Both follow the harvest page's rules (DESIGN.md rule 9):
+
 - show figures as DNR reported them, with no averaging;
 - call the hunter count "check-ins";
 - show "—" when nobody checked in.
@@ -29,12 +30,14 @@ table). The map has one dot per area, coloured by that area's success rate for t
   states the ranges in text.
 
 **Data.** The map needs a point for each public land.
+
 - **Recommended:** add `lat`/`lon` to `HarvestStatDto`, taken from the land's point in `public_land_geometries`. This
   is one join in `SqliteHarvestStatStore.list()`, and the Web builds the GeoJSON itself from the filtered rows.
 - **Alternative:** have the Web use `GET /api/public-lands/:id` (from the area page) for each point. That is too many
   requests for 140 areas, so only consider it if that endpoint gains a list form.
 
 **Code.**
+
 - Reuse the search map's pieces:
   - `react-map-gl/maplibre`, lazy-loaded;
   - the basemap switch and attributions;
@@ -57,6 +60,7 @@ table). The map has one dot per area, coloured by that area's success rate for t
 downloads every row that matches the current filters, not just the page shown, in the current sort order.
 
 **API.** Add `GET /api/harvest-stats/export?season=&animal=&weapon=&public_land=&location_name=&hunt_type=&sort=&format=csv|xlsx`.
+
 - Lists use repeated keys, the same as the search.
 - Filtering and sorting must match the Web's `filterRows` / `sortRows` exactly. Either move those rules into a shared
   pure module, or port them to the API service with tests that use the same cases.
@@ -78,16 +82,19 @@ downloads every row that matches the current filters, not just the page shown, i
 
 **Refactor needed.** `API/src/services/export.ts` is typed to `HuntRecord` (`HUNT_RECORD_COLUMNS`, `toRow`). Make
 `toCsv` / `toXlsx` generic over a column list:
+
 - each column is `{ header, width, value(row) }`;
 - the hunt export becomes one column list, and the harvest export another.
 
 Keep the hunt export's output byte-identical: compare against a saved CSV in the tests.
 
 **Web.**
+
 - Add `harvestExportUrl(state, format)` in `Web/src/api/queries.ts`, built with `api['harvest-stats'].export.$url`.
 - Add an Export menu in the harvest results header, the same as `ResultsPane`'s (an icon button on phones).
 
 **Tests.**
+
 - API: columns, filters, sort, `csvSafe`, rate limit.
 - Web: the link carries the filters.
 - e2e: the CSV link's query string, as `search.spec.ts` checks it today.

@@ -1,8 +1,29 @@
 # Plan: Friends, friends' marks and hunt invites
 
-Status: **in progress** (Dec 4, 2026): phase 1 in `feat/friends` (PR #21), phase 2 in `feat/friend-marks`. Builds on
-[Interested / Going marks](../history/2026-12-hunt-marks.md) (merged in PR #20). Three PRs: `feat/friends`,
-`feat/friend-marks`, `feat/hunt-invites`.
+Status: **done** (Dec 4, 2026), as PR #21 (`feat/friends`), PR #22 (`feat/friend-marks`) and PR #23
+(`feat/hunt-invites`). Builds on [Interested / Going marks](2026-12-hunt-marks.md) (merged in PR #20).
+
+> Historical record, kept for why friends, friends' marks and hunt invites work as they do. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Friends"), the root [CLAUDE.md](../../CLAUDE.md) ("Friends") and
+> [API/CLAUDE.md](../../API/CLAUDE.md) ("Friends", "Hunt invites", "Account data"); read those, not this, before
+> changing them.
+>
+> **How the build differed from this plan:**
+>
+> - The friend settings went into the existing `user_settings` table (beside `hunt_filter`), not a new
+>   `user_profiles` table.
+> - Mark days are clamped when read (`markDay()`): days a re-import or staff edit puts outside the hunt read as the
+>   whole hunt, so nothing rewrites marks or invites when dates move. Merged hunts keep days only if they fit.
+> - "Set my days…" is its own lazy dialog (`MarkDaysModal`, a range calendar), not `DateRangePickers`; the badge
+>   shows the days ("Going · Oct 3–6").
+> - The CSP allows `https://*.googleusercontent.com` (Google photos); Microsoft's photo is a data: URL.
+> - The invite body is `{ hunt_id, user_ids, from?, to?, note? }`, not `{ to: [ids], from, to_date }`. Sending again
+>   to a friend who hasn't answered updates that invite. At most 200 waiting per sender; 30 sends an hour.
+> - Changing a Going mark to Interested withdraws its waiting invites too, not only clearing it; unfriending deletes
+>   the waiting invites between the two.
+> - Invites on hunts that have ended (by Georgia's date) drop off the lists and the avatar count; answered ones stay
+>   in the sender's list for 30 days.
+> - The invite limits reach the Web through a new package export, `@ga-hunts/api/invites`.
 
 Hunters find people they know and become friends. They see which friends are **Interested** or **Going** on a hunt,
 as two separate sets of small avatar bubbles. From a hunt they are going on, they invite friends for **part of its

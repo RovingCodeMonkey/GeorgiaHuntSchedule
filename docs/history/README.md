@@ -7,10 +7,11 @@ banner saying what it predates.
 
 Plans still to do are in [`docs/plans/`](../plans/README.md).
 
-| Record                                                                    | What                                                                                       | Merged                                      |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ------------------------------------------- |
-| [Interested / Going marks](2026-12-hunt-marks.md)                         | Hunt marks and the account's "Show hunts" choice, and how the build differed from the plan | PR #20 (Dec 4, 2026)                        |
-| [Consistency cleanup](2026-12-consistency-cleanup.md)                     | Audit after the area and harvest pages, and the refactors that followed                    | PRs #10, #14, #15, #16 (Dec 4, 2026)        |
-| [Season calendar](2026-12-season-calendar/README.md)                      | Plan, mockups and what changed while building the search page's Calendar view              | PR #11 (Dec 4, 2026)                        |
-| [Area page and harvest results](2026-12-area-and-harvest-pages/README.md) | Plan, mockups and what changed while building `/area/$publicLandId` and `/harvest`         | PRs #4, #6 (Dec 4, 2026)                    |
-| [Extraction and search API](2026-12-01-extraction.md)                     | Decisions log for the booklet extractor and the first search API                           | Dec 1, 2026, before pull requests were used |
+| Record                                                                    | What                                                                                                                  | Merged                                      |
+| ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| [Friends, friends' marks and hunt invites](2026-12-friends.md)            | Friends, requests, site invites, friend bubbles, mark days and hunt invites, and how the build differed from the plan | PRs #21, #22, #23 (Dec 2026)                |
+| [Interested / Going marks](2026-12-hunt-marks.md)                         | Hunt marks and the account's "Show hunts" choice, and how the build differed from the plan                            | PR #20 (Dec 4, 2026)                        |
+| [Consistency cleanup](2026-12-consistency-cleanup.md)                     | Audit after the area and harvest pages, and the refactors that followed                                               | PRs #10, #14, #15, #16 (Dec 4, 2026)        |
+| [Season calendar](2026-12-season-calendar/README.md)                      | Plan, mockups and what changed while building the search page's Calendar view                                         | PR #11 (Dec 4, 2026)                        |
+| [Area page and harvest results](2026-12-area-and-harvest-pages/README.md) | Plan, mockups and what changed while building `/area/$publicLandId` and `/harvest`                                    | PRs #4, #6 (Dec 4, 2026)                    |
+| [Extraction and search API](2026-12-01-extraction.md)                     | Decisions log for the booklet extractor and the first search API                                                      | Dec 1, 2026, before pull requests were used |
