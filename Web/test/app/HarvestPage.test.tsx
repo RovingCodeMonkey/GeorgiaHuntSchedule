@@ -127,6 +127,30 @@ describe('HarvestPage (phone layout)', () => {
     expect(await screen.findByText('1 result')).toBeInTheDocument();
   });
 
+  it('names the tab, and offers Try again with the reference when results fail to load', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get(
+        '*/api/harvest-stats',
+        () =>
+          HttpResponse.json(
+            { error: { code: 'INTERNAL', message: 'Something went wrong', requestId: 'req-42' } },
+            { status: 500 },
+          ),
+        { once: true },
+      ),
+    );
+    renderAt('/harvest');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText('Could not load harvest results')).toBeInTheDocument();
+    expect(within(alert).getByText('Reference: req-42')).toBeInTheDocument();
+    expect(document.title).toBe('Harvest results · Georgia Hunting Seasons');
+
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('3 results')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
   it('switches to bears, and says when a season has none', async () => {
     const user = userEvent.setup();
     const router = renderAt('/harvest?weapon=%5B%22Firearms%22%5D');

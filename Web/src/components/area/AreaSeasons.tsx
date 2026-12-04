@@ -1,9 +1,8 @@
 import { Badge, Group, SimpleGrid, Stack, Text } from '@mantine/core';
-import dayjs from 'dayjs';
-import type { JSX } from 'react';
+import { useId, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
-import { areaSearchLink, huntTitle, seasonSections } from '../../area/seasons';
-import { countLabel, dateRangeLabel, seasonLabelShort } from '../../search/format';
+import { areaSearchLink, seasonSections } from '../../area/seasons';
+import { countLabel, dateRangeLabel, huntTitle, seasonLabelShort, weekdayLabel } from '../../search/format';
 import { AnchorLink } from '../AnchorLink';
 import { HuntCard } from '../results/HuntCard';
 
@@ -46,7 +45,7 @@ export function AreaSeasons({
   return (
     <Stack gap="sm">
       {current && (
-        <Section title={`Open now · ${dayjs(today).format('ddd MMM D')}`} color="green.8">
+        <Section title={`Open now · ${weekdayLabel(today)}`} color="green.8">
           {open.length === 0 ? (
             <Text size="sm" c="dimmed">
               Nothing is open here today.
@@ -95,9 +94,10 @@ function Section({
   readonly color?: string;
   readonly children: JSX.Element | JSX.Element[];
 }): JSX.Element {
+  const headingId = useId();
   return (
-    <Stack gap={6} component="section" aria-label={title}>
-      <Text size="xs" fw={700} c={color} tt="uppercase" style={{ letterSpacing: '0.04em' }}>
+    <Stack gap={6} component="section" aria-labelledby={headingId}>
+      <Text id={headingId} size="xs" fw={700} c={color} tt="uppercase" style={{ letterSpacing: '0.04em' }}>
         {title}
       </Text>
       {children}

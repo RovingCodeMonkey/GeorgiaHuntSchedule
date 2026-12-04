@@ -1,11 +1,11 @@
 /** The area page's harvest: one land's DNR figures season by season, as reported. Pure. */
 import type { HarvestStatDto } from '../api/client';
 import { summarise, type HarvestTotals } from '../harvest/rows';
-import type { HarvestAnimal } from '../harvest/schema';
+import { HARVEST_ANIMALS, type HarvestAnimal } from '../harvest/schema';
 
 /** The animals the land has figures for, deer first. */
 export function areaAnimals(stats: readonly HarvestStatDto[]): HarvestAnimal[] {
-  return (['Deer', 'Bear'] as const).filter((a) => stats.some((s) => s.animal === a));
+  return HARVEST_ANIMALS.filter((a) => stats.some((s) => s.animal === a));
 }
 
 export interface TrendPoint {

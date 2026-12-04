@@ -39,6 +39,20 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 });
 
+test("shows the booklet's notes, and opens the area's hunts in the search", async ({ page, request }) => {
+  const id = await landId(request);
+  await page.goto(`/area/${String(id)}?tab=notes`);
+  await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
+  await expect(page).toHaveTitle(`${LAND} · Georgia Hunting Seasons`);
+  await expect(page.getByRole('tab', { name: 'Notes', selected: true })).toBeVisible();
+  await expect(page.getByText(/^From the hunting regulations booklet, booklet page/)).toBeVisible();
+
+  await page.getByRole('link', { name: 'Hunts in the search' }).click();
+  await expect(page).toHaveURL(new RegExp(`/\\?.*public_land=%5B${String(id)}%5D`));
+  await expect(page).toHaveURL(/when=any/);
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+});
+
 test('opens an area from the map popup', async ({ page, request }) => {
   const id = await landId(request);
   // One land: the map centres on its point, so the canvas centre is the marker.

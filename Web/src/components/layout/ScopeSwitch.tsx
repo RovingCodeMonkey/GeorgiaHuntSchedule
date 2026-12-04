@@ -24,7 +24,7 @@ export function ScopeSwitch({
 }): JSX.Element {
   return (
     <SegmentedControl
-      aria-label="Hunts to search"
+      aria-label="Show hunts or harvest"
       fullWidth={fullWidth}
       value={scope}
       onChange={(value) => {

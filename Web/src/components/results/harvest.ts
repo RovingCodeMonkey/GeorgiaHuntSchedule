@@ -3,6 +3,8 @@
  * summaries). "Success" is harvest ÷ hunters; the average weighs recent seasons most. Pure.
  */
 import type { HuntDto } from '../../api/client';
+import { gameNoun, percentLabel } from '../../harvest/labels';
+import { countLabel } from '../../search/format';
 
 type History = Pick<
   HuntDto,
@@ -16,13 +18,6 @@ type History = Pick<
   | 'avg_seasons'
   | 'avg_first_season'
 >;
-
-/** 0.184 → "18%"; under half a percent but above zero → "<1%"; null → null. */
-export function percentLabel(rate: number | null): string | null {
-  if (rate === null) return null;
-  if (rate > 0 && rate < 0.005) return '<1%';
-  return `${String(Math.round(rate * 100))}%`;
-}
 
 /** True when the latest figures are not from the season just before the hunt's. */
 export function lastSeasonIsOlder(h: History): boolean {
@@ -49,10 +44,8 @@ export function averageHint(h: History): string | null {
  */
 export function historyLine(h: History): string | null {
   if (h.last_season === null || h.last_hunters === null || h.last_harvest === null) return null;
-  const game = h.animal === 'Bear' ? (h.last_harvest === 1 ? 'bear' : 'bears') : h.animal.toLowerCase();
-  const hunters = `${h.last_hunters.toLocaleString()} ${h.last_hunters === 1 ? 'hunter' : 'hunters'}`;
   const success = percentLabel(h.last_success);
-  let line = `${String(h.last_season)}: ${h.last_harvest.toLocaleString()} ${game} by ${hunters}`;
+  let line = `${String(h.last_season)}: ${h.last_harvest.toLocaleString()} ${gameNoun(h.animal, h.last_harvest)} by ${countLabel(h.last_hunters, 'hunter')}`;
   if (success) line += ` (${success})`;
   const average = percentLabel(h.avg_success);
   if (average && h.avg_seasons !== null && h.avg_seasons > 1) {

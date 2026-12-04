@@ -3,6 +3,7 @@
  * (deer or bear), weapons and public lands. Pure.
  */
 import type { HarvestStatDto, SearchScope } from '../api/client';
+import type { AreaSearch } from '../area/schema';
 import type { SearchState } from '../search/schema';
 import { HARVEST_ANIMALS, type HarvestAnimal, type HarvestState } from './schema';
 
@@ -41,7 +42,7 @@ export type PlaceLink =
   | {
       readonly kind: 'area';
       readonly publicLandId: number;
-      readonly search: { readonly tab: 'harvest'; readonly animal?: 'Bear' };
+      readonly search: Pick<AreaSearch, 'tab' | 'animal'>;
     }
   | { readonly kind: 'search'; readonly search: SearchState };
 

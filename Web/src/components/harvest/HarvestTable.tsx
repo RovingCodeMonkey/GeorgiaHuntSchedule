@@ -1,14 +1,13 @@
-import { Badge, Group, Stack, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
-import { IconArrowDown, IconArrowUp, IconSelector } from '@tabler/icons-react';
+import { Badge, Group, Stack, Table, Text } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import type { HarvestStatDto } from '../../api/client';
-import { harvestDates, huntLabel } from '../../harvest/labels';
-import { placeName, successOf } from '../../harvest/rows';
+import { placeName } from '../../harvest/rows';
 import type { HarvestAnimal, HarvestSort, HarvestSortKey } from '../../harvest/schema';
 import { colorFor } from '../../map/layers';
+import { columnSort } from '../results/columnSort';
+import { PlainTh, SortableTh } from '../results/SortableTh';
+import { HarvestRowCells } from './HarvestRowCells';
 import { PlaceLink } from './PlaceLink';
-import classes from '../results/HuntsTable.module.css';
-import { SuccessCell } from './SuccessCell';
 
 export interface HarvestTableProps {
   readonly rows: readonly HarvestStatDto[];
@@ -27,41 +26,15 @@ export interface HarvestTableProps {
 export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: HarvestTableProps): JSX.Element {
   const deer = animal === 'Deer';
   const header = (key: HarvestSortKey, label: string, hint?: string, right = false): ReactNode => (
-    <Table.Th
-      aria-sort={sort.key === key ? (sort.descending ? 'descending' : 'ascending') : undefined}
-      ta={right ? 'right' : undefined}
-    >
-      <Tooltip label={hint} disabled={!hint} withArrow multiline maw={260}>
-        <UnstyledButton
-          className={classes.sortButton}
-          onClick={() => {
-            onSort(key);
-          }}
-        >
-          <Group gap={4} wrap="nowrap" justify={right ? 'flex-end' : undefined}>
-            <Text fw={600} size="sm">
-              {label}
-            </Text>
-            {sort.key === key ? (
-              sort.descending ? (
-                <IconArrowDown size={14} />
-              ) : (
-                <IconArrowUp size={14} />
-              )
-            ) : (
-              <IconSelector size={14} opacity={0.4} />
-            )}
-          </Group>
-        </UnstyledButton>
-      </Tooltip>
-    </Table.Th>
-  );
-  const plain = (label: string): ReactNode => (
-    <Table.Th ta="right">
-      <Text fw={600} size="sm">
-        {label}
-      </Text>
-    </Table.Th>
+    <SortableTh
+      label={label}
+      hint={hint}
+      align={right ? 'right' : 'left'}
+      sorted={columnSort(sort.key, sort.descending, key)}
+      onSort={() => {
+        onSort(key);
+      }}
+    />
   );
 
   return (
@@ -70,15 +43,11 @@ export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: Harvest
         <Table.Thead>
           <Table.Tr>
             {header('area', 'Area')}
-            <Table.Th>
-              <Text fw={600} size="sm">
-                Hunt
-              </Text>
-            </Table.Th>
+            <PlainTh label="Hunt" />
             {header('dates', 'Dates')}
             {header('hunters', 'Hunters', 'Hunter check-ins: one person in three hunts counts three times', true)}
-            {deer && plain('Bucks')}
-            {deer && plain('Does')}
+            {deer && <PlainTh label="Bucks" align="right" />}
+            {deer && <PlainTh label="Does" align="right" />}
             {header('total', deer ? 'Total' : 'Bears', undefined, true)}
             {header('success', 'Success', 'Harvest ÷ hunters, as DNR reported it', true)}
           </Table.Tr>
@@ -101,29 +70,7 @@ export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: Harvest
                   <PlaceLink row={r} />
                 </Stack>
               </Table.Td>
-              <Table.Td>
-                <Text size="sm">{huntLabel(r)}</Text>
-                <Text size="xs" c="dimmed">
-                  DNR: {r.sourceHunt}
-                </Text>
-                {hasBooklet && r.huntIds.length === 0 && (
-                  <Text size="xs" c="dimmed" fs="italic">
-                    Not in our booklet
-                  </Text>
-                )}
-              </Table.Td>
-              <Table.Td style={{ whiteSpace: 'nowrap' }}>
-                <Text size="sm" c={r.startDate === null ? 'dimmed' : undefined}>
-                  {harvestDates(r)}
-                </Text>
-              </Table.Td>
-              <Table.Td ta="right">{r.hunterNumber.toLocaleString()}</Table.Td>
-              {deer && <Table.Td ta="right">{r.harvestedMale?.toLocaleString() ?? '—'}</Table.Td>}
-              {deer && <Table.Td ta="right">{r.harvestedFemale?.toLocaleString() ?? '—'}</Table.Td>}
-              <Table.Td ta="right">{r.harvestedTotal.toLocaleString()}</Table.Td>
-              <Table.Td>
-                <SuccessCell rate={successOf(r)} />
-              </Table.Td>
+              <HarvestRowCells row={r} deer={deer} notInBooklet={hasBooklet && r.huntIds.length === 0} />
             </Table.Tr>
           ))}
         </Table.Tbody>

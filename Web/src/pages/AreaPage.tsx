@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Alert,
   AppShell,
   Badge,
   Box,
@@ -16,11 +15,11 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { IconAlertTriangle, IconArrowLeft, IconDirections, IconList } from '@tabler/icons-react';
+import { IconArrowLeft, IconDirections, IconList } from '@tabler/icons-react';
 import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, type JSX } from 'react';
 import { ApiError, type PublicLandDto } from '../api/client';
-import { useAreaHarvest, useHarvestStats, useHuntSearch, usePublicLand, useSeasons } from '../api/queries';
+import { useAreaHarvest, useAreaLand, useHarvestStats, useHuntSearch, useSeasons } from '../api/queries';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { areaHuntsBody, areaSearchLink, bookletPages, bookletPagesLabel, directionsUrl } from '../area/seasons';
 import { AnchorLink } from '../components/AnchorLink';
@@ -29,14 +28,17 @@ import { AreaNotes } from '../components/area/AreaNotes';
 import { AreaSeasons } from '../components/area/AreaSeasons';
 import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
+import { EmptyState } from '../components/EmptyState';
 import { AccountMenu } from '../components/layout/AccountMenu';
 import layout from '../components/layout/layout.module.css';
 import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { SettingsMenu } from '../components/layout/SettingsMenu';
 import { HEADER_HEIGHT } from '../components/layout/sizes';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
+import { QueryErrorAlert } from '../components/QueryErrorAlert';
+import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { colorFor } from '../map/layers';
-import { countLabel, seasonLabel } from '../search/format';
+import { countiesLabel, countLabel, seasonLabel } from '../search/format';
 import { todayIso } from '../search/when';
 import classes from './AreaPage.module.css';
 
@@ -44,13 +46,6 @@ import classes from './AreaPage.module.css';
 const AreaMap = lazy(() => import('../components/area/AreaMap'));
 
 const route = getRouteApi('/area/$publicLandId');
-
-/** "Jasper County" / "Jasper and Jones counties" / "Jasper, Jones and Putnam counties". */
-function countiesLabel(counties: readonly string[]): string | null {
-  if (counties.length === 0) return null;
-  if (counties.length === 1) return `${counties[0] ?? ''} County`;
-  return `${counties.slice(0, -1).join(', ')} and ${counties.at(-1) ?? ''} counties`;
-}
 
 /**
  * One public land: its map, this hunt year's seasons on a timeline and as a list, DNR's harvest
@@ -60,7 +55,7 @@ function countiesLabel(counties: readonly string[]): string | null {
 export function AreaPage(): JSX.Element {
   const { publicLandId } = route.useParams();
   const id = parseLandId(publicLandId);
-  return id === null ? <AreaShell title="Area not found" body={<NotFound />} /> : <AreaView id={id} />;
+  return id === null ? <NotFoundPage /> : <AreaView id={id} />;
 }
 
 function AreaView({ id }: { readonly id: number }): JSX.Element {
@@ -69,7 +64,8 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const { isDesktop, isTablet } = useBreakpoints();
   const tab = search.tab ?? 'seasons';
 
-  const land = usePublicLand(id);
+  const land = useAreaLand(id);
+  useDocumentTitle(land.data?.name ?? null);
   const seasons = useSeasons();
   const huntYears = seasons.data ?? [];
   const latest = huntYears.at(-1) ?? null;
@@ -88,24 +84,25 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   };
 
   if (land.error) {
-    const missing = land.error instanceof ApiError && land.error.status === 404;
+    if (land.error instanceof ApiError && land.error.status === 404) return <NotFoundPage />;
     return (
       <AreaShell
-        title={missing ? 'Area not found' : 'Area'}
+        title="Area"
         body={
-          missing ? (
-            <NotFound />
-          ) : (
-            <Container size="sm" py="xl">
-              <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load this area">
-                {land.error.message}
-              </Alert>
-            </Container>
-          )
+          <Container size="sm" py="xl">
+            <QueryErrorAlert
+              title="Could not load this area"
+              error={land.error}
+              onRetry={() => {
+                void land.refetch();
+              }}
+            />
+          </Container>
         }
       />
     );
   }
+  const harvestError = harvestSeasons.error ?? harvest.error;
 
   const huntList = huntData?.hunts ?? [];
   const yearPicker = (
@@ -158,9 +155,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
         </Tabs.List>
         <Tabs.Panel value="seasons" pt="md">
           {hunts.error ? (
-            <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load the seasons">
-              {hunts.error.message}
-            </Alert>
+            <QueryErrorAlert
+              title="Could not load the seasons"
+              error={hunts.error}
+              onRetry={() => {
+                void hunts.refetch();
+              }}
+            />
           ) : !huntData || !land.data || season === null ? (
             <Skeleton h={160} />
           ) : (
@@ -168,10 +169,15 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           )}
         </Tabs.Panel>
         <Tabs.Panel value="harvest" pt="md">
-          {harvest.error ? (
-            <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load the harvest figures">
-              {harvest.error.message}
-            </Alert>
+          {harvestError ? (
+            <QueryErrorAlert
+              title="Could not load the harvest figures"
+              error={harvestError}
+              onRetry={() => {
+                if (harvestSeasons.error) void harvestSeasons.refetch();
+                else void harvest.refetch();
+              }}
+            />
           ) : (
             <AreaHarvest
               landId={id}
@@ -322,16 +328,17 @@ function AreaShell({
   );
 }
 
-function NotFound(): JSX.Element {
+/** An id we don't know (or not an id at all): the header, and a way back to the search. */
+function NotFoundPage(): JSX.Element {
+  useDocumentTitle('Area not found');
   return (
-    <Center py="xl">
-      <Stack align="center" gap="xs" maw={360} ta="center">
-        <Text fw={600}>We don&apos;t know this area</Text>
-        <Text size="sm" c="dimmed">
+    <AreaShell
+      title="Area not found"
+      body={
+        <EmptyState title="We don't know this area" action={<AnchorLink to="/">Search hunts</AnchorLink>}>
           It may have been renamed or merged with another. Search for its hunts instead.
-        </Text>
-        <AnchorLink to="/">Search hunts</AnchorLink>
-      </Stack>
-    </Center>
+        </EmptyState>
+      }
+    />
   );
 }
