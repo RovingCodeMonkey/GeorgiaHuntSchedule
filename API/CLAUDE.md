@@ -12,7 +12,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
 
 - `npm run dev`: start the API (tsx watch, default port 3000).
 - `npm run check`: typecheck + lint + tests. **Run it before calling work done.**
-- `npm test -- test/infra/db/hunt-search.test.ts`: run a single test file.
+- `npm test -- test/infra/db/hunt-search.test.ts`: run a single test file (`npm run test:watch` to re-run on change). `typecheck`, `lint` and `format` run one step each.
   - Tests go through `scripts/vitest.mjs`, which works around a Windows drive-letter casing bug. Don't call vitest directly.
 - `npm run verify-booklets -- [--only=2025] [--no-llm] [--verbose]`: the build/test cycle.
   - Extracts every `data/*.pdf` and verifies it against the PDF.
@@ -28,6 +28,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `npm run db:generate`: creates a migration after a schema change.
   - `npm run db:migrate`: applies migrations. They also run automatically when the DB is opened.
   - `npm run dump-text`: writes page fixtures.
+  - `npm run plan -- <pdf> [--triage=heuristic|llm|auto]`: prints the page triage and the pages chosen for extraction.
   - `npm run user:invite -- --email <e> --name <n> [--role admin]`: invites a user and prints the single-use link (how the first admin gets in).
   - `npm run db:backup [-- --to <file.db>]`: online copy of the database (safe with WAL) into `BACKUP_DIR`, pruned to `BACKUP_KEEP`.
   - `npm run extract-zones -- <pdf> [--page N] [--force]`: stores a year's zone maps in the database (after a backup, replacing that year's) and writes them as seed files.
@@ -62,7 +63,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
 ## Durable rules
 
 - **Parser first, LLM only for gaps.**
-  - Gemini free tier allows about 20 requests/day/model. Rotate 3.8 → 3.6 → 3.1-flash-lite; use flash-lite while testing (`GEMINI_MODELS=…`).
+  - Gemini free tier allows about 20 requests/day/model. Rotate 3.8 → 3.6 → 3.1-flash-lite; use flash-lite while testing (`GEMINI_MODELS=…`; the older single `GEMINI_MODEL` is still read when `GEMINI_MODELS` is unset).
   - Never retry a daily-quota 429.
   - LLM gap filling is **additive**: parser rows are kept, and only LLM rows with a new (area, animal, weapon, first date) identity are added.
 - **Verification gates the DB.** Only booklets that pass every check in `services/verify.ts` are imported.
@@ -110,6 +111,13 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - After changing a route or DTO, run `npm run check` at the repo root: a Web typecheck failure is a contract break.
   - Search endpoints always return JSON. Files come from `GET /api/hunts/export`; map points from `/api/hunts/locations` (GeoJSON); hunt counts per location name (the zone map) from `POST /api/hunts/names/search`.
   - **Season calendar:** `POST /api/hunts/calendar/search` takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 42; the search's own dates, sort and paging are ignored) and returns `{ events, undated, next_open }`. Events group matching hunts that open (start date) or close (end date) in the window by day, kind, animal and weapon: `areas` counts distinct location names, `names` lists them when there are `CALENDAR_NAMED_AREAS` (5) or fewer, else null. Order: date, openings first, most areas. `HuntStore.calendarEvents` groups in SQL down to location names and folds them in TS (`infra/db/sqlite/hunt-query.ts`).
+- **Public endpoints** (mounted in `src/http/api.ts`; each route file's header comment has the details):
+  - `GET /health` (outside `/api`, in `src/app.ts`).
+  - `GET /api/auth-config` (sign-in options) and `GET /api/me` (that plus the signed-in user; the Web's one source of who is signed in).
+  - `GET /api/hunts` and `POST /api/hunts/search` (the Web uses the POST: location names contain commas); `GET /api/hunts/locations` and `POST /api/hunts/locations/search` (map points, GeoJSON; the Web uses the POST); `POST /api/hunts/names/search` (hunt counts per location name, for the zone map); `GET /api/hunts/export` (CSV/Excel); `GET /api/hunts/filters` (options per season and `scope`).
+  - `GET /api/public-lands/near` (lands within a radius, closest first) and `GET /api/public-lands/:id` (one land, for the area page; see "One public land").
+  - `GET /api/statewide/zones?season=` (the county map) and `GET /api/harvest-stats` (see "Harvest statistics").
+  - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
 - **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
   - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
   - **Staff endpoints live under `/api/admin`** (`src/http/routes/admin/`). The router uses `requireStaff` (signed in, admin-area access, MFA by passkey or TOTP, sign-in under 12 hours old). **Every route then starts with `allow({ resource: ['action'] })`, before any validator.**

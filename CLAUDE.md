@@ -14,6 +14,7 @@ Run `npm install` once at the root; dependencies are hoisted to the root `node_m
 - **Data:** the hunt data is committed as `API/seed/hunts-YYYY.json` (and DNR harvest summaries as `API/seed/harvest-YYYY.json`) and loaded into `API/data/hunts.db` at start-up, so a fresh clone works without a Gemini key or network calls.
 - **Yearly booklet import:** the steps are in `README.md`.
 - **Design brief:** `DESIGN.md` is the brief for visual and UX work. Keep it current when screens, filters, themes or rules change.
+- **Plans and history:** `docs/plans/README.md` lists every unfinished plan with its status (Todo, In progress, Parked). Finished plans move to `docs/history/` (listed in its README) once their PR merges; they record reasoning, not current rules. The steps are in `docs/plans/README.md`.
 
 ## Git workflow
 
@@ -29,6 +30,7 @@ Every change goes through a pull request; the owner reviews and merges.
 - **Before pushing:** run `npm run check`. Also run `npm run test:e2e` when UI, map or API behaviour changes.
 - **Open the PR:** push the branch (`git push -u origin <branch>`) and run `gh pr create`. The description says what changed, why, how it was tested, and any follow-ups.
   - Keep documentation (`DESIGN.md`, both CLAUDE.md files, `README.md`) current in the same PR.
+  - A PR that finishes a plan also sets it to Done and moves it to `docs/history/` (see `docs/plans/README.md`).
 - **Never merge, and never push to `main`.**
   - Don't run `gh pr merge`, don't push to `main`, and don't force-push a branch someone has reviewed.
   - GitHub's ruleset on `main` and `.claude/settings.json` enforce this too.
@@ -37,7 +39,7 @@ Every change goes through a pull request; the owner reviews and merges.
 
 ## Commands (from the root)
 
-- `npm run dev`: API on :3000 and Web on http://localhost:5173 (Vite proxies `/api` to the API).
+- `npm run dev`: API on :3000 and Web on http://localhost:5173 (Vite proxies `/api` to the API; set `API_URL` to proxy elsewhere).
 - `npm run check`: typecheck + lint + unit tests for **both** workspaces. Run it before calling work done; a Web typecheck failure after an API change means the API contract broke.
 - `npm run build` then `npm start`: production. The API serves `Web/dist` from the same origin on :3000.
 - `npm run test:e2e`: builds Web, then runs Playwright (phone + desktop) against the API serving the build. Two throwaway servers, each with a fresh database in the temp folder seeded from the committed data: public search on :3200 (`e2e/support/public-server.ts`), staff flows on :3100. The developer's database and any server on :3000 are never used.
@@ -70,7 +72,7 @@ Every change goes through a pull request; the owner reviews and merges.
     - The search and harvest pages share `FilteredPageShell` (`components/layout/FilteredPageShell.tsx`: header, scope switch row, filters as a desktop sidebar or a phone/tablet drawer with a "Show N …" button); the page keeps the drawer's state. Sizes are in `components/layout/sizes.ts`, breakpoints in `useBreakpoints()`, shared CSS (`safeBottom`, `scopeBar`) in `layout.module.css`.
     - URL updates on every page go through `withPatch` / `compactSearch` (`src/search/url.ts`, pure): merge, back to page 1, drop empty values. The pager under results is `PagerRow` (`components/results/`).
   - **Area page** (`/area/$publicLandId`, lazy route, `src/pages/AreaPage.tsx`): one public land. URL state is `areaSearchSchema` (`src/area/schema.ts`: `season`, `tab` = `seasons` | `harvest` | `notes`, `animal` Deer/Bear); `parseLandId` turns a bad id into the "We don't know this area" state.
-    - Data: `usePublicLand(id)` (`GET /api/public-lands/:id`), the season's hunts via the normal search (`areaHuntsBody` in `src/area/seasons.ts`: `public_land=[id]`, no date filter, up to 1000), and `useAreaHarvest(id, seasons)` (one request, `season` repeated), fetched only on the Harvest tab.
+    - Data: `usePublicLand(id)` (`GET /api/public-lands/:id`), the season's hunts via the normal search (`areaHuntsBody` in `src/area/seasons.ts`: `public_land=[id]`, no date filter, up to 1000), and, only on the Harvest tab, the latest season (`useHarvestStats`, for its list of seasons) then `useAreaHarvest(id, seasons)` (every season for this land in one request, `season` repeated).
     - Pure helpers, unit-tested: `src/area/seasons.ts` (open now / coming up / past / undated sections, booklet page labels, notes, Directions URL), `src/area/timeline.ts` (Aug–May window, bar positions), `src/area/harvest.ts` (per-season trend).
     - Components: `src/components/area/`. `AreaMap` is lazy, like the other maps, and exposes `data-map-idle`.
     - Back uses `router.history.back()` when `useCanGoBack()`, else `/`.
@@ -79,8 +81,10 @@ Every change goes through a pull request; the owner reviews and merges.
     - Data: `useCalendarEvents` (key `['hunts', 'calendar', body]`, so `refreshAfterWrite` covers it) POSTs `/api/hunts/calendar/search` with `toCalendarBody(allBody, range)` (`src/calendar/events.ts`): the search's filters without its dates, sort or paging, plus `from`/`to`. The list search doesn't run while the calendar shows.
     - The Date filter is hidden there (`FilterPanel` `showDates`) but `when`/`start_date`/`end_date` stay in the URL. "Clear all" keeps `view`, `on` and `events`.
     - A row links to the List view (`eventSearch`: `when=dates` on that day, its animal and weapon, and its area names when the API lists them, ≤ 5).
+    - Entry points: `HuntCard` and `HuntsTable` (location name), the map popup, and harvest rows (`placeLink`). The area page's own cards pass `areaLink={false}`.
   - `public_land` (ids) is set by the map popup's "Show these hunts". It covers sub-areas listed under other names. Chip labels come from `filterOptions.publicLands` (`src/search/options.ts`).
-  - **Two sides:** `scope` (`public` | `statewide`; absent = public) is always sent, and filter options are fetched per side (`useFilterOptions(season, scope)`; staff pages pass no scope and get everything). The statewide side (location types `STATEWIDE_LOCATION_TYPES` from the API's vocabulary) sends no search point. Switching side (`ScopeSwitch`) clears only the location filters; "Clear all" keeps the side.
+  - **Two sides:** `scope` (`public` | `statewide`; absent = public) is always sent, and filter options are fetched per side (`useFilterOptions(season, scope)`; staff pages pass no scope and get everything). The statewide side (the API decides which location types belong to it: `STATEWIDE_LOCATION_TYPES` in its `domain/vocabulary.ts`) sends no search point. Switching side (`ScopeSwitch`) clears only the location filters; "Clear all" keeps the side.
+- **Internal links** (every page): typed router links styled as Mantine components, built with `createLink`: `AnchorLink` (`src/components/AnchorLink.tsx`) and `ButtonLink` (`src/components/ButtonLink.tsx`). `Anchor component={Link}` loses the typing of `params` and `search`. External URLs use a plain `Anchor`/`Button component="a"`.
 - **Shared links** (`src/search/share.ts`): without `near`, a shared URL also drops `radius_miles` and any distance sort, so the recipient doesn't get a dangling radius.
 - **Scroll:** the router's `scrollToTopSelectors` includes the split view's results list (`#results-list`). Scroll restoration otherwise copies the old scroll position onto the new page.
 - **Map:** MapLibre GL via `react-map-gl/maplibre`, lazy-loaded (`React.lazy`) so list-only users never download it.
@@ -101,7 +105,6 @@ Every change goes through a pull request; the owner reviews and merges.
   - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map, filter lists, zone map, area pages and harvest statistics. A new public query key that reads hunts or lands belongs in its list.
   - Edits send the `version` they were read at; a 409 shows the "changed while you were editing" alert (`isConflict`, `adminErrorMessage` in `src/admin/messages.ts`). Edit forms are keyed on `version`, so Reload resets them.
   - Shared pieces: `AdminPageHeader`, `QueryView`, `ErrorAlert`, `OriginBadge`, `ConfirmButton` (`src/admin/ui.tsx`); `saved()` toast and date labels (`src/admin/format.ts`).
-  - Typed router links styled as Mantine anchors: `AnchorLink` (`src/components/AnchorLink.tsx`, built with `createLink`). `Anchor component={Link}` loses the typing of `params` and `search`. `ButtonLink` (`src/components/ButtonLink.tsx`) is the same for a Mantine Button; external URLs use a plain `Button component="a"`.
   - Nav items in `AdminLayout` are gated by permission, as the API routes are.
 - **Bundle:** `vite.config.ts` splits React, Mantine core/hooks and TanStack into their own chunks (`codeSplitting.groups`) so app-only releases keep them cached. Heavy, rarely used pieces stay lazy: the maps, auth/admin pages, and the "Pick dates" pickers (`DateRangePickers`, which also imports `@mantine/dates/styles.css`). Don't import `@mantine/dates` from an eagerly loaded module.
 - **UI:** Mantine 9.
@@ -137,7 +140,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - The browser uses the real clock. Tests that expect particular hunts use `when=any` or `page.clock.setFixedTime`.
   - The map exposes `data-rendered-points` (markers actually drawn) so tests wait on real rendering; the zone map exposes `data-map-idle="true"` once its county layer is drawn (wait on it before a screenshot).
   - Both e2e servers' env files (`public-env.ts`, `admin-env.ts`) raise `PUBLIC_REQUESTS_PER_MINUTE` and `EXPORTS_PER_MINUTE`, because every test comes from the same address.
-  - Screenshots land in `Web/test-results/`; the ones named in `DESIGN.md` are copied to `docs/design/screenshots/`.
+  - Screenshots land in `Web/test-results/`; the ones named in `DESIGN.md` are copied to `docs/design/screenshots/` (every file there is named in `DESIGN.md`).
   - **Staff flows (`e2e/admin.spec.ts`)** run against a second API on :3100 (`e2e/support/admin-server.ts`). It has sign-in on and a fresh database in the temp folder, seeded from the committed data at start-up, so these tests may write.
     - `ADMIN_E2E_ENV` (`e2e/support/admin-env.ts`) sets every outward-facing setting, blank where it must be off. dotenv never overrides a set variable, so the developer's `API/.env` (SMTP, OAuth, AI key) can't leak in.
     - Tests invite accounts through the API's `user:invite` command and compute TOTP codes themselves (`e2e/support/accounts.ts`). Each project uses its own email addresses.

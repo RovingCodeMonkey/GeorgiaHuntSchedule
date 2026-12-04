@@ -1,0 +1,13 @@
+# History
+
+Finished plans and decision logs, kept for the reasoning behind choices and how each build differed from its plan.
+They are **not** the current rules: those are in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
+[API/CLAUDE.md](../../API/CLAUDE.md). Files here aren't kept up to date; each starts with a "Historical record"
+banner saying what it predates.
+
+Plans still to do are in [`docs/plans/`](../plans/README.md).
+
+| Record                                                                    | What                                                                               | Merged                                      |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------- |
+| [Area page and harvest results](2026-12-area-and-harvest-pages/README.md) | Plan, mockups and what changed while building `/area/$publicLandId` and `/harvest` | PRs #4, #6 (Dec 4, 2026)                    |
+| [Extraction and search API](2026-12-01-extraction.md)                     | Decisions log for the booklet extractor and the first search API                   | Dec 1, 2026, before pull requests were used |

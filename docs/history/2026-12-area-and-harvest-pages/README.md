@@ -1,7 +1,15 @@
-# Plan: area page, harvest results and season calendar
+# Plan: area page and harvest results
 
-Status: **approved to design, not started** (Dec 3, 2026). Anthony picked these three of four mocked-up pages.
-The fourth, saved areas on the device, is parked. Updated after PR #3 (harvest history) merged.
+Status: **done** (Dec 4, 2026). Harvest results merged as PR #4, the area page as PR #6.
+
+> Historical record, kept for the reasoning behind these two pages and how the build differed from the plan (the
+> "Status: built" notes at the top of sections 1 and 2). The current behaviour is in
+> [DESIGN.md](../../../DESIGN.md) ("Area page", "Harvest results") and the root and API `CLAUDE.md` files; read those,
+> not this, before changing either page.
+>
+> This plan first covered three pages. The third, the season calendar, is still to do and moved to
+> [docs/plans/2026-12-season-calendar](../../plans/2026-12-season-calendar/README.md) with its mockups. The fourth
+> mocked-up page, saved areas on the device, is parked (DESIGN.md "Open questions").
 
 - **Visual mockups:** design canvas at https://claude.ai/artifact/6R2cE8wLGvFKBb9bKt4BDH (phone and desktop for each
   page, beside today's screenshots). The artboard sources are copied into [`mockups/`](mockups/). They are
@@ -14,16 +22,17 @@ The fourth, saved areas on the device, is parked. Updated after PR #3 (harvest h
   harvest figures are the state's check-in results, labelled as such, "—" rather than a guess.
 
 Suggested order: **area page first** (it gives the other two somewhere to link to), then harvest results, then the
-calendar. Each one is its own PR (`feat/area-page`, `feat/harvest-results`, `feat/season-calendar`).
+calendar. Each one is its own PR (`feat/area-page`, `feat/harvest-results`, `feat/season-calendar`). In the end
+harvest results came first.
 
-## 0. What already exists for harvest (main, Dec 3, 2026)
+## 0. What already existed for harvest (main, Dec 3, 2026, before either page)
 
 Build on these; don't duplicate them.
 
 - **Data is seeded:** `API/seed/harvest-2019.json` … `harvest-2025.json` load at start-up (`seedMissingHarvest`), so
   fresh clones, worktrees and both e2e servers have seven seasons of statistics. No ArcGIS call is needed.
-- **Raw statistics:** `GET /api/harvest-stats?season=&public_land=&animal=&hunt_id=` returns one season at a time
-  (`season` defaults to the latest with data; `seasons` lists all). Each row: place (`publicLandId`,
+- **Raw statistics:** `GET /api/harvest-stats?season=&public_land=&animal=&hunt_id=` returned one season at a time
+  (`season` now repeats; it defaults to the latest with data; `seasons` lists all). Each row: place (`publicLandId`,
   `publicLandName`, `locationName`), animal, weapon, dates, `hunterNumber`, `harvestedMale`, `harvestedFemale`,
   `harvestedTotal`, `sourceHunt` (DNR's label) and `huntIds`.
 - **History on every hunt:** search results carry `last_season`, `last_hunters`, `last_harvest`, `last_success`,
@@ -36,7 +45,7 @@ Build on these; don't duplicate them.
 
 ## 1. Area page
 
-> **Status: built** (branch `feat/area-page`; DESIGN.md "Area page" is now the reference). Harvest result rows for a
+> **Status: built** (PR #6; DESIGN.md "Area page" is now the reference). Harvest result rows for a
 > public land now link here. Differences from the plan below:
 > - **Booklet page is text, not a button:** the DNR booklet PDF isn't hosted anywhere stable to link to. The summary
 >   says "Booklet pages 37–38"; DESIGN.md keeps the link as an open question.
@@ -46,14 +55,15 @@ Build on these; don't duplicate them.
 > - **Timeline from 48em** (tablets and desktop); phones get the sections only. Sections: Open now, Coming up (six),
 >   past seasons, Dates not published.
 > - **Harvest trend is a table**, not a chart: season, check-ins, deer or bears, bucks · does, success, and "No
->   figures" for a season without rows. It loads only when the Harvest tab opens (one request, `season` repeated).
+>   figures" for a season without rows. It loads only when the Harvest tab opens: the latest season (for the list of
+>   seasons), then every season for this land in one request (`season` repeated).
 > - **Notes tab** lists the booklet notes (`bag_limit_notes`) once each.
 > - **Map popup** gets an "Area page" button; the table's location name links here too.
 > - **Fix found on the way:** the search map didn't fit cached results on first load (the fit ran before the lazy map
 >   existed); it now also fits on load.
 
 One page per public land: what's open there now, every season this year on a timeline, past harvest, and the booklet
-page. DESIGN.md lists it as an open question ("A hunt detail view or page").
+page. DESIGN.md listed it as an open question ("A hunt detail view or page").
 
 Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek WMA, real 2026–27 rows).
 
@@ -101,7 +111,7 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 
 ## 2. Harvest results
 
-> **Status: built** (branch `feat/harvest-results`; DESIGN.md "Harvest results" is now the reference). Built before
+> **Status: built** (PR #4; DESIGN.md "Harvest results" is now the reference). Built before
 > the area page, so rows first linked to the search filtered to that area ("Hunts here this year"). Since the area
 > page, public land rows link there; only places without a public land keep "Hunts here this year".
 > Differences from the plan below:
@@ -111,7 +121,7 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 >   hunts (several deer per hunter); the source note says so.
 > - **Search → Harvest opens hunt year − 1** (2026 hunts → 2025 results), so the first view isn't an empty season.
 > - **No Map view or Export yet** (`view` param not added). Both are parked in
->   [2026-12-harvest-map-export](../2026-12-harvest-map-export/README.md).
+>   [2026-12-harvest-map-export](../../plans/2026-12-harvest-map-export/README.md).
 > - **API:** `season` repeats (for the area page's trend), and rows carry `tags` and `locationType`; ETag-revalidated.
 >   The Web still fetches the compared season as a second query, so each season caches on its own.
 > - **Bear figures are missing for 2019 and 2020** in DNR's data: that season shows "No bear figures for 2019–2020".
@@ -166,44 +176,3 @@ rows and the success wording from `harvest.ts`.
 - Unit: summary-tile maths and compare deltas, URL schema fallbacks, label reuse from `harvest.ts`.
 - msw handlers for `/api/harvest-stats` in `test/msw/`.
 - e2e against the seeded data: open Harvest, switch to 2019 (unlinked rows), toggle Bear, open an area page.
-
-## 3. Season calendar
-
-What opens and closes, week by week (phone) or month by month (desktop). DESIGN.md lists it as an open question.
-
-Mockups: `mockups/CalendarPhone.dc.html`, `mockups/CalendarDesktop.dc.html`.
-
-**Where it lives**
-- A fourth search view: `view=calendar` next to List / Map / Both (`VIEWS` in `Web/src/search/schema.ts`). It uses
-  the same filters and side (Public land / Statewide), so every existing filter link still works.
-- New params: `month=YYYY-MM` (desktop grid) and `week=YYYY-MM-DD` (phone list, the Sunday), both optional
-  (default: the current month/week). `cal=open,close,span` for what to show (default open,close).
-- While the calendar is showing, **When** is replaced by the month or week on screen: the request sends that window
-  as `start_date`/`end_date` and ignores `when`. Switching back to List restores `when`.
-
-**Layout**
-- Phone: week header with ‹ › buttons (44px), active chips, then one section per day that has an event, each row an
-  **OPENS** (green) or **CLOSES** (orange) tag + "Area · Animal · Weapon (tag)". Hunts open all week aren't repeated;
-  a note says they're in the List view.
-- Desktop: sidebar filters (When swapped for "Show on the calendar": Openings, Closings, Every open day as bars),
-  month grid with ‹ › Today, a legend, and "Add to my calendar (.ics)". Today's cell outlined in the accent.
-- A day with more events than fit shows "+N more", which opens that day in the list (`when=dates` for that day).
-- Tags carry text (OPENS / CLOSES), so colour isn't the only signal.
-
-**Data**
-- One `POST /api/hunts/search` for the window, then bucket by `start_date` and `end_date` in a pure helper
-  (`src/calendar/events.ts`), unit-tested across month and year boundaries and for undated hunts (left out, with a
-  count and a link to them).
-- Statewide side: names only (no area), e.g. "Zone Cyan · Deer · Firearms".
-- `.ics` export: client-side from the same results (one all-day event per opening, with the booklet page in the
-  description), or a `GET /api/hunts/export?format=ics`. Client-side first; no server change.
-
-**Tests**
-- Unit: bucketing, week/month windows, URL defaults (use a fixed "today").
-- e2e with `page.clock.setFixedTime`: open the calendar, step a month, follow "+N more".
-
-## Docs to update in each PR
-
-- `DESIGN.md`: the screens and URL params added, the new screenshots, and remove the item from "Open questions".
-- `CLAUDE.md` (root): Web architecture notes for any new route, param or helper.
-- `API/CLAUDE.md`: any new endpoint or query parameter (such as a repeatable `season` on `/api/harvest-stats`).
