@@ -138,6 +138,33 @@ describe('SqliteHuntMarkStore', () => {
     expect(await statusOn(carol)).toEqual([[long, 'interested']]);
   });
 
+  it('keeps the days a mark covers, inside the hunt’s own dates', async () => {
+    const [deer = 0] = ids; // Sep 12 – Oct 16
+    const days = { from: '2026-10-03', to: '2026-10-06' };
+    expect(await stores.marks.set(ann, deer, 'interested', days)).toMatchObject({ status: 'interested', ...days });
+    // A status change alone keeps the days; null clears them.
+    expect(await stores.marks.set(ann, deer, 'going')).toMatchObject({ status: 'going', ...days });
+    expect(await stores.marks.set(ann, deer, 'going', null)).toMatchObject({ from: null, to: null });
+
+    await expect(stores.marks.set(ann, deer, 'going', { from: '2026-09-01', to: '2026-09-20' })).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+    await stores.hunts.importSeason(season([hunt({ location_name: 'Undated WMA', start_date: null, end_date: null })]));
+    const undated = (await listAll(stores)).find((h) => h.location_name === 'Undated WMA')?.id ?? 0;
+    await expect(stores.marks.set(ann, undated, 'going', days)).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+  });
+
+  it('reads days that no longer fit the hunt as the whole hunt, and moves fitting days with merged marks', async () => {
+    const [deer = 0] = ids; // Sep 12 – Oct 16
+    await stores.marks.set(ann, deer, 'going', { from: '2026-10-10', to: '2026-10-16' });
+    await stores.marks.set(bob, deer, 'going', { from: '2026-09-12', to: '2026-09-14' });
+    // The booklet now ends the hunt on Oct 12: Ann's days no longer fit, Bob's still do.
+    await stores.hunts.importSeason(season([hunt({ end_date: '2026-10-12' })]));
+    const byUser = async (userId: string) => (await stores.marks.list(userId)).map((m) => [m.huntId, m.from, m.to]);
+    expect(await byUser(ann)).toEqual([[deer, null, null]]);
+    expect(await byUser(bob)).toEqual([[deer, '2026-09-12', '2026-09-14']]);
+  });
+
   // Slow on purpose: it really stores the maximum number of marks.
   it('caps the marks one user keeps', async () => {
     const records = Array.from({ length: MAX_MARKS_PER_USER + 1 }, (_, i) =>

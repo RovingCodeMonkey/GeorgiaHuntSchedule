@@ -29,6 +29,8 @@ export type {
   FriendDto,
   FriendInviteResponse,
   FriendLinkDto,
+  FriendMarkDto,
+  FriendMarksResponse,
   FriendRequestResponse,
   FriendSearchResponse,
   FriendsResponse,

@@ -358,6 +358,9 @@ export const huntMarks = sqliteTable(
       .notNull()
       .references(() => hunts.id, { onDelete: 'cascade' }),
     status: text('status', { enum: ['interested', 'going'] }).notNull(),
+    /** The days the mark covers (both or neither, inside the hunt's dates); null = the whole hunt. */
+    fromDate: text('from_date'),
+    toDate: text('to_date'),
     /** ISO timestamp. */
     updatedAt: text('updated_at').notNull(),
   },

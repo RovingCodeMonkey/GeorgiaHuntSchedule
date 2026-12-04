@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context } from 'hono';
+import { z } from 'zod';
 import { every } from 'hono/combine';
 import { ValidationError } from '../../domain/errors.js';
 import {
@@ -13,6 +14,7 @@ import {
   type FriendQuery,
   type FriendRelation,
 } from '../../domain/friends.js';
+import type { HuntMark } from '../../domain/marks.js';
 import type { FriendLink, FriendLists, FriendUser } from '../../domain/stores.js';
 import { actorOf, allow, authOrNotFound, requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
@@ -52,6 +54,24 @@ export interface FriendRequestResponse {
   /** `sent`: waiting for them; `accepted`: they had asked first; `unchanged`: already friends or waiting. */
   readonly outcome: 'sent' | 'accepted' | 'unchanged';
 }
+
+/** A friend's mark on a hunt. */
+export interface FriendMarkDto {
+  readonly hunt_id: number;
+  readonly user_id: string;
+  readonly status: HuntMark;
+  /** The days it covers (ISO, inclusive); null = the whole hunt. */
+  readonly from: string | null;
+  readonly to: string | null;
+}
+
+export interface FriendMarksResponse {
+  /** The friends who have marks in the hunt year. */
+  readonly friends: readonly FriendDto[];
+  readonly marks: readonly FriendMarkDto[];
+}
+
+const SeasonQuerySchema = z.object({ season: z.coerce.number().int().min(2000).max(2100) });
 
 export interface FriendInviteResponse {
   /** Always `sent`, whether or not the address had an account (the reply doesn't say). */
@@ -129,6 +149,7 @@ async function listsOf(c: Context<AppEnv>): Promise<FriendsResponse> {
  * another user's email or phone.
  *
  * GET    /                              { friends, incoming, outgoing }
+ * GET    /marks?season=                 friends' marks on that hunt year's hunts (those who share them)
  * POST   /search                        { query } → people by exact email or phone, or opted-in name
  * POST   /requests                      { user_id } → asks them (accepts at once if they asked first)
  * POST   /requests/:userId/accept|decline
@@ -143,6 +164,17 @@ export const friendRoutes = new Hono<AppEnv>()
     await next();
   })
   .get('/', async (c) => c.json(await listsOf(c)))
+  .get('/marks', zValidator('query', SeasonQuerySchema, rejectInvalid), async (c) => {
+    const { users, marks } = await c.var.deps.stores.friends.friendMarks(
+      c.var.session.user.id,
+      c.req.valid('query').season,
+    );
+    const body: FriendMarksResponse = {
+      friends: users.map(toDto),
+      marks: marks.map((m) => ({ hunt_id: m.huntId, user_id: m.userId, status: m.status, from: m.from, to: m.to })),
+    };
+    return c.json(body);
+  })
   .post('/search', searchLimits, zValidator('json', FriendSearchBodySchema, rejectInvalid), async (c) => {
     const me = c.var.session.user.id;
     const friends = c.var.deps.stores.friends;
