@@ -16,7 +16,7 @@ import { IconCurrentLocation, IconMapPin } from '@tabler/icons-react';
 import { setWorkerUrl } from 'maplibre-gl';
 // The worker is a standalone file; Vite copies it and gives its URL (MapLibre can't find it once bundled).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import MapGL, {
   Layer,
   Marker,
@@ -90,12 +90,19 @@ export default function HuntMap({
     [searchPoint, radiusMiles],
   );
 
-  // Fit the view to the results (and the search point) whenever they change.
+  // Fit the view to the results (and the search point) whenever they change, and once the map has loaded:
+  // results already cached arrive before the lazy map exists, so the effect alone would miss them.
+  const fitToResults = useCallback(
+    (duration: number): void => {
+      const bounds = boundsOf(features, searchPoint);
+      if (!bounds || !mapRef.current) return;
+      mapRef.current.fitBounds(bounds, { padding: 56, maxZoom: 11, duration });
+    },
+    [features, searchPoint],
+  );
   useEffect(() => {
-    const bounds = boundsOf(features, searchPoint);
-    if (!bounds || !mapRef.current) return;
-    mapRef.current.fitBounds(bounds, { padding: 56, maxZoom: 11, duration: 600 });
-  }, [features, searchPoint]);
+    fitToResults(600);
+  }, [fitToResults]);
 
   const countRendered = (): void => {
     const map = mapRef.current;
@@ -144,6 +151,9 @@ export default function HuntMap({
         cursor={picking ? 'crosshair' : undefined}
         attributionControl={{ compact: !isWide }}
         onIdle={countRendered}
+        onLoad={() => {
+          fitToResults(0);
+        }}
         onSourceData={(event) => {
           // New results finished loading into the clustering worker: count again once drawn.
           if (event.sourceId === LOCATIONS_SOURCE && event.isSourceLoaded) {
