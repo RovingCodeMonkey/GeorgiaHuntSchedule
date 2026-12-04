@@ -6,7 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
-import { adminHunt, adminReadHandlers, ANIMALS, managedUser } from '../msw/admin';
+import { adminHunt, adminReadHandlers, ANIMALS, managedUser, pendingValues } from '../msw/admin';
 import { INVITE_CONFIG, meHandler, meUser } from '../msw/auth';
 
 const server = setupServer(meHandler({ config: INVITE_CONFIG, user: meUser() }), ...adminReadHandlers());
@@ -32,7 +32,7 @@ describe('admin navigation', () => {
     server.use(
       http.get('*/api/admin/overview', () =>
         HttpResponse.json({
-          seasons: [{ seasonStartYear: 2026, hunts: 1122, manual: 3 }],
+          seasons: [{ seasonStartYear: 2026, hunts: 1122, manual: 3, pending: 1 }],
           publicLands: { total: 148, withoutLocation: 2 },
           latestImport: null,
         }),
@@ -52,6 +52,7 @@ describe('admin navigation', () => {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument();
     }
     expect(await screen.findByText('2 without a map location')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '1' })).toHaveAttribute('href', '/admin/hunts?season=2026&pending=true');
   });
 });
 
@@ -101,6 +102,77 @@ describe('editing a hunt', () => {
     await user.click(screen.getByRole('button', { name: 'Save changes' }));
     expect(await screen.findByText('This hunt changed while you were editing')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
+
+  describe('with newer booklet data waiting', () => {
+    const waiting = adminHunt({
+      origin: 'manual',
+      version: 2,
+      bag_limit_notes: 'Staff note',
+      has_pending_import: true,
+      pending_import: {
+        import_id: 12,
+        imported_at: '2026-12-05T15:00:00.000Z',
+        source_file: '2026-2027 Regs.pdf',
+        values: pendingValues({ source_text: 'Reprinted text' }),
+      },
+    });
+
+    it('compares the changed fields, and shows the rest on request', async () => {
+      const user = userEvent.setup();
+      server.use(http.get('*/api/admin/hunts/7', () => HttpResponse.json(waiting)));
+      renderAt('/admin/hunts/7');
+
+      const panel = await screen.findByRole('alert', { name: /Import #12 .* has newer booklet data for this hunt/ });
+      const table = within(panel).getByRole('table');
+      expect(within(table).getByRole('rowheader', { name: /Bag limit notes/ })).toBeInTheDocument();
+      expect(within(table).getByText('Reprinted text').tagName).toBe('MARK');
+      expect(within(table).queryByRole('rowheader', { name: 'Animal' })).not.toBeInTheDocument();
+      await user.click(within(panel).getByRole('button', { name: 'Show all fields' }));
+      expect(within(table).getByRole('rowheader', { name: 'Animal' })).toBeInTheDocument();
+    });
+
+    it('keeps this hunt’s values with the version it was read at', async () => {
+      const user = userEvent.setup();
+      let sent: unknown = null;
+      let current = waiting;
+      server.use(
+        http.get('*/api/admin/hunts/7', () => HttpResponse.json(current)),
+        http.post('*/api/admin/hunts/7/pending/dismiss', async ({ request }) => {
+          sent = await request.json();
+          current = { ...waiting, has_pending_import: false, pending_import: null };
+          return HttpResponse.json(current);
+        }),
+      );
+      renderAt('/admin/hunts/7');
+      await user.click(await screen.findByRole('button', { name: "Keep this hunt's values" }));
+      expect(await screen.findByText("Kept this hunt's values")).toBeInTheDocument();
+      expect(sent).toEqual({ version: 2 });
+      await waitFor(() => {
+        expect(screen.queryByRole('alert', { name: /has newer booklet data/ })).not.toBeInTheDocument();
+      });
+    });
+
+    it('uses the import’s data after confirming', async () => {
+      const user = userEvent.setup();
+      let sent: unknown = null;
+      let current = waiting;
+      server.use(
+        http.get('*/api/admin/hunts/7', () => HttpResponse.json(current)),
+        http.post('*/api/admin/hunts/7/pending/accept', async ({ request }) => {
+          sent = await request.json();
+          current = adminHunt({ version: 3, source_text: 'Reprinted text' });
+          return HttpResponse.json(current);
+        }),
+      );
+      renderAt('/admin/hunts/7');
+      await user.click(await screen.findByRole('button', { name: "Use the import's data" }));
+      const dialog = await screen.findByRole('dialog');
+      await user.click(within(dialog).getByRole('button', { name: "Use the import's data" }));
+      expect(await screen.findByText('Hunt updated from the import')).toBeInTheDocument();
+      expect(sent).toEqual({ version: 2 });
+      expect(await screen.findByText('Booklet')).toBeInTheDocument();
+    });
   });
 
   it('asks for a tag when the dates are cleared, before sending anything', async () => {

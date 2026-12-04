@@ -1,7 +1,15 @@
-import type { AdminHuntDto, ImportRunSummary, LookupEntry, ManagedUser, PublicLandDetail } from '@ga-hunts/api/rpc';
+import type {
+  AdminHuntDetailDto,
+  HuntValuesDto,
+  ImportRunSummary,
+  LookupEntry,
+  ManagedUser,
+  PublicLandDetail,
+} from '@ga-hunts/api/rpc';
 import { http, HttpResponse } from 'msw';
 
-export function adminHunt(overrides: Partial<AdminHuntDto> = {}): AdminHuntDto {
+/** A hunt as the staff API returns it (the detail shape; list rows ignore `pending_import`). */
+export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHuntDetailDto {
   return {
     id: 7,
     season_start_year: 2026,
@@ -32,6 +40,27 @@ export function adminHunt(overrides: Partial<AdminHuntDto> = {}): AdminHuntDto {
     edited_at: null,
     edited_by: null,
     revertible: false,
+    has_pending_import: false,
+    pending_import: null,
+    ...overrides,
+  };
+}
+
+/** Booklet values equal to `adminHunt()`'s, as a waiting import carries them. */
+export function pendingValues(overrides: Partial<HuntValuesDto> = {}): HuntValuesDto {
+  return {
+    location_type: 'WMA',
+    location_name: 'Allatoona WMA',
+    counties: ['Bartow'],
+    animal: 'Deer',
+    weapon_type: 'Archery',
+    start_date: '2026-09-12',
+    end_date: '2026-10-16',
+    specifications: ['Quota', 'Quota: 30'],
+    bag_limit_notes: '',
+    source_page: 34,
+    source_text: 'Sept. 12-Oct. 16',
+    public_land_id: 3,
     ...overrides,
   };
 }
@@ -62,8 +91,9 @@ export const IMPORTS: ImportRunSummary[] = [
     sourceFile: '2026-2027 Regs.pdf',
     fileSha256: 'abc',
     importedAt: '2026-11-30T15:00:00.000Z',
-    rowsInserted: 1100,
-    rowsReplaced: 1090,
+    rowsInserted: 10,
+    rowsReplaced: 2,
+    rowsUpdated: 1088,
     llmCalls: 0,
     warningCount: 1,
   },

@@ -160,6 +160,8 @@ const adminHuntsRoute = createRoute({
     season: z.coerce.number().int().optional().catch(undefined),
     q: z.string().max(200).optional().catch(undefined),
     origin: z.enum(['import', 'manual']).optional().catch(undefined),
+    /** Only staff rows with newer booklet data waiting for a decision. */
+    pending: z.boolean().optional().catch(undefined),
     page,
   }),
   component: lazyRouteComponent(() => import('../pages/admin/hunts/HuntsPage'), 'HuntsPage'),

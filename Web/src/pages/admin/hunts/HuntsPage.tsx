@@ -1,6 +1,7 @@
 import {
   Badge,
   Button,
+  Checkbox,
   Group,
   Pagination,
   SegmentedControl,
@@ -43,6 +44,7 @@ export function HuntsPage(): JSX.Element {
     ...(season === undefined ? {} : { season: String(season) }),
     ...(search.q ? { q: search.q } : {}),
     ...(search.origin ? { origin: search.origin } : {}),
+    ...(search.pending ? { pending: true } : {}),
     sort: ['location_name', 'animal', 'weapon', 'start_date'],
     limit: PAGE_SIZE,
     offset: (page - 1) * PAGE_SIZE,
@@ -101,6 +103,15 @@ export function HuntsPage(): JSX.Element {
             })
           }
         />
+        <Checkbox
+          label="Newer booklet data waiting"
+          checked={search.pending === true}
+          onChange={(e) => {
+            const pending = e.currentTarget.checked || undefined;
+            void navigate({ search: (s) => ({ ...s, pending, page: undefined }) });
+          }}
+          mb={6}
+        />
       </Group>
 
       <QueryView query={hunts}>
@@ -137,7 +148,14 @@ export function HuntsPage(): JSX.Element {
                       <Table.Td>{datesLabel(h.start_date, h.end_date)}</Table.Td>
                       <Table.Td>{h.source_page}</Table.Td>
                       <Table.Td>
-                        <OriginBadge origin={h.origin} />
+                        <Group gap={6} wrap="nowrap">
+                          <OriginBadge origin={h.origin} />
+                          {h.has_pending_import && (
+                            <Badge variant="light" color="blue" size="sm">
+                              Newer booklet data
+                            </Badge>
+                          )}
+                        </Group>
                       </Table.Td>
                     </Table.Tr>
                   ))}

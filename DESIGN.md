@@ -236,19 +236,27 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 - **Admin area** (`/admin`): header plus a side navigation filtered by the user's permissions (a drawer on phones).
   Admin sign-ins last 12 hours, then staff sign in again. Every page has a title and a one-line description; lists are
   plain tables that scroll sideways on phones.
-  - **Overview:** hunts and staff edits per hunt year, public lands without a map location, the latest import.
-  - **Hunts** (`/admin/hunts`): hunt year, text search and Booklet / Staff edit filter, all in the URL; 50 rows a
-    page. A row opens the edit page.
+  - **Overview:** hunts, staff edits and staff edits with newer booklet data per hunt year (each count links to the
+    filtered list), public lands without a map location, the latest import (updated and added rows).
+  - **Hunts** (`/admin/hunts`): hunt year, text search, Booklet / Staff edit filter and a "Newer booklet data
+    waiting" checkbox, all in the URL; 50 rows a page. Rows with waiting data get a "Newer booklet data" badge. A row
+    opens the edit page.
   - **Hunt edit** (`/admin/hunts/$id`, `/admin/hunts/new`): one form (place, animal and weapon, dates, tags, notes,
     booklet page and text). Saving makes the row a "Staff edit", which booklet re-imports keep. Revert to booklet
     and Delete ask for confirmation. If someone else saved first, an alert says so and offers Reload. A history
     timeline below the form lists past changes.
+    - **Newer booklet data:** when a later import printed this staff-edited hunt differently, an alert above the form
+      names the import ("Import #12 (date) has newer booklet data for this hunt") and shows a table: field, this hunt,
+      the import. Changed fields come first, the import's value highlighted; "Show all fields" adds the rest. "Use the
+      import's data" (asks first) makes it a booklet row again; "Keep this hunt's values" dismisses that version for
+      good. Each button shows only with its permission. Only the latest import's version waits.
   - **Public lands** (`/admin/public-lands`, `/$id`, `/new`): name, type, counties, zones, map point; map shapes are
     uploaded as GeoJSON per source and previewed on a small map.
   - **Lookup lists** (`/admin/lookups?kind=`): tabs for animals, weapons, counties and zones, each entry with its use
     count; Rename, Merge into… (fixes duplicate spellings) and Delete (only when unused).
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
-    with each import's warnings, including the staff edits it kept.
+    with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
+    added and merged away.
   - **Users** (`/admin/users`): every account with role, status (Active, Invited, Awaiting approval, Disabled),
     sign-in methods and a note when MFA is missing. Invite (email, name, role) opens a dialog. Row menu: Approve,
     Send a new invitation, Change role…, Signed-in devices… (with Sign out everywhere), Disable… (optional reason) or

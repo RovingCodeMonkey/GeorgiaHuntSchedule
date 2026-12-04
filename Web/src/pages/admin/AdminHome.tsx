@@ -26,6 +26,7 @@ export function AdminHome(): JSX.Element {
                     <Table.Th>Year</Table.Th>
                     <Table.Th ta="right">Hunts</Table.Th>
                     <Table.Th ta="right">Staff edits</Table.Th>
+                    <Table.Th ta="right">Newer booklet data</Table.Th>
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
@@ -41,6 +42,15 @@ export function AdminHome(): JSX.Element {
                         {s.manual > 0 ? (
                           <AnchorLink to="/admin/hunts" search={{ season: s.seasonStartYear, origin: 'manual' }}>
                             {s.manual}
+                          </AnchorLink>
+                        ) : (
+                          0
+                        )}
+                      </Table.Td>
+                      <Table.Td ta="right">
+                        {s.pending > 0 ? (
+                          <AnchorLink to="/admin/hunts" search={{ season: s.seasonStartYear, pending: true }} c="blue">
+                            {s.pending}
                           </AnchorLink>
                         ) : (
                           0
@@ -81,7 +91,8 @@ export function AdminHome(): JSX.Element {
                       {whenLabel(data.latestImport.importedAt)}
                     </Text>
                     <Group gap="xs">
-                      <Badge variant="light">{data.latestImport.rowsInserted} rows</Badge>
+                      <Badge variant="light">{data.latestImport.rowsUpdated} updated</Badge>
+                      <Badge variant="light">{data.latestImport.rowsInserted} added</Badge>
                       {data.latestImport.warningCount > 0 && (
                         <Badge variant="light" color="orange">
                           {data.latestImport.warningCount} warnings

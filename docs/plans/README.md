@@ -6,6 +6,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 
 | Plan                                                           | Status | Next step                                                                              | Mockups |
 | -------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------- |
+| [Interested / Going marks](2026-12-hunt-marks.md)              | Todo   | Build as `feat/hunt-marks` once `fix/stable-hunt-ids` merges                           | No      |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)   | Todo   | Build as `feat/area-ics`                                                               | No      |
 | [Consistency cleanup](2026-12-consistency-cleanup.md)          | Todo   | Items 1–2 done in PR #10 (two points kept on purpose); items 3–7 as `refactor/…` PRs   | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
