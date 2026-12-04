@@ -8,7 +8,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { initials, phoneLabel } from '../../src/friends/people';
-import { accountHandlers, INVITE_CONFIG, meHandler, meUser } from '../msw/auth';
+import { accountHandlers, huntInvite, INVITE_CONFIG, invitesHandlers, meHandler, meUser } from '../msw/auth';
 
 const hunter = meUser({ id: 'u1', role: 'user', staff: false, email: 'sam@example.org', name: 'Sam Hunter' });
 const lee = { id: 'u2', name: 'Lee Woods', image: null };
@@ -16,6 +16,7 @@ const jo = { id: 'u3', name: 'Jo Pine', image: null };
 const since = '2026-12-01T10:00:00.000Z';
 
 const NOBODY: FriendsResponse = { friends: [], incoming: [], outgoing: [] };
+const NO_RESULTS: FriendSearchResponse = { query_kind: 'email', results: [] };
 
 /** Bodies the page sent, by "METHOD path". */
 const sent: { route: string; body: unknown }[] = [];
@@ -53,6 +54,8 @@ function friendHandlers(lists: FriendsResponse, search: FriendSearchResponse) {
       sent.push({ route: 'invite', body: await request.json() });
       return HttpResponse.json({ status: 'sent' });
     }),
+    // No hunt invites unless a test puts its own handlers first.
+    ...invitesHandlers().handlers,
   ];
 }
 
@@ -115,7 +118,7 @@ describe('Friends page', () => {
   it('accepts an incoming request and shows the count on the avatar', async () => {
     server.use(
       // First match wins: this /api/me replaces the one in friendHandlers.
-      meHandler({ config: INVITE_CONFIG, user: { ...hunter, notices: { friend_requests: 1 } } }),
+      meHandler({ config: INVITE_CONFIG, user: { ...hunter, notices: { friend_requests: 1, hunt_invites: 0 } } }),
       ...friendHandlers(
         { friends: [{ user: lee, since }], incoming: [{ user: jo, since }], outgoing: [] },
         { query_kind: 'email', results: [] },
@@ -174,5 +177,46 @@ describe('Account page friend settings', () => {
     await user.type(await within(section).findByRole('textbox', { name: /Phone number/ }), '555-1234');
     await user.click(within(section).getByRole('button', { name: 'Save friend settings' }));
     expect(await within(section).findByText('Enter a 10-digit US phone number')).toBeInTheDocument();
+  });
+
+  it('accepts a hunt invite and shows the invites the user sent', async () => {
+    const invites = invitesHandlers({
+      incoming: [huntInvite({ note: 'Stand 4 is yours' })],
+      outgoing: [
+        huntInvite({
+          id: 2,
+          from_user: { id: 'u1', name: 'Sam Hunter', image: null },
+          to_user: jo,
+          from: null,
+          to: null,
+          status: 'accepted',
+        }),
+      ],
+    });
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: { ...hunter, notices: { friend_requests: 0, hunt_invites: 1 } } }),
+      ...invites.handlers,
+      ...friendHandlers({ friends: [{ user: lee, since }], incoming: [], outgoing: [] }, NO_RESULTS),
+    );
+    const user = userEvent.setup();
+    renderAt('/friends');
+
+    expect(await screen.findByRole('button', { name: 'Account menu (1 hunt invite)' })).toBeInTheDocument();
+    const section = await screen.findByRole('region', { name: 'Hunt invites' });
+    const incoming = within(section).getByRole('group', {
+      name: 'Lee Woods invited you: Deer · Archery · Allatoona WMA',
+    });
+    expect(within(incoming).getByText('Oct 3–6')).toBeInTheDocument();
+    expect(within(incoming).getByText('“Stand 4 is yours”')).toBeInTheDocument();
+    const outgoing = within(section).getByRole('group', { name: /^You invited Jo Pine/ });
+    expect(within(outgoing).getByText('Accepted')).toBeInTheDocument();
+    expect(within(outgoing).getByText('Whole hunt · Sep 12 – Oct 16, 2026')).toBeInTheDocument();
+
+    await user.click(within(incoming).getByRole('button', { name: 'Accept' }));
+    expect(await screen.findByText(/marked Going for those days/)).toBeInTheDocument();
+    expect(invites.state.answered).toEqual(['accept 1']);
+    await waitFor(() => {
+      expect(within(section).queryByText(/Lee Woods invited you/)).not.toBeInTheDocument();
+    });
   });
 });

@@ -7,7 +7,7 @@ import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryRe
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { api, ApiError, unwrap, type HuntDto } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
-import { dropFriendQueries } from '../friends/useFriends';
+import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import {
   markDays,
   markedParam,
@@ -80,6 +80,11 @@ export function useMarkedParam(): MarkedFilter | undefined {
   return markedParam(useHuntFilter());
 }
 
+/** Re-reads the user's marks and every search sent with `marked` (a mark changed elsewhere, e.g. an accepted invite). */
+export function refreshMarks(queryClient: QueryClient): Promise<unknown> {
+  return Promise.all([queryClient.invalidateQueries({ queryKey: MARKS_KEY }), refreshMarkedSearches(queryClient)]);
+}
+
 /** Searches that depend on marks: re-read after a mark changes while the filter is on. */
 function refreshMarkedSearches(queryClient: QueryClient): Promise<unknown> {
   return queryClient.invalidateQueries({ predicate: hasMarkedBody });
@@ -128,6 +133,10 @@ export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: Ma
           ]);
         }
         if (filterOn) await refreshMarkedSearches(queryClient);
+        // No longer going: the server withdrew the user's pending invites to this hunt.
+        if (previous?.status === 'going' && status !== 'going') {
+          await queryClient.invalidateQueries({ queryKey: HUNT_INVITES_KEY });
+        }
       } catch (err) {
         queryClient.setQueryData(MARKS_KEY, before);
         notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });

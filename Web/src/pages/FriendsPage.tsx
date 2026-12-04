@@ -15,6 +15,7 @@ import { IconDots, IconSearch, IconUserPlus, IconUsers } from '@tabler/icons-rea
 import { useState, type JSX, type ReactNode, type SyntheticEvent } from 'react';
 import { can, useMe } from '../auth/session';
 import { EmptyState } from '../components/EmptyState';
+import { HuntInvites } from '../components/friends/HuntInvites';
 import { PageShell } from '../components/layout/PageShell';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { UserAvatar } from '../components/UserAvatar';
@@ -30,7 +31,7 @@ import {
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Section } from './account/shared';
 
-/** Find people, answer requests and see friends (signed-in users). */
+/** Hunt invites, find people, answer requests and see friends (signed-in users). */
 export function FriendsPage(): JSX.Element {
   useDocumentTitle('Friends');
   const friends = useFriends();
@@ -43,6 +44,7 @@ export function FriendsPage(): JSX.Element {
           <Title order={1} size="h2">
             Friends
           </Title>
+          <HuntInvites />
           <FindPeople />
           {friends.isPending ? (
             <Loader />

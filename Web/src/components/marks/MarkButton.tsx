@@ -1,11 +1,19 @@
 import { Button, Menu, VisuallyHidden } from '@mantine/core';
-import { IconBookmark, IconCalendarEvent, IconCheck, IconCircleCheck, IconStar } from '@tabler/icons-react';
+import {
+  IconBookmark,
+  IconCalendarEvent,
+  IconCheck,
+  IconCircleCheck,
+  IconStar,
+  IconUserPlus,
+} from '@tabler/icons-react';
 import { lazy, Suspense, useState, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { MARK_LABELS, markDays, markLabel, markTarget, type HuntMark, type HuntMarkDto } from '../../marks/marks';
 import { useSetMark } from '../../marks/useMarks';
 
 const MarkDaysModal = lazy(() => import('./MarkDaysModal'));
+const InviteFriendsModal = lazy(() => import('./InviteFriendsModal'));
 
 const CHOICES: readonly { readonly value: HuntMark | null; readonly label: string }[] = [
   { value: 'interested', label: MARK_LABELS.interested },
@@ -18,11 +26,15 @@ const NO_ICON = <span style={{ width: 14, display: 'inline-block' }} />;
 /**
  * The signed-in user's mark on one hunt: "Mark" when unmarked, else a text badge (Interested,
  * Going, with the days when set) that opens the same menu. A dated hunt's mark can cover some of
- * its days ("Set my days…"). Only rendered for signed-in users.
+ * its days ("Set my days…"); a Going one can invite friends ("Invite friends…"). Only rendered for
+ * signed-in users.
  */
 export function MarkButton({ hunt, mark }: { readonly hunt: HuntDto; readonly mark: HuntMarkDto | null }): JSX.Element {
   const setMark = useSetMark();
-  const [daysOpen, setDaysOpen] = useState(false);
+  const [dialog, setDialog] = useState<'days' | 'invite' | null>(null);
+  const close = (): void => {
+    setDialog(null);
+  };
   const status = mark?.status ?? null;
   const days = markDays(mark);
   const dated = hunt.start_date !== null && hunt.end_date !== null;
@@ -73,7 +85,7 @@ export function MarkButton({ hunt, mark }: { readonly hunt: HuntDto; readonly ma
               <Menu.Item
                 leftSection={<IconCalendarEvent size={14} />}
                 onClick={() => {
-                  setDaysOpen(true);
+                  setDialog('days');
                 }}
               >
                 {days ? 'Change my days…' : 'Set my days…'}
@@ -90,18 +102,29 @@ export function MarkButton({ hunt, mark }: { readonly hunt: HuntDto; readonly ma
               )}
             </>
           )}
+          {status === 'going' && (
+            <>
+              <Menu.Divider />
+              <Menu.Item
+                leftSection={<IconUserPlus size={14} />}
+                onClick={() => {
+                  setDialog('invite');
+                }}
+              >
+                Invite friends…
+              </Menu.Item>
+            </>
+          )}
         </Menu.Dropdown>
       </Menu>
-      {mark && daysOpen && (
+      {mark && dialog === 'days' && (
         <Suspense fallback={null}>
-          <MarkDaysModal
-            hunt={hunt}
-            mark={mark}
-            opened
-            onClose={() => {
-              setDaysOpen(false);
-            }}
-          />
+          <MarkDaysModal hunt={hunt} mark={mark} opened onClose={close} />
+        </Suspense>
+      )}
+      {mark && dialog === 'invite' && (
+        <Suspense fallback={null}>
+          <InviteFriendsModal hunt={hunt} mark={mark} onClose={close} />
         </Suspense>
       )}
     </>

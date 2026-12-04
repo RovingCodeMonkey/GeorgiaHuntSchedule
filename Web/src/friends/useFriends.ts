@@ -17,6 +17,8 @@ import { api, ApiError, unwrap } from '../api/client';
 import { refreshMe, useMe } from '../auth/session';
 import { friendsByHunt, type FriendsOnHunt } from './friendMarks';
 
+/** The signed-in user's invites to hunts, sent and received. */
+export const HUNT_INVITES_KEY = ['hunt-invites'] as const;
 export const FRIENDS_KEY = ['friends'] as const;
 export const FRIEND_PROFILE_KEY = ['friend-profile'] as const;
 /** `['friend-marks', season]`: friends' marks on one hunt year's hunts. */
@@ -114,8 +116,9 @@ export function useFriendActions(): FriendActions {
         const lists = await call();
         if (lists) queryClient.setQueryData(FRIENDS_KEY, lists);
         else await queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
-        // A friendship that began or ended changes whose marks show.
+        // A friendship that began or ended changes whose marks show (and ending one withdraws invites).
         await queryClient.invalidateQueries({ queryKey: FRIEND_MARKS_KEY });
+        await queryClient.invalidateQueries({ queryKey: HUNT_INVITES_KEY });
         await refreshMe(queryClient);
         if (success) notifications.show({ color: 'green', message: success });
         return true;
@@ -180,6 +183,7 @@ export function dropFriendQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: FRIENDS_KEY });
   queryClient.removeQueries({ queryKey: FRIEND_PROFILE_KEY });
   queryClient.removeQueries({ queryKey: FRIEND_MARKS_KEY });
+  queryClient.removeQueries({ queryKey: HUNT_INVITES_KEY });
 }
 
 /** Our own plain messages (offline, limits, caps, a request that's gone); a fixed sentence otherwise. */

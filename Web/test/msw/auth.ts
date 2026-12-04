@@ -1,5 +1,7 @@
 import type {
   FriendMarksResponse,
+  HuntInviteDto,
+  HuntInvitesResponse,
   HuntFilterChoice,
   HuntMark,
   HuntMarkDto,
@@ -28,7 +30,7 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     staffSessionExpired: false,
     hunt_filter: 'all',
     image: null,
-    notices: { friend_requests: 0 },
+    notices: { friend_requests: 0, hunt_invites: 0 },
     ...overrides,
   };
 }
@@ -85,6 +87,64 @@ export function huntMark(overrides: Partial<HuntMarkDto> = {}): HuntMarkDto {
     weapon_type: 'Archery',
     ...overrides,
   };
+}
+
+/** A hunt invite as /api/me/invites lists it (from Lee to Sam, Allatoona WMA deer archery, Oct 3–6, unless overridden). */
+export function huntInvite(overrides: Partial<HuntInviteDto> = {}): HuntInviteDto {
+  return {
+    id: 1,
+    hunt: {
+      id: 1,
+      season_start_year: 2026,
+      public_land_id: 7,
+      location_name: 'Allatoona WMA',
+      animal: 'Deer',
+      weapon_type: 'Archery',
+      start_date: '2026-09-12',
+      end_date: '2026-10-16',
+    },
+    from_user: { id: 'u2', name: 'Lee Woods', image: null },
+    to_user: { id: 'u1', name: 'Sam Hunter', image: null },
+    from: '2026-10-03',
+    to: '2026-10-06',
+    note: '',
+    status: 'pending',
+    created_at: '2026-12-01T10:00:00.000Z',
+    responded_at: null,
+    ...overrides,
+  };
+}
+
+/**
+ * The hunt invite routes, kept in memory: `state.lists` is what GET answers; `state.sent` holds the
+ * bodies POSTed and `state.answered` the "accept 1" / "decline 1" / "cancel 1" calls.
+ */
+export function invitesHandlers(initial: Partial<HuntInvitesResponse> = {}) {
+  const state: { lists: HuntInvitesResponse; sent: unknown[]; answered: string[] } = {
+    lists: { incoming: [], outgoing: [], ...initial },
+    sent: [],
+    answered: [],
+  };
+  const without = (id: number): HuntInvitesResponse => ({
+    incoming: state.lists.incoming.filter((i) => i.id !== id),
+    outgoing: state.lists.outgoing.filter((i) => i.id !== id),
+  });
+  const answer = (verb: string) => (id: number) => {
+    state.answered.push(`${verb} ${String(id)}`);
+    state.lists = without(id);
+    return HttpResponse.json(state.lists);
+  };
+  const handlers = [
+    http.get('*/api/me/invites', () => HttpResponse.json(state.lists)),
+    http.post('*/api/me/invites', async ({ request }) => {
+      state.sent.push(await request.json());
+      return HttpResponse.json(state.lists);
+    }),
+    http.post('*/api/me/invites/:id/accept', ({ params }) => answer('accept')(Number(params.id))),
+    http.post('*/api/me/invites/:id/decline', ({ params }) => answer('decline')(Number(params.id))),
+    http.delete('*/api/me/invites/:id', ({ params }) => answer('cancel')(Number(params.id))),
+  ];
+  return { state, handlers };
 }
 
 /** GET /api/me/friends/marks: friends' marks (none unless given), whatever the season. */
