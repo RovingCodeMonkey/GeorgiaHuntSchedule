@@ -5,6 +5,8 @@ body,
 }
 
 body {
+  /* The warm page behind cards and panels (set per scheme in src/app/themes.ts). */
+  background-color: var(--app-page);
   /* Notched phones: keep content clear of the home indicator and rounded corners. */
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
@@ -43,7 +45,7 @@ body {
 }
 [data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib,
 [data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib.maplibregl-compact {
-  background: rgba(36, 36, 36, 0.8);
+  background: rgba(34, 32, 29, 0.8);
   color: var(--mantine-color-dark-1);
 }
 [data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib a {
@@ -53,7 +55,7 @@ body {
   filter: invert(1);
 }
 [data-mantine-color-scheme='dark'] .maplibregl-ctrl-scale {
-  background: rgba(36, 36, 36, 0.7);
+  background: rgba(34, 32, 29, 0.7);
   color: var(--mantine-color-dark-0);
   border-color: var(--mantine-color-dark-0);
 }
