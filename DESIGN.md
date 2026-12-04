@@ -25,7 +25,7 @@ text it came from.
 
 ## Screens and layouts
 
-The public app is a search page with three views, plus an **Area page** per public land (`/area/$id`) and a **Harvest results** page (`/harvest`), both below. Staff screens are under "Accounts and the admin area". The search page's view is stored in the URL (`view=list|map|split`).
+The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/area/$id`) and a **Harvest results** page (`/harvest`), both below. Staff screens are under "Accounts and the admin area". The search page's view is stored in the URL (`view=list|map|split|calendar`).
 
 The search page has two separate sides, chosen by a **Public land | Statewide | Harvest** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default). **Harvest** opens the harvest results page; there the same switch leads back:
 
@@ -35,9 +35,9 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 
 | Width | Filters | Views | Results |
 | --- | --- | --- | --- |
-| Phone (< 36em) | Drawer (☰ button with an active-filter count badge) | List / Map toggle in the header | Cards; short header title "GA Hunts" |
-| Tablet (36–75em) | Drawer | List / Map | Cards (two columns from 48em) |
-| Desktop (≥ 75em) | Fixed 340px sidebar | List / Map / **Both** (split) | Sortable **table** in List; cards beside the map in Both |
+| Phone (< 36em) | Drawer (☰ button with an active-filter count badge) | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar shows a week |
+| Tablet (36–75em) | Drawer | List / Map / Calendar | Cards (two columns from 48em); the calendar shows a week |
+| Desktop (≥ 75em) | Fixed 340px sidebar | List / Map / **Both** (split) / Calendar | Sortable **table** in List; cards beside the map in Both; the calendar shows a month |
 
 The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
 - phone list: `home-phone.png`;
@@ -46,7 +46,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - desktop table with Start/End columns: `dates-table-desktop.png`;
 - desktop map in dark mode: `dark-map-desktop.png`;
 - phone filters in dark mode: `dark-filters-phone.png`;
-- nearest-first on a phone: `nearest-phone.png`.
+- nearest-first on a phone: `nearest-phone.png`;
+- season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`.
 
 ### Header
 
@@ -67,6 +68,7 @@ All filters are in the URL, so any search can be bookmarked or shared.
 - **When**: chips for **Open now** (default), **This weekend**, **Next 7 days**, **Any time** and **Pick dates**.
   - Pick dates shows optional Start and End pickers; either may be left empty.
   - "Also show hunts without published dates".
+  - Hidden on the Calendar, whose days replace it; the URL keeps it for the other views.
 - **Distance from me** (Public land only):
   - "Use my location" (device GPS) or "Set on map" (tap the map);
   - **Within**: any distance, or 10/25/50/100/250 miles;
@@ -117,6 +119,28 @@ All filters are in the URL, so any search can be bookmarked or shared.
 - Legend: the "Map shows" select, then each area's colour and hunt count. County names appear from zoom 7.
 - **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do.
 - A year with no layers shows grey counties and "No zone map for this hunt year".
+
+### Calendar (`view=calendar`)
+
+What opens and what closes, day by day: "what starts this weekend, anywhere I could go?". The search's dates match
+hunts *open* on a day, so they can't answer it. Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
+
+- **Same filters and side** as the other views; only **When** steps aside. The days shown come from `on=YYYY-MM-DD`
+  (absent = today): phones and tablets show its Sunday-to-Saturday week, desktops its month (six whole weeks).
+- **Toolbar:** ‹ › (44px), the week or month as a heading, **This week** / **Today** (disabled when already there),
+  and **Both | Opens | Closes** (`events=open|close`, absent = both).
+- **Rows are groups, not single hunts:** an **OPENS** (green) or **CLOSES** (orange) tag, "Deer · Archery" (just
+  "Dove" when the booklet names no weapon), and where: the area names when there are five or fewer, else "at 138
+  areas". On busy days the booklet opens six waterfowl species at the same 121 areas, so one row per hunt can't be
+  read. Order: openings first, then most areas.
+- **A row is a link** to the List view of those hunts: that day (`when=dates`), that animal and weapon, and the named
+  areas. Other filters stay.
+- **Phone:** one card per day that has events, "Today" marked. **Desktop:** a month grid; each cell lists up to four
+  rows, or three and **"+N more"**, which opens the whole day in a popover. Days of other months are dimmed; today is
+  outlined in the accent.
+- A note counts the matching hunts without published dates, which no day can show.
+- **Empty:** "Nothing opens or closes this week (month)", plus **Next opening: Sat, Sep 12** when one comes later.
+- Tags carry text, so colour is never the only signal (rule 7).
 
 ### Harvest results (`/harvest`)
 
@@ -296,16 +320,12 @@ Planned:
 - **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
   shouldn't hard-code "Georgia" in more places than the title.
 
-Next up, with mockups and a build plan in [docs/plans/2026-12-future-pages](docs/plans/2026-12-future-pages/README.md):
-- **Season calendar** view: what opens and closes week by week.
-
 Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
 results map coloured by success, and CSV/Excel export of harvest rows.
 
 Open questions for design:
 - A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
 - A link to the booklet PDF page from the area page and hunt details, if DNR or we host the booklet somewhere stable.
-- A season **calendar/timeline** view: what opens and closes week by week.
 - **Saved searches or favourite areas** on the device, with no accounts. Notifications when a season opens.
 - Better onboarding of the "When" and distance concepts for first-time visitors.
 
@@ -318,6 +338,7 @@ Open questions for design:
 | Filters | `Web/src/components/filters/` |
 | Cards, table, results | `Web/src/components/results/` (harvest labels: `harvest.ts`) |
 | Map | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/` |
+| Calendar | `Web/src/components/calendar/`, `Web/src/calendar/` (window, grouping, row links) |
 | County map (Statewide) | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts` |
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx` |
 | Harvest results page | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links) |

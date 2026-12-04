@@ -53,6 +53,7 @@ describe('calendar events', () => {
 
   it('labels a group and where it is', () => {
     expect(eventTitle(calendarEvent())).toBe('Deer · Archery');
+    expect(eventTitle(calendarEvent({ animal: 'Dove', weapon_type: 'Not Specified' }))).toBe('Dove');
     expect(eventPlace(calendarEvent())).toBe('at 138 areas');
     expect(eventPlace(calendarEvent({ areas: 2, names: ['Allatoona WMA', 'Pine Log WMA'] }))).toBe(
       'Allatoona WMA, Pine Log WMA',

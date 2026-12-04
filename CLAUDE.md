@@ -75,6 +75,10 @@ Every change goes through a pull request; the owner reviews and merges.
     - Components: `src/components/area/`. `AreaMap` is lazy, like the other maps, and exposes `data-map-idle`.
     - Back uses `router.history.back()` when `useCanGoBack()`, else `/`.
     - Entry points: `HuntCard` and `HuntsTable` (location name), the map popup, and harvest rows (`placeLink`).
+  - **Season calendar** (`view=calendar`, `src/components/calendar/`): what opens and closes per day, grouped by animal · weapon. `on` (YYYY-MM-DD, absent = today) picks the days: phones and tablets show its Sunday-first week, desktop its 42-day month grid (`src/calendar/window.ts`). `events` = `open` | `close` (absent = both) is filtered in the browser.
+    - Data: `useCalendarEvents` (key `['hunts', 'calendar', body]`, so `refreshAfterWrite` covers it) POSTs `/api/hunts/calendar/search` with `toCalendarBody(allBody, range)` (`src/calendar/events.ts`): the search's filters without its dates, sort or paging, plus `from`/`to`. The list search doesn't run while the calendar shows.
+    - The Date filter is hidden there (`FilterPanel` `showDates`) but `when`/`start_date`/`end_date` stay in the URL. "Clear all" keeps `view`, `on` and `events`.
+    - A row links to the List view (`eventSearch`: `when=dates` on that day, its animal and weapon, and its area names when the API lists them, ≤ 5).
   - `public_land` (ids) is set by the map popup's "Show these hunts". It covers sub-areas listed under other names. Chip labels come from `filterOptions.publicLands` (`src/search/options.ts`).
   - **Two sides:** `scope` (`public` | `statewide`; absent = public) is always sent, and filter options are fetched per side (`useFilterOptions(season, scope)`; staff pages pass no scope and get everything). The statewide side (location types `STATEWIDE_LOCATION_TYPES` from the API's vocabulary) sends no search point. Switching side (`ScopeSwitch`) clears only the location filters; "Clear all" keeps the side.
 - **Shared links** (`src/search/share.ts`): without `near`, a shared URL also drops `radius_miles` and any distance sort, so the recipient doesn't get a dangling radius.
@@ -101,7 +105,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Nav items in `AdminLayout` are gated by permission, as the API routes are.
 - **Bundle:** `vite.config.ts` splits React, Mantine core/hooks and TanStack into their own chunks (`codeSplitting.groups`) so app-only releases keep them cached. Heavy, rarely used pieces stay lazy: the maps, auth/admin pages, and the "Pick dates" pickers (`DateRangePickers`, which also imports `@mantine/dates/styles.css`). Don't import `@mantine/dates` from an eagerly loaded module.
 - **UI:** Mantine 9.
-  - Breakpoints: phones and tablets get a filters Drawer and List/Map views; desktop (≥ 75em) gets a fixed sidebar and List/Map/Both views.
+  - Breakpoints: phones and tablets get a filters Drawer and List/Map/Calendar views; desktop (≥ 75em) gets a fixed sidebar and List/Map/Both/Calendar views.
   - Mantine 9 differs from older docs; check the type definitions in `node_modules/@mantine/*` (e.g. `Collapse` uses `expanded`, not `in`).
 - **Themes:** chosen from the header ⋮ menu (`src/components/layout/SettingsMenu.tsx`), which also holds Share.
   - Light/Dark/System is Mantine's own colour-scheme manager (localStorage `mantine-color-scheme-value`). Read the effective scheme with `useComputedColorScheme`.

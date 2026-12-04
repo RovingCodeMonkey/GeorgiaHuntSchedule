@@ -54,9 +54,12 @@ export function splitShown<T>(
     : { shown: events, more: 0 };
 }
 
-/** "Deer · Archery" */
+/** The booklet's weapon for hunts that name none (dove, alligator, waterfowl…). */
+const NO_WEAPON = 'not specified';
+
+/** "Deer · Archery"; just "Dove" when the booklet names no weapon. */
 export function eventTitle(event: Pick<CalendarEventDto, 'animal' | 'weapon_type'>): string {
-  return `${event.animal} · ${event.weapon_type}`;
+  return event.weapon_type.toLowerCase() === NO_WEAPON ? event.animal : `${event.animal} · ${event.weapon_type}`;
 }
 
 /** Where: the area names when there are a few ("Allatoona WMA, Pine Log WMA"), else "at 138 areas". */
