@@ -62,6 +62,9 @@ The proposal from the chat was mostly right. These are the places where the repo
 9. **Production CLIs run from `dist`, not `npm run`.** The `npm run user:invite`, `db:backup` and `db:migrate`
    scripts use `tsx`, a dev dependency the image won't have. In production they are
    `docker compose exec app node dist/cli/invite.js …` and so on.
+10. **The backup CLI migrates before it copies.** `cli/backup.ts` opens the database with `openSqlite()`, which runs
+    `migrate()` first. Run from the new image as the pre-migration snapshot, it would apply the migrations and then
+    copy the already-migrated file. A backup must never migrate: it opens with `{ migrate: false }` (section 5 item 3).
 
 ## 3. Architecture
 
@@ -131,7 +134,9 @@ Two stacks, so a rebuild never touches the data or the address:
   lives in Route 53.
 - **`infra/terraform/box`** (applied by the rebuild workflow): the Lightsail instance, its key pair, the static-IP
   attachment, the firewall (22, 80, 443) and `user_data` that installs Docker, the Compose plugin and the AWS CLI,
-  adds swap and creates `/opt/ga-hunts`.
+  turns on `unattended-upgrades` (security updates), adds swap and creates `/opt/ga-hunts`.
+  - **Never set `create_before_destroy` on the instance.** Terraform's default (destroy, then create) guarantees
+    only one Litestream ever writes to the replica; two writers on one replica path corrupt it.
 
 The static IP lives in `base`, so DNS never changes when the box is replaced. SSH has to stay open to the world,
 because GitHub-hosted runners have no fixed addresses: key-only, no passwords, a dedicated `deploy` user, and
@@ -152,6 +157,8 @@ project needs.
   `REQUIRE_EXISTING_DB=true`, `TRUSTED_PROXIES=172.30.0.10`, `HARVEST_STATS_URL` left at its default.
 - `caddy`: fixed address `172.30.0.10`, `caddy_data` volume (so a restart doesn't re-issue certificates; a rebuilt box
   re-issues, which is well inside Let's Encrypt's limits).
+- Every service: `logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }`. Docker's default log
+  driver never rotates, and would slowly fill the disk.
 
 ```caddyfile
 {$SITE_HOST} {
@@ -195,7 +202,8 @@ Multi-stage, `node:24-bookworm-slim`:
 
 1. **build**: copy the root and both workspace `package.json` files and `package-lock.json`, `npm ci`, copy the
    sources, `npm run build`. Pass `APP_VERSION` (the commit SHA) as a build argument.
-2. **runtime**: `npm ci --omit=dev -w @ga-hunts/api` (prod dependencies only), then copy `API/dist`,
+2. **runtime**: copy the root, `API/` **and `Web/`** `package.json` files and `package-lock.json` (`npm ci` refuses a
+   lock file whose workspaces are missing), `npm ci --omit=dev -w @ga-hunts/api` (prod dependencies only), then copy `API/dist`,
    `API/drizzle`, `API/seed`, `API/data/ga-locations-2026.csv` and `Web/dist`. `WORKDIR /app/API`,
    `ENV WEB_DIST=/app/Web/dist APP_VERSION=…`, `USER node`, `CMD ["node", "dist/index.js"]`.
 
@@ -213,21 +221,24 @@ On push to `main`:
    and `:main`, with the GHA layer cache. Make the GHCR package public once, so the box pulls without a token (the
    image holds only public code and the public seed data).
 3. **deploy** (environment `production`, `concurrency: deploy`, never cancelled midway): SSH in, write `.env`, and
-   run `/opt/ga-hunts/deploy.sh <sha>`.
+   run `/opt/ga-hunts/deploy.sh <sha>`. The job runs only when the repository variable `DEPLOY_ENABLED` is `true`
+   (`if: vars.DEPLOY_ENABLED == 'true'`), so merges before the box exists still publish images without failing.
 
 `deploy/deploy.sh` (copied to the box by the workflow each time):
 
 1. `docker compose pull app` for the new tag. Read the running tag from `.release` as `PREVIOUS`.
 2. `docker compose run --rm app node dist/cli/migrate.js --check`. If migrations are pending:
    1. `node dist/cli/backup.js --to /data/snapshots/pre-<sha>.db`, then `aws s3 cp` it to
-      `s3://<bucket>/snapshots/` (and delete the local copy).
+      `s3://<bucket>/snapshots/` (and delete the local copy). The backup CLI opens without migrating (section 2
+      item 10), so the snapshot really is the schema before this release.
    2. `node dist/cli/migrate.js` against the live database while the old release keeps serving. If it fails, stop:
       the old release is still up, and the snapshot is in S3.
-3. `IMAGE_TAG=<sha> docker compose up -d app`. Caddy holds requests during the swap (`lb_try_duration`).
+3. `IMAGE_TAG=<sha> docker compose up -d --no-deps app`. Caddy holds requests during the swap (`lb_try_duration`).
+   `--no-deps` leaves `restore` and `litestream` alone (without it Compose re-runs the one-shot `restore`).
 4. Poll `/health` (through Caddy, on the real host name) for up to 60 s until it answers `200` with
    `"version": "<sha>"` and `"db": "ok"`.
 5. Healthy: write `<sha>` to `.release`, prune old images (keep the last three). Unhealthy:
-   `IMAGE_TAG=$PREVIOUS docker compose up -d app`, check health again, and fail the job loudly either way.
+   `IMAGE_TAG=$PREVIOUS docker compose up -d --no-deps app`, check health again, and fail the job loudly either way.
 
 A rollback never runs a down-migration: thanks to expand/contract (4.3), the previous release works with the new
 schema. Drizzle's migrator also leaves the database alone when the code is older than the database (it only applies
@@ -237,6 +248,9 @@ migrations newer than the latest one recorded), so the old image's automatic mig
 
 Inputs: image tag (default: the one in the latest successful release) and a confirmation word.
 
+0. If the old box still answers SSH, `docker compose stop app litestream` there (app first, so its last WAL
+   checkpoint is replicated). Otherwise `terraform apply` kills it mid-write and up to the last second of writes is
+   lost.
 1. `terraform apply -replace=aws_lightsail_instance.app` in `infra/terraform/box` (OIDC role).
 2. Wait for SSH and `cloud-init status --wait`.
 3. Copy `compose.yaml`, `Caddyfile`, `litestream.yml` and `deploy.sh`; write `.env`.
@@ -244,8 +258,13 @@ Inputs: image tag (default: the one in the latest successful release) and a conf
 5. Health check as in 4.1; the static IP moves with the attachment, so DNS doesn't change.
 
 **Point-in-time recovery** (bad data, not a lost box) is a runbook step, not a workflow: stop `app` and
-`litestream`, move `hunts.db*` aside, `litestream restore -timestamp <UTC> -o /data/hunts.db`, start again. Litestream
-then writes new history from that point. A pre-migration snapshot restores the same way from `snapshots/`.
+`litestream`, move `hunts.db*` aside, `litestream restore -timestamp <UTC> -o /data/hunts.db`, start again. A
+pre-migration snapshot restores the same way from `snapshots/`.
+
+**To verify before writing the runbook:** what Litestream 0.5 does when it starts replicating a database that is
+older than the replica. "It writes new history from that point" was true of 0.3's generations; 0.5's LTX format
+tracks transaction ids instead. If 0.5 refuses or mixes the two histories, the runbook points `litestream.yml` at a
+new replica path (e.g. `litestream-<date>/`) after a point-in-time restore, and keeps the old path for 7 days.
 
 ### 4.3 Weekly test restore (`.github/workflows/restore-test.yml`)
 
@@ -256,8 +275,11 @@ Scheduled weekly and runnable by hand, on a GitHub-hosted runner (free, nothing 
 3. `PRAGMA integrity_check` must say `ok`; `PRAGMA foreign_key_check` must be empty.
 4. Start the API image against the copy (`DATABASE_URL`, `REQUIRE_EXISTING_DB=true`, sign-in off) and call
    `/health` and a search for the latest season: it must return hunts.
-5. Compare the replica's newest transaction time with now; older than a day while the site saw writes means
-   replication has stopped. Fail the run, which emails the repository owner.
+5. Check the newest object in the replica is recent. The runner can't tell whether the site saw writes (public
+   searches don't write), so don't rely on write traffic: set Litestream's `snapshot.interval` (e.g. `24h`) and fail
+   when the newest replica object is older than that interval plus a margin (e.g. 26 h). Confirm first that 0.5
+   writes a snapshot each interval even when nothing changed; if it doesn't, the box writes a heartbeat row once a
+   day instead. A failed run emails the repository owner.
 
 The restored file holds password hashes and sessions: keep it on the runner's temp disk, never upload it as an
 artifact.
@@ -322,7 +344,8 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    Test: a migration that rebuilds a parent table keeps its children's rows.
 3. **`migrate --check`** (`API/src/cli/migrate.ts`): print pending migrations and exit 10 when there are some, 0
    when none, without applying them (read the journal and `__drizzle_migrations`, compare as Drizzle does). Needs
-   a way to open without migrating: add a `{ migrate: false }` option to `openSqlite`.
+   a way to open without migrating: add a `{ migrate: false }` option to `openSqlite`. `cli/backup.ts` uses it too
+   (section 2 item 10). Test: backing up a database with a pending migration leaves it unapplied in both files.
 4. **`REQUIRE_EXISTING_DB`** (`config/env.ts`, `infra/db/index.ts`): when `true`, refuse to open a database file that
    doesn't exist (a `ConfigError` naming the path), so a box whose restore failed never serves an empty site.
 5. **Backup CLI exit and docs**: `dist/cli/backup.js --to` already works; document the production commands
@@ -340,7 +363,9 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
     balancer ever sits in front of Caddy.
 12. **Workflows**: `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
     reusable workflow as well.
-13. **Docs**: `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
+13. **Uptime check:** an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
+    by email. Without it, only the weekly restore test notices a dead site.
+14. **Docs**: `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
     snapshot, rotating the Litestream key and `BETTER_AUTH_SECRET`, inviting the first admin); README's "Deploying"
     and "Backups" sections point to it; `API/CLAUDE.md` gets the migration rules from 4.4 and the new settings;
     the root `CLAUDE.md` names `deploy/` and `infra/`.
@@ -350,6 +375,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 1. Apply `base` by hand; note the static IP; point DNS at it.
 2. Fill the `production` environment's secrets; make the GHCR package public after the first image push.
 3. Run "Rebuild environment": the bucket is empty, so `restore` does nothing and the app seeds a fresh database.
+   Then set the repository variable `DEPLOY_ENABLED=true`, so merges deploy from now on.
 4. `docker compose exec app node dist/cli/invite.js --email … --name … --role admin` for the first admin.
 5. Run the restore test by hand once and check it passes.
 
