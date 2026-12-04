@@ -1,6 +1,17 @@
 # Plan: consistency cleanup after the harvest and area pages
 
-Status: **in progress** (Dec 4, 2026); items 1 and 2 done in PR #10, except the two notes in item 2; items 3, 4 and 7 in `refactor/shared-states-and-labels`; items 5 and 6 next. Found by a read-only architecture audit after PRs #4 and #6. None of these is a bug a
+Status: **done** (Dec 4, 2026). Items 1–2 merged as PR #10; 3, 4 and 7 as PR #14
+(`refactor/shared-states-and-labels`); 6 as PR #15 (`refactor/api-tidy`); 5 as PR #16 (`refactor/map-setup`).
+
+> Historical record, kept for why the shared page shell, error and empty states, harvest labels and map set-up exist.
+> The current rules are in the root and API `CLAUDE.md` files ("Shared page pieces", "Map", "One public land"); read
+> those, not this, before changing them.
+>
+> **How the build differed from this plan:** two points of item 2 were left on purpose (no
+> `useUrlStateController`; `harvestFromSearch` still writes `season`), as item 2 explains. The tests listed at the end
+> were all added.
+
+Found by a read-only architecture audit after PRs #4 and #6. None of these is a bug a
 user sees today; they are duplication and drift that make the next page (the season calendar) harder to build the
 same way. The small bugs the audit found are fixed separately (`fix/area-harvest-review`).
 
