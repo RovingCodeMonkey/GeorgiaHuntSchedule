@@ -31,6 +31,13 @@ describe('harvest links', () => {
       location_name: ['Big Tract'],
     });
     expect(searchFromHarvest({}).animal).toBeUndefined();
+    // The Statewide side has no public lands: only animal and weapon carry over.
+    expect(
+      searchFromHarvest(
+        { animal: 'Bear', weapon: ['Archery'], public_land: [4], location_name: ['Big Tract'] },
+        'statewide',
+      ),
+    ).toEqual({ scope: 'statewide', animal: ['Bear'], weapon: ['Archery'] });
   });
 
   it("links a statistic to this year's hunts at its place", () => {
