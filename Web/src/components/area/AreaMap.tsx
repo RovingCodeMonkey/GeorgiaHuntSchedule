@@ -59,7 +59,8 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
 
   if (!land.point && !bounds) {
     return (
-      <Center className={classes.empty} p="md">
+      // Nothing to draw, so already "idle": tests waiting on the map don't hang.
+      <Center className={classes.empty} p="md" data-map-idle="true">
         <Text size="sm" c="dimmed" ta="center">
           No map position for this area yet
         </Text>
@@ -68,7 +69,7 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
   }
 
   return (
-    <Box className={classes.root} data-map-idle={idle}>
+    <Box className={classes.root} data-map-idle={idle ? 'true' : 'false'}>
       <MapGL
         ref={mapRef}
         initialViewState={

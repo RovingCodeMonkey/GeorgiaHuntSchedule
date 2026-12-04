@@ -164,6 +164,7 @@ export function SearchPage(): JSX.Element {
           loading={locations.isFetching}
           searchPoint={resolved.location}
           radiusMiles={hasLocation ? search.radius_miles : undefined}
+          season={search.season}
           onShowHunts={(publicLandId) => {
             update({ public_land: [publicLandId], view: isDesktop ? 'split' : 'list' });
           }}

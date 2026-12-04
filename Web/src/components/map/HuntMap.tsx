@@ -58,6 +58,8 @@ export interface HuntMapProps {
   readonly radiusMiles: number | undefined;
   /** "Show these hunts" in a point's popup: every hunt linked to that public land. */
   readonly onShowHunts: (publicLandId: number) => void;
+  /** The search's hunt year (undefined = the latest), kept when the popup opens an area page. */
+  readonly season: number | undefined;
 }
 
 const LAYERS = locationLayers();
@@ -68,6 +70,7 @@ export default function HuntMap({
   searchPoint,
   radiusMiles,
   onShowHunts,
+  season,
 }: HuntMapProps): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)');
@@ -237,6 +240,7 @@ export default function HuntMap({
                 variant="default"
                 to="/area/$publicLandId"
                 params={{ publicLandId: String(selected.properties.public_land_id) }}
+                search={{ season }}
               >
                 Area page
               </ButtonLink>

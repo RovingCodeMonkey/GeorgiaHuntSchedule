@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
+import { compress } from 'hono/compress';
 import { etag } from 'hono/etag';
 import { HarvestStatsQuerySchema, type HarvestStat } from '../../domain/harvest.js';
 import type { AppEnv } from '../types.js';
@@ -28,13 +29,15 @@ export interface HarvestStatsResponse {
  */
 export const harvestStatRoutes = new Hono<AppEnv>().get(
   '/',
+  compress(), // a season is several hundred rows; compressed like the zone map
   etag(),
   zValidator('query', HarvestStatsQuerySchema, rejectInvalid),
   async (c) => {
     const q = c.req.valid('query');
     const store = c.var.deps.stores.harvestStats;
     const seasons = await store.seasons();
-    const wanted = q.season ?? (seasons.length > 0 ? [seasons.at(-1) ?? 0] : []);
+    const latest = seasons.at(-1);
+    const wanted = q.season ?? (latest === undefined ? [] : [latest]);
     const stats =
       wanted.length === 0
         ? []

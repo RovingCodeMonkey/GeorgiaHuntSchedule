@@ -73,9 +73,12 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const seasons = useSeasons();
   const huntYears = seasons.data ?? [];
   const latest = huntYears.at(-1) ?? null;
-  const season = search.season ?? latest;
+  // A year we have no booklet for (an old or edited link) falls back to the latest, as the search page does.
+  const season = search.season !== undefined && huntYears.includes(search.season) ? search.season : latest;
   const body = useMemo(() => (season === null ? null : areaHuntsBody(id, season)), [id, season]);
   const hunts = useHuntSearch(body);
+  // While another year loads, the query keeps the previous year's hunts: never show them under the new year.
+  const huntData = hunts.isPlaceholderData ? undefined : hunts.data;
   // Harvest only loads when its tab is open: every season DNR published, then this land's rows.
   const harvestSeasons = useHarvestStats(undefined, tab === 'harvest');
   const harvest = useAreaHarvest(id, tab === 'harvest' ? harvestSeasons.data?.seasons : undefined);
@@ -104,7 +107,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
     );
   }
 
-  const huntList = hunts.data?.hunts ?? [];
+  const huntList = huntData?.hunts ?? [];
   const yearPicker = (
     <Select
       aria-label="Hunt year"
@@ -137,11 +140,11 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const content = (
     <Stack gap="md" p={{ base: 'sm', sm: 'md' }} className={classes.safeBottom}>
       {land.data ? (
-        <Summary land={land.data} season={season} huntCount={hunts.data?.total} pages={huntList} />
+        <Summary land={land.data} season={season} huntCount={huntData?.total} pages={huntList} />
       ) : (
         <Skeleton h={90} />
       )}
-      {isTablet && season !== null && hunts.data && <SeasonTimeline season={season} hunts={huntList} today={today} />}
+      {isTablet && season !== null && huntData && <SeasonTimeline season={season} hunts={huntList} today={today} />}
       <Tabs
         value={tab}
         onChange={(value) => {
@@ -162,7 +165,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
             <Alert color="red" icon={<IconAlertTriangle size={18} />} title="Could not load the seasons">
               {hunts.error.message}
             </Alert>
-          ) : !hunts.data || !land.data || season === null ? (
+          ) : !huntData || !land.data || season === null ? (
             <Skeleton h={160} />
           ) : (
             <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
@@ -189,7 +192,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           )}
         </Tabs.Panel>
         <Tabs.Panel value="notes" pt="md">
-          {hunts.data ? <AreaNotes hunts={huntList} /> : <Skeleton h={120} />}
+          {huntData ? <AreaNotes hunts={huntList} /> : <Skeleton h={120} />}
         </Tabs.Panel>
       </Tabs>
     </Stack>
