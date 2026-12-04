@@ -129,6 +129,13 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/account/AccountPage'), 'AccountPage'),
 });
 
+/** Find people, answer friend requests and see friends. */
+const friendsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/friends',
+  component: lazyRouteComponent(() => import('../pages/FriendsPage'), 'FriendsPage'),
+});
+
 /**
  * The admin area: staff only, with MFA and a recent sign-in. These checks only steer the UI;
  * every admin API request is checked again on the server.
@@ -242,6 +249,7 @@ const routeTree = rootRoute.addChildren([
   registerRoute,
   signedInRoute.addChildren([
     accountRoute,
+    friendsRoute,
     adminRoute.addChildren([
       adminHomeRoute,
       adminHuntsRoute,

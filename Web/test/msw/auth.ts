@@ -20,6 +20,8 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     staff: true,
     staffSessionExpired: false,
     hunt_filter: 'all',
+    image: null,
+    notices: { friend_requests: 0 },
     ...overrides,
   };
 }
@@ -36,6 +38,9 @@ export function accountHandlers(user: MeUser) {
       HttpResponse.json([{ id: 'a1', accountId: user.id, providerId: 'credential', userId: user.id }]),
     ),
     http.get('*/api/auth/passkey/list-user-passkeys', () => HttpResponse.json([])),
+    http.get('*/api/me/profile', () =>
+      HttpResponse.json({ phone: null, findable_by_name: false, share_marks: true, email_notices: true }),
+    ),
     http.get('*/api/auth/list-sessions', () =>
       HttpResponse.json([
         {
