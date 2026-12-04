@@ -95,7 +95,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Forms use `@mantine/form` with `schemaResolver(zodSchema, { sync: true })`; toasts use `@mantine/notifications`.
   - Error text for users comes from `authErrorMessage` / `oauthErrorMessage` (`src/auth/messages.ts`); never show raw server messages.
 - **Admin UI** (`src/pages/admin/`, lazy routes under `/signed-in/admin/...`, read with `getRouteApi`):
-  - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map and filter lists.
+  - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map, filter lists, zone map, area pages and harvest statistics. A new public query key that reads hunts or lands belongs in its list.
   - Edits send the `version` they were read at; a 409 shows the "changed while you were editing" alert (`isConflict`, `adminErrorMessage` in `src/admin/messages.ts`). Edit forms are keyed on `version`, so Reload resets them.
   - Shared pieces: `AdminPageHeader`, `QueryView`, `ErrorAlert`, `OriginBadge`, `ConfirmButton` (`src/admin/ui.tsx`); `saved()` toast and date labels (`src/admin/format.ts`).
   - Nav items in `AdminLayout` are gated by permission, as the API routes are.
@@ -107,9 +107,10 @@ Every change goes through a pull request; the owner reviews and merges.
   - Light/Dark/System is Mantine's own colour-scheme manager (localStorage `mantine-color-scheme-value`). Read the effective scheme with `useComputedColorScheme`.
   - An inline script in `index.html` applies the saved scheme before the bundle loads, so dark mode never flashes white. Keep its storage key in step with Mantine's.
   - The accent is in the zustand store; `src/app/themes.ts` builds the Mantine theme from it. Location-type colours on cards and the map are fixed, because they carry meaning.
+  - The neutral palette ("Warm paper") replaces Mantine's `gray`, `dark` and `green` tuples and sets `black` (text). `cssVariablesResolver` (passed to `MantineProvider`) sets the light `--mantine-color-body` (panels, menus) and `--app-page` (the page behind cards, applied to `body` in `src/styles.css`). Cards stay white. `index.html`'s pre-paint style repeats the page colours; keep them in step with `PAGE_BACKGROUND`.
   - Map styles follow the scheme via `mapStyleFor(basemap, scheme)`: dark OpenFreeMap streets, dimmed topo, satellite unchanged. Styles are prebuilt objects, so the map doesn't reload its style on every render.
   - MapLibre's own controls are restyled for dark mode in `src/styles.css`.
-  - `index.html`'s `theme-color` meta is a `%DEFAULT_THEME_COLOR%` placeholder, filled at build time by a plugin in `vite.config.ts` from `accentSwatch(DEFAULT_ACCENT)`. At runtime, `useThemeColorMeta` keeps it in step with the chosen accent.
+  - `index.html`'s `theme-color` meta is a `%DEFAULT_THEME_COLOR%` placeholder, filled at build time by a plugin in `vite.config.ts` from `accentSwatch(DEFAULT_ACCENT)`. At runtime, `useThemeColorMeta` keeps it in step with the chosen accent (dark mode: the header colour, `DARK_BODY`).
 
 ## Web testing notes
 

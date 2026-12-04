@@ -24,10 +24,14 @@
       } catch (e) {}
     </script>
     <style>
-      /* Until the app's CSS loads (Mantine's dark body colour). */
+      /* Until the app's CSS loads: the page colours from src/app/themes.ts (PAGE_BACKGROUND). */
+      html,
+      body {
+        background: #f9f7f3;
+      }
       html[data-mantine-color-scheme='dark'],
       html[data-mantine-color-scheme='dark'] body {
-        background: #242424;
+        background: #1b1a17;
       }
     </style>
   </head>

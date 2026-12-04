@@ -212,6 +212,13 @@ describe('AreaPage (phone layout)', () => {
     expect(await screen.findByRole('region', { name: 'Coming up' })).toBeInTheDocument();
   });
 
+  it('opens the latest hunt year for a year without a booklet', async () => {
+    renderAt('/area/1?season=1999');
+    expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
+    expect(searches.map((s) => s.season)).toEqual([['2026']]); // never asked for 1999
+    expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
+  });
+
   it('says so for an unknown area', async () => {
     renderAt('/area/99');
     expect(await screen.findByText("We don't know this area")).toBeInTheDocument();

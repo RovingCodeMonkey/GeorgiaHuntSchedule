@@ -45,6 +45,7 @@ describe('harvest schema', () => {
   it('reads and writes sorts, leaving the default out of the URL', () => {
     expect(parseHarvestSort(undefined)).toEqual({ key: 'success', descending: true });
     expect(parseHarvestSort('hunters')).toEqual({ key: 'hunters', descending: false });
+    expect(parseHarvestSort('-bogus')).toEqual({ key: 'success', descending: true }); // unknown: the default
     expect(formatHarvestSort({ key: 'success', descending: true })).toBeUndefined();
     expect(formatHarvestSort({ key: 'area', descending: false })).toBe('area');
     expect(formatHarvestSort({ key: 'total', descending: true })).toBe('-total');

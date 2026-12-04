@@ -238,9 +238,18 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 - **Colour scheme:**
   - Light / Dark / System, saved in the browser.
   - An inline script in `Web/index.html` applies the scheme before the app loads, so there is no white flash.
+- **Neutral palette, "Warm paper"** ([Web/src/app/themes.ts](Web/src/app/themes.ts)): gentler than plain white, still clean.
+  - Light: a faint cream page (`#f9f7f3`) behind pure white cards; header, sidebar, menus and panels in warm white
+    (`#fffefc`); warm greys for borders and controls; near-black text (`#25231f`) and muted text `#65605a`.
+  - Dark: the same warmth: page `#1b1a17`, header and panels `#22201d`, cards and inputs `#2b2925`, text `#e5e1da`,
+    muted `#a49e95`.
+  - It replaces Mantine's `gray` and `dark` tuples, so every Mantine component picks it up. Use Mantine's variables
+    (`--mantine-color-body`, `-text`, `-dimmed`, `-default-border`, `--app-page` for the page), never raw hex.
+  - Every text colour passes WCAG AA (4.5:1) on the page, panels and cards; `Web/test/app/themes.test.ts` checks it.
 - **Accent themes** ([Web/src/app/themes.ts](Web/src/app/themes.ts)) set the primary colour: buttons, links, active chips.
-  - The themes are Forest (green, the default), Blaze orange, Slate blue (indigo) and River teal.
-  - Shade 7 is used in light mode and shade 5 in dark mode.
+  - The themes are Forest (a calmer custom green, the default), Blaze orange, Slate blue (indigo) and River teal.
+  - Light mode uses a dark enough shade for white text and links (Forest and Slate 7, Blaze and River 9); dark mode
+    uses shade 5. Blaze orange at its darkest Mantine shade is still about 4.3:1 with white text.
   - `autoContrast` picks readable text colours.
   - The browser's address-bar colour follows the accent.
 - **Fixed meaning colours** ([Web/src/map/layers.ts](Web/src/map/layers.ts)): location types keep these colours under every theme, on badges and map points:
