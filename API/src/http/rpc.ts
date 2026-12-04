@@ -12,6 +12,7 @@ export type ApiRoutes = typeof apiRoutes;
 
 export type { HuntDto, HuntSearchResponse } from './routes/hunts.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
+export type { PublicLandDto } from './routes/public-lands.js';
 export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';
 export type { FilterOptions, HuntSortKey, NearbyLand } from '../domain/stores.js';

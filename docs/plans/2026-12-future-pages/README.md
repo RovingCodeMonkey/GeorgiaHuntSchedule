@@ -36,6 +36,22 @@ Build on these; don't duplicate them.
 
 ## 1. Area page
 
+> **Status: built** (branch `feat/area-page`; DESIGN.md "Area page" is now the reference). Harvest result rows for a
+> public land now link here. Differences from the plan below:
+> - **Booklet page is text, not a button:** the DNR booklet PDF isn't hosted anywhere stable to link to. The summary
+>   says "Booklet pages 37–38"; DESIGN.md keeps the link as an open question.
+> - **Save left out** (parked, as planned). **No distance** in the summary yet.
+> - **Back** goes to the previous page in the history (the search with its params), or `/` when opened directly.
+> - **"Hunts in the search"** button in the summary, besides "All N seasons" under the list.
+> - **Timeline from 48em** (tablets and desktop); phones get the sections only. Sections: Open now, Coming up (six),
+>   past seasons, Dates not published.
+> - **Harvest trend is a table**, not a chart: season, check-ins, deer or bears, bucks · does, success, and "No
+>   figures" for a season without rows. It loads only when the Harvest tab opens (one request, `season` repeated).
+> - **Notes tab** lists the booklet notes (`bag_limit_notes`) once each.
+> - **Map popup** gets an "Area page" button; the table's location name links here too.
+> - **Fix found on the way:** the search map didn't fit cached results on first load (the fit ran before the lazy map
+>   existed); it now also fits on load.
+
 One page per public land: what's open there now, every season this year on a timeline, past harvest, and the booklet
 page. DESIGN.md lists it as an open question ("A hunt detail view or page").
 
@@ -86,7 +102,8 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 ## 2. Harvest results
 
 > **Status: built** (branch `feat/harvest-results`; DESIGN.md "Harvest results" is now the reference). Built before
-> the area page, so rows link to the search filtered to that area ("Hunts here this year") until the area page exists.
+> the area page, so rows first linked to the search filtered to that area ("Hunts here this year"). Since the area
+> page, public land rows link there; only places without a public land keep "Hunts here this year".
 > Differences from the plan below:
 > - **Compare is like-for-like:** changes count only the areas both seasons report, and the tiles say so. About one
 >   area in ten joins or leaves the data each season, so raw totals would partly measure coverage.

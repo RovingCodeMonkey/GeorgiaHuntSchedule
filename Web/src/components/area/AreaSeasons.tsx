@@ -1,0 +1,138 @@
+import { Badge, Group, SimpleGrid, Stack, Text } from '@mantine/core';
+import dayjs from 'dayjs';
+import type { JSX } from 'react';
+import type { HuntDto } from '../../api/client';
+import { areaSearchLink, huntTitle, seasonSections } from '../../area/seasons';
+import { countLabel, dateRangeLabel, seasonLabelShort } from '../../search/format';
+import { AnchorLink } from '../AnchorLink';
+import { HuntCard } from '../results/HuntCard';
+
+/** How many coming seasons to list before pointing to the full list in the search. */
+const COMING_UP = 6;
+
+/**
+ * The year's seasons at one land: open today (as cards, with their harvest history), coming up,
+ * then the undated ones; a past year lists every season. The full list opens in the search.
+ */
+export function AreaSeasons({
+  landId,
+  landName,
+  season,
+  hunts,
+  today,
+}: {
+  readonly landId: number;
+  readonly landName: string;
+  readonly season: number;
+  readonly hunts: readonly HuntDto[];
+  readonly today: string;
+}): JSX.Element {
+  const { open, upcoming, past, undated } = seasonSections(hunts, today);
+  const current = open.length + upcoming.length > 0;
+  const all = (
+    <AnchorLink to="/" search={areaSearchLink(landId, season)} size="sm">
+      All {countLabel(hunts.length, 'season')} in {seasonLabelShort(season)} in the search
+    </AnchorLink>
+  );
+
+  if (hunts.length === 0) {
+    return (
+      <Text size="sm" c="dimmed">
+        No seasons at this area in {seasonLabelShort(season)}.
+      </Text>
+    );
+  }
+
+  return (
+    <Stack gap="sm">
+      {current && (
+        <Section title={`Open now · ${dayjs(today).format('ddd MMM D')}`} color="green.8">
+          {open.length === 0 ? (
+            <Text size="sm" c="dimmed">
+              Nothing is open here today.
+            </Text>
+          ) : (
+            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="sm">
+              {open.map((h) => (
+                <HuntCard key={h.id} hunt={h} areaLink={false} />
+              ))}
+            </SimpleGrid>
+          )}
+        </Section>
+      )}
+      {current && upcoming.length > 0 && (
+        <Section title="Coming up">
+          {upcoming.slice(0, COMING_UP).map((h) => (
+            <SeasonRow key={h.id} hunt={h} landName={landName} />
+          ))}
+        </Section>
+      )}
+      {!current && (
+        <Section title={`Seasons in ${seasonLabelShort(season)}`}>
+          {past.map((h) => (
+            <SeasonRow key={h.id} hunt={h} landName={landName} />
+          ))}
+        </Section>
+      )}
+      {undated.length > 0 && (
+        <Section title="Dates not published">
+          {undated.map((h) => (
+            <SeasonRow key={h.id} hunt={h} landName={landName} />
+          ))}
+        </Section>
+      )}
+      {all}
+    </Stack>
+  );
+}
+
+function Section({
+  title,
+  color = 'dimmed',
+  children,
+}: {
+  readonly title: string;
+  readonly color?: string;
+  readonly children: JSX.Element | JSX.Element[];
+}): JSX.Element {
+  return (
+    <Stack gap={6} component="section" aria-label={title}>
+      <Text size="xs" fw={700} c={color} tt="uppercase" style={{ letterSpacing: '0.04em' }}>
+        {title}
+      </Text>
+      {children}
+    </Stack>
+  );
+}
+
+/** One season on a line: animal · weapon (and the sub-area when listed under another name), tags, dates. */
+function SeasonRow({ hunt, landName }: { readonly hunt: HuntDto; readonly landName: string }): JSX.Element {
+  const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
+  return (
+    <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
+      <Stack gap={2}>
+        <Text size="sm">
+          {huntTitle(hunt)}
+          {hunt.location_name !== landName && (
+            <Text span size="xs" c="dimmed">
+              {' '}
+              · {hunt.location_name}
+            </Text>
+          )}
+        </Text>
+        {hunt.specifications.length > 0 && (
+          <Group gap={4}>
+            {hunt.specifications.map((s) => (
+              <Badge key={s} size="xs" variant="outline" color="gray">
+                {s}
+              </Badge>
+            ))}
+          </Group>
+        )}
+      </Stack>
+      <Text size="sm" c="dimmed" fs={dates ? undefined : 'italic'} style={{ whiteSpace: 'nowrap' }}>
+        {dates ?? 'Dates not published'}
+      </Text>
+    </Group>
+  );
+}

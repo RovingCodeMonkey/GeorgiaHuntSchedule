@@ -33,6 +33,27 @@ export function searchFromHarvest(state: HarvestState): SearchState {
   };
 }
 
+/**
+ * Where a statistic's place leads: the area page's harvest (for a public land), else this hunt
+ * year's hunts there in the search (places without a public land have no area page).
+ */
+export type PlaceLink =
+  | {
+      readonly kind: 'area';
+      readonly publicLandId: number;
+      readonly search: { readonly tab: 'harvest'; readonly animal?: 'Bear' };
+    }
+  | { readonly kind: 'search'; readonly search: SearchState };
+
+export function placeLink(row: Pick<HarvestStatDto, 'publicLandId' | 'locationName' | 'animal'>): PlaceLink {
+  if (row.publicLandId === null) return { kind: 'search', search: huntsHere(row) };
+  return {
+    kind: 'area',
+    publicLandId: row.publicLandId,
+    search: row.animal === 'Bear' ? { tab: 'harvest', animal: 'Bear' } : { tab: 'harvest' },
+  };
+}
+
 /** This hunt year's hunts at a statistic's place, for its animal, at any date. */
 export function huntsHere(row: Pick<HarvestStatDto, 'publicLandId' | 'locationName' | 'animal'>): SearchState {
   return {

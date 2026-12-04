@@ -1,0 +1,64 @@
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
+
+const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
+const LAND = 'Allatoona WMA';
+
+/** The seeded public land's id, from the filter options. */
+async function landId(request: APIRequestContext): Promise<number> {
+  const res = await request.get('/api/hunts/filters?season=2026');
+  const body = (await res.json()) as { publicLands: { id: number; name: string }[] };
+  const land = body.publicLands.find((l) => l.name === LAND);
+  if (!land) throw new Error(`${LAND} is not in the seeded data`);
+  return land.id;
+}
+
+test('opens an area from a hunt: seasons, map, harvest and back to the search', async ({ page, request }) => {
+  await page.clock.setFixedTime(new Date('2026-12-04T10:00:00'));
+  const id = await landId(request);
+  await page.goto(`/?view=list&when=any&public_land=%5B${String(id)}%5D`);
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+
+  if (isPhone(page)) await page.getByRole('link', { name: 'Area page' }).first().click();
+  else await page.getByRole('table').getByRole('link', { name: LAND }).first().click();
+  await expect(page).toHaveURL(new RegExp(`/area/${String(id)}\\?season=2026`));
+  await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
+  await expect(page.getByText(/^\d+ seasons? in 2026–2027 · Booklet page/)).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Seasons', selected: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^Open now · Fri Dec 4$/ })).toBeVisible();
+  if (!isPhone(page)) await expect(page.getByRole('heading', { name: /^Seasons, Aug 2026 to / })).toBeVisible();
+  await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 }); // lazy map + WebGL
+  await page.screenshot({ path: `test-results/area-${test.info().project.name}.png` });
+
+  await page.getByRole('tab', { name: 'Harvest' }).click();
+  await expect(page).toHaveURL(/tab=harvest/);
+  await expect(page.getByRole('heading', { name: 'Deer harvest by season' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '2025–26 hunts' })).toBeVisible();
+
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/\/\?.*public_land=/);
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+});
+
+test('opens an area from the map popup', async ({ page, request }) => {
+  const id = await landId(request);
+  // One land: the map centres on its point, so the canvas centre is the marker.
+  await page.goto(`/?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  const canvas = page.locator('canvas.maplibregl-canvas');
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-rendered-points]')).toHaveAttribute('data-rendered-points', '1');
+  await expect(async () => {
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('no canvas');
+    await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
+    await expect(page.getByRole('link', { name: 'Area page' })).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 20_000 }); // a fit animation may still be moving the point
+
+  await page.getByRole('link', { name: 'Area page' }).click();
+  await expect(page).toHaveURL(new RegExp(`/area/${String(id)}$`));
+  await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
+});
+
+test('an unknown area says so', async ({ page }) => {
+  await page.goto('/area/999999');
+  await expect(page.getByText("We don't know this area")).toBeVisible();
+});

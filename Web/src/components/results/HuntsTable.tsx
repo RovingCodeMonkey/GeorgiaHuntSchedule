@@ -5,6 +5,7 @@ import type { HuntDto } from '../../api/client';
 import { dateLabel, milesLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
+import { AnchorLink } from '../AnchorLink';
 import { averageHint, lastSeasonIsOlder, percentLabel } from './harvest';
 import classes from './HuntsTable.module.css';
 
@@ -78,9 +79,21 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
           {hunts.map((h) => (
             <Table.Tr key={h.id}>
               <Table.Td>
-                <Text size="sm" fw={500}>
-                  {h.location_name}
-                </Text>
+                {h.public_land_id === null ? (
+                  <Text size="sm" fw={500}>
+                    {h.location_name}
+                  </Text>
+                ) : (
+                  <AnchorLink
+                    to="/area/$publicLandId"
+                    params={{ publicLandId: String(h.public_land_id) }}
+                    search={{ season: h.season_start_year }}
+                    size="sm"
+                    fw={500}
+                  >
+                    {h.location_name}
+                  </AnchorLink>
+                )}
                 <Text size="xs" c="dimmed">
                   {h.location_type}
                   {h.counties.length > 0 && ` · ${h.counties.join(', ')}`}

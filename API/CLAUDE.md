@@ -91,6 +91,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Every public-land location is a row in `public_land_geometries` (a point from the CSV, or polygons).
   - The R*Tree, synced by triggers, picks candidates; Turf computes exact distance (0 inside a polygon; nearest of a land's shapes).
   - SpatiaLite and H3 were considered and rejected.
+- **One public land** (the Web's area page): `GET /api/public-lands/:id` returns `PublicLandDto` (name, type, counties, zones, `point` or null, `outline` polygons, usually empty until `import-geometries` loads some). Unknown id: 404; non-numeric: 400. ETag-revalidated with `Cache-Control: no-cache`. Declared after `/near` so that path isn't read as an id.
 - **Search API semantics are a contract with the front end. Don't change them silently:**
   - multi-value filters use repeated keys, never commas (location names contain commas);
   - specifications are ALL-match; other lists are ANY-match;

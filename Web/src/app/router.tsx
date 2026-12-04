@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-router';
 import { z } from 'zod';
 import { meQuery } from '../auth/session';
+import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
 import { searchSchema } from '../search/schema';
@@ -39,6 +40,17 @@ const harvestRoute = createRoute({
   path: '/harvest',
   validateSearch: harvestSchema,
   component: lazyRouteComponent(() => import('../pages/HarvestPage'), 'HarvestPage'),
+});
+
+/**
+ * One public land: map, seasons timeline and list, harvest by season, booklet notes (lazy). Its
+ * URL search params (hunt year, tab) are validated by `areaSearchSchema`.
+ */
+const areaRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/area/$publicLandId',
+  validateSearch: areaSearchSchema,
+  component: lazyRouteComponent(() => import('../pages/AreaPage'), 'AreaPage'),
 });
 
 // ----- Signed-out pages (lazy: public visitors never download them) ----------------------------
@@ -219,6 +231,7 @@ const adminAuditRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   searchRoute,
   harvestRoute,
+  areaRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

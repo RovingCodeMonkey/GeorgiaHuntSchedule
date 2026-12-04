@@ -1,11 +1,11 @@
-import { MantineProvider } from '@mantine/core';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { HuntDto } from '../../src/api/client';
 import { averageHint, historyLine, lastSeasonIsOlder, percentLabel } from '../../src/components/results/harvest';
 import { HuntCard } from '../../src/components/results/HuntCard';
 import { HuntsTable } from '../../src/components/results/HuntsTable';
+import { InRouter } from '../router';
 
 const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   id: 1,
@@ -78,15 +78,22 @@ describe('harvest history in results', () => {
   it('shows last season and the average in the table, and sorts on them', async () => {
     const onSort = vi.fn();
     render(
-      <MantineProvider>
+      <InRouter>
         <HuntsTable
-          hunts={[hunt(), hunt({ id: 2, last_season: 2023 }), hunt({ id: 3, ...NO_HISTORY })]}
+          hunts={[hunt(), hunt({ id: 2, last_season: 2023 }), hunt({ id: 3, ...NO_HISTORY, public_land_id: null })]}
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
           onSort={onSort}
         />
-      </MantineProvider>,
+      </InRouter>,
     );
+    await screen.findByRole('table');
+    // A hunt on public land links to its area page.
+    expect(screen.getAllByRole('link', { name: 'Berry College WMA' })[0]).toHaveAttribute(
+      'href',
+      '/area/1?season=2026',
+    );
+    expect(screen.getAllByRole('link', { name: 'Berry College WMA' })).toHaveLength(2);
     const row = (n: number) => within(screen.getAllByRole('row')[n] ?? document.body);
     expect(row(1).getByText('461')).toBeInTheDocument();
     expect(row(1).getByText('85')).toBeInTheDocument();
@@ -99,18 +106,22 @@ describe('harvest history in results', () => {
     expect(onSort).toHaveBeenCalledWith('last_success');
   });
 
-  it('adds a line to the card only when there is history', () => {
+  it('adds a line to the card only when there is history', async () => {
     const { rerender } = render(
-      <MantineProvider>
+      <InRouter>
         <HuntCard hunt={hunt()} />
-      </MantineProvider>,
+      </InRouter>,
     );
-    expect(screen.getByText('2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons')).toBeInTheDocument();
+    expect(await screen.findByText('2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Area page' })).toHaveAttribute('href', '/area/1?season=2026');
     rerender(
-      <MantineProvider>
-        <HuntCard hunt={hunt(NO_HISTORY)} />
-      </MantineProvider>,
+      <InRouter>
+        <HuntCard hunt={hunt({ ...NO_HISTORY, public_land_id: null })} />
+      </InRouter>,
     );
-    expect(screen.queryByText(/hunters/)).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText(/hunters/)).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole('link', { name: 'Area page' })).not.toBeInTheDocument();
   });
 });
