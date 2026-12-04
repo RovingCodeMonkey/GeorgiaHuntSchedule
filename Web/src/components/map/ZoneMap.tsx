@@ -1,4 +1,4 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
+import '../../map/setup';
 import {
   Box,
   Button,
@@ -7,16 +7,12 @@ import {
   Loader,
   NativeSelect,
   Paper,
-  SegmentedControl,
   Stack,
   Text,
   useComputedColorScheme,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { setWorkerUrl } from 'maplibre-gl';
-// The worker is a standalone file; Vite copies it and gives its URL (MapLibre can't find it once bundled).
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
-import { useMemo, useState, type JSX } from 'react';
+import { useMemo, useRef, useState, type JSX } from 'react';
 import MapGL, {
   Layer,
   NavigationControl,
@@ -24,10 +20,12 @@ import MapGL, {
   ScaleControl,
   Source,
   type MapLayerMouseEvent,
+  type MapRef,
 } from 'react-map-gl/maplibre';
 import type { ZoneMapResponse } from '../../api/client';
 import { useHuntNames } from '../../api/queries';
-import { BASEMAP_LABELS, FALLBACK_BASEMAP, GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
+import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
+import { useBasemapFallback } from '../../map/useBasemapFallback';
 import {
   areaCount,
   areaOf,
@@ -42,10 +40,9 @@ import {
 } from '../../map/zones';
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
-import { useUiStore, type Basemap } from '../../state/ui';
+import { useUiStore } from '../../state/ui';
+import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
-
-setWorkerUrl(workerUrl);
 
 export interface ZoneMapProps {
   readonly zoneMap: ZoneMapResponse | undefined;
@@ -81,7 +78,8 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
   const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
-  const setBasemap = useUiStore((s) => s.setBasemap);
+  const mapRef = useRef<MapRef>(null);
+  const onError = useBasemapFallback(mapRef);
   const [hovered, setHovered] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -114,6 +112,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
       data-map-idle={idle && zoneMap ? 'true' : 'false'}
     >
       <MapGL
+        ref={mapRef}
         initialViewState={GEORGIA_VIEW}
         mapStyle={mapStyleFor(basemap, scheme)}
         style={{ width: '100%', height: '100%' }}
@@ -133,12 +132,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
           const county = countyAt(event);
           setPicked(county ? { lon: event.lngLat.lng, lat: event.lngLat.lat, county } : null);
         }}
-        onError={(event) => {
-          if (basemap === 'streets') {
-            console.error('Base map failed to load; using USGS Topo instead', event.error);
-            setBasemap(FALLBACK_BASEMAP);
-          }
-        }}
+        onError={onError}
       >
         <NavigationControl position="top-right" showCompass={false} />
         <ScaleControl position="bottom-left" unit="imperial" />
@@ -184,15 +178,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
       </MapGL>
 
       <Group className={classes.topLeft} gap={8} align="flex-start">
-        <SegmentedControl
-          size="xs"
-          value={basemap}
-          onChange={(value) => {
-            setBasemap(value);
-          }}
-          data={(Object.keys(BASEMAP_LABELS) as Basemap[]).map((key) => ({ value: key, label: BASEMAP_LABELS[key] }))}
-          aria-label="Base map"
-        />
+        <BasemapSwitch />
         {loading && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 

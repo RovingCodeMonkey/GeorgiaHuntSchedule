@@ -69,19 +69,40 @@ export type Bounds = [[number, number], [number, number]];
 
 /** Bounding box of the points (and the search point, so "me" stays in view), or null if empty. */
 export function boundsOf(features: readonly HuntLocationFeature[], extra: LatLon | null = null): Bounds | null {
-  const coords: (readonly [number, number])[] = features.map((f) => f.geometry.coordinates);
-  if (extra) coords.push([extra.lon, extra.lat]);
-  if (coords.length === 0) return null;
+  const geometries: AnyGeometry[] = features.map((f) => f.geometry);
+  if (extra) geometries.push({ type: 'Point', coordinates: [extra.lon, extra.lat] });
+  return geometryBounds(geometries);
+}
+
+/** A GeoJSON geometry of any type (except a collection): only its positions matter here. */
+interface AnyGeometry {
+  readonly type: string;
+  readonly coordinates: unknown;
+}
+
+/**
+ * Bounding box of every position in GeoJSON geometries of any type (points, lines, polygons and
+ * their multi- forms), or null when there are none. Positions are [lon, lat, …].
+ */
+export function geometryBounds(geometries: readonly AnyGeometry[]): Bounds | null {
   let minLon = Infinity;
   let minLat = Infinity;
   let maxLon = -Infinity;
   let maxLat = -Infinity;
-  for (const [lon, lat] of coords) {
-    minLon = Math.min(minLon, lon);
-    maxLon = Math.max(maxLon, lon);
-    minLat = Math.min(minLat, lat);
-    maxLat = Math.max(maxLat, lat);
-  }
+  const visit = (value: unknown): void => {
+    if (!Array.isArray(value)) return;
+    const [lon, lat] = value as unknown[];
+    if (typeof lon === 'number' && typeof lat === 'number') {
+      minLon = Math.min(minLon, lon);
+      maxLon = Math.max(maxLon, lon);
+      minLat = Math.min(minLat, lat);
+      maxLat = Math.max(maxLat, lat);
+      return;
+    }
+    for (const item of value) visit(item);
+  };
+  for (const g of geometries) visit(g.coordinates);
+  if (!Number.isFinite(minLon)) return null;
   return [
     [minLon, minLat],
     [maxLon, maxLat],

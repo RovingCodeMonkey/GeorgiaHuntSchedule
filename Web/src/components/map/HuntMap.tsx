@@ -1,21 +1,7 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
-import {
-  Badge,
-  Box,
-  Button,
-  Group,
-  Loader,
-  Paper,
-  SegmentedControl,
-  Stack,
-  Text,
-  useComputedColorScheme,
-} from '@mantine/core';
+import '../../map/setup';
+import { Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconCurrentLocation, IconMapPin } from '@tabler/icons-react';
-import { setWorkerUrl } from 'maplibre-gl';
-// The worker is a standalone file; Vite copies it and gives its URL (MapLibre can't find it once bundled).
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import MapGL, {
   Layer,
@@ -31,7 +17,7 @@ import type { GeoJSONSource } from 'maplibre-gl';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
 import { countLabel, milesLabel } from '../../search/format';
 import type { LatLon } from '../../search/schema';
-import { BASEMAP_LABELS, FALLBACK_BASEMAP, GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
+import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
 import {
   boundsOf,
   CLUSTER_LAYER,
@@ -43,11 +29,11 @@ import {
   radiusRing,
   toFeatureCollection,
 } from '../../map/layers';
-import { useUiStore, type Basemap } from '../../state/ui';
+import { useBasemapFallback } from '../../map/useBasemapFallback';
+import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
+import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
-
-setWorkerUrl(workerUrl);
 
 export interface HuntMapProps {
   readonly locations: HuntLocations | undefined;
@@ -77,7 +63,7 @@ export default function HuntMap({
   // Dark streets and a dimmed topo map in dark mode.
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
-  const setBasemap = useUiStore((s) => s.setBasemap);
+  const onError = useBasemapFallback(mapRef);
   const picking = useUiStore((s) => s.pickingLocation);
   const setPicking = useUiStore((s) => s.setPickingLocation);
   const setUserLocation = useUiStore((s) => s.setUserLocation);
@@ -163,13 +149,7 @@ export default function HuntMap({
             mapRef.current?.getMap().once('idle', countRendered);
           }
         }}
-        onError={(event) => {
-          // The vector style service is unreachable: switch to the USGS raster map.
-          if (basemap === 'streets' && !mapRef.current?.isStyleLoaded()) {
-            console.error('Base map failed to load; using USGS Topo instead', event.error);
-            setBasemap(FALLBACK_BASEMAP);
-          }
-        }}
+        onError={onError}
       >
         <NavigationControl position="top-right" showCompass={false} />
         <ScaleControl position="bottom-left" unit="imperial" />
@@ -251,15 +231,7 @@ export default function HuntMap({
 
       {/* Overlays */}
       <Group className={classes.topLeft} gap={8} align="flex-start">
-        <SegmentedControl
-          size="xs"
-          value={basemap}
-          onChange={(value) => {
-            setBasemap(value);
-          }}
-          data={(Object.keys(BASEMAP_LABELS) as Basemap[]).map((key) => ({ value: key, label: BASEMAP_LABELS[key] }))}
-          aria-label="Base map"
-        />
+        <BasemapSwitch />
         {loading && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 
