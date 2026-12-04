@@ -1,6 +1,6 @@
 # Plan: deploy to AWS
 
-Status: **proposal, not started** (Dec 4, 2026). Nothing here is built yet. Anthony builds it on the workstation; each
+Status: **todo** (Dec 4, 2026; a proposal, with open questions in section 6). Nothing here is built yet. Anthony builds it on the workstation; each
 numbered change in section 5 can be its own PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the

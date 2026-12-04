@@ -1,15 +1,16 @@
 # Extraction and search API: decisions log (2026-12-01)
 
 > Historical record, kept for the reasoning behind early decisions. It predates sign-in, the admin area, the
-> Public land / Statewide split and the county map. The current rules are in `API/CLAUDE.md`; the current API
-> types are `API/src/http/rpc.ts`.
+> Public land / Statewide split, the county map, harvest statistics and history, and the harvest results and area
+> pages. Some endpoints and settings below are gone (`POST /api/extract`, `ADMIN_TOKEN`). The current rules are in
+> `API/CLAUDE.md`; the current API types are `API/src/http/rpc.ts`.
 
 This session took the extractor from "works on the 2026 booklet" to:
 
 - all four Georgia booklets verified and stored in SQLite;
 - a search API ready for a separate front-end project.
 
-Durable rules are in `CLAUDE.md`; this file is the log and the API reference.
+Durable rules were moved to `CLAUDE.md`; this file was the log and, at the time, the API reference.
 
 ## 1. Key decisions
 

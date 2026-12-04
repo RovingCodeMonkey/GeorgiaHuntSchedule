@@ -22,7 +22,7 @@ table). The map has one dot per area, coloured by that area's success rate for t
 - **Dot size** could scale with check-ins, so a 100% rate from 3 hunters doesn't stand out like one from 300.
   Decide when building it.
 - **Popup:** area name, check-ins, harvest (bucks · does for deer), success, and "Show these rows" (sets the Area
-  filter and returns to the table). Once the area page exists, add "Area page".
+  filter and returns to the table). Add "Area page" (the area page exists since PR #6).
 - **Not drawn:** places without a public land (some parks and tracts, which have only a `locationName`) have no point.
   Add a note like the search map's: "N areas without a map position are in the table only".
 - **Accessibility:** colour is never the only signal. The popup and the table carry the same figures, and the legend
