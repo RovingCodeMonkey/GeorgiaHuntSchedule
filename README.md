@@ -6,9 +6,12 @@ distance, on a phone, tablet or PC.
 - **`API/`**: Node + Hono. It extracts the Georgia DNR booklet PDF into structured hunts (a deterministic parser,
   with optional Gemini gap filling), verifies the result against the PDF, stores it in SQLite and serves search.
 - **`Web/`**: React + Mantine + MapLibre. It offers a list, a map, or both, with filters kept in the URL so searches can be shared.
+  Each public land has an area page (map, this year's seasons on a timeline, past harvest), and a harvest results page
+  shows Georgia DNR's check-in results season by season.
 
 The design brief for visual work is [DESIGN.md](DESIGN.md). Working notes for Claude Code are in
-[CLAUDE.md](CLAUDE.md) and [API/CLAUDE.md](API/CLAUDE.md).
+[CLAUDE.md](CLAUDE.md) and [API/CLAUDE.md](API/CLAUDE.md). Planned work and its status is in
+[docs/plans](docs/plans/README.md); finished plans and decision logs are in [docs/history](docs/history/README.md).
 
 ## Getting started
 
