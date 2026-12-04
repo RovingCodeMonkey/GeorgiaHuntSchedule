@@ -10,14 +10,12 @@ import {
   Group,
   Loader,
   ScrollArea,
-  Select,
   Skeleton,
   Stack,
   Tabs,
   Text,
   Title,
 } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
 import { IconAlertTriangle, IconArrowLeft, IconDirections, IconList } from '@tabler/icons-react';
 import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, type JSX } from 'react';
@@ -32,9 +30,13 @@ import { AreaSeasons } from '../components/area/AreaSeasons';
 import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
 import { AccountMenu } from '../components/layout/AccountMenu';
+import layout from '../components/layout/layout.module.css';
+import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { SettingsMenu } from '../components/layout/SettingsMenu';
+import { HEADER_HEIGHT } from '../components/layout/sizes';
+import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { colorFor } from '../map/layers';
-import { countLabel, seasonLabel, seasonLabelShort } from '../search/format';
+import { countLabel, seasonLabel } from '../search/format';
 import { todayIso } from '../search/when';
 import classes from './AreaPage.module.css';
 
@@ -42,7 +44,6 @@ import classes from './AreaPage.module.css';
 const AreaMap = lazy(() => import('../components/area/AreaMap'));
 
 const route = getRouteApi('/area/$publicLandId');
-const HEADER_HEIGHT = 60;
 
 /** "Jasper County" / "Jasper and Jones counties" / "Jasper, Jones and Putnam counties". */
 function countiesLabel(counties: readonly string[]): string | null {
@@ -65,8 +66,7 @@ export function AreaPage(): JSX.Element {
 function AreaView({ id }: { readonly id: number }): JSX.Element {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const isDesktop = useMediaQuery('(min-width: 75em)', false, { getInitialValueInEffect: false });
-  const isTablet = useMediaQuery('(min-width: 48em)', false, { getInitialValueInEffect: false });
+  const { isDesktop, isTablet } = useBreakpoints();
   const tab = search.tab ?? 'seasons';
 
   const land = usePublicLand(id);
@@ -109,17 +109,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
 
   const huntList = huntData?.hunts ?? [];
   const yearPicker = (
-    <Select
-      aria-label="Hunt year"
-      size="sm"
-      w={{ base: 104, sm: 130 }}
-      data={[...huntYears].reverse().map((s) => ({ value: String(s), label: seasonLabelShort(s) }))}
-      value={season === null ? null : String(season)}
-      allowDeselect={false}
-      onChange={(value) => {
-        if (value) update({ season: Number(value) === latest ? undefined : Number(value) });
+    <SeasonSelect
+      seasons={huntYears}
+      season={season}
+      label="Hunt year"
+      onChange={(next) => {
+        update({ season: next === latest ? undefined : next });
       }}
-      comboboxProps={{ shadow: 'md' }}
     />
   );
 
@@ -138,7 +134,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   );
 
   const content = (
-    <Stack gap="md" p={{ base: 'sm', sm: 'md' }} className={classes.safeBottom}>
+    <Stack gap="md" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
       {land.data ? (
         <Summary land={land.data} season={season} huntCount={huntData?.total} pages={huntList} />
       ) : (

@@ -1,10 +1,9 @@
-import { Burger, Group, Indicator, SegmentedControl, Select, Text, Title } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
+import { Burger, Group, Indicator, SegmentedControl, Text, Title } from '@mantine/core';
 import { IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
 import type { JSX } from 'react';
-import { seasonLabel, seasonLabelShort } from '../../search/format';
 import type { View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
+import { SeasonSelect } from './SeasonSelect';
 import { SettingsMenu } from './SettingsMenu';
 
 export interface HeaderProps {
@@ -36,7 +35,6 @@ const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> 
  */
 export function Header(props: HeaderProps): JSX.Element {
   const { seasons, season, onSeasonChange, view, views = [], onViewChange, yearLabel = 'Hunt year' } = props;
-  const isNarrow = useMediaQuery('(max-width: 36em)');
 
   return (
     <Group h="100%" px="sm" gap="sm" justify="space-between" wrap="nowrap">
@@ -55,22 +53,7 @@ export function Header(props: HeaderProps): JSX.Element {
       </Group>
 
       <Group gap="xs" wrap="nowrap">
-        <Select
-          aria-label={yearLabel}
-          size="sm"
-          w={{ base: 112, sm: 150 }}
-          // Compact "2026–27" on phones; full "2026–2027" where there is room.
-          data={[...seasons]
-            .reverse()
-            .map((s) => ({ value: String(s), label: isNarrow ? seasonLabelShort(s) : seasonLabel(s) }))}
-          value={season === null ? null : String(season)}
-          onChange={(value) => {
-            if (value) onSeasonChange(Number(value));
-          }}
-          allowDeselect={false}
-          placeholder={yearLabel}
-          comboboxProps={{ shadow: 'md' }}
-        />
+        <SeasonSelect seasons={seasons} season={season} onChange={onSeasonChange} label={yearLabel} />
         {view && onViewChange && views.length > 1 && (
           <SegmentedControl
             size="sm"

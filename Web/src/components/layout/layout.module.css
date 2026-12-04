@@ -1,0 +1,11 @@
+/* Shared by every page shell. */
+
+/* Room for the phone's home indicator under the last item. */
+.safeBottom {
+  padding-bottom: calc(var(--mantine-spacing-md) + env(safe-area-inset-bottom));
+}
+
+/* The Public land / Statewide / Harvest row under the header. */
+.scopeBar {
+  border-top: 1px solid var(--mantine-color-default-border);
+}

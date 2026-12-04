@@ -1,11 +1,14 @@
-import { AppShell, Box, Button, Center, Container, Drawer, Group, Loader, ScrollArea } from '@mantine/core';
-import { useDisclosure, useMediaQuery } from '@mantine/hooks';
+import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { FilterPanel } from '../components/filters/FilterPanel';
+import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { Header } from '../components/layout/Header';
+import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
+import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { ResultsPane } from '../components/results/ResultsPane';
 import { harvestFromSearch } from '../harvest/links';
 import { useAutoLocate, useGeolocation } from '../hooks/useGeolocation';
@@ -23,10 +26,6 @@ import classes from './SearchPage.module.css';
 const HuntMap = lazy(() => import('../components/map/HuntMap'));
 const ZoneMap = lazy(() => import('../components/map/ZoneMap'));
 
-const HEADER_HEIGHT = 60;
-/** The Public land / Statewide switch, a second header row on every screen size. */
-const SCOPE_BAR_HEIGHT = 48;
-
 /**
  * The split view's results list scrolls in its own panel. The router scrolls it back to the top
  * on every navigation (new filters or page), as it does the window (router.tsx), while other
@@ -40,9 +39,7 @@ export function SearchPage(): JSX.Element {
   const resolved = useResolvedSearch(search);
   const scope = scopeOf(search);
   const options = useFilterOptions(resolved.season, scope);
-  // Read synchronously so the first render already has the right layout.
-  const isDesktop = useMediaQuery('(min-width: 75em)', false, { getInitialValueInEffect: false });
-  const isTablet = useMediaQuery('(min-width: 48em)', false, { getInitialValueInEffect: false });
+  const { isDesktop, isTablet } = useBreakpoints();
   const [drawerOpen, drawer] = useDisclosure(false);
   const geo = useGeolocation();
   useAutoLocate(geo.locate);
@@ -174,94 +171,66 @@ export function SearchPage(): JSX.Element {
   );
 
   return (
-    <AppShell
-      header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT }}
-      navbar={{ width: 340, breakpoint: 'lg', collapsed: { mobile: true, desktop: false } }}
-      padding={0}
+    <FilteredPageShell
+      header={
+        <Header
+          seasons={resolved.seasons}
+          season={resolved.season}
+          onSeasonChange={(season) => {
+            setRemoved([]);
+            update({ season: season === latest ? undefined : season });
+          }}
+          view={view}
+          views={views}
+          onViewChange={(next) => {
+            update({ view: next }, { replace: true });
+          }}
+          showFilterButton={!isDesktop}
+          filtersOpen={drawerOpen}
+          activeFilters={activeFilterCount(search, resolved.dates, hasLocation)}
+          onToggleFilters={drawer.toggle}
+        />
+      }
+      scopeSwitch={
+        <ScopeSwitch
+          scope={scope}
+          fullWidth={!isTablet}
+          onChange={(next) => {
+            if (next === 'harvest') {
+              void navigate({ to: '/harvest', search: harvestFromSearch(search, resolved.season) });
+              return;
+            }
+            // The two sides share animals, weapons, specifications and dates; locations don't carry over.
+            setRemoved([]);
+            update({
+              scope: next === 'public' ? undefined : next,
+              location_type: undefined,
+              location_name: undefined,
+              public_land: undefined,
+              county: undefined,
+            });
+          }}
+        />
+      }
+      filters={panel}
+      drawerOpen={drawerOpen}
+      onCloseDrawer={drawer.close}
+      drawerButtonLabel={resultCount === undefined ? 'Show results' : `Show ${countLabel(resultCount, 'hunt')}`}
     >
-      <AppShell.Header>
-        <Box h={HEADER_HEIGHT}>
-          <Header
-            seasons={resolved.seasons}
-            season={resolved.season}
-            onSeasonChange={(season) => {
-              setRemoved([]);
-              update({ season: season === latest ? undefined : season });
-            }}
-            view={view}
-            views={views}
-            onViewChange={(next) => {
-              update({ view: next }, { replace: true });
-            }}
-            showFilterButton={!isDesktop}
-            filtersOpen={drawerOpen}
-            activeFilters={activeFilterCount(search, resolved.dates, hasLocation)}
-            onToggleFilters={drawer.toggle}
-          />
-        </Box>
-        <Group h={SCOPE_BAR_HEIGHT} px="sm" className={classes.scopeBar}>
-          <ScopeSwitch
-            scope={scope}
-            fullWidth={!isTablet}
-            onChange={(next) => {
-              if (next === 'harvest') {
-                void navigate({ to: '/harvest', search: harvestFromSearch(search, resolved.season) });
-                return;
-              }
-              // The two sides share animals, weapons, specifications and dates; locations don't carry over.
-              setRemoved([]);
-              update({
-                scope: next === 'public' ? undefined : next,
-                location_type: undefined,
-                location_name: undefined,
-                public_land: undefined,
-                county: undefined,
-              });
-            }}
-          />
-        </Group>
-      </AppShell.Header>
-
-      {isDesktop && (
-        <AppShell.Navbar>
-          <ScrollArea p="md" type="auto">
-            {panel}
-          </ScrollArea>
-        </AppShell.Navbar>
+      {view === 'list' && (
+        <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
+          {results}
+        </Container>
       )}
-
-      <AppShell.Main>
-        {view === 'list' && (
-          <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={classes.safeBottom}>
+      {view === 'map' && <Box className={classes.fullMap}>{map}</Box>}
+      {view === 'split' && (
+        <Box className={classes.split}>
+          <ScrollArea className={classes.splitList} p="md" type="auto" viewportProps={{ id: RESULTS_LIST_ID }}>
             {results}
-          </Container>
-        )}
-        {view === 'map' && <Box className={classes.fullMap}>{map}</Box>}
-        {view === 'split' && (
-          <Box className={classes.split}>
-            <ScrollArea className={classes.splitList} p="md" type="auto" viewportProps={{ id: RESULTS_LIST_ID }}>
-              {results}
-            </ScrollArea>
-            <Box className={classes.splitMap}>{map}</Box>
-          </Box>
-        )}
-      </AppShell.Main>
-
-      {!isDesktop && (
-        <Drawer
-          opened={drawerOpen}
-          onClose={drawer.close}
-          title="Filters"
-          position="left"
-          size={isTablet ? 400 : '100%'}
-          scrollAreaComponent={ScrollArea.Autosize}
-        >
-          {panel}
-          <Button fullWidth mt="lg" onClick={drawer.close} className={classes.safeBottom}>
-            {resultCount === undefined ? 'Show results' : `Show ${countLabel(resultCount, 'hunt')}`}
-          </Button>
-        </Drawer>
+          </ScrollArea>
+          <Box className={classes.splitMap}>{map}</Box>
+        </Box>
       )}
-    </AppShell>
+    </FilteredPageShell>
   );
 }

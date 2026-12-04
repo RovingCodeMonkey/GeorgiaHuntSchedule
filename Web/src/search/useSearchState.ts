@@ -3,19 +3,11 @@ import { useCallback, useMemo } from 'react';
 import { useSeasons } from '../api/queries';
 import { useUiStore, type LocationSource } from '../state/ui';
 import { toApiBody, type ApiSearchBody } from './request';
+import { compactSearch, withPatch } from './url';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
 import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
 
 const route = getRouteApi('/');
-
-/** Drops undefined values and empty lists so URLs stay short and readable. */
-function compact(search: SearchState): SearchState {
-  return Object.fromEntries(
-    (Object.entries(search) as [string, unknown][]).filter(
-      ([, value]) => value !== undefined && !(Array.isArray(value) && value.length === 0),
-    ),
-  );
-}
 
 export interface SearchController {
   readonly search: SearchState;
@@ -32,7 +24,7 @@ export function useSearchController(): SearchController {
   const update = useCallback(
     (patch: Partial<SearchState>, options: { replace?: boolean } = {}) => {
       void navigate({
-        search: (prev) => compact({ ...prev, page: undefined, ...patch }),
+        search: (prev) => withPatch<SearchState>(prev, patch),
         replace: options.replace ?? false,
       });
     },
@@ -42,7 +34,12 @@ export function useSearchController(): SearchController {
     void navigate({
       search: (prev) => {
         const current: SearchState = prev;
-        return compact({ scope: current.scope, season: current.season, view: current.view, when: 'any' });
+        return compactSearch<SearchState>({
+          scope: current.scope,
+          season: current.season,
+          view: current.view,
+          when: 'any',
+        });
       },
     });
   }, [navigate]);

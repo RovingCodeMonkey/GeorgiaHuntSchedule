@@ -2,7 +2,7 @@
  * Moving between the hunt search and harvest results keeps what the two have in common: animal
  * (deer or bear), weapons and public lands. Pure.
  */
-import type { HarvestStatDto } from '../api/client';
+import type { HarvestStatDto, SearchScope } from '../api/client';
 import type { SearchState } from '../search/schema';
 import { HARVEST_ANIMALS, type HarvestAnimal, type HarvestState } from './schema';
 
@@ -23,14 +23,14 @@ export function harvestFromSearch(search: SearchState, huntYear: number | null):
   };
 }
 
-/** The public land search for harvest results' filters (the hunt year stays the latest). */
-export function searchFromHarvest(state: HarvestState): SearchState {
-  return {
-    animal: state.animal === undefined ? undefined : [state.animal],
-    weapon: state.weapon,
-    public_land: state.public_land,
-    location_name: state.location_name,
-  };
+/**
+ * The search for harvest results' filters, on the side chosen (the hunt year stays the latest).
+ * Harvest areas are public land, so the Statewide side keeps only animal and weapon.
+ */
+export function searchFromHarvest(state: HarvestState, scope: SearchScope = 'public'): SearchState {
+  const animal = state.animal === undefined ? undefined : [state.animal];
+  if (scope === 'statewide') return { scope, animal, weapon: state.weapon };
+  return { animal, weapon: state.weapon, public_land: state.public_land, location_name: state.location_name };
 }
 
 /**
