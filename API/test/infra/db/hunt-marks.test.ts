@@ -1,0 +1,155 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { MAX_MARKS_PER_USER } from '../../../src/domain/marks.js';
+import type { HuntInput, SeasonImport, Stores } from '../../../src/domain/stores.js';
+import { authApp, inviteVia, type AuthApp } from '../../helpers/auth.js';
+import { listAll } from '../../helpers/stores.js';
+
+const hunt = (overrides: Partial<HuntInput> = {}): HuntInput => ({
+  location_type: 'WMA',
+  location_name: 'Allatoona WMA',
+  counties: ['Bartow'],
+  animal: 'Deer',
+  weapon_type: 'Archery',
+  start_date: '2026-09-12',
+  end_date: '2026-10-16',
+  specifications: [],
+  bag_limit_notes: '',
+  source_page: 34,
+  source_text: 'Sept. 12-Oct. 16',
+  publicLandKey: null,
+  ...overrides,
+});
+
+const season = (records: HuntInput[]): SeasonImport => ({
+  seasonStartYear: 2026,
+  sourceFile: 'regs.pdf',
+  fileSha256: 'abc',
+  llmCalls: 0,
+  warnings: [],
+  records,
+});
+
+const actor = { userId: null, label: 'test', requestId: null };
+
+describe('SqliteHuntMarkStore', () => {
+  let ctx: AuthApp;
+  let stores: Stores;
+  let ann: string;
+  let bob: string;
+  let ids: number[];
+
+  beforeEach(async () => {
+    ctx = authApp();
+    stores = ctx.stores;
+    ann = (await inviteVia(ctx.auth, 'ann@example.org', 'user')).userId;
+    bob = (await inviteVia(ctx.auth, 'bob@example.org', 'user')).userId;
+    await stores.hunts.importSeason(
+      season([hunt(), hunt({ animal: 'Bear', start_date: '2026-10-01', end_date: '2026-10-05' })]),
+    );
+    ids = (await listAll(stores)).map((h) => h.id);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('sets, replaces and clears a mark, with the hunt’s place, animal and weapon', async () => {
+    const [deer = 0] = ids;
+    expect(await stores.marks.set(ann, deer, 'interested')).toMatchObject({
+      huntId: deer,
+      status: 'interested',
+      seasonStartYear: 2026,
+      locationName: 'Allatoona WMA',
+      animal: 'Deer',
+      weaponType: 'Archery',
+      publicLandId: null,
+    });
+    await stores.marks.set(ann, deer, 'going');
+    expect((await stores.marks.list(ann)).map((m) => [m.huntId, m.status])).toEqual([[deer, 'going']]);
+    expect(await stores.marks.list(bob)).toEqual([]);
+
+    await stores.marks.clear(ann, deer);
+    await stores.marks.clear(ann, deer);
+    expect(await stores.marks.list(ann)).toEqual([]);
+  });
+
+  it('refuses an unknown hunt', async () => {
+    await expect(stores.marks.set(ann, 99_999, 'going')).rejects.toMatchObject({ code: 'NOT_FOUND' });
+  });
+
+  it('keeps the "Show hunts" choice per user, "all" until set', async () => {
+    expect(await stores.marks.getFilter(ann)).toBe('all');
+    await stores.marks.setFilter(ann, 'going');
+    await stores.marks.setFilter(ann, 'both');
+    expect(await stores.marks.getFilter(ann)).toBe('both');
+    expect(await stores.marks.getFilter(bob)).toBe('all');
+  });
+
+  it('filters searches to one user’s marks', async () => {
+    const [deer = 0, bear = 0] = ids;
+    await stores.marks.set(ann, deer, 'interested');
+    await stores.marks.set(ann, bear, 'going');
+    await stores.marks.set(bob, deer, 'going');
+    const huntsOf = async (userId: string, statuses: ('interested' | 'going')[]) =>
+      (await listAll(stores, { markedBy: { userId, statuses } })).map((h) => h.animal);
+
+    expect(await huntsOf(ann, ['going'])).toEqual(['Bear']);
+    expect(await huntsOf(ann, ['interested'])).toEqual(['Deer']);
+    expect(await huntsOf(ann, ['interested', 'going'])).toEqual(['Deer', 'Bear']);
+    expect(await huntsOf(bob, ['interested'])).toEqual([]);
+  });
+
+  it('goes with a deleted hunt', async () => {
+    const [deer = 0] = ids;
+    await stores.marks.set(ann, deer, 'going');
+    await stores.hunts.deleteHunt(deer, 1, actor);
+    expect(await stores.marks.list(ann)).toEqual([]);
+  });
+
+  it('survives a re-import (the hunt keeps its id)', async () => {
+    const [deer = 0] = ids;
+    await stores.marks.set(ann, deer, 'going');
+    await stores.hunts.importSeason(season([hunt({ source_text: 'reprinted' })]));
+    expect((await stores.marks.list(ann)).map((m) => m.huntId)).toEqual([deer]);
+  });
+
+  it('moves marks when a re-import merges hunts: going wins, then the newer mark', async () => {
+    const carol = (await inviteVia(ctx.auth, 'carol@example.org', 'user')).userId;
+    await stores.hunts.importSeason(
+      season([
+        hunt({ start_date: '2026-11-01', end_date: '2026-11-05', source_text: 'short' }),
+        hunt({ start_date: '2026-11-06', end_date: '2026-11-30', source_text: 'long' }),
+      ]),
+    );
+    const all = await listAll(stores);
+    const short = all.find((h) => h.source_text === 'short')?.id ?? 0;
+    const long = all.find((h) => h.source_text === 'long')?.id ?? 0;
+    await stores.marks.set(ann, short, 'going');
+    await stores.marks.set(ann, long, 'interested');
+    await stores.marks.set(bob, short, 'interested');
+    await stores.marks.set(carol, long, 'interested');
+    await stores.marks.set(carol, short, 'interested');
+
+    // One record now covers both: the longer overlap keeps its id, the other is absorbed.
+    await stores.hunts.importSeason(season([hunt(), hunt({ start_date: '2026-11-01', end_date: '2026-11-30' })]));
+    expect((await listAll(stores)).some((h) => h.id === short)).toBe(false);
+    const statusOn = async (userId: string) => (await stores.marks.list(userId)).map((m) => [m.huntId, m.status]);
+    expect(await statusOn(ann)).toEqual([[long, 'going']]);
+    expect(await statusOn(bob)).toEqual([[long, 'interested']]);
+    expect(await statusOn(carol)).toEqual([[long, 'interested']]);
+  });
+
+  // Slow on purpose: it really stores the maximum number of marks.
+  it('caps the marks one user keeps', async () => {
+    const records = Array.from({ length: MAX_MARKS_PER_USER + 1 }, (_, i) =>
+      hunt({ location_name: `Area ${String(i)}`, start_date: null, end_date: null, specifications: [] }),
+    );
+    await stores.hunts.importSeason(season(records));
+    const many = (await listAll(stores)).filter((h) => h.location_name.startsWith('Area ')).map((h) => h.id);
+    for (const id of many.slice(0, MAX_MARKS_PER_USER)) await stores.marks.set(ann, id, 'interested');
+    await expect(stores.marks.set(ann, many[MAX_MARKS_PER_USER] ?? 0, 'going')).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    // Changing an existing mark is still allowed at the cap.
+    await stores.marks.set(ann, many[0] ?? 0, 'going');
+  }, 60_000);
+});

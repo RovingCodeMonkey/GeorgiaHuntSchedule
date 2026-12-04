@@ -49,14 +49,16 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - desktop map in dark mode: `dark-map-desktop.png`;
 - phone filters in dark mode: `dark-filters-phone.png`;
 - nearest-first on a phone: `nearest-phone.png`;
-- season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`.
+- season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
+- hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`.
 
 ### Header
 
 - Title.
 - **Hunt year** picker: the latest season is the default.
 - View toggle.
-- **Account avatar** (signed-in users only): menu with Account and security, Admin area (staff only) and Sign out.
+- **Account avatar** (signed-in users only): menu with the **Show hunts** choice (below), Account and security, Admin
+  area (staff only) and Sign out. A dot on the avatar means only marked hunts are showing.
   - Signed out, the header shows a "Sign in" button only when registration is open. While accounts are invite-only,
     the public header has no sign-in entry; staff go to `/admin` or `/login`.
 - **⋮ menu**, containing "Share this search", Light/Dark/System, and accent colour swatches.
@@ -75,6 +77,27 @@ All filters are in the URL, so any search can be bookmarked or shared.
   - "Use my location" (device GPS) or "Set on map" (tap the map);
   - **Within**: any distance, or 10/25/50/100/250 miles;
   - "Include my approximate location when sharing".
+
+### Hunt marks (signed-in users)
+
+Any signed-in user can mark a hunt **Interested** or **Going** (one or the other: Going replaces Interested). No
+sign-in entry is added for this: while accounts are invite-only, marks are for the people who have one (rule 8).
+
+- **Mark button** on hunt cards (bottom right), in a first **Mark** column of the desktop table, and on the area page's
+  season rows. Unmarked it reads "Mark"; marked it is a text badge, **Interested** (light, star) or **Going** (filled
+  green, check). It opens a menu: Interested, Going, Not marked, with the current one checked. Its accessible name
+  says which hunt: "Mark Allatoona WMA, Deer · Archery, Sep 12 – Oct 16" or "Going: Allatoona WMA, …".
+- The change shows at once; if saving fails it goes back and a message says so.
+- **Show hunts:** All | Interested | Going | Both, a segmented control in the account menu, so it is on every page. It is
+  **saved on the account** (it follows the user to other devices) and is never in the URL: a shared link shows the
+  recipient their own choice. While it isn't All:
+  - it *hides* unmarked hunts from the list, map, county map counts, calendar, export and the area page's seasons;
+  - the harvest results keep only the places and animals of the user's marked hunts;
+  - a chip, "Only going hunts" (or interested / marked), leads the active filters; its × shows all hunts again.
+    "Clear all" leaves it, because it isn't a URL filter;
+  - empty states say "Only your going hunts are shown." and offer **Show all hunts**; the area page shows the same
+    sentence and button above its tabs.
+- Signing out, or another user signing in, drops the previous user's marks from the page.
 
 ### Results
 
@@ -212,7 +235,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 ### States
 
 - Loading: card skeletons; map loading overlays.
-- **Empty:** "No hunts match these filters", with one-tap fixes such as "Show any dates".
+- **Empty:** "No hunts match these filters", with one-tap fixes such as "Show any dates" (and "Show all hunts" while
+  Show hunts isn't All).
 - **Error:** "Search failed" alert.
 - **Offline:** "You're offline. Results shown may be out of date."
 - Location prompts: "Tap the map to set your location".
@@ -309,6 +333,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.
 3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
+   The one exception is personal: hunt marks and the **Show hunts** choice belong to the account, not the link, so a
+   shared search never carries someone's marks.
 5. **The booklet is the authority.**
    - Keep the path from any hunt to its booklet page and source text.
    - Show undated hunts honestly ("Dates not published"); don't hide them.
@@ -367,5 +393,6 @@ Open questions for design:
 | Account page | `Web/src/pages/account/` |
 | Admin area | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI) |
 | Account menu | `Web/src/components/layout/AccountMenu.tsx` |
+| Hunt marks and Show hunts | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter) |
 
 Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.

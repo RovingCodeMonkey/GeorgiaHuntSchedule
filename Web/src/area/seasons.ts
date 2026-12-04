@@ -1,19 +1,25 @@
 /** The area page's seasons: request, sections around today, booklet pages and notes. Pure. */
 import type { HuntDto } from '../api/client';
+import type { MarkedFilter } from '../marks/marks';
 import { huntTitle } from '../search/format';
 import type { ApiSearchBody } from '../search/request';
 import type { SearchState } from '../search/schema';
 import { formatSort } from '../search/sort';
 
-/** Every hunt of one land in one hunt year (any dates), soonest first. The API allows 1,000 a page. */
-export function areaHuntsBody(publicLandId: number, season: number): ApiSearchBody {
-  return {
+/**
+ * Every hunt of one land in one hunt year (any dates), soonest first. The API allows 1,000 a page.
+ * `marked` (the user's "Show hunts" choice) keeps only their marked hunts.
+ */
+export function areaHuntsBody(publicLandId: number, season: number, marked?: MarkedFilter): ApiSearchBody {
+  const body: ApiSearchBody = {
     season: [String(season)],
     public_land: [String(publicLandId)],
     sort: formatSort([{ key: 'start_date', descending: false }]),
     limit: 1000,
     offset: 0,
   };
+  if (marked) body.marked = marked;
+  return body;
 }
 
 /** The search page filtered to this land and year, at any date. */

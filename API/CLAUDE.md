@@ -110,6 +110,9 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `public_land` (ids from `filterOptions.publicLands`) matches every hunt linked to that land, including sub-areas listed under other names. The map's "Show these hunts" uses it;
   - `county` (names) matches hunts that list one of those counties in `hunt_counties`; hunts listing none never match. The Statewide map's county-list layers use it;
   - `scope` = `public` | `statewide` splits the public search into two sides (`STATEWIDE_LOCATION_TYPES` in `domain/vocabulary.ts`; every other type is public land). It is ANDed with `location_type`; absent = every hunt (staff pages). `GET /api/hunts/filters?scope=` gives each side's options;
+  - `marked` (`interested` | `going` | `both`; public search, locations, names, calendar and export only) keeps the
+    signed-in user's marked hunts. The user always comes from the session, never the request; without one it is a 401
+    (also with sign-in off). Such responses are `Cache-Control: private, no-store`. Absent = every hunt.
   - `lat`/`lon` go together.
     - **With `radius_miles`**, hunts with no public land, or with land outside the radius, are dropped.
     - **Without a radius**, every hunt is kept; the distance sort puts unmeasured hunts (statewide/zone) last. The Web's "Any distance" sends no radius.
@@ -126,6 +129,8 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     - **Season calendar:** `POST /api/hunts/calendar/search` takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 42; the search's own dates, sort and paging are ignored) and returns `{ events, undated, next_open }`. Events group matching hunts that open (start date) or close (end date) in the window by day, kind, animal and weapon: `areas` counts distinct location names, `names` lists them when there are `CALENDAR_NAMED_AREAS` (5) or fewer, else null. Order: date, openings first, most areas. `HuntStore.calendarEvents` groups in SQL down to location names and folds them in TS (`infra/db/sqlite/hunt-query.ts`).
   - `GET /api/public-lands/near` (lands within a radius, closest first) and `GET /api/public-lands/:id` (one land, for the area page; see "One public land").
   - `GET /api/statewide/zones?season=` (the county map) and `GET /api/harvest-stats` (see "Harvest statistics").
+  - The signed-in user's own data (see "Account data"): `GET /api/me/marks`, `PUT`/`DELETE /api/me/marks/:huntId`,
+    `PUT /api/me/settings`.
   - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
 - **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
   - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
@@ -152,6 +157,16 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Invitations reuse Better Auth's `reset-password:<token>` verification format with a 72-hour expiry (`infra/auth/index.ts`). Tests cover it; re-check after upgrading Better Auth.
   - Auth tables are in `src/infra/db/sqlite/auth-schema.ts`. Their property names must match Better Auth's field names.
   - Tests: `test/helpers/auth.ts` builds an app with sign-in on and walks the real invite → password → TOTP flow.
+- **Account data** (`http/routes/me.ts`, port `HuntMarkStore` = `stores.marks`, `infra/db/sqlite/hunt-mark-store.ts`;
+  tables `hunt_marks`, `user_settings`):
+  - Hunt marks: one per user and hunt, `interested` or `going` (a new one replaces the old). At most
+    `MAX_MARKS_PER_USER` (5,000; changing an existing mark is still allowed). An unknown hunt is a 404.
+  - `user_settings.hunt_filter` is the "Show hunts" choice (`all` default), returned as `MeUser.hunt_filter` by
+    `GET /api/me`.
+  - Routes use `requireSession` (404 with sign-in off, 401 signed out) and are `no-store`; writes are limited to 120 a
+    minute per user. Marks are personal and high volume, so they are **not audited**.
+  - Marks follow their hunt: a staff delete cascades, a re-import keeps the id, and `absorbHunts` moves them with
+    `moveMarks` (when a user marked both hunts, `going` wins, then the newer mark). A user's deletion cascades too.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
   - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).

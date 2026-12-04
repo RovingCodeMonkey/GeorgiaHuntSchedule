@@ -1,0 +1,213 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { setupServer } from 'msw/node';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { FilterOptions, HarvestStatsResponse, HuntSearchResponse, PublicLandDto } from '../../src/api/client';
+import { App } from '../../src/app/App';
+import { createQueryClient } from '../../src/app/providers';
+import { createAppRouter } from '../../src/app/router';
+import type { MeUser } from '../../src/auth/session';
+import { huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
+import { harvestStat } from '../msw/harvest';
+import { huntDto } from '../msw/hunts';
+
+vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
+
+const OPTIONS: FilterOptions = {
+  seasons: [2025, 2026],
+  locationTypes: ['WMA'],
+  locationNames: ['Allatoona WMA', 'Paulding Forest WMA'],
+  locationGroups: [{ locationType: 'WMA', names: ['Allatoona WMA', 'Paulding Forest WMA'] }],
+  animals: ['Bear', 'Deer'],
+  weaponTypes: ['Archery'],
+  specifications: [],
+  dateRange: { min: '2026-08-15', max: '2027-06-30' },
+  publicLands: [
+    { id: 1, name: 'Allatoona WMA' },
+    { id: 2, name: 'Paulding Forest WMA' },
+  ],
+};
+
+const HUNTS = [
+  huntDto({ id: 1 }),
+  huntDto({ id: 2, public_land_id: 2, location_name: 'Paulding Forest WMA', animal: 'Bear' }),
+];
+
+/** Search request bodies the page sent, newest last. */
+const searches: Record<string, unknown>[] = [];
+
+const server = setupServer(
+  http.get('*/api/hunts/filters', () => HttpResponse.json(OPTIONS)),
+  http.post('*/api/hunts/search', async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    searches.push(body);
+    // A stand-in for the API: "going" keeps hunt 1 only.
+    const hunts = body.marked === 'going' ? HUNTS.slice(0, 1) : HUNTS;
+    const response: HuntSearchResponse = { total: hunts.length, limit: 25, offset: 0, hunts };
+    return HttpResponse.json(response);
+  }),
+  http.post('*/api/hunts/locations/search', () =>
+    HttpResponse.json({ type: 'FeatureCollection', features: [], unmapped: 0 }),
+  ),
+);
+
+beforeAll(() => {
+  server.listen({ onUnhandledFrame: 'error' });
+});
+afterEach(() => {
+  server.resetHandlers();
+  searches.length = 0;
+});
+afterAll(() => {
+  server.close();
+});
+
+function signedIn(user: Partial<MeUser> = {}, marks = [huntMark({ hunt_id: 1, status: 'interested' })]) {
+  const handlers = marksHandlers(marks);
+  server.use(
+    meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false, ...user }) }),
+    ...handlers.handlers,
+  );
+  return handlers.state;
+}
+
+/** Opens one hunt's mark menu (its own dropdown, by `aria-controls`) and picks a choice. */
+async function pick(user: ReturnType<typeof userEvent.setup>, button: RegExp, choice: string): Promise<void> {
+  const target = screen.getByRole('button', { name: button });
+  await user.click(target);
+  const menu = await waitFor(() => {
+    const found = document.getElementById(target.getAttribute('aria-controls') ?? '');
+    if (!found) throw new Error('menu not open');
+    return found;
+  });
+  await user.click(within(menu).getByRole('menuitem', { name: choice, hidden: true }));
+}
+
+function renderAt(url: string) {
+  render(<App router={createAppRouter(url)} queryClient={createQueryClient({ retry: false })} />);
+}
+
+describe('hunt marks', () => {
+  it('shows no mark buttons and sends no "marked" when signed out', async () => {
+    server.use(meHandler());
+    renderAt('/?when=any');
+    expect(await screen.findByText('2 hunts')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Mark / })).not.toBeInTheDocument();
+    expect(searches.every((b) => !('marked' in b))).toBe(true);
+  });
+
+  it('marks a hunt from its card, replaces and clears the mark', async () => {
+    const user = userEvent.setup();
+    const state = signedIn();
+    renderAt('/?when=any');
+    // Hunt 1 is already Interested; hunt 2 isn't marked.
+    expect(await screen.findByRole('button', { name: /^Interested: Allatoona WMA, Deer · Archery/ })).toBeVisible();
+    await pick(user, /^Mark Paulding Forest WMA, Bear · Archery/, 'Going');
+    expect(await screen.findByRole('button', { name: /^Going: Paulding Forest WMA/ })).toBeVisible();
+    expect(state.marks.map((m) => [m.hunt_id, m.status])).toContainEqual([2, 'going']);
+
+    await pick(user, /^Interested: Allatoona WMA/, 'Not marked');
+    expect(await screen.findByRole('button', { name: /^Mark Allatoona WMA/ })).toBeVisible();
+    expect(state.marks.map((m) => m.hunt_id)).toEqual([2]);
+  });
+
+  it('puts a mark back and says so when saving fails', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    server.use(http.put('*/api/me/marks/:huntId', () => HttpResponse.json({ error: {} }, { status: 500 })));
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Mark Paulding Forest WMA/ });
+    await pick(user, /^Mark Paulding Forest WMA/, 'Going');
+    expect(await screen.findByText('Could not save your mark. Try again.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Mark Paulding Forest WMA/ })).toBeInTheDocument();
+  });
+
+  it('filters searches by the account’s choice, with a chip that shows all hunts again', async () => {
+    const user = userEvent.setup();
+    const state = signedIn({ hunt_filter: 'going' });
+    renderAt('/?when=any');
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(searches.at(-1)).toMatchObject({ marked: 'going' });
+    // The account menu's avatar says the filter is on.
+    expect(screen.getByRole('button', { name: 'Account menu (showing going hunts only)' })).toBeInTheDocument();
+    const chips = screen.getByRole('group', { name: 'Active filters' });
+    expect(within(chips).getByText('Only going hunts')).toBeInTheDocument();
+
+    await user.click(within(chips).getByRole('button', { name: 'Show all hunts' }));
+    expect(await screen.findByText('2 hunts')).toBeInTheDocument();
+    expect(state.filter).toBe('all');
+    expect(searches.at(-1)).not.toHaveProperty('marked');
+    expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
+  });
+
+  it('saves the "Show hunts" choice from the account menu', async () => {
+    const user = userEvent.setup();
+    const state = signedIn();
+    renderAt('/?when=any');
+    await screen.findByText('2 hunts');
+    await user.click(screen.getByRole('button', { name: 'Account menu' }));
+    const show = await screen.findByRole('radiogroup', { name: 'Show hunts', hidden: true });
+    await user.click(within(show).getByRole('radio', { name: 'Going', hidden: true }));
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(state.filter).toBe('going');
+    expect(searches.at(-1)).toMatchObject({ marked: 'going' });
+  });
+
+  it('offers "Show all hunts" when nothing marked matches', async () => {
+    const user = userEvent.setup();
+    signedIn({ hunt_filter: 'interested' });
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        const hunts = body.marked ? [] : HUNTS;
+        return HttpResponse.json({ total: hunts.length, limit: 25, offset: 0, hunts } satisfies HuntSearchResponse);
+      }),
+    );
+    renderAt('/?when=any');
+    expect(await screen.findByText('Only your interested hunts are shown.')).toBeInTheDocument();
+    const empty = screen.getByText('No hunts match these filters').parentElement;
+    if (!empty) throw new Error('no empty state');
+    await user.click(within(empty).getByRole('button', { name: 'Show all hunts' }));
+    expect(await screen.findByText('2 hunts')).toBeInTheDocument();
+  });
+
+  it('keeps the harvest results of marked places and animals', async () => {
+    signedIn({ hunt_filter: 'both' }, [huntMark({ hunt_id: 1, public_land_id: 1, animal: 'Deer' })]);
+    const response: HarvestStatsResponse = {
+      season: 2025,
+      seasons: [2025],
+      stats: [
+        harvestStat({ publicLandId: 1, publicLandName: 'Allatoona WMA' }),
+        harvestStat({ publicLandId: 2, publicLandName: 'Paulding Forest WMA' }),
+      ],
+    };
+    server.use(http.get('*/api/harvest-stats', () => HttpResponse.json(response)));
+    renderAt('/harvest');
+    await waitFor(() => {
+      expect(screen.getAllByText('Allatoona WMA').length).toBeGreaterThan(0);
+    });
+    expect(screen.queryByText('Paulding Forest WMA')).not.toBeInTheDocument();
+    expect(screen.getByText('Only marked hunts')).toBeInTheDocument();
+  });
+
+  it('filters the area page’s seasons and says so', async () => {
+    signedIn({ hunt_filter: 'going' });
+    const land: PublicLandDto = {
+      id: 1,
+      name: 'Allatoona WMA',
+      locationType: 'WMA',
+      counties: ['Bartow'],
+      zones: [],
+      point: null,
+      outline: [],
+    };
+    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(land)));
+    renderAt('/area/1');
+    expect(await screen.findByText('Only your going hunts are shown.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({ public_land: ['1'], marked: 'going' });
+    });
+    expect(screen.getByRole('button', { name: 'Show all hunts' })).toBeInTheDocument();
+  });
+});

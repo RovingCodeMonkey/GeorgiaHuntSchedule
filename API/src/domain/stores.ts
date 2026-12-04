@@ -19,6 +19,7 @@ import type {
 import type { HuntRecord, LocationType } from './hunt.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
+import type { HuntFilterChoice, HuntMark } from './marks.js';
 import type { SearchScope } from './vocabulary.js';
 
 // ---------------------------------------------------------------------------
@@ -153,6 +154,8 @@ export interface HuntFilter {
   readonly pendingImport?: boolean;
   /** Staff search: text found (case-insensitive) in the location name, notes or source text. */
   readonly text?: string;
+  /** Only hunts this user marked with one of these statuses (the user id comes from the session). */
+  readonly markedBy?: { readonly userId: string; readonly statuses: readonly HuntMark[] };
   /** With a date filter, also return undated rows (Dates Not Published, unresolved State Season). */
   readonly includeUndated?: boolean;
   /**
@@ -610,8 +613,41 @@ export interface ZoneMapStore {
 }
 
 /** All stores over one database connection. */
+// ---------------------------------------------------------------------------
+// A user's hunt marks (personal data: not audited)
+// ---------------------------------------------------------------------------
+
+/** One of a user's marks, with enough of the hunt to show and filter it without another request. */
+export interface StoredHuntMark {
+  readonly huntId: number;
+  readonly status: HuntMark;
+  /** ISO timestamp of the last change. */
+  readonly updatedAt: string;
+  readonly seasonStartYear: number;
+  readonly publicLandId: number | null;
+  readonly locationName: string;
+  readonly animal: string;
+  readonly weaponType: string;
+}
+
+export interface HuntMarkStore {
+  /** Every mark of the user, newest first. */
+  list(userId: string): Promise<StoredHuntMark[]>;
+  /**
+   * Marks a hunt (replacing an earlier mark of it). NotFoundError for an unknown hunt; ConflictError
+   * when the user already has `MAX_MARKS_PER_USER` other marks.
+   */
+  set(userId: string, huntId: number, status: HuntMark): Promise<StoredHuntMark>;
+  /** Removes the user's mark on a hunt (nothing when there is none). */
+  clear(userId: string, huntId: number): Promise<void>;
+  /** The user's "Show hunts" choice ("all" until they pick one). */
+  getFilter(userId: string): Promise<HuntFilterChoice>;
+  setFilter(userId: string, filter: HuntFilterChoice): Promise<void>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
+  readonly marks: HuntMarkStore;
   readonly zoneMaps: ZoneMapStore;
   readonly harvestStats: HarvestStatStore;
   readonly publicLands: PublicLandStore;

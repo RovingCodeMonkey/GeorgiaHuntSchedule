@@ -11,6 +11,7 @@ import { HarvestFilters } from '../components/harvest/HarvestFilters';
 import { HarvestTable } from '../components/harvest/HarvestTable';
 import { HarvestTiles } from '../components/harvest/HarvestTiles';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
+import { ShowAllHuntsButton } from '../components/marks/ShowHunts';
 import { Header } from '../components/layout/Header';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
@@ -20,6 +21,8 @@ import { PagerRow } from '../components/results/PagerRow';
 import { HARVEST_SOURCE_NOTE } from '../harvest/labels';
 import { searchFromHarvest } from '../harvest/links';
 import { compareTotals, filterRows, harvestOptions, placeKey, sortRows, summarise } from '../harvest/rows';
+import { harvestRowFilter, markedOnlySentence } from '../marks/marks';
+import { useHuntFilter, useMyMarks } from '../marks/useMarks';
 import {
   HARVEST_ANIMALS,
   HARVEST_DESCENDING_FIRST,
@@ -83,15 +86,26 @@ export function HarvestPage(): JSX.Element {
     () => (data ? harvestOptions(data.stats, { animal: state.animal }) : undefined),
     [data, state.animal],
   );
-  const rows = useMemo(() => (data ? sortRows(filterRows(data.stats, state), sort) : []), [data, state, sort]);
+  // The account's "Show hunts" choice keeps the places and animals of the user's marked hunts.
+  const huntFilter = useHuntFilter();
+  const { marks } = useMyMarks();
+  const markedOnly = markedOnlySentence(huntFilter);
+  const filterAll = useMemo(() => {
+    const keep = harvestRowFilter(marks, huntFilter);
+    return (stats: Parameters<typeof filterRows>[0]) => {
+      const filtered = filterRows(stats, state);
+      return keep ? filtered.filter(keep) : filtered;
+    };
+  }, [marks, huntFilter, state]);
+  const rows = useMemo(() => (data ? sortRows(filterAll(data.stats), sort) : []), [data, filterAll, sort]);
   const totals = useMemo(() => summarise(rows), [rows]);
   const areas = useMemo(() => new Set(rows.map(placeKey)).size, [rows]);
   const comparison = useMemo(
     () =>
       compareSeason !== undefined && compareStats.data
-        ? { season: compareSeason, result: compareTotals(rows, filterRows(compareStats.data.stats, state)) }
+        ? { season: compareSeason, result: compareTotals(rows, filterAll(compareStats.data.stats)) }
         : null,
-    [compareSeason, compareStats.data, rows, state],
+    [compareSeason, compareStats.data, rows, filterAll],
   );
   const animalHasRows = data?.stats.some((r) => r.animal === animal) ?? false;
 
@@ -218,12 +232,17 @@ export function HarvestPage(): JSX.Element {
               icon={<IconFilterOff size={32} opacity={0.5} />}
               title="No results match these filters"
               action={
-                <Button variant="light" onClick={reset}>
-                  Clear filters
-                </Button>
+                <Group gap="xs" justify="center">
+                  <ShowAllHuntsButton />
+                  <Button variant={markedOnly ? 'default' : 'light'} onClick={reset}>
+                    Clear filters
+                  </Button>
+                </Group>
               }
             >
-              Try removing a filter or another season.
+              {markedOnly
+                ? `${markedOnly} Results are kept for the places and animals of those hunts.`
+                : 'Try removing a filter or another season.'}
             </EmptyState>
           ) : (
             <>

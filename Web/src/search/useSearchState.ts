@@ -1,6 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router';
 import { useCallback, useMemo } from 'react';
 import { useSeasons } from '../api/queries';
+import { useMarkedParam } from '../marks/useMarks';
 import { useUiStore, type LocationSource } from '../state/ui';
 import { toApiBody, type ApiSearchBody } from './request';
 import { compactSearch, withPatch } from './url';
@@ -103,16 +104,17 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
   // Re-read on each render, so a page left open overnight moves on to the new day.
   const today = todayIso();
   const isLatestSeason = season !== null && season === latest;
+  const marked = useMarkedParam();
   const when = resolveWhen(search, isLatestSeason);
   const dates = useMemo(() => dateWindow(when, today, search), [when, today, search]);
 
   const pageBody = useMemo(
-    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason })),
-    [search, season, location, today, isLatestSeason],
+    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked })),
+    [search, season, location, today, isLatestSeason, marked],
   );
   const allBody = useMemo(
-    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason }, false)),
-    [search, season, location, today, isLatestSeason],
+    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked }, false)),
+    [search, season, location, today, isLatestSeason, marked],
   );
   return { season, seasons, location, locationSource, when, dates, today, pageBody, allBody };
 }

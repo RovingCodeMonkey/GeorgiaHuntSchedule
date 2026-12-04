@@ -32,6 +32,16 @@ export const requireSession: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
+/**
+ * The signed-in user's id on a public route, or null (signed out, or sign-in off). For personal
+ * filters only (a user's marked hunts); it never grants anything.
+ */
+export async function optionalSessionUser(c: Context<AppEnv>): Promise<string | null> {
+  const auth = c.var.deps.auth;
+  if (!auth) return null;
+  return (await auth.getSession(c.req.raw.headers))?.user.id ?? null;
+}
+
 /** A signed-in staff member: admin-area access, MFA enrolled, and a sign-in under 12 hours old. */
 async function staffSession(c: Context<AppEnv>): Promise<SignedInSession> {
   const auth = authOrNotFound(c);

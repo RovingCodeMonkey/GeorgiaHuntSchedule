@@ -25,6 +25,7 @@ import type {
   StoredHunt,
 } from '../../../domain/stores.js';
 import { recordAuditTx } from './audit-store.js';
+import { moveMarks } from './hunt-mark-store.js';
 import type { SqliteDb } from './client.js';
 import {
   calendarEvents,
@@ -716,14 +717,14 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
 /**
  * Hands the hunts being dropped over to the one kept, then deletes them; returns how many went.
  * Every table keyed by hunt id that holds user data (not rebuilt from the booklet or the harvest
- * reports) must be moved here, or a re-import that merges hunts loses it.
+ * reports) must be moved here, or a re-import that merges hunts loses it. Today: hunt marks
+ * (`moveMarks`).
  */
 function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly number[]): number {
+  const dropping = dropIds.filter((id) => id !== keepId);
+  moveMarks(tx, keepId, dropping);
   let dropped = 0;
-  for (const part of chunks(
-    dropIds.filter((id) => id !== keepId),
-    IN_CHUNK,
-  )) {
+  for (const part of chunks(dropping, IN_CHUNK)) {
     dropped += tx.delete(hunts).where(inArray(hunts.id, part)).returning({ id: hunts.id }).all().length;
   }
   return dropped;

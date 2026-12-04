@@ -1,9 +1,12 @@
-import { Avatar, Button, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
+import { Avatar, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { IconLogout, IconSettings, IconShieldLock } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { refreshMe, useMe } from '../../auth/session';
+import { huntFilterLabel } from '../../marks/marks';
+import { dropPersonalQueries, useHuntFilter } from '../../marks/useMarks';
+import { ShowHuntsControl } from '../marks/ShowHunts';
 
 function initials(name: string, email: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
@@ -12,7 +15,8 @@ function initials(name: string, email: string): string {
 }
 
 /**
- * Signed in: avatar menu (account, admin area for staff, sign out). Signed out: a "Sign in"
+ * Signed in: avatar menu ("Show hunts" choice, account, admin area for staff, sign out); a dot on
+ * the avatar while only marked hunts show. Signed out: a "Sign in"
  * button only when the site allows registration; while accounts are invite-only the public
  * header stays clean (staff go to /admin, which sends them to sign in).
  */
@@ -22,6 +26,7 @@ export function AccountMenu(): JSX.Element | null {
   const navigate = useNavigate();
   const user = me.data?.user;
   const config = me.data?.config;
+  const markedOnly = huntFilterLabel(useHuntFilter());
 
   if (!user) {
     if (!config?.enabled || config.signupMode === 'invite') return null;
@@ -37,19 +42,24 @@ export function AccountMenu(): JSX.Element | null {
     const { authClient } = await import('../../auth/client');
     await authClient.signOut();
     await refreshMe(queryClient);
-    // Drop anything fetched with the old session (admin data).
+    // Drop anything fetched with the old session (admin data, marks, searches of marked hunts).
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === 'admin' || q.queryKey[0] === 'account' });
+    dropPersonalQueries(queryClient);
     await navigate({ to: '/login', search: { notice: 'signed-out' } });
   };
 
   return (
-    <Menu position="bottom-end" shadow="md" width={240} withinPortal>
+    <Menu position="bottom-end" shadow="md" width={280} withinPortal>
       <Tooltip label={`Signed in as ${user.email}`}>
         <Menu.Target>
-          <UnstyledButton aria-label="Account menu">
-            <Avatar color="initials" name={user.name} radius="xl" size={34}>
-              {initials(user.name, user.email)}
-            </Avatar>
+          <UnstyledButton
+            aria-label={markedOnly ? `Account menu (showing ${markedOnly.toLowerCase()} only)` : 'Account menu'}
+          >
+            <Indicator disabled={!markedOnly} size={10} offset={4} withBorder>
+              <Avatar color="initials" name={user.name} radius="xl" size={34}>
+                {initials(user.name, user.email)}
+              </Avatar>
+            </Indicator>
           </UnstyledButton>
         </Menu.Target>
       </Tooltip>
@@ -62,6 +72,10 @@ export function AccountMenu(): JSX.Element | null {
             {user.email}
           </Text>
         </Menu.Label>
+        <Menu.Divider />
+        <Box px="sm" py={6}>
+          <ShowHuntsControl />
+        </Box>
         <Menu.Divider />
         <Menu.Item component={Link} to="/account" leftSection={<IconSettings size={16} />}>
           Account and security

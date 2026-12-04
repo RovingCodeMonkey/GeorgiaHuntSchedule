@@ -5,6 +5,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
 import { exportUrl } from '../../api/queries';
+import { useHuntFilter } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
 import { SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from '../../search/schema';
@@ -13,6 +14,8 @@ import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
+import { ShowAllHuntsButton } from '../marks/ShowHunts';
+import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
 import { HuntCard } from './HuntCard';
@@ -43,6 +46,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
   const { landNames } = props;
   const datesLabel = whenChipLabel(when, dates);
+  const markedOnly = markedOnlySentence(useHuntFilter());
   const network = useNetwork();
   const isPhone = useMediaQuery('(max-width: 36em)');
   const removed = useUiStore((s) => s.removedOnSeasonChange);
@@ -156,6 +160,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           title="No hunts match these filters"
           action={
             <Group gap="xs" justify="center">
+              <ShowAllHuntsButton />
               {datesLabel && (
                 <Button
                   variant="light"
@@ -172,7 +177,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             </Group>
           }
         >
-          Try removing a filter, widening the dates or distance, or switching the hunt year.
+          {markedOnly ?? 'Try removing a filter, widening the dates or distance, or switching the hunt year.'}
         </EmptyState>
       )}
 

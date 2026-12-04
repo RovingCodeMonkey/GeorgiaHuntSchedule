@@ -1,5 +1,7 @@
 import { Button, CloseButton, Group, Pill } from '@mantine/core';
 import type { JSX } from 'react';
+import { useHuntFilter } from '../../marks/useMarks';
+import { MarkedChip } from '../marks/ShowHunts';
 import { LIST_FILTERS, type SearchState } from '../../search/schema';
 import { CLEAR_DATES } from '../../search/when';
 
@@ -72,10 +74,13 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
       },
     });
   }
-  if (chips.length === 0) return null;
+  // The account's "Show hunts" choice gets a chip too; "Clear all" leaves it (it isn't in the URL).
+  const markedOnly = useHuntFilter() !== 'all';
+  if (chips.length === 0 && !markedOnly) return null;
 
   return (
     <Group gap={6} role="group" aria-label="Active filters">
+      <MarkedChip />
       {chips.map((chip) => (
         <Pill
           key={chip.key}
@@ -87,15 +92,17 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
           {chip.label}
         </Pill>
       ))}
-      <Button
-        size="compact-sm"
-        variant="subtle"
-        color="gray"
-        onClick={onClearAll}
-        rightSection={<CloseButton component="span" size="xs" />}
-      >
-        Clear all
-      </Button>
+      {chips.length > 0 && (
+        <Button
+          size="compact-sm"
+          variant="subtle"
+          color="gray"
+          onClick={onClearAll}
+          rightSection={<CloseButton component="span" size="xs" />}
+        >
+          Clear all
+        </Button>
+      )}
     </Group>
   );
 }

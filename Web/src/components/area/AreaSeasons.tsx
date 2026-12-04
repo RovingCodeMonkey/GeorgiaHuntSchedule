@@ -2,8 +2,11 @@ import { Badge, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useId, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { areaSearchLink, seasonSections } from '../../area/seasons';
+import { huntFilterLabel } from '../../marks/marks';
+import { useHuntFilter, useMarkLookup } from '../../marks/useMarks';
 import { countLabel, dateRangeLabel, huntTitle, seasonLabelShort, weekdayLabel } from '../../search/format';
 import { AnchorLink } from '../AnchorLink';
+import { MarkButton } from '../marks/MarkButton';
 import { HuntCard } from '../results/HuntCard';
 
 /** How many coming seasons to list before pointing to the full list in the search. */
@@ -27,6 +30,7 @@ export function AreaSeasons({
   readonly today: string;
 }): JSX.Element {
   const { open, upcoming, past, undated } = seasonSections(hunts, today);
+  const marked = huntFilterLabel(useHuntFilter());
   const current = open.length + upcoming.length > 0;
   const all = (
     <AnchorLink to="/" search={areaSearchLink(landId, season)} size="sm">
@@ -37,7 +41,9 @@ export function AreaSeasons({
   if (hunts.length === 0) {
     return (
       <Text size="sm" c="dimmed">
-        No seasons at this area in {seasonLabelShort(season)}.
+        {marked
+          ? `None of your ${marked.toLowerCase()} are at this area in ${seasonLabelShort(season)}.`
+          : `No seasons at this area in ${seasonLabelShort(season)}.`}
       </Text>
     );
   }
@@ -108,6 +114,7 @@ function Section({
 /** One season on a line: animal · weapon (and the sub-area when listed under another name), tags, dates. */
 function SeasonRow({ hunt, landName }: { readonly hunt: HuntDto; readonly landName: string }): JSX.Element {
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
+  const marks = useMarkLookup();
   return (
     <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
       <Stack gap={2}>
@@ -130,9 +137,12 @@ function SeasonRow({ hunt, landName }: { readonly hunt: HuntDto; readonly landNa
           </Group>
         )}
       </Stack>
-      <Text size="sm" c="dimmed" fs={dates ? undefined : 'italic'} style={{ whiteSpace: 'nowrap' }}>
-        {dates ?? 'Dates not published'}
-      </Text>
+      <Group gap="xs" wrap="nowrap" align="center">
+        <Text size="sm" c="dimmed" fs={dates ? undefined : 'italic'} style={{ whiteSpace: 'nowrap' }}>
+          {dates ?? 'Dates not published'}
+        </Text>
+        {marks.canMark && <MarkButton hunt={hunt} status={marks.statusOf(hunt.id)} />}
+      </Group>
     </Group>
   );
 }

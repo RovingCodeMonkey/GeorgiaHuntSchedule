@@ -5,12 +5,15 @@ import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
+import { useMarkLookup } from '../../marks/useMarks';
+import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
 import { averageHint, historyLine } from './harvest';
 
 /**
  * One hunt, compact; tap "Details" for counties, notes and the booklet source.
  * `areaLink` (default on) links to the hunt's area page; the area page itself turns it off.
+ * Signed in, the user's mark (Interested, Going) shows at the bottom right and changes from there.
  */
 export function HuntCard({
   hunt,
@@ -23,6 +26,7 @@ export function HuntCard({
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
   const history = historyLine(hunt);
+  const marks = useMarkLookup();
 
   return (
     <Card withBorder padding="sm" radius="md">
@@ -72,7 +76,7 @@ export function HuntCard({
             ))}
           </Group>
         )}
-        <Group gap="md">
+        <Group gap="md" wrap="nowrap">
           <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
             {opened ? 'Hide details' : 'Details'}
           </Anchor>
@@ -85,6 +89,11 @@ export function HuntCard({
             >
               Area page
             </AnchorLink>
+          )}
+          {marks.canMark && (
+            <Group ml="auto">
+              <MarkButton hunt={hunt} status={marks.statusOf(hunt.id)} />
+            </Group>
           )}
         </Group>
         <Collapse expanded={opened}>

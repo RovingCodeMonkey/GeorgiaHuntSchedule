@@ -1,6 +1,6 @@
 # Plan: Friends, friends' marks and hunt invites
 
-Status: **todo** (Dec 4, 2026). Builds on [Interested / Going marks](2026-12-hunt-marks.md): every phase needs marks,
+Status: **todo** (Dec 4, 2026). Builds on [Interested / Going marks](../history/2026-12-hunt-marks.md): every phase needs marks,
 so the build starts once `feat/hunt-marks` has merged. Three PRs: `feat/friends`, `feat/friend-marks`,
 `feat/hunt-invites`.
 

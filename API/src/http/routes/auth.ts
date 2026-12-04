@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import type { AuthPublicConfig } from '../../domain/auth.js';
+import type { HuntFilterChoice } from '../../domain/marks.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
@@ -20,6 +21,8 @@ export interface MeUser {
   readonly staff: boolean;
   /** Staff only: the sign-in is too old for the admin area; sign in again. */
   readonly staffSessionExpired: boolean;
+  /** Which hunts every page shows (saved on the account): all, or only the user's marked ones. */
+  readonly hunt_filter: HuntFilterChoice;
 }
 
 export interface MeResponse {
@@ -55,6 +58,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       mfaEnrolled: await auth.mfaEnrolled(user),
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
+      hunt_filter: await c.var.deps.stores.marks.getFilter(user.id),
     },
   });
 });

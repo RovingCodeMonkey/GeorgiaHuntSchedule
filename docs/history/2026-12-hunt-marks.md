@@ -1,7 +1,25 @@
 # Plan: Interested / Going marks and a "Show hunts" toggle
 
-Status: **todo** (Dec 4, 2026). Builds on stable hunt ids (PR #17): marks are keyed by hunt id, so they survive
-booklet re-imports. Branch: `feat/hunt-marks`.
+Status: **done** (Dec 4, 2026), as PR #20 (`feat/hunt-marks`). Builds on stable hunt ids (PR #17): marks are keyed
+by hunt id, so they survive booklet re-imports.
+
+> Historical record, kept for why marks and the "Show hunts" choice work as they do. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Hunt marks"), the root [CLAUDE.md](../../CLAUDE.md) ("Hunt marks") and
+> [API/CLAUDE.md](../../API/CLAUDE.md) ("Account data"); read those, not this, before changing them.
+>
+> **How the build differed from this plan:**
+>
+> - `marked` went on the public search schemas only (`PublicSearchFields`), not on `SearchFields`, so the admin
+>   search never sees it. The session is read only when `marked` is sent, and such responses are
+>   `Cache-Control: private, no-store`.
+> - `setMark` re-reads only the searches sent with `marked` (any query key holding a body with `marked`), not every
+>   `['hunts']`, `['locations']` and `['names']` query.
+> - The harvest page filters with `harvestRowFilter` (`src/marks/marks.ts`) after `filterRows`, rather than inside it.
+> - The area page's Harvest tab isn't filtered: it is one land's figures already.
+> - The mark button's accessible name also names the place ("Mark Allatoona WMA, Deer · Archery, Sep 12 – Oct 16"),
+>   because a list mixes areas.
+> - The "Show hunts" chip's × stays keyboard- and screen-reader-reachable (Mantine hides pill remove buttons), and
+>   "Clear all" leaves the choice alone.
 
 Signed-in users flag hunts as **Interested** or **Going** and filter every page by them.
 

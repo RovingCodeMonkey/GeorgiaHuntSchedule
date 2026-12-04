@@ -1,0 +1,168 @@
+/**
+ * The signed-in user's marks and "Show hunts" choice: queries, optimistic writes, and dropping
+ * them when the user changes. Signed out, there are no marks and the choice is All.
+ */
+import { notifications } from '@mantine/notifications';
+import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { api, ApiError, unwrap, type HuntDto } from '../api/client';
+import { meQuery, useMe, type MeResponse } from '../auth/session';
+import {
+  markedParam,
+  marksById,
+  type HuntFilterChoice,
+  type HuntMark,
+  type HuntMarkDto,
+  type MarkedFilter,
+} from './marks';
+
+export const MARKS_KEY = ['marks'] as const;
+
+const NO_MARKS: readonly HuntMarkDto[] = [];
+
+/** The user's marks (empty while signed out or loading). */
+export function useMyMarks(): UseQueryResult<readonly HuntMarkDto[]> & { readonly marks: readonly HuntMarkDto[] } {
+  const signedIn = Boolean(useMe().data?.user);
+  const query = useQuery({
+    queryKey: MARKS_KEY,
+    queryFn: async () => (await unwrap(api.me.marks.$get())).marks,
+    enabled: signedIn,
+    staleTime: 60_000,
+  });
+  return Object.assign(query, { marks: signedIn ? (query.data ?? NO_MARKS) : NO_MARKS });
+}
+
+const lookups = new WeakMap<readonly HuntMarkDto[], ReadonlyMap<number, HuntMark>>();
+
+/** One lookup per marks list, shared by every card and row that shows it. */
+function lookupOf(marks: readonly HuntMarkDto[]): ReadonlyMap<number, HuntMark> {
+  let found = lookups.get(marks);
+  if (!found) {
+    found = marksById(marks);
+    lookups.set(marks, found);
+  }
+  return found;
+}
+
+export interface MarkLookup {
+  /** Whether marking is possible (a user is signed in). */
+  readonly canMark: boolean;
+  readonly statusOf: (huntId: number) => HuntMark | null;
+}
+
+/** The user's mark per hunt, for cards, rows and table cells. */
+export function useMarkLookup(): MarkLookup {
+  const { marks } = useMyMarks();
+  const canMark = Boolean(useMe().data?.user);
+  const byId = lookupOf(marks);
+  return useMemo(() => ({ canMark, statusOf: (id: number) => byId.get(id) ?? null }), [canMark, byId]);
+}
+
+/** The "Show hunts" choice saved on the account; All when signed out. */
+export function useHuntFilter(): HuntFilterChoice {
+  return useMe().data?.user?.hunt_filter ?? 'all';
+}
+
+/** The search parameter for the user's choice (absent for All or signed out). */
+export function useMarkedParam(): MarkedFilter | undefined {
+  return markedParam(useHuntFilter());
+}
+
+/** Searches that depend on marks: re-read after a mark changes while the filter is on. */
+function refreshMarkedSearches(queryClient: QueryClient): Promise<unknown> {
+  return queryClient.invalidateQueries({ predicate: hasMarkedBody });
+}
+
+/** Queries fetched for one user: their marks and every search sent with `marked`. */
+function hasMarkedBody(query: Query): boolean {
+  return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marked' in part);
+}
+
+/** Drops the user's marks and marked searches (sign-out, or another user signing in). */
+export function dropPersonalQueries(queryClient: QueryClient): void {
+  queryClient.removeQueries({ queryKey: MARKS_KEY });
+  queryClient.removeQueries({ predicate: hasMarkedBody });
+}
+
+/** Marks a hunt (or clears it with null), at once on screen; a failure puts it back and says so. */
+export function useSetMark(): (hunt: HuntDto, status: HuntMark | null) => Promise<void> {
+  const queryClient = useQueryClient();
+  const filterOn = useHuntFilter() !== 'all';
+  return useCallback(
+    async (hunt, status) => {
+      await queryClient.cancelQueries({ queryKey: MARKS_KEY });
+      const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
+      const others = (before ?? []).filter((m) => m.hunt_id !== hunt.id);
+      queryClient.setQueryData<readonly HuntMarkDto[]>(
+        MARKS_KEY,
+        status === null ? others : [optimisticMark(hunt, status), ...others],
+      );
+      try {
+        const param = { huntId: String(hunt.id) };
+        if (status === null) {
+          await unwrap(api.me.marks[':huntId'].$delete({ param }));
+        } else {
+          const saved = await unwrap(api.me.marks[':huntId'].$put({ param, json: { status } }));
+          queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
+            saved,
+            ...(now ?? []).filter((m) => m.hunt_id !== hunt.id),
+          ]);
+        }
+        if (filterOn) await refreshMarkedSearches(queryClient);
+      } catch (err) {
+        queryClient.setQueryData(MARKS_KEY, before);
+        notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });
+      }
+    },
+    [queryClient, filterOn],
+  );
+}
+
+/** Saves the "Show hunts" choice on the account, at once on screen; a failure puts it back. */
+export function useSetHuntFilter(): (filter: HuntFilterChoice) => Promise<void> {
+  const queryClient = useQueryClient();
+  return useCallback(
+    async (filter) => {
+      const before = queryClient.getQueryData<MeResponse>(meQuery.queryKey);
+      const user = before?.user;
+      if (!before || !user) return;
+      queryClient.setQueryData<MeResponse>(meQuery.queryKey, { ...before, user: { ...user, hunt_filter: filter } });
+      try {
+        await unwrap(api.me.settings.$put({ json: { hunt_filter: filter } }));
+      } catch (err) {
+        queryClient.setQueryData(meQuery.queryKey, before);
+        notifications.show({ color: 'red', message: errorText(err, 'Could not save that choice. Try again.') });
+      }
+    },
+    [queryClient],
+  );
+}
+
+/** Drops the previous user's marks and marked searches whenever the signed-in user changes. */
+export function useMarksOwner(): void {
+  const queryClient = useQueryClient();
+  const userId = useMe().data?.user?.id ?? null;
+  const previous = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (previous.current !== undefined && previous.current !== userId) dropPersonalQueries(queryClient);
+    previous.current = userId;
+  }, [queryClient, userId]);
+}
+
+function optimisticMark(hunt: HuntDto, status: HuntMark): HuntMarkDto {
+  return {
+    hunt_id: hunt.id,
+    status,
+    updated_at: new Date().toISOString(),
+    season_start_year: hunt.season_start_year,
+    public_land_id: hunt.public_land_id,
+    location_name: hunt.location_name,
+    animal: hunt.animal,
+    weapon_type: hunt.weapon_type,
+  };
+}
+
+/** Our own plain messages for a lost connection or the marks cap; a fixed sentence otherwise. */
+function errorText(err: unknown, fallback: string): string {
+  return err instanceof ApiError && (err.code === 'NETWORK' || err.code === 'CONFLICT') ? err.message : fallback;
+}
