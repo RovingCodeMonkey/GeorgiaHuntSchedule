@@ -1,57 +1,46 @@
-import 'maplibre-gl/dist/maplibre-gl.css';
+import '../../../map/setup';
 import { Box, useComputedColorScheme } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import type { FeatureCollection } from 'geojson';
 import { setWorkerUrl } from 'maplibre-gl';
 // The worker is a standalone file; Vite copies it and gives its URL (MapLibre can't find it once bundled).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useMemo, useRef, type JSX } from 'react';
-import MapGL, { Layer, NavigationControl, Source, type MapRef } from 'react-map-gl/maplibre';
+import MapGL, { Layer, NavigationControl, ScaleControl, Source, type MapRef } from 'react-map-gl/maplibre';
 import type { LandShapes } from '../../../admin/api';
+import { BasemapSwitch } from '../../../components/map/BasemapSwitch';
 import { GEORGIA_VIEW, mapStyleFor } from '../../../map/basemaps';
+import { geometryBounds } from '../../../map/layers';
+import { useBasemapFallback } from '../../../map/useBasemapFallback';
 import { useUiStore } from '../../../state/ui';
-
-setWorkerUrl(workerUrl);
 
 const SHAPE_COLOR = '#2f9e44';
 
-/** [minLon, minLat, maxLon, maxLat] of every position in the shapes, or null when there are none. */
-function boundsOf(shapes: LandShapes): [number, number, number, number] | null {
-  const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
-  const visit = (value: unknown): void => {
-    if (!Array.isArray(value)) return;
-    if (typeof value[0] === 'number' && typeof value[1] === 'number') {
-      box[0] = Math.min(box[0], value[0]);
-      box[1] = Math.min(box[1], value[1]);
-      box[2] = Math.max(box[2], value[0]);
-      box[3] = Math.max(box[3], value[1]);
-      return;
-    }
-    for (const item of value) visit(item);
-  };
-  for (const f of shapes.features) visit(f.geometry.coordinates);
-  return Number.isFinite(box[0]) ? box : null;
-}
-
-/** A land's stored point and shapes on a small map, zoomed to fit them. */
+/** A land's stored point and shapes on a small map, zoomed to fit them, with the shared base-map switch. */
 export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes }): JSX.Element {
+  const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
   const mapRef = useRef<MapRef>(null);
-  const bounds = useMemo(() => boundsOf(shapes), [shapes]);
+  const onError = useBasemapFallback(mapRef);
+  const bounds = useMemo(() => geometryBounds(shapes.features.map((f) => f.geometry)), [shapes]);
 
   useEffect(() => {
     if (bounds && mapRef.current) mapRef.current.fitBounds(bounds, { padding: 40, maxZoom: 13, duration: 0 });
   }, [bounds]);
 
   return (
-    <Box h={320} style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}>
+    <Box h={320} pos="relative" style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}>
       <MapGL
         ref={mapRef}
         initialViewState={bounds ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 13 } } : GEORGIA_VIEW}
         mapStyle={mapStyleFor(basemap, scheme)}
         style={{ width: '100%', height: '100%' }}
+        attributionControl={{ compact: !isWide }}
+        onError={onError}
       >
         <NavigationControl position="top-right" showCompass={false} />
+        <ScaleControl position="bottom-left" unit="imperial" />
         <Source id="land-shapes" type="geojson" data={shapes as unknown as FeatureCollection}>
           <Layer
             id="land-fill"
@@ -78,6 +67,9 @@ export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes 
           />
         </Source>
       </MapGL>
+      <Box pos="absolute" top={10} left={10} right={56} style={{ zIndex: 2 }}>
+        <BasemapSwitch />
+      </Box>
     </Box>
   );
 }

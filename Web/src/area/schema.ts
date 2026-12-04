@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { HARVEST_ANIMALS } from '../harvest/schema';
 
 /** The area page's sections (tabs). */
 export const AREA_TABS = ['seasons', 'harvest', 'notes'] as const;
@@ -16,7 +17,7 @@ export const areaSearchSchema = z.object({
   /** Absent = Seasons. */
   tab: z.enum(AREA_TABS).optional().catch(undefined),
   /** Harvest tab animal; absent = Deer, or Bear when the area has only bear figures. */
-  animal: z.enum(['Deer', 'Bear']).optional().catch(undefined),
+  animal: z.enum(HARVEST_ANIMALS).optional().catch(undefined),
 });
 
 export type AreaSearch = z.infer<typeof areaSearchSchema>;

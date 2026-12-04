@@ -15,7 +15,7 @@ import type { AuditActor, HarvestStatStore } from '../../../domain/stores.js';
 import { STATEWIDE_LOCATION_TYPES } from '../../../domain/vocabulary.js';
 import { recordAuditTx } from './audit-store.js';
 import type { SqliteDb } from './client.js';
-import { chunks, IN_CHUNK, idOf, lookupIds, settle, type SqliteTx } from './lookups.js';
+import { chunks, IN_CHUNK, idOf, lookupIds, settle, toLocationType, type SqliteTx } from './lookups.js';
 import { animals, harvestStatHunts, harvestStats, huntHarvestHistory, publicLands, weaponTypes } from './schema.js';
 
 export class SqliteHarvestStatStore implements HarvestStatStore {
@@ -181,7 +181,12 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
           huntIds.set(link.harvestStatId, list);
         }
       }
-      return rows.map(({ tagsJson, ...r }) => ({ ...r, tags: parseTags(tagsJson), huntIds: huntIds.get(r.id) ?? [] }));
+      return rows.map(({ tagsJson, ...r }) => ({
+        ...r,
+        locationType: toLocationType(r.locationType),
+        tags: parseTags(tagsJson),
+        huntIds: huntIds.get(r.id) ?? [],
+      }));
     });
   }
 

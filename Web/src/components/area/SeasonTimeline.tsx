@@ -1,9 +1,9 @@
 import { Box, Group, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
 import dayjs from 'dayjs';
-import type { JSX, ReactNode } from 'react';
+import { useId, type JSX, type ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
 import { buildTimeline } from '../../area/timeline';
-import { dateRangeLabel } from '../../search/format';
+import { dateRangeLabel, weekdayLabel } from '../../search/format';
 import classes from './SeasonTimeline.module.css';
 
 /**
@@ -22,12 +22,13 @@ export function SeasonTimeline({
   const timeline = buildTimeline(season, hunts, today);
   const { window } = timeline;
   const pct = (x: number): string => `${(x * 100).toFixed(3)}%`;
+  const headingId = useId();
 
   return (
-    <Paper withBorder radius="md" p="md" component="section" aria-labelledby="timeline-heading">
+    <Paper withBorder radius="md" p="md" component="section" aria-labelledby={headingId}>
       <Stack gap="xs">
         <Group justify="space-between" align="baseline" gap="xs">
-          <Title order={2} size="h5" id="timeline-heading">
+          <Title order={2} size="h5" id={headingId}>
             Seasons, {dayjs(window.start).format('MMM YYYY')} to {dayjs(window.end).format('MMM YYYY')}
           </Title>
           <Text size="xs" c="dimmed">
@@ -81,7 +82,7 @@ export function SeasonTimeline({
               <Text span c="orange.6" fw={700}>
                 |
               </Text>{' '}
-              Today, {dayjs(today).format('ddd MMM D')}
+              Today, {weekdayLabel(today)}
               {timeline.undated > 0 && ' · '}
             </>
           )}

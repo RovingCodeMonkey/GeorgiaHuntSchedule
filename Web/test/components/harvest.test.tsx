@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { HuntDto } from '../../src/api/client';
-import { averageHint, historyLine, lastSeasonIsOlder, percentLabel } from '../../src/components/results/harvest';
+import { averageHint, historyLine, lastSeasonIsOlder } from '../../src/components/results/harvest';
 import { HuntCard } from '../../src/components/results/HuntCard';
 import { HuntsTable } from '../../src/components/results/HuntsTable';
 import { InRouter } from '../router';
@@ -45,14 +45,25 @@ const NO_HISTORY: Partial<HuntDto> = {
   avg_first_season: null,
 };
 
-describe('harvest labels', () => {
-  it('formats success as whole percentages', () => {
-    expect(percentLabel(0.184)).toBe('18%');
-    expect(percentLabel(0)).toBe('0%');
-    expect(percentLabel(0.004)).toBe('<1%');
-    expect(percentLabel(null)).toBeNull();
+describe('HuntsTable headers', () => {
+  it('tells screen readers which column sorts, and which way', async () => {
+    render(
+      <InRouter>
+        <HuntsTable
+          hunts={[hunt()]}
+          sort={[{ key: 'avg_success', descending: true }]}
+          showDistance={false}
+          onSort={() => undefined}
+        />
+      </InRouter>,
+    );
+    const header = await screen.findByRole('columnheader', { name: 'Avg success' });
+    expect(header).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: 'Start' })).not.toHaveAttribute('aria-sort');
   });
+});
 
+describe('harvest history labels', () => {
   it("writes the card line, leaving out an average that is only last season's", () => {
     expect(historyLine(hunt())).toBe('2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons');
     expect(historyLine(hunt({ animal: 'Bear', last_harvest: 1, avg_seasons: 1 }))).toBe(

@@ -3,12 +3,12 @@ import { Hono } from 'hono';
 import {
   GeometryDeleteQuerySchema,
   GeometryUploadSchema,
-  IdParamSchema,
   PublicLandCreateSchema,
   PublicLandUpdateSchema,
   toPublicLandInput,
   VersionQuerySchema,
 } from '../../../domain/admin.js';
+import { IdParamSchema } from '../../../domain/api.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import type { AppEnv } from '../../types.js';

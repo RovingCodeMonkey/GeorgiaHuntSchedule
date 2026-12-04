@@ -1,13 +1,14 @@
-import { Badge, Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
-import { IconArrowDown, IconArrowUp, IconSelector } from '@tabler/icons-react';
+import { Badge, Group, Table, Text, Tooltip } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
+import { percentLabel } from '../../harvest/labels';
 import { dateLabel, milesLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
-import { averageHint, lastSeasonIsOlder, percentLabel } from './harvest';
-import classes from './HuntsTable.module.css';
+import { averageHint, lastSeasonIsOlder } from './harvest';
+import { columnSort } from './columnSort';
+import { SortableTh } from './SortableTh';
 
 export interface HuntsTableProps {
   readonly hunts: readonly HuntDto[];
@@ -26,31 +27,14 @@ const NONE = '—';
 export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProps): JSX.Element {
   const primary = sort[0];
   const header = (key: SortKey, label: string, hint?: string): ReactNode => (
-    <Table.Th>
-      <Tooltip label={hint} disabled={!hint} withArrow multiline maw={260}>
-        <UnstyledButton
-          className={classes.sortButton}
-          onClick={() => {
-            onSort(key);
-          }}
-        >
-          <Group gap={4} wrap="nowrap">
-            <Text fw={600} size="sm">
-              {label}
-            </Text>
-            {primary?.key === key ? (
-              primary.descending ? (
-                <IconArrowDown size={14} />
-              ) : (
-                <IconArrowUp size={14} />
-              )
-            ) : (
-              <IconSelector size={14} opacity={0.4} />
-            )}
-          </Group>
-        </UnstyledButton>
-      </Tooltip>
-    </Table.Th>
+    <SortableTh
+      label={label}
+      hint={hint}
+      sorted={columnSort(primary?.key, primary?.descending ?? false, key)}
+      onSort={() => {
+        onSort(key);
+      }}
+    />
   );
 
   return (
