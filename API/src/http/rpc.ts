@@ -22,8 +22,18 @@ export type { CountyFeature, CountyProperties, MapLayer, MapLayerKind, ZoneMapRe
 export type { ErrorBody } from './middleware/error-handler.js';
 export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
-export type { MeResponse, MeUser } from './routes/auth.js';
-export type { HuntMarkDto, MyMarksResponse, MySettingsResponse } from './routes/me.js';
+export type { MeNotices, MeResponse, MeUser } from './routes/auth.js';
+export type { HuntMarkDto, MyMarksResponse, MyProfileResponse, MySettingsResponse } from './routes/me.js';
+export type {
+  FriendCandidateDto,
+  FriendDto,
+  FriendInviteResponse,
+  FriendLinkDto,
+  FriendRequestResponse,
+  FriendSearchResponse,
+  FriendsResponse,
+} from './routes/friends.js';
+export type { FriendRelation } from '../domain/friends.js';
 export type { HuntFilterChoice, HuntMark, MarkedFilter } from '../domain/marks.js';
 export type {
   AdminHuntDetailDto,

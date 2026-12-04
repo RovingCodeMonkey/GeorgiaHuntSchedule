@@ -7,7 +7,8 @@ import {
   type HuntFilterChoice,
   type HuntMark,
 } from '../../domain/marks.js';
-import type { StoredHuntMark } from '../../domain/stores.js';
+import { FriendProfileBodySchema } from '../../domain/friends.js';
+import type { FriendProfile, StoredHuntMark } from '../../domain/stores.js';
 import { requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import type { AppEnv } from '../types.js';
@@ -33,6 +34,22 @@ export interface MySettingsResponse {
   readonly hunt_filter: HuntFilterChoice;
 }
 
+/** The account's friend settings. Only the user themself ever sees `phone`. */
+export interface MyProfileResponse {
+  /** E.164, or null. */
+  readonly phone: string | null;
+  readonly findable_by_name: boolean;
+  readonly share_marks: boolean;
+  readonly email_notices: boolean;
+}
+
+const profileDto = (p: FriendProfile): MyProfileResponse => ({
+  phone: p.phone,
+  findable_by_name: p.findableByName,
+  share_marks: p.shareMarks,
+  email_notices: p.emailNotices,
+});
+
 /** Marking is quick to click; this only stops a runaway script. Per user. */
 export const MARK_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
 
@@ -57,6 +74,8 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  * PUT    /api/me/marks/:huntId    { status: "interested" | "going" } (replaces an earlier mark)
  * DELETE /api/me/marks/:huntId
  * PUT    /api/me/settings         { hunt_filter: "all" | "interested" | "going" | "both" }
+ * GET    /api/me/profile          the account's friend settings
+ * PUT    /api/me/profile          { phone (US, or null), findable_by_name, share_marks, email_notices }
  */
 export const myDataRoutes = new Hono<AppEnv>()
   .get('/marks', requireSession, async (c) => {
@@ -83,6 +102,21 @@ export const myDataRoutes = new Hono<AppEnv>()
     const { huntId } = c.req.valid('param');
     await c.var.deps.stores.marks.clear(c.var.session.user.id, huntId);
     return c.json({ cleared: huntId });
+  })
+  .get('/profile', requireSession, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    return c.json(profileDto(await c.var.deps.stores.friends.getProfile(c.var.session.user.id)));
+  })
+  .put('/profile', requireSession, limit, zValidator('json', FriendProfileBodySchema, rejectInvalid), async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const body = c.req.valid('json');
+    const saved = await c.var.deps.stores.friends.setProfile(c.var.session.user.id, {
+      phone: body.phone,
+      findableByName: body.findable_by_name,
+      shareMarks: body.share_marks,
+      emailNotices: body.email_notices,
+    });
+    return c.json(profileDto(saved));
   })
   .put('/settings', requireSession, limit, zValidator('json', HuntFilterBodySchema, rejectInvalid), async (c) => {
     c.header('Cache-Control', 'no-store');

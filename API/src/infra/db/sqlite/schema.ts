@@ -365,14 +365,49 @@ export const huntMarks = sqliteTable(
 );
 
 /** Per-user settings kept on the account (one row once the user changes one). */
-export const userSettings = sqliteTable('user_settings', {
-  userId: text('user_id')
-    .primaryKey()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  /** Which hunts every page shows: all, or only the user's marked ones. */
-  huntFilter: text('hunt_filter', { enum: ['all', 'interested', 'going', 'both'] })
-    .notNull()
-    .default('all'),
-});
+export const userSettings = sqliteTable(
+  'user_settings',
+  {
+    userId: text('user_id')
+      .primaryKey()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** Which hunts every page shows: all, or only the user's marked ones. */
+    huntFilter: text('hunt_filter', { enum: ['all', 'interested', 'going', 'both'] })
+      .notNull()
+      .default('all'),
+    /** E.164, unverified: only for exact-match friend search, so not unique. */
+    phone: text('phone'),
+    /** Others may find this user by part of their name. */
+    findableByName: integer('findable_by_name', { mode: 'boolean' }).notNull().default(false),
+    /** Friends see this user's marks. */
+    shareMarks: integer('share_marks', { mode: 'boolean' }).notNull().default(true),
+    /** Email about friend requests and hunt invites. */
+    emailNotices: integer('email_notices', { mode: 'boolean' }).notNull().default(true),
+  },
+  (t) => [index('user_settings_phone_idx').on(t.phone)],
+);
+
+/**
+ * One row per pair of users (`user_a` < `user_b`): a pending request (from `requested_by`), a
+ * friendship, or a declined request kept for the cool-down. Personal data, not audited; deleting
+ * either user deletes the row.
+ */
+export const friendships = sqliteTable(
+  'friendships',
+  {
+    userA: text('user_a')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    userB: text('user_b')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    requestedBy: text('requested_by').notNull(),
+    status: text('status', { enum: ['pending', 'accepted', 'declined'] }).notNull(),
+    /** ISO timestamps. */
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userA, t.userB] }), index('friendships_user_b_idx').on(t.userB)],
+);
 
 export * from './auth-schema.js';

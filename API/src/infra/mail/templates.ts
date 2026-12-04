@@ -41,6 +41,33 @@ export function inviteEmail(to: string, url: string, expiresHours: number, invit
   );
 }
 
+/** A user (not staff) invited a friend to the site. */
+export function friendInviteEmail(to: string, url: string, expiresHours: number, inviter: string): MailMessage {
+  const invitedBy = oneLine(inviter);
+  return message(
+    to,
+    `${invitedBy} invited you to ${APP_NAME}`,
+    [
+      `${invitedBy} invited you to ${APP_NAME}, to plan Georgia hunts together. Once you join, you'll be friends on the site and can see which hunts each of you is interested in or going on.`,
+      `Open the link to choose a password, or continue with Google or Microsoft using this email address. The link works once and expires in ${String(expiresHours)} hours.`,
+    ],
+    { label: 'Accept the invitation', url },
+  );
+}
+
+export function friendRequestEmail(to: string, url: string, sender: string): MailMessage {
+  const from = oneLine(sender);
+  return message(
+    to,
+    `${from} wants to be friends on ${APP_NAME}`,
+    [
+      `${from} sent you a friend request on ${APP_NAME}. Friends see which hunts each other is interested in or going on, and can invite each other to hunts.`,
+      'You can turn these emails off on your account page.',
+    ],
+    { label: 'See the request', url },
+  );
+}
+
 export function resetPasswordEmail(to: string, url: string): MailMessage {
   return message(
     to,
@@ -78,6 +105,11 @@ export function deleteAccountEmail(to: string, url: string): MailMessage {
     ['Someone asked to delete this account. This cannot be undone.'],
     { label: 'Delete my account', url },
   );
+}
+
+/** A user-chosen name, safe for a subject line: one line, at most 80 characters. */
+function oneLine(name: string): string {
+  return name.replace(/\s+/g, ' ').trim().slice(0, 80) || 'Someone';
 }
 
 export function escapeHtml(value: string): string {

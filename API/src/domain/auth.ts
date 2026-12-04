@@ -7,6 +7,8 @@ export interface Principal {
   readonly role: string | null;
   readonly twoFactorEnabled: boolean;
   readonly emailVerified: boolean;
+  /** A sign-in provider's photo URL, when Better Auth stored one. */
+  readonly image: string | null;
 }
 
 export interface SignedInSession {

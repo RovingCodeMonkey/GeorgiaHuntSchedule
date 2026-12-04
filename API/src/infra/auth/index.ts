@@ -3,11 +3,11 @@ import type { AuthConfig } from '../../config/env.js';
 import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
-import { isRoleName, type RoleName } from '../../domain/permissions.js';
+import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
 import type { AuditActor, AuditStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AuthDatabase } from '../db/index.js';
-import { inviteEmail } from '../mail/templates.js';
+import { friendInviteEmail, friendRequestEmail, inviteEmail } from '../mail/templates.js';
 import { createBetterAuth, MIN_PASSWORD_LENGTH, type BetterAuthInstance } from './auth.js';
 import { createUserAdmin, type UserAdmin } from './users.js';
 
@@ -38,6 +38,17 @@ export interface AuthService {
     input: InviteInput,
     by: { headers: Headers | null; actor: AuditActor },
   ): Promise<{ userId: string; url: string }>;
+  /**
+   * A user invites a friend to the site: creates the account (role `user`, email verified, not
+   * held for approval: the inviter vouches) and emails the single-use link. With `userId` (an
+   * account invited earlier and never used), only sends a fresh link. Audited with the user as actor.
+   */
+  inviteFriend(
+    input: { email: string; name: string; userId?: string },
+    by: { actor: AuditActor; inviterName: string },
+  ): Promise<{ userId: string }>;
+  /** Emails a friend request notice (links to the Friends page). A delivery failure is logged, never thrown. */
+  sendFriendRequestNotice(to: string, fromName: string): Promise<void>;
   /** User management for the admin area (`/api/admin/users`). */
   readonly users: UserAdmin;
   /** Better Auth's server API (user management endpoints). */
@@ -88,6 +99,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
           role: u.role ?? null,
           twoFactorEnabled: u.twoFactorEnabled === true,
           emailVerified: u.emailVerified,
+          image: u.image ?? null,
         },
         sessionId: found.session.id,
         createdAt: new Date(found.session.createdAt),
@@ -126,6 +138,45 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         after: { email, name: user.name, role: input.role },
       });
       return { userId: user.id, url };
+    },
+
+    async inviteFriend(input, by) {
+      const email = input.email.trim().toLowerCase();
+      let userId = input.userId;
+      if (userId) {
+        // Earlier links for this account stop working.
+        const context = await auth.$context;
+        await context.adapter.deleteMany({
+          model: 'verification',
+          where: [
+            { field: 'value', value: userId },
+            { field: 'identifier', operator: 'starts_with', value: 'reset-password:' },
+          ],
+        });
+      } else {
+        const { user } = await auth.api.createUser({
+          body: { email, name: input.name.trim(), role: DEFAULT_ROLE, data: { emailVerified: true } },
+        });
+        userId = user.id;
+      }
+      const url = await issuePasswordLink(userId);
+      await deps.mailer.send(friendInviteEmail(email, url, INVITE_EXPIRES_HOURS, by.inviterName));
+      await deps.audit.record({
+        actor: by.actor,
+        action: input.userId ? 'user.resend-invite' : 'user.invite',
+        entity: 'user',
+        entityId: userId,
+        after: { email, by: 'friend' },
+      });
+      return { userId };
+    },
+
+    async sendFriendRequestNotice(to, fromName) {
+      try {
+        await deps.mailer.send(friendRequestEmail(to, `${config.appUrl}/friends`, fromName));
+      } catch (error) {
+        deps.logger.warn('friend request email failed', { error });
+      }
     },
   };
 

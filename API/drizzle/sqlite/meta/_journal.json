@@ -71,6 +71,13 @@
       "when": 1796406893060,
       "tag": "0009_hunt_marks",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1796410457757,
+      "tag": "0010_friends",
+      "breakpoints": true
     }
   ]
 }

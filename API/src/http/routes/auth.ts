@@ -23,6 +23,15 @@ export interface MeUser {
   readonly staffSessionExpired: boolean;
   /** Which hunts every page shows (saved on the account): all, or only the user's marked ones. */
   readonly hunt_filter: HuntFilterChoice;
+  /** A sign-in provider's photo URL, or null (the Web shows initials). */
+  readonly image: string | null;
+  /** What is waiting for the user (the dot on their avatar). */
+  readonly notices: MeNotices;
+}
+
+export interface MeNotices {
+  /** Friend requests waiting for an answer. */
+  readonly friend_requests: number;
 }
 
 export interface MeResponse {
@@ -59,6 +68,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
       hunt_filter: await c.var.deps.stores.marks.getFilter(user.id),
+      notices: { friend_requests: await c.var.deps.stores.friends.incomingCount(user.id) },
     },
   });
 });
