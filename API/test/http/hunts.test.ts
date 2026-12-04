@@ -81,7 +81,7 @@ describe('/api/hunts', () => {
       readonly undated: number;
       readonly next_open: string | null;
     }
-    const post = (body: object): Promise<Response> =>
+    const post = async (body: object): Promise<Response> =>
       app.request('/api/hunts/calendar/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

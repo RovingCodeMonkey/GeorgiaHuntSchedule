@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { HuntSortKey, SearchScope } from '../api/client';
+import type { CalendarEventKind, HuntSortKey, SearchScope } from '../api/client';
 
 /**
  * The search lives in the URL (shareable, back/forward work). Every field is optional and
@@ -47,8 +47,11 @@ export type When = (typeof WHENS)[number];
 
 export const RADIUS_CHOICES = [10, 25, 50, 100, 250] as const;
 export const PAGE_SIZES = [25, 50, 100] as const;
-export const VIEWS = ['list', 'map', 'split'] as const;
+export const VIEWS = ['list', 'map', 'split', 'calendar'] as const;
 export type View = (typeof VIEWS)[number];
+
+/** What the calendar shows: openings, closings (absent = both). */
+export const CALENDAR_EVENTS = ['open', 'close'] as const satisfies readonly CalendarEventKind[];
 
 /**
  * The two separate sides of the search: hunts on public land, and statewide rules (statewide
@@ -84,6 +87,10 @@ export const searchSchema = z.object({
     .optional()
     .catch(undefined),
   view: z.enum(VIEWS).optional().catch(undefined),
+  /** The calendar's day: phones show its week, desktops its month. Absent = today. */
+  on: isoDate,
+  /** The calendar shows only openings or only closings; absent = both. */
+  events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),
   /** Shared search point "lat,lon" (rounded); only present on links shared with a location. */
   near: z
     .string()
