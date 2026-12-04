@@ -61,8 +61,10 @@ export interface HarvestSort {
 
 export function parseHarvestSort(token: string | undefined): HarvestSort {
   const value = token ?? DEFAULT_HARVEST_SORT;
-  const key = (value.startsWith('-') ? value.slice(1) : value) as HarvestSortKey;
-  return { key, descending: value.startsWith('-') };
+  const name = value.startsWith('-') ? value.slice(1) : value;
+  const key = HARVEST_SORTS.find((k) => k === name);
+  // An unknown token (the URL schema already drops them) falls back to the default sort.
+  return key === undefined ? parseHarvestSort(DEFAULT_HARVEST_SORT) : { key, descending: value.startsWith('-') };
 }
 
 export function formatHarvestSort(sort: HarvestSort): string | undefined {

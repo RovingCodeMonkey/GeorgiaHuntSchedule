@@ -92,7 +92,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Forms use `@mantine/form` with `schemaResolver(zodSchema, { sync: true })`; toasts use `@mantine/notifications`.
   - Error text for users comes from `authErrorMessage` / `oauthErrorMessage` (`src/auth/messages.ts`); never show raw server messages.
 - **Admin UI** (`src/pages/admin/`, lazy routes under `/signed-in/admin/...`, read with `getRouteApi`):
-  - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map and filter lists.
+  - Queries and writes are in `src/admin/api.ts`. Every query key starts with `'admin'`; after any write call `refreshAfterWrite(queryClient)`, which also refreshes the public search, map, filter lists, zone map, area pages and harvest statistics. A new public query key that reads hunts or lands belongs in its list.
   - Edits send the `version` they were read at; a 409 shows the "changed while you were editing" alert (`isConflict`, `adminErrorMessage` in `src/admin/messages.ts`). Edit forms are keyed on `version`, so Reload resets them.
   - Shared pieces: `AdminPageHeader`, `QueryView`, `ErrorAlert`, `OriginBadge`, `ConfirmButton` (`src/admin/ui.tsx`); `saved()` toast and date labels (`src/admin/format.ts`).
   - Typed router links styled as Mantine anchors: `AnchorLink` (`src/components/AnchorLink.tsx`, built with `createLink`). `Anchor component={Link}` loses the typing of `params` and `search`. `ButtonLink` (`src/components/ButtonLink.tsx`) is the same for a Mantine Button; external URLs use a plain `Button component="a"`.

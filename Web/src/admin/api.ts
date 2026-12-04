@@ -148,10 +148,13 @@ export function useUserSessions(userId: string | null): UseQueryResult<readonly 
   });
 }
 
-/** After a staff write: admin data and the public search, map and filter lists are re-read. */
+/**
+ * After a staff write: admin data and every public query that reads hunts or lands are re-read (search, map, filter
+ * lists, zone map, area pages, harvest statistics, whose hunt links change with an import).
+ */
 export async function refreshAfterWrite(queryClient: QueryClient): Promise<void> {
   await Promise.all(
-    ['admin', 'hunts', 'locations', 'names', 'filters', 'zone-map'].map((key) =>
+    ['admin', 'hunts', 'locations', 'names', 'filters', 'zone-map', 'public-land', 'harvest-stats'].map((key) =>
       queryClient.invalidateQueries({ queryKey: [key] }),
     ),
   );
