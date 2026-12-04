@@ -313,8 +313,8 @@ Open questions for design:
 
 | Area | Files |
 | --- | --- |
-| Page layout and views | `Web/src/pages/SearchPage.tsx` |
-| Header and ⋮ menu | `Web/src/components/layout/` |
+| Page layout and views | `Web/src/pages/SearchPage.tsx`; the frame shared with harvest results: `Web/src/components/layout/FilteredPageShell.tsx` |
+| Header, year picker and ⋮ menu | `Web/src/components/layout/` |
 | Filters | `Web/src/components/filters/` |
 | Cards, table, results | `Web/src/components/results/` (harvest labels: `harvest.ts`) |
 | Map | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/` |
