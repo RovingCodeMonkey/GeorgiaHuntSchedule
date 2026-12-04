@@ -110,8 +110,8 @@ async function tolerateLock(path: string, action: string, work: () => Promise<vo
 
 function describeImport(summary: ImportSummary): string {
   return (
-    `stored as import #${String(summary.importId)}: ${String(summary.rowsInserted)} rows inserted, ` +
-    `${String(summary.rowsReplaced)} earlier rows replaced`
+    `stored as import #${String(summary.importId)}: ${String(summary.rowsUpdated)} rows updated, ` +
+    `${String(summary.rowsInserted)} inserted, ${String(summary.rowsReplaced)} earlier rows merged away`
   );
 }
 

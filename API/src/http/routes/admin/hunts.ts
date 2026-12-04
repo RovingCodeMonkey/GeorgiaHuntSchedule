@@ -10,7 +10,7 @@ import {
   VersionQuerySchema,
 } from '../../../domain/admin.js';
 import { NotFoundError } from '../../../domain/errors.js';
-import type { HuntOrigin, Stores, StoredHunt } from '../../../domain/stores.js';
+import type { HuntChange, HuntOrigin, PendingImport, Stores, StoredHunt } from '../../../domain/stores.js';
 import { relinkHarvestStats } from '../../../services/harvest-stats.js';
 import { searchHunts } from '../../../services/hunt-search.js';
 import { actorOf, allow } from '../../middleware/auth.js';
@@ -26,6 +26,37 @@ export interface AdminHuntDto extends HuntDto {
   readonly edited_by: string | null;
   /** The booklet's version is kept, so "revert" is possible. */
   readonly revertible: boolean;
+  /** A later import's version of this staff row waits for staff to use it or keep their values. */
+  readonly has_pending_import: boolean;
+}
+
+/** The hunt fields as staff write them (the create and update body's fields). */
+export interface HuntValuesDto {
+  readonly location_type: HuntChange['location_type'];
+  readonly location_name: string;
+  readonly counties: readonly string[];
+  readonly animal: string;
+  readonly weapon_type: string;
+  readonly start_date: string | null;
+  readonly end_date: string | null;
+  /** Every specification, canonical tags and derived details ("Quota: 30"). */
+  readonly specifications: readonly string[];
+  readonly bag_limit_notes: string;
+  readonly source_page: number;
+  readonly source_text: string;
+  readonly public_land_id: number | null;
+}
+
+export interface PendingImportDto {
+  readonly import_id: number;
+  readonly imported_at: string;
+  readonly source_file: string;
+  readonly values: HuntValuesDto;
+}
+
+/** One hunt for its edit page: the list fields plus the booklet version waiting on it. */
+export interface AdminHuntDetailDto extends AdminHuntDto {
+  readonly pending_import: PendingImportDto | null;
 }
 
 export interface AdminHuntSearchResponse {
@@ -43,7 +74,35 @@ export function toAdminDto(h: StoredHunt): AdminHuntDto {
     edited_at: h.editedAt,
     edited_by: h.editedBy,
     revertible: h.revertible,
+    has_pending_import: h.hasPendingImport,
   };
+}
+
+function toValuesDto(v: HuntChange): HuntValuesDto {
+  return {
+    location_type: v.location_type,
+    location_name: v.location_name,
+    counties: v.counties,
+    animal: v.animal,
+    weapon_type: v.weapon_type,
+    start_date: v.start_date,
+    end_date: v.end_date,
+    specifications: v.specifications,
+    bag_limit_notes: v.bag_limit_notes,
+    source_page: v.source_page,
+    source_text: v.source_text,
+    public_land_id: v.publicLandId,
+  };
+}
+
+function toPendingDto(p: PendingImport): PendingImportDto {
+  return { import_id: p.importId, imported_at: p.importedAt, source_file: p.sourceFile, values: toValuesDto(p.values) };
+}
+
+/** The hunt with the booklet version waiting on it, for its edit page. */
+async function toDetailDto(stores: Stores, h: StoredHunt): Promise<AdminHuntDetailDto> {
+  const pending = h.hasPendingImport ? await stores.hunts.pendingImport(h.id) : null;
+  return { ...toAdminDto(h), pending_import: pending === null ? null : toPendingDto(pending) };
 }
 
 /**
@@ -53,6 +112,9 @@ export function toAdminDto(h: StoredHunt): AdminHuntDto {
  * PUT    /api/admin/hunts/:id         replace its fields (body names the version read)
  * DELETE /api/admin/hunts/:id?version=
  * POST   /api/admin/hunts/:id/revert  back to the booklet's version
+ * POST   /api/admin/hunts/:id/pending/accept   use the newer booklet data waiting on a staff row
+ * POST   /api/admin/hunts/:id/pending/dismiss  keep the staff values (that version isn't offered again)
+ * Single-hunt responses are AdminHuntDetailDto (with `pending_import`).
  */
 export const adminHuntRoutes = new Hono<AppEnv>()
   .post('/search', allow({ hunt: ['read'] }), zValidator('json', AdminHuntSearchSchema, rejectInvalid), async (c) => {
@@ -68,15 +130,16 @@ export const adminHuntRoutes = new Hono<AppEnv>()
   })
   .get('/:id', allow({ hunt: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
     const { id } = c.req.valid('param');
-    const hunt = await c.var.deps.stores.hunts.getHunt(id);
+    const { stores } = c.var.deps;
+    const hunt = await stores.hunts.getHunt(id);
     if (!hunt) throw new NotFoundError(`No hunt ${String(id)}`);
-    return c.json(toAdminDto(hunt));
+    return c.json(await toDetailDto(stores, hunt));
   })
   .post('/', allow({ hunt: ['create'] }), zValidator('json', HuntCreateSchema, rejectInvalid), async (c) => {
     const body = c.req.valid('json');
     const { stores } = c.var.deps;
     const hunt = await stores.hunts.createHunt(body.season_start_year, toHuntChange(body), actorOf(c));
-    return c.json(toAdminDto(await afterHuntWrite(stores, hunt)), 201);
+    return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)), 201);
   })
   .put(
     '/:id',
@@ -88,7 +151,7 @@ export const adminHuntRoutes = new Hono<AppEnv>()
       const body = c.req.valid('json');
       const { stores } = c.var.deps;
       const hunt = await stores.hunts.updateHunt(id, toHuntChange(body), body.version, actorOf(c));
-      return c.json(toAdminDto(await afterHuntWrite(stores, hunt)));
+      return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)));
     },
   )
   .delete(
@@ -111,7 +174,32 @@ export const adminHuntRoutes = new Hono<AppEnv>()
       const { id } = c.req.valid('param');
       const { stores } = c.var.deps;
       const hunt = await stores.hunts.revertHunt(id, c.req.valid('json').version, actorOf(c));
-      return c.json(toAdminDto(await afterHuntWrite(stores, hunt)));
+      return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)));
+    },
+  )
+  .post(
+    '/:id/pending/accept',
+    allow({ hunt: ['revert'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', VersionBodySchema, rejectInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const { stores } = c.var.deps;
+      const hunt = await stores.hunts.acceptPendingImport(id, c.req.valid('json').version, actorOf(c));
+      return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)));
+    },
+  )
+  .post(
+    '/:id/pending/dismiss',
+    allow({ hunt: ['update'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', VersionBodySchema, rejectInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const { stores } = c.var.deps;
+      // The row's values don't change, so its harvest links stay as they are.
+      const hunt = await stores.hunts.dismissPendingImport(id, c.req.valid('json').version, actorOf(c));
+      return c.json(await toDetailDto(stores, hunt));
     },
   );
 

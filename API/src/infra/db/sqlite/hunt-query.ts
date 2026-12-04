@@ -115,6 +115,7 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
       editedAt: hunts.editedAt,
       editedBy: hunts.editedBy,
       revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
+      hasPendingImport: sql<number>`(${hunts.pendingImportJson} IS NOT NULL)`,
       distance: distance ?? sql<number | null>`NULL`,
     })
     .from(hunts)
@@ -152,6 +153,7 @@ export function getHunt(db: Queryable, id: number): StoredHunt | null {
       editedAt: hunts.editedAt,
       editedBy: hunts.editedBy,
       revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
+      hasPendingImport: sql<number>`(${hunts.pendingImportJson} IS NOT NULL)`,
       distance: sql<number | null>`NULL`,
     })
     .from(hunts)
@@ -182,6 +184,7 @@ interface HuntRow {
   editedAt: string | null;
   editedBy: string | null;
   revertible: number;
+  hasPendingImport: number;
   distance: number | null;
 }
 
@@ -214,6 +217,7 @@ function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
     editedAt: r.editedAt,
     editedBy: r.editedBy,
     revertible: Boolean(r.revertible),
+    hasPendingImport: Boolean(r.hasPendingImport),
     harvest: historyByHunt.get(r.id) ?? null,
   }));
 }
@@ -240,12 +244,13 @@ export function seasonStats(db: SqliteDb): SeasonStats[] {
       seasonStartYear: hunts.seasonStartYear,
       hunts: count(),
       manual: sql<number>`sum(CASE WHEN ${hunts.origin} = 'manual' THEN 1 ELSE 0 END)`,
+      pending: sql<number>`sum(CASE WHEN ${hunts.pendingImportJson} IS NOT NULL THEN 1 ELSE 0 END)`,
     })
     .from(hunts)
     .groupBy(hunts.seasonStartYear)
     .orderBy(desc(hunts.seasonStartYear))
     .all()
-    .map((r) => ({ seasonStartYear: r.seasonStartYear, hunts: r.hunts, manual: r.manual }));
+    .map((r) => ({ seasonStartYear: r.seasonStartYear, hunts: r.hunts, manual: r.manual, pending: r.pending }));
 }
 
 /**
@@ -526,6 +531,7 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
   }
 
   if (filter.origins?.length) out.push(inArray(hunts.origin, [...filter.origins]));
+  if (filter.pendingImport) out.push(isNotNull(hunts.pendingImportJson));
   const text = filter.text?.trim().toLowerCase();
   if (text) {
     // instr() rather than LIKE, so % and _ in the search text need no escaping.

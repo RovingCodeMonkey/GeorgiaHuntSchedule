@@ -23,7 +23,13 @@ export type { ErrorBody } from './middleware/error-handler.js';
 export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
 export type { MeResponse, MeUser } from './routes/auth.js';
-export type { AdminHuntDto, AdminHuntSearchResponse } from './routes/admin/hunts.js';
+export type {
+  AdminHuntDetailDto,
+  AdminHuntDto,
+  AdminHuntSearchResponse,
+  HuntValuesDto,
+  PendingImportDto,
+} from './routes/admin/hunts.js';
 export type { ImportRunSummary } from './routes/admin/imports.js';
 export type { AdminOverview, AuditPage } from './routes/admin/index.js';
 export type {

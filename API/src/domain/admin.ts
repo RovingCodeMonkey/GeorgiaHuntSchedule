@@ -78,10 +78,11 @@ export function toHuntChange(body: z.output<typeof HuntFields>): HuntChange {
   };
 }
 
-/** The public search filters, plus origin and free text. */
+/** The public search filters, plus origin, free text and "has newer booklet data waiting". */
 export const AdminHuntSearchSchema = SearchFields.extend({
   origin: z.enum(HUNT_ORIGINS).optional(),
   q: z.string().trim().max(200).optional(),
+  pending: z.boolean().optional(),
 }).transform((input, ctx): HuntSearchInput => {
   const search = toSearchInput(input, ctx);
   return {
@@ -90,6 +91,7 @@ export const AdminHuntSearchSchema = SearchFields.extend({
       ...search.filter,
       ...(input.origin === undefined ? {} : { origins: [input.origin] }),
       ...(input.q ? { text: input.q } : {}),
+      ...(input.pending ? { pendingImport: true } : {}),
     },
   };
 });

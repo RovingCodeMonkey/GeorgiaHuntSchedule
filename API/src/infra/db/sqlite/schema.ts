@@ -17,6 +17,8 @@ export const imports = sqliteTable('imports', {
   importedAt: text('imported_at').notNull(),
   rowsInserted: integer('rows_inserted').notNull().default(0),
   rowsReplaced: integer('rows_replaced').notNull().default(0),
+  /** Earlier booklet rows this import updated in place (same id, new values). */
+  rowsUpdated: integer('rows_updated').notNull().default(0),
   llmCalls: integer('llm_calls').notNull().default(0),
   warningsJson: text('warnings_json').notNull().default('[]'),
 });
@@ -157,8 +159,16 @@ export const hunts = sqliteTable(
     editedAt: text('edited_at'),
     /** Who made the last staff edit (their email at the time). */
     editedBy: text('edited_by'),
-    /** The booklet's version of a hand-edited row (JSON), so staff can revert to it. */
+    /** The booklet's version a staff row was edited from (JSON), so staff can revert to it. */
     importedJson: text('imported_json'),
+    /**
+     * A staff row's newer booklet version (JSON), from the latest import that covered it, waiting for
+     * staff to use it or keep their own values. Only the most recent is kept.
+     */
+    pendingImportJson: text('pending_import_json'),
+    pendingImportId: integer('pending_import_id').references(() => imports.id),
+    /** The last booklet version staff chose not to use (JSON): the same version isn't offered again. */
+    pendingDismissedJson: text('pending_dismissed_json'),
   },
   (t) => [
     index('hunts_match_idx').on(t.seasonStartYear, t.locationType, t.locationName, t.animalId, t.weaponTypeId),

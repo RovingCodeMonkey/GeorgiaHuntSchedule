@@ -148,7 +148,7 @@ describe('staff hunt edits', () => {
 
   it('counts staff rows per season', async () => {
     await stores.hunts.updateHunt(id, await changed(stores, id, { bag_limit_notes: 'x' }), 1, actor);
-    expect(await stores.hunts.seasonStats()).toEqual([{ seasonStartYear: 2026, hunts: 1, manual: 1 }]);
+    expect(await stores.hunts.seasonStats()).toEqual([{ seasonStartYear: 2026, hunts: 1, manual: 1, pending: 0 }]);
   });
 });
 
@@ -168,37 +168,141 @@ describe('re-importing a season with staff rows', () => {
     await stores.close();
   });
 
-  it('keeps an edited row, skips the booklet row it covers and warns', async () => {
-    await stores.hunts.updateHunt(id, await changed(stores, id, { bag_limit_notes: 'Corrected' }), 1, actor);
+  const edit = async (overrides: Partial<HuntChange>): Promise<void> => {
+    await stores.hunts.updateHunt(id, await changed(stores, id, overrides), 1, actor);
+  };
+
+  it('keeps an edited row, skips the booklet row it covers and updates the others in place', async () => {
+    await edit({ bag_limit_notes: 'Corrected' });
+    const bear = (await stores.hunts.searchHunts({ animals: ['Bear'] })).hunts[0];
 
     const summary = await stores.hunts.importSeason(season([booklet(), booklet({ animal: 'Bear' })]));
-    expect(summary).toMatchObject({ rowsInserted: 1, rowsReplaced: 1, rowsKept: 1 });
+    expect(summary).toMatchObject({ rowsInserted: 0, rowsUpdated: 1, rowsReplaced: 0, rowsKept: 1 });
 
     const deer = (await stores.hunts.searchHunts({ animals: ['Deer'] })).hunts;
     expect(deer).toHaveLength(1);
-    expect(deer[0]).toMatchObject({ id, origin: 'manual', bag_limit_notes: 'Corrected' });
+    expect(deer[0]).toMatchObject({ id, origin: 'manual', bag_limit_notes: 'Corrected', hasPendingImport: false });
+    expect((await stores.hunts.searchHunts({ animals: ['Bear'] })).hunts[0]?.id).toBe(bear?.id);
+  });
+
+  it('leaves newer booklet data waiting on the staff row, with a warning', async () => {
+    await edit({ bag_limit_notes: 'Corrected' });
+    await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted' }), booklet({ animal: 'Bear' })]));
+
+    expect(await stores.hunts.getHunt(id)).toMatchObject({
+      origin: 'manual',
+      version: 2,
+      bag_limit_notes: 'Corrected',
+      source_text: 'Sept. 12-Oct. 16',
+      hasPendingImport: true,
+    });
+    expect(await stores.hunts.pendingImport(id)).toMatchObject({
+      importId: 2,
+      sourceFile: 'regs.pdf',
+      values: { source_text: 'reprinted', bag_limit_notes: '' },
+    });
+    expect((await stores.hunts.searchHunts({ pendingImport: true })).hunts.map((h) => h.id)).toEqual([id]);
+    expect(await stores.hunts.seasonStats()).toEqual([{ seasonStartYear: 2026, hunts: 2, manual: 1, pending: 1 }]);
 
     const [latest] = await stores.hunts.listImports();
     expect(latest?.warnings[0]).toBe('from the parser');
-    expect(latest?.warnings[1]).toMatch(/Kept staff-edited hunt #\d+ \(Allatoona WMA, Deer, Archery\)/);
+    expect(latest?.warnings[1]).toMatch(
+      /Newer booklet data is waiting on staff-edited hunt #\d+ \(Allatoona WMA, Deer, Archery\)/,
+    );
   });
 
-  it('recognises the booklet row by the values it was edited from, and reverts to the newest one', async () => {
+  it('keeps only the latest import’s version, and clears it once the booklet agrees again', async () => {
+    await edit({ bag_limit_notes: 'Corrected' });
+    await stores.hunts.importSeason(season([booklet({ source_text: 'first reprint' })]));
+    await stores.hunts.importSeason(season([booklet({ source_text: 'second reprint' })]));
+    expect(await stores.hunts.pendingImport(id)).toMatchObject({
+      importId: 3,
+      values: { source_text: 'second reprint' },
+    });
+
+    await stores.hunts.importSeason(season([booklet()]));
+    expect(await stores.hunts.pendingImport(id)).toBeNull();
+  });
+
+  it('recognises the booklet row by the values it was edited from', async () => {
     // A booklet typo fixed by hand: the dates no longer overlap the booklet's.
-    await stores.hunts.updateHunt(
-      id,
-      await changed(stores, id, { start_date: '2026-11-01', end_date: '2026-11-30' }),
-      1,
-      actor,
-    );
+    await edit({ start_date: '2026-11-01', end_date: '2026-11-30' });
     const summary = await stores.hunts.importSeason(
       season([booklet({ source_text: 'reprinted' }), booklet({ animal: 'Bear' })]),
     );
-    expect(summary.rowsKept).toBe(1);
+    expect(summary).toMatchObject({ rowsKept: 1, rowsInserted: 0 });
     expect((await stores.hunts.searchHunts({ animals: ['Deer'] })).total).toBe(1);
+    expect((await stores.hunts.pendingImport(id))?.values.source_text).toBe('reprinted');
 
+    // Revert goes back to what the row was edited from, and nothing waits on a booklet row.
     const reverted = await stores.hunts.revertHunt(id, 2, actor);
-    expect(reverted).toMatchObject({ start_date: '2026-09-12', source_text: 'reprinted', origin: 'import' });
+    expect(reverted).toMatchObject({
+      start_date: '2026-09-12',
+      source_text: 'Sept. 12-Oct. 16',
+      origin: 'import',
+      hasPendingImport: false,
+    });
+  });
+
+  it('absorbs the booklet rows a covered record matches into the staff row', async () => {
+    // The booklet adds a second, overlapping deer row; then staff edit the first.
+    await stores.hunts.importSeason(season([booklet(), booklet({ end_date: '2026-09-20', bag_limit_notes: 'b' })]));
+    expect((await stores.hunts.searchHunts({ animals: ['Deer'] })).total).toBe(2);
+    await edit({ bag_limit_notes: 'Corrected' });
+
+    const summary = await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted' })]));
+    expect(summary).toMatchObject({ rowsKept: 1, rowsReplaced: 1, rowsInserted: 0, rowsUpdated: 0 });
+    const deer = (await stores.hunts.searchHunts({ animals: ['Deer'] })).hunts;
+    expect(deer.map((h) => [h.id, h.origin])).toEqual([[id, 'manual']]);
+  });
+
+  it('uses the waiting version: the row becomes that import’s booklet row again', async () => {
+    await edit({ bag_limit_notes: 'Corrected', counties: ['Cherokee'] });
+    await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted', counties: ['Paulding'] })]));
+
+    await expect(stores.hunts.acceptPendingImport(id, 1, actor)).rejects.toMatchObject({ code: 'CONFLICT' });
+    const accepted = await stores.hunts.acceptPendingImport(id, 2, actor);
+    expect(accepted).toMatchObject({
+      id,
+      origin: 'import',
+      importId: 2,
+      version: 3,
+      bag_limit_notes: '',
+      source_text: 'reprinted',
+      counties: ['Paulding'],
+      revertible: false,
+      hasPendingImport: false,
+      editedBy: null,
+    });
+    await expect(stores.hunts.acceptPendingImport(id, 3, actor)).rejects.toMatchObject({ code: 'CONFLICT' });
+
+    const { entries } = await stores.audit.list({ entity: 'hunt', entityId: String(id) });
+    expect(entries[0]).toMatchObject({ action: 'hunt.accept-import' });
+    expect(entries[0]?.after).toMatchObject({ source_text: 'reprinted' });
+  });
+
+  it('keeps the staff values when dismissed, and offers only a different version later', async () => {
+    await edit({ bag_limit_notes: 'Corrected' });
+    await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted' })]));
+
+    const kept = await stores.hunts.dismissPendingImport(id, 2, actor);
+    expect(kept).toMatchObject({ version: 2, bag_limit_notes: 'Corrected', hasPendingImport: false });
+    await expect(stores.hunts.dismissPendingImport(id, 2, actor)).rejects.toMatchObject({ code: 'CONFLICT' });
+    expect((await stores.audit.list({ entity: 'hunt', entityId: String(id) })).entries[0]).toMatchObject({
+      action: 'hunt.dismiss-import',
+    });
+
+    await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted' })]));
+    expect(await stores.hunts.pendingImport(id)).toBeNull();
+    await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted again' })]));
+    expect((await stores.hunts.pendingImport(id))?.values.source_text).toBe('reprinted again');
+  });
+
+  it('keeps waiting data through later staff edits', async () => {
+    await edit({ bag_limit_notes: 'Corrected' });
+    await stores.hunts.importSeason(season([booklet({ source_text: 'reprinted' })]));
+    await stores.hunts.updateHunt(id, await changed(stores, id, { bag_limit_notes: 'Again' }), 2, actor);
+    expect((await stores.hunts.getHunt(id))?.hasPendingImport).toBe(true);
   });
 
   it('keeps staff rows when the season is exported and replayed (seed files)', async () => {
