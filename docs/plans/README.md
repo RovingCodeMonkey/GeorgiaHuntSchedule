@@ -4,12 +4,13 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                           | Status | Next step                                                                              | Mockups |
-| -------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)   | Todo   | Build as `feat/area-ics`                                                               | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
-| [Deer rut timing for public land](2026-12-deer-rut/README.md)  | Todo   | Build step 1 (data)                                                                    | Yes     |
-| [Harvest map and export](2026-12-harvest-map-export/README.md) | Parked | Only if users ask for them                                                             | No      |
+| Plan                                                                                           | Status | Next step                                                                              | Mockups |
+| ---------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)                                   | Todo   | Build as `feat/area-ics`                                                               | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                                                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
+| [Deer rut timing for public land](2026-12-deer-rut/README.md)                                  | Todo   | Mark the low-sample counties from the DNR PDF, then build step 1                       | Yes     |
+| [Harvest around an area (county bear harvest, turkey, deer)](2026-12-county-harvest/README.md) | Todo   | Build step 1 (bear data)                                                               | Yes     |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)                                 | Parked | Only if users ask for them                                                             | No      |
 
 ## Status
 

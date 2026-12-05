@@ -1,0 +1,588 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Harvest nearby mockups (phone)</title>
+    <!--
+      Static mockup for docs/plans/2026-12-county-harvest. Read it for layout, copy and colours; the plan wins where
+      they differ. Bear figures are from DNR's 2024 and 2025 north Georgia bear harvest summaries (two seasons, so
+      illustrative; the build uses a five-season average). Turkey figures are Game Check, spring 2025. Hunt dates are placeholders.
+    -->
+    <style>
+      :root {
+        --page: #f1eee8;
+        --card: #ffffff;
+        --text: #25231f;
+        --dim: #65605a;
+        --line: #e5e0d7;
+        --accent: #357a40;
+        --high: #7a3d1c;
+        --mod: #c0702f;
+        --low: #e2b979;
+        --rare: #efe4cf;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #ddd8cf;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        color: var(--text);
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .cap {
+        font-size: 12px;
+        color: var(--dim);
+        margin: 0 0 8px;
+        text-align: center;
+        width: 360px;
+      }
+      .phone {
+        width: 360px;
+        background: var(--page);
+        border-radius: 28px;
+        border: 8px solid #2b2925;
+        overflow: hidden;
+        min-height: 760px;
+        position: relative;
+      }
+      .bar {
+        background: var(--accent);
+        color: #fff;
+        padding: 12px 16px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+      }
+      .chipsrow {
+        padding: 10px 12px 0;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .ac {
+        font-size: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+      .card {
+        background: var(--card);
+        margin: 10px 12px;
+        border-radius: 10px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+      }
+      .type {
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+        background: #3b6ea8;
+        border-radius: 4px;
+        padding: 1px 6px;
+      }
+      .title {
+        font-weight: 700;
+        font-size: 15px;
+        margin: 6px 0 2px;
+      }
+      .meta {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .near {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .lv {
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 1px 6px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+      }
+      .l-high {
+        background: var(--high);
+        color: #fff;
+      }
+      .l-mod {
+        background: var(--mod);
+        color: #fff;
+      }
+      .l-low {
+        background: var(--low);
+        color: #2b2620;
+      }
+      .l-rare {
+        background: var(--rare);
+        color: #2b2620;
+      }
+      .info {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        border: 1px solid var(--dim);
+        color: var(--dim);
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: auto;
+      }
+      .sheet {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: var(--card);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+        padding: 10px 16px 18px;
+      }
+      .grab {
+        width: 40px;
+        height: 4px;
+        border-radius: 2px;
+        background: #cfc8bc;
+        margin: 0 auto 10px;
+      }
+      .shade {
+        position: absolute;
+        inset: 0;
+        background: rgba(30, 28, 24, 0.35);
+      }
+      h4 {
+        margin: 0 0 4px;
+        font-size: 15px;
+      }
+      h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--dim);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 78px 1fr 44px;
+        gap: 8px;
+        align-items: center;
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .track {
+        position: relative;
+        height: 14px;
+        background: #f6f3ee;
+        border-radius: 3px;
+      }
+      .fill {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        border-radius: 3px;
+      }
+      .mark {
+        position: absolute;
+        top: -3px;
+        bottom: -3px;
+        width: 1px;
+        background: #9a9187;
+      }
+      .scale {
+        display: grid;
+        grid-template-columns: 78px 1fr 44px;
+        gap: 8px;
+        font-size: 10px;
+        color: var(--dim);
+      }
+      .scale div:nth-child(2) {
+        position: relative;
+        height: 12px;
+      }
+      .scale span {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--dim);
+        margin-top: 10px;
+      }
+      .src {
+        font-size: 12px;
+        color: var(--accent);
+        text-decoration: underline;
+      }
+      .sec {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--card);
+      }
+      .tabs {
+        display: flex;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+      }
+      .tabs div {
+        flex: 1;
+        text-align: center;
+        padding: 11px 0;
+        color: var(--dim);
+        font-weight: 600;
+      }
+      .tabs .on {
+        color: var(--accent);
+        border-bottom: 3px solid var(--accent);
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+      .seg div {
+        padding: 7px 14px;
+        font-size: 13px;
+      }
+      .seg .on {
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      td,
+      th {
+        padding: 5px 4px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      th {
+        color: var(--dim);
+        font-weight: 600;
+        font-size: 12px;
+      }
+      .map {
+        height: 120px;
+        background:
+          linear-gradient(
+            135deg,
+            rgba(53, 122, 64, 0.18),
+            rgba(53, 122, 64, 0.05)
+          ),
+          repeating-linear-gradient(45deg, #e8e2d6 0 6px, #efe9de 6px 12px);
+      }
+      .cw {
+        font-size: 11px;
+        color: var(--dim);
+        border: 1px dashed #b8afa3;
+        border-radius: 4px;
+        padding: 0 5px;
+        white-space: nowrap;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Search results: bear hunts -->
+    <div>
+      <p class="cap">
+        1 · Results, Animal = Bear: one "nearby" line per bear hunt
+      </p>
+      <div class="phone">
+        <div class="bar"><span>GA Hunts</span><span>⋮</span></div>
+        <div class="chipsrow">
+          <span class="ac">Bear ✕</span><span class="ac">Firearms ✕</span
+          ><span class="ac">Open now ✕</span>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Chestatee WMA</div>
+          <div class="meta">
+            Bear · Firearms · Oct 24 – Dec 31 · Lumpkin, Union, White
+          </div>
+          <div class="near">
+            Bears taken on this WMA: <b>about 24 a year</b>
+            <span class="info">i</span>
+          </div>
+          <div
+            class="near"
+            style="border-top: 0; padding-top: 0; margin-top: 4px"
+          >
+            Nearby:
+            <span class="lv l-mod"
+              ><span class="dot" style="background: var(--mod)"></span
+              >Moderate</span
+            >–
+            <span class="lv l-high"
+              ><span class="dot" style="background: var(--high)"></span
+              >High</span
+            >
+            <span class="cw">ⓘ County-wide</span>
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Warwoman WMA</div>
+          <div class="meta">Bear · Firearms · Oct 24 – Dec 31 · Rabun</div>
+          <div class="near">
+            Bears taken nearby:
+            <span class="lv l-mod"
+              ><span class="dot" style="background: var(--mod)"></span
+              >Moderate</span
+            >
+            <span class="cw">ⓘ County-wide</span>
+            <span class="info">i</span>
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Allatoona WMA</div>
+          <div class="meta">
+            Bear · Firearms · Oct 24 – Dec 31 · Bartow, Cherokee
+          </div>
+          <div class="near">
+            Bears taken nearby:
+            <span class="lv l-low"
+              ><span class="dot" style="background: var(--low)"></span>Low</span
+            >
+            <span class="cw">ⓘ County-wide</span>
+            <span class="info">i</span>
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">J. L. Lester WMA</div>
+          <div class="meta">Bear · Firearms · Oct 24 – Dec 31 · Polk</div>
+          <div class="near">
+            Bears taken nearby:
+            <span class="lv l-rare"
+              ><span class="dot" style="background: var(--rare)"></span
+              >Rare</span
+            >
+            <span class="cw">ⓘ County-wide</span>
+            <span class="info">i</span>
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Dixon Memorial WMA</div>
+          <div class="meta">Bear · Firearms · Ware, Brantley</div>
+          <div class="near">
+            Southern Zone: about 147 bears taken a year
+            <span class="cw">ⓘ Zone-wide</span>
+            <span class="info">i</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Detail sheet -->
+    <div>
+      <p class="cap">
+        2 · Tap ⓘ: each county, the WMA's own figure, the source
+      </p>
+      <div class="phone">
+        <div class="bar"><span>GA Hunts</span><span>⋮</span></div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Chestatee WMA</div>
+          <div class="meta">Bear · Firearms · Oct 24 – Dec 31</div>
+        </div>
+        <div class="shade"></div>
+        <div class="sheet">
+          <div class="grab"></div>
+          <h4>Bears taken around Chestatee WMA</h4>
+          <div class="meta">Legal harvest, average of 2024–2025</div>
+
+          <div class="row" style="margin-top: 12px">
+            <b>On the WMA</b>
+            <span>22 in 2024 · 25 in 2025</span>
+            <span class="num"><b>24</b>/yr</span>
+          </div>
+
+          <h3 style="margin-top: 14px">
+            In its counties, per 100 sq mi a year
+            <span class="cw">ⓘ County-wide</span>
+          </h3>
+          <div class="row">
+            <span>White</span>
+            <div class="track">
+              <div
+                class="fill"
+                style="width: 81%; background: var(--high)"
+              ></div>
+              <div class="mark" style="left: 4%"></div>
+              <div class="mark" style="left: 20%"></div>
+              <div class="mark" style="left: 40%"></div>
+            </div>
+            <span class="num">20.2</span>
+          </div>
+          <div class="row">
+            <span>Lumpkin</span>
+            <div class="track">
+              <div
+                class="fill"
+                style="width: 70%; background: var(--high)"
+              ></div>
+              <div class="mark" style="left: 4%"></div>
+              <div class="mark" style="left: 20%"></div>
+              <div class="mark" style="left: 40%"></div>
+            </div>
+            <span class="num">17.5</span>
+          </div>
+          <div class="row">
+            <span>Union</span>
+            <div class="track">
+              <div
+                class="fill"
+                style="width: 29%; background: var(--mod)"
+              ></div>
+              <div class="mark" style="left: 4%"></div>
+              <div class="mark" style="left: 20%"></div>
+              <div class="mark" style="left: 40%"></div>
+            </div>
+            <span class="num">7.3</span>
+          </div>
+          <div class="scale">
+            <div></div>
+            <div>
+              <span style="left: 4%">1</span><span style="left: 20%">5</span
+              ><span style="left: 40%">10</span
+              ><span style="left: 96%">25</span>
+            </div>
+            <div></div>
+          </div>
+          <div class="meta" style="margin-top: 6px">
+            <span class="lv l-high">High ≥ 10</span>
+            <span class="lv l-mod">Moderate 5–10</span>
+            <span class="lv l-low">Low 1–5</span>
+            <span class="lv l-rare">Rare &lt; 1</span>
+          </div>
+          <div class="note">
+            <b>County-wide:</b> counted across the whole county, private land
+            included, not on this WMA. In some counties most of the harvest is
+            on private land, and the WMA may see much less. In north Georgia
+            about a third of bears are taken on WMAs (2024). Bears taken, not a
+            chance of success.
+          </div>
+          <div class="note">
+            Source: Georgia DNR, North Georgia Bear Harvest Summaries 2024,
+            2025. <span class="src">Open PDF</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Area page, Harvest tab -->
+    <div>
+      <p class="cap">3 · Area page, Harvest tab: Bear, and Turkey (step 3)</p>
+      <div class="phone">
+        <div class="bar"><span>← Cohutta WMA</span><span>⋮</span></div>
+        <div class="map"></div>
+        <div class="tabs">
+          <div>Seasons</div>
+          <div class="on">Harvest</div>
+          <div>Notes</div>
+        </div>
+        <div class="sec">
+          <div class="seg">
+            <div>Deer</div>
+            <div class="on">Bear</div>
+            <div>Turkey</div>
+          </div>
+          <h3>Bear harvest around this area</h3>
+          <table>
+            <tr>
+              <th></th>
+              <th>2024</th>
+              <th>2025</th>
+              <th>Level</th>
+            </tr>
+            <tr>
+              <td><b>Cohutta WMA</b></td>
+              <td>50</td>
+              <td>35</td>
+              <td>—</td>
+            </tr>
+            <tr>
+              <td>Murray Co. <span class="cw">ⓘ County-wide</span></td>
+              <td>71</td>
+              <td>50</td>
+              <td><span class="lv l-high">High</span></td>
+            </tr>
+            <tr>
+              <td>Gilmer Co.</td>
+              <td>76</td>
+              <td>29</td>
+              <td><span class="lv l-high">High</span></td>
+            </tr>
+            <tr>
+              <td>Fannin Co.</td>
+              <td>31</td>
+              <td>26</td>
+              <td><span class="lv l-mod">Moderate</span></td>
+            </tr>
+          </table>
+          <div class="note">
+            Bears taken (DNR bear harvest summaries). County rows count the
+            whole county, private land included.
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Check-in hunts (existing table)</h3>
+          <div class="meta">Season · Check-ins · Bears · Success…</div>
+        </div>
+        <div class="sec">
+          <h3>Turkey, spring 2025 (Game Check)</h3>
+          <div class="row" style="grid-template-columns: 1fr auto">
+            <span>Gobblers reported on this WMA</span><b>18</b>
+          </div>
+          <div class="row" style="grid-template-columns: 1fr auto">
+            <span>Per sq mi (145 sq mi)</span><b>0.12</b>
+          </div>
+          <div class="row" style="grid-template-columns: 1fr auto">
+            <span
+              >Brood survey 2024, Blue Ridge
+              <span class="cw">ⓘ Region-wide</span></span
+            ><b>1.7 poults/hen</b>
+          </div>
+          <div class="note">
+            Game Check reports by hunters. Not a success rate.
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
