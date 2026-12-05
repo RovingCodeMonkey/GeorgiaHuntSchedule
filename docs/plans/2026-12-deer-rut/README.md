@@ -218,6 +218,8 @@ requires) can't delete rut rows either.
 **Seed.** `API/seed/rut-ga.json` (the draft here, with `low_sample` filled in) is loaded at start-up when the database
 has no row for its source key (`seedMissingRut`, like `seedMissingZoneMaps`). A stored source is left alone. A
 `db:seed -- --export` writes it back. No CLI importer: the map changes once a decade, and the JSON is hand-checked.
+Staff load a new map or fix a county from the admin area: see
+[Admin updates for every data source](../2026-12-admin-data-sources.md#54-deer-rut-map-upload-or-form).
 
 ## 6. API
 

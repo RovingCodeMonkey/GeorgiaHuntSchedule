@@ -334,6 +334,10 @@ fresh clone needs no network.
 
 ## 5. Import
 
+Every source here also gets an admin way in (fetch, upload with preview, or form) with history and restore: see
+[Admin updates for every data source](../2026-12-admin-data-sources.md). Its build steps go in the same PRs as steps
+1, 3, 7, 8 and 9 below.
+
 - **Bear:** no importer. Transcribe the PDF, check the sums against its subtotal row in a unit test
   (`bear-harvest-ga.test.ts`: every year's county legal F+M equals the printed subtotals), commit.
 - **Turkey:** `npm run import-county-harvest -- --year=2025` queries the turkey ArcGIS services (county layer, WMA
