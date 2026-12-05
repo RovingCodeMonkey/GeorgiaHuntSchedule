@@ -11,6 +11,9 @@ import {
   type BearHarvestSeed,
   type BearRegion,
   type SeasonHarvest,
+  type TurkeySpring,
+  TurkeySpringSchema,
+  turkeyWmaName,
 } from '../../../domain/county-harvest.js';
 import type { AreaHarvestStore, LandSeasonHarvest, PlaceSeasonHarvest } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
@@ -19,16 +22,21 @@ import {
   counties,
   countyAreas,
   countyHarvest,
+  countyRegions,
   harvestSources,
   landHarvest,
   publicLandCounties,
   regionHarvest,
+  turkeyBroods,
   zoneMapCounties,
   zoneMaps,
   zoneMapZones,
 } from './schema.js';
 
 const BEAR = 'Bear';
+const TURKEY = 'Turkey';
+/** `county_regions.kind` of DNR's physiographic regions. */
+const PHYSIO = 'physio';
 
 type Queryable = SqliteDb | SqliteTx;
 
@@ -197,6 +205,191 @@ export class SqliteAreaHarvestStore implements AreaHarvestStore {
     return settle(() => bearAreasIn(this.db, landIds));
   }
 
+  replaceTurkeySpring(spring: TurkeySpring, lands: ReadonlyMap<string, number>): Promise<void> {
+    return settle(() => {
+      const valid = TurkeySpringSchema.parse(spring);
+      this.db.transaction((tx) => {
+        // One source row for every spring: its rows are replaced spring by spring.
+        const now = new Date().toISOString();
+        const existing = tx
+          .select({ id: harvestSources.id })
+          .from(harvestSources)
+          .where(eq(harvestSources.key, valid.source.key))
+          .get();
+        const sourceId =
+          existing?.id ??
+          tx
+            .insert(harvestSources)
+            .values({
+              key: valid.source.key,
+              name: valid.source.name,
+              url: valid.source.url,
+              sourceJson: '{}',
+              importedAt: now,
+            })
+            .returning({ id: harvestSources.id })
+            .get().id;
+        if (existing) {
+          tx.update(harvestSources)
+            .set({ name: valid.source.name, url: valid.source.url, importedAt: now })
+            .where(eq(harvestSources.id, sourceId))
+            .run();
+        }
+        const season = valid.season;
+        tx.delete(countyHarvest)
+          .where(
+            and(
+              eq(countyHarvest.sourceId, sourceId),
+              eq(countyHarvest.seasonStartYear, season),
+              eq(countyHarvest.animal, TURKEY),
+            ),
+          )
+          .run();
+        tx.delete(landHarvest)
+          .where(
+            and(
+              eq(landHarvest.sourceId, sourceId),
+              eq(landHarvest.seasonStartYear, season),
+              eq(landHarvest.animal, TURKEY),
+            ),
+          )
+          .run();
+        tx.delete(turkeyBroods)
+          .where(and(eq(turkeyBroods.sourceId, sourceId), eq(turkeyBroods.surveyYear, valid.spring)))
+          .run();
+
+        const ids = countyIdsFor(
+          tx,
+          valid.counties.map((c) => c.county),
+        );
+        const countyRows = valid.counties.flatMap((c) => {
+          const countyId = ids.get(countyKey(c.county));
+          return countyId === undefined
+            ? []
+            : [
+                {
+                  sourceId,
+                  countyId,
+                  seasonStartYear: season,
+                  animal: TURKEY,
+                  harvested: c.gobblers,
+                  male: c.gobblers,
+                },
+              ];
+        });
+        for (const chunk of chunks(countyRows)) tx.insert(countyHarvest).values(chunk).run();
+
+        const regions = valid.counties.flatMap((c) => {
+          const countyId = ids.get(countyKey(c.county));
+          return countyId === undefined || c.physio_region === null
+            ? []
+            : [{ countyId, kind: PHYSIO, region: c.physio_region }];
+        });
+        if (regions.length > 0) {
+          tx.delete(countyRegions).where(eq(countyRegions.kind, PHYSIO)).run();
+          for (const chunk of chunks(regions)) tx.insert(countyRegions).values(chunk).run();
+        }
+
+        const byLand = new Map<number, { harvested: number; area: number | null; names: string[] }>();
+        for (const w of valid.wmas) {
+          const name = turkeyWmaName(w);
+          const landId = lands.get(name);
+          if (landId === undefined) continue;
+          const row = byLand.get(landId) ?? { harvested: 0, area: null, names: [] };
+          row.harvested += w.gobblers;
+          if (w.area_sq_mi !== null) row.area = (row.area ?? 0) + w.area_sq_mi;
+          row.names.push(name);
+          byLand.set(landId, row);
+        }
+        const landRows = [...byLand].map(([publicLandId, r]) => ({
+          sourceId,
+          publicLandId,
+          seasonStartYear: season,
+          animal: TURKEY,
+          harvested: r.harvested,
+          areaSqMi: r.area,
+          sourceName: [...r.names].sort().join('; '),
+        }));
+        for (const chunk of chunks(landRows)) tx.insert(landHarvest).values(chunk).run();
+
+        const broods = valid.brood.map((b) => ({
+          sourceId,
+          region: b.region,
+          surveyYear: valid.spring,
+          hens: b.hens,
+          poults: b.poults,
+        }));
+        if (broods.length > 0) tx.insert(turkeyBroods).values(broods).run();
+      });
+    });
+  }
+
+  turkeySeasons(): Promise<number[]> {
+    return settle(() =>
+      this.db
+        .selectDistinct({ season: countyHarvest.seasonStartYear })
+        .from(countyHarvest)
+        .where(eq(countyHarvest.animal, TURKEY))
+        .orderBy(asc(countyHarvest.seasonStartYear))
+        .all()
+        .map((r) => r.season),
+    );
+  }
+
+  landTurkeySeasons(landIds?: readonly number[]): Promise<(LandSeasonHarvest & { areaSqMi: number | null })[]> {
+    return settle(() => {
+      if (landIds?.length === 0) return [];
+      return this.db
+        .select({
+          publicLandId: landHarvest.publicLandId,
+          season: landHarvest.seasonStartYear,
+          harvested: landHarvest.harvested,
+          sourceName: landHarvest.sourceName,
+          areaSqMi: landHarvest.areaSqMi,
+        })
+        .from(landHarvest)
+        .where(
+          and(
+            eq(landHarvest.animal, TURKEY),
+            landIds ? inArray(landHarvest.publicLandId, [...new Set(landIds)]) : undefined,
+          ),
+        )
+        .orderBy(asc(landHarvest.publicLandId), asc(landHarvest.seasonStartYear))
+        .all()
+        .map(({ sourceName, ...r }) => ({ ...r, sourceNames: sourceName.split('; ') }));
+    });
+  }
+
+  broodSurveys(): Promise<{ region: string; surveyYear: number; hens: number; poults: number }[]> {
+    return settle(() =>
+      this.db
+        .select({
+          region: turkeyBroods.region,
+          surveyYear: turkeyBroods.surveyYear,
+          hens: turkeyBroods.hens,
+          poults: turkeyBroods.poults,
+        })
+        .from(turkeyBroods)
+        .orderBy(asc(turkeyBroods.surveyYear), asc(turkeyBroods.region))
+        .all(),
+    );
+  }
+
+  countyRegions(kind: string): Promise<Map<string, string>> {
+    return settle(
+      () =>
+        new Map(
+          this.db
+            .select({ name: counties.name, region: countyRegions.region })
+            .from(countyRegions)
+            .innerJoin(counties, eq(counties.id, countyRegions.countyId))
+            .where(eq(countyRegions.kind, kind))
+            .all()
+            .map((r) => [r.name, r.region]),
+        ),
+    );
+  }
+
   source(key: string): Promise<{ name: string; url: string } | null> {
     return settle(
       () =>
@@ -243,7 +436,11 @@ export function bearAreasIn(db: Queryable, landIds?: readonly number[]): Map<num
   // County id → its figure (null: outside DNR's county table).
   const rows = new Map<number, SeasonHarvest[]>();
   for (const r of db
-    .select({ countyId: countyHarvest.countyId, season: countyHarvest.seasonStartYear, harvested: countyHarvest.harvested })
+    .select({
+      countyId: countyHarvest.countyId,
+      season: countyHarvest.seasonStartYear,
+      harvested: countyHarvest.harvested,
+    })
     .from(countyHarvest)
     .where(and(eq(countyHarvest.sourceId, source.id), eq(countyHarvest.animal, BEAR)))
     .all()) {
@@ -302,12 +499,17 @@ export function bearAreasIn(db: Queryable, landIds?: readonly number[]): Map<num
       zoneOf = bearZoneCounties(db);
       regionRows = new Map();
       for (const r of db
-        .select({ region: regionHarvest.region, season: regionHarvest.seasonStartYear, harvested: regionHarvest.harvested })
+        .select({
+          region: regionHarvest.region,
+          season: regionHarvest.seasonStartYear,
+          harvested: regionHarvest.harvested,
+        })
         .from(regionHarvest)
         .where(and(eq(regionHarvest.sourceId, source.id), eq(regionHarvest.animal, BEAR)))
         .all()) {
         const region = BEAR_REGIONS.find((b) => b === r.region);
-        if (region) regionRows.set(region, [...(regionRows.get(region) ?? []), { season: r.season, harvested: r.harvested }]);
+        if (region)
+          regionRows.set(region, [...(regionRows.get(region) ?? []), { season: r.season, harvested: r.harvested }]);
       }
     }
     return { zoneOf, regionRows };

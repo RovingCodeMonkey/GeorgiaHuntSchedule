@@ -171,7 +171,7 @@ export interface AreaBearHarvest {
 }
 
 export function averageOf(rows: readonly SeasonHarvest[]): AverageHarvest | null {
-  const seasons = latestSeasons(rows);
+  const seasons = latestSeasons(rows).map((s) => ({ season: s.season, harvested: s.harvested }));
   if (seasons.length === 0) return null;
   return { seasons, perYear: seasons.reduce((n, s) => n + s.harvested, 0) / seasons.length };
 }
@@ -191,7 +191,8 @@ export function areaBearHarvest(input: {
   const counties = [...input.counties].sort((a, b) => a.county.localeCompare(b.county));
   const land = averageOf(input.landRows);
   const zoneAverage = input.zone ? averageOf(input.zone.rows) : null;
-  const zone = input.zone && zoneAverage && counties.some((c) => !c.figure) ? { ...zoneAverage, region: input.zone.region } : null;
+  const zone =
+    input.zone && zoneAverage && counties.some((c) => !c.figure) ? { ...zoneAverage, region: input.zone.region } : null;
   const levelRangeOf = levelRange(counties.flatMap((c) => (c.figure ? [c.figure.level] : [])));
   if (!levelRangeOf && !land && !zone) return null;
   return {
@@ -244,7 +245,11 @@ export interface NearbyHarvest {
     readonly source_names: readonly string[];
   } | null;
   /** The zone's total, when a county has no figure of its own (Central and Southern zones). */
-  readonly zone: { readonly region: BearRegion; readonly per_year: number; readonly seasons: readonly SeasonHarvestDto[] } | null;
+  readonly zone: {
+    readonly region: BearRegion;
+    readonly per_year: number;
+    readonly seasons: readonly SeasonHarvestDto[];
+  } | null;
   readonly source: { readonly name: string; readonly url: string };
 }
 
@@ -264,7 +269,11 @@ export function toNearbyHarvest(area: AreaBearHarvest, source: { name: string; u
       seasons: seasonsDto(c.figure?.seasons ?? []),
     })),
     land: area.land
-      ? { per_year: tenth(area.land.perYear), seasons: seasonsDto(area.land.seasons), source_names: area.land.sourceNames }
+      ? {
+          per_year: tenth(area.land.perYear),
+          seasons: seasonsDto(area.land.seasons),
+          source_names: area.land.sourceNames,
+        }
       : null,
     zone: area.zone
       ? { region: area.zone.region, per_year: tenth(area.zone.perYear), seasons: seasonsDto(area.zone.seasons) }
@@ -305,4 +314,138 @@ export function areaSqMi(geometry: Polygon | MultiPolygon): number {
     });
   }
   return m2 / SQ_M_PER_SQ_MI;
+}
+
+// ----- turkey (Game Check, spring) --------------------------------------------------
+
+export const TURKEY_HARVEST_FORMAT = 'ga-hunts/turkey-harvest/v1';
+/** The turkey source's key in `harvest_sources`. */
+export const TURKEY_SOURCE_KEY = 'ga-gamecheck-turkey';
+
+/** DNR's physiographic regions (the brood survey's and the county layer's `Physio_Region` codes). */
+export const PHYSIO_REGIONS = {
+  '1': 'Ridge and Valley',
+  '2': 'Blue Ridge',
+  '3': 'Piedmont',
+  '4': 'Upper Coastal Plain',
+  '5': 'Lower Coastal Plain',
+} as const;
+export type PhysioRegion = keyof typeof PHYSIO_REGIONS;
+const PhysioRegionSchema = z.enum(['1', '2', '3', '4', '5']);
+
+/**
+ * One spring's turkey figures as DNR's Game Check layers report them (`seed/turkey-spring-YYYY.json`,
+ * written by `npm run import-turkey`). `season` is the hunt year: spring 2026 belongs to 2025.
+ */
+export const TurkeySpringSchema = z
+  .object({
+    format: z.literal(TURKEY_HARVEST_FORMAT),
+    source: z.object({ key: z.string().min(1), name: z.string().min(1), url: z.url() }),
+    spring: z.number().int().min(2000).max(2100),
+    season: z.number().int().min(1999).max(2099),
+    fetched_at: z.string().min(1),
+    /** Every county's reported gobblers (a county DNR lists with none is 0). */
+    counties: z.array(
+      z.object({ county: z.string().trim().min(1), gobblers: count, physio_region: PhysioRegionSchema.nullable() }),
+    ),
+    /** Every WMA row, as DNR names it; `gobblers` 0 when nothing was reported. */
+    wmas: z.array(
+      z.object({
+        name: z.string().trim().min(1),
+        tract: z.string().trim().min(1).nullable(),
+        gobblers: count,
+        area_sq_mi: z.number().min(0).nullable(),
+      }),
+    ),
+    /** That summer's brood survey per physiographic region (DNR's outlook for the spring two years on). */
+    brood: z.array(z.object({ region: PhysioRegionSchema, hens: count, poults: count })),
+  })
+  .superRefine((s, ctx) => {
+    if (s.season !== s.spring - 1) ctx.addIssue({ code: 'custom', message: 'season must be the spring minus one' });
+    const seen = new Set<string>();
+    for (const c of s.counties) {
+      const key = c.county.toLowerCase();
+      if (seen.has(key)) ctx.addIssue({ code: 'custom', message: `${c.county} is listed twice` });
+      seen.add(key);
+    }
+  });
+export type TurkeySpring = z.infer<typeof TurkeySpringSchema>;
+
+/** DNR's name for a WMA row: "Altamaha WMA - WEST" when the row is a tract. */
+export function turkeyWmaName(w: Pick<TurkeySpring['wmas'][number], 'name' | 'tract'>): string {
+  return w.tract ? `${w.name} - ${w.tract}` : w.name;
+}
+
+/**
+ * Gobblers reported per square mile of county a spring (five-spring average): the lower bound of
+ * each level. Provisional from spring 2025's spread (median 0.17, 75th percentile 0.24, 90th 0.40).
+ */
+export const TURKEY_LEVELS: readonly { level: HarvestLevel; from: number }[] = [
+  { level: 'high', from: 0.3 },
+  { level: 'moderate', from: 0.17 },
+  { level: 'low', from: 0.08 },
+  { level: 'rare', from: 0 },
+];
+
+export function turkeyLevel(perSqMi: number): HarvestLevel {
+  return TURKEY_LEVELS.find((l) => perSqMi >= l.from)?.level ?? 'rare';
+}
+
+export interface CountyTurkeyFigure {
+  readonly county: string;
+  /** Springs averaged (as hunt years), newest first. */
+  readonly seasons: readonly SeasonHarvest[];
+  readonly perYear: number;
+  readonly perSqMi: number;
+  readonly level: HarvestLevel;
+}
+
+/** A county's average over its latest springs, per square mile; null without either. */
+export function countyTurkeyFigure(
+  county: string,
+  rows: readonly SeasonHarvest[],
+  areaSqMi: number | undefined,
+): CountyTurkeyFigure | null {
+  const average = averageOf(rows);
+  if (!average || !areaSqMi) return null;
+  const perSqMi = average.perYear / areaSqMi;
+  return { county, seasons: average.seasons, perYear: average.perYear, perSqMi, level: turkeyLevel(perSqMi) };
+}
+
+/** A WMA shows a number only with at least this many gobblers a spring on average. */
+export const TURKEY_WMA_MIN_AVERAGE = 5;
+/** …and a rate per square mile only with at least this many, on at least this much land. */
+export const TURKEY_WMA_RATE_MIN_AVERAGE = 10;
+export const TURKEY_WMA_RATE_MIN_SQ_MI = 5;
+
+/**
+ * How sure a WMA's own figure is (the plan's decision 10): `count` (show "about N a spring", and
+ * `perSqMi` when there are enough birds on enough land), `few` ("a few gobblers reported", then the
+ * county level), or `none` (nothing reported: the county level alone).
+ */
+export interface TurkeyWmaFigure {
+  readonly kind: 'count' | 'few' | 'none';
+  readonly seasons: readonly SeasonHarvest[];
+  readonly perYear: number;
+  readonly perSqMi: number | null;
+}
+
+export function turkeyWmaFigure(
+  rows: readonly (SeasonHarvest & { readonly areaSqMi: number | null })[],
+): TurkeyWmaFigure {
+  const average = averageOf(rows);
+  if (!average || average.perYear === 0) {
+    return { kind: 'none', seasons: average?.seasons ?? [], perYear: 0, perSqMi: null };
+  }
+  if (average.perYear < TURKEY_WMA_MIN_AVERAGE) {
+    return { kind: 'few', seasons: average.seasons, perYear: average.perYear, perSqMi: null };
+  }
+  // The rate uses the latest spring's area (DNR's boundary can change).
+  const latest = rows.find((r) => r.season === average.seasons[0]?.season);
+  const area = latest?.areaSqMi ?? null;
+  const rate =
+    average.perYear >= TURKEY_WMA_RATE_MIN_AVERAGE && area !== null && area >= TURKEY_WMA_RATE_MIN_SQ_MI
+      ? average.perYear / area
+      : null;
+  return { kind: 'count', seasons: average.seasons, perYear: average.perYear, perSqMi: rate };
 }

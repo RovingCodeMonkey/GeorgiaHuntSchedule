@@ -7,10 +7,16 @@ import {
   countyBearFigure,
   latestSeasons,
   levelRange,
+  countyTurkeyFigure,
+  turkeyLevel,
+  TurkeySpringSchema,
+  turkeyWmaFigure,
+  turkeyWmaName,
   type BearHarvestSeed,
   type HarvestLevel,
 } from '../../src/domain/county-harvest.js';
 import { readBearHarvest } from '../../src/infra/data/bear-harvest-files.js';
+import { turkeySeedFiles } from '../../src/infra/data/turkey-files.js';
 import { readCountyShapes } from '../../src/infra/data/zone-map-files.js';
 import { parseLocationsCsv } from '../../src/services/locations.js';
 
@@ -162,5 +168,124 @@ describe('committed bear summaries (seed/bear-harvest-ga.json)', () => {
         "DIXON MEMORIAL WMA: Ware –, Brantley – → zone total only",
       ]
     `);
+  });
+});
+
+describe('turkey levels and WMA figures', () => {
+  it('puts gobblers per square mile of county into fixed levels', () => {
+    expect([0, 0.079, 0.08, 0.169, 0.17, 0.299, 0.3, 0.81].map(turkeyLevel)).toEqual([
+      'rare',
+      'rare',
+      'low',
+      'low',
+      'moderate',
+      'moderate',
+      'high',
+      'high',
+    ]);
+    // Polk: about 242 gobblers a spring on 312 sq mi.
+    const polk = countyTurkeyFigure('Polk', [{ season: 2024, harvested: 242 }], 312);
+    expect(polk?.perSqMi).toBeCloseTo(0.776, 3);
+    expect(polk?.level).toBe('high');
+    expect(countyTurkeyFigure('Polk', [], 312)).toBeNull();
+  });
+
+  const springs = (harvested: number[], areaSqMi: number | null) =>
+    harvested.map((h, i) => ({ season: 2024 - i, harvested: h, areaSqMi }));
+
+  it('shows a WMA’s number only with enough gobblers, and a rate only on enough land', () => {
+    // Berry College: 23 on 20.8 sq mi: a number and a rate.
+    expect(turkeyWmaFigure(springs([23, 21, 25, 20, 26], 20.8))).toMatchObject({ kind: 'count', perYear: 23 });
+    expect(turkeyWmaFigure(springs([23, 21, 25, 20, 26], 20.8)).perSqMi).toBeCloseTo(1.106, 3);
+    // Cohutta: 18 on 145 sq mi: a number and a low rate.
+    expect(turkeyWmaFigure(springs([18], 144.69)).perSqMi).toBeCloseTo(0.124, 3);
+    // Broad River: 4 on 0.67 sq mi: only "a few", never 5.97 per sq mi.
+    expect(turkeyWmaFigure(springs([4, 4], 0.67))).toEqual({
+      kind: 'few',
+      seasons: [
+        { season: 2024, harvested: 4 },
+        { season: 2023, harvested: 4 },
+      ],
+      perYear: 4,
+      perSqMi: null,
+    });
+    // Enough birds but under 5 sq mi, or 5–9 a spring: a number without a rate.
+    expect(turkeyWmaFigure(springs([12], 4.9))).toMatchObject({ kind: 'count', perSqMi: null });
+    expect(turkeyWmaFigure(springs([7], 30))).toMatchObject({ kind: 'count', perSqMi: null });
+    // Nothing reported.
+    expect(turkeyWmaFigure(springs([0, 0], 13.5)).kind).toBe('none');
+    expect(turkeyWmaFigure([]).kind).toBe('none');
+  });
+
+  it('names tract rows, and checks a spring’s hunt year and counties', () => {
+    expect(turkeyWmaName({ name: 'Altamaha WMA', tract: 'WEST' })).toBe('Altamaha WMA - WEST');
+    expect(turkeyWmaName({ name: 'Berry College WMA', tract: null })).toBe('Berry College WMA');
+    const spring = {
+      format: 'ga-hunts/turkey-harvest/v1',
+      source: { key: 'ga-gamecheck-turkey', name: 'Turkey', url: 'https://example.org/' },
+      spring: 2025,
+      season: 2024,
+      fetched_at: '2026-12-05T00:00:00Z',
+      counties: [{ county: 'Polk', gobblers: 242, physio_region: '1' }],
+      wmas: [],
+      brood: [],
+    };
+    expect(TurkeySpringSchema.safeParse(spring).success).toBe(true);
+    expect(TurkeySpringSchema.safeParse({ ...spring, season: 2025 }).success).toBe(false);
+    expect(
+      TurkeySpringSchema.safeParse({
+        ...spring,
+        counties: [...spring.counties, { ...spring.counties[0], county: 'polk' }],
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe('committed turkey springs (seed/turkey-spring-YYYY.json)', () => {
+  it('has five springs of every county, spelled as the county outlines, with their regions', async () => {
+    const files = turkeySeedFiles('seed');
+    const springs = await files.springs();
+    expect(springs).toEqual([2022, 2023, 2024, 2025, 2026]);
+    const outlines = await readCountyShapes('seed');
+    const names = new Set(outlines?.features.map((f) => f.properties.name));
+    for (const year of springs) {
+      const spring = await files.read(year);
+      expect(spring.counties).toHaveLength(159);
+      expect(spring.counties.filter((c) => !names.has(c.county)).map((c) => c.county)).toEqual([]);
+      expect(spring.counties.every((c) => c.physio_region !== null)).toBe(true);
+      expect(spring.brood.map((b) => b.region)).toEqual(['1', '2', '3', '4', '5']);
+    }
+    // DNR's statewide total for spring 2026.
+    expect((await files.read(2026)).counties.reduce((n, c) => n + c.gobblers, 0)).toBe(12635);
+  });
+
+  it('spreads counties over the provisional levels (a new spring shows up here)', async () => {
+    const files = turkeySeedFiles('seed');
+    const outlines = await readCountyShapes('seed');
+    const areas = new Map(outlines?.features.map((f) => [f.properties.name, areaSqMi(f.geometry)]));
+    const rows = new Map<string, { season: number; harvested: number }[]>();
+    for (const year of await files.springs()) {
+      const spring = await files.read(year);
+      for (const c of spring.counties) {
+        rows.set(c.county, [...(rows.get(c.county) ?? []), { season: spring.season, harvested: c.gobblers }]);
+      }
+    }
+    const levels = [...rows].map(([county, r]) => countyTurkeyFigure(county, r, areas.get(county))?.level);
+    const count = (level: HarvestLevel): number => levels.filter((l) => l === level).length;
+    expect(levels.every((l) => l !== undefined)).toBe(true);
+    expect({
+      high: count('high'),
+      moderate: count('moderate'),
+      low: count('low'),
+      rare: count('rare'),
+    }).toMatchInlineSnapshot(`
+      {
+        "high": 25,
+        "low": 57,
+        "moderate": 56,
+        "rare": 21,
+      }
+    `);
+    expect(countyTurkeyFigure('Polk', rows.get('Polk') ?? [], areas.get('Polk'))?.level).toBe('high');
   });
 });

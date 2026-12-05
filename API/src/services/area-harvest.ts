@@ -1,6 +1,7 @@
 /**
- * Harvest around an area (see domain/county-harvest.ts): loading DNR's bear summaries, with their
- * WMA names matched to public lands the way check-in statistics are (`createAreaResolver`).
+ * Harvest around an area (see domain/county-harvest.ts): loading DNR's bear summaries and Game Check
+ * turkey springs, with their WMA names matched to public lands the way check-in statistics are
+ * (`createAreaResolver`).
  */
 import type { MultiPolygon, Polygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
@@ -10,19 +11,25 @@ import {
   BEAR_SOURCE_KEY,
   BearHarvestSeedSchema,
   toNearbyHarvest,
+  turkeyWmaName,
   type BearHarvestSeed,
   type NearbyHarvest,
+  type TurkeySpring,
 } from '../domain/county-harvest.js';
-import type { BearHarvestSeedFiles } from '../domain/seed.js';
+import type { BearHarvestSeedFiles, TurkeySeedFiles } from '../domain/seed.js';
 import type { StoredHunt, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { createAreaResolver } from './harvest-names.js';
 
-/** DNR's WMA names → public land ids; names without a land (or only a hunt name) are left out. */
-export async function matchBearWmas(
+/**
+ * DNR's WMA names → public land ids, matched the way check-in statistics are; names without a land
+ * (or only a hunt name) are left out. `fallback` gives another name to try (a tract's WMA).
+ */
+async function matchWmaNames(
   stores: Stores,
-  seed: BearHarvestSeed,
+  names: readonly string[],
   profile: BookletProfile,
+  fallback: (name: string) => string | null = () => null,
 ): Promise<{ lands: Map<string, number>; unmatched: string[] }> {
   const [huntPlaces, lands] = await Promise.all([
     stores.harvestStats.historyCandidates(),
@@ -33,15 +40,73 @@ export async function matchBearWmas(
     lands: lands.map((l) => ({ id: l.id, name: l.name })),
     aliases: profile.harvest.areaAliases,
   });
-  const names = [...new Set(seed.seasons.flatMap((s) => s.wmas.map((w) => w.wma)))].sort();
+  const landOf = (name: string): number | null => resolve(name)?.publicLandId ?? null;
   const matched = new Map<string, number>();
   const unmatched: string[] = [];
-  for (const name of names) {
-    const landId = resolve(name)?.publicLandId ?? null;
+  for (const name of [...new Set(names)].sort()) {
+    const other = fallback(name);
+    const landId = landOf(name) ?? (other === null ? null : landOf(other));
     if (landId === null) unmatched.push(name);
     else matched.set(name, landId);
   }
   return { lands: matched, unmatched };
+}
+
+/** The bear summaries' WMA names → public land ids. */
+export function matchBearWmas(
+  stores: Stores,
+  seed: BearHarvestSeed,
+  profile: BookletProfile,
+): Promise<{ lands: Map<string, number>; unmatched: string[] }> {
+  return matchWmaNames(
+    stores,
+    seed.seasons.flatMap((s) => s.wmas.map((w) => w.wma)),
+    profile,
+  );
+}
+
+/** A turkey spring's WMA rows (`turkeyWmaName`) → public land ids; a tract falls back to its WMA. */
+export function matchTurkeyWmas(
+  stores: Stores,
+  spring: TurkeySpring,
+  profile: BookletProfile,
+): Promise<{ lands: Map<string, number>; unmatched: string[] }> {
+  const parents = new Map(spring.wmas.filter((w) => w.tract).map((w) => [turkeyWmaName(w), w.name]));
+  return matchWmaNames(stores, spring.wmas.map(turkeyWmaName), profile, (name) => parents.get(name) ?? null);
+}
+
+/** Stores one turkey spring, its WMA rows matched to public lands. */
+export async function importTurkeySpring(
+  stores: Stores,
+  spring: TurkeySpring,
+  profile: BookletProfile,
+): Promise<{ matched: number; unmatched: string[] }> {
+  const { lands, unmatched } = await matchTurkeyWmas(stores, spring, profile);
+  await stores.areaHarvest.replaceTurkeySpring(spring, lands);
+  return { matched: lands.size, unmatched };
+}
+
+/**
+ * Loads each committed turkey spring whose hunt year has no stored turkey figures, oldest first.
+ * A stored spring is left alone (`npm run import-turkey` replaces one). Run after hunts and public
+ * lands are seeded. Returns the springs loaded.
+ */
+export async function seedMissingTurkey(
+  stores: Stores,
+  files: TurkeySeedFiles,
+  profile: BookletProfile,
+  logger: Logger,
+): Promise<number[]> {
+  const stored = new Set(await stores.areaHarvest.turkeySeasons());
+  const loaded: number[] = [];
+  for (const year of await files.springs()) {
+    if (stored.has(year - 1)) continue;
+    const spring = await files.read(year);
+    const { matched, unmatched } = await importTurkeySpring(stores, spring, profile);
+    logger.info('seeded turkey spring', { spring: year, wmasMatched: matched, wmasUnmatched: unmatched.length });
+    loaded.push(year);
+  }
+  return loaded;
 }
 
 /**
@@ -97,7 +162,10 @@ export function bearLandOf(hunt: Pick<StoredHunt, 'animal' | 'publicLandId'>): n
 }
 
 /** Bear harvest around each land (lands with nothing to show, or no stored bear source, are left out). */
-export async function landsBearHarvest(stores: Stores, landIds: readonly number[]): Promise<Map<number, NearbyHarvest>> {
+export async function landsBearHarvest(
+  stores: Stores,
+  landIds: readonly number[],
+): Promise<Map<number, NearbyHarvest>> {
   if (landIds.length === 0) return new Map();
   const [areas, source] = await Promise.all([
     stores.areaHarvest.bearAreas(landIds),

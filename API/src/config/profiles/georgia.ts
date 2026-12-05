@@ -328,6 +328,10 @@ export const georgiaProfile: BookletProfile = {
       'STANDING BOY STATE PARK': 'Standing Boy Creek Recreation Area',
       'HUGH M GILLIS PFA': 'Hugh Gillis PFA',
       'RICH MT': 'Rich Mountain WMA', // the bear summaries' short name
+      // Game Check turkey layer spellings
+      'BF GRANT WMA': 'B. F. Grant WMA',
+      'DILANE WMA': 'Di-Lane Plantation WMA',
+      'JL LESTER WMA LESTER WMA': 'J. L. Lester WMA',
     },
   },
 };

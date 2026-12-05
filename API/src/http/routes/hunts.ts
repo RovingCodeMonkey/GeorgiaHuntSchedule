@@ -227,9 +227,7 @@ async function searchResponse(
     total: result.total,
     limit: input.limit,
     offset: input.offset,
-    hunts: result.hunts.map((h) =>
-      toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], bear.get(h.id) ?? null),
-    ),
+    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], bear.get(h.id) ?? null)),
   };
 }
 

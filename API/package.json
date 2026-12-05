@@ -25,6 +25,7 @@
     "db:backup": "tsx src/cli/backup.ts",
     "user:invite": "tsx src/cli/invite.ts",
     "import-harvest": "tsx src/cli/import-harvest.ts",
+    "import-turkey": "tsx src/cli/import-turkey.ts",
     "extract-zones": "tsx src/cli/extract-zones.ts"
   },
   "repository": {

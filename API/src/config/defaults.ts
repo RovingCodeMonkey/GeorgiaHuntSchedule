@@ -33,5 +33,16 @@ export const MAX_TRANSIENT_RETRIES = 2;
 export const DEFAULT_HARVEST_STATS_URL =
   'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/survey123_b69715a8dac447ef94e591bcfaebe031_stakeholder/FeatureServer/0';
 
+/** Georgia DNR Game Check turkey layers: 0 per county, 1 per WMA (the Turkey Harvest Map dashboard's). */
+export const TURKEY_HARVEST_URL =
+  'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/Turkey_Harvest_Update_Layers/FeatureServer';
+
+/** Georgia DNR's summer turkey brood survey, per physiographic region and year. */
+export const TURKEY_BROOD_URL =
+  'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/Public_Turkey_Poult_Summary/FeatureServer/0';
+
+/** Where DNR publishes the turkey figures for people (the source link shown with them). */
+export const TURKEY_DASHBOARD_URL = 'https://gadnrwrd.maps.arcgis.com/apps/dashboards/6b454d3ca57044848222998c06412b9b';
+
 /** Requests per minute to the harvest summaries service: deliberately slow (one every 15 s). */
 export const DEFAULT_HARVEST_STATS_RPM = 4;

@@ -141,6 +141,13 @@
       "when": 1796480570050,
       "tag": "0019_county_areas",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1796482737333,
+      "tag": "0020_turkey_harvest",
+      "breakpoints": true
     }
   ]
 }
