@@ -8,6 +8,7 @@ import type { LandRut } from '../domain/rut.js';
 import type { DnrInfo } from '../domain/wma-info.js';
 import type { LandMastDto } from '../domain/mast.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
+import { distanceMiles } from '../lib/geo.js';
 import type { Logger } from '../lib/logger.js';
 import { normalizeHeader, toTitleCase } from '../parser/text.js';
 import { landsBearHarvest, landsTurkeyHarvest } from './area-harvest.js';
@@ -25,8 +26,16 @@ export interface AreaLand {
   readonly locationType: LocationType | null;
   readonly counties: readonly string[];
   readonly zones: readonly string[];
-  /** The land's map point (its locations-file point, else the centre of its first shape); null without one. */
+  /**
+   * The land's map pin: a point inside its outline when it has one, else its locations-file point, else
+   * the centre of its first shape; null without any.
+   */
   readonly point: { readonly lat: number; readonly lon: number } | null;
+  /**
+   * Where Directions go: the locations-file point (a rough access point) when the land has no outline
+   * or the point lies within `ACCESS_MILES` of it; null otherwise (the Web then uses `point`).
+   */
+  readonly access: { readonly lat: number; readonly lon: number } | null;
   /**
    * Boundary shapes (polygons only; empty without any): the published outline (`seed`), or the shapes
    * staff uploaded instead.
@@ -54,6 +63,9 @@ export interface AreaLand {
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
 
+/** A locations-file point this close to (or inside) the outline is still trusted as the way in: 1 km. */
+export const ACCESS_MILES = 0.62;
+
 /** One land for its area page, or null when there is no land with that id. */
 export async function areaLand(stores: Stores, id: number): Promise<AreaLand | null> {
   const store = stores.publicLands;
@@ -70,6 +82,12 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     landMast(stores, id),
   ]);
   const point = points.get(id);
+  const outline = shapes.map((s) => s.geometry).filter(isOutline);
+  const csv = land.position;
+  const access =
+    csv && (outline.length === 0 || Math.min(...outline.map((g) => distanceMiles(csv.lat, csv.lon, g))) <= ACCESS_MILES)
+      ? { lat: csv.lat, lon: csv.lon }
+      : null;
   return {
     id: land.id,
     name: land.name,
@@ -77,7 +95,8 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     counties: land.counties,
     zones: land.zones,
     point: point ? { lat: point.lat, lon: point.lon } : null,
-    outline: shapes.map((s) => s.geometry).filter(isOutline),
+    access,
+    outline,
     outlineSource: toLandOutlineDto(land.outline),
     rut: ruts.get(id) ?? null,
     notices: notices.get(id) ?? [],

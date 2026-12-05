@@ -340,7 +340,7 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Summary:** type badge, counties, "12 seasons in 2026–2027 · Booklet pages 37–38", then a "Georgia DNR lists:" row
   when DNR's property layer lists the area: outline chips **Camping**, **ADA access**, **Boat ramp** (only those DNR
   says yes to, each with an icon and its word) and the links **DNR page ↗** and **Nearby lodging ↗** (open outside the
-  app); then **Directions** (Google Maps to the area's point, opens outside the app) and **Hunts in the search** (the
+  app); then **Directions** (Google Maps to the area's access point from the locations list when it lies at the outline, else to a point inside the outline; opens outside the app) and **Hunts in the search** (the
   search filtered to this land, any dates).
 - **CWD area** banner under the summary (a yellow alert with the rule's sentence and DNR's link), on every tab, when
   the land has a county in the CWD Management Area and deer hunts in the hunt year shown.

@@ -123,6 +123,32 @@ describe('land outlines', () => {
     expect(distances.get(beta)).toBe(0);
   });
 
+  it('lets the outline win over a rough locations-file point: pin, distance and directions', async () => {
+    // The point is about 100 miles from the outline: a wrong or far-off access point.
+    await stores.publicLands.upsertLands([
+      { name: 'Faraway WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 34, lon: -85 } },
+    ]);
+    current = seedOf(
+      feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+      feature('Faraway WMA', outline(-83.1, 33, -83, 33.1)),
+    );
+    await seedLandOutlines(stores, files, logger);
+    const id = await idOf('Faraway WMA');
+
+    expect((await stores.publicLands.points([id])).get(id)).toMatchObject({ lat: 33.05, lon: -83.05 });
+    // Searching at the point finds nothing there; distances run to the outline's nearest edge.
+    expect((await stores.publicLands.landDistances({ lat: 34, lon: -85, radiusMiles: 5 })).has(id)).toBe(false);
+    const fromEast = await stores.publicLands.landDistances({ lat: 33.05, lon: -82.9, radiusMiles: 20 });
+    expect(fromEast.get(id)).toBeGreaterThan(5);
+    expect(fromEast.get(id)).toBeLessThan(7); // 0.1° of longitude to the edge, not to the centre
+    const far = await areaLand(stores, id);
+    expect(far?.point).toEqual({ lat: 33.05, lon: -83.05 });
+    expect(far?.access).toBeNull();
+
+    // A point inside (or near) its outline is still the way in.
+    expect((await areaLand(stores, await idOf('Alpha WMA')))?.access).toEqual({ lat: 33.05, lon: -84.05 });
+  });
+
   it('reloads only when the file changes, and drops outlines the file no longer has', async () => {
     expect(await seedLandOutlines(stores, files, logger)).toBe(false);
     current = seedOf(feature('Alpha WMA', outline(-84.2, 33, -84, 33.1)));

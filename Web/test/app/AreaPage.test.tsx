@@ -28,6 +28,7 @@ const LAND: PublicLandDto = {
   dnrInfo: null,
   mast: null,
   outlineSource: null,
+  access: { lat: 33.2, lon: -83.5 },
 };
 
 const HUNTS = [

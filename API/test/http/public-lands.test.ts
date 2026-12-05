@@ -69,6 +69,7 @@ describe('GET /api/public-lands/:id', () => {
       counties: [],
       zones: [],
       point: { lat: 34.214966, lon: -84.671466 },
+      access: { lat: 34.214966, lon: -84.671466 },
       outline: [],
       rut: null,
       notices: [],

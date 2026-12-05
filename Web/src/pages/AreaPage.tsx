@@ -277,6 +277,8 @@ function Summary({
   const counties = countiesLabel(land.counties);
   const booklet = bookletPagesLabel(bookletPages(pages));
   const boundary = outlineNote(land.outlineSource);
+  // The hand-collected access point when it fits the outline, else the outline's own pin.
+  const directionsTo = land.access ?? land.point;
   return (
     <Stack gap="xs">
       <Group gap="xs" wrap="wrap">
@@ -304,10 +306,10 @@ function Summary({
       )}
       <AreaDnrInfo info={land.dnrInfo} />
       <Group gap="xs" grow={false}>
-        {land.point && (
+        {directionsTo && (
           <Button
             component="a"
-            href={directionsUrl(land.point)}
+            href={directionsUrl(directionsTo)}
             target="_blank"
             rel="noreferrer"
             leftSection={<IconDirections size={18} />}
