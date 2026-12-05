@@ -2,7 +2,7 @@ import { Badge, Button, Group, Stack, Text } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import { INVITE_STATUS_LABELS, inviteDaysLabel, inviteHuntLabel } from '../../friends/invites';
 import { useHuntInvites, useInviteActions, type HuntInviteDto } from '../../friends/useInvites';
-import { Section } from '../../pages/account/shared';
+import { Section } from '../Section';
 import { AnchorLink } from '../AnchorLink';
 import { UserAvatar } from '../UserAvatar';
 

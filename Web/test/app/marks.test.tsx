@@ -311,7 +311,7 @@ describe('hunt marks', () => {
     const dialog = await screen.findByRole('dialog', { name: 'Invite friends: Deer · Archery' });
     const invite = within(dialog).getByRole('button', { name: 'Invite' });
     expect(invite).toBeDisabled();
-    await user.click(await within(dialog).findByRole('checkbox', { name: /Lee Woods/ }));
+    await user.click(await within(dialog).findByRole('checkbox', { name: 'Lee Woods' }));
     await user.click(within(dialog).getByRole('button', { name: '13 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
     expect(within(dialog).getByText('Inviting for Sep 13–15')).toBeInTheDocument();
@@ -323,4 +323,30 @@ describe('hunt marks', () => {
       { hunt_id: 1, user_ids: ['f1'], from: '2026-09-13', to: '2026-09-15', note: 'See you at 5' },
     ]);
   });
+
+  it('stops at 20 friends per invite, and says so', async () => {
+    const user = userEvent.setup();
+    signedIn({}, [huntMark({ hunt_id: 1, status: 'going' })]);
+    const since = '2026-12-01T10:00:00.000Z';
+    const friends = Array.from({ length: 21 }, (_, i) => ({
+      user: { id: `f${String(i)}`, name: `Friend ${String(i).padStart(2, '0')}`, image: null },
+      since,
+    }));
+    server.use(
+      ...invitesHandlers().handlers,
+      http.get('*/api/me/friends', () => HttpResponse.json({ friends, incoming: [], outgoing: [] })),
+    );
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
+    await pick(user, /^Going: Allatoona WMA/, 'Invite friends…');
+    const dialog = await screen.findByRole('dialog', { name: 'Invite friends: Deer · Archery' });
+    await within(dialog).findByRole('checkbox', { name: 'Friend 00' });
+    for (let i = 0; i < 20; i++) {
+      await user.click(within(dialog).getByRole('checkbox', { name: `Friend ${String(i).padStart(2, '0')}` }));
+    }
+    expect(within(dialog).getByRole('checkbox', { name: 'Friend 20' })).toBeDisabled();
+    expect(within(dialog).getByRole('checkbox', { name: 'Friend 19' })).toBeEnabled();
+    expect(within(dialog).getByText('Up to 20 friends at a time')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Invite 20 friends' })).toBeEnabled();
+  }, 20_000);
 });

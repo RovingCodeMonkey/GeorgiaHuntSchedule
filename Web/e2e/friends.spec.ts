@@ -67,8 +67,9 @@ test('a hunter finds another by email, they become friends, and each sees the ot
 
   // Ann marks a hunt Going for one of its days; Bob sees her bubble on it, with the day.
   const landId = await landIdOf(page, LAND);
-  // Hunts that haven't ended: invites on ended hunts aren't listed.
-  const today = dayjs().format('YYYY-MM-DD');
+  // Hunts that haven't ended: invites on ended hunts aren't listed. "Today" is Georgia's, as the
+  // server reckons it, whatever the time zone of the machine running the tests.
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
   const list = `/?view=list&when=dates&start_date=${today}&public_land=%5B${String(landId)}%5D`;
   await page.goto(list);
   await page
