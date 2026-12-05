@@ -1,0 +1,279 @@
+# Plan: deer rut timing for public land
+
+Status: **Todo** (plan only, Dec 5, 2026). Deer only.
+
+Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
+on given dates, so they can plan their season around it.
+
+Mockups: [`mockups/RutPhone.html`](mockups/RutPhone.html) (screenshot: [`mockups/RutPhone.png`](mockups/RutPhone.png))
+and the county map [`mockups/rut-zones-map.svg`](mockups/rut-zones-map.svg). Read the plan over the mockups where
+they differ. The county table transcribed for the build is [`rut-counties-draft.json`](rut-counties-draft.json).
+
+Every rule in [DESIGN.md](../../../DESIGN.md#rules-a-design-must-keep) applies: state in the URL, phones first,
+colour never the only signal, no sign-in.
+
+## 1. The source: Georgia DNR's county rut map
+
+Georgia DNR's Wildlife Resources Division (WRD) and the University of Georgia publish a **rut map** with one **peak
+week per county**, for all 159 counties ([georgiawildlife.com/rut-map](https://georgiawildlife.com/rut-map),
+printable [PDF](https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf)).
+
+- **What the date is:** the week of peak deer movement. It comes from Georgia DOT deer-vehicle collision records
+  (45,811 collisions, 2005–2012), and the study found "high concurrence among timing of peak conception, peak rut
+  movement, and peak DVCs" (conception data from three counties, GPS-collared deer in Harris County, and the older
+  DNR rut map built from fetal data). Paper: _Using Deer-vehicle Collisions to Map White-tailed Deer Breeding Activity
+  in Georgia_, Journal of the Southeastern Association of Fish and Wildlife Agencies, 2015, pp. 202–207
+  ([seafwa.org](https://d11.seafwa.org/journal/2015/using-deer-vehicle-collisions-map-white-tailed-deer-breeding-activity-georgia)).
+- **Weeks:** 11 one-week windows from Oct 13 to Dec 28. The map shows month and day only; the weeks are the same
+  every year.
+- **Caveat on the map itself:** counties marked with an asterisk had fewer than 100 collisions in the sample, and DNR
+  says "Accuracy of the dates shown for these counties will be low." The PDF's text layer doesn't carry the asterisks,
+  so the draft table has `low_sample: null` everywhere. **Before the build, mark them by reading the PDF.** Likely
+  suspects from the map's shape: Clay (Oct 20, between December and late-November counties), Ben Hill and Telfair
+  (Oct 13, next to Irwin's Nov 24).
+- A third-party copy of the same table ([airgunmaniac.com](https://airgunmaniac.com/?p=22592)) agrees with the PDF
+  for every county it lists, which is a check on the transcription.
+
+Georgia's rut runs over two and a half months, earliest on the coast and the east (mid-October) and latest in the far
+southwest (late December), with the northeast mountains in late November. That spread is why a single statewide
+"rut date" is useless here and a per-area answer is worth building.
+
+## 2. Rut zones
+
+The data is per county, and the app should keep it per county (section 4). For the legend, filters and the
+Statewide map, the 11 weeks group into **six rut zones**. Counts are counties.
+
+| Zone | Name             | Peak weeks                                              | Counties                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---- | ---------------- | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1   | Mid–late October | Oct 13–19 (7), Oct 20–26 (22)                           | **Oct 13:** Ben Hill, Camden, Candler, Glynn, Jenkins, McIntosh, Telfair. **Oct 20:** Atkinson, Brantley, Bryan, Bulloch, Burke, Charlton, Chatham, Clay, Clinch, Coffee, Columbia, Effingham, Emanuel, Evans, Glascock, Jefferson, Liberty, Long, McDuffie, Richmond, Screven, Ware                                                                                                                                                                                 |
+| R2   | Turn of November | Oct 27–Nov 2 (14)                                       | Bacon, Baldwin, Echols, Hart, Jasper, Lanier, Lincoln, Monroe, Putnam, Schley, Taylor, Warren, Washington, Wilkinson                                                                                                                                                                                                                                                                                                                                                 |
+| R3   | Early November   | Nov 3–9 (53)                                            | Appling, Bartow, Berrien, Bibb, Bleckley, Butts, Chattooga, Clayton, Cobb, Crawford, DeKalb, Dodge, Dooly, Elbert, Floyd, Gordon, Greene, Hancock, Haralson, Henry, Houston, Jeff Davis, Johnson, Jones, Lamar, Laurens, Lowndes, Macon, Marion, Meriwether, Montgomery, Morgan, Newton, Oglethorpe, Paulding, Peach, Pierce, Pike, Polk, Pulaski, Rockdale, Spalding, Taliaferro, Tattnall, Toombs, Treutlen, Twiggs, Upson, Walker, Walton, Wayne, Wheeler, Wilkes |
+| R4   | Mid November     | Nov 10–16 (30)                                          | Barrow, Carroll, Catoosa, Chattahoochee, Cherokee, Clarke, Coweta, Dade, Douglas, Fayette, Forsyth, Franklin, Fulton, Gilmer, Gwinnett, Hall, Harris, Heard, Jackson, Madison, Murray, Muscogee, Oconee, Pickens, Sumter, Talbot, Troup, Turner, Whitfield, Wilcox                                                                                                                                                                                                   |
+| R5   | Late November    | Nov 17–23 (13), Nov 24–30 (14)                          | **Nov 17:** Brooks, Colquitt, Cook, Crisp, Dawson, Fannin, Lee, Randolph, Stewart, Tift, Towns, Union, Worth. **Nov 24:** Baker, Banks, Calhoun, Dougherty, Habersham, Irwin, Lumpkin, Mitchell, Rabun, Stephens, Terrell, Thomas, Webster, White                                                                                                                                                                                                                    |
+| R6   | December         | Dec 1–7 (1), Dec 8–14 (2), Dec 15–21 (2), Dec 22–28 (1) | **Dec 1:** Quitman. **Dec 8:** Decatur, Grady. **Dec 15:** Early, Miller. **Dec 22:** Seminole                                                                                                                                                                                                                                                                                                                                                                       |
+
+![Georgia counties coloured by peak rut week](mockups/rut-zones-map.svg)
+
+Roughly: R1 is the coast and the Savannah River side, R2 a band through the eastern Piedmont, R3 the middle of the
+state and the northwest ridges, R4 metro Atlanta, the west and the northeast Piedmont, R5 the mountains and the upper
+southwest, R6 the far southwest corner around Lake Seminole.
+
+**Zones are a display grouping, not the data.** Matching and stage dates always use the county's own week, so an R5
+county that peaks Nov 24 isn't treated as peaking Nov 17.
+
+## 3. Rut stages
+
+DNR publishes one week. Hunters plan around stages, so the app derives them from that week. Let **P** be the first day
+of the county's peak week in the hunt year (all peaks fall Oct–Dec, so P is in the season's start year).
+
+| Stage             | Days         | What hunters see                                                           |
+| ----------------- | ------------ | -------------------------------------------------------------------------- |
+| Pre-rut           | P−28 to P−15 | Rubs and scrapes; bucks start moving in daylight                           |
+| Seeking & chasing | P−14 to P−1  | Bucks cover ground looking for the first does in heat; most buck sightings |
+| Peak breeding     | P to P+13    | DNR's peak week plus a week of tending; bucks locked down with does        |
+| Post-rut          | P+14 to P+27 | Movement drops, bucks recover                                              |
+| Second rut        | P+28 to P+41 | Does not bred return to heat about 28 days later                           |
+
+- The stages are contiguous and don't overlap, so every day near the rut has exactly one stage per county, and outside
+  P−28..P+41 there is none ("No rut activity").
+- **These offsets are our estimate, not DNR's.** The 28-day return to heat is from Texas Parks and Wildlife
+  ([TPWD](https://tpwd.texas.gov/huntwild/hunt/planning/rut_whitetailed_deer/)); "peak of the rut arrives a week or
+  two" after chasing starts is from Mississippi State's Deer Lab
+  ([MSU](https://msudeer.msstate.edu/biology-of-the-rut.php)). The UI says "estimates" and links to the DNR map.
+- The offsets live in one constant (`RUT_STAGES` in `API/src/domain/rut.ts`), so changing them is a one-line PR.
+
+Example, Jones County (P = Nov 3, 2026): pre-rut Oct 6–19, seeking & chasing Oct 20–Nov 2, peak breeding Nov 3–16,
+post-rut Nov 17–30, second rut Dec 1–14. Seminole (P = Dec 22): peak breeding runs to Jan 4, post-rut to Jan 18.
+
+## 4. Cross-referencing areas
+
+### Use the land's counties
+
+Every public land already lists its counties (`public_land_counties`, loaded from the locations CSV), and sub-areas and
+tracts are their own `public_lands` rows with their own county lists (for example "Bullard Creek WMA" and "Bullard
+Creek WMA— Bell Telephone, Montgomery, and Ocmulgee tracts"). So:
+
+> **An area's rut = the set of distinct peak weeks of its counties.**
+
+Checked against the 2026 locations file: all 149 lands have counties, and **35 span more than one peak week**. Most
+are one week apart (Allatoona: Bartow Nov 3, Cherokee Nov 10). The wide ones:
+
+| Area                        | Counties (peak week)                                       | Spread  |
+| --------------------------- | ---------------------------------------------------------- | ------- |
+| Lake Walter F. George WMA   | Clay (Oct 20), Quitman (Dec 1)                             | 6 weeks |
+| Bullard Creek WMA tracts    | Telfair (Oct 13), Jeff Davis, Montgomery (Nov 3)           | 3 weeks |
+| Sansavilla WMA              | Glynn (Oct 13), Wayne (Nov 3)                              | 3 weeks |
+| Lake Seminole WMA           | Decatur (Dec 8), Seminole (Dec 22)                         | 2 weeks |
+| Clarks Hill WMA East / West | McDuffie (Oct 20), Lincoln/Warren (Oct 27), Wilkes (Nov 3) | 3 weeks |
+
+The widest spreads tend to involve the suspected low-sample counties (Clay, Telfair), which is one more reason to mark
+them before launch.
+
+### How a multi-county area shows and matches
+
+- **Show every part, never an average.** A card or area page lists each distinct week with its counties ("Peak
+  breeding: Jones Co. part, Nov 3–16; Post-rut: Jasper, Putnam Co. parts"). An averaged date would be a date no part
+  of the area has.
+- **Search matches any part** (the API's usual ANY-match for lists). An area is "in peak breeding" on a day if any
+  of its counties is. The card then says which part, so the hunter isn't misled.
+- **Low-sample counties:** when an area has both, the card prefers the well-sampled counties and adds "(low-confidence
+  estimate)" for the others. An area whose counties are all low-sample still shows, with that note.
+
+### Later: outlines instead of county lists
+
+A land's county list is "every county it touches", from the CSV, so a tract listed under a whole WMA's counties
+inherits all of them. When boundary polygons are loaded (`import-geometries`, already planned in DESIGN.md "Where
+it's going"), the counties can be computed by intersecting the land's outline with `seed/ga-counties.geojson` (Turf,
+at import time). That's a follow-up; the data model below doesn't change for it, because it reads counties through
+`public_land_counties` either way.
+
+### Statewide side
+
+Statewide deer hunts are by deer zone (dozens of counties each), so "this zone is in peak breeding" isn't meaningful.
+The Statewide side gets the rut as a **map layer** instead (section 6), not the filter.
+
+## 5. Data model (SQLite, Drizzle)
+
+Two new tables, one migration (`0013_deer_rut`), **create-only**:
+
+```ts
+/** A published rut map (today: GA DNR/UGA's). Seeded from seed/rut-ga.json. */
+export const rutSources = sqliteTable('rut_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  key: text('key').notNull().unique(), // "ga-dnr-dvc-2015"
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  importedAt: text('imported_at').notNull(),
+});
+
+/** One county's peak rut week in a source. The week repeats every year, so it is month-day only. */
+export const countyRut = sqliteTable(
+  'county_rut',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => rutSources.id, { onDelete: 'cascade' }),
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id), // no cascade: a county with rut data can't be deleted, only merged
+    /** "MM-DD", first day of the peak week. */
+    peakStart: text('peak_start').notNull(),
+    /** Fewer than 100 collisions behind it (asterisked on the DNR map). */
+    lowSample: integer('low_sample', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.countyId] }), index('county_rut_county_idx').on(t.countyId)],
+);
+```
+
+Why this shape:
+
+- **Per county, not per land.** 159 rows cover every land, tract and future land, and a land's rut follows its county
+  list automatically when staff edit counties. Nothing to keep in sync, so no `public_land_rut` table.
+- **Month-day, not a date.** The DNR week is the same every year; the hunt year is applied when stages are computed
+  (`rutStages(peakStart, seasonStartYear)` in `domain/rut.ts`, pure, unit-tested). Peak end and the stage dates are
+  derived, never stored.
+- **A source table** so a newer DNR map can be loaded beside the old one and switched over, and so the UI can name and
+  link its source. Only one source is active (the latest `imported_at`).
+- **Counties through the `counties` lookup**, matched case-insensitively, as zone maps do. The lookup merge must move
+  `county_rut` rows (keep the target's row when both have one) the same way it moves `zone_map_counties`; add it to the
+  merge and to the "in use" check that blocks deleting a county.
+
+**Migration safety.** The AWS plan (section 2 item 5) found that Drizzle applies migrations in one transaction with
+foreign keys on, so a table _rebuild_ of `counties` or `public_lands` would cascade-delete their children. This
+migration only creates two new tables and an index, and changes no existing table, so Drizzle Kit emits no rebuild.
+Check the generated SQL for `__new_` before committing; if any appears, stop and split the change. `county_rut`'s FK
+to `counties` has no `ON DELETE` action, so a future rebuild of `counties` (done with foreign keys off, as that plan
+requires) can't delete rut rows either.
+
+**Seed.** `API/seed/rut-ga.json` (the draft here, with `low_sample` filled in) is loaded at start-up when the database
+has no row for its source key (`seedMissingRut`, like `seedMissingZoneMaps`). A stored source is left alone. A
+`db:seed -- --export` writes it back. No CLI importer: the map changes once a decade, and the JSON is hand-checked.
+
+## 6. API
+
+All additive; no existing semantics change.
+
+- **`GET /api/rut`** (public, ETag): the active source (name, URL) and the 159 counties with `peak_start` and
+  `low_sample`, plus the stage offsets. Small (~6 KB), cached forever client-side; the Web uses it for the legend, the
+  Statewide map layer and the "About the rut map" text.
+- **`PublicLandDto.rut`** (area page): `{ parts: [{ peak_start, counties: string[], low_sample }] }`, one part per
+  distinct week, earliest first; `null` for a land with no rut data.
+- **`HuntDto.rut`** (search results, deer hunts at a public land only; null otherwise): the same `parts`. The Web
+  computes stage dates and "what stage during this hunt / during your dates" itself from `parts` plus the year, with
+  the same pure `rutStages` (exported from `@ga-hunts/api/rut`, as `permissions` and `invites` are), so no stage text
+  is computed twice.
+- **Search filter `rut_stage`** (repeated key, ANY-match: `pre`, `chasing`, `peak`, `post`, `second`) on
+  `POST /api/hunts/search`, `…/locations/search`, `…/calendar/search` and the export:
+  - Keeps only **Deer** hunts with a **public land** whose county is in a chosen stage on **some day that the hunt is
+    open and that is inside the search window** (`start_date`/`end_date`; a missing end means the season's end, a
+    missing start the season's start).
+  - With no date window, that is "the hunt is open during that stage at its area": e.g. `rut_stage=peak` alone finds
+    every deer hunt that covers peak breeding somewhere on its land. This one rule answers both "where is the rut on
+    my dates?" and "which hunts catch the peak?".
+  - Undated hunts never match.
+  - SQL: the service computes each county's stage intervals for the season in TS (159 × chosen stages), and the
+    SQLite query joins them as `json_each(?)` to `public_land_counties`, then tests
+    `max(hunt.start, stage.from, window.from) <= min(hunt.end, stage.to, window.to)`. `json_each` is dialect-specific,
+    so it stays in `infra/db/sqlite/hunt-query.ts`.
+  - `rut_stage` on the Statewide side (`scope=statewide`) is a 400: there is no land to place the hunt.
+- `GET /api/hunts/filters` gets nothing new (the stages are a fixed vocabulary in `domain/rut.ts`).
+- Document the filter in API/CLAUDE.md's "Search API semantics".
+
+## 7. Web
+
+URL state (DESIGN.md rule 4): **`rut`** = repeated stage keys in `searchSchema`; invalid values fall back to unset.
+Sent as `rut_stage` by `src/search/request.ts`.
+
+- **Filters (sidebar and drawer):** a **Deer rut** section of five toggle chips, each with a colour swatch _and_ its
+  name (mockup 1). Shown on the Public land side when Animal is unset or includes Deer. Picking a stage sets Animal to
+  Deer if it was unset; picking a non-deer animal clears `rut`. The help line says what it matches and that the dates
+  are estimates, with an "About the rut map" link (a small modal: source, method, low-sample note, county list).
+- **Active chip:** "Rut: Seeking & chasing, Peak breeding ✕". "Clear all" clears it; switching side clears it.
+- **Cards and table (mockup 2):** deer hunts at a public land get a rut line: one tag per part with the stage
+  during the search window if there is one, else during the hunt ("Covers seeking & chasing → peak breeding").
+  Desktop table: a "Rut" column with the main part's stage tag, sortable by peak week. Text plus colour, never colour
+  alone.
+- **Area page, Seasons tab (mockup 3):** a **Deer rut** panel above the deer hunts: a stage strip per part on the same
+  Aug–May axis as the season timeline (`src/area/timeline.ts` already positions bars; add `rutBands()` beside it), with
+  the today line, then a "Stage dates" table with a column per part. Only for lands with deer hunts.
+- **Search map:** the marker popup gets the same rut line. No recolouring of markers: location-type colours carry
+  meaning (rule 2).
+- **Statewide county map:** a fourth "Map shows" choice, **Peak rut week**, colouring counties by zone (R1–R6) with a
+  legend like [`mockups/rut-zones-map.svg`](mockups/rut-zones-map.svg); a county's popup gives its week and stages,
+  with "low-confidence" where it applies. Data from `GET /api/rut` and the county outlines already served.
+- **Season calendar:** follow-up, not in the first build. A thin band per day ("Peak breeding starts in 30 counties")
+  is possible from the same data.
+- **Palette:** five stage colours from cream to rust (pre-rut light, peak darkest), checked for contrast in both light
+  and dark mode before the build.
+
+## 8. Build order (one PR each)
+
+1. **Data:** mark the low-sample counties from the PDF, move the draft to `API/seed/rut-ga.json`, migration
+   `0013_deer_rut`, `domain/rut.ts` (`RUT_STAGES`, `rutStages`, unit tests over the Jones and Seminole examples and
+   the year boundary), store and seed loading, lookup merge, `GET /api/rut`.
+2. **API filter and DTOs:** `rut` on `PublicLandDto` and `HuntDto`, `rut_stage` on the four search endpoints, tests
+   for multi-county lands (Cedar Creek: Jasper/Putnam vs Jones), undated hunts, Statewide 400. API/CLAUDE.md.
+3. **Web search:** schema and request mapping, filter section, chip, card/table rut line, popup. Unit tests and an e2e
+   test with `page.clock.setFixedTime` in November.
+4. **Area page panel.**
+5. **Statewide map layer.**
+6. **Docs:** DESIGN.md (Filters, Results, Area page, County map; rule note that rut dates are estimates labelled with
+   their source), root CLAUDE.md, move this plan to `docs/history/`.
+
+## 9. Open questions for Anthony
+
+- **Stage offsets:** are the two-week blocks in section 3 how you think about it locally, or should seeking & chasing
+  be shorter / peak breeding just DNR's one week?
+- **Low-sample counties:** show them like the rest with a note (this plan), or leave those counties out of the filter?
+- **Should `rut_stage` imply Deer** in the API (this plan), or only in the Web?
+
+## Sources
+
+- Georgia DNR WRD, [Rut Map for White-tailed Deer](https://georgiawildlife.com/rut-map) and
+  [printable PDF](https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf)
+- [Using Deer-vehicle Collisions to Map White-tailed Deer Breeding Activity in Georgia](https://d11.seafwa.org/journal/2015/using-deer-vehicle-collisions-map-white-tailed-deer-breeding-activity-georgia),
+  JSAFWA 2015
+- Texas Parks and Wildlife, [Rut in white-tailed deer](https://tpwd.texas.gov/huntwild/hunt/planning/rut_whitetailed_deer/)
+  (28-day return to heat)
+- Mississippi State University Deer Lab, [Biology of the rut](https://msudeer.msstate.edu/biology-of-the-rut.php)
+- Cross-check of the county table: [2024 Georgia Rut Dates by County](https://airgunmaniac.com/?p=22592)
