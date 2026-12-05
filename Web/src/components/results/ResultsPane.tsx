@@ -18,6 +18,7 @@ import { ShowAllHuntsButton } from '../marks/ShowHunts';
 import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
+import { rutFilterAvailable } from '../../rut/rut';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
 import { PagerRow } from './PagerRow';
@@ -46,6 +47,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
   const { landNames } = props;
   const datesLabel = whenChipLabel(when, dates);
+  const rutFiltered = rutFilterAvailable(search) && (search.rut?.length ?? 0) > 0;
   const markedOnly = markedOnlySentence(useHuntFilter());
   const network = useNetwork();
   const isPhone = useMediaQuery('(max-width: 36em)');
@@ -213,11 +215,18 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
       {data && data.total > 0 && (
         <div style={{ opacity: result.isPlaceholderData ? 0.6 : 1, transition: 'opacity 120ms' }}>
           {layout === 'table' ? (
-            <HuntsTable hunts={data.hunts} sort={sort} showDistance={hasLocation} onSort={sortByColumn} />
+            <HuntsTable
+              hunts={data.hunts}
+              sort={sort}
+              showDistance={hasLocation}
+              showRut={scopeOf(search) === 'public'}
+              dates={dates}
+              onSort={sortByColumn}
+            />
           ) : (
             <SimpleGrid cols={{ base: 1, sm: cardColumns }} spacing="sm">
               {data.hunts.map((hunt) => (
-                <HuntCard key={hunt.id} hunt={hunt} />
+                <HuntCard key={hunt.id} hunt={hunt} searchDates={dates} rutFiltered={rutFiltered} />
               ))}
             </SimpleGrid>
           )}

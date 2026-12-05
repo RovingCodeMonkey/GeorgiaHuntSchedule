@@ -235,6 +235,8 @@ user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on
   - Counties go through the `counties` lookup (case-insensitive, as zone maps). A merge moves `county_rut` rows (the target's week wins when both have one); a county with rut data can't be deleted.
   - `GET /api/rut`: `{ source, stages, counties }` (`RutResponse`), ETag-revalidated with `Cache-Control: no-cache`; `source: null` without a map.
   - `HuntDto.rut` (Deer hunts at a public land; null otherwise) and `PublicLandDto.rut` are `{ parts: RutPart[] }` or null: a land's counties grouped by peak week, low-sample counties as their own part (`rutParts`), earliest first (`services/rut.ts`, one `RutStore.forLands` query per page). Stage dates are never sent: the Web computes them with `rutStages`.
+  - Map points (`HuntLocationProperties.rut`) carry the same value when the land has matching Deer hunts, for the popup.
+  - Sort key `rut`: a Deer hunt's earliest peak week among its land's counties (`rutPeakSort` in `hunt-query.ts`; weeks before July sort after December); other hunts last in both directions.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
   - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).

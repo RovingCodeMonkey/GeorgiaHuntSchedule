@@ -195,6 +195,8 @@ export const HUNT_SORT_KEYS = [
   'last_harvest',
   'last_success',
   'avg_success',
+  /** Earliest peak rut week of a Deer hunt's land; other hunts last. */
+  'rut',
 ] as const;
 export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
 

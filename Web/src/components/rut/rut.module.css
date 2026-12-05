@@ -1,0 +1,13 @@
+/* A stage's colour swatch. The border keeps the cream stages visible on white and the rust ones on dark. */
+.swatch {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.35), rgba(255, 255, 255, 0.55));
+}
+
+.lessCertain {
+  cursor: help;
+}

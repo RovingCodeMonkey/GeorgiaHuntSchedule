@@ -11,6 +11,7 @@ import {
   type HuntLocations,
   type HuntSearchResponse,
   type PublicLandDto,
+  type RutResponse,
   type SearchScope,
   type ZoneMapResponse,
 } from './client';
@@ -96,6 +97,20 @@ export function useZoneMap(season: number | null, enabled = true): UseQueryResul
     queryKey: ['zone-map', season],
     queryFn: () => unwrap(api.statewide.zones.$get({ query: { season: String(season) } })),
     enabled: enabled && season !== null,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * Georgia DNR's county rut map (source, stage offsets, every county's peak week; about 6 KB), for
+ * "About the rut map" and the Statewide map. It changes only when staff load a newer map, and the
+ * API revalidates by ETag, so it is kept for the session.
+ */
+export function useRut(enabled = true): UseQueryResult<RutResponse> {
+  return useQuery({
+    queryKey: ['rut'],
+    queryFn: () => unwrap(api.rut.$get()),
+    enabled,
     staleTime: Infinity,
   });
 }

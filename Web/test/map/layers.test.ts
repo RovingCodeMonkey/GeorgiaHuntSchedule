@@ -21,6 +21,7 @@ const point = (id: number, lon: number, lat: number, type: string | null = 'WMA'
     hunt_count: 3,
     animals: ['Deer'],
     distance_miles: null,
+    rut: null,
   },
 });
 

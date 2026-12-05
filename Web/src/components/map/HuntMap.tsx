@@ -32,6 +32,9 @@ import {
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
+import { RutLine } from '../rut/RutTags';
+import { searchRutWindow } from '../../rut/rut';
+import type { DateWindow } from '../../search/when';
 import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
 
@@ -46,6 +49,9 @@ export interface HuntMapProps {
   readonly onShowHunts: (publicLandId: number) => void;
   /** The search's hunt year (undefined = the latest), kept when the popup opens an area page. */
   readonly season: number | undefined;
+  /** The hunt year in effect and the search's dates, for the popup's rut line. */
+  readonly huntYear: number | null;
+  readonly dates: DateWindow;
 }
 
 const LAYERS = locationLayers();
@@ -57,6 +63,8 @@ export default function HuntMap({
   radiusMiles,
   onShowHunts,
   season,
+  huntYear,
+  dates,
 }: HuntMapProps): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)');
@@ -204,6 +212,9 @@ export default function HuntMap({
                 </Text>
               </Group>
               <Text size="xs">{selected.properties.animals.join(', ')}</Text>
+              {selected.properties.rut && huntYear !== null && (
+                <RutLine rut={selected.properties.rut} season={huntYear} window={searchRutWindow(dates)} />
+              )}
               <Button
                 size="compact-xs"
                 variant="light"

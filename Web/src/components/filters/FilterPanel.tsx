@@ -10,6 +10,8 @@ import { locationPickerGroups } from '../../search/options';
 import { DateFilter } from './DateFilter';
 import { DistanceFilter } from './DistanceFilter';
 import { MultiFilter } from './MultiFilter';
+import { RutFilter } from '../rut/RutFilter';
+import { rutFilterAvailable } from '../../rut/rut';
 
 export interface FilterPanelProps {
   readonly search: SearchState;
@@ -65,6 +67,15 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         }}
         loading={optionsLoading}
       />
+      {rutFilterAvailable(search) && (
+        <RutFilter
+          value={search.rut}
+          onChange={(rut) => {
+            update({ rut });
+          }}
+          otherAnimals={(search.animal ?? []).some((a) => a.toLowerCase() !== 'deer')}
+        />
+      )}
       <MultiFilter
         label="Weapon"
         data={[...(options?.weaponTypes ?? [])]}

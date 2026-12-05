@@ -9,6 +9,8 @@ import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
+import type { DateWindow } from '../../search/when';
+import { RutCell } from '../rut/RutTags';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
 import { SortableTh } from './SortableTh';
@@ -17,6 +19,10 @@ export interface HuntsTableProps {
   readonly hunts: readonly HuntDto[];
   readonly sort: readonly SortRule[];
   readonly showDistance: boolean;
+  /** The Rut column (the public-land side: statewide hunts have no area to place in the rut). */
+  readonly showRut: boolean;
+  /** The search's dates, which the Rut column describes (or the user's Going days). */
+  readonly dates: DateWindow;
   /** Header click: sort by that column (toggling direction if it's already first). */
   readonly onSort: (key: SortKey) => void;
 }
@@ -28,7 +34,7 @@ const NONE = '—';
  * the previous season's check-in results and a weighted average success rate (`harvest.ts`).
  * Signed in, a first column shows and changes the user's mark on each hunt.
  */
-export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProps): JSX.Element {
+export function HuntsTable({ hunts, sort, showDistance, showRut, dates, onSort }: HuntsTableProps): JSX.Element {
   const primary = sort[0];
   const marks = useMarkLookup();
   const header = (key: SortKey, label: string, hint?: string): ReactNode => (
@@ -55,6 +61,8 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
             {header('end_date', 'End')}
             {header('specifications', 'Specifications')}
             {showDistance && header('distance', 'Distance')}
+            {showRut &&
+              header('rut', 'Rut', 'Deer rut stage in the area on your dates; sorts by the earliest peak week')}
             {header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
             {header('last_harvest', 'Harvest', 'Animals taken last season')}
             {header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
@@ -119,6 +127,11 @@ export function HuntsTable({ hunts, sort, showDistance, onSort }: HuntsTableProp
                 </Group>
               </Table.Td>
               {showDistance && <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(h.distance_miles)}</Table.Td>}
+              {showRut && (
+                <Table.Td>
+                  <RutCell hunt={h} dates={dates} />
+                </Table.Td>
+              )}
               <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>
               <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>
               <Table.Td ta="right">
