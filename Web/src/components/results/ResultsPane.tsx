@@ -1,10 +1,10 @@
 import { ActionIcon, Alert, Button, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
 import { useMediaQuery, useNetwork } from '@mantine/hooks';
 import { IconDownload, IconFilterOff, IconWifiOff } from '@tabler/icons-react';
-import type { UseQueryResult } from '@tanstack/react-query';
+import { useMutation, type UseQueryResult } from '@tanstack/react-query';
 import type { JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
-import { exportUrl } from '../../api/queries';
+import { downloadExport } from '../../api/queries';
 import { useHuntFilter } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
@@ -24,7 +24,7 @@ import { PagerRow } from './PagerRow';
 
 export interface ResultsPaneProps {
   readonly result: UseQueryResult<HuntSearchResponse>;
-  /** The request behind `result` (for the export link). */
+  /** The request behind `result` (for the export). */
   readonly body: ApiSearchBody | null;
   readonly search: SearchState;
   readonly update: (patch: Partial<SearchState>) => void;
@@ -54,6 +54,10 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const data = result.data;
   const size = pageSize(search);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
+  const download = useMutation({
+    mutationFn: ({ request, format }: { request: ApiSearchBody; format: 'csv' | 'xlsx' }) =>
+      downloadExport(request, format),
+  });
 
   const setSort = (rules: readonly SortRule[]): void => {
     update({ sort: formatSort(rules) });
@@ -110,7 +114,13 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             <Menu position="bottom-end" shadow="md">
               <Menu.Target>
                 {isPhone ? (
-                  <ActionIcon variant="default" size={36} aria-label="Export" disabled={!data || data.total === 0}>
+                  <ActionIcon
+                    variant="default"
+                    size={36}
+                    aria-label="Export"
+                    disabled={!data || data.total === 0}
+                    loading={download.isPending}
+                  >
                     <IconDownload size={18} />
                   </ActionIcon>
                 ) : (
@@ -118,6 +128,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     variant="default"
                     leftSection={<IconDownload size={16} />}
                     disabled={!data || data.total === 0}
+                    loading={download.isPending}
                   >
                     Export
                   </Button>
@@ -125,10 +136,18 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               </Menu.Target>
               <Menu.Dropdown>
                 <Menu.Label>All {data ? countLabel(data.total, 'hunt') : ''}</Menu.Label>
-                <Menu.Item component="a" href={exportUrl(body, 'csv')} download>
+                <Menu.Item
+                  onClick={() => {
+                    download.mutate({ request: body, format: 'csv' });
+                  }}
+                >
                   CSV
                 </Menu.Item>
-                <Menu.Item component="a" href={exportUrl(body, 'xlsx')} download>
+                <Menu.Item
+                  onClick={() => {
+                    download.mutate({ request: body, format: 'xlsx' });
+                  }}
+                >
                   Excel (XLSX)
                 </Menu.Item>
               </Menu.Dropdown>
@@ -136,6 +155,16 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           )}
         </Group>
       </Group>
+
+      {download.error && (
+        <QueryErrorAlert
+          title="Download failed"
+          error={download.error}
+          onRetry={() => {
+            download.mutate(download.variables);
+          }}
+        />
+      )}
 
       <ActiveChips
         search={search}

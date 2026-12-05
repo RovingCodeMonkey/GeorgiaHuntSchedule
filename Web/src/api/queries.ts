@@ -1,8 +1,9 @@
 import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
-import { toQueryParams, type ApiSearchBody } from '../search/request';
+import type { ApiSearchBody } from '../search/request';
 import {
   api,
   unwrap,
+  unwrapBlob,
   type CalendarResponse,
   type CalendarSearchBody,
   type FilterOptions,
@@ -13,6 +14,7 @@ import {
   type SearchScope,
   type ZoneMapResponse,
 } from './client';
+import { saveBlob } from './download';
 
 /** Every hunt year in the database (unscoped options), newest last. */
 export function useSeasons(): UseQueryResult<readonly number[]> {
@@ -142,8 +144,12 @@ export function useAreaLand(id: number): UseQueryResult<PublicLandDto> {
   });
 }
 
-/** Download link for every match (not just the page) as CSV or XLSX. */
-export function exportUrl(body: ApiSearchBody, format: 'csv' | 'xlsx'): string {
+/**
+ * Downloads every match (not just the page) as CSV or XLSX. POSTed like the search, so the user's
+ * location never appears in a URL (browser history, server and proxy logs).
+ */
+export async function downloadExport(body: ApiSearchBody, format: 'csv' | 'xlsx'): Promise<void> {
   const { limit: _limit, offset: _offset, ...filters } = body;
-  return api.hunts.export.$url({ query: { ...toQueryParams(filters), format } }).toString();
+  const file = await unwrapBlob(api.hunts.export.$post({ json: { ...filters, format } }));
+  saveBlob(file, `hunts.${format}`);
 }

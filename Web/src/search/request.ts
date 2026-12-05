@@ -70,15 +70,3 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   }
   return body;
 }
-
-/** The same search as query parameters (repeated keys), for the export download link. */
-export function toQueryParams(body: ApiSearchBody): Record<string, string | string[]> {
-  const out: Record<string, string | string[]> = {};
-  for (const [key, value] of Object.entries(body) as [string, unknown][]) {
-    if (value === undefined) continue;
-    if (Array.isArray(value)) out[key] = value.map(String);
-    else if (typeof value === 'number' || typeof value === 'boolean' || typeof value === 'string')
-      out[key] = String(value);
-  }
-  return out;
-}

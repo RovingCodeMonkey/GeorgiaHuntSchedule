@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
@@ -34,15 +35,19 @@ test('filters from a link, and switching the year updates results', async ({ pag
   await expect(page.getByText(/hunts? in 2024–2025$/)).toBeVisible();
 });
 
-test('export link carries the filters', async ({ page }) => {
+test('export downloads the filtered hunts, with the filters in the request body, not the URL', async ({ page }) => {
   await page.goto('/?when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   await page.getByRole('button', { name: 'Export' }).click();
-  const href = await page.getByRole('menuitem', { name: 'CSV' }).getAttribute('href');
-  expect(href).toContain('/api/hunts/export?');
-  expect(href).toContain('animal=Bear');
-  expect(href).toContain('weapon=Archery');
-  expect(href).toContain('format=csv');
+  const request = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/hunts/export'));
+  const download = page.waitForEvent('download');
+  await page.getByRole('menuitem', { name: 'CSV' }).click();
+  expect((await request).postDataJSON()).toMatchObject({ animal: ['Bear'], weapon: ['Archery'], format: 'csv' });
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('hunts.csv');
+  const csv = await readFile(await file.path(), 'utf8');
+  expect(csv).toMatch(/^Location Type,Location Name,/);
+  expect(csv).toContain('Bear');
 });
 
 test('map shows the matching locations', async ({ page }) => {

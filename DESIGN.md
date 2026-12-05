@@ -385,7 +385,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 ## Rules a design must keep
 
 1. **Privacy.**
-   - The user's location is never put in the URL or sent anywhere except the search request.
+   - The user's location is never put in the URL or sent anywhere except the search and export requests, both
+     POSTed so it stays out of request URLs and logs.
    - A shared link includes it only if the user opts in, and then rounded to about 1 km.
    - Friends see each other's names, sign-in photos and (unless turned off) marks, never an email address or phone
      number. Finding someone needs their exact email or phone, or their consent to be found by name.

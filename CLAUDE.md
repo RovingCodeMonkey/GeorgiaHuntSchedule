@@ -56,6 +56,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - **Privacy:** the user's location is never put in the URL. "Share" adds `near=lat,lon` rounded to 2 decimals (about 1 km), and only when the user opts in.
 - **Server data:** TanStack Query (`src/api/queries.ts`), using the typed Hono RPC client `hc<ApiRoutes>` (`src/api/client.ts`). Types come from the API's `src/http/rpc.ts`; never hand-write API types in Web.
   - Searches are POSTed as JSON, because location names contain commas and selections can be long.
+  - Exports too: `downloadExport` (`src/api/queries.ts`) POSTs `/api/hunts/export` and saves the file with `saveBlob` (`src/api/download.ts`), so the user's location never appears in a URL.
 - **URL to request mapping:** `src/search/request.ts` is pure and unit-tested.
   - The hunt year defaults to the latest season.
   - Dates come from the URL's `when` (`src/search/when.ts`): `now`, `weekend`, `week` (today + 7 days), `any`, or `dates` (`start_date`/`end_date`, either may be empty).

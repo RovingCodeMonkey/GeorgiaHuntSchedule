@@ -56,22 +56,35 @@ export class ApiError extends Error {
 export async function unwrap<T>(
   responsePromise: Promise<{ ok: boolean; status: number; json(): Promise<T> }>,
 ): Promise<T> {
-  let response: Awaited<typeof responsePromise>;
+  const response = await reached(responsePromise);
+  if (response.ok) return response.json();
+  throw await failure(response as unknown as Response);
+}
+
+/** Returns the body of a successful file response, or throws an ApiError with the server's message. */
+export async function unwrapBlob(responsePromise: Promise<Response>): Promise<Blob> {
+  const response = await reached(responsePromise);
+  if (response.ok) return response.blob();
+  throw await failure(response);
+}
+
+async function reached<R>(responsePromise: Promise<R>): Promise<R> {
   try {
-    response = await responsePromise;
+    return await responsePromise;
   } catch {
     throw new ApiError('Could not reach the server. Check your connection and try again.', 0, 'NETWORK', null);
   }
-  if (response.ok) return response.json();
+}
 
+async function failure(response: Response): Promise<ApiError> {
   let body: Partial<ErrorBody> | null = null;
   try {
-    body = (await (response as unknown as Response).json()) as Partial<ErrorBody>;
+    body = (await response.json()) as Partial<ErrorBody>;
   } catch {
     // Non-JSON error (e.g. a proxy page): fall back to the status.
   }
-  throw new ApiError(
-    body?.error?.message ?? `Request failed (${response.status})`,
+  return new ApiError(
+    body?.error?.message ?? `Request failed (${String(response.status)})`,
     response.status,
     body?.error?.code ?? 'HTTP_ERROR',
     body?.error?.requestId ?? null,

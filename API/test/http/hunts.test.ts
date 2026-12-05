@@ -273,6 +273,24 @@ describe('/api/hunts', () => {
     expect(lines).toHaveLength(1 + 6); // header + every match, ignoring limit
   });
 
+  it('exports from a JSON body too, so a search point stays out of the URL', async () => {
+    const viaGet = await app.request('/api/hunts/export?format=csv&lat=32.9&lon=-84.0&radius_miles=50&animal=Deer');
+    const res = await app.request('/api/hunts/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'csv', lat: 32.9, lon: -84.0, radius_miles: 50, animal: ['Deer'] }),
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-disposition')).toBe('attachment; filename="hunts.csv"');
+    expect(await res.text()).toBe(await viaGet.text());
+    const bad = await app.request('/api/hunts/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'pdf' }),
+    });
+    expect(bad.status).toBe(400);
+  });
+
   it('exports XLSX, and search itself always returns JSON', async () => {
     const xlsx = await app.request('/api/hunts/export?format=xlsx&animal=Deer');
     expect(xlsx.headers.get('content-type')).toContain('spreadsheetml');
