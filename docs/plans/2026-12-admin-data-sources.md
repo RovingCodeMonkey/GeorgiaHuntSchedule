@@ -1,7 +1,7 @@
 # Plan: keep every harvest and area data source up to date from the admin area
 
 Status: **Todo** (plan only, Dec 5, 2026). Builds the admin side of the
-[deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](2026-12-county-harvest/README.md) plans, and moves the WMA
+[deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](../history/2026-12-county-harvest/README.md) (built) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
 
 Anthony asked (Dec 5): "All of the harvest data that is being aggregated should be able to be updated via the admin

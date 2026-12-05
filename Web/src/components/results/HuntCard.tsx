@@ -14,6 +14,7 @@ import { AnchorLink } from '../AnchorLink';
 import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
+import { AcornsLine } from '../mast/Acorns';
 import { averageHint, historyLine } from './harvest';
 
 const NO_DATES: DateWindow = {};
@@ -28,7 +29,7 @@ const CARD_DATA_LINES = 2;
  * Deer hunts at a land with rut data get a rut line for `searchDates` (absent = the whole hunt), or
  * the user's Going days; `rutFiltered` (a rut stage is picked) puts it before harvest history.
  * Bear and Turkey hunts at a land with DNR figures get a harvest-nearby line ("Bears taken nearby",
- * "Gobblers reported on this WMA") after harvest history.
+ * "Gobblers reported on this WMA") after harvest history, then Bear hunts the acorn survey line.
  */
 export function HuntCard({
   hunt,
@@ -60,9 +61,11 @@ export function HuntCard({
   const rutNode = hunt.rut && <HuntRutLine key="rut" hunt={hunt} dates={searchDates} />;
   // Bear and Turkey hunts only (the API sends it for nothing else), so it never competes with the rut line.
   const nearbyNode = hunt.nearby_harvest && <NearbyHarvestLine key="nearby" nearby={hunt.nearby_harvest} />;
-  const lines = (rutFiltered ? [rutNode, historyNode, nearbyNode] : [historyNode, rutNode, nearbyNode]).filter(
-    (node): node is JSX.Element => Boolean(node),
-  );
+  // Bear hunts only: DNR's acorn survey on the land in the hunt's own year.
+  const acornsNode = hunt.acorns && <AcornsLine key="acorns" acorns={hunt.acorns} />;
+  const lines = (
+    rutFiltered ? [rutNode, historyNode, nearbyNode, acornsNode] : [historyNode, rutNode, nearbyNode, acornsNode]
+  ).filter((node): node is JSX.Element => Boolean(node));
   const shown = lines.slice(0, CARD_DATA_LINES);
   const overflow = lines.slice(CARD_DATA_LINES);
 

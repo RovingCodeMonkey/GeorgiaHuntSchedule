@@ -35,6 +35,13 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
     'href',
     'https://georgiawildlife.com/allatoona-wma',
   );
+  // DNR's 2026 acorn survey (seed/mast-ga.json): Allatoona's own route, hickory left blank.
+  const acorns = page.getByRole('table', { name: 'Acorns this fall' });
+  await expect(acorns.getByRole('row', { name: /^Allatoona/ })).toContainText('PoorPoorPoorPoor–'); // total oak first;
+  await expect(acorns.getByRole('rowheader', { name: 'North Georgia' })).toBeVisible();
+  await page
+    .getByRole('region', { name: 'Acorns this fall' })
+    .screenshot({ path: `test-results/area-acorns-${test.info().project.name}.png` });
   // The committed rut map: Bartow peaks Nov 3, Cherokee Nov 10 (two parts, never averaged).
   const rut = page.getByRole('region', { name: 'Deer rut' });
   await expect(rut.getByRole('row', { name: /Peak breeding/ })).toContainText('Nov 3–16');

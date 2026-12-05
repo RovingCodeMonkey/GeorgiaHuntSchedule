@@ -168,6 +168,13 @@ npm run import-harvest -- --year=2026          # the 2026-2027 season; repeat --
 
 The command matches each summary to our deer and bear hunts by area name, weapon and dates, then prints what it matched loosely, what it couldn't place, and which statistics describe none of our hunts. It also recomputes every hunt's **history** (last season's hunters, harvest and success, and an average success rate weighted toward recent seasons), and writes the raw rows to `API/seed/harvest-YYYY.json`: **commit that file**, so other databases load the season at their next start without calling the DNR. Staff can run the same import from `POST /api/admin/harvest-stats/import` (that one doesn't write a seed file). If an area name isn't found, add it to `harvest.areaAliases` in `API/src/config/profiles/georgia.ts`. The ArcGIS layer is queried slowly on purpose (`HARVEST_STATS_RPM`, default 4 a minute).
 
+**Other DNR figures** shown around an area (details in `API/CLAUDE.md`). Each is a committed seed file under `API/seed/` that other databases load at their next start; commit it after each update.
+
+- **North Georgia bear harvest**, after each fall season: add the season from DNR's North Georgia Black Bear Harvest Summary PDF to `bear-harvest-ga.json` by hand. The schema refuses rows that don't add up to the PDF's subtotals.
+- **Turkey (Game Check)**, once a spring season closes: `npm run import-turkey -- --spring=2027` writes `turkey-spring-2027.json`.
+- **Acorn survey**, each September: add the year's survey from DNR's "Mast Summary" PDF (linked from georgiawildlife.com/bear-info) to `mast-ga.json` by hand. Copy the five ratings per route, the ecoregions and the North Georgia total; leave blank cells as `null`. A new route needs a row in the file's `routes` table: the WMA it lies on, or, for a region route, its counties.
+- **DNR facilities** (camping, ADA, boat ramp, DNR page): `npm run import-wma-info` rewrites `wma-info.json` whenever you want to pick up DNR's changes.
+
 **New public lands:** if the booklet adds areas that aren't in `API/data/ga-locations-2026.csv`, add them to the CSV (or to a new year's CSV set with `LOCATIONS_CSV`) and run `npm run import-locations`. Map points and distance search come from this file.
 
 ## Commands

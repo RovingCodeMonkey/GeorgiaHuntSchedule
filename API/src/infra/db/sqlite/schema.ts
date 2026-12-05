@@ -416,6 +416,50 @@ export const publicLandDnrInfo = sqliteTable('public_land_dnr_info', {
   sourceName: text('source_name').notNull(),
 });
 
+/**
+ * One row of DNR's acorn survey (domain/mast.ts): a route, an ecoregion or the north Georgia total, in
+ * one hunt year. Ratings are "Good" / "Fair" / "Poor", null where DNR left the cell blank.
+ */
+export const mastRatings = sqliteTable(
+  'mast_ratings',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    seasonStartYear: integer('season_start_year').notNull(),
+    /** 'route' | 'ecoregion' | 'total'. */
+    kind: text('kind').notNull(),
+    /** The route as printed, the ecoregion key, or "north_georgia". */
+    name: text('name').notNull(),
+    surveyedOn: text('surveyed_on').notNull(),
+    pdfUrl: text('pdf_url').notNull(),
+    whiteOak: text('white_oak'),
+    redOak: text('red_oak'),
+    chestnutOak: text('chestnut_oak'),
+    totalOak: text('total_oak'),
+    hickory: text('hickory'),
+  },
+  (t) => [uniqueIndex('mast_ratings_season_kind_name').on(t.seasonStartYear, t.kind, t.name)],
+);
+
+/** Which survey routes a public land shows: its own ('own') or a region route over its counties ('nearby'). */
+export const mastRouteLands = sqliteTable(
+  'mast_route_lands',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    route: text('route').notNull(),
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    /** 'own' | 'nearby'. */
+    relation: text('relation').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.route, t.publicLandId] }), index('mast_route_lands_land').on(t.publicLandId)],
+);
+
 /** A region's legal harvest in one hunt year where the source gives no counties (bear zones "Central", "South"). */
 export const regionHarvest = sqliteTable(
   'region_harvest',

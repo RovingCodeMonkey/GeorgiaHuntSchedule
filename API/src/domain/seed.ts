@@ -1,5 +1,6 @@
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
+import type { MastSeed } from './mast.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
 import type { WmaInfoSeed } from './wma-info.js';
@@ -90,6 +91,15 @@ export interface WmaInfoSeedFiles {
   read(): Promise<WmaInfoSeed | null>;
   /** Writes the file; returns its path. */
   write(seed: WmaInfoSeed): Promise<string>;
+}
+
+/**
+ * The committed acorn surveys (`mast-ga.json`, transcribed by hand from DNR's yearly PDF).
+ * Implemented by `infra/data/mast-files.ts`.
+ */
+export interface MastSeedFiles {
+  /** The committed surveys, or null when there are none. */
+  read(): Promise<MastSeed | null>;
 }
 
 /**

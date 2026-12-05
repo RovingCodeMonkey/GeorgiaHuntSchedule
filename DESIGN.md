@@ -198,11 +198,16 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     from its counties. Its detail adds gobblers per sq mi on the WMA only with ten or more a spring on at least 5 sq mi,
     each county's gobblers per sq mi, and the **brood survey** of the land's DNR regions ("Blue Ridge, 2026: 1.7 poults
     per hen (5-year average 1.6)", labelled **"Region-wide"**). Screenshot: `turkey-phone.png`;
+  - the **acorn line** for bear hunts at a land with a survey route, in the hunt year DNR surveyed (acorn icon):
+    "Acorns this fall ● Poor · ● Good" (the total oak rating of each of the land's own routes, once each), or "Acorns
+    nearby this fall ● Fair" when only a region route covers it. A visible **"ⓘ Survey"** button opens each route's
+    total oak (region routes marked "(nearby route)"), north Georgia's, the note and DNR's PDF. It comes after the bear
+    line, so on most bear cards it sits in Details;
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
-    the rut line or the bear or turkey line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
+    the rut line or the bear or turkey line, then the acorn line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
     harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
@@ -341,6 +346,14 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
     part, "Less certain" in a low-sample part's header) and "Peak breeding starts between Oct 27 and Nov 3". From 48em
     the strip uses the season timeline's axis so the two line up; phones show only the rut's own months. Screenshot:
     `area-rut-phone.png`;
+  - an **Acorns this fall** panel, at areas with a survey route, in the hunt year DNR surveyed (every animal: deer and
+    turkey use acorns too): "Georgia DNR survey, Sep 2026 · DNR's survey (PDF)", then a table with **Total oak** first
+    (it stays on screen on phones; the rest scroll) and DNR's White oak, Red oak, Chestnut oak and Hickory, each a
+    coloured dot beside its word, "–" where DNR left the cell blank. Rows: the land's own routes, region routes marked
+    **Nearby route** (Burnt Mountain and Blue Ridge Lake cover areas, not one WMA: they show on every WMA sharing a
+    county), then DNR's three ecoregions marked **Region-wide** and **North Georgia**. Under it, the previous survey's
+    total oak on the same routes when DNR surveyed them, and DNR's wording, no rule. Screenshot:
+    `area-acorns-phone.png`;
   - **Open now** (hunt cards), **Coming up** (the next six), **Dates not published**. A past hunt year, with nothing open or
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;
@@ -509,9 +522,6 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Harvest around an area**: the north Georgia acorn survey
-  ([plan](docs/plans/2026-12-county-harvest/README.md); the CWD notice, bear and turkey harvest on hunts and the area
-  page, the county map's harvest layers and the area page's DNR facilities are built).
 - **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
   each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3

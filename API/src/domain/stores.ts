@@ -27,6 +27,7 @@ import type {
 } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { DnrInfo, WmaInfoSeed } from './wma-info.js';
+import type { MastRelation, MastRouteLink, MastSeed, StoredMastSurvey } from './mast.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
@@ -975,9 +976,31 @@ export interface DnrInfoStore {
   forLands(landIds: readonly number[]): Promise<Map<number, DnrInfo>>;
 }
 
+// ---------------------------------------------------------------------------
+// DNR's north Georgia acorn survey (see domain/mast.ts)
+// ---------------------------------------------------------------------------
+
+export interface MastStore {
+  /**
+   * Stores the seed, replacing every survey and route link, in one transaction. `links` are the
+   * routes matched to public lands (unmatched routes keep their ratings, linked to no land).
+   */
+  replace(
+    seed: MastSeed,
+    links: readonly { readonly route: string; readonly landId: number; readonly relation: MastRelation }[],
+  ): Promise<void>;
+  /** Hunt years with a survey, ascending. */
+  seasons(): Promise<number[]>;
+  /** One hunt year's survey, or null. */
+  survey(season: number): Promise<StoredMastSurvey | null>;
+  /** Each land's routes, own first, then by name (lands without any are left out). */
+  routeLinks(landIds: readonly number[]): Promise<Map<number, MastRouteLink[]>>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
   readonly dnrInfo: DnrInfoStore;
+  readonly mast: MastStore;
   readonly limits: LimitStore;
   readonly marks: HuntMarkStore;
   readonly friends: FriendStore;

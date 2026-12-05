@@ -1,0 +1,71 @@
+{
+  "format": "ga-hunts/mast/v1",
+  "source": {"key": "ga-dnr-mast", "name": "Georgia DNR North Georgia Oak Acorn and Hickory Nut Survey", "url": "https://georgiawildlife.com/bear-info"},
+  "routes": [
+    {"route": "Allatoona", "wma": "Allatoona WMA", "counties": []},
+    {"route": "Berry College", "wma": "Berry College WMA", "counties": []},
+    {"route": "Blue Ridge", "wma": "Blue Ridge WMA", "counties": []},
+    {"route": "Blue Ridge Lake", "wma": null, "counties": ["Fannin"]},
+    {"route": "Burnt Mountain", "wma": null, "counties": ["Pickens"]},
+    {"route": "Chattahoochee", "wma": "Chattahoochee WMA", "counties": []},
+    {"route": "Chestatee, Dicks Creek (Blood Mountain)", "wma": "Chestatee WMA", "counties": []},
+    {"route": "Chestatee, Neels Gap", "wma": "Chestatee WMA", "counties": []},
+    {"route": "Cohutta, Watson Gap", "wma": "Cohutta WMA", "counties": []},
+    {"route": "Cohutta, West Cowpen", "wma": "Cohutta WMA", "counties": []},
+    {"route": "Coleman River (Road)", "wma": "Coleman River WMA", "counties": []},
+    {"route": "Coleman River, Patterson Gap", "wma": "Coleman River WMA", "counties": []},
+    {"route": "Coopers Creek", "wma": "Coopers Creek WMA", "counties": []},
+    {"route": "Coosawattee", "wma": "Coosawattee WMA", "counties": []},
+    {"route": "Crockford/Pigeon Mountain", "wma": "Crockford-Pigeon Mountain WMA", "counties": []},
+    {"route": "Dawson Forest", "wma": "Dawson Forest WMA", "counties": []},
+    {"route": "Johns Mountain", "wma": "Johns Mountain WMA", "counties": []},
+    {"route": "Lake Burton, Highway", "wma": "Lake Burton WMA", "counties": []},
+    {"route": "Lake Burton, Wildcat", "wma": "Lake Burton WMA", "counties": []},
+    {"route": "Lake Russell", "wma": "Lake Russell WMA", "counties": []},
+    {"route": "Rich Mountain", "wma": "Rich Mountain WMA", "counties": []},
+    {"route": "Sheffield", "wma": "Sheffield WMA", "counties": []},
+    {"route": "Swallow Creek", "wma": "Swallow Creek WMA", "counties": []},
+    {"route": "Warwoman", "wma": "Warwoman WMA", "counties": []},
+    {"route": "Wilson Shoals", "wma": "Wilson Shoals WMA", "counties": []}
+  ],
+  "surveys": [
+    {
+      "season": 2026,
+      "surveyed_on": "2026-09-08",
+      "pdf": "https://georgiawildlife.com/sites/default/files/wrd/pdf/hunting/Black%20Bears/2026%20Mast%20Summary%20-Black%20Bears.pdf",
+      "routes": [
+        {"route": "Allatoona", "white_oak": "Poor", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Poor", "hickory": null},
+        {"route": "Berry College", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Fair", "total_oak": "Fair", "hickory": "Poor"},
+        {"route": "Blue Ridge", "white_oak": "Fair", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Fair", "hickory": "Good"},
+        {"route": "Blue Ridge Lake", "white_oak": "Poor", "red_oak": "Fair", "chestnut_oak": "Poor", "total_oak": "Poor", "hickory": "Poor"},
+        {"route": "Burnt Mountain", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Good", "hickory": "Good"},
+        {"route": "Chattahoochee", "white_oak": "Fair", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Poor", "hickory": "Poor"},
+        {"route": "Chestatee, Dicks Creek (Blood Mountain)", "white_oak": "Poor", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Poor", "hickory": "Poor"},
+        {"route": "Chestatee, Neels Gap", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Good", "hickory": "Poor"},
+        {"route": "Cohutta, Watson Gap", "white_oak": "Poor", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Poor", "hickory": "Poor"},
+        {"route": "Cohutta, West Cowpen", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Good", "total_oak": "Good", "hickory": "Good"},
+        {"route": "Coleman River (Road)", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Good", "total_oak": "Good", "hickory": "Good"},
+        {"route": "Coleman River, Patterson Gap", "white_oak": "Good", "red_oak": "Fair", "chestnut_oak": "Good", "total_oak": "Good", "hickory": "Poor"},
+        {"route": "Coopers Creek", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Fair", "hickory": "Poor"},
+        {"route": "Coosawattee", "white_oak": "Fair", "red_oak": "Poor", "chestnut_oak": "Poor", "total_oak": "Poor", "hickory": "Fair"},
+        {"route": "Crockford/Pigeon Mountain", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Good", "total_oak": "Good", "hickory": "Good"},
+        {"route": "Dawson Forest", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Poor", "total_oak": "Good", "hickory": "Poor"},
+        {"route": "Johns Mountain", "white_oak": "Poor", "red_oak": "Poor", "chestnut_oak": "Good", "total_oak": "Poor", "hickory": "Poor"},
+        {"route": "Lake Burton, Highway", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Poor", "total_oak": "Good", "hickory": "Good"},
+        {"route": "Lake Burton, Wildcat", "white_oak": "Poor", "red_oak": "Poor", "chestnut_oak": null, "total_oak": "Poor", "hickory": "Poor"},
+        {"route": "Lake Russell", "white_oak": "Fair", "red_oak": "Good", "chestnut_oak": "Poor", "total_oak": "Fair", "hickory": "Poor"},
+        {"route": "Rich Mountain", "white_oak": "Fair", "red_oak": "Good", "chestnut_oak": "Poor", "total_oak": "Fair", "hickory": "Fair"},
+        {"route": "Sheffield", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Poor", "total_oak": "Good", "hickory": "Good"},
+        {"route": "Swallow Creek", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Good", "total_oak": "Good", "hickory": null},
+        {"route": "Warwoman", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Good", "total_oak": "Good", "hickory": "Poor"},
+        {"route": "Wilson Shoals", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Good", "total_oak": "Good", "hickory": "Poor"}
+      ],
+      "ecoregions": [
+        {"ecoregion": "blue_ridge", "white_oak": "Good", "red_oak": "Fair", "chestnut_oak": "Fair", "total_oak": "Good", "hickory": "Fair"},
+        {"ecoregion": "ridge_valley", "white_oak": "Good", "red_oak": "Poor", "chestnut_oak": "Good", "total_oak": "Fair", "hickory": "Fair"},
+        {"ecoregion": "upper_piedmont", "white_oak": "Good", "red_oak": "Good", "chestnut_oak": "Fair", "total_oak": "Good", "hickory": "Poor"}
+      ],
+      "north_georgia": {"white_oak": "Good", "red_oak": "Fair", "chestnut_oak": "Fair", "total_oak": "Good", "hickory": "Fair"}
+    }
+  ]
+}

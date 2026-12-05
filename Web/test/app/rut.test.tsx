@@ -49,6 +49,7 @@ const seminole: HuntDto = {
   avg_first_season: null,
   notices: [],
   nearby_harvest: null,
+  acorns: null,
   rut: {
     parts: [
       { peak_start: '12-22', counties: ['Seminole'], low_sample: false },

@@ -27,6 +27,8 @@ import { AreaDnrInfo } from '../components/area/AreaDnrInfo';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
 import { AreaRut } from '../components/area/AreaRut';
+import { AreaAcorns } from '../components/mast/Acorns';
+import { showsMast } from '../mast/mast';
 import { AreaSeasons } from '../components/area/AreaSeasons';
 import { NoticeBanner } from '../components/notices/NoticeBadges';
 import { noticesForAnimals } from '../notices/notices';
@@ -197,6 +199,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
               {showsRut(land.data.rut, huntList) && (
                 <AreaRut rut={land.data.rut} season={season} hunts={huntList} today={today} />
               )}
+              {showsMast(land.data.mast, season) && <AreaAcorns mast={land.data.mast} />}
               <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
             </Stack>
           )}
