@@ -21,6 +21,7 @@ import { lazy, Suspense, useMemo, type JSX } from 'react';
 import { ApiError, type PublicLandDto } from '../api/client';
 import { useAreaHarvest, useAreaLand, useHarvestStats, useHuntSearch, useSeasons } from '../api/queries';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
+import { outlineNote } from '../area/outline';
 import { areaHuntsBody, areaSearchLink, bookletPages, bookletPagesLabel, directionsUrl } from '../area/seasons';
 import { AnchorLink } from '../components/AnchorLink';
 import { AreaDnrInfo } from '../components/area/AreaDnrInfo';
@@ -275,6 +276,7 @@ function Summary({
 }): JSX.Element {
   const counties = countiesLabel(land.counties);
   const booklet = bookletPagesLabel(bookletPages(pages));
+  const boundary = outlineNote(land.outlineSource);
   return (
     <Stack gap="xs">
       <Group gap="xs" wrap="wrap">
@@ -293,6 +295,11 @@ function Summary({
         <Text size="sm" c="dimmed">
           {countLabel(huntCount, 'season')} in {seasonLabel(season)}
           {booklet && ` · ${booklet}`}
+        </Text>
+      )}
+      {boundary && (
+        <Text size="xs" c="dimmed">
+          {boundary}
         </Text>
       )}
       <AreaDnrInfo info={land.dnrInfo} />

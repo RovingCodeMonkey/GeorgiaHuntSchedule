@@ -1,8 +1,9 @@
 import '../../../map/setup';
 import { Box, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { useEffect, useMemo, useRef, type JSX } from 'react';
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import MapGL, { Layer, NavigationControl, ScaleControl, Source, type MapRef } from 'react-map-gl/maplibre';
+import type { FilterSpecification } from 'maplibre-gl';
 import type { LandShapes } from '../../../admin/api';
 import { BasemapSwitch } from '../../../components/map/BasemapSwitch';
 import { GEORGIA_VIEW, mapStyleFor } from '../../../map/basemaps';
@@ -11,6 +12,9 @@ import { useBasemapFallback } from '../../../map/useBasemapFallback';
 import { useUiStore } from '../../../state/ui';
 
 const SHAPE_COLOR = '#2f9e44';
+// Multi* shapes too: published outlines are MultiPolygons.
+const POLYGONS: FilterSpecification = ['in', ['geometry-type'], ['literal', ['Polygon', 'MultiPolygon']]];
+const POINTS: FilterSpecification = ['in', ['geometry-type'], ['literal', ['Point', 'MultiPoint']]];
 
 /** A land's stored point and shapes on a small map, zoomed to fit them, with the shared base-map switch. */
 export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes }): JSX.Element {
@@ -19,6 +23,8 @@ export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes 
   const basemap = useUiStore((s) => s.basemap);
   const mapRef = useRef<MapRef>(null);
   const onError = useBasemapFallback(mapRef);
+  /** Set once the map has drawn (exposed for end-to-end tests). */
+  const [idle, setIdle] = useState(false);
   const bounds = useMemo(() => geometryBounds(shapes.features.map((f) => f.geometry)), [shapes]);
 
   useEffect(() => {
@@ -26,13 +32,21 @@ export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes 
   }, [bounds]);
 
   return (
-    <Box h={320} pos="relative" style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}>
+    <Box
+      h={320}
+      pos="relative"
+      style={{ borderRadius: 'var(--mantine-radius-md)', overflow: 'hidden' }}
+      data-map-idle={idle ? 'true' : 'false'}
+    >
       <MapGL
         ref={mapRef}
         initialViewState={bounds ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 13 } } : GEORGIA_VIEW}
         mapStyle={mapStyleFor(basemap, scheme)}
         style={{ width: '100%', height: '100%' }}
         attributionControl={{ compact: !isWide }}
+        onIdle={() => {
+          setIdle(true);
+        }}
         onError={onError}
       >
         <NavigationControl position="top-right" showCompass={false} />
@@ -41,19 +55,19 @@ export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes 
           <Layer
             id="land-fill"
             type="fill"
-            filter={['==', ['geometry-type'], 'Polygon']}
+            filter={POLYGONS}
             paint={{ 'fill-color': SHAPE_COLOR, 'fill-opacity': 0.25 }}
           />
           <Layer
             id="land-outline"
             type="line"
-            filter={['==', ['geometry-type'], 'Polygon']}
+            filter={POLYGONS}
             paint={{ 'line-color': SHAPE_COLOR, 'line-width': 2 }}
           />
           <Layer
             id="land-points"
             type="circle"
-            filter={['==', ['geometry-type'], 'Point']}
+            filter={POINTS}
             paint={{
               'circle-color': SHAPE_COLOR,
               'circle-radius': 7,
