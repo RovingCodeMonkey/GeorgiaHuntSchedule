@@ -230,6 +230,14 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     entry. Legend rows: "R3 · Nov 3–9 · 53 counties". Nothing is faded (it isn't a hunt layer). A county's popup
     gives its peak week and zone, "Less certain" where it applies, and the five stage dates for the hunt year; no
     "Show these hunts" (the rut filter is Public land only). Screenshot: `rut-map-desktop.png`.
+  - **Bears taken by county** and **Gobblers by county** (after the rut, from `GET /api/county-harvest?animal=`):
+    counties by DNR harvest level, the same dots as the bear and turkey lines (Rare cream to High dark rust). The legend
+    names the unit ("Bears per 100 sq mi a year, five-season average"), then each level with its range and county count
+    ("High · 10 or more · 5 counties"), grey "Reported only as zone totals" for bear (DNR reports bears outside north
+    Georgia only by zone), and "County-wide, private land included; never a chance of success. Source ↗". A county's
+    popup gives its level, "about 24 bears a year · 20.1 bears per 100 sq mi a year", each season or spring, and the
+    county-wide note; no "Show these hunts". Nothing is faded and the CWD outline isn't drawn (it isn't a hunt
+    layer). Screenshots: `bear-map-desktop.png`, `turkey-map-phone.png`.
   - These colours are fixed because they carry meaning, like the location-type colours.
 - **CWD Management Area** (from `GET /api/county-notices`): a dashed dark-amber outline around its counties on every
   layer but bear zones (CWD rules are for deer), with a legend entry "CWD Management Area · DNR rules ↗". An outline,
@@ -243,7 +251,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - On a county-list layer it sets Location and **County** ("Jefferson County" chip), because each of those hunts lists its own counties and dates. The popup counts that county's hunts.
   - A county outside every area of the layer says so ("Not in the bear zones") and offers no button.
 - Legend: the "Map shows" select, then each area's colour and hunt count. County names appear from zoom 7.
-- **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do. (Every county's peak rut week is also in "About the rut map", and each area's stage dates are on its area page.)
+- **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do. (Every county's peak rut week is also in "About the rut map", and each area's stage dates are on its area page; a
+  public land's county harvest levels are in its hunts' bear and turkey details and on its area page.)
 - A year with no layers shows grey counties and "No zone map for this hunt year".
 
 ### Calendar (`view=calendar`)
@@ -497,9 +506,9 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Harvest around an area**: the county map's bear and turkey layers, the north Georgia acorn survey and WMA
-  amenities ([plan](docs/plans/2026-12-county-harvest/README.md); the CWD notice and bear and turkey harvest on hunts
-  and the area page are built).
+- **Harvest around an area**: the north Georgia acorn survey and WMA amenities
+  ([plan](docs/plans/2026-12-county-harvest/README.md); the CWD notice, bear and turkey harvest on hunts and the area
+  page, and the county map's harvest layers are built).
 - **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
   each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3

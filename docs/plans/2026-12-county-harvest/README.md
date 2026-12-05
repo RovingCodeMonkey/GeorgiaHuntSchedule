@@ -1,8 +1,8 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
 Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
-step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`, step 4 (turkey API and Web) on `feat/turkey-harvest-web`; the
-county map layers (step 5) next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`, step 4 (turkey API and Web) on `feat/turkey-harvest-web`, step
+5 (county map layers) on `feat/county-harvest-map`; the acorn survey (step 8) next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
 acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
@@ -566,6 +566,13 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
      both; the sort ranks bear and turkey by the same level-then-count value.
    - The Harvest tab's Turkey choice shows only the panel: DNR publishes no turkey check-ins.
 5. **Statewide map layers:** bear by county, then turkey per sq mi.
+   **As built** (`feat/county-harvest-map`, no migration):
+   - `GET /api/county-harvest?animal=Bear|Turkey` without `season`: the layers show the same five-season averages and
+     levels as the hunts' details, so a year picker would only confuse. Each county carries its years for the popup.
+   - "Map shows" gains **Bears taken by county** and **Gobblers by county**, after Peak rut week. Levels use the bear
+     and turkey lines' dots; bear's other counties are grey, "Reported only as zone totals". With the committed data:
+     bear 5 High, 5 Moderate, 5 Low, 26 Rare of 41 counties; turkey 25 / 56 / 57 / 21 of 159.
+   - No CWD outline and no fading on these layers; the popup has no "Show these hunts" (county figures aren't hunts).
 6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
    this plan to `docs/history/`.
 7. **CWD notice** (section 8.1). Independent of the steps above and small; worth doing first while deer season is

@@ -17,7 +17,14 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
-import type { AreaBearHarvest, AreaTurkeyHarvest, BearHarvestSeed, TurkeySpring } from './county-harvest.js';
+import type {
+  AreaBearHarvest,
+  AreaTurkeyHarvest,
+  BearHarvestSeed,
+  CountyHarvestAnimal,
+  CountyHarvestFigure,
+  TurkeySpring,
+} from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -687,6 +694,8 @@ export interface AreaHarvestStore {
   fillCountyAreas(areas: ReadonlyMap<string, number>): Promise<number>;
   /** Each county's area in square miles, by county name. */
   countyAreas(): Promise<Map<string, number>>;
+  /** Every county with figures for an animal (the bear or turkey rule), for the Statewide map. */
+  countyFigures(animal: CountyHarvestAnimal): Promise<CountyHarvestFigure[]>;
   /**
    * Bear harvest around each land (lands with nothing to show are left out): its counties'
    * figures, its own WMA rows, and its zone's totals when a county has no figure (the latest

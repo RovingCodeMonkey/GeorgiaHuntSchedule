@@ -18,6 +18,8 @@ export type { CountyNoticeDto, CountyNoticesResponse } from './routes/notices.js
 export type { NoticeKind, PlaceNotice } from '../domain/notices.js';
 export type {
   BearRegion,
+  CountyHarvestAnimal,
+  CountyHarvestResponse,
   HarvestLevel,
   NearbyBearHarvest,
   NearbyHarvest,

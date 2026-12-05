@@ -5,7 +5,13 @@ import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import { countyKey } from '../../src/domain/county-graph.js';
 import type { BearHarvestSeed, TurkeySpring } from '../../src/domain/county-harvest.js';
 import type { HuntInput, Stores } from '../../src/domain/stores.js';
-import type { HuntSearchResponse, NearbyBearHarvest, NearbyTurkeyHarvest, PublicLandDto } from '../../src/http/rpc.js';
+import type {
+  CountyHarvestResponse,
+  HuntSearchResponse,
+  NearbyBearHarvest,
+  NearbyTurkeyHarvest,
+  PublicLandDto,
+} from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -331,5 +337,44 @@ describe('turkey harvest around an area', () => {
       land: { kind: 'few', per_year: 2, per_sq_mi: null },
       brood: [{ region: '1', region_name: 'Ridge and Valley', poults_per_hen: 2 }],
     });
+  });
+});
+
+describe('GET /api/county-harvest', () => {
+  const get = async (query: string) => app().request(`/api/county-harvest${query}`);
+
+  it('gives every county DNR reports for bear, per 100 sq mi, with levels and the source', async () => {
+    const res = await get('?animal=Bear');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('etag')).toBeTruthy();
+    expect(res.headers.get('cache-control')).toBe('no-cache');
+    const body = (await res.json()) as CountyHarvestResponse;
+    expect(body).toMatchObject({ animal: 'Bear', unit: 'bears_per_100_sq_mi', source: SOURCE });
+    expect(body.levels.map((l) => l.level)).toEqual(['high', 'moderate', 'low', 'rare']);
+    expect(body.counties.map((c) => [c.county, c.level, c.rate])).toEqual([
+      ['Bartow', 'low', 2],
+      ['Lumpkin', 'high', 20],
+      ['White', 'moderate', 6],
+    ]);
+    expect(body.counties[1]?.years).toEqual([
+      { year: 2025, harvested: 24 },
+      { year: 2024, harvested: 16 },
+    ]);
+  });
+
+  it('gives turkey per sq mi, its years as springs', async () => {
+    const body = (await (await get('?animal=Turkey')).json()) as CountyHarvestResponse;
+    expect(body.unit).toBe('gobblers_per_sq_mi');
+    expect(body.counties.map((c) => [c.county, c.level, c.rate])).toEqual([
+      ['Bartow', 'moderate', 0.2],
+      ['Lumpkin', 'high', 0.4],
+      ['White', 'low', 0.1],
+    ]);
+    expect(body.counties[1]?.years[0]).toEqual({ year: 2026, harvested: 44 });
+  });
+
+  it('refuses other animals', async () => {
+    expect((await get('?animal=Deer')).status).toBe(400);
+    expect((await get('')).status).toBe(400);
   });
 });

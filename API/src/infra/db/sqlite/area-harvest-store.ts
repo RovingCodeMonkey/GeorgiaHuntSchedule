@@ -8,12 +8,15 @@ import {
   BEAR_ZONE_LAYER,
   BearHarvestSeedSchema,
   countyBearFigure,
+  countyHarvestFigure,
   countyTurkeyFigure,
   isPhysioRegion,
   TURKEY_SOURCE_KEY,
   type AreaBearHarvest,
   type AreaTurkeyHarvest,
   type BearHarvestSeed,
+  type CountyHarvestAnimal,
+  type CountyHarvestFigure,
   type BearRegion,
   type SeasonHarvest,
   type TurkeySpring,
@@ -204,6 +207,31 @@ export class SqliteAreaHarvestStore implements AreaHarvestStore {
             .map((r) => [r.name, r.area]),
         ),
     );
+  }
+
+  countyFigures(animal: CountyHarvestAnimal): Promise<CountyHarvestFigure[]> {
+    return settle(() => {
+      const source = this.db
+        .select({ id: harvestSources.id })
+        .from(harvestSources)
+        .where(eq(harvestSources.key, animal === 'Bear' ? BEAR_SOURCE_KEY : TURKEY_SOURCE_KEY))
+        .get();
+      if (!source) return [];
+      const rows = countyRowsIn(this.db, source.id, animal === 'Bear' ? BEAR : TURKEY);
+      const areas = countyAreasById(this.db);
+      const names = new Map(
+        this.db
+          .select({ id: counties.id, name: counties.name })
+          .from(counties)
+          .all()
+          .map((c) => [c.id, c.name]),
+      );
+      return [...rows].flatMap(([countyId, seasons]) => {
+        const name = names.get(countyId);
+        const figure = name ? countyHarvestFigure(animal, name, seasons, areas.get(countyId)) : null;
+        return figure ? [figure] : [];
+      });
+    });
   }
 
   bearAreas(landIds: readonly number[]): Promise<Map<number, AreaBearHarvest>> {
