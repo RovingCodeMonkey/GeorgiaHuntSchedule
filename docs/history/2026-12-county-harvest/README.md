@@ -3,7 +3,7 @@
 Status: **done** (Dec 5, 2026), as PR #40 (step 7, CWD notice, `feat/cwd-notice`), PR #41 (step 1, bear data,
 `feat/bear-harvest-data`), PR #42 (step 2, bear API and Web, `feat/bear-harvest-web`), PR #43 (step 3, turkey data,
 `feat/turkey-harvest-data`), PR #44 (step 4, turkey API and Web, `feat/turkey-harvest-web`), PR #45 (step 5, county
-map layers, `feat/county-harvest-map`), PR #46 (step 9, WMA amenities, `feat/wma-amenities`) and PR ACORN_PR (step 8,
+map layers, `feat/county-harvest-map`), PR #46 (step 9, WMA amenities, `feat/wma-amenities`) and PR #47 (step 8,
 acorn survey, and step 6, docs and this move, `feat/acorn-survey`). Deer by county stays parked (section 3); the
 filters in section 9, item 10, were not built.
 
