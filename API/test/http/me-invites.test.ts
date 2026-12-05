@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
-import { georgiaToday } from '../../src/http/routes/invites.js';
+import { georgiaToday } from '../../src/lib/georgia-today.js';
 import type { HuntInvitesResponse, MeResponse, MyMarksResponse } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
@@ -121,5 +121,41 @@ describe('/api/me/invites', () => {
     expect((await invites(ann)).outgoing.map((i) => i.status)).toContain('declined');
     expect((await as(ann, `/api/me/invites/${id}`, { method: 'DELETE' })).status).toBe(200);
     expect((await invites(ann)).outgoing.some((i) => String(i.id) === id)).toBe(false);
+  });
+});
+
+describe('/api/me/invites and disabled senders', () => {
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  it('hides a disabled sender’s invites and refuses to accept them', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-09-01T12:00:00Z') });
+    const ctx = authApp();
+    const deer = (await seedHunts(ctx.stores)).get('nearDeerArchery') ?? 0;
+    const admin = await signedInUser(ctx, { email: 'boss@example.org', totp: true });
+    const ann = await signedInUser(ctx, { email: 'ann@example.org', role: 'user' });
+    const bob = await signedInUser(ctx, { email: 'bob@example.org', role: 'user' });
+    const get = async <T>(who: { cookie: string }, path: string): Promise<T> =>
+      (await (await ctx.request(path, { cookie: who.cookie })).json()) as T;
+    await ctx.request('/api/me/friends/requests', { json: { user_id: bob.userId }, cookie: ann.cookie });
+    await ctx.request(`/api/me/friends/requests/${ann.userId}/accept`, { method: 'POST', cookie: bob.cookie });
+    await ctx.request(`/api/me/marks/${String(deer)}`, {
+      method: 'PUT',
+      json: { status: 'going' },
+      cookie: ann.cookie,
+    });
+    await ctx.request('/api/me/invites', { json: { hunt_id: deer, user_ids: [bob.userId] }, cookie: ann.cookie });
+    const id = String((await get<HuntInvitesResponse>(bob, '/api/me/invites')).incoming[0]?.id);
+
+    const off = await ctx.request(`/api/admin/users/${ann.userId}/disable`, { json: {}, cookie: admin.cookie });
+    expect(off.status).toBe(200);
+    expect((await get<HuntInvitesResponse>(bob, '/api/me/invites')).incoming).toEqual([]);
+    expect((await get<MeResponse>(bob, '/api/me')).user?.notices.hunt_invites).toBe(0);
+    const answer = (verb: string) =>
+      ctx.request(`/api/me/invites/${id}/${verb}`, { method: 'POST', cookie: bob.cookie });
+    expect((await answer('accept')).status).toBe(404);
+    expect((await answer('decline')).status).toBe(404);
+    expect((await get<MyMarksResponse>(bob, '/api/me/marks')).marks).toEqual([]);
   });
 });

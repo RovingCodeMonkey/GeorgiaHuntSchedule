@@ -4,6 +4,7 @@ import { HuntInviteBodySchema, InviteIdParamSchema, type HuntInviteStatus } from
 import type { HuntInviteLists, StoredHuntInvite } from '../../domain/stores.js';
 import { authOrNotFound, requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 import { onceADay } from '../once-a-day.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
@@ -52,11 +53,6 @@ const writeLimit = rateLimit({
   windowMs: MINUTE,
   message: 'Too many changes in a short time. Wait a moment.',
 });
-
-/** Today's date in Georgia (ISO): invites on hunts that ended before it are no longer listed. */
-export function georgiaToday(now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
-}
 
 const inviteDto = (i: StoredHuntInvite): HuntInviteDto => ({
   id: i.id,
@@ -111,22 +107,36 @@ export const inviteRoutes = new Hono<AppEnv>()
     const body = c.req.valid('json');
     const days = body.from && body.to ? { from: body.from, to: body.to } : null;
     const note = body.note ?? '';
-    const { invited } = await c.var.deps.stores.invites.send(me.id, body.hunt_id, body.user_ids, days, note);
+    const { invited } = await c.var.deps.stores.invites.send(
+      me.id,
+      body.hunt_id,
+      body.user_ids,
+      days,
+      note,
+      georgiaToday(),
+    );
     const lists = await listsOf(c);
     // Email each friend newly invited (once a day per sender, hunt and friend), unless they turned emails off.
-    for (const toId of invited) {
-      const sent = lists.outgoing.find((i) => i.to.id === toId && i.hunt.id === body.hunt_id && i.status === 'pending');
-      if (!sent || !onceADay(c.var.deps, `hunt-invite:${me.id}:${toId}:${String(body.hunt_id)}`)) continue;
-      const to = await c.var.deps.stores.friends.noticeEmail(toId);
-      if (!to) continue;
-      await authOrNotFound(c).sendHuntInviteNotice(to, {
-        sender: me.name,
-        hunt: `${sent.hunt.animal} · ${sent.hunt.weaponType} at ${sent.hunt.locationName}`,
-        from: sent.fromDate,
-        to: sent.toDate,
-        note,
-      });
-    }
+    // Up to 20 at once, side by side: a slow mail server delays the reply by one send, not by twenty.
+    // Failures are logged by the sender, never thrown.
+    const auth = authOrNotFound(c);
+    await Promise.all(
+      invited.map(async (toId) => {
+        const sent = lists.outgoing.find(
+          (i) => i.to.id === toId && i.hunt.id === body.hunt_id && i.status === 'pending',
+        );
+        if (!sent || !onceADay(c.var.deps, `hunt-invite:${me.id}:${toId}:${String(body.hunt_id)}`)) return;
+        const to = await c.var.deps.stores.friends.noticeEmail(toId);
+        if (!to) return;
+        await auth.sendHuntInviteNotice(to, {
+          sender: me.name,
+          hunt: `${sent.hunt.animal} · ${sent.hunt.weaponType} at ${sent.hunt.locationName}`,
+          from: sent.fromDate,
+          to: sent.toDate,
+          note,
+        });
+      }),
+    );
     return c.json(listsDto(lists));
   })
   .post('/:inviteId/accept', writeLimit, zValidator('param', InviteIdParamSchema, rejectInvalid), async (c) => {

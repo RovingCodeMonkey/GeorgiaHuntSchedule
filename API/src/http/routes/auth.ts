@@ -4,7 +4,7 @@ import type { HuntFilterChoice } from '../../domain/marks.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
-import { georgiaToday } from './invites.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 
 const DISABLED: AuthPublicConfig = { enabled: false, signupMode: 'invite', providers: [], minPasswordLength: 0 };
 

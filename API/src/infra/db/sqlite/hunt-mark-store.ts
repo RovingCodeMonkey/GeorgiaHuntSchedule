@@ -68,7 +68,7 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
  * Marks a hunt inside a transaction (`set`, and accepting a hunt invite). NotFoundError for an
  * unknown hunt, ValidationError for days outside it, ConflictError at the marks cap. `dates`:
  * undefined keeps the stored days, null clears them. A mark that stops being Going withdraws the
- * user's pending invites to the hunt.
+ * user's pending invites to the hunt; narrowing Going days narrows them too (`fitInvites`).
  */
 export function writeMark(
   tx: SqliteTx,
@@ -99,6 +99,42 @@ export function writeMark(
     .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt, ...days } })
     .run();
   if (status !== 'going') withdrawInvites(tx, userId, huntId);
+  else if (dates) fitInvites(tx, userId, huntId, dates, hunt);
+}
+
+/**
+ * The user narrowed their Going days: each pending invite they sent to the hunt keeps only the days
+ * it shares with the new ones (an invite for the whole hunt covers the hunt's dates); one that
+ * shares none is withdrawn. Widening never takes days away, so it changes nothing.
+ */
+function fitInvites(
+  tx: SqliteTx,
+  userId: string,
+  huntId: number,
+  own: MarkDates,
+  hunt: { readonly start: string | null; readonly end: string | null },
+): void {
+  const pending = tx
+    .select({ id: huntInvites.id, fromDate: huntInvites.fromDate, toDate: huntInvites.toDate })
+    .from(huntInvites)
+    .where(and(eq(huntInvites.fromUserId, userId), eq(huntInvites.huntId, huntId), eq(huntInvites.status, 'pending')))
+    .all();
+  for (const invite of pending) {
+    // Stored days that no longer fit the hunt read as the whole hunt (as `markDay` does).
+    const fits =
+      invite.fromDate !== null &&
+      invite.toDate !== null &&
+      datesWithin({ from: invite.fromDate, to: invite.toDate }, hunt.start, hunt.end);
+    const start = (fits ? invite.fromDate : hunt.start) ?? own.from;
+    const end = (fits ? invite.toDate : hunt.end) ?? own.to;
+    const from = start > own.from ? start : own.from;
+    const to = end < own.to ? end : own.to;
+    if (from > to) {
+      tx.delete(huntInvites).where(eq(huntInvites.id, invite.id)).run();
+    } else if (from !== invite.fromDate || to !== invite.toDate) {
+      tx.update(huntInvites).set({ fromDate: from, toDate: to }).where(eq(huntInvites.id, invite.id)).run();
+    }
+  }
 }
 
 /** Deletes the user's pending invites to a hunt (they are no longer going). */

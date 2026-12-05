@@ -25,6 +25,7 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
     toIds: readonly string[],
     days: MarkDates | null | undefined,
     note: string,
+    today: string,
   ): Promise<{ readonly invited: string[] }> {
     return settle(() =>
       this.db.transaction((tx) => {
@@ -46,6 +47,7 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
           }
         }
         if (own?.status !== 'going') throw new ConflictError('Mark this hunt Going before inviting friends');
+        if (own.end !== null && own.end < today) throw new ConflictError('This hunt has ended');
         const ownDays = own.from !== null && own.to !== null ? { from: own.from, to: own.to } : null;
         // The invite's days: the sender's own (or the whole hunt) unless narrowed inside them.
         let chosen = ownDays;
@@ -231,14 +233,23 @@ export function moveInvites(tx: SqliteTx, keepId: number, dropIds: readonly numb
 
 type InviteRow = typeof huntInvites.$inferSelect;
 
+/** A pending invite to the user from a sender who can still sign in (a disabled sender's are hidden, so gone). */
 function pendingTo(tx: SqliteTx, userId: string, inviteId: number): InviteRow {
-  const invite = tx
-    .select()
+  const found = tx
+    .select({ invite: huntInvites })
     .from(huntInvites)
-    .where(and(eq(huntInvites.id, inviteId), eq(huntInvites.toUserId, userId), eq(huntInvites.status, 'pending')))
+    .innerJoin(sender, eq(sender.id, huntInvites.fromUserId))
+    .where(
+      and(
+        eq(huntInvites.id, inviteId),
+        eq(huntInvites.toUserId, userId),
+        eq(huntInvites.status, 'pending'),
+        usable(sender),
+      ),
+    )
     .get();
-  if (!invite) throw new NotFoundError('No such hunt invite');
-  return invite;
+  if (!found) throw new NotFoundError('No such hunt invite');
+  return found.invite;
 }
 
 function answer(tx: SqliteTx, inviteId: number, status: 'accepted' | 'declined'): void {
