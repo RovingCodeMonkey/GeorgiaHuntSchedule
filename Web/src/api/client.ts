@@ -4,6 +4,7 @@ import { hc, type InferRequestType } from 'hono/client';
 export type {
   CalendarEventDto,
   CalendarResponse,
+  CountyNoticesResponse,
   FilterOptions,
   HarvestStatDto,
   HarvestStatsResponse,
@@ -15,6 +16,8 @@ export type {
   HuntSortKey,
   LandRut,
   LocationType,
+  NoticeKind,
+  PlaceNotice,
   PublicLandDto,
   RutPart,
   RutResponse,

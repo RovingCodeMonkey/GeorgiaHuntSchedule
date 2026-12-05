@@ -7,14 +7,15 @@ import { settle, type LookupTable, type SqliteTx } from './lookups.js';
 import { animals, counties, weaponTypes, zones } from './schema.js';
 
 /**
- * A table that links owners (hunts, public lands, zones of the Statewide county map, or rut maps)
- * to a lookup entry. Zone and rut links aren't in the hunt and public-land usage counts, but
- * merges move them and they block deletes. A rut row carries data (the county's peak week), so a
- * merge moves the row itself and keeps the target's row when both have one.
+ * A table that links owners (hunts, public lands, zones of the Statewide county map, rut maps or
+ * county notices) to a lookup entry. Zone, rut and notice links aren't in the hunt and public-land
+ * usage counts, but merges move them and they block deletes. Rut and notice rows carry data (the
+ * county's peak week, the notice's date), so a merge moves the row itself and keeps the target's
+ * row when both have one.
  */
 interface LinkTable {
   readonly table: string;
-  readonly owner: 'hunt_id' | 'public_land_id' | 'zone_id' | 'source_id';
+  readonly owner: 'hunt_id' | 'public_land_id' | 'zone_id' | 'source_id' | 'kind';
   readonly column: string;
 }
 
@@ -22,6 +23,7 @@ interface LinkTable {
 const BLOCKING_USE: Readonly<Partial<Record<LinkTable['owner'], string>>> = {
   zone_id: 'zones of the Statewide map',
   source_id: 'rut maps',
+  kind: 'county notices (CWD area)',
 };
 
 interface KindSpec {
@@ -51,6 +53,7 @@ const KINDS: Readonly<Record<LookupKind, KindSpec>> = {
       { table: 'public_land_counties', owner: 'public_land_id', column: 'county_id' },
       { table: 'zone_map_counties', owner: 'zone_id', column: 'county_id' },
       { table: 'county_rut', owner: 'source_id', column: 'county_id' },
+      { table: 'county_notices', owner: 'kind', column: 'county_id' },
     ],
   },
   zone: {
@@ -132,7 +135,7 @@ export class SqliteLookupStore implements LookupStore {
               sql`UPDATE hunts SET version = version + 1 WHERE id IN (SELECT hunt_id FROM ${table} WHERE ${column} = ${entryId})`,
             );
           }
-          if (link.owner === 'source_id') {
+          if (link.owner === 'source_id' || link.owner === 'kind') {
             tx.run(sql`UPDATE OR IGNORE ${table} SET ${column} = ${intoId} WHERE ${column} = ${entryId}`);
           } else {
             tx.run(
@@ -186,7 +189,9 @@ export class SqliteLookupStore implements LookupStore {
           );
           const n = found?.n ?? 0;
           if (n > 0) {
-            throw new ConflictError(`"${before.name}" is used by ${String(n)} ${use}; merge it into another entry instead`);
+            throw new ConflictError(
+              `"${before.name}" is used by ${String(n)} ${use}; merge it into another entry instead`,
+            );
           }
         }
         tx.delete(table).where(eq(table.id, entryId)).run();

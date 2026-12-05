@@ -14,6 +14,8 @@ export type { CalendarEventDto, CalendarResponse, HuntDto, HuntSearchResponse } 
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
 export type { PublicLandDto } from './routes/public-lands.js';
 export type { RutResponse, RutSourceDto } from './routes/rut.js';
+export type { CountyNoticeDto, CountyNoticesResponse } from './routes/notices.js';
+export type { NoticeKind, PlaceNotice } from '../domain/notices.js';
 export type { LandRut, RutCounty, RutPart, RutStageDates, RutStageKey } from '../domain/rut.js';
 export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';

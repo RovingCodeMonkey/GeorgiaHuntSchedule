@@ -27,6 +27,8 @@ import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
 import { AreaRut } from '../components/area/AreaRut';
 import { AreaSeasons } from '../components/area/AreaSeasons';
+import { NoticeBanner } from '../components/notices/NoticeBadges';
+import { noticesForAnimals } from '../notices/notices';
 import { showsRut } from '../area/rut';
 import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
@@ -145,6 +147,14 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
         <Summary land={land.data} season={season} huntCount={huntData?.total} pages={huntList} />
       ) : (
         <Skeleton h={90} />
+      )}
+      {land.data && huntData && (
+        <NoticeBanner
+          notices={noticesForAnimals(
+            land.data.notices,
+            huntList.map((h) => h.animal),
+          )}
+        />
       )}
       {markedOnly && (
         <Group gap="xs" justify="space-between" wrap="wrap" role="note">

@@ -120,6 +120,13 @@
       "when": 1796455123979,
       "tag": "0016_deer_rut",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "6",
+      "when": 1796463893111,
+      "tag": "0017_county_notices",
+      "breakpoints": true
     }
   ]
 }

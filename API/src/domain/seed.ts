@@ -1,4 +1,5 @@
 import type { HarvestSourceRow } from './harvest.js';
+import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { SeasonImport } from './stores.js';
@@ -58,4 +59,13 @@ export interface RutSeedFiles {
   read(): Promise<RutSeed | null>;
   /** Writes (or replaces) the map; returns where it was written. */
   write(seed: RutSeed): Promise<string>;
+}
+
+/**
+ * The committed county notices (`county-notices.json`). Implemented by
+ * `infra/data/notice-files.ts`.
+ */
+export interface CountyNoticeSeedFiles {
+  /** The committed notices, or null when there are none. */
+  read(): Promise<CountyNoticeSeed | null>;
 }

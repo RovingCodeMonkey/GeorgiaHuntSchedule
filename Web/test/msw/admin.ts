@@ -36,6 +36,7 @@ export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHun
     avg_seasons: null,
     avg_first_season: null,
     rut: null,
+    notices: [],
     origin: 'import',
     version: 1,
     edited_at: null,

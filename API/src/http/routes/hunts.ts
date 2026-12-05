@@ -11,8 +11,10 @@ import {
 } from '../../domain/hunt-search.js';
 import type { LocationType } from '../../domain/hunt.js';
 import type { CalendarEvent, CalendarEventKind, StoredHunt, Stores } from '../../domain/stores.js';
+import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
+import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
 import { optionalSessionUser } from '../middleware/auth.js';
@@ -60,6 +62,12 @@ export interface HuntDto {
    * come from `rutStages` (`@ga-hunts/api/rut`) with the hunt year.
    */
   readonly rut: LandRut | null;
+  /**
+   * County-wide rules over the hunt's place (today `cwd`: Georgia DNR's CWD Management Area, Deer
+   * hunts only), with the counties concerned; empty when none. The place's counties are its
+   * land's, else those the hunt lists, else its zone's; a Statewide hunt covers every county.
+   */
+  readonly notices: readonly PlaceNotice[];
 }
 
 /** Matching hunts of one animal and weapon that open (or close) on one day. */
@@ -186,7 +194,9 @@ async function exportResponse(c: Context<AppEnv>, input: HuntExportInput): Promi
   const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer);
   const extras = [...(input.near ? [DISTANCE_COLUMN] : []), ...HISTORY_COLUMNS];
   const body =
-    input.format === 'csv' ? await toCsv(result.hunts, extras) : await toXlsx(result.hunts, 'Hunting Seasons', [], extras);
+    input.format === 'csv'
+      ? await toCsv(result.hunts, extras)
+      : await toXlsx(result.hunts, 'Hunting Seasons', [], extras);
   c.header('Content-Type', CONTENT_TYPES[input.format]);
   c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
   c.header('X-Total-Count', String(result.total));
@@ -200,12 +210,12 @@ async function searchResponse(
   viewer: string | null,
 ): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input, input, viewer);
-  const ruts = await huntRuts(stores, result.hunts);
+  const [ruts, notices] = await Promise.all([huntRuts(stores, result.hunts), huntNotices(stores, result.hunts)]);
   return {
     total: result.total,
     limit: input.limit,
     offset: input.offset,
-    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null)),
+    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [])),
   };
 }
 
@@ -221,7 +231,7 @@ function toCalendarDto(e: CalendarEvent): CalendarEventDto {
   };
 }
 
-export function toDto(h: StoredHunt, rut: LandRut | null = null): HuntDto {
+export function toDto(h: StoredHunt, rut: LandRut | null = null, notices: readonly PlaceNotice[] = []): HuntDto {
   return {
     id: h.id,
     season_start_year: h.seasonStartYear,
@@ -248,5 +258,6 @@ export function toDto(h: StoredHunt, rut: LandRut | null = null): HuntDto {
     avg_seasons: h.harvest?.avgSeasons ?? null,
     avg_first_season: h.harvest?.avgFirstSeason ?? null,
     rut,
+    notices,
   };
 }

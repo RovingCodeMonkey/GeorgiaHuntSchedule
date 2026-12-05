@@ -8,6 +8,8 @@ import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
 import { FriendBubbles } from '../friends/FriendBubbles';
+import { NoticeBadges } from '../notices/NoticeBadges';
+import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import type { DateWindow } from '../../search/when';
 import { RutCell } from '../rut/RutTags';
@@ -101,6 +103,7 @@ export function HuntsTable({ hunts, sort, showDistance, showRut, dates, onSort }
                   {h.location_type}
                   {h.counties.length > 0 && ` · ${h.counties.join(', ')}`}
                 </Text>
+                <NoticeBadges notices={h.notices} place={noticePlaceOf(h.location_type)} />
                 {marks.canMark && <FriendBubbles hunt={h} />}
               </Table.Td>
               <Table.Td>{h.animal}</Table.Td>

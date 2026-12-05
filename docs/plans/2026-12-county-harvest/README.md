@@ -1,7 +1,8 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
-Status: **Todo** (plan only, Dec 5, 2026). Bear, then turkey; deer by county is parked. Decisions in section 10, build
-order in section 9. Also planned (section 8): a CWD notice on deer hunts, the acorn survey, and WMA amenities.
+Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
+bear next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
 similar data for other animals?" This plan lists what Georgia DNR publishes by county (and, it turns out, by WMA), says
@@ -435,6 +436,20 @@ Lowndes, Coffee, Cook**. Coffee and Cook were added during this season, so the l
   - The badge is a rule notice, not an estimate: no ⓘ County-wide label, and it is never hidden by "Show hunts".
 - **Lands affected today** (2026 locations file): the build lists them in a unit test, so a county change shows up as
   a diff.
+- **As built** (step 7, migration `0017_county_notices`):
+  - DNR's page (checked Dec 5) dates only the Nov 13 addition of Coffee and Cook, so `since` is nullable; the seed
+    also keeps the page's `as_of` date.
+  - Start-up **replaces a kind's counties whenever they differ from the seed file**: until the admin form exists, a
+    release is how the list changes. The CWD form and page check stay in the admin plan (step 5 there).
+  - **Statewide** deer hunts carry the badge too ("This hunt includes Georgia's CWD Management Area (…)"): they cover
+    every county. Zone hunts take their zone's counties from that hunt year's zone maps; county-list hunts their own.
+  - The badge sits before the location-type badge on cards and under the type line in the table, not as a card data
+    line, so it doesn't take one of the two lines.
+  - The area page banner is under the summary, on every tab, when the land has deer hunts in the hunt year shown.
+  - On the county map, a **dashed outline** instead of a hatch: the rut layer already hatches low-sample counties,
+    and an outline reads over every fill. Shown on every layer but bear zones.
+  - Lands in the CMA in the 2026 locations file: Grand Bay WMA (Lanier, Lowndes), Lola Tract VPA (Lowndes), Paradise
+    PFA (Berrien), Sparks Cut Off VPA (Cook).
 
 ### 8.2 North Georgia acorn survey (bear hunts, area page)
 

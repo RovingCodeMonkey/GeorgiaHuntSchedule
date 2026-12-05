@@ -1,0 +1,19 @@
+{
+  "format": "ga-hunts/county-notices/v1",
+  "notices": [
+    {
+      "kind": "cwd",
+      "name": "Chronic Wasting Disease Management Area",
+      "source_url": "https://georgiawildlife.com/CWD",
+      "as_of": "2026-11-13",
+      "counties": [
+        { "county": "Atkinson", "since": null },
+        { "county": "Berrien", "since": null },
+        { "county": "Coffee", "since": "2026-11-13" },
+        { "county": "Cook", "since": "2026-11-13" },
+        { "county": "Lanier", "since": null },
+        { "county": "Lowndes", "since": null }
+      ]
+    }
+  ]
+}
