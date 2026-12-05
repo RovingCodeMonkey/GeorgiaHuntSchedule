@@ -6,6 +6,7 @@ import {
   PublicLandCreateSchema,
   PublicLandUpdateSchema,
   toPublicLandInput,
+  VersionBodySchema,
   VersionQuerySchema,
 } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
@@ -23,6 +24,9 @@ import { rejectInvalid } from '../../validation.js';
  * DELETE /api/admin/public-lands/:id?version=     its hunts stay, unlinked
  * PUT    /api/admin/public-lands/:id/geometries   { version, source, geojson } replaces that source's shapes
  * DELETE /api/admin/public-lands/:id/geometries?source=&version=
+ *        source "seed" hides the published outline (start-up keeps it hidden)
+ * POST   /api/admin/public-lands/:id/outline/restore   { version } shows a hidden published outline again
+ * Lands carry `outline`: their published outline's source, basis and state, or null.
  */
 export const adminPublicLandRoutes = new Hono<AppEnv>()
   .get('/', allow({ publicLand: ['read'] }), async (c) =>
@@ -110,6 +114,20 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
         source,
         [],
         version,
+        actorOf(c),
+      );
+      return c.json(land);
+    },
+  )
+  .post(
+    '/:id/outline/restore',
+    allow({ geometry: ['upload'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', VersionBodySchema, rejectInvalid),
+    async (c) => {
+      const land = await c.var.deps.stores.outlines.restore(
+        c.req.valid('param').id,
+        c.req.valid('json').version,
         actorOf(c),
       );
       return c.json(land);

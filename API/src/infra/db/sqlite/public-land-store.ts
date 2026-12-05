@@ -1,5 +1,12 @@
-import { and, asc, count, eq, inArray, isNotNull, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNotNull, notInArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
+import {
+  RESERVED_GEOMETRY_SOURCES,
+  SEED_GEOMETRY_SOURCE,
+  type OutlineBasis,
+  type OutlineSource,
+  type StoredLandOutline,
+} from '../../../domain/land-outlines.js';
 import type { LocationInfo } from '../../../domain/location.js';
 import type {
   AuditActor,
@@ -25,6 +32,7 @@ import {
   publicLandAnimals,
   publicLandCounties,
   publicLandGeometries,
+  publicLandOutlines,
   publicLands,
   publicLandZones,
   zones,
@@ -54,7 +62,9 @@ export class SqlitePublicLandStore implements PublicLandStore {
       this.db.transaction((tx) => {
         const land = tx.select({ id: publicLands.id }).from(publicLands).where(eq(publicLands.nameKey, nameKey)).get();
         if (!land) return false;
+        assertStaffSource(source);
         writeGeometries(tx, land.id, source, geometries);
+        syncSeedTx(tx, land.id);
         return true;
       }),
     );
@@ -165,11 +175,19 @@ export class SqlitePublicLandStore implements PublicLandStore {
   ): Promise<PublicLandDetail> {
     return settle(() =>
       this.db.transaction((tx) => {
-        if (source === CSV_SOURCE) {
-          throw new ValidationError(`"${CSV_SOURCE}" is the locations-file point; change the land's position instead`);
-        }
+        // Removing the published outline hides it (reloads keep it hidden); nothing else writes "seed".
+        const hideSeed = source === SEED_GEOMETRY_SOURCE && geometries.length === 0;
+        if (!hideSeed) assertStaffSource(source);
         const before = currentLand(tx, id, expectedVersion);
-        writeGeometries(tx, id, source, geometries);
+        if (hideSeed) {
+          tx.update(publicLandOutlines)
+            .set({ hiddenByStaff: true, hiddenAt: new Date().toISOString() })
+            .where(eq(publicLandOutlines.publicLandId, id))
+            .run();
+        } else {
+          writeGeometries(tx, id, source, geometries);
+        }
+        syncSeedTx(tx, id);
         tx.update(publicLands)
           .set({ version: before.version + 1 })
           .where(eq(publicLands.id, id))
@@ -464,6 +482,7 @@ function landDetails(db: SqliteDb | SqliteTx, onlyId: number | null): PublicLand
     .where(one(publicLandGeometries.publicLandId))
     .groupBy(publicLandGeometries.publicLandId, publicLandGeometries.source, publicLandGeometries.kind)
     .all();
+  const outlines = landOutlines(db, onlyId === null ? null : [onlyId]);
   const huntCounts = new Map(
     db
       .select({ landId: hunts.publicLandId, n: count() })
@@ -497,17 +516,18 @@ function landDetails(db: SqliteDb | SqliteTx, onlyId: number | null): PublicLand
     geometries: summaries.get(land.id) ?? [],
     hunts: huntCounts.get(land.id) ?? 0,
     version: land.version,
+    outline: outlines.get(land.id) ?? null,
   }));
 }
 
-function mustDetail(tx: SqliteTx, id: number): PublicLandDetail {
+export function mustDetail(tx: SqliteTx, id: number): PublicLandDetail {
   const land = landDetails(tx, id)[0];
   if (!land) throw new NotFoundError(`No public land ${String(id)}`);
   return land;
 }
 
 /** The land at the version the editor read; NotFoundError or ConflictError otherwise. */
-function currentLand(tx: SqliteTx, id: number, expectedVersion: number): PublicLandDetail {
+export function currentLand(tx: SqliteTx, id: number, expectedVersion: number): PublicLandDetail {
   const land = mustDetail(tx, id);
   if (land.version !== expectedVersion) {
     throw new ConflictError('Someone else changed this public land since you opened it; reload it and try again');
@@ -529,8 +549,86 @@ function parseKind(kind: string): LandGeometry['type'] | null {
   return GEOMETRY_TYPES.has(kind) ? (kind as LandGeometry['type']) : null;
 }
 
+/** Staff and file imports can't write the locations-file point or the published outline. */
+function assertStaffSource(source: string): void {
+  if (source === CSV_SOURCE) {
+    throw new ValidationError(`"${CSV_SOURCE}" is the locations-file point; change the land's position instead`);
+  }
+  if (source === SEED_GEOMETRY_SOURCE) {
+    throw new ValidationError(`"${SEED_GEOMETRY_SOURCE}" is the published outline; upload shapes under another name`);
+  }
+}
+
+/**
+ * Shows or takes away a land's published outline (its `seed` shapes): shown when the land has one,
+ * staff haven't hidden it and no staff shape replaces it (staff shape wins).
+ */
+export function syncSeedTx(tx: SqliteTx, landId: number): void {
+  const outline = tx
+    .select({ geojson: publicLandOutlines.geojson, hidden: publicLandOutlines.hiddenByStaff })
+    .from(publicLandOutlines)
+    .where(eq(publicLandOutlines.publicLandId, landId))
+    .get();
+  const staffShape = tx
+    .select({ id: publicLandGeometries.id })
+    .from(publicLandGeometries)
+    .where(
+      and(
+        eq(publicLandGeometries.publicLandId, landId),
+        notInArray(publicLandGeometries.source, [...RESERVED_GEOMETRY_SOURCES]),
+      ),
+    )
+    .limit(1)
+    .get();
+  const show = outline && !outline.hidden && !staffShape;
+  writeGeometries(tx, landId, SEED_GEOMETRY_SOURCE, show ? [parseGeometry(outline.geojson)] : []);
+}
+
+/** Each land's published outline, also when hidden or replaced; every land's when `landIds` is null. */
+export function landOutlines(
+  db: SqliteDb | SqliteTx,
+  landIds: readonly number[] | null,
+): Map<number, StoredLandOutline> {
+  const parts = landIds === null ? [null] : chunks([...new Set(landIds)], IN_CHUNK);
+  const out = new Map<number, StoredLandOutline>();
+  for (const part of parts) {
+    if (part?.length === 0) continue;
+    const rows = db
+      .select({
+        landId: publicLandOutlines.publicLandId,
+        source: publicLandOutlines.source,
+        sourceName: publicLandOutlines.sourceName,
+        basis: publicLandOutlines.basis,
+        parent: publicLandOutlines.parent,
+        hiddenByStaff: publicLandOutlines.hiddenByStaff,
+        // Spelled out: Drizzle leaves columns unqualified here, which would correlate nothing.
+        shown: sql<number>`EXISTS (SELECT 1 FROM public_land_geometries g WHERE g.public_land_id = public_land_outlines.public_land_id AND g.source = ${SEED_GEOMETRY_SOURCE})`,
+      })
+      .from(publicLandOutlines)
+      .where(part === null ? undefined : inArray(publicLandOutlines.publicLandId, part))
+      .all();
+    for (const r of rows) {
+      out.set(r.landId, {
+        landId: r.landId,
+        source: r.source as OutlineSource,
+        sourceName: r.sourceName,
+        basis: r.basis as OutlineBasis,
+        parent: r.parent,
+        hiddenByStaff: r.hiddenByStaff,
+        shown: r.shown === 1,
+      });
+    }
+  }
+  return out;
+}
+
 /** Replaces one land's geometries from one source; the R*Tree follows via triggers. */
-function writeGeometries(tx: SqliteTx, landId: number, source: string, geometries: readonly LandGeometry[]): void {
+export function writeGeometries(
+  tx: SqliteTx,
+  landId: number,
+  source: string,
+  geometries: readonly LandGeometry[],
+): void {
   tx.delete(publicLandGeometries)
     .where(and(eq(publicLandGeometries.publicLandId, landId), eq(publicLandGeometries.source, source)))
     .run();
@@ -559,7 +657,7 @@ function writeGeometries(tx: SqliteTx, landId: number, source: string, geometrie
 const GEOMETRY_TYPES: ReadonlySet<string> = new Set(['Point', 'MultiPoint', 'Polygon', 'MultiPolygon']);
 
 /** Stored GeoJSON is written by this store; guard against hand-edited rows anyway. */
-function parseGeometry(json: string): LandGeometry {
+export function parseGeometry(json: string): LandGeometry {
   const value: unknown = JSON.parse(json);
   if (
     typeof value === 'object' &&

@@ -170,4 +170,31 @@ export interface BookletProfile {
     /** `areaKey` of a source area name → our public land or hunt location name, where no rule finds it. */
     readonly areaAliases: Readonly<Record<string, string>>;
   };
+
+  /** Matching published land outlines to public lands (`services/land-outline-build.ts`). */
+  readonly outlines: {
+    /** Source spellings → ours before matching ("Wildlife Management Area" → "WMA"). */
+    readonly nameWords: readonly { readonly pattern: RegExp; readonly replacement: string }[];
+    /**
+     * `areaKey` of a source name (after `nameWords`) → our land, for outlines only (on top of
+     * `harvest.areaAliases`). Loose prefix matches are refused here, so names like "McDuffie PFA &
+     * Hatchery" need one.
+     */
+    readonly aliases: Readonly<Record<string, string>>;
+    /**
+     * A land → the name whose outline it borrows (a guess staff should check): a sub-area's parent where
+     * the name has no dash to split on ("Ohoopee Dunes North WMA"), or a neighbouring published area.
+     * Our land names or source names (after `nameWords`).
+     */
+    readonly parents: Readonly<Record<string, string>>;
+    /** Lands whose outline is a published outline clipped on one side of `splitLine`. */
+    readonly splits: readonly {
+      readonly land: string;
+      /** The source outline's name, after `nameWords`. */
+      readonly sourceName: string;
+      readonly side: 'east' | 'west';
+    }[];
+    /** The dividing line, south to north, as [longitude, latitude] (I-75 through north Georgia). */
+    readonly splitLine: readonly (readonly [number, number])[];
+  };
 }

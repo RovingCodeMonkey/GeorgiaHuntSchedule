@@ -474,6 +474,41 @@ export const landEcoregions = sqliteTable('land_ecoregions', {
   l4Code: text('l4_code').notNull(),
 });
 
+// ----- land outlines (domain/land-outlines.ts) -------------------------------
+
+/**
+ * A land's published outline from `seed/land-shapes.geojson`, kept even while staff hide or replace
+ * it, so it can be restored. The shown copy is the land's `seed` rows in `public_land_geometries`.
+ */
+export const publicLandOutlines = sqliteTable('public_land_outlines', {
+  publicLandId: integer('public_land_id')
+    .primaryKey()
+    .references(() => publicLands.id, { onDelete: 'cascade' }),
+  /** "ga-dnr" or "pad-us". */
+  source: text('source').notNull(),
+  /** The source's own name(s) for the shapes. */
+  sourceName: text('source_name').notNull(),
+  /** "own", "parent" or "split". */
+  basis: text('basis').notNull(),
+  /** For `parent` and `split`: what the outline really shows. */
+  parent: text('parent'),
+  /** GeoJSON MultiPolygon (WGS84). */
+  geojson: text('geojson').notNull(),
+  /** Staff removed it: start-up and reloads leave the land without it until staff restore it. */
+  hiddenByStaff: integer('hidden_by_staff', { mode: 'boolean' }).notNull().default(false),
+  /** ISO timestamp. */
+  hiddenAt: text('hidden_at'),
+});
+
+/** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
+export const seedFiles = sqliteTable('seed_files', {
+  /** "land-shapes". */
+  key: text('key').primaryKey(),
+  sha256: text('sha256').notNull(),
+  /** ISO timestamp. */
+  loadedAt: text('loaded_at').notNull(),
+});
+
 /** A region's legal harvest in one hunt year where the source gives no counties (bear zones "Central", "South"). */
 export const regionHarvest = sqliteTable(
   'region_harvest',

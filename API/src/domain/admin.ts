@@ -4,6 +4,7 @@
  */
 import { z } from 'zod';
 import { LandGeoJsonSchema } from './geojson.js';
+import { RESERVED_GEOMETRY_SOURCES } from './land-outlines.js';
 import { LocationTypeSchema } from './hunt.js';
 import { ROLE_NAMES, type RoleName } from './permissions.js';
 import { SearchFields, toSearchInput, type HuntSearchInput } from './hunt-search.js';
@@ -134,8 +135,20 @@ const GeometrySource = z
   .max(100)
   .regex(/^[\w .()-]+$/, 'Use letters, digits, spaces and . ( ) - _ only');
 
-export const GeometryUploadSchema = z.object({ version, source: GeometrySource, geojson: LandGeoJsonSchema });
-export const GeometryDeleteQuerySchema = z.object({ version: z.coerce.number().int().min(1), source: GeometrySource });
+export const GeometryUploadSchema = z.object({
+  version,
+  source: GeometrySource.refine((s) => !RESERVED_GEOMETRY_SOURCES.includes(s), {
+    error: 'That name is kept for the locations-file point and the published outline; rename the file',
+  }),
+  geojson: LandGeoJsonSchema,
+});
+/** Deleting the `seed` source hides the published outline; the locations-file point can't be deleted here. */
+export const GeometryDeleteQuerySchema = z.object({
+  version: z.coerce.number().int().min(1),
+  source: GeometrySource.refine((s) => s !== 'csv', {
+    error: "The locations-file point is changed with the land's position",
+  }),
+});
 
 // ----- users ----------------------------------------------------------------
 

@@ -31,6 +31,7 @@ import type { LandEcoregion, MastRelation, MastRouteLink, MastSeed, StoredMastSu
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
+import type { SeedLandOutline, SeedOutlinesResult, StoredLandOutline } from './land-outlines.js';
 import type { FriendRelation } from './friends.js';
 import type { HuntInviteStatus } from './invites.js';
 import type { HuntFilterChoice, HuntMark, MarkDates } from './marks.js';
@@ -526,6 +527,8 @@ export interface PublicLandDetail {
   /** Hunts linked to it, across all years. */
   readonly hunts: number;
   readonly version: number;
+  /** Its published outline (`LandOutlineStore`), also when hidden or replaced by a staff shape. */
+  readonly outline: StoredLandOutline | null;
 }
 
 export interface StoredGeometry {
@@ -1001,8 +1004,31 @@ export interface MastStore {
   landEcoregions(landIds: readonly number[]): Promise<Map<number, LandEcoregion>>;
 }
 
+/**
+ * Published land outlines (`public_land_outlines`, shown as each land's `seed` shapes) and the hash of
+ * the seed file they came from. A land shows its outline unless staff hid it or uploaded a shape of
+ * their own (`PublicLandStore.setGeometries` keeps that rule).
+ */
+export interface LandOutlineStore {
+  /** The hash of a seed file when last loaded, or null. */
+  seedHash(key: string): Promise<string | null>;
+  /**
+   * Replaces every land's outline and stores the file's hash, in one transaction. Lands left out lose
+   * theirs; staff's hidden flags are kept.
+   */
+  replaceSeed(outlines: readonly SeedLandOutline[], key: string, hash: string): Promise<SeedOutlinesResult>;
+  /** Each land's outline, also when hidden or replaced (lands without one are left out). */
+  forLands(landIds: readonly number[]): Promise<Map<number, StoredLandOutline>>;
+  /**
+   * Shows a hidden outline again (it still yields to a staff shape). NotFoundError without a land or
+   * an outline; ConflictError for a stale version. Audited as `geometry.restore`.
+   */
+  restore(id: number, expectedVersion: number, actor: AuditActor): Promise<PublicLandDetail>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
+  readonly outlines: LandOutlineStore;
   readonly dnrInfo: DnrInfoStore;
   readonly mast: MastStore;
   readonly limits: LimitStore;

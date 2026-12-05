@@ -336,4 +336,58 @@ export const georgiaProfile: BookletProfile = {
       'DOERUN PITCHER PLANT BOG WMA': 'Doerun Pitcherplant Bog WMA',
     },
   },
+
+  outlines: {
+    // PAD-US spells designations out.
+    nameWords: [
+      { pattern: /\bWildlife Management Area\b/gi, replacement: 'WMA' },
+      { pattern: /\bNational Wildlife Refuge\b/gi, replacement: 'NWR' },
+      { pattern: /\bPublic Fishing Area\b/gi, replacement: 'PFA' },
+    ],
+    aliases: {
+      'COOSAWATTEE CARTERS LAKE WMA': 'Carters Lake WMA', // the Corps land around the lake; Coosawattee WMA has its own
+      'CHARLIE ELLIOTT WILDLIFE CENTER CLYBEL WMA MARBEN PFA': 'Clybel WMA',
+      'HANNAHATCHEE CREEK WMA': 'Hannahatchee WMA',
+      'LANAHASSEE CREEK WMA': 'Lanahassee WMA',
+      'MCDUFFIE PFA & HATCHERY': 'McDuffie PFA',
+      'OCMULGEE WMA & PFA': 'Ocmulgee WMA',
+    },
+    parents: {
+      'Ohoopee Dunes North WMA': 'Ohoopee Dunes WMA',
+      'Ohoopee Dunes South WMA': 'Ohoopee Dunes WMA',
+      // Both in Taylor County: the booklet's Sandhills WMA is DNR's Fall Line Sandhills WMA.
+      'Sandhills WMA - East': 'Fall Line Sandhills WMA',
+      'Sandhills WMA - West': 'Fall Line Sandhills WMA',
+      // Neighbours, not parents: the nearest published outline, for staff to correct.
+      'Rogers State Prison Farm Dove Fields': 'Rogers WMA',
+      'Walton WMA': 'WALTON PUBLIC DOVE FIELD & HATCHERY',
+      'Tallulah Gorge WMA': 'TALLULAH GORGE SP',
+    },
+    splits: [
+      {
+        land: 'Chattahoochee National Forest East of I-75 (Outside of WMAS)',
+        sourceName: 'Chattahoochee National Forest',
+        side: 'east',
+      },
+      {
+        land: 'Chattahoochee National Forest West of I-75 (Outside of WMAS)',
+        sourceName: 'Chattahoochee National Forest',
+        side: 'west',
+      },
+    ],
+    // I-75 from Atlanta to the Tennessee line, roughly (a few km): Marietta, Cartersville, Adairsville,
+    // Calhoun, Resaca, Dalton, Rocky Face, Ringgold.
+    splitLine: [
+      [-84.39, 33.75],
+      [-84.52, 33.95],
+      [-84.78, 34.17],
+      [-84.93, 34.37],
+      [-84.95, 34.5],
+      [-84.94, 34.58],
+      [-84.97, 34.77],
+      [-85.03, 34.85],
+      [-85.12, 34.92],
+      [-85.2, 34.99],
+    ],
+  },
 };

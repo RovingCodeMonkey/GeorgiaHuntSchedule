@@ -1,0 +1,228 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { GeometryDeleteQuerySchema, GeometryUploadSchema } from '../../../src/domain/admin.js';
+import {
+  LAND_OUTLINES_FORMAT,
+  type LandOutlineFeature,
+  type LandOutlinesSeed,
+  type OutlineGeometry,
+} from '../../../src/domain/land-outlines.js';
+import type { LandShapesSeedFiles } from '../../../src/domain/seed.js';
+import type { AuditActor, LandGeometry, Stores } from '../../../src/domain/stores.js';
+import { landShapesText } from '../../../src/infra/data/land-shape-files.js';
+import { createLogger } from '../../../src/lib/logger.js';
+import { seedLandOutlines } from '../../../src/services/land-outlines.js';
+import { seedLandEcoregions } from '../../../src/services/mast.js';
+import { areaLand } from '../../../src/services/public-lands.js';
+import { memoryStores } from '../../helpers/stores.js';
+
+const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
+const logger = createLogger('error');
+
+const ring = (west: number, south: number, east: number, north: number): [number, number][] => [
+  [west, south],
+  [east, south],
+  [east, north],
+  [west, north],
+  [west, south],
+];
+const outline = (west: number, south: number, east: number, north: number): OutlineGeometry => ({
+  type: 'MultiPolygon',
+  coordinates: [[ring(west, south, east, north)]],
+});
+const staffShape: LandGeometry = { type: 'Polygon', coordinates: [ring(-84.2, 33.2, -84.1, 33.3)] };
+
+const feature = (land: string, geometry: OutlineGeometry, basis: 'own' | 'parent' = 'own'): LandOutlineFeature => ({
+  type: 'Feature',
+  properties: {
+    land,
+    source: 'ga-dnr',
+    source_name: land.toUpperCase(),
+    basis,
+    parent: basis === 'own' ? null : 'Parent WMA',
+  },
+  geometry,
+});
+const seedOf = (...features: LandOutlineFeature[]): LandOutlinesSeed => ({
+  type: 'FeatureCollection',
+  format: LAND_OUTLINES_FORMAT,
+  sources: [
+    {
+      key: 'ga-dnr',
+      name: 'Georgia DNR Managed Lands',
+      url: 'https://example.test/DNR/FeatureServer/0',
+      version: 'dnr18b',
+      citation: null,
+      fetched_at: '2026-12-05T00:00:00.000Z',
+    },
+  ],
+  features,
+});
+
+/** A seed file port over one in-memory seed; its hash changes with its text, as the file's does. */
+function filesOf(seed: () => LandOutlinesSeed | null): LandShapesSeedFiles {
+  return {
+    read: () => {
+      const s = seed();
+      return Promise.resolve(s ? { seed: s, sha256: landShapesText(s) } : null);
+    },
+    write: () => Promise.resolve('unused'),
+  };
+}
+
+describe('land outlines', () => {
+  let stores: Stores;
+  let current: LandOutlinesSeed | null;
+  const files = filesOf(() => current);
+  const idOf = async (name: string): Promise<number> =>
+    (await stores.publicLands.listDetailed()).find((l) => l.name === name)?.id ?? 0;
+  const sources = async (name: string): Promise<string[]> =>
+    (await stores.publicLands.geometries(await idOf(name))).map((g) => g.source);
+  const version = async (name: string): Promise<number> =>
+    (await stores.publicLands.get(await idOf(name)))?.version ?? 0;
+
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Alpha WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 33.05, lon: -84.05 } },
+      { name: 'Beta WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+      { name: 'Gamma Tract', locationType: 'WMA', zones: [], counties: [], position: null },
+    ]);
+    current = seedOf(
+      feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+      feature('Beta WMA', outline(-83.1, 32, -83, 32.1)),
+      feature('Gamma Tract', outline(-83.1, 32, -83, 32.1), 'parent'),
+      feature('Nowhere WMA', outline(-82, 31, -81.9, 31.1)),
+    );
+    expect(await seedLandOutlines(stores, files, logger)).toBe(true);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('loads each land’s outline as its "seed" shape, credited on the area page', async () => {
+    expect(await sources('Alpha WMA')).toEqual(['csv', 'seed']);
+    const alpha = await areaLand(stores, await idOf('Alpha WMA'));
+    expect(alpha?.outline).toEqual([outline(-84.1, 33, -84, 33.1)]);
+    expect(alpha?.outlineSource).toEqual({ source: 'ga-dnr', source_label: 'Georgia DNR', basis: 'own', parent: null });
+    expect((await areaLand(stores, await idOf('Gamma Tract')))?.outlineSource).toMatchObject({
+      basis: 'parent',
+      parent: 'Parent WMA',
+    });
+    expect((await stores.publicLands.get(await idOf('Beta WMA')))?.outline).toMatchObject({
+      source: 'ga-dnr',
+      basis: 'own',
+      hiddenByStaff: false,
+      shown: true,
+    });
+  });
+
+  it('gives a land without a locations-file point its outline’s centre, and measures 0 inside it', async () => {
+    const beta = await idOf('Beta WMA');
+    expect((await stores.publicLands.points([beta])).get(beta)).toMatchObject({ lat: 32.05, lon: -83.05 });
+    const distances = await stores.publicLands.landDistances({ lat: 32.05, lon: -83.05, radiusMiles: 1 });
+    expect(distances.get(beta)).toBe(0);
+  });
+
+  it('reloads only when the file changes, and drops outlines the file no longer has', async () => {
+    expect(await seedLandOutlines(stores, files, logger)).toBe(false);
+    current = seedOf(feature('Alpha WMA', outline(-84.2, 33, -84, 33.1)));
+    expect(await seedLandOutlines(stores, files, logger)).toBe(true);
+    expect((await areaLand(stores, await idOf('Alpha WMA')))?.outline).toEqual([outline(-84.2, 33, -84, 33.1)]);
+    expect(await sources('Beta WMA')).toEqual([]);
+    expect((await stores.publicLands.get(await idOf('Beta WMA')))?.outline).toBeNull();
+    current = null;
+    expect(await seedLandOutlines(stores, files, logger)).toBe(false);
+  });
+
+  it('lets a staff shape win, and brings the outline back when staff remove theirs', async () => {
+    const id = await idOf('Alpha WMA');
+    const uploaded = await stores.publicLands.setGeometries(id, 'survey.geojson', [staffShape], 1, actor);
+    expect(uploaded.outline).toMatchObject({ shown: false, hiddenByStaff: false });
+    expect(await sources('Alpha WMA')).toEqual(['csv', 'survey.geojson']);
+    expect((await areaLand(stores, id))?.outlineSource).toBeNull();
+
+    // A new seed file doesn't override the staff shape.
+    current = seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1)));
+    await seedLandOutlines(stores, files, logger);
+    expect(await sources('Alpha WMA')).toEqual(['csv', 'survey.geojson']);
+
+    await stores.publicLands.setGeometries(id, 'survey.geojson', [], uploaded.version, actor);
+    expect(await sources('Alpha WMA')).toEqual(['csv', 'seed']);
+    expect((await areaLand(stores, id))?.outline).toEqual([outline(-84.3, 33, -84, 33.1)]);
+  });
+
+  it('hides the outline when staff remove it, keeps it hidden on reload, and restores it', async () => {
+    const id = await idOf('Alpha WMA');
+    const hidden = await stores.publicLands.setGeometries(id, 'seed', [], 1, actor);
+    expect(hidden.outline).toMatchObject({ hiddenByStaff: true, shown: false });
+    expect(await sources('Alpha WMA')).toEqual(['csv']);
+
+    current = seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1)));
+    await seedLandOutlines(stores, files, logger);
+    expect(await sources('Alpha WMA')).toEqual(['csv']);
+
+    await expect(stores.outlines.restore(id, hidden.version - 1, actor)).rejects.toMatchObject({ code: 'CONFLICT' });
+    const restored = await stores.outlines.restore(id, hidden.version, actor);
+    expect(restored.outline).toMatchObject({ hiddenByStaff: false, shown: true });
+    expect(restored.version).toBe(hidden.version + 1);
+    expect((await areaLand(stores, id))?.outline).toEqual([outline(-84.3, 33, -84, 33.1)]);
+
+    const audit = await stores.audit.list({ limit: 10 });
+    expect(audit.entries.map((e) => e.action)).toEqual(expect.arrayContaining(['geometry.delete', 'geometry.restore']));
+  });
+
+  it('refuses to restore a land without a published outline', async () => {
+    await stores.publicLands.upsertLands([
+      { name: 'Delta WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+    ]);
+    const id = await idOf('Delta WMA');
+    await expect(stores.outlines.restore(id, await version('Delta WMA'), actor)).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+  });
+
+  it('keeps "seed" and "csv" for the system', async () => {
+    const id = await idOf('Alpha WMA');
+    await expect(stores.publicLands.setGeometries(id, 'seed', [staffShape], 1, actor)).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+    await expect(stores.publicLands.setGeometries(id, 'csv', [], 1, actor)).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+    await expect(stores.publicLands.replaceGeometries('ALPHA WMA', 'seed', [staffShape])).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+    const upload = { version: 1, geojson: { type: 'Feature', geometry: staffShape, properties: {} } };
+    expect(GeometryUploadSchema.safeParse({ ...upload, source: 'seed' }).success).toBe(false);
+    expect(GeometryUploadSchema.safeParse({ ...upload, source: 'csv' }).success).toBe(false);
+    expect(GeometryUploadSchema.safeParse({ ...upload, source: 'survey.geojson' }).success).toBe(true);
+    expect(GeometryDeleteQuerySchema.safeParse({ version: '1', source: 'seed' }).success).toBe(true);
+    expect(GeometryDeleteQuerySchema.safeParse({ version: '1', source: 'csv' }).success).toBe(false);
+  });
+
+  it('places a land in the ecoregion its outline covers, not its point’s', async () => {
+    // Alpha's point (-84.05) is in the west ecoregion; its outline (staff's, here) lies in the east one.
+    const id = await idOf('Alpha WMA');
+    await stores.publicLands.setGeometries(
+      id,
+      'survey.geojson',
+      [{ type: 'Polygon', coordinates: [ring(-83.9, 33, -83.8, 33.1)] }],
+      1,
+      actor,
+    );
+    const shapes = {
+      features: [
+        {
+          properties: { l3: '66', l4: '66d' },
+          geometry: { type: 'Polygon' as const, coordinates: [ring(-85, 32, -84, 34)] },
+        },
+        {
+          properties: { l3: '67', l4: '67f' },
+          geometry: { type: 'Polygon' as const, coordinates: [ring(-84, 32, -83, 34)] },
+        },
+      ],
+    };
+    await seedLandEcoregions(stores, shapes, null, logger);
+    expect((await stores.mast.landEcoregions([id])).get(id)).toEqual({ l3: '67', l4: '67f' });
+  });
+});

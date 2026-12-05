@@ -1,6 +1,7 @@
 import type { BookletProfile } from '../config/profile.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
+import { toLandOutlineDto, type LandOutlineDto } from '../domain/land-outlines.js';
 import type { LocationInfo } from '../domain/location.js';
 import type { PlaceNotice } from '../domain/notices.js';
 import type { LandRut } from '../domain/rut.js';
@@ -26,8 +27,13 @@ export interface AreaLand {
   readonly zones: readonly string[];
   /** The land's map point (its locations-file point, else the centre of its first shape); null without one. */
   readonly point: { readonly lat: number; readonly lon: number } | null;
-  /** Boundary shapes, when `import-geometries` loaded any (polygons only; empty otherwise). */
+  /**
+   * Boundary shapes (polygons only; empty without any): the published outline (`seed`), or the shapes
+   * staff uploaded instead.
+   */
   readonly outline: readonly LandOutline[];
+  /** Where a published outline came from and whether it is a guess; null for staff shapes or none. */
+  readonly outlineSource: LandOutlineDto | null;
   /** Deer rut: one part per peak week of its counties; null when none has rut data. */
   readonly rut: LandRut | null;
   /** County-wide rules over any of its counties (CWD Management Area), every kind; empty when none. */
@@ -72,6 +78,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     zones: land.zones,
     point: point ? { lat: point.lat, lon: point.lon } : null,
     outline: shapes.map((s) => s.geometry).filter(isOutline),
+    outlineSource: toLandOutlineDto(land.outline),
     rut: ruts.get(id) ?? null,
     notices: notices.get(id) ?? [],
     nearbyHarvest: { bear: bear.get(id) ?? null, turkey: turkey.get(id) ?? null },
