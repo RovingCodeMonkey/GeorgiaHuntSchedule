@@ -73,6 +73,7 @@ describe('GET /api/public-lands/:id', () => {
       rut: null,
       notices: [],
       nearbyHarvest: { bear: null, turkey: null },
+      dnrInfo: null,
     });
     const again = await app.request(`/api/public-lands/${String(id)}`, {
       headers: { 'If-None-Match': res.headers.get('etag') ?? '' },

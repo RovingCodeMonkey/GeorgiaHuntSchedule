@@ -4,6 +4,7 @@ import type { LocationType } from '../domain/hunt.js';
 import type { LocationInfo } from '../domain/location.js';
 import type { PlaceNotice } from '../domain/notices.js';
 import type { LandRut } from '../domain/rut.js';
+import type { DnrInfo } from '../domain/wma-info.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { normalizeHeader, toTitleCase } from '../parser/text.js';
@@ -37,6 +38,8 @@ export interface AreaLand {
     readonly bear: NearbyBearHarvest | null;
     readonly turkey: NearbyTurkeyHarvest | null;
   };
+  /** What DNR says about the property (camping, ADA access, boat ramp, its page); null when DNR doesn't list it. */
+  readonly dnrInfo: DnrInfo | null;
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -46,13 +49,14 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
-  const [points, shapes, ruts, notices, bear, turkey] = await Promise.all([
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo] = await Promise.all([
     store.points([id]),
     store.geometries(id),
     landRuts(stores, [id]),
     landNotices(stores, [id]),
     landsBearHarvest(stores, [id]),
     landsTurkeyHarvest(stores, [id]),
+    stores.dnrInfo.forLands([id]),
   ]);
   const point = points.get(id);
   return {
@@ -66,6 +70,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     rut: ruts.get(id) ?? null,
     notices: notices.get(id) ?? [],
     nearbyHarvest: { bear: bear.get(id) ?? null, turkey: turkey.get(id) ?? null },
+    dnrInfo: dnrInfo.get(id) ?? null,
   };
 }
 

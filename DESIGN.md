@@ -325,8 +325,11 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   top.
 - **Map:** the area's outlines when loaded, otherwise its point; the Streets / Topo / Satellite switch. "No map position
   for this area yet" when it has neither.
-- **Summary:** type badge, counties, "12 seasons in 2026–2027 · Booklet pages 37–38", then **Directions** (Google Maps
-  to the area's point, opens outside the app) and **Hunts in the search** (the search filtered to this land, any dates).
+- **Summary:** type badge, counties, "12 seasons in 2026–2027 · Booklet pages 37–38", then a "Georgia DNR lists:" row
+  when DNR's property layer lists the area: outline chips **Camping**, **ADA access**, **Boat ramp** (only those DNR
+  says yes to, each with an icon and its word) and the links **DNR page ↗** and **Nearby lodging ↗** (open outside the
+  app); then **Directions** (Google Maps to the area's point, opens outside the app) and **Hunts in the search** (the
+  search filtered to this land, any dates).
 - **CWD area** banner under the summary (a yellow alert with the rule's sentence and DNR's link), on every tab, when
   the land has a county in the CWD Management Area and deer hunts in the hunt year shown.
 - **Seasons tab:**
@@ -506,9 +509,9 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Harvest around an area**: the north Georgia acorn survey and WMA amenities
+- **Harvest around an area**: the north Georgia acorn survey
   ([plan](docs/plans/2026-12-county-harvest/README.md); the CWD notice, bear and turkey harvest on hunts and the area
-  page, and the county map's harvest layers are built).
+  page, the county map's harvest layers and the area page's DNR facilities are built).
 - **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
   each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3

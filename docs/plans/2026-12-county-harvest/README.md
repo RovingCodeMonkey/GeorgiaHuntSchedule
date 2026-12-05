@@ -2,7 +2,7 @@
 
 Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
 step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`, step 4 (turkey API and Web) on `feat/turkey-harvest-web`, step
-5 (county map layers) on `feat/county-harvest-map`; the acorn survey (step 8) next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+5 (county map layers) on `feat/county-harvest-map`, step 9 (WMA amenities) on `feat/wma-amenities`; the acorn survey (step 8) is blocked on its source (section 9). Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
 acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
@@ -579,6 +579,19 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
    open.
 8. **Acorn survey** (section 8.2), after the bear steps.
 9. **WMA amenities** (section 8.3), any time.
+   **As built** (`feat/wma-amenities`, migration `0021_public_land_dnr_info`):
+   - The admin framework isn't built, so the data comes like the turkey springs: `npm run import-wma-info` (one
+     polite request through `ArcgisClient`) writes `API/seed/wma-info.json`, and start-up reloads the file whenever it
+     differs from the stored copy (`seedWmaInfo`). No `load_id` or `fetched_at` column: the stored seed copy in
+     `harvest_sources` carries the fetch time. The admin plan's adapter can call the same `importWmaInfo` later.
+   - Matching: `Crosswalk` first, then DNR's name, through `matchWmaNames` (the same resolver and aliases as the
+     bear and turkey tables; one alias added, "Doerun Pitcher Plant Bog WMA"). 149 of DNR's 181 property rows match 143
+     public lands; the other 32 are state parks, VPAs and a hatchery with no public land in the locations data (the CLI
+     lists them). Several rows on one land add up their flags and keep the first row's links.
+   - The DTO field is `PublicLandDto.dnrInfo` (camelCase, like `nearbyHarvest`), with `source_names`.
+   - Area page: "Georgia DNR lists:" with outline chips (icon + word, sentence case) and the two links, one row under
+     the season count, above Directions; nothing when DNR doesn't list the area. Links are http(s) only (the schema
+     refuses others; georgiawildlife.com links become https).
 10. Later, if wanted: a "Bears nearby" filter; a "Has camping" filter; deer by county (parked, section 3).
 
 ## 10. Decisions (Anthony, Dec 5)

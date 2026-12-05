@@ -41,6 +41,10 @@ export const TURKEY_HARVEST_URL =
 export const TURKEY_BROOD_URL =
   'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/Public_Turkey_Poult_Summary/FeatureServer/0';
 
+/** Georgia DNR's property layer: camping, ADA access, boat ramp and DNR's page per WMA, VPA and park. */
+export const WMA_INFO_URL =
+  'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/WMA_HuntingOpportunities/FeatureServer/0';
+
 /** Where DNR publishes the turkey figures for people (the source link shown with them). */
 export const TURKEY_DASHBOARD_URL = 'https://gadnrwrd.maps.arcgis.com/apps/dashboards/6b454d3ca57044848222998c06412b9b';
 

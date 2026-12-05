@@ -76,6 +76,7 @@ Every change goes through a pull request; the owner reviews and merges.
     - Data: `useAreaLand(id)` (`GET /api/public-lands/:id`), the season's hunts via the normal search (`areaHuntsBody` in `src/area/seasons.ts`: `public_land=[id]`, no date filter, up to 1000), and, only on the Harvest tab, the latest season (`useHarvestStats`, for its list of seasons) then `useAreaHarvest(id, seasons)` (every season for this land in one request, `season` repeated).
     - Pure helpers, unit-tested: `src/area/seasons.ts` (open now / coming up / past / undated sections, booklet page labels, notes, Directions URL), `src/area/timeline.ts` (Aug–May window, bar positions, `monthTicks`, `todayAt`), `src/area/harvest.ts` (per-season trend), `src/area/rut.ts` (`rutBands` on a timeline window, `rutMonths` for phones, `showsRut`).
     - The Seasons tab's `AreaRut` panel (rut strip per part and stage dates) shows when `showsRut(land.rut, hunts)`.
+    - The summary's `AreaDnrInfo` (`components/area/`) shows `land.dnrInfo` (DNR's property layer: Camping / ADA access / Boat ramp chips, DNR page and Nearby lodging links) when `showsDnrInfo` (`src/area/dnr.ts`); nothing when DNR doesn't list the area.
     - Components: `src/components/area/`. `AreaMap` is lazy, like the other maps, and exposes `data-map-idle`.
     - Back uses `router.history.back()` when `useCanGoBack()`, else `/`.
     - Entry points: `HuntCard` and `HuntsTable` (location name), the map popup, and harvest rows (`placeLink`). The area page's own cards pass `areaLink={false}`.

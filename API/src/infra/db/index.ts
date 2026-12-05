@@ -15,6 +15,7 @@ import { SqliteHuntStore } from './sqlite/hunt-store.js';
 import { SqliteLookupStore } from './sqlite/lookup-store.js';
 import { SqlitePublicLandStore } from './sqlite/public-land-store.js';
 import { SqliteAreaHarvestStore } from './sqlite/area-harvest-store.js';
+import { SqliteDnrInfoStore } from './sqlite/dnr-info-store.js';
 import { SqliteCountyNoticeStore } from './sqlite/notice-store.js';
 import { SqliteRutStore } from './sqlite/rut-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
@@ -45,6 +46,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
   return {
     stores: {
       hunts: new SqliteHuntStore(connection.db),
+      dnrInfo: new SqliteDnrInfoStore(connection.db),
       limits: new SqliteLimitStore(connection.db),
       marks: new SqliteHuntMarkStore(connection.db),
       friends: new SqliteFriendStore(connection.db),

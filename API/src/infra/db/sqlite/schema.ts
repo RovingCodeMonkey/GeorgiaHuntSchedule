@@ -396,6 +396,26 @@ export const landHarvest = sqliteTable(
   (t) => [primaryKey({ columns: [t.sourceId, t.publicLandId, t.seasonStartYear, t.animal] })],
 );
 
+/**
+ * What DNR says about a public land (its WMA_HuntingOpportunities layer): one row per land, replaced
+ * with the source (`harvest_sources` key `ga-dnr-wma-info`).
+ */
+export const publicLandDnrInfo = sqliteTable('public_land_dnr_info', {
+  publicLandId: integer('public_land_id')
+    .primaryKey()
+    .references(() => publicLands.id, { onDelete: 'cascade' }),
+  sourceId: integer('source_id')
+    .notNull()
+    .references(() => harvestSources.id, { onDelete: 'cascade' }),
+  camping: integer('camping', { mode: 'boolean' }).notNull(),
+  ada: integer('ada', { mode: 'boolean' }).notNull(),
+  boatRamp: integer('boat_ramp', { mode: 'boolean' }).notNull(),
+  dnrUrl: text('dnr_url'),
+  lodgingUrl: text('lodging_url'),
+  /** DNR's name(s) for the land, "; "-separated. */
+  sourceName: text('source_name').notNull(),
+});
+
 /** A region's legal harvest in one hunt year where the source gives no counties (bear zones "Central", "South"). */
 export const regionHarvest = sqliteTable(
   'region_harvest',

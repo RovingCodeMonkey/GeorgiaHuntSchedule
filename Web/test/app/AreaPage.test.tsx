@@ -25,6 +25,7 @@ const LAND: PublicLandDto = {
   rut: null,
   notices: [],
   nearbyHarvest: { bear: null, turkey: null },
+  dnrInfo: null,
 };
 
 const HUNTS = [
@@ -162,6 +163,7 @@ describe('AreaPage (phone layout)', () => {
       'href',
       expect.stringContaining('public_land=%5B1%5D'),
     );
+    expect(screen.queryByRole('group', { name: 'Georgia DNR lists:' })).not.toBeInTheDocument();
 
     const open = screen.getByRole('region', { name: 'Open now · Fri Dec 4' });
     expect(within(open).getByText('Deer · Firearms')).toBeInTheDocument(); // a hunt card
@@ -204,6 +206,34 @@ describe('AreaPage (phone layout)', () => {
     // Each band says its part, stage and dates.
     expect(within(panel).getByRole('img', { name: 'Jones Co., Post-rut: Nov 17–30' })).toBeInTheDocument();
     expect(within(panel).getByText(/Peak breeding starts between Oct 27 and Nov 3\./)).toBeInTheDocument();
+  });
+
+  it("lists DNR's facilities and links for the property, and nothing without them", async () => {
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({
+          ...LAND,
+          dnrInfo: {
+            camping: true,
+            ada: false,
+            boat_ramp: true,
+            dnr_url: 'https://georgiawildlife.com/cedar-creek-wma',
+            lodging_url: null,
+            source_names: ['CEDAR CREEK WMA'],
+          },
+        } satisfies PublicLandDto),
+      ),
+    );
+    renderAt('/area/1');
+    const dnr = await screen.findByRole('group', { name: 'Georgia DNR lists:' });
+    expect(within(dnr).getByText('Camping')).toBeInTheDocument();
+    expect(within(dnr).getByText('Boat ramp')).toBeInTheDocument();
+    expect(within(dnr).queryByText('ADA access')).not.toBeInTheDocument();
+    expect(within(dnr).getByRole('link', { name: 'DNR page' })).toHaveAttribute(
+      'href',
+      'https://georgiawildlife.com/cedar-creek-wma',
+    );
+    expect(within(dnr).queryByRole('link', { name: 'Nearby lodging' })).not.toBeInTheDocument();
   });
 
   it('warns of the CWD Management Area at a land with deer hunts there', async () => {

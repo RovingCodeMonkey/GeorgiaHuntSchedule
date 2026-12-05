@@ -26,6 +26,7 @@ import type {
   TurkeySpring,
 } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
+import type { DnrInfo, WmaInfoSeed } from './wma-info.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
@@ -959,8 +960,24 @@ export interface LimitStore {
   hit(key: string, max: number, windowMs: number, now?: number): Promise<number>;
 }
 
+// ---------------------------------------------------------------------------
+// What DNR says about each property (camping, ADA, boat ramp, its page; see domain/wma-info.ts)
+// ---------------------------------------------------------------------------
+
+export interface DnrInfoStore {
+  /**
+   * Stores the seed, replacing every land's row, in one transaction. `lands` maps each row's index
+   * in `seed.rows` to a public land id (rows that map to none are left out; when several rows land
+   * on one land, a flag is on if any row has it and the first row's links are kept).
+   */
+  replace(seed: WmaInfoSeed, lands: ReadonlyMap<number, number>): Promise<void>;
+  /** Each land's info (lands without any are left out). */
+  forLands(landIds: readonly number[]): Promise<Map<number, DnrInfo>>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
+  readonly dnrInfo: DnrInfoStore;
   readonly limits: LimitStore;
   readonly marks: HuntMarkStore;
   readonly friends: FriendStore;

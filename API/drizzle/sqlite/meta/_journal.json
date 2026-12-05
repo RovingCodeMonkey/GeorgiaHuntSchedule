@@ -148,6 +148,13 @@
       "when": 1796482737333,
       "tag": "0020_turkey_harvest",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796488291114,
+      "tag": "0021_public_land_dnr_info",
+      "breakpoints": true
     }
   ]
 }

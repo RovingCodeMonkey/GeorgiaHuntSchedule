@@ -26,6 +26,7 @@
     "user:invite": "tsx src/cli/invite.ts",
     "import-harvest": "tsx src/cli/import-harvest.ts",
     "import-turkey": "tsx src/cli/import-turkey.ts",
+    "import-wma-info": "tsx src/cli/import-wma-info.ts",
     "extract-zones": "tsx src/cli/extract-zones.ts"
   },
   "repository": {
