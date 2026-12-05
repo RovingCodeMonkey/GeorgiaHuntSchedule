@@ -159,6 +159,7 @@ export function SearchPage(): JSX.Element {
           countsBody={namesBody}
           locationNames={search.location_name}
           counties={search.county}
+          season={resolved.season}
           onShowHunts={(locationName, county) => {
             update({
               location_name: [locationName],

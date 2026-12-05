@@ -1,6 +1,6 @@
 # Plan: deer rut timing for public land
 
-Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) PR #35, step 3 (Web search) PR #36, step 4 (area page panel) `feat/deer-rut-area`. Deer only.
+Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) PR #35, step 3 (Web search) PR #36, step 4 (area page panel) PR #37, step 5 (Statewide map layer) `feat/deer-rut-map`. Deer only.
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
 on given dates, so they can plan their season around it.
