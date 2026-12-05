@@ -1,7 +1,7 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
-Status: **Todo** (plan only, Dec 5, 2026). Bear, then turkey; deer by county is parked. Decisions in section 9, build
-order in section 8.
+Status: **Todo** (plan only, Dec 5, 2026). Bear, then turkey; deer by county is parked. Decisions in section 10, build
+order in section 9. Also planned (section 8): a CWD notice on deer hunts, the acorn survey, and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
 similar data for other animals?" This plan lists what Georgia DNR publishes by county (and, it turns out, by WMA), says
@@ -31,7 +31,7 @@ labelled as such, never dressed up as a probability.
 **Decided (Anthony, Dec 5):** build bear first (it's what was asked, and it fills the gap where our WMA check-in history
 is thin: most bear on WMAs is taken on sign-in hunts with no check-in totals), then turkey (we have no turkey history at
 all today). **Deer by county is parked**; its research stays in section 3 for later. Every average covers the **last
-five seasons**. Whether a figure shows as a number or a level depends on how much it can be trusted (section 9).
+five seasons**. Whether a figure shows as a number or a level depends on how much it can be trusted (section 10).
 
 ## 2. Bear
 
@@ -395,11 +395,84 @@ Screens:
 spring ⓘ`. With fewer than five a spring: `A few gobblers reported on this WMA ⓘ`, then the county level. With no
    WMA figures: `Gobblers taken nearby: Moderate ⓘ`, from its counties. Turkey hunts only.
 6. **Turkey detail and Harvest tab:** the WMA's gobblers per spring (five springs), per sq mi only where the rules in
-   section 9 allow it, each county's gobblers per sq mi and level, and the brood survey line ("Brood survey 2026, Blue
+   section 10 allow it, each county's gobblers per sq mi and level, and the brood survey line ("Brood survey 2026, Blue
    Ridge: 1.7 poults per hen"). The Harvest tab's animal control gains **Turkey**.
 7. **Deer:** nothing new (parked).
 
-## 8. Build order (one PR each)
+## 8. Also planned: CWD notice, acorn survey, WMA amenities
+
+Added at Anthony's request (Dec 5) from the second pass over sources (section 3). None is a harvest figure, so the
+"County-wide" label doesn't apply; each names its source. Each is its own PR with its own create-only migration (next
+free number), checked for `__new_` like the rest.
+
+### 8.1 CWD Management Area notice (deer hunts)
+
+DNR's [CWD page](https://georgiawildlife.com/CWD) lists the counties of the **CWD Management Area** (CMA): the county of
+each positive deer and every county touching a 5-mile radius around it. As of Nov 13, 2026: **Atkinson, Lanier, Berrien,
+Lowndes, Coffee, Cook**. Coffee and Cook were added during this season, so the list must be editable without a release.
+
+- **Data:** `county_notices` (`id`, `kind` = `cwd`, `county_id` → `counties`, no cascade; `since` date; `source_url`),
+  seeded from `API/seed/county-notices.json` and editable by staff on a small admin page (permission `lookup: update`,
+  audited like other lookups). `kind` leaves room for other county-wide rules later.
+- **API:** `HuntDto.notices: [{ kind, counties }]` for **deer** hunts whose land (or zone) has a county in the CMA;
+  `PublicLandDto.notices` the same; `GET /api/county-notices` for the map.
+- **Web:**
+  - Card and table: a warning badge **"CWD area"** with text, beside the location. Tap or hover: "Part of this area is in
+    Georgia's Chronic Wasting Disease Management Area (Lowndes County). Carcass transport and testing rules apply.
+    DNR's CWD rules ↗".
+  - Area page: the same as a banner above the Seasons tab, deer only.
+  - Statewide side: a deer zone hunt whose zone includes a CMA county gets the badge ("Part of this zone…"); the county
+    map gets a hatched **CWD Management Area** overlay with a legend entry.
+  - The badge is a rule notice, not an estimate: no ⓘ County-wide label, and it is never hidden by "Show hunts".
+- **Lands affected today** (2026 locations file): the build lists them in a unit test, so a county change shows up as
+  a diff.
+
+### 8.2 North Georgia acorn survey (bear hunts, area page)
+
+DNR rates acorns and hickory nuts **Good / Fair / Poor** on 25 north Georgia routes each September, most of them on a
+WMA, plus three ecoregions and a north Georgia total
+([2025](https://gadnr.org/sites/default/files/wrd/pdf/hunting/Mast%20Survey%20Public%202025.pdf),
+[2024](https://gadnrle.org/sites/default/files/wrd/pdf/hunting/Mast%20Summary%20Public.pdf)). Columns: white oak, red
+oak, chestnut oak, total oak, hickory. The PDF gives no method or thresholds, so the app shows the ratings as DNR words
+them and nothing more.
+
+Bears feed on acorns in the fall, and the bear harvest moves with the crop: north Georgia hunters took 497 bears in 2024
+(total oak Fair) and 326 in 2025 (Good). The app shows both numbers side by side and leaves the reading to the hunter;
+it doesn't claim a rule.
+
+- **Routes to lands:** a hand-kept table. Most route names are WMAs (Allatoona, Berry College, Blue Ridge, Chattahoochee,
+  Coopers Creek, Coosawattee, Crockford/Pigeon Mountain, Dawson Forest, Johns Mountain, Lake Russell, Rich Mountain,
+  Sheffield, Swallow Creek, Warwoman, Wilson Shoals); some WMAs have two routes (Chestatee: Dicks Creek and Neels Gap;
+  Cohutta: Watson Gap and West Cowpen; Lake Burton: Highway and Wildcat; Coleman River: Road and Patterson Gap). **To
+  confirm before the build:** Burnt Mountain and Blue Ridge Lake (which WMA, if any). A land with no route shows its
+  ecoregion, labelled "ⓘ Region-wide".
+- **Data:** `mast_surveys` (`season_start_year`, `route`, `ecoregion`, five ratings, `source_url`) and
+  `mast_route_lands` (`route`, `public_land_id` cascade). Seeded from `API/seed/mast-ga.json`, transcribed by hand each
+  September (2024 and 2025 to start). One row per route a year.
+- **Web:**
+  - Bear hunt card: `Acorns this fall: Good (DNR survey, Sep 2025) ⓘ` from the land's route(s), total oak; two routes
+    show both ("Good · Fair"). Only in the hunt year the survey belongs to.
+  - Area page, Seasons tab, for north Georgia lands with a route: an **Acorns this fall** row with all five ratings per
+    route and last year's for comparison. Shown for every animal there (deer and turkey use acorns too), since it's a
+    plain DNR survey result.
+  - Words plus a colour, never colour alone.
+
+### 8.3 WMA amenities and DNR's page (area page)
+
+DNR's `WMA_HuntingOpportunities` layer (same ArcGIS host) has, per property: **Camping** (Y/N), **ADA** accessible,
+**Boat ramp**, DNR's property page (`ShowcaseUR`), nearby lodging (`Accomodations`), property type (WMA, VPA, PFA,
+leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek WMA, Cedar Grove VPA).
+
+- **Data:** `public_land_dnr_info` (`public_land_id` PK, cascade; `camping`, `ada`, `boat_ramp` booleans; `dnr_url`,
+  `lodging_url`, `fetched_at`). Filled by `npm run import-wma-info` (matching on `Crosswalk`, then `harvest.areaAliases`;
+  prints unmatched names), with `API/seed/wma-info.json` committed. Re-run once a year.
+- **API:** `PublicLandDto.dnr_info` (null when unmatched).
+- **Web:** area page summary, under the counties: chips **Camping**, **ADA access**, **Boat ramp** (only the ones that
+  are Y), then **DNR page ↗** and **Nearby lodging ↗** beside Directions. Nothing on cards in the first build; a "Has
+  camping" filter can follow.
+- The layer's free-text `HuntOppFY` season summaries are **not** loaded: the booklet is our source for seasons.
+
+## 9. Build order (one PR each)
 
 1. **Bear data:** transcribe the 2021–2025 north Georgia bear PDFs (counties and WMAs) into
    `API/seed/bear-harvest-ga.json` with the sum test; migration `0014_area_harvest`; `domain/county-harvest.ts`
@@ -408,17 +481,19 @@ spring ⓘ`. With fewer than five a spring: `A few gobblers reported on this WMA
 2. **Bear API and Web:** `nearby_harvest` on bear hunts, area endpoint, card line, detail sheet, table column, area page
    panel. Unit and e2e tests (bear hunt shows it; deer hunt at the same WMA doesn't).
 3. **Turkey data:** ArcGIS importer for the turkey county and WMA layers and the brood survey (deer left out),
-   `TURKEY_LEVELS` and the WMA confidence rules (section 9) with unit tests, seed files for the last five springs plus
+   `TURKEY_LEVELS` and the WMA confidence rules (section 10) with unit tests, seed files for the last five springs plus
    one each year.
 4. **Turkey API and Web:** `nearby_harvest` on turkey hunts, card line, detail, Harvest tab Turkey choice.
 5. **Statewide map layers:** bear by county, then turkey per sq mi.
 6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
    this plan to `docs/history/`.
-7. Later, if wanted: the mast survey line on north Georgia bear hunts; the CWD area note on deer hunts; WMA amenities on
-   the area page; a "Bears nearby" filter; deer by county (parked,
-   section 3).
+7. **CWD notice** (section 8.1). Independent of the steps above and small; worth doing first while deer season is
+   open.
+8. **Acorn survey** (section 8.2), after the bear steps.
+9. **WMA amenities** (section 8.3), any time.
+10. Later, if wanted: a "Bears nearby" filter; a "Has camping" filter; deer by county (parked, section 3).
 
-## 9. Decisions (Anthony, Dec 5)
+## 10. Decisions (Anthony, Dec 5)
 
 - **Average over the last five seasons** with figures (bear: 2021–2025 fall seasons; turkey: the last five completed
   springs). A season still running is never in an average.
