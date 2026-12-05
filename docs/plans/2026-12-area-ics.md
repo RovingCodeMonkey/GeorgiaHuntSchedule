@@ -17,6 +17,12 @@ area's seasons are: a hunter who picks an area wants its openings next to everyt
   Always remind people to confirm dates with the official regulations.
 - Undated hunts are left out; say so next to the button when there are any.
 - Built in the browser from the hunts the page already has: no new endpoint.
+- **"Add my Going hunts to my calendar"** (signed-in users, added Dec 5 now that marks exist): an item in the
+  account menu, beside "Show hunts", downloads one `.ics` with an all-day event per hunt marked Going, for the **days on the
+  mark** (`from`/`to` on `HuntMarkDto`) or the whole hunt when the mark has none. Titled "Going: Deer · Archery at
+  Allatoona WMA". Built in the browser from `useMyMarks` plus the marked hunts (a search with `marked=going`, no new
+  endpoint). Re-downloading replaces the events, because the `UID` stays the same per hunt and the file carries a
+  higher `SEQUENCE` when the days changed.
 
 ## Rules to keep
 
@@ -28,10 +34,11 @@ area's seasons are: a hunter who picks an area wants its openings next to everyt
 ## Tests
 
 - Pure builder (`Web/src/area/ics.ts`), unit-tested: escaping, folding, all-day dates, the day after the end, UIDs.
-- Component: the button's file name and the undated note.
+- Component: the button's file name and the undated note; the Going file uses the mark's days, and the whole hunt
+  without them.
 - e2e: the download on phone and desktop.
 
 ## Docs to update in the PR
 
-- `DESIGN.md` ("Area page"), root `CLAUDE.md` (area page section).
+- `DESIGN.md` ("Area page", "Hunt marks"), root `CLAUDE.md` (area page and hunt marks sections).
 - Move this plan to `docs/history/` and update [`docs/plans/README.md`](README.md).

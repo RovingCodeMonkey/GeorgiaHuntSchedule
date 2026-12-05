@@ -41,7 +41,7 @@ The owner's choices:
   in. Results show name and avatar only, never email or phone.
 - **Phone:** optional and unverified, US numbers normalised to E.164. No SMS provider.
 - **Bubbles:** initials (`Avatar.Group`, "+N" overflow), or the Google/Microsoft sign-in photo when Better Auth stored
-  one. Photo upload waits for storage (see the [AWS plan](2026-12-aws-deployment.md)).
+  one. Photo upload waits for storage (see the [AWS plan](../plans/2026-12-aws-deployment.md)).
 - **Partial invites:** marks gain optional `from`/`to` dates. Accepting an invite marks the invitee Going for those
   days.
 - **Non-members:** an email search that finds no one offers **"Invite them to the site"**.

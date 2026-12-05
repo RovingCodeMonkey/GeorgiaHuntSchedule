@@ -164,7 +164,7 @@ The Statewide side gets the rut as a **map layer** instead (section 6), not the 
 
 ## 5. Data model (SQLite, Drizzle)
 
-Two new tables, one migration (`0013_deer_rut`), **create-only**:
+Two new tables, one migration (`NNNN_deer_rut`, the next free number when it is built: `0013`–`0015` are taken), **create-only**:
 
 ```ts
 /** A published rut map (today: GA DNR/UGA's). Seeded from seed/rut-ga.json. */
@@ -270,6 +270,10 @@ Sent as `rut_stage` by `src/search/request.ts`.
   during the search window if there is one, else during the hunt ("Covers seeking & chasing → peak breeding").
   Desktop table: a "Rut" column with the main part's stage tag, sortable by peak week. Text plus colour, never colour
   alone.
+  When the signed-in user has the hunt marked Going **for some days** (mark days, `from`/`to`), the rut line describes
+  those days instead ("Your days: peak breeding"), because that is the window they care about; otherwise the search
+  window, then the whole hunt, as above. Marks are read in the browser (`useMarkLookup`), so the API's rut fields
+  stay the same for everyone.
 - **Area page, Seasons tab (mockup 3):** a **Deer rut** panel above the deer hunts: a stage strip per part on the same
   Aug–May axis as the season timeline (`src/area/timeline.ts` already positions bars; add `rutBands()` beside it), with
   the today line, then a "Stage dates" table with a column per part. Only for lands with deer hunts.
@@ -286,7 +290,7 @@ Sent as `rut_stage` by `src/search/request.ts`.
 ## 8. Build order (one PR each)
 
 1. **Data:** move the draft (low-sample counties marked) to `API/seed/rut-ga.json`, migration
-   `0013_deer_rut`, `domain/rut.ts` (`RUT_STAGES`, `rutStages`, unit tests over the Jones and Seminole examples and
+   `NNNN_deer_rut`, `domain/rut.ts` (`RUT_STAGES`, `rutStages`, unit tests over the Jones and Seminole examples and
    the year boundary), store and seed loading, lookup merge, `GET /api/rut`.
 2. **API filter and DTOs:** `rut` on `PublicLandDto` and `HuntDto`, `rut_stage` on the four search endpoints, tests
    for multi-county lands (Cedar Creek: Jasper/Putnam vs Jones), undated hunts, Statewide 400. API/CLAUDE.md.

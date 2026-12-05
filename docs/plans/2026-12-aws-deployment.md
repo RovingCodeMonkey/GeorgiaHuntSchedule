@@ -14,7 +14,7 @@ These facts shape every choice below. Each was read from `main`, not assumed.
 | Question                     | Answer in the repo                                                                                                                                                                                                                               |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Database                     | **SQLite** through better-sqlite3 and Drizzle ORM, WAL mode, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=ON` (`API/src/infra/db/sqlite/client.ts`). No Postgres anywhere.                                                           |
-| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (0000 to 0007, plus `meta/_journal.json`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                               |
+| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (0000 to 0013 on `main` as of Dec 5, with 0014 `limit_hits` and 0015 `session_mfa` in open PRs #30 and #31, plus `meta/_journal.json`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                               |
 | When migrations run          | **Every time any process opens the database**: `openSqlite()` calls Drizzle's `migrate()`. That covers the server and every CLI. `npm run db:migrate` only opens and closes the database.                                                        |
 | Database path                | `DATABASE_URL`, default `sqlite:data/hunts.db`, **relative to the working directory** (`API/`). Backups go to `BACKUP_DIR` (default `backups/` beside the database), newest `BACKUP_KEEP` (20) kept.                                             |
 | Other files read at start-up | `seed/` (`SEED_DIR`) and `data/ga-locations-2026.csv` (`LOCATIONS_CSV`), both relative to `API/` and both committed.                                                                                                                             |
@@ -24,7 +24,7 @@ These facts shape every choice below. Each was read from `main`, not assumed.
 | Health                       | `GET /health` exists, outside `/api` and its rate limit. It returns `status`, uptime and the LLM name. It does not touch the database or say which release is running.                                                                           |
 | CI                           | `.github/workflows/check.yml`: `npm ci`, `npm run check`, `npm run build` on PRs and pushes to `main`. No Dockerfile, no images, no deploy.                                                                                                      |
 | Proxy rules                  | `TRUSTED_PROXIES` takes **exact IP addresses** (no CIDR). Only those peers may set `CLIENT_IP_HEADER` (`x-forwarded-for`), which every rate limit keys on.                                                                                       |
-| Production config            | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits are in memory, per process.                                                                       |
+| Production config            | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits under an hour are in memory, per process; daily and monthly ones (friend search and invites, hunt invites, import caps, notice emails, staff code step-up) are in the database (`limit_hits`, PR #30), so a deploy doesn't reset them. With one app process that split is fine; a second process would need the short ones moved too.                                                                       |
 | Repository                   | Public, so GitHub-hosted runners and GHCR are free for it.                                                                                                                                                                                       |
 
 ## 2. Corrections to the proposal
@@ -87,6 +87,8 @@ The proposal from the chat was mostly right. These are the places where the repo
   S3 bucket ga-hunts-db (us-east-1, versioned, SSE, no public)   GHCR (public image)
     litestream/   continuous replica, 7-day retention              ▲
     snapshots/    pre-migration copies, 90-day lifecycle           │
+  S3 bucket ga-hunts-sources (versioned, SSE, no public)            │
+    raw DNR files the admin data-sources plan archives             │
                                                        GitHub Actions: check → image → deploy
 ```
 
@@ -102,7 +104,9 @@ The proposal from the chat was mostly right. These are the places where the repo
 | **Total**           | **about $12**                                  | **about $17.50**                       |
 
 Pick **Lightsail**. The one cost is that Litestream needs an access key, because Lightsail instances can't take an
-IAM role. Scope that key's IAM user to the one bucket. The 1 GB plan ($7) is too tight: a staff booklet import runs
+IAM role. Scope that key's IAM user to the one bucket. The app gets a **second key** of its own, scoped to the
+`ga-hunts-sources` bucket (read and write, no delete; versioning keeps every file), for the admin data-sources plan's
+archive of raw DNR files (its step 3). Keeping it separate means a leaked app key can't touch the database replica. The 1 GB plan ($7) is too tight: a staff booklet import runs
 pdf.js over a 60 MB PDF in the same process. Add 2 GB of swap in the bootstrap as a safety net. Check current
 prices on the [Lightsail pricing page](https://aws.amazon.com/lightsail/pricing) before applying.
 
@@ -181,6 +185,8 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - App: `BETTER_AUTH_SECRET`, `APP_URL`, `SMTP_URL` (SES SMTP credentials; leave the SES sandbox first), `MAIL_FROM`,
   optional `GEMINI_API_KEY` and the Google/Microsoft OAuth pairs.
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
+- App S3 (sources archive, once the admin data-sources plan's step 3 is built): `SOURCES_BUCKET`,
+  `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`.
 - Deploy: SSH private key and host key (pin it in `known_hosts`, don't use `StrictHostKeyChecking=no`), `SITE_HOST`.
 - AWS for Terraform and the restore test: none stored, both use OIDC roles.
 
@@ -358,7 +364,8 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    a broken Dockerfile fails the PR.
 9. **`deploy/`**: `compose.yaml`, `Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only).
 10. **`infra/terraform/base` and `infra/terraform/box`** (section 3.3), with a short README for the first, manual
-    apply.
+    apply. `base` also creates the `ga-hunts-sources` bucket and the app's IAM user scoped to it (the admin
+    data-sources plan, step 3), and the SES domain identity with DKIM records.
 11. **Optional:** CIDR ranges in `TRUSTED_PROXIES` (`http/client-address.ts`), only needed if a CDN or load
     balancer ever sits in front of Caddy.
 12. **Workflows**: `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
@@ -383,5 +390,12 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 
 - Domain name, and whether DNS moves to Route 53 ($0.50/month) or stays where it is.
 - SES for email (needs sandbox exit and a verified domain), or another SMTP provider already in use.
-- Whether sign-in is turned on in production from day one. With it off, `SMTP_URL` and `BETTER_AUTH_SECRET` aren't
-  needed yet and the admin area answers 404.
+- ~~Whether sign-in is turned on in production from day one.~~ **Effectively yes** (Dec 5): hunt marks, friends and
+  hunt invites all need accounts, and accounts arrive by emailed invitation. So `SMTP_URL` and `BETTER_AUTH_SECRET`
+  are needed on day one, and **leaving the SES sandbox is a blocker for the first deploy**: in the sandbox SES only
+  mails verified addresses, so invitations to anyone else would fail. Request production access (a support form,
+  usually answered in a day) as soon as the domain is chosen.
+- Photo uploads for avatars are not planned yet (only Google and Microsoft sign-in photos show). If they come, they
+  need storage: the sources bucket's key pattern (a separate bucket and key) fits, with images served through the app.
+- Staff who are signed in when PR #31 deploys enter one authenticator code on their account page (their sessions have
+  no `mfa_verified_at`); nobody else notices.

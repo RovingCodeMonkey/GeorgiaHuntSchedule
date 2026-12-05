@@ -254,8 +254,11 @@ success rate by area; three are worth a place in the app.
 
 ## 4. Data model (SQLite, Drizzle)
 
-One migration (next free number after the rut plan's `0013`, so `0014_area_harvest`), **create-only**, as the rut plan
-requires: no change to existing tables, check the generated SQL for `__new_`.
+One migration (the next free number when it is built: `0013`–`0015` are taken), **create-only**, as the rut plan
+requires: no change to existing tables, check the generated SQL for `__new_`. Every new table also gets the admin
+plan's `load_id` column (FK to `data_loads`, no cascade), and name matching reads staff `place_aliases` on top of the
+profile's `harvest.areaAliases` (see [Admin updates for every data source](../2026-12-admin-data-sources.md),
+section 4).
 
 ```ts
 /** A published harvest source (bear PDF, Game Check deer, Game Check turkey…). */
@@ -338,12 +341,13 @@ Every source here also gets an admin way in (fetch, upload with preview, or form
 [Admin updates for every data source](../2026-12-admin-data-sources.md). Its build steps go in the same PRs as steps
 1, 3, 7, 8 and 9 below.
 
-- **Bear:** no importer. Transcribe the PDF, check the sums against its subtotal row in a unit test
-  (`bear-harvest-ga.test.ts`: every year's county legal F+M equals the printed subtotals), commit.
-- **Turkey:** `npm run import-county-harvest -- --year=2025` queries the turkey ArcGIS services (county layer, WMA
-  layer, brood survey), at the same slow rate as `import-harvest` (`HARVEST_STATS_RPM`). WMA names go through
-  `harvest.areaAliases`; unmatched names are printed, as the harvest import does. Writes the seed file. Staff can run it
-  from the admin harvest page too. If deer is picked up later, the same command adds the deer county layer and the
+- **Bear:** the admin plan's grid form: the checker finds a new PDF, the grid is prefilled from its text, and staff
+  check and apply it. The committed history is transcribed once and checked against the subtotal row in a unit test
+  (`bear-harvest-ga.test.ts`: every year's county legal F+M equals the printed subtotals).
+- **Turkey:** an ArcGIS adapter in the admin plan's framework queries the turkey services (county layer, WMA layer,
+  brood survey), at the same slow rate as `import-harvest` (`HARVEST_STATS_RPM`). WMA names go through `place_aliases`
+  and `harvest.areaAliases`; unmatched names show in the preview, where staff pick an alias. Staff fetch, preview and
+  apply it on the Data sources page (permission `data`); a CLI wrapper uses the same adapter and writes the seed file. If deer is picked up later, the same command adds the deer county layer and the
   per-record table grouped by county and `HarvestLandType` (`groupByFieldsForStatistics`, ~300 rows); the `adjusted`
   and `public_land` columns are there for it and stay null until then.
 - The current season is partial (Game Check updates daily); averages use **completed seasons only**, and a running
@@ -416,8 +420,9 @@ each positive deer and every county touching a 5-mile radius around it. As of No
 Lowndes, Coffee, Cook**. Coffee and Cook were added during this season, so the list must be editable without a release.
 
 - **Data:** `county_notices` (`id`, `kind` = `cwd`, `county_id` → `counties`, no cascade; `since` date; `source_url`),
-  seeded from `API/seed/county-notices.json` and editable by staff on a small admin page (permission `lookup: update`,
-  audited like other lookups). `kind` leaves room for other county-wide rules later.
+  seeded from `API/seed/county-notices.json`. Staff edit it through the admin plan's CWD form (Data sources page,
+  permission `data`, with load history and restore); the checker hashes DNR's CWD page and stages a suggested list
+  when it changes. `kind` leaves room for other county-wide rules later.
 - **API:** `HuntDto.notices: [{ kind, counties }]` for **deer** hunts whose land (or zone) has a county in the CMA;
   `PublicLandDto.notices` the same; `GET /api/county-notices` for the map.
 - **Web:**
@@ -468,8 +473,9 @@ DNR's `WMA_HuntingOpportunities` layer (same ArcGIS host) has, per property: **C
 leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek WMA, Cedar Grove VPA).
 
 - **Data:** `public_land_dnr_info` (`public_land_id` PK, cascade; `camping`, `ada`, `boat_ramp` booleans; `dnr_url`,
-  `lodging_url`, `fetched_at`). Filled by `npm run import-wma-info` (matching on `Crosswalk`, then `harvest.areaAliases`;
-  prints unmatched names), with `API/seed/wma-info.json` committed. Re-run once a year.
+  `lodging_url`, `fetched_at`, `load_id`). Filled by the admin plan's fetch adapter for this layer (matching on
+  `Crosswalk`, then aliases; unmatched names show in the preview), with `API/seed/wma-info.json` written on apply.
+  The checker notices when the layer changes.
 - **API:** `PublicLandDto.dnr_info` (null when unmatched).
 - **Web:** area page summary, under the counties: chips **Camping**, **ADA access**, **Boat ramp** (only the ones that
   are Y), then **DNR page ↗** and **Nearby lodging ↗** beside Directions. Nothing on cards in the first build; a "Has
@@ -479,7 +485,7 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
 ## 9. Build order (one PR each)
 
 1. **Bear data:** transcribe the 2021–2025 north Georgia bear PDFs (counties and WMAs) into
-   `API/seed/bear-harvest-ga.json` with the sum test; migration `0014_area_harvest`; `domain/county-harvest.ts`
+   `API/seed/bear-harvest-ga.json` with the sum test; migration `NNNN_area_harvest` (next free number); `domain/county-harvest.ts`
    (`BEAR_LEVELS`, levels, county areas, area range; unit tests on Chestatee, Allatoona, Dixon Memorial); seed loading;
    lookup merge.
 2. **Bear API and Web:** `nearby_harvest` on bear hunts, area endpoint, card line, detail sheet, table column, area page
