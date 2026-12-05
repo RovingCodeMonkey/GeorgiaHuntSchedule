@@ -30,6 +30,7 @@ export function huntDto(overrides: Partial<HuntDto> = {}): HuntDto {
     avg_seasons: null,
     avg_first_season: null,
     rut: null,
+    notices: [],
     ...overrides,
   };
 }

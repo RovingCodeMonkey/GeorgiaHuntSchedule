@@ -3,8 +3,15 @@
  * have them, and refreshes the seed from the database after a booklet import.
  */
 import type { BookletProfile } from '../config/profile.js';
-import type { HarvestSeedFiles, RutSeedFiles, SeedFiles, ZoneMapSeedFiles } from '../domain/seed.js';
+import type {
+  CountyNoticeSeedFiles,
+  HarvestSeedFiles,
+  RutSeedFiles,
+  SeedFiles,
+  ZoneMapSeedFiles,
+} from '../domain/seed.js';
 import type { AuditActor, Stores } from '../domain/stores.js';
+import { noticesByKind } from '../domain/notices.js';
 import type { Logger } from '../lib/logger.js';
 import { refreshHarvestHistory } from './harvest-history.js';
 import { importHarvestStats, relinkHarvestStats } from './harvest-stats.js';
@@ -91,6 +98,34 @@ export async function seedMissingRut(stores: Stores, seeds: RutSeedFiles, logger
   await stores.rut.replace(seed);
   logger.info('seeded rut map', { source: seed.source.key, counties: seed.counties.length });
   return true;
+}
+
+/**
+ * Makes each committed notice kind's counties the stored ones when they differ (a county added or
+ * removed, a date or link changed). The seed file is the only way they change until staff get an
+ * edit form (admin data-sources plan). Returns the kinds replaced.
+ */
+export async function seedCountyNotices(
+  stores: Stores,
+  seeds: CountyNoticeSeedFiles,
+  logger: Logger,
+): Promise<string[]> {
+  const seed = await seeds.read();
+  if (!seed) return [];
+  const stored = await stores.notices.list();
+  const key = (county: string, since: string | null, url: string): string =>
+    `${county.toLowerCase()}|${since ?? ''}|${url}`;
+  const byKind = noticesByKind(stored);
+  const replaced: string[] = [];
+  for (const set of seed.notices) {
+    const have = (byKind.get(set.kind) ?? []).map((n) => key(n.county, n.since, n.sourceUrl));
+    const want = set.counties.map((c) => key(c.county, c.since, set.source_url));
+    if (have.length === want.length && want.every((k) => have.includes(k))) continue;
+    await stores.notices.replace(set);
+    logger.info('seeded county notices', { kind: set.kind, counties: set.counties.length });
+    replaced.push(set.kind);
+  }
+  return replaced;
 }
 
 /** Writes the rut map in use to the seed file. Returns the path, or null when none is stored. */

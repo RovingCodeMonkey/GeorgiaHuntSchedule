@@ -11,6 +11,7 @@ import {
   type HuntLocations,
   type HuntSearchResponse,
   type PublicLandDto,
+  type CountyNoticesResponse,
   type RutResponse,
   type SearchScope,
   type ZoneMapResponse,
@@ -110,6 +111,19 @@ export function useRut(enabled = true): UseQueryResult<RutResponse> {
   return useQuery({
     queryKey: ['rut'],
     queryFn: () => unwrap(api.rut.$get()),
+    enabled,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * County-wide rules (CWD Management Area) for the Statewide county map. They change only with a
+ * release or a staff edit, and the API revalidates by ETag, so the data is kept for the session.
+ */
+export function useCountyNotices(enabled = true): UseQueryResult<CountyNoticesResponse> {
+  return useQuery({
+    queryKey: ['county-notices'],
+    queryFn: () => unwrap(api['county-notices'].$get()),
     enabled,
     staleTime: Infinity,
   });

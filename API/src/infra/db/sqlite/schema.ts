@@ -290,6 +290,29 @@ export const countyRut = sqliteTable(
   (t) => [primaryKey({ columns: [t.sourceId, t.countyId] }), index('county_rut_county_idx').on(t.countyId)],
 );
 
+/**
+ * A county under a county-wide rule (`kind`: today "cwd", Georgia DNR's CWD Management Area).
+ * Seeded from `seed/county-notices.json`; see domain/notices.ts.
+ */
+export const countyNotices = sqliteTable(
+  'county_notices',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    kind: text('kind').notNull(),
+    // No cascade: a county under a notice can't be deleted, only merged.
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+    /** ISO date DNR announced the county's inclusion; null when not known. */
+    since: text('since'),
+    sourceUrl: text('source_url').notNull(),
+  },
+  (t) => [
+    uniqueIndex('county_notices_kind_county_idx').on(t.kind, t.countyId),
+    index('county_notices_county_idx').on(t.countyId),
+  ],
+);
+
 // ----- harvest statistics ---------------------------------------------------
 
 /**
