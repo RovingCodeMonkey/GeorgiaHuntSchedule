@@ -1,6 +1,6 @@
 # Plan: deer rut timing for public land
 
-Status: **In progress** (Dec 5, 2026). Step 1 (data) is `feat/deer-rut-data`. Deer only.
+Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) `feat/deer-rut-filter`. Deer only.
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
 on given dates, so they can plan their season around it.
@@ -246,10 +246,13 @@ All additive; no existing semantics change.
     every deer hunt that covers peak breeding somewhere on its land. This one rule answers both "where is the rut on
     my dates?" and "which hunts catch the peak?".
   - Undated hunts never match.
-  - SQL: the service computes each county's stage intervals for the season in TS (159 × chosen stages), and the
-    SQLite query joins them as `json_each(?)` to `public_land_counties`, then tests
-    `max(hunt.start, stage.from, window.from) <= min(hunt.end, stage.to, window.to)`. `json_each` is dialect-specific,
-    so it stays in `infra/db/sqlite/hunt-query.ts`.
+  - SQL: built differently from this plan's first idea (stage intervals joined per row with `json_each`), which
+    took 2.4 s over every hunt year because SQLite re-parsed the JSON for each row. Instead `rutWhere`
+    (`infra/db/sqlite/hunt-query.ts`) reads the dated Deer hunts at a land (a few thousand rows), tests
+    `max(hunt.start, stage.from, window.from) <= min(hunt.end, stage.to, window.to)` in TS with `rutStages`, and
+    passes the matching ids as one JSON list: 13–15 ms on the committed data.
+  - A part's `low_sample` holds for every county in it: low-sample counties form their own part even when they share
+    a week with firm ones, so the "Less certain" tag sits only where it applies.
   - `rut_stage` on the Statewide side (`scope=statewide`) is a 400: there is no land to place the hunt.
 - `GET /api/hunts/filters` gets nothing new (the stages are a fixed vocabulary in `domain/rut.ts`).
 - Document the filter in API/CLAUDE.md's "Search API semantics".

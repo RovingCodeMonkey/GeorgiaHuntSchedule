@@ -112,6 +112,44 @@ export const RutSeedSchema = z
   });
 export type RutSeed = z.infer<typeof RutSeedSchema>;
 
+/**
+ * One part of an area: its counties that share a peak week (and the same certainty). An area
+ * spanning several weeks has several parts; the app shows every part, never an average.
+ */
+export interface RutPart {
+  readonly peak_start: string;
+  readonly counties: readonly string[];
+  /** Every county of this part is low-sample ("Less certain"). */
+  readonly low_sample: boolean;
+}
+
+/** A land's rut, or null when none of its counties has rut data. */
+export interface LandRut {
+  readonly parts: readonly RutPart[];
+}
+
+/**
+ * Groups a land's counties into parts by peak week, firm counties apart from low-sample ones, so a
+ * "Less certain" tag sits only on the part it applies to. Earliest week first, then firm first;
+ * counties sorted by name.
+ */
+export function rutParts(counties: readonly RutCounty[]): RutPart[] {
+  const groups = new Map<string, { peak_start: string; low_sample: boolean; counties: string[] }>();
+  for (const c of counties) {
+    const key = `${c.peak_start}:${String(c.low_sample)}`;
+    const group = groups.get(key) ?? { peak_start: c.peak_start, low_sample: c.low_sample, counties: [] };
+    group.counties.push(c.county);
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .sort((a, b) => a.peak_start.localeCompare(b.peak_start) || Number(a.low_sample) - Number(b.low_sample))
+    .map((g) => ({
+      peak_start: g.peak_start,
+      counties: [...new Set(g.counties)].sort((x, y) => x.localeCompare(y)),
+      low_sample: g.low_sample,
+    }));
+}
+
 function addDays(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number) as [number, number, number];
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);

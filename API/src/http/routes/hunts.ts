@@ -11,7 +11,9 @@ import {
 } from '../../domain/hunt-search.js';
 import type { LocationType } from '../../domain/hunt.js';
 import type { CalendarEvent, CalendarEventKind, StoredHunt, Stores } from '../../domain/stores.js';
+import type { LandRut } from '../../domain/rut.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
+import { huntRuts } from '../../services/rut.js';
 import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
 import { optionalSessionUser } from '../middleware/auth.js';
 import type { AppEnv } from '../types.js';
@@ -52,6 +54,12 @@ export interface HuntDto {
   readonly avg_success: number | null;
   readonly avg_seasons: number | null;
   readonly avg_first_season: number | null;
+  /**
+   * Deer rut at the hunt's public land: one part per peak week of its counties (see `RutPart`).
+   * Null for other animals, hunts without a public land, and lands without rut data. Stage dates
+   * come from `rutStages` (`@ga-hunts/api/rut`) with the hunt year.
+   */
+  readonly rut: LandRut | null;
 }
 
 /** Matching hunts of one animal and weapon that open (or close) on one day. */
@@ -192,7 +200,13 @@ async function searchResponse(
   viewer: string | null,
 ): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input, input, viewer);
-  return { total: result.total, limit: input.limit, offset: input.offset, hunts: result.hunts.map(toDto) };
+  const ruts = await huntRuts(stores, result.hunts);
+  return {
+    total: result.total,
+    limit: input.limit,
+    offset: input.offset,
+    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null)),
+  };
 }
 
 function toCalendarDto(e: CalendarEvent): CalendarEventDto {
@@ -207,7 +221,7 @@ function toCalendarDto(e: CalendarEvent): CalendarEventDto {
   };
 }
 
-export function toDto(h: StoredHunt): HuntDto {
+export function toDto(h: StoredHunt, rut: LandRut | null = null): HuntDto {
   return {
     id: h.id,
     season_start_year: h.seasonStartYear,
@@ -233,5 +247,6 @@ export function toDto(h: StoredHunt): HuntDto {
     avg_success: h.harvest?.avgSuccess ?? null,
     avg_seasons: h.harvest?.avgSeasons ?? null,
     avg_first_season: h.harvest?.avgFirstSeason ?? null,
+    rut,
   };
 }
