@@ -26,6 +26,14 @@ This plan says how each source gets into the database from the admin area, and t
   matched loosely or not at all, checks that failed) and press **Apply**. Nothing reaches the public site before that.
 - Every applied load keeps its **input**, its file's checksum or URL, who applied it and when. **Restore** re-applies an
   earlier load as a new one, so the history never loses a step. A database backup is still taken before each apply.
+- **The server checks every source for new data on its own**, once a day at most, with cheap conditional requests
+  (ArcGIS layers' last-edit date, the DNR pages' ETag and Last-Modified, a hash of what was fetched). When a source
+  that can be fetched has changed, it downloads it, slowly and one request at a time, and stages a load for staff to
+  review. When a PDF changed, it downloads it and stages what it could read, for staff to finish. Nothing is applied
+  without a person (section 6).
+- **Every raw file is archived to S3** (ArcGIS responses, PDFs, uploads, the CWD page), named by its SHA-256, so any
+  load can be checked against what DNR published and re-read after a parser fix. Applied loads also write their seed
+  file to S3, and a weekly GitHub Action opens a PR with the changed seed files (section 7).
 - The booklet import keeps its own flow (upload, verify, pending staff rows). It already has provenance and protects
   staff edits; it gets a link from the new page, nothing more.
 
@@ -59,7 +67,7 @@ Two things follow:
 | North Georgia bear harvest, county and WMA   | PDF, one a year                                      | Yearly, summer                   | **Upload the PDF**, prefilled grid, staff complete and confirm; or type the grid  | The text layer drops empty cells, so no parser can be trusted alone. The PDF's own totals row checks the result. About 40 county rows and 15 WMA rows.                          |
 | Deer rut map                                 | PDF + Tableau view, 159 counties                     | Once a decade                    | **Upload** JSON/CSV as a new map version; **edit form** for single-county fixes   | A fetch from Tableau's undocumented session API would break silently and runs once a decade; the transcribed JSON is checked by hand. A new DNR map is a new `rut_sources` row. |
 | CWD Management Area counties                 | Web page list                                        | A few times a season             | **Edit form** (county picker, "since" date, DNR link)                             | Six counties; a scraper of a prose page is more work than the list. Can change mid-season, so it must not need a release.                                                       |
-| Acorn (mast) survey                          | PDF, one a year                                      | Each September                   | **Edit form**: a 25-route grid of Good/Fair/Poor, started from last year's routes | 25 rows × 5 ratings. Typing is faster than checking a parser. The PDF may be attached for provenance.                                                                           |
+| Acorn (mast) survey                          | PDF, one a year                                      | Each September                   | **Edit form**: a 25-route grid of Good/Fair/Poor, started from last year's routes | 25 rows × 5 ratings. Typing is faster than checking a parser. The PDF is archived (section 7).                                                                                  |
 | Acorn route → WMA table                      | (ours)                                               | When routes change               | **Edit form** on the same page                                                    | Our own judgement (Burnt Mountain and Blue Ridge Lake still to confirm).                                                                                                        |
 | DNR name spellings → our lands (all sources) | (ours)                                               | When a fetch reports a new name  | **Edit form**, offered straight from a preview's "Not matched" list               | Today in code, so a new DNR spelling needs a release. Every fetch and the bear WMA table depend on it.                                                                          |
 
@@ -83,7 +91,7 @@ export const dataLoads = sqliteTable(
     sourceKey: text('source_key').notNull(), // "wma-summaries", "turkey", "bear-pdf", "rut", "cwd", "mast", "wma-info"
     /** The hunt year it covers; null for sources without one (rut, CWD, amenities). */
     seasonStartYear: integer('season_start_year'),
-    /** fetch | upload | form | seed | restore */
+    /** fetch | upload | form | seed | restore | auto (staged by the daily check, section 6) */
     origin: text('origin').notNull(),
     /** staged | applied | discarded | superseded */
     status: text('status').notNull(),
@@ -93,6 +101,8 @@ export const dataLoads = sqliteTable(
     sourceUrl: text('source_url'),
     fileName: text('file_name'),
     fileSha256: text('file_sha256'),
+    /** Raw files behind it in the source archive (section 7): JSON array of SHA-256 keys. */
+    archiveKeysJson: text('archive_keys_json').notNull().default('[]'),
     /** The normalised input rows, exactly what `apply` reads. Small: at most a few hundred rows. */
     inputJson: text('input_json').notNull(),
     /** The preview: counts, changes, unmatched names, errors (block apply) and warnings (don't). */
@@ -136,6 +146,9 @@ export const placeAliases = sqliteTable('place_aliases', {
   number when it is built.
 - **Aliases.** `place_aliases` is read on top of the profile's `harvest.areaAliases` (a staff alias wins). The profile
   ones stay for fresh clones; the seed export writes staff aliases to `seed/place-aliases.json` so they reach git.
+- The daily check keeps its own state per source and probe in `source_checks` (`source_key`, `probe` = a layer URL or
+  page URL, `etag`, `last_modified`, `data_last_edit` (ArcGIS), `content_sha256`, `checked_at`, `changed_at`,
+  `failures`, `next_check_at`). It is housekeeping, not history, so rows are updated in place.
 - Staged loads are pruned: a staged or discarded load older than 30 days is deleted. Applied and superseded loads are
   kept (they are a few hundred KB a year in total).
 
@@ -149,8 +162,11 @@ interface DataSourceAdapter<Input> {
   readonly name: string; // "Turkey harvest (Game Check)"
   readonly ways: readonly ('fetch' | 'upload' | 'form')[];
   readonly seasonal: boolean;
-  /** When DNR usually publishes, for the "due" hint. */
-  readonly cadence: string;
+  /** How often to probe, by month, and when DNR usually publishes (section 6). */
+  readonly schedule: CheckSchedule;
+  readonly expected: readonly number[]; // months
+  /** Cheap probes and the download they lead to (section 6). */
+  probes?(deps): readonly Probe[];
   readonly inputSchema: z.ZodType<Input>;
   fetch?(season: number, deps): Promise<Input>; // ArcGIS
   parseUpload?(file: Uint8Array, name: string, season: number | null, deps): Promise<Input>; // PDF, JSON, CSV
@@ -176,10 +192,11 @@ interface DataSourceAdapter<Input> {
 
 | Route                                      | Permission        | Does                                                                                     |
 | ------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
-| `GET /sources`                             | `data: ['read']`  | Every source: last applied load, seasons held, staged loads waiting, cadence             |
+| `GET /sources`                             | `data: ['read']`  | Every source: last applied load, seasons held, staged loads waiting, badge               |
 | `GET /sources/:key/loads`                  | `data: ['read']`  | A source's loads, newest first                                                           |
 | `GET /loads/:id`                           | `data: ['read']`  | One load with its preview                                                                |
 | `GET /sources/:key/current?season=`        | `data: ['read']`  | What is stored now, as the form's starting rows                                          |
+| `POST /sources/:key/check`                 | `data: ['stage']` | Runs the source's probes now, metered as the daily check (section 6; 10 an hour)         |
 | `POST /sources/:key/fetch { season }`      | `data: ['stage']` | Fetches and stages (10 an hour, like today's harvest import)                             |
 | `POST /sources/:key/upload` (multipart)    | `data: ['stage']` | Parses a file and stages (10 an hour, `MAX_UPLOAD_MB`)                                   |
 | `POST /sources/:key/form { season, rows }` | `data: ['stage']` | Stages rows typed in a form                                                              |
@@ -260,7 +277,7 @@ correct them by staging a new load (form or upload), never by editing one row be
 Without a PDF, staff can type or paste the grid (tab-separated, from a spreadsheet) into the same form; it starts from
 last year's county and WMA names with blank numbers. WMA names go through `place_aliases`.
 
-The PDF is not stored; its name and SHA-256 are, with the DNR URL staff pasted (optional).
+The PDF is archived (section 7) and the load keeps its SHA-256, so the preview can link to the exact file read.
 
 ### 5.4 Deer rut map (upload or form)
 
@@ -283,8 +300,8 @@ The PDF is not stored; its name and SHA-256 are, with the DNR URL staff pasted (
 ### 5.6 Acorn survey (form)
 
 - A grid of routes for a season: route, ecoregion, white oak, red oak, chestnut oak, total oak, hickory (Good, Fair,
-  Poor, or blank), started from last year's routes. Paste from a spreadsheet works. The PDF may be attached for its
-  checksum, not parsed.
+  Poor, or blank), started from last year's routes. Paste from a spreadsheet works. The PDF (downloaded by the daily check, or
+  uploaded) is archived (section 7), not parsed.
 - The **route → land** table is a second tab: each route's public land (or none, then its ecoregion is shown,
   "Region-wide"). It is ours, so it is edited directly (versioned, audited), not staged.
 
@@ -295,74 +312,161 @@ The PDF is not stored; its name and SHA-256 are, with the DNR URL staff pasted (
 - On the public land edit page, an **Amenities** panel shows the fetched values with a "Set by staff" switch per land
   (makes the row `manual`) and "Use DNR's values" to go back.
 
-## 6. Web
+## 6. Knowing when DNR has new data, and fetching it automatically
 
-- **Admin nav:** "Data sources" (permission `data: ['read']`), below "Booklet imports".
+Decided (Anthony, Dec 5): a badge is enough, and anything that can be downloaded from its source should be, without a
+person asking, as long as access is metered.
+
+### How "new data" is decided, per source
+
+Every check is a cheap, conditional probe first. A full download happens only when the probe says something changed,
+and a load is staged only when the downloaded rows' hash differs from the last applied load's input. So a layer that
+DNR re-saved without changing figures stages nothing.
+
+| Source                      | Probe (how often)                                                                                                                                                                                                                                                            | When it changed                                                                                                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| WMA hunt summaries          | The layer's `?f=json`: `editingInfo.dataLastEditDate` (weekly; daily Feb–May, when the season's summaries appear)                                                                                                                                                            | Query counts per season (`returnCountOnly`), download only the seasons whose count or rows changed, stage one load per season                                                     |
+| Turkey harvest, broods      | `dataLastEditDate` of county, WMA and poult layers (daily Mar 20–May 31 while Game Check updates daily; weekly to Sept; monthly after). Checked Dec 5: the turkey county layer gives it (last edit Oct 9, 2026)                                                              | Download that spring's rows; a spring still running is staged as "so far" and the badge says "Spring 2027 so far"                                                                 |
+| WMA amenities               | `dataLastEditDate` (monthly)                                                                                                                                                                                                                                                 | Download the layer, stage                                                                                                                                                         |
+| Deer by county (when built) | `dataLastEditDate` (as turkey, in deer season)                                                                                                                                                                                                                               | As turkey                                                                                                                                                                         |
+| Bear harvest PDF            | DNR's [Harvest Summaries](https://georgiawildlife.com/harvest-summaries) page with `If-None-Match` / `If-Modified-Since` (weekly Jun–Oct, monthly after). Its bear links are listed; a link not seen before, or a known one whose `HEAD` ETag or Last-Modified moved, is new | Download the PDF, archive it, stage the prefilled grid with status **Needs typing**. Checked Dec 5: the 2025 PDF answers with `ETag` and `Last-Modified: Mon, 14 Sep 2026`        |
+| Acorn survey PDF            | DNR's hunting pages for a "Mast Survey" link, conditional (weekly Sep–Nov)                                                                                                                                                                                                   | Download and archive it; the badge says **New survey, needs typing** with a link to the archived PDF                                                                              |
+| Rut map PDF                 | `HEAD` of the rut PDF (monthly)                                                                                                                                                                                                                                              | Archive it; badge **DNR changed the rut map file**. No staging: a new map is transcribed by a person                                                                              |
+| CWD counties                | The [CWD page](https://georgiawildlife.com/CWD), conditional (weekly; daily Oct–Jan). Its main text is hashed (navigation and scripts stripped), so a changed menu doesn't count                                                                                             | Archive the page. The county names in it are matched against our 159; if the set differs from the stored list, a suggested load is staged (form origin `auto`) for staff to check |
+
+When a probe can't tell (no ETag, no Last-Modified, no `dataLastEditDate`), the checker falls back to downloading
+and hashing, at the slowest cadence in the table.
+
+### The badge
+
+One per source on the Data sources page, worked out from `source_checks`, the source's loads and its expected
+calendar (each adapter's `expected` months, e.g. bear: summary for the fall season by September):
+
+- **Up to date:** the last check found nothing newer than the applied load.
+- **New data to review:** an automatic load is staged and waiting. Opens its preview.
+- **Needs typing:** a new PDF was downloaded (bear, acorns); the staged grid is incomplete.
+- **Expected:** the usual publishing month has passed and the checks have found nothing yet. Informational only:
+  DNR publishes late some years.
+- **Check failing:** the last 3 checks failed (with the error and when it last worked).
+
+The admin nav shows a count beside "Data sources" when anything is waiting.
+
+### Metered access
+
+- One checker, `services/data-sources/check.ts`, run by a timer in the API process once a day at a random minute
+  between 2 and 5 AM Eastern (one app instance on Lightsail, so no lock needed; a second instance would need one). The
+  same code runs on demand from a source page ("Check now", 10 an hour) and as `npm run data:check`.
+- **One request at a time**, through the existing `RateLimiter`, one key per host: ArcGIS at `HARVEST_STATS_RPM`
+  (4 a minute) and DNR's web hosts at `DNR_WEB_RPM` (2 a minute), plus jitter. `Retry-After` is honoured, at most two
+  retries, and a source that fails backs off (1, 2, 4, then 7 days) before it is tried again.
+- **A request budget per run** (`DATA_CHECK_MAX_REQUESTS`, 40): a quiet day costs about ten small probes; a run that
+  would go over the budget stops and carries on the next night.
+- Only the fields we use are requested; responses are compared before anything heavier is asked for. Generic
+  `User-Agent`, as today.
+- Off unless `DATA_CHECKS=on`. Tests, e2e servers and developer machines leave it off; production turns it on.
+- **Never applied automatically.** An automatic load is staged like any other and waits for Apply. If staff find
+  every clean turkey preview tiresome in April, an "apply when the preview has no errors and no warnings" switch per
+  source can come later.
+
+## 7. Raw source archive (S3) and seeds
+
+### Archive
+
+Every raw file the app reads is kept, so a load can be verified against exactly what DNR published, and re-read after
+a parser fix without asking DNR again:
+
+- ArcGIS query responses (gzipped JSON), downloaded PDFs, staff uploads (PDF, JSON, CSV) and the CWD page's HTML.
+- Key: `raw/<source>/<sha256>.<ext>`, so the same file is stored once however often it's fetched. `data_loads.archive_keys_json`
+  lists a load's files; the preview links to them ("Source file, fetched Dec 5, 2026").
+- Port `SourceArchive` (`put`, `get`, `has`) with two adapters: a folder (`data/source-archive/`, git-ignored) for
+  developers and e2e, and S3 in production.
+- **Bucket:** a second bucket beside the AWS plan's `ga-hunts-db`, e.g. `ga-hunts-sources` (us-east-1, SSE-S3, public
+  access blocked, versioning off, **no expiry**). Not the database bucket, whose lifecycle expires old versions after
+  30 days. The app's key gets `s3:PutObject` and `s3:GetObject` on it, no delete. A few hundred MB a year at most:
+  cents a month. The AWS plan's base Terraform gains the bucket and policy.
+- Re-use: `npm run data:reparse -- --source=bear-pdf --season=2025` re-reads an archived file into a new staged load,
+  and a restore whose input predates an adapter change can be re-parsed from the original file instead.
+
+### Seeds reach git on their own
+
+- Start-up loading stays as it is: a seed is loaded only when the database has nothing for that source and season, so
+  a production apply is never overwritten by an older committed file. Each seed load records a `data_loads` row with
+  origin `seed`, so every source's history starts somewhere.
+- **On every apply**, the server writes that source's seed file (the format committed in `API/seed/`) to
+  `seeds/` in the archive bucket. Place aliases go to `seeds/place-aliases.json`.
+- **A weekly GitHub Action** (`seed-sync.yml`, read-only key to `seeds/`) copies those files into `API/seed/`, and when
+  anything changed, pushes a `chore/seed-sync-YYYY-MM-DD` branch and opens a PR for Anthony to merge. It never pushes
+  to `main`. It reads from our bucket, not from DNR, so it adds no traffic to DNR, and the seeds match what staff
+  approved in production.
+- Before the site is deployed, the same happens by hand: `npm run data:check` (metered, stages loads), apply in the
+  local admin area, then `npm run db:seed -- --export` and commit.
+- "Download seed file" stays on each source page for one-off use.
+- Restore and rollback are inside the app. A database backup is still taken before every apply, for the rare case the
+  app's restore can't cover (a bad migration, a bad adapter).
+
+## 8. Web
+
+- **Admin nav:** "Data sources" (permission `data: ['read']`), below "Booklet imports", with a count of sources
+  waiting for review.
 - **Data sources page** (`src/pages/admin/data/DataSourcesPage.tsx`): a table of sources: name, seasons held, last
-  applied (when, by whom, how: fetched / uploaded / typed / seed), a **Due** badge when DNR's usual publishing month
-  has passed with no load for it (from `cadence`), and a **Waiting for review** badge for staged loads. Booklet imports
-  is listed too, linking to its own page.
-- **Source page** (`/admin/data/$key`): the actions the source allows (Fetch season…, Upload…, Edit…), then its loads
-  (when, season, origin, who, counts, status) with **Preview**, **Restore** on applied and superseded loads, and
-  **Download seed file**.
+  applied (when, by whom, how: fetched / checked automatically / uploaded / typed / seed), last checked, and the
+  badge (section 6). Booklet imports is listed too, linking to its own page.
+- **Source page** (`/admin/data/$key`): the actions the source allows (Check now, Fetch season…, Upload…, Edit…),
+  then its loads (when, season, origin, who, counts, status) with **Preview**, **Restore** on applied and superseded
+  loads, the archived source files, and **Download seed file**.
 - **Preview page** (`/admin/data/loads/$id`): one shared component (`LoadPreviewView`): count badges, errors
   (red, Apply disabled) and warnings, the changed rows in a table (filter: added / changed / removed; before → after
   per cell), loose matches to confirm and names not matched, each with a **Match to…** land picker (saves an alias,
-  then re-previews), and **Apply** / **Discard**. A 409 on apply shows "Another load was applied since this preview"
-  with **Preview again**.
+  then re-previews), the source files, and **Apply** / **Discard**. A 409 on apply shows "Another load was applied
+  since this preview" with **Preview again**.
 - **Forms:** `GridForm` (Mantine table of inputs, paste from spreadsheet, live column sums, "Start from last season")
   serves bear, mast and the rut fix form; a county multi-select serves CWD.
 - Queries and writes go in `src/admin/api.ts` (keys start with `'admin'`); after apply or restore call
   `refreshAfterWrite`.
 - Tests: Vitest for the preview component (errors disable Apply, a 409 shows the stale message), the grid's paste and
-  sums; e2e on the staff server: fetch is never called (the e2e env turns ArcGIS off), so the e2e test stages a CWD
-  form load, previews, applies, sees the badge on a deer hunt, then restores the earlier list.
+  sums, and the badge rules (pure: `sourceBadge(checks, loads, expected, today)`); the checker against msw-style fake
+  responses (304s, a moved `dataLastEditDate`, a same-hash download that stages nothing, the request budget, back-off).
+  e2e on the staff server: checks and fetches are off there, so the e2e test stages a CWD form load, previews,
+  applies, sees the badge on a deer hunt, then restores the earlier list.
 
-## 7. Seeds, production and git
+## 9. Not in this plan
 
-- Start-up loading stays as it is: a seed is loaded only when the database has nothing for that source and season, so
-  a production apply is never overwritten by an older committed file. Each seed load records a `data_loads` row with
-  origin `seed`, so every source's history starts somewhere.
-- After an apply in production, staff press **Download seed file** and Anthony commits it (or a developer runs
-  `npm run db:seed -- --export`, which writes every source's seeds and `seed/place-aliases.json`). Fresh clones,
-  worktrees and e2e servers then match production. Committing remains a person's step: the server never writes to the
-  repository.
-- Restore and rollback are inside the app. A database backup is still taken before every apply, for the rare case the
-  app's restore can't cover (a bad migration, a bad adapter).
-
-## 8. Not in this plan
-
-- **Scheduled fetches.** DNR publishes most of these once a year; the "Due" badge is enough at first. A later cron
-  (see the AWS plan) could stage a fetch weekly in turkey season and email staff when its preview has changes, never
-  apply it.
+- Applying loads automatically (section 6 leaves room for it per source).
 - A preview step for booklet imports. The booklet already has verification, pending staff rows and its own history.
 - Zone maps from the admin area (a CLI step of the yearly booklet import).
-- Storing uploaded PDFs. Only their name, checksum and the DNR URL are kept.
+- Emails when a source has new data (the badge is enough, decided Dec 5).
 
-## 9. Build order (one PR each)
+## 10. Build order (one PR each)
 
-1. **Framework, with WMA hunt summaries moved onto it:** migration (`data_loads`, `place_aliases`,
+1. **Framework, with WMA hunt summaries moved onto it:** migration (`data_loads`, `place_aliases`, `source_checks`,
    `harvest_stats.load_id`), adapter registry, `data` permission (replacing `harvestStats`), routes, seed loads
-   recorded, the Data sources, source and preview pages, alias picker. `import-harvest` CLI uses the adapter.
-   Tests: route walk, apply conflict (409), restore, alias re-preview.
-2. **CWD form** (with the county plan's step 7): the smallest new source, and the e2e test above.
-3. **Rut** (with the rut plan's step 1): `load_id` on `county_rut`, JSON/CSV upload, fix form.
-4. **Bear** (with the county plan's step 1): `GridForm`, PDF prefill with the unique-placement rule, totals check.
-   Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
-5. **Turkey** (with the county plan's step 3): ArcGIS adapter for the three layers, spring ↔ hunt year, partial spring.
-6. **Acorn survey** (with the county plan's step 8): grid form and route → land table.
-7. **WMA amenities** (with the county plan's step 9): fetch adapter, staff overrides on the land edit page.
-8. **Docs:** API/CLAUDE.md (a "Data sources" section replacing the per-import notes), root CLAUDE.md (admin UI),
-   README (the yearly checklist: which sources to load when), DESIGN.md (admin screens). Move this plan to
-   `docs/history/`.
+   recorded, `SourceArchive` (folder adapter), the Data sources, source and preview pages, alias picker.
+   `import-harvest` CLI uses the adapter. Tests: route walk, apply conflict (409), restore, alias re-preview.
+2. **Checker and badges:** `source_checks`, probes, metering, back-off, `data:check`, the timer behind `DATA_CHECKS`,
+   badges and the nav count. The WMA summaries are the first source it checks.
+3. **S3 archive and seed sync:** S3 adapter, the bucket and IAM in the AWS plan's Terraform, seeds written on apply,
+   `seed-sync.yml`. Can wait until the deployment is built; the folder adapter covers development until then.
+4. **CWD form** (with the county plan's step 7): the smallest new source, page check, and the e2e test above.
+5. **Rut** (with the rut plan's step 1): `load_id` on `county_rut`, JSON/CSV upload, fix form, PDF check.
+6. **Bear** (with the county plan's step 1): `GridForm`, PDF discovery and prefill with the unique-placement rule,
+   totals check. Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
+7. **Turkey** (with the county plan's step 3): ArcGIS adapter for the three layers, spring ↔ hunt year, partial
+   spring.
+8. **Acorn survey** (with the county plan's step 8): grid form, route → land table, PDF discovery.
+9. **WMA amenities** (with the county plan's step 9): fetch adapter, staff overrides on the land edit page.
+10. **Docs:** API/CLAUDE.md (a "Data sources" section replacing the per-import notes), root CLAUDE.md (admin UI),
+    README (the yearly checklist shrinks to "review what the Data sources page shows"), DESIGN.md (admin screens).
+    Move this plan to `docs/history/`.
 
-Steps 2–7 each go in the same PR as the data step of their own plan, so no source is built without its admin way in.
+Steps 4–9 each go in the same PR as the data step of their own plan, so no source is built without its admin way in.
 
-## 10. Open questions for Anthony
+## 11. Decisions (Anthony, Dec 5)
 
-1. **Who applies?** The plan gives `stage` and `apply` to admins only today. Should a future "editor" role stage loads
-   for an admin to apply, or is one role enough for now? (Recommended: one role now; the split costs nothing later.)
-2. **Due reminders:** is the "Due" badge on the Data sources page enough, or do you want an email when a source is
-   due? (Recommended: badge only until the site is deployed.)
-3. **Committing production data:** happy for seeds to stay a manual download-and-commit, or should the deployment
-   push them back to the repository some other way? (Recommended: manual; the server never writes to git.)
+- **One admin role** for now: `data: ['read', 'stage', 'apply']` is granted to `admin` only. The split in the
+  statement costs nothing and lets an editor role stage loads later.
+- **A badge**, not emails, shows that a source has new data or is due (section 6 says how it's decided).
+- **Download from the source automatically** wherever DNR publishes something a machine can fetch, **metered**:
+  one request at a time, per-host rate limits, conditional requests, a daily budget and back-off. PDFs are downloaded
+  automatically too; only their reading needs a person.
+- **Keep raw source files in S3** for verification and re-use; seed files reach git through a weekly PR built from
+  the bucket.
