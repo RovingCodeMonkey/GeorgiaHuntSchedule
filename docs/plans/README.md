@@ -9,7 +9,6 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)                                   | Todo   | Build as `feat/area-ics`                                                               | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
 | [Admin updates for every data source](2026-12-admin-data-sources.md)                           | Todo   | Build step 1 (framework + WMA summaries)                                               | No      |
-| [Deer rut timing for public land](2026-12-deer-rut/README.md)                                  | In progress | Step 1 (data) #34, step 2 (API) `feat/deer-rut-filter`; then 3–6                                  | Yes     |
 | [Harvest around an area (county bear harvest, turkey, deer)](2026-12-county-harvest/README.md) | Todo   | Build step 1 (bear data)                                                               | Yes     |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                 | Parked | Only if users ask for them                                                             | No      |
 
@@ -23,7 +22,7 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 3. **Checker and badges** (admin step 2).
 4. **Turkey** (county steps 3–4 with admin step 7), before the spring season.
 5. **Bear and acorns** (county steps 1–2 and 8 with admin steps 6 and 8), before the fall bear season.
-6. **Rut** (rut plan with admin step 5), before October 2027, when the rut matters.
+6. **Rut**: built ahead of this order at the owner's request (Dec 5, 2026; [history](../history/2026-12-deer-rut/README.md)). Its admin forms (admin step 5) wait for the framework.
 7. **"Add to my calendar"**, any time: it needs nothing from the others.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the admin plan's S3 archive

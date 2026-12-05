@@ -56,7 +56,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
 - a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`;
-- the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`.
+- the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`;
+- the desktop table filtered to Peak breeding, with the Rut column and the Deer rut filter: `rut-desktop.png`.
 
 ### Header
 
@@ -301,7 +302,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
     About the rut map", the five stage swatches, a strip of stage bands per part of the area (its counties; one strip
     "Whole area" when every county shares a week) with the today line, then a **Stage dates** table (a column per
     part, "Less certain" in a low-sample part's header) and "Peak breeding starts between Oct 27 and Nov 3". From 48em
-    the strip uses the season timeline's axis so the two line up; phones show only the rut's own months;
+    the strip uses the season timeline's axis so the two line up; phones show only the rut's own months. Screenshot:
+    `area-rut-phone.png`;
   - **Open now** (hunt cards), **Coming up** (the next six), **Dates not published**. A past hunt year, with nothing open or
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;
@@ -440,6 +442,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    The average leans toward the typical rate for small hunts, and its tooltip says so; last season's figures are shown as reported.
    The harvest results page shows DNR's rows as reported: no averaging, "—" when nobody checked in, the "hunters" count
    named as check-ins, and season comparisons only over areas both seasons report.
+10. **Rut dates are estimates, labelled with their source.** Wherever stages show (filter help, area panel, County map),
+    the text says they are estimates from Georgia DNR's county rut map and offers "About the rut map". Stages are our
+    two-week estimate around each county's own peak week, never an average across an area's counties; low-sample
+    counties carry "Less certain" (or a hatch on the map), so colour is never the only signal.
 
 ## Where it's going
 
@@ -456,8 +462,6 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Deer rut timing** for public land: each area's rut stages from Georgia DNR's county rut map, a "Deer rut" search
-  filter, an area page panel and a Statewide map layer ([plan](docs/plans/2026-12-deer-rut/README.md)).
 - **Harvest around an area**: county bear harvest, turkey by county and WMA, the CWD Management Area notice, the north
   Georgia acorn survey and WMA amenities ([plan](docs/plans/2026-12-county-harvest/README.md)).
 - **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
@@ -491,7 +495,8 @@ Open questions for design:
 | County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                  |
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
 | Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
-| Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest)                                                             |
+| Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                        |
+| Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |
 | Sign-in pages                            | `Web/src/pages/auth/`, `Web/src/components/auth/`                                                                                                                             |
