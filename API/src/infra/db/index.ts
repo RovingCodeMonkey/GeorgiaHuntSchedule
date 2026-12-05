@@ -14,6 +14,7 @@ import { SqliteHuntMarkStore } from './sqlite/hunt-mark-store.js';
 import { SqliteHuntStore } from './sqlite/hunt-store.js';
 import { SqliteLookupStore } from './sqlite/lookup-store.js';
 import { SqlitePublicLandStore } from './sqlite/public-land-store.js';
+import { SqliteRutStore } from './sqlite/rut-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
 
 /** Better Auth's database adapter, bound to the same connection as the stores. */
@@ -47,6 +48,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
       friends: new SqliteFriendStore(connection.db),
       invites: new SqliteHuntInviteStore(connection.db),
       zoneMaps: new SqliteZoneMapStore(connection.db),
+      rut: new SqliteRutStore(connection.db),
       harvestStats: new SqliteHarvestStatStore(connection.db),
       publicLands: new SqlitePublicLandStore(connection.db),
       lookups: new SqliteLookupStore(connection.db),

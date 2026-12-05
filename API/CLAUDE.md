@@ -19,7 +19,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Writes `data/<name>-output.xlsx` and `-output-report.md`.
   - **Imports only verified seasons** into the DB.
 - `npm run db:seed`: loads committed hunt years (`seed/hunts-YYYY.json`) that the database lacks. The server does this at start-up too.
-  - `npm run db:seed -- --export [--season=2026]`: writes the database's years back to `seed/`. Run it after importing a new booklet and commit the file.
+  - `npm run db:seed -- --export [--season=2026]`: writes the database's years (and the rut map in use) back to `seed/`. Run it after importing a new booklet and commit the file.
   - The full yearly import procedure is in the root `README.md`.
 - Other commands:
   - `npm run extract -- <pdf>`: one-off import that also writes a file.
@@ -128,7 +128,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `GET /api/hunts` and `POST /api/hunts/search` (the Web uses the POST: location names contain commas); `GET /api/hunts/locations` and `POST /api/hunts/locations/search` (map points, GeoJSON; the Web uses the POST); `POST /api/hunts/names/search` (hunt counts per location name, for the zone map); `POST /api/hunts/calendar/search` (openings and closings per day, for the season calendar); `GET /api/hunts/export` and `POST /api/hunts/export` (CSV/Excel; the Web uses the POST); `GET /api/hunts/filters` (options per season and `scope`).
     - **Season calendar:** `POST /api/hunts/calendar/search` takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 42; the search's own dates, sort and paging are ignored) and returns `{ events, undated, next_open }`. Events group matching hunts that open (start date) or close (end date) in the window by day, kind, animal and weapon: `areas` counts distinct location names, `names` lists them when there are `CALENDAR_NAMED_AREAS` (5) or fewer, else null. Order: date, openings first, most areas. `HuntStore.calendarEvents` groups in SQL down to location names and folds them in TS (`infra/db/sqlite/hunt-query.ts`).
   - `GET /api/public-lands/near` (lands within a radius, closest first) and `GET /api/public-lands/:id` (one land, for the area page; see "One public land").
-  - `GET /api/statewide/zones?season=` (the county map) and `GET /api/harvest-stats` (see "Harvest statistics").
+  - `GET /api/statewide/zones?season=` (the county map), `GET /api/rut` (see "Deer rut") and `GET /api/harvest-stats` (see "Harvest statistics").
   - The signed-in user's own data (see "Account data"): `GET /api/me/marks`, `PUT`/`DELETE /api/me/marks/:huntId`,
     `PUT /api/me/settings`, `GET`/`PUT /api/me/profile`; friends under `/api/me/friends` (see "Friends"); hunt invites under `/api/me/invites` (see "Hunt invites").
   - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
@@ -228,6 +228,11 @@ user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on
   - `huntInviteEmail` (hunt, days, note; links to `/friends`) goes to new recipients with `email_notices` on, at most
     once a day per sender, hunt and recipient. One request sends them side by side (`Promise.all`), so a slow mail
     server delays the reply by one send. Personal data: **not audited**.
+- **Deer rut** (`domain/rut.ts`, also exported to the Web as `@ga-hunts/api/rut`; port `RutStore` = `stores.rut`, `infra/db/sqlite/rut-store.ts`; tables `rut_sources`, `county_rut`):
+  - Source: Georgia DNR and UGA's county rut map, one peak week per county ("MM-DD", the same every year) and a `low_sample` flag (DNR's asterisk: shown as "Less certain"). Committed as `seed/rut-ga.json` (`infra/data/rut-files.ts`), hand-checked; no importer. Start-up loads it when no stored map has its `source.key` (`seedMissingRut`); a stored map is left alone. The latest imported map is the one used.
+  - Stages are **our estimate**, anchored to each county's own peak P: `RUT_STAGES` (pre-rut P−28..P−15, seeking & chasing P−14..P−1, peak breeding P..P+13, post-rut P+14..P+27, second rut P+28..P+41). `rutStages(peakStart, seasonStartYear)` takes the hunt year, never a calendar year (December peaks run into January). `RUT_ZONES` (R1–R6) is a display grouping only; matching always uses the county's week.
+  - Counties go through the `counties` lookup (case-insensitive, as zone maps). A merge moves `county_rut` rows (the target's week wins when both have one); a county with rut data can't be deleted.
+  - `GET /api/rut`: `{ source, stages, counties }` (`RutResponse`), ETag-revalidated with `Cache-Control: no-cache`; `source: null` without a map.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
   - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).

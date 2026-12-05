@@ -9,7 +9,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)                                   | Todo   | Build as `feat/area-ics`                                                               | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
 | [Admin updates for every data source](2026-12-admin-data-sources.md)                           | Todo   | Build step 1 (framework + WMA summaries)                                               | No      |
-| [Deer rut timing for public land](2026-12-deer-rut/README.md)                                  | Todo   | Build step 1 (data), after the admin framework (see the build order below)             | Yes     |
+| [Deer rut timing for public land](2026-12-deer-rut/README.md)                                  | In progress | Step 1 (data) in `feat/deer-rut-data`; then steps 2–6                                  | Yes     |
 | [Harvest around an area (county bear harvest, turkey, deer)](2026-12-county-harvest/README.md) | Todo   | Build step 1 (bear data)                                                               | Yes     |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                 | Parked | Only if users ask for them                                                             | No      |
 

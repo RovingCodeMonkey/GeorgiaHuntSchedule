@@ -7,6 +7,7 @@ import { harvestStatRoutes } from './routes/harvest-stats.js';
 import { huntRoutes } from './routes/hunts.js';
 import { myDataRoutes } from './routes/me.js';
 import { publicLandRoutes } from './routes/public-lands.js';
+import { rutRoutes } from './routes/rut.js';
 import { statewideRoutes } from './routes/statewide.js';
 import type { AppEnv } from './types.js';
 
@@ -23,5 +24,6 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/hunts', huntRoutes)
   .route('/public-lands', publicLandRoutes)
   .route('/statewide', statewideRoutes)
+  .route('/rut', rutRoutes)
   .route('/harvest-stats', harvestStatRoutes)
   .route('/admin', adminRoutes);

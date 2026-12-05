@@ -3,7 +3,7 @@
  * have them, and refreshes the seed from the database after a booklet import.
  */
 import type { BookletProfile } from '../config/profile.js';
-import type { HarvestSeedFiles, SeedFiles, ZoneMapSeedFiles } from '../domain/seed.js';
+import type { HarvestSeedFiles, RutSeedFiles, SeedFiles, ZoneMapSeedFiles } from '../domain/seed.js';
 import type { AuditActor, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { refreshHarvestHistory } from './harvest-history.js';
@@ -79,6 +79,24 @@ export async function exportZoneMapSeeds(
     for (const { layer, seed } of await stores.zoneMaps.forSeason(year)) paths.push(await seeds.write(layer, seed));
   }
   return paths;
+}
+
+/**
+ * Loads the committed rut map when the database has no map with its source key. A stored one is
+ * left alone (staff may have corrected a county). Returns whether it was loaded.
+ */
+export async function seedMissingRut(stores: Stores, seeds: RutSeedFiles, logger: Logger): Promise<boolean> {
+  const seed = await seeds.read();
+  if (!seed || (await stores.rut.keys()).includes(seed.source.key)) return false;
+  await stores.rut.replace(seed);
+  logger.info('seeded rut map', { source: seed.source.key, counties: seed.counties.length });
+  return true;
+}
+
+/** Writes the rut map in use to the seed file. Returns the path, or null when none is stored. */
+export async function exportRutSeed(stores: Stores, seeds: RutSeedFiles): Promise<string | null> {
+  const seed = await stores.rut.active();
+  return seed ? seeds.write(seed) : null;
 }
 
 /**

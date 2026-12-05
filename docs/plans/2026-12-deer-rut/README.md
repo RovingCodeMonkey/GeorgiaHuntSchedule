@@ -1,13 +1,13 @@
 # Plan: deer rut timing for public land
 
-Status: **Todo** (plan only, Dec 5, 2026). Deer only.
+Status: **In progress** (Dec 5, 2026). Step 1 (data) is `feat/deer-rut-data`. Deer only.
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
 on given dates, so they can plan their season around it.
 
 Mockups: [`mockups/RutPhone.html`](mockups/RutPhone.html) (screenshot: [`mockups/RutPhone.png`](mockups/RutPhone.png))
 and the county map [`mockups/rut-zones-map.svg`](mockups/rut-zones-map.svg). Read the plan over the mockups where
-they differ (they don't show the "Less certain" tag from section 4). The county table transcribed for the build is [`rut-counties-draft.json`](rut-counties-draft.json).
+they differ (they don't show the "Less certain" tag from section 4). The county table transcribed for the build is now [`API/seed/rut-ga.json`](../../../API/seed/rut-ga.json).
 
 Every rule in [DESIGN.md](../../../DESIGN.md#rules-a-design-must-keep) applies: state in the URL, phones first,
 colour never the only signal, no sign-in.
@@ -164,7 +164,7 @@ The Statewide side gets the rut as a **map layer** instead (section 6), not the 
 
 ## 5. Data model (SQLite, Drizzle)
 
-Two new tables, one migration (`NNNN_deer_rut`, the next free number when it is built: `0013`–`0015` are taken), **create-only**:
+Two new tables, one migration (`0016_deer_rut`), **create-only**:
 
 ```ts
 /** A published rut map (today: GA DNR/UGA's). Seeded from seed/rut-ga.json. */
@@ -197,6 +197,8 @@ export const countyRut = sqliteTable(
 
 Why this shape:
 
+- **Built with one addition:** `rut_sources.source_json` keeps the whole source block (method, note, PDF link), so
+  `db:seed -- --export` writes the file back unchanged.
 - **Per county, not per land.** 159 rows cover every land, tract and future land, and a land's rut follows its county
   list automatically when staff edit counties. Nothing to keep in sync, so no `public_land_rut` table.
 - **Month-day, not a date.** The DNR week is the same every year; the hunt year is applied when stages are computed
@@ -290,7 +292,7 @@ Sent as `rut_stage` by `src/search/request.ts`.
 ## 8. Build order (one PR each)
 
 1. **Data:** move the draft (low-sample counties marked) to `API/seed/rut-ga.json`, migration
-   `NNNN_deer_rut`, `domain/rut.ts` (`RUT_STAGES`, `rutStages`, unit tests over the Jones and Seminole examples and
+   `0016_deer_rut`, `domain/rut.ts` (`RUT_STAGES`, `rutStages`, unit tests over the Jones and Seminole examples and
    the year boundary), store and seed loading, lookup merge, `GET /api/rut`.
 2. **API filter and DTOs:** `rut` on `PublicLandDto` and `HuntDto`, `rut_stage` on the four search endpoints, tests
    for multi-county lands (Cedar Creek: Jasper/Putnam vs Jones), undated hunts, Statewide 400. API/CLAUDE.md.
