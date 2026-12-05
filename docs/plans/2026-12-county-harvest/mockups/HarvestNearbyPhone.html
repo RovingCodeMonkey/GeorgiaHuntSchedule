@@ -304,6 +304,14 @@
           ),
           repeating-linear-gradient(45deg, #e8e2d6 0 6px, #efe9de 6px 12px);
       }
+      .cw {
+        font-size: 11px;
+        color: var(--dim);
+        border: 1px dashed #b8afa3;
+        border-radius: 4px;
+        padding: 0 5px;
+        white-space: nowrap;
+      }
     </style>
   </head>
   <body>
@@ -341,6 +349,7 @@
               ><span class="dot" style="background: var(--high)"></span
               >High</span
             >
+            <span class="cw">ⓘ County-wide</span>
           </div>
         </div>
         <div class="card">
@@ -353,6 +362,7 @@
               ><span class="dot" style="background: var(--mod)"></span
               >Moderate</span
             >
+            <span class="cw">ⓘ County-wide</span>
             <span class="info">i</span>
           </div>
         </div>
@@ -367,6 +377,7 @@
             <span class="lv l-low"
               ><span class="dot" style="background: var(--low)"></span>Low</span
             >
+            <span class="cw">ⓘ County-wide</span>
             <span class="info">i</span>
           </div>
         </div>
@@ -380,6 +391,7 @@
               ><span class="dot" style="background: var(--rare)"></span
               >Rare</span
             >
+            <span class="cw">ⓘ County-wide</span>
             <span class="info">i</span>
           </div>
         </div>
@@ -388,7 +400,8 @@
           <div class="title">Dixon Memorial WMA</div>
           <div class="meta">Bear · Firearms · Ware, Brantley</div>
           <div class="near">
-            Southern Zone: about 147 bears taken a year · no county figures
+            Southern Zone: about 147 bears taken a year
+            <span class="cw">ⓘ Zone-wide</span>
             <span class="info">i</span>
           </div>
         </div>
@@ -421,6 +434,7 @@
 
           <h3 style="margin-top: 14px">
             In its counties, per 100 sq mi a year
+            <span class="cw">ⓘ County-wide</span>
           </h3>
           <div class="row">
             <span>White</span>
@@ -477,10 +491,11 @@
             <span class="lv l-rare">Rare &lt; 1</span>
           </div>
           <div class="note">
-            DNR reports bear harvest by county, not by hunt area. This WMA lies
-            in these counties; how much of it is in each isn't known. These are
-            bears taken, not a chance of success: DNR doesn't publish how many
-            people hunted.
+            <b>County-wide:</b> counted across the whole county, private land
+            included, not on this WMA. In some counties most of the harvest is
+            on private land, and the WMA may see much less. In north Georgia
+            about a third of bears are taken on WMAs (2024). Bears taken, not a
+            chance of success.
           </div>
           <div class="note">
             Source: Georgia DNR, North Georgia Bear Harvest Summaries 2024,
@@ -522,7 +537,7 @@
               <td>—</td>
             </tr>
             <tr>
-              <td>Murray Co.</td>
+              <td>Murray Co. <span class="cw">ⓘ County-wide</span></td>
               <td>71</td>
               <td>50</td>
               <td><span class="lv l-high">High</span></td>
@@ -541,8 +556,8 @@
             </tr>
           </table>
           <div class="note">
-            Bears taken (DNR bear harvest summaries). County figures cover the
-            whole county.
+            Bears taken (DNR bear harvest summaries). County rows count the
+            whole county, private land included.
           </div>
         </div>
         <div class="sec">
@@ -558,7 +573,10 @@
             <span>Per sq mi (145 sq mi)</span><b>0.12</b>
           </div>
           <div class="row" style="grid-template-columns: 1fr auto">
-            <span>Brood survey 2024, Blue Ridge</span><b>1.7 poults/hen</b>
+            <span
+              >Brood survey 2024, Blue Ridge
+              <span class="cw">ⓘ Region-wide</span></span
+            ><b>1.7 poults/hen</b>
           </div>
           <div class="note">
             Game Check reports by hunters. Not a success rate.

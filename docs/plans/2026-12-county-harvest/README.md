@@ -346,8 +346,22 @@ See the mockup. Wording rules, all following rule 9:
 
 - Always name the source and the unit: "Bears taken per 100 sq mi, Lumpkin County, 2021–2025 average (DNR North Georgia
   bear harvest summaries)".
-- County figures always say **"nearby"** or **"in the county"**, never "at this area". The ⓘ text: "DNR reports bear
-  harvest by county, not by hunt area. This area lies in these counties; how much of it is in each isn't known."
+- County figures always say **"nearby"** or **"in the county"**, never "at this area".
+- **Every figure that isn't counted on the land itself carries an info label** (decided by Anthony, Dec 5): county
+  levels and numbers, zone totals, and the brood survey. Wherever one shows (card, table cell, detail, area page, map
+  popup), a small **"ⓘ County-wide"** label (or **"ⓘ Zone-wide"**, **"ⓘ Region-wide"**) sits beside it, a tooltip on
+  desktop and a tap on phones, with this text:
+
+  > Counted across the whole county, private land included, not on this public land. In some counties most of the
+  > harvest is on private land, and the public land may see much less. This area lies in these counties; how much of
+  > it is in each isn't known.
+
+  The label is visible text, not only an icon, so it reads without opening it (rule 7). Figures counted on the land
+  itself (DNR's WMA table for bear, Game Check WMA rows for turkey) say **"on this WMA"** and have no such label.
+
+- Where a source gives the public share, the detail says it: DNR's 2024 north Georgia bear summary put **33.7% of the
+  bear harvest on WMAs**, so the detail adds "In north Georgia about a third of bears are taken on WMAs (2024)". The
+  plan's parked deer data has the split per county (`HarvestLandType`) if deer is picked up.
 - Levels are words with a coloured dot, never a percentage or "odds".
 
 Screens:
@@ -411,6 +425,7 @@ spring ⓘ`. With fewer than five a spring: `A few gobblers reported on this WMA
   0.08–0.17, **Rare** < 0.08. Fixed in `TURKEY_LEVELS`; re-check against the five-spring figures when the seed is
   built.
 - Bear levels stay as in section 2.
+- **County-based figures are labelled "ⓘ County-wide"** with the private-land note (section 7), wherever they show.
 
 ## Sources
 
