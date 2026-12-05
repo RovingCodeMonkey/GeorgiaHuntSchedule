@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
 import { markStatuses, MARKED_FILTERS, type HuntMark } from './marks.js';
+import { RUT_STAGE_KEYS, type RutStageKey } from './rut.js';
 import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
 import { SEARCH_SCOPES } from './vocabulary.js';
 
@@ -92,9 +93,10 @@ export const SearchFields = z.object({
 
 /**
  * The public search's fields: the shared ones plus `marked` (interested | going | both), which keeps
- * only the signed-in user's marked hunts. Staff searches don't take it.
+ * only the signed-in user's marked hunts, and `rut_stage` (Deer hunts at areas in those rut stages).
+ * Staff searches take neither.
  */
-export const PublicSearchFields = SearchFields.extend({ marked: z.enum(MARKED_FILTERS).optional() });
+export const PublicSearchFields = SearchFields.extend({ marked: z.enum(MARKED_FILTERS).optional(), rut_stage: multi });
 
 /** Search (JSON results) and map locations. */
 export const HuntSearchSchema = PublicSearchFields.transform((input, ctx) => toPublicSearchInput(input, ctx));
@@ -140,10 +142,19 @@ export const CalendarSearchSchema = PublicSearchFields.extend({ from: z.iso.date
   },
 );
 
-/** `toSearchInput` plus the public-only `marked` filter. */
+/** `toSearchInput` plus the public-only `marked` and `rut_stage` filters. */
 function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.RefinementCtx): HuntSearchInput {
   const search = toSearchInput(input, ctx);
-  return input.marked === undefined ? search : { ...search, marked: markStatuses(input.marked) };
+  const rutStages = canonical(input.rut_stage, RUT_STAGE_KEYS, 'rut_stage', ctx) as RutStageKey[];
+  if (rutStages.length > 0 && input.scope === 'statewide') {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['rut_stage'],
+      message: 'rut_stage needs public land: statewide hunts have no area to place in the rut',
+    });
+  }
+  const withRut = rutStages.length > 0 ? { ...search, filter: { ...search.filter, rutStages } } : search;
+  return input.marked === undefined ? withRut : { ...withRut, marked: markStatuses(input.marked) };
 }
 
 /** Validates cross-field rules and maps request parameters to the store's filter, sort and paging. */

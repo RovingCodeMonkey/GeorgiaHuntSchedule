@@ -22,6 +22,7 @@ const LAND: PublicLandDto = {
   zones: [],
   point: { lat: 33.2, lon: -83.5 },
   outline: [],
+  rut: null,
 };
 
 const HUNTS = [

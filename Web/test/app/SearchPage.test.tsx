@@ -49,6 +49,7 @@ const hunt = (id: number, animal: string): HuntDto => ({
   avg_success: null,
   avg_seasons: null,
   avg_first_season: null,
+  rut: null,
 });
 
 /** Search request bodies the page sent, newest last. */

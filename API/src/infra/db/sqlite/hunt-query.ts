@@ -26,6 +26,7 @@ import {
 } from 'drizzle-orm';
 import type { HarvestHistory } from '../../../domain/harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
+import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
 import {
   CALENDAR_EVENT_KINDS,
@@ -50,14 +51,17 @@ import { ValidationError } from '../../../domain/errors.js';
 import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
 import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
+import { activeRutSourceId } from './rut-store.js';
 import {
   animals,
   counties,
+  countyRut,
   huntCounties,
   huntHarvestHistory,
   huntMarks,
   hunts,
   huntSpecifications,
+  publicLandCounties,
   publicLands,
   specifications,
   weaponTypes,
@@ -552,7 +556,71 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
   if (filter.restrictToLands && filter.landDistances) {
     out.push(inArray(hunts.publicLandId, [...filter.landDistances.keys()]));
   }
+  if (filter.rutStages?.length) out.push(rutWhere(db, filter, filter.rutStages));
   return out;
+}
+
+/**
+ * Deer rut: Deer hunts whose public land has a county in one of the stages on some day the hunt is
+ * open and inside the date window. The few thousand dated Deer hunts at a public land are read once
+ * and tested in TS with `rutStages` (per hunt year); the matching ids go back as one JSON list, so
+ * SQLite parses it once per query rather than once per row. Undated hunts never match.
+ */
+function rutWhere(db: SqliteDb, filter: HuntFilter, stages: readonly RutStageKey[]): SQL {
+  const sourceId = activeRutSourceId(db);
+  if (sourceId === null) return sql`0`;
+  const weeks = new Map<number, Set<string>>(); // land id → its counties' peak weeks
+  for (const row of db
+    .select({ landId: publicLandCounties.publicLandId, peakStart: countyRut.peakStart })
+    .from(publicLandCounties)
+    .innerJoin(countyRut, and(eq(countyRut.countyId, publicLandCounties.countyId), eq(countyRut.sourceId, sourceId)))
+    .all()) {
+    weeks.set(row.landId, (weeks.get(row.landId) ?? new Set()).add(row.peakStart));
+  }
+  const wanted = new Set<string>(stages);
+  const windowFrom = filter.dateFrom ?? '0000-01-01';
+  const windowTo = filter.dateTo ?? '9999-12-31';
+  const intervals = new Map<string, { from: string; to: string }[]>(); // "week:year" → wanted stage dates
+  const stageDates = (week: string, year: number): { from: string; to: string }[] => {
+    const key = `${week}:${String(year)}`;
+    let found = intervals.get(key);
+    if (!found) {
+      found = rutStages(week, year).filter((s) => wanted.has(s.key));
+      intervals.set(key, found);
+    }
+    return found;
+  };
+  const ids: number[] = [];
+  for (const h of db
+    .select({
+      id: hunts.id,
+      landId: hunts.publicLandId,
+      year: hunts.seasonStartYear,
+      start: hunts.startDate,
+      end: hunts.endDate,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .where(
+      and(
+        sql`lower(${animals.name}) = 'deer'`,
+        isNotNull(hunts.publicLandId),
+        isNotNull(hunts.startDate),
+        isNotNull(hunts.endDate),
+        filter.seasonStartYears?.length ? inArray(hunts.seasonStartYear, [...filter.seasonStartYears]) : undefined,
+      ),
+    )
+    .all()) {
+    if (h.landId === null || h.start === null || h.end === null) continue;
+    const from = h.start > windowFrom ? h.start : windowFrom;
+    const to = h.end < windowTo ? h.end : windowTo;
+    if (from > to) continue;
+    const landWeeks = weeks.get(h.landId);
+    if (!landWeeks) continue;
+    const year = h.year;
+    if ([...landWeeks].some((w) => stageDates(w, year).some((s) => s.from <= to && from <= s.to))) ids.push(h.id);
+  }
+  return sql`${hunts.id} IN (SELECT value FROM json_each(${JSON.stringify(ids)}))`;
 }
 
 /**

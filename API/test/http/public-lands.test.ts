@@ -70,6 +70,7 @@ describe('GET /api/public-lands/:id', () => {
       zones: [],
       point: { lat: 34.214966, lon: -84.671466 },
       outline: [],
+      rut: null,
     });
     const again = await app.request(`/api/public-lands/${String(id)}`, {
       headers: { 'If-None-Match': res.headers.get('etag') ?? '' },

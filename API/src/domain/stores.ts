@@ -17,7 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
-import type { RutSeed } from './rut.js';
+import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
 import type { FriendRelation } from './friends.js';
@@ -161,6 +161,12 @@ export interface HuntFilter {
   readonly markedBy?: { readonly userId: string; readonly statuses: readonly HuntMark[] };
   /** With a date filter, also return undated rows (Dates Not Published, unresolved State Season). */
   readonly includeUndated?: boolean;
+  /**
+   * Deer rut (public search): only Deer hunts at a public land with a county in one of these stages
+   * on some day the hunt is open and inside `dateFrom`..`dateTo` (open-ended when absent). Undated
+   * hunts never match.
+   */
+  readonly rutStages?: readonly RutStageKey[];
   /**
    * Distance search: public land id → miles from the search point (from
    * `PublicLandStore.landDistances`). Enables the `distance` sort; hunts with no distance
@@ -626,6 +632,8 @@ export interface RutStore {
   active(): Promise<RutSeed | null>;
   /** Every stored source key. */
   keys(): Promise<string[]>;
+  /** Each land's counties with a peak week in the map in use (lands without any are left out). */
+  forLands(landIds: readonly number[]): Promise<Map<number, RutCounty[]>>;
 }
 
 /** All stores over one database connection. */
