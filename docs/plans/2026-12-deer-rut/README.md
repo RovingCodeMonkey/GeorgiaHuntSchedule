@@ -7,7 +7,7 @@ on given dates, so they can plan their season around it.
 
 Mockups: [`mockups/RutPhone.html`](mockups/RutPhone.html) (screenshot: [`mockups/RutPhone.png`](mockups/RutPhone.png))
 and the county map [`mockups/rut-zones-map.svg`](mockups/rut-zones-map.svg). Read the plan over the mockups where
-they differ. The county table transcribed for the build is [`rut-counties-draft.json`](rut-counties-draft.json).
+they differ (they don't show the "Less certain" tag from section 4). The county table transcribed for the build is [`rut-counties-draft.json`](rut-counties-draft.json).
 
 Every rule in [DESIGN.md](../../../DESIGN.md#rules-a-design-must-keep) applies: state in the URL, phones first,
 colour never the only signal, no sign-in.
@@ -116,8 +116,11 @@ them before launch.
   of the area has.
 - **Search matches any part** (the API's usual ANY-match for lists). An area is "in peak breeding" on a day if any
   of its counties is. The card then says which part, so the hunter isn't misled.
-- **Low-sample counties:** when an area has both, the card prefers the well-sampled counties and adds "(low-confidence
-  estimate)" for the others. An area whose counties are all low-sample still shows, with that note.
+- **Low-sample counties are included and annotated** (decided by Anthony, Dec 5). They match searches like any other
+  county, and wherever their dates show, a **"Less certain"** tag goes beside them, with a tooltip (tap on phones):
+  "DNR had few records for this county, so its rut dates are a rough estimate." On a card or the area page the tag is
+  on that county's part only, so a multi-county area shows which parts are firm and which aren't. On the Statewide
+  map those counties get a hatched fill and a "Less certain" legend entry, so colour isn't the only signal.
 
 ### Later: outlines instead of county lists
 
@@ -204,7 +207,8 @@ All additive; no existing semantics change.
   is computed twice.
 - **Search filter `rut_stage`** (repeated key, ANY-match: `pre`, `chasing`, `peak`, `post`, `second`) on
   `POST /api/hunts/search`, `…/locations/search`, `…/calendar/search` and the export:
-  - Keeps only **Deer** hunts with a **public land** whose county is in a chosen stage on **some day that the hunt is
+  - Returns **only Deer hunts** (decided by Anthony, Dec 5): it ANDs `animal = Deer` with whatever Animal filter was
+    sent, so `animal=Bear&rut_stage=peak` returns nothing rather than bears. It keeps only hunts with a **public land** whose county is in a chosen stage on **some day that the hunt is
     open and that is inside the search window** (`start_date`/`end_date`; a missing end means the season's end, a
     missing start the season's start).
   - With no date window, that is "the hunt is open during that stage at its area": e.g. `rut_stage=peak` alone finds
@@ -225,8 +229,12 @@ URL state (DESIGN.md rule 4): **`rut`** = repeated stage keys in `searchSchema`;
 Sent as `rut_stage` by `src/search/request.ts`.
 
 - **Filters (sidebar and drawer):** a **Deer rut** section of five toggle chips, each with a colour swatch _and_ its
-  name (mockup 1). Shown on the Public land side when Animal is unset or includes Deer. Picking a stage sets Animal to
-  Deer if it was unset; picking a non-deer animal clears `rut`. The help line says what it matches and that the dates
+  name (mockup 1). **It exists only while Deer is in the Animal filter** (decided by Anthony, Dec 5): with no animal
+  chosen, or only other animals, the section isn't rendered at all, not greyed out. Removing Deer (or "Clear all", or
+  switching to the Statewide side) drops `rut` from the URL. A link that carries `rut` without Deer opens with `rut`
+  ignored and removed (`src/search/request.ts` sends `rut_stage` only with Deer). With Deer and other animals chosen,
+  picking a stage narrows the results to deer hunts, and the help line says so ("Only deer hunts are shown while a rut
+  stage is picked"). The help line says what it matches and that the dates
   are estimates, with an "About the rut map" link (a small modal: source, method, low-sample note, county list).
 - **Active chip:** "Rut: Seeking & chasing, Peak breeding ✕". "Clear all" clears it; switching side clears it.
 - **Cards and table (mockup 2):** deer hunts at a public land get a rut line: one tag per part with the stage
@@ -253,8 +261,8 @@ Sent as `rut_stage` by `src/search/request.ts`.
    the year boundary), store and seed loading, lookup merge, `GET /api/rut`.
 2. **API filter and DTOs:** `rut` on `PublicLandDto` and `HuntDto`, `rut_stage` on the four search endpoints, tests
    for multi-county lands (Cedar Creek: Jasper/Putnam vs Jones), undated hunts, Statewide 400. API/CLAUDE.md.
-3. **Web search:** schema and request mapping, filter section, chip, card/table rut line, popup. Unit tests and an e2e
-   test with `page.clock.setFixedTime` in November.
+3. **Web search:** schema and request mapping, filter section, chip, card/table rut line, popup. Unit tests (the section is absent without Deer;
+   a `rut` link without Deer drops it; the "Less certain" tag) and an e2e test with `page.clock.setFixedTime` in November.
 4. **Area page panel.**
 5. **Statewide map layer.**
 6. **Docs:** DESIGN.md (Filters, Results, Area page, County map; rule note that rut dates are estimates labelled with
@@ -264,8 +272,9 @@ Sent as `rut_stage` by `src/search/request.ts`.
 
 - **Stage offsets:** are the two-week blocks in section 3 how you think about it locally, or should seeking & chasing
   be shorter / peak breeding just DNR's one week?
-- **Low-sample counties:** show them like the rest with a note (this plan), or leave those counties out of the filter?
-- **Should `rut_stage` imply Deer** in the API (this plan), or only in the Web?
+
+Answered (Dec 5): low-sample counties are included with a "Less certain" tag (section 4); the rut filter returns only
+deer hunts and is present only while Deer is in the search (sections 6 and 7).
 
 ## Sources
 
