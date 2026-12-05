@@ -1,7 +1,7 @@
 /**
  * Accounts, sessions and the audit log (SQLite, Drizzle).
  *
- * The first seven tables belong to Better Auth (core + admin, two-factor and passkey plugins,
+ * The first six tables belong to Better Auth (core + admin and two-factor plugins,
  * database-backed rate limits). The Drizzle adapter finds them by these export names
  * (`user`, `session`…) and their property names, which must match Better Auth's field names;
  * the SQL names are snake_case like the rest of the schema. Timestamps here are epoch
@@ -105,26 +105,6 @@ export const twoFactor = sqliteTable(
     lockedUntil: integer('locked_until', { mode: 'timestamp_ms' }),
   },
   (t) => [index('two_factor_secret_idx').on(t.secret), index('two_factor_user_id_idx').on(t.userId)],
-);
-
-export const passkey = sqliteTable(
-  'passkey',
-  {
-    id: text('id').primaryKey(),
-    name: text('name'),
-    publicKey: text('public_key').notNull(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
-    credentialID: text('credential_id').notNull(),
-    counter: integer('counter').notNull(),
-    deviceType: text('device_type').notNull(),
-    backedUp: integer('backed_up', { mode: 'boolean' }).notNull(),
-    transports: text('transports'),
-    createdAt: integer('created_at', { mode: 'timestamp_ms' }),
-    aaguid: text('aaguid'),
-  },
-  (t) => [index('passkey_user_id_idx').on(t.userId), index('passkey_credential_id_idx').on(t.credentialID)],
 );
 
 export const rateLimit = sqliteTable('rate_limit', {

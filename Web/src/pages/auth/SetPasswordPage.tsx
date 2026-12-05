@@ -78,7 +78,7 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
       title={title}
       description={
         invite
-          ? 'Choose a password for your account. Next, you’ll add a passkey or an authenticator app to keep it safe.'
+          ? 'Choose a password for your account.'
           : 'Signing in with the new password signs you out everywhere else.'
       }
     >

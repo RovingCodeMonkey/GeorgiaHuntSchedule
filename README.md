@@ -57,7 +57,7 @@ run the built app with `npm start`, set `APP_URL=http://localhost:3000` in `API/
 
 1. Open the printed link and choose a password (15+ characters). In development, emails are written to the API log
    instead of being sent.
-2. Add a passkey or an authenticator app from your account page. The admin area stays closed until you do.
+2. Set up an authenticator app from your account page. The admin area stays closed until you do.
 3. Invite everyone else from the admin area.
 
 Optional settings, all in `API/.env.example`:

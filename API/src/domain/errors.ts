@@ -59,7 +59,7 @@ export class ForbiddenError extends AppError {
   readonly status = 403;
 }
 
-/** The area requires multi-factor authentication (a passkey or an authenticator app), not yet set up. */
+/** The area requires multi-factor authentication (an authenticator app), not yet set up. */
 export class MfaRequiredError extends AppError {
   readonly code = 'MFA_REQUIRED';
   readonly status = 403;

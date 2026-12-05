@@ -92,7 +92,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       await next();
       c.header('Cache-Control', 'no-store');
     });
-    // Better Auth's endpoints (sign-in, OAuth callbacks, passkeys, 2FA, user admin); it checks
+    // Better Auth's endpoints (sign-in, OAuth callbacks, 2FA, user admin); it checks
     // origins and CSRF itself.
     const { clientIpHeader, trustedProxies } = deps.config.auth ?? {
       clientIpHeader: 'x-forwarded-for',

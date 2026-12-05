@@ -52,7 +52,7 @@ describe('auth-config', () => {
     expect(await (await ctx.request('/api/auth-config')).json()).toEqual({
       enabled: true,
       signupMode: 'invite',
-      providers: ['email', 'passkey', 'google'],
+      providers: ['email', 'google'],
       minPasswordLength: 15,
     });
   });
@@ -121,6 +121,13 @@ describe('staff endpoints', () => {
 
     const { cookie: mfaCookie } = await signedInUser(ctx, { email: 'mfa@example.org', totp: true });
     expect((await staffPost(ctx, mfaCookie)).status).toBe(400); // past auth; the upload itself is invalid
+  });
+
+  it('offer no passkeys: only an authenticator app counts as staff MFA', async () => {
+    const ctx = authApp();
+    const { cookie } = await signedInUser(ctx);
+    const res = await ctx.app.request('/api/auth/passkey/generate-register-options', { headers: { cookie } });
+    expect(res.status).toBe(404);
   });
 
   it('ask for a new sign-in after 12 hours', async () => {

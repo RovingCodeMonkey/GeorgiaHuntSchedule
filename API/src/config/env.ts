@@ -83,7 +83,7 @@ const EnvSchema = z.object({
   // --- Sign-in and admin area (all off unless BETTER_AUTH_SECRET is set) ---
   /** Signs session cookies and tokens. Unset = no sign-in; every admin endpoint is disabled (404). */
   BETTER_AUTH_SECRET: z.string().min(32, 'Use at least 32 characters (e.g. openssl rand -base64 32)').optional(),
-  /** The origin people open in the browser (OAuth callbacks, email links, passkeys). */
+  /** The origin people open in the browser (OAuth callbacks, email links). */
   APP_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** Extra browser origins allowed to call the API (e.g. the LAN dev server). */
   TRUSTED_ORIGINS: csvList.pipe(z.array(z.url())).optional(),
