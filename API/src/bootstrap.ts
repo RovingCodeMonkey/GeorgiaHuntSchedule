@@ -9,6 +9,7 @@ import { countyNoticeSeedFiles } from './infra/data/notice-files.js';
 import { rutSeedFiles } from './infra/data/rut-files.js';
 import { seedFiles } from './infra/data/seed-files.js';
 import { turkeySeedFiles } from './infra/data/turkey-files.js';
+import { wmaInfoSeedFiles } from './infra/data/wma-info-files.js';
 import { readCountyShapes, zoneMapSeedFiles } from './infra/data/zone-map-files.js';
 import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
@@ -16,6 +17,7 @@ import { createMailer } from './infra/mail/index.js';
 import type { Logger } from './lib/logger.js';
 import { seedBearHarvest, seedCountyAreas, seedMissingTurkey } from './services/area-harvest.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
+import { seedWmaInfo } from './services/wma-info.js';
 import {
   seedCountyNotices,
   seedMissingHarvest,
@@ -64,6 +66,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await seedBearHarvest(stores, bearHarvestSeedFiles(config.seedDir), profile, logger);
     await seedMissingTurkey(stores, turkeySeedFiles(config.seedDir), profile, logger);
     await seedCountyAreas(stores, await readCountyShapes(config.seedDir), logger);
+    await seedWmaInfo(stores, wmaInfoSeedFiles(config.seedDir), profile, logger);
     const auth =
       config.auth &&
       createAuthService({

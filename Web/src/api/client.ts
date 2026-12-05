@@ -8,6 +8,7 @@ export type {
   CountyHarvestAnimal,
   CountyHarvestResponse,
   CountyNoticesResponse,
+  DnrInfo,
   FilterOptions,
   HarvestLevel,
   HarvestStatDto,

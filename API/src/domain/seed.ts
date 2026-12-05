@@ -2,6 +2,7 @@ import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
+import type { WmaInfoSeed } from './wma-info.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { SeasonImport } from './stores.js';
 
@@ -78,6 +79,17 @@ export interface CountyNoticeSeedFiles {
 export interface BearHarvestSeedFiles {
   /** The committed summaries, or null when there are none. */
   read(): Promise<BearHarvestSeed | null>;
+}
+
+/**
+ * The committed DNR property info (`wma-info.json`, written by `npm run import-wma-info`).
+ * Implemented by `infra/data/wma-info-files.ts`.
+ */
+export interface WmaInfoSeedFiles {
+  /** The committed file, or null when there is none. */
+  read(): Promise<WmaInfoSeed | null>;
+  /** Writes the file; returns its path. */
+  write(seed: WmaInfoSeed): Promise<string>;
 }
 
 /**

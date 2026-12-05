@@ -29,7 +29,7 @@ import { createAreaResolver } from './harvest-names.js';
  * DNR's WMA names → public land ids, matched the way check-in statistics are; names without a land
  * (or only a hunt name) are left out. `fallback` gives another name to try (a tract's WMA).
  */
-async function matchWmaNames(
+export async function matchWmaNames(
   stores: Stores,
   names: readonly string[],
   profile: BookletProfile,

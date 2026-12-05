@@ -332,6 +332,8 @@ export const georgiaProfile: BookletProfile = {
       'BF GRANT WMA': 'B. F. Grant WMA',
       'DILANE WMA': 'Di-Lane Plantation WMA',
       'JL LESTER WMA LESTER WMA': 'J. L. Lester WMA',
+      // DNR's property layer spelling
+      'DOERUN PITCHER PLANT BOG WMA': 'Doerun Pitcherplant Bog WMA',
     },
   },
 };

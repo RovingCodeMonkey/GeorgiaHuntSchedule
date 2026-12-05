@@ -26,6 +26,15 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   await expect(page.getByRole('tab', { name: 'Seasons', selected: true })).toBeVisible();
   await expect(page.getByRole('region', { name: /^Open now · Fri Dec 4$/ })).toBeVisible();
   if (!isPhone(page)) await expect(page.getByRole('heading', { name: /^Seasons, Aug 2026 to / })).toBeVisible();
+  // DNR's property layer (seed/wma-info.json): facilities and links.
+  const dnr = page.getByRole('group', { name: 'Georgia DNR lists:' });
+  await expect(dnr.getByText('Camping', { exact: true })).toBeVisible();
+  await expect(dnr.getByText('ADA access', { exact: true })).toBeVisible();
+  await expect(dnr.getByText('Boat ramp', { exact: true })).toBeVisible();
+  await expect(dnr.getByRole('link', { name: 'DNR page' })).toHaveAttribute(
+    'href',
+    'https://georgiawildlife.com/allatoona-wma',
+  );
   // The committed rut map: Bartow peaks Nov 3, Cherokee Nov 10 (two parts, never averaged).
   const rut = page.getByRole('region', { name: 'Deer rut' });
   await expect(rut.getByRole('row', { name: /Peak breeding/ })).toContainText('Nov 3–16');

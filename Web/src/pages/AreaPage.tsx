@@ -23,6 +23,7 @@ import { useAreaHarvest, useAreaLand, useHarvestStats, useHuntSearch, useSeasons
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { areaHuntsBody, areaSearchLink, bookletPages, bookletPagesLabel, directionsUrl } from '../area/seasons';
 import { AnchorLink } from '../components/AnchorLink';
+import { AreaDnrInfo } from '../components/area/AreaDnrInfo';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
 import { AreaRut } from '../components/area/AreaRut';
@@ -257,7 +258,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   );
 }
 
-/** Type badge, counties, how many seasons and booklet pages; Directions and the search. */
+/** Type badge, counties, how many seasons and booklet pages, DNR's facilities and links; Directions and the search. */
 function Summary({
   land,
   season,
@@ -291,6 +292,7 @@ function Summary({
           {booklet && ` · ${booklet}`}
         </Text>
       )}
+      <AreaDnrInfo info={land.dnrInfo} />
       <Group gap="xs" grow={false}>
         {land.point && (
           <Button
