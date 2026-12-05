@@ -46,13 +46,13 @@ describe('route guards', () => {
     });
   });
 
-  it('asks staff without MFA to add a passkey or authenticator app first', async () => {
+  it('asks staff without MFA to set up an authenticator app first', async () => {
     const user = meUser({ mfaEnrolled: false, twoFactorEnabled: false });
     server.use(meHandler({ config: INVITE_CONFIG, user }), ...accountHandlers(user));
     const router = renderAt('/admin');
     expect(await screen.findByText('One more step')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/account');
-    expect(screen.getByRole('button', { name: 'Add a passkey' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set up an authenticator app' })).toBeInTheDocument();
   });
 
   it('asks staff to sign in again after 12 hours', async () => {

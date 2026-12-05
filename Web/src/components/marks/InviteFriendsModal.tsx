@@ -62,6 +62,11 @@ export default function InviteFriendsModal({ hunt, mark, onClose }: InviteFriend
         ) : (
           <Checkbox.Group
             label="Friends"
+            description={
+              picked.length >= MAX_INVITE_RECIPIENTS
+                ? `Up to ${String(MAX_INVITE_RECIPIENTS)} friends at a time`
+                : undefined
+            }
             value={[...picked]}
             onChange={(next) => {
               setPicked(next.slice(0, MAX_INVITE_RECIPIENTS));
@@ -74,9 +79,14 @@ export default function InviteFriendsModal({ hunt, mark, onClose }: InviteFriend
                   <Checkbox
                     key={user.id}
                     value={user.id}
+                    // At the cap, only the friends already picked can change.
+                    disabled={picked.length >= MAX_INVITE_RECIPIENTS && !picked.includes(user.id)}
                     label={
                       <Group gap="xs" wrap="nowrap">
-                        <UserAvatar name={user.name} image={user.image} size={24} />
+                        {/* The initials would otherwise become part of the checkbox's name ("LW Lee Woods"). */}
+                        <span aria-hidden style={{ display: 'contents' }}>
+                          <UserAvatar name={user.name} image={user.image} size={24} />
+                        </span>
                         <Text size="sm">{user.name}</Text>
                         {status && (
                           <Text size="xs" c="dimmed">

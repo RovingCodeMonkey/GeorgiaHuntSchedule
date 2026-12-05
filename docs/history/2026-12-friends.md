@@ -20,7 +20,10 @@ Status: **done** (Dec 4, 2026), as PR #21 (`feat/friends`), PR #22 (`feat/friend
 > - The invite body is `{ hunt_id, user_ids, from?, to?, note? }`, not `{ to: [ids], from, to_date }`. Sending again
 >   to a friend who hasn't answered updates that invite. At most 200 waiting per sender; 30 sends an hour.
 > - Changing a Going mark to Interested withdraws its waiting invites too, not only clearing it; unfriending deletes
->   the waiting invites between the two.
+>   the waiting invites between the two. Narrowing one's Going days narrows the waiting invites to the days they
+>   still share (or withdraws them), which the plan didn't cover.
+> - Review follow-ups in PR #23: invites to an ended hunt are refused (409); a disabled sender's invites can't be
+>   answered; notice emails go out side by side; a declined invite stays visible to its sender, on purpose.
 > - Invites on hunts that have ended (by Georgia's date) drop off the lists and the avatar count; answered ones stay
 >   in the sender's list for 30 days.
 > - The invite limits reach the Web through a new package export, `@ga-hunts/api/invites`.

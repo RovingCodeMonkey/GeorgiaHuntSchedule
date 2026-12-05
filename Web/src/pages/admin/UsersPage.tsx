@@ -38,7 +38,7 @@ export function UsersPage(): JSX.Element {
     <Stack gap="md">
       <AdminPageHeader
         title="Users"
-        description="Accounts are by invitation. Staff must add a passkey or an authenticator app before the admin area opens."
+        description="Accounts are by invitation. Staff must set up an authenticator app before the admin area opens."
         actions={
           can(me, { user: ['create', 'set-role'] }) && (
             <Button
@@ -112,7 +112,7 @@ export function UsersPage(): JSX.Element {
                           <Text size="sm">{methodLabels(u.signInMethods)}</Text>
                           {u.status === 'active' && !u.mfaEnrolled && (
                             <Text size="xs" c="dimmed">
-                              No passkey or authenticator app
+                              No authenticator app
                             </Text>
                           )}
                         </Table.Td>

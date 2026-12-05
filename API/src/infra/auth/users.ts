@@ -88,23 +88,15 @@ export function createUserAdmin(deps: UserAdminDeps): UserAdmin {
     if (users.length === 0) return [];
     const ids = users.map((u) => u.id);
     const context = await auth.$context;
-    const [accounts, passkeys] = await Promise.all([
-      context.adapter.findMany<{ userId: string; providerId: string }>({
-        model: 'account',
-        where: [{ field: 'userId', operator: 'in', value: ids }],
-      }),
-      context.adapter.findMany<{ userId: string }>({
-        model: 'passkey',
-        where: [{ field: 'userId', operator: 'in', value: ids }],
-      }),
-    ]);
+    const accounts = await context.adapter.findMany<{ userId: string; providerId: string }>({
+      model: 'account',
+      where: [{ field: 'userId', operator: 'in', value: ids }],
+    });
     return users.map((u) => {
       const providers = accounts
         .filter((a) => a.userId === u.id)
         .map((a) => PROVIDER_LABELS[a.providerId] ?? a.providerId);
-      const hasPasskey = passkeys.some((p) => p.userId === u.id);
       const methods = [...new Set(providers)].sort();
-      if (hasPasskey) methods.push('passkey');
       return {
         id: u.id,
         email: u.email,
@@ -113,7 +105,7 @@ export function createUserAdmin(deps: UserAdminDeps): UserAdmin {
         status: statusOf(u, providers.length > 0),
         disabledReason: isBanned(u) && u.banReason !== PENDING_APPROVAL ? (u.banReason ?? null) : null,
         emailVerified: u.emailVerified,
-        mfaEnrolled: u.twoFactorEnabled === true || hasPasskey,
+        mfaEnrolled: u.twoFactorEnabled === true,
         signInMethods: methods,
         createdAt: new Date(u.createdAt).toISOString(),
       };

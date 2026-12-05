@@ -27,10 +27,13 @@ printable [PDF](https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia
 - **Weeks:** 11 one-week windows from Oct 13 to Dec 28. The map shows month and day only; the weeks are the same
   every year.
 - **Caveat on the map itself:** counties marked with an asterisk had fewer than 100 collisions in the sample, and DNR
-  says "Accuracy of the dates shown for these counties will be low." The PDF's text layer doesn't carry the asterisks,
-  so the draft table has `low_sample: null` everywhere. **Before the build, mark them by reading the PDF.** Likely
-  suspects from the map's shape: Clay (Oct 20, between December and late-November counties), Ben Hill and Telfair
-  (Oct 13, next to Irwin's Nov 24).
+  says "Accuracy of the dates shown for these counties will be low." The PDF carries the footnote but no asterisk on
+  any county, in its text or its drawing. DNR's interactive version of the map
+  ([Tableau view](https://public.tableau.com/views/PeakDeerMovementinGeorgia/PeakDeerMovementinGeorgia), embedded on
+  the rut-map page) does: its data names **Clay, Quitman, Randolph and Stewart** with an asterisk (read Dec 5, 2026).
+  The draft table has `low_sample: true` for those four and `false` for the other 155. Its peak weeks match the PDF
+  for all 159 counties. Ben Hill and Telfair (Oct 13, next to Irwin's Nov 24) looked suspect from the map's shape but
+  are not marked.
 - A third-party copy of the same table ([airgunmaniac.com](https://airgunmaniac.com/?p=22592)) agrees with the PDF
   for every county it lists, which is a check on the transcription.
 
@@ -130,8 +133,8 @@ are one week apart (Allatoona: Bartow Nov 3, Cherokee Nov 10). The wide ones:
 | Lake Seminole WMA           | Decatur (Dec 8), Seminole (Dec 22)                         | 2 weeks |
 | Clarks Hill WMA East / West | McDuffie (Oct 20), Lincoln/Warren (Oct 27), Wilkes (Nov 3) | 3 weeks |
 
-The widest spreads tend to involve the suspected low-sample counties (Clay, Telfair), which is one more reason to mark
-them before launch.
+The widest spread involves two low-sample counties (Clay and Quitman, both marked "Less certain"); Telfair's is a
+real three-week difference.
 
 ### How a multi-county area shows and matches
 
@@ -280,7 +283,7 @@ Sent as `rut_stage` by `src/search/request.ts`.
 
 ## 8. Build order (one PR each)
 
-1. **Data:** mark the low-sample counties from the PDF, move the draft to `API/seed/rut-ga.json`, migration
+1. **Data:** move the draft (low-sample counties marked) to `API/seed/rut-ga.json`, migration
    `0013_deer_rut`, `domain/rut.ts` (`RUT_STAGES`, `rutStages`, unit tests over the Jones and Seminole examples and
    the year boundary), store and seed loading, lookup merge, `GET /api/rut`.
 2. **API filter and DTOs:** `rut` on `PublicLandDto` and `HuntDto`, `rut_stage` on the four search endpoints, tests

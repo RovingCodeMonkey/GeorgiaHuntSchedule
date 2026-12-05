@@ -55,32 +55,34 @@ describe('SqliteHuntInviteStore', () => {
   });
 
   it('needs the sender to be Going, and friends as recipients', async () => {
-    await expect(stores.invites.send(ann, deer, [bob], null, '')).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(stores.invites.send(ann, deer, [bob], null, '', TODAY)).rejects.toMatchObject({ code: 'CONFLICT' });
     await stores.marks.set(ann, deer, 'interested');
-    await expect(stores.invites.send(ann, deer, [bob], null, '')).rejects.toMatchObject({ code: 'CONFLICT' });
+    await expect(stores.invites.send(ann, deer, [bob], null, '', TODAY)).rejects.toMatchObject({ code: 'CONFLICT' });
     await stores.marks.set(ann, deer, 'going');
-    await expect(stores.invites.send(ann, deer, [cal], null, '')).rejects.toMatchObject({
+    await expect(stores.invites.send(ann, deer, [cal], null, '', TODAY)).rejects.toMatchObject({
       code: 'VALIDATION_FAILED',
     });
-    await expect(stores.invites.send(ann, deer, [ann], null, '')).rejects.toMatchObject({
+    await expect(stores.invites.send(ann, deer, [ann], null, '', TODAY)).rejects.toMatchObject({
       code: 'VALIDATION_FAILED',
     });
-    await expect(stores.invites.send(ann, 99_999, [bob], null, '')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    expect(await stores.invites.send(ann, deer, [bob], null, 'Bring a stand')).toEqual({ invited: [bob] });
+    await expect(stores.invites.send(ann, 99_999, [bob], null, '', TODAY)).rejects.toMatchObject({ code: 'NOT_FOUND' });
+    expect(await stores.invites.send(ann, deer, [bob], null, 'Bring a stand', TODAY)).toEqual({ invited: [bob] });
   });
 
   it('keeps days inside the sender’s own days, and defaults to them', async () => {
     await stores.marks.set(ann, deer, 'going', { from: '2026-10-01', to: '2026-10-10' });
     await expect(
-      stores.invites.send(ann, deer, [bob], { from: '2026-09-20', to: '2026-10-02' }, ''),
+      stores.invites.send(ann, deer, [bob], { from: '2026-09-20', to: '2026-10-02' }, '', TODAY),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    await stores.invites.send(ann, deer, [bob], null, '');
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     expect((await stores.invites.list(bob, TODAY)).incoming[0]).toMatchObject({
       fromDate: '2026-10-01',
       toDate: '2026-10-10',
     });
     // Sending again updates the pending invite instead of adding one (and emails nobody new).
-    expect(await stores.invites.send(ann, deer, [bob], { from: '2026-10-03', to: '2026-10-04' }, 'Two days')).toEqual({
+    expect(
+      await stores.invites.send(ann, deer, [bob], { from: '2026-10-03', to: '2026-10-04' }, 'Two days', TODAY),
+    ).toEqual({
       invited: [],
     });
     const { incoming } = await stores.invites.list(bob, TODAY);
@@ -102,7 +104,7 @@ describe('SqliteHuntInviteStore', () => {
   it('accepting marks the invitee Going for the invite’s days', async () => {
     await stores.marks.set(ann, deer, 'going');
     await stores.marks.set(bob, deer, 'interested');
-    await stores.invites.send(ann, deer, [bob], { from: '2026-10-03', to: '2026-10-06' }, '');
+    await stores.invites.send(ann, deer, [bob], { from: '2026-10-03', to: '2026-10-06' }, '', TODAY);
     const id = (await stores.invites.list(bob, TODAY)).incoming[0]?.id ?? 0;
     // Only the recipient can answer.
     await expect(stores.invites.accept(ann, id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
@@ -117,26 +119,59 @@ describe('SqliteHuntInviteStore', () => {
 
   it('declines, cancels, and withdraws pending invites when the sender stops going or they unfriend', async () => {
     await stores.marks.set(ann, deer, 'going');
-    await stores.invites.send(ann, deer, [bob], null, '');
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     const first = (await stores.invites.list(bob, TODAY)).incoming[0]?.id ?? 0;
     await stores.invites.decline(bob, first);
     expect((await stores.invites.list(ann, TODAY)).outgoing.map((i) => i.status)).toEqual(['declined']);
     await stores.invites.cancel(ann, first);
     expect((await stores.invites.list(ann, TODAY)).outgoing).toEqual([]);
 
-    await stores.invites.send(ann, deer, [bob], null, '');
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     await stores.marks.set(ann, deer, 'interested');
     expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
 
     await stores.marks.set(ann, deer, 'going');
-    await stores.invites.send(ann, deer, [bob], null, '');
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     await stores.marks.clear(ann, deer);
     expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
 
     await stores.marks.set(ann, deer, 'going');
-    await stores.invites.send(ann, deer, [bob], null, '');
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     await stores.friends.remove(bob, ann);
     expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
+  });
+
+  it('refuses invites to a hunt that has ended (they would never be listed)', async () => {
+    await stores.marks.set(ann, deer, 'going'); // Sep 12 – Oct 16
+    await expect(stores.invites.send(ann, deer, [bob], null, '', '2026-10-17')).rejects.toMatchObject({
+      code: 'CONFLICT',
+      message: 'This hunt has ended',
+    });
+    // Its last day still counts.
+    expect(await stores.invites.send(ann, deer, [bob], null, '', '2026-10-16')).toEqual({ invited: [bob] });
+  });
+
+  it('narrows pending invites when the sender narrows their days, and withdraws ones left with none', async () => {
+    const dee = (await inviteVia(ctx.auth, 'dee@example.org', 'user')).userId;
+    await stores.friends.request(ann, cal);
+    await stores.friends.accept(cal, ann);
+    await stores.friends.request(ann, dee);
+    await stores.friends.accept(dee, ann);
+    await stores.marks.set(ann, deer, 'going'); // the whole hunt: Sep 12 – Oct 16
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
+    await stores.invites.send(ann, deer, [cal], { from: '2026-10-01', to: '2026-10-08' }, '', TODAY);
+    await stores.invites.send(ann, deer, [dee], { from: '2026-09-12', to: '2026-09-14' }, '', TODAY);
+
+    await stores.marks.set(ann, deer, 'going', { from: '2026-10-05', to: '2026-10-12' });
+    const days = async (who: string) =>
+      (await stores.invites.list(who, TODAY)).incoming.map((i) => [i.fromDate, i.toDate]);
+    expect(await days(bob)).toEqual([['2026-10-05', '2026-10-12']]); // the whole hunt, now Ann's days
+    expect(await days(cal)).toEqual([['2026-10-05', '2026-10-08']]); // what the two share
+    expect(await days(dee)).toEqual([]); // nothing shared: withdrawn
+
+    // Widening takes nothing away.
+    await stores.marks.set(ann, deer, 'going', null);
+    expect(await days(cal)).toEqual([['2026-10-05', '2026-10-08']]);
   });
 
   it('follows its hunt through a re-import that merges hunts', async () => {
@@ -150,7 +185,7 @@ describe('SqliteHuntInviteStore', () => {
     const short = all.find((h) => h.source_text === 'short')?.id ?? 0;
     const long = all.find((h) => h.source_text === 'long')?.id ?? 0;
     await stores.marks.set(ann, short, 'going');
-    await stores.invites.send(ann, short, [bob], { from: '2026-11-02', to: '2026-11-03' }, '');
+    await stores.invites.send(ann, short, [bob], { from: '2026-11-02', to: '2026-11-03' }, '', TODAY);
 
     await stores.hunts.importSeason(season([hunt(), hunt({ start_date: '2026-11-01', end_date: '2026-11-30' })]));
     const [moved] = (await stores.invites.list(bob, TODAY)).incoming;

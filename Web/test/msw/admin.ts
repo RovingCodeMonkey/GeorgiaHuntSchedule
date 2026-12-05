@@ -137,7 +137,7 @@ export function managedUser(overrides: Partial<ManagedUser> = {}): ManagedUser {
     disabledReason: null,
     emailVerified: true,
     mfaEnrolled: true,
-    signInMethods: ['password', 'passkey'],
+    signInMethods: ['password'],
     createdAt: '2026-11-01T12:00:00.000Z',
     ...overrides,
   };

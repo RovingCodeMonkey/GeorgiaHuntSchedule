@@ -13,7 +13,7 @@ import { http, HttpResponse } from 'msw';
 export const INVITE_CONFIG: MeResponse['config'] = {
   enabled: true,
   signupMode: 'invite',
-  providers: ['email', 'passkey', 'google'],
+  providers: ['email', 'google'],
   minPasswordLength: 15,
 };
 
@@ -46,7 +46,6 @@ export function accountHandlers(user: MeUser) {
     http.get('*/api/auth/list-accounts', () =>
       HttpResponse.json([{ id: 'a1', accountId: user.id, providerId: 'credential', userId: user.id }]),
     ),
-    http.get('*/api/auth/passkey/list-user-passkeys', () => HttpResponse.json([])),
     http.get('*/api/me/profile', () =>
       HttpResponse.json({ phone: null, findable_by_name: false, share_marks: true, email_notices: true }),
     ),

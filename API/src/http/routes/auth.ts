@@ -4,7 +4,7 @@ import type { HuntFilterChoice } from '../../domain/marks.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
-import { georgiaToday } from './invites.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 
 const DISABLED: AuthPublicConfig = { enabled: false, signupMode: 'invite', providers: [], minPasswordLength: 0 };
 
@@ -16,7 +16,7 @@ export interface MeUser {
   readonly role: string | null;
   readonly emailVerified: boolean;
   readonly twoFactorEnabled: boolean;
-  /** A passkey or an authenticator app is set up (required for the admin area). */
+  /** An authenticator app is set up (required for the admin area). */
   readonly mfaEnrolled: boolean;
   /** Holds admin-area access (the server still checks every request). */
   readonly staff: boolean;

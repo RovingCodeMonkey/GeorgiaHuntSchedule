@@ -29,7 +29,7 @@ import {
   type FriendSearchResponse,
 } from '../friends/useFriends';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { Section } from './account/shared';
+import { Section } from '../components/Section';
 
 /** Hunt invites, find people, answer requests and see friends (signed-in users). */
 export function FriendsPage(): JSX.Element {

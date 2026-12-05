@@ -5,803 +5,804 @@
     "url": "https://georgiawildlife.com/rut-map",
     "pdf": "https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf",
     "method": "Peak week of deer-vehicle collisions per county (GDOT data), validated against conception dates and GPS movement (Stickles et al., JSAFWA 2015).",
-    "note": "Draft: transcribed from the PDF text. Low-sample counties (asterisked on the map) still to mark."
+    "note": "Peak weeks for all 159 counties transcribed from the PDF's table and cross-checked on Dec 5, 2026 against three independent copies (airgunmaniac.com, georgiaafield.com, sparrowexpeditions.com) and DNR's own Tableau view (the interactive map embedded on georgiawildlife.com/rut-map): every county matches. Clay (10-20) is in the PDF but missing from two of the copies, and sits between December and late-November counties. low_sample: the PDF has the asterisk footnote but no asterisk on any county, in its text or its drawn map; the Tableau view's data names four counties with an asterisk (Clay*, Quitman*, Randolph*, Stewart*), read on Dec 5, 2026, so those four are true and every other county is false.",
+    "tableau": "https://public.tableau.com/views/PeakDeerMovementinGeorgia/PeakDeerMovementinGeorgia"
   },
   "counties": [
     {
       "county": "Appling",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Atkinson",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Bacon",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Baker",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Baldwin",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Banks",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Barrow",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Bartow",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Ben Hill",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Berrien",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Bibb",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Bleckley",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Brantley",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Brooks",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Bryan",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Bulloch",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Burke",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Butts",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Calhoun",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Camden",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Candler",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Carroll",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Catoosa",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Charlton",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Chatham",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Chattahoochee",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Chattooga",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Cherokee",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Clarke",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Clay",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": true
     },
     {
       "county": "Clayton",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Clinch",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Cobb",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Coffee",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Colquitt",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Columbia",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Cook",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Coweta",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Crawford",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Crisp",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Dade",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Dawson",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "DeKalb",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Decatur",
       "peak_start": "12-08",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Dodge",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Dooly",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Dougherty",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Douglas",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Early",
       "peak_start": "12-15",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Echols",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Effingham",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Elbert",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Emanuel",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Evans",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Fannin",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Fayette",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Floyd",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Forsyth",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Franklin",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Fulton",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Gilmer",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Glascock",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Glynn",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Gordon",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Grady",
       "peak_start": "12-08",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Greene",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Gwinnett",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Habersham",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Hall",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Hancock",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Haralson",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Harris",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Hart",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Heard",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Henry",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Houston",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Irwin",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Jackson",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Jasper",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Jeff Davis",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Jefferson",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Jenkins",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Johnson",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Jones",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Lamar",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Lanier",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Laurens",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Lee",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Liberty",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Lincoln",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Long",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Lowndes",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Lumpkin",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Macon",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Madison",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Marion",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "McDuffie",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "McIntosh",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Meriwether",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Miller",
       "peak_start": "12-15",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Mitchell",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Monroe",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Montgomery",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Morgan",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Murray",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Muscogee",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Newton",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Oconee",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Oglethorpe",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Paulding",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Peach",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Pickens",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Pierce",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Pike",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Polk",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Pulaski",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Putnam",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Quitman",
       "peak_start": "12-01",
-      "low_sample": null
+      "low_sample": true
     },
     {
       "county": "Rabun",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Randolph",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": true
     },
     {
       "county": "Richmond",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Rockdale",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Schley",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Screven",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Seminole",
       "peak_start": "12-22",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Spalding",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Stephens",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Stewart",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": true
     },
     {
       "county": "Sumter",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Talbot",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Taliaferro",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Tattnall",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Taylor",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Telfair",
       "peak_start": "10-13",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Terrell",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Thomas",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Tift",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Toombs",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Towns",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Treutlen",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Troup",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Turner",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Twiggs",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Union",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Upson",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Walker",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Walton",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Ware",
       "peak_start": "10-20",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Warren",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Washington",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Wayne",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Webster",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Wheeler",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "White",
       "peak_start": "11-24",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Whitfield",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Wilcox",
       "peak_start": "11-10",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Wilkes",
       "peak_start": "11-03",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Wilkinson",
       "peak_start": "10-27",
-      "low_sample": null
+      "low_sample": false
     },
     {
       "county": "Worth",
       "peak_start": "11-17",
-      "low_sample": null
+      "low_sample": false
     }
   ]
 }

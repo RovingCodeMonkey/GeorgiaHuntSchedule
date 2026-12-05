@@ -3,7 +3,6 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { authClient } from '../../auth/client';
 import { authErrorMessage, type AuthErrorLike } from '../../auth/messages';
 
-export const passkeysQueryKey = ['account', 'passkeys'] as const;
 export const accountsQueryKey = ['account', 'accounts'] as const;
 export const sessionsQueryKey = ['account', 'sessions'] as const;
 
@@ -66,13 +65,4 @@ export function describeAgent(ua: string | null | undefined): string {
               ? 'Linux'
               : 'unknown system';
   return `${browser} on ${os}`;
-}
-
-/** "iPhone", "Windows"… from the browser, so the passkey list is recognisable. */
-export function defaultPasskeyName(ua: string = navigator.userAgent): string {
-  if (ua.includes('iPhone') || ua.includes('iPad')) return 'iPhone or iPad';
-  if (ua.includes('Android')) return 'Android phone';
-  if (ua.includes('Mac OS X')) return 'Mac';
-  if (ua.includes('Windows')) return 'Windows PC';
-  return 'This device';
 }

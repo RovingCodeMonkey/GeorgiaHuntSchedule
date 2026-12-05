@@ -16,7 +16,7 @@ const MESSAGES: Readonly<Record<string, string>> = {
   SESSION_NOT_FRESH: 'For your security, sign in again to do this.',
   FAILED_TO_UNLINK_LAST_ACCOUNT: 'You can’t remove your only way to sign in.',
   LAST_ADMIN: 'You are the only administrator. Make someone else an administrator first.',
-  MFA_REQUIRED: 'Set up a passkey or an authenticator app first.',
+  MFA_REQUIRED: 'Set up an authenticator app first.',
   USER_ALREADY_EXISTS: 'An account with this email already exists.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'An account with this email already exists.',
   // OAuth callback errors (?error= on the login page)

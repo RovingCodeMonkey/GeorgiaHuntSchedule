@@ -793,7 +793,8 @@ export interface HuntInviteStore {
    * days (the whole hunt when they set none). Returns the recipients newly invited (a pending
    * invite to the same friend is updated instead). ConflictError unless the sender is Going, or
    * past `MAX_PENDING_INVITES`; ValidationError for days outside the sender's or for anyone who
-   * isn't a friend; NotFoundError for an unknown hunt.
+   * isn't a friend; NotFoundError for an unknown hunt; ConflictError for a hunt that ended before
+   * `today` (ISO date: its invites would never be listed).
    */
   send(
     fromId: string,
@@ -801,6 +802,7 @@ export interface HuntInviteStore {
     toIds: readonly string[],
     days: MarkDates | null | undefined,
     note: string,
+    today: string,
   ): Promise<{ readonly invited: string[] }>;
   /** `today` (ISO date) hides invites on hunts that have ended. */
   list(userId: string, today: string): Promise<HuntInviteLists>;
@@ -808,10 +810,11 @@ export interface HuntInviteStore {
   incomingCount(userId: string, today: string): Promise<number>;
   /**
    * Accepts a pending invite to this user: their mark on the hunt becomes Going for the invite's
-   * days (replacing any mark). NotFoundError when there is none; ConflictError at the marks cap.
+   * days (replacing any mark). NotFoundError when there is none or its sender was disabled;
+   * ConflictError at the marks cap.
    */
   accept(userId: string, inviteId: number): Promise<void>;
-  /** Declines a pending invite to this user. NotFoundError when there is none. */
+  /** Declines a pending invite to this user. NotFoundError when there is none (or its sender was disabled). */
   decline(userId: string, inviteId: number): Promise<void>;
   /** Withdraws one of this user's invites (nothing when there is none). */
   cancel(userId: string, inviteId: number): Promise<void>;

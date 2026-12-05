@@ -134,7 +134,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
 - **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
   - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
-  - **Staff endpoints live under `/api/admin`** (`src/http/routes/admin/`). The router uses `requireStaff` (signed in, admin-area access, MFA by passkey or TOTP, sign-in under 12 hours old). **Every route then starts with `allow({ resource: ['action'] })`, before any validator.**
+  - **Staff endpoints live under `/api/admin`** (`src/http/routes/admin/`). The router uses `requireStaff` (signed in, admin-area access, MFA by an authenticator app (TOTP) only, sign-in under 12 hours old). Only TOTP makes Better Auth ask a password sign-in for a second step, so passkeys were removed (migration `0013`). Other users never need MFA. **Every route then starts with `allow({ resource: ['action'] })`, before any validator.**
     - `test/http/admin-routes.test.ts` walks every admin route (404 with auth off, 401, 403, MFA_REQUIRED); `admin-permissions.test.ts` proves each route names its own permission. A new route is covered automatically.
     - `requirePermission` (both in one) is for a lone staff endpoint outside the router. `requireSession` is for a user's own account features.
   - **Staff writes go through store methods that take an `AuditActor` and write the audit entry in the same transaction.** Hunts and public lands carry a `version`; edits send the version they read, and a stale one is a 409 `CONFLICT`.
@@ -208,17 +208,24 @@ user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on
   `@ga-hunts/api/invites`; table `hunt_invites`, at most one pending per hunt, sender and recipient):
   - `POST /` `{ hunt_id, user_ids (1–20), from?, to?, note? (≤ 200) }`: the sender must have the hunt marked Going
     (409); recipients must be accepted, usable friends (400); days must lie inside the sender's days, or the hunt's
-    when they set none (400); without days the invite takes the sender's days. Sending again to someone waiting
-    updates that invite. At most `MAX_PENDING_INVITES` (200) waiting per sender. Limited to 30 sends an hour.
+    when they set none (400); without days the invite takes the sender's days; a hunt that ended before today is a
+    409 ("This hunt has ended": its invites would never be listed). Sending again to someone waiting updates that
+    invite. At most `MAX_PENDING_INVITES` (200) waiting per sender. Limited to 30 sends an hour.
   - `GET /` `{ incoming, outgoing }`: waiting invites to the user, and the user's waiting or lately answered ones (30
-    days), only on hunts that haven't ended (`georgiaToday()`, America/New_York), newest first, at most 100 each.
+    days), only on hunts that haven't ended (`georgiaToday()` in `lib/georgia-today.ts`, America/New_York), newest
+    first, at most 100 each. Invites from a disabled sender are hidden, uncounted, and can't be answered (404).
+    Unlike friend requests, a declined invite shows as declined to its sender: it answers a plan for particular days
+    (so they know to ask someone else), not a person.
   - `POST /:inviteId/accept` sets the invitee's mark to Going for the invite's days (`writeMark`, replacing any mark;
     days no longer inside the hunt mean the whole hunt); `…/decline`; `DELETE /:inviteId` (sender withdraws).
     Each returns the lists.
   - A mark that stops being Going (or is cleared) deletes the sender's pending invites to that hunt (`writeMark`,
-    `clear`). Days are clamped at read time, like marks; `moveInvites` moves invites with merged hunts.
+    `clear`). Narrowing one's Going days narrows those invites to the days they still share, and withdraws the ones
+    left with none (`fitInvites`); widening changes nothing. Days are clamped at read time, like marks;
+    `moveInvites` moves invites with merged hunts.
   - `huntInviteEmail` (hunt, days, note; links to `/friends`) goes to new recipients with `email_notices` on, at most
-    once a day per sender, hunt and recipient. Personal data: **not audited**.
+    once a day per sender, hunt and recipient. One request sends them side by side (`Promise.all`), so a slow mail
+    server delays the reply by one send. Personal data: **not audited**.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
   - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).
