@@ -5,6 +5,7 @@ import { useMarkedParam } from '../marks/useMarks';
 import { useUiStore, type LocationSource } from '../state/ui';
 import { toApiBody, type ApiSearchBody } from './request';
 import { compactSearch, withPatch } from './url';
+import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
 import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
 
@@ -25,7 +26,8 @@ export function useSearchController(): SearchController {
   const update = useCallback(
     (patch: Partial<SearchState>, options: { replace?: boolean } = {}) => {
       void navigate({
-        search: (prev) => withPatch<SearchState>(prev, patch),
+        // Removing Deer or switching side drops a rut filter that no longer applies.
+        search: (prev) => withoutStaleRut(withPatch<SearchState>(prev, patch)),
         replace: options.replace ?? false,
       });
     },
@@ -58,6 +60,7 @@ export function activeFilterCount(search: SearchState, dates: DateWindow, hasLoc
   let n = LIST_FILTERS.reduce((sum, key) => sum + (search[key]?.length ?? 0), 0);
   n += search.public_land?.length ?? 0;
   n += search.county?.length ?? 0;
+  if (rutFilterAvailable(search)) n += search.rut?.length ?? 0;
   if (dates.start || dates.end) n++;
   if (hasLocation && search.radius_miles !== undefined) n++;
   return n;

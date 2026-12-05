@@ -9,25 +9,55 @@ import { useMarkLookup } from '../../marks/useMarks';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
+import type { DateWindow } from '../../search/when';
+import { HuntRutLine } from '../rut/RutTags';
 import { averageHint, historyLine } from './harvest';
+
+const NO_DATES: DateWindow = {};
+
+/** Data lines a card shows below its dates (DESIGN.md "Line budget"). */
+const CARD_DATA_LINES = 2;
 
 /**
  * One hunt, compact; tap "Details" for counties, notes and the booklet source.
  * `areaLink` (default on) links to the hunt's area page; the area page itself turns it off.
  * Signed in, the user's mark (Interested, Going) shows at the bottom right and changes from there.
+ * Deer hunts at a land with rut data get a rut line for `searchDates` (absent = the whole hunt), or
+ * the user's Going days; `rutFiltered` (a rut stage is picked) puts it before harvest history.
  */
 export function HuntCard({
   hunt,
   areaLink = true,
+  searchDates = NO_DATES,
+  rutFiltered = false,
 }: {
   readonly hunt: HuntDto;
   readonly areaLink?: boolean;
+  readonly searchDates?: DateWindow;
+  readonly rutFiltered?: boolean;
 }): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
   const history = historyLine(hunt);
   const marks = useMarkLookup();
+
+  // Data lines below the dates, by priority: the rut first while a rut stage is picked, else harvest
+  // history first. At most CARD_DATA_LINES show; the rest go in Details (DESIGN.md's line budget).
+  const historyNode = history && (
+    <Group key="history" gap={4} wrap="nowrap" align="flex-start" title={averageHint(hunt) ?? undefined}>
+      <IconChartBar size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+      <Text size="sm" c="dimmed">
+        {history}
+      </Text>
+    </Group>
+  );
+  const rutNode = hunt.rut && <HuntRutLine key="rut" hunt={hunt} dates={searchDates} />;
+  const lines = (rutFiltered ? [rutNode, historyNode] : [historyNode, rutNode]).filter((node): node is JSX.Element =>
+    Boolean(node),
+  );
+  const shown = lines.slice(0, CARD_DATA_LINES);
+  const overflow = lines.slice(CARD_DATA_LINES);
 
   return (
     <Card withBorder padding="sm" radius="md">
@@ -60,14 +90,7 @@ export function HuntCard({
             {dates ?? 'Dates not published'}
           </Text>
         </Group>
-        {history && (
-          <Group gap={4} wrap="nowrap" align="flex-start" title={averageHint(hunt) ?? undefined}>
-            <IconChartBar size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
-            <Text size="sm" c="dimmed">
-              {history}
-            </Text>
-          </Group>
-        )}
+        {shown}
         {hunt.specifications.length > 0 && (
           <Group gap={4}>
             {hunt.specifications.map((s) => (
@@ -100,6 +123,7 @@ export function HuntCard({
         </Group>
         <Collapse expanded={opened}>
           <Stack gap={4}>
+            {overflow}
             {hunt.counties.length > 0 && <Detail label="Counties" value={hunt.counties.join(', ')} />}
             {hunt.specifications_text && <Detail label="Specifications" value={hunt.specifications_text} />}
             {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}

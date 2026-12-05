@@ -75,6 +75,12 @@ All filters are in the URL, so any search can be bookmarked or shared.
 
 - Location type, Location (grouped by type), Animal, Weapon: multi-selects; a hunt matches _any_ selected value.
 - Specifications (Quota, Youth, Sign-in, …): a hunt must have _all_ selected values.
+- **Deer rut** (Public land only, and only while Deer is in Animal): chips for Pre-rut, Seeking & chasing, Peak
+  breeding, Post-rut and Second rut, each a colour swatch (cream to rust) and its name. A hunt matches when any part
+  of its area is in a picked stage on a day it is open within the dates searched. Only deer hunts are shown while a
+  stage is picked (the help line says so when other animals are picked too). The help line says stage dates are
+  estimates, with "About the rut map" (source, method, stage offsets, "Less certain" counties, every county's peak
+  week). Removing Deer, switching side or "Clear all" drops it; a link with `rut` but no Deer opens without it.
 - **When**: chips for **Open now** (default), **This weekend**, **Next 7 days**, **Any time** and **Pick dates**.
   - Pick dates shows optional Start and End pickers; either may be left empty.
   - "Also show hunts without published dates".
@@ -156,7 +162,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 - **Summary line:** "897 hunts in 2026–2027".
 - **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
-- **Desktop table** columns: Location, Animal, Weapon, Start, End, Specifications, Distance (with a search point), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
+- **Desktop table** columns: Location, Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
+  dates searched, sortable by the earliest peak week), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
 - **Export** menu: CSV and Excel.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Hunt card:**
@@ -165,12 +172,17 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - dates (italic "Dates not published" when the booklet has none);
   - specification badges;
   - distance when a location is set;
+  - the **rut line** for deer hunts at an area with rut data: each part's stage on the days described, with the
+    part's counties when there are several, and a **"Less certain"** tag (tooltip, tap on phones) on low-sample
+    counties. It describes the user's Going days when they set some, else the dates searched (inside the hunt), else
+    the whole hunt; undated hunts show each part's peak week;
   - harvest history, when there is any: "2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons" (the average is left out when it covers only that season);
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
-  - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: distance and harvest
-    history). Planned lines (the rut stage, harvest nearby, the CWD notice) each take one of the two by priority:
+  - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
+    the rut line; distance shares the animal · weapon row). Lines (the rut stage, and the planned harvest nearby and
+    CWD notice) each take one of the two by priority:
     rule notices first (CWD), then the line the active filter is about (rut while a rut stage is picked), then harvest
     history. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
@@ -180,7 +192,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 - **Base maps:** Streets / Topo / Satellite switch.
 - Clustered points coloured by location type, with a legend.
-- Popup per area, with "Show these hunts", which filters the list to that public land and its sub-areas, and
+- Popup per area, with its rut line (deer areas: the dates searched when both ends are set, else each part's peak
+  week), "Show these hunts", which filters the list to that public land and its sub-areas, and
   "Area page".
 - The view fits the results whenever they change, and once the map has loaded.
 - Search-point marker and a radius ring.

@@ -1,3 +1,4 @@
+import { RUT_STAGE_KEYS } from '@ga-hunts/api/rut';
 import { z } from 'zod';
 import type { CalendarEventKind, HuntSortKey, SearchScope } from '../api/client';
 
@@ -31,6 +32,7 @@ export const SORT_LABELS: Readonly<Record<HuntSortKey, string>> = {
   last_harvest: 'Harvest last season',
   last_success: 'Success last season',
   avg_success: 'Average success',
+  rut: 'Peak rut week',
 };
 export type SortKey = HuntSortKey;
 export const SORT_KEYS = Object.keys(SORT_LABELS) as readonly SortKey[];
@@ -72,6 +74,11 @@ export const searchSchema = z.object({
   animal: list,
   weapon: list,
   specification: list,
+  /**
+   * Deer rut stages (any of them). Only applies on the public-land side with Deer in `animal`;
+   * otherwise it is ignored and dropped (`withoutStaleRut`, src/rut/rut.ts).
+   */
+  rut: z.array(z.enum(RUT_STAGE_KEYS)).optional().catch(undefined),
   /** Absent: "open now" on the latest hunt year, "any" on older ones, "dates" if dates are given. */
   when: z.enum(WHENS).optional().catch(undefined),
   start_date: isoDate,

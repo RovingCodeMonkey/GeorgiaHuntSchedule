@@ -4,6 +4,7 @@ import { useHuntFilter } from '../../marks/useMarks';
 import { MarkedChip } from '../marks/ShowHunts';
 import { LIST_FILTERS, type SearchState } from '../../search/schema';
 import { CLEAR_DATES } from '../../search/when';
+import { rutChipLabel, rutFilterAvailable } from '../../rut/rut';
 
 export interface ActiveChipsProps {
   readonly search: SearchState;
@@ -53,6 +54,15 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
       label: `${county} County`,
       remove: () => {
         update({ county: (search.county ?? []).filter((v) => v !== county) });
+      },
+    });
+  }
+  if (search.rut?.length && rutFilterAvailable(search)) {
+    chips.push({
+      key: 'rut',
+      label: rutChipLabel(search.rut),
+      remove: () => {
+        update({ rut: undefined });
       },
     });
   }

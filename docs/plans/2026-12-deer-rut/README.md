@@ -1,6 +1,6 @@
 # Plan: deer rut timing for public land
 
-Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) `feat/deer-rut-filter`. Deer only.
+Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) PR #35, step 3 (Web search) `feat/deer-rut-web`. Deer only.
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
 on given dates, so they can plan their season around it.
@@ -273,8 +273,12 @@ Sent as `rut_stage` by `src/search/request.ts`.
 - **Active chip:** "Rut: Seeking & chasing, Peak breeding ✕". "Clear all" clears it; switching side clears it.
 - **Cards and table (mockup 2):** deer hunts at a public land get a rut line: one tag per part with the stage
   during the search window if there is one, else during the hunt ("Covers seeking & chasing → peak breeding").
-  Desktop table: a "Rut" column with the main part's stage tag, sortable by peak week. Text plus colour, never colour
-  alone.
+  Desktop table: a "Rut" column, sortable by peak week (API sort key `rut`: the land's earliest peak week, other
+  hunts last). Text plus colour, never colour alone. _As built:_ the cell lists each part's stages (parts that read
+  the same merged, their counties in a tooltip) instead of one "main part" tag: with a single tag, a hunt that matched
+  "peak breeding" through one county showed another county's "post-rut" (seen in the e2e screenshot).
+  _As built, cards:_ the rut line is one line (every part inline, "(Jones Co.)" after each when there are several),
+  so it fits DESIGN.md's two-line budget; it comes before harvest history while a rut stage is picked.
   When the signed-in user has the hunt marked Going **for some days** (mark days, `from`/`to`), the rut line describes
   those days instead ("Your days: peak breeding"), because that is the window they care about; otherwise the search
   window, then the whole hunt, as above. Marks are read in the browser (`useMarkLookup`), so the API's rut fields
@@ -282,7 +286,8 @@ Sent as `rut_stage` by `src/search/request.ts`.
 - **Area page, Seasons tab (mockup 3):** a **Deer rut** panel above the deer hunts: a stage strip per part on the same
   Aug–May axis as the season timeline (`src/area/timeline.ts` already positions bars; add `rutBands()` beside it), with
   the today line, then a "Stage dates" table with a column per part. Only for lands with deer hunts.
-- **Search map:** the marker popup gets the same rut line. No recolouring of markers: location-type colours carry
+- **Search map:** the marker popup gets the same rut line (from `rut` on the map points, sent for lands with
+  matching Deer hunts; it describes the search's dates when both ends are set, else each part's peak week). No recolouring of markers: location-type colours carry
   meaning (rule 2).
 - **Statewide county map:** a fourth "Map shows" choice, **Peak rut week**, colouring counties by zone (R1–R6) with a
   legend like [`mockups/rut-zones-map.svg`](mockups/rut-zones-map.svg); a county's popup gives its week and stages,
