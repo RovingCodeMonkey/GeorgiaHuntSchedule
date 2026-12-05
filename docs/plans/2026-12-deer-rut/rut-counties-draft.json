@@ -5,7 +5,7 @@
     "url": "https://georgiawildlife.com/rut-map",
     "pdf": "https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf",
     "method": "Peak week of deer-vehicle collisions per county (GDOT data), validated against conception dates and GPS movement (Stickles et al., JSAFWA 2015).",
-    "note": "Draft: transcribed from the PDF text. Low-sample counties (asterisked on the map) still to mark."
+    "note": "Peak weeks for all 159 counties transcribed from the PDF's table and cross-checked on Dec 5, 2026 against three independent copies (airgunmaniac.com, georgiaafield.com, sparrowexpeditions.com): every county matches. Clay (10-20) is in the PDF but missing from two of the copies, and sits between December and late-November counties. low_sample is null (unknown) for every county: the PDF's text has the asterisk footnote but no asterisk on any county, so the marks must be read from the map image (PDF or Tableau view), which this environment could not download."
   },
   "counties": [
     {
