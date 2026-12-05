@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../../src/config/profiles/georgia.js';
-import type { BearHarvestSeed } from '../../../src/domain/county-harvest.js';
+import type { BearHarvestSeed, TurkeySpring } from '../../../src/domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../../src/domain/stores.js';
 import { createLogger } from '../../../src/lib/logger.js';
 import { readCountyShapes } from '../../../src/infra/data/zone-map-files.js';
-import { matchBearWmas, seedBearHarvest, seedCountyAreas } from '../../../src/services/area-harvest.js';
+import {
+  matchBearWmas,
+  matchTurkeyWmas,
+  seedBearHarvest,
+  seedCountyAreas,
+  seedMissingTurkey,
+} from '../../../src/services/area-harvest.js';
 import { memoryStores } from '../../helpers/stores.js';
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
@@ -130,3 +136,98 @@ describe('area harvest store (bear)', () => {
   });
 });
 
+function turkeySpring(spring: number, gobblers: number): TurkeySpring {
+  return {
+    format: 'ga-hunts/turkey-harvest/v1',
+    source: { key: 'ga-gamecheck-turkey', name: 'Turkey Harvest Map', url: 'https://example.org/turkey' },
+    spring,
+    season: spring - 1,
+    fetched_at: '2026-12-05T00:00:00Z',
+    counties: [
+      { county: 'gilmer', gobblers, physio_region: '2' },
+      { county: 'Polk', gobblers: 242, physio_region: '1' },
+    ],
+    wmas: [
+      { name: 'Coosawattee WMA', tract: null, gobblers: 5, area_sq_mi: 4.24 },
+      { name: 'Carters Lake, Coosawattee WMA', tract: null, gobblers: 11, area_sq_mi: 13.78 },
+      { name: 'Coosawattee WMA', tract: 'North', gobblers: 1, area_sq_mi: 1 },
+      { name: 'Nowhere WMA', tract: null, gobblers: 3, area_sq_mi: 2 },
+    ],
+    brood: [
+      { region: '1', hens: 173, poults: 346 },
+      { region: '2', hens: 90, poults: 148 },
+    ],
+  };
+}
+
+describe('area harvest store (turkey)', () => {
+  let stores: Stores;
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      {
+        name: 'Coosawattee WMA',
+        locationType: 'WMA',
+        zones: [],
+        counties: ['Gilmer', 'Murray'],
+        position: { lat: 34.7, lon: -84.6 },
+      },
+    ]);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('stores a spring as its hunt year, adding up rows on one land, and replaces it on a re-import', async () => {
+    const spring = turkeySpring(2025, 50);
+    const { lands, unmatched } = await matchTurkeyWmas(stores, spring, georgiaProfile);
+    expect(unmatched).toEqual(['Carters Lake, Coosawattee WMA', 'Nowhere WMA']); // no Carters Lake land here
+    // The tract falls back to its WMA.
+    expect(lands.get('Coosawattee WMA - North')).toBe(1);
+    await stores.areaHarvest.replaceTurkeySpring(spring, lands);
+    await stores.areaHarvest.replaceTurkeySpring(turkeySpring(2025, 60), lands);
+
+    expect(await stores.areaHarvest.turkeySeasons()).toEqual([2024]);
+    expect(await stores.areaHarvest.countySeasons('Turkey')).toEqual([
+      { place: 'Gilmer', season: 2024, harvested: 60 },
+      { place: 'Polk', season: 2024, harvested: 242 },
+    ]);
+    expect(await stores.areaHarvest.landTurkeySeasons([1])).toEqual([
+      {
+        publicLandId: 1,
+        season: 2024,
+        harvested: 6,
+        areaSqMi: 5.24,
+        sourceNames: ['Coosawattee WMA', 'Coosawattee WMA - North'],
+      },
+    ]);
+    expect(await stores.areaHarvest.broodSurveys()).toEqual([
+      { region: '1', surveyYear: 2025, hens: 173, poults: 346 },
+      { region: '2', surveyYear: 2025, hens: 90, poults: 148 },
+    ]);
+    expect([...(await stores.areaHarvest.countyRegions('physio'))].sort()).toEqual([
+      ['Gilmer', '2'],
+      ['Polk', '1'],
+    ]);
+    // Bear figures are untouched by turkey.
+    expect(await stores.areaHarvest.countySeasons('Bear')).toEqual([]);
+  });
+
+  it('loads committed springs whose hunt year has no figures, and only those', async () => {
+    const logger = createLogger('error');
+    const written: number[] = [];
+    const files = {
+      springs: () => Promise.resolve([2024, 2025]),
+      read: (y: number) => Promise.resolve(turkeySpring(y, 40)),
+      write: (s: TurkeySpring) => {
+        written.push(s.spring);
+        return Promise.resolve('');
+      },
+    };
+    await stores.areaHarvest.replaceTurkeySpring(turkeySpring(2024, 99), new Map());
+    expect(await seedMissingTurkey(stores, files, georgiaProfile, logger)).toEqual([2025]);
+    expect(await seedMissingTurkey(stores, files, georgiaProfile, logger)).toEqual([]);
+    expect(await stores.areaHarvest.turkeySeasons()).toEqual([2023, 2024]);
+    expect(written).toEqual([]);
+  });
+});

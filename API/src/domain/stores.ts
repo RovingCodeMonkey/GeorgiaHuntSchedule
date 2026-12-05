@@ -17,7 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
-import type { AreaBearHarvest, BearHarvestSeed } from './county-harvest.js';
+import type { AreaBearHarvest, BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -692,6 +692,21 @@ export interface AreaHarvestStore {
   bearAreas(landIds: readonly number[]): Promise<Map<number, AreaBearHarvest>>;
   /** A stored source's name and link; null when it isn't stored. */
   source(key: string): Promise<{ name: string; url: string } | null>;
+  /**
+   * Stores one spring of turkey figures, replacing that hunt year's (and that brood survey year's)
+   * rows of the turkey source, in one transaction. `lands` maps DNR's WMA names (`turkeyWmaName`) to
+   * public land ids; several rows on one land are added up. Counties' physiographic regions are
+   * replaced by the spring's.
+   */
+  replaceTurkeySpring(spring: TurkeySpring, lands: ReadonlyMap<string, number>): Promise<void>;
+  /** Hunt years with stored turkey figures, oldest first. */
+  turkeySeasons(): Promise<number[]>;
+  /** Lands' own turkey rows with DNR's area for each spring (every land when `landIds` is absent). */
+  landTurkeySeasons(landIds?: readonly number[]): Promise<(LandSeasonHarvest & { areaSqMi: number | null })[]>;
+  /** The brood survey, by region and year, oldest first. */
+  broodSurveys(): Promise<{ region: string; surveyYear: number; hens: number; poults: number }[]>;
+  /** Each county's region of one kind ("physio"), by county name. */
+  countyRegions(kind: string): Promise<Map<string, string>>;
 }
 
 // ---------------------------------------------------------------------------

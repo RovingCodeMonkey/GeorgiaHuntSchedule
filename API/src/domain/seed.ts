@@ -1,5 +1,5 @@
 import type { HarvestSourceRow } from './harvest.js';
-import type { BearHarvestSeed } from './county-harvest.js';
+import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -78,4 +78,16 @@ export interface CountyNoticeSeedFiles {
 export interface BearHarvestSeedFiles {
   /** The committed summaries, or null when there are none. */
   read(): Promise<BearHarvestSeed | null>;
+}
+
+/**
+ * Committed turkey springs (`turkey-spring-YYYY.json`, written by `npm run import-turkey`).
+ * Implemented by `infra/data/turkey-files.ts`.
+ */
+export interface TurkeySeedFiles {
+  /** Springs with a file, oldest first. */
+  springs(): Promise<number[]>;
+  read(spring: number): Promise<TurkeySpring>;
+  /** Writes the spring's file; returns its path. */
+  write(spring: TurkeySpring): Promise<string>;
 }

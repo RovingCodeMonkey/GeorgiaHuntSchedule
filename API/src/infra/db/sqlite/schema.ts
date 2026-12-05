@@ -344,6 +344,37 @@ export const countyAreas = sqliteTable('county_areas', {
   areaSqMi: real('area_sq_mi').notNull(),
 });
 
+/**
+ * A county's region of one kind ("physio": DNR's physiographic region, which the turkey brood
+ * survey reports by). Goes with its county.
+ */
+export const countyRegions = sqliteTable(
+  'county_regions',
+  {
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    region: text('region').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.countyId, t.kind] })],
+);
+
+/** DNR's summer turkey brood survey: hens and poults seen per physiographic region and year. */
+export const turkeyBroods = sqliteTable(
+  'turkey_broods',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    region: text('region').notNull(),
+    surveyYear: integer('survey_year').notNull(),
+    hens: integer('hens').notNull(),
+    poults: integer('poults').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.region, t.surveyYear] })],
+);
+
 /** One public land's legal harvest of one animal in one hunt year from a non-check-in source (DNR's bear WMA table). */
 export const landHarvest = sqliteTable(
   'land_harvest',

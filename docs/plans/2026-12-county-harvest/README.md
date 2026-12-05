@@ -1,7 +1,7 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
 Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
-step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`; turkey next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`; turkey Web next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
 acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
@@ -535,6 +535,20 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
 3. **Turkey data:** ArcGIS importer for the turkey county and WMA layers and the brood survey (deer left out),
    `TURKEY_LEVELS` and the WMA confidence rules (section 10) with unit tests, seed files for the last five springs plus
    one each year.
+   **As built** (`feat/turkey-harvest-data`, migration `0020_turkey_harvest`):
+   - `npm run import-turkey -- --spring=YYYY` reads the county layer, the WMA layer and that summer's brood survey
+     (three requests a spring, at `HARVEST_STATS_RPM`) and writes one seed file per spring
+     (`seed/turkey-spring-YYYY.json`), springs 2022–2026 to start (hunt years 2021–2025). It runs from the CLI; the
+     admin Data sources page is the admin plan's.
+   - The check-in importer's polite request loop moved to a shared `ArcgisClient`.
+   - Rows go in `county_harvest` and `land_harvest` (animal `Turkey`, the WMA's area from DNR), the brood survey in
+     `turkey_broods`, counties' physiographic regions in `county_regions` (codes 1–5: Ridge and Valley, Blue Ridge,
+     Piedmont, Upper Coastal Plain, Lower Coastal Plain, checked against Walker, Rabun, Jones and Ware).
+   - Game Check WMA names: aliases added for B. F. Grant, Di-Lane and J. L. Lester. Clarks Hill and Ohoopee Dunes are
+     two lands each in our data, so they stay unmatched with the state parks and VPAs that have no public land.
+   - `TURKEY_LEVELS` and `turkeyWmaFigure` (the decision 10 rules) are in `domain/county-harvest.ts` with unit tests
+     (Berry College, Cohutta, Broad River). Over springs 2022–2026 the provisional thresholds put 25 counties at High,
+     56 Moderate, 57 Low and 21 Rare (a snapshot test shows the spread when a spring is added).
 4. **Turkey API and Web:** `nearby_harvest` on turkey hunts, card line, detail, Harvest tab Turkey choice.
 5. **Statewide map layers:** bear by county, then turkey per sq mi.
 6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
