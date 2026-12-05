@@ -420,6 +420,8 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
+- **Deer rut timing** for public land: each area's rut stages from Georgia DNR's county rut map, a "Deer rut" search
+  filter, an area page panel and a Statewide map layer ([plan](docs/plans/2026-12-deer-rut/README.md)).
 
 Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
 results map coloured by success, and CSV/Excel export of harvest rows.

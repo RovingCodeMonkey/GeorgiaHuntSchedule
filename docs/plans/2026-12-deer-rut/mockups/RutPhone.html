@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Deer rut mockups (phone)</title>
+    <!--
+      Static mockup for docs/plans/2026-12-deer-rut. Read it for layout, copy and colours; the plan wins where they
+      differ. Dates are the 2026 season computed from the draft county table and the stage offsets in the plan.
+    -->
+    <style>
+      :root {
+        --page: #f1eee8;
+        --card: #ffffff;
+        --text: #25231f;
+        --dim: #65605a;
+        --line: #e5e0d7;
+        --accent: #357a40;
+        --accent-soft: #edf4e9;
+        --pre: #f3e3b5;
+        --chase: #f0b25a;
+        --peak: #c8552b;
+        --post: #b9a48a;
+        --second: #e9c9a7;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #ddd8cf;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        color: var(--text);
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+      }
+      .phone {
+        width: 360px;
+        background: var(--page);
+        border-radius: 28px;
+        border: 8px solid #2b2925;
+        overflow: hidden;
+        min-height: 740px;
+      }
+      .cap {
+        font-size: 12px;
+        color: var(--dim);
+        margin: 0 0 8px;
+        text-align: center;
+      }
+      .bar {
+        background: var(--accent);
+        color: #fff;
+        padding: 12px 16px;
+        font-weight: 700;
+        display: flex;
+        justify-content: space-between;
+      }
+      .sec {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--card);
+      }
+      h3 {
+        margin: 0 0 8px;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--dim);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 9px 12px;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #fff;
+      }
+      .chip.on {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+        font-weight: 600;
+      }
+      .sw {
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--dim);
+        margin-top: 8px;
+      }
+      .btn {
+        display: block;
+        margin: 16px;
+        background: var(--accent);
+        color: #fff;
+        text-align: center;
+        padding: 13px;
+        border-radius: 8px;
+        font-weight: 700;
+      }
+      .card {
+        background: var(--card);
+        margin: 10px 12px;
+        border-radius: 10px;
+        padding: 12px 14px;
+        border: 1px solid var(--line);
+      }
+      .type {
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+        background: #3b6ea8;
+        border-radius: 4px;
+        padding: 1px 6px;
+      }
+      .title {
+        font-weight: 700;
+        font-size: 15px;
+        margin: 6px 0 2px;
+      }
+      .meta {
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .rut {
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px dashed var(--line);
+        font-size: 13px;
+      }
+      .tag {
+        font-size: 11px;
+        font-weight: 700;
+        border-radius: 4px;
+        padding: 1px 6px;
+        margin-right: 4px;
+      }
+      .t-peak {
+        background: var(--peak);
+        color: #fff;
+      }
+      .t-post {
+        background: var(--post);
+        color: #2b2620;
+      }
+      .t-chase {
+        background: var(--chase);
+        color: #2b2620;
+      }
+      .chipsrow {
+        padding: 10px 12px 0;
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .ac {
+        font-size: 12px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+      .tl {
+        position: relative;
+        height: 22px;
+        margin: 4px 0;
+        background: #f6f3ee;
+        border-radius: 4px;
+      }
+      .seg {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        font-size: 10px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .lbl {
+        font-size: 12px;
+        font-weight: 600;
+        margin-top: 10px;
+      }
+      .months {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: var(--dim);
+        margin-top: 2px;
+      }
+      .today {
+        position: absolute;
+        top: -4px;
+        bottom: -4px;
+        width: 2px;
+        background: #25231f;
+      }
+      .hb {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        background: var(--accent);
+        border-radius: 3px;
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        font-size: 11px;
+        margin-top: 10px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12.5px;
+      }
+      td,
+      th {
+        text-align: left;
+        padding: 5px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      th {
+        color: var(--dim);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Filters drawer -->
+    <div>
+      <p class="cap">1 · Filters drawer: new "Deer rut" section</p>
+      <div class="phone">
+        <div class="bar"><span>Filters</span><span>✕</span></div>
+        <div class="sec">
+          <h3>When</h3>
+          <div class="chips">
+            <span class="chip">Open now</span><span class="chip">This weekend</span
+            ><span class="chip on">Nov 8 – Nov 15</span>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Animal</h3>
+          <div class="chips">
+            <span class="chip on">Deer</span><span class="chip">Bear</span><span class="chip">Turkey</span>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Deer rut</h3>
+          <div class="chips">
+            <span class="chip"><i class="sw" style="background: var(--pre)"></i>Pre-rut</span>
+            <span class="chip on"><i class="sw" style="background: var(--chase)"></i>Seeking &amp; chasing</span>
+            <span class="chip on"><i class="sw" style="background: var(--peak)"></i>Peak breeding</span>
+            <span class="chip"><i class="sw" style="background: var(--post)"></i>Post-rut</span>
+            <span class="chip"><i class="sw" style="background: var(--second)"></i>Second rut</span>
+          </div>
+          <div class="hint">
+            Deer hunts open on a day in your dates when their area is in one of these stages. Rut dates are estimates
+            from Georgia DNR's county rut map. <u>About the rut map</u>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Weapon</h3>
+          <div class="chips">
+            <span class="chip">Archery</span><span class="chip">Primitive</span><span class="chip">Firearms</span>
+          </div>
+        </div>
+        <span class="btn">Show 38 hunts</span>
+      </div>
+    </div>
+
+    <!-- 2. Results -->
+    <div>
+      <p class="cap">2 · Results: a rut line on every deer card</p>
+      <div class="phone">
+        <div class="bar"><span>GA Hunts</span><span>⋮</span></div>
+        <div class="chipsrow">
+          <span class="ac">Nov 8 – Nov 15 ✕</span><span class="ac">Deer ✕</span
+          ><span class="ac">Rut: Seeking &amp; chasing, Peak breeding ✕</span>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Cedar Creek WMA</div>
+          <div class="meta">Deer · Firearms · Nov 12 – Nov 14 · Bonus, Sign-in Required</div>
+          <div class="rut">
+            <span class="tag t-peak">PEAK BREEDING</span> Jones Co. part (Nov 3–16)<br />
+            <span class="tag t-post">POST-RUT</span> Jasper, Putnam Co. parts
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Allatoona WMA</div>
+          <div class="meta">Deer · Firearms · Nov 1 – Jan 1 · Sign-in Required</div>
+          <div class="rut">
+            <span class="tag t-peak">PEAK BREEDING</span> Bartow Co. part (Nov 3–16)<br />
+            <span class="tag t-peak">PEAK BREEDING</span> Cherokee Co. part from Nov 10 (chasing before)
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Blue Ridge WMA</div>
+          <div class="meta">Deer · Firearms · Nov 11 – Nov 14 · Buck Only, Sign-in Required</div>
+          <div class="rut">
+            <span class="tag t-chase">SEEKING &amp; CHASING</span> whole area: peak breeding Nov 17 – Dec 7
+          </div>
+        </div>
+        <div class="card">
+          <span class="type">WMA</span>
+          <div class="title">Oaky Woods WMA</div>
+          <div class="meta">Deer · Archery · Nov 7 – Nov 13 · Sign-in Required</div>
+          <div class="rut"><span class="tag t-peak">PEAK BREEDING</span> Nov 3–16</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Area page -->
+    <div>
+      <p class="cap">3 · Area page, Seasons tab: a "Deer rut" panel</p>
+      <div class="phone">
+        <div class="bar"><span>‹ Cedar Creek WMA</span><span></span></div>
+        <div class="sec">
+          <h3>Deer rut · 2026</h3>
+          <div style="font-size: 13px">
+            <b>Peak breeding Oct 27 – Nov 16</b>, depending on the county. This area spans two rut weeks.
+          </div>
+          <div class="lbl">Jasper, Putnam Co. (peak week of Oct 27)</div>
+          <div class="tl">
+            <!-- window Sep 1 – Dec 31 = 122 days; offsets in days / 122 -->
+            <div class="seg" style="left: 23%; width: 11.5%; background: var(--pre)"></div>
+            <div class="seg" style="left: 34.4%; width: 11.5%; background: var(--chase)">Chase</div>
+            <div class="seg" style="left: 45.9%; width: 11.5%; background: var(--peak); color: #fff">Peak</div>
+            <div class="seg" style="left: 57.4%; width: 11.5%; background: var(--post)">Post</div>
+            <div class="seg" style="left: 68.9%; width: 11.5%; background: var(--second)">2nd</div>
+            <div class="today" style="left: 77%"></div>
+          </div>
+          <div class="lbl">Jones Co. (peak week of Nov 3)</div>
+          <div class="tl">
+            <div class="seg" style="left: 28.7%; width: 11.5%; background: var(--pre)"></div>
+            <div class="seg" style="left: 40.2%; width: 11.5%; background: var(--chase)">Chase</div>
+            <div class="seg" style="left: 51.6%; width: 11.5%; background: var(--peak); color: #fff">Peak</div>
+            <div class="seg" style="left: 63.1%; width: 11.5%; background: var(--post)">Post</div>
+            <div class="seg" style="left: 74.6%; width: 11.5%; background: var(--second)">2nd</div>
+            <div class="today" style="left: 77%"></div>
+          </div>
+          <div class="lbl">Deer · Firearms</div>
+          <div class="tl">
+            <div class="hb" style="left: 41.8%; width: 2.5%"></div>
+            <div class="hb" style="left: 59%; width: 2.5%"></div>
+            <div class="hb" style="left: 68%; width: 5.7%"></div>
+            <div class="hb" style="left: 73.8%; width: 11.5%"></div>
+            <div class="today" style="left: 77%"></div>
+          </div>
+          <div class="months"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          <div class="legend">
+            <span><i class="sw" style="background: var(--pre)"></i> Pre-rut</span>
+            <span><i class="sw" style="background: var(--chase)"></i> Seeking &amp; chasing</span>
+            <span><i class="sw" style="background: var(--peak)"></i> Peak breeding</span>
+            <span><i class="sw" style="background: var(--post)"></i> Post-rut</span>
+            <span><i class="sw" style="background: var(--second)"></i> Second rut</span>
+          </div>
+        </div>
+        <div class="sec">
+          <h3>Stage dates</h3>
+          <table>
+            <tr>
+              <th>Stage</th>
+              <th>Jasper, Putnam</th>
+              <th>Jones</th>
+            </tr>
+            <tr>
+              <td>Pre-rut</td>
+              <td>Sep 29 – Oct 12</td>
+              <td>Oct 6 – 19</td>
+            </tr>
+            <tr>
+              <td>Seeking &amp; chasing</td>
+              <td>Oct 13 – 26</td>
+              <td>Oct 20 – Nov 2</td>
+            </tr>
+            <tr>
+              <td><b>Peak breeding</b></td>
+              <td><b>Oct 27 – Nov 9</b></td>
+              <td><b>Nov 3 – 16</b></td>
+            </tr>
+            <tr>
+              <td>Post-rut</td>
+              <td>Nov 10 – 23</td>
+              <td>Nov 17 – 30</td>
+            </tr>
+            <tr>
+              <td>Second rut</td>
+              <td>Nov 24 – Dec 7</td>
+              <td>Dec 1 – 14</td>
+            </tr>
+          </table>
+          <div class="hint">
+            Estimates from Georgia DNR and UGA's county rut map (peak deer movement). Local timing varies year to year.
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

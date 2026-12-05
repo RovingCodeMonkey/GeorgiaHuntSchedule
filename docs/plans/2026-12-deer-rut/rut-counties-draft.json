@@ -1,0 +1,807 @@
+{
+  "format": "ga-hunts/rut/v1",
+  "source": {
+    "name": "Georgia DNR WRD and UGA: Peak deer movement (rut) map",
+    "url": "https://georgiawildlife.com/rut-map",
+    "pdf": "https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf",
+    "method": "Peak week of deer-vehicle collisions per county (GDOT data), validated against conception dates and GPS movement (Stickles et al., JSAFWA 2015).",
+    "note": "Draft: transcribed from the PDF text. Low-sample counties (asterisked on the map) still to mark."
+  },
+  "counties": [
+    {
+      "county": "Appling",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Atkinson",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Bacon",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Baker",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Baldwin",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Banks",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Barrow",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Bartow",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Ben Hill",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Berrien",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Bibb",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Bleckley",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Brantley",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Brooks",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Bryan",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Bulloch",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Burke",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Butts",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Calhoun",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Camden",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Candler",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Carroll",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Catoosa",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Charlton",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Chatham",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Chattahoochee",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Chattooga",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Cherokee",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Clarke",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Clay",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Clayton",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Clinch",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Cobb",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Coffee",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Colquitt",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Columbia",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Cook",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Coweta",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Crawford",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Crisp",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Dade",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Dawson",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "DeKalb",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Decatur",
+      "peak_start": "12-08",
+      "low_sample": null
+    },
+    {
+      "county": "Dodge",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Dooly",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Dougherty",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Douglas",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Early",
+      "peak_start": "12-15",
+      "low_sample": null
+    },
+    {
+      "county": "Echols",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Effingham",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Elbert",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Emanuel",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Evans",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Fannin",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Fayette",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Floyd",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Forsyth",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Franklin",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Fulton",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Gilmer",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Glascock",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Glynn",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Gordon",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Grady",
+      "peak_start": "12-08",
+      "low_sample": null
+    },
+    {
+      "county": "Greene",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Gwinnett",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Habersham",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Hall",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Hancock",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Haralson",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Harris",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Hart",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Heard",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Henry",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Houston",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Irwin",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Jackson",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Jasper",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Jeff Davis",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Jefferson",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Jenkins",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Johnson",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Jones",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Lamar",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Lanier",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Laurens",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Lee",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Liberty",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Lincoln",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Long",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Lowndes",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Lumpkin",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Macon",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Madison",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Marion",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "McDuffie",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "McIntosh",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Meriwether",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Miller",
+      "peak_start": "12-15",
+      "low_sample": null
+    },
+    {
+      "county": "Mitchell",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Monroe",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Montgomery",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Morgan",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Murray",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Muscogee",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Newton",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Oconee",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Oglethorpe",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Paulding",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Peach",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Pickens",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Pierce",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Pike",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Polk",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Pulaski",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Putnam",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Quitman",
+      "peak_start": "12-01",
+      "low_sample": null
+    },
+    {
+      "county": "Rabun",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Randolph",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Richmond",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Rockdale",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Schley",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Screven",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Seminole",
+      "peak_start": "12-22",
+      "low_sample": null
+    },
+    {
+      "county": "Spalding",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Stephens",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Stewart",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Sumter",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Talbot",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Taliaferro",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Tattnall",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Taylor",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Telfair",
+      "peak_start": "10-13",
+      "low_sample": null
+    },
+    {
+      "county": "Terrell",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Thomas",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Tift",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Toombs",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Towns",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Treutlen",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Troup",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Turner",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Twiggs",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Union",
+      "peak_start": "11-17",
+      "low_sample": null
+    },
+    {
+      "county": "Upson",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Walker",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Walton",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Ware",
+      "peak_start": "10-20",
+      "low_sample": null
+    },
+    {
+      "county": "Warren",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Washington",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Wayne",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Webster",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Wheeler",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "White",
+      "peak_start": "11-24",
+      "low_sample": null
+    },
+    {
+      "county": "Whitfield",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Wilcox",
+      "peak_start": "11-10",
+      "low_sample": null
+    },
+    {
+      "county": "Wilkes",
+      "peak_start": "11-03",
+      "low_sample": null
+    },
+    {
+      "county": "Wilkinson",
+      "peak_start": "10-27",
+      "low_sample": null
+    },
+    {
+      "county": "Worth",
+      "peak_start": "11-17",
+      "low_sample": null
+    }
+  ]
+}
