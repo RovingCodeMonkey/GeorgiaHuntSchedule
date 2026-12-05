@@ -209,6 +209,7 @@ describe('hunt marks', () => {
       zones: [],
       point: null,
       outline: [],
+      rut: null,
     };
     server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(land)));
     renderAt('/area/1');
