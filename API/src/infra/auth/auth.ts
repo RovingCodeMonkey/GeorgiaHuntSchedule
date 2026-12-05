@@ -4,12 +4,11 @@
  * Policy lives here so it is enforced on the server whatever the UI does:
  * - who may create an account (`SIGNUP_MODE`): invite, open or approval;
  * - roles and permissions from `domain/permissions.ts`;
- * - staff (anyone with admin-area access) must have MFA and a recent sign-in, also on
- *   Better Auth's own `/admin/*` endpoints;
+ * - staff (anyone with admin-area access) must have an authenticator app (TOTP) and a recent
+ *   sign-in, also on Better Auth's own `/admin/*` endpoints; other users never need MFA;
  * - the last admin can't be demoted, banned or deleted;
  * - account events go to the audit log.
  */
-import { passkey } from '@better-auth/passkey';
 import { betterAuth, type BetterAuthOptions, type User } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { admin, haveIBeenPwned, twoFactor } from 'better-auth/plugins';
@@ -302,9 +301,6 @@ export function createBetterAuth(deps: AuthDeps) {
         bannedUserMessage: 'This account is disabled or awaiting approval. Contact an administrator.',
       }),
       twoFactor({ issuer: APP_NAME, allowPasswordless: true }),
-      // Every trusted origin may register and use passkeys (e.g. the dev server and the built app on
-      // :3000); the browser itself refuses any origin whose host doesn't match the rpID.
-      passkey({ rpID: new URL(config.appUrl).hostname, rpName: APP_NAME, origin: [...config.trustedOrigins] }),
       ...(config.pwnedPasswordCheck ? [haveIBeenPwned()] : []),
     ],
   } satisfies BetterAuthOptions;
@@ -319,14 +315,12 @@ export function createBetterAuth(deps: AuthDeps) {
     return auth.api.getSession({ headers: ctx.headers });
   }
 
-  async function countPasskeys(userId: string): Promise<number> {
-    const context = await auth.$context;
-    return context.adapter.count({ model: 'passkey', where: [{ field: 'userId', value: userId }] });
-  }
-
-  /** MFA counts as set up with an authenticator app (TOTP) or at least one passkey. */
-  async function mfaEnrolled(user: { id: string; twoFactorEnabled?: boolean | null | undefined }): Promise<boolean> {
-    return user.twoFactorEnabled === true || (await countPasskeys(user.id)) > 0;
+  /**
+   * MFA means an authenticator app (TOTP). Only it makes Better Auth ask for a second step when
+   * someone signs in with a password, so only it protects staff whose password is stolen.
+   */
+  function mfaEnrolled(user: { twoFactorEnabled?: boolean | null | undefined }): Promise<boolean> {
+    return Promise.resolve(user.twoFactorEnabled === true);
   }
 
   /** Staff rules for Better Auth's own `/admin/*` endpoints (the HTTP layer checks its routes). */
@@ -340,7 +334,7 @@ export function createBetterAuth(deps: AuthDeps) {
     }
     if (!(await mfaEnrolled(user))) {
       throw new APIError('FORBIDDEN', {
-        message: 'Set up a passkey or an authenticator app first.',
+        message: 'Set up an authenticator app first.',
         code: 'MFA_REQUIRED',
       });
     }

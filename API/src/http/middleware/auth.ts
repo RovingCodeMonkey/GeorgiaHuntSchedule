@@ -53,7 +53,7 @@ async function staffSession(c: Context<AppEnv>): Promise<SignedInSession> {
     throw new SessionExpiredError('Sign in again to continue');
   }
   if (!(await auth.mfaEnrolled(session.user))) {
-    throw new MfaRequiredError('Set up a passkey or an authenticator app first');
+    throw new MfaRequiredError('Set up an authenticator app first');
   }
   return session;
 }

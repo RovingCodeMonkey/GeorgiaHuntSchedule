@@ -12,7 +12,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
-import { IconAlertCircle, IconFingerprint, IconInfoCircle } from '@tabler/icons-react';
+import { IconAlertCircle, IconInfoCircle } from '@tabler/icons-react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type JSX } from 'react';
 import { z } from 'zod';
@@ -117,16 +117,6 @@ export function LoginPage(): JSX.Element {
       await finish();
     });
 
-  const signInWithPasskey = (): Promise<void> =>
-    run(async () => {
-      const result = await authClient.signIn.passkey();
-      if (result.error) {
-        setError(authErrorMessage(result.error));
-        return;
-      }
-      await finish();
-    });
-
   if (me.isPending) {
     return (
       <AuthLayout title="Sign in">
@@ -210,24 +200,19 @@ export function LoginPage(): JSX.Element {
       )}
       {errorAlert}
 
-      <Button
-        variant="default"
-        leftSection={<IconFingerprint size={18} />}
-        onClick={() => void signInWithPasskey()}
-        disabled={busy}
-      >
-        Sign in with a passkey
-      </Button>
-      <SocialButtons config={config} callbackPath={target} onError={setError} />
-
-      <Divider label="or with your email" labelPosition="center" />
+      {(config.providers.includes('google') || config.providers.includes('microsoft')) && (
+        <>
+          <SocialButtons config={config} callbackPath={target} onError={setError} />
+          <Divider label="or with your email" labelPosition="center" />
+        </>
+      )}
 
       <form onSubmit={passwordForm.onSubmit((v) => void signInWithPassword(v))}>
         <Stack gap="sm">
           <TextInput
             label="Email"
             type="email"
-            autoComplete="username webauthn"
+            autoComplete="username"
             required
             key={passwordForm.key('email')}
             {...passwordForm.getInputProps('email')}

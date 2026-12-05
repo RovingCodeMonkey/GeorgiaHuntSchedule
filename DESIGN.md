@@ -299,15 +299,16 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 
 - **Sign-in pages** (`/login`, `/forgot-password`, `/reset-password`, `/accept-invite`, `/register`): one centred card
   under the site name, with "Back to hunt search" below it.
-  - Sign in: passkey button, Google/Microsoft buttons (only those configured), then email and password. Accounts with
-    an authenticator app get a second step for the 6-digit code, or a backup code.
+  - Sign in: Google/Microsoft buttons (only those configured), then email and password. Accounts with an
+    authenticator app get a second step for the 6-digit code, or a backup code. There are no passkeys: a passkey let
+    staff count as having MFA while their password alone still signed them in.
   - Notices at the top of the card: password saved, email verified, signed out, admin session expired.
   - Forgot password gives the same answer whether or not the account exists.
   - `/register` redirects to sign-in while accounts are invite-only.
-- **Account and security** (`/account`): stacked sections for profile, friends (see Friends), passkeys, authenticator app (QR code, then
-  backup codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
-  - Staff without a passkey or authenticator app see a "One more step" banner here; the admin area stays closed until
-    they add one.
+- **Account and security** (`/account`): stacked sections for profile, friends (see Friends), authenticator app (QR code, then backup
+  codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
+  - MFA is required only for staff (anyone with admin-area access); for everyone else the authenticator app is
+    optional. Staff without one see a "One more step" banner here; the admin area stays closed until they set it up.
 - **Admin area** (`/admin`): header plus a side navigation filtered by the user's permissions (a drawer on phones).
   Admin sign-ins last 12 hours, then staff sign in again. Every page has a title and a one-line description; lists are
   plain tables that scroll sideways on phones.

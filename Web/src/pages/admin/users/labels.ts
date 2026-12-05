@@ -27,7 +27,6 @@ const METHOD_LABELS: Readonly<Record<string, string>> = {
   password: 'Password',
   google: 'Google',
   microsoft: 'Microsoft',
-  passkey: 'Passkey',
 };
 
 export const methodLabels = (methods: readonly string[]): string =>

@@ -32,7 +32,7 @@ export interface AuthService {
   /** Better Auth's own endpoints (/api/auth/*). */
   handler(request: Request): Promise<Response>;
   getSession(headers: Headers): Promise<SignedInSession | null>;
-  /** A passkey or an authenticator app is set up. */
+  /** An authenticator app (TOTP) is set up: the MFA staff need. */
   mfaEnrolled(user: Principal): Promise<boolean>;
   publicConfig(): AuthPublicConfig;
   /**
@@ -77,7 +77,6 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
 
   const providers: SignInProvider[] = [
     'email',
-    'passkey',
     ...(config.google ? (['google'] as const) : []),
     ...(config.microsoft ? (['microsoft'] as const) : []),
   ];

@@ -32,7 +32,7 @@ export function PasswordSection({
     return (
       <Section title="Password">
         <Text size="sm">
-          You sign in with a passkey or another account, so you have no password here. To add one, use{' '}
+          You sign in with Google or Microsoft, so you have no password here. To add one, use{' '}
           <Anchor component={Link} to="/forgot-password">
             Forgot your password
           </Anchor>{' '}

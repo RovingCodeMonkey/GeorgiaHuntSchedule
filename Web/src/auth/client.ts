@@ -1,4 +1,3 @@
-import { passkeyClient } from '@better-auth/passkey/client';
 import { createAuthClient } from 'better-auth/client';
 import { adminClient, twoFactorClient } from 'better-auth/client/plugins';
 
@@ -9,7 +8,7 @@ import { adminClient, twoFactorClient } from 'better-auth/client/plugins';
  */
 export const authClient = createAuthClient({
   basePath: '/api/auth',
-  plugins: [adminClient(), twoFactorClient(), passkeyClient()],
+  plugins: [adminClient(), twoFactorClient()],
 });
 
 export type AuthClient = typeof authClient;

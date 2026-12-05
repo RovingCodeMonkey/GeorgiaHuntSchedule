@@ -92,6 +92,13 @@
       "when": 1796414959149,
       "tag": "0012_hunt_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796435473261,
+      "tag": "0013_drop_passkeys",
+      "breakpoints": true
     }
   ]
 }

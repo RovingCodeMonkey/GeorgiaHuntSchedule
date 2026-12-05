@@ -4,7 +4,7 @@ import { authErrorMessage, oauthErrorMessage } from '../../src/auth/messages';
 describe('auth messages', () => {
   it('maps known codes to plain language', () => {
     expect(authErrorMessage({ code: 'INVALID_EMAIL_OR_PASSWORD' })).toBe('That email and password don’t match.');
-    expect(authErrorMessage({ code: 'MFA_REQUIRED' })).toMatch(/passkey/);
+    expect(authErrorMessage({ code: 'MFA_REQUIRED' })).toMatch(/authenticator app/);
   });
 
   it('says to wait when rate-limited, whatever the code', () => {

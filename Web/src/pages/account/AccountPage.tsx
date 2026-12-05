@@ -9,7 +9,6 @@ import { AuthenticatorSection } from './AuthenticatorSection';
 import { FriendSettingsSection } from './FriendSettingsSection';
 import { useLinkedAccounts } from './account-data';
 import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
-import { PasskeysSection } from './PasskeysSection';
 import { PasswordSection } from './PasswordSection';
 import { ProfileSection } from './ProfileSection';
 import { runAction } from './account-data';
@@ -48,8 +47,7 @@ export function AccountPage(): JSX.Element {
               icon={<IconShieldLock size={18} />}
               title="One more step"
             >
-              The admin area needs a second way to prove it’s you. Add a passkey (quickest) or set up an authenticator
-              app below.
+              The admin area needs a second way to prove it’s you. Set up an authenticator app below.
             </Alert>
           )}
           {user.staff && user.mfaEnrolled && (
@@ -61,7 +59,6 @@ export function AccountPage(): JSX.Element {
           )}
           <ProfileSection user={user} />
           <FriendSettingsSection />
-          <PasskeysSection />
           <AuthenticatorSection user={user} hasPassword={hasPassword} />
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
           <LinkedAccountsSection config={config} />

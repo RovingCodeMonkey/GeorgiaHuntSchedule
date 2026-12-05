@@ -134,7 +134,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
 - **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
   - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
-  - **Staff endpoints live under `/api/admin`** (`src/http/routes/admin/`). The router uses `requireStaff` (signed in, admin-area access, MFA by passkey or TOTP, sign-in under 12 hours old). **Every route then starts with `allow({ resource: ['action'] })`, before any validator.**
+  - **Staff endpoints live under `/api/admin`** (`src/http/routes/admin/`). The router uses `requireStaff` (signed in, admin-area access, MFA by an authenticator app (TOTP) only, sign-in under 12 hours old). Only TOTP makes Better Auth ask a password sign-in for a second step, so passkeys were removed (migration `0013`). Other users never need MFA. **Every route then starts with `allow({ resource: ['action'] })`, before any validator.**
     - `test/http/admin-routes.test.ts` walks every admin route (404 with auth off, 401, 403, MFA_REQUIRED); `admin-permissions.test.ts` proves each route names its own permission. A new route is covered automatically.
     - `requirePermission` (both in one) is for a lone staff endpoint outside the router. `requireSession` is for a user's own account features.
   - **Staff writes go through store methods that take an `AuditActor` and write the audit entry in the same transaction.** Hunts and public lands carry a `version`; edits send the version they read, and a stale one is a 409 `CONFLICT`.

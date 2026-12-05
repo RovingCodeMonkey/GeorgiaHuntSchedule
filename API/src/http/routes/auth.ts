@@ -16,7 +16,7 @@ export interface MeUser {
   readonly role: string | null;
   readonly emailVerified: boolean;
   readonly twoFactorEnabled: boolean;
-  /** A passkey or an authenticator app is set up (required for the admin area). */
+  /** An authenticator app is set up (required for the admin area). */
   readonly mfaEnrolled: boolean;
   /** Holds admin-area access (the server still checks every request). */
   readonly staff: boolean;

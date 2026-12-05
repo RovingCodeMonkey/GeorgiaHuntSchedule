@@ -17,7 +17,7 @@ export interface SignedInSession {
   readonly createdAt: Date;
 }
 
-export const SIGN_IN_PROVIDERS = ['email', 'passkey', 'google', 'microsoft'] as const;
+export const SIGN_IN_PROVIDERS = ['email', 'google', 'microsoft'] as const;
 export type SignInProvider = (typeof SIGN_IN_PROVIDERS)[number];
 
 /** What the Web app needs to draw the sign-in screens (public, no secrets). */
@@ -46,9 +46,9 @@ export interface ManagedUser {
   /** Why an admin disabled the account (null unless disabled). */
   readonly disabledReason: string | null;
   readonly emailVerified: boolean;
-  /** A passkey or an authenticator app is set up. */
+  /** An authenticator app is set up (what staff need). */
   readonly mfaEnrolled: boolean;
-  /** How they can sign in: 'password', 'google', 'microsoft', 'passkey'. */
+  /** How they can sign in: 'password', 'google', 'microsoft'. */
   readonly signInMethods: readonly string[];
   /** ISO timestamp. */
   readonly createdAt: string;

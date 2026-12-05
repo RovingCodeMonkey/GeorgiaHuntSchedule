@@ -5,7 +5,7 @@
  *
  * Needs BETTER_AUTH_SECRET (and APP_URL in production). Prints the single-use invitation link
  * and also emails it (or writes it to the log when SMTP_URL is unset). After accepting, the
- * admin must add a passkey or an authenticator app before the admin area opens.
+ * admin must set up an authenticator app before the admin area opens.
  */
 import 'dotenv/config';
 import { parseArgs } from 'node:util';

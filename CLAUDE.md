@@ -116,7 +116,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - `GET /api/me` is the one source of who is signed in: site auth config plus the user (`meQuery` in `src/auth/session.ts`, key `['me']`). Call `refreshMe(queryClient)` after anything that changes the session.
   - The router has `createRootRouteWithContext<{ queryClient }>`. Guards in `beforeLoad` use `queryClient.query(meQuery)` (`ensureQueryData` is deprecated): the pathless `signed-in` layout sends visitors to `/login?redirect=`; `/admin` also needs `staff`, MFA and a session under 12 hours.
   - Redirect targets go through `safeRedirect` (`src/auth/redirect.ts`): same-site paths only.
-  - `src/auth/client.ts` (Better Auth with admin, twoFactor and passkey clients) is only imported by lazy auth/account/admin pages, or dynamically (AccountMenu's sign out), so public pages never download it.
+  - `src/auth/client.ts` (Better Auth with admin and twoFactor clients) is only imported by lazy auth/account/admin pages, or dynamically (AccountMenu's sign out), so public pages never download it.
   - UI gating uses `can(user, permissions)` with the API's `@ga-hunts/api/permissions` statements. Hiding is not security: the API enforces every permission.
   - Forms use `@mantine/form` with `schemaResolver(zodSchema, { sync: true })`; toasts use `@mantine/notifications`.
   - Error text for users comes from `authErrorMessage` / `oauthErrorMessage` (`src/auth/messages.ts`); never show raw server messages.
