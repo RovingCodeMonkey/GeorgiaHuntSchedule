@@ -54,6 +54,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
         database: authDatabase,
         mailer: createMailer(config.auth, logger),
         audit: stores.audit,
+        limits: stores.limits,
         logger,
       });
     return { stores, auth };

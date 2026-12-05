@@ -11,6 +11,10 @@ describe('auth messages', () => {
     expect(authErrorMessage({ status: 429, code: 'INVALID_EMAIL_OR_PASSWORD' })).toMatch(/Too many attempts/);
   });
 
+  it('says to wait an hour when staff tried too many codes to confirm a sign-in', () => {
+    expect(authErrorMessage({ status: 429, code: 'TOO_MANY_CODES' })).toMatch(/Wait an hour/);
+  });
+
   it('falls back to a short server message, else a generic one', () => {
     expect(authErrorMessage({ message: 'Invalid origin' })).toBe('Invalid origin');
     expect(authErrorMessage({ message: 'x'.repeat(500) })).toBe('Something went wrong. Try again.');

@@ -55,6 +55,32 @@ describe('route guards', () => {
     expect(screen.getByRole('button', { name: 'Set up an authenticator app' })).toBeInTheDocument();
   });
 
+  it('asks staff who signed in without their authenticator app for a code, then opens the admin area', async () => {
+    const user = userEvent.setup();
+    let verified = false;
+    const codes: unknown[] = [];
+    const me = () => meUser({ mfaVerified: verified });
+    server.use(
+      http.get('*/api/me', () => HttpResponse.json({ config: INVITE_CONFIG, user: me() })),
+      http.post('*/api/auth/two-factor/verify-totp', async ({ request }) => {
+        codes.push(await request.json());
+        verified = true;
+        return HttpResponse.json({ token: 't' });
+      }),
+      ...accountHandlers(me()),
+    );
+    const router = renderAt('/admin');
+    expect(await screen.findByText('Confirm it’s you')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/account');
+    expect(router.state.location.search).toMatchObject({ mfa: 'verify' });
+    expect(screen.queryByRole('link', { name: /Go to the admin area/ })).not.toBeInTheDocument();
+
+    await user.type(screen.getByRole('textbox', { name: '6-digit code' }), '123 456');
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
+    expect(await screen.findByRole('heading', { name: 'Admin area' })).toBeInTheDocument();
+    expect(codes).toEqual([{ code: '123456' }]);
+  });
+
   it('asks staff to sign in again after 12 hours', async () => {
     server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ staffSessionExpired: true }) }));
     const router = renderAt('/admin');

@@ -15,6 +15,8 @@ export interface SignedInSession {
   readonly user: Principal;
   readonly sessionId: string;
   readonly createdAt: Date;
+  /** This sign-in proved the authenticator app (the code step, a trusted device, or a code entered since). */
+  readonly mfaVerified: boolean;
 }
 
 export const SIGN_IN_PROVIDERS = ['email', 'google', 'microsoft'] as const;

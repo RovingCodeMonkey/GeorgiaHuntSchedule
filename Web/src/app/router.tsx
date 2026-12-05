@@ -123,8 +123,8 @@ const accountRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/account',
   validateSearch: z.object({
-    /** The admin area sent the user here to set up MFA. */
-    mfa: z.enum(['required']).optional().catch(undefined),
+    /** The admin area sent the user here: to set up MFA (`required`) or to enter a code for this sign-in (`verify`). */
+    mfa: z.enum(['required', 'verify']).optional().catch(undefined),
   }),
   component: lazyRouteComponent(() => import('../pages/account/AccountPage'), 'AccountPage'),
 });
@@ -149,6 +149,8 @@ const adminRoute = createRoute({
     if (user.staffSessionExpired)
       throw redirect({ to: '/login', search: { redirect: location.href, notice: 'expired' } });
     if (!user.mfaEnrolled) throw redirect({ to: '/account', search: { mfa: 'required' } });
+    // Signed in with Google or Microsoft: this sign-in hasn't used the authenticator app yet.
+    if (!user.mfaVerified) throw redirect({ to: '/account', search: { mfa: 'verify' } });
   },
   component: lazyRouteComponent(() => import('../pages/admin/AdminLayout'), 'AdminLayout'),
 });

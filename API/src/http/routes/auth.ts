@@ -18,6 +18,11 @@ export interface MeUser {
   readonly twoFactorEnabled: boolean;
   /** An authenticator app is set up (required for the admin area). */
   readonly mfaEnrolled: boolean;
+  /**
+   * This sign-in proved the authenticator app (the code step, a trusted device, or a code entered
+   * since). Staff with an app who signed in with Google or Microsoft enter a code before the admin area.
+   */
+  readonly mfaVerified: boolean;
   /** Holds admin-area access (the server still checks every request). */
   readonly staff: boolean;
   /** Staff only: the sign-in is too old for the admin area; sign in again. */
@@ -68,6 +73,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
     user: {
       ...user,
       mfaEnrolled: await auth.mfaEnrolled(user),
+      mfaVerified: session.mfaVerified,
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
       hunt_filter: await c.var.deps.stores.marks.getFilter(user.id),

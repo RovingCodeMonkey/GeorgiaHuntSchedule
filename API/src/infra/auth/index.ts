@@ -4,7 +4,7 @@ import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } fro
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
 import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
-import type { AuditActor, AuditStore } from '../../domain/stores.js';
+import type { AuditActor, AuditStore, LimitStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AuthDatabase } from '../db/index.js';
 import {
@@ -68,6 +68,8 @@ export interface AuthServiceDeps {
   readonly database: AuthDatabase;
   readonly mailer: Mailer;
   readonly audit: AuditStore;
+  /** Counts staff codes entered to confirm a session (see `MFA_STEP_UP_LIMIT`). */
+  readonly limits: LimitStore;
   readonly logger: Logger;
 }
 
@@ -110,6 +112,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         },
         sessionId: found.session.id,
         createdAt: new Date(found.session.createdAt),
+        mfaVerified: found.session.mfaVerifiedAt != null,
       };
     },
 

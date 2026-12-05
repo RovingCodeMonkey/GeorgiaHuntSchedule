@@ -27,7 +27,7 @@ import {
   type Permissions,
   type RoleName,
 } from '../../domain/permissions.js';
-import type { AuditActor, AuditStore } from '../../domain/stores.js';
+import type { AuditActor, AuditStore, LimitStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AuthDatabase } from '../db/index.js';
 import { changeEmailConfirmation, deleteAccountEmail, resetPasswordEmail, verifyEmail } from '../mail/templates.js';
@@ -56,8 +56,17 @@ export interface AuthDeps {
   readonly database: AuthDatabase;
   readonly mailer: Mailer;
   readonly audit: AuditStore;
+  readonly limits: LimitStore;
   readonly logger: Logger;
 }
+
+/** A session made by these steps proved the authenticator app (or a backup code). */
+const MFA_PATHS = new Set(['/two-factor/verify-totp', '/two-factor/verify-backup-code']);
+/**
+ * Codes a signed-in user may try in an hour to confirm their session (the step-up after a Google
+ * or Microsoft sign-in). Better Auth counts only sign-in attempts, not these.
+ */
+export const MFA_STEP_UP_LIMIT = { max: 10, windowMs: 60 * 60_000 } as const;
 
 /** Fields safe to copy into the audit log (never tokens or secrets). */
 const auditUser = (u: Partial<User> & Record<string, unknown>): Record<string, unknown> => ({
@@ -175,6 +184,14 @@ export function createBetterAuth(deps: AuthDeps) {
       expiresIn: SESSION_LIFETIME,
       updateAge: SESSION_REFRESH,
       freshAge: FRESH_SESSION,
+      additionalFields: {
+        /**
+         * When this session proved the authenticator app: made by the code step of a sign-in (or a
+         * password sign-in on a device trusted after one), or confirmed later with a code. Null for
+         * a Google or Microsoft sign-in until then. Staff need it for the admin area.
+         */
+        mfaVerifiedAt: { type: 'date', required: false, input: false },
+      },
     },
 
     account: {
@@ -246,10 +263,33 @@ export function createBetterAuth(deps: AuthDeps) {
           if (self) await guardLastOwner(self.user.id);
           return;
         }
+        if (MFA_PATHS.has(ctx.path)) {
+          // A signed-in user confirming their session: no sign-in attempt limit applies, so count here.
+          const self = ctx.context.session ?? (await getSessionUser(ctx));
+          if (!self) return;
+          const { max, windowMs } = MFA_STEP_UP_LIMIT;
+          if ((await deps.limits.hit(`mfa-step-up:${self.user.id}`, max, windowMs)) > 0) {
+            throw new APIError('TOO_MANY_REQUESTS', {
+              message: 'Too many codes tried. Wait an hour and try again.',
+              code: 'TOO_MANY_CODES',
+            });
+          }
+          return;
+        }
         if (!ctx.path.startsWith(USER_ADMIN_PREFIX)) return;
         const session = ctx.context.session ?? (await getSessionUser(ctx));
-        if (session) await assertStaffReady(session.user, session.session.createdAt);
+        if (session) await assertStaffReady(session.user, session.session);
         if (LAST_ADMIN_GUARDED.has(ctx.path)) await guardLastOwnerChange(ctx.path, ctx.body as Record<string, unknown>);
+      }),
+      after: createAuthMiddleware(async (ctx) => {
+        // A code entered while already signed in confirms that session (a new session from the
+        // sign-in code step is marked when it is created).
+        if (!MFA_PATHS.has(ctx.path) || ctx.context.newSession) return;
+        if (ctx.context.returned instanceof Error) return;
+        const self = await getSessionUser(ctx);
+        if (!self) return;
+        const context = await auth.$context;
+        await context.internalAdapter.updateSession(self.session.token, { mfaVerifiedAt: new Date() });
       }),
     },
 
@@ -285,6 +325,12 @@ export function createBetterAuth(deps: AuthDeps) {
       },
       session: {
         create: {
+          before: async (session, ctx) => {
+            if (await provedMfa(ctx?.path, session.userId)) {
+              return { data: { ...session, mfaVerifiedAt: new Date() } };
+            }
+            return undefined;
+          },
           after: async (session, ctx) => {
             await record(ctx, 'user.sign-in', session.userId);
           },
@@ -309,10 +355,23 @@ export function createBetterAuth(deps: AuthDeps) {
 
   async function getSessionUser(ctx: { headers?: Headers | undefined }): Promise<{
     user: { id: string; role?: string | null; twoFactorEnabled?: boolean | null };
-    session: { createdAt: Date };
+    session: { token: string; createdAt: Date; mfaVerifiedAt?: Date | null };
   } | null> {
     if (!ctx.headers) return null;
     return auth.api.getSession({ headers: ctx.headers });
+  }
+
+  /**
+   * Whether a session being created proved the authenticator app: the sign-in code step, or a
+   * password sign-in by an account with an authenticator app, which Better Auth's two-factor plugin
+   * lets through only on a device trusted after a code (otherwise it deletes this session and asks).
+   */
+  async function provedMfa(path: string | undefined, userId: string): Promise<boolean> {
+    if (path !== undefined && MFA_PATHS.has(path)) return true;
+    if (path !== '/sign-in/email') return false;
+    const context = await auth.$context;
+    const user = await context.internalAdapter.findUserById(userId);
+    return (user as { twoFactorEnabled?: boolean | null } | null)?.twoFactorEnabled === true;
   }
 
   /**
@@ -326,16 +385,22 @@ export function createBetterAuth(deps: AuthDeps) {
   /** Staff rules for Better Auth's own `/admin/*` endpoints (the HTTP layer checks its routes). */
   async function assertStaffReady(
     user: { id: string; role?: string | null | undefined; twoFactorEnabled?: boolean | null | undefined },
-    sessionCreatedAt: Date,
+    session: { createdAt: Date; mfaVerifiedAt?: Date | null | undefined },
   ): Promise<void> {
     if (!hasPermission(user.role, ADMIN_AREA)) return; // the endpoint's own permission check refuses them
-    if (Date.now() - sessionCreatedAt.getTime() > STAFF_SESSION_MAX_AGE_MS) {
+    if (Date.now() - new Date(session.createdAt).getTime() > STAFF_SESSION_MAX_AGE_MS) {
       throw new APIError('UNAUTHORIZED', { message: 'Sign in again to continue.', code: 'SESSION_EXPIRED' });
     }
     if (!(await mfaEnrolled(user))) {
       throw new APIError('FORBIDDEN', {
         message: 'Set up an authenticator app first.',
         code: 'MFA_REQUIRED',
+      });
+    }
+    if (!session.mfaVerifiedAt) {
+      throw new APIError('FORBIDDEN', {
+        message: 'Enter a code from your authenticator app to continue.',
+        code: 'MFA_STEP_UP',
       });
     }
   }

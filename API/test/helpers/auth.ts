@@ -25,7 +25,14 @@ export function authApp(env: Record<string, string> = {}, extra: Pick<AppDeps, '
   const { stores, authDatabase } = openDatabase('sqlite::memory:');
   const mailer = memoryMailer();
   const logger = createLogger('error');
-  const auth = createAuthService({ config: config.auth, database: authDatabase, mailer, audit: stores.audit, logger });
+  const auth = createAuthService({
+    config: config.auth,
+    database: authDatabase,
+    mailer,
+    audit: stores.audit,
+    limits: stores.limits,
+    logger,
+  });
   const app = createApp({ config, logger, profile: georgiaProfile, llm: null, stores, auth, ...extra });
 
   /** Browser-like request: same-origin `Origin`, cookies from `cookie`, JSON body. */

@@ -1,11 +1,12 @@
 import { Alert, Button, Container, Group, Loader, PasswordInput, Stack, Text, Title } from '@mantine/core';
 import { IconShieldLock } from '@tabler/icons-react';
-import { getRouteApi, Link } from '@tanstack/react-router';
+import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
 import { useState, type JSX } from 'react';
 import { authClient } from '../../auth/client';
 import { useMe, type MeUser } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
 import { AuthenticatorSection } from './AuthenticatorSection';
+import { ConfirmMfaSection } from './ConfirmMfaSection';
 import { FriendSettingsSection } from './FriendSettingsSection';
 import { useLinkedAccounts } from './account-data';
 import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
@@ -21,6 +22,7 @@ export function AccountPage(): JSX.Element {
   const me = useMe();
   const accounts = useLinkedAccounts();
   const { mfa } = route.useSearch();
+  const navigate = useNavigate();
   const user = me.data?.user;
   const config = me.data?.config;
 
@@ -50,7 +52,15 @@ export function AccountPage(): JSX.Element {
               The admin area needs a second way to prove it’s you. Set up an authenticator app below.
             </Alert>
           )}
-          {user.staff && user.mfaEnrolled && (
+          {user.staff && user.mfaEnrolled && !user.mfaVerified && (
+            <ConfirmMfaSection
+              asked={mfa === 'verify'}
+              onConfirmed={() => {
+                if (mfa === 'verify') void navigate({ to: '/admin' });
+              }}
+            />
+          )}
+          {user.staff && user.mfaEnrolled && user.mfaVerified && (
             <Group>
               <Button component={Link} to="/admin" leftSection={<IconShieldLock size={16} />}>
                 Go to the admin area
