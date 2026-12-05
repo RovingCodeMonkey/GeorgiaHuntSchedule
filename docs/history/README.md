@@ -9,6 +9,7 @@ Plans still to do are in [`docs/plans/`](../plans/README.md).
 
 | Record                                                                    | What                                                                                                                  | Merged                                      |
 | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| [Deer rut timing](2026-12-deer-rut/README.md)                             | Plan, mockups and how the build differed: the rut filter, card and table lines, area panel and Statewide layer        | PRs #34–#39 (Dec 2026)                      |
 | [Friends, friends' marks and hunt invites](2026-12-friends.md)            | Friends, requests, site invites, friend bubbles, mark days and hunt invites, and how the build differed from the plan | PRs #21, #22, #23 (Dec 2026)                |
 | [Interested / Going marks](2026-12-hunt-marks.md)                         | Hunt marks and the account's "Show hunts" choice, and how the build differed from the plan                            | PR #20 (Dec 4, 2026)                        |
 | [Consistency cleanup](2026-12-consistency-cleanup.md)                     | Audit after the area and harvest pages, and the refactors that followed                                               | PRs #10, #14, #15, #16 (Dec 4, 2026)        |

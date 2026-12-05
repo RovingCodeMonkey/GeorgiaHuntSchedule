@@ -1,7 +1,7 @@
 # Plan: keep every harvest and area data source up to date from the admin area
 
 Status: **Todo** (plan only, Dec 5, 2026). Builds the admin side of the
-[deer rut](2026-12-deer-rut/README.md) and [county harvest](2026-12-county-harvest/README.md) plans, and moves the WMA
+[deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](2026-12-county-harvest/README.md) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
 
 Anthony asked (Dec 5): "All of the harvest data that is being aggregated should be able to be updated via the admin
@@ -39,14 +39,15 @@ This plan says how each source gets into the database from the admin area, and t
 
 ## 2. What exists today
 
-| Data                                     | How it gets in today                                                                                             | Admin screen?                 | Preview?                        | History / rollback                                        |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | ----------------------------- | ------------------------------- | --------------------------------------------------------- |
-| Hunts (booklet PDF)                      | `POST /api/admin/imports` (multipart), CLI `verify-booklets` / `extract`                                         | **Yes**, Booklet imports page | No, but verification gates it   | `imports` table, staff rows kept as pending, backup first |
-| WMA hunt summaries (ArcGIS)              | `POST /api/admin/harvest-stats/import { year }`, CLI `import-harvest`                                            | **No** (API only)             | No: replaces the season at once | One audit entry with counts; backup first; no restore     |
-| Zone maps (booklet PDF)                  | CLI `extract-zones`                                                                                              | No                            | No                              | Backup first                                              |
-| Public lands, shapes, lookups            | Admin forms and shape upload; CLI `import-locations`, `import-geometries`                                        | Yes                           | Shapes are validated            | `version` + audit per edit                                |
-| Name aliases for DNR spellings           | `harvest.areaAliases` in `config/profiles/georgia.ts` (code)                                                     | No                            | n/a                             | git                                                       |
-| Rut, bear, turkey, CWD, acorn, amenities | Not built. The plans say: seed JSON transcribed by hand (rut, bear, acorn, CWD), a CLI fetch (turkey, amenities) | Only CWD (a small edit page)  | No                              | No                                                        |
+| Data                                | How it gets in today                                                                                         | Admin screen?                 | Preview?                        | History / rollback                                        |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------- | ------------------------------- | --------------------------------------------------------- |
+| Hunts (booklet PDF)                 | `POST /api/admin/imports` (multipart), CLI `verify-booklets` / `extract`                                     | **Yes**, Booklet imports page | No, but verification gates it   | `imports` table, staff rows kept as pending, backup first |
+| WMA hunt summaries (ArcGIS)         | `POST /api/admin/harvest-stats/import { year }`, CLI `import-harvest`                                        | **No** (API only)             | No: replaces the season at once | One audit entry with counts; backup first; no restore     |
+| Zone maps (booklet PDF)             | CLI `extract-zones`                                                                                          | No                            | No                              | Backup first                                              |
+| Public lands, shapes, lookups       | Admin forms and shape upload; CLI `import-locations`, `import-geometries`                                    | Yes                           | Shapes are validated            | `version` + audit per edit                                |
+| Name aliases for DNR spellings      | `harvest.areaAliases` in `config/profiles/georgia.ts` (code)                                                 | No                            | n/a                             | git                                                       |
+| Deer rut map                        | Seed JSON transcribed by hand (`API/seed/rut-ga.json`), loaded at start-up into `rut_sources` / `county_rut` | No                            | No                              | git                                                       |
+| Bear, turkey, CWD, acorn, amenities | Not built. The plans say: seed JSON transcribed by hand (bear, acorn, CWD), a CLI fetch (turkey, amenities)  | Only CWD (a small edit page)  | No                              | No                                                        |
 
 Two things follow:
 

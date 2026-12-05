@@ -1,6 +1,33 @@
 # Plan: deer rut timing for public land
 
-Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) PR #35, step 3 (Web search) PR #36, step 4 (area page panel) PR #37, step 5 (Statewide map layer) `feat/deer-rut-map`. Deer only.
+Status: **done** (Dec 5, 2026), as PR #34 (data, `feat/deer-rut-data`), PR #35 (API filter and DTOs,
+`feat/deer-rut-filter`), PR #36 (Web search, `feat/deer-rut-web`), PR #37 (area page panel, `feat/deer-rut-area`),
+PR #38 (Statewide map layer, `feat/deer-rut-map`) and PR #39 (docs, `docs/deer-rut-done`). Deer only.
+
+> Historical record, kept for why the rut works as it does. The current rules are in [DESIGN.md](../../../DESIGN.md)
+> ("Filters", "Results", "Map", "County map", "Area page", rule 10), the root [CLAUDE.md](../../../CLAUDE.md) ("Deer
+> rut") and [API/CLAUDE.md](../../../API/CLAUDE.md) ("Deer rut", search semantics); read those, not this, before
+> changing it.
+
+## How the build differed from the plan
+
+- **Filter SQL (step 2):** the plan's stage intervals joined per row with `json_each` took 2.4 s over every hunt
+  year. `rutWhere` tests the dated Deer hunts at a land in TypeScript and passes the matching ids as one JSON list
+  (13–15 ms).
+- **Low-sample counties are their own part** even when they share a week with firm ones, so "Less certain" sits only
+  on them.
+- **Table Rut column (step 3):** one row per distinct reading of the parts instead of one "main part" tag (a single
+  tag showed Bibb County's post-rut for a hunt that matched peak breeding through Monroe). Sorted by a new API sort
+  key `rut` (earliest peak week).
+- **Card rut line (step 3):** one inline line with every part, to keep DESIGN.md's two-line budget; it goes before
+  harvest history only while a rut stage is picked.
+- **Map popup (step 3):** the API puts `rut` on map points for lands with matching Deer hunts.
+- **Area panel (step 4):** phones don't show the season timeline, so there the strip spans only the rut's own months.
+- **Statewide layer (step 5):** built in the browser from `GET /api/rut` and the county outlines the zone map already
+  has; low-sample counties hatched with a MapLibre `fill-pattern`.
+- **Not built:** the season calendar's rut band (section 7, a follow-up), and the admin upload and fix forms for the
+  rut table (the [admin data-sources plan](../../plans/2026-12-admin-data-sources.md), step 5). The cross-plan order
+  put the admin framework first; the owner asked for the rut first (Dec 5, 2026).
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
 on given dates, so they can plan their season around it.
