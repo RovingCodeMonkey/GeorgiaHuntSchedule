@@ -16,7 +16,16 @@ export type { PublicLandDto } from './routes/public-lands.js';
 export type { RutResponse, RutSourceDto } from './routes/rut.js';
 export type { CountyNoticeDto, CountyNoticesResponse } from './routes/notices.js';
 export type { NoticeKind, PlaceNotice } from '../domain/notices.js';
-export type { BearRegion, HarvestLevel, NearbyHarvest, SeasonHarvestDto } from '../domain/county-harvest.js';
+export type {
+  BearRegion,
+  HarvestLevel,
+  NearbyBearHarvest,
+  NearbyHarvest,
+  NearbyTurkeyHarvest,
+  PhysioRegion,
+  SeasonHarvestDto,
+  SpringHarvestDto,
+} from '../domain/county-harvest.js';
 export type { LandRut, RutCounty, RutPart, RutStageDates, RutStageKey } from '../domain/rut.js';
 export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';

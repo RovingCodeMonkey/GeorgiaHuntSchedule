@@ -13,6 +13,7 @@ import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import type { DateWindow } from '../../search/when';
 import { RutCell } from '../rut/RutTags';
+import type { NearbyColumn } from '../../nearby/nearby';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
@@ -24,8 +25,8 @@ export interface HuntsTableProps {
   readonly showDistance: boolean;
   /** The Rut column (the public-land side: statewide hunts have no area to place in the rut). */
   readonly showRut: boolean;
-  /** The Bears nearby column (the public-land side with Bear in the Animal filter). */
-  readonly showBear: boolean;
+  /** The harvest-nearby column (`nearbyColumn`: the public-land side with Bear or Turkey picked), or null. */
+  readonly nearby: NearbyColumn | null;
   /** The search's dates, which the Rut column describes (or the user's Going days). */
   readonly dates: DateWindow;
   /** Header click: sort by that column (toggling direction if it's already first). */
@@ -44,7 +45,7 @@ export function HuntsTable({
   sort,
   showDistance,
   showRut,
-  showBear,
+  nearby,
   dates,
   onSort,
 }: HuntsTableProps): JSX.Element {
@@ -76,12 +77,7 @@ export function HuntsTable({
             {showDistance && header('distance', 'Distance')}
             {showRut &&
               header('rut', 'Rut', 'Deer rut stage in the area on your dates; sorts by the earliest peak week')}
-            {showBear &&
-              header(
-                'nearby_harvest',
-                'Bears nearby',
-                'Bear hunts: bears DNR reports taken on the WMA, else in its counties (county-wide, private land included)',
-              )}
+            {nearby && header('nearby_harvest', nearby.label, nearby.hint)}
             {header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
             {header('last_harvest', 'Harvest', 'Animals taken last season')}
             {header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
@@ -152,7 +148,7 @@ export function HuntsTable({
                   <RutCell hunt={h} dates={dates} />
                 </Table.Td>
               )}
-              {showBear && (
+              {nearby && (
                 <Table.Td>{h.nearby_harvest ? <NearbyHarvestLine nearby={h.nearby_harvest} compact /> : NONE}</Table.Td>
               )}
               <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>

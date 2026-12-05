@@ -1,11 +1,19 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import type { NearbyHarvest } from '../../src/api/client';
+import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../../src/api/client';
 import { AreaHarvest } from '../../src/components/area/AreaHarvest';
 import { HuntCard } from '../../src/components/results/HuntCard';
 import { HuntsTable } from '../../src/components/results/HuntsTable';
-import { aboutCount, levelRangeLabel, nearbyLine, seasonsSpan } from '../../src/nearby/nearby';
+import {
+  aboutCount,
+  broodLine,
+  levelRangeLabel,
+  nearbyColumn,
+  nearbyLine,
+  seasonsSpan,
+  springsSpan,
+} from '../../src/nearby/nearby';
 import { huntDto } from '../msw/hunts';
 import { InRouter } from '../router';
 
@@ -22,7 +30,7 @@ const county = (name: string, level: 'high' | 'moderate' | 'low' | 'rare', per: 
   ],
 });
 
-const COUNTIES_ONLY: NearbyHarvest = {
+const COUNTIES_ONLY: NearbyBearHarvest = {
   animal: 'Bear',
   level_range: ['moderate', 'high'],
   counties: [county('Lumpkin', 'high', 17.5), county('Union', 'moderate', 7.3)],
@@ -31,7 +39,7 @@ const COUNTIES_ONLY: NearbyHarvest = {
   source: SOURCE,
 };
 
-const ON_WMA: NearbyHarvest = {
+const ON_WMA: NearbyBearHarvest = {
   ...COUNTIES_ONLY,
   land: {
     per_year: 23.5,
@@ -43,7 +51,7 @@ const ON_WMA: NearbyHarvest = {
   },
 };
 
-const ZONE_ONLY: NearbyHarvest = {
+const ZONE_ONLY: NearbyBearHarvest = {
   animal: 'Bear',
   level_range: null,
   counties: [{ name: 'Ware', level: null, per_year: null, per_100_sq_mi: null, seasons: [] }],
@@ -128,7 +136,7 @@ describe('bear line on cards and the table', () => {
           sort={[]}
           showDistance={false}
           showRut={false}
-          showBear
+          nearby={nearbyColumn(['Bear'], true)}
           dates={{}}
           onSort={onSort}
         />
@@ -160,5 +168,143 @@ describe('area page Harvest tab', () => {
     expect(await screen.findByRole('heading', { name: 'Bear harvest around this area' })).toBeInTheDocument();
     expect(screen.getByText('On this WMA: about 24 bears a year')).toBeInTheDocument();
     expect(screen.getByText(/no check-in results for bears/)).toBeInTheDocument();
+  });
+});
+
+const TURKEY_SOURCE = { name: 'Georgia DNR Turkey Harvest Map (Game Check)', url: 'https://example.test/turkey' };
+const springs = (n: number) => [2026, 2025, 2024, 2023, 2022].map((spring) => ({ spring, harvested: n }));
+
+const BLUE_RIDGE: NearbyTurkeyHarvest['brood'][number] = {
+  region: '2',
+  region_name: 'Blue Ridge',
+  survey_year: 2026,
+  poults_per_hen: 1.7,
+  average_per_hen: 2.1,
+  average_years: 5,
+};
+
+const TURKEY_COUNTIES: NearbyTurkeyHarvest = {
+  animal: 'Turkey',
+  level_range: ['low', 'moderate'],
+  counties: [
+    { name: 'Gilmer', level: 'moderate', per_year: 80, per_sq_mi: 0.19, springs: springs(80) },
+    { name: 'Murray', level: 'low', per_year: 30, per_sq_mi: 0.09, springs: springs(30) },
+  ],
+  land: null,
+  brood: [BLUE_RIDGE],
+  source: TURKEY_SOURCE,
+};
+
+const TURKEY_ON_WMA: NearbyTurkeyHarvest = {
+  ...TURKEY_COUNTIES,
+  land: { kind: 'count', per_year: 18.6, per_sq_mi: 0.13, springs: springs(19), source_names: ['Cohutta WMA'] },
+};
+
+const FEW_LAND = {
+  kind: 'few',
+  per_year: 2.4,
+  per_sq_mi: null,
+  springs: springs(2),
+  source_names: ['Broad River WMA'],
+} as const;
+const TURKEY_FEW: NearbyTurkeyHarvest = { ...TURKEY_COUNTIES, land: FEW_LAND };
+
+describe('turkey wording', () => {
+  it('gives a number only for five or more gobblers a spring on the WMA, else the county level', () => {
+    expect(nearbyLine(TURKEY_ON_WMA)).toEqual({
+      lead: 'Gobblers reported on this WMA:',
+      value: 'about 19 a spring (springs 2022–26)',
+      scope: 'land',
+    });
+    expect(nearbyLine(TURKEY_FEW)).toEqual({
+      lead: 'A few gobblers reported on this WMA; nearby:',
+      value: 'Low – Moderate',
+      scope: 'county',
+    });
+    expect(nearbyLine(TURKEY_COUNTIES)).toEqual({
+      lead: 'Gobblers taken nearby:',
+      value: 'Low – Moderate',
+      scope: 'county',
+    });
+    // None reported on the WMA: the county level alone.
+    expect(nearbyLine({ ...TURKEY_FEW, land: { ...FEW_LAND, kind: 'none', per_year: 0 } })?.lead).toBe(
+      'Gobblers taken nearby:',
+    );
+    expect(nearbyLine({ ...TURKEY_FEW, level_range: null })).toEqual({
+      lead: 'A few gobblers reported on this WMA',
+      value: '',
+      scope: 'land',
+    });
+    expect(nearbyLine({ ...TURKEY_COUNTIES, level_range: null })).toBeNull();
+  });
+
+  it('words springs and the brood survey', () => {
+    expect(springsSpan([{ spring: 2026, harvested: 3 }])).toBe('spring 2026');
+    expect(broodLine(BLUE_RIDGE)).toBe('Blue Ridge, 2026: 1.7 poults per hen (5-year average 2.1)');
+    expect(broodLine({ ...BLUE_RIDGE, average_per_hen: null })).toBe('Blue Ridge, 2026: 1.7 poults per hen');
+  });
+
+  it('names the table column after the animals picked, on the public-land side only', () => {
+    expect(nearbyColumn(['Bear'], true)?.label).toBe('Bears nearby');
+    expect(nearbyColumn(['Turkey', 'Deer'], true)?.label).toBe('Gobblers nearby');
+    expect(nearbyColumn(['Turkey', 'Bear'], true)?.label).toBe('Harvest nearby');
+    expect(nearbyColumn(['Deer'], true)).toBeNull();
+    expect(nearbyColumn(undefined, true)).toBeNull();
+    expect(nearbyColumn(['Bear'], false)).toBeNull();
+  });
+});
+
+describe('turkey line and panel', () => {
+  it('shows gobblers on the WMA on a Turkey hunt’s card, with the counties and brood survey behind More', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={huntDto({ animal: 'Turkey', nearby_harvest: TURKEY_ON_WMA })} />
+      </InRouter>,
+    );
+    expect(await screen.findByText('Gobblers reported on this WMA:')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Turkey harvest around this area' })).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'More: turkey harvest details' }));
+    const dialog = await screen.findByRole('dialog', { hidden: true });
+    expect(within(dialog).getByText('On this WMA: about 19 gobblers a spring')).toBeInTheDocument();
+    expect(within(dialog).getByText(/0\.13 gobblers per sq mi a spring · 2026: 19/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/0\.19 gobblers per sq mi a spring · 2026: 80/)).toBeInTheDocument();
+    expect(within(dialog).getByText('Region-wide')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Blue Ridge, 2026: 1\.7 poults per hen/)).toBeInTheDocument();
+  });
+
+  it('says “a few” and labels the county level County-wide', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={huntDto({ animal: 'Turkey', nearby_harvest: TURKEY_FEW })} />
+      </InRouter>,
+    );
+    expect(await screen.findByText('A few gobblers reported on this WMA; nearby:')).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'County-wide: turkey harvest details' }));
+    const dialog = await screen.findByRole('dialog', { hidden: true });
+    expect(within(dialog).getByText('On this WMA: a few gobblers a spring')).toBeInTheDocument();
+    // Too few birds for a rate per sq mi.
+    expect(within(dialog).queryByText(/gobblers per sq mi a spring · 2026: 2\b/)).not.toBeInTheDocument();
+  });
+
+  it('offers Turkey on the area page’s Harvest tab, with no check-in tables', async () => {
+    const onAnimalChange = vi.fn();
+    render(
+      <InRouter>
+        <AreaHarvest
+          landId={1}
+          stats={[]}
+          seasons={[2025]}
+          loading={false}
+          animal="Turkey"
+          onAnimalChange={onAnimalChange}
+          bear={ON_WMA}
+          turkey={TURKEY_ON_WMA}
+        />
+      </InRouter>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Turkey harvest around this area' })).toBeInTheDocument();
+    expect(screen.queryByText(/no check-in results/)).not.toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('radio', { name: 'Bear' }));
+    expect(onAnimalChange).toHaveBeenCalledWith('Bear');
   });
 });

@@ -57,7 +57,7 @@ describe('HuntsTable headers', () => {
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
           showRut
-          showBear={false}
+          nearby={null}
           dates={{}}
           onSort={() => undefined}
         />
@@ -101,7 +101,7 @@ describe('harvest history in results', () => {
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
           showRut
-          showBear={false}
+          nearby={null}
           dates={{}}
           onSort={onSort}
         />

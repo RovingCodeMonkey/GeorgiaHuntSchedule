@@ -17,7 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
-import type { AreaBearHarvest, BearHarvestSeed, TurkeySpring } from './county-harvest.js';
+import type { AreaBearHarvest, AreaTurkeyHarvest, BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -199,7 +199,10 @@ export const HUNT_SORT_KEYS = [
   'avg_success',
   /** Earliest peak rut week of a Deer hunt's land; other hunts last. */
   'rut',
-  /** Bear harvest around a Bear hunt's land (highest county level, then bears on the land); other hunts last. */
+  /**
+   * Harvest around a Bear or Turkey hunt's land (highest county level, then bears or gobblers on the
+   * land); other hunts last.
+   */
   'nearby_harvest',
 ] as const;
 export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
@@ -643,7 +646,7 @@ export interface RutStore {
 }
 
 // ---------------------------------------------------------------------------
-// Harvest around an area (bear by county and WMA; see domain/county-harvest.ts)
+// Harvest around an area (bear and turkey by county and WMA; see domain/county-harvest.ts)
 // ---------------------------------------------------------------------------
 
 /** One season's legal harvest in a county, a public land or a region. */
@@ -690,6 +693,11 @@ export interface AreaHarvestStore {
    * stored bear zone map says which).
    */
   bearAreas(landIds: readonly number[]): Promise<Map<number, AreaBearHarvest>>;
+  /**
+   * Turkey harvest around each land (lands with nothing to show are left out): its counties'
+   * Game Check figures, its own WMA rows, and its regions' latest brood surveys.
+   */
+  turkeyAreas(landIds: readonly number[]): Promise<Map<number, AreaTurkeyHarvest>>;
   /** A stored source's name and link; null when it isn't stored. */
   source(key: string): Promise<{ name: string; url: string } | null>;
   /**

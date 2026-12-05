@@ -224,7 +224,7 @@ export interface SeasonHarvestDto {
  * Bear harvest around a public land (`HuntDto.nearby_harvest`, `PublicLandDto.nearby_harvest`).
  * County and zone figures are never about the land itself and never a chance of success.
  */
-export interface NearbyHarvest {
+export interface NearbyBearHarvest {
   readonly animal: 'Bear';
   /** The lowest and highest level of the land's counties with figures; null when none has any. */
   readonly level_range: readonly [HarvestLevel, HarvestLevel] | null;
@@ -257,7 +257,7 @@ const tenth = (n: number): number => Math.round(n * 10) / 10;
 const seasonsDto = (rows: readonly SeasonHarvest[]): SeasonHarvestDto[] =>
   rows.map((r) => ({ season: r.season, harvested: r.harvested }));
 
-export function toNearbyHarvest(area: AreaBearHarvest, source: { name: string; url: string }): NearbyHarvest {
+export function toNearbyBearHarvest(area: AreaBearHarvest, source: { name: string; url: string }): NearbyBearHarvest {
   return {
     animal: 'Bear',
     level_range: area.levelRange,
@@ -449,3 +449,189 @@ export function turkeyWmaFigure(
       : null;
   return { kind: 'count', seasons: average.seasons, perYear: average.perYear, perSqMi: rate };
 }
+
+// ----- turkey around one area -------------------------------------------------------
+
+/** One of an area's counties for turkey: its region and figure (null without one). */
+export interface AreaTurkeyCounty {
+  readonly county: string;
+  readonly region: PhysioRegion | null;
+  readonly figure: CountyTurkeyFigure | null;
+}
+
+/** One region's latest brood survey, beside its average over the latest surveys. */
+export interface BroodFigure {
+  readonly region: PhysioRegion;
+  readonly surveyYear: number;
+  readonly hens: number;
+  readonly poultsPerHen: number;
+  /** Poults per hen over the latest `AVERAGE_SEASONS` surveys (this one included); null with only one. */
+  readonly averagePerHen: number | null;
+  readonly averageYears: number;
+}
+
+/** Turkey harvest around one public land: Game Check on it, in its counties, and its regions' broods. */
+export interface AreaTurkeyHarvest {
+  readonly levelRange: [HarvestLevel, HarvestLevel] | null;
+  readonly counties: readonly AreaTurkeyCounty[];
+  /** Game Check's WMA rows for this land; null when DNR's WMA layer doesn't list it. */
+  readonly land: (TurkeyWmaFigure & { readonly sourceNames: readonly string[] }) | null;
+  /** The latest brood survey of each region its counties lie in. */
+  readonly brood: readonly BroodFigure[];
+}
+
+export interface BroodSurvey {
+  readonly region: string;
+  readonly surveyYear: number;
+  readonly hens: number;
+  readonly poults: number;
+}
+
+export function isPhysioRegion(region: string): region is PhysioRegion {
+  return PhysioRegionSchema.safeParse(region).success;
+}
+
+/** Each region's latest survey (regions in code order); surveys without hens are skipped. */
+export function broodFigures(regions: readonly PhysioRegion[], surveys: readonly BroodSurvey[]): BroodFigure[] {
+  return [...new Set(regions)].sort().flatMap((region) => {
+    const rows = surveys
+      .filter((s) => s.region === region && s.hens > 0)
+      .sort((a, b) => b.surveyYear - a.surveyYear)
+      .slice(0, AVERAGE_SEASONS);
+    const latest = rows[0];
+    if (!latest) return [];
+    const hens = rows.reduce((n, r) => n + r.hens, 0);
+    const poults = rows.reduce((n, r) => n + r.poults, 0);
+    return [
+      {
+        region,
+        surveyYear: latest.surveyYear,
+        hens: latest.hens,
+        poultsPerHen: latest.poults / latest.hens,
+        averagePerHen: rows.length > 1 ? poults / hens : null,
+        averageYears: rows.length,
+      },
+    ];
+  });
+}
+
+/**
+ * An area's turkey figures from its counties' figures, the land's own Game Check rows (with DNR's
+ * area each spring) and the brood surveys. Null when there is nothing to show.
+ */
+export function areaTurkeyHarvest(input: {
+  readonly counties: readonly AreaTurkeyCounty[];
+  /** Empty when Game Check's WMA layer doesn't list the land. */
+  readonly landRows: readonly (SeasonHarvest & { readonly areaSqMi: number | null })[];
+  readonly sourceNames: readonly string[];
+  readonly surveys: readonly BroodSurvey[];
+}): AreaTurkeyHarvest | null {
+  const counties = [...input.counties].sort((a, b) => a.county.localeCompare(b.county));
+  const range = levelRange(counties.flatMap((c) => (c.figure ? [c.figure.level] : [])));
+  const land =
+    input.landRows.length > 0 ? { ...turkeyWmaFigure(input.landRows), sourceNames: [...input.sourceNames] } : null;
+  if (!range && !land) return null;
+  const regions = counties.flatMap((c) => (c.region ? [c.region] : []));
+  return { levelRange: range, counties, land, brood: broodFigures(regions, input.surveys) };
+}
+
+/**
+ * The search's `nearby_harvest` sort value for a Turkey hunt: the highest county level first, then
+ * gobblers reported on the land itself a spring. Higher is more birds.
+ */
+export function turkeySortValue(area: AreaTurkeyHarvest): number {
+  const top = area.levelRange?.[1];
+  const levelRank = top ? HARVEST_LEVELS.length - HARVEST_LEVELS.indexOf(top) : 0;
+  return levelRank * 1000 + Math.min(999, Math.round(area.land?.perYear ?? 0));
+}
+
+// ----- turkey as the API sends it -------------------------------------------------------
+
+/** One spring's gobblers (the spring's calendar year: hunt year + 1). */
+export interface SpringHarvestDto {
+  readonly spring: number;
+  readonly harvested: number;
+}
+
+/**
+ * Turkey harvest around a public land (`HuntDto.nearby_harvest` on Turkey hunts,
+ * `PublicLandDto.nearbyHarvest.turkey`). County figures and the brood survey are never about the
+ * land itself and never a chance of success.
+ */
+export interface NearbyTurkeyHarvest {
+  readonly animal: 'Turkey';
+  readonly level_range: readonly [HarvestLevel, HarvestLevel] | null;
+  /** Every county of the land; `level` null without a figure. Per sq mi to 0.01, per year to 0.1. */
+  readonly counties: readonly {
+    readonly name: string;
+    readonly level: HarvestLevel | null;
+    readonly per_year: number | null;
+    readonly per_sq_mi: number | null;
+    /** Newest first. */
+    readonly springs: readonly SpringHarvestDto[];
+  }[];
+  /**
+   * Game Check's WMA rows for the land itself (decision 10): `count` shows a number (`per_sq_mi`
+   * only with enough birds on enough land), `few` a phrase, `none` nothing reported. Null when the
+   * WMA layer doesn't list the land.
+   */
+  readonly land: {
+    readonly kind: TurkeyWmaFigure['kind'];
+    readonly per_year: number;
+    readonly per_sq_mi: number | null;
+    readonly springs: readonly SpringHarvestDto[];
+    readonly source_names: readonly string[];
+  } | null;
+  /** The latest brood survey of each physiographic region the land's counties lie in. */
+  readonly brood: readonly {
+    readonly region: PhysioRegion;
+    readonly region_name: string;
+    readonly survey_year: number;
+    readonly poults_per_hen: number;
+    readonly average_per_hen: number | null;
+    readonly average_years: number;
+  }[];
+  readonly source: { readonly name: string; readonly url: string };
+}
+
+const hundredth = (n: number): number => Math.round(n * 100) / 100;
+const springsDto = (rows: readonly SeasonHarvest[]): SpringHarvestDto[] =>
+  rows.map((r) => ({ spring: r.season + 1, harvested: r.harvested }));
+
+export function toNearbyTurkeyHarvest(
+  area: AreaTurkeyHarvest,
+  source: { name: string; url: string },
+): NearbyTurkeyHarvest {
+  return {
+    animal: 'Turkey',
+    level_range: area.levelRange,
+    counties: area.counties.map((c) => ({
+      name: c.county,
+      level: c.figure?.level ?? null,
+      per_year: c.figure ? tenth(c.figure.perYear) : null,
+      per_sq_mi: c.figure ? hundredth(c.figure.perSqMi) : null,
+      springs: springsDto(c.figure?.seasons ?? []),
+    })),
+    land: area.land
+      ? {
+          kind: area.land.kind,
+          per_year: tenth(area.land.perYear),
+          per_sq_mi: area.land.perSqMi === null ? null : hundredth(area.land.perSqMi),
+          springs: springsDto(area.land.seasons),
+          source_names: area.land.sourceNames,
+        }
+      : null,
+    brood: area.brood.map((b) => ({
+      region: b.region,
+      region_name: PHYSIO_REGIONS[b.region],
+      survey_year: b.surveyYear,
+      poults_per_hen: tenth(b.poultsPerHen),
+      average_per_hen: b.averagePerHen === null ? null : tenth(b.averagePerHen),
+      average_years: b.averageYears,
+    })),
+    source,
+  };
+}
+
+/** Harvest around an area as a hunt carries it: bear or turkey, by the hunt's animal. */
+export type NearbyHarvest = NearbyBearHarvest | NearbyTurkeyHarvest;

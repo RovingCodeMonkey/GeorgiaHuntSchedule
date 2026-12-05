@@ -18,7 +18,9 @@ export type {
   HuntSortKey,
   LandRut,
   LocationType,
+  NearbyBearHarvest,
   NearbyHarvest,
+  NearbyTurkeyHarvest,
   NoticeKind,
   PlaceNotice,
   PublicLandDto,
@@ -26,6 +28,7 @@ export type {
   RutResponse,
   SearchScope,
   SeasonHarvestDto,
+  SpringHarvestDto,
   ZoneMapResponse,
 } from '@ga-hunts/api/rpc';
 

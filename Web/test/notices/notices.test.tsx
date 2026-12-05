@@ -89,7 +89,7 @@ describe('CWD badge', () => {
           sort={[]}
           showDistance={false}
           showRut={false}
-          showBear={false}
+          nearby={null}
           dates={{}}
           onSort={() => undefined}
         />

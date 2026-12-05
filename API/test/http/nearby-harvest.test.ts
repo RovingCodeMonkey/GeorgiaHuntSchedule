@@ -3,16 +3,20 @@ import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import { countyKey } from '../../src/domain/county-graph.js';
-import type { BearHarvestSeed } from '../../src/domain/county-harvest.js';
+import type { BearHarvestSeed, TurkeySpring } from '../../src/domain/county-harvest.js';
 import type { HuntInput, Stores } from '../../src/domain/stores.js';
-import type { HuntSearchResponse, NearbyHarvest, PublicLandDto } from '../../src/http/rpc.js';
+import type { HuntSearchResponse, NearbyBearHarvest, NearbyTurkeyHarvest, PublicLandDto } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { memoryStores } from '../helpers/stores.js';
 
 const PDF = 'https://georgiawildlife.com/bear-2025.pdf';
 const SOURCE = { name: 'Georgia DNR North Georgia Black Bear Harvest Summary', url: 'https://georgiawildlife.com/' };
 
-const season = (year: number, counties: [string, number][], wmas: [string, number][]): BearHarvestSeed['seasons'][0] => {
+const season = (
+  year: number,
+  counties: [string, number][],
+  wmas: [string, number][],
+): BearHarvestSeed['seasons'][0] => {
   const sum = (rows: [string, number][]): number => rows.reduce((n, [, v]) => n + v, 0);
   return {
     season: year,
@@ -77,7 +81,35 @@ const HUNTS: Record<string, Partial<HuntInput>> = {
   allatoonaBear: at('Allatoona WMA'),
   dixonBear: at('Dixon Memorial WMA'),
   emptyBear: at('Empty WMA'),
+  chestateeTurkey: { animal: 'Turkey' },
+  allatoonaTurkey: { ...at('Allatoona WMA'), animal: 'Turkey' },
 };
+
+const TURKEY_SOURCE = {
+  key: 'ga-gamecheck-turkey',
+  name: 'Georgia DNR Turkey Harvest Map (Game Check)',
+  url: 'https://example.test/turkey',
+};
+const spring = (year: number, lumpkin: number, chestatee: number, poults: number): TurkeySpring => ({
+  format: 'ga-hunts/turkey-harvest/v1',
+  source: TURKEY_SOURCE,
+  spring: year,
+  season: year - 1,
+  fetched_at: '2026-06-01T00:00:00Z',
+  counties: [
+    { county: 'Lumpkin', gobblers: lumpkin, physio_region: '2' },
+    { county: 'White', gobblers: 10, physio_region: '2' },
+    { county: 'Bartow', gobblers: 20, physio_region: '1' },
+  ],
+  wmas: [
+    { name: 'Chestatee WMA', tract: null, gobblers: chestatee, area_sq_mi: 30 },
+    { name: 'Allatoona WMA', tract: null, gobblers: 2, area_sq_mi: 40 },
+  ],
+  brood: [
+    { region: '2', hens: 100, poults },
+    { region: '1', hens: 50, poults: 100 },
+  ],
+});
 
 let stores: Stores;
 const app = () =>
@@ -107,6 +139,12 @@ beforeAll(async () => {
   ]);
   for (const l of await stores.publicLands.listDetailed()) landIds.set(l.name, l.id);
   await stores.areaHarvest.replaceBear(BEAR, new Map([['Chestatee', landIds.get('Chestatee WMA') ?? 0]]));
+  const turkeyLands = new Map([
+    ['Chestatee WMA', landIds.get('Chestatee WMA') ?? 0],
+    ['Allatoona WMA', landIds.get('Allatoona WMA') ?? 0],
+  ]);
+  await stores.areaHarvest.replaceTurkeySpring(spring(2025, 36, 8, 150), turkeyLands);
+  await stores.areaHarvest.replaceTurkeySpring(spring(2026, 44, 12, 170), turkeyLands);
   // Every county 100 sq mi, so bears per 100 sq mi = bears a year.
   await stores.areaHarvest.fillCountyAreas(
     new Map(['Lumpkin', 'White', 'Bartow', 'Ware', 'Nowhere'].map((c) => [countyKey(c), 100])),
@@ -140,7 +178,7 @@ async function search(body: object): Promise<HuntSearchResponse> {
   return (await res.json()) as HuntSearchResponse;
 }
 
-const CHESTATEE: NearbyHarvest = {
+const CHESTATEE: NearbyBearHarvest = {
   animal: 'Bear',
   level_range: ['moderate', 'high'],
   counties: [
@@ -196,11 +234,14 @@ describe('bear harvest around an area', () => {
     });
   });
 
-  it('sorts by it: highest county level, then bears on the land; other hunts last both ways', async () => {
+  it('sorts by it: highest county level, then birds on the land; other hunts last both ways', async () => {
     const order = async (sort: string): Promise<string[]> =>
       (await search({ sort: [sort] })).hunts.map((h) => h.source_text);
+    // Bear and turkey levels rank alike: Chestatee High for both, Allatoona Moderate (turkey) and Low (bear).
     expect(await order('-nearby_harvest')).toEqual([
       'chestateeBear',
+      'chestateeTurkey',
+      'allatoonaTurkey',
       'allatoonaBear',
       'dixonBear',
       'chestateeDeer',
@@ -209,16 +250,86 @@ describe('bear harvest around an area', () => {
     expect(await order('nearby_harvest')).toEqual([
       'dixonBear',
       'allatoonaBear',
+      'allatoonaTurkey',
+      'chestateeTurkey',
       'chestateeBear',
       'chestateeDeer',
       'emptyBear',
     ]);
   });
 
-  it('comes with the area page’s land', async () => {
+  it('comes with the area page’s land, per animal', async () => {
     const res = await app().request(`/api/public-lands/${String(landIds.get('Chestatee WMA'))}`);
-    expect(((await res.json()) as PublicLandDto).nearbyHarvest).toEqual(CHESTATEE);
+    expect(((await res.json()) as PublicLandDto).nearbyHarvest).toEqual({ bear: CHESTATEE, turkey: CHESTATEE_TURKEY });
     const empty = await app().request(`/api/public-lands/${String(landIds.get('Empty WMA'))}`);
-    expect(((await empty.json()) as PublicLandDto).nearbyHarvest).toBeNull();
+    expect(((await empty.json()) as PublicLandDto).nearbyHarvest).toEqual({ bear: null, turkey: null });
+  });
+});
+
+// Counties are 100 sq mi: Lumpkin 40 gobblers a spring is 0.4 per sq mi (High), White 10 is 0.1 (Low).
+const CHESTATEE_TURKEY: NearbyTurkeyHarvest = {
+  animal: 'Turkey',
+  level_range: ['low', 'high'],
+  counties: [
+    {
+      name: 'Lumpkin',
+      level: 'high',
+      per_year: 40,
+      per_sq_mi: 0.4,
+      springs: [
+        { spring: 2026, harvested: 44 },
+        { spring: 2025, harvested: 36 },
+      ],
+    },
+    {
+      name: 'White',
+      level: 'low',
+      per_year: 10,
+      per_sq_mi: 0.1,
+      springs: [
+        { spring: 2026, harvested: 10 },
+        { spring: 2025, harvested: 10 },
+      ],
+    },
+  ],
+  // 10 a spring on 30 sq mi: enough for a number and a rate.
+  land: {
+    kind: 'count',
+    per_year: 10,
+    per_sq_mi: 0.33,
+    springs: [
+      { spring: 2026, harvested: 12 },
+      { spring: 2025, harvested: 8 },
+    ],
+    source_names: ['Chestatee WMA'],
+  },
+  brood: [
+    {
+      region: '2',
+      region_name: 'Blue Ridge',
+      survey_year: 2026,
+      poults_per_hen: 1.7,
+      average_per_hen: 1.6,
+      average_years: 2,
+    },
+  ],
+  source: { name: TURKEY_SOURCE.name, url: TURKEY_SOURCE.url },
+};
+
+describe('turkey harvest around an area', () => {
+  it('comes with Turkey hunts at a public land, with Game Check on the land and the brood survey', async () => {
+    const byLabel = new Map((await search({})).hunts.map((h) => [h.source_text, h.nearby_harvest]));
+    expect(byLabel.get('chestateeTurkey')).toEqual(CHESTATEE_TURKEY);
+    expect(byLabel.get('chestateeBear')?.animal).toBe('Bear');
+  });
+
+  it('says “a few” for fewer than five gobblers a spring on the land, with no rate', async () => {
+    const hunt = (await search({})).hunts.find((h) => h.source_text === 'allatoonaTurkey');
+    expect(hunt?.nearby_harvest).toMatchObject({
+      animal: 'Turkey',
+      level_range: ['moderate', 'moderate'],
+      land: { kind: 'few', per_year: 2, per_sq_mi: null },
+      brood: [{ region: '1', region_name: 'Ridge and Valley', poults_per_hen: 2 }],
+    });
   });
 });
