@@ -290,6 +290,85 @@ export const countyRut = sqliteTable(
   (t) => [primaryKey({ columns: [t.sourceId, t.countyId] }), index('county_rut_county_idx').on(t.countyId)],
 );
 
+// ----- harvest around an area (domain/county-harvest.ts) -------------------
+
+/** A published harvest source (today DNR's north Georgia bear summaries), loaded from its seed file. */
+export const harvestSources = sqliteTable('harvest_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** "ga-bear-pdf". */
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  /** The whole seed file as loaded: start-up reloads the source when the committed file differs. */
+  sourceJson: text('source_json').notNull(),
+  /** ISO timestamp. */
+  importedAt: text('imported_at').notNull(),
+});
+
+/** One county's legal harvest of one animal in one hunt year, as a source reports it. */
+export const countyHarvest = sqliteTable(
+  'county_harvest',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    // No cascade: a county with harvest figures can't be deleted, only merged.
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+    seasonStartYear: integer('season_start_year').notNull(),
+    animal: text('animal').notNull(),
+    harvested: integer('harvested').notNull(),
+    male: integer('male'),
+    female: integer('female'),
+    /** Compliance-adjusted total where the source gives one (deer, parked). */
+    adjusted: real('adjusted'),
+    /** Harvested on public land, where the source splits it (deer, parked). */
+    publicLand: integer('public_land'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.sourceId, t.countyId, t.seasonStartYear, t.animal] }),
+    index('county_harvest_county_idx').on(t.countyId),
+  ],
+);
+
+/** One public land's legal harvest of one animal in one hunt year from a non-check-in source (DNR's bear WMA table). */
+export const landHarvest = sqliteTable(
+  'land_harvest',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    seasonStartYear: integer('season_start_year').notNull(),
+    animal: text('animal').notNull(),
+    harvested: integer('harvested').notNull(),
+    /** Square miles the source used, for "per sq mi" (Game Check layers give it; null for bear). */
+    areaSqMi: real('area_sq_mi'),
+    /** The place as the source spells it ("Dukes Creek / Smithgall Woods"). */
+    sourceName: text('source_name').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.publicLandId, t.seasonStartYear, t.animal] })],
+);
+
+/** A region's legal harvest in one hunt year where the source gives no counties (bear zones "Central", "South"). */
+export const regionHarvest = sqliteTable(
+  'region_harvest',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    /** "north", "central", "south". */
+    region: text('region').notNull(),
+    seasonStartYear: integer('season_start_year').notNull(),
+    animal: text('animal').notNull(),
+    harvested: integer('harvested').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.region, t.seasonStartYear, t.animal] })],
+);
+
 /**
  * A county under a county-wide rule (`kind`: today "cwd", Georgia DNR's CWD Management Area).
  * Seeded from `seed/county-notices.json`; see domain/notices.ts.

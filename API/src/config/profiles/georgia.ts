@@ -327,6 +327,7 @@ export const georgiaProfile: BookletProfile = {
     areaAliases: {
       'STANDING BOY STATE PARK': 'Standing Boy Creek Recreation Area',
       'HUGH M GILLIS PFA': 'Hugh Gillis PFA',
+      'RICH MT': 'Rich Mountain WMA', // the bear summaries' short name
     },
   },
 };
