@@ -449,4 +449,18 @@ export const huntInvites = sqliteTable(
   ],
 );
 
+/**
+ * One counted request for a limit whose window is an hour or more, so the count survives a
+ * restart or a deploy. `key` names the limit and who is counted; rows leave as their window passes.
+ */
+export const limitHits = sqliteTable(
+  'limit_hits',
+  {
+    key: text('key').notNull(),
+    /** Epoch milliseconds. */
+    at: integer('at').notNull(),
+  },
+  (t) => [index('limit_hits_key_at_idx').on(t.key, t.at), index('limit_hits_at_idx').on(t.at)],
+);
+
 export * from './auth-schema.js';

@@ -99,6 +99,13 @@
       "when": 1796435473261,
       "tag": "0013_drop_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796451452566,
+      "tag": "0014_limit_hits",
+      "breakpoints": true
     }
   ]
 }
