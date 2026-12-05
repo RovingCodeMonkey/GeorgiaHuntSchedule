@@ -74,9 +74,10 @@ Two things follow:
 Not in scope: zone maps (they come from the booklet and stay a CLI step of the yearly booklet import) and the booklet
 itself (already on the admin area).
 
-**Network note.** The production server calls ArcGIS (`services6.arcgis.com`) only. Nothing fetches
-`georgiawildlife.com` or `gadnrle.org`: PDFs are downloaded by a person and uploaded, so the fetch code never depends on
-those hosts (which older cloud sessions couldn't reach with curl either).
+**Network note.** The production server calls ArcGIS (`services6.arcgis.com`) and, for the checker (section 6), DNR's
+pages and PDFs on `georgiawildlife.com` and `gadnrle.org`: metered, conditional requests, per the Dec 5 decision
+(section 11). Every fetch stays optional: a person can always download a file and upload it, so no load depends on
+those hosts being reachable (older cloud sessions couldn't reach them with curl). Tests never call any of them.
 
 ## 4. The shared pattern: stage, preview, apply
 
@@ -142,8 +143,7 @@ export const placeAliases = sqliteTable('place_aliases', {
   The area page and detail sheets can then say "DNR, loaded Dec 5, 2026".
 - **Migration.** Create-only plus one `ADD COLUMN`: check the generated SQL for `__new_` before committing, as the other
   plans require, because a table rebuild with foreign keys on would cascade-delete linked rows. Number: the next free
-  one. The rut and county plans name `0013` and `0014`, but `0013` is now `drop_passkeys`, so each takes the next free
-  number when it is built.
+  one (`0013`–`0015` are taken); the rut and county plans take the next free number when each is built.
 - **Aliases.** `place_aliases` is read on top of the profile's `harvest.areaAliases` (a staff alias wins). The profile
   ones stay for fresh clones; the seed export writes staff aliases to `seed/place-aliases.json` so they reach git.
 - The daily check keeps its own state per source and probe in `source_checks` (`source_key`, `probe` = a layer URL or
@@ -459,6 +459,8 @@ a parser fix without asking DNR again:
     Move this plan to `docs/history/`.
 
 Steps 4–9 each go in the same PR as the data step of their own plan, so no source is built without its admin way in.
+The numbers are dependencies, not the calendar: the [order across plans](README.md#build-order-across-plans) builds
+step 4 (CWD) right after step 1, while deer season is open, and its page check joins the checker in step 2.
 
 ## 11. Decisions (Anthony, Dec 5)
 

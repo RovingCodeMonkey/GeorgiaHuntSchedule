@@ -169,6 +169,11 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
+  - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: distance and harvest
+    history). Planned lines (the rut stage, harvest nearby, the CWD notice) each take one of the two by priority:
+    rule notices first (CWD), then the line the active filter is about (rut while a rut stage is picked), then harvest
+    history. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
+    screen.
 - **Pagination**, with 25, 50 or 100 per page.
 
 ### Map
@@ -430,6 +435,14 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
   ([plan](docs/plans/2026-12-area-ics.md)).
 - **Deer rut timing** for public land: each area's rut stages from Georgia DNR's county rut map, a "Deer rut" search
   filter, an area page panel and a Statewide map layer ([plan](docs/plans/2026-12-deer-rut/README.md)).
+- **Harvest around an area**: county bear harvest, turkey by county and WMA, the CWD Management Area notice, the north
+  Georgia acorn survey and WMA amenities ([plan](docs/plans/2026-12-county-harvest/README.md)).
+- **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
+  each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
+- **Deployment** on AWS Lightsail with continuous database replication to S3
+  ([plan](docs/plans/2026-12-aws-deployment.md)).
+
+The order across plans is in [docs/plans](docs/plans/README.md#build-order-across-plans).
 
 Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
 results map coloured by success, and CSV/Excel export of harvest rows.
@@ -438,7 +451,8 @@ Open questions for design:
 
 - A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
 - A link to the booklet PDF page from the area page and hunt details, if DNR or we host the booklet somewhere stable.
-- **Saved searches or favourite areas** on the device, with no accounts. Notifications when a season opens.
+- **Saved searches.** Favourite hunts are covered by hunt marks (Interested / Going, signed in). Still open: saving a
+  whole search, and notifications when a marked hunt or a saved search's season opens.
 - Better onboarding of the "When" and distance concepts for first-time visitors.
 
 ## Where things live (for implementation)
