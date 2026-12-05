@@ -1,0 +1,224 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config/env.js';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { countyKey } from '../../src/domain/county-graph.js';
+import type { BearHarvestSeed } from '../../src/domain/county-harvest.js';
+import type { HuntInput, Stores } from '../../src/domain/stores.js';
+import type { HuntSearchResponse, NearbyHarvest, PublicLandDto } from '../../src/http/rpc.js';
+import { createLogger } from '../../src/lib/logger.js';
+import { memoryStores } from '../helpers/stores.js';
+
+const PDF = 'https://georgiawildlife.com/bear-2025.pdf';
+const SOURCE = { name: 'Georgia DNR North Georgia Black Bear Harvest Summary', url: 'https://georgiawildlife.com/' };
+
+const season = (year: number, counties: [string, number][], wmas: [string, number][]): BearHarvestSeed['seasons'][0] => {
+  const sum = (rows: [string, number][]): number => rows.reduce((n, [, v]) => n + v, 0);
+  return {
+    season: year,
+    pdf: PDF,
+    county_table: 'all',
+    county_subtotal: { female: 0, male: sum(counties) },
+    wma_subtotal: { female: 0, male: sum(wmas) },
+    counties: counties.map(([county, male]) => ({ county, female: 0, male })),
+    wmas: wmas.map(([wma, male]) => ({ wma, female: 0, male })),
+  };
+};
+
+const BEAR: BearHarvestSeed = {
+  format: 'ga-hunts/bear-harvest/v1',
+  source: { key: 'ga-bear-pdf', ...SOURCE },
+  zones_source: PDF,
+  zones: [
+    { season: 2024, north: 499, central: 5, south: 95 },
+    { season: 2025, north: 326, central: 7, south: 157 },
+  ],
+  seasons: [
+    season(
+      2025,
+      [
+        ['Lumpkin', 24],
+        ['White', 7],
+        ['Bartow', 2],
+      ],
+      [['Chestatee', 25]],
+    ),
+    season(
+      2024,
+      [
+        ['Lumpkin', 16],
+        ['White', 5],
+        ['Bartow', 2],
+      ],
+      [['Chestatee', 22]],
+    ),
+  ],
+};
+
+const base: HuntInput = {
+  location_type: 'WMA',
+  location_name: 'Chestatee WMA',
+  counties: [],
+  animal: 'Bear',
+  weapon_type: 'Firearms',
+  start_date: '2026-10-01',
+  end_date: '2026-10-10',
+  specifications: [],
+  bag_limit_notes: '',
+  source_page: 1,
+  source_text: '',
+  publicLandKey: 'CHESTATEE WMA',
+};
+
+const at = (name: string): Partial<HuntInput> => ({ location_name: name, publicLandKey: name.toUpperCase() });
+const HUNTS: Record<string, Partial<HuntInput>> = {
+  chestateeBear: {},
+  chestateeDeer: { animal: 'Deer' },
+  allatoonaBear: at('Allatoona WMA'),
+  dixonBear: at('Dixon Memorial WMA'),
+  emptyBear: at('Empty WMA'),
+};
+
+let stores: Stores;
+const app = () =>
+  createApp({
+    config: loadConfig({ LLM_PROVIDER: 'none' }),
+    logger: createLogger('error'),
+    profile: georgiaProfile,
+    llm: null,
+    stores,
+  });
+const landIds = new Map<string, number>();
+
+beforeAll(async () => {
+  stores = memoryStores();
+  const land = (name: string, counties: string[]) => ({
+    name,
+    locationType: 'WMA' as const,
+    zones: [],
+    counties,
+    position: { lat: 34, lon: -84 },
+  });
+  await stores.publicLands.upsertLands([
+    land('Chestatee WMA', ['Lumpkin', 'White']),
+    land('Allatoona WMA', ['Bartow']),
+    land('Dixon Memorial WMA', ['Ware']),
+    land('Empty WMA', ['Nowhere']),
+  ]);
+  for (const l of await stores.publicLands.listDetailed()) landIds.set(l.name, l.id);
+  await stores.areaHarvest.replaceBear(BEAR, new Map([['Chestatee', landIds.get('Chestatee WMA') ?? 0]]));
+  // Every county 100 sq mi, so bears per 100 sq mi = bears a year.
+  await stores.areaHarvest.fillCountyAreas(
+    new Map(['Lumpkin', 'White', 'Bartow', 'Ware', 'Nowhere'].map((c) => [countyKey(c), 100])),
+  );
+  await stores.zoneMaps.replace('bear-zones', {
+    format: 1,
+    seasonStartYear: 2026,
+    source: { file: '2026.pdf', page: 16 },
+    zones: [{ name: 'Southern', color: '#888888', locationName: 'Southern Zone (Bear)', counties: ['Ware'] }],
+  });
+  await stores.hunts.importSeason({
+    seasonStartYear: 2026,
+    sourceFile: '2026.pdf',
+    fileSha256: '2026',
+    llmCalls: 0,
+    warnings: [],
+    records: Object.entries(HUNTS).map(([label, row]) => ({ ...base, ...row, source_text: label })),
+  });
+});
+afterAll(async () => {
+  await stores.close();
+});
+
+async function search(body: object): Promise<HuntSearchResponse> {
+  const res = await app().request('/api/hunts/search', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ season: [2026], ...body }),
+  });
+  expect(res.status).toBe(200);
+  return (await res.json()) as HuntSearchResponse;
+}
+
+const CHESTATEE: NearbyHarvest = {
+  animal: 'Bear',
+  level_range: ['moderate', 'high'],
+  counties: [
+    {
+      name: 'Lumpkin',
+      level: 'high',
+      per_year: 20,
+      per_100_sq_mi: 20,
+      seasons: [
+        { season: 2025, harvested: 24 },
+        { season: 2024, harvested: 16 },
+      ],
+    },
+    {
+      name: 'White',
+      level: 'moderate',
+      per_year: 6,
+      per_100_sq_mi: 6,
+      seasons: [
+        { season: 2025, harvested: 7 },
+        { season: 2024, harvested: 5 },
+      ],
+    },
+  ],
+  land: {
+    per_year: 23.5,
+    seasons: [
+      { season: 2025, harvested: 25 },
+      { season: 2024, harvested: 22 },
+    ],
+    source_names: ['Chestatee'],
+  },
+  zone: null,
+  source: SOURCE,
+};
+
+describe('bear harvest around an area', () => {
+  it('comes with Bear hunts at a public land, never with other animals there', async () => {
+    const byLabel = new Map((await search({})).hunts.map((h) => [h.source_text, h.nearby_harvest]));
+    expect(byLabel.get('chestateeBear')).toEqual(CHESTATEE);
+    expect(byLabel.get('chestateeDeer')).toBeNull();
+    expect(byLabel.get('allatoonaBear')?.level_range).toEqual(['low', 'low']);
+    expect(byLabel.get('emptyBear')).toBeNull();
+  });
+
+  it('gives the zone’s total where DNR reports no county figures', async () => {
+    const hunt = (await search({})).hunts.find((h) => h.source_text === 'dixonBear');
+    expect(hunt?.nearby_harvest).toMatchObject({
+      level_range: null,
+      counties: [{ name: 'Ware', level: null, per_year: null, per_100_sq_mi: null, seasons: [] }],
+      land: null,
+      zone: { region: 'south', per_year: 126 },
+    });
+  });
+
+  it('sorts by it: highest county level, then bears on the land; other hunts last both ways', async () => {
+    const order = async (sort: string): Promise<string[]> =>
+      (await search({ sort: [sort] })).hunts.map((h) => h.source_text);
+    expect(await order('-nearby_harvest')).toEqual([
+      'chestateeBear',
+      'allatoonaBear',
+      'dixonBear',
+      'chestateeDeer',
+      'emptyBear',
+    ]);
+    expect(await order('nearby_harvest')).toEqual([
+      'dixonBear',
+      'allatoonaBear',
+      'chestateeBear',
+      'chestateeDeer',
+      'emptyBear',
+    ]);
+  });
+
+  it('comes with the area page’s land', async () => {
+    const res = await app().request(`/api/public-lands/${String(landIds.get('Chestatee WMA'))}`);
+    expect(((await res.json()) as PublicLandDto).nearbyHarvest).toEqual(CHESTATEE);
+    const empty = await app().request(`/api/public-lands/${String(landIds.get('Empty WMA'))}`);
+    expect(((await empty.json()) as PublicLandDto).nearbyHarvest).toBeNull();
+  });
+});

@@ -13,6 +13,7 @@ import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
 import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
+import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { averageHint, historyLine } from './harvest';
 
 const NO_DATES: DateWindow = {};
@@ -26,6 +27,7 @@ const CARD_DATA_LINES = 2;
  * Signed in, the user's mark (Interested, Going) shows at the bottom right and changes from there.
  * Deer hunts at a land with rut data get a rut line for `searchDates` (absent = the whole hunt), or
  * the user's Going days; `rutFiltered` (a rut stage is picked) puts it before harvest history.
+ * Bear hunts at a land with DNR bear figures get a "Bears taken nearby" line after harvest history.
  */
 export function HuntCard({
   hunt,
@@ -55,8 +57,10 @@ export function HuntCard({
     </Group>
   );
   const rutNode = hunt.rut && <HuntRutLine key="rut" hunt={hunt} dates={searchDates} />;
-  const lines = (rutFiltered ? [rutNode, historyNode] : [historyNode, rutNode]).filter((node): node is JSX.Element =>
-    Boolean(node),
+  // Bear hunts only (the API sends it for nothing else), so it never competes with the rut line.
+  const bearNode = hunt.nearby_harvest && <NearbyHarvestLine key="bear" nearby={hunt.nearby_harvest} />;
+  const lines = (rutFiltered ? [rutNode, historyNode, bearNode] : [historyNode, rutNode, bearNode]).filter(
+    (node): node is JSX.Element => Boolean(node),
   );
   const shown = lines.slice(0, CARD_DATA_LINES);
   const overflow = lines.slice(CARD_DATA_LINES);

@@ -17,7 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
-import type { BearHarvestSeed } from './county-harvest.js';
+import type { AreaBearHarvest, BearHarvestSeed } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -199,6 +199,8 @@ export const HUNT_SORT_KEYS = [
   'avg_success',
   /** Earliest peak rut week of a Deer hunt's land; other hunts last. */
   'rut',
+  /** Bear harvest around a Bear hunt's land (highest county level, then bears on the land); other hunts last. */
+  'nearby_harvest',
 ] as const;
 export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
 
@@ -675,6 +677,21 @@ export interface AreaHarvestStore {
   landSeasons(animal: string, landIds?: readonly number[]): Promise<LandSeasonHarvest[]>;
   /** Region totals for an animal ("north", "central", "south"). */
   regionSeasons(animal: string): Promise<PlaceSeasonHarvest[]>;
+  /**
+   * Sets the area of every stored county that has none, from county outlines (`countyKey(name)` →
+   * square miles); counties aren't created. Returns how many were set.
+   */
+  fillCountyAreas(areas: ReadonlyMap<string, number>): Promise<number>;
+  /** Each county's area in square miles, by county name. */
+  countyAreas(): Promise<Map<string, number>>;
+  /**
+   * Bear harvest around each land (lands with nothing to show are left out): its counties'
+   * figures, its own WMA rows, and its zone's totals when a county has no figure (the latest
+   * stored bear zone map says which).
+   */
+  bearAreas(landIds: readonly number[]): Promise<Map<number, AreaBearHarvest>>;
+  /** A stored source's name and link; null when it isn't stored. */
+  source(key: string): Promise<{ name: string; url: string } | null>;
 }
 
 // ---------------------------------------------------------------------------

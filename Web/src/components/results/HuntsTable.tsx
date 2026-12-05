@@ -13,6 +13,7 @@ import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import type { DateWindow } from '../../search/when';
 import { RutCell } from '../rut/RutTags';
+import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
 import { SortableTh } from './SortableTh';
@@ -23,6 +24,8 @@ export interface HuntsTableProps {
   readonly showDistance: boolean;
   /** The Rut column (the public-land side: statewide hunts have no area to place in the rut). */
   readonly showRut: boolean;
+  /** The Bears nearby column (the public-land side with Bear in the Animal filter). */
+  readonly showBear: boolean;
   /** The search's dates, which the Rut column describes (or the user's Going days). */
   readonly dates: DateWindow;
   /** Header click: sort by that column (toggling direction if it's already first). */
@@ -36,7 +39,15 @@ const NONE = '—';
  * the previous season's check-in results and a weighted average success rate (`harvest.ts`).
  * Signed in, a first column shows and changes the user's mark on each hunt.
  */
-export function HuntsTable({ hunts, sort, showDistance, showRut, dates, onSort }: HuntsTableProps): JSX.Element {
+export function HuntsTable({
+  hunts,
+  sort,
+  showDistance,
+  showRut,
+  showBear,
+  dates,
+  onSort,
+}: HuntsTableProps): JSX.Element {
   const primary = sort[0];
   const marks = useMarkLookup();
   const header = (key: SortKey, label: string, hint?: string): ReactNode => (
@@ -65,6 +76,12 @@ export function HuntsTable({ hunts, sort, showDistance, showRut, dates, onSort }
             {showDistance && header('distance', 'Distance')}
             {showRut &&
               header('rut', 'Rut', 'Deer rut stage in the area on your dates; sorts by the earliest peak week')}
+            {showBear &&
+              header(
+                'nearby_harvest',
+                'Bears nearby',
+                'Bear hunts: bears DNR reports taken on the WMA, else in its counties (county-wide, private land included)',
+              )}
             {header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
             {header('last_harvest', 'Harvest', 'Animals taken last season')}
             {header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
@@ -134,6 +151,9 @@ export function HuntsTable({ hunts, sort, showDistance, showRut, dates, onSort }
                 <Table.Td>
                   <RutCell hunt={h} dates={dates} />
                 </Table.Td>
+              )}
+              {showBear && (
+                <Table.Td>{h.nearby_harvest ? <NearbyHarvestLine nearby={h.nearby_harvest} compact /> : NONE}</Table.Td>
               )}
               <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>
               <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>

@@ -2,10 +2,12 @@ import type { ApiRoutes, CalendarEventDto, ErrorBody } from '@ga-hunts/api/rpc';
 import { hc, type InferRequestType } from 'hono/client';
 
 export type {
+  BearRegion,
   CalendarEventDto,
   CalendarResponse,
   CountyNoticesResponse,
   FilterOptions,
+  HarvestLevel,
   HarvestStatDto,
   HarvestStatsResponse,
   HuntDto,
@@ -16,12 +18,14 @@ export type {
   HuntSortKey,
   LandRut,
   LocationType,
+  NearbyHarvest,
   NoticeKind,
   PlaceNotice,
   PublicLandDto,
   RutPart,
   RutResponse,
   SearchScope,
+  SeasonHarvestDto,
   ZoneMapResponse,
 } from '@ga-hunts/api/rpc';
 

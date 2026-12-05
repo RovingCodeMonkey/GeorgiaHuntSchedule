@@ -332,6 +332,18 @@ export const countyHarvest = sqliteTable(
   ],
 );
 
+/**
+ * Each county's area in square miles, from its outline (`seed/ga-counties.geojson`), so every
+ * harvest source divides by the same number. Filled at start-up for counties that lack one; a
+ * county's row goes with it (merged-away counties take theirs along, the target keeps its own).
+ */
+export const countyAreas = sqliteTable('county_areas', {
+  countyId: integer('county_id')
+    .primaryKey()
+    .references(() => counties.id, { onDelete: 'cascade' }),
+  areaSqMi: real('area_sq_mi').notNull(),
+});
+
 /** One public land's legal harvest of one animal in one hunt year from a non-check-in source (DNR's bear WMA table). */
 export const landHarvest = sqliteTable(
   'land_harvest',

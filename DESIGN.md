@@ -164,7 +164,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 - **Summary line:** "897 hunts in 2026–2027".
 - **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
 - **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
-  dates searched, sortable by the earliest peak week), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
+  dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
+  card's bear line without its lead-in, sortable by the highest county level, most bears first), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
 - **Export** menu: CSV and Excel.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Hunt card:**
@@ -184,13 +185,19 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     counties. It describes the user's Going days when they set some, else the dates searched (inside the hunt), else
     the whole hunt; undated hunts show each part's peak week;
   - harvest history, when there is any: "2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons" (the average is left out when it covers only that season);
+  - the **bear line** for bear hunts at a public land with DNR bear figures (never on deer or other hunts there): "Bears
+    taken on this WMA: about 23 a year (2019–25)" when DNR's WMA table lists the land, else "Bears taken nearby:
+    ● Moderate – High" (the range of its counties' levels, never an average), else the zone's total ("Southern Zone:
+    about 147 bears a year (2021–25)"). A visible **"ⓘ County-wide"** / **"ⓘ Zone-wide"** label (or **"ⓘ More"** for
+    the WMA's own figure) opens the detail: the WMA's seasons, each county's level, bears per 100 sq mi and seasons,
+    the zone total, the private-land note, and DNR's source. Screenshot: `bear-phone.png`;
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
-    the rut line; distance shares the animal · weapon row). Lines (the rut stage, and the planned harvest nearby)
+    the rut line or the bear line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
-    harvest history. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
+    harvest history. The rut line is deer only and the bear line bear only, so they never compete. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
 - **Pagination**, with 25, 50 or 100 per page.
 
@@ -319,9 +326,12 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;
   - "All N seasons in 2026–27 in the search".
-- **Harvest tab** (loads only when opened): the source note, a Deer | Bear control (when the area has both), a table of every season DNR reported
+- **Harvest tab** (loads only when opened): a Deer | Bear control (when the area has both), the source note, a table of every season DNR reported
   for this land (Check-ins, Deer or Bears, Bucks · does, Success; "No figures" for a season without rows), then the latest
-  season's rows with a link to them in harvest results. Figures as reported (rule 9).
+  season's rows with a link to them in harvest results. Figures as reported (rule 9). With **Bear**, where bear is
+  hunted, a **"Bear harvest around this area"** panel comes first (the card's bear detail, always open), and Bear is
+  offered even without bear check-ins ("DNR has published no check-in results for bears in this area").
+  Screenshot: `area-bear-desktop.png`.
 - **Notes tab:** the booklet pages for this land, then its notes, each once, with the hunts it applies to.
 - **Booklet page** is text: the DNR booklet PDF isn't hosted anywhere we can link to.
 - **Unknown area:** "We don't know this area", with a way back to the search.
@@ -453,6 +463,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    The average leans toward the typical rate for small hunts, and its tooltip says so; last season's figures are shown as reported.
    The harvest results page shows DNR's rows as reported: no averaging, "—" when nobody checked in, the "hunters" count
    named as check-ins, and season comparisons only over areas both seasons report.
+   Figures **around** an area (bear by county and zone) are labelled with where they were counted: "on this WMA" for
+   DNR's WMA table, else "nearby" with a visible "County-wide" or "Zone-wide" label that explains private land is
+   included. They are levels or counts of bears taken, never a chance of success.
 10. **Rut dates are estimates, labelled with their source.** Wherever stages show (filter help, area panel, County map),
     the text says they are estimates from Georgia DNR's county rut map and offers "About the rut map". Stages are our
     two-week estimate around each county's own peak week, never an average across an area's counties; low-sample
@@ -473,8 +486,9 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Harvest around an area**: county bear harvest, turkey by county and WMA, the north Georgia acorn survey and WMA
-  amenities ([plan](docs/plans/2026-12-county-harvest/README.md); its CWD Management Area notice is built).
+- **Harvest around an area**: turkey by county and WMA, the county map's bear and turkey layers, the north Georgia acorn
+  survey and WMA amenities ([plan](docs/plans/2026-12-county-harvest/README.md); the CWD notice and bear harvest on
+  hunts and the area page are built).
 - **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
   each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
@@ -508,6 +522,7 @@ Open questions for design:
 | Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
 | Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                        |
 | CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                     |
+| Bear harvest around an area              | `Web/src/nearby/nearby.ts` (wording), `Web/src/components/nearby/` (card line, detail, area panel)                                                                            |
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |

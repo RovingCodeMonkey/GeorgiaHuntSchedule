@@ -1,12 +1,36 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { countyKey } from '../../../domain/county-graph.js';
-import { BearHarvestSeedSchema, type BearHarvestSeed } from '../../../domain/county-harvest.js';
+import {
+  areaBearHarvest,
+  BEAR_REGIONS,
+  BEAR_SOURCE_KEY,
+  BEAR_ZONE_LAYER,
+  BearHarvestSeedSchema,
+  countyBearFigure,
+  type AreaBearHarvest,
+  type BearHarvestSeed,
+  type BearRegion,
+  type SeasonHarvest,
+} from '../../../domain/county-harvest.js';
 import type { AreaHarvestStore, LandSeasonHarvest, PlaceSeasonHarvest } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
-import { countyIdsFor, settle } from './lookups.js';
-import { counties, countyHarvest, harvestSources, landHarvest, regionHarvest } from './schema.js';
+import { countyIdsFor, settle, type SqliteTx } from './lookups.js';
+import {
+  counties,
+  countyAreas,
+  countyHarvest,
+  harvestSources,
+  landHarvest,
+  publicLandCounties,
+  regionHarvest,
+  zoneMapCounties,
+  zoneMaps,
+  zoneMapZones,
+} from './schema.js';
 
 const BEAR = 'Bear';
+
+type Queryable = SqliteDb | SqliteTx;
 
 export class SqliteAreaHarvestStore implements AreaHarvestStore {
   constructor(private readonly db: SqliteDb) {}
@@ -136,6 +160,54 @@ export class SqliteAreaHarvestStore implements AreaHarvestStore {
     });
   }
 
+  fillCountyAreas(areas: ReadonlyMap<string, number>): Promise<number> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const missing = tx
+          .select({ id: counties.id, name: counties.name })
+          .from(counties)
+          .leftJoin(countyAreas, eq(countyAreas.countyId, counties.id))
+          .where(isNull(countyAreas.countyId))
+          .all()
+          .flatMap((c) => {
+            const area = areas.get(countyKey(c.name));
+            return area === undefined ? [] : [{ countyId: c.id, areaSqMi: area }];
+          });
+        for (const chunk of chunks(missing)) tx.insert(countyAreas).values(chunk).run();
+        return missing.length;
+      }),
+    );
+  }
+
+  countyAreas(): Promise<Map<string, number>> {
+    return settle(
+      () =>
+        new Map(
+          this.db
+            .select({ name: counties.name, area: countyAreas.areaSqMi })
+            .from(countyAreas)
+            .innerJoin(counties, eq(counties.id, countyAreas.countyId))
+            .all()
+            .map((r) => [r.name, r.area]),
+        ),
+    );
+  }
+
+  bearAreas(landIds: readonly number[]): Promise<Map<number, AreaBearHarvest>> {
+    return settle(() => bearAreasIn(this.db, landIds));
+  }
+
+  source(key: string): Promise<{ name: string; url: string } | null> {
+    return settle(
+      () =>
+        this.db
+          .select({ name: harvestSources.name, url: harvestSources.url })
+          .from(harvestSources)
+          .where(eq(harvestSources.key, key))
+          .get() ?? null,
+    );
+  }
+
   regionSeasons(animal: string): Promise<PlaceSeasonHarvest[]> {
     return settle(() =>
       this.db
@@ -150,6 +222,143 @@ export class SqliteAreaHarvestStore implements AreaHarvestStore {
         .all(),
     );
   }
+}
+
+/**
+ * Bear harvest around lands (every land with something to show when `landIds` is absent: the
+ * search's sort). Reads the bear source's county seasons, county areas, the lands' counties and
+ * WMA rows, and, when a land has a county without figures, the latest bear zone map and zone totals.
+ */
+export function bearAreasIn(db: Queryable, landIds?: readonly number[]): Map<number, AreaBearHarvest> {
+  const out = new Map<number, AreaBearHarvest>();
+  if (landIds?.length === 0) return out;
+  const source = db
+    .select({ id: harvestSources.id })
+    .from(harvestSources)
+    .where(eq(harvestSources.key, BEAR_SOURCE_KEY))
+    .get();
+  if (!source) return out;
+  const ids = landIds ? [...new Set(landIds)] : undefined;
+
+  // County id → its figure (null: outside DNR's county table).
+  const rows = new Map<number, SeasonHarvest[]>();
+  for (const r of db
+    .select({ countyId: countyHarvest.countyId, season: countyHarvest.seasonStartYear, harvested: countyHarvest.harvested })
+    .from(countyHarvest)
+    .where(and(eq(countyHarvest.sourceId, source.id), eq(countyHarvest.animal, BEAR)))
+    .all()) {
+    rows.set(r.countyId, [...(rows.get(r.countyId) ?? []), { season: r.season, harvested: r.harvested }]);
+  }
+  const areas = new Map(
+    db
+      .select({ countyId: countyAreas.countyId, area: countyAreas.areaSqMi })
+      .from(countyAreas)
+      .all()
+      .map((r) => [r.countyId, r.area]),
+  );
+
+  const landCounties = new Map<number, { countyId: number; name: string }[]>();
+  for (const part of ids ? chunks(ids, 500) : [undefined]) {
+    for (const r of db
+      .select({ landId: publicLandCounties.publicLandId, countyId: counties.id, name: counties.name })
+      .from(publicLandCounties)
+      .innerJoin(counties, eq(counties.id, publicLandCounties.countyId))
+      .where(part ? inArray(publicLandCounties.publicLandId, part) : undefined)
+      .all()) {
+      landCounties.set(r.landId, [...(landCounties.get(r.landId) ?? []), { countyId: r.countyId, name: r.name }]);
+    }
+  }
+
+  const landRows = new Map<number, { rows: SeasonHarvest[]; names: Set<string> }>();
+  for (const part of ids ? chunks(ids, 500) : [undefined]) {
+    for (const r of db
+      .select({
+        landId: landHarvest.publicLandId,
+        season: landHarvest.seasonStartYear,
+        harvested: landHarvest.harvested,
+        sourceName: landHarvest.sourceName,
+      })
+      .from(landHarvest)
+      .where(
+        and(
+          eq(landHarvest.sourceId, source.id),
+          eq(landHarvest.animal, BEAR),
+          part ? inArray(landHarvest.publicLandId, part) : undefined,
+        ),
+      )
+      .all()) {
+      const entry = landRows.get(r.landId) ?? { rows: [], names: new Set<string>() };
+      entry.rows.push({ season: r.season, harvested: r.harvested });
+      for (const name of r.sourceName.split('; ')) entry.names.add(name);
+      landRows.set(r.landId, entry);
+    }
+  }
+
+  // Zones are read only when some land has a county DNR doesn't report by county.
+  let zoneOf: Map<number, BearRegion> | null = null;
+  let regionRows: Map<BearRegion, SeasonHarvest[]> | null = null;
+  const zones = (): { zoneOf: Map<number, BearRegion>; regionRows: Map<BearRegion, SeasonHarvest[]> } => {
+    if (!zoneOf || !regionRows) {
+      zoneOf = bearZoneCounties(db);
+      regionRows = new Map();
+      for (const r of db
+        .select({ region: regionHarvest.region, season: regionHarvest.seasonStartYear, harvested: regionHarvest.harvested })
+        .from(regionHarvest)
+        .where(and(eq(regionHarvest.sourceId, source.id), eq(regionHarvest.animal, BEAR)))
+        .all()) {
+        const region = BEAR_REGIONS.find((b) => b === r.region);
+        if (region) regionRows.set(region, [...(regionRows.get(region) ?? []), { season: r.season, harvested: r.harvested }]);
+      }
+    }
+    return { zoneOf, regionRows };
+  };
+
+  for (const landId of ids ?? [...new Set([...landCounties.keys(), ...landRows.keys()])]) {
+    const countyList = landCounties.get(landId) ?? [];
+    const areaCounties = countyList.map((c) => {
+      const seasons = rows.get(c.countyId);
+      return { county: c.name, figure: seasons ? countyBearFigure(c.name, seasons, areas.get(c.countyId)) : null };
+    });
+    const unreported = countyList.find((c) => !rows.has(c.countyId));
+    let zone: { region: BearRegion; rows: SeasonHarvest[] } | null = null;
+    if (unreported) {
+      const z = zones();
+      const region = z.zoneOf.get(unreported.countyId);
+      if (region) zone = { region, rows: z.regionRows.get(region) ?? [] };
+    }
+    const own = landRows.get(landId);
+    const area = areaBearHarvest({
+      counties: areaCounties,
+      landRows: own?.rows ?? [],
+      sourceNames: [...(own?.names ?? [])].sort(),
+      zone,
+    });
+    if (area) out.set(landId, area);
+  }
+  return out;
+}
+
+/** County id → its bear zone in the latest stored bear zone map ("Northern" → north). */
+function bearZoneCounties(db: Queryable): Map<number, BearRegion> {
+  const latest = db
+    .select({ id: zoneMaps.id })
+    .from(zoneMaps)
+    .where(eq(zoneMaps.layer, BEAR_ZONE_LAYER))
+    .orderBy(desc(zoneMaps.seasonStartYear))
+    .limit(1)
+    .get();
+  const out = new Map<number, BearRegion>();
+  if (!latest) return out;
+  for (const r of db
+    .select({ countyId: zoneMapCounties.countyId, zone: zoneMapZones.name })
+    .from(zoneMapCounties)
+    .innerJoin(zoneMapZones, eq(zoneMapZones.id, zoneMapCounties.zoneId))
+    .where(eq(zoneMapZones.zoneMapId, latest.id))
+    .all()) {
+    const region = BEAR_REGIONS.find((b) => r.zone.toLowerCase().startsWith(b));
+    if (region) out.set(r.countyId, region);
+  }
+  return out;
 }
 
 /** SQLite allows a limited number of bound values per statement. */

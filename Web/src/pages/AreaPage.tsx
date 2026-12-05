@@ -219,6 +219,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
                 harvestSeasons.isLoading || (harvest.isLoading && (harvestSeasons.data?.seasons.length ?? 0) > 0)
               }
               animal={search.animal}
+              bear={huntList.some((h) => h.animal === 'Bear') ? (land.data?.nearbyHarvest ?? null) : null}
               onAnimalChange={(animal) => {
                 update({ animal: animal === 'Deer' ? undefined : animal });
               }}

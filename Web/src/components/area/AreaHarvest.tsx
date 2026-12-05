@@ -1,6 +1,6 @@
 import { Group, SegmentedControl, Skeleton, Stack, Table, Text, Title } from '@mantine/core';
 import { useId, type JSX } from 'react';
-import type { HarvestStatDto } from '../../api/client';
+import type { HarvestStatDto, NearbyHarvest } from '../../api/client';
 import { areaAnimals, areaTrend, latestRows } from '../../area/harvest';
 import { bucksDoesLabel, HARVEST_SOURCE_NOTE } from '../../harvest/labels';
 import type { HarvestAnimal } from '../../harvest/schema';
@@ -8,10 +8,12 @@ import { seasonLabelShort } from '../../search/format';
 import { HarvestRowCells } from '../harvest/HarvestRowCells';
 import { SuccessCell } from '../harvest/SuccessCell';
 import { AnchorLink } from '../AnchorLink';
+import { AreaBearPanel } from '../nearby/NearbyHarvest';
 
 /**
  * One land's DNR check-in results, as reported (DESIGN.md rule 9): pooled totals per season since
- * the first one DNR published, then the latest season's rows.
+ * the first one DNR published, then the latest season's rows. With Bear, `bear` (DNR's bear
+ * harvest around the area: on the WMA, in its counties, in its zone) leads, check-ins or not.
  */
 export function AreaHarvest({
   landId,
@@ -20,6 +22,7 @@ export function AreaHarvest({
   loading,
   animal: chosen,
   onAnimalChange,
+  bear = null,
 }: {
   readonly landId: number;
   readonly stats: readonly HarvestStatDto[];
@@ -28,11 +31,14 @@ export function AreaHarvest({
   readonly loading: boolean;
   readonly animal: HarvestAnimal | undefined;
   readonly onAnimalChange: (animal: HarvestAnimal) => void;
+  /** Bear harvest around the area; pass it only where bear is hunted. */
+  readonly bear?: NearbyHarvest | null;
 }): JSX.Element {
   const trendId = useId();
   const latestId = useId();
   if (loading) return <Skeleton height={200} radius="md" />;
-  const animals = areaAnimals(stats);
+  const checkedIn = areaAnimals(stats);
+  const animals: HarvestAnimal[] = bear && !checkedIn.includes('Bear') ? [...checkedIn, 'Bear'] : [...checkedIn];
   const [only] = animals;
   if (only === undefined) {
     return (
@@ -45,12 +51,10 @@ export function AreaHarvest({
   const deer = animal === 'Deer';
   const trend = areaTrend(stats, animal, seasons);
   const latest = latestRows(stats, animal);
+  const hasCheckIns = checkedIn.includes(animal);
 
   return (
     <Stack gap="md">
-      <Text size="xs" c="dimmed">
-        {HARVEST_SOURCE_NOTE}
-      </Text>
       {animals.length > 1 && (
         <SegmentedControl
           aria-label="Animal"
@@ -64,49 +68,63 @@ export function AreaHarvest({
         />
       )}
 
-      <Stack gap={6} component="section" aria-labelledby={trendId}>
-        <Title order={2} size="h5" id={trendId}>
-          {deer ? 'Deer' : 'Bear'} harvest by season
-        </Title>
-        <Table.ScrollContainer minWidth={360}>
-          <Table verticalSpacing={6} fz="sm" striped>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Season</Table.Th>
-                <Table.Th ta="right">Check-ins</Table.Th>
-                <Table.Th ta="right">{deer ? 'Deer' : 'Bears'}</Table.Th>
-                {deer && <Table.Th ta="right">Bucks · does</Table.Th>}
-                <Table.Th ta="right">Success</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {[...trend].reverse().map(({ season, totals }) => (
-                <Table.Tr key={season}>
-                  <Table.Td>{seasonLabelShort(season)}</Table.Td>
-                  {totals === null ? (
-                    <Table.Td colSpan={deer ? 4 : 3} ta="right">
-                      <Text span size="sm" c="dimmed" fs="italic">
-                        No figures
-                      </Text>
-                    </Table.Td>
-                  ) : (
-                    <>
-                      <Table.Td ta="right">{totals.hunters.toLocaleString()}</Table.Td>
-                      <Table.Td ta="right">{totals.harvest.toLocaleString()}</Table.Td>
-                      {deer && <Table.Td ta="right">{bucksDoesLabel(totals.bucks, totals.does) ?? '—'}</Table.Td>}
-                      <Table.Td>
-                        <SuccessCell rate={totals.success} />
-                      </Table.Td>
-                    </>
-                  )}
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
-        </Table.ScrollContainer>
-      </Stack>
+      {animal === 'Bear' && bear && <AreaBearPanel nearby={bear} />}
 
-      {latest && (
+      {hasCheckIns ? (
+        <Text size="xs" c="dimmed">
+          {HARVEST_SOURCE_NOTE}
+        </Text>
+      ) : (
+        <Text size="sm" c="dimmed">
+          DNR has published no check-in results for {deer ? 'deer' : 'bears'} in this area.
+        </Text>
+      )}
+
+      {hasCheckIns && (
+        <Stack gap={6} component="section" aria-labelledby={trendId}>
+          <Title order={2} size="h5" id={trendId}>
+            {deer ? 'Deer' : 'Bear'} harvest by season
+          </Title>
+          <Table.ScrollContainer minWidth={360}>
+            <Table verticalSpacing={6} fz="sm" striped>
+              <Table.Thead>
+                <Table.Tr>
+                  <Table.Th>Season</Table.Th>
+                  <Table.Th ta="right">Check-ins</Table.Th>
+                  <Table.Th ta="right">{deer ? 'Deer' : 'Bears'}</Table.Th>
+                  {deer && <Table.Th ta="right">Bucks · does</Table.Th>}
+                  <Table.Th ta="right">Success</Table.Th>
+                </Table.Tr>
+              </Table.Thead>
+              <Table.Tbody>
+                {[...trend].reverse().map(({ season, totals }) => (
+                  <Table.Tr key={season}>
+                    <Table.Td>{seasonLabelShort(season)}</Table.Td>
+                    {totals === null ? (
+                      <Table.Td colSpan={deer ? 4 : 3} ta="right">
+                        <Text span size="sm" c="dimmed" fs="italic">
+                          No figures
+                        </Text>
+                      </Table.Td>
+                    ) : (
+                      <>
+                        <Table.Td ta="right">{totals.hunters.toLocaleString()}</Table.Td>
+                        <Table.Td ta="right">{totals.harvest.toLocaleString()}</Table.Td>
+                        {deer && <Table.Td ta="right">{bucksDoesLabel(totals.bucks, totals.does) ?? '—'}</Table.Td>}
+                        <Table.Td>
+                          <SuccessCell rate={totals.success} />
+                        </Table.Td>
+                      </>
+                    )}
+                  </Table.Tr>
+                ))}
+              </Table.Tbody>
+            </Table>
+          </Table.ScrollContainer>
+        </Stack>
+      )}
+
+      {hasCheckIns && latest && (
         <Stack gap={6} component="section" aria-labelledby={latestId}>
           <Group justify="space-between" align="baseline" gap="xs">
             <Title order={2} size="h5" id={latestId}>

@@ -25,6 +25,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import type { HarvestHistory } from '../../../domain/harvest.js';
+import { bearSortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
@@ -52,6 +53,7 @@ import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
 import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
 import { activeRutSourceId } from './rut-store.js';
+import { bearAreasIn } from './area-harvest-store.js';
 import {
   animals,
   counties,
@@ -128,7 +130,7 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .where(where)
-    .orderBy(...orderBy(sort, distance))
+    .orderBy(...orderBy(db, sort, distance))
     .limit(page.limit ?? DEFAULT_PAGE_SIZE)
     .offset(page.offset ?? 0)
     .all();
@@ -657,8 +659,20 @@ const rutPeakSort = sql`(SELECT MIN(CASE WHEN ${countyRut.peakStart} < '07' THEN
     AND ${countyRut.sourceId} = (SELECT ${rutSources.id} FROM ${rutSources}
       ORDER BY ${rutSources.importedAt} DESC, ${rutSources.id} DESC LIMIT 1))`;
 
+/**
+ * A Bear hunt's land by bear harvest around it (`bearSortValue`: the highest county level, then
+ * bears taken on the land itself); null for other animals and lands without figures. Levels need
+ * county areas and averages, so every land's value is computed in TS and bound as one JSON object.
+ */
+function bearHarvestSort(db: Queryable): SQL {
+  const values: Record<string, number> = {};
+  for (const [landId, area] of bearAreasIn(db)) values[String(landId)] = bearSortValue(area);
+  return sql`(CASE WHEN lower(${animals.name}) = 'bear' THEN
+    (SELECT value FROM json_each(${JSON.stringify(values)}) WHERE key = CAST(${hunts.publicLandId} AS TEXT)) END)`;
+}
+
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
-function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; nullsLast?: SQL } {
+function sortExpressions(db: Queryable, key: HuntSortKey, distance: SQL | null): { value: SQL; nullsLast?: SQL } {
   switch (key) {
     case 'distance':
       if (!distance) throw new ValidationError('Sorting by distance needs lat and lon');
@@ -691,14 +705,16 @@ function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; 
       return nullsLastOn(historyColumn(huntHarvestHistory.avgSuccess));
     case 'rut':
       return nullsLastOn(rutPeakSort);
+    case 'nearby_harvest':
+      return nullsLastOn(bearHarvestSort(db));
   }
 }
 
 /** Requested keys in order (undated rows last for date keys), then id for stable paging. */
-function orderBy(sort: readonly HuntSort[], distance: SQL | null): SQL[] {
+function orderBy(db: Queryable, sort: readonly HuntSort[], distance: SQL | null): SQL[] {
   const out: SQL[] = [];
   for (const { key, descending } of sort) {
-    const { value, nullsLast } = sortExpressions(key, distance);
+    const { value, nullsLast } = sortExpressions(db, key, distance);
     if (nullsLast) out.push(asc(nullsLast));
     out.push(descending ? desc(value) : asc(value));
   }

@@ -34,6 +34,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   avg_first_season: 2020,
   rut: null,
   notices: [],
+  nearby_harvest: null,
   ...overrides,
 });
 
@@ -56,6 +57,7 @@ describe('HuntsTable headers', () => {
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
           showRut
+          showBear={false}
           dates={{}}
           onSort={() => undefined}
         />
@@ -99,6 +101,7 @@ describe('harvest history in results', () => {
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
           showRut
+          showBear={false}
           dates={{}}
           onSort={onSort}
         />
