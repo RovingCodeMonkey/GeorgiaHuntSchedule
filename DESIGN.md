@@ -163,12 +163,18 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 - **Summary line:** "897 hunts in 2026–2027".
 - **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
-- **Desktop table** columns: Location, Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
+- **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
 - **Export** menu: CSV and Excel.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Hunt card:**
-  - location name and a location-type badge;
+  - location name and a location-type badge; before the type badge, a yellow **"CWD area"** badge (warning icon and
+    text) on deer hunts whose place has a county in Georgia DNR's Chronic Wasting Disease Management Area (the land's
+    counties, else the hunt's listed counties, else its zone's; a Statewide hunt always). Tapping or clicking it
+    opens the rule: "Part of this area is in Georgia's Chronic Wasting Disease Management Area (Lowndes County).
+    Carcass transport and testing rules apply. DNR's CWD rules ↗" ("this zone" on zone hunts; "This hunt includes…"
+    on Statewide hunts). A rule, not an estimate: no "County-wide" label, and "Show hunts" never hides it.
+    Screenshot: `cwd-phone.png`;
   - animal · weapon;
   - dates (italic "Dates not published" when the booklet has none);
   - specification badges;
@@ -182,10 +188,9 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
-    the rut line; distance shares the animal · weapon row). Lines (the rut stage, and the planned harvest nearby and
-    CWD notice) each take one of the two by priority:
-    rule notices first (CWD), then the line the active filter is about (rut while a rut stage is picked), then harvest
-    history. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
+    the rut line; distance shares the animal · weapon row). Lines (the rut stage, and the planned harvest nearby)
+    each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
+    harvest history. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
 - **Pagination**, with 25, 50 or 100 per page.
 
@@ -212,6 +217,10 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     gives its peak week and zone, "Less certain" where it applies, and the five stage dates for the hunt year; no
     "Show these hunts" (the rut filter is Public land only). Screenshot: `rut-map-desktop.png`.
   - These colours are fixed because they carry meaning, like the location-type colours.
+- **CWD Management Area** (from `GET /api/county-notices`): a dashed dark-amber outline around its counties on every
+  layer but bear zones (CWD rules are for deer), with a legend entry "CWD Management Area · DNR rules ↗". An outline,
+  not a hatch, so it reads over every fill, the rut layer's hatch included. Each hunt and area in it also carries the
+  notice, so the map isn't the only place to learn it.
 - Without a choice, the map shows the layer that the Location filter points at (picking "Northern Zone (Bear)" shows bear zones), else deer zones.
 - Areas with no hunt matching the other filters are faded; counties outside every area of the layer are barely tinted. Counts ignore the Location and County filters, so picking one area doesn't zero the others.
 - Hovering outlines a whole zone, or one county on county-list layers. Areas picked in the Location filter, narrowed by the County filter, stay outlined.
@@ -295,6 +304,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   for this area yet" when it has neither.
 - **Summary:** type badge, counties, "12 seasons in 2026–2027 · Booklet pages 37–38", then **Directions** (Google Maps
   to the area's point, opens outside the app) and **Hunts in the search** (the search filtered to this land, any dates).
+- **CWD area** banner under the summary (a yellow alert with the rule's sentence and DNR's link), on every tab, when
+  the land has a county in the CWD Management Area and deer hunts in the hunt year shown.
 - **Seasons tab:**
   - a **timeline** (from 48em): one row per animal · weapon, bars from August to May (wider when a hunt falls
     outside), today as an orange line. Each bar has a tooltip and a text label for screen readers;
@@ -462,8 +473,8 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Harvest around an area**: county bear harvest, turkey by county and WMA, the CWD Management Area notice, the north
-  Georgia acorn survey and WMA amenities ([plan](docs/plans/2026-12-county-harvest/README.md)).
+- **Harvest around an area**: county bear harvest, turkey by county and WMA, the north Georgia acorn survey and WMA
+  amenities ([plan](docs/plans/2026-12-county-harvest/README.md); its CWD Management Area notice is built).
 - **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
   each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
@@ -496,6 +507,7 @@ Open questions for design:
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
 | Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
 | Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                        |
+| CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                     |
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |

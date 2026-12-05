@@ -17,6 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
+import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
@@ -638,6 +639,21 @@ export interface RutStore {
   forLands(landIds: readonly number[]): Promise<Map<number, RutCounty[]>>;
 }
 
+// ---------------------------------------------------------------------------
+// County-wide rule notices (CWD Management Area; see domain/notices.ts)
+// ---------------------------------------------------------------------------
+
+export interface CountyNoticeStore {
+  /** Replaces one kind's counties with the given set, in one transaction. */
+  replace(set: CountyNoticeSet): Promise<void>;
+  /** Every stored county of every kind, by kind then county name. */
+  list(): Promise<CountyNotice[]>;
+  /** Each land's counties (lands without any are left out). */
+  landCounties(landIds: readonly number[]): Promise<Map<number, string[]>>;
+  /** The counties of each named zone in a hunt year's zone maps (every layer), by location name. */
+  zoneCounties(seasonStartYear: number, locationNames: readonly string[]): Promise<Map<string, string[]>>;
+}
+
 /** All stores over one database connection. */
 // ---------------------------------------------------------------------------
 // A user's hunt marks (personal data: not audited)
@@ -864,6 +880,7 @@ export interface Stores {
   readonly invites: HuntInviteStore;
   readonly zoneMaps: ZoneMapStore;
   readonly rut: RutStore;
+  readonly notices: CountyNoticeStore;
   readonly harvestStats: HarvestStatStore;
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;

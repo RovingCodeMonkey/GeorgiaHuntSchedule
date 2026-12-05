@@ -23,6 +23,7 @@ const LAND: PublicLandDto = {
   point: { lat: 33.2, lon: -83.5 },
   outline: [],
   rut: null,
+  notices: [],
 };
 
 const HUNTS = [
@@ -202,6 +203,26 @@ describe('AreaPage (phone layout)', () => {
     // Each band says its part, stage and dates.
     expect(within(panel).getByRole('img', { name: 'Jones Co., Post-rut: Nov 17–30' })).toBeInTheDocument();
     expect(within(panel).getByText(/Peak breeding starts between Oct 27 and Nov 3\./)).toBeInTheDocument();
+  });
+
+  it('warns of the CWD Management Area at a land with deer hunts there', async () => {
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({ ...LAND, notices: [{ kind: 'cwd', counties: ['Jones'] }] } satisfies PublicLandDto),
+      ),
+    );
+    renderAt('/area/1');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText('CWD area')).toBeInTheDocument();
+    expect(
+      within(alert).getByText(
+        /^Part of this area is in Georgia's Chronic Wasting Disease Management Area \(Jones County\)/,
+      ),
+    ).toBeInTheDocument();
+    expect(within(alert).getByRole('link', { name: /DNR's CWD rules/ })).toHaveAttribute(
+      'href',
+      'https://georgiawildlife.com/CWD',
+    );
   });
 
   it('has no rut panel without rut data', async () => {

@@ -1,10 +1,12 @@
 import type { BookletProfile } from '../config/profile.js';
 import type { LocationType } from '../domain/hunt.js';
 import type { LocationInfo } from '../domain/location.js';
+import type { PlaceNotice } from '../domain/notices.js';
 import type { LandRut } from '../domain/rut.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { normalizeHeader, toTitleCase } from '../parser/text.js';
+import { landNotices } from './notices.js';
 import { landRuts } from './rut.js';
 
 /** A land's boundary shape: what the area page outlines (points are drawn as its map point instead). */
@@ -23,6 +25,8 @@ export interface AreaLand {
   readonly outline: readonly LandOutline[];
   /** Deer rut: one part per peak week of its counties; null when none has rut data. */
   readonly rut: LandRut | null;
+  /** County-wide rules over any of its counties (CWD Management Area), every kind; empty when none. */
+  readonly notices: readonly PlaceNotice[];
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -32,7 +36,12 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
-  const [points, shapes, ruts] = await Promise.all([store.points([id]), store.geometries(id), landRuts(stores, [id])]);
+  const [points, shapes, ruts, notices] = await Promise.all([
+    store.points([id]),
+    store.geometries(id),
+    landRuts(stores, [id]),
+    landNotices(stores, [id]),
+  ]);
   const point = points.get(id);
   return {
     id: land.id,
@@ -43,6 +52,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     point: point ? { lat: point.lat, lon: point.lon } : null,
     outline: shapes.map((s) => s.geometry).filter(isOutline),
     rut: ruts.get(id) ?? null,
+    notices: notices.get(id) ?? [],
   };
 }
 

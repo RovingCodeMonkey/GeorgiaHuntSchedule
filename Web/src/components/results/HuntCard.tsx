@@ -7,6 +7,8 @@ import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
 import { useMarkLookup } from '../../marks/useMarks';
 import { FriendBubbles } from '../friends/FriendBubbles';
+import { NoticeBadges } from '../notices/NoticeBadges';
+import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
 import type { DateWindow } from '../../search/when';
@@ -66,9 +68,12 @@ export function HuntCard({
           <Text fw={600} size="sm" lh={1.3}>
             {hunt.location_name}
           </Text>
-          <Badge size="sm" color={colorFor(hunt.location_type)} variant="light" style={{ flexShrink: 0 }}>
-            {hunt.location_type}
-          </Badge>
+          <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+            <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
+            <Badge size="sm" color={colorFor(hunt.location_type)} variant="light">
+              {hunt.location_type}
+            </Badge>
+          </Group>
         </Group>
         <Group gap="xs">
           <Group gap={4}>

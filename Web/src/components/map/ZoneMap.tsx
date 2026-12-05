@@ -1,5 +1,6 @@
 import '../../map/setup';
 import {
+  Anchor,
   Box,
   Button,
   ColorSwatch,
@@ -23,7 +24,7 @@ import MapGL, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 import type { ZoneMapResponse } from '../../api/client';
-import { useHuntNames, useRut } from '../../api/queries';
+import { useCountyNotices, useHuntNames, useRut } from '../../api/queries';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import {
@@ -47,6 +48,8 @@ import {
   weeksLabel,
   type RutCountyInfo,
 } from '../../map/rut';
+import { cwdCounties, cwdLayer, showsCwdOn } from '../../map/notices';
+import { CWD_RULES_URL } from '../../notices/notices';
 import { countLabel } from '../../search/format';
 import { RutCountyPopup } from './RutCountyPopup';
 import classes2 from './ZoneMap.module.css';
@@ -122,9 +125,16 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
     // Zones outline as a whole; county-list hunts differ by county, so only the county outlines.
     return [...selected, ...(area && !byCounty ? area.counties : [hovered])];
   }, [layer, locationNames, counties, hovered, byCounty, showsRut]);
+  // The CWD Management Area: a dashed outline on the deer layers (the rut too), never on bear zones.
+  const notices = useCountyNotices();
+  const cwd = useMemo(() => cwdCounties(notices.data), [notices.data]);
+  const showsCwd = cwd.length > 0 && (showsRut || showsCwdOn(layer?.id));
   const mapLayers = useMemo(
-    () => (showsRut ? rutMapLayers(rutCounties, highlighted) : zoneLayers(layer, counts, highlighted)),
-    [showsRut, rutCounties, layer, counts, highlighted],
+    () => [
+      ...(showsRut ? rutMapLayers(rutCounties, highlighted) : zoneLayers(layer, counts, highlighted)),
+      ...(showsCwd ? [cwdLayer(cwd)] : []),
+    ],
+    [showsRut, rutCounties, layer, counts, highlighted, showsCwd, cwd],
   );
 
   const countyAt = (event: MapLayerMouseEvent): string | null => {
@@ -272,6 +282,17 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
                   </Text>
                 </Group>
               ))}
+            {showsCwd && (
+              <Group gap={6} wrap="nowrap">
+                <span className={classes2.cwd} aria-hidden />
+                <Text size="xs">
+                  CWD Management Area ·{' '}
+                  <Anchor href={CWD_RULES_URL} target="_blank" rel="noopener noreferrer" size="xs">
+                    DNR rules ↗
+                  </Anchor>
+                </Text>
+              </Group>
+            )}
           </Stack>
         </Paper>
       )}

@@ -33,6 +33,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   avg_seasons: 6,
   avg_first_season: 2020,
   rut: null,
+  notices: [],
   ...overrides,
 });
 
