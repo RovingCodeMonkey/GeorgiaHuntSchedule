@@ -1,0 +1,13 @@
+/* One rut stage on a part's strip; the border keeps the cream stages visible on the track. */
+.band {
+  position: absolute;
+  top: 3px;
+  height: 16px;
+  min-width: 3px;
+  border: 1px solid light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.45));
+}
+
+.band:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}

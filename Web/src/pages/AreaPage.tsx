@@ -25,7 +25,9 @@ import { areaHuntsBody, areaSearchLink, bookletPages, bookletPagesLabel, directi
 import { AnchorLink } from '../components/AnchorLink';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
+import { AreaRut } from '../components/area/AreaRut';
 import { AreaSeasons } from '../components/area/AreaSeasons';
+import { showsRut } from '../area/rut';
 import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
 import { EmptyState } from '../components/EmptyState';
@@ -180,7 +182,12 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           ) : !huntData || !land.data || season === null ? (
             <Skeleton h={160} />
           ) : (
-            <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
+            <Stack gap="md">
+              {showsRut(land.data.rut, huntList) && (
+                <AreaRut rut={land.data.rut} season={season} hunts={huntList} today={today} />
+              )}
+              <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
+            </Stack>
           )}
         </Tabs.Panel>
         <Tabs.Panel value="harvest" pt="md">

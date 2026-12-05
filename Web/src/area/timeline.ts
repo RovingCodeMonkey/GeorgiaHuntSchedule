@@ -61,6 +61,27 @@ export function positionOf(window: TimelineWindow, iso: string): number {
   return Math.min(1, Math.max(0, (dayNumber(iso) - dayNumber(window.start)) / window.days));
 }
 
+/** The window from the first day of `from`'s month to the last day of `to`'s. */
+export function monthsWindow(from: string, to: string): TimelineWindow {
+  const start = dayjs(from).startOf('month').format('YYYY-MM-DD');
+  const end = dayjs(to).endOf('month').format('YYYY-MM-DD');
+  return { start, end, days: dayNumber(end) - dayNumber(start) + 1 };
+}
+
+/** Month labels and where each month starts. */
+export function monthTicks(window: TimelineWindow): { label: string; at: number }[] {
+  const months: { label: string; at: number }[] = [];
+  for (let m = dayjs(window.start); !m.isAfter(dayjs(window.end)); m = m.add(1, 'month')) {
+    months.push({ label: m.format('MMM'), at: positionOf(window, m.format('YYYY-MM-DD')) });
+  }
+  return months;
+}
+
+/** Today's position, or null outside the window. */
+export function todayAt(window: TimelineWindow, today: string): number | null {
+  return today < window.start || today > window.end ? null : positionOf(window, today);
+}
+
 export function buildTimeline(season: number, hunts: readonly HuntDto[], today: string): Timeline {
   const window = timelineWindow(season, hunts);
   const rows = new Map<string, TimelineBar[]>();
@@ -77,18 +98,14 @@ export function buildTimeline(season: number, hunts: readonly HuntDto[], today: 
     bars.push({ hunt: h, left, width: Math.max(right - left, 1 / window.days) });
     rows.set(huntTitle(h), bars);
   }
-  const months: { label: string; at: number }[] = [];
-  for (let m = dayjs(window.start); !m.isAfter(dayjs(window.end)); m = m.add(1, 'month')) {
-    months.push({ label: m.format('MMM'), at: positionOf(window, m.format('YYYY-MM-DD')) });
-  }
   return {
     window,
     // Rows in order of their first opening, like the booklet reads.
     rows: [...rows]
       .map(([label, bars]) => ({ label, bars: bars.sort((a, b) => a.left - b.left) }))
       .sort((a, b) => (a.bars[0]?.left ?? 0) - (b.bars[0]?.left ?? 0) || a.label.localeCompare(b.label)),
-    months,
-    today: today < window.start || today > window.end ? null : positionOf(window, today),
+    months: monthTicks(window),
+    today: todayAt(window, today),
     undated,
   };
 }
