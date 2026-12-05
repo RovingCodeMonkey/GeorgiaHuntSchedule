@@ -9,7 +9,7 @@ import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
 
 /** Each import calls the state's service: a few an hour per user, on top of the client's own pacing. */
-export const HARVEST_IMPORT_LIMIT = { max: 10, windowMs: 60 * 60_000 } as const;
+export const HARVEST_IMPORT_LIMIT = { name: 'harvest-import', max: 10, windowMs: 60 * 60_000 } as const;
 
 /**
  * POST /api/admin/harvest-stats/import   { year }   fetches the season's harvest summaries, stores

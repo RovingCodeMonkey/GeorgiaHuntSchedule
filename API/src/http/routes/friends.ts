@@ -84,14 +84,14 @@ const DAY = 24 * 60 * MINUTE;
 
 /** Searching finds people by email or phone, so it is kept slow enough that nobody can sweep the user list. */
 export const FRIEND_SEARCH_LIMITS = [
-  { max: 20, windowMs: MINUTE },
-  { max: 200, windowMs: DAY },
+  { name: 'friend-search-minute', max: 20, windowMs: MINUTE },
+  { name: 'friend-search-day', max: 200, windowMs: DAY },
 ] as const;
 export const FRIEND_WRITE_LIMIT = { max: 60, windowMs: MINUTE } as const;
 /** Site invites send email to addresses nobody has confirmed, so they are few. */
 export const FRIEND_INVITE_LIMITS = [
-  { max: 5, windowMs: DAY },
-  { max: 20, windowMs: 30 * DAY },
+  { name: 'friend-invite-day', max: 5, windowMs: DAY },
+  { name: 'friend-invite-30-days', max: 20, windowMs: 30 * DAY },
 ] as const;
 
 const searchLimits = every(
@@ -117,7 +117,7 @@ const listsDto = (lists: FriendLists): FriendsResponse => ({
 /** Emails the request's recipient, unless they turned emails off or were emailed by this sender today. */
 async function noticeRequest(c: Context<AppEnv>, toId: string): Promise<void> {
   const me = c.var.session.user;
-  if (!onceADay(c.var.deps, `request:${me.id}:${toId}`)) return;
+  if (!(await onceADay(c.var.deps.stores, `request:${me.id}:${toId}`))) return;
   const to = await c.var.deps.stores.friends.noticeEmail(toId);
   if (to) await authOrNotFound(c).sendFriendRequestNotice(to, me.name);
 }
@@ -220,13 +220,13 @@ export const friendRoutes = new Hono<AppEnv>()
         // Better Auth needs a name; the address's local part stands in until they set their own.
         const display = name !== undefined && name !== '' ? name : (address.split('@')[0] ?? address);
         const { userId } = await auth.inviteFriend({ email: address, name: display }, by);
-        onceADay(c.var.deps, `invite:${userId}`);
+        await onceADay(c.var.deps.stores, `invite:${userId}`);
         await friends.request(me.id, userId);
       } else if (!existing.blocked) {
         const outcome = await friends.request(me.id, existing.id);
         if (existing.invited) {
           // Never signed in: a fresh link, at most once a day per address.
-          if (onceADay(c.var.deps, `invite:${existing.id}`)) {
+          if (await onceADay(c.var.deps.stores, `invite:${existing.id}`)) {
             await auth.inviteFriend({ email: address, name: existing.name, userId: existing.id }, by);
           }
         } else if (outcome === 'sent') {

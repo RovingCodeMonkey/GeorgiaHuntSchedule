@@ -4,12 +4,21 @@ import { describe, expect, it } from 'vitest';
 import { errorHandler } from '../../src/http/middleware/error-handler.js';
 import { isRead, rateLimit } from '../../src/http/middleware/rate-limit.js';
 import type { AppDeps, AppEnv } from '../../src/http/types.js';
+import type { Stores } from '../../src/domain/stores.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { memoryStores } from '../helpers/stores.js';
+
+const HOUR = 60 * 60_000;
 
 /** A tiny app: the user comes from an `x-user` header, the clock from `clock.now`. */
-function limitedApp(clock: { now: number }) {
+function limitedApp(
+  clock: { now: number },
+  limit: Parameters<typeof rateLimit>[0] = { max: 2, windowMs: 60_000 },
+  stores: Stores = memoryStores(),
+) {
   const deps = {
     config: { auth: null, clientAddress: { header: 'x-forwarded-for', trustedProxies: [] } },
+    stores,
   } as unknown as AppDeps;
   return new Hono<AppEnv>()
     .use(requestId())
@@ -20,7 +29,7 @@ function limitedApp(clock: { now: number }) {
       if (user) c.set('session', { user: { id: user } } as never);
       await next();
     })
-    .use(rateLimit({ max: 2, windowMs: 60_000, skip: isRead, now: () => clock.now }))
+    .use(rateLimit({ ...limit, skip: isRead, now: () => clock.now }))
     .get('/thing', (c) => c.json({ ok: true }))
     .post('/thing', (c) => c.json({ ok: true }))
     .post('/thing/search', (c) => c.json({ ok: true }))
@@ -66,5 +75,30 @@ describe('rateLimit', () => {
     await post(first, 'a');
     expect((await post(first, 'a')).status).toBe(429);
     expect((await post(second, 'a')).status).toBe(200);
+  });
+
+  it('keeps limits of an hour or more in the database, so a restart does not reset them', async () => {
+    const clock = { now: 1_000_000 };
+    const stores = memoryStores();
+    const daily = { name: 'test-daily', max: 2, windowMs: 24 * HOUR };
+    const before = limitedApp(clock, daily, stores);
+    expect((await post(before, 'a')).status).toBe(200);
+    expect((await post(before, 'a')).status).toBe(200);
+
+    const restarted = limitedApp(clock, daily, stores); // same database, fresh process
+    const refused = await post(restarted, 'a');
+    expect(refused.status).toBe(429);
+    expect(refused.headers.get('Retry-After')).toBe(String(24 * 60 * 60));
+    expect((await post(restarted, 'b')).status).toBe(200);
+
+    // Another limit with the same numbers keeps its own count.
+    expect((await post(limitedApp(clock, { ...daily, name: 'test-other' }, stores), 'a')).status).toBe(200);
+
+    clock.now += 24 * HOUR; // both hits have left the window
+    expect((await post(restarted, 'a')).status).toBe(200);
+  });
+
+  it('refuses to build a long limit without a name', () => {
+    expect(() => rateLimit({ max: 5, windowMs: HOUR })).toThrow(/needs a name/);
   });
 });

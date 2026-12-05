@@ -44,7 +44,7 @@ export interface HuntInvitesResponse {
 }
 
 /** Invites send email, so they are fewer than other writes. */
-export const HUNT_INVITE_LIMIT = { max: 30, windowMs: 60 * 60_000 } as const;
+export const HUNT_INVITE_LIMIT = { name: 'hunt-invite-send', max: 30, windowMs: 60 * 60_000 } as const;
 const MINUTE = 60_000;
 
 const sendLimit = rateLimit({ ...HUNT_INVITE_LIMIT, message: 'You have sent many invites lately. Try again later.' });
@@ -125,7 +125,8 @@ export const inviteRoutes = new Hono<AppEnv>()
         const sent = lists.outgoing.find(
           (i) => i.to.id === toId && i.hunt.id === body.hunt_id && i.status === 'pending',
         );
-        if (!sent || !onceADay(c.var.deps, `hunt-invite:${me.id}:${toId}:${String(body.hunt_id)}`)) return;
+        if (!sent) return;
+        if (!(await onceADay(c.var.deps.stores, `hunt-invite:${me.id}:${toId}:${String(body.hunt_id)}`))) return;
         const to = await c.var.deps.stores.friends.noticeEmail(toId);
         if (!to) return;
         await auth.sendHuntInviteNotice(to, {

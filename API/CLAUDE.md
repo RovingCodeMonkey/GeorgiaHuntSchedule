@@ -147,7 +147,8 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     - Self-registered users always get role `user`.
   - The last admin can't be demoted, banned or deleted.
   - **Client address:** Better Auth's sign-in rate limits key on `CLIENT_IP_HEADER`. `app.ts` replaces that header with the socket address unless the connection comes from `TRUSTED_PROXIES` (`http/client-address.ts`); otherwise any client could forge a fresh address per request and guess passwords or TOTP codes without limit.
-  - **Admin write limit:** `rateLimit` (`http/middleware/rate-limit.ts`, in memory, per user, per app instance) allows 120 staff changes a minute; reads and `/search` POSTs don't count. Booklet uploads are also limited to 10 an hour. Refusals are 429 `RATE_LIMITED` with `Retry-After`.
+  - **Admin write limit:** `rateLimit` (`http/middleware/rate-limit.ts`, per user) allows 120 staff changes a minute; reads and `/search` POSTs don't count. Booklet uploads are also limited to 10 an hour. Refusals are 429 `RATE_LIMITED` with `Retry-After`.
+  - **Where limits are counted:** windows under an hour in memory, per app instance (a restart forgets them, harmless at that length). Windows of an hour or more (`PERSISTENT_WINDOW_MS`) are counted in the database (`limit_hits`, port `LimitStore` = `stores.limits`), so restarts and deploys don't reset daily and monthly caps; such a limit needs a unique `name` (it throws at start-up without one). `onceADay` (notice emails) uses the same table.
   - **User management** is `/api/admin/users` (`routes/admin/users.ts` → `AuthService.users`, `infra/auth/users.ts`). It calls Better Auth's admin API with the acting admin's headers, so Better Auth re-checks the permission and our `hooks.before` (staff MFA, last admin) runs too. Its `APIError`s become our typed errors in `translate`.
     - Nobody changes the role of, disables, signs out or deletes their own account there (409); the account page covers that.
     - Invitation links go by email only, never in a response. Re-sending deletes the user's earlier `reset-password:` tokens.
@@ -195,9 +196,9 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     account gets one (`AuthService.inviteFriend`: role `user`, email verified, never held for approval, audited as
     `user.invite`) plus a pending friendship, and `friendInviteEmail`; an invited account never used gets a fresh link
     at most once a day; a used account gets a request; a disabled one nothing. The reply is always `{ status: "sent" }`.
-    Limited to 5 a day and 20 in 30 days per user (in memory, per process).
+    Limited to 5 a day and 20 in 30 days per user (counted in the database).
   - Request emails (`friendRequestEmail`, linking to `/friends`) go only to users with `email_notices` on, at most one
-    a day per sender and recipient (in memory). Failures are logged, never thrown.
+    a day per sender and recipient (`onceADay`, counted in the database). Failures are logged, never thrown.
   - `GET /marks?season=` gives friends' marks on that hunt year's hunts: `{ friends: FriendDto[], marks: [{ hunt_id,
 user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on and who aren't disabled. Search
     responses stay the same for everyone; the Web merges.

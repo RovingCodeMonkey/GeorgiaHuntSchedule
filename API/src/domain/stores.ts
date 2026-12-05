@@ -820,8 +820,21 @@ export interface HuntInviteStore {
   cancel(userId: string, inviteId: number): Promise<void>;
 }
 
+/**
+ * Counts for limits that must survive a restart: windows of an hour or more (daily invite caps,
+ * once-a-day emails). Shorter limits stay in memory (`http/middleware/rate-limit.ts`).
+ */
+export interface LimitStore {
+  /**
+   * Counts one hit for `key` when fewer than `max` hits fell in the last `windowMs` and returns 0;
+   * otherwise counts nothing and returns the milliseconds until the oldest of them leaves the window.
+   */
+  hit(key: string, max: number, windowMs: number, now?: number): Promise<number>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
+  readonly limits: LimitStore;
   readonly marks: HuntMarkStore;
   readonly friends: FriendStore;
   readonly invites: HuntInviteStore;

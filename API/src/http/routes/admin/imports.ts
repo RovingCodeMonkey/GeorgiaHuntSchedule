@@ -29,7 +29,7 @@ export type ImportRunSummary = Omit<ImportRun, 'warnings'> & { readonly warningC
  *                               returns the rows as `format` = json | csv | xlsx (default xlsx)
  */
 /** Each import reads a whole PDF (and may spend AI quota): a few an hour per user. */
-export const BOOKLET_IMPORT_LIMIT = { max: 10, windowMs: 60 * 60_000 } as const;
+export const BOOKLET_IMPORT_LIMIT = { name: 'booklet-import', max: 10, windowMs: 60 * 60_000 } as const;
 
 export const adminImportRoutes = new Hono<AppEnv>()
   .get('/', allow({ import: ['read'] }), async (c) => {
