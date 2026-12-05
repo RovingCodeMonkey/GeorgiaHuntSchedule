@@ -33,3 +33,23 @@ test('filters deer hunts by rut stage on the committed rut map, and shows each a
   await expect(chips.getByText('Rut: Peak breeding')).toBeHidden();
   await expect(page).not.toHaveURL(/rut=/);
 });
+
+test('the Statewide county map shows each county’s peak rut week, with its stages on a click', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-11-10T10:00:00'));
+  await page.goto('/?scope=statewide&view=map&when=any');
+  await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Peak rut week' });
+  const legend = page.getByLabel('Peak rut week');
+  await expect(legend.getByText('R3 · Nov 3–9 · 53 counties')).toBeVisible();
+  await expect(legend.getByText('R6 · Dec 1–28 · 6 counties')).toBeVisible();
+  await expect(legend.getByText('Less certain (few records)')).toBeVisible();
+  await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 20_000 });
+  await page.screenshot({ path: `test-results/rut-map-${test.info().project.name}.png` });
+
+  // A county in the middle of the state: its week, zone and stage dates.
+  const box = await page.locator('canvas.maplibregl-canvas').boundingBox();
+  if (!box) throw new Error('The map has no size');
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.getByText(/^Peak week \w{3} \d+–\d+ · R\d /)).toBeVisible();
+  await expect(page.getByRole('list', { name: /County rut stages$/ }).getByRole('listitem')).toHaveCount(5);
+});

@@ -23,7 +23,7 @@ import MapGL, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 import type { ZoneMapResponse } from '../../api/client';
-import { useHuntNames } from '../../api/queries';
+import { useHuntNames, useRut } from '../../api/queries';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import {
@@ -38,7 +38,18 @@ import {
   type AreaInfo,
   type MapLayerInfo,
 } from '../../map/zones';
+import {
+  hatchImage,
+  RUT_HATCH_IMAGE,
+  RUT_MAP_CHOICE,
+  rutMapLayers,
+  rutZoneLegend,
+  weeksLabel,
+  type RutCountyInfo,
+} from '../../map/rut';
 import { countLabel } from '../../search/format';
+import { RutCountyPopup } from './RutCountyPopup';
+import classes2 from './ZoneMap.module.css';
 import type { ApiSearchBody } from '../../search/request';
 import { useUiStore } from '../../state/ui';
 import { BasemapSwitch } from './BasemapSwitch';
@@ -54,6 +65,8 @@ export interface ZoneMapProps {
   /** The search's Location and County filters (outlined on the map). */
   readonly locationNames: readonly string[] | undefined;
   readonly counties: readonly string[] | undefined;
+  /** The hunt year in effect: the rut layer's popup gives that year's stage dates. */
+  readonly season: number | null;
   /**
    * "Show these hunts" in a popup: the area's hunt location name ("Zone Cyan"), and for a
    * county-list layer the county whose hunts to show (null for a zone: its hunts cover every county).
@@ -69,12 +82,13 @@ interface Picked {
 
 /**
  * The county map of the statewide side. "Map shows" picks a layer: deer zones (booklet colours),
- * bear zones, or a county-list hunt name (Extended Archery, Dog-Deer Permit). Areas with no hunt
- * matching the search are faded; hovering outlines an area (a county on county-list layers) and
- * clicking a county offers its hunts.
+ * bear zones, a county-list hunt name (Extended Archery, Dog-Deer Permit), or "Peak rut week"
+ * (counties by rut zone, low-sample ones hatched; its popup gives the county's stage dates). Areas
+ * with no hunt matching the search are faded; hovering outlines an area (a county on county-list
+ * layers and the rut) and clicking a county offers its hunts.
  */
 export default function ZoneMap(props: ZoneMapProps): JSX.Element {
-  const { zoneMap, loading, counts, countsBody, locationNames, counties, onShowHunts } = props;
+  const { zoneMap, loading, counts, countsBody, locationNames, counties, season, onShowHunts } = props;
   const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
@@ -87,18 +101,31 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
   const [idle, setIdle] = useState(false);
 
   const layers = useMemo(() => zoneMap?.layers ?? [], [zoneMap]);
+  // The rut map (about 6 KB, kept for the session) is a "Map shows" choice of its own.
+  const rut = useRut();
+  const rutCounties = useMemo(() => (rut.data?.source ? rut.data.counties : null), [rut.data]);
+  const showsRut = chosen === RUT_MAP_CHOICE && rutCounties !== null;
+  const rutByName = useMemo(() => new Map((rutCounties ?? []).map((c) => [c.county, c])), [rutCounties]);
   // The layer picked in "Map shows", else the one the Location filter points at, else deer zones.
   const layer = layers.find((l) => l.id === chosen) ?? layerFor(layers, locationNames) ?? layers[0];
-  const byCounty = layer?.kind === 'counties';
+  const byCounty = showsRut || layer?.kind === 'counties';
+  const choices = [
+    ...layers.map((l) => ({ value: l.id, label: l.label })),
+    ...(rutCounties ? [{ value: RUT_MAP_CHOICE, label: 'Peak rut week' }] : []),
+  ];
 
   const highlighted = useMemo(() => {
+    if (showsRut) return hovered ? [hovered] : [];
     const selected = selectedCounties(layer, locationNames, counties);
     if (!hovered) return selected;
     const area = areaOf(layer, hovered);
     // Zones outline as a whole; county-list hunts differ by county, so only the county outlines.
     return [...selected, ...(area && !byCounty ? area.counties : [hovered])];
-  }, [layer, locationNames, counties, hovered, byCounty]);
-  const mapLayers = useMemo(() => zoneLayers(layer, counts, highlighted), [layer, counts, highlighted]);
+  }, [layer, locationNames, counties, hovered, byCounty, showsRut]);
+  const mapLayers = useMemo(
+    () => (showsRut ? rutMapLayers(rutCounties, highlighted) : zoneLayers(layer, counts, highlighted)),
+    [showsRut, rutCounties, layer, counts, highlighted],
+  );
 
   const countyAt = (event: MapLayerMouseEvent): string | null => {
     const name: unknown = event.features?.[0]?.properties.name;
@@ -119,6 +146,16 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         interactiveLayerIds={[ZONE_FILL_LAYER]}
         attributionControl={{ compact: !isWide }}
         cursor={hovered ? 'pointer' : undefined}
+        onLoad={(event) => {
+          // The hatch over low-sample rut counties; added again whenever a new base map drops it.
+          const map = event.target;
+          map.addImage(RUT_HATCH_IMAGE, hatchImage());
+          map.on('styleimagemissing', (missing: { id: string }) => {
+            if (missing.id === RUT_HATCH_IMAGE && !map.hasImage(RUT_HATCH_IMAGE)) {
+              map.addImage(RUT_HATCH_IMAGE, hatchImage());
+            }
+          });
+        }}
         onIdle={(event) => {
           setIdle(event.target.getLayer(ZONE_FILL_LAYER) !== undefined);
         }}
@@ -142,7 +179,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
             id={ZONES_SOURCE}
             type="geojson"
             data={zoneMap.counties}
-            attribution="Counties: U.S. Census Bureau · Zones: Georgia DNR"
+            attribution="Counties: U.S. Census Bureau · Zones and rut map: Georgia DNR"
           >
             {mapLayers.map((mapLayer) => (
               <Layer key={mapLayer.id} {...mapLayer} />
@@ -150,7 +187,23 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
           </Source>
         )}
 
-        {picked && layer && (
+        {picked && showsRut && (
+          <Popup
+            longitude={picked.lon}
+            latitude={picked.lat}
+            anchor="bottom"
+            offset={8}
+            onClose={() => {
+              setPicked(null);
+            }}
+            closeOnClick={false}
+            maxWidth="260px"
+          >
+            <RutCountyPopup county={picked.county} rut={rutByName.get(picked.county) ?? null} season={season} />
+          </Popup>
+        )}
+
+        {picked && !showsRut && layer && (
           <Popup
             longitude={picked.lon}
             latitude={picked.lat}
@@ -182,7 +235,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         {loading && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 
-      {zoneMap && layers.length === 0 && (
+      {zoneMap && layers.length === 0 && !showsRut && (
         <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
           <Text size="xs" c="dimmed">
             No zone map for this hunt year
@@ -190,31 +243,68 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         </Paper>
       )}
 
-      {layer && (
-        <Paper className={classes.legend} shadow="sm" p={6} withBorder aria-label={layer.label}>
+      {choices.length > 0 && (
+        <Paper
+          className={classes.legend}
+          shadow="sm"
+          p={6}
+          withBorder
+          aria-label={showsRut ? 'Peak rut week' : (layer?.label ?? 'Map shows')}
+        >
           <Stack gap={4}>
             <NativeSelect
               size="xs"
               aria-label="Map shows"
-              value={layer.id}
+              value={showsRut ? RUT_MAP_CHOICE : (layer?.id ?? '')}
               onChange={(event) => {
                 setChosen(event.currentTarget.value);
                 setPicked(null);
               }}
-              data={layers.map((l) => ({ value: l.id, label: l.label }))}
+              data={choices}
             />
-            {layer.areas.map((area) => (
-              <Group key={area.name} gap={6} wrap="nowrap">
-                <ColorSwatch color={area.color} size={12} />
-                <Text size="xs">
-                  {area.name} · {countLabel(areaCount(counts, area), 'hunt')}
-                </Text>
-              </Group>
-            ))}
+            {showsRut && <RutLegend counties={rutCounties} season={season} />}
+            {!showsRut &&
+              layer?.areas.map((area) => (
+                <Group key={area.name} gap={6} wrap="nowrap">
+                  <ColorSwatch color={area.color} size={12} />
+                  <Text size="xs">
+                    {area.name} · {countLabel(areaCount(counts, area), 'hunt')}
+                  </Text>
+                </Group>
+              ))}
           </Stack>
         </Paper>
       )}
     </Box>
+  );
+}
+
+/** The rut layer's legend: each zone's weeks and county count, then the hatch for "Less certain". */
+function RutLegend({
+  counties,
+  season,
+}: {
+  readonly counties: readonly RutCountyInfo[];
+  readonly season: number | null;
+}): JSX.Element {
+  const year = season ?? new Date().getFullYear();
+  return (
+    <>
+      {rutZoneLegend(counties).map((row) => (
+        <Group key={row.zone.key} gap={6} wrap="nowrap">
+          <ColorSwatch color={row.color} size={12} />
+          <Text size="xs">
+            {row.zone.key} · {weeksLabel(row.first, row.last, year)} · {countLabel(row.counties, 'county', 'counties')}
+          </Text>
+        </Group>
+      ))}
+      {counties.some((c) => c.low_sample) && (
+        <Group gap={6} wrap="nowrap">
+          <span className={classes2.hatch} aria-hidden />
+          <Text size="xs">Less certain (few records)</Text>
+        </Group>
+      )}
+    </>
   );
 }
 

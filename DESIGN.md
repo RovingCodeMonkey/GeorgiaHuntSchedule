@@ -205,6 +205,11 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - **Deer zones** (the default): each county in its zone's **booklet colour** (Yellow, Magenta, Orange, Green, Cyan, Gray).
   - **Bear zones**: Northern (blue), Central (orange), Southern (purple). The booklet gives these as county lists, not colours.
   - **County-list hunts** (Extended Archery Counties, Dog-Deer Permit Counties): the listed counties in one orange.
+  - **Peak rut week** (last in the list, from `GET /api/rut`): counties by rut zone, R1 (mid–late October, cream) to
+    R6 (December, dark rust); low-sample counties are **hatched**, with a hatched "Less certain (few records)" legend
+    entry. Legend rows: "R3 · Nov 3–9 · 53 counties". Nothing is faded (it isn't a hunt layer). A county's popup
+    gives its peak week and zone, "Less certain" where it applies, and the five stage dates for the hunt year; no
+    "Show these hunts" (the rut filter is Public land only). Screenshot: `rut-map-desktop.png`.
   - These colours are fixed because they carry meaning, like the location-type colours.
 - Without a choice, the map shows the layer that the Location filter points at (picking "Northern Zone (Bear)" shows bear zones), else deer zones.
 - Areas with no hunt matching the other filters are faded; counties outside every area of the layer are barely tinted. Counts ignore the Location and County filters, so picking one area doesn't zero the others.
@@ -214,7 +219,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - On a county-list layer it sets Location and **County** ("Jefferson County" chip), because each of those hunts lists its own counties and dates. The popup counts that county's hunts.
   - A county outside every area of the layer says so ("Not in the bear zones") and offers no button.
 - Legend: the "Map shows" select, then each area's colour and hunt count. County names appear from zoom 7.
-- **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do.
+- **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do. (Every county's peak rut week is also in "About the rut map", and each area's stage dates are on its area page.)
 - A year with no layers shows grey counties and "No zone map for this hunt year".
 
 ### Calendar (`view=calendar`)
