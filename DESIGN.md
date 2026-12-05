@@ -292,6 +292,11 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Seasons tab:**
   - a **timeline** (from 48em): one row per animal · weapon, bars from August to May (wider when a hunt falls
     outside), today as an orange line. Each bar has a tooltip and a text label for screen readers;
+  - a **Deer rut** panel, at areas with rut data and deer hunts this year: "Estimates from DNR's county rut map ·
+    About the rut map", the five stage swatches, a strip of stage bands per part of the area (its counties; one strip
+    "Whole area" when every county shares a week) with the today line, then a **Stage dates** table (a column per
+    part, "Less certain" in a low-sample part's header) and "Peak breeding starts between Oct 27 and Nov 3". From 48em
+    the strip uses the season timeline's axis so the two line up; phones show only the rut's own months;
   - **Open now** (hunt cards), **Coming up** (the next six), **Dates not published**. A past hunt year, with nothing open or
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;

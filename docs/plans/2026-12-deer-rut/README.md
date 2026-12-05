@@ -1,6 +1,6 @@
 # Plan: deer rut timing for public land
 
-Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) PR #35, step 3 (Web search) `feat/deer-rut-web`. Deer only.
+Status: **In progress** (Dec 5, 2026). Step 1 (data) is PR #34, step 2 (API filter and DTOs) PR #35, step 3 (Web search) PR #36, step 4 (area page panel) `feat/deer-rut-area`. Deer only.
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
 on given dates, so they can plan their season around it.
@@ -285,7 +285,9 @@ Sent as `rut_stage` by `src/search/request.ts`.
   stay the same for everyone.
 - **Area page, Seasons tab (mockup 3):** a **Deer rut** panel above the deer hunts: a stage strip per part on the same
   Aug–May axis as the season timeline (`src/area/timeline.ts` already positions bars; add `rutBands()` beside it), with
-  the today line, then a "Stage dates" table with a column per part. Only for lands with deer hunts.
+  the today line, then a "Stage dates" table with a column per part. Only for lands with deer hunts. _As built:_
+  phones don't show the season timeline, and Aug–May was too tight for a two-week band there, so on phones the
+  strip spans only the rut's own months (`rutMonths`).
 - **Search map:** the marker popup gets the same rut line (from `rut` on the map points, sent for lands with
   matching Deer hunts; it describes the search's dates when both ends are set, else each part's peak week). No recolouring of markers: location-type colours carry
   meaning (rule 2).
