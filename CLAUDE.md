@@ -114,7 +114,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Pure layer and geometry helpers are in `src/map/layers.ts`; `geometryBounds` fits GeoJSON geometries of any type.
 - **Auth (Better Auth client):**
   - `GET /api/me` is the one source of who is signed in: site auth config plus the user (`meQuery` in `src/auth/session.ts`, key `['me']`). Call `refreshMe(queryClient)` after anything that changes the session.
-  - The router has `createRootRouteWithContext<{ queryClient }>`. Guards in `beforeLoad` use `queryClient.query(meQuery)` (`ensureQueryData` is deprecated): the pathless `signed-in` layout sends visitors to `/login?redirect=`; `/admin` also needs `staff`, MFA and a session under 12 hours.
+  - The router has `createRootRouteWithContext<{ queryClient }>`. Guards in `beforeLoad` use `queryClient.query(meQuery)` (`ensureQueryData` is deprecated): the pathless `signed-in` layout sends visitors to `/login?redirect=`; `/admin` also needs `staff`, MFA (`mfaEnrolled`, else `/account?mfa=required`), a sign-in that used it (`mfaVerified`, else `/account?mfa=verify`, where `ConfirmMfaSection` takes a code) and a session under 12 hours.
   - Redirect targets go through `safeRedirect` (`src/auth/redirect.ts`): same-site paths only.
   - `src/auth/client.ts` (Better Auth with admin and twoFactor clients) is only imported by lazy auth/account/admin pages, or dynamically (AccountMenu's sign out), so public pages never download it.
   - UI gating uses `can(user, permissions)` with the API's `@ga-hunts/api/permissions` statements. Hiding is not security: the API enforces every permission.

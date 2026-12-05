@@ -106,6 +106,13 @@
       "when": 1796451452566,
       "tag": "0014_limit_hits",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "6",
+      "when": 1796452323762,
+      "tag": "0015_session_mfa",
+      "breakpoints": true
     }
   ]
 }

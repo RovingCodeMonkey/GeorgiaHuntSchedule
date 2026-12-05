@@ -13,6 +13,7 @@ import {
   ConflictError,
   ForbiddenError,
   MfaRequiredError,
+  MfaStepUpError,
   NotFoundError,
   SessionExpiredError,
   UnauthorizedError,
@@ -239,9 +240,9 @@ async function translate<T>(call: () => Promise<T>): Promise<T> {
           ? new SessionExpiredError(message, { cause: err })
           : new UnauthorizedError(message, { cause: err });
       case 403:
-        throw body.code === 'MFA_REQUIRED'
-          ? new MfaRequiredError(message, { cause: err })
-          : new ForbiddenError(message, { cause: err });
+        if (body.code === 'MFA_REQUIRED') throw new MfaRequiredError(message, { cause: err });
+        if (body.code === 'MFA_STEP_UP') throw new MfaStepUpError(message, { cause: err });
+        throw new ForbiddenError(message, { cause: err });
       case 404:
         throw new NotFoundError(message, { cause: err });
       case 409:

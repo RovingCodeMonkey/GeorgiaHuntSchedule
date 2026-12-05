@@ -26,6 +26,7 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     emailVerified: true,
     twoFactorEnabled: true,
     mfaEnrolled: true,
+    mfaVerified: true,
     staff: true,
     staffSessionExpired: false,
     hunt_filter: 'all',

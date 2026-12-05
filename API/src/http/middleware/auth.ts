@@ -3,6 +3,7 @@ import type { SignedInSession } from '../../domain/auth.js';
 import {
   ForbiddenError,
   MfaRequiredError,
+  MfaStepUpError,
   NotFoundError,
   SessionExpiredError,
   UnauthorizedError,
@@ -54,6 +55,10 @@ async function staffSession(c: Context<AppEnv>): Promise<SignedInSession> {
   }
   if (!(await auth.mfaEnrolled(session.user))) {
     throw new MfaRequiredError('Set up an authenticator app first');
+  }
+  if (!session.mfaVerified) {
+    // Signed in with Google or Microsoft (or before this rule): the account has the app, this sign-in didn't use it.
+    throw new MfaStepUpError('Enter a code from your authenticator app to continue');
   }
   return session;
 }

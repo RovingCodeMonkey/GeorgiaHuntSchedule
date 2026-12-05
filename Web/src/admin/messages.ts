@@ -12,6 +12,8 @@ export function adminErrorMessage(error: unknown): string {
       return 'Your admin sign-in has expired. Sign in again to continue.';
     case 'MFA_REQUIRED':
       return 'Set up an authenticator app on your account first.';
+    case 'MFA_STEP_UP':
+      return 'Enter a code from your authenticator app on your account page to continue.';
     case 'FORBIDDEN':
       return 'You don’t have permission to do this.';
     case 'RATE_LIMITED':

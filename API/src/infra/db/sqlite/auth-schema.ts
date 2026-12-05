@@ -51,6 +51,8 @@ export const session = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
     impersonatedBy: text('impersonated_by'),
+    /** When this session proved the authenticator app (null: not yet); staff need it for the admin area. */
+    mfaVerifiedAt: integer('mfa_verified_at', { mode: 'timestamp_ms' }),
   },
   (t) => [index('session_user_id_idx').on(t.userId)],
 );

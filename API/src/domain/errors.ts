@@ -9,6 +9,7 @@ export type ErrorCode =
   | 'UNAUTHORIZED'
   | 'FORBIDDEN'
   | 'MFA_REQUIRED'
+  | 'MFA_STEP_UP'
   | 'SESSION_EXPIRED'
   | 'NOT_FOUND'
   | 'CONFLICT'
@@ -62,6 +63,15 @@ export class ForbiddenError extends AppError {
 /** The area requires multi-factor authentication (an authenticator app), not yet set up. */
 export class MfaRequiredError extends AppError {
   readonly code = 'MFA_REQUIRED';
+  readonly status = 403;
+}
+
+/**
+ * The account has an authenticator app, but this sign-in didn't use it (Google or Microsoft, or a
+ * session from before the rule): enter a code to confirm the session.
+ */
+export class MfaStepUpError extends AppError {
+  readonly code = 'MFA_STEP_UP';
   readonly status = 403;
 }
 

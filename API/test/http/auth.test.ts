@@ -2,11 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import type { MeResponse } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import {
   APP_URL,
   authApp,
   cookiesFrom,
+  enableTotp,
   inviteVia,
   mergeCookies,
   PASSWORD,
@@ -121,6 +123,41 @@ describe('staff endpoints', () => {
 
     const { cookie: mfaCookie } = await signedInUser(ctx, { email: 'mfa@example.org', totp: true });
     expect((await staffPost(ctx, mfaCookie)).status).toBe(400); // past auth; the upload itself is invalid
+  });
+
+  it('ask for a code when this sign-in did not use the authenticator app (403 MFA_STEP_UP)', async () => {
+    const ctx = authApp();
+    // Signed in on two devices with a password, then the app is set up on the first: the second
+    // session never proved it, as with a Google or Microsoft sign-in.
+    const { userId, email, cookie: first } = await signedInUser(ctx);
+    const other = cookiesFrom(await ctx.request('/api/auth/sign-in/email', { json: { email, password: PASSWORD } }));
+    const { secret, cookie: enrolled } = await enableTotp(ctx, first);
+    expect((await staffPost(ctx, enrolled)).status).toBe(400); // setting it up proved it
+
+    const refused = await staffPost(ctx, other);
+    expect(refused.status).toBe(403);
+    expect((await errorCode(refused)).error?.code).toBe('MFA_STEP_UP');
+    const viaBetterAuth = await ctx.request('/api/auth/admin/list-users', { cookie: other });
+    expect(viaBetterAuth.status).toBe(403);
+    expect(((await viaBetterAuth.json()) as { code?: string }).code).toBe('MFA_STEP_UP');
+    const me = (await (await ctx.request('/api/me', { cookie: other })).json()) as MeResponse;
+    expect(me.user).toMatchObject({ mfaEnrolled: true, mfaVerified: false });
+
+    // A wrong code changes nothing; the right one confirms this session.
+    const wrong = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: '000000' }, cookie: other });
+    expect(wrong.ok).toBe(false);
+    expect((await staffPost(ctx, other)).status).toBe(403);
+    const stepUp = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie: other });
+    expect(stepUp.status).toBe(200);
+    expect((await staffPost(ctx, other)).status).toBe(400);
+    const after = (await (await ctx.request('/api/me', { cookie: other })).json()) as MeResponse;
+    expect(after.user).toMatchObject({ mfaVerified: true });
+
+    // Codes to confirm a session are limited per user (10 an hour).
+    for (let i = 0; i < 10; i++) await ctx.stores.limits.hit(`mfa-step-up:${userId}`, 10, 60 * 60_000);
+    const limited = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie: enrolled });
+    expect(limited.status).toBe(429);
+    expect(await limited.json()).toMatchObject({ code: 'TOO_MANY_CODES' });
   });
 
   it('offer no passkeys: only an authenticator app counts as staff MFA', async () => {

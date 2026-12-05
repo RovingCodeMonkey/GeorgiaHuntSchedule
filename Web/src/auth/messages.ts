@@ -17,6 +17,8 @@ const MESSAGES: Readonly<Record<string, string>> = {
   FAILED_TO_UNLINK_LAST_ACCOUNT: 'You can’t remove your only way to sign in.',
   LAST_ADMIN: 'You are the only administrator. Make someone else an administrator first.',
   MFA_REQUIRED: 'Set up an authenticator app first.',
+  MFA_STEP_UP: 'Enter a code from your authenticator app to continue.',
+  TOO_MANY_CODES: 'Too many codes tried. Wait an hour and try again.',
   USER_ALREADY_EXISTS: 'An account with this email already exists.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'An account with this email already exists.',
   // OAuth callback errors (?error= on the login page)
@@ -40,6 +42,7 @@ export interface AuthErrorLike {
 
 export function authErrorMessage(error: AuthErrorLike | null | undefined): string {
   if (!error) return FALLBACK;
+  if (error.code === 'TOO_MANY_CODES') return MESSAGES.TOO_MANY_CODES ?? RATE_LIMITED;
   if (error.status === 429) return RATE_LIMITED;
   if (error.code && MESSAGES[error.code]) return MESSAGES[error.code] ?? FALLBACK;
   return error.message && error.message.length < 200 ? error.message : FALLBACK;
