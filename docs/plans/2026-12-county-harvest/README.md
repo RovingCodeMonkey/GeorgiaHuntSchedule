@@ -1,0 +1,405 @@
+# Plan: harvest around an area (county bear harvest, and what else DNR publishes)
+
+Status: **Todo** (plan only, Dec 5, 2026). Research and a recommendation; build order in section 8.
+
+Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
+similar data for other animals?" This plan lists what Georgia DNR publishes by county (and, it turns out, by WMA), says
+which sources are worth loading, and shows how they would look.
+
+Mockups: [`mockups/HarvestNearbyPhone.html`](mockups/HarvestNearbyPhone.html) (screenshot:
+[`mockups/HarvestNearbyPhone.png`](mockups/HarvestNearbyPhone.png)). Read the plan over the mockups where they differ.
+
+Every rule in [DESIGN.md](../../../DESIGN.md#rules-a-design-must-keep) applies, rule 9 most of all: figures are DNR's,
+labelled as such, never dressed up as a probability.
+
+## 1. The short answer
+
+- **Bear: yes, for north Georgia.** DNR's yearly _North Georgia Black Bear Harvest Summary_ (PDF) lists legal bear
+  harvest **by county** (about 40 counties) and **by WMA**, 2009–2025. Central and south Georgia get only a zone total.
+  Dividing a county's harvest by its area gives **bears taken per 100 square miles**, which ranks counties fairly
+  (White, Lumpkin, Murray, Dawson and Gilmer lead). An area shows the level of each county it lies in.
+- **It is not a chance of success.** DNR publishes no bear hunter counts by county, so there is no "harvest ÷ hunters"
+  to compute. What we can honestly show is how many bears are taken around the area, relative to other counties. The UI
+  says "Bears taken nearby", never "odds" or a percentage.
+- **Deer and turkey: better than expected.** DNR's Game Check dashboards are backed by public ArcGIS layers (the same
+  host our WMA harvest import already uses) with **harvest per square mile by county, every season since 2016, updated
+  daily**, and also **per WMA**. Turkey has a **poults-per-hen** brood survey by region too.
+- **Hog, small game, waterfowl, dove:** nothing usable by county or area (section 3). Two seasonal outlooks are worth a
+  later look: the north Georgia **mast survey** (acorns by WMA route, good for bear) and the **dove field forecast**.
+
+**Recommendation:** build bear first (it's what was asked, and it fills the gap where our WMA check-in history is thin:
+most bear on WMAs is taken on sign-in hunts with no check-in totals), then turkey (we have no turkey history at all
+today), then deer by county as context. Details in section 7.
+
+## 2. Bear
+
+### The source
+
+Georgia DNR Wildlife Resources Division, [Harvest Summaries](https://georgiawildlife.com/harvest-summaries), "North
+Georgia Bear Harvest Summaries": one PDF per year, 2009 to 2025
+([2025](https://georgiawildlife.com/sites/default/files/wrd/pdf/harvest-summaries/bear/Harvest%20Summary%202025%20Graph.pdf),
+[2024](https://georgiawildlife.com/sites/default/files/wrd/pdf/harvest-summaries/bear/2024%20N%20GA%20Harvest%20Summary.ed_.pdf),
+[2023](https://georgiawildlife.com/sites/default/files/wrd/pdf/harvest-summaries/bear/2023%20N%20GA%20Harvest%20Summary.pdf),
+older at `NorthGA_BearHarvestSummary_YYYY.pdf`). Each has:
+
+- a **county table** for the Northern Bear Zone and its edges: legal female, legal male, illegal, total harvest,
+  roadkill and total mortality;
+- a **WMA table**: the same columns per WMA (Cohutta, Chestatee, Chattahoochee, Blue Ridge, Dawson Forest…);
+- totals by sex, weapon and weight, and a 1979–present chart of North, Central, South and statewide harvest.
+
+Bear harvest swings hard with the acorn crop (2024: 497 legal in the north, 2025: 326), so one season says little.
+**Use a five-season average.**
+
+Central (Bibb, Bleckley, Houston, Twiggs) and South (Okefenokee: Brantley, Camden, Charlton, Clinch, Echols, Lanier,
+Lowndes, Ware) appear only as zone totals in that chart (2025: Central 7, South 157). DNR's population figures are
+also by population, not county: about 3,000 bears in the north, about 300 in central Georgia and about 800 in the south
+([Strategic Management Plan for Black Bears 2019–2028](https://gadnrle.org/sites/default/files/wrd/pdf/management/Bear%20Strategic%20Management%20Plan.pdf);
+[bear info](https://georgiawildlife.com/bear-info), zones from the booklet as in `API/seed/bear-zones-2026.json`).
+
+**Format:** PDF only. The text layer loses empty cells, so a row like `Bartow 1 3 1 5 1 6` can't be split into columns
+mechanically; the totals row (`142 184 1 6 333 11 27 4 375` in 2025) checks a hand transcription. Bear isn't in the
+Game Check ArcGIS layers (section 3). So the build transcribes the PDFs into a seed JSON by hand, five seasons to start,
+one more each year (like the rut table). About 40 rows a year.
+
+### What counts
+
+- **Legal harvest** (female + male), not illegal kills or roadkill: hunters want what hunters took.
+- **Per 100 square miles of county**, averaged over the latest five seasons with a summary. County areas come from
+  `seed/ga-counties.geojson` (computed once at seed time).
+- A county in the table with no row is 0; a county that isn't in the table at all (outside the north) is "no county
+  figures", not 0.
+
+Worked from the 2024 and 2025 PDFs (two seasons only, so illustrative; the build uses five):
+
+| County    | Sq mi | 2024 | 2025 | Per 100 sq mi a year | Level    |
+| --------- | ----- | ---- | ---- | -------------------- | -------- |
+| White     | 242   | 59   | 39   | 20.2                 | High     |
+| Lumpkin   | 286   | 51   | 49   | 17.5                 | High     |
+| Murray    | 346   | 71   | 50   | 17.5                 | High     |
+| Dawson    | 214   | 29   | 32   | 14.3                 | High     |
+| Gilmer    | 433   | 76   | 29   | 12.1                 | High     |
+| Rabun     | 376   | 42   | 22   | 8.5                  | Moderate |
+| Towns     | 173   | 24   | 5    | 8.4                  | Moderate |
+| Habersham | 279   | 26   | 19   | 8.1                  | Moderate |
+| Pickens   | 232   | 22   | 14   | 7.7                  | Moderate |
+| Union     | 329   | 33   | 15   | 7.3                  | Moderate |
+| Fannin    | 391   | 31   | 26   | 7.3                  | Moderate |
+| Stephens  | 184   | 9    | 4    | 3.5                  | Low      |
+| Cherokee  | 434   | 10   | 10   | 2.3                  | Low      |
+| Bartow    | 468   | 8    | 5    | 1.4                  | Low      |
+| Gordon    | 358   | 5    | 4    | 1.3                  | Low      |
+| Walker    | 447   | 6    | 5    | 1.2                  | Low      |
+| Floyd     | 519   | 0    | 1    | 0.1                  | Rare     |
+| Polk      | 313   | 0    | 0    | 0                    | Rare     |
+
+2024 counts are "total harvest" as the PDF prints them; the build uses legal only, which moves a few counties by one or
+two bears.
+
+### Levels
+
+Four levels, fixed thresholds on bears per 100 sq mi a year (five-season average), so a county's level doesn't move
+because another county changed:
+
+| Level    | Per 100 sq mi | Meaning on screen                       |
+| -------- | ------------- | --------------------------------------- |
+| High     | ≥ 10          | "Among the most bears taken in Georgia" |
+| Moderate | 5 – 10        | "Bears taken regularly"                 |
+| Low      | 1 – 5         | "A few bears taken most years"          |
+| Rare     | < 1           | "Bears seldom taken"                    |
+
+The thresholds live in one constant (`BEAR_LEVELS` in `API/src/domain/county-harvest.ts`). Re-check them against the
+five-season figures when the seed is built; the aim is roughly a third of bear-zone counties at Low or Rare.
+
+### Areas and their counties
+
+Same pattern as the rut plan: **an area's figure is the set of its counties' figures, shown part by part, never
+averaged**, because `public_land_counties` lists every county a land touches and we don't know how much of the land is
+in each (that waits for boundary polygons, as in the rut plan's "Later").
+
+Checked against the 2026 locations file: 40 places have bear hunts at a public land, 37 in the Northern Zone, Dixon
+Memorial WMA and Lola Tract VPA in the Southern Zone, and none in the Central Zone. Examples:
+
+| Area                     | Counties (level)                                | Shown as        |
+| ------------------------ | ----------------------------------------------- | --------------- |
+| Chestatee WMA            | Lumpkin (High), Union (Moderate), White (High)  | Moderate – High |
+| Cohutta WMA              | Murray (High), Fannin (Moderate), Gilmer (High) | Moderate – High |
+| Warwoman WMA             | Rabun (Moderate)                                | Moderate        |
+| Allatoona WMA            | Bartow (Low), Cherokee (Low)                    | Low             |
+| Crockford-Pigeon Mtn WMA | Walker (Low)                                    | Low             |
+| J. L. Lester WMA         | Polk (Rare)                                     | Rare            |
+| Dixon Memorial WMA       | Ware, Brantley (Southern Zone)                  | Zone total only |
+
+The headline is the **range** of its counties' levels; the detail lists each county. For the Southern and Central
+zones, the area shows the zone's five-season average instead of a level ("Southern Zone: about 147 bears taken a year,
+2021–2025; DNR doesn't report this zone by county"; from the PDF's chart: 136, 173, 175, 95, 157).
+
+### The WMA table is better where it exists
+
+The same PDF reports bears **on the WMA itself** (Cohutta 50 in 2024 and 35 in 2025; Chestatee 22 and 25;
+Chattahoochee 32 and 20). That is area-specific, which county figures are not. So for a WMA in the table, the area's
+bear panel leads with "Bears taken on this WMA" (five seasons, as reported) and the county levels follow as context.
+WMA names map to public lands with the existing `harvest.areaAliases` matching in the Georgia profile.
+
+Our existing check-in history (`harvest_stats`, from the WMA hunt summaries) has bear counts only for the few
+check-station hunts. Keep both; label each with its source.
+
+### Where it shows (bear hunts only)
+
+- **Hunt card and desktop table:** bear hunts at a public land get one line, "Bears taken nearby: Moderate – High",
+  with a ⓘ that opens the detail (each county, its level and five-season average, the WMA figures when present, the
+  source note). Desktop table: a **Bears nearby** column, shown only while Bear is in the Animal filter, sortable by the
+  highest county level. Text plus colour, never colour alone (rule 7).
+- **Area page, Harvest tab, Bear:** a "Bear harvest around this area" panel above the existing table: the WMA's own
+  bear figures (when DNR lists it) and each county's bar of bears per 100 sq mi against the High / Moderate / Low
+  marks.
+- **Statewide county map:** a "Map shows" choice **Bear harvest by county** colouring the bear zone counties by level,
+  with a legend and the same source note. That is where statewide bear hunts (zone hunts) get it.
+- **No search filter in the first build.** Sorting the table is enough to find the high-bear areas; a "Bears nearby:
+  High" filter can follow if asked.
+- Never on deer or other hunts at the same land (the user's own rule).
+
+## 3. What else DNR publishes, by species
+
+All checked Dec 5, 2026. "By area" means figures tied to a WMA or other public land.
+
+| Species                        | By county                                                     | By area                                                                 | Years            | Format                            | Hunter success?                      | Worth adding        |
+| ------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------- | --------------------------------- | ------------------------------------ | ------------------- |
+| Bear                           | North GA counties (harvest, sex, roadkill)                    | North GA WMAs (harvest)                                                 | 2009–2025        | PDF, yearly                       | No                                   | **Yes**             |
+| Deer                           | All 159: harvest, bucks, does, per sq mi, compliance-adjusted | WMAs via Game Check (undercounts, below); check-in hunts already loaded | 2016–2026, daily | ArcGIS feature layer              | Only check-in hunts (already loaded) | **Yes, as context** |
+| Turkey                         | All 159: gobblers, gobblers per sq mi                         | **WMAs: gobblers, gobblers per sq mi**                                  | 2016–2026        | ArcGIS feature layer              | No                                   | **Yes**             |
+| Turkey broods                  | 5 physiographic regions: hens, poults, poults per hen         | No                                                                      | 2019–2026        | ArcGIS feature layer              | —                                    | Yes, small          |
+| Feral hog                      | Agency removal ("hogs controlled"), mostly empty              | No                                                                      | Calendar yrs     | ArcGIS feature layer              | No                                   | No                  |
+| Quail, woodcock                | No                                                            | WMA hunter reports (hours, coveys seen, birds)                          | Recent           | ArcGIS layer with personal fields | Per party                            | Later, with care    |
+| Dove                           | No                                                            | Field planting forecast (Good/Fair/Poor per field)                      | Current yr       | Web page table                    | No                                   | Later               |
+| Waterfowl, small game          | No (USFWS harvest survey is statewide only)                   | No                                                                      | —                | —                                 | No                                   | No                  |
+| Alligator                      | 9 alligator zones, harvest and success                        | No                                                                      | 2009–2024        | PDF, yearly                       | Per zone                             | No (few hunts)      |
+| Mast (bear, deer, turkey food) | 3 north GA ecoregions                                         | 25 survey routes, mostly WMAs (Good/Fair/Poor)                          | Yearly           | PDF                               | —                                    | Later, bear         |
+
+### Deer
+
+[Deer Harvest Map dashboard](https://gadnrwrd.maps.arcgis.com/apps/dashboards/a8c09f55918b41e7af6e54abf1dc3a1c) is
+backed by `services6.arcgis.com/9QlSLDqa0P1cHLhu/.../DeerHarvestReports/FeatureServer`, public and queryable:
+
+- **Layer 0 `CountySummary`:** one row per county per season: `CountyName`, `SeasonYear` (the season's start year: the
+  2026 rows hold harvests from Sep 12 to Dec 3, 2026), `AreaSqMi`, `DeerCount`, `BuckCount`, `DoeCount`,
+  `DeerPerSqMile`, and `AdjustedBuck` / `AdjustedDoe` / `AdjustedTotal` (Game Check counts divided by DNR's
+  compliance rates `MaleCompRate`, `FemaleCompRate`). Jones County 2025: 1,471 reported, 1,982 adjusted, 3.7 per sq mi.
+- **Layer 1 `DeerHarvestBoundaries`:** per WMA (`PropName`, `Tract_Name`) per season, deer count, bucks, does, per sq
+  mi.
+- **Table 2 `DeerHarvest_Joined`:** one row per harvest record with date, county, **land type (Private Land / Public
+  Land (WMA))**, weapon and sex. So the public-land share of a county's harvest can be computed.
+
+Caveat found while checking: the WMA layer **undercounts quota hunts**. Cedar Creek WMA 2025 shows 93 deer in Game
+Check, while the WMA hunt summaries we already load show 356 and 372 on its two either-sex firearms hunts alone. Deer
+checked at a check station evidently aren't all in Game Check under the WMA. So for deer at a WMA, **our check-in
+history stays the headline**; the county figure is context ("Deer taken per sq mi in Jasper County: 4.2, statewide
+median 3.1"), and the WMA Game Check figure only helps where no check-in hunt exists (archery-only areas, VPAs, state
+parks), labelled "reported through Game Check".
+
+### Turkey
+
+[Turkey Harvest Map dashboard](https://gadnrwrd.maps.arcgis.com/apps/dashboards/6b454d3ca57044848222998c06412b9b),
+backed by `.../Turkey_Harvest_Update_Layers/FeatureServer`:
+
+- **Layer 0** per county per spring: `Gobblers`, `TurkeyPerSqMi`, `GM_Region`, `Physio_Region` (2026 statewide total
+  12,635; top counties per sq mi Polk 0.81, Floyd 0.72, Jasper 0.66).
+- **Layer 1** per WMA per spring: `PropName`, `Gobblers`, `TurkeyPerSqMile` (169 rows in 2025; Berry College 23
+  gobblers, Blue Ridge 19, Cohutta 18 but only 0.12 per sq mi on 145 sq mi).
+- `Year` is the spring, which belongs to the hunt year that started the previous fall (spring 2026 = hunt year 2025).
+
+We have **no turkey history at all today** (WMA hunt summaries are deer and bear), and turkey hunts are 201 WMA rows,
+so this is the biggest gain after bear, and it's area-specific.
+
+**Brood survey** (`Public_Turkey_Poult_Summary`): poults per hen for five physiographic regions (Ridge and Valley, Blue
+Ridge, Piedmont, Upper Coastal Plain, Lower Coastal Plain; codes 1–5, matched to counties by the county layer's
+`Physio_Region`). DNR uses it as the outlook for the spring two years on. A one-line "Brood survey 2024: 1.9 poults per
+hen in the Piedmont (good)" on turkey hunts is cheap once the county layer is loaded.
+
+### Others, and why not
+
+- **Feral hog** (`Feral_Hog_Control_Summary_gdb`): hogs removed by DNR and county task forces, mostly null, not hunting.
+  Hogs on WMAs are taken alongside other seasons. Nothing useful.
+- **Quail** (`GA_DNR_Quail_Harvest_view`): WMA quail hunters' reports (hours, coveys seen, birds). Area-specific and
+  interesting (coveys per hour), but the public layer also exposes hunters' names and phone numbers. If we ever use it,
+  query only the aggregate fields, store only per-WMA totals, and ask DNR first. Parked.
+- **Dove** ([dove page](https://georgiawildlife.com/hunting/dove)): a planting forecast per field, not harvest; DNR says
+  it is "not a reflection of the number of birds". Could be a note on dove hunts each September. Parked.
+- **Waterfowl and small game:** Georgia publishes nothing by county or WMA (the federal harvest survey is statewide).
+- **Alligator:** results per alligator zone, but the booklet lists only seven alligator hunt rows. Not worth it.
+- **Mast survey** ([2025 north Georgia acorn and hickory survey](https://gadnr.org/sites/default/files/wrd/pdf/hunting/Mast%20Survey%20Public%202025.pdf)):
+  Good/Fair/Poor per route at 25 sites, mostly WMAs (Allatoona, Blue Ridge, Chattahoochee, Cohutta…). Bears and deer
+  follow the acorns, so "2026 acorns on this WMA: white oak Good, red oak Fair" on north Georgia bear hunts is a strong
+  follow-up to the bear build. Hand-transcribed once a year, like the bear PDF.
+
+## 4. Data model (SQLite, Drizzle)
+
+One migration (next free number after the rut plan's `0013`, so `0014_area_harvest`), **create-only**, as the rut plan
+requires: no change to existing tables, check the generated SQL for `__new_`.
+
+```ts
+/** A published harvest source (bear PDF, Game Check deer, Game Check turkey…). */
+export const harvestSources = sqliteTable("harvest_sources", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  key: text("key").notNull().unique(), // "ga-bear-pdf", "ga-gamecheck-deer", "ga-gamecheck-turkey"
+  name: text("name").notNull(),
+  url: text("url").notNull(),
+  importedAt: text("imported_at").notNull(),
+});
+
+/** One county's harvest of one animal in one hunt year, as a source reports it. */
+export const countyHarvest = sqliteTable(
+  "county_harvest",
+  {
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: "cascade" }),
+    countyId: integer("county_id")
+      .notNull()
+      .references(() => counties.id), // no cascade, as county_rut
+    seasonStartYear: integer("season_start_year").notNull(),
+    animal: text("animal").notNull(), // "Bear", "Deer", "Turkey"
+    harvested: integer("harvested").notNull(),
+    male: integer("male"),
+    female: integer("female"),
+    /** Compliance-adjusted total where the source gives one (deer). */
+    adjusted: real("adjusted"),
+    /** Harvested on public land, where the source splits it (deer records). */
+    publicLand: integer("public_land"),
+  },
+  (t) => [
+    primaryKey({
+      columns: [t.sourceId, t.countyId, t.seasonStartYear, t.animal],
+    }),
+    index("county_harvest_county_idx").on(t.countyId),
+  ],
+);
+
+/** One public land's harvest of one animal in one hunt year from a non-check-in source (bear PDF WMA table, Game Check). */
+export const landHarvest = sqliteTable(
+  "land_harvest",
+  {
+    sourceId: integer("source_id")
+      .notNull()
+      .references(() => harvestSources.id, { onDelete: "cascade" }),
+    publicLandId: integer("public_land_id")
+      .notNull()
+      .references(() => publicLands.id, { onDelete: "cascade" }),
+    seasonStartYear: integer("season_start_year").notNull(),
+    animal: text("animal").notNull(),
+    harvested: integer("harvested").notNull(),
+    /** Square miles DNR used, for "per sq mi" (Game Check layers give it). */
+    areaSqMi: real("area_sq_mi"),
+    sourceName: text("source_name").notNull(), // the WMA as the source spells it
+  },
+  (t) => [
+    primaryKey({
+      columns: [t.sourceId, t.publicLandId, t.seasonStartYear, t.animal],
+    }),
+  ],
+);
+```
+
+- **County area** is a column on nothing: computed from `seed/ga-counties.geojson` once at start-up (`countyAreas()`,
+  cached), so all sources divide by the same number. Bear and turkey levels come from it.
+- **Hunt year everywhere.** Bear PDF year and deer `SeasonYear` are the start year; turkey `Year` (spring) is start
+  year + 1, converted on import.
+- `land_harvest` cascades with its land, unlike `county_harvest`, because a deleted land's figures mean nothing.
+- `harvest_stats` (check-in results) stays as is; this is a separate kind of figure with its own label.
+- The lookup merge moves `county_harvest` rows like `county_rut` and `zone_map_counties`.
+
+**Seeds.** `API/seed/bear-harvest-ga.json` (hand-transcribed, per year: counties and WMAs, with the totals row for the
+check), and `API/seed/county-harvest-YYYY.json` per hunt year written by the importer (like `harvest-YYYY.json`), so a
+fresh clone needs no network.
+
+## 5. Import
+
+- **Bear:** no importer. Transcribe the PDF, check the sums against its subtotal row in a unit test
+  (`bear-harvest-ga.test.ts`: every year's county legal F+M equals the printed subtotals), commit.
+- **Deer and turkey:** `npm run import-county-harvest -- --year=2025` queries the two ArcGIS services (county layers,
+  WMA layers, and for deer the per-record table grouped by county and `HarvestLandType`, using `groupByFieldsForStatistics`
+  so only ~300 rows come back), at the same slow rate as `import-harvest` (`HARVEST_STATS_RPM`). WMA names go through
+  `harvest.areaAliases`; unmatched names are printed, as the harvest import does. Writes the seed file. Staff can run it
+  from the admin harvest page too.
+- The current season is partial (Game Check updates daily); averages use **completed seasons only**, and a running
+  season shows as "so far" if shown at all.
+
+## 6. API
+
+All additive.
+
+- `HuntDto.nearby_harvest` (bear hunts at a public land, later turkey and deer; null otherwise):
+  `{ animal, level_range: [low, high] | null, counties: [{ name, per_100_sq_mi, level, seasons }], land: { harvested_avg, seasons, source } | null, zone_note: string | null }`.
+  Computed per land per animal once per request (a few dozen lands), from a small in-memory cache rebuilt after
+  imports.
+- `GET /api/public-lands/:id/nearby-harvest?animal=Bear`: the area page panel (per county per season, the WMA rows).
+- `GET /api/county-harvest?animal=Bear&season=`: per-county figures and levels for the Statewide map layer (ETag).
+- Sort key `nearby_harvest` (highest county level, then the land's own average) on the search, for the table column.
+- No new filter in the first build.
+- Document "nearby harvest" in API/CLAUDE.md beside the harvest history rules, including "never a success rate".
+
+## 7. Web, and what it looks like
+
+See the mockup. Wording rules, all following rule 9:
+
+- Always name the source and the unit: "Bears taken per 100 sq mi, Lumpkin County, 2021–2025 average (DNR North Georgia
+  bear harvest summaries)".
+- County figures always say **"nearby"** or **"in the county"**, never "at this area". The ⓘ text: "DNR reports bear
+  harvest by county, not by hunt area. This area lies in these counties; how much of it is in each isn't known."
+- Levels are words with a coloured dot, never a percentage or "odds".
+
+Screens:
+
+1. **Card line (bear hunt):** under the existing history line: `Bears taken nearby: Moderate – High ⓘ`. On a WMA in
+   the bear table: `Bears taken on this WMA: 30 a year (2021–25) ⓘ`, with the county line in the detail.
+2. **Detail sheet (ⓘ, phone bottom sheet / desktop popover):** each county with level dot, bears per 100 sq mi and a
+   five-season sparkline; the WMA's own row when present; the source note and a link to the DNR PDF.
+3. **Area page, Harvest tab, Bear:** "Bear harvest around this area" panel above the check-in table.
+4. **Statewide map:** "Map shows: Bear harvest by county".
+5. **Turkey (step 3):** card line `Gobblers taken on this WMA: 0.4 per sq mi (2026), 19 birds ⓘ`, falling back to
+   the counties; Harvest tab gains a Turkey choice; brood survey line.
+6. **Deer (step 4):** in the detail and the Harvest tab only, not a new card line (cards already carry check-in
+   history): "Deer taken per sq mi in Jasper County: 4.2 (statewide median 3.1)".
+
+## 8. Build order (one PR each)
+
+1. **Bear data:** transcribe the 2021–2025 north Georgia bear PDFs (counties and WMAs) into
+   `API/seed/bear-harvest-ga.json` with the sum test; migration `0014_area_harvest`; `domain/county-harvest.ts`
+   (`BEAR_LEVELS`, levels, county areas, area range; unit tests on Chestatee, Allatoona, Dixon Memorial); seed loading;
+   lookup merge.
+2. **Bear API and Web:** `nearby_harvest` on bear hunts, area endpoint, card line, detail sheet, table column, area page
+   panel. Unit and e2e tests (bear hunt shows it; deer hunt at the same WMA doesn't).
+3. **Turkey:** ArcGIS importer (county and WMA layers, brood survey), seed files 2016–2025, turkey card line and Harvest
+   tab choice.
+4. **Deer by county:** same importer, county and public-land split, detail and Harvest tab context.
+5. **Statewide map layers** (bear, then turkey and deer per sq mi).
+6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
+   this plan to `docs/history/`.
+7. Later, if wanted: the mast survey line on north Georgia bear hunts; a "Bears nearby" filter.
+
+## 9. Open questions for Anthony
+
+1. **Levels or numbers on the card?** The plan shows a level ("Moderate – High") on the card and numbers in the detail.
+   The alternative is the number on the card ("12 bears / 100 sq mi"), which is exact but means little without the
+   scale.
+2. **Order of work after bear:** turkey next (new, area-specific data), or deer by county (more hunters, but our deer
+   history already covers WMA quota hunts)? The plan says turkey.
+3. **Five seasons** for the average, or all since 2009 for bear?
+
+## Sources
+
+- Georgia DNR WRD, [Harvest Summaries](https://georgiawildlife.com/harvest-summaries) (bear, deer, turkey, alligator)
+- [North Georgia Black Bear Harvest Summary 2025](https://georgiawildlife.com/sites/default/files/wrd/pdf/harvest-summaries/bear/Harvest%20Summary%202025%20Graph.pdf),
+  [2024](https://georgiawildlife.com/sites/default/files/wrd/pdf/harvest-summaries/bear/2024%20N%20GA%20Harvest%20Summary.ed_.pdf),
+  [2023](https://georgiawildlife.com/sites/default/files/wrd/pdf/harvest-summaries/bear/2023%20N%20GA%20Harvest%20Summary.pdf)
+- [Strategic Management Plan for Black Bears in Georgia 2019–2028](https://gadnrle.org/sites/default/files/wrd/pdf/management/Bear%20Strategic%20Management%20Plan.pdf);
+  [Georgia DNR bear info](https://georgiawildlife.com/bear-info)
+- Game Check results ([Hunter's Toolbox](https://gamecheckresults.gooutdoorsgeorgia.com)),
+  [Deer Harvest Map](https://gadnrwrd.maps.arcgis.com/apps/dashboards/a8c09f55918b41e7af6e54abf1dc3a1c),
+  [Turkey Harvest Map](https://gadnrwrd.maps.arcgis.com/apps/dashboards/6b454d3ca57044848222998c06412b9b),
+  [WMA Harvest Counts](https://gadnrwrd.maps.arcgis.com/apps/dashboards/2ff479b38e4c4f2894fe1b8c5a53e4b2) (the source we
+  already import)
+- ArcGIS services (Georgia DNR WRD organisation): `DeerHarvestReports`, `Turkey_Harvest_Update_Layers`,
+  `Public_Turkey_Poult_Summary`, `Feral_Hog_Control_Summary_gdb`, `GA_DNR_Quail_Harvest_view` at
+  [services6.arcgis.com/9QlSLDqa0P1cHLhu](https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services)
+- [2025 North Georgia Oak Acorn and Hickory Nut Survey](https://gadnr.org/sites/default/files/wrd/pdf/hunting/Mast%20Survey%20Public%202025.pdf)
+- [Dove fields](https://georgiawildlife.com/hunting/dove)
