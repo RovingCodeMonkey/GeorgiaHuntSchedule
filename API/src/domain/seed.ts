@@ -1,4 +1,5 @@
 import type { HarvestSourceRow } from './harvest.js';
+import type { RutSeed } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { SeasonImport } from './stores.js';
 
@@ -46,4 +47,15 @@ export interface HarvestSeedFiles {
   read(seasonStartYear: number): Promise<HarvestSeed>;
   /** Writes (or replaces) a season; returns where it was written. */
   write(seed: HarvestSeed): Promise<string>;
+}
+
+/**
+ * The committed rut map (`rut-ga.json`): each county's peak rut week. Implemented by
+ * `infra/data/rut-files.ts`.
+ */
+export interface RutSeedFiles {
+  /** The committed map, or null when there is none. */
+  read(): Promise<RutSeed | null>;
+  /** Writes (or replaces) the map; returns where it was written. */
+  write(seed: RutSeed): Promise<string>;
 }

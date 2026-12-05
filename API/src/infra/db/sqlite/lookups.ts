@@ -1,7 +1,8 @@
 import { inArray } from 'drizzle-orm';
+import { countyKey } from '../../../domain/county-graph.js';
 import { LocationTypeSchema, type LocationType } from '../../../domain/hunt.js';
 import type { SqliteDb } from './client.js';
-import type { animals, counties, specifications, weaponTypes, zones } from './schema.js';
+import { counties, type animals, type specifications, type weaponTypes, type zones } from './schema.js';
 
 /** A transaction handle (same query API as the database). */
 export type SqliteTx = Parameters<Parameters<SqliteDb['transaction']>[0]>[0];
@@ -61,3 +62,21 @@ export function toLocationType(value: string | null): LocationType | null {
 }
 
 export { IN_CHUNK };
+
+/**
+ * County lookup ids by `countyKey`. Existing entries are matched case-insensitively ("Dekalb" in
+ * the lookup is "DeKalb" in a zone map), so a different spelling doesn't add a duplicate county.
+ */
+export function countyIdsFor(tx: SqliteTx, names: readonly string[]): Map<string, number> {
+  const ids = new Map<string, number>();
+  for (const row of tx.select({ id: counties.id, name: counties.name }).from(counties).all()) {
+    if (!ids.has(countyKey(row.name))) ids.set(countyKey(row.name), row.id);
+  }
+  for (const name of names) {
+    const key = countyKey(name);
+    if (ids.has(key)) continue;
+    const row = tx.insert(counties).values({ name: name.trim() }).returning({ id: counties.id }).get();
+    ids.set(key, row.id);
+  }
+  return ids;
+}

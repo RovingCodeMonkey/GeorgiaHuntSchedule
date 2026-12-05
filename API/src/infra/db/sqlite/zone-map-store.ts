@@ -4,7 +4,7 @@ import { ValidationError } from '../../../domain/errors.js';
 import type { StoredZoneMap, ZoneMapStore } from '../../../domain/stores.js';
 import { ZONE_MAP_FORMAT, ZoneMapSeedSchema, type ZoneMapSeed } from '../../../domain/zone-map.js';
 import type { SqliteDb } from './client.js';
-import { settle, type SqliteTx } from './lookups.js';
+import { countyIdsFor, settle } from './lookups.js';
 import { counties, zoneMapCounties, zoneMaps, zoneMapZones } from './schema.js';
 
 export class SqliteZoneMapStore implements ZoneMapStore {
@@ -133,22 +133,4 @@ function assertCountiesOnce(layer: string, seed: ZoneMapSeed): void {
       zoneOf.set(countyKey(county), zone.name);
     }
   }
-}
-
-/**
- * County lookup ids by `countyKey`. Existing entries are matched case-insensitively ("Dekalb" in
- * the lookup is "DeKalb" in the zone map), so a different spelling doesn't add a duplicate county.
- */
-function countyIdsFor(tx: SqliteTx, names: readonly string[]): Map<string, number> {
-  const ids = new Map<string, number>();
-  for (const row of tx.select({ id: counties.id, name: counties.name }).from(counties).all()) {
-    if (!ids.has(countyKey(row.name))) ids.set(countyKey(row.name), row.id);
-  }
-  for (const name of names) {
-    const key = countyKey(name);
-    if (ids.has(key)) continue;
-    const row = tx.insert(counties).values({ name: name.trim() }).returning({ id: counties.id }).get();
-    ids.set(key, row.id);
-  }
-  return ids;
 }

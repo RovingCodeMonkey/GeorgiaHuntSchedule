@@ -1,6 +1,7 @@
 {
   "format": "ga-hunts/rut/v1",
   "source": {
+    "key": "ga-dnr-dvc-2015",
     "name": "Georgia DNR WRD and UGA: Peak deer movement (rut) map",
     "url": "https://georgiawildlife.com/rut-map",
     "pdf": "https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf",

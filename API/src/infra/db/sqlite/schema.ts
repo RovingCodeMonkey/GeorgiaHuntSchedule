@@ -258,6 +258,38 @@ export const zoneMapCounties = sqliteTable(
   (t) => [primaryKey({ columns: [t.zoneId, t.countyId] }), index('zone_map_counties_county_idx').on(t.countyId)],
 );
 
+/** A published rut map (today: GA DNR/UGA's). Seeded from `seed/rut-ga.json`; the latest import is the one used. */
+export const rutSources = sqliteTable('rut_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** "ga-dnr-dvc-2015". */
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  /** The whole source block as given (method, note, PDF link), so an export writes it back. */
+  sourceJson: text('source_json').notNull(),
+  /** ISO timestamp. */
+  importedAt: text('imported_at').notNull(),
+});
+
+/** One county's peak rut week in a source. The week repeats every year, so it is month-day only. */
+export const countyRut = sqliteTable(
+  'county_rut',
+  {
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => rutSources.id, { onDelete: 'cascade' }),
+    // No cascade: a county with rut data can't be deleted, only merged.
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+    /** "MM-DD", the first day of the peak week. */
+    peakStart: text('peak_start').notNull(),
+    /** Fewer than 100 collisions behind it (asterisked on the DNR map). */
+    lowSample: integer('low_sample', { mode: 'boolean' }).notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.sourceId, t.countyId] }), index('county_rut_county_idx').on(t.countyId)],
+);
+
 // ----- harvest statistics ---------------------------------------------------
 
 /**
