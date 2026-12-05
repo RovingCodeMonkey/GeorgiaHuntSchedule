@@ -23,8 +23,18 @@ import MapGL, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { ZoneMapResponse } from '../../api/client';
-import { useCountyNotices, useHuntNames, useRut } from '../../api/queries';
+import type { CountyHarvestResponse, ZoneMapResponse } from '../../api/client';
+import { useCountyHarvest, useCountyNotices, useHuntNames, useRut } from '../../api/queries';
+import {
+  harvestChoiceAnimal,
+  harvestLegend,
+  harvestMapLayers,
+  HARVEST_MAP_ANIMALS,
+  HARVEST_MAP_CHOICES,
+  HARVEST_MAP_LABELS,
+  unitCaption,
+} from '../../map/harvest';
+import { HarvestCountyPopup } from './HarvestCountyPopup';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import {
@@ -109,33 +119,51 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
   const rutCounties = useMemo(() => (rut.data?.source ? rut.data.counties : null), [rut.data]);
   const showsRut = chosen === RUT_MAP_CHOICE && rutCounties !== null;
   const rutByName = useMemo(() => new Map((rutCounties ?? []).map((c) => [c.county, c])), [rutCounties]);
+  // DNR harvest by county (bear, turkey), fetched only while its layer shows.
+  const harvestAnimal = harvestChoiceAnimal(chosen);
+  const harvest = useCountyHarvest(harvestAnimal);
+  const harvestData = harvestAnimal && harvest.data?.animal === harvestAnimal ? harvest.data : null;
+  const showsHarvest = harvestData !== null;
+  const harvestByName = useMemo(() => new Map((harvestData?.counties ?? []).map((c) => [c.county, c])), [harvestData]);
   // The layer picked in "Map shows", else the one the Location filter points at, else deer zones.
   const layer = layers.find((l) => l.id === chosen) ?? layerFor(layers, locationNames) ?? layers[0];
-  const byCounty = showsRut || layer?.kind === 'counties';
+  const byCounty = showsRut || showsHarvest || layer?.kind === 'counties';
   const choices = [
     ...layers.map((l) => ({ value: l.id, label: l.label })),
     ...(rutCounties ? [{ value: RUT_MAP_CHOICE, label: 'Peak rut week' }] : []),
+    ...HARVEST_MAP_ANIMALS.map((a) => ({ value: HARVEST_MAP_CHOICES[a], label: HARVEST_MAP_LABELS[a] })),
   ];
 
   const highlighted = useMemo(() => {
-    if (showsRut) return hovered ? [hovered] : [];
+    if (showsRut || showsHarvest) return hovered ? [hovered] : [];
     const selected = selectedCounties(layer, locationNames, counties);
     if (!hovered) return selected;
     const area = areaOf(layer, hovered);
     // Zones outline as a whole; county-list hunts differ by county, so only the county outlines.
     return [...selected, ...(area && !byCounty ? area.counties : [hovered])];
-  }, [layer, locationNames, counties, hovered, byCounty, showsRut]);
-  // The CWD Management Area: a dashed outline on the deer layers (the rut too), never on bear zones.
+  }, [layer, locationNames, counties, hovered, byCounty, showsRut, showsHarvest]);
+  // The CWD Management Area: a dashed outline on the deer layers (the rut too), never on bear zones
+  // or the harvest layers.
   const notices = useCountyNotices();
   const cwd = useMemo(() => cwdCounties(notices.data), [notices.data]);
-  const showsCwd = cwd.length > 0 && (showsRut || showsCwdOn(layer?.id));
+  const showsCwd = cwd.length > 0 && !showsHarvest && (showsRut || showsCwdOn(layer?.id));
   const mapLayers = useMemo(
     () => [
-      ...(showsRut ? rutMapLayers(rutCounties, highlighted) : zoneLayers(layer, counts, highlighted)),
+      ...(showsRut
+        ? rutMapLayers(rutCounties, highlighted)
+        : harvestData
+          ? harvestMapLayers(harvestData.counties, highlighted)
+          : zoneLayers(layer, counts, highlighted)),
       ...(showsCwd ? [cwdLayer(cwd)] : []),
     ],
-    [showsRut, rutCounties, layer, counts, highlighted, showsCwd, cwd],
+    [showsRut, rutCounties, harvestData, layer, counts, highlighted, showsCwd, cwd],
   );
+  const legendValue = showsRut
+    ? RUT_MAP_CHOICE
+    : harvestAnimal
+      ? HARVEST_MAP_CHOICES[harvestAnimal]
+      : (layer?.id ?? '');
+  const legendLabel = showsRut ? 'Peak rut week' : harvestAnimal ? HARVEST_MAP_LABELS[harvestAnimal] : layer?.label;
 
   const countyAt = (event: MapLayerMouseEvent): string | null => {
     const name: unknown = event.features?.[0]?.properties.name;
@@ -189,7 +217,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
             id={ZONES_SOURCE}
             type="geojson"
             data={zoneMap.counties}
-            attribution="Counties: U.S. Census Bureau · Zones and rut map: Georgia DNR"
+            attribution="Counties: U.S. Census Bureau · Zones, rut map and harvest: Georgia DNR"
           >
             {mapLayers.map((mapLayer) => (
               <Layer key={mapLayer.id} {...mapLayer} />
@@ -213,7 +241,27 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
           </Popup>
         )}
 
-        {picked && !showsRut && layer && (
+        {picked && harvestData && (
+          <Popup
+            longitude={picked.lon}
+            latitude={picked.lat}
+            anchor="bottom"
+            offset={8}
+            onClose={() => {
+              setPicked(null);
+            }}
+            closeOnClick={false}
+            maxWidth="280px"
+          >
+            <HarvestCountyPopup
+              county={picked.county}
+              figure={harvestByName.get(picked.county) ?? null}
+              response={harvestData}
+            />
+          </Popup>
+        )}
+
+        {picked && !showsRut && !harvestAnimal && layer && (
           <Popup
             longitude={picked.lon}
             latitude={picked.lat}
@@ -242,10 +290,10 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
 
       <Group className={classes.topLeft} gap={8} align="flex-start">
         <BasemapSwitch />
-        {loading && <Loader size="sm" aria-label="Loading map results" />}
+        {(loading || harvest.isFetching) && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 
-      {zoneMap && layers.length === 0 && !showsRut && (
+      {zoneMap && layers.length === 0 && !showsRut && !harvestAnimal && (
         <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
           <Text size="xs" c="dimmed">
             No zone map for this hunt year
@@ -254,18 +302,12 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
       )}
 
       {choices.length > 0 && (
-        <Paper
-          className={classes.legend}
-          shadow="sm"
-          p={6}
-          withBorder
-          aria-label={showsRut ? 'Peak rut week' : (layer?.label ?? 'Map shows')}
-        >
+        <Paper className={classes.legend} shadow="sm" p={6} withBorder aria-label={legendLabel ?? 'Map shows'}>
           <Stack gap={4}>
             <NativeSelect
               size="xs"
               aria-label="Map shows"
-              value={showsRut ? RUT_MAP_CHOICE : (layer?.id ?? '')}
+              value={legendValue}
               onChange={(event) => {
                 setChosen(event.currentTarget.value);
                 setPicked(null);
@@ -273,7 +315,9 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
               data={choices}
             />
             {showsRut && <RutLegend counties={rutCounties} season={season} />}
+            {harvestData && <HarvestLegend response={harvestData} />}
             {!showsRut &&
+              !harvestAnimal &&
               layer?.areas.map((area) => (
                 <Group key={area.name} gap={6} wrap="nowrap">
                   <ColorSwatch color={area.color} size={12} />
@@ -297,6 +341,40 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         </Paper>
       )}
     </Box>
+  );
+}
+
+/** A harvest layer's legend: the unit, each level's range and county count, the County-wide note and source. */
+function HarvestLegend({ response }: { readonly response: CountyHarvestResponse }): JSX.Element {
+  const unreported = response.animal === 'Bear';
+  return (
+    <>
+      <Text size="xs" c="dimmed">
+        {unitCaption(response.unit)}, five-{response.animal === 'Bear' ? 'season' : 'spring'} average
+      </Text>
+      {harvestLegend(response).map((row) => (
+        <Group key={row.level} gap={6} wrap="nowrap">
+          <ColorSwatch color={row.color} size={12} />
+          <Text size="xs">
+            {row.label} · {countLabel(row.counties, 'county', 'counties')}
+          </Text>
+        </Group>
+      ))}
+      {unreported && (
+        <Group gap={6} wrap="nowrap">
+          <ColorSwatch color={NO_ZONE_COLOR} size={12} />
+          <Text size="xs">Reported only as zone totals</Text>
+        </Group>
+      )}
+      <Text size="xs" c="dimmed" maw={240}>
+        County-wide, private land included; never a chance of success.{' '}
+        {response.source && (
+          <Anchor href={response.source.url} target="_blank" rel="noopener noreferrer" size="xs">
+            Source ↗
+          </Anchor>
+        )}
+      </Text>
+    </>
   );
 }
 

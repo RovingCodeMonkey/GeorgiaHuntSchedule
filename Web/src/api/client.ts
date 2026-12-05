@@ -5,6 +5,8 @@ export type {
   BearRegion,
   CalendarEventDto,
   CalendarResponse,
+  CountyHarvestAnimal,
+  CountyHarvestResponse,
   CountyNoticesResponse,
   FilterOptions,
   HarvestLevel,

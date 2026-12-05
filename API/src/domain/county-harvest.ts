@@ -635,3 +635,77 @@ export function toNearbyTurkeyHarvest(
 
 /** Harvest around an area as a hunt carries it: bear or turkey, by the hunt's animal. */
 export type NearbyHarvest = NearbyBearHarvest | NearbyTurkeyHarvest;
+
+// ----- every county, for the Statewide map -------------------------------------------
+
+/** The animals DNR reports harvest by county for. */
+export const COUNTY_HARVEST_ANIMALS = ['Bear', 'Turkey'] as const;
+export type CountyHarvestAnimal = (typeof COUNTY_HARVEST_ANIMALS)[number];
+
+/** One county's average and level, for the Statewide map (bear: per 100 sq mi; turkey: per sq mi). */
+export interface CountyHarvestFigure {
+  readonly county: string;
+  /** Newest first, as hunt years. */
+  readonly seasons: readonly SeasonHarvest[];
+  readonly perYear: number;
+  /** Bears per 100 sq mi, or gobblers per sq mi. */
+  readonly rate: number;
+  readonly level: HarvestLevel;
+}
+
+/** A county's figure for an animal (the bear or turkey rule); null without seasons or an area. */
+export function countyHarvestFigure(
+  animal: CountyHarvestAnimal,
+  county: string,
+  rows: readonly SeasonHarvest[],
+  areaSqMi: number | undefined,
+): CountyHarvestFigure | null {
+  if (animal === 'Bear') {
+    const f = countyBearFigure(county, rows, areaSqMi);
+    return f && { county, seasons: f.seasons, perYear: f.perYear, rate: f.per100SqMi, level: f.level };
+  }
+  const f = countyTurkeyFigure(county, rows, areaSqMi);
+  return f && { county, seasons: f.seasons, perYear: f.perYear, rate: f.perSqMi, level: f.level };
+}
+
+/** `GET /api/county-harvest?animal=`: every county DNR reports for the animal, for the Statewide map. */
+export interface CountyHarvestResponse {
+  readonly animal: CountyHarvestAnimal;
+  /** What `rate` counts: bears per 100 sq mi a year, or gobblers per sq mi a spring. */
+  readonly unit: 'bears_per_100_sq_mi' | 'gobblers_per_sq_mi';
+  /** Each level's lower bound in that unit, highest first. */
+  readonly levels: readonly { readonly level: HarvestLevel; readonly from: number }[];
+  /** Null when the source isn't stored (no counties then). */
+  readonly source: { readonly name: string; readonly url: string } | null;
+  /** Sorted by name. `years` are hunt years (bear) or springs (turkey), newest first. */
+  readonly counties: readonly {
+    readonly county: string;
+    readonly level: HarvestLevel;
+    readonly rate: number;
+    readonly per_year: number;
+    readonly years: readonly { readonly year: number; readonly harvested: number }[];
+  }[];
+}
+
+export function toCountyHarvestResponse(
+  animal: CountyHarvestAnimal,
+  figures: readonly CountyHarvestFigure[],
+  source: { name: string; url: string } | null,
+): CountyHarvestResponse {
+  const bear = animal === 'Bear';
+  return {
+    animal,
+    unit: bear ? 'bears_per_100_sq_mi' : 'gobblers_per_sq_mi',
+    levels: bear ? BEAR_LEVELS : TURKEY_LEVELS,
+    source,
+    counties: [...figures]
+      .sort((a, b) => a.county.localeCompare(b.county))
+      .map((f) => ({
+        county: f.county,
+        level: f.level,
+        rate: bear ? tenth(f.rate) : hundredth(f.rate),
+        per_year: tenth(f.perYear),
+        years: f.seasons.map((s) => ({ year: bear ? s.season : s.season + 1, harvested: s.harvested })),
+      })),
+  };
+}

@@ -11,6 +11,8 @@ import {
   type HuntLocations,
   type HuntSearchResponse,
   type PublicLandDto,
+  type CountyHarvestAnimal,
+  type CountyHarvestResponse,
   type CountyNoticesResponse,
   type RutResponse,
   type SearchScope,
@@ -125,6 +127,19 @@ export function useCountyNotices(enabled = true): UseQueryResult<CountyNoticesRe
     queryKey: ['county-notices'],
     queryFn: () => unwrap(api['county-notices'].$get()),
     enabled,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * Every county's DNR harvest figure for Bear or Turkey (the county map's harvest layers), fetched
+ * only while such a layer shows (`animal` null: off). A few KB, revalidated by ETag; kept for the session.
+ */
+export function useCountyHarvest(animal: CountyHarvestAnimal | null): UseQueryResult<CountyHarvestResponse> {
+  return useQuery({
+    queryKey: ['county-harvest', animal],
+    queryFn: () => unwrap(api['county-harvest'].$get({ query: { animal: animal ?? 'Bear' } })),
+    enabled: animal !== null,
     staleTime: Infinity,
   });
 }
