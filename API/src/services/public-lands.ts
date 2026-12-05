@@ -5,10 +5,12 @@ import type { LocationInfo } from '../domain/location.js';
 import type { PlaceNotice } from '../domain/notices.js';
 import type { LandRut } from '../domain/rut.js';
 import type { DnrInfo } from '../domain/wma-info.js';
+import type { LandMastDto } from '../domain/mast.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { normalizeHeader, toTitleCase } from '../parser/text.js';
 import { landsBearHarvest, landsTurkeyHarvest } from './area-harvest.js';
+import { landMast } from './mast.js';
 import { landNotices } from './notices.js';
 import { landRuts } from './rut.js';
 
@@ -40,6 +42,8 @@ export interface AreaLand {
   };
   /** What DNR says about the property (camping, ADA access, boat ramp, its page); null when DNR doesn't list it. */
   readonly dnrInfo: DnrInfo | null;
+  /** DNR's latest acorn survey on the land's routes (its own, or a region route over its counties); null without one. */
+  readonly mast: LandMastDto | null;
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -49,7 +53,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
-  const [points, shapes, ruts, notices, bear, turkey, dnrInfo] = await Promise.all([
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast] = await Promise.all([
     store.points([id]),
     store.geometries(id),
     landRuts(stores, [id]),
@@ -57,6 +61,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     landsBearHarvest(stores, [id]),
     landsTurkeyHarvest(stores, [id]),
     stores.dnrInfo.forLands([id]),
+    landMast(stores, id),
   ]);
   const point = points.get(id);
   return {
@@ -71,6 +76,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     notices: notices.get(id) ?? [],
     nearbyHarvest: { bear: bear.get(id) ?? null, turkey: turkey.get(id) ?? null },
     dnrInfo: dnrInfo.get(id) ?? null,
+    mast,
   };
 }
 

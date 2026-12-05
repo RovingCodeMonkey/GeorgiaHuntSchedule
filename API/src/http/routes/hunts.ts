@@ -16,6 +16,8 @@ import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
 import { huntNearbyHarvest } from '../../services/area-harvest.js';
+import { huntAcorns } from '../../services/mast.js';
+import type { HuntAcornsDto } from '../../domain/mast.js';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
@@ -76,6 +78,12 @@ export interface HuntDto {
    * total, turkey's brood survey. Never a chance of success.
    */
   readonly nearby_harvest: NearbyHarvest | null;
+  /**
+   * DNR's acorn survey on the hunt's public land in the hunt's own year: total oak per survey route
+   * (the land's own, or a region route over its counties). Bear hunts only; null otherwise, without
+   * a route, or in a year without a survey.
+   */
+  readonly acorns: HuntAcornsDto | null;
 }
 
 /** Matching hunts of one animal and weapon that open (or close) on one day. */
@@ -218,16 +226,19 @@ async function searchResponse(
   viewer: string | null,
 ): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input, input, viewer);
-  const [ruts, notices, nearby] = await Promise.all([
+  const [ruts, notices, nearby, acorns] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
     huntNearbyHarvest(stores, result.hunts),
+    huntAcorns(stores, result.hunts),
   ]);
   return {
     total: result.total,
     limit: input.limit,
     offset: input.offset,
-    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], nearby.get(h.id) ?? null)),
+    hunts: result.hunts.map((h) =>
+      toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], nearby.get(h.id) ?? null, acorns.get(h.id) ?? null),
+    ),
   };
 }
 
@@ -248,6 +259,7 @@ export function toDto(
   rut: LandRut | null = null,
   notices: readonly PlaceNotice[] = [],
   nearbyHarvest: NearbyHarvest | null = null,
+  acorns: HuntAcornsDto | null = null,
 ): HuntDto {
   return {
     id: h.id,
@@ -277,5 +289,6 @@ export function toDto(
     rut,
     notices,
     nearby_harvest: nearbyHarvest,
+    acorns,
   };
 }

@@ -30,6 +30,16 @@ export type {
 } from '../domain/county-harvest.js';
 export type { LandRut, RutCounty, RutPart, RutStageDates, RutStageKey } from '../domain/rut.js';
 export type { DnrInfo } from '../domain/wma-info.js';
+export type {
+  HuntAcornsDto,
+  LandMastDto,
+  MastColumn,
+  MastEcoregion,
+  MastRating,
+  MastRatings,
+  MastRelation,
+  MastRouteDto,
+} from '../domain/mast.js';
 export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';
 export type { FilterOptions, HuntSortKey, NearbyLand } from '../domain/stores.js';

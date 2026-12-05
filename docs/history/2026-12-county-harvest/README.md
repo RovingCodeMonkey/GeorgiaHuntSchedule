@@ -1,9 +1,17 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
-Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
-step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`, step 4 (turkey API and Web) on `feat/turkey-harvest-web`, step
-5 (county map layers) on `feat/county-harvest-map`, step 9 (WMA amenities) on `feat/wma-amenities`; the acorn survey (step 8) is blocked on its source (section 9). Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
-acorn survey and WMA amenities.
+Status: **done** (Dec 5, 2026), as PR #40 (step 7, CWD notice, `feat/cwd-notice`), PR #41 (step 1, bear data,
+`feat/bear-harvest-data`), PR #42 (step 2, bear API and Web, `feat/bear-harvest-web`), PR #43 (step 3, turkey data,
+`feat/turkey-harvest-data`), PR #44 (step 4, turkey API and Web, `feat/turkey-harvest-web`), PR #45 (step 5, county
+map layers, `feat/county-harvest-map`), PR #46 (step 9, WMA amenities, `feat/wma-amenities`) and PR #47 (step 8,
+acorn survey, and step 6, docs and this move, `feat/acorn-survey`). Deer by county stays parked (section 3); the
+filters in section 9, item 10, were not built.
+
+> Historical record, kept for why harvest around an area works as it does. The current rules are in
+> [DESIGN.md](../../../DESIGN.md) ("Results", "County map", "Area page"), the root [CLAUDE.md](../../../CLAUDE.md)
+> ("CWD notice", "Bear and turkey harvest around an area", "Acorn survey", "Map") and
+> [API/CLAUDE.md](../../../API/CLAUDE.md) ("County notices", "Harvest around an area", "DNR property info", "Acorn
+> survey"). Each build step below has "As built" notes where the build differed from the plan.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
 similar data for other animals?" This plan lists what Georgia DNR publishes by county (and, it turns out, by WMA), says
@@ -575,9 +583,32 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
    - No CWD outline and no fading on these layers; the popup has no "Show these hunts" (county figures aren't hunts).
 6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
    this plan to `docs/history/`.
+   **As built:** each step's PR kept the docs current; `feat/acorn-survey` moved this plan to `docs/history/`.
 7. **CWD notice** (section 8.1). Independent of the steps above and small; worth doing first while deer season is
    open.
 8. **Acorn survey** (section 8.2), after the bear steps.
+   **As built** (`feat/acorn-survey`, migration `0022_acorn_survey`):
+   - Only DNR's 2026 survey is loaded (PDF dated 09/08/26, linked from georgiawildlife.com/bear-info). The 2024 and
+     2025 PDFs linked above are gone (404), and DNR's page keeps only the latest. A Georgia-wide history exists only
+     on a third-party site (bield.app) whose ratings are "Estimated from regional patterns", with inconsistent source
+     credits and all rights reserved, so it isn't used. `seed/mast-ga.json` takes one survey per year from now on.
+   - Owner's decision (Dec 5): Burnt Mountain and Blue Ridge Lake are **regions** that may hold WMAs, not WMAs. They
+     link automatically, as **nearby routes**, to the WMAs whose areas overlap. Without region boundaries, overlap means
+     sharing a county (the route table's `counties`: Blue Ridge Lake → Fannin, Burnt Mountain → Pickens). Blue Ridge
+     Lake reaches Blue Ridge, Cohutta, Coopers Creek and Rich Mountain WMAs. No WMA in our data lists Pickens, so
+     Burnt Mountain shows on none yet.
+   - Lake Burton and Coleman River WMAs (four routes) have no public land in the locations data, so they show nowhere.
+     Johns Mountain matches "John's Mountain WMA".
+   - No ecoregion fallback for lands without a route: placing a land in an ecoregion needs the EPA level III polygons
+     (DNR's map is a PDF). The ecoregions and the north Georgia total show as **Region-wide** rows in the area panel
+     instead.
+   - Storage is two tables, not one: `mast_ratings` (routes, ecoregions and the total, per hunt year) and
+     `mast_route_lands` (`own` | `nearby`), with the seed's stored copy in `harvest_sources` like the bear source.
+   - The card line uses total oak, the land's own routes first ("Poor · Good" for Cohutta's two routes). It comes after
+     the bear line, so on most bear cards it sits in Details. The area panel puts Total oak first, so it stays on screen
+     on phones.
+   - The wording names no rule ("Bears, deer and turkeys feed on acorns in the fall"). Last year's ratings show only
+     once there are two surveys.
 9. **WMA amenities** (section 8.3), any time.
    **As built** (`feat/wma-amenities`, migration `0021_public_land_dnr_info`):
    - The admin framework isn't built, so the data comes like the turkey springs: `npm run import-wma-info` (one

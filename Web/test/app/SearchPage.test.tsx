@@ -52,6 +52,7 @@ const hunt = (id: number, animal: string): HuntDto => ({
   rut: null,
   notices: [],
   nearby_harvest: null,
+  acorns: null,
 });
 
 /** Search request bodies the page sent, newest last. */

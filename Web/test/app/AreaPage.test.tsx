@@ -26,6 +26,7 @@ const LAND: PublicLandDto = {
   notices: [],
   nearbyHarvest: { bear: null, turkey: null },
   dnrInfo: null,
+  mast: null,
 };
 
 const HUNTS = [
