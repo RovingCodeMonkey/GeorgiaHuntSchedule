@@ -281,7 +281,7 @@ The PDF is archived (section 7) and the load keeps its SHA-256, so the preview c
 
 ### 5.4 Deer rut map (upload or form)
 
-- **A new DNR map** (once a decade): upload the transcribed JSON (the format of `rut-counties-draft.json`) or a CSV
+- **A new DNR map** (once a decade): upload the transcribed JSON (the format of `API/seed/rut-ga.json`) or a CSV
   (`county,peak_start,low_sample`). It stages a new **`rut_sources` row** (name, URL, key). Apply makes it the active
   source. Restore = re-activate the earlier source, which is never deleted.
 - **A fix** (one county's week, or a "Less certain" flag that DNR adds): the form lists the 159 counties of the active

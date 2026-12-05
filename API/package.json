@@ -84,6 +84,7 @@
     },
     "./invites": "./src/domain/invites.ts",
     "./permissions": "./src/domain/permissions.ts",
+    "./rut": "./src/domain/rut.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"
   }
 }

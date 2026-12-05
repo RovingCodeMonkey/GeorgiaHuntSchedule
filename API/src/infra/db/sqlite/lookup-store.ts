@@ -7,15 +7,22 @@ import { settle, type LookupTable, type SqliteTx } from './lookups.js';
 import { animals, counties, weaponTypes, zones } from './schema.js';
 
 /**
- * A table that links owners (hunts, public lands, or zones of the Statewide county map) to a
- * lookup entry. Zone links aren't in the hunt and public-land usage counts, but merges move
- * them and they block deletes.
+ * A table that links owners (hunts, public lands, zones of the Statewide county map, or rut maps)
+ * to a lookup entry. Zone and rut links aren't in the hunt and public-land usage counts, but
+ * merges move them and they block deletes. A rut row carries data (the county's peak week), so a
+ * merge moves the row itself and keeps the target's row when both have one.
  */
 interface LinkTable {
   readonly table: string;
-  readonly owner: 'hunt_id' | 'public_land_id' | 'zone_id';
+  readonly owner: 'hunt_id' | 'public_land_id' | 'zone_id' | 'source_id';
   readonly column: string;
 }
+
+/** What a link that only blocks deletes is used by, for the refusal message. */
+const BLOCKING_USE: Readonly<Partial<Record<LinkTable['owner'], string>>> = {
+  zone_id: 'zones of the Statewide map',
+  source_id: 'rut maps',
+};
 
 interface KindSpec {
   readonly table: LookupTable;
@@ -43,6 +50,7 @@ const KINDS: Readonly<Record<LookupKind, KindSpec>> = {
       { table: 'hunt_counties', owner: 'hunt_id', column: 'county_id' },
       { table: 'public_land_counties', owner: 'public_land_id', column: 'county_id' },
       { table: 'zone_map_counties', owner: 'zone_id', column: 'county_id' },
+      { table: 'county_rut', owner: 'source_id', column: 'county_id' },
     ],
   },
   zone: {
@@ -124,9 +132,13 @@ export class SqliteLookupStore implements LookupStore {
               sql`UPDATE hunts SET version = version + 1 WHERE id IN (SELECT hunt_id FROM ${table} WHERE ${column} = ${entryId})`,
             );
           }
-          tx.run(
-            sql`INSERT OR IGNORE INTO ${table} (${owner}, ${column}) SELECT ${owner}, ${intoId} FROM ${table} WHERE ${column} = ${entryId}`,
-          );
+          if (link.owner === 'source_id') {
+            tx.run(sql`UPDATE OR IGNORE ${table} SET ${column} = ${intoId} WHERE ${column} = ${entryId}`);
+          } else {
+            tx.run(
+              sql`INSERT OR IGNORE INTO ${table} (${owner}, ${column}) SELECT ${owner}, ${intoId} FROM ${table} WHERE ${column} = ${entryId}`,
+            );
+          }
           tx.run(sql`DELETE FROM ${table} WHERE ${column} = ${entryId}`);
         }
         tx.delete(spec.table).where(eq(spec.table.id, entryId)).run();
@@ -166,14 +178,15 @@ export class SqliteLookupStore implements LookupStore {
             );
           }
         }
-        for (const link of links.filter((l) => l.owner === 'zone_id')) {
-          const zoneUse = tx.get<{ n: number } | undefined>(
+        for (const link of links) {
+          const use = BLOCKING_USE[link.owner];
+          if (!use) continue;
+          const found = tx.get<{ n: number } | undefined>(
             sql`SELECT count(*) AS n FROM ${id(link.table)} WHERE ${id(link.column)} = ${entryId}`,
           );
-          if ((zoneUse?.n ?? 0) > 0) {
-            throw new ConflictError(
-              `"${before.name}" is used by ${String(zoneUse?.n ?? 0)} zones of the Statewide map; merge it into another entry instead`,
-            );
+          const n = found?.n ?? 0;
+          if (n > 0) {
+            throw new ConflictError(`"${before.name}" is used by ${String(n)} ${use}; merge it into another entry instead`);
           }
         }
         tx.delete(table).where(eq(table.id, entryId)).run();
@@ -204,7 +217,7 @@ function usageCounts(db: SqliteDb | SqliteTx, kind: LookupKind, only?: number): 
   };
   if (spec.huntColumn) add(count('hunts', spec.huntColumn), 'hunts');
   for (const link of spec.links) {
-    if (link.owner === 'zone_id') continue;
+    if (BLOCKING_USE[link.owner]) continue;
     add(count(link.table, link.column), link.owner === 'hunt_id' ? 'hunts' : 'publicLands');
   }
   return out;

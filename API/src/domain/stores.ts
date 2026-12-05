@@ -17,6 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
+import type { RutSeed } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
 import type { FriendRelation } from './friends.js';
@@ -614,6 +615,19 @@ export interface ZoneMapStore {
   list(): Promise<{ seasonStartYear: number; layer: string }[]>;
 }
 
+// ---------------------------------------------------------------------------
+// Deer rut map (per county peak week; see domain/rut.ts)
+// ---------------------------------------------------------------------------
+
+export interface RutStore {
+  /** Stores a rut map, replacing a stored one with the same source key, in one transaction. */
+  replace(seed: RutSeed): Promise<void>;
+  /** The map in use (the latest imported), counties sorted by name; null when none is stored. */
+  active(): Promise<RutSeed | null>;
+  /** Every stored source key. */
+  keys(): Promise<string[]>;
+}
+
 /** All stores over one database connection. */
 // ---------------------------------------------------------------------------
 // A user's hunt marks (personal data: not audited)
@@ -839,6 +853,7 @@ export interface Stores {
   readonly friends: FriendStore;
   readonly invites: HuntInviteStore;
   readonly zoneMaps: ZoneMapStore;
+  readonly rut: RutStore;
   readonly harvestStats: HarvestStatStore;
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;
