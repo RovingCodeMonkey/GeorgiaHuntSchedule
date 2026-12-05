@@ -10,14 +10,18 @@ export const AREA_TAB_LABELS: Readonly<Record<AreaTab, string>> = {
   notes: 'Notes',
 };
 
+/** The Harvest tab's animals: check-in animals, plus Turkey (Game Check only). */
+export const AREA_ANIMALS = [...HARVEST_ANIMALS, 'Turkey'] as const;
+export type AreaAnimal = (typeof AREA_ANIMALS)[number];
+
 /** `/area/$publicLandId` URL state; invalid values fall back to unset, so old links still load. */
 export const areaSearchSchema = z.object({
   /** Hunt year; absent = the latest. */
   season: z.number().int().min(1900).max(2200).optional().catch(undefined),
   /** Absent = Seasons. */
   tab: z.enum(AREA_TABS).optional().catch(undefined),
-  /** Harvest tab animal; absent = Deer, or Bear when the area has only bear figures. */
-  animal: z.enum(HARVEST_ANIMALS).optional().catch(undefined),
+  /** Harvest tab animal; absent = the first the area has figures for (Deer, Bear, Turkey). */
+  animal: z.enum(AREA_ANIMALS).optional().catch(undefined),
 });
 
 export type AreaSearch = z.infer<typeof areaSearchSchema>;

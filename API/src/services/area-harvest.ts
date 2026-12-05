@@ -10,10 +10,14 @@ import {
   areaSqMi,
   BEAR_SOURCE_KEY,
   BearHarvestSeedSchema,
-  toNearbyHarvest,
+  toNearbyBearHarvest,
+  toNearbyTurkeyHarvest,
+  TURKEY_SOURCE_KEY,
   turkeyWmaName,
   type BearHarvestSeed,
+  type NearbyBearHarvest,
   type NearbyHarvest,
+  type NearbyTurkeyHarvest,
   type TurkeySpring,
 } from '../domain/county-harvest.js';
 import type { BearHarvestSeedFiles, TurkeySeedFiles } from '../domain/seed.js';
@@ -156,38 +160,68 @@ export async function seedCountyAreas(
   return set;
 }
 
-/** Bear harvest around an area is shown on Bear hunts at a public land only (never Deer at the same land). */
-export function bearLandOf(hunt: Pick<StoredHunt, 'animal' | 'publicLandId'>): number | null {
-  return hunt.animal.toLowerCase() === 'bear' ? hunt.publicLandId : null;
+/** The animals harvest around an area is shown for. */
+export type NearbyAnimal = 'bear' | 'turkey';
+
+/**
+ * Harvest around an area is shown on Bear and Turkey hunts at a public land only (never Deer at the
+ * same land): the animal and land, or null.
+ */
+export function nearbyLandOf(
+  hunt: Pick<StoredHunt, 'animal' | 'publicLandId'>,
+): { animal: NearbyAnimal; landId: number } | null {
+  const animal = hunt.animal.toLowerCase();
+  if (hunt.publicLandId === null || (animal !== 'bear' && animal !== 'turkey')) return null;
+  return { animal, landId: hunt.publicLandId };
 }
 
 /** Bear harvest around each land (lands with nothing to show, or no stored bear source, are left out). */
 export async function landsBearHarvest(
   stores: Stores,
   landIds: readonly number[],
-): Promise<Map<number, NearbyHarvest>> {
+): Promise<Map<number, NearbyBearHarvest>> {
   if (landIds.length === 0) return new Map();
   const [areas, source] = await Promise.all([
     stores.areaHarvest.bearAreas(landIds),
     stores.areaHarvest.source(BEAR_SOURCE_KEY),
   ]);
   if (!source) return new Map();
-  return new Map([...areas].map(([id, area]) => [id, toNearbyHarvest(area, source)]));
+  return new Map([...areas].map(([id, area]) => [id, toNearbyBearHarvest(area, source)]));
 }
 
-/** Each hunt's bear harvest around its land (null for other animals, or lands with nothing to show). */
-export async function huntBearHarvest(
+/** Turkey harvest around each land (lands with nothing to show, or no stored turkey source, are left out). */
+export async function landsTurkeyHarvest(
+  stores: Stores,
+  landIds: readonly number[],
+): Promise<Map<number, NearbyTurkeyHarvest>> {
+  if (landIds.length === 0) return new Map();
+  const [areas, source] = await Promise.all([
+    stores.areaHarvest.turkeyAreas(landIds),
+    stores.areaHarvest.source(TURKEY_SOURCE_KEY),
+  ]);
+  if (!source) return new Map();
+  return new Map([...areas].map(([id, area]) => [id, toNearbyTurkeyHarvest(area, source)]));
+}
+
+/** Each hunt's harvest around its land (null for other animals, or lands with nothing to show). */
+export async function huntNearbyHarvest(
   stores: Stores,
   hunts: readonly StoredHunt[],
 ): Promise<Map<number, NearbyHarvest | null>> {
-  const areas = await landsBearHarvest(
-    stores,
-    hunts.map(bearLandOf).filter((id): id is number => id !== null),
-  );
+  const lands = (animal: NearbyAnimal): number[] =>
+    hunts.flatMap((h) => {
+      const of = nearbyLandOf(h);
+      return of?.animal === animal ? [of.landId] : [];
+    });
+  const [bear, turkey] = await Promise.all([
+    landsBearHarvest(stores, lands('bear')),
+    landsTurkeyHarvest(stores, lands('turkey')),
+  ]);
   return new Map(
     hunts.map((h) => {
-      const land = bearLandOf(h);
-      return [h.id, land === null ? null : (areas.get(land) ?? null)];
+      const of = nearbyLandOf(h);
+      if (!of) return [h.id, null];
+      return [h.id, (of.animal === 'bear' ? bear.get(of.landId) : turkey.get(of.landId)) ?? null];
     }),
   );
 }

@@ -2,13 +2,16 @@ import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import {
   areaSqMi,
+  areaTurkeyHarvest,
   bearLevel,
+  broodFigures,
   BearHarvestSeedSchema,
   countyBearFigure,
   latestSeasons,
   levelRange,
   countyTurkeyFigure,
   turkeyLevel,
+  turkeySortValue,
   TurkeySpringSchema,
   turkeyWmaFigure,
   turkeyWmaName,
@@ -240,6 +243,64 @@ describe('turkey levels and WMA figures', () => {
     ).toBe(false);
   });
 });
+
+describe('turkey around an area', () => {
+  const survey = (region: string, surveyYear: number, hens: number, poults: number) => ({
+    region,
+    surveyYear,
+    hens,
+    poults,
+  });
+
+  it('gives each region’s latest brood survey beside its average over the latest five', () => {
+    const surveys = [
+      survey('2', 2020, 100, 400), // the sixth survey back: left out
+      ...[2021, 2022, 2023, 2024].map((y) => survey('2', y, 100, 200)),
+      survey('2', 2025, 100, 150),
+      survey('3', 2025, 0, 0), // no hens: skipped
+      survey('1', 2025, 40, 80),
+    ];
+    expect(broodFigures(['2', '3', '2', '1'], surveys)).toEqual([
+      { region: '1', surveyYear: 2025, hens: 40, poultsPerHen: 2, averagePerHen: null, averageYears: 1 },
+      { region: '2', surveyYear: 2025, hens: 100, poultsPerHen: 1.5, averagePerHen: 1.9, averageYears: 5 },
+    ]);
+  });
+
+  it('keeps a land with Game Check rows or county figures, and leaves out one with neither', () => {
+    const county = {
+      county: 'Polk',
+      region: '1' as const,
+      figure: countyTurkeyFigure('Polk', [{ season: 2025, harvested: 50 }], 100),
+    };
+    const few = areaTurkeyHarvest({
+      counties: [county],
+      landRows: [{ season: 2025, harvested: 3, areaSqMi: 20 }],
+      sourceNames: ['Berry College WMA'],
+      surveys: [survey('1', 2025, 10, 20)],
+    });
+    expect(few).toMatchObject({
+      levelRange: ['high', 'high'],
+      land: { kind: 'few', perYear: 3, perSqMi: null, sourceNames: ['Berry College WMA'] },
+      brood: [{ region: '1', poultsPerHen: 2 }],
+    });
+    // Rank by the county level first, then the land's birds.
+    expect(turkeySortValue(few ?? fail())).toBe(4003);
+    const none = { county: 'Nowhere', region: null, figure: null };
+    expect(areaTurkeyHarvest({ counties: [none], landRows: [], sourceNames: [], surveys: [] })).toBeNull();
+    expect(
+      areaTurkeyHarvest({
+        counties: [none],
+        landRows: [{ season: 2025, harvested: 0, areaSqMi: null }],
+        sourceNames: ['X'],
+        surveys: [],
+      }),
+    ).toMatchObject({ levelRange: null, land: { kind: 'none' }, brood: [] });
+  });
+});
+
+function fail(): never {
+  throw new Error('expected a value');
+}
 
 describe('committed turkey springs (seed/turkey-spring-YYYY.json)', () => {
   it('has five springs of every county, spelled as the county outlines, with their regions', async () => {

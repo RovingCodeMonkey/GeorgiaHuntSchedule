@@ -2,12 +2,17 @@ import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm';
 import { countyKey } from '../../../domain/county-graph.js';
 import {
   areaBearHarvest,
+  areaTurkeyHarvest,
   BEAR_REGIONS,
   BEAR_SOURCE_KEY,
   BEAR_ZONE_LAYER,
   BearHarvestSeedSchema,
   countyBearFigure,
+  countyTurkeyFigure,
+  isPhysioRegion,
+  TURKEY_SOURCE_KEY,
   type AreaBearHarvest,
+  type AreaTurkeyHarvest,
   type BearHarvestSeed,
   type BearRegion,
   type SeasonHarvest,
@@ -203,6 +208,10 @@ export class SqliteAreaHarvestStore implements AreaHarvestStore {
 
   bearAreas(landIds: readonly number[]): Promise<Map<number, AreaBearHarvest>> {
     return settle(() => bearAreasIn(this.db, landIds));
+  }
+
+  turkeyAreas(landIds: readonly number[]): Promise<Map<number, AreaTurkeyHarvest>> {
+    return settle(() => turkeyAreasIn(this.db, landIds));
   }
 
   replaceTurkeySpring(spring: TurkeySpring, lands: ReadonlyMap<string, number>): Promise<void> {
@@ -433,63 +442,12 @@ export function bearAreasIn(db: Queryable, landIds?: readonly number[]): Map<num
   if (!source) return out;
   const ids = landIds ? [...new Set(landIds)] : undefined;
 
-  // County id → its figure (null: outside DNR's county table).
-  const rows = new Map<number, SeasonHarvest[]>();
-  for (const r of db
-    .select({
-      countyId: countyHarvest.countyId,
-      season: countyHarvest.seasonStartYear,
-      harvested: countyHarvest.harvested,
-    })
-    .from(countyHarvest)
-    .where(and(eq(countyHarvest.sourceId, source.id), eq(countyHarvest.animal, BEAR)))
-    .all()) {
-    rows.set(r.countyId, [...(rows.get(r.countyId) ?? []), { season: r.season, harvested: r.harvested }]);
-  }
-  const areas = new Map(
-    db
-      .select({ countyId: countyAreas.countyId, area: countyAreas.areaSqMi })
-      .from(countyAreas)
-      .all()
-      .map((r) => [r.countyId, r.area]),
-  );
+  // County id → its seasons (none: outside DNR's county table).
+  const rows = countyRowsIn(db, source.id, BEAR);
 
-  const landCounties = new Map<number, { countyId: number; name: string }[]>();
-  for (const part of ids ? chunks(ids, 500) : [undefined]) {
-    for (const r of db
-      .select({ landId: publicLandCounties.publicLandId, countyId: counties.id, name: counties.name })
-      .from(publicLandCounties)
-      .innerJoin(counties, eq(counties.id, publicLandCounties.countyId))
-      .where(part ? inArray(publicLandCounties.publicLandId, part) : undefined)
-      .all()) {
-      landCounties.set(r.landId, [...(landCounties.get(r.landId) ?? []), { countyId: r.countyId, name: r.name }]);
-    }
-  }
-
-  const landRows = new Map<number, { rows: SeasonHarvest[]; names: Set<string> }>();
-  for (const part of ids ? chunks(ids, 500) : [undefined]) {
-    for (const r of db
-      .select({
-        landId: landHarvest.publicLandId,
-        season: landHarvest.seasonStartYear,
-        harvested: landHarvest.harvested,
-        sourceName: landHarvest.sourceName,
-      })
-      .from(landHarvest)
-      .where(
-        and(
-          eq(landHarvest.sourceId, source.id),
-          eq(landHarvest.animal, BEAR),
-          part ? inArray(landHarvest.publicLandId, part) : undefined,
-        ),
-      )
-      .all()) {
-      const entry = landRows.get(r.landId) ?? { rows: [], names: new Set<string>() };
-      entry.rows.push({ season: r.season, harvested: r.harvested });
-      for (const name of r.sourceName.split('; ')) entry.names.add(name);
-      landRows.set(r.landId, entry);
-    }
-  }
+  const areas = countyAreasById(db);
+  const landCounties = landCountiesIn(db, ids);
+  const landRows = landRowsIn(db, source.id, BEAR, ids);
 
   // Zones are read only when some land has a county DNR doesn't report by county.
   let zoneOf: Map<number, BearRegion> | null = null;
@@ -536,6 +494,147 @@ export function bearAreasIn(db: Queryable, landIds?: readonly number[]): Map<num
       zone,
     });
     if (area) out.set(landId, area);
+  }
+  return out;
+}
+
+/**
+ * Turkey harvest around lands (every land with something to show when `landIds` is absent: the
+ * search's sort): its counties' Game Check figures, its own WMA rows, and the brood surveys of its
+ * counties' physiographic regions.
+ */
+export function turkeyAreasIn(db: Queryable, landIds?: readonly number[]): Map<number, AreaTurkeyHarvest> {
+  const out = new Map<number, AreaTurkeyHarvest>();
+  if (landIds?.length === 0) return out;
+  const source = db
+    .select({ id: harvestSources.id })
+    .from(harvestSources)
+    .where(eq(harvestSources.key, TURKEY_SOURCE_KEY))
+    .get();
+  if (!source) return out;
+  const ids = landIds ? [...new Set(landIds)] : undefined;
+
+  const rows = countyRowsIn(db, source.id, TURKEY);
+  const areas = countyAreasById(db);
+  const regions = new Map(
+    db
+      .select({ countyId: countyRegions.countyId, region: countyRegions.region })
+      .from(countyRegions)
+      .where(eq(countyRegions.kind, PHYSIO))
+      .all()
+      .flatMap((r) => (isPhysioRegion(r.region) ? [[r.countyId, r.region] as const] : [])),
+  );
+  const surveys = db
+    .select({
+      region: turkeyBroods.region,
+      surveyYear: turkeyBroods.surveyYear,
+      hens: turkeyBroods.hens,
+      poults: turkeyBroods.poults,
+    })
+    .from(turkeyBroods)
+    .where(eq(turkeyBroods.sourceId, source.id))
+    .all();
+  const landCounties = landCountiesIn(db, ids);
+  const landRows = landRowsIn(db, source.id, TURKEY, ids);
+
+  for (const landId of ids ?? [...new Set([...landCounties.keys(), ...landRows.keys()])]) {
+    const own = landRows.get(landId);
+    const area = areaTurkeyHarvest({
+      counties: (landCounties.get(landId) ?? []).map((c) => {
+        const seasons = rows.get(c.countyId);
+        return {
+          county: c.name,
+          region: regions.get(c.countyId) ?? null,
+          figure: seasons ? countyTurkeyFigure(c.name, seasons, areas.get(c.countyId)) : null,
+        };
+      }),
+      landRows: own?.rows ?? [],
+      sourceNames: [...(own?.names ?? [])].sort(),
+      surveys,
+    });
+    if (area) out.set(landId, area);
+  }
+  return out;
+}
+
+/** County id → one source's seasons for an animal. */
+function countyRowsIn(db: Queryable, sourceId: number, animal: string): Map<number, SeasonHarvest[]> {
+  const rows = new Map<number, SeasonHarvest[]>();
+  for (const r of db
+    .select({
+      countyId: countyHarvest.countyId,
+      season: countyHarvest.seasonStartYear,
+      harvested: countyHarvest.harvested,
+    })
+    .from(countyHarvest)
+    .where(and(eq(countyHarvest.sourceId, sourceId), eq(countyHarvest.animal, animal)))
+    .all()) {
+    rows.set(r.countyId, [...(rows.get(r.countyId) ?? []), { season: r.season, harvested: r.harvested }]);
+  }
+  return rows;
+}
+
+/** County id → its area in square miles. */
+function countyAreasById(db: Queryable): Map<number, number> {
+  return new Map(
+    db
+      .select({ countyId: countyAreas.countyId, area: countyAreas.areaSqMi })
+      .from(countyAreas)
+      .all()
+      .map((r) => [r.countyId, r.area]),
+  );
+}
+
+/** Land id → its counties (every land when `ids` is absent). */
+function landCountiesIn(
+  db: Queryable,
+  ids: readonly number[] | undefined,
+): Map<number, { countyId: number; name: string }[]> {
+  const out = new Map<number, { countyId: number; name: string }[]>();
+  for (const part of ids ? chunks(ids, 500) : [undefined]) {
+    for (const r of db
+      .select({ landId: publicLandCounties.publicLandId, countyId: counties.id, name: counties.name })
+      .from(publicLandCounties)
+      .innerJoin(counties, eq(counties.id, publicLandCounties.countyId))
+      .where(part ? inArray(publicLandCounties.publicLandId, part) : undefined)
+      .all()) {
+      out.set(r.landId, [...(out.get(r.landId) ?? []), { countyId: r.countyId, name: r.name }]);
+    }
+  }
+  return out;
+}
+
+/** Land id → one source's rows for an animal (with DNR's area, when it gives one) and DNR's names. */
+function landRowsIn(
+  db: Queryable,
+  sourceId: number,
+  animal: string,
+  ids: readonly number[] | undefined,
+): Map<number, { rows: (SeasonHarvest & { areaSqMi: number | null })[]; names: Set<string> }> {
+  const out = new Map<number, { rows: (SeasonHarvest & { areaSqMi: number | null })[]; names: Set<string> }>();
+  for (const part of ids ? chunks(ids, 500) : [undefined]) {
+    for (const r of db
+      .select({
+        landId: landHarvest.publicLandId,
+        season: landHarvest.seasonStartYear,
+        harvested: landHarvest.harvested,
+        areaSqMi: landHarvest.areaSqMi,
+        sourceName: landHarvest.sourceName,
+      })
+      .from(landHarvest)
+      .where(
+        and(
+          eq(landHarvest.sourceId, sourceId),
+          eq(landHarvest.animal, animal),
+          part ? inArray(landHarvest.publicLandId, part) : undefined,
+        ),
+      )
+      .all()) {
+      const entry = out.get(r.landId) ?? { rows: [], names: new Set<string>() };
+      entry.rows.push({ season: r.season, harvested: r.harvested, areaSqMi: r.areaSqMi });
+      for (const name of r.sourceName.split('; ')) entry.names.add(name);
+      out.set(r.landId, entry);
+    }
   }
   return out;
 }

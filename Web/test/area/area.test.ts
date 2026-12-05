@@ -15,7 +15,7 @@ import { huntDto } from '../msw/hunts';
 
 describe('area URL', () => {
   it('drops invalid values and ids', () => {
-    expect(areaSearchSchema.parse({ season: 'x', tab: 'map', animal: 'Turkey' })).toEqual({
+    expect(areaSearchSchema.parse({ season: 'x', tab: 'map', animal: 'Dove' })).toEqual({
       season: undefined,
       tab: undefined,
       animal: undefined,

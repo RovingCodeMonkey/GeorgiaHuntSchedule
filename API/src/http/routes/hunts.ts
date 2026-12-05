@@ -15,7 +15,7 @@ import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
-import { huntBearHarvest } from '../../services/area-harvest.js';
+import { huntNearbyHarvest } from '../../services/area-harvest.js';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
@@ -71,9 +71,9 @@ export interface HuntDto {
    */
   readonly notices: readonly PlaceNotice[];
   /**
-   * Bear harvest around the hunt's public land (Bear hunts only; null otherwise or without
-   * figures): its counties' levels, DNR's WMA rows for the land, its zone's total. Never a chance
-   * of success.
+   * Harvest around the hunt's public land (Bear and Turkey hunts only, told apart by `animal`; null
+   * otherwise or without figures): its counties' levels, DNR's WMA rows for the land, bear's zone
+   * total, turkey's brood survey. Never a chance of success.
    */
   readonly nearby_harvest: NearbyHarvest | null;
 }
@@ -218,16 +218,16 @@ async function searchResponse(
   viewer: string | null,
 ): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input, input, viewer);
-  const [ruts, notices, bear] = await Promise.all([
+  const [ruts, notices, nearby] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
-    huntBearHarvest(stores, result.hunts),
+    huntNearbyHarvest(stores, result.hunts),
   ]);
   return {
     total: result.total,
     limit: input.limit,
     offset: input.offset,
-    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], bear.get(h.id) ?? null)),
+    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], nearby.get(h.id) ?? null)),
   };
 }
 

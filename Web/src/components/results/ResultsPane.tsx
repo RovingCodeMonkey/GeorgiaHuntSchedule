@@ -18,6 +18,7 @@ import { ShowAllHuntsButton } from '../marks/ShowHunts';
 import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
+import { nearbyColumn } from '../../nearby/nearby';
 import { rutFilterAvailable } from '../../rut/rut';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
@@ -220,7 +221,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               sort={sort}
               showDistance={hasLocation}
               showRut={scopeOf(search) === 'public'}
-              showBear={scopeOf(search) === 'public' && (search.animal?.includes('Bear') ?? false)}
+              nearby={nearbyColumn(search.animal, scopeOf(search) === 'public')}
               dates={dates}
               onSort={sortByColumn}
             />

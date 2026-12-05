@@ -1,7 +1,8 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
 Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
-step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`; turkey Web next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`, step 3 (turkey data) on `feat/turkey-harvest-data`, step 4 (turkey API and Web) on `feat/turkey-harvest-web`; the
+county map layers (step 5) next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
 acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
@@ -550,6 +551,20 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
      (Berry College, Cohutta, Broad River). Over springs 2022–2026 the provisional thresholds put 25 counties at High,
      56 Moderate, 57 Low and 21 Rare (a snapshot test shows the spread when a spring is added).
 4. **Turkey API and Web:** `nearby_harvest` on turkey hunts, card line, detail, Harvest tab Turkey choice.
+   **As built** (`feat/turkey-harvest-web`, no migration):
+   - `HuntDto.nearby_harvest` is a union told apart by `animal` (`NearbyBearHarvest` | `NearbyTurkeyHarvest`);
+     `PublicLandDto.nearbyHarvest` became `{ bear, turkey }`. Turkey figures carry springs (calendar years), not hunt
+     years, so the Web never converts.
+   - Card line as section 7 (feather icon): "Gobblers reported on this WMA: about 22 a spring (springs 2022–26)" at
+     Cohutta; "A few gobblers reported on this WMA; nearby: ● Low – Moderate" below five a spring; else "Gobblers taken
+     nearby: ● Level". Cohutta shows why the WMA figure leads: 0.15 gobblers per sq mi on the WMA, 0.37–0.39 in its
+     three counties (all High).
+   - The brood survey sits in the detail and the Harvest tab under a "Region-wide" label: the region's latest summer
+     and its five-year average ("Blue Ridge, 2026: 1.7 poults per hen (5-year average 1.6)"), with DNR's reading (an
+     outlook for two springs later). No "good"/"poor" word: DNR publishes no thresholds.
+   - The table column is named after the animals picked: "Bears nearby", "Gobblers nearby", or "Harvest nearby" with
+     both; the sort ranks bear and turkey by the same level-then-count value.
+   - The Harvest tab's Turkey choice shows only the panel: DNR publishes no turkey check-ins.
 5. **Statewide map layers:** bear by county, then turkey per sq mi.
 6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
    this plan to `docs/history/`.

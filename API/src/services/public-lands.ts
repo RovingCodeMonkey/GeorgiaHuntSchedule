@@ -1,5 +1,5 @@
 import type { BookletProfile } from '../config/profile.js';
-import type { NearbyHarvest } from '../domain/county-harvest.js';
+import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
 import type { LocationInfo } from '../domain/location.js';
 import type { PlaceNotice } from '../domain/notices.js';
@@ -7,7 +7,7 @@ import type { LandRut } from '../domain/rut.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { normalizeHeader, toTitleCase } from '../parser/text.js';
-import { landsBearHarvest } from './area-harvest.js';
+import { landsBearHarvest, landsTurkeyHarvest } from './area-harvest.js';
 import { landNotices } from './notices.js';
 import { landRuts } from './rut.js';
 
@@ -30,10 +30,13 @@ export interface AreaLand {
   /** County-wide rules over any of its counties (CWD Management Area), every kind; empty when none. */
   readonly notices: readonly PlaceNotice[];
   /**
-   * Bear harvest around the land (its counties, its own WMA rows, its zone); null when there is none.
-   * Sent whatever is hunted there: the Web shows it with Bear only.
+   * Harvest around the land per animal (its counties, its own WMA rows, bear's zone, turkey's brood
+   * survey); null when there is none. Sent whatever is hunted there: the Web shows each with its animal.
    */
-  readonly nearbyHarvest: NearbyHarvest | null;
+  readonly nearbyHarvest: {
+    readonly bear: NearbyBearHarvest | null;
+    readonly turkey: NearbyTurkeyHarvest | null;
+  };
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -43,12 +46,13 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
-  const [points, shapes, ruts, notices, bear] = await Promise.all([
+  const [points, shapes, ruts, notices, bear, turkey] = await Promise.all([
     store.points([id]),
     store.geometries(id),
     landRuts(stores, [id]),
     landNotices(stores, [id]),
     landsBearHarvest(stores, [id]),
+    landsTurkeyHarvest(stores, [id]),
   ]);
   const point = points.get(id);
   return {
@@ -61,7 +65,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     outline: shapes.map((s) => s.geometry).filter(isOutline),
     rut: ruts.get(id) ?? null,
     notices: notices.get(id) ?? [],
-    nearbyHarvest: bear.get(id) ?? null,
+    nearbyHarvest: { bear: bear.get(id) ?? null, turkey: turkey.get(id) ?? null },
   };
 }
 

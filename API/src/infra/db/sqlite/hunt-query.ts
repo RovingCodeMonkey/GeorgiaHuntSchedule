@@ -25,7 +25,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import type { HarvestHistory } from '../../../domain/harvest.js';
-import { bearSortValue } from '../../../domain/county-harvest.js';
+import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
@@ -53,7 +53,7 @@ import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
 import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
 import { activeRutSourceId } from './rut-store.js';
-import { bearAreasIn } from './area-harvest-store.js';
+import { bearAreasIn, turkeyAreasIn } from './area-harvest-store.js';
 import {
   animals,
   counties,
@@ -660,15 +660,20 @@ const rutPeakSort = sql`(SELECT MIN(CASE WHEN ${countyRut.peakStart} < '07' THEN
       ORDER BY ${rutSources.importedAt} DESC, ${rutSources.id} DESC LIMIT 1))`;
 
 /**
- * A Bear hunt's land by bear harvest around it (`bearSortValue`: the highest county level, then
- * bears taken on the land itself); null for other animals and lands without figures. Levels need
- * county areas and averages, so every land's value is computed in TS and bound as one JSON object.
+ * A Bear or Turkey hunt's land by harvest around it (`bearSortValue`, `turkeySortValue`: the highest
+ * county level, then bears or gobblers taken on the land itself); null for other animals and lands
+ * without figures. Levels need county areas and averages, so every land's value is computed in TS
+ * and bound as one JSON object per animal.
  */
-function bearHarvestSort(db: Queryable): SQL {
-  const values: Record<string, number> = {};
-  for (const [landId, area] of bearAreasIn(db)) values[String(landId)] = bearSortValue(area);
-  return sql`(CASE WHEN lower(${animals.name}) = 'bear' THEN
-    (SELECT value FROM json_each(${JSON.stringify(values)}) WHERE key = CAST(${hunts.publicLandId} AS TEXT)) END)`;
+function nearbyHarvestSort(db: Queryable): SQL {
+  const bear: Record<string, number> = {};
+  for (const [landId, area] of bearAreasIn(db)) bear[String(landId)] = bearSortValue(area);
+  const turkey: Record<string, number> = {};
+  for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeySortValue(area);
+  const land = sql`CAST(${hunts.publicLandId} AS TEXT)`;
+  return sql`(CASE lower(${animals.name})
+    WHEN 'bear' THEN (SELECT value FROM json_each(${JSON.stringify(bear)}) WHERE key = ${land})
+    WHEN 'turkey' THEN (SELECT value FROM json_each(${JSON.stringify(turkey)}) WHERE key = ${land}) END)`;
 }
 
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
@@ -706,7 +711,7 @@ function sortExpressions(db: Queryable, key: HuntSortKey, distance: SQL | null):
     case 'rut':
       return nullsLastOn(rutPeakSort);
     case 'nearby_harvest':
-      return nullsLastOn(bearHarvestSort(db));
+      return nullsLastOn(nearbyHarvestSort(db));
   }
 }
 
