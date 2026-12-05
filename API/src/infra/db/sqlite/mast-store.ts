@@ -2,6 +2,7 @@ import { asc, eq, inArray } from 'drizzle-orm';
 import {
   MAST_RATINGS,
   MastSeedSchema,
+  type LandEcoregion,
   type MastEcoregion,
   type MastRating,
   type MastRatings,
@@ -13,7 +14,7 @@ import {
 import type { MastStore } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle } from './lookups.js';
-import { harvestSources, mastRatings, mastRouteLands } from './schema.js';
+import { harvestSources, landEcoregions, mastRatings, mastRouteLands } from './schema.js';
 
 type RatingRow = typeof mastRatings.$inferSelect;
 
@@ -146,6 +147,36 @@ export class SqliteMastStore implements MastStore {
         list.sort((a, b) =>
           a.relation === b.relation ? a.route.localeCompare(b.route) : a.relation === 'own' ? -1 : 1,
         );
+      }
+      return out;
+    });
+  }
+
+  replaceLandEcoregions(ecoregions: ReadonlyMap<number, LandEcoregion>): Promise<void> {
+    return settle(() => {
+      const rows = [...ecoregions].map(([publicLandId, e]) => ({ publicLandId, l3Code: e.l3, l4Code: e.l4 }));
+      this.db.transaction((tx) => {
+        tx.delete(landEcoregions).run();
+        for (let i = 0; i < rows.length; i += 300)
+          tx.insert(landEcoregions)
+            .values(rows.slice(i, i + 300))
+            .run();
+      });
+    });
+  }
+
+  landEcoregions(landIds: readonly number[]): Promise<Map<number, LandEcoregion>> {
+    return settle(() => {
+      const out = new Map<number, LandEcoregion>();
+      const ids = [...new Set(landIds)];
+      for (let i = 0; i < ids.length; i += 500) {
+        for (const r of this.db
+          .select()
+          .from(landEcoregions)
+          .where(inArray(landEcoregions.publicLandId, ids.slice(i, i + 500)))
+          .all()) {
+          out.set(r.publicLandId, { l3: r.l3Code, l4: r.l4Code });
+        }
       }
       return out;
     });

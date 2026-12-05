@@ -3,12 +3,12 @@ import { expect, test, type APIRequestContext, type Page } from '@playwright/tes
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
 const LAND = 'Allatoona WMA';
 
-/** The seeded public land's id, from the filter options. */
-async function landId(request: APIRequestContext): Promise<number> {
+/** A seeded public land's id, from the filter options. */
+async function landId(request: APIRequestContext, name = LAND): Promise<number> {
   const res = await request.get('/api/hunts/filters?season=2026');
   const body = (await res.json()) as { publicLands: { id: number; name: string }[] };
-  const land = body.publicLands.find((l) => l.name === LAND);
-  if (!land) throw new Error(`${LAND} is not in the seeded data`);
+  const land = body.publicLands.find((l) => l.name === name);
+  if (!land) throw new Error(`${name} is not in the seeded data`);
   return land.id;
 }
 
@@ -73,6 +73,18 @@ test("shows the booklet's notes, and opens the area's hunts in the search", asyn
   await expect(page).toHaveURL(new RegExp(`/\\?.*public_land=%5B${String(id)}%5D`));
   await expect(page).toHaveURL(/when=any/);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+});
+
+test("gives an area without a survey route its ecoregion's acorn rating", async ({ page, request }) => {
+  // Cochrans Creek WMA (Dawson County) has no DNR route; EPA's Level IV 45a puts it in the Upper Piedmont.
+  const id = await landId(request, 'Cochrans Creek WMA');
+  await page.goto(`/area/${String(id)}?season=2026`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Cochrans Creek WMA' })).toBeVisible();
+  const panel = page.getByRole('region', { name: 'Acorns this fall' });
+  await expect(panel.getByText("No DNR survey route on this area: DNR's rating for its ecoregion.")).toBeVisible();
+  const table = panel.getByRole('table', { name: 'Acorns this fall' });
+  await expect(table.getByRole('rowheader').first()).toHaveText(/^Upper Piedmont.*This area's region$/);
+  await panel.screenshot({ path: `test-results/area-acorns-region-${test.info().project.name}.png` });
 });
 
 test('opens an area from the map popup', async ({ page, request }) => {

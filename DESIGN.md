@@ -198,11 +198,13 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     from its counties. Its detail adds gobblers per sq mi on the WMA only with ten or more a spring on at least 5 sq mi,
     each county's gobblers per sq mi, and the **brood survey** of the land's DNR regions ("Blue Ridge, 2026: 1.7 poults
     per hen (5-year average 1.6)", labelled **"Region-wide"**). Screenshot: `turkey-phone.png`;
-  - the **acorn line** for bear hunts at a land with a survey route, in the hunt year DNR surveyed (acorn icon):
+  - the **acorn line** for bear hunts at a north Georgia land, in the hunt year DNR surveyed (acorn icon):
     "Acorns this fall ● Poor · ● Good" (the total oak rating of each of the land's own routes, once each), or "Acorns
     nearby this fall ● Fair" when only a region route covers it. A visible **"ⓘ Survey"** button opens each route's
-    total oak (region routes marked "(nearby route)"), north Georgia's, the note and DNR's PDF. It comes after the bear
-    line, so on most bear cards it sits in Details;
+    total oak (region routes marked "(nearby route)"), the land's ecoregion's, north Georgia's, the note and DNR's
+    PDF. A land without a route but inside a surveyed ecoregion reads "Acorns in this region ● Good" with a
+    **"ⓘ Region-wide"** button, whose popover starts "No DNR survey route on this area: DNR's rating for its
+    ecoregion." It comes after the bear line, so on most bear cards it sits in Details;
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
@@ -346,14 +348,17 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
     part, "Less certain" in a low-sample part's header) and "Peak breeding starts between Oct 27 and Nov 3". From 48em
     the strip uses the season timeline's axis so the two line up; phones show only the rut's own months. Screenshot:
     `area-rut-phone.png`;
-  - an **Acorns this fall** panel, at areas with a survey route, in the hunt year DNR surveyed (every animal: deer and
+  - an **Acorns this fall** panel, at areas with a survey route or inside a surveyed ecoregion (Blue Ridge, Ridge and
+    Valley, the Inner Piedmont), in the hunt year DNR surveyed (every animal: deer and
     turkey use acorns too): "Georgia DNR survey, Sep 2026 · DNR's survey (PDF)", then a table with **Total oak** first
     (it stays on screen on phones; the rest scroll) and DNR's White oak, Red oak, Chestnut oak and Hickory, each a
     coloured dot beside its word, "–" where DNR left the cell blank. Rows: the land's own routes, region routes marked
     **Nearby route** (Burnt Mountain and Blue Ridge Lake cover areas, not one WMA: they show on every WMA sharing a
-    county), then DNR's three ecoregions marked **Region-wide** and **North Georgia**. Under it, the previous survey's
-    total oak on the same routes when DNR surveyed them, and DNR's wording, no rule. Screenshot:
-    `area-acorns-phone.png`;
+    county), then DNR's three ecoregions marked **Region-wide** (the area's own first, marked **This area's region**)
+    and **North Georgia**. Under it, the previous survey's total oak on the same routes when DNR surveyed them, and
+    DNR's wording, no rule. Screenshot: `area-acorns-phone.png`. An area without a route gets the caption "No DNR
+    survey route on this area: DNR's rating for its ecoregion." and only the region rows, the first column headed
+    **Region**. Screenshot: `area-acorns-region-phone.png`;
   - **Open now** (hunt cards), **Coming up** (the next six), **Dates not published**. A past hunt year, with nothing open or
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;

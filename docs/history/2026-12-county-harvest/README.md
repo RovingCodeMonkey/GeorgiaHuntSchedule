@@ -602,6 +602,16 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
    - No ecoregion fallback for lands without a route: placing a land in an ecoregion needs the EPA level III polygons
      (DNR's map is a PDF). The ecoregions and the north Georgia total show as **Region-wide** rows in the area panel
      instead.
+     **Later built** (`feat/acorn-ecoregions`, migration `0023_land_ecoregions`): DNR's ecoregion map is EPA's own
+     (Griffith, Omernik et al., 2001), and EPA publishes the boundaries as public-domain GIS data, so neither tracing
+     the PDF nor the LLM was needed. `seed/ga-ecoregions.geojson` (EPA Level IV, converted once by
+     `scripts/ecoregions-to-geojson.mjs`) places each land at start-up. Owner's choices (Dec 5): the Piedmont counts as
+     DNR's Upper Piedmont only in Level IV 45a (Southern Inner Piedmont), and 68 (Lookout and Pigeon Mountain) takes
+     the Ridge and Valley rating. Some points in the locations data are in the wrong county (Swallow Creek and Rich
+     Mountain sit near Rome), and 30 lands have none, so a point outside the land's own counties is ignored and the
+     counties' ecoregion is used when they all agree. On the dev data that places 30 lands in a surveyed ecoregion
+     (Blue Ridge 11, Ridge and Valley 10, Upper Piedmont 9). Allatoona WMA's point is in EPA's Blue Ridge (66g), so
+     its panel marks Blue Ridge as its region; its own route still leads.
    - Storage is two tables, not one: `mast_ratings` (routes, ecoregions and the total, per hunt year) and
      `mast_route_lands` (`own` | `nearby`), with the seed's stored copy in `harvest_sources` like the bear source.
    - The card line uses total oak, the land's own routes first ("Poor · Good" for Cohutta's two routes). It comes after

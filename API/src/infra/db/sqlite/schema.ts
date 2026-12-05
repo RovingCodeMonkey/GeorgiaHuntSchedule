@@ -460,6 +460,20 @@ export const mastRouteLands = sqliteTable(
   (t) => [primaryKey({ columns: [t.route, t.publicLandId] }), index('mast_route_lands_land').on(t.publicLandId)],
 );
 
+/**
+ * Each public land's EPA ecoregion at its map point (`seed/ga-ecoregions.geojson`), recomputed at every
+ * start (`seedLandEcoregions`). Lands without a point have no row.
+ */
+export const landEcoregions = sqliteTable('land_ecoregions', {
+  publicLandId: integer('public_land_id')
+    .primaryKey()
+    .references(() => publicLands.id, { onDelete: 'cascade' }),
+  /** Level III code, "66". */
+  l3Code: text('l3_code').notNull(),
+  /** Level IV code, "66d". */
+  l4Code: text('l4_code').notNull(),
+});
+
 /** A region's legal harvest in one hunt year where the source gives no counties (bear zones "Central", "South"). */
 export const regionHarvest = sqliteTable(
   'region_harvest',
