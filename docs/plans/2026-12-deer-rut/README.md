@@ -63,8 +63,11 @@ county that peaks Nov 24 isn't treated as peaking Nov 17.
 
 ## 3. Rut stages
 
-DNR publishes one week. Hunters plan around stages, so the app derives them from that week. Let **P** be the first day
-of the county's peak week in the hunt year (all peaks fall Oct–Dec, so P is in the season's start year).
+DNR publishes one week. Hunters plan around stages, so the app derives them from that week. **Every stage is anchored
+to the county's own peak week** (decided by Anthony, Dec 5): the stage lengths are the same everywhere, but the dates
+shift with the local peak, so the coast is in seeking & chasing while the far southwest is still two months from it.
+Let **P** be the first day of the county's peak week in the hunt year (all peaks fall Oct–Dec, so P is in the season's
+start year).
 
 | Stage             | Days         | What hunters see                                                           |
 | ----------------- | ------------ | -------------------------------------------------------------------------- |
@@ -82,8 +85,29 @@ of the county's peak week in the hunt year (all peaks fall Oct–Dec, so P is in
   ([MSU](https://msudeer.msstate.edu/biology-of-the-rut.php)). The UI says "estimates" and links to the DNR map.
 - The offsets live in one constant (`RUT_STAGES` in `API/src/domain/rut.ts`), so changing them is a one-line PR.
 
-Example, Jones County (P = Nov 3, 2026): pre-rut Oct 6–19, seeking & chasing Oct 20–Nov 2, peak breeding Nov 3–16,
-post-rut Nov 17–30, second rut Dec 1–14. Seminole (P = Dec 22): peak breeding runs to Jan 4, post-rut to Jan 18.
+### Worked examples, 2026 season
+
+One row per peak week that occurs, from the coast to the far southwest. Every county in the same peak week has the same
+dates (section 2 lists them).
+
+| Zone | Example counties                                | Peak week | Pre-rut       | Seeking & chasing | Peak breeding | Post-rut      | Second rut    |
+| ---- | ----------------------------------------------- | --------- | ------------- | ----------------- | ------------- | ------------- | ------------- |
+| R1   | Glynn, McIntosh, Camden (coast)                 | Oct 13    | Sep 15–28     | Sep 29–Oct 12     | Oct 13–26     | Oct 27–Nov 9  | Nov 10–23     |
+| R1   | Chatham, Bryan, Liberty (coast)                 | Oct 20    | Sep 22–Oct 5  | Oct 6–19          | Oct 20–Nov 2  | Nov 3–16      | Nov 17–30     |
+| R2   | Putnam, Jasper (eastern Piedmont)               | Oct 27    | Sep 29–Oct 12 | Oct 13–26         | Oct 27–Nov 9  | Nov 10–23     | Nov 24–Dec 7  |
+| R3   | Jones, Houston, Bibb (middle Georgia)           | Nov 3     | Oct 6–19      | Oct 20–Nov 2      | Nov 3–16      | Nov 17–30     | Dec 1–14      |
+| R4   | Cherokee, Harris, Troup (Atlanta, west)         | Nov 10    | Oct 13–26     | Oct 27–Nov 9      | Nov 10–23     | Nov 24–Dec 7  | Dec 8–21      |
+| R5   | Fannin, Union, Towns (mountains)                | Nov 17    | Oct 20–Nov 2  | Nov 3–16          | Nov 17–30     | Dec 1–14      | Dec 15–28     |
+| R5   | Lumpkin, Rabun, Dougherty (mountains, upper SW) | Nov 24    | Oct 27–Nov 9  | Nov 10–23         | Nov 24–Dec 7  | Dec 8–21      | Dec 22–Jan 4  |
+| R6   | Quitman (far southwest)                         | Dec 1     | Nov 3–16      | Nov 17–30         | Dec 1–14      | Dec 15–28     | Dec 29–Jan 11 |
+| R6   | Decatur, Grady (far southwest)                  | Dec 8     | Nov 10–23     | Nov 24–Dec 7      | Dec 8–21      | Dec 22–Jan 4  | Jan 5–18      |
+| R6   | Early, Miller (far southwest)                   | Dec 15    | Nov 17–30     | Dec 1–14          | Dec 15–28     | Dec 29–Jan 11 | Jan 12–25     |
+| R6   | Seminole (far southwest)                        | Dec 22    | Nov 24–Dec 7  | Dec 8–21          | Dec 22–Jan 4  | Jan 5–18      | Jan 19–Feb 1  |
+
+So on Nov 10, 2026, Glynn is in its second rut, Jones County is in peak breeding, Fannin is in seeking & chasing and
+Seminole hasn't started. Late stages in the far southwest run past most deer seasons' close; the app shows them anyway
+and the hunt dates make the overlap plain. Stages that run into January belong to the same hunt year (the season
+starting the previous fall), so `rutStages` takes the season's start year, never a calendar year.
 
 ## 4. Cross-referencing areas
 
@@ -268,12 +292,9 @@ Sent as `rut_stage` by `src/search/request.ts`.
 6. **Docs:** DESIGN.md (Filters, Results, Area page, County map; rule note that rut dates are estimates labelled with
    their source), root CLAUDE.md, move this plan to `docs/history/`.
 
-## 9. Open questions for Anthony
+## 9. Decisions (Anthony, Dec 5)
 
-- **Stage offsets:** are the two-week blocks in section 3 how you think about it locally, or should seeking & chasing
-  be shorter / peak breeding just DNR's one week?
-
-Answered (Dec 5): low-sample counties are included with a "Less certain" tag (section 4); the rut filter returns only
+No open questions. Stages keep the two-week lengths, anchored to each county's own peak week (section 3); low-sample counties are included with a "Less certain" tag (section 4); the rut filter returns only
 deer hunts and is present only while Deer is in the search (sections 6 and 7).
 
 ## Sources
