@@ -26,6 +26,12 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   await expect(page.getByRole('tab', { name: 'Seasons', selected: true })).toBeVisible();
   await expect(page.getByRole('region', { name: /^Open now · Fri Dec 4$/ })).toBeVisible();
   if (!isPhone(page)) await expect(page.getByRole('heading', { name: /^Seasons, Aug 2026 to / })).toBeVisible();
+  // The committed rut map: Bartow peaks Nov 3, Cherokee Nov 10 (two parts, never averaged).
+  const rut = page.getByRole('region', { name: 'Deer rut' });
+  await expect(rut.getByRole('row', { name: /Peak breeding/ })).toContainText('Nov 3–16');
+  await expect(rut.getByRole('row', { name: /Peak breeding/ })).toContainText('Nov 10–23');
+  await expect(rut.getByRole('img', { name: 'Cherokee Co., Post-rut: Nov 24 – Dec 7' })).toBeVisible();
+  await rut.screenshot({ path: `test-results/area-rut-${test.info().project.name}.png` });
   await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 }); // lazy map + WebGL
   await page.screenshot({ path: `test-results/area-${test.info().project.name}.png` });
 

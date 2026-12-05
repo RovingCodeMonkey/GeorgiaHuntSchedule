@@ -174,6 +174,43 @@ describe('AreaPage (phone layout)', () => {
     expect(screen.queryByRole('heading', { name: /^Seasons, / })).not.toBeInTheDocument();
   });
 
+  it('shows the deer rut per part of the area, only for a land with rut data', async () => {
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({
+          ...LAND,
+          rut: {
+            parts: [
+              { peak_start: '10-27', counties: ['Jasper', 'Putnam'], low_sample: false },
+              { peak_start: '11-03', counties: ['Jones'], low_sample: true },
+            ],
+          },
+        } satisfies PublicLandDto),
+      ),
+    );
+    renderAt('/area/1');
+    const panel = await screen.findByRole('region', { name: 'Deer rut' });
+    const table = within(panel).getByRole('table', { name: 'Stage dates' });
+    expect(within(table).getByRole('columnheader', { name: 'Jasper, Putnam Co.' })).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: /^Jones Co\.\s*Less certain$/ })).toBeInTheDocument();
+    const peak = within(table).getByRole('row', { name: /Peak breeding/ });
+    expect(
+      within(peak)
+        .getAllByRole('cell')
+        .map((c) => c.textContent),
+    ).toEqual(['Peak breeding', 'Oct 27 – Nov 9', 'Nov 3–16']);
+    // Each band says its part, stage and dates.
+    expect(within(panel).getByRole('img', { name: 'Jones Co., Post-rut: Nov 17–30' })).toBeInTheDocument();
+    expect(within(panel).getByText(/Peak breeding starts between Oct 27 and Nov 3\./)).toBeInTheDocument();
+  });
+
+  it('has no rut panel without rut data', async () => {
+    renderAt('/area/1');
+    await screen.findByRole('tab', { name: 'Seasons', selected: true });
+    await screen.findByText(/^3 seasons in/);
+    expect(screen.queryByRole('region', { name: 'Deer rut' })).not.toBeInTheDocument();
+  });
+
   it('shows the harvest by season, loading it only on its tab', async () => {
     const user = userEvent.setup();
     const router = renderAt('/area/1');
