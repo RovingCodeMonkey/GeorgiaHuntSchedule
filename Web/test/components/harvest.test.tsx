@@ -54,6 +54,8 @@ describe('HuntsTable headers', () => {
           hunts={[hunt()]}
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
+          showRut
+          dates={{}}
           onSort={() => undefined}
         />
       </InRouter>,
@@ -95,6 +97,8 @@ describe('harvest history in results', () => {
           hunts={[hunt(), hunt({ id: 2, last_season: 2023 }), hunt({ id: 3, ...NO_HISTORY, public_land_id: null })]}
           sort={[{ key: 'avg_success', descending: true }]}
           showDistance={false}
+          showRut
+          dates={{}}
           onSort={onSort}
         />
       </InRouter>,

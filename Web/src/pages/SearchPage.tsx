@@ -18,6 +18,7 @@ import { countLabel } from '../search/format';
 import { landNameMap } from '../search/options';
 import { effectiveSort } from '../search/request';
 import { scopeOf, type View } from '../search/schema';
+import { rutFilterAvailable } from '../rut/rut';
 import { reconcileWithOptions } from '../search/season';
 import { huntCountsByName, withoutLocationNames } from '../map/zones';
 import { activeFilterCount, useResolvedSearch, useSearchController } from '../search/useSearchState';
@@ -83,6 +84,12 @@ export function SearchPage(): JSX.Element {
         : locations.data.features.reduce((sum, f) => sum + f.properties.hunt_count, locations.data.unmapped);
 
   // After switching hunt years, drop selections that year doesn't have (and say so).
+  // A link carrying a rut filter without Deer (or on the Statewide side) opens without it.
+  const staleRut = search.rut !== undefined && !rutFilterAvailable(search);
+  useEffect(() => {
+    if (staleRut) update({ rut: undefined, page: search.page }, { replace: true });
+  }, [staleRut, update, search.page]);
+
   useEffect(() => {
     if (!options.data) return;
     const { search: next, removed } = reconcileWithOptions(search, options.data);
@@ -167,6 +174,8 @@ export function SearchPage(): JSX.Element {
           searchPoint={resolved.location}
           radiusMiles={hasLocation ? search.radius_miles : undefined}
           season={search.season}
+          huntYear={resolved.season}
+          dates={resolved.dates}
           onShowHunts={(publicLandId) => {
             update({ public_land: [publicLandId], view: isDesktop ? 'split' : 'list' });
           }}
@@ -213,6 +222,7 @@ export function SearchPage(): JSX.Element {
               location_name: undefined,
               public_land: undefined,
               county: undefined,
+              rut: undefined,
             });
           }}
         />

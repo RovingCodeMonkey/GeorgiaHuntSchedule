@@ -1,7 +1,9 @@
 import { UnauthorizedError } from '../domain/errors.js';
 import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
+import type { LandRut } from '../domain/rut.js';
 import type { CalendarEvents, HuntFilter, HuntSearchResult, LocationNameCount, Stores } from '../domain/stores.js';
+import { landRuts } from './rut.js';
 
 /**
  * Runs a hunt search. A distance search first asks the public-land store how far each land is
@@ -30,6 +32,8 @@ export interface HuntLocationProperties {
   readonly hunt_count: number;
   readonly animals: readonly string[];
   readonly distance_miles: number | null;
+  /** The land's deer rut when it has matching Deer hunts (null otherwise, or without rut data). */
+  readonly rut: LandRut | null;
 }
 
 export interface HuntLocationFeature {
@@ -59,6 +63,11 @@ export async function locationsForSearch(
   const filter = await resolveFilter(stores, input, viewer);
   const summary = await stores.hunts.locationSummary(filter);
   const points = await stores.publicLands.points(summary.lands.map((l) => l.publicLandId));
+  const deerLands = summary.lands.filter((l) => l.animals.some((a) => a.toLowerCase() === 'deer'));
+  const ruts = await landRuts(
+    stores,
+    deerLands.map((l) => l.publicLandId),
+  );
 
   let unmapped = summary.unmapped;
   const features: HuntLocationFeature[] = [];
@@ -79,6 +88,7 @@ export async function locationsForSearch(
         hunt_count: land.huntCount,
         animals: land.animals,
         distance_miles: filter.landDistances?.get(point.id) ?? null,
+        rut: ruts.get(point.id) ?? null,
       },
     });
   }

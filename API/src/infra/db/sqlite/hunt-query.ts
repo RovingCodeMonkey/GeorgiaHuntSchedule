@@ -63,6 +63,7 @@ import {
   huntSpecifications,
   publicLandCounties,
   publicLands,
+  rutSources,
   specifications,
   weaponTypes,
 } from './schema.js';
@@ -643,6 +644,19 @@ const historyColumn = (column: AnyColumn): SQL =>
 
 const nullsLastOn = (value: SQL): { value: SQL; nullsLast: SQL } => ({ value, nullsLast: sql`(${value} IS NULL)` });
 
+/**
+ * A Deer hunt's earliest peak rut week among its land's counties, in the rut map in use (null for
+ * other animals, hunts without a land, or lands without rut data). Weeks before July belong to the
+ * next calendar year of the hunt year, so they sort after December ('1' prefix).
+ */
+const rutPeakSort = sql`(SELECT MIN(CASE WHEN ${countyRut.peakStart} < '07' THEN '1' ELSE '0' END || ${countyRut.peakStart})
+  FROM ${publicLandCounties}
+  INNER JOIN ${countyRut} ON ${countyRut.countyId} = ${publicLandCounties.countyId}
+  WHERE ${publicLandCounties.publicLandId} = ${hunts.publicLandId}
+    AND lower(${animals.name}) = 'deer'
+    AND ${countyRut.sourceId} = (SELECT ${rutSources.id} FROM ${rutSources}
+      ORDER BY ${rutSources.importedAt} DESC, ${rutSources.id} DESC LIMIT 1))`;
+
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
 function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; nullsLast?: SQL } {
   switch (key) {
@@ -675,6 +689,8 @@ function sortExpressions(key: HuntSortKey, distance: SQL | null): { value: SQL; 
       return nullsLastOn(historyColumn(huntHarvestHistory.lastSuccess));
     case 'avg_success':
       return nullsLastOn(historyColumn(huntHarvestHistory.avgSuccess));
+    case 'rut':
+      return nullsLastOn(rutPeakSort);
   }
 }
 

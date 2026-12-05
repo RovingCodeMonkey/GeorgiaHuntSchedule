@@ -3,6 +3,7 @@ import type { MarkedFilter } from '../marks/marks';
 import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
 import { defaultSort, formatSort, parseSort, type SortRule } from './sort';
 import { dateWindow, hasWindow, resolveWhen } from './when';
+import { rutFilterAvailable } from '../rut/rut';
 
 export const DEFAULT_PAGE_SIZE: (typeof PAGE_SIZES)[number] = 25;
 
@@ -49,6 +50,8 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   }
   if (search.public_land?.length) body.public_land = search.public_land.map(String);
   if (search.county?.length) body.county = [...search.county];
+  // Only with Deer on the public-land side: a link carrying `rut` without Deer opens unfiltered.
+  if (search.rut?.length && rutFilterAvailable(search)) body.rut_stage = [...new Set(search.rut)];
   const range = dateWindow(resolveWhen(search, ctx.isLatestSeason), ctx.today, search);
   if (range.start) body.start_date = range.start;
   if (range.end) body.end_date = range.end;

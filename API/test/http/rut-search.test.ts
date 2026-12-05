@@ -3,7 +3,7 @@ import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { HuntInput, Stores } from '../../src/domain/stores.js';
-import type { CalendarResponse, HuntSearchResponse, PublicLandDto } from '../../src/http/rpc.js';
+import type { CalendarResponse, HuntLocations, HuntSearchResponse, PublicLandDto } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -124,10 +124,7 @@ describe('rut_stage search filter', () => {
     // Seminole's hunt is open Dec 26–Jan 10: peak until Jan 4, post-rut from Jan 5.
     expect(await found({ rut_stage: ['peak'], start_date: '2027-01-05' })).toEqual([]);
     expect(await found({ rut_stage: ['post'], start_date: '2027-01-05' })).toEqual(['seminoleFirearms']);
-    expect(await found({ rut_stage: ['peak'], end_date: '2026-12-31' })).toEqual([
-      'cedarFirearms',
-      'seminoleFirearms',
-    ]);
+    expect(await found({ rut_stage: ['peak'], end_date: '2026-12-31' })).toEqual(['cedarFirearms', 'seminoleFirearms']);
   });
 
   it('returns only Deer hunts, whatever the Animal filter', async () => {
@@ -148,10 +145,14 @@ describe('rut_stage search filter', () => {
 
   it('filters the map, the calendar and the export the same way', async () => {
     const locations = await post('/api/hunts/locations/search', { season: [2026], rut_stage: ['pre'] });
-    const names = ((await locations.json()) as { features: { properties: { name: string } }[] }).features.map(
-      (f) => f.properties.name,
-    );
-    expect(names).toEqual(['Cedar Creek WMA']);
+    const features = ((await locations.json()) as HuntLocations).features;
+    expect(features.map((f) => f.properties.name)).toEqual(['Cedar Creek WMA']);
+    expect(features[0]?.properties.rut?.parts.map((p) => p.peak_start)).toEqual(['10-27', '11-03']);
+
+    // A land's point carries its rut only when it has matching Deer hunts.
+    const bear = await post('/api/hunts/locations/search', { season: [2026], animal: ['Bear'] });
+    const bearPoints = ((await bear.json()) as HuntLocations).features;
+    expect(bearPoints.map((f) => [f.properties.name, f.properties.rut])).toEqual([['Cedar Creek WMA', null]]);
 
     const calendar = await post('/api/hunts/calendar/search', {
       season: [2026],
@@ -199,6 +200,19 @@ describe('rut on hunts and areas', () => {
       (await (await app().request(`/api/public-lands/${landOf(label)}`)).json()) as PublicLandDto;
     expect((await land('cedarFirearms')).rut?.parts.map((p) => p.peak_start)).toEqual(['10-27', '11-03']);
     expect((await land('bareDeer')).rut).toBeNull();
+  });
+
+  it('sorts by the land’s earliest peak week, hunts without one last either way', async () => {
+    const order = async (sort: string) => {
+      const res = await post('/api/hunts/search', { season: [2026], sort: [sort, 'start_date'] });
+      return ((await res.json()) as HuntSearchResponse).hunts.map((h) => h.source_text);
+    };
+    const withRut = ['cedarArchery', 'cedarFirearms', 'cedarUndated', 'seminoleFirearms'];
+    const ascending = await order('rut');
+    expect(ascending.slice(0, 4)).toEqual(withRut);
+    expect(ascending.slice(4).sort()).toEqual(['bareDeer', 'cedarBear', 'statewideDeer']);
+    const descending = await order('-rut');
+    expect(descending.slice(0, 4)).toEqual(['seminoleFirearms', 'cedarArchery', 'cedarFirearms', 'cedarUndated']);
   });
 
   it('keeps the ids it was given', () => {
