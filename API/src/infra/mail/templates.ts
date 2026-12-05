@@ -68,6 +68,49 @@ export function friendRequestEmail(to: string, url: string, sender: string): Mai
   );
 }
 
+/** What a hunt invite email says about the hunt. */
+export interface HuntInviteNotice {
+  readonly sender: string;
+  /** "Deer · Archery at Allatoona WMA". */
+  readonly hunt: string;
+  /** ISO days invited to; null for the whole hunt. */
+  readonly from: string | null;
+  readonly to: string | null;
+  readonly note: string;
+}
+
+/** A friend going on a hunt invited the recipient to it. */
+export function huntInviteEmail(to: string, url: string, invite: HuntInviteNotice): MailMessage {
+  const from = oneLine(invite.sender);
+  const days =
+    invite.from && invite.to
+      ? invite.from === invite.to
+        ? `on ${dayLabel(invite.from)}`
+        : `from ${dayLabel(invite.from)} to ${dayLabel(invite.to)}`
+      : 'for the whole hunt';
+  const note = invite.note.replace(/\s+/g, ' ').trim();
+  return message(
+    to,
+    `${from} invited you to a hunt on ${APP_NAME}`,
+    [
+      `${from} is going on ${invite.hunt.replace(/\s+/g, ' ').trim()} and invited you ${days}.`,
+      ...(note ? [`“${note}”`] : []),
+      'Accept on the Friends page, and the hunt is marked Going for you. You can turn these emails off on your account page.',
+    ],
+    { label: 'See the invite', url },
+  );
+}
+
+/** "Oct 3, 2026" for an ISO date (read as a calendar day, not a moment). */
+function dayLabel(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
 export function resetPasswordEmail(to: string, url: string): MailMessage {
   return message(
     to,

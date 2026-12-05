@@ -4,6 +4,7 @@ import type { HuntFilterChoice } from '../../domain/marks.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
+import { georgiaToday } from './invites.js';
 
 const DISABLED: AuthPublicConfig = { enabled: false, signupMode: 'invite', providers: [], minPasswordLength: 0 };
 
@@ -32,6 +33,8 @@ export interface MeUser {
 export interface MeNotices {
   /** Friend requests waiting for an answer. */
   readonly friend_requests: number;
+  /** Hunt invites waiting for an answer (on hunts that haven't ended). */
+  readonly hunt_invites: number;
 }
 
 export interface MeResponse {
@@ -68,7 +71,10 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
       hunt_filter: await c.var.deps.stores.marks.getFilter(user.id),
-      notices: { friend_requests: await c.var.deps.stores.friends.incomingCount(user.id) },
+      notices: {
+        friend_requests: await c.var.deps.stores.friends.incomingCount(user.id),
+        hunt_invites: await c.var.deps.stores.invites.incomingCount(user.id, georgiaToday()),
+      },
     },
   });
 });

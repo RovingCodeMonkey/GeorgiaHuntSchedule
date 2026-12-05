@@ -47,6 +47,7 @@ Build on these; don't duplicate them.
 
 > **Status: built** (PR #6; DESIGN.md "Area page" is now the reference). Harvest result rows for a
 > public land now link here. Differences from the plan below:
+>
 > - **Booklet page is text, not a button:** the DNR booklet PDF isn't hosted anywhere stable to link to. The summary
 >   says "Booklet pages 37–38"; DESIGN.md keeps the link as an open question.
 > - **Save left out** (parked, as planned). **No distance** in the summary yet.
@@ -68,12 +69,14 @@ page. DESIGN.md listed it as an open question ("A hunt detail view or page").
 Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek WMA, real 2026–27 rows).
 
 **Route and URL**
+
 - `/area/$publicLandId` with `season` as a search param (defaults to the latest, like the search page).
 - Reached from: a hunt card's "Details" (new "Area page" link when the hunt has a public land), the map popup (next to
   "Show these hunts"), a harvest results row, and a calendar entry.
 - Back link returns to the search that led there (keep the search params; fall back to `/`).
 
 **Layout**
+
 - Phone: header (back, area name, ⋮), small map, type badge + counties (+ distance when a location is set),
   "Directions" and "Booklet page N" buttons, tabs **Seasons | Harvest | Notes**.
   - Seasons tab: "Open now · <today>" (cards like `HuntCard`, which already include the history line), then "Coming
@@ -90,6 +93,7 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 - Undated hunts appear in the list with "Dates not published" and are left off the timeline with a note.
 
 **Data**
+
 - Hunts: `POST /api/hunts/search` with `public_land=[id]`, `when` any, large page size. No new endpoint needed.
 - Area name, type, counties and map point: today only `filterOptions.publicLands` (names/ids) and
   `/api/hunts/locations` (points) exist. Add `GET /api/public-lands/:id` (name, type, counties, zones, centre point,
@@ -105,6 +109,7 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
   land's point. It sends nothing about the user; the user's location stays out of the URL.
 
 **Tests**
+
 - Unit: timeline geometry (date → x, season start in August) as a pure helper in `src/area/`.
 - Component: Seasons tab sections, undated rows, booklet link text.
 - e2e: open an area from a map popup and from a card; screenshot `area-phone.png`, `area-desktop.png` for DESIGN.md.
@@ -115,6 +120,7 @@ Mockups: `mockups/AreaPhone.dc.html`, `mockups/AreaDesktop.dc.html` (Cedar Creek
 > the area page, so rows first linked to the search filtered to that area ("Hunts here this year"). Since the area
 > page, public land rows link there; only places without a public land keep "Hunts here this year".
 > Differences from the plan below:
+>
 > - **Compare is like-for-like:** changes count only the areas both seasons report, and the tiles say so. About one
 >   area in ten joins or leaves the data each season, so raw totals would partly measure coverage.
 > - **"Hunter check-ins"**, not "hunters": one person in three hunts counts three times. Success passes 100% on bonus
@@ -136,6 +142,7 @@ Mockups: `mockups/HarvestPhone.dc.html`, `mockups/HarvestDesktop.dc.html`. Keep 
 rows and the success wording from `harvest.ts`.
 
 **Where it lives**
+
 - A third option in `ScopeSwitch`: **Public land | Statewide | Harvest**.
   - Don't add `scope=harvest`: `scope` is sent to the API's hunt search, which only knows `public | statewide`.
   - Use a separate route, `/harvest`, and render the switch as links (its first two options go to `/` with the
@@ -145,6 +152,7 @@ rows and the success wording from `harvest.ts`.
   `page`, `page_size`, `view` (`table` | `map`).
 
 **Layout**
+
 - Phone: summary line ("142 check-in hunts in 2025–2026"), Deer | Bear segmented control, sort select, active chips,
   then one card per statistic: area + type badge, "weapon · tags · dates", four numbers (Hunters, Bucks, Does,
   Success; bears: Hunters, Bears, Success), a success bar, and a link to the area page.
@@ -163,6 +171,7 @@ rows and the success wording from `harvest.ts`.
   a button to the latest season that has data.
 
 **Data and API work**
+
 - `GET /api/harvest-stats` filters by season, public land, animal and hunt id, and returns the whole season (no
   paging, sort or weapon filter). A season is a few hundred rows: sort, filter, page and total in the Web first, and
   measure before adding paging to `HarvestStatsQuerySchema`.
@@ -173,6 +182,7 @@ rows and the success wording from `harvest.ts`.
 - Export (CSV/Excel) reuses `csvSafe`; add a `GET /api/harvest-stats/export` only if wanted in the first cut.
 
 **Tests**
+
 - Unit: summary-tile maths and compare deltas, URL schema fallbacks, label reuse from `harvest.ts`.
 - msw handlers for `/api/harvest-stats` in `test/msw/`.
 - e2e against the seeded data: open Harvest, switch to 2019 (unlinked rows), toggle Bear, open an area page.

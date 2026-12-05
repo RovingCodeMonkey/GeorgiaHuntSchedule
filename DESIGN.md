@@ -55,7 +55,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
 - hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
-- a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`.
+- a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`;
+- the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`.
 
 ### Header
 
@@ -113,6 +114,11 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
 Signed-in users find people they know and become friends. Like marks, this adds no sign-in entry (rule 8).
 
 - **Friends page** (`/friends`, from **Friends** in the account menu):
+  - **Hunt invites** (first, only when there are any): each says "Ann invited you" or "You invited Bob", the hunt
+    ("Deer · Archery · Allatoona WMA", linking to its area page), the days ("Oct 3–6", or "Whole hunt · Sep 12 – Oct
+    16, 2026") and the note in quotes. Incoming ones have **Accept** (marks the hunt Going for those days, replacing
+    any mark) and Decline; sent ones show Waiting, Accepted or Declined, with Withdraw (or Remove once answered).
+    Invites on hunts that have ended drop off.
   - **Find people:** one box, "Email, phone or name". An email or a 10-digit US phone number must match exactly; a
     name (3 letters or more) finds only people who turned on "Let people find me by name". Results show the name and
     avatar, never an email or phone, with **Add friend**, **Accept request**, "Request sent" or "Friends".
@@ -123,8 +129,9 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - **Your friends:** each with a ⋯ menu, "Remove from friends". Empty: "No friends yet".
 - **Avatars** are round: the Google or Microsoft photo when the account has one, else coloured initials (the colour
   follows the name). Photo upload is not offered yet.
-- **The account avatar** shows the number of waiting friend requests (red), else the marks dot; the **Friends** menu
-  item repeats the number. Its accessible name says so: "Account menu (1 friend request)".
+- **The account avatar** shows the number of waiting friend requests and hunt invites (red), else the marks dot; the
+  **Friends** menu item repeats the number. Its accessible name says so: "Account menu (1 friend request, 1 hunt
+  invite)".
 - **Account page, Friends section:** phone number (optional, unverified), "Let people find me by name" (off), "Share my
   Interested and Going marks with friends" (on), "Email me about friend requests and invitations" (on).
 - **Friend bubbles** on hunt cards (left of the Mark button), under the location in the desktop table, and on the area
@@ -132,7 +139,14 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   group followed by its word (colour is never the only signal). Its accessible name lists them: "2 friends going: Ann,
   Bob. 1 friend interested: Cy." Tapping opens a popover, Going then Interested, each friend with their days ("Ann ·
   Oct 3–6"). Nothing shows when no friend marked the hunt, or for friends who turned off "Share my … marks".
-- Emails: a friend request (at most one a day from the same person) and a site invitation.
+- **Invite friends…** (the Mark menu of a hunt the user is Going on) opens a dialog: the user's days ("you're going
+  Oct 3–6"), a checklist of friends with avatars (each marked "going" or "interested" when they already are; up to
+  20), a range calendar bounded by the user's own days (none picked = all of them; **All my days** clears a pick), an
+  optional note (200 characters) and **Invite** / "Invite 3 friends". No friends yet: a link to the Friends page.
+  Stopping going (Interested, Not marked) withdraws the waiting invites to that hunt; so does unfriending.
+- Emails: a friend request (at most one a day from the same person), a site invitation, and a hunt invite (the
+  hunt, the days and the note; at most one a day per hunt and friend). All but the site invitation follow "Email me
+  about friend requests and invitations".
 - Signing out, or another user signing in, drops the previous user's friends from the page.
 
 ### Results
@@ -440,5 +454,6 @@ Open questions for design:
 | Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
 | Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx` |
 | Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`                                                |
+| Hunt invites                             | `Web/src/components/marks/InviteFriendsModal.tsx`, `Web/src/components/friends/HuntInvites.tsx`, `Web/src/friends/useInvites.ts`, `Web/src/friends/invites.ts`                |
 
 Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.

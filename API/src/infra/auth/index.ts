@@ -7,7 +7,13 @@ import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permission
 import type { AuditActor, AuditStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AuthDatabase } from '../db/index.js';
-import { friendInviteEmail, friendRequestEmail, inviteEmail } from '../mail/templates.js';
+import {
+  friendInviteEmail,
+  friendRequestEmail,
+  huntInviteEmail,
+  inviteEmail,
+  type HuntInviteNotice,
+} from '../mail/templates.js';
 import { createBetterAuth, MIN_PASSWORD_LENGTH, type BetterAuthInstance } from './auth.js';
 import { createUserAdmin, type UserAdmin } from './users.js';
 
@@ -49,6 +55,8 @@ export interface AuthService {
   ): Promise<{ userId: string }>;
   /** Emails a friend request notice (links to the Friends page). A delivery failure is logged, never thrown. */
   sendFriendRequestNotice(to: string, fromName: string): Promise<void>;
+  /** Emails a hunt invite notice (links to the Friends page). A delivery failure is logged, never thrown. */
+  sendHuntInviteNotice(to: string, invite: HuntInviteNotice): Promise<void>;
   /** User management for the admin area (`/api/admin/users`). */
   readonly users: UserAdmin;
   /** Better Auth's server API (user management endpoints). */
@@ -176,6 +184,13 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         await deps.mailer.send(friendRequestEmail(to, `${config.appUrl}/friends`, fromName));
       } catch (error) {
         deps.logger.warn('friend request email failed', { error });
+      }
+    },
+    async sendHuntInviteNotice(to, invite) {
+      try {
+        await deps.mailer.send(huntInviteEmail(to, `${config.appUrl}/friends`, invite));
+      } catch (error) {
+        deps.logger.warn('hunt invite email failed', { error });
       }
     },
   };

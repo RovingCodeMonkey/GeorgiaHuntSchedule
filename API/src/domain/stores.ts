@@ -20,6 +20,7 @@ import type { HuntRecord, LocationType } from './hunt.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
 import type { FriendRelation } from './friends.js';
+import type { HuntInviteStatus } from './invites.js';
 import type { HuntFilterChoice, HuntMark, MarkDates } from './marks.js';
 import type { SearchScope } from './vocabulary.js';
 
@@ -748,10 +749,79 @@ export interface FriendStore {
   setProfile(userId: string, profile: FriendProfile): Promise<FriendProfile>;
 }
 
+// ---------------------------------------------------------------------------
+// Hunt invites (personal data: not audited)
+// ---------------------------------------------------------------------------
+
+/** What an invite shows about its hunt. */
+export interface InviteHunt {
+  readonly id: number;
+  readonly seasonStartYear: number;
+  readonly publicLandId: number | null;
+  readonly locationName: string;
+  readonly animal: string;
+  readonly weaponType: string;
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+}
+
+export interface StoredHuntInvite {
+  readonly id: number;
+  readonly hunt: InviteHunt;
+  readonly from: FriendUser;
+  readonly to: FriendUser;
+  /** The days invited to (null: the whole hunt; days no longer inside the hunt read as null). */
+  readonly fromDate: string | null;
+  readonly toDate: string | null;
+  readonly note: string;
+  readonly status: HuntInviteStatus;
+  /** ISO timestamps. */
+  readonly createdAt: string;
+  readonly respondedAt: string | null;
+}
+
+export interface HuntInviteLists {
+  /** Pending invites to this user, on hunts that haven't ended. */
+  readonly incoming: readonly StoredHuntInvite[];
+  /** This user's invites, pending or answered lately, on hunts that haven't ended. */
+  readonly outgoing: readonly StoredHuntInvite[];
+}
+
+export interface HuntInviteStore {
+  /**
+   * Invites friends to a hunt the sender marked Going. `days` null or undefined: the sender's own
+   * days (the whole hunt when they set none). Returns the recipients newly invited (a pending
+   * invite to the same friend is updated instead). ConflictError unless the sender is Going, or
+   * past `MAX_PENDING_INVITES`; ValidationError for days outside the sender's or for anyone who
+   * isn't a friend; NotFoundError for an unknown hunt.
+   */
+  send(
+    fromId: string,
+    huntId: number,
+    toIds: readonly string[],
+    days: MarkDates | null | undefined,
+    note: string,
+  ): Promise<{ readonly invited: string[] }>;
+  /** `today` (ISO date) hides invites on hunts that have ended. */
+  list(userId: string, today: string): Promise<HuntInviteLists>;
+  /** Pending invites to this user on hunts that haven't ended (the avatar's dot). */
+  incomingCount(userId: string, today: string): Promise<number>;
+  /**
+   * Accepts a pending invite to this user: their mark on the hunt becomes Going for the invite's
+   * days (replacing any mark). NotFoundError when there is none; ConflictError at the marks cap.
+   */
+  accept(userId: string, inviteId: number): Promise<void>;
+  /** Declines a pending invite to this user. NotFoundError when there is none. */
+  decline(userId: string, inviteId: number): Promise<void>;
+  /** Withdraws one of this user's invites (nothing when there is none). */
+  cancel(userId: string, inviteId: number): Promise<void>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
   readonly marks: HuntMarkStore;
   readonly friends: FriendStore;
+  readonly invites: HuntInviteStore;
   readonly zoneMaps: ZoneMapStore;
   readonly harvestStats: HarvestStatStore;
   readonly publicLands: PublicLandStore;

@@ -83,6 +83,7 @@
     "./rpc": {
       "types": "./src/http/rpc.ts"
     },
+    "./invites": "./src/domain/invites.ts",
     "./permissions": "./src/domain/permissions.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"
   }

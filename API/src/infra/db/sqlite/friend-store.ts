@@ -1,4 +1,5 @@
 import { and, asc, count, eq, inArray, isNull, lte, ne, or, sql, type SQL } from 'drizzle-orm';
+import type { SQLiteColumn } from 'drizzle-orm/sqlite-core';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import {
   DECLINE_COOLDOWN_DAYS,
@@ -19,7 +20,7 @@ import type {
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import { markDay } from './hunt-mark-store.js';
-import { account, friendships, huntMarks, hunts, user, userSettings } from './schema.js';
+import { account, friendships, huntInvites, huntMarks, hunts, user, userSettings } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -209,7 +210,26 @@ export class SqliteFriendStore implements FriendStore {
   }
 
   remove(userId: string, friendId: string): Promise<void> {
-    return this.deletePair(userId, friendId, eq(friendships.status, 'accepted'));
+    return settle(() => {
+      this.db.transaction((tx) => {
+        const [userA, userB] = ordered(userId, friendId);
+        tx.delete(friendships)
+          .where(and(eq(friendships.userA, userA), eq(friendships.userB, userB), eq(friendships.status, 'accepted')))
+          .run();
+        // Pending hunt invites between them go too; answered ones are history.
+        tx.delete(huntInvites)
+          .where(
+            and(
+              eq(huntInvites.status, 'pending'),
+              or(
+                and(eq(huntInvites.fromUserId, userId), eq(huntInvites.toUserId, friendId)),
+                and(eq(huntInvites.fromUserId, friendId), eq(huntInvites.toUserId, userId)),
+              ),
+            ),
+          )
+          .run();
+      });
+    });
   }
 
   private deletePair(one: string, other: string, condition: SQL | undefined): Promise<void> {
@@ -296,9 +316,14 @@ export class SqliteFriendStore implements FriendStore {
 
 const USER_FIELDS = { id: user.id, name: user.name, image: user.image };
 
-/** Not disabled and not waiting for approval (an expired ban counts as lifted). */
-function usable(): SQL {
-  return or(isNull(user.banned), eq(user.banned, false), lte(user.banExpires, new Date())) ?? sql`1`;
+/** Not disabled and not waiting for approval (an expired ban counts as lifted); `u` may be an alias of `user`. */
+export function usable(u: { readonly banned: SQLiteColumn; readonly banExpires: SQLiteColumn } = user): SQL {
+  return or(isNull(u.banned), eq(u.banned, false), lte(u.banExpires, new Date())) ?? sql`1`;
+}
+
+/** True when the two are accepted friends (inside a transaction). */
+export function friendsNow(db: SqliteDb | SqliteTx, one: string, other: string): boolean {
+  return pairRow(db, one, other)?.status === 'accepted';
 }
 
 function ordered(one: string, other: string): [string, string] {

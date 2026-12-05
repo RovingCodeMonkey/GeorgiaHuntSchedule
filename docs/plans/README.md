@@ -4,12 +4,11 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                           | Status      | Next step                                                                              | Mockups |
-| -------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------- | ------- |
-| [Friends and hunt invites](2026-12-friends.md)                 | In progress | Phases 1 and 2 in `feat/friends`, `feat/friend-marks`; then `feat/hunt-invites`        | No      |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)   | Todo        | Build as `feat/area-ics`                                                               | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                    | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md) | Parked      | Only if users ask for them                                                             | No      |
+| Plan                                                           | Status | Next step                                                                              | Mockups |
+| -------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)   | Todo   | Build as `feat/area-ics`                                                               | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                    | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md) | Parked | Only if users ask for them                                                             | No      |
 
 ## Status
 

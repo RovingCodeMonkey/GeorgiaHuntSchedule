@@ -8,7 +8,15 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import type { MeUser } from '../../src/auth/session';
-import { friendMarksHandler, huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
+import {
+  friendMarksHandler,
+  huntMark,
+  INVITE_CONFIG,
+  invitesHandlers,
+  marksHandlers,
+  meHandler,
+  meUser,
+} from '../msw/auth';
 import { harvestStat } from '../msw/harvest';
 import { huntDto } from '../msw/hunts';
 
@@ -272,5 +280,47 @@ describe('hunt marks', () => {
     renderAt('/?when=any');
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /friends? (going|interested)/ })).not.toBeInTheDocument();
+  });
+
+  it('invites friends to a Going hunt, for some of the days', async () => {
+    const user = userEvent.setup();
+    signedIn({}, [huntMark({ hunt_id: 1, status: 'going' })]);
+    const invites = invitesHandlers();
+    const since = '2026-12-01T10:00:00.000Z';
+    server.use(
+      ...invites.handlers,
+      http.get('*/api/me/friends', () =>
+        HttpResponse.json({
+          friends: [
+            { user: { id: 'f1', name: 'Lee Woods', image: null }, since },
+            { user: { id: 'f2', name: 'Jo Pine', image: null }, since },
+          ],
+          incoming: [],
+          outgoing: [],
+        }),
+      ),
+    );
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
+    // Only a Going mark offers invites.
+    await user.click(screen.getByRole('button', { name: /^Mark Paulding Forest WMA/ }));
+    expect(screen.queryByRole('menuitem', { name: 'Invite friends…', hidden: true })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+
+    await pick(user, /^Going: Allatoona WMA/, 'Invite friends…');
+    const dialog = await screen.findByRole('dialog', { name: 'Invite friends: Deer · Archery' });
+    const invite = within(dialog).getByRole('button', { name: 'Invite' });
+    expect(invite).toBeDisabled();
+    await user.click(await within(dialog).findByRole('checkbox', { name: /Lee Woods/ }));
+    await user.click(within(dialog).getByRole('button', { name: '13 September 2026' }));
+    await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
+    expect(within(dialog).getByText('Inviting for Sep 13–15')).toBeInTheDocument();
+    await user.type(within(dialog).getByRole('textbox', { name: 'Note (optional)' }), 'See you at 5');
+    await user.click(invite);
+
+    expect(await screen.findByText('Invite sent')).toBeInTheDocument();
+    expect(invites.state.sent).toEqual([
+      { hunt_id: 1, user_ids: ['f1'], from: '2026-09-13', to: '2026-09-15', note: 'See you at 5' },
+    ]);
   });
 });

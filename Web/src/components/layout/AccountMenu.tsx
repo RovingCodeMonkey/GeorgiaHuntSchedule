@@ -9,10 +9,11 @@ import { dropPersonalQueries, useHuntFilter } from '../../marks/useMarks';
 import { ShowHuntsControl } from '../marks/ShowHunts';
 import { UserAvatar } from '../UserAvatar';
 
-/** "Account menu (2 friend requests, showing going only)". */
-function menuLabel(requests: number, markedOnly: string | null): string {
+/** "Account menu (2 friend requests, 1 hunt invite, showing going only)". */
+function menuLabel(requests: number, invites: number, markedOnly: string | null): string {
   const notes = [
     ...(requests > 0 ? [`${String(requests)} friend request${requests === 1 ? '' : 's'}`] : []),
+    ...(invites > 0 ? [`${String(invites)} hunt invite${invites === 1 ? '' : 's'}`] : []),
     ...(markedOnly ? [`showing ${markedOnly.toLowerCase()} only`] : []),
   ];
   return notes.length > 0 ? `Account menu (${notes.join(', ')})` : 'Account menu';
@@ -20,7 +21,8 @@ function menuLabel(requests: number, markedOnly: string | null): string {
 
 /**
  * Signed in: avatar menu ("Show hunts" choice, friends, account, admin area for staff, sign out).
- * The avatar shows the number of friend requests waiting, else a dot while only marked hunts show.
+ * The avatar shows the number of friend requests and hunt invites waiting, else a dot while only
+ * marked hunts show.
  * Signed out: a "Sign in" button only when the site allows registration; while accounts are
  * invite-only the public header stays clean (staff go to /admin, which sends them to sign in).
  */
@@ -40,7 +42,8 @@ export function AccountMenu(): JSX.Element | null {
       </Button>
     );
   }
-  const requests = user.notices.friend_requests;
+  const { friend_requests: friendRequests, hunt_invites: huntInvites } = user.notices;
+  const requests = friendRequests + huntInvites;
 
   const signOut = async (): Promise<void> => {
     // Loaded on demand: public pages never download the auth client.
@@ -57,7 +60,7 @@ export function AccountMenu(): JSX.Element | null {
     <Menu position="bottom-end" shadow="md" width={280} withinPortal>
       <Tooltip label={`Signed in as ${user.email}`}>
         <Menu.Target>
-          <UnstyledButton aria-label={menuLabel(requests, markedOnly)}>
+          <UnstyledButton aria-label={menuLabel(friendRequests, huntInvites, markedOnly)}>
             <Indicator
               disabled={requests === 0 && !markedOnly}
               {...(requests > 0 && { label: requests > 9 ? '9+' : String(requests), color: 'red' })}

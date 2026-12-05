@@ -87,7 +87,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Each record **updates** its closest match (`assignMatches`): same dates and details first, then the most overlapping days, then the lowest id. Every record takes its own row before any is merged away, so overlapping hunts of one booklet keep their ids.
     - `version` moves only when a value changed, so an open staff edit form gets a 409.
     - County and specification links are replaced (`writeLinks`, as staff edits do).
-  - Matches no record takes are **absorbed** into the updated row and deleted (`rowsReplaced`). `absorbHunts` must move every user-data table keyed by hunt id before deleting.
+  - Matches no record takes are **absorbed** into the updated row and deleted (`rowsReplaced`). `absorbHunts` must move every user-data table keyed by hunt id before deleting (today `moveMarks` and `moveInvites`).
   - A record that matches nothing is inserted. A range now printed as two keeps its id on the first record; the second is new.
   - Rows from the same import never match each other. Everything else is kept (merge).
   - Counters on `imports`: `rows_updated`, `rows_inserted`, `rows_replaced` (merged away). `ImportSummary.rowsKept` counts records a staff row covered.
@@ -130,7 +130,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `GET /api/public-lands/near` (lands within a radius, closest first) and `GET /api/public-lands/:id` (one land, for the area page; see "One public land").
   - `GET /api/statewide/zones?season=` (the county map) and `GET /api/harvest-stats` (see "Harvest statistics").
   - The signed-in user's own data (see "Account data"): `GET /api/me/marks`, `PUT`/`DELETE /api/me/marks/:huntId`,
-    `PUT /api/me/settings`, `GET`/`PUT /api/me/profile`; friends under `/api/me/friends` (see "Friends").
+    `PUT /api/me/settings`, `GET`/`PUT /api/me/profile`; friends under `/api/me/friends` (see "Friends"); hunt invites under `/api/me/invites` (see "Hunt invites").
   - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
 - **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
   - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
@@ -176,7 +176,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     E.164, unverified, so indexed but **not unique**), `findable_by_name` (false), `share_marks` (true),
     `email_notices` (true). Only the user themself ever gets `phone`.
   - `GET /api/me` also returns `MeUser.image` (the sign-in provider's photo URL, or null) and
-    `MeUser.notices.friend_requests` (waiting requests, for the avatar).
+    `MeUser.notices.friend_requests` and `hunt_invites` (waiting requests and invites, for the avatar).
 - **Friends** (`http/routes/friends.ts` at `/api/me/friends`, port `FriendStore` = `stores.friends`,
   `infra/db/sqlite/friend-store.ts`, helpers `domain/friends.ts`; table `friendships`, one row per pair with
   `user_a` < `user_b`):
@@ -201,7 +201,24 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `GET /marks?season=` gives friends' marks on that hunt year's hunts: `{ friends: FriendDto[], marks: [{ hunt_id,
 user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on and who aren't disabled. Search
     responses stay the same for everyone; the Web merges.
-  - Friendships are personal data and **not audited**; deleting either user deletes the row.
+  - Friendships are personal data and **not audited**; deleting either user deletes the row. Unfriending also deletes
+    pending hunt invites between the two.
+- **Hunt invites** (`http/routes/invites.ts` at `/api/me/invites`, port `HuntInviteStore` = `stores.invites`,
+  `infra/db/sqlite/hunt-invite-store.ts`, rules in `domain/invites.ts`, also exported to the Web as
+  `@ga-hunts/api/invites`; table `hunt_invites`, at most one pending per hunt, sender and recipient):
+  - `POST /` `{ hunt_id, user_ids (1–20), from?, to?, note? (≤ 200) }`: the sender must have the hunt marked Going
+    (409); recipients must be accepted, usable friends (400); days must lie inside the sender's days, or the hunt's
+    when they set none (400); without days the invite takes the sender's days. Sending again to someone waiting
+    updates that invite. At most `MAX_PENDING_INVITES` (200) waiting per sender. Limited to 30 sends an hour.
+  - `GET /` `{ incoming, outgoing }`: waiting invites to the user, and the user's waiting or lately answered ones (30
+    days), only on hunts that haven't ended (`georgiaToday()`, America/New_York), newest first, at most 100 each.
+  - `POST /:inviteId/accept` sets the invitee's mark to Going for the invite's days (`writeMark`, replacing any mark;
+    days no longer inside the hunt mean the whole hunt); `…/decline`; `DELETE /:inviteId` (sender withdraws).
+    Each returns the lists.
+  - A mark that stops being Going (or is cleared) deletes the sender's pending invites to that hunt (`writeMark`,
+    `clear`). Days are clamped at read time, like marks; `moveInvites` moves invites with merged hunts.
+  - `huntInviteEmail` (hunt, days, note; links to `/friends`) goes to new recipients with `email_notices` on, at most
+    once a day per sender, hunt and recipient. Personal data: **not audited**.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
   - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).
