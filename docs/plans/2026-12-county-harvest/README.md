@@ -1,6 +1,7 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
-Status: **Todo** (plan only, Dec 5, 2026). Research and a recommendation; build order in section 8.
+Status: **Todo** (plan only, Dec 5, 2026). Bear, then turkey; deer by county is parked. Decisions in section 9, build
+order in section 8.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
 similar data for other animals?" This plan lists what Georgia DNR publishes by county (and, it turns out, by WMA), says
@@ -27,9 +28,10 @@ labelled as such, never dressed up as a probability.
 - **Hog, small game, waterfowl, dove:** nothing usable by county or area (section 3). Two seasonal outlooks are worth a
   later look: the north Georgia **mast survey** (acorns by WMA route, good for bear) and the **dove field forecast**.
 
-**Recommendation:** build bear first (it's what was asked, and it fills the gap where our WMA check-in history is thin:
-most bear on WMAs is taken on sign-in hunts with no check-in totals), then turkey (we have no turkey history at all
-today), then deer by county as context. Details in section 7.
+**Decided (Anthony, Dec 5):** build bear first (it's what was asked, and it fills the gap where our WMA check-in history
+is thin: most bear on WMAs is taken on sign-in hunts with no check-in totals), then turkey (we have no turkey history at
+all today). **Deer by county is parked**; its research stays in section 3 for later. Every average covers the **last
+five seasons**. Whether a figure shows as a number or a level depends on how much it can be trusted (section 9).
 
 ## 2. Bear
 
@@ -162,18 +164,18 @@ check-station hunts. Keep both; label each with its source.
 
 All checked Dec 5, 2026. "By area" means figures tied to a WMA or other public land.
 
-| Species                        | By county                                                     | By area                                                                 | Years            | Format                            | Hunter success?                      | Worth adding        |
-| ------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------- | --------------------------------- | ------------------------------------ | ------------------- |
-| Bear                           | North GA counties (harvest, sex, roadkill)                    | North GA WMAs (harvest)                                                 | 2009–2025        | PDF, yearly                       | No                                   | **Yes**             |
-| Deer                           | All 159: harvest, bucks, does, per sq mi, compliance-adjusted | WMAs via Game Check (undercounts, below); check-in hunts already loaded | 2016–2026, daily | ArcGIS feature layer              | Only check-in hunts (already loaded) | **Yes, as context** |
-| Turkey                         | All 159: gobblers, gobblers per sq mi                         | **WMAs: gobblers, gobblers per sq mi**                                  | 2016–2026        | ArcGIS feature layer              | No                                   | **Yes**             |
-| Turkey broods                  | 5 physiographic regions: hens, poults, poults per hen         | No                                                                      | 2019–2026        | ArcGIS feature layer              | —                                    | Yes, small          |
-| Feral hog                      | Agency removal ("hogs controlled"), mostly empty              | No                                                                      | Calendar yrs     | ArcGIS feature layer              | No                                   | No                  |
-| Quail, woodcock                | No                                                            | WMA hunter reports (hours, coveys seen, birds)                          | Recent           | ArcGIS layer with personal fields | Per party                            | Later, with care    |
-| Dove                           | No                                                            | Field planting forecast (Good/Fair/Poor per field)                      | Current yr       | Web page table                    | No                                   | Later               |
-| Waterfowl, small game          | No (USFWS harvest survey is statewide only)                   | No                                                                      | —                | —                                 | No                                   | No                  |
-| Alligator                      | 9 alligator zones, harvest and success                        | No                                                                      | 2009–2024        | PDF, yearly                       | Per zone                             | No (few hunts)      |
-| Mast (bear, deer, turkey food) | 3 north GA ecoregions                                         | 25 survey routes, mostly WMAs (Good/Fair/Poor)                          | Yearly           | PDF                               | —                                    | Later, bear         |
+| Species                        | By county                                                     | By area                                                                 | Years            | Format                            | Hunter success?                      | Worth adding               |
+| ------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------- | --------------------------------- | ------------------------------------ | -------------------------- |
+| Bear                           | North GA counties (harvest, sex, roadkill)                    | North GA WMAs (harvest)                                                 | 2009–2025        | PDF, yearly                       | No                                   | **Yes**                    |
+| Deer                           | All 159: harvest, bucks, does, per sq mi, compliance-adjusted | WMAs via Game Check (undercounts, below); check-in hunts already loaded | 2016–2026, daily | ArcGIS feature layer              | Only check-in hunts (already loaded) | **Parked** (decided Dec 5) |
+| Turkey                         | All 159: gobblers, gobblers per sq mi                         | **WMAs: gobblers, gobblers per sq mi**                                  | 2016–2026        | ArcGIS feature layer              | No                                   | **Yes**                    |
+| Turkey broods                  | 5 physiographic regions: hens, poults, poults per hen         | No                                                                      | 2019–2026        | ArcGIS feature layer              | —                                    | Yes, small                 |
+| Feral hog                      | Agency removal ("hogs controlled"), mostly empty              | No                                                                      | Calendar yrs     | ArcGIS feature layer              | No                                   | No                         |
+| Quail, woodcock                | No                                                            | WMA hunter reports (hours, coveys seen, birds)                          | Recent           | ArcGIS layer with personal fields | Per party                            | Later, with care           |
+| Dove                           | No                                                            | Field planting forecast (Good/Fair/Poor per field)                      | Current yr       | Web page table                    | No                                   | Later                      |
+| Waterfowl, small game          | No (USFWS harvest survey is statewide only)                   | No                                                                      | —                | —                                 | No                                   | No                         |
+| Alligator                      | 9 alligator zones, harvest and success                        | No                                                                      | 2009–2024        | PDF, yearly                       | Per zone                             | No (few hunts)             |
+| Mast (bear, deer, turkey food) | 3 north GA ecoregions                                         | 25 survey routes, mostly WMAs (Good/Fair/Poor)                          | Yearly           | PDF                               | —                                    | Later, bear                |
 
 ### Deer
 
@@ -315,11 +317,12 @@ fresh clone needs no network.
 
 - **Bear:** no importer. Transcribe the PDF, check the sums against its subtotal row in a unit test
   (`bear-harvest-ga.test.ts`: every year's county legal F+M equals the printed subtotals), commit.
-- **Deer and turkey:** `npm run import-county-harvest -- --year=2025` queries the two ArcGIS services (county layers,
-  WMA layers, and for deer the per-record table grouped by county and `HarvestLandType`, using `groupByFieldsForStatistics`
-  so only ~300 rows come back), at the same slow rate as `import-harvest` (`HARVEST_STATS_RPM`). WMA names go through
+- **Turkey:** `npm run import-county-harvest -- --year=2025` queries the turkey ArcGIS services (county layer, WMA
+  layer, brood survey), at the same slow rate as `import-harvest` (`HARVEST_STATS_RPM`). WMA names go through
   `harvest.areaAliases`; unmatched names are printed, as the harvest import does. Writes the seed file. Staff can run it
-  from the admin harvest page too.
+  from the admin harvest page too. If deer is picked up later, the same command adds the deer county layer and the
+  per-record table grouped by county and `HarvestLandType` (`groupByFieldsForStatistics`, ~300 rows); the `adjusted`
+  and `public_land` columns are there for it and stay null until then.
 - The current season is partial (Game Check updates daily); averages use **completed seasons only**, and a running
   season shows as "so far" if shown at all.
 
@@ -327,7 +330,7 @@ fresh clone needs no network.
 
 All additive.
 
-- `HuntDto.nearby_harvest` (bear hunts at a public land, later turkey and deer; null otherwise):
+- `HuntDto.nearby_harvest` (bear hunts at a public land, then turkey hunts; null otherwise):
   `{ animal, level_range: [low, high] | null, counties: [{ name, per_100_sq_mi, level, seasons }], land: { harvested_avg, seasons, source } | null, zone_note: string | null }`.
   Computed per land per animal once per request (a few dozen lands), from a small in-memory cache rebuilt after
   imports.
@@ -355,10 +358,13 @@ Screens:
    five-season sparkline; the WMA's own row when present; the source note and a link to the DNR PDF.
 3. **Area page, Harvest tab, Bear:** "Bear harvest around this area" panel above the check-in table.
 4. **Statewide map:** "Map shows: Bear harvest by county".
-5. **Turkey (step 3):** card line `Gobblers taken on this WMA: 0.4 per sq mi (2026), 19 birds ⓘ`, falling back to
-   the counties; Harvest tab gains a Turkey choice; brood survey line.
-6. **Deer (step 4):** in the detail and the Harvest tab only, not a new card line (cards already carry check-in
-   history): "Deer taken per sq mi in Jasper County: 4.2 (statewide median 3.1)".
+5. **Turkey card line (step 3):** on a WMA with enough reports, a number: `Gobblers reported on this WMA: about 19 a
+spring ⓘ`. With fewer than five a spring: `A few gobblers reported on this WMA ⓘ`, then the county level. With no
+   WMA figures: `Gobblers taken nearby: Moderate ⓘ`, from its counties. Turkey hunts only.
+6. **Turkey detail and Harvest tab:** the WMA's gobblers per spring (five springs), per sq mi only where the rules in
+   section 9 allow it, each county's gobblers per sq mi and level, and the brood survey line ("Brood survey 2026, Blue
+   Ridge: 1.7 poults per hen"). The Harvest tab's animal control gains **Turkey**.
+7. **Deer:** nothing new (parked).
 
 ## 8. Build order (one PR each)
 
@@ -368,22 +374,43 @@ Screens:
    lookup merge.
 2. **Bear API and Web:** `nearby_harvest` on bear hunts, area endpoint, card line, detail sheet, table column, area page
    panel. Unit and e2e tests (bear hunt shows it; deer hunt at the same WMA doesn't).
-3. **Turkey:** ArcGIS importer (county and WMA layers, brood survey), seed files 2016–2025, turkey card line and Harvest
-   tab choice.
-4. **Deer by county:** same importer, county and public-land split, detail and Harvest tab context.
-5. **Statewide map layers** (bear, then turkey and deer per sq mi).
+3. **Turkey data:** ArcGIS importer for the turkey county and WMA layers and the brood survey (deer left out),
+   `TURKEY_LEVELS` and the WMA confidence rules (section 9) with unit tests, seed files for the last five springs plus
+   one each year.
+4. **Turkey API and Web:** `nearby_harvest` on turkey hunts, card line, detail, Harvest tab Turkey choice.
+5. **Statewide map layers:** bear by county, then turkey per sq mi.
 6. **Docs:** DESIGN.md (results, area page, county map, rule 9 extended to "nearby" figures), CLAUDE.md files, move
    this plan to `docs/history/`.
-7. Later, if wanted: the mast survey line on north Georgia bear hunts; a "Bears nearby" filter.
+7. Later, if wanted: the mast survey line on north Georgia bear hunts; a "Bears nearby" filter; deer by county (parked,
+   section 3).
 
-## 9. Open questions for Anthony
+## 9. Decisions (Anthony, Dec 5)
 
-1. **Levels or numbers on the card?** The plan shows a level ("Moderate – High") on the card and numbers in the detail.
-   The alternative is the number on the card ("12 bears / 100 sq mi"), which is exact but means little without the
-   scale.
-2. **Order of work after bear:** turkey next (new, area-specific data), or deer by county (more hunters, but our deer
-   history already covers WMA quota hunts)? The plan says turkey.
-3. **Five seasons** for the average, or all since 2009 for bear?
+- **Average over the last five seasons** with figures (bear: 2021–2025 fall seasons; turkey: the last five completed
+  springs). A season still running is never in an average.
+- **Turkey after bear; deer by county parked.** The deer research (section 3) stays for later.
+- **Number or level: decided by how much the figure can be trusted** (Anthony left it to the plan). The rule: a
+  figure counted **on the area itself, with enough of it to be steady**, shows as a number; a **county** figure, or a
+  small count, shows as a level or a plain phrase. The numbers are always in the detail.
+
+| Figure                                   | How sure                                                                                                        | On the card                                    | In the detail                       |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------------- |
+| Bear, on the WMA (DNR's WMA table)       | Counted on the WMA, but swings with acorns (Cohutta 50 then 35). Five-season average is steady enough           | **Number**, "about 24 a year"                  | Each season                         |
+| Bear, by county                          | Whole county, not the area; we don't know how much of the land is in each county; 0–76 a year, swings with mast | **Level** (High … Rare), range across counties | Per 100 sq mi per county, seasons   |
+| Turkey, on the WMA, ≥ 5 a spring average | Counted on the WMA through Game Check (hunter-reported land type)                                               | **Number**, "about 19 a spring"                | Each spring; per sq mi (rule below) |
+| Turkey, on the WMA, < 5 a spring         | 1–4 birds; one hunter more or less changes it by half                                                           | "A few gobblers reported", then county level   | Each spring                         |
+| Turkey, WMA with no rows                 | Nothing reported (67 of 169 WMA rows in spring 2025)                                                            | County **level**                               | Counties                            |
+| Turkey, by county                        | Steady counts (median 59 gobblers a county), but whole county, and "0.17 per sq mi" means little to a hunter    | **Level**                                      | Per sq mi per county, springs       |
+| Turkey brood survey                      | Five regions, one figure each a year                                                                            | Not on the card                                | Number, "1.7 poults per hen"        |
+
+- **WMA per sq mi** shows only when the WMA averages at least 10 gobblers a spring **and** covers at least 5 sq mi. In
+  spring 2025 only 25 of 169 WMA rows reached 10 gobblers and 91 cover under 5 sq mi, where one bird swings the rate
+  (Broad River: 4 gobblers on 0.67 sq mi reads as 5.97 per sq mi, ten times Polk County's).
+- **Turkey county levels**, gobblers per sq mi a spring, five-spring average, provisional from spring 2025's spread
+  (median 0.17, 75th percentile 0.24, 90th 0.40, max 0.78 in Polk): **High** ≥ 0.30, **Moderate** 0.17–0.30, **Low**
+  0.08–0.17, **Rare** < 0.08. Fixed in `TURKEY_LEVELS`; re-check against the five-spring figures when the seed is
+  built.
+- Bear levels stay as in section 2.
 
 ## Sources
 
