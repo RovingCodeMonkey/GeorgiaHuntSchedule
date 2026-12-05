@@ -14,6 +14,7 @@ import {
 import { IconCheck, IconCopy, IconDownload } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';
 import { renderSVG } from 'uqr';
+import { saveBlob } from '../../api/download';
 import { authClient } from '../../auth/client';
 import { authErrorMessage } from '../../auth/messages';
 import { useRefreshMe, type MeUser } from '../../auth/session';
@@ -215,12 +216,7 @@ function BackupCodes({
 }): JSX.Element {
   const text = codes.join('\n');
   const download = (): void => {
-    const url = URL.createObjectURL(new Blob([`Georgia Hunts backup codes\n\n${text}\n`], { type: 'text/plain' }));
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'georgia-hunts-backup-codes.txt';
-    a.click();
-    URL.revokeObjectURL(url);
+    saveBlob(new Blob([`Georgia Hunts backup codes\n\n${text}\n`], { type: 'text/plain' }), 'georgia-hunts-backup-codes.txt');
   };
   return (
     <Stack gap="sm">

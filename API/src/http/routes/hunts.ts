@@ -6,6 +6,7 @@ import {
   HuntExportSchema,
   HuntSearchSchema,
   MAX_EXPORT_ROWS,
+  type HuntExportInput,
   type HuntSearchInput,
 } from '../../domain/hunt-search.js';
 import type { LocationType } from '../../domain/hunt.js';
@@ -90,6 +91,7 @@ export interface HuntSearchResponse {
  * POST /api/hunts/names/search       matching hunts per location name (the zone map)
  * POST /api/hunts/calendar/search    hunts opening or closing per day, animal and weapon (from, to)
  * GET  /api/hunts/export             every match as format=csv|xlsx
+ * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
  * GET  /api/hunts/filters            distinct values present, for building search forms
  *
  * `marked` (interested | going | both) keeps only the signed-in user's marked hunts: 401 when signed
@@ -129,22 +131,8 @@ export const huntRoutes = new Hono<AppEnv>()
     };
     return c.json(body);
   })
-  .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('query');
-    // Exports return every match (up to a cap), not one page.
-    const viewer = await viewerFor(c, input);
-    const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer);
-    const extras = [...(input.near ? [DISTANCE_COLUMN] : []), ...HISTORY_COLUMNS];
-    const body =
-      input.format === 'csv'
-        ? await toCsv(result.hunts, extras)
-        : await toXlsx(result.hunts, 'Hunting Seasons', [], extras);
-    c.header('Content-Type', CONTENT_TYPES[input.format]);
-    c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
-    c.header('X-Total-Count', String(result.total));
-    if (result.total > MAX_EXPORT_ROWS) c.header('X-Truncated', 'true');
-    return c.body(new Uint8Array(body));
-  })
+  .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), (c) => exportResponse(c, c.req.valid('query')))
+  .post('/export', zValidator('json', HuntExportSchema, rejectInvalid), (c) => exportResponse(c, c.req.valid('json')))
   .get('/filters', zValidator('query', FilterOptionsQuerySchema, rejectInvalid), async (c) => {
     const { seasons, scope } = c.req.valid('query');
     return c.json(await c.var.deps.stores.hunts.filterOptions(seasons, scope));
@@ -182,6 +170,20 @@ async function viewerFor(c: Context<AppEnv>, input: Pick<HuntSearchInput, 'marke
   if (!input.marked) return null;
   c.header('Cache-Control', 'private, no-store');
   return optionalSessionUser(c);
+}
+
+/** Every match (up to a cap, not one page) as a CSV or Excel file. */
+async function exportResponse(c: Context<AppEnv>, input: HuntExportInput): Promise<Response> {
+  const viewer = await viewerFor(c, input);
+  const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer);
+  const extras = [...(input.near ? [DISTANCE_COLUMN] : []), ...HISTORY_COLUMNS];
+  const body =
+    input.format === 'csv' ? await toCsv(result.hunts, extras) : await toXlsx(result.hunts, 'Hunting Seasons', [], extras);
+  c.header('Content-Type', CONTENT_TYPES[input.format]);
+  c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
+  c.header('X-Total-Count', String(result.total));
+  if (result.total > MAX_EXPORT_ROWS) c.header('X-Truncated', 'true');
+  return c.body(new Uint8Array(body));
 }
 
 async function searchResponse(

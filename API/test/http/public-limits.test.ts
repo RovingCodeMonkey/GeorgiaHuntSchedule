@@ -43,6 +43,15 @@ describe('public API limits', () => {
     expect(secondExport.status).toBe(429);
     expect(secondExport.headers.get('Retry-After')).toBeTruthy();
     expect(((await secondExport.json()) as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
+    // The JSON export shares the download limit.
+    const exports = app({ EXPORTS_PER_MINUTE: '1' });
+    expect((await exports.request('/api/hunts/export?format=csv')).status).toBe(200);
+    const postExport = await exports.request('/api/hunts/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ format: 'csv' }),
+    });
+    expect(postExport.status).toBe(429);
 
     expect((await limited.request('/api/hunts/filters')).status).toBe(200);
     expect((await limited.request('/api/hunts/filters')).status).toBe(429);

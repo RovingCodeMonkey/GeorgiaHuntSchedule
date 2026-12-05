@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveSort, toApiBody, toQueryParams } from '../../src/search/request';
+import { effectiveSort, toApiBody } from '../../src/search/request';
 import { formatNear, parseNear, searchSchema } from '../../src/search/schema';
 import { defaultSort, matchingPreset, parseSort } from '../../src/search/sort';
 
@@ -127,10 +127,9 @@ describe('toApiBody', () => {
     expect(effectiveSort({ sort: ['distance'] }, false)).toEqual(defaultSort(false));
   });
 
-  it('can build an unpaged request (map locations) and query params for export', () => {
+  it('can build an unpaged request (map locations, export)', () => {
     const body = toApiBody({ animal: ['Deer', 'Bear'] }, { ...OLDER_YEAR, season: 2026, location: null }, false);
-    expect(body.limit).toBeUndefined();
-    expect(toQueryParams(body)).toEqual({
+    expect(body).toEqual({
       scope: 'public',
       season: ['2026'],
       animal: ['Deer', 'Bear'],
