@@ -130,7 +130,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `GET /api/public-lands/near` (lands within a radius, closest first) and `GET /api/public-lands/:id` (one land, for the area page; see "One public land").
   - `GET /api/statewide/zones?season=` (the county map) and `GET /api/harvest-stats` (see "Harvest statistics").
   - The signed-in user's own data (see "Account data"): `GET /api/me/marks`, `PUT`/`DELETE /api/me/marks/:huntId`,
-    `PUT /api/me/settings`.
+    `PUT /api/me/settings`, `GET`/`PUT /api/me/profile`; friends under `/api/me/friends` (see "Friends").
   - Staff endpoints are under `/api/admin` (see "Auth and permissions"); `/api/auth/*` is Better Auth's own.
 - **Auth and permissions** (Better Auth, `src/infra/auth`; mounted at `/api/auth/*`):
   - Off unless `BETTER_AUTH_SECRET` is set. Then every staff endpoint returns 404, which is the default.
@@ -167,6 +167,33 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     minute per user. Marks are personal and high volume, so they are **not audited**.
   - Marks follow their hunt: a staff delete cascades, a re-import keeps the id, and `absorbHunts` moves them with
     `moveMarks` (when a user marked both hunts, `going` wins, then the newer mark). A user's deletion cascades too.
+  - `GET`/`PUT /api/me/profile` are the friend settings in `user_settings`: `phone` (US numbers only, stored as
+    E.164, unverified, so indexed but **not unique**), `findable_by_name` (false), `share_marks` (true),
+    `email_notices` (true). Only the user themself ever gets `phone`.
+  - `GET /api/me` also returns `MeUser.image` (the sign-in provider's photo URL, or null) and
+    `MeUser.notices.friend_requests` (waiting requests, for the avatar).
+- **Friends** (`http/routes/friends.ts` at `/api/me/friends`, port `FriendStore` = `stores.friends`,
+  `infra/db/sqlite/friend-store.ts`, helpers `domain/friends.ts`; table `friendships`, one row per pair with
+  `user_a` < `user_b`):
+  - Every route uses `requireSession` and `no-store`. Nothing returns another user's email or phone: people are
+    `FriendDto { id, name, image }`. Disabled and pending-approval accounts are never found, listed or asked.
+  - `POST /search` `{ query }` (`classifyQuery`): an exact email (lower-cased), an exact US phone (at most 5), or a
+    name of 3+ characters matching the start of a word, only among users with `findable_by_name` (at most 10). Results
+    carry `relation` (`none` | `friend` | `outgoing` | `incoming`) and the response `query_kind` (null = too short).
+    Limited to 20 a minute and 200 a day per user.
+  - `POST /requests` `{ user_id }` returns `sent`, `accepted` (they had asked first) or `unchanged`. A declined
+    request is kept as `declined` for `DECLINE_COOLDOWN_DAYS` (30): it still looks pending to its sender, and their
+    new requests reply `sent` but store and email nothing. At most `MAX_PENDING_OUTGOING` (50) waiting.
+    `…/requests/:userId/accept|decline`, `DELETE …/requests/:userId` (cancel), `DELETE /:userId` (unfriend) return the
+    lists. Writes are limited to 60 a minute per user.
+  - `POST /invite` `{ email, name? }` needs `friendInvite:send` (granted to `user` and staff): an address without an
+    account gets one (`AuthService.inviteFriend`: role `user`, email verified, never held for approval, audited as
+    `user.invite`) plus a pending friendship, and `friendInviteEmail`; an invited account never used gets a fresh link
+    at most once a day; a used account gets a request; a disabled one nothing. The reply is always `{ status: "sent" }`.
+    Limited to 5 a day and 20 in 30 days per user (in memory, per process).
+  - Request emails (`friendRequestEmail`, linking to `/friends`) go only to users with `email_notices` on, at most one
+    a day per sender and recipient (in memory). Failures are logged, never thrown.
+  - Friendships are personal data and **not audited**; deleting either user deletes the row.
 - **Harvest statistics** (`services/harvest-stats.ts`; tables `harvest_stats`, `harvest_stat_hunts`):
   - Source: the public ArcGIS FeatureServer behind the DNR "WMA Hunt Summaries" dashboard, read through its `/query` endpoint (`infra/harvest/arcgis.ts`). Never scrape the dashboard.
   - **Be polite to it:** requests are sequential, paced by `RateLimiter` at `HARVEST_STATS_RPM` (default 4/min) plus jitter, honour `Retry-After`, and retry at most twice. Tests never call it; `HARVEST_STATS_URL=off` turns it off (a blank value means the default URL).

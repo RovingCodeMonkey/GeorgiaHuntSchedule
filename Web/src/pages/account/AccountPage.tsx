@@ -6,6 +6,7 @@ import { authClient } from '../../auth/client';
 import { useMe, type MeUser } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
 import { AuthenticatorSection } from './AuthenticatorSection';
+import { FriendSettingsSection } from './FriendSettingsSection';
 import { useLinkedAccounts } from './account-data';
 import { LinkedAccountsSection, SessionsSection } from './ConnectionsSection';
 import { PasskeysSection } from './PasskeysSection';
@@ -59,6 +60,7 @@ export function AccountPage(): JSX.Element {
             </Group>
           )}
           <ProfileSection user={user} />
+          <FriendSettingsSection />
           <PasskeysSection />
           <AuthenticatorSection user={user} hasPassword={hasPassword} />
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />

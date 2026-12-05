@@ -1,8 +1,8 @@
 # Plan: Friends, friends' marks and hunt invites
 
-Status: **todo** (Dec 4, 2026). Builds on [Interested / Going marks](../history/2026-12-hunt-marks.md): every phase needs marks,
-so the build starts once `feat/hunt-marks` has merged. Three PRs: `feat/friends`, `feat/friend-marks`,
-`feat/hunt-invites`.
+Status: **in progress** (Dec 4, 2026): phase 1 in `feat/friends`. Builds on
+[Interested / Going marks](../history/2026-12-hunt-marks.md) (merged in PR #20). Three PRs: `feat/friends`,
+`feat/friend-marks`, `feat/hunt-invites`.
 
 Hunters find people they know and become friends. They see which friends are **Interested** or **Going** on a hunt,
 as two separate sets of small avatar bubbles. From a hunt they are going on, they invite friends for **part of its
@@ -30,10 +30,10 @@ The owner's choices:
 ### API
 
 1. **Migration `0010_friends`** (`schema.ts`, then `npm run db:generate`):
-   - `user_profiles`: `user_id` primary key (FK `user.id`, cascade), `phone` (E.164, nullable, indexed, **not
-     unique**, so an unverified number can't be squatted), `findable_by_name` (default false), `share_marks` (default
-     true), `email_notices` (default true), `updated_at`. It is a separate table, so Better Auth's `user` table keeps
-     only Better Auth's field names.
+   - Friend settings as new columns of the marks' `user_settings` table (built that way instead of a separate
+     `user_profiles` table): `phone` (E.164, nullable, indexed, **not unique**, so an unverified number can't be
+     squatted), `findable_by_name` (default false), `share_marks` (default true), `email_notices` (default true).
+     Better Auth's `user` table keeps only Better Auth's field names.
    - `friendships`: `user_a` < `user_b` (both FK cascade), `requested_by`, `status` (`pending` | `accepted` |
      `declined`), `created_at`, `updated_at`; primary key (`user_a`, `user_b`), index on `user_b`.
    - Personal data, so **not audited**, except account creation by a site invite (below).

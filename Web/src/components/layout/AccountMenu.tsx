@@ -1,5 +1,5 @@
-import { Avatar, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
-import { IconLogout, IconSettings, IconShieldLock } from '@tabler/icons-react';
+import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
+import { IconLogout, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
@@ -7,18 +7,22 @@ import { refreshMe, useMe } from '../../auth/session';
 import { huntFilterLabel } from '../../marks/marks';
 import { dropPersonalQueries, useHuntFilter } from '../../marks/useMarks';
 import { ShowHuntsControl } from '../marks/ShowHunts';
+import { UserAvatar } from '../UserAvatar';
 
-function initials(name: string, email: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 0 ? words.slice(0, 2).map((w) => w[0]) : [email[0]];
-  return letters.join('').toUpperCase();
+/** "Account menu (2 friend requests, showing going only)". */
+function menuLabel(requests: number, markedOnly: string | null): string {
+  const notes = [
+    ...(requests > 0 ? [`${String(requests)} friend request${requests === 1 ? '' : 's'}`] : []),
+    ...(markedOnly ? [`showing ${markedOnly.toLowerCase()} only`] : []),
+  ];
+  return notes.length > 0 ? `Account menu (${notes.join(', ')})` : 'Account menu';
 }
 
 /**
- * Signed in: avatar menu ("Show hunts" choice, account, admin area for staff, sign out); a dot on
- * the avatar while only marked hunts show. Signed out: a "Sign in"
- * button only when the site allows registration; while accounts are invite-only the public
- * header stays clean (staff go to /admin, which sends them to sign in).
+ * Signed in: avatar menu ("Show hunts" choice, friends, account, admin area for staff, sign out).
+ * The avatar shows the number of friend requests waiting, else a dot while only marked hunts show.
+ * Signed out: a "Sign in" button only when the site allows registration; while accounts are
+ * invite-only the public header stays clean (staff go to /admin, which sends them to sign in).
  */
 export function AccountMenu(): JSX.Element | null {
   const me = useMe();
@@ -36,13 +40,14 @@ export function AccountMenu(): JSX.Element | null {
       </Button>
     );
   }
+  const requests = user.notices.friend_requests;
 
   const signOut = async (): Promise<void> => {
     // Loaded on demand: public pages never download the auth client.
     const { authClient } = await import('../../auth/client');
     await authClient.signOut();
     await refreshMe(queryClient);
-    // Drop anything fetched with the old session (admin data, marks, searches of marked hunts).
+    // Drop anything fetched with the old session (admin data, marks, friends, searches of marked hunts).
     queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === 'admin' || q.queryKey[0] === 'account' });
     dropPersonalQueries(queryClient);
     await navigate({ to: '/login', search: { notice: 'signed-out' } });
@@ -52,13 +57,15 @@ export function AccountMenu(): JSX.Element | null {
     <Menu position="bottom-end" shadow="md" width={280} withinPortal>
       <Tooltip label={`Signed in as ${user.email}`}>
         <Menu.Target>
-          <UnstyledButton
-            aria-label={markedOnly ? `Account menu (showing ${markedOnly.toLowerCase()} only)` : 'Account menu'}
-          >
-            <Indicator disabled={!markedOnly} size={10} offset={4} withBorder>
-              <Avatar color="initials" name={user.name} radius="xl" size={34}>
-                {initials(user.name, user.email)}
-              </Avatar>
+          <UnstyledButton aria-label={menuLabel(requests, markedOnly)}>
+            <Indicator
+              disabled={requests === 0 && !markedOnly}
+              {...(requests > 0 && { label: requests > 9 ? '9+' : String(requests), color: 'red' })}
+              size={requests > 0 ? 16 : 10}
+              offset={4}
+              withBorder
+            >
+              <UserAvatar name={user.name} image={user.image} fallback={user.email} size={34} />
             </Indicator>
           </UnstyledButton>
         </Menu.Target>
@@ -77,6 +84,20 @@ export function AccountMenu(): JSX.Element | null {
           <ShowHuntsControl />
         </Box>
         <Menu.Divider />
+        <Menu.Item
+          component={Link}
+          to="/friends"
+          leftSection={<IconUsers size={16} />}
+          {...(requests > 0 && {
+            rightSection: (
+              <Badge size="sm" color="red" circle aria-label={`${String(requests)} waiting`}>
+                {requests > 9 ? '9+' : requests}
+              </Badge>
+            ),
+          })}
+        >
+          Friends
+        </Menu.Item>
         <Menu.Item component={Link} to="/account" leftSection={<IconSettings size={16} />}>
           Account and security
         </Menu.Item>

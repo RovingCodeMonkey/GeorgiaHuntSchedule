@@ -7,6 +7,7 @@ import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryRe
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { api, ApiError, unwrap, type HuntDto } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
+import { dropFriendQueries } from '../friends/useFriends';
 import {
   markedParam,
   marksById,
@@ -78,10 +79,11 @@ function hasMarkedBody(query: Query): boolean {
   return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marked' in part);
 }
 
-/** Drops the user's marks and marked searches (sign-out, or another user signing in). */
+/** Drops the user's marks, marked searches and friends (sign-out, or another user signing in). */
 export function dropPersonalQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: MARKS_KEY });
   queryClient.removeQueries({ predicate: hasMarkedBody });
+  dropFriendQueries(queryClient);
 }
 
 /** Marks a hunt (or clears it with null), at once on screen; a failure puts it back and says so. */

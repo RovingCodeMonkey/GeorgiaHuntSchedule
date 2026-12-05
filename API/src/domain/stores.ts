@@ -19,6 +19,7 @@ import type {
 import type { HuntRecord, LocationType } from './hunt.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
+import type { FriendRelation } from './friends.js';
 import type { HuntFilterChoice, HuntMark } from './marks.js';
 import type { SearchScope } from './vocabulary.js';
 
@@ -645,9 +646,94 @@ export interface HuntMarkStore {
   setFilter(userId: string, filter: HuntFilterChoice): Promise<void>;
 }
 
+// ---------------------------------------------------------------------------
+// Friends (personal data: not audited)
+// ---------------------------------------------------------------------------
+
+/** Another user as friends see them: never their email or phone. */
+export interface FriendUser {
+  readonly id: string;
+  readonly name: string;
+  /** A sign-in provider's photo URL, when Better Auth stored one. */
+  readonly image: string | null;
+}
+
+/** An account found by its exact email (for invites: whether it is usable, and whether it was ever used). */
+export interface AccountByEmail extends FriendUser {
+  /** Disabled or waiting for approval. */
+  readonly blocked: boolean;
+  /** Invited but never signed in (no password and no linked Google/Microsoft account). */
+  readonly invited: boolean;
+}
+
+/** A friend or a pending request, with when it began (ISO timestamp). */
+export interface FriendLink {
+  readonly user: FriendUser;
+  readonly since: string;
+}
+
+export interface FriendLists {
+  readonly friends: readonly FriendLink[];
+  /** Requests others sent this user. */
+  readonly incoming: readonly FriendLink[];
+  /** Requests this user sent. */
+  readonly outgoing: readonly FriendLink[];
+}
+
+/** The account's friend settings (`user_settings`). */
+export interface FriendProfile {
+  /** E.164, or null. */
+  readonly phone: string | null;
+  readonly findableByName: boolean;
+  readonly shareMarks: boolean;
+  readonly emailNotices: boolean;
+}
+
+/**
+ * What `request` did: `sent` (a new pending request), `accepted` (they had asked first),
+ * `unchanged` (already friends or already pending), `suppressed` (they declined lately; nothing stored).
+ */
+export type FriendRequestOutcome = 'sent' | 'accepted' | 'unchanged' | 'suppressed';
+
+export interface FriendStore {
+  /** The usable account with this exact (lower-cased) email, or null. Disabled and pending accounts aren't found. */
+  findByEmail(email: string): Promise<FriendUser | null>;
+  /** Any account with this exact email, usable or not (site invites decide what to do with it). */
+  accountByEmail(email: string): Promise<AccountByEmail | null>;
+  /** Usable accounts that gave this E.164 phone, at most `limit`. */
+  findByPhone(phone: string, limit: number): Promise<FriendUser[]>;
+  /** Usable accounts that let others find them by name, a word of which starts with `query`; at most `limit`. */
+  findByName(query: string, limit: number): Promise<FriendUser[]>;
+  /** How each of `otherIds` stands with `userId` (missing ids are `none`). */
+  relations(userId: string, otherIds: readonly string[]): Promise<Map<string, FriendRelation>>;
+  list(userId: string): Promise<FriendLists>;
+  /** Pending requests others sent this user (the avatar's dot). */
+  incomingCount(userId: string): Promise<number>;
+  /**
+   * Asks `toId` to be friends. NotFoundError for an unknown or unusable account, ValidationError
+   * for oneself, ConflictError past `MAX_PENDING_OUTGOING`.
+   */
+  request(fromId: string, toId: string): Promise<FriendRequestOutcome>;
+  /** Accepts `fromId`'s pending request. NotFoundError when there is none. */
+  accept(userId: string, fromId: string): Promise<void>;
+  /** Declines `fromId`'s pending request (kept hidden for the cool-down). NotFoundError when there is none. */
+  decline(userId: string, fromId: string): Promise<void>;
+  /** Withdraws this user's pending request to `toId` (nothing when there is none). */
+  cancel(userId: string, toId: string): Promise<void>;
+  /** Ends a friendship (nothing when there is none). */
+  remove(userId: string, friendId: string): Promise<void>;
+  /** True when the two are friends. */
+  areFriends(userId: string, otherId: string): Promise<boolean>;
+  /** Where to email this user about friends: their address, or null when they turned emails off or can't sign in. */
+  noticeEmail(userId: string): Promise<string | null>;
+  getProfile(userId: string): Promise<FriendProfile>;
+  setProfile(userId: string, profile: FriendProfile): Promise<FriendProfile>;
+}
+
 export interface Stores {
   readonly hunts: HuntStore;
   readonly marks: HuntMarkStore;
+  readonly friends: FriendStore;
   readonly zoneMaps: ZoneMapStore;
   readonly harvestStats: HarvestStatStore;
   readonly publicLands: PublicLandStore;

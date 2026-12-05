@@ -1,0 +1,158 @@
+/**
+ * The signed-in user's friends, requests and friend settings: queries and writes. Every write
+ * shows a toast and refreshes `/api/me`, whose `notices` drive the dot on the avatar.
+ */
+import type { FriendSearchResponse, FriendsResponse, MyProfileResponse } from '@ga-hunts/api/rpc';
+import { notifications } from '@mantine/notifications';
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+  type UseMutationResult,
+  type UseQueryResult,
+} from '@tanstack/react-query';
+import { useCallback } from 'react';
+import { api, ApiError, unwrap } from '../api/client';
+import { refreshMe, useMe } from '../auth/session';
+
+export const FRIENDS_KEY = ['friends'] as const;
+export const FRIEND_PROFILE_KEY = ['friend-profile'] as const;
+
+export type { FriendCandidateDto, FriendLinkDto, FriendSearchResponse, FriendsResponse } from '@ga-hunts/api/rpc';
+export type FriendProfile = MyProfileResponse;
+
+/** Friends, incoming and outgoing requests (only while signed in). */
+export function useFriends(): UseQueryResult<FriendsResponse> {
+  const signedIn = Boolean(useMe().data?.user);
+  return useQuery({
+    queryKey: FRIENDS_KEY,
+    queryFn: () => unwrap(api.me.friends.$get()),
+    enabled: signedIn,
+    staleTime: 30_000,
+  });
+}
+
+/** The account's friend settings: phone, findable by name, sharing marks, emails. */
+export function useFriendProfile(): UseQueryResult<FriendProfile> {
+  return useQuery({ queryKey: FRIEND_PROFILE_KEY, queryFn: () => unwrap(api.me.profile.$get()) });
+}
+
+/** Saves the friend settings; resolves with an error message, or null when saved. */
+export function useSaveFriendProfile(): (profile: FriendProfile) => Promise<string | null> {
+  const queryClient = useQueryClient();
+  return useCallback(
+    async (profile) => {
+      try {
+        const saved = await unwrap(api.me.profile.$put({ json: profile }));
+        queryClient.setQueryData(FRIEND_PROFILE_KEY, saved);
+        notifications.show({ color: 'green', message: 'Friend settings saved' });
+        return null;
+      } catch (err) {
+        return friendErrorText(err, 'Could not save your friend settings. Try again.');
+      }
+    },
+    [queryClient],
+  );
+}
+
+/** Searches people by email, phone or name (one request per search, never cached). */
+export function useFriendSearch(): UseMutationResult<FriendSearchResponse, Error, string> {
+  return useMutation({
+    mutationFn: (query: string): Promise<FriendSearchResponse> =>
+      unwrap(api.me.friends.search.$post({ json: { query } })),
+  });
+}
+
+export interface FriendActions {
+  readonly request: (userId: string) => Promise<boolean>;
+  readonly accept: (userId: string) => Promise<boolean>;
+  readonly decline: (userId: string) => Promise<boolean>;
+  readonly cancel: (userId: string) => Promise<boolean>;
+  readonly remove: (userId: string) => Promise<boolean>;
+  readonly invite: (email: string, name: string) => Promise<boolean>;
+}
+
+/** Friend requests and invitations; each resolves true when it worked (a failure shows a toast). */
+export function useFriendActions(): FriendActions {
+  const queryClient = useQueryClient();
+
+  const run = useCallback(
+    async (call: () => Promise<FriendsResponse | null>, success: string | null, failure: string): Promise<boolean> => {
+      try {
+        const lists = await call();
+        if (lists) queryClient.setQueryData(FRIENDS_KEY, lists);
+        else await queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
+        await refreshMe(queryClient);
+        if (success) notifications.show({ color: 'green', message: success });
+        return true;
+      } catch (err) {
+        notifications.show({ color: 'red', message: friendErrorText(err, failure) });
+        return false;
+      }
+    },
+    [queryClient],
+  );
+
+  const param = (userId: string): { param: { userId: string } } => ({ param: { userId } });
+  return {
+    request: (userId) =>
+      run(
+        async () => {
+          const { outcome } = await unwrap(api.me.friends.requests.$post({ json: { user_id: userId } }));
+          if (outcome === 'accepted') notifications.show({ color: 'green', message: 'You’re now friends' });
+          return null;
+        },
+        null,
+        'Could not send the friend request. Try again.',
+      ),
+    accept: (userId) =>
+      run(
+        () => unwrap(api.me.friends.requests[':userId'].accept.$post(param(userId))),
+        'You’re now friends',
+        'Could not accept the request. Try again.',
+      ),
+    decline: (userId) =>
+      run(
+        () => unwrap(api.me.friends.requests[':userId'].decline.$post(param(userId))),
+        null,
+        'Could not decline the request. Try again.',
+      ),
+    cancel: (userId) =>
+      run(
+        () => unwrap(api.me.friends.requests[':userId'].$delete(param(userId))),
+        null,
+        'Could not cancel the request. Try again.',
+      ),
+    remove: (userId) =>
+      run(
+        () => unwrap(api.me.friends[':userId'].$delete(param(userId))),
+        'Removed from your friends',
+        'Could not remove this friend. Try again.',
+      ),
+    invite: (email, name) =>
+      run(
+        async () => {
+          await unwrap(api.me.friends.invite.$post({ json: { email, ...(name.trim() && { name: name.trim() }) } }));
+          return null;
+        },
+        `Invitation sent to ${email}`,
+        'Could not send the invitation. Try again.',
+      ),
+  };
+}
+
+/** Drops the friend data fetched for one user (sign-out, or another user signing in). */
+export function dropFriendQueries(queryClient: QueryClient): void {
+  queryClient.removeQueries({ queryKey: FRIENDS_KEY });
+  queryClient.removeQueries({ queryKey: FRIEND_PROFILE_KEY });
+}
+
+/** Our own plain messages (offline, limits, caps, a request that's gone); a fixed sentence otherwise. */
+export function friendErrorText(err: unknown, fallback: string): string {
+  if (!(err instanceof ApiError)) return fallback;
+  if (['NETWORK', 'CONFLICT', 'RATE_LIMITED'].includes(err.code)) return err.message;
+  if (err.code === 'NOT_FOUND') return 'That request or person is no longer there.';
+  if (err.code === 'VALIDATION_FAILED' && err.message === 'That is your own email address') return err.message;
+  return fallback;
+}

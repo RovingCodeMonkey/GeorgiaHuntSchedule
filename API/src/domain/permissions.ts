@@ -35,6 +35,8 @@ export const STATEMENTS = {
     'update',
   ],
   session: ['list', 'revoke', 'delete'],
+  /** Inviting someone to the site by email, on a friend's behalf (account features, not the admin area). */
+  friendInvite: ['send'],
 } as const;
 
 export type Resource = keyof typeof STATEMENTS;
@@ -54,6 +56,7 @@ const ALL: Permissions = {
   adminArea: STATEMENTS.adminArea,
   user: ['create', 'list', 'set-role', 'ban', 'delete', 'set-password', 'set-email', 'get', 'update'],
   session: STATEMENTS.session,
+  friendInvite: STATEMENTS.friendInvite,
 };
 
 /**
@@ -63,8 +66,8 @@ const ALL: Permissions = {
 export const ROLES = {
   /** Full control. Today every staff account is an admin. */
   admin: ALL,
-  /** Default for self-registration (when enabled): their own account only. */
-  user: {},
+  /** Default for self-registration (when enabled): their own account, and inviting friends to the site. */
+  user: { friendInvite: ['send'] },
 } as const satisfies Record<string, Permissions>;
 
 export type RoleName = keyof typeof ROLES;
