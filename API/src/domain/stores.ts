@@ -17,6 +17,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { HuntRecord, LocationType } from './hunt.js';
+import type { BearHarvestSeed } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -640,6 +641,43 @@ export interface RutStore {
 }
 
 // ---------------------------------------------------------------------------
+// Harvest around an area (bear by county and WMA; see domain/county-harvest.ts)
+// ---------------------------------------------------------------------------
+
+/** One season's legal harvest in a county, a public land or a region. */
+export interface PlaceSeasonHarvest {
+  /** County name, public land id (as text) or region key. */
+  readonly place: string;
+  readonly season: number;
+  readonly harvested: number;
+}
+
+export interface LandSeasonHarvest {
+  readonly publicLandId: number;
+  readonly season: number;
+  readonly harvested: number;
+  /** DNR's names for the land in that season ("Rich Mt", "Rich Mt - Cartecay"), sorted. */
+  readonly sourceNames: readonly string[];
+}
+
+export interface AreaHarvestStore {
+  /**
+   * Stores the bear summaries, replacing a stored source with the same key, in one transaction.
+   * `lands` maps DNR's WMA names to public land ids (names that map to none are left out; several
+   * names on one land in one season are added up).
+   */
+  replaceBear(seed: BearHarvestSeed, lands: ReadonlyMap<string, number>): Promise<void>;
+  /** The seed file a source was loaded from (null when it isn't stored). */
+  storedSeed(key: string): Promise<string | null>;
+  /** Every county's seasons for an animal (only county tables that count every bear). */
+  countySeasons(animal: string): Promise<PlaceSeasonHarvest[]>;
+  /** Lands' own seasons for an animal (every land when `landIds` is absent). */
+  landSeasons(animal: string, landIds?: readonly number[]): Promise<LandSeasonHarvest[]>;
+  /** Region totals for an animal ("north", "central", "south"). */
+  regionSeasons(animal: string): Promise<PlaceSeasonHarvest[]>;
+}
+
+// ---------------------------------------------------------------------------
 // County-wide rule notices (CWD Management Area; see domain/notices.ts)
 // ---------------------------------------------------------------------------
 
@@ -881,6 +919,7 @@ export interface Stores {
   readonly zoneMaps: ZoneMapStore;
   readonly rut: RutStore;
   readonly notices: CountyNoticeStore;
+  readonly areaHarvest: AreaHarvestStore;
   readonly harvestStats: HarvestStatStore;
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;

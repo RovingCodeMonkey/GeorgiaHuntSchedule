@@ -1,7 +1,7 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
 Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
-bear next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+step 1 (bear data) on `feat/bear-harvest-data`; bear API and Web next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
 acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
@@ -503,6 +503,21 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
    `API/seed/bear-harvest-ga.json` with the sum test; migration `NNNN_area_harvest` (next free number); `domain/county-harvest.ts`
    (`BEAR_LEVELS`, levels, county areas, area range; unit tests on Chestatee, Allatoona, Dixon Memorial); seed loading;
    lookup merge.
+
+   **As built** (`feat/bear-harvest-data`, migration `0018_bear_harvest`):
+   - DNR never published 2021 or 2022 summaries (both URLs 404). The seed has 2019, 2020, 2023, 2024 and 2025.
+   - The 2019 county table leaves out bears taken on WMAs (`county_table: "outside-wmas"`), so 2019 isn't stored as
+     county totals. County averages use the four seasons with full tables (2020, 2023–2025) until a fifth arrives.
+     The WMA table covers all five seasons.
+   - Zone totals for 2019–2025 come from the 2025 PDF's chart (Southern Zone 2021–2025: 136, 173, 175, 95, 157).
+   - Tables: `harvest_sources` (the parsed seed kept as JSON, so start-up reloads only on change), `county_harvest`,
+     `land_harvest`, `region_harvest`. The `animal` column is ready for turkey.
+   - WMA names: 31 of 33 match a public land, "Rich Mt" through a new `harvest.areaAliases` entry. Pine Log and
+     Otting Tract have no public land in the 2026 locations data and are skipped (logged at start-up).
+   - Levels with the committed data: Chestatee Moderate – High, Warwoman Moderate, Allatoona Low, J. L. Lester Rare,
+     Dixon Memorial zone total only, as the table above. **Cohutta reads Low – High**, not Moderate – High: Fannin
+     averages 4.97 bears per 100 sq mi over the four seasons, just under Moderate.
+
 2. **Bear API and Web:** `nearby_harvest` on bear hunts, area endpoint, card line, detail sheet, table column, area page
    panel. Unit and e2e tests (bear hunt shows it; deer hunt at the same WMA doesn't).
 3. **Turkey data:** ArcGIS importer for the turkey county and WMA layers and the brood survey (deer left out),

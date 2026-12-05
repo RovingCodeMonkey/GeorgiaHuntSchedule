@@ -22,7 +22,7 @@ interface LinkTable {
 /** What a link that only blocks deletes is used by, for the refusal message. */
 const BLOCKING_USE: Readonly<Partial<Record<LinkTable['owner'], string>>> = {
   zone_id: 'zones of the Statewide map',
-  source_id: 'rut maps',
+  source_id: 'rut maps or harvest sources',
   kind: 'county notices (CWD area)',
 };
 
@@ -54,6 +54,7 @@ const KINDS: Readonly<Record<LookupKind, KindSpec>> = {
       { table: 'zone_map_counties', owner: 'zone_id', column: 'county_id' },
       { table: 'county_rut', owner: 'source_id', column: 'county_id' },
       { table: 'county_notices', owner: 'kind', column: 'county_id' },
+      { table: 'county_harvest', owner: 'source_id', column: 'county_id' },
     ],
   },
   zone: {

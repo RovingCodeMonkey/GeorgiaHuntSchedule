@@ -1,4 +1,5 @@
 import type { HarvestSourceRow } from './harvest.js';
+import type { BearHarvestSeed } from './county-harvest.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -68,4 +69,13 @@ export interface RutSeedFiles {
 export interface CountyNoticeSeedFiles {
   /** The committed notices, or null when there are none. */
   read(): Promise<CountyNoticeSeed | null>;
+}
+
+/**
+ * The committed bear harvest summaries (`bear-harvest-ga.json`). Implemented by
+ * `infra/data/bear-harvest-files.ts`.
+ */
+export interface BearHarvestSeedFiles {
+  /** The committed summaries, or null when there are none. */
+  read(): Promise<BearHarvestSeed | null>;
 }
