@@ -4,6 +4,7 @@ import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type {
   FriendInviteResponse,
+  FriendMarksResponse,
   FriendRequestResponse,
   FriendSearchResponse,
   FriendsResponse,
@@ -12,6 +13,7 @@ import type {
 } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
 
 interface Person {
@@ -229,5 +231,67 @@ describe('/api/me friends and disabled accounts', () => {
     expect(annLists.outgoing).toEqual([]);
     const again = await ctx.request('/api/me/friends/requests', { json: { user_id: bob.userId }, cookie: ann.cookie });
     expect(again.status).toBe(404);
+  });
+});
+
+describe('/api/me friends’ marks and dated marks', () => {
+  it('lists the marks of friends who share them, for one hunt year, with their days', async () => {
+    const ctx = authApp();
+    const labels = await seedHunts(ctx.stores);
+    const id = (label: string): number => labels.get(label) ?? 0;
+    const people: Awaited<ReturnType<typeof signedInUser>>[] = [];
+    for (const name of ['ann', 'bob', 'cal', 'dee']) {
+      people.push(await signedInUser(ctx, { email: `${name}@example.org`, role: 'user' }));
+    }
+    const [ann, bob, cal, dee] = people;
+    if (!ann || !bob || !cal || !dee) throw new Error('users missing');
+    type Person = typeof ann;
+    const befriend = async (a: Person, b: Person) => {
+      await ctx.request('/api/me/friends/requests', { json: { user_id: b.userId }, cookie: a.cookie });
+      await ctx.request(`/api/me/friends/requests/${a.userId}/accept`, { method: 'POST', cookie: b.cookie });
+    };
+    await befriend(ann, bob);
+    await befriend(ann, cal);
+    const mark = (who: Person, label: string, json: Record<string, unknown>) =>
+      ctx.request(`/api/me/marks/${String(id(label))}`, { method: 'PUT', json, cookie: who.cookie });
+
+    // Dated marks: both days or neither, in order, inside the hunt.
+    const dated = await mark(bob, 'nearDeerArchery', { status: 'going', from: '2026-10-03', to: '2026-10-06' });
+    expect(await dated.json()).toMatchObject({ status: 'going', from: '2026-10-03', to: '2026-10-06' });
+    for (const bad of [
+      { from: '2026-10-03' },
+      { from: '2026-10-06', to: '2026-10-03' },
+      { from: '2026-08-01', to: '2026-08-03' },
+    ]) {
+      expect((await mark(bob, 'nearDeerArchery', { status: 'going', ...bad })).status).toBe(400);
+    }
+    await mark(bob, 'nearDeerArchery2025', { status: 'going' });
+    await mark(cal, 'farBearArchery', { status: 'interested' });
+    await mark(dee, 'nearDeerArchery', { status: 'going' }); // not Ann's friend
+
+    const marksOf = async (who: Person, season: number) =>
+      (await (
+        await ctx.request(`/api/me/friends/marks?season=${String(season)}`, { cookie: who.cookie })
+      ).json()) as FriendMarksResponse;
+    const seen = await marksOf(ann, 2026);
+    expect(seen.friends.map((f) => f.name).sort()).toEqual(['bob', 'cal']);
+    expect(seen.marks.map((m) => [m.hunt_id, m.user_id, m.status, m.from, m.to]).sort()).toEqual(
+      [
+        [id('nearDeerArchery'), bob.userId, 'going', '2026-10-03', '2026-10-06'],
+        [id('farBearArchery'), cal.userId, 'interested', null, null],
+      ].sort(),
+    );
+    expect((await marksOf(ann, 2025)).marks.map((m) => m.hunt_id)).toEqual([id('nearDeerArchery2025')]);
+    expect(JSON.stringify(seen)).not.toContain('example.org');
+
+    // Cal stops sharing; Dee isn't a friend; Ann has no marks for Bob to see.
+    await ctx.request('/api/me/profile', {
+      method: 'PUT',
+      json: { phone: null, findable_by_name: false, share_marks: false, email_notices: true },
+      cookie: cal.cookie,
+    });
+    expect((await marksOf(ann, 2026)).friends.map((f) => f.name)).toEqual(['bob']);
+    expect((await marksOf(bob, 2026)).marks).toEqual([]);
+    expect((await ctx.request('/api/me/friends/marks?season=x', { cookie: ann.cookie })).status).toBe(400);
   });
 });

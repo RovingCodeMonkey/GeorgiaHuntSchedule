@@ -1,4 +1,11 @@
-import type { HuntFilterChoice, HuntMark, HuntMarkDto, MeResponse, MeUser } from '@ga-hunts/api/rpc';
+import type {
+  FriendMarksResponse,
+  HuntFilterChoice,
+  HuntMark,
+  HuntMarkDto,
+  MeResponse,
+  MeUser,
+} from '@ga-hunts/api/rpc';
 import { http, HttpResponse } from 'msw';
 
 export const INVITE_CONFIG: MeResponse['config'] = {
@@ -68,6 +75,8 @@ export function huntMark(overrides: Partial<HuntMarkDto> = {}): HuntMarkDto {
   return {
     hunt_id: 1,
     status: 'going',
+    from: null,
+    to: null,
     updated_at: '2026-12-01T10:00:00.000Z',
     season_start_year: 2026,
     public_land_id: 7,
@@ -78,18 +87,30 @@ export function huntMark(overrides: Partial<HuntMarkDto> = {}): HuntMarkDto {
   };
 }
 
+/** GET /api/me/friends/marks: friends' marks (none unless given), whatever the season. */
+export function friendMarksHandler(response: FriendMarksResponse = { friends: [], marks: [] }) {
+  return http.get('*/api/me/friends/marks', () => HttpResponse.json(response));
+}
+
 /**
  * The account's marks and "Show hunts" routes, kept in memory: `state.marks` and `state.filter`
- * show what the page saved. Writes answer like the API.
+ * show what the page saved. Writes answer like the API. Friends' marks answer empty (`friendMarksHandler`).
  */
 export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
   const state: { marks: HuntMarkDto[]; filter: HuntFilterChoice | null } = { marks: [...initial], filter: null };
   const handlers = [
+    friendMarksHandler(),
     http.get('*/api/me/marks', () => HttpResponse.json({ marks: state.marks })),
     http.put('*/api/me/marks/:huntId', async ({ request, params }) => {
       const huntId = Number(params.huntId);
-      const { status } = (await request.json()) as { status: HuntMark };
-      const mark = huntMark({ hunt_id: huntId, status });
+      const body = (await request.json()) as { status: HuntMark; from?: string | null; to?: string | null };
+      const old = state.marks.find((m) => m.hunt_id === huntId);
+      const mark = huntMark({
+        hunt_id: huntId,
+        status: body.status,
+        from: body.from === undefined ? (old?.from ?? null) : body.from,
+        to: body.to === undefined ? (old?.to ?? null) : body.to,
+      });
       state.marks = [mark, ...state.marks.filter((m) => m.hunt_id !== huntId)];
       return HttpResponse.json(mark);
     }),

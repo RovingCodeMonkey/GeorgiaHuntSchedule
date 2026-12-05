@@ -9,6 +9,7 @@ import {
 import type {
   AccountByEmail,
   FriendLink,
+  FriendMark,
   FriendLists,
   FriendProfile,
   FriendRequestOutcome,
@@ -17,7 +18,8 @@ import type {
 } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
-import { account, friendships, user, userSettings } from './schema.js';
+import { markDay } from './hunt-mark-store.js';
+import { account, friendships, huntMarks, hunts, user, userSettings } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -224,6 +226,41 @@ export class SqliteFriendStore implements FriendStore {
     return settle(() => pairRow(this.db, userId, otherId)?.status === 'accepted');
   }
 
+  friendMarks(userId: string, seasonStartYear: number): Promise<{ users: FriendUser[]; marks: FriendMark[] }> {
+    return settle(() => {
+      const rows = this.db
+        .select({
+          user: USER_FIELDS,
+          huntId: huntMarks.huntId,
+          status: huntMarks.status,
+          from: markDay(huntMarks.fromDate),
+          to: markDay(huntMarks.toDate),
+        })
+        .from(friendships)
+        .innerJoin(user, eq(user.id, otherSide(userId)))
+        .leftJoin(userSettings, eq(userSettings.userId, user.id))
+        .innerJoin(huntMarks, eq(huntMarks.userId, user.id))
+        .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
+        .where(
+          and(
+            or(eq(friendships.userA, userId), eq(friendships.userB, userId)),
+            eq(friendships.status, 'accepted'),
+            usable(),
+            or(isNull(userSettings.shareMarks), eq(userSettings.shareMarks, true)),
+            eq(hunts.seasonStartYear, seasonStartYear),
+          ),
+        )
+        .orderBy(asc(user.name), asc(huntMarks.huntId))
+        .all();
+      const users = new Map<string, FriendUser>();
+      for (const row of rows) users.set(row.user.id, row.user);
+      return {
+        users: [...users.values()],
+        marks: rows.map((r) => ({ huntId: r.huntId, userId: r.user.id, status: r.status, from: r.from, to: r.to })),
+      };
+    });
+  }
+
   noticeEmail(userId: string): Promise<string | null> {
     return settle(() => {
       const found = this.db
@@ -295,9 +332,14 @@ function relationOf(row: Row, userId: string): FriendRelation {
   return row.status === 'pending' ? 'incoming' : 'none';
 }
 
+/** The other person's id in a pair row of the user. */
+function otherSide(userId: string): SQL {
+  return sql`case when ${friendships.userA} = ${userId} then ${friendships.userB} else ${friendships.userA} end`;
+}
+
 /** Every pair row of the user whose other person is still usable. */
 function linksOf(db: SqliteDb, userId: string): { row: Row; other: FriendUser }[] {
-  const other = sql`case when ${friendships.userA} = ${userId} then ${friendships.userB} else ${friendships.userA} end`;
+  const other = otherSide(userId);
   return db
     .select({ row: friendships, other: USER_FIELDS })
     .from(friendships)

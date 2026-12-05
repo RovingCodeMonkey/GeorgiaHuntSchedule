@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import {
   HuntFilterBodySchema,
   HuntIdParamSchema,
+  bodyDates,
   HuntMarkBodySchema,
   type HuntFilterChoice,
   type HuntMark,
@@ -18,6 +19,9 @@ import { rejectInvalid } from '../validation.js';
 export interface HuntMarkDto {
   readonly hunt_id: number;
   readonly status: HuntMark;
+  /** The days the mark covers (ISO, inclusive); null = the whole hunt. */
+  readonly from: string | null;
+  readonly to: string | null;
   readonly updated_at: string;
   readonly season_start_year: number;
   readonly public_land_id: number | null;
@@ -56,6 +60,8 @@ export const MARK_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
 const toDto = (m: StoredHuntMark): HuntMarkDto => ({
   hunt_id: m.huntId,
   status: m.status,
+  from: m.from,
+  to: m.to,
   updated_at: m.updatedAt,
   season_start_year: m.seasonStartYear,
   public_land_id: m.publicLandId,
@@ -71,7 +77,8 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  * cached, never audited; the user is always the session's, never one named in the request.
  *
  * GET    /api/me/marks            every mark, newest first
- * PUT    /api/me/marks/:huntId    { status: "interested" | "going" } (replaces an earlier mark)
+ * PUT    /api/me/marks/:huntId    { status: "interested" | "going", from?, to? } (replaces an earlier mark;
+ *                                  from/to: the days it covers, null for the whole hunt, absent to keep them)
  * DELETE /api/me/marks/:huntId
  * PUT    /api/me/settings         { hunt_filter: "all" | "interested" | "going" | "both" }
  * GET    /api/me/profile          the account's friend settings
@@ -93,7 +100,8 @@ export const myDataRoutes = new Hono<AppEnv>()
     async (c) => {
       c.header('Cache-Control', 'no-store');
       const { huntId } = c.req.valid('param');
-      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, c.req.valid('json').status);
+      const body = c.req.valid('json');
+      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, body.status, bodyDates(body));
       return c.json(toDto(mark));
     },
   )

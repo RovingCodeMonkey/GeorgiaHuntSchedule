@@ -9,8 +9,10 @@ import { api, ApiError, unwrap, type HuntDto } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries } from '../friends/useFriends';
 import {
+  markDays,
   markedParam,
   marksById,
+  type MarkDays,
   type HuntFilterChoice,
   type HuntMark,
   type HuntMarkDto,
@@ -33,10 +35,10 @@ export function useMyMarks(): UseQueryResult<readonly HuntMarkDto[]> & { readonl
   return Object.assign(query, { marks: signedIn ? (query.data ?? NO_MARKS) : NO_MARKS });
 }
 
-const lookups = new WeakMap<readonly HuntMarkDto[], ReadonlyMap<number, HuntMark>>();
+const lookups = new WeakMap<readonly HuntMarkDto[], ReadonlyMap<number, HuntMarkDto>>();
 
 /** One lookup per marks list, shared by every card and row that shows it. */
-function lookupOf(marks: readonly HuntMarkDto[]): ReadonlyMap<number, HuntMark> {
+function lookupOf(marks: readonly HuntMarkDto[]): ReadonlyMap<number, HuntMarkDto> {
   let found = lookups.get(marks);
   if (!found) {
     found = marksById(marks);
@@ -49,6 +51,8 @@ export interface MarkLookup {
   /** Whether marking is possible (a user is signed in). */
   readonly canMark: boolean;
   readonly statusOf: (huntId: number) => HuntMark | null;
+  /** The whole mark (status and days), or null when unmarked. */
+  readonly markOf: (huntId: number) => HuntMarkDto | null;
 }
 
 /** The user's mark per hunt, for cards, rows and table cells. */
@@ -56,7 +60,14 @@ export function useMarkLookup(): MarkLookup {
   const { marks } = useMyMarks();
   const canMark = Boolean(useMe().data?.user);
   const byId = lookupOf(marks);
-  return useMemo(() => ({ canMark, statusOf: (id: number) => byId.get(id) ?? null }), [canMark, byId]);
+  return useMemo(
+    () => ({
+      canMark,
+      statusOf: (id: number) => byId.get(id)?.status ?? null,
+      markOf: (id: number) => byId.get(id) ?? null,
+    }),
+    [canMark, byId],
+  );
 }
 
 /** The "Show hunts" choice saved on the account; All when signed out. */
@@ -86,25 +97,31 @@ export function dropPersonalQueries(queryClient: QueryClient): void {
   dropFriendQueries(queryClient);
 }
 
-/** Marks a hunt (or clears it with null), at once on screen; a failure puts it back and says so. */
-export function useSetMark(): (hunt: HuntDto, status: HuntMark | null) => Promise<void> {
+/**
+ * Marks a hunt (or clears it with null), at once on screen; a failure puts it back and says so.
+ * `days` sets the days the mark covers (null: the whole hunt); left out, the mark keeps its days.
+ */
+export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: MarkDays | null) => Promise<void> {
   const queryClient = useQueryClient();
   const filterOn = useHuntFilter() !== 'all';
   return useCallback(
-    async (hunt, status) => {
+    async (hunt, status, days) => {
       await queryClient.cancelQueries({ queryKey: MARKS_KEY });
       const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
+      const previous = (before ?? []).find((m) => m.hunt_id === hunt.id) ?? null;
       const others = (before ?? []).filter((m) => m.hunt_id !== hunt.id);
+      const kept = days === undefined ? markDays(previous) : days;
       queryClient.setQueryData<readonly HuntMarkDto[]>(
         MARKS_KEY,
-        status === null ? others : [optimisticMark(hunt, status), ...others],
+        status === null ? others : [optimisticMark(hunt, status, kept), ...others],
       );
       try {
         const param = { huntId: String(hunt.id) };
         if (status === null) {
           await unwrap(api.me.marks[':huntId'].$delete({ param }));
         } else {
-          const saved = await unwrap(api.me.marks[':huntId'].$put({ param, json: { status } }));
+          const json = days === undefined ? { status } : { status, from: days?.from ?? null, to: days?.to ?? null };
+          const saved = await unwrap(api.me.marks[':huntId'].$put({ param, json }));
           queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
             saved,
             ...(now ?? []).filter((m) => m.hunt_id !== hunt.id),
@@ -151,10 +168,12 @@ export function useMarksOwner(): void {
   }, [queryClient, userId]);
 }
 
-function optimisticMark(hunt: HuntDto, status: HuntMark): HuntMarkDto {
+function optimisticMark(hunt: HuntDto, status: HuntMark, days: MarkDays | null): HuntMarkDto {
   return {
     hunt_id: hunt.id,
     status,
+    from: days?.from ?? null,
+    to: days?.to ?? null,
     updated_at: new Date().toISOString(),
     season_start_year: hunt.season_start_year,
     public_land_id: hunt.public_land_id,

@@ -8,7 +8,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import type { MeUser } from '../../src/auth/session';
-import { huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
+import { friendMarksHandler, huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
 import { harvestStat } from '../msw/harvest';
 import { huntDto } from '../msw/hunts';
 
@@ -209,5 +209,68 @@ describe('hunt marks', () => {
       expect(searches.at(-1)).toMatchObject({ public_land: ['1'], marked: 'going' });
     });
     expect(screen.getByRole('button', { name: 'Show all hunts' })).toBeInTheDocument();
+  });
+
+  it('sets the days a mark covers, and goes back to the whole hunt', async () => {
+    const user = userEvent.setup();
+    const state = signedIn();
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Interested: Allatoona WMA/ });
+    await pick(user, /^Interested: Allatoona WMA/, 'Set my days…');
+    const dialog = await screen.findByRole('dialog', { name: 'Your days: Deer · Archery' });
+    // The calendar opens on the hunt's first month (Sep 12 – Oct 16).
+    await user.click(await within(dialog).findByRole('button', { name: '13 September 2026' }));
+    await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
+    expect(within(dialog).getByText('Picked: Sep 13–15')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Save days' }));
+    expect(await screen.findByRole('button', { name: /^Interested · Sep 13–15: Allatoona WMA/ })).toBeVisible();
+    await waitFor(() => {
+      expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({ from: '2026-09-13', to: '2026-09-15' });
+    });
+
+    // A status change keeps the days; "Whole hunt" clears them.
+    await pick(user, /^Interested · Sep 13–15: Allatoona WMA/, 'Going');
+    expect(await screen.findByRole('button', { name: /^Going · Sep 13–15: Allatoona WMA/ })).toBeVisible();
+    await pick(user, /^Going · Sep 13–15: Allatoona WMA/, 'Whole hunt');
+    expect(await screen.findByRole('button', { name: /^Going: Allatoona WMA/ })).toBeVisible();
+    await waitFor(() => {
+      expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({ status: 'going', from: null, to: null });
+    });
+  });
+
+  it('shows friends going and interested on a hunt, with their days', async () => {
+    const user = userEvent.setup();
+    signedIn();
+    server.use(
+      friendMarksHandler({
+        friends: [
+          { id: 'f1', name: 'Ann Archer', image: null },
+          { id: 'f2', name: 'Bob Bow', image: null },
+          { id: 'f3', name: 'Cy Crossbow', image: null },
+        ],
+        marks: [
+          { hunt_id: 1, user_id: 'f2', status: 'going', from: null, to: null },
+          { hunt_id: 1, user_id: 'f1', status: 'going', from: '2026-10-03', to: '2026-10-06' },
+          { hunt_id: 1, user_id: 'f3', status: 'interested', from: null, to: null },
+        ],
+      }),
+    );
+    renderAt('/?when=any');
+    const bubbles = await screen.findByRole('button', {
+      name: '2 friends going: Ann Archer, Bob Bow. 1 friend interested: Cy Crossbow.',
+    });
+    // Hunt 2 has no friends on it.
+    expect(screen.getAllByRole('button', { name: /friends? (going|interested)/ })).toHaveLength(1);
+    await user.click(bubbles);
+    expect(await screen.findByText('Ann Archer · Oct 3–6')).toBeInTheDocument();
+    expect(screen.getByText('Bob Bow')).toBeInTheDocument();
+    expect(screen.getByText('Cy Crossbow')).toBeInTheDocument();
+  });
+
+  it('shows no friends signed out', async () => {
+    server.use(meHandler());
+    renderAt('/?when=any');
+    expect(await screen.findByText('2 hunts')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /friends? (going|interested)/ })).not.toBeInTheDocument();
   });
 });

@@ -20,7 +20,7 @@ import type { HuntRecord, LocationType } from './hunt.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
 import type { FriendRelation } from './friends.js';
-import type { HuntFilterChoice, HuntMark } from './marks.js';
+import type { HuntFilterChoice, HuntMark, MarkDates } from './marks.js';
 import type { SearchScope } from './vocabulary.js';
 
 // ---------------------------------------------------------------------------
@@ -622,6 +622,9 @@ export interface ZoneMapStore {
 export interface StoredHuntMark {
   readonly huntId: number;
   readonly status: HuntMark;
+  /** The days the mark covers (ISO, inclusive); null = the whole hunt. */
+  readonly from: string | null;
+  readonly to: string | null;
   /** ISO timestamp of the last change. */
   readonly updatedAt: string;
   readonly seasonStartYear: number;
@@ -636,9 +639,10 @@ export interface HuntMarkStore {
   list(userId: string): Promise<StoredHuntMark[]>;
   /**
    * Marks a hunt (replacing an earlier mark of it). NotFoundError for an unknown hunt; ConflictError
-   * when the user already has `MAX_MARKS_PER_USER` other marks.
+   * when the user already has `MAX_MARKS_PER_USER` other marks. `dates`: undefined keeps the stored days, null
+   * clears them (the whole hunt); days outside the hunt's own dates are a ValidationError.
    */
-  set(userId: string, huntId: number, status: HuntMark): Promise<StoredHuntMark>;
+  set(userId: string, huntId: number, status: HuntMark, dates?: MarkDates | null): Promise<StoredHuntMark>;
   /** Removes the user's mark on a hunt (nothing when there is none). */
   clear(userId: string, huntId: number): Promise<void>;
   /** The user's "Show hunts" choice ("all" until they pick one). */
@@ -689,6 +693,15 @@ export interface FriendProfile {
   readonly emailNotices: boolean;
 }
 
+/** A friend's mark on a hunt (days null = the whole hunt). */
+export interface FriendMark {
+  readonly huntId: number;
+  readonly userId: string;
+  readonly status: HuntMark;
+  readonly from: string | null;
+  readonly to: string | null;
+}
+
 /**
  * What `request` did: `sent` (a new pending request), `accepted` (they had asked first),
  * `unchanged` (already friends or already pending), `suppressed` (they declined lately; nothing stored).
@@ -724,6 +737,11 @@ export interface FriendStore {
   remove(userId: string, friendId: string): Promise<void>;
   /** True when the two are friends. */
   areFriends(userId: string, otherId: string): Promise<boolean>;
+  /**
+   * The marks of the user's friends on one hunt year's hunts: only accepted friends who share their
+   * marks, never disabled accounts. With the friends who have any.
+   */
+  friendMarks(userId: string, seasonStartYear: number): Promise<{ users: FriendUser[]; marks: FriendMark[] }>;
   /** Where to email this user about friends: their address, or null when they turned emails off or can't sign in. */
   noticeEmail(userId: string): Promise<string | null>;
   getProfile(userId: string): Promise<FriendProfile>;

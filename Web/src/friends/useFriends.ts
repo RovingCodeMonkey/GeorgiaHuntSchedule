@@ -2,7 +2,7 @@
  * The signed-in user's friends, requests and friend settings: queries and writes. Every write
  * shows a toast and refreshes `/api/me`, whose `notices` drive the dot on the avatar.
  */
-import type { FriendSearchResponse, FriendsResponse, MyProfileResponse } from '@ga-hunts/api/rpc';
+import type { FriendMarksResponse, FriendSearchResponse, FriendsResponse, MyProfileResponse } from '@ga-hunts/api/rpc';
 import { notifications } from '@mantine/notifications';
 import {
   useMutation,
@@ -15,9 +15,12 @@ import {
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
 import { refreshMe, useMe } from '../auth/session';
+import { friendsByHunt, type FriendsOnHunt } from './friendMarks';
 
 export const FRIENDS_KEY = ['friends'] as const;
 export const FRIEND_PROFILE_KEY = ['friend-profile'] as const;
+/** `['friend-marks', season]`: friends' marks on one hunt year's hunts. */
+export const FRIEND_MARKS_KEY = ['friend-marks'] as const;
 
 export type { FriendCandidateDto, FriendLinkDto, FriendSearchResponse, FriendsResponse } from '@ga-hunts/api/rpc';
 export type FriendProfile = MyProfileResponse;
@@ -31,6 +34,34 @@ export function useFriends(): UseQueryResult<FriendsResponse> {
     enabled: signedIn,
     staleTime: 30_000,
   });
+}
+
+/** Friends' marks on a hunt year's hunts (only while signed in). */
+export function useFriendMarks(season: number): UseQueryResult<FriendMarksResponse> {
+  const signedIn = Boolean(useMe().data?.user);
+  return useQuery({
+    queryKey: [...FRIEND_MARKS_KEY, season],
+    queryFn: () => unwrap(api.me.friends.marks.$get({ query: { season: String(season) } })),
+    enabled: signedIn,
+    staleTime: 60_000,
+  });
+}
+
+const indexes = new WeakMap<FriendMarksResponse, ReadonlyMap<number, FriendsOnHunt>>();
+
+/** Friends going and interested on one hunt; null when none (or signed out, or still loading). */
+export function useFriendsOnHunt(hunt: {
+  readonly id: number;
+  readonly season_start_year: number;
+}): FriendsOnHunt | null {
+  const { data } = useFriendMarks(hunt.season_start_year);
+  if (!data || data.marks.length === 0) return null;
+  let index = indexes.get(data);
+  if (!index) {
+    index = friendsByHunt(data);
+    indexes.set(data, index);
+  }
+  return index.get(hunt.id) ?? null;
 }
 
 /** The account's friend settings: phone, findable by name, sharing marks, emails. */
@@ -83,6 +114,8 @@ export function useFriendActions(): FriendActions {
         const lists = await call();
         if (lists) queryClient.setQueryData(FRIENDS_KEY, lists);
         else await queryClient.invalidateQueries({ queryKey: FRIENDS_KEY });
+        // A friendship that began or ended changes whose marks show.
+        await queryClient.invalidateQueries({ queryKey: FRIEND_MARKS_KEY });
         await refreshMe(queryClient);
         if (success) notifications.show({ color: 'green', message: success });
         return true;
@@ -146,6 +179,7 @@ export function useFriendActions(): FriendActions {
 export function dropFriendQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: FRIENDS_KEY });
   queryClient.removeQueries({ queryKey: FRIEND_PROFILE_KEY });
+  queryClient.removeQueries({ queryKey: FRIEND_MARKS_KEY });
 }
 
 /** Our own plain messages (offline, limits, caps, a request that's gone); a fixed sentence otherwise. */
