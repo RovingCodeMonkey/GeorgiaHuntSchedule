@@ -3,7 +3,8 @@ import { georgiaProfile } from '../../../src/config/profiles/georgia.js';
 import type { BearHarvestSeed } from '../../../src/domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../../src/domain/stores.js';
 import { createLogger } from '../../../src/lib/logger.js';
-import { matchBearWmas, seedBearHarvest } from '../../../src/services/area-harvest.js';
+import { readCountyShapes } from '../../../src/infra/data/zone-map-files.js';
+import { matchBearWmas, seedBearHarvest, seedCountyAreas } from '../../../src/services/area-harvest.js';
 import { memoryStores } from '../../helpers/stores.js';
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
@@ -115,4 +116,17 @@ describe('area harvest store (bear)', () => {
     expect((await stores.areaHarvest.regionSeasons('Bear')).find((r) => r.place === 'north')?.harvested).toBe(330);
     expect(await seedBearHarvest(stores, { read: () => Promise.resolve(null) }, georgiaProfile, logger)).toBe(false);
   });
+
+  it('stores county areas from the outlines for counties it has, once, without creating counties', async () => {
+    const logger = createLogger('error');
+    const outlines = await readCountyShapes('seed');
+    expect(await seedCountyAreas(stores, outlines, logger)).toBe(3); // Gilmer, Murray, Union
+    expect(await seedCountyAreas(stores, outlines, logger)).toBe(0);
+    const areas = await stores.areaHarvest.countyAreas();
+    expect([...areas.keys()].sort()).toEqual(['Gilmer', 'Murray', 'Union']);
+    expect(areas.get('Union')).toBeGreaterThan(320);
+    expect(areas.get('Union')).toBeLessThan(330);
+    expect((await stores.lookups.list('county')).length).toBe(3);
+  });
 });
+

@@ -24,6 +24,7 @@ const LAND: PublicLandDto = {
   outline: [],
   rut: null,
   notices: [],
+  nearbyHarvest: null,
 };
 
 const HUNTS = [

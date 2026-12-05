@@ -135,6 +135,144 @@ export function levelRange(levels: readonly HarvestLevel[]): [HarvestLevel, Harv
   return low && high ? [low, high] : null;
 }
 
+// ----- one area's figures ---------------------------------------------------------
+
+/** The bear source's key in `harvest_sources` (and the seed file's `source.key`). */
+export const BEAR_SOURCE_KEY = 'ga-bear-pdf';
+
+/** The Statewide map layer whose zones are DNR's bear zones (the profile's `bear-zones`). */
+export const BEAR_ZONE_LAYER = 'bear-zones';
+
+/** DNR's bear zones, as `region_harvest.region`; a zone named "Northern" is `north`. */
+export const BEAR_REGIONS = ['north', 'central', 'south'] as const;
+export type BearRegion = (typeof BEAR_REGIONS)[number];
+
+/** One of an area's counties: its figure, or null when DNR doesn't report it by county. */
+export interface AreaCounty {
+  readonly county: string;
+  readonly figure: CountyBearFigure | null;
+}
+
+/** An average over the latest seasons (a WMA's own table rows, or a zone's total). */
+export interface AverageHarvest {
+  readonly seasons: readonly SeasonHarvest[];
+  readonly perYear: number;
+}
+
+/** Bear harvest around one public land: what DNR reports on it, in its counties, and in its zone. */
+export interface AreaBearHarvest {
+  /** The lowest and highest level of its counties with figures. */
+  readonly levelRange: [HarvestLevel, HarvestLevel] | null;
+  readonly counties: readonly AreaCounty[];
+  /** DNR's WMA table for this land; null when DNR doesn't list it. */
+  readonly land: (AverageHarvest & { readonly sourceNames: readonly string[] }) | null;
+  /** The zone's total, for counties DNR reports only as a zone (Central, Southern); else null. */
+  readonly zone: (AverageHarvest & { readonly region: BearRegion }) | null;
+}
+
+export function averageOf(rows: readonly SeasonHarvest[]): AverageHarvest | null {
+  const seasons = latestSeasons(rows);
+  if (seasons.length === 0) return null;
+  return { seasons, perYear: seasons.reduce((n, s) => n + s.harvested, 0) / seasons.length };
+}
+
+/**
+ * An area's bear figures from its counties' figures (null for a county outside DNR's county
+ * table), the land's own WMA rows and, when a county has no figure, its zone's totals. Null when
+ * there is nothing to show.
+ */
+export function areaBearHarvest(input: {
+  readonly counties: readonly AreaCounty[];
+  readonly landRows: readonly SeasonHarvest[];
+  readonly sourceNames: readonly string[];
+  /** The zone of the first county without a figure, and that zone's totals. */
+  readonly zone: { readonly region: BearRegion; readonly rows: readonly SeasonHarvest[] } | null;
+}): AreaBearHarvest | null {
+  const counties = [...input.counties].sort((a, b) => a.county.localeCompare(b.county));
+  const land = averageOf(input.landRows);
+  const zoneAverage = input.zone ? averageOf(input.zone.rows) : null;
+  const zone = input.zone && zoneAverage && counties.some((c) => !c.figure) ? { ...zoneAverage, region: input.zone.region } : null;
+  const levelRangeOf = levelRange(counties.flatMap((c) => (c.figure ? [c.figure.level] : [])));
+  if (!levelRangeOf && !land && !zone) return null;
+  return {
+    levelRange: levelRangeOf,
+    counties,
+    land: land ? { ...land, sourceNames: [...input.sourceNames] } : null,
+    zone,
+  };
+}
+
+/**
+ * The search's `nearby_harvest` sort value: the highest county level first, then bears taken on
+ * the land itself a year. Higher is more bears.
+ */
+export function bearSortValue(area: AreaBearHarvest): number {
+  const top = area.levelRange?.[1];
+  const levelRank = top ? HARVEST_LEVELS.length - HARVEST_LEVELS.indexOf(top) : 0;
+  return levelRank * 1000 + Math.min(999, Math.round(area.land?.perYear ?? 0));
+}
+
+// ----- as the API sends it ---------------------------------------------------------
+
+export interface SeasonHarvestDto {
+  readonly season: number;
+  readonly harvested: number;
+}
+
+/**
+ * Bear harvest around a public land (`HuntDto.nearby_harvest`, `PublicLandDto.nearby_harvest`).
+ * County and zone figures are never about the land itself and never a chance of success.
+ */
+export interface NearbyHarvest {
+  readonly animal: 'Bear';
+  /** The lowest and highest level of the land's counties with figures; null when none has any. */
+  readonly level_range: readonly [HarvestLevel, HarvestLevel] | null;
+  /** Every county of the land; `level` null when DNR doesn't report it by county. Rounded to 0.1. */
+  readonly counties: readonly {
+    readonly name: string;
+    readonly level: HarvestLevel | null;
+    readonly per_year: number | null;
+    readonly per_100_sq_mi: number | null;
+    /** Newest first. */
+    readonly seasons: readonly SeasonHarvestDto[];
+  }[];
+  /** DNR's WMA table for the land itself; null when DNR doesn't list it. */
+  readonly land: {
+    readonly per_year: number;
+    readonly seasons: readonly SeasonHarvestDto[];
+    /** DNR's names for it ("Coosawattee", "Coosawattee - Carter's Lake"). */
+    readonly source_names: readonly string[];
+  } | null;
+  /** The zone's total, when a county has no figure of its own (Central and Southern zones). */
+  readonly zone: { readonly region: BearRegion; readonly per_year: number; readonly seasons: readonly SeasonHarvestDto[] } | null;
+  readonly source: { readonly name: string; readonly url: string };
+}
+
+const tenth = (n: number): number => Math.round(n * 10) / 10;
+const seasonsDto = (rows: readonly SeasonHarvest[]): SeasonHarvestDto[] =>
+  rows.map((r) => ({ season: r.season, harvested: r.harvested }));
+
+export function toNearbyHarvest(area: AreaBearHarvest, source: { name: string; url: string }): NearbyHarvest {
+  return {
+    animal: 'Bear',
+    level_range: area.levelRange,
+    counties: area.counties.map((c) => ({
+      name: c.county,
+      level: c.figure?.level ?? null,
+      per_year: c.figure ? tenth(c.figure.perYear) : null,
+      per_100_sq_mi: c.figure ? tenth(c.figure.per100SqMi) : null,
+      seasons: seasonsDto(c.figure?.seasons ?? []),
+    })),
+    land: area.land
+      ? { per_year: tenth(area.land.perYear), seasons: seasonsDto(area.land.seasons), source_names: area.land.sourceNames }
+      : null,
+    zone: area.zone
+      ? { region: area.zone.region, per_year: tenth(area.zone.perYear), seasons: seasonsDto(area.zone.seasons) }
+      : null,
+    source,
+  };
+}
+
 // ----- county areas -------------------------------------------------------------
 
 /** WGS84 equatorial radius in metres, as Turf's `area` uses. */

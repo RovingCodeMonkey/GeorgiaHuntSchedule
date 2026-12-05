@@ -220,6 +220,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               sort={sort}
               showDistance={hasLocation}
               showRut={scopeOf(search) === 'public'}
+              showBear={scopeOf(search) === 'public' && (search.animal?.includes('Bear') ?? false)}
               dates={dates}
               onSort={sortByColumn}
             />

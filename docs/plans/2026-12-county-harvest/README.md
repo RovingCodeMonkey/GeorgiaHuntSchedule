@@ -1,7 +1,7 @@
 # Plan: harvest around an area (county bear harvest, and what else DNR publishes)
 
 Status: **In progress** (Dec 5, 2026). Step 7 (CWD notice) is built first, as section 9 suggests, on `feat/cwd-notice`;
-step 1 (bear data) on `feat/bear-harvest-data`; bear API and Web next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
+step 1 (bear data) on `feat/bear-harvest-data`, step 2 (bear API and Web) on `feat/bear-harvest-web`; turkey next. Deer by county is parked. Decisions in section 10, build order in section 9. Also planned (section 8): the
 acorn survey and WMA amenities.
 
 Hunters asked: "Given the counties a public land lies in, what are my chances of getting a bear there? And is there
@@ -520,6 +520,18 @@ leased), and a `Crosswalk` name that matches the booklet's spelling (Cedar Creek
 
 2. **Bear API and Web:** `nearby_harvest` on bear hunts, area endpoint, card line, detail sheet, table column, area page
    panel. Unit and e2e tests (bear hunt shows it; deer hunt at the same WMA doesn't).
+
+   **As built** (`feat/bear-harvest-web`, migration `0019_county_areas`):
+   - County areas are a table (`county_areas`), filled at start-up from the outlines, not an in-memory cache: the
+     search's sort runs in the store, which has no seed folder.
+   - No separate area endpoint: `PublicLandDto.nearbyHarvest` carries the same `NearbyHarvest` as `HuntDto.nearby_harvest`
+     (`level_range`, `counties`, `land`, `zone` as `{ region, per_year, seasons }` rather than a note string, `source`).
+     The Web words the zone line.
+   - No sparkline in the detail: each county lists its seasons as numbers ("2025: 49 · 2024: 50 …").
+   - The WMA's own figure has no "County-wide" label; its detail button reads "ⓘ More".
+   - The share of bears taken on WMAs (section 7) isn't shown yet: the API doesn't send the subtotals.
+   - The map popup has no bear line; the Statewide bear layer is step 5.
+
 3. **Turkey data:** ArcGIS importer for the turkey county and WMA layers and the brood survey (deer left out),
    `TURKEY_LEVELS` and the WMA confidence rules (section 10) with unit tests, seed files for the last five springs plus
    one each year.

@@ -33,6 +33,7 @@ export const SORT_LABELS: Readonly<Record<HuntSortKey, string>> = {
   last_success: 'Success last season',
   avg_success: 'Average success',
   rut: 'Peak rut week',
+  nearby_harvest: 'Bears nearby',
 };
 export type SortKey = HuntSortKey;
 export const SORT_KEYS = Object.keys(SORT_LABELS) as readonly SortKey[];

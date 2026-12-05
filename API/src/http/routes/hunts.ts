@@ -11,9 +11,11 @@ import {
 } from '../../domain/hunt-search.js';
 import type { LocationType } from '../../domain/hunt.js';
 import type { CalendarEvent, CalendarEventKind, StoredHunt, Stores } from '../../domain/stores.js';
+import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
 import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
+import { huntBearHarvest } from '../../services/area-harvest.js';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
@@ -68,6 +70,12 @@ export interface HuntDto {
    * land's, else those the hunt lists, else its zone's; a Statewide hunt covers every county.
    */
   readonly notices: readonly PlaceNotice[];
+  /**
+   * Bear harvest around the hunt's public land (Bear hunts only; null otherwise or without
+   * figures): its counties' levels, DNR's WMA rows for the land, its zone's total. Never a chance
+   * of success.
+   */
+  readonly nearby_harvest: NearbyHarvest | null;
 }
 
 /** Matching hunts of one animal and weapon that open (or close) on one day. */
@@ -210,12 +218,18 @@ async function searchResponse(
   viewer: string | null,
 ): Promise<HuntSearchResponse> {
   const result = await searchHunts(stores, input, input, viewer);
-  const [ruts, notices] = await Promise.all([huntRuts(stores, result.hunts), huntNotices(stores, result.hunts)]);
+  const [ruts, notices, bear] = await Promise.all([
+    huntRuts(stores, result.hunts),
+    huntNotices(stores, result.hunts),
+    huntBearHarvest(stores, result.hunts),
+  ]);
   return {
     total: result.total,
     limit: input.limit,
     offset: input.offset,
-    hunts: result.hunts.map((h) => toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [])),
+    hunts: result.hunts.map((h) =>
+      toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], bear.get(h.id) ?? null),
+    ),
   };
 }
 
@@ -231,7 +245,12 @@ function toCalendarDto(e: CalendarEvent): CalendarEventDto {
   };
 }
 
-export function toDto(h: StoredHunt, rut: LandRut | null = null, notices: readonly PlaceNotice[] = []): HuntDto {
+export function toDto(
+  h: StoredHunt,
+  rut: LandRut | null = null,
+  notices: readonly PlaceNotice[] = [],
+  nearbyHarvest: NearbyHarvest | null = null,
+): HuntDto {
   return {
     id: h.id,
     season_start_year: h.seasonStartYear,
@@ -259,5 +278,6 @@ export function toDto(h: StoredHunt, rut: LandRut | null = null, notices: readon
     avg_first_season: h.harvest?.avgFirstSeason ?? null,
     rut,
     notices,
+    nearby_harvest: nearbyHarvest,
   };
 }

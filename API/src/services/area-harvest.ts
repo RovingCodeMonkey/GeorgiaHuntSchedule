@@ -2,10 +2,19 @@
  * Harvest around an area (see domain/county-harvest.ts): loading DNR's bear summaries, with their
  * WMA names matched to public lands the way check-in statistics are (`createAreaResolver`).
  */
+import type { MultiPolygon, Polygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
-import { BearHarvestSeedSchema, type BearHarvestSeed } from '../domain/county-harvest.js';
+import { countyKey } from '../domain/county-graph.js';
+import {
+  areaSqMi,
+  BEAR_SOURCE_KEY,
+  BearHarvestSeedSchema,
+  toNearbyHarvest,
+  type BearHarvestSeed,
+  type NearbyHarvest,
+} from '../domain/county-harvest.js';
 import type { BearHarvestSeedFiles } from '../domain/seed.js';
-import type { Stores } from '../domain/stores.js';
+import type { StoredHunt, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { createAreaResolver } from './harvest-names.js';
 
@@ -58,4 +67,59 @@ export async function seedBearHarvest(
     wmasUnmatched: unmatched.join(', '),
   });
   return true;
+}
+
+/** A county outline (`seed/ga-counties.geojson`). */
+interface CountyOutline {
+  readonly properties: { readonly name: string };
+  readonly geometry: Polygon | MultiPolygon;
+}
+
+/**
+ * Gives every stored county without an area its outline's (square miles). Runs at start-up after
+ * the sources that create counties; a county added later gets its area at the next start.
+ */
+export async function seedCountyAreas(
+  stores: Stores,
+  outlines: { readonly features: readonly CountyOutline[] } | null,
+  logger: Logger,
+): Promise<number> {
+  if (!outlines) return 0;
+  const areas = new Map(outlines.features.map((f) => [countyKey(f.properties.name), areaSqMi(f.geometry)]));
+  const set = await stores.areaHarvest.fillCountyAreas(areas);
+  if (set > 0) logger.info('stored county areas', { counties: set });
+  return set;
+}
+
+/** Bear harvest around an area is shown on Bear hunts at a public land only (never Deer at the same land). */
+export function bearLandOf(hunt: Pick<StoredHunt, 'animal' | 'publicLandId'>): number | null {
+  return hunt.animal.toLowerCase() === 'bear' ? hunt.publicLandId : null;
+}
+
+/** Bear harvest around each land (lands with nothing to show, or no stored bear source, are left out). */
+export async function landsBearHarvest(stores: Stores, landIds: readonly number[]): Promise<Map<number, NearbyHarvest>> {
+  if (landIds.length === 0) return new Map();
+  const [areas, source] = await Promise.all([
+    stores.areaHarvest.bearAreas(landIds),
+    stores.areaHarvest.source(BEAR_SOURCE_KEY),
+  ]);
+  if (!source) return new Map();
+  return new Map([...areas].map(([id, area]) => [id, toNearbyHarvest(area, source)]));
+}
+
+/** Each hunt's bear harvest around its land (null for other animals, or lands with nothing to show). */
+export async function huntBearHarvest(
+  stores: Stores,
+  hunts: readonly StoredHunt[],
+): Promise<Map<number, NearbyHarvest | null>> {
+  const areas = await landsBearHarvest(
+    stores,
+    hunts.map(bearLandOf).filter((id): id is number => id !== null),
+  );
+  return new Map(
+    hunts.map((h) => {
+      const land = bearLandOf(h);
+      return [h.id, land === null ? null : (areas.get(land) ?? null)];
+    }),
+  );
 }

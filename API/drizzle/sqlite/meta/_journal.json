@@ -134,6 +134,13 @@
       "when": 1796479718632,
       "tag": "0018_bear_harvest",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796480570050,
+      "tag": "0019_county_areas",
+      "breakpoints": true
     }
   ]
 }

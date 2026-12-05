@@ -34,6 +34,7 @@ export const DESCENDING_FIRST: ReadonlySet<SortKey> = new Set([
   'last_harvest',
   'last_success',
   'avg_success',
+  'nearby_harvest',
 ]);
 
 /** One-tap sorts; anything else is "Custom" (the advanced builder). */
