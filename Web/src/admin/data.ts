@@ -1,5 +1,13 @@
 /** Wording for the admin Data sources pages (pure). */
-import type { CellValue, DataLoadSummary, LoadOrigin, LoadStatus, RowChange } from '@ga-hunts/api/rpc';
+import type {
+  BadgeKind,
+  CellValue,
+  DataLoadSummary,
+  DataSourceSummary,
+  LoadOrigin,
+  LoadStatus,
+  RowChange,
+} from '@ga-hunts/api/rpc';
 
 export const ORIGIN_LABELS: Readonly<Record<LoadOrigin, string>> = {
   fetch: 'Fetched',
@@ -16,6 +24,26 @@ export const STATUS_BADGES: Readonly<Record<LoadStatus, { readonly label: string
   superseded: { label: 'Replaced', color: 'gray' },
   discarded: { label: 'Discarded', color: 'gray' },
 };
+
+/** A source's state badge colour (always beside its words). */
+export const BADGE_COLORS: Readonly<Record<BadgeKind, string>> = {
+  review: 'blue',
+  failing: 'red',
+  attention: 'orange',
+  expected: 'yellow',
+  current: 'green',
+  unchecked: 'gray',
+};
+
+/** Sources with loads waiting for review: the count beside "Data sources" in the admin menu. */
+export function sourcesToReview(sources: readonly Pick<DataSourceSummary, 'badge'>[]): number {
+  return sources.filter((s) => s.badge.kind === 'review').length;
+}
+
+/** What "Check now" found, in one sentence for a toast. */
+export function checkResultText(report: { readonly outcome: string; readonly message: string }): string {
+  return report.outcome === 'failed' ? `The check failed: ${report.message}` : report.message;
+}
 
 /** "2025–26", or "All" for a source without seasons. */
 export function seasonLabel(season: number | null): string {

@@ -9,6 +9,7 @@ import type {
   AdminHuntSearchResponse,
   AdminOverview,
   AuditPage,
+  CheckReport,
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
@@ -36,6 +37,7 @@ export type {
   AdminHuntDto,
   AdminOverview,
   AuditPage,
+  CheckReport,
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
@@ -155,8 +157,13 @@ export function useUserSessions(userId: string | null): UseQueryResult<readonly 
   });
 }
 
-export function useDataSources(): UseQueryResult<readonly DataSourceSummary[]> {
-  return useQuery({ queryKey: ['admin', 'data', 'sources'], queryFn: () => unwrap(api.admin.data.sources.$get()) });
+/** Every data source with its state; `enabled` false for users who can't read them (the admin menu's count). */
+export function useDataSources(enabled = true): UseQueryResult<readonly DataSourceSummary[]> {
+  return useQuery({
+    queryKey: ['admin', 'data', 'sources'],
+    queryFn: () => unwrap(api.admin.data.sources.$get()),
+    enabled,
+  });
 }
 
 export function useSourceLoads(key: SourceKey): UseQueryResult<readonly DataLoadSummary[]> {
@@ -299,6 +306,9 @@ export const adminWrites = {
   /** Fetches a season (or the whole source) and stages it; can take a minute (the source is asked slowly). */
   fetchLoad: (key: SourceKey, season: number | null) =>
     unwrap(api.admin.data.sources[':key'].fetch.$post({ param: { key }, json: { season } })),
+  /** Runs the source's daily check now (metered like the nightly run; a few an hour). */
+  checkSource: (key: SourceKey): Promise<CheckReport> =>
+    unwrap(api.admin.data.sources[':key'].check.$post({ param: { key } })),
   applyLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].apply.$post({ param: id(loadId) })),
   discardLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].discard.$post({ param: id(loadId) })),
   /** Previews a staged load again (after a new alias, or another load was applied). */

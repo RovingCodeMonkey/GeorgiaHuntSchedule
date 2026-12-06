@@ -1,4 +1,4 @@
-import { Burger, NavLink, Stack } from '@mantine/core';
+import { Badge, Burger, NavLink, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCalendarEvent,
@@ -13,6 +13,8 @@ import {
 import type { Permissions } from '@ga-hunts/api/permissions';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import type { JSX } from 'react';
+import { useDataSources } from '../../admin/api';
+import { sourcesToReview } from '../../admin/data';
 import { can, useMe } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
 
@@ -52,6 +54,9 @@ export function AdminLayout(): JSX.Element {
   const [opened, { toggle, close }] = useDisclosure(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const items = ADMIN_NAV.filter((item) => can(me.data?.user, item.permission));
+  // Sources with loads waiting for review, beside "Data sources".
+  const sources = useDataSources(can(me.data?.user, { data: ['read'] }));
+  const waiting = sourcesToReview(sources.data ?? []);
 
   return (
     <PageShell
@@ -66,6 +71,13 @@ export function AdminLayout(): JSX.Element {
               to={item.to}
               label={item.label}
               leftSection={item.icon}
+              rightSection={
+                item.to === '/admin/data' && waiting > 0 ? (
+                  <Badge size="sm" circle aria-label={`${String(waiting)} waiting for review`}>
+                    {waiting}
+                  </Badge>
+                ) : undefined
+              }
               active={
                 item.to === '/admin' ? pathname === '/admin' || pathname === '/admin/' : pathname.startsWith(item.to)
               }

@@ -41,6 +41,8 @@ export const ADMIN_E2E_ENV: Readonly<Record<string, string>> = {
   GEMINI_API_KEY: '',
   // A blank value would mean the default (the live service), so this one says "off".
   HARVEST_STATS_URL: 'off',
+  // No daily check of DNR's sources (a developer's .env may turn it on).
+  DATA_CHECKS: 'off',
   // The specs share one browser; keep the per-client public limits out of the way.
   PUBLIC_REQUESTS_PER_MINUTE: '100000',
   EXPORTS_PER_MINUTE: '1000',
