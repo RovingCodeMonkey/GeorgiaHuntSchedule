@@ -1,0 +1,37 @@
+# Plan: raw source files in S3, and seed files reaching git on their own
+
+Status: **Todo**. Waits for the [AWS deployment](2026-12-aws-deployment.md)'s Terraform. Split out of the
+[admin data-sources plan](../history/2026-12-admin-data-sources.md) (its step 3) when the rest of that plan was built;
+its sections 7 and 11 hold the reasoning.
+
+## What exists
+
+- Every data load archives the raw file it read (a fetch's rows as JSON, an uploaded PDF, JSON or CSV, the CWD page)
+  through the `SourceArchive` port (`put`, `get`), keyed `raw/<source>/<sha256>.<ext>` so a file is stored once. The
+  only adapter is a folder (`SOURCE_ARCHIVE_DIR`, default `API/data/source-archive/`, git-ignored), used by
+  developers, e2e and, until this plan, production.
+- A load's seed file (the format committed in `API/seed/`) is downloadable from its source page
+  (`GET /api/admin/data/loads/:id/seed`). Staff commit it by hand.
+- The start-up seed rule (`syncSeedLoads`) never overwrites a staff apply with an older committed file: a changed file
+  is staged for review instead.
+
+## Build (one PR, after the deployment's base Terraform)
+
+1. **Bucket:** a second bucket beside the deployment's database bucket, e.g. `ga-hunts-sources` (us-east-1, SSE-S3,
+   public access blocked, versioning off, **no expiry**; not the database bucket, whose lifecycle expires old
+   versions after 30 days). The app's key gets `s3:PutObject` and `s3:GetObject` on it, no delete. A few hundred MB a
+   year at most. The deployment's Terraform gains the bucket and policy.
+2. **S3 adapter** for `SourceArchive`, chosen by config (`SOURCE_ARCHIVE_BUCKET`); the folder stays the default.
+3. **Seeds written on apply:** after every apply, the server writes that source's seed file (`seedFileOf`) to
+   `seeds/<file>` in the bucket; place aliases go to `seeds/place-aliases.json`.
+4. **`seed-sync.yml`** (weekly GitHub Action, a read-only key to `seeds/`): copies those files into `API/seed/` and,
+   when anything changed, pushes a `chore/seed-sync-YYYY-MM-DD` branch and opens a PR for the owner to merge. It never
+   pushes to `main`, and it reads our bucket, not DNR, so it adds no traffic to DNR.
+5. **Re-use (optional):** `npm run data:reparse -- --source=bear --season=2025` re-reads an archived file into a new
+   staged load (after a parser fix, without asking DNR again).
+
+## Tests
+
+- The S3 adapter against a fake client (put once per hash, get, missing key).
+- An apply writes the seed file to the archive's `seeds/` (folder adapter in tests).
+- The Action is checked by hand on its first run.

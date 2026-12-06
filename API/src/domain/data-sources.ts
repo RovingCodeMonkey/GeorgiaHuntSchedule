@@ -3,7 +3,7 @@
  * acorns, amenities and outlines as their adapters are built). Every way in stages a **load** first:
  * staff read its preview (what would change, names that matched loosely or not at all, checks that
  * failed) and apply it. Applied loads keep their input, so any of them can be restored as a new load.
- * No I/O here. See docs/plans/2026-12-admin-data-sources.md.
+ * No I/O here. See docs/history/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
 import type { BearLoad } from './county-harvest.js';
