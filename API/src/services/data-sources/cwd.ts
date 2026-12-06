@@ -62,7 +62,8 @@ export const cwd = defineSource<CwdInput>({
     everyDays: (today) => (DAILY_MONTHS.has(Number(today.slice(5, 7))) ? 1 : 7),
     async run(ctx) {
       const current = await appliedList(ctx.deps);
-      const url = current?.source_url ?? CWD_PAGE_URL;
+      // Always DNR's own page, never the link typed in the list: the server fetches it and keeps the response.
+      const url = CWD_PAGE_URL;
       const previous = ctx.previous.page ?? EMPTY_PROBE;
       const page = await ctx.probes.page(url, previous);
       if (page.notModified) {
