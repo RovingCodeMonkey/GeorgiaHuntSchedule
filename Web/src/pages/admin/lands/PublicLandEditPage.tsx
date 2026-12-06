@@ -37,6 +37,7 @@ import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
+import { AmenitiesSection } from './AmenitiesSection';
 import { EMPTY_LAND, landBody, landFormSchema, landValues, sourceFromFileName, type LandFormValues } from './land-form';
 
 const LandShapesMap = lazy(() => import('./LandShapesMap'));
@@ -219,6 +220,7 @@ function LandEditor({ land }: { readonly land: PublicLandDetail }): JSX.Element 
         />
       </Paper>
       <ShapesSection land={land} onChanged={afterWrite} onError={setError} />
+      <AmenitiesSection landId={land.id} version={land.version} onError={setError} />
     </Stack>
   );
 }
