@@ -26,7 +26,7 @@ PR #38 (Statewide map layer, `feat/deer-rut-map`) and PR #39 (docs, `docs/deer-r
 - **Statewide layer (step 5):** built in the browser from `GET /api/rut` and the county outlines the zone map already
   has; low-sample counties hatched with a MapLibre `fill-pattern`.
 - **Not built:** the season calendar's rut band (section 7, a follow-up), and the admin upload and fix forms for the
-  rut table (the [admin data-sources plan](../../plans/2026-12-admin-data-sources.md), step 5). The cross-plan order
+  rut table (the [admin data-sources plan](../2026-12-admin-data-sources.md), step 5). The cross-plan order
   put the admin framework first; the owner asked for the rut first (Dec 5, 2026).
 
 Show when each public land area goes into the rut, and let hunters search for deer hunts at areas in a given rut stage
@@ -248,7 +248,7 @@ requires) can't delete rut rows either.
 has no row for its source key (`seedMissingRut`, like `seedMissingZoneMaps`). A stored source is left alone. A
 `db:seed -- --export` writes it back. No CLI importer: the map changes once a decade, and the JSON is hand-checked.
 Staff load a new map or fix a county from the admin area: see
-[Admin updates for every data source](../../plans/2026-12-admin-data-sources.md#54-deer-rut-map-upload-or-form).
+[Admin updates for every data source](../2026-12-admin-data-sources.md#54-deer-rut-map-upload-or-form).
 
 ## 6. API
 

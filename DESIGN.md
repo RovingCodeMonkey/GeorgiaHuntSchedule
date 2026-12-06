@@ -594,10 +594,8 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries, turkey harvest,
-  WMA amenities, the deer rut map (upload or a form), the bear harvest summary (PDF upload and a grid), the acorn survey and its routes (forms) and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
-  sources
-  ([plan](docs/plans/2026-12-admin-data-sources.md)).
+- **Raw source files in S3**, with each applied load's seed file reaching git through a weekly pull request (no screen
+  changes; [plan](docs/plans/2026-12-source-archive-s3.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
   ([plan](docs/plans/2026-12-aws-deployment.md)).
 
