@@ -90,6 +90,21 @@ export const MastSurveySchema = z.object({
 });
 export type MastSurvey = z.infer<typeof MastSurveySchema>;
 
+/** The source named in the committed file (and in `harvest_sources`, which keeps the stored copy). */
+export const MAST_SOURCE = {
+  key: MAST_SOURCE_KEY,
+  name: 'Georgia DNR North Georgia Oak Acorn and Hickory Nut Survey',
+  url: 'https://georgiawildlife.com/bear-info',
+} as const;
+
+/** The route table as one load of the `mast-routes` data source (ours: which land each route describes). */
+export const MastRoutesInputSchema = z
+  .object({ routes: z.array(MastRouteSchema).min(1) })
+  .refine((t) => new Set(t.routes.map((r) => r.route.toLowerCase())).size === t.routes.length, {
+    error: 'a route is listed twice',
+  });
+export type MastRoutesInput = z.infer<typeof MastRoutesInputSchema>;
+
 export const MastSeedSchema = z
   .object({
     format: z.literal(MAST_FORMAT),

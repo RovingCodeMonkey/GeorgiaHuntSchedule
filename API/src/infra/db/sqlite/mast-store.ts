@@ -1,14 +1,22 @@
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
+import { z } from 'zod';
 import {
+  MAST_FORMAT,
   MAST_RATINGS,
+  MAST_SOURCE,
+  MAST_SOURCE_KEY,
+  MastRouteSchema,
   MastSeedSchema,
+  MastSurveySchema,
   type LandEcoregion,
   type MastEcoregion,
   type MastRating,
   type MastRatings,
   type MastRelation,
+  type MastRoute,
   type MastRouteLink,
   type MastSeed,
+  type MastSurvey,
   type StoredMastSurvey,
 } from '../../../domain/mast.js';
 import type { MastStore } from '../../../domain/stores.js';
@@ -37,6 +45,80 @@ const columns = (r: MastRatings): Pick<RatingRow, 'whiteOak' | 'redOak' | 'chest
   hickory: r.hickory,
 });
 
+type Tx = Parameters<Parameters<SqliteDb['transaction']>[0]>[0];
+
+/** The stored copy: the route table and every survey (not checked against each other here). */
+const StoredCopySchema = z.object({
+  routes: z.array(MastRouteSchema),
+  surveys: z.array(MastSurveySchema),
+});
+type StoredCopy = z.infer<typeof StoredCopySchema>;
+
+function ratingRows(sourceId: number, survey: MastSurvey): (typeof mastRatings.$inferInsert)[] {
+  const base = { sourceId, seasonStartYear: survey.season, surveyedOn: survey.surveyed_on, pdfUrl: survey.pdf };
+  return [
+    ...survey.routes.map((r) => ({ ...base, kind: 'route', name: r.route, ...columns(r) })),
+    ...survey.ecoregions.map((r) => ({ ...base, kind: 'ecoregion', name: r.ecoregion, ...columns(r) })),
+    { ...base, kind: 'total', name: 'north_georgia', ...columns(survey.north_georgia) },
+  ];
+}
+
+/** One link per route and land; a land that is both a route's own and inside a region keeps 'own'. */
+function insertLinks(
+  tx: Tx,
+  sourceId: number,
+  links: readonly { readonly route: string; readonly landId: number; readonly relation: MastRelation }[],
+): void {
+  const unique = new Map<string, { route: string; landId: number; relation: MastRelation }>();
+  for (const l of links) {
+    const key = `${l.route}|${String(l.landId)}`;
+    if (!unique.has(key) || l.relation === 'own') unique.set(key, l);
+  }
+  const rows = [...unique.values()].map((l) => ({
+    sourceId,
+    route: l.route,
+    publicLandId: l.landId,
+    relation: l.relation,
+  }));
+  for (let i = 0; i < rows.length; i += 200)
+    tx.insert(mastRouteLands)
+      .values(rows.slice(i, i + 200))
+      .run();
+}
+
+/** The source's row and stored copy, created empty when the source was never stored. */
+function sourceRow(tx: Tx): { id: number; copy: StoredCopy } {
+  const row = tx
+    .select({ id: harvestSources.id, sourceJson: harvestSources.sourceJson })
+    .from(harvestSources)
+    .where(eq(harvestSources.key, MAST_SOURCE_KEY))
+    .get();
+  if (row) return { id: row.id, copy: StoredCopySchema.parse(JSON.parse(row.sourceJson)) };
+  const copy: StoredCopy = { routes: [], surveys: [] };
+  const created = tx
+    .insert(harvestSources)
+    .values({
+      key: MAST_SOURCE.key,
+      name: MAST_SOURCE.name,
+      url: MAST_SOURCE.url,
+      sourceJson: JSON.stringify({ format: MAST_FORMAT, source: MAST_SOURCE, ...copy }),
+      importedAt: new Date().toISOString(),
+    })
+    .returning({ id: harvestSources.id })
+    .get();
+  return { id: created.id, copy };
+}
+
+function saveCopy(tx: Tx, id: number, copy: StoredCopy): void {
+  tx.update(harvestSources)
+    .set({
+      sourceJson: JSON.stringify({ format: MAST_FORMAT, source: MAST_SOURCE, ...copy }),
+      importedAt: new Date().toISOString(),
+    })
+    .where(eq(harvestSources.id, id))
+    .run();
+}
+
 export class SqliteMastStore implements MastStore {
   constructor(private readonly db: SqliteDb) {}
 
@@ -60,38 +142,52 @@ export class SqliteMastStore implements MastStore {
           .returning({ id: harvestSources.id })
           .get();
 
-        for (const survey of valid.surveys) {
-          const base = {
-            sourceId: source.id,
-            seasonStartYear: survey.season,
-            surveyedOn: survey.surveyed_on,
-            pdfUrl: survey.pdf,
-          };
-          const rows = [
-            ...survey.routes.map((r) => ({ ...base, kind: 'route', name: r.route, ...columns(r) })),
-            ...survey.ecoregions.map((r) => ({ ...base, kind: 'ecoregion', name: r.ecoregion, ...columns(r) })),
-            { ...base, kind: 'total', name: 'north_georgia', ...columns(survey.north_georgia) },
-          ];
-          tx.insert(mastRatings).values(rows).run();
-        }
-
-        // One link per route and land; a land that is both a route's own and inside a region keeps 'own'.
-        const unique = new Map<string, { route: string; landId: number; relation: MastRelation }>();
-        for (const l of links) {
-          const key = `${l.route}\u0000${String(l.landId)}`;
-          if (!unique.has(key) || l.relation === 'own') unique.set(key, l);
-        }
-        const rows = [...unique.values()].map((l) => ({
-          sourceId: source.id,
-          route: l.route,
-          publicLandId: l.landId,
-          relation: l.relation,
-        }));
-        for (let i = 0; i < rows.length; i += 200)
-          tx.insert(mastRouteLands)
-            .values(rows.slice(i, i + 200))
-            .run();
+        for (const survey of valid.surveys) tx.insert(mastRatings).values(ratingRows(source.id, survey)).run();
+        insertLinks(tx, source.id, links);
       });
+    });
+  }
+
+  replaceSurvey(survey: MastSurvey): Promise<void> {
+    return settle(() => {
+      const valid = MastSurveySchema.parse(survey);
+      this.db.transaction((tx) => {
+        const { id, copy } = sourceRow(tx);
+        tx.delete(mastRatings)
+          .where(and(eq(mastRatings.sourceId, id), eq(mastRatings.seasonStartYear, valid.season)))
+          .run();
+        tx.insert(mastRatings).values(ratingRows(id, valid)).run();
+        const surveys = [...copy.surveys.filter((s) => s.season !== valid.season), valid].sort(
+          (a, b) => a.season - b.season,
+        );
+        saveCopy(tx, id, { ...copy, surveys });
+      });
+    });
+  }
+
+  replaceRoutes(
+    routes: readonly MastRoute[],
+    links: readonly { readonly route: string; readonly landId: number; readonly relation: MastRelation }[],
+  ): Promise<void> {
+    return settle(() => {
+      const valid = routes.map((r) => MastRouteSchema.parse(r));
+      this.db.transaction((tx) => {
+        const { id, copy } = sourceRow(tx);
+        tx.delete(mastRouteLands).where(eq(mastRouteLands.sourceId, id)).run();
+        insertLinks(tx, id, links);
+        saveCopy(tx, id, { ...copy, routes: valid });
+      });
+    });
+  }
+
+  stored(): Promise<{ readonly routes: MastRoute[]; readonly surveys: MastSurvey[] } | null> {
+    return settle(() => {
+      const row = this.db
+        .select({ sourceJson: harvestSources.sourceJson })
+        .from(harvestSources)
+        .where(eq(harvestSources.key, MAST_SOURCE_KEY))
+        .get();
+      return row ? StoredCopySchema.parse(JSON.parse(row.sourceJson)) : null;
     });
   }
 

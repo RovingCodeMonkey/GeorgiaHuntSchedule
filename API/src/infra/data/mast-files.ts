@@ -8,6 +8,7 @@ import type { MultiPolygon, Polygon } from 'geojson';
 import { z } from 'zod';
 import { MastSeedSchema, type MastSeed } from '../../domain/mast.js';
 import type { EcoregionShapes, MastSeedFiles } from '../../domain/seed.js';
+import { inline } from './inline-json.js';
 
 export const MAST_FILE = 'mast-ga.json';
 
@@ -50,7 +51,47 @@ export async function readEcoregions(seedDir: string): Promise<EcoregionShapes |
   };
 }
 
+/** The committed text: one route or rating row per line, as transcribed. */
+export function mastText(seed: MastSeed): string {
+  const valid = MastSeedSchema.parse(seed);
+  const rows = (items: readonly unknown[], indent: string): string =>
+    items.map((item) => `${indent}${inline(item)}`).join(',\n');
+  const surveys = valid.surveys.map((s) =>
+    [
+      '    {',
+      `      "season": ${String(s.season)},`,
+      `      "surveyed_on": ${JSON.stringify(s.surveyed_on)},`,
+      `      "pdf": ${JSON.stringify(s.pdf)},`,
+      '      "routes": [',
+      rows(s.routes, '        '),
+      '      ],',
+      '      "ecoregions": [',
+      rows(s.ecoregions, '        '),
+      '      ],',
+      `      "north_georgia": ${inline(s.north_georgia)}`,
+      '    }',
+    ].join('\n'),
+  );
+  return [
+    '{',
+    `  "format": ${JSON.stringify(valid.format)},`,
+    `  "source": ${inline(valid.source)},`,
+    '  "routes": [',
+    rows(valid.routes, '    '),
+    '  ],',
+    '  "surveys": [',
+    surveys.join(',\n'),
+    '  ]',
+    '}',
+    '',
+  ].join('\n');
+}
+
 /** The seed folder's acorn surveys and ecoregion outlines as the `MastSeedFiles` port. */
 export function mastSeedFiles(seedDir: string): MastSeedFiles {
-  return { read: () => readMast(seedDir), ecoregions: () => readEcoregions(seedDir) };
+  return {
+    read: () => readMast(seedDir),
+    ecoregions: () => readEcoregions(seedDir),
+    text: (seed) => ({ name: MAST_FILE, text: mastText(seed) }),
+  };
 }
