@@ -5,7 +5,7 @@
  */
 import type { SourceFormInput } from './api';
 
-export type RutMap = Exclude<SourceFormInput, { kind: 'cwd' }>;
+export type RutMap = Extract<SourceFormInput, { format: string }>;
 export type RutMapCounty = RutMap['counties'][number];
 
 /** True for the rut map among the forms' inputs. */

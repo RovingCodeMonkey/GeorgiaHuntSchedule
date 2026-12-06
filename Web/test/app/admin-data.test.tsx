@@ -399,6 +399,126 @@ describe('admin data sources', () => {
     });
   });
 
+  describe('the acorn survey', () => {
+    const base = {
+      ...SOURCE,
+      uploadExtensions: [],
+      staged: 0,
+      badge: { kind: 'unchecked' as const, label: 'Not checked', detail: null },
+    };
+    const mast: DataSourceSummary = { ...base, key: 'mast', name: 'Acorn survey', ways: ['form'], seasons: [2026] };
+    const routes: DataSourceSummary = {
+      ...base,
+      key: 'mast-routes',
+      name: 'Acorn survey routes',
+      ways: ['form'],
+      seasonal: false,
+      seasons: [],
+    };
+    const table = {
+      routes: [
+        { route: 'Allatoona', wma: 'Allatoona WMA', counties: [] },
+        { route: 'Blue Ridge Lake', wma: null, counties: ['Fannin'] },
+      ],
+    };
+    const staged = { ...LOAD, id: 9, sourceKey: 'mast' as const, seasonStartYear: 2027 };
+    const handlers = () => [
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE, routes, mast])),
+      http.get('*/api/admin/data/sources/mast-routes/current', () => HttpResponse.json({ input: table })),
+      // No survey held for 2027 yet: the form starts from the route table.
+      http.get('*/api/admin/data/sources/mast/current', () => HttpResponse.json({ input: null })),
+      http.get('*/api/admin/data/loads/9', () => HttpResponse.json(staged)),
+    ];
+
+    it('types a new year’s survey from the route table, with a pasted row, then opens the preview', async () => {
+      const user = userEvent.setup();
+      const posted: unknown[] = [];
+      server.use(
+        ...handlers(),
+        http.post('*/api/admin/data/sources/mast/form', async ({ request }) => {
+          posted.push(await request.json());
+          return HttpResponse.json(staged, { status: 201 });
+        }),
+      );
+      renderAt('/admin/data/mast/edit');
+      expect(await screen.findByRole('cell', { name: 'Blue Ridge Lake' })).toBeInTheDocument();
+      expect(screen.getByRole('combobox', { name: 'Survey year' })).toHaveValue('2027 (new)');
+      expect(screen.getByText(/^0 of 30 ratings typed/)).toBeInTheDocument();
+
+      await user.selectOptions(screen.getByRole('combobox', { name: 'Allatoona: Total oak' }), 'Good');
+      await user.type(
+        screen.getByRole('textbox', { name: /^Paste from a spreadsheet/ }),
+        'North Georgia,Good,Fair,Fair,Good,Fair',
+      );
+      await user.click(screen.getByRole('button', { name: 'Fill in' }));
+      expect(screen.getByText('Filled 1 rows.')).toBeInTheDocument();
+      expect(screen.getByText(/^6 of 30 ratings typed/)).toBeInTheDocument();
+      await user.type(screen.getByLabelText(/^Surveyed on/), '2027-09-07');
+      await user.type(screen.getByRole('textbox', { name: /^DNR's PDF/ }), 'https://georgiawildlife.com/mast-2027.pdf');
+
+      await user.click(screen.getByRole('button', { name: 'Preview changes' }));
+      await waitFor(() => {
+        expect(posted).toHaveLength(1);
+      });
+      const blank = { white_oak: null, red_oak: null, chestnut_oak: null, total_oak: null, hickory: null };
+      expect(posted[0]).toEqual({
+        season: 2027,
+        input: {
+          season: 2027,
+          surveyed_on: '2027-09-07',
+          pdf: 'https://georgiawildlife.com/mast-2027.pdf',
+          routes: [
+            { route: 'Allatoona', ...blank, total_oak: 'Good' },
+            { route: 'Blue Ridge Lake', ...blank },
+          ],
+          ecoregions: [
+            { ecoregion: 'blue_ridge', ...blank },
+            { ecoregion: 'ridge_valley', ...blank },
+            { ecoregion: 'upper_piedmont', ...blank },
+          ],
+          north_georgia: {
+            white_oak: 'Good',
+            red_oak: 'Fair',
+            chestnut_oak: 'Fair',
+            total_oak: 'Good',
+            hickory: 'Fair',
+          },
+        },
+      });
+    });
+
+    it('adds a region route to the route table, then opens the preview', async () => {
+      const user = userEvent.setup();
+      const posted: unknown[] = [];
+      server.use(
+        ...handlers(),
+        http.post('*/api/admin/data/sources/mast-routes/form', async ({ request }) => {
+          posted.push(await request.json());
+          return HttpResponse.json({ ...staged, sourceKey: 'mast-routes', seasonStartYear: null }, { status: 201 });
+        }),
+      );
+      renderAt('/admin/data/mast-routes/edit');
+      expect(await screen.findByText('Routes (2)')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Preview changes' })).toBeDisabled();
+
+      await user.type(screen.getByRole('textbox', { name: 'Add a route' }), 'Burnt Mountain');
+      await user.click(screen.getByRole('button', { name: 'Add' }));
+      await user.type(screen.getByRole('textbox', { name: 'Burnt Mountain: counties' }), 'Pickens, Dawson');
+      expect(screen.getByText('+ Burnt Mountain')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Preview changes' }));
+      await waitFor(() => {
+        expect(posted).toHaveLength(1);
+      });
+      expect(posted[0]).toEqual({
+        season: null,
+        input: {
+          routes: [...table.routes, { route: 'Burnt Mountain', wma: null, counties: ['Pickens', 'Dawson'] }],
+        },
+      });
+    });
+  });
+
   it('marks a name that matched nothing as not one of ours, then previews again', async () => {
     const user = userEvent.setup();
     const aliases: unknown[] = [];

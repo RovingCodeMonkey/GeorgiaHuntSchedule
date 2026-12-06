@@ -193,10 +193,17 @@ export function useDataLoad(loadId: number): UseQueryResult<DataLoad> {
 }
 
 /** The applied load's input a source's form starts from (null: nothing applied yet). */
-export function useSourceCurrent(key: SourceKey): UseQueryResult<SourceCurrent> {
+/** The applied load's input a form starts from (for a seasonal source, that season's). */
+export function useSourceCurrent(key: SourceKey, season: number | null = null): UseQueryResult<SourceCurrent> {
   return useQuery({
-    queryKey: ['admin', 'data', 'current', key],
-    queryFn: () => unwrap(api.admin.data.sources[':key'].current.$get({ param: { key }, query: {} })),
+    queryKey: ['admin', 'data', 'current', key, season],
+    queryFn: () =>
+      unwrap(
+        api.admin.data.sources[':key'].current.$get({
+          param: { key },
+          query: season === null ? {} : { season: String(season) },
+        }),
+      ),
   });
 }
 

@@ -38,6 +38,7 @@ import {
   type RutMap,
 } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
+import { MastForm, MastRoutesView } from './MastForms';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { todayIso } from '../../../search/when';
 
@@ -65,35 +66,55 @@ export function SourceFormPage(): JSX.Element {
   );
 }
 
+/** What each form starts from, for the page's description. */
+const STARTS_FROM: Partial<Record<DataSourceSummary['key'], string>> = {
+  rut: 'Starts from the map in use.',
+  mast: 'Starts from the survey held for that year; a new year starts from the route table’s routes.',
+  'mast-routes': 'Starts from the route table in use.',
+};
+
 function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Element {
-  const current = useSourceCurrent(source.key);
   return (
     <Stack gap="lg">
       <AdminPageHeader
         title={`Edit: ${source.name}`}
-        description={`Starts from the ${source.key === 'rut' ? 'map' : 'list'} in use. Nothing changes on the site until you apply the preview.`}
+        description={`${STARTS_FROM[source.key] ?? 'Starts from the list in use.'} Nothing changes on the site until you apply the preview.`}
         actions={
           <AnchorLink to="/admin/data/$key" params={{ key: source.key }} size="sm">
             All {source.name} loads
           </AnchorLink>
         }
       />
-      <QueryView query={current}>
-        {(c) => {
-          const input = c.input;
-          if (source.key === 'cwd' && (input === null || isCwdList(input))) {
-            return <CwdForm source={source} start={input} key={JSON.stringify(input)} />;
-          }
-          if (source.key === 'rut' && input !== null && isRutMap(input)) {
-            return <RutForm source={source} start={input} key={JSON.stringify(input)} />;
-          }
-          if (source.key === 'rut') {
-            return <Text size="sm">No rut map is in use yet: upload one on the source’s page.</Text>;
-          }
-          return <Text size="sm">This source has no form yet.</Text>;
-        }}
-      </QueryView>
+      {source.key === 'mast' ? (
+        <MastForm source={source} />
+      ) : source.key === 'mast-routes' ? (
+        <MastRoutesView source={source} />
+      ) : (
+        <CurrentForm source={source} />
+      )}
     </Stack>
+  );
+}
+
+/** A form over a whole-source input (CWD list, rut map), started from the applied one. */
+function CurrentForm({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+  const current = useSourceCurrent(source.key);
+  return (
+    <QueryView query={current}>
+      {(c) => {
+        const input = c.input;
+        if (source.key === 'cwd' && (input === null || isCwdList(input))) {
+          return <CwdForm source={source} start={input} key={JSON.stringify(input)} />;
+        }
+        if (source.key === 'rut' && input !== null && isRutMap(input)) {
+          return <RutForm source={source} start={input} key={JSON.stringify(input)} />;
+        }
+        if (source.key === 'rut') {
+          return <Text size="sm">No rut map is in use yet: upload one on the source’s page.</Text>;
+        }
+        return <Text size="sm">This source has no form yet.</Text>;
+      }}
+    </QueryView>
   );
 }
 
