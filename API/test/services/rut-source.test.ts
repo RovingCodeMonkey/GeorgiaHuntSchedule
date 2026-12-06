@@ -78,6 +78,7 @@ describe('the deer rut map as a data source', () => {
         write: () => Promise.resolve('seed/rut-ga.json'),
         text: (s) => ({ name: 'rut-ga.json', text: rutMapText(s) }),
       },
+      mastSeeds: null,
       noticeSeeds: null,
       countyNames: () => readCountyNames('seed'),
       archive: null,

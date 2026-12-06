@@ -127,6 +127,7 @@ describe('turkey harvest as a data source', () => {
         write: () => Promise.reject(new Error('read-only')),
         text: (s) => ({ name: `turkey-spring-${String(s.spring)}.json`, text: turkeySpringText(s) }),
       },
+      mastSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve(COUNTIES),
       archive: null,

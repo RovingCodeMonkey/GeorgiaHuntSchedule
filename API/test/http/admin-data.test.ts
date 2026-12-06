@@ -88,6 +88,8 @@ describe('data sources over HTTP', () => {
         seasons: [],
         staged: 0,
       }),
+      expect.objectContaining({ key: 'mast-routes', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
+      expect.objectContaining({ key: 'mast', ways: ['form'], seasonal: true, seasons: [], staged: 0 }),
       expect.objectContaining({ key: 'cwd', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
     ]);
     const file = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });

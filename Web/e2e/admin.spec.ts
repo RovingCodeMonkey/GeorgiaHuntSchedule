@@ -205,6 +205,32 @@ test('staff upload a rut map as a CSV, see its preview, and discard it', async (
   await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
 });
 
+test('staff correct a rating in the held acorn survey, see its preview, and discard it', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  const route = phone ? 'Allatoona' : 'Berry College';
+  await staffSignIn(page, context, `mast-${testInfo.project.name}@example.org`, '/admin/data');
+  await page.getByRole('link', { name: 'Acorn survey', exact: true }).click();
+  await page.getByRole('link', { name: 'Enter a survey' }).click();
+
+  // The committed 2026 survey is held; picking it starts the grid from its ratings.
+  await page.getByRole('combobox', { name: 'Survey year' }).click();
+  await page.getByRole('option', { name: '2026', exact: true }).click();
+  const hickory = page.getByRole('combobox', { name: `${route}: Hickory` });
+  await expect(page.getByLabel(/^Surveyed on/)).toHaveValue('2026-09-08');
+  await hickory.selectOption('Good');
+  if (!phone) await page.screenshot({ path: 'test-results/admin-mast-form-desktop.png', fullPage: true });
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+
+  await expect(page.getByText('Waiting for review')).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Changes' }).getByText('1 changed')).toBeVisible();
+  await expect(page.getByRole('cell', { name: route, exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
+});
+
 test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
   page,
   context,

@@ -12,6 +12,7 @@ import type { HarvestSource } from '../../domain/harvest.js';
 import type {
   CountyNoticeSeedFiles,
   HarvestSeedFiles,
+  MastSeedFiles,
   RutSeedFiles,
   TurkeySeedFiles,
   WmaInfoSeedFiles,
@@ -38,6 +39,8 @@ export interface DataSourceDeps {
   readonly wmaInfoSeeds: WmaInfoSeedFiles | null;
   /** The committed rut map; null: no seed files (unit tests). */
   readonly rutSeeds: RutSeedFiles | null;
+  /** The committed acorn surveys and route table; null: no seed files (unit tests). */
+  readonly mastSeeds: MastSeedFiles | null;
   /** The committed county notices (CWD); null: no seed files (unit tests). */
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
@@ -157,13 +160,13 @@ export interface DataSourceAdapter<I> {
   seeds(deps: DataSourceDeps): Promise<SeedEntry<I>[]>;
   /** Runs once after start-up's seed pass, told whether anything was applied. */
   afterSeeds?(applied: boolean, deps: DataSourceDeps): Promise<void>;
-  /** The seed file for an input, to commit (`API/seed/`). */
+  /** The seed file for an input, to commit (`API/seed/`): a file shared by several loads reads the rest. */
   seedFile(
     input: I,
     season: number | null,
     meta: { readonly sourceUrl: string | null; readonly createdAt: string },
     deps: DataSourceDeps,
-  ): { readonly name: string; readonly text: string };
+  ): SeedFileText | Promise<SeedFileText>;
 }
 
 /** An adapter whose input is checked against its schema at every call (inputs come back from the database). */
@@ -182,8 +185,13 @@ export type AnySourceAdapter = Omit<
     season: number | null,
     meta: { readonly sourceUrl: string | null; readonly createdAt: string },
     deps: DataSourceDeps,
-  ): { readonly name: string; readonly text: string };
+  ): SeedFileText | Promise<SeedFileText>;
 };
+
+export interface SeedFileText {
+  readonly name: string;
+  readonly text: string;
+}
 
 /** Wraps a typed adapter so the load service can hold every adapter in one registry. */
 export function defineSource<I>(adapter: DataSourceAdapter<I>): AnySourceAdapter {

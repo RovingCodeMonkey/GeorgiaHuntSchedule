@@ -12,12 +12,12 @@ import {
   type MastSeed,
   type MastSurvey,
 } from '../../src/domain/mast.js';
-import type { EcoregionShapes, MastSeedFiles } from '../../src/domain/seed.js';
+import type { EcoregionShapes } from '../../src/domain/seed.js';
 import type { HuntInput, Stores } from '../../src/domain/stores.js';
 import type { HuntSearchResponse, PublicLandDto } from '../../src/http/rpc.js';
 import { readEcoregions, readMast } from '../../src/infra/data/mast-files.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { matchMastRoutes, seedLandEcoregions, seedMast } from '../../src/services/mast.js';
+import { matchMastRoutes, seedLandEcoregions } from '../../src/services/mast.js';
 import { memoryStores } from '../helpers/stores.js';
 
 const PDF = 'https://georgiawildlife.com/mast-2026.pdf';
@@ -62,10 +62,11 @@ const SEED: MastSeed = {
 let stores: Stores;
 const landIds = new Map<string, number>();
 const idOf = (name: string): number => landIds.get(name) ?? 0;
-const files = (seed: MastSeed | null): MastSeedFiles => ({
-  read: () => Promise.resolve(seed),
-  ecoregions: () => Promise.resolve(null),
-});
+/** Stores a whole seed, routes matched (start-up does this per part, through the data sources). */
+const load = async (seed: MastSeed): Promise<void> => {
+  const { links } = await matchMastRoutes(stores, seed, georgiaProfile);
+  await stores.mast.replace(seed, links);
+};
 
 /** Two boxes side by side: Blue Ridge (66g) west of -84, Outer Piedmont (45b) east of it. */
 const box = (west: number, east: number): [number, number][][] => [
@@ -186,16 +187,6 @@ describe('acorn survey seed', () => {
     expect(links.some((l) => l.landId === idOf('Fannin Farm VPA'))).toBe(false); // WMAs only
     expect(unmatched).toEqual(['Lake Burton, Highway']);
   });
-
-  it('loads at start-up only when the file changed', async () => {
-    expect(await seedMast(stores, files(null), georgiaProfile, logger)).toBe(false);
-    expect(await seedMast(stores, files(SEED), georgiaProfile, logger)).toBe(true);
-    expect(await seedMast(stores, files(SEED), georgiaProfile, logger)).toBe(false);
-    expect(await stores.mast.seasons()).toEqual([2025, 2026]);
-    const next = { ...SEED, surveys: SEED.surveys.slice(1) };
-    expect(await seedMast(stores, files(next), georgiaProfile, logger)).toBe(true);
-    expect(await stores.mast.seasons()).toEqual([2026]);
-  });
 });
 
 describe('acorn survey in responses', () => {
@@ -211,7 +202,7 @@ describe('acorn survey in responses', () => {
     (await (await app().request(`/api/public-lands/${String(idOf(name))}`)).json()) as PublicLandDto;
 
   beforeEach(async () => {
-    await seedMast(stores, files(SEED), georgiaProfile, logger);
+    await load(SEED);
   });
 
   it('gives an area its own routes first, then region routes, with last year and the region totals', async () => {
