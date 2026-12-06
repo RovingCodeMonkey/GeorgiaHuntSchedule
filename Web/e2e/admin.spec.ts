@@ -106,12 +106,7 @@ test('staff restore a seeded load of WMA hunt summaries, preview it and apply it
   await page.getByRole('link', { name: 'WMA hunt summaries' }).click();
 
   // The seed files were applied at start-up; restoring one stages the same data again.
-  await page
-    .getByRole('row')
-    .filter({ hasText: season })
-    .first()
-    .getByRole('button', { name: 'Restore' })
-    .click();
+  await page.getByRole('row').filter({ hasText: season }).first().getByRole('button', { name: 'Restore' }).click();
   await expect(page.getByRole('heading', { name: `WMA hunt summaries, ${season}`, level: 1 })).toBeVisible();
   await expect(page.getByText('Waiting for review')).toBeVisible();
   const changes = page.getByRole('group', { name: 'Changes' });
@@ -128,6 +123,54 @@ test('staff restore a seeded load of WMA hunt summaries, preview it and apply it
     origin: string;
   };
   expect(load).toMatchObject({ status: 'applied', origin: 'restore' });
+});
+
+test('staff add a county to the CWD area, see the notice on its deer hunts, and restore the earlier list', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own county and land: both write to the same database.
+  const [county, land] = phone ? ['Bartow', 'Allatoona WMA'] : ['Murray', 'Cohutta WMA'];
+  const cwdOnDeerHunts = async (): Promise<boolean[]> => {
+    const res = await page.request.post('/api/hunts/search', {
+      data: { season: ['2026'], location_name: [land], animal: ['Deer'], limit: 100 },
+      // A fresh connection: an idle kept-alive one can be closed by the server as it is reused.
+      headers: { connection: 'close' },
+    });
+    const { hunts } = (await res.json()) as { hunts: { notices: { kind: string }[] }[] };
+    expect(hunts.length).toBeGreaterThan(0);
+    return [...new Set(hunts.map((h) => h.notices.some((n) => n.kind === 'cwd')))];
+  };
+  expect(await cwdOnDeerHunts()).toEqual([false]);
+
+  await staffSignIn(page, context, `cwd-${testInfo.project.name}@example.org`, '/admin/data');
+  await page.getByRole('link', { name: 'CWD Management Area' }).click();
+  await page.getByRole('link', { name: 'Edit the list' }).click();
+  await expect(page.getByText('Counties (6)')).toBeVisible();
+  await page.getByRole('combobox', { name: 'Add a county' }).fill(county);
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await page.getByLabel(`${county}: since`).fill('2026-12-05');
+  await expect(page.getByText(`+ ${county}`)).toBeVisible();
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+
+  await expect(page.getByRole('heading', { name: 'CWD Management Area', level: 1 })).toBeVisible();
+  const changes = page.getByRole('group', { name: 'Changes' });
+  await expect(changes.getByText('1 added')).toBeVisible();
+  await expect(page.getByText(land).first()).toBeVisible(); // the county's public lands
+  await expect(page.getByText(/^Deer hunts gaining the notice/)).toBeVisible();
+  if (!phone) await page.screenshot({ path: 'test-results/admin-cwd-preview-desktop.png', fullPage: true });
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
+  expect(await cwdOnDeerHunts()).toEqual([true]);
+
+  // Restore the list in use before this change: the newest replaced load.
+  await page.getByRole('link', { name: 'All CWD Management Area loads' }).click();
+  await page.getByRole('row').filter({ hasText: 'Replaced' }).first().getByRole('button', { name: 'Restore' }).click();
+  await expect(changes.getByText('1 removed')).toBeVisible();
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
+  expect(await cwdOnDeerHunts()).toEqual([false]);
 });
 
 test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
