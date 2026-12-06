@@ -80,6 +80,7 @@ export const LAND: PublicLandDetail = {
   geometries: [{ source: 'csv', kind: 'Point', count: 1 }],
   hunts: 12,
   version: 1,
+  outline: null,
 };
 
 export const ANIMALS: LookupEntry[] = [

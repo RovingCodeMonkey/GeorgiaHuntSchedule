@@ -45,6 +45,13 @@ export const TURKEY_BROOD_URL =
 export const WMA_INFO_URL =
   'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/WMA_HuntingOpportunities/FeatureServer/0';
 
+/** Georgia DNR's managed lands (polygons, "dnr18b"): the first source of land outlines. */
+export const DNR_LANDS_URL =
+  'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/GADNR_Managed_Lands/FeatureServer/0';
+
+/** USGS PAD-US 4.1, fee layer (public domain): outlines DNR's layer lacks (federal land, newer WMAs). */
+export const PADUS_URL = 'https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0';
+
 /** Where DNR publishes the turkey figures for people (the source link shown with them). */
 export const TURKEY_DASHBOARD_URL = 'https://gadnrwrd.maps.arcgis.com/apps/dashboards/6b454d3ca57044848222998c06412b9b';
 

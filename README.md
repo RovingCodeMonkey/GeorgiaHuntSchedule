@@ -174,6 +174,7 @@ The command matches each summary to our deer and bear hunts by area name, weapon
 - **Turkey (Game Check)**, once a spring season closes: `npm run import-turkey -- --spring=2027` writes `turkey-spring-2027.json`.
 - **Acorn survey**, each September: add the year's survey from DNR's "Mast Summary" PDF (linked from georgiawildlife.com/bear-info) to `mast-ga.json` by hand. Copy the five ratings per route, the ecoregions and the North Georgia total; leave blank cells as `null`. A new route needs a row in the file's `routes` table: the WMA it lies on, or, for a region route, its counties. Areas without a route show their ecoregion's rating; which ecoregion an area is in comes from `ga-ecoregions.geojson`, EPA's Level IV ecoregions of Georgia (U.S. EPA, Office of Research and Development, public domain; Griffith, Omernik et al.). It needs no yearly update; `node scripts/ecoregions-to-geojson.mjs <unzipped ga_eco_l4 folder>` in `API/` rebuilds it from EPA's download.
 - **DNR facilities** (camping, ADA, boat ramp, DNR page): `npm run import-wma-info` rewrites `wma-info.json` whenever you want to pick up DNR's changes.
+- **Public land outlines**: `npm run import-land-shapes` (in `API/`) rewrites `land-shapes.geojson` from Georgia DNR's managed lands layer and USGS PAD-US. Run it when DNR or USGS publish a new version, or when new public lands appear. It prints the lands left without an outline, the guessed ones (tracts given their WMA's outline, the national forest cut at I-75) and the locations-file points that lie outside their outline; fix those points in the admin area. A new source spelling may need an entry in the profile's `outlines` section. Start-up loads the file when it changed; staff uploads and hidden outlines are kept.
 
 **New public lands:** if the booklet adds areas that aren't in `API/data/ga-locations-2026.csv`, add them to the CSV (or to a new year's CSV set with `LOCATIONS_CSV`) and run `npm run import-locations`. Map points and distance search come from this file.
 
@@ -197,6 +198,9 @@ API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed
   Georgia DNR's public pages and the booklet.
 - County outlines (`API/seed/ga-counties.geojson`) are from the U.S. Census Bureau (public domain). Deer and bear zones
   are read from the booklet.
+- Public land outlines (`API/seed/land-shapes.geojson`) come from Georgia DNR's managed lands layer (GADNR_Managed_Lands,
+  version dnr18b) and, where DNR has none, from USGS's Protected Areas Database of the United States: U.S. Geological
+  Survey (USGS) Gap Analysis Project (GAP), 2024, PAD-US 4.1, https://doi.org/10.5066/P96WBCHS (public domain).
 - Harvest statistics, when imported, come from the DNR's public ArcGIS layer behind its "WMA Hunt Summaries" dashboard.
 - The user's location stays in the browser. It is never put in a URL, unless the user chooses to share it with a link, and then it is rounded to about 1 km.
 - Base maps are free and need no API keys: OpenFreeMap, plus USGS Topo and Imagery. Their attributions must stay visible.

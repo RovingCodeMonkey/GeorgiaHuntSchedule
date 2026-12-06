@@ -33,6 +33,37 @@ const QueryResponseSchema = z.union([
   }),
 ]);
 
+/** A `f=geojson` page: features with their geometry (WGS84) and the fields asked for. */
+const GeoJsonPageSchema = z.union([
+  z.object({ error: z.object({ code: z.number().optional(), message: z.string().optional() }) }),
+  z.object({
+    type: z.literal('FeatureCollection'),
+    features: z.array(
+      z.object({
+        type: z.literal('Feature'),
+        geometry: z.object({ type: z.string(), coordinates: z.array(z.unknown()) }).nullable(),
+        properties: z.record(z.string(), z.unknown()).nullable(),
+      }),
+    ),
+    // Newer servers put the paging flag in `properties`, older ones at the top level.
+    exceededTransferLimit: z.boolean().optional(),
+    properties: z.object({ exceededTransferLimit: z.boolean().optional() }).loose().optional(),
+  }),
+]);
+
+/** One feature of a geometry query: its GeoJSON geometry (null when the source has none) and fields. */
+export interface ArcgisFeature {
+  readonly geometry: { readonly type: string; readonly coordinates: readonly unknown[] } | null;
+  readonly properties: Record<string, unknown>;
+}
+
+export interface ArcgisFeatureQuery extends ArcgisQuery {
+  /** Simplification the server applies first, in degrees (`maxAllowableOffset`). */
+  readonly maxAllowableOffset?: number;
+  /** Decimal places the server keeps (`geometryPrecision`). */
+  readonly precision?: number;
+}
+
 export interface ArcgisClientOptions {
   /** Requests per minute. */
   readonly rpm: number;
@@ -81,6 +112,30 @@ export class ArcgisClient {
     throw new UpstreamError(`${q.label} ran past ${String(MAX_PAGES)} pages`);
   }
 
+  /**
+   * Every matching feature with its geometry as GeoJSON in WGS84 (`f=geojson`, `outSR=4326`), page by
+   * page, with the same pacing as `queryAll`.
+   */
+  async queryFeatures(q: ArcgisFeatureQuery): Promise<ArcgisFeature[]> {
+    const out: ArcgisFeature[] = [];
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const params: Record<string, string> = { returnGeometry: 'true', outSR: '4326', f: 'geojson' };
+      if (q.maxAllowableOffset !== undefined) params.maxAllowableOffset = String(q.maxAllowableOffset);
+      if (q.precision !== undefined) params.geometryPrecision = String(q.precision);
+      const raw = await this.serial(() => this.request(q, page * PAGE_SIZE, params));
+      const parsed = GeoJsonPageSchema.safeParse(raw);
+      if (!parsed.success) throw new UpstreamError(`${q.label}: the map service sent an unexpected response`);
+      if ('error' in parsed.data) {
+        throw new UpstreamError(`${q.label}: the map service refused the query: ${parsed.data.error.message ?? '?'}`);
+      }
+      const body = parsed.data;
+      out.push(...body.features.map((f) => ({ geometry: f.geometry, properties: f.properties ?? {} })));
+      const more = body.exceededTransferLimit ?? body.properties?.exceededTransferLimit ?? false;
+      if (!more || body.features.length === 0) return out;
+    }
+    throw new UpstreamError(`${q.label} ran past ${String(MAX_PAGES)} pages`);
+  }
+
   private serial<T>(work: () => Promise<T>): Promise<T> {
     const run = this.queue.then(work, work);
     this.queue = run.catch(() => undefined);
@@ -91,14 +146,25 @@ export class ArcgisClient {
     q: ArcgisQuery,
     offset: number,
   ): Promise<{ features: { attributes: Record<string, unknown> }[]; exceededTransferLimit?: boolean | undefined }> {
+    const parsed = QueryResponseSchema.safeParse(await this.request(q, offset, { returnGeometry: 'false', f: 'json' }));
+    if (!parsed.success) throw new UpstreamError('The harvest data service sent an unexpected response');
+    if ('error' in parsed.data) {
+      throw new UpstreamError(
+        `The harvest data service refused the query: ${parsed.data.error.message ?? 'unknown error'}`,
+      );
+    }
+    return parsed.data;
+  }
+
+  /** One page's parsed JSON (null when the body isn't JSON), with pacing, jitter and retries. */
+  private async request(q: ArcgisQuery, offset: number, extra: Record<string, string>): Promise<unknown> {
     const params = new URLSearchParams({
       where: q.where,
       outFields: q.outFields.join(','),
-      returnGeometry: 'false',
       orderByFields: q.orderBy,
       resultOffset: String(offset),
       resultRecordCount: String(PAGE_SIZE),
-      f: 'json',
+      ...extra,
     });
     const url = `${q.layerUrl.replace(/\/+$/, '')}/query?${params.toString()}`;
     const log = this.opts.logger.child({ source: 'arcgis', query: q.label, offset });
@@ -131,14 +197,7 @@ export class ArcgisClient {
         throw new UpstreamError(`The harvest data service answered HTTP ${String(response.status)}`);
       }
 
-      const parsed = QueryResponseSchema.safeParse(await response.json().catch(() => null));
-      if (!parsed.success) throw new UpstreamError('The harvest data service sent an unexpected response');
-      if ('error' in parsed.data) {
-        throw new UpstreamError(
-          `The harvest data service refused the query: ${parsed.data.error.message ?? 'unknown error'}`,
-        );
-      }
-      return parsed.data;
+      return await response.json().catch((): unknown => null);
     }
   }
 }

@@ -9,6 +9,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { z } from 'zod';
+import { OUTLINE_STATES } from '../admin/outline';
 import { meQuery } from '../auth/session';
 import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
@@ -201,7 +202,10 @@ const adminLookupsRoute = createRoute({
 const adminLandsRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/public-lands',
-  validateSearch: z.object({ q: z.string().max(200).optional().catch(undefined) }),
+  validateSearch: z.object({
+    q: z.string().max(200).optional().catch(undefined),
+    outline: z.enum(OUTLINE_STATES).optional().catch(undefined),
+  }),
   component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandsPage'), 'PublicLandsPage'),
 });
 

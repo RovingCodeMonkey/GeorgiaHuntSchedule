@@ -75,6 +75,28 @@ test("shows the booklet's notes, and opens the area's hunts in the search", asyn
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 });
 
+test('draws the published boundary, and says when it is the parent WMA’s', async ({ page, request }) => {
+  // seed/land-shapes.geojson: Allatoona's own DNR outline; the Buck Island Tract borrows Townsend WMA's.
+  await page.goto(`/area/${String(await landId(request))}?tab=notes`);
+  await expect(page.getByText('Boundary: Georgia DNR', { exact: true })).toBeVisible();
+  await expect(page.locator('[data-outline-shapes="1"]')).toBeVisible({ timeout: 30_000 });
+
+  // The locations file spells it with an odd space ("Buck Island"), so match loosely.
+  const tract = /^Townsend WMA— Buck\s+Island Tract$/;
+  const near = (await (await request.get('/api/public-lands/near?lat=31.55&lon=-81.7&radius_miles=30')).json()) as {
+    lands: { id: number; name: string }[];
+  };
+  const tractId = near.lands.find((l) => tract.test(l.name))?.id;
+  if (tractId === undefined) throw new Error('The Buck Island Tract is not near Townsend WMA');
+  await page.goto(`/area/${String(tractId)}?tab=notes`);
+  await expect(page.getByRole('heading', { level: 1, name: tract })).toBeVisible();
+  await expect(
+    page.getByText("The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't published."),
+  ).toBeVisible();
+  await expect(page.locator('[data-outline-shapes="1"][data-map-idle="true"]')).toBeVisible({ timeout: 30_000 });
+  await page.screenshot({ path: `test-results/area-outline-${test.info().project.name}.png` });
+});
+
 test("gives an area without a survey route its ecoregion's acorn rating", async ({ page, request }) => {
   // Cochrans Creek WMA (Dawson County) has no DNR route; EPA's Level IV 45a puts it in the Upper Piedmont.
   const id = await landId(request, 'Cochrans Creek WMA');

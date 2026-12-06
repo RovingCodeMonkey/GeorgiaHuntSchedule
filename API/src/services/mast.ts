@@ -22,7 +22,7 @@ import {
   type StoredMastSurvey,
 } from '../domain/mast.js';
 import type { EcoregionShapes, MastSeedFiles } from '../domain/seed.js';
-import type { StoredHunt, Stores } from '../domain/stores.js';
+import type { PublicLandDetail, StoredHunt, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { matchWmaNames, type CountyOutline } from './area-harvest.js';
 
@@ -147,7 +147,16 @@ export async function seedLandEcoregions(
   const points = await stores.publicLands.points(lands.map((l) => l.id));
   const found = new Map<number, LandEcoregion>();
   let byCounty = 0;
+  let byOutline = 0;
   for (const land of lands) {
+    // An outline (published or staff's) says best where the land is.
+    const outline = await landOutline(stores, land);
+    const outlineEco = outline ? commonestEcoregion(outline, ecoAt) : null;
+    if (outlineEco) {
+      found.set(land.id, outlineEco);
+      byOutline++;
+      continue;
+    }
     const p = points.get(land.id);
     const own = land.counties.flatMap((c) => outlines.get(countyKey(c)) ?? []);
     const trusted = p && (own.length === 0 || own.some((g) => booleanPointInPolygon([p.lon, p.lat], g)));
@@ -166,8 +175,17 @@ export async function seedLandEcoregions(
     }
   }
   await stores.mast.replaceLandEcoregions(found);
-  logger.debug('placed public lands in ecoregions', { lands: found.size, byCounty });
+  logger.debug('placed public lands in ecoregions', { lands: found.size, byOutline, byCounty });
   return found.size;
+}
+
+/** A land's shown polygons as one MultiPolygon, or null when it has none. */
+async function landOutline(stores: Stores, land: PublicLandDetail): Promise<MultiPolygon | null> {
+  if (!land.geometries.some((g) => g.kind === 'Polygon' || g.kind === 'MultiPolygon')) return null;
+  const coordinates = (await stores.publicLands.geometries(land.id)).flatMap(({ geometry: g }) =>
+    g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [],
+  );
+  return coordinates.length === 0 ? null : { type: 'MultiPolygon', coordinates };
 }
 
 /** The Level IV ecoregion under most of a grid of samples inside an outline, or null when none is. */

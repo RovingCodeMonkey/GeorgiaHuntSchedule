@@ -1,5 +1,6 @@
 import {
   Alert,
+  Badge,
   Button,
   FileButton,
   Group,
@@ -17,7 +18,7 @@ import {
 } from '@mantine/core';
 import { schemaResolver, useForm } from '@mantine/form';
 import { LOCATION_TYPES } from '@ga-hunts/api/vocabulary';
-import { IconArrowLeft, IconRefresh, IconUpload } from '@tabler/icons-react';
+import { IconArrowBackUp, IconArrowLeft, IconRefresh, IconUpload } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useState, type JSX } from 'react';
@@ -31,6 +32,7 @@ import {
   type PublicLandDetail,
 } from '../../../admin/api';
 import { saved } from '../../../admin/format';
+import { guessCaption, OUTLINE_SOURCE_LABELS, SEED_SOURCE, seedSourceLabel } from '../../../admin/outline';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
@@ -235,7 +237,21 @@ function ShapesSection({
   const shapes = useLandShapes(land.id);
   const [fileError, setFileError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const sources = [...new Set(land.geometries.map((g) => g.source))];
+  const outline = land.outline;
+  const guess = guessCaption(outline);
+
+  const restore = async (): Promise<void> => {
+    setRestoring(true);
+    try {
+      await changed(await adminWrites.restoreOutline(land.id, land.version), 'Published outline restored');
+    } catch (err) {
+      onError(err);
+    } finally {
+      setRestoring(false);
+    }
+  };
 
   const changed = async (updated: PublicLandDetail, message: string): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: ['admin', 'public-lands', land.id, 'geometries'] });
@@ -273,7 +289,8 @@ function ShapesSection({
             Boundaries and points
           </Title>
           <Text size="sm" c="dimmed">
-            Distances use the nearest edge of these shapes (0 inside). Uploading a file again replaces its shapes.
+            Distances use the nearest edge of these shapes (0 inside). Uploading a file again replaces its shapes, and
+            any upload replaces the published outline.
           </Text>
         </Stack>
         {can(user, { geometry: ['upload'] }) && (
@@ -291,6 +308,28 @@ function ShapesSection({
           {fileError}
         </Alert>
       )}
+      {outline && !outline.shown && (
+        <Alert color="gray" title="Published outline not shown">
+          <Stack gap="xs" align="flex-start">
+            <Text size="sm">
+              {outline.hiddenByStaff
+                ? `Staff removed the ${OUTLINE_SOURCE_LABELS[outline.source]} outline, so the area shows its map point.`
+                : `The shapes uploaded here replace the ${OUTLINE_SOURCE_LABELS[outline.source]} outline. Remove them to show it again.`}
+            </Text>
+            {outline.hiddenByStaff && can(user, { geometry: ['upload'] }) && (
+              <Button
+                size="xs"
+                variant="light"
+                leftSection={<IconArrowBackUp size={14} />}
+                loading={restoring}
+                onClick={() => void restore()}
+              >
+                Restore published outline
+              </Button>
+            )}
+          </Stack>
+        </Alert>
+      )}
       {sources.length > 0 && (
         <Table verticalSpacing="xs">
           <Table.Thead>
@@ -303,7 +342,29 @@ function ShapesSection({
           <Table.Tbody>
             {sources.map((source) => (
               <Table.Tr key={source}>
-                <Table.Td>{source === 'csv' ? 'Map point (set above)' : source}</Table.Td>
+                <Table.Td>
+                  {source === 'csv' ? (
+                    'Map point (set above)'
+                  ) : source === SEED_SOURCE ? (
+                    <Stack gap={4}>
+                      <Group gap="xs">
+                        <Text size="sm">{seedSourceLabel(outline)}</Text>
+                        {guess && (
+                          <Badge size="sm" color="orange" variant="light">
+                            Guessed: please check
+                          </Badge>
+                        )}
+                      </Group>
+                      {guess && (
+                        <Text size="xs" c="dimmed">
+                          {guess}
+                        </Text>
+                      )}
+                    </Stack>
+                  ) : (
+                    source
+                  )}
+                </Table.Td>
                 <Table.Td>
                   {land.geometries
                     .filter((g) => g.source === source)
@@ -315,11 +376,20 @@ function ShapesSection({
                     <ConfirmButton
                       size="xs"
                       label="Remove"
-                      title={`Remove the shapes from ${source}?`}
-                      message="Distance search falls back to the land's other shapes or its map point."
-                      confirmLabel="Remove shapes"
+                      title={
+                        source === SEED_SOURCE ? 'Hide the published outline?' : `Remove the shapes from ${source}?`
+                      }
+                      message={
+                        source === SEED_SOURCE
+                          ? 'The area will show its map point only, and later data updates keep it hidden. You can restore it here.'
+                          : "Distance search falls back to the land's other shapes or its map point."
+                      }
+                      confirmLabel={source === SEED_SOURCE ? 'Hide outline' : 'Remove shapes'}
                       onConfirm={async () =>
-                        changed(await adminWrites.deleteShapes(land.id, land.version, source), 'Shapes removed')
+                        changed(
+                          await adminWrites.deleteShapes(land.id, land.version, source),
+                          source === SEED_SOURCE ? 'Published outline hidden' : 'Shapes removed',
+                        )
                       }
                     />
                   )}

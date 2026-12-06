@@ -1,17 +1,25 @@
-import { Badge, Button, Group, Stack, Table, Text, TextInput } from '@mantine/core';
+import { Badge, Button, Group, Select, Stack, Table, Text, TextInput } from '@mantine/core';
 import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { usePublicLands } from '../../../admin/api';
+import { OUTLINE_STATE_LABELS, OUTLINE_STATES, outlineState, type OutlineState } from '../../../admin/outline';
 import { AdminPageHeader, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 
 const route = getRouteApi('/signed-in/admin/public-lands');
 
+const OUTLINE_COLORS: Readonly<Record<OutlineState, string>> = {
+  published: 'teal',
+  guessed: 'orange',
+  staff: 'blue',
+  none: 'gray',
+};
+
 /** Every public land: where it is on the map, its counties and zones, and how many hunts use it. */
 export function PublicLandsPage(): JSX.Element {
-  const { q = '' } = route.useSearch();
+  const { q = '', outline } = route.useSearch();
   const navigate = route.useNavigate();
   const user = useMe().data?.user;
   const lands = usePublicLands();
@@ -29,25 +37,44 @@ export function PublicLandsPage(): JSX.Element {
           )
         }
       />
-      <TextInput
-        label="Find"
-        placeholder="Name, county or zone"
-        leftSection={<IconSearch size={16} />}
-        w={{ base: '100%', sm: 320 }}
-        value={q}
-        onChange={(e) => {
-          const next = e.currentTarget.value;
-          void navigate({ search: { q: next === '' ? undefined : next }, replace: true });
-        }}
-      />
+      <Group gap="sm" align="flex-end">
+        <TextInput
+          label="Find"
+          placeholder="Name, county or zone"
+          leftSection={<IconSearch size={16} />}
+          w={{ base: '100%', sm: 320 }}
+          value={q}
+          onChange={(e) => {
+            const next = e.currentTarget.value;
+            void navigate({ search: (s) => ({ ...s, q: next === '' ? undefined : next }), replace: true });
+          }}
+        />
+        <Select
+          label="Outline"
+          w={{ base: '100%', sm: 180 }}
+          data={[
+            { value: 'all', label: 'Any' },
+            ...OUTLINE_STATES.map((s) => ({ value: s, label: OUTLINE_STATE_LABELS[s] })),
+          ]}
+          value={outline ?? 'all'}
+          allowDeselect={false}
+          onChange={(value) => {
+            const next = OUTLINE_STATES.find((s) => s === value);
+            void navigate({ search: (s) => ({ ...s, outline: next }), replace: true });
+          }}
+        />
+      </Group>
       <QueryView query={lands}>
         {(list) => {
           const needle = q.trim().toLowerCase();
-          const shown = needle
-            ? list.filter((l) =>
-                [l.name, ...l.counties, ...l.zones, l.locationType ?? ''].some((v) => v.toLowerCase().includes(needle)),
-              )
-            : list;
+          const shown = list.filter(
+            (l) =>
+              (!needle ||
+                [l.name, ...l.counties, ...l.zones, l.locationType ?? ''].some((v) =>
+                  v.toLowerCase().includes(needle),
+                )) &&
+              (!outline || outlineState(l) === outline),
+          );
           return (
             <Stack gap="xs">
               <Text size="sm" c="dimmed">
@@ -61,12 +88,14 @@ export function PublicLandsPage(): JSX.Element {
                       <Table.Th>Type</Table.Th>
                       <Table.Th>Counties</Table.Th>
                       <Table.Th>On the map</Table.Th>
+                      <Table.Th>Outline</Table.Th>
                       <Table.Th ta="right">Hunts</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
                   <Table.Tbody>
                     {shown.map((land) => {
                       const shapes = land.geometries.filter((g) => g.source !== 'csv').reduce((n, g) => n + g.count, 0);
+                      const state = outlineState(land);
                       return (
                         <Table.Tr key={land.id}>
                           <Table.Td>
@@ -98,6 +127,11 @@ export function PublicLandsPage(): JSX.Element {
                                 </Badge>
                               )}
                             </Group>
+                          </Table.Td>
+                          <Table.Td>
+                            <Badge size="sm" variant="light" color={OUTLINE_COLORS[state]}>
+                              {OUTLINE_STATE_LABELS[state]}
+                            </Badge>
                           </Table.Td>
                           <Table.Td ta="right">{land.hunts.toLocaleString()}</Table.Td>
                         </Table.Tr>

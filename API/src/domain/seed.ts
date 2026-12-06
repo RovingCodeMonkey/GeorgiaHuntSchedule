@@ -1,6 +1,7 @@
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { MultiPolygon, Polygon } from 'geojson';
+import type { LandOutlinesSeed } from './land-outlines.js';
 import type { LandEcoregion, MastSeed } from './mast.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
@@ -92,6 +93,16 @@ export interface WmaInfoSeedFiles {
   read(): Promise<WmaInfoSeed | null>;
   /** Writes the file; returns its path. */
   write(seed: WmaInfoSeed): Promise<string>;
+}
+
+/**
+ * The committed land outlines (`land-shapes.geojson`, written by `npm run import-land-shapes`).
+ */
+export interface LandShapesSeedFiles {
+  /** The committed file with its SHA-256 (of the bytes read), or null when there is none. */
+  read(): Promise<{ readonly seed: LandOutlinesSeed; readonly sha256: string } | null>;
+  /** Writes the file, one feature per line; returns its path. */
+  write(seed: LandOutlinesSeed): Promise<string>;
 }
 
 /**

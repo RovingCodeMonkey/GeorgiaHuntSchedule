@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, PASSWORD, signIn, totp } from './support/accounts';
 
@@ -27,11 +27,8 @@ interface HuntRow {
   readonly origin: string;
 }
 
-test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
-  page,
-  context,
-}, testInfo) => {
-  const email = `admin-${testInfo.project.name}@example.org`;
+/** Invites an admin, sets up their authenticator app, and signs in again with a code, landing on `redirect`. */
+async function staffSignIn(page: Page, context: BrowserContext, email: string, redirect: string): Promise<void> {
   await acceptInviteAndSignIn(page, invite(email, 'admin'), email);
 
   // The admin area stays closed until MFA is set up.
@@ -53,10 +50,56 @@ test('staff accept an invite, set up an authenticator app, sign in with a code a
   // Signing in again now asks for the code.
   await context.clearCookies();
   expect((await page.request.get('/api/admin/overview')).status()).toBe(401);
-  await page.goto('/login?redirect=%2Fadmin%2Fhunts');
+  await page.goto(`/login?redirect=${encodeURIComponent(redirect)}`);
   await signIn(page, email);
   await page.getByRole('textbox', { name: 'Code', exact: true }).fill(totp(secret));
   await page.getByRole('button', { name: 'Verify' }).click();
+}
+
+test('staff hide a guessed published outline, and restore it', async ({ page, context, request }, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own tract: both write to the same database.
+  const land = phone ? 'Townsend WMA— Buck Island Tract' : 'Townsend WMA— North, South and Pine Island Tracts';
+  await staffSignIn(
+    page,
+    context,
+    `outline-${testInfo.project.name}@example.org`,
+    '/admin/public-lands?outline=guessed',
+  );
+  await expect(page.getByRole('heading', { name: 'Public lands', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: land }).click();
+
+  const row = page.getByRole('row', { name: /Published outline \(Georgia DNR\)/ });
+  await expect(row.getByText('Guessed: please check')).toBeVisible();
+  await expect(row.getByText(/It shows all of Townsend WMA/)).toBeVisible();
+  if (!phone) {
+    await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 }); // lazy map + WebGL
+    await page.screenshot({ path: 'test-results/admin-land-outline-desktop.png', fullPage: true });
+  }
+  const id = /\/admin\/public-lands\/(\d+)/.exec(page.url())?.[1] ?? '0';
+  const outlineShapes = async (): Promise<number> =>
+    ((await (await request.get(`/api/public-lands/${id}`)).json()) as { outline: unknown[] }).outline.length;
+  expect(await outlineShapes()).toBe(1);
+
+  await row.getByRole('button', { name: 'Remove' }).click();
+  await page
+    .getByRole('dialog', { name: 'Hide the published outline?' })
+    .getByRole('button', { name: 'Hide outline' })
+    .click();
+  await expect(page.getByText(/Staff removed the Georgia DNR outline/)).toBeVisible();
+  expect(await outlineShapes()).toBe(0);
+
+  await page.getByRole('button', { name: 'Restore published outline' }).click();
+  await expect(row.getByText('Guessed: please check')).toBeVisible();
+  expect(await outlineShapes()).toBe(1);
+});
+
+test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
+  page,
+  context,
+}, testInfo) => {
+  const email = `admin-${testInfo.project.name}@example.org`;
+  await staffSignIn(page, context, email, '/admin/hunts');
   await expect(page.getByRole('heading', { name: 'Hunts', exact: true, level: 1 })).toBeVisible();
 
   // Any dated booklet hunt of the latest year.

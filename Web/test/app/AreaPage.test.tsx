@@ -27,6 +27,8 @@ const LAND: PublicLandDto = {
   nearbyHarvest: { bear: null, turkey: null },
   dnrInfo: null,
   mast: null,
+  outlineSource: null,
+  access: { lat: 33.2, lon: -83.5 },
 };
 
 const HUNTS = [

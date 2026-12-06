@@ -235,4 +235,7 @@ export const adminWrites = {
         query: { version: String(version), source },
       }),
     ),
+  /** Shows a published outline staff hid (a staff shape still wins over it). */
+  restoreOutline: (landId: number, version: number) =>
+    unwrap(api.admin['public-lands'][':id'].outline.restore.$post({ param: id(landId), json: { version } })),
 };

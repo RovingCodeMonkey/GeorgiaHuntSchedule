@@ -13,8 +13,8 @@ import { BasemapSwitch } from '../map/BasemapSwitch';
 import classes from './AreaMap.module.css';
 
 /**
- * One public land on a map: its outline when one was imported, else a pin at its point, with the
- * base-map switch and visible attributions. Lazy-loaded: MapLibre is large.
+ * One public land on a map: its outline when it has one (published or staff's), else a pin at its
+ * point, with the base-map switch and visible attributions. Lazy-loaded: MapLibre is large.
  */
 export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX.Element {
   const mapRef = useRef<MapRef>(null);
@@ -46,7 +46,7 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
   }
 
   return (
-    <Box className={classes.root} data-map-idle={idle ? 'true' : 'false'}>
+    <Box className={classes.root} data-map-idle={idle ? 'true' : 'false'} data-outline-shapes={land.outline.length}>
       <MapGL
         ref={mapRef}
         initialViewState={

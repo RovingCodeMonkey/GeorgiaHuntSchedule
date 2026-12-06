@@ -330,12 +330,17 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   **Hunt year** picker, account and ⋮ menus.
 - **Layout:** desktop has the map on the left (360–520px) beside the content; phones and tablets have a 200px map on
   top.
-- **Map:** the area's outlines when loaded, otherwise its point; the Streets / Topo / Satellite switch. "No map position
-  for this area yet" when it has neither.
+- **Map:** the area's outline when it has one, otherwise its point; the Streets / Topo / Satellite switch. "No map
+  position for this area yet" when it has neither. Outlines come from published GIS data (Georgia DNR, then USGS
+  PAD-US), or from shapes staff uploaded instead. Screenshot: `area-outline-phone.png`.
+- **Boundary line** (small, dimmed, under the counties) for a published outline: "Boundary: Georgia DNR". A guess says
+  what it really shows: "The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't
+  published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
+  Forest outline (USGS PAD-US)." (the national forest cut at I-75). No line for staff shapes.
 - **Summary:** type badge, counties, "12 seasons in 2026–2027 · Booklet pages 37–38", then a "Georgia DNR lists:" row
   when DNR's property layer lists the area: outline chips **Camping**, **ADA access**, **Boat ramp** (only those DNR
   says yes to, each with an icon and its word) and the links **DNR page ↗** and **Nearby lodging ↗** (open outside the
-  app); then **Directions** (Google Maps to the area's point, opens outside the app) and **Hunts in the search** (the
+  app); then **Directions** (Google Maps to the area's access point from the locations list when it lies at the outline, else to a point inside the outline; opens outside the app) and **Hunts in the search** (the
   search filtered to this land, any dates).
 - **CWD area** banner under the summary (a yellow alert with the rule's sentence and DNR's link), on every tab, when
   the land has a county in the CWD Management Area and deer hunts in the hunt year shown.
@@ -424,6 +429,13 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       good. Each button shows only with its permission. Only the latest import's version waits.
   - **Public lands** (`/admin/public-lands`, `/$id`, `/new`): name, type, counties, zones, map point; map shapes are
     uploaded as GeoJSON per source and previewed on a small map.
+    - The list has an **Outline** column and filter: Published, Guessed (a parent WMA's or a cut outline), Staff (an
+      upload) or None, so staff can work through the guesses.
+    - On the edit page the published outline is the row "Published outline (Georgia DNR)"; a guess adds an orange
+      "Guessed: please check" badge and a line saying what it really shows. **Remove** asks first ("Hide the published
+      outline?") and hides it for good, data updates included; an alert then offers **Restore published outline**.
+      Any upload replaces the published outline (staff shape wins), and removing the upload brings it back.
+      Screenshot: `admin-land-outline-desktop.png`.
   - **Lookup lists** (`/admin/lookups?kind=`): tabs for animals, weapons, counties and zones, each entry with its use
     count; Rename, Merge into… (fixes duplicate spellings) and Delete (only when unused).
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
@@ -516,9 +528,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 
 Planned:
 
-- **Proximity to the whole area, not one point.** Distance to the nearest edge of a WMA's boundary polygons, instead of
-  its centre point. The API can already store boundary polygons (`import-geometries`); none are loaded yet. The area
-  page's map already draws outlines when a land has them; the search map could too.
+- **Outlines on the search map.** Most lands now have a published outline (distance search already measures to its
+  nearest edge, 0 inside); the search map still draws one point per land.
 - **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
   shouldn't hard-code "Georgia" in more places than the title.
 

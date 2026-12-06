@@ -36,6 +36,9 @@ const MultiPolygonSchema = z.object({
   coordinates: z.array(z.array(RingSchema).min(1)).min(1),
 });
 
+/** A validated MultiPolygon (closed rings, WGS84 ranges), for committed outlines. */
+export const MultiPolygonGeometrySchema = MultiPolygonSchema;
+
 const ShapeSchema = z.discriminatedUnion('type', [PointSchema, MultiPointSchema, PolygonSchema, MultiPolygonSchema], {
   error: 'Shapes must be Point, MultiPoint, Polygon or MultiPolygon',
 });

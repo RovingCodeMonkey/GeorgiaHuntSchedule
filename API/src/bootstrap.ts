@@ -11,6 +11,7 @@ import { seedFiles } from './infra/data/seed-files.js';
 import { turkeySeedFiles } from './infra/data/turkey-files.js';
 import { wmaInfoSeedFiles } from './infra/data/wma-info-files.js';
 import { mastSeedFiles } from './infra/data/mast-files.js';
+import { landShapesSeedFiles } from './infra/data/land-shape-files.js';
 import { readCountyShapes, zoneMapSeedFiles } from './infra/data/zone-map-files.js';
 import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
@@ -19,6 +20,7 @@ import type { Logger } from './lib/logger.js';
 import { seedBearHarvest, seedCountyAreas, seedMissingTurkey } from './services/area-harvest.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedWmaInfo } from './services/wma-info.js';
+import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions, seedMast } from './services/mast.js';
 import {
   seedCountyNotices,
@@ -70,6 +72,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     const countyShapes = await readCountyShapes(config.seedDir);
     await seedCountyAreas(stores, countyShapes, logger);
     await seedWmaInfo(stores, wmaInfoSeedFiles(config.seedDir), profile, logger);
+    await seedLandOutlines(stores, landShapesSeedFiles(config.seedDir), logger);
     const mastFiles = mastSeedFiles(config.seedDir);
     await seedMast(stores, mastFiles, profile, logger);
     await seedLandEcoregions(stores, await mastFiles.ecoregions(), countyShapes, logger);

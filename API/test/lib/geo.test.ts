@@ -1,5 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { distanceMiles, geometryBounds, searchBox } from '../../src/lib/geo.js';
+import { distanceMiles, geometryBounds, interiorPoint, searchBox } from '../../src/lib/geo.js';
+
+describe('interiorPoint', () => {
+  const square = (w: number, s: number, e: number, n: number): number[][][] => [
+    [
+      [w, s],
+      [e, s],
+      [e, n],
+      [w, n],
+      [w, s],
+    ],
+  ];
+
+  it('takes the largest polygon’s box centre when it lies inside', () => {
+    expect(interiorPoint([square(0, 0, 0.1, 0.1), square(1, 1, 2, 2)])).toEqual({ lat: 1.5, lon: 1.5 });
+    expect(interiorPoint([])).toBeNull();
+  });
+
+  it('finds a point inside a shape whose box centre falls outside it', () => {
+    // An L: the box centre (1, 1) is in the missing corner.
+    const l = [
+      [
+        [0, 0],
+        [2, 0],
+        [2, 0.5],
+        [0.5, 0.5],
+        [0.5, 2],
+        [0, 2],
+        [0, 0],
+      ],
+    ];
+    const p = interiorPoint([l]);
+    expect(p !== null && (p.lon <= 0.5 || p.lat <= 0.5)).toBe(true);
+  });
+});
 
 describe('geo helpers', () => {
   it('widens the search box east–west at Georgia latitudes', () => {
