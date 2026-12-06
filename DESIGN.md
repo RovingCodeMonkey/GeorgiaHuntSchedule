@@ -436,13 +436,17 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       outline?") and hides it for good, data updates included; an alert then offers **Restore published outline**.
       Any upload replaces the published outline (staff shape wins), and removing the upload brings it back.
       Screenshot: `admin-land-outline-desktop.png`.
+    - **Amenities** (below the shapes): DNR's values in one line ("DNR: Camping, Boat ramp · DNR page", or "DNR
+      doesn't list this land"). **Set by staff…** opens a form started from DNR's values (Camping, ADA access, Boat
+      ramp checkboxes; DNR page and Nearby lodging links, web links only). Saved values carry a violet "Set by staff"
+      badge with who and when; a new fetch from DNR never changes them, and **Use DNR's values** (asks first) goes back.
   - **Lookup lists** (`/admin/lookups?kind=`): tabs for animals, weapons, counties and zones, each entry with its use
     count; Rename, Merge into… (fixes duplicate spellings) and Delete (only when unused).
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries, turkey harvest (Game Check) and the CWD Management Area), with the seasons held (springs for
+    summaries, turkey harvest (Game Check), WMA amenities and the CWD Management Area), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
     when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
     too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
@@ -567,8 +571,8 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries, turkey harvest
-  and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
+- **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries, turkey harvest,
+  WMA amenities and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
   sources
   ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
