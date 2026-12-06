@@ -2,8 +2,8 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { DataLoad, DataSourceSummary } from '../../src/admin/api';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { adminWrites, type DataLoad, type DataSourceSummary } from '../../src/admin/api';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
@@ -32,6 +32,7 @@ const SOURCE: DataSourceSummary = {
   description: 'Hunters and deer or bears checked in per WMA hunt.',
   publisher: 'Georgia DNR',
   ways: ['fetch'],
+  uploadExtensions: [],
   seasonal: true,
   seasonUnit: 'hunt-year',
   seasons: [2024, 2025],
@@ -283,6 +284,119 @@ describe('admin data sources', () => {
         },
       },
     ]);
+  });
+
+  describe('the rut map', () => {
+    const rut: DataSourceSummary = {
+      ...SOURCE,
+      key: 'rut',
+      name: 'Deer rut map',
+      ways: ['upload', 'form'],
+      uploadExtensions: ['json', 'csv'],
+      seasonal: false,
+      seasons: [],
+      staged: 0,
+      badge: { kind: 'unchecked', label: 'Not checked', detail: 'This server doesn’t check this source' },
+    };
+    const input = {
+      format: 'ga-hunts/rut/v1' as const,
+      source: { key: 'ga-dnr-dvc-2015', name: 'DNR rut map', url: 'https://georgiawildlife.com/rut-map' },
+      counties: [
+        { county: 'Appling', peak_start: '11-03', low_sample: false },
+        { county: 'Clay', peak_start: '10-20', low_sample: true },
+      ],
+    };
+    const staged = { ...LOAD, id: 9, sourceKey: 'rut' as const, seasonStartYear: null };
+    const handlers = () => [
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE, rut])),
+      http.get('*/api/admin/data/sources/rut/current', () => HttpResponse.json({ input })),
+      http.get('*/api/admin/data/sources/rut/loads', () => HttpResponse.json([])),
+      http.get('*/api/admin/data/loads/9', () => HttpResponse.json(staged)),
+    ];
+
+    it('fixes one county’s week and flag, then opens the preview', async () => {
+      const user = userEvent.setup();
+      const posted: unknown[] = [];
+      server.use(
+        ...handlers(),
+        http.post('*/api/admin/data/sources/rut/form', async ({ request }) => {
+          posted.push(await request.json());
+          return HttpResponse.json(staged, { status: 201 });
+        }),
+      );
+      renderAt('/admin/data/rut/edit');
+      expect(await screen.findByText('Counties (2)')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Preview changes' })).toBeDisabled();
+
+      await user.type(screen.getByRole('textbox', { name: 'Find a county' }), 'app');
+      expect(screen.queryByText('Clay')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('combobox', { name: 'Appling: peak week' }));
+      await user.click(await screen.findByRole('option', { name: 'Oct 20', hidden: true }));
+      await user.click(screen.getByRole('switch', { name: 'Appling: less certain' }));
+      expect(screen.getByText('Appling: Nov 3 → Oct 20, less certain')).toBeInTheDocument();
+
+      await user.click(screen.getByRole('button', { name: 'Preview changes' }));
+      await waitFor(() => {
+        expect(posted).toHaveLength(1);
+      });
+      expect(posted[0]).toEqual({
+        season: null,
+        input: {
+          ...input,
+          counties: [
+            { county: 'Appling', peak_start: '10-20', low_sample: true },
+            { county: 'Clay', peak_start: '10-20', low_sample: true },
+          ],
+        },
+      });
+    });
+
+    it('uploads a CSV with the map’s name, key and link, then opens the preview', async () => {
+      const user = userEvent.setup();
+      // The fields are read from the call: a multipart body holding a jsdom File never finishes
+      // streaming under msw, so the handler doesn't read it.
+      const upload = vi.spyOn(adminWrites, 'uploadLoad');
+      const posted: string[] = [];
+      server.use(
+        ...handlers(),
+        http.post('*/api/admin/data/sources/rut/upload', ({ request }) => {
+          posted.push(request.headers.get('content-type') ?? '');
+          return HttpResponse.json(staged, { status: 201 });
+        }),
+      );
+      renderAt('/admin/data/rut');
+      expect(await screen.findByRole('heading', { name: 'Upload a file' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Fix a county' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Upload and preview' })).toBeDisabled();
+
+      // Mantine's FileInput is a button over a hidden file input.
+      const picker = document.querySelector<HTMLInputElement>('input[type="file"]');
+      if (!picker) throw new Error('no file input');
+      await user.upload(
+        picker,
+        new File(['county,peak_start,low_sample\nAppling,11/3,no'], 'rut-2027.csv', { type: 'text/csv' }),
+      );
+      const key = await screen.findByRole('textbox', { name: /^Map key/ });
+      expect(key).toHaveValue('ga-dnr-dvc-2015');
+      await user.clear(key);
+      await user.type(key, 'ga-dnr-2027');
+      await user.click(screen.getByRole('button', { name: 'Upload and preview' }));
+      await waitFor(() => {
+        expect(posted).toHaveLength(1);
+      });
+      expect(posted[0]).toMatch(/^multipart\/form-data/);
+      const [sourceKey, file, fields] = upload.mock.calls[0] ?? [];
+      expect(sourceKey).toBe('rut');
+      expect(file?.name).toBe('rut-2027.csv');
+      expect(fields).toEqual({
+        season: null,
+        sourceKey: 'ga-dnr-2027',
+        sourceName: 'DNR rut map',
+        sourceUrl: 'https://georgiawildlife.com/rut-map',
+      });
+      expect(await screen.findByRole('button', { name: 'Apply' })).toBeInTheDocument();
+      upload.mockRestore();
+    });
   });
 
   it('marks a name that matched nothing as not one of ours, then previews again', async () => {

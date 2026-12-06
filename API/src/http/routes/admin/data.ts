@@ -6,6 +6,7 @@ import {
   CurrentQuerySchema,
   FetchLoadBodySchema,
   FormLoadBodySchema,
+  UploadLoadFormSchema,
   LoadListQuerySchema,
   PlaceAliasInputSchema,
   PlaceAliasUpdateSchema,
@@ -22,6 +23,7 @@ import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
 import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
 import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
+import { rutSeedFiles } from '../../../infra/data/rut-files.js';
 import { wmaInfoSeedFiles } from '../../../infra/data/wma-info-files.js';
 import { readCountyNames } from '../../../infra/data/zone-map-files.js';
 import {
@@ -35,6 +37,7 @@ import {
   seedFileOf,
   stageFetch,
   stageForm,
+  stageUpload,
   toDataLoad,
 } from '../../../services/data-sources/loads.js';
 import { runChecks } from '../../../services/data-sources/check.js';
@@ -48,6 +51,9 @@ import { rejectInvalid } from '../../validation.js';
 
 /** Each fetch calls the state's servers: a few an hour per user, on top of the client's own pacing. */
 export const DATA_FETCH_LIMIT = { name: 'data-fetch', max: 10, windowMs: 60 * 60_000 } as const;
+
+/** Uploads are files staff chose: a few an hour per user is plenty. */
+export const DATA_UPLOAD_LIMIT = { name: 'data-upload', max: 20, windowMs: 60 * 60_000 } as const;
 
 /** "Check now" asks the source too: metered like the daily run, and a few an hour per user. */
 export const DATA_CHECK_LIMIT = { name: 'data-check', max: 10, windowMs: 60 * 60_000 } as const;
@@ -68,6 +74,7 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     turkeySeeds: turkeySeedFiles(deps.config.seedDir),
     wmaInfoSource: deps.wmaInfoSource ?? null,
     wmaInfoSeeds: wmaInfoSeedFiles(deps.config.seedDir),
+    rutSeeds: rutSeedFiles(deps.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,
@@ -139,6 +146,29 @@ export const adminDataRoutes = new Hono<AppEnv>()
     async (c) => {
       const body = c.req.valid('json');
       const load = await stageForm(c.req.valid('param').key, body.season, body.input, sourceDeps(c), actorOf(c));
+      const shown: DataLoad = toDataLoad(load);
+      return c.json(shown, 201);
+    },
+  )
+  .post(
+    '/sources/:key/upload',
+    allow({ data: ['stage'] }), // before the body is parsed
+    rateLimit(DATA_UPLOAD_LIMIT),
+    zValidator('param', SourceKeyParamSchema, rejectInvalid),
+    zValidator('form', UploadLoadFormSchema, rejectInvalid),
+    async (c) => {
+      const form = c.req.valid('form');
+      const load = await stageUpload(
+        c.req.valid('param').key,
+        form.season ?? null,
+        {
+          name: form.file.name,
+          bytes: new Uint8Array(await form.file.arrayBuffer()),
+          fields: { sourceKey: form.source_key, sourceName: form.source_name, sourceUrl: form.source_url },
+        },
+        sourceDeps(c),
+        actorOf(c),
+      );
       const shown: DataLoad = toDataLoad(load);
       return c.json(shown, 201);
     },

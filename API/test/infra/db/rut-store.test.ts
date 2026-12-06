@@ -3,8 +3,7 @@ import type { RutSeed } from '../../../src/domain/rut.js';
 import type { AuditActor, Stores } from '../../../src/domain/stores.js';
 import { readRutMap } from '../../../src/infra/data/rut-files.js';
 import { readCountyShapes } from '../../../src/infra/data/zone-map-files.js';
-import { createLogger } from '../../../src/lib/logger.js';
-import { exportRutSeed, seedMissingRut } from '../../../src/services/seed.js';
+import { exportRutSeed } from '../../../src/services/seed.js';
 import { memoryStores } from '../../helpers/stores.js';
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
@@ -67,7 +66,7 @@ describe('rut store', () => {
     expect((await stores.rut.active())?.counties).toEqual([clay]);
   });
 
-  it('loads the committed map once, leaves a stored one alone, and exports it', async () => {
+  it('exports the map in use', async () => {
     const written: RutSeed[] = [];
     const seeds = {
       read: () => Promise.resolve(map('a', [jones])),
@@ -75,11 +74,11 @@ describe('rut store', () => {
         written.push(seed);
         return Promise.resolve('rut-ga.json');
       },
+      text: () => ({ name: 'rut-ga.json', text: '' }),
     };
-    const logger = createLogger('error');
-    expect(await seedMissingRut(stores, seeds, logger)).toBe(true);
+    expect(await exportRutSeed(stores, seeds)).toBeNull();
+    await stores.rut.replace(map('a', [jones]));
     await stores.rut.replace(map('a', [{ ...jones, peak_start: '11-10' }])); // a staff fix
-    expect(await seedMissingRut(stores, seeds, logger)).toBe(false);
     expect(await exportRutSeed(stores, seeds)).toBe('rut-ga.json');
     expect(written[0]?.counties).toEqual([{ ...jones, peak_start: '11-10' }]);
   });

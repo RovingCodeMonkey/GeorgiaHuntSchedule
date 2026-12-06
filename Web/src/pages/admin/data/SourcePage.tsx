@@ -1,10 +1,30 @@
-import { Anchor, Badge, Button, Group, NumberInput, Paper, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  Anchor,
+  Badge,
+  Button,
+  FileInput,
+  Group,
+  NumberInput,
+  Paper,
+  Stack,
+  Table,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconCloudDownload, IconPencil, IconRefresh } from '@tabler/icons-react';
+import { IconCloudDownload, IconPencil, IconRefresh, IconUpload } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useState, type JSX, type SubmitEvent } from 'react';
-import { adminWrites, seedFileUrl, useDataSources, useSourceLoads, type DataSourceSummary } from '../../../admin/api';
+import {
+  adminWrites,
+  seedFileUrl,
+  useDataSources,
+  useSourceCurrent,
+  useSourceLoads,
+  type DataSourceSummary,
+} from '../../../admin/api';
 import {
   checkResultText,
   countsLabel,
@@ -15,6 +35,7 @@ import {
   STATUS_BADGES,
 } from '../../../admin/data';
 import { whenLabel } from '../../../admin/format';
+import { isRutMap, needsMapFields } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
@@ -72,11 +93,12 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
       {canStage && source.ways.includes('form') && (
         <Group>
           <ButtonLink to="/admin/data/$key/edit" params={{ key: source.key }} leftSection={<IconPencil size={18} />}>
-            Edit the list
+            {source.key === 'rut' ? 'Fix a county' : 'Edit the list'}
           </ButtonLink>
         </Group>
       )}
-      {canStage && !source.ways.some((w) => w === 'fetch' || w === 'form') && (
+      {canStage && source.ways.includes('upload') && <UploadForm source={source} />}
+      {canStage && !source.ways.some((w) => w === 'fetch' || w === 'form' || w === 'upload') && (
         <Text size="sm" c="dimmed">
           Fetching is turned off on this server; its seed files are still loaded at start-up.
         </Text>
@@ -241,6 +263,125 @@ function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Elem
             )}
             <Button type="submit" loading={busy} leftSection={<IconCloudDownload size={18} />}>
               Fetch and preview
+            </Button>
+          </Group>
+          <ErrorAlert error={error} />
+        </Stack>
+      </form>
+    </Paper>
+  );
+}
+
+/**
+ * Stages a file staff picked and opens its preview. A rut map as CSV holds only the counties, so the
+ * map's name, key and DNR link are typed beside it (started from the map in use).
+ */
+function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const current = useSourceCurrent(source.key);
+  const inUse = current.data?.input && isRutMap(current.data.input) ? current.data.input.source : null;
+  const [file, setFile] = useState<File | null>(null);
+  const [season, setSeason] = useState<number>(() => latestCompletedSeason(new Date(), source.seasonUnit));
+  const [map, setMap] = useState<{ key: string; name: string; url: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const withMapFields = source.key === 'rut' && file !== null && needsMapFields(file.name);
+  const fields = map ?? { key: inUse?.key ?? '', name: inUse?.name ?? '', url: inUse?.url ?? '' };
+  const setField = (name: keyof typeof fields, value: string): void => {
+    setMap({ ...fields, [name]: value });
+  };
+
+  const submit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const load = await adminWrites.uploadLoad(source.key, file, {
+        season: source.seasonal ? season : null,
+        ...(withMapFields ? { sourceKey: fields.key, sourceName: fields.name, sourceUrl: fields.url } : {}),
+      });
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Paper withBorder p="md" radius="md">
+      <form onSubmit={(e) => void submit(e)}>
+        <Stack gap="sm">
+          <Title order={2} size="h4">
+            Upload a file
+          </Title>
+          <Text size="sm" c="dimmed">
+            {source.key === 'rut'
+              ? 'A new map: the committed rut-ga.json format, or a CSV with a county,peak_start,low_sample header (weeks as MM-DD or M/D; low_sample yes or no). Nothing changes until you apply the preview.'
+              : 'Nothing changes until you apply the preview.'}
+          </Text>
+          <Group align="flex-end" gap="sm" wrap="wrap">
+            <FileInput
+              label="File"
+              placeholder="Pick a file"
+              accept={source.uploadExtensions.map((e) => `.${e}`).join(',')}
+              value={file}
+              onChange={setFile}
+              clearable
+              w={{ base: '100%', sm: 280 }}
+            />
+            {source.seasonal && (
+              <NumberInput
+                label="Season (first year)"
+                value={season}
+                onChange={(v) => {
+                  if (typeof v === 'number') setSeason(v);
+                }}
+                min={2000}
+                max={new Date().getFullYear() + 1}
+                w={180}
+              />
+            )}
+          </Group>
+          {withMapFields && (
+            <Group align="flex-start" gap="sm" wrap="wrap">
+              <TextInput
+                label="Map name"
+                required
+                value={fields.name}
+                onChange={(e) => {
+                  setField('name', e.currentTarget.value);
+                }}
+                w={{ base: '100%', sm: 360 }}
+              />
+              <TextInput
+                label="Map key"
+                description="A new key keeps the old map stored, to restore"
+                required
+                value={fields.key}
+                onChange={(e) => {
+                  setField('key', e.currentTarget.value);
+                }}
+                w={220}
+              />
+              <TextInput
+                label="DNR link"
+                type="url"
+                required
+                value={fields.url}
+                onChange={(e) => {
+                  setField('url', e.currentTarget.value);
+                }}
+                w={{ base: '100%', sm: 320 }}
+              />
+            </Group>
+          )}
+          <Group>
+            <Button type="submit" loading={busy} disabled={file === null} leftSection={<IconUpload size={18} />}>
+              Upload and preview
             </Button>
           </Group>
           <ErrorAlert error={error} />

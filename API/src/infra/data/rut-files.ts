@@ -17,11 +17,20 @@ export async function readRutMap(seedDir: string): Promise<RutSeed | null> {
 
 export async function writeRutMap(seedDir: string, seed: RutSeed): Promise<string> {
   const path = join(seedDir, RUT_FILE);
-  await writeFile(path, `${JSON.stringify(RutSeedSchema.parse(seed), null, 2)}\n`);
+  await writeFile(path, rutMapText(seed));
   return path;
+}
+
+/** The committed text (pretty-printed, as transcribed). */
+export function rutMapText(seed: RutSeed): string {
+  return `${JSON.stringify(RutSeedSchema.parse(seed), null, 2)}\n`;
 }
 
 /** The seed folder's rut map as the `RutSeedFiles` port. */
 export function rutSeedFiles(seedDir: string): RutSeedFiles {
-  return { read: () => readRutMap(seedDir), write: (seed) => writeRutMap(seedDir, seed) };
+  return {
+    read: () => readRutMap(seedDir),
+    write: (seed) => writeRutMap(seedDir, seed),
+    text: (seed) => ({ name: RUT_FILE, text: rutMapText(seed) }),
+  };
 }

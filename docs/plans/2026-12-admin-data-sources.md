@@ -492,6 +492,16 @@ a parser fix without asking DNR again:
 4. **CWD form** (the CWD notice is built; branch `feat/cwd-form`): the smallest new source and the e2e test above.
    Its page check moves to step 2, with the checker it needs.
 5. **Rut** (the rut data is built): JSON/CSV upload as a new `rut_sources` row, fix form, PDF check.
+   **As built (branch `feat/rut-source`):** source `rut`, one load, no season. The framework gained the `upload` way:
+   `POST /sources/:key/upload` (multipart, 2 MB, 20 an hour), an adapter's `upload.extensions` and `parse`, the file
+   archived like a fetch, origin `upload`; `DataSourceSummary.uploadExtensions` tells the page what to accept. A CSV
+   holds only the counties, so the map's key, name and link are typed beside it (prefilled from the map in use).
+   Applying calls `RutStore.replace`, which makes the map the one in use; restoring an earlier load makes its map the
+   one in use again. Missing Georgia counties are a **warning**, not an error (a map may leave a county out; its hunts
+   then show no rut); a county Georgia lacks is the error. Other warnings: a week the map in use doesn't have, a new
+   map key. The check is a monthly conditional HEAD of the map's `source.pdf` (a new `SourceProbes.file`): a changed
+   ETag, Last-Modified or length leaves a note, never a download. The form ("Fix a county") picks from the map's own
+   weeks; a new week comes by upload. `seedMissingRut` is gone (the seed rule loads `rut-ga.json`).
 6. **Bear** (the bear data is built): `GridForm`, PDF discovery and prefill with the unique-placement rule,
    totals check. Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
 7. **Turkey** (the turkey data and `import-turkey` are built): fetch adapter over the existing client for the three layers, spring ↔ hunt year, partial
