@@ -216,6 +216,14 @@ export function sourceFileUrl(loadId: number, n: number): string {
 
 export type AliasBody = InferRequestType<typeof api.admin.data.aliases.$post>['json'];
 
+/** What goes beside an uploaded file: the season, and for a CSV rut map its name, key and link. */
+export interface UploadFields {
+  readonly season: number | null;
+  readonly sourceKey?: string;
+  readonly sourceName?: string;
+  readonly sourceUrl?: string;
+}
+
 /**
  * After a staff write: admin data and every public query that reads hunts or lands are re-read (search, map, filter
  * lists, zone map, area pages, harvest statistics, whose hunt links change with an import).
@@ -318,6 +326,20 @@ export const adminWrites = {
   /** Fetches a season (or the whole source) and stages it; can take a minute (the source is asked slowly). */
   fetchLoad: (key: SourceKey, season: number | null) =>
     unwrap(api.admin.data.sources[':key'].fetch.$post({ param: { key }, json: { season } })),
+  /** Stages a file staff picked (a source's own format, checked and previewed on the server). */
+  uploadLoad: (key: SourceKey, file: File, fields: UploadFields) =>
+    unwrap(
+      api.admin.data.sources[':key'].upload.$post({
+        param: { key },
+        form: {
+          file,
+          ...(fields.season === null ? {} : { season: String(fields.season) }),
+          ...(fields.sourceKey ? { source_key: fields.sourceKey } : {}),
+          ...(fields.sourceName ? { source_name: fields.sourceName } : {}),
+          ...(fields.sourceUrl ? { source_url: fields.sourceUrl } : {}),
+        },
+      }),
+    ),
   /** Runs the source's daily check now (metered like the nightly run; a few an hour). */
   checkSource: (key: SourceKey): Promise<CheckReport> =>
     unwrap(api.admin.data.sources[':key'].check.$post({ param: { key } })),

@@ -1,4 +1,17 @@
-import { ActionIcon, Autocomplete, Button, Group, Paper, Stack, Table, Text, TextInput, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Autocomplete,
+  Button,
+  Group,
+  Paper,
+  Select,
+  Stack,
+  Switch,
+  Table,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core';
 import { IconTrash } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
@@ -8,11 +21,22 @@ import {
   blankCwd,
   countyChoices,
   cwdChanges,
+  isCwdList,
   withCounty,
   withoutCounty,
   withSince,
   type CwdList,
 } from '../../../admin/cwd';
+import {
+  filterCounties,
+  isRutMap,
+  peakWeekLabel,
+  rutChanges,
+  rutWeeks,
+  withLowSample,
+  withPeak,
+  type RutMap,
+} from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { todayIso } from '../../../search/when';
@@ -47,7 +71,7 @@ function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Eleme
     <Stack gap="lg">
       <AdminPageHeader
         title={`Edit: ${source.name}`}
-        description="Starts from the list in use. Nothing changes on the site until you apply the preview."
+        description={`Starts from the ${source.key === 'rut' ? 'map' : 'list'} in use. Nothing changes on the site until you apply the preview.`}
         actions={
           <AnchorLink to="/admin/data/$key" params={{ key: source.key }} size="sm">
             All {source.name} loads
@@ -55,13 +79,19 @@ function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Eleme
         }
       />
       <QueryView query={current}>
-        {(c) =>
-          source.key === 'cwd' ? (
-            <CwdForm source={source} start={c.input} key={JSON.stringify(c.input)} />
-          ) : (
-            <Text size="sm">This source has no form yet.</Text>
-          )
-        }
+        {(c) => {
+          const input = c.input;
+          if (source.key === 'cwd' && (input === null || isCwdList(input))) {
+            return <CwdForm source={source} start={input} key={JSON.stringify(input)} />;
+          }
+          if (source.key === 'rut' && input !== null && isRutMap(input)) {
+            return <RutForm source={source} start={input} key={JSON.stringify(input)} />;
+          }
+          if (source.key === 'rut') {
+            return <Text size="sm">No rut map is in use yet: upload one on the source’s page.</Text>;
+          }
+          return <Text size="sm">This source has no form yet.</Text>;
+        }}
       </QueryView>
     </Stack>
   );
@@ -220,6 +250,124 @@ function CwdForm({
         <ErrorAlert error={error} />
         <Group>
           <Button type="submit" loading={busy} disabled={list.counties.length === 0}>
+            Preview changes
+          </Button>
+        </Group>
+      </Stack>
+    </form>
+  );
+}
+
+/**
+ * The rut map in use, one county per row: its peak week (one of the map's weeks) and DNR's "Less
+ * certain" flag. A new map, or a week no county has yet, is an upload on the source's page.
+ */
+function RutForm({ source, start }: { readonly source: DataSourceSummary; readonly start: RutMap }): JSX.Element {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [map, setMap] = useState<RutMap>(start);
+  const [filter, setFilter] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const weeks = rutWeeks(start).map((w) => ({ value: w, label: peakWeekLabel(w) }));
+  const shown = filterCounties(map, filter);
+  const changes = rutChanges(start, map);
+  const unchanged = changes === 'No counties changed';
+
+  const submit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const load = await adminWrites.stageForm(source.key, null, map);
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={(e) => void submit(e)}>
+      <Stack gap="md">
+        <Text size="sm">
+          {map.source.name}.{' '}
+          <Text span c="dimmed">
+            To load a new map, upload it on the source’s page.
+          </Text>
+        </Text>
+        <Paper withBorder p="md" radius="md">
+          <Stack gap="sm">
+            <Group justify="space-between" align="flex-end">
+              <Title order={2} size="h4">
+                Counties ({map.counties.length})
+              </Title>
+              <TextInput
+                label="Find a county"
+                value={filter}
+                onChange={(e) => {
+                  setFilter(e.currentTarget.value);
+                }}
+                w={220}
+              />
+            </Group>
+            {shown.length === 0 ? (
+              <Text size="sm" c="dimmed">
+                No county starts with “{filter.trim()}”.
+              </Text>
+            ) : (
+              <Table.ScrollContainer minWidth={420}>
+                <Table verticalSpacing={4}>
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>County</Table.Th>
+                      <Table.Th>Peak week starts</Table.Th>
+                      <Table.Th>Less certain</Table.Th>
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {shown.map((c) => (
+                      <Table.Tr key={c.county}>
+                        <Table.Td>{c.county}</Table.Td>
+                        <Table.Td>
+                          <Select
+                            aria-label={`${c.county}: peak week`}
+                            size="xs"
+                            data={weeks}
+                            value={c.peak_start}
+                            allowDeselect={false}
+                            onChange={(value) => {
+                              if (value) setMap((m) => withPeak(m, c.county, value));
+                            }}
+                            w={130}
+                          />
+                        </Table.Td>
+                        <Table.Td>
+                          <Switch
+                            aria-label={`${c.county}: less certain`}
+                            checked={c.low_sample}
+                            onChange={(e) => {
+                              const checked = e.currentTarget.checked;
+                              setMap((m) => withLowSample(m, c.county, checked));
+                            }}
+                          />
+                        </Table.Td>
+                      </Table.Tr>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            )}
+          </Stack>
+        </Paper>
+        <Text size="sm" c="dimmed">
+          {changes}
+        </Text>
+        <ErrorAlert error={error} />
+        <Group>
+          <Button type="submit" loading={busy} disabled={unchanged}>
             Preview changes
           </Button>
         </Group>

@@ -5,7 +5,12 @@
  */
 import type { SourceFormInput } from './api';
 
-export type CwdList = SourceFormInput;
+export type CwdList = Extract<SourceFormInput, { kind: 'cwd' }>;
+
+/** True for the CWD list among the forms' inputs. */
+export function isCwdList(input: SourceFormInput): input is CwdList {
+  return 'kind' in input;
+}
 export type CwdCounty = CwdList['counties'][number];
 
 export const CWD_PAGE = 'https://georgiawildlife.com/CWD';
