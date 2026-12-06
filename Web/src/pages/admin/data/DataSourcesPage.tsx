@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import type { JSX } from 'react';
 import { adminWrites, useAliases, useDataSources } from '../../../admin/api';
 import { originLabel, seasonsHeld } from '../../../admin/data';
+import { SourceBadgeView } from './SourceBadgeView';
 import { saved, whenLabel } from '../../../admin/format';
 import { AdminPageHeader, ConfirmButton, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
@@ -19,14 +20,15 @@ export function DataSourcesPage(): JSX.Element {
       />
       <QueryView query={sources}>
         {(list) => (
-          <Table.ScrollContainer minWidth={720}>
+          <Table.ScrollContainer minWidth={860}>
             <Table striped verticalSpacing="xs">
               <Table.Thead>
                 <Table.Tr>
                   <Table.Th>Source</Table.Th>
                   <Table.Th>Seasons held</Table.Th>
                   <Table.Th>Last applied</Table.Th>
-                  <Table.Th>Waiting</Table.Th>
+                  <Table.Th>Last checked</Table.Th>
+                  <Table.Th>State</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -56,15 +58,12 @@ export function DataSourcesPage(): JSX.Element {
                       )}
                     </Table.Td>
                     <Table.Td>
-                      {source.staged > 0 ? (
-                        <Badge color="blue" variant="light">
-                          {source.staged} to review
-                        </Badge>
-                      ) : (
-                        <Text size="sm" c="dimmed">
-                          Nothing
-                        </Text>
-                      )}
+                      <Text size="sm" c={source.lastChecked ? undefined : 'dimmed'}>
+                        {source.lastChecked ? whenLabel(source.lastChecked) : 'Never'}
+                      </Text>
+                    </Table.Td>
+                    <Table.Td>
+                      <SourceBadgeView badge={source.badge} />
                     </Table.Td>
                   </Table.Tr>
                 ))}
@@ -77,7 +76,7 @@ export function DataSourcesPage(): JSX.Element {
                       Georgia DNR. The seasons themselves, imported on their own page.
                     </Text>
                   </Table.Td>
-                  <Table.Td colSpan={3}>
+                  <Table.Td colSpan={4}>
                     <Text size="sm" c="dimmed">
                       See Booklet imports
                     </Text>

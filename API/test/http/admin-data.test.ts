@@ -9,6 +9,7 @@ import type {
   PlaceAlias,
   SourceCurrent,
 } from '../../src/domain/data-sources.js';
+import type { CheckReport, SourceProbes } from '../../src/domain/data-checks.js';
 import type { HarvestSource, HarvestSourceRow } from '../../src/domain/harvest.js';
 import { folderSourceArchive } from '../../src/infra/data/source-archive.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
@@ -197,5 +198,39 @@ describe('data sources over HTTP', () => {
     const bad = await post(`${DATA}/sources/cwd/form`, { input: { ...input, as_of: 'Nov 13' } });
     expect(bad.status).toBe(400);
     expect((await post(`${DATA}/sources/wma-summaries/form`, { season: 2025, input: {} })).status).toBe(404);
+  });
+
+  it('checks a source now when this server checks sources, and shows its badge', async () => {
+    await fresh();
+    expect((await ctx.request(`${DATA}/sources/cwd/check`, { json: {}, cookie })).status).toBe(404);
+
+    const pages: string[] = [];
+    const probes: SourceProbes = {
+      layerEdited: () => Promise.reject(new Error('not asked')),
+      groupFigures: () => Promise.reject(new Error('not asked')),
+      page: (url) => {
+        pages.push(url);
+        return Promise.resolve({
+          notModified: false,
+          body: '<main><p>The current CMA includes Lowndes and Brooks counties.</p></main>',
+          etag: '"1"',
+          lastModified: null,
+        });
+      },
+    };
+    ctx = authApp({}, { harvestSource: source, sourceArchive: folderSourceArchive(dir), sourceProbes: probes });
+    cookie = (await signedInUser(ctx, { totp: true })).cookie;
+    const res = await ctx.request(`${DATA}/sources/cwd/check`, { json: {}, cookie });
+    expect(res.status).toBe(200);
+    const report = (await res.json()) as CheckReport;
+    expect(report).toMatchObject({ sourceKey: 'cwd', outcome: 'staged', staged: [expect.any(Number)] });
+    expect(pages).toEqual(['https://georgiawildlife.com/CWD']);
+
+    const load = await get<DataLoad>(`${DATA}/loads/${String(report.staged[0])}`);
+    expect(load).toMatchObject({ origin: 'auto', archiveKeys: [expect.stringMatching(/^raw\/cwd\/.+\.html$/)] });
+    const sources = await get<DataSourceSummary[]>(`${DATA}/sources`);
+    const cwd = sources.find((s) => s.key === 'cwd');
+    expect(cwd).toMatchObject({ ways: ['form', 'check'], badge: { kind: 'review', label: '1 to review' } });
+    expect(cwd?.lastChecked).toMatch(/^\d{4}-\d{2}-\d{2}T/);
   });
 });

@@ -126,6 +126,8 @@ export function adminReadHandlers() {
     http.get('*/api/admin/public-lands', () => HttpResponse.json({ lands: [LAND] })),
     http.get('*/api/admin/audit', () => HttpResponse.json({ total: 0, limit: 20, offset: 0, entries: [] })),
     http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
+    // The admin menu counts sources waiting for review.
+    http.get('*/api/admin/data/sources', () => HttpResponse.json([])),
     http.get('*/api/admin/imports/:id', () =>
       HttpResponse.json({ ...IMPORTS[0], warnings: ['Kept staff-edited hunt #7 (Allatoona WMA, Deer, Archery)'] }),
     ),

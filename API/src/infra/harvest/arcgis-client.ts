@@ -33,6 +33,12 @@ const QueryResponseSchema = z.union([
   }),
 ]);
 
+/** A layer's description (`?f=json`): only when its data last changed. */
+const LayerInfoSchema = z.union([
+  z.object({ error: z.object({ code: z.number().optional(), message: z.string().optional() }) }),
+  z.object({ editingInfo: z.object({ dataLastEditDate: z.number().optional() }).optional() }),
+]);
+
 /** A `f=geojson` page: features with their geometry (WGS84) and the fields asked for. */
 const GeoJsonPageSchema = z.union([
   z.object({ error: z.object({ code: z.number().optional(), message: z.string().optional() }) }),
@@ -156,8 +162,61 @@ export class ArcgisClient {
     return parsed.data;
   }
 
+  /**
+   * The layer's `editingInfo.dataLastEditDate` (ms since the epoch): when its rows last changed. Null
+   * when the layer doesn't say (the caller then compares figures instead).
+   */
+  async layerEdited(layerUrl: string, label: string): Promise<number | null> {
+    const url = `${trimmed(layerUrl)}?f=json`;
+    const parsed = LayerInfoSchema.safeParse(await this.serial(() => this.get(url, label, {})));
+    if (!parsed.success) throw new UpstreamError(`${label}: the map service sent an unexpected response`);
+    if ('error' in parsed.data) {
+      throw new UpstreamError(`${label}: the map service refused the request: ${parsed.data.error.message ?? '?'}`);
+    }
+    return parsed.data.editingInfo?.dataLastEditDate ?? null;
+  }
+
+  /**
+   * Rows per value of `groupBy`, and sums of `sumFields`, in one statistics query (no rows are sent):
+   * a cheap fingerprint of each group, compared before anything is downloaded.
+   */
+  async groupFigures(
+    layerUrl: string,
+    groupBy: string,
+    sumFields: readonly string[],
+    label: string,
+  ): Promise<Map<string, { count: number; sums: Record<string, number> }>> {
+    const stats = [
+      { statisticType: 'count', onStatisticField: groupBy, outStatisticFieldName: 'n_rows' },
+      ...sumFields.map((f) => ({ statisticType: 'sum', onStatisticField: f, outStatisticFieldName: `sum_${f}` })),
+    ];
+    const params = new URLSearchParams({
+      where: '1=1',
+      groupByFieldsForStatistics: groupBy,
+      outStatistics: JSON.stringify(stats),
+      returnGeometry: 'false',
+      f: 'json',
+    });
+    const url = `${trimmed(layerUrl)}/query?${params.toString()}`;
+    const parsed = QueryResponseSchema.safeParse(await this.serial(() => this.get(url, label, {})));
+    if (!parsed.success) throw new UpstreamError(`${label}: the map service sent an unexpected response`);
+    if ('error' in parsed.data) {
+      throw new UpstreamError(`${label}: the map service refused the query: ${parsed.data.error.message ?? '?'}`);
+    }
+    const out = new Map<string, { count: number; sums: Record<string, number> }>();
+    for (const { attributes: a } of parsed.data.features) {
+      const group = a[groupBy];
+      // Season fields are text ('2025') or numbers; other values aren't groups we compare.
+      if (typeof group !== 'string' && typeof group !== 'number') continue;
+      const sums: Record<string, number> = {};
+      for (const f of sumFields) sums[f] = numberOr0(a[`sum_${f}`]);
+      out.set(String(group), { count: numberOr0(a.n_rows), sums });
+    }
+    return out;
+  }
+
   /** One page's parsed JSON (null when the body isn't JSON), with pacing, jitter and retries. */
-  private async request(q: ArcgisQuery, offset: number, extra: Record<string, string>): Promise<unknown> {
+  private request(q: ArcgisQuery, offset: number, extra: Record<string, string>): Promise<unknown> {
     const params = new URLSearchParams({
       where: q.where,
       outFields: q.outFields.join(','),
@@ -166,8 +225,11 @@ export class ArcgisClient {
       resultRecordCount: String(PAGE_SIZE),
       ...extra,
     });
-    const url = `${q.layerUrl.replace(/\/+$/, '')}/query?${params.toString()}`;
-    const log = this.opts.logger.child({ source: 'arcgis', query: q.label, offset });
+    return this.get(`${trimmed(q.layerUrl)}/query?${params.toString()}`, q.label, { offset });
+  }
+
+  private async get(url: string, label: string, context: Record<string, unknown>): Promise<unknown> {
+    const log = this.opts.logger.child({ source: 'arcgis', query: label, ...context });
 
     for (let attempt = 0; ; attempt++) {
       await this.limiter.acquire(LIMITER_KEY);
@@ -200,6 +262,14 @@ export class ArcgisClient {
       return await response.json().catch((): unknown => null);
     }
   }
+}
+
+function trimmed(layerUrl: string): string {
+  return layerUrl.replace(/\/+$/, '');
+}
+
+function numberOr0(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
 function backoff(attempt: number): number {

@@ -5,7 +5,9 @@
  */
 import { z } from 'zod';
 import { MAX_PREVIEW_CHANGES, type CellValue, type LoadPreview } from '../../domain/data-sources.js';
+import { EMPTY_PROBE, type GroupFigures } from '../../domain/data-checks.js';
 import { NotFoundError } from '../../domain/errors.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 import { HarvestSourceRowSchema, type HarvestStat, type HarvestStatInput } from '../../domain/harvest.js';
 import { refreshHarvestHistory } from '../harvest-history.js';
 import { matchStatsToHunts, prepareHarvestSeason, seasonLabel, statKey, storeHarvestSeason } from '../harvest-stats.js';
@@ -45,6 +47,66 @@ export const wmaSummaries = defineSource<WmaSummariesInput>({
       sourceUrl: deps.harvestSourceUrl,
       files: [{ bytes: new TextEncoder().encode(JSON.stringify(rows)), ext: 'json' }],
     };
+  },
+
+  check: {
+    canCheck: (deps) => deps.harvestSource !== null && deps.harvestSourceUrl !== null,
+    // Weekly; daily February to May, when the past season's summaries appear.
+    everyDays: (today) => (DAILY_MONTHS.has(Number(today.slice(5, 7))) ? 1 : 7),
+    async run(ctx) {
+      const { harvestSource, harvestSourceUrl: url } = ctx.deps;
+      if (!harvestSource || url === null) throw new NotFoundError('Harvest fetches are turned off on this server');
+      const previous = ctx.previous.layer ?? EMPTY_PROBE;
+      const edited = await ctx.probes.layerEdited(url);
+      const probes = { layer: { ...EMPTY_PROBE, dataLastEdit: edited } };
+      if (edited !== null && edited === previous.dataLastEdit) {
+        return { probes, changed: false, found: [], note: null, message: `No change since ${day(edited)}` };
+      }
+      // The layer moved (or doesn't say when): compare each season's figures before downloading any.
+      const figures = await ctx.probes.groupFigures(url, SEASON_FIELD, SUM_FIELDS);
+      const today = georgiaToday(ctx.now);
+      const held = new Set(await ctx.deps.stores.harvestStats.seasons());
+      const found = [];
+      for (const [label, figure] of [...figures].sort(([a], [b]) => a.localeCompare(b))) {
+        const season = Number(label);
+        // A season still running is left alone until it is over (its summaries keep coming).
+        if (!Number.isInteger(season) || (!held.has(season) && !seasonOver(season, today))) continue;
+        const current = await ctx.deps.stores.dataLoads.current('wma-summaries', season);
+        const stored = WmaSummariesInputSchema.safeParse(current?.input);
+        if (stored.success && sameFigures(figuresOf(stored.data.rows), figure)) continue;
+        ctx.spend();
+        const rows = await harvestSource.fetchSeason(season);
+        if (rows.length === 0) continue;
+        found.push({
+          season,
+          fetched: {
+            input: { fetchedAt: ctx.now.toISOString(), rows },
+            sourceUrl: url,
+            files: [{ bytes: new TextEncoder().encode(JSON.stringify(rows)), ext: 'json' }],
+          },
+        });
+      }
+      const when = edited === null ? 'The layer doesn’t say when it changed' : `Layer edited ${day(edited)}`;
+      return {
+        probes,
+        changed: true,
+        found,
+        note: null,
+        message:
+          found.length === 0
+            ? `${when}; no season’s figures changed`
+            : `${when}; figures changed for ${found.map((f) => seasonLabel(f.season)).join(', ')}`,
+      };
+    },
+  },
+
+  async expected(deps, today) {
+    // DNR posts a season's summaries in the spring after it closes; by June it is overdue.
+    const year = Number(today.slice(0, 4));
+    const due = Number(today.slice(5, 7)) >= EXPECTED_BY_MONTH ? year - 1 : year - 2;
+    const held = await deps.stores.harvestStats.seasons();
+    if (held.length === 0 || held.includes(due) || Math.max(...held) > due) return null;
+    return `The ${seasonLabel(due)} summaries usually appear by June`;
   },
 
   async preview(input, season, deps) {
@@ -154,6 +216,47 @@ export const wmaSummaries = defineSource<WmaSummariesInput>({
     return deps.harvestSeeds.text(seed);
   },
 });
+
+const DAILY_MONTHS: ReadonlySet<number> = new Set([2, 3, 4, 5]);
+/** The layer's season field (text: '2025'). */
+const SEASON_FIELD = 'Season';
+/** Fields summed per season to tell whether a season's figures changed without downloading it. */
+const SUM_FIELDS = ['num_hunters', 'total_deer', 'total_bears'] as const;
+/** The month by which last season's summaries are usually out (June). */
+const EXPECTED_BY_MONTH = 6;
+
+/** The hunt year starting in `season` is over once its winter hunts are (February 1 after it). */
+function seasonOver(season: number, today: string): boolean {
+  return today >= `${String(season + 1)}-02-01`;
+}
+
+/** The same figures the layer's statistics query gives, from stored rows. */
+function figuresOf(rows: readonly WmaSummariesInput['rows'][number][]): GroupFigures {
+  const sum = (pick: (r: WmaSummariesInput['rows'][number]) => number | null): number =>
+    rows.reduce((total, r) => total + (pick(r) ?? 0), 0);
+  return {
+    count: rows.length,
+    sums: {
+      num_hunters: sum((r) => r.numHunters),
+      total_deer: sum((r) => r.totalDeer),
+      total_bears: sum((r) => r.totalBears),
+    },
+  };
+}
+
+function sameFigures(a: GroupFigures, b: GroupFigures): boolean {
+  return a.count === b.count && SUM_FIELDS.every((f) => Math.abs((a.sums[f] ?? 0) - (b.sums[f] ?? 0)) < 0.001);
+}
+
+/** "Dec 4, 2026" (Georgia time) of a millisecond timestamp. */
+function day(ms: number): string {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  }).format(new Date(ms));
+}
 
 function seasonOf(season: number | null): number {
   if (season === null) throw new NotFoundError('WMA hunt summaries are loaded one season at a time');

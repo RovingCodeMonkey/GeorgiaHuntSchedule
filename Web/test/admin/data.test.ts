@@ -4,11 +4,13 @@ import {
   cellChanged,
   cellText,
   changeColumns,
+  checkResultText,
   countsLabel,
   latestCompletedSeason,
   originLabel,
   seasonLabel,
   seasonsHeld,
+  sourcesToReview,
 } from '../../src/admin/data';
 
 describe('data source wording', () => {
@@ -49,5 +51,14 @@ describe('data source wording', () => {
     expect(cellText(null)).toBe('—');
     expect(cellText(true)).toBe('Yes');
     expect(cellText(4)).toBe('4');
+  });
+
+  it('counts sources waiting for review, and words a check’s result', () => {
+    const badge = (kind: 'review' | 'failing' | 'current') => ({ badge: { kind, label: '', detail: null } });
+    expect(sourcesToReview([badge('review'), badge('failing'), badge('review'), badge('current')])).toBe(2);
+    expect(checkResultText({ outcome: 'failed', message: 'HTTP 503' })).toBe('The check failed: HTTP 503');
+    expect(checkResultText({ outcome: 'unchanged', message: 'The page hasn’t changed' })).toBe(
+      'The page hasn’t changed',
+    );
   });
 });

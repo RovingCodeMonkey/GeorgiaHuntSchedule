@@ -24,6 +24,7 @@ import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions, seedMast } from './services/mast.js';
 import { seedMissingRut, seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
+import type { SourceProbes } from './domain/data-checks.js';
 import type { SourceArchive } from './domain/data-sources.js';
 import type { HarvestSource } from './domain/harvest.js';
 import { pruneLoads, syncSeedLoads } from './services/data-sources/loads.js';
@@ -37,6 +38,8 @@ export function dataSourceDeps(parts: {
   readonly stores: Stores;
   readonly harvestSource: HarvestSource | null;
   readonly archive: SourceArchive | null;
+  /** The daily check's requests (null: off). */
+  readonly probes?: SourceProbes | null;
 }): DataSourceDeps {
   return {
     stores: parts.stores,
@@ -48,6 +51,7 @@ export function dataSourceDeps(parts: {
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     archive: parts.archive,
+    probes: parts.probes ?? null,
   };
 }
 

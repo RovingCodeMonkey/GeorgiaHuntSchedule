@@ -1,4 +1,5 @@
 import { SqliteDataLoadStore } from './sqlite/data-load-store.js';
+import { SqliteSourceCheckStore } from './sqlite/source-check-store.js';
 import { SqlitePlaceAliasStore } from './sqlite/place-alias-store.js';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import type { BackupConfig } from '../../config/env.js';
@@ -50,6 +51,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
   return {
     stores: {
       dataLoads: new SqliteDataLoadStore(connection.db),
+      sourceChecks: new SqliteSourceCheckStore(connection.db),
       aliases: new SqlitePlaceAliasStore(connection.db),
       hunts: new SqliteHuntStore(connection.db),
       dnrInfo: new SqliteDnrInfoStore(connection.db),

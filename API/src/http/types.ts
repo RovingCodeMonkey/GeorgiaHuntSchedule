@@ -2,6 +2,7 @@ import type { AppConfig } from '../config/env.js';
 import type { SignedInSession } from '../domain/auth.js';
 import type { AuthService } from '../infra/auth/index.js';
 import type { BookletProfile } from '../config/profile.js';
+import type { SourceProbes } from '../domain/data-checks.js';
 import type { SourceArchive } from '../domain/data-sources.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { LlmProvider } from '../infra/llm/index.js';
@@ -22,6 +23,8 @@ export interface AppDeps {
   readonly harvestSource?: HarvestSource | null;
   /** Raw files behind data loads; absent or null: not kept (tests). */
   readonly sourceArchive?: SourceArchive | null;
+  /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */
+  readonly sourceProbes?: SourceProbes | null;
 }
 
 export interface AppEnv {

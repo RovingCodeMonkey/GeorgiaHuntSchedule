@@ -28,6 +28,8 @@ export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {
   LLM_PROVIDER: 'none',
   GEMINI_API_KEY: '',
   HARVEST_STATS_URL: 'off',
+  // No daily check of DNR's sources (a developer's .env may turn it on).
+  DATA_CHECKS: 'off',
   // One browser makes every request: the per-client limits would otherwise trip mid-run.
   PUBLIC_REQUESTS_PER_MINUTE: '100000',
   EXPORTS_PER_MINUTE: '1000',

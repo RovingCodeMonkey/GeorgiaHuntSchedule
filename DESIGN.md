@@ -442,10 +442,15 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries and the CWD Management Area), with the seasons held, when it was last applied and how (Fetched by …, Seed file, Restored), and a
-    "N to review" badge for staged loads. The booklet is listed too, linking to Booklet imports. Below, **Place
-    spellings**: how a source names one of our places, each with Remove.
-    - **Source page** (`/admin/data/$key`): "Fetch from Georgia DNR" (a season, defaulting to the last one DNR has
+    summaries and the CWD Management Area), with the seasons held, when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
+    when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
+    too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
+    when it last worked), "Look at the source" (orange: the page changed in a way the check couldn't read), "Expected"
+    (yellow: DNR usually has the next season out by now), "Up to date" (green) or "Not checked" (gray). The admin menu
+    shows the number of sources waiting for review beside "Data sources". The booklet is listed too, linking to
+    Booklet imports. Below, **Place spellings**: how a source names one of our places, each with Remove.
+    - **Source page** (`/admin/data/$key`): the State badge, when it was last checked and, where this server checks
+      sources, **Check now** (a toast says what it found; a load it staged opens). Then "Fetch from Georgia DNR" (a season, defaulting to the last one DNR has
       summed up; it says the source is asked slowly), then every load, newest first: when, season, how, changes
       (`+3 · ~2 · −1 · 40 same`), status (Waiting for review, Applied, Replaced, Discarded), with Review/Preview,
       Restore (applied and replaced loads) and Seed file. A source staff keep by hand (the CWD counties) has "Edit the
@@ -561,7 +566,7 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
 - **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries and the CWD
-  counties (a form); next, a daily check that badges new data, then the other DNR sources
+  counties (a form), with a daily check that stages new data and badges each source; next, the other DNR sources
   ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
   ([plan](docs/plans/2026-12-aws-deployment.md)).

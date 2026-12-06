@@ -1,10 +1,12 @@
 import { Anchor, Badge, Button, Group, NumberInput, Paper, Stack, Table, Text, Title } from '@mantine/core';
-import { IconCloudDownload, IconPencil } from '@tabler/icons-react';
+import { notifications } from '@mantine/notifications';
+import { IconCloudDownload, IconPencil, IconRefresh } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useState, type JSX, type SubmitEvent } from 'react';
 import { adminWrites, seedFileUrl, useDataSources, useSourceLoads, type DataSourceSummary } from '../../../admin/api';
 import {
+  checkResultText,
   countsLabel,
   latestCompletedSeason,
   originLabel,
@@ -17,6 +19,7 @@ import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { ButtonLink } from '../../../components/ButtonLink';
+import { SourceBadgeView } from './SourceBadgeView';
 
 const route = getRouteApi('/signed-in/admin/data/$key');
 
@@ -58,6 +61,13 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
           </AnchorLink>
         }
       />
+      <Group gap="md" align="flex-start">
+        <SourceBadgeView badge={source.badge} />
+        <Text size="sm" c="dimmed">
+          {source.lastChecked ? `Last checked ${whenLabel(source.lastChecked)}` : 'Never checked'}
+        </Text>
+        {canStage && source.ways.includes('check') && <CheckNowButton source={source} />}
+      </Group>
       {canStage && source.ways.includes('fetch') && <FetchForm source={source} />}
       {canStage && source.ways.includes('form') && (
         <Group>
@@ -66,7 +76,7 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
           </ButtonLink>
         </Group>
       )}
-      {canStage && source.ways.length === 0 && (
+      {canStage && !source.ways.some((w) => w === 'fetch' || w === 'form') && (
         <Text size="sm" c="dimmed">
           Fetching is turned off on this server; its seed files are still loaded at start-up.
         </Text>
@@ -135,6 +145,47 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
           }
         </QueryView>
       </Stack>
+    </Stack>
+  );
+}
+
+/** Runs the source's daily check now; opens the load it staged, if one. */
+function CheckNowButton({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  const check = async (): Promise<void> => {
+    setBusy(true);
+    setError(null);
+    try {
+      const report = await adminWrites.checkSource(source.key);
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      notifications.show({ color: report.outcome === 'failed' ? 'red' : 'blue', message: checkResultText(report) });
+      const [staged] = report.staged;
+      if (report.staged.length === 1 && staged !== undefined) {
+        await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(staged) } });
+      }
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Stack gap="xs">
+      <Button
+        size="xs"
+        variant="default"
+        loading={busy}
+        leftSection={<IconRefresh size={16} />}
+        onClick={() => void check()}
+      >
+        Check now
+      </Button>
+      <ErrorAlert error={error} />
     </Stack>
   );
 }

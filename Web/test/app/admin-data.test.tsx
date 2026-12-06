@@ -36,6 +36,8 @@ const SOURCE: DataSourceSummary = {
   seasons: [2024, 2025],
   lastApplied: null,
   staged: 1,
+  lastChecked: null,
+  badge: { kind: 'review', label: '1 to review', detail: null },
 };
 
 const LOAD: DataLoad = {
@@ -96,6 +98,40 @@ describe('admin data sources', () => {
     expect(screen.getByText('2024–26 (2 seasons)')).toBeInTheDocument();
     expect(screen.getByText('1 to review')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hunting regulations booklet' })).toBeInTheDocument();
+    // The admin menu counts the source waiting.
+    expect(screen.getByLabelText('1 waiting for review')).toBeInTheDocument();
+  });
+
+  it('checks a source now and opens the load it staged', async () => {
+    const user = userEvent.setup();
+    const checked: DataSourceSummary = {
+      ...SOURCE,
+      ways: ['fetch', 'check'],
+      staged: 0,
+      lastChecked: '2026-12-05T08:12:00.000Z',
+      badge: { kind: 'failing', label: 'Check failing', detail: 'HTTP 503 (last worked 2026-12-01)' },
+    };
+    let checks = 0;
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([checked])),
+      http.get('*/api/admin/data/sources/wma-summaries/loads', () => HttpResponse.json([])),
+      http.post('*/api/admin/data/sources/wma-summaries/check', () => {
+        checks++;
+        return HttpResponse.json({
+          sourceKey: 'wma-summaries',
+          outcome: 'staged',
+          staged: [7],
+          message: 'Layer edited Dec 4, 2026; figures changed for 2025–26: staged for review',
+        });
+      }),
+      http.get('*/api/admin/data/loads/7', () => HttpResponse.json(LOAD)),
+    );
+    renderAt('/admin/data/wma-summaries');
+    expect(await screen.findByText('Check failing')).toBeInTheDocument();
+    expect(screen.getByText('HTTP 503 (last worked 2026-12-01)')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Check now' }));
+    expect(await screen.findByRole('heading', { name: 'WMA hunt summaries, 2025–26' })).toBeInTheDocument();
+    expect(checks).toBe(1);
   });
 
   it('shows a preview, and a stale apply asks to preview again', async () => {
@@ -153,6 +189,7 @@ describe('admin data sources', () => {
       seasonal: false,
       seasons: [],
       staged: 0,
+      badge: { kind: 'unchecked', label: 'Not checked', detail: 'This server doesn’t check this source' },
     };
     const input = {
       kind: 'cwd' as const,

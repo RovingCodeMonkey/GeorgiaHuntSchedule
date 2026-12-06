@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import type { z } from 'zod';
 import type { BookletProfile } from '../../config/profile.js';
+import type { ProbeState, SourceProbes } from '../../domain/data-checks.js';
 import type { LoadPreview, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
@@ -27,6 +28,43 @@ export interface DataSourceDeps {
   countyNames(): Promise<readonly string[]>;
   /** Null: raw files aren't kept (unit tests). */
   readonly archive: SourceArchive | null;
+  /** The daily check's requests; null: this server doesn't check sources (DATA_CHECKS off). */
+  readonly probes: SourceProbes | null;
+}
+
+/** What a source's check is given. */
+export interface CheckContext {
+  readonly deps: DataSourceDeps;
+  /** Metered: each request counts against the run's budget. */
+  readonly probes: SourceProbes;
+  /** What the probes remembered last time (empty the first time). */
+  readonly previous: Readonly<Record<string, ProbeState>>;
+  readonly now: Date;
+  /** Counts a request made outside the probes (a download) against the budget; throws when it is used up. */
+  spend(): void;
+}
+
+/** What a source's check found. */
+export interface CheckResult<I> {
+  /** What to remember for next time. */
+  readonly probes: Readonly<Record<string, ProbeState>>;
+  /** A probe found the source changed (even when nothing needed staging). */
+  readonly changed: boolean;
+  /** Downloads that differ from what is applied, to stage (origin `auto`) unless already staged. */
+  readonly found: readonly { readonly season: number | null; readonly fetched: Fetched<I> }[];
+  /** For staff, when the source changed in a way the check couldn't stage. */
+  readonly note: string | null;
+  /** What happened, for a person. */
+  readonly message: string;
+}
+
+/** The daily check of a source (admin data-sources plan, section 6). */
+export interface SourceCheckSpec<I> {
+  /** Whether this server can check it (its source switched on). */
+  canCheck(deps: DataSourceDeps): boolean;
+  /** Days between checks on that Georgia date (busier months are checked daily). */
+  everyDays(today: string): number;
+  run(ctx: CheckContext): Promise<CheckResult<I>>;
 }
 
 /** A fetched input and the raw files it came from (archived before staging). */
@@ -64,6 +102,10 @@ export interface DataSourceAdapter<I> {
    * input. `formSourceUrl` names where the typed list came from.
    */
   readonly form?: { formSourceUrl(input: I): string | null };
+  /** The daily check for new data at the source. */
+  readonly check?: SourceCheckSpec<I>;
+  /** "The 2025–26 summaries usually appear by June" once that is overdue (Georgia date), else null. */
+  expected?(deps: DataSourceDeps, today: string): Promise<string | null>;
   /** Matches names, runs checks and diffs against what is stored. Writes nothing. */
   preview(input: I, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
   /** Replaces the source's stored rows for that season (and recomputes what depends on them). */
