@@ -1,7 +1,8 @@
 # Plan: keep every harvest and area data source up to date from the admin area
 
 Status: **In progress**. Step 1 (framework, WMA hunt summaries moved onto it) is PR #50, branch
-`feat/data-sources-framework`; step 4 (CWD form) is branch `feat/cwd-form`, stacked on it; the other steps are Todo. Builds the admin side of the
+`feat/data-sources-framework`; step 4 (CWD form) is branch `feat/cwd-form`, stacked on it; step 2 (checker and badges)
+is branch `feat/data-checks`, stacked on that; the other steps are Todo. Builds the admin side of the
 [deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](../history/2026-12-county-harvest/README.md) (built) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
 
@@ -478,6 +479,14 @@ a parser fix without asking DNR again:
    restores a seed load and applies it (checks and fetches are off on the staff server).
 2. **Checker and badges:** `source_checks`, probes, metering, back-off, `data:check`, the timer behind `DATA_CHECKS`,
    badges and the nav count. The WMA summaries are the first source it checks.
+   **As built (branch `feat/data-checks`):** `source_checks` is one row per source (probe states as JSON keyed by
+   probe), not one per probe: back-off, notes and the next check are per source. The WMA summaries' check compares
+   each season's row count and sums (hunters, deer, bears) from one grouped statistics query against the applied
+   load's rows, so a re-saved layer downloads nothing, and edited figures are caught without downloading every
+   season; a season still running (before February 1 after it) is left alone unless we hold it. The CWD check reads
+   counties only from sentences saying what the CMA includes; a changed page it can't read leaves a note ("Look at
+   the source"). Badges: To review, Check failing, Look at the source, Expected, Up to date, Not checked; "Needs
+   typing" comes with the PDF sources. One ArcGIS client is shared by harvest fetches and the check (one pace).
 3. **S3 archive and seed sync:** S3 adapter, the bucket and IAM in the AWS plan's Terraform, seeds written on apply,
    `seed-sync.yml`. Can wait until the deployment is built; the folder adapter covers development until then.
 4. **CWD form** (the CWD notice is built; branch `feat/cwd-form`): the smallest new source and the e2e test above.
