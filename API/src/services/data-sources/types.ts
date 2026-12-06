@@ -6,10 +6,11 @@ import { createHash } from 'node:crypto';
 import type { z } from 'zod';
 import type { BookletProfile } from '../../config/profile.js';
 import type { ProbeState, SourceProbes } from '../../domain/data-checks.js';
-import type { LoadPreview, SourceArchive, SourceKey } from '../../domain/data-sources.js';
+import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
-import type { CountyNoticeSeedFiles, HarvestSeedFiles } from '../../domain/seed.js';
+import type { CountyNoticeSeedFiles, HarvestSeedFiles, TurkeySeedFiles } from '../../domain/seed.js';
+import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 
@@ -22,6 +23,9 @@ export interface DataSourceDeps {
   readonly harvestSource: HarvestSource | null;
   readonly harvestSourceUrl: string | null;
   readonly harvestSeeds: HarvestSeedFiles | null;
+  /** DNR's Game Check turkey layers; null when fetches are off (HARVEST_STATS_URL=off). */
+  readonly turkeySource: TurkeySource | null;
+  readonly turkeySeeds: TurkeySeedFiles | null;
   /** The committed county notices (CWD); null: no seed files (unit tests). */
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
@@ -91,6 +95,8 @@ export interface DataSourceAdapter<I> {
   readonly publisher: string;
   /** Loaded per hunt year (`season` required) or as one whole (`season` null). */
   readonly seasonal: boolean;
+  /** How staff name a season: a hunt year ("2025–26"), or the spring it ends in (turkey: spring 2026 = 2025). */
+  readonly seasonUnit?: SeasonUnit;
   readonly inputSchema: z.ZodType<I>;
   /** A hash of what the source said (not when it was fetched): an unchanged source stages nothing. */
   inputHash(input: I): string;

@@ -13,12 +13,12 @@ import { parseArgs } from 'node:util';
 import { dataSourceDeps, openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
-import type { DataLoad } from '../domain/data-sources.js';
 import type { AuditActor } from '../domain/stores.js';
 import { folderSourceArchive } from '../infra/data/source-archive.js';
 import { createHarvestSource } from '../infra/harvest/index.js';
 import { createLogger } from '../lib/logger.js';
 import { applyLoad, seedFileOf, stageFetch, toDataLoad } from '../services/data-sources/loads.js';
+import { loadReport as report } from './load-report.js';
 
 const CLI_ACTOR: AuditActor = { userId: null, label: 'cli:import-harvest', requestId: null };
 
@@ -70,28 +70,6 @@ async function main(): Promise<void> {
   } finally {
     await stores.close();
   }
-}
-
-function report(load: DataLoad): string {
-  const { preview } = load;
-  const lines = [
-    `Season ${String(load.seasonStartYear)}: load ${String(load.id)} ${load.status}; ` +
-      `${String(preview.counts.added)} added, ${String(preview.counts.changed)} changed, ` +
-      `${String(preview.counts.removed)} removed, ${String(preview.counts.unchanged)} unchanged`,
-    ...preview.facts.map((f) => `  ${f.label}: ${String(f.value)}`),
-  ];
-  const section = (title: string, items: readonly string[]): void => {
-    if (items.length === 0) return;
-    lines.push(`  ${title} (${String(items.length)}):`, ...items.map((i) => `    ${i}`));
-  };
-  section(
-    'Loose area matches',
-    preview.looseMatches.map((f) => `${f.sourceName}  ->  ${f.matchedName}  [${f.method}]`),
-  );
-  section('Areas not found (rows not stored)', preview.notMatched);
-  section('Errors', preview.errors);
-  section('Warnings', preview.warnings);
-  return lines.join('\n');
 }
 
 main().catch((err: unknown) => {

@@ -4,6 +4,7 @@ import type { AuthService } from '../infra/auth/index.js';
 import type { BookletProfile } from '../config/profile.js';
 import type { SourceProbes } from '../domain/data-checks.js';
 import type { SourceArchive } from '../domain/data-sources.js';
+import type { TurkeySource } from '../domain/county-harvest.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
@@ -21,6 +22,8 @@ export interface AppDeps {
   readonly auth?: AuthService | null;
   /** The state's harvest summaries; absent or null when harvest imports are off (HARVEST_STATS_URL=off). */
   readonly harvestSource?: HarvestSource | null;
+  /** DNR's Game Check turkey layers; absent or null when fetches are off. */
+  readonly turkeySource?: TurkeySource | null;
   /** Raw files behind data loads; absent or null: not kept (tests). */
   readonly sourceArchive?: SourceArchive | null;
   /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */

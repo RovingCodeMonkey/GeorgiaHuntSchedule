@@ -66,11 +66,14 @@ export const wmaSummaries = defineSource<WmaSummariesInput>({
       const figures = await ctx.probes.groupFigures(url, SEASON_FIELD, SUM_FIELDS);
       const today = georgiaToday(ctx.now);
       const held = new Set(await ctx.deps.stores.harvestStats.seasons());
+      const newest = Math.max(0, ...held);
       const found = [];
       for (const [label, figure] of [...figures].sort(([a], [b]) => a.localeCompare(b))) {
         const season = Number(label);
         // A season still running is left alone until it is over (its summaries keep coming).
         if (!Number.isInteger(season) || (!held.has(season) && !seasonOver(season, today))) continue;
+        // Seasons we hold, and newer ones; never older history nobody chose to load.
+        if (!held.has(season) && season < newest) continue;
         const current = await ctx.deps.stores.dataLoads.current('wma-summaries', season);
         const stored = WmaSummariesInputSchema.safeParse(current?.input);
         if (stored.success && sameFigures(figuresOf(stored.data.rows), figure)) continue;

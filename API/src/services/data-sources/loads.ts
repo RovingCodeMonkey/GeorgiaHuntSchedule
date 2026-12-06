@@ -64,6 +64,7 @@ export async function listSources(deps: DataSourceDeps, now: Date = new Date()):
         ...(checked ? (['check'] as const) : []),
       ],
       seasonal: adapter.seasonal,
+      seasonUnit: adapter.seasonUnit ?? 'hunt-year',
       seasons: await adapter.storedSeasons(deps),
       lastApplied: lastApplied.get(key) ?? null,
       staged: waiting,

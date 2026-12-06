@@ -10,7 +10,7 @@ import type { SourceBadge } from './data-checks.js';
 import type { CountyNoticeSet } from './notices.js';
 
 /** Every source with an adapter. A new source adds its key here and its adapter to `DATA_SOURCES`. */
-export const SOURCE_KEYS = ['wma-summaries', 'cwd'] as const;
+export const SOURCE_KEYS = ['wma-summaries', 'turkey', 'cwd'] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
 export function isSourceKey(value: string): value is SourceKey {
@@ -121,6 +121,9 @@ export interface NewDataLoad {
   readonly restoredFrom: number | null;
 }
 
+/** How staff name a seasonal source's seasons: hunt years, or springs (a spring belongs to the hunt year before it). */
+export type SeasonUnit = 'hunt-year' | 'spring';
+
 /** One source as the Data sources page lists it. */
 export interface DataSourceSummary {
   readonly key: SourceKey;
@@ -130,6 +133,7 @@ export interface DataSourceSummary {
   /** Ways in this server offers (a fetch needs its source switched on; `check`: the daily check, on demand too). */
   readonly ways: readonly ('fetch' | 'upload' | 'form' | 'check')[];
   readonly seasonal: boolean;
+  readonly seasonUnit: SeasonUnit;
   /** Seasons the database holds, ascending (empty for a source without seasons). */
   readonly seasons: readonly number[];
   readonly lastApplied: DataLoadSummary | null;

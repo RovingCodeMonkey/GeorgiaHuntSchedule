@@ -78,6 +78,7 @@ describe('data sources over HTTP', () => {
     const sources = await get<DataSourceSummary[]>(`${DATA}/sources`);
     expect(sources).toEqual([
       expect.objectContaining({ key: 'wma-summaries', ways: ['fetch'], seasons: [], staged: 1, lastApplied: null }),
+      expect.objectContaining({ key: 'turkey', ways: [], seasonUnit: 'spring', seasons: [], staged: 0 }),
       expect.objectContaining({ key: 'cwd', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
     ]);
     const file = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });

@@ -1,26 +1,35 @@
 /**
  * Fetches springs of Georgia DNR's Game Check turkey figures (county layer, WMA layer, that summer's
- * brood survey), stores them with WMA names matched to public lands, prints the names that matched
- * no land, and writes `seed/turkey-spring-YYYY.json` (commit them) unless `--no-save` is given. The
- * service is queried slowly on purpose (HARVEST_STATS_RPM; three requests a spring). Only completed
- * springs belong in averages: run it for a spring once its season has closed.
- *   npm run import-turkey -- --spring=2025 [--spring=2026 …] [--no-save]
+ * brood survey) and applies them through the same data-source path as the admin Data sources page
+ * (source `turkey`: stage with a preview, then apply: a backup first, the load recorded, the raw
+ * figures archived). Each applied spring is saved to `seed/turkey-spring-YYYY.json` (commit them)
+ * unless `--no-save` is given. A preview with errors (a spring still running, an unknown county) is
+ * not applied. The service is queried slowly on purpose (HARVEST_STATS_RPM; three requests a spring).
+ *   npm run import-turkey -- --spring=2025 [--spring=2026 …] [--json] [--no-save]
  */
 import 'dotenv/config';
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { openStores } from '../bootstrap.js';
+import { dataSourceDeps, openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
-import { turkeySeedFiles } from '../infra/data/turkey-files.js';
+import type { AuditActor } from '../domain/stores.js';
+import { folderSourceArchive } from '../infra/data/source-archive.js';
 import { readCountyShapes } from '../infra/data/zone-map-files.js';
-import { ArcgisTurkeySource } from '../infra/harvest/turkey-arcgis.js';
+import { createTurkeySource } from '../infra/harvest/index.js';
 import { createLogger } from '../lib/logger.js';
-import { importTurkeySpring, seedCountyAreas } from '../services/area-harvest.js';
+import { seedCountyAreas } from '../services/area-harvest.js';
+import { applyLoad, seedFileOf, stageFetch, toDataLoad } from '../services/data-sources/loads.js';
+import { loadReport } from './load-report.js';
+
+const CLI_ACTOR: AuditActor = { userId: null, label: 'cli:import-turkey', requestId: null };
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
     options: {
       spring: { type: 'string', multiple: true },
+      json: { type: 'boolean', default: false },
       'no-save': { type: 'boolean', default: false },
     },
   });
@@ -30,25 +39,38 @@ async function main(): Promise<void> {
   }
   const config = loadConfig();
   const logger = createLogger(config.logLevel);
-  if (!config.harvestStats) throw new Error('Harvest imports are off (HARVEST_STATS_URL=off)');
-  const source = new ArcgisTurkeySource({ rpm: config.harvestStats.rpm, logger });
-  const files = turkeySeedFiles(config.seedDir);
+  const source = createTurkeySource(config, logger, null);
+  if (!source) throw new Error('Harvest imports are off (HARVEST_STATS_URL=off)');
 
   const stores = await openStores(config, georgiaProfile, logger);
+  const deps = dataSourceDeps({
+    config,
+    profile: georgiaProfile,
+    logger,
+    stores,
+    harvestSource: null,
+    turkeySource: source,
+    archive: folderSourceArchive(config.sourceArchiveDir),
+  });
   try {
-    for (const year of springs) {
-      const spring = await source.fetchSpring(year);
-      const { matched, unmatched } = await importTurkeySpring(stores, spring, georgiaProfile);
-      const gobblers = spring.counties.reduce((n, c) => n + c.gobblers, 0);
-      console.log(
-        `Spring ${String(year)} (hunt year ${String(spring.season)}): ${String(gobblers)} gobblers in ` +
-          `${String(spring.counties.length)} counties; ${String(spring.wmas.length)} WMA rows, ${String(matched)} ` +
-          `matched to public lands; brood survey in ${String(spring.brood.length)} regions`,
-      );
-      if (unmatched.length > 0) {
-        console.log(`  No public land (${String(unmatched.length)}):`, ...unmatched.map((n) => `\n    ${n}`));
+    for (const spring of springs) {
+      // A spring belongs to the hunt year before it (spring 2026 is in 2025–26).
+      const staged = await stageFetch('turkey', spring - 1, deps, CLI_ACTOR);
+      const title = `Spring ${String(spring)}`;
+      if (staged.preview.errors.length > 0) {
+        console.log(values.json ? JSON.stringify(toDataLoad(staged), null, 2) : loadReport(toDataLoad(staged), title));
+        console.error(`Spring ${String(spring)} has errors: staged as load ${String(staged.id)}, not applied`);
+        process.exitCode = 1;
+        continue;
       }
-      if (!values['no-save']) console.error(`Saved ${await files.write(spring)}`);
+      const applied = toDataLoad(await applyLoad(staged.id, deps, CLI_ACTOR));
+      console.log(values.json ? JSON.stringify(applied, null, 2) : loadReport(applied, title));
+      if (!values['no-save']) {
+        const { name, text } = await seedFileOf(applied.id, deps);
+        const path = join(config.seedDir, name);
+        await writeFile(path, text, 'utf8');
+        console.error(`Saved ${path}`);
+      }
     }
     await seedCountyAreas(stores, await readCountyShapes(config.seedDir), logger);
   } finally {

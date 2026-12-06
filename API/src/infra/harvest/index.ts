@@ -1,8 +1,10 @@
 import type { AppConfig } from '../../config/env.js';
+import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { HarvestSource } from '../../domain/harvest.js';
 import type { Logger } from '../../lib/logger.js';
 import { ArcgisClient } from './arcgis-client.js';
 import { ArcgisHarvestSource } from './arcgis.js';
+import { ArcgisTurkeySource } from './turkey-arcgis.js';
 
 /** The ArcGIS client the server shares between harvest fetches and the daily check (one pace); null when off. */
 export function createArcgisClient(config: AppConfig, logger: Logger): ArcgisClient | null {
@@ -17,5 +19,17 @@ export function createHarvestSource(
 ): HarvestSource | null {
   return (
     config.harvestStats && new ArcgisHarvestSource({ ...config.harvestStats, logger, ...(client ? { client } : {}) })
+  );
+}
+
+/** DNR's Game Check turkey layers through the shared client, or null when fetches are off. */
+export function createTurkeySource(
+  config: AppConfig,
+  logger: Logger,
+  client: ArcgisClient | null,
+): TurkeySource | null {
+  return (
+    config.harvestStats &&
+    new ArcgisTurkeySource({ rpm: config.harvestStats.rpm, logger, ...(client ? { client } : {}) })
   );
 }

@@ -70,6 +70,8 @@ describe('seed files as data loads', () => {
       harvestSource: { fetchSeason: () => Promise.resolve([row(fetched)]) },
       harvestSourceUrl: 'https://example.org/layer',
       harvestSeeds: seeds,
+      turkeySource: null,
+      turkeySeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve([]),
       archive: null,

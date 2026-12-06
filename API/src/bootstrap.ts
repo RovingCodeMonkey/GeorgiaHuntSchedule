@@ -17,7 +17,7 @@ import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
 import type { Logger } from './lib/logger.js';
-import { seedBearHarvest, seedCountyAreas, seedMissingTurkey } from './services/area-harvest.js';
+import { seedBearHarvest, seedCountyAreas } from './services/area-harvest.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedWmaInfo } from './services/wma-info.js';
 import { seedLandOutlines } from './services/land-outlines.js';
@@ -26,6 +26,7 @@ import { seedMissingRut, seedMissingSeasons, seedMissingZoneMaps } from './servi
 import { zoneMapKinds } from './services/zone-map.js';
 import type { SourceProbes } from './domain/data-checks.js';
 import type { SourceArchive } from './domain/data-sources.js';
+import type { TurkeySource } from './domain/county-harvest.js';
 import type { HarvestSource } from './domain/harvest.js';
 import { pruneLoads, syncSeedLoads } from './services/data-sources/loads.js';
 import type { DataSourceDeps } from './services/data-sources/types.js';
@@ -37,6 +38,8 @@ export function dataSourceDeps(parts: {
   readonly logger: Logger;
   readonly stores: Stores;
   readonly harvestSource: HarvestSource | null;
+  /** DNR's turkey layers (null: fetches off, or start-up, which only reads seed files). */
+  readonly turkeySource?: TurkeySource | null;
   readonly archive: SourceArchive | null;
   /** The daily check's requests (null: off). */
   readonly probes?: SourceProbes | null;
@@ -48,6 +51,8 @@ export function dataSourceDeps(parts: {
     harvestSource: parts.harvestSource,
     harvestSourceUrl: parts.config.harvestStats?.url ?? null,
     harvestSeeds: harvestSeedFiles(parts.config.seedDir),
+    turkeySource: parts.turkeySource ?? null,
+    turkeySeeds: turkeySeedFiles(parts.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     archive: parts.archive,
@@ -94,7 +99,6 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await syncSeedLoads(sourceDeps);
     await pruneLoads(sourceDeps);
     await seedBearHarvest(stores, bearHarvestSeedFiles(config.seedDir), profile, logger);
-    await seedMissingTurkey(stores, turkeySeedFiles(config.seedDir), profile, logger);
     const countyShapes = await readCountyShapes(config.seedDir);
     await seedCountyAreas(stores, countyShapes, logger);
     await seedWmaInfo(stores, wmaInfoSeedFiles(config.seedDir), profile, logger);

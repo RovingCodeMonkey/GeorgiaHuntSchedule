@@ -138,4 +138,6 @@ export interface TurkeySeedFiles {
   read(spring: number): Promise<TurkeySpring>;
   /** Writes the spring's file; returns its path. */
   write(spring: TurkeySpring): Promise<string>;
+  /** The spring's file name and text, as committed (`seed/turkey-spring-YYYY.json`). */
+  text(spring: TurkeySpring): { readonly name: string; readonly text: string };
 }

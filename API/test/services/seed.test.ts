@@ -165,6 +165,8 @@ describe('harvest seed files', () => {
       harvestSource: null,
       harvestSourceUrl: null,
       harvestSeeds: files,
+      turkeySource: null,
+      turkeySeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve([]),
       archive: null,
