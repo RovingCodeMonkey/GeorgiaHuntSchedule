@@ -17,7 +17,7 @@ import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
 import type { Logger } from './lib/logger.js';
-import { seedBearHarvest, seedCountyAreas } from './services/area-harvest.js';
+import { seedCountyAreas } from './services/area-harvest.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions } from './services/mast.js';
@@ -59,6 +59,7 @@ export function dataSourceDeps(parts: {
     wmaInfoSeeds: wmaInfoSeedFiles(parts.config.seedDir),
     rutSeeds: rutSeedFiles(parts.config.seedDir),
     mastSeeds: mastSeedFiles(parts.config.seedDir),
+    bearSeeds: bearHarvestSeedFiles(parts.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     archive: parts.archive,
@@ -68,9 +69,9 @@ export function dataSourceDeps(parts: {
 
 /**
  * Opens the database (migrating it), seeds public lands from the locations CSV on first run,
- * then loads any committed hunt year, zone map, rut map and harvest season (SEED_DIR) the database
- * doesn't have yet (harvest last: it is matched to the hunts), the committed county notices, and
- * DNR's bear summaries when they changed (their WMA names are matched to public lands).
+ * then loads any committed hunt year and zone map (SEED_DIR) the database doesn't have yet, and the
+ * data sources' seed files through the seed rule (harvest seasons, turkey springs, the rut map, the
+ * county notices, the acorn surveys and DNR's bear summaries; see `syncSeedLoads`).
  */
 export async function openStores(config: AppConfig, profile: BookletProfile, logger: Logger): Promise<Stores> {
   return (await openServices(config, profile, logger)).stores;
@@ -103,7 +104,6 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     const sourceDeps = dataSourceDeps({ config, profile, logger, stores, harvestSource: null, archive: null });
     await syncSeedLoads(sourceDeps);
     await pruneLoads(sourceDeps);
-    await seedBearHarvest(stores, bearHarvestSeedFiles(config.seedDir), profile, logger);
     const countyShapes = await readCountyShapes(config.seedDir);
     await seedCountyAreas(stores, countyShapes, logger);
     await seedLandOutlines(stores, landShapesSeedFiles(config.seedDir), logger);

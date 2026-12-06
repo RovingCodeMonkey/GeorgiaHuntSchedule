@@ -76,6 +76,7 @@ describe('seed files as data loads', () => {
       wmaInfoSeeds: null,
       rutSeeds: null,
       mastSeeds: null,
+      bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve([]),
       archive: null,

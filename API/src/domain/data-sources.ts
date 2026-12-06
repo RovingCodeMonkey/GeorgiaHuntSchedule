@@ -6,13 +6,23 @@
  * No I/O here. See docs/plans/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
+import type { BearLoad } from './county-harvest.js';
 import type { SourceBadge } from './data-checks.js';
 import type { CountyNoticeSet } from './notices.js';
 import type { MastRoutesInput, MastSurvey } from './mast.js';
 import type { RutSeed } from './rut.js';
 
 /** Every source with an adapter. A new source adds its key here and its adapter to `DATA_SOURCES`. */
-export const SOURCE_KEYS = ['wma-summaries', 'turkey', 'wma-info', 'rut', 'mast-routes', 'mast', 'cwd'] as const;
+export const SOURCE_KEYS = [
+  'wma-summaries',
+  'turkey',
+  'bear',
+  'wma-info',
+  'rut',
+  'mast-routes',
+  'mast',
+  'cwd',
+] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
 export function isSourceKey(value: string): value is SourceKey {
@@ -218,7 +228,7 @@ export const SourceKeyParamSchema = z.object({ key: z.enum(SOURCE_KEYS) });
  * What a source's form edits: the CWD county list, the rut map, an acorn survey and the acorn route table. Widened (a union) as more sources get
  * forms; the adapter's own schema checks the body.
  */
-export type SourceFormInput = CountyNoticeSet | RutSeed | MastSurvey | MastRoutesInput;
+export type SourceFormInput = CountyNoticeSet | RutSeed | MastSurvey | MastRoutesInput | BearLoad;
 
 /** `POST /sources/:key/form`: rows typed in the admin area, staged like any load. */
 export const FormLoadBodySchema = z.object({
@@ -251,6 +261,8 @@ export interface SourceCurrent {
 
 export const CurrentQuerySchema = z.object({
   season: z.coerce.number().int().min(2000).max(2200).optional(),
+  /** Start from this load of the source instead (a staged PDF read to finish typing). */
+  load: z.coerce.number().int().positive().optional(),
 });
 
 export const LoadListQuerySchema = z.object({

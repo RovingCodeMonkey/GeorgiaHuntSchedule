@@ -9,19 +9,16 @@ import { countyKey } from '../domain/county-graph.js';
 import {
   areaSqMi,
   BEAR_SOURCE_KEY,
-  BearHarvestSeedSchema,
   toNearbyBearHarvest,
   toNearbyTurkeyHarvest,
   TURKEY_SOURCE_KEY,
   turkeyWmaName,
-  type BearHarvestSeed,
   type NearbyBearHarvest,
   type NearbyHarvest,
   type NearbyTurkeyHarvest,
   type TurkeySpring,
 } from '../domain/county-harvest.js';
 import type { LooseMatch } from '../domain/data-sources.js';
-import type { BearHarvestSeedFiles } from '../domain/seed.js';
 import type { StoredHunt, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { areaKey } from '../parser/text.js';
@@ -83,16 +80,18 @@ export async function matchWmaNames(
   return { lands: matched, unmatched, loose, ignored };
 }
 
-/** The bear summaries' WMA names → public land ids. */
-export function matchBearWmas(
+/** The bear summaries' WMA names → public land ids (staff's place aliases count). */
+export async function matchBearWmas(
   stores: Stores,
-  seed: BearHarvestSeed,
+  seed: { readonly seasons: readonly { readonly wmas: readonly { readonly wma: string }[] }[] },
   profile: BookletProfile,
-): Promise<{ lands: Map<string, number>; unmatched: string[] }> {
+): Promise<WmaNameMatches> {
   return matchWmaNames(
     stores,
     seed.seasons.flatMap((s) => s.wmas.map((w) => w.wma)),
     profile,
+    () => null,
+    await areaAliasesOf(stores, profile),
   );
 }
 
@@ -127,31 +126,6 @@ export async function importTurkeySpring(
   const { lands, unmatched } = await matchTurkeyWmas(stores, spring, profile);
   await stores.areaHarvest.replaceTurkeySpring(spring, lands);
   return { matched: lands.size, unmatched };
-}
-
-/**
- * Loads the committed bear summaries when the stored copy differs from the file (a new season, a
- * fix), matching WMA names to public lands. Run after hunts and public lands are seeded. Returns
- * whether it loaded.
- */
-export async function seedBearHarvest(
-  stores: Stores,
-  files: BearHarvestSeedFiles,
-  profile: BookletProfile,
-  logger: Logger,
-): Promise<boolean> {
-  const read = await files.read();
-  if (!read) return false;
-  const seed = BearHarvestSeedSchema.parse(read); // the stored copy is the parsed one, keys in schema order
-  if ((await stores.areaHarvest.storedSeed(seed.source.key)) === JSON.stringify(seed)) return false;
-  const { lands, unmatched } = await matchBearWmas(stores, seed, profile);
-  await stores.areaHarvest.replaceBear(seed, lands);
-  logger.info('seeded bear harvest', {
-    seasons: seed.seasons.length,
-    wmasMatched: lands.size,
-    wmasUnmatched: unmatched.join(', '),
-  });
-  return true;
 }
 
 /** A county outline (`seed/ga-counties.geojson`). */

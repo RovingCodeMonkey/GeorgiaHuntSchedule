@@ -197,11 +197,24 @@ export async function stageForm(
   );
 }
 
-/** The applied load's input, which a source's form starts from (null: nothing applied yet). */
-export async function currentInput(key: SourceKey, season: number | null, deps: DataSourceDeps): Promise<unknown> {
+/**
+ * The applied load's input, which a source's form starts from (null: nothing applied yet), or the
+ * input of one of the source's loads (`loadId`: a staged PDF read staff finish in the form).
+ */
+export async function currentInput(
+  key: SourceKey,
+  season: number | null,
+  deps: DataSourceDeps,
+  loadId: number | null = null,
+): Promise<unknown> {
   const adapter = adapterOf(key);
-  checkSeason(adapter, season);
   if (!adapter.form) throw new NotFoundError(`${adapter.name} has no form`);
+  if (loadId !== null) {
+    const load = await deps.stores.dataLoads.get(loadId);
+    if (load?.sourceKey !== key) throw new NotFoundError('No such load');
+    return adapter.parseInput(load.input);
+  }
+  checkSeason(adapter, season);
   const current = await deps.stores.dataLoads.current(key, season);
   return current ? adapter.parseInput(current.input) : null;
 }
