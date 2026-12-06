@@ -2,13 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
-import type { HarvestImportSummary, HarvestSource } from '../../src/domain/harvest.js';
+import type { DataLoad } from '../../src/domain/data-sources.js';
+import type { HarvestSource } from '../../src/domain/harvest.js';
 import type { HarvestStatsResponse } from '../../src/http/routes/harvest-stats.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { importHarvestStats } from '../../src/services/harvest-stats.js';
 import { authApp, signedInUser } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
+
+const FETCH = '/api/admin/data/sources/wma-summaries/fetch';
 
 /** One 2025 deer archery row at the fixture's "Near WMA" (its hunt runs Sep 13–Oct 17). */
 const SOURCE: HarvestSource = {
@@ -32,15 +35,21 @@ const SOURCE: HarvestSource = {
 };
 
 describe('harvest statistics over HTTP', () => {
-  it('imports a season (staff) and serves it publicly', async () => {
+  it('fetches a season through the data sources (staff), applies it and serves it publicly', async () => {
     const ctx = authApp({}, { harvestSource: SOURCE });
     const ids = await seedHunts(ctx.stores);
     const { cookie } = await signedInUser(ctx, { totp: true });
 
-    const res = await ctx.request('/api/admin/harvest-stats/import', { json: { year: 2025 }, cookie });
-    expect(res.status).toBe(200);
-    const summary = (await res.json()) as HarvestImportSummary;
-    expect(summary).toMatchObject({ seasonStartYear: 2025, statsStored: 1, statsLinked: 1, huntsLinked: 1 });
+    const res = await ctx.request(FETCH, { json: { season: 2025 }, cookie });
+    expect(res.status).toBe(201);
+    const load = (await res.json()) as DataLoad;
+    expect(load).toMatchObject({ status: 'staged', origin: 'fetch', seasonStartYear: 2025 });
+    expect(load.preview.counts).toEqual({ added: 1, changed: 0, removed: 0, unchanged: 0 });
+    expect(load.preview.facts).toContainEqual({ label: 'Hunts they describe', value: 1 });
+    expect((await ctx.request('/api/harvest-stats')).status).toBe(200);
+    const applied = await ctx.request(`/api/admin/data/loads/${String(load.id)}/apply`, { json: {}, cookie });
+    expect(applied.status).toBe(200);
+    expect(((await applied.json()) as DataLoad).status).toBe('applied');
 
     const list = await ctx.request('/api/harvest-stats');
     const body = (await list.json()) as HarvestStatsResponse;
@@ -71,14 +80,15 @@ describe('harvest statistics over HTTP', () => {
   it('answers 404 for a season the source has nothing for, and refuses bad years', async () => {
     const ctx = authApp({}, { harvestSource: SOURCE });
     const { cookie } = await signedInUser(ctx, { totp: true });
-    expect((await ctx.request('/api/admin/harvest-stats/import', { json: { year: 2024 }, cookie })).status).toBe(404);
-    expect((await ctx.request('/api/admin/harvest-stats/import', { json: { year: 1999 }, cookie })).status).toBe(400);
+    expect((await ctx.request(FETCH, { json: { season: 2024 }, cookie })).status).toBe(404);
+    expect((await ctx.request(FETCH, { json: { season: 1999 }, cookie })).status).toBe(400);
+    expect((await ctx.request(FETCH, { json: {}, cookie })).status).toBe(400);
   });
 
   it('is off without a source', async () => {
     const ctx = authApp();
     const { cookie } = await signedInUser(ctx, { totp: true });
-    const res = await ctx.request('/api/admin/harvest-stats/import', { json: { year: 2025 }, cookie });
+    const res = await ctx.request(FETCH, { json: { season: 2025 }, cookie });
     expect(res.status).toBe(404);
   });
 

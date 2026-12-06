@@ -13,15 +13,18 @@ import type {
   HarvestImportSummary,
   HarvestSource,
   HarvestStatForMatch,
+  HarvestSourceRow,
   HarvestStatInput,
   HarvestStatLink,
 } from '../domain/harvest.js';
 import type { AuditActor, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { parseHarvestLabel } from '../parser/harvest-label.js';
+import { areaKey } from '../parser/text.js';
 import { refreshHarvestHistory } from './harvest-history.js';
 import { createAreaResolver, type AreaResolution } from './harvest-names.js';
 import { dayNumber, DEER_ONLY_TIE_BREAKS, isFallbackWeapon, tagAgreement } from './harvest-rules.js';
+import { areaAliasesOf } from './place-aliases.js';
 
 export interface HarvestImportDeps {
   readonly source: HarvestSource;
@@ -36,21 +39,54 @@ export interface HarvestImportDeps {
 /** A dated statistic that overlaps no hunt may still be one that moved by a few days. */
 const NEAR_DATE_DAYS = 3;
 
+/** A season's statistics as they would be stored, and what didn't match. Nothing written yet. */
+export interface PreparedHarvestSeason {
+  readonly seasonStartYear: number;
+  readonly rowsFetched: number;
+  /** Rows for other species (feral hogs…). */
+  readonly rowsSkipped: number;
+  readonly stats: readonly HarvestStatInput[];
+  readonly hunts: readonly HarvestCandidateHunt[];
+  /** Public land id → name, for labels. */
+  readonly landNames: ReadonlyMap<number, string>;
+  readonly fuzzyWmas: HarvestImportSummary['fuzzyWmas'];
+  readonly unmatchedWmas: readonly string[];
+  /** Source names staff marked "not one of ours" (`place_aliases.ignore`): not stored, not reported. */
+  readonly ignoredWmas: readonly string[];
+  readonly unparsedLabels: HarvestImportSummary['unparsedLabels'];
+}
+
+export interface HarvestPrepareDeps {
+  readonly stores: Stores;
+  readonly profile: BookletProfile;
+}
+
 /** Fetches, matches and stores a season's statistics (replacing the season's earlier ones). */
 export async function importHarvestStats(
   seasonStartYear: number,
   deps: HarvestImportDeps,
   actor: AuditActor,
 ): Promise<HarvestImportSummary> {
-  const { stores, profile, logger } = deps;
   const rows = await deps.source.fetchSeason(seasonStartYear);
   if (rows.length === 0) {
     throw new NotFoundError(`No harvest data published for the ${seasonLabel(seasonStartYear)} season`);
   }
+  const prepared = await prepareHarvestSeason(rows, seasonStartYear, deps);
+  if (!deps.skipBackup) await deps.stores.backup(`before-harvest-${String(seasonStartYear)}`);
+  return storeHarvestSeason(prepared, deps, actor);
+}
 
-  const [hunts, lands] = await Promise.all([
+/** Parses labels and matches area names (profile and staff aliases), without writing anything. */
+export async function prepareHarvestSeason(
+  rows: readonly HarvestSourceRow[],
+  seasonStartYear: number,
+  deps: HarvestPrepareDeps,
+): Promise<PreparedHarvestSeason> {
+  const { stores, profile } = deps;
+  const [hunts, lands, aliases] = await Promise.all([
     stores.harvestStats.candidateHunts(seasonStartYear),
     stores.publicLands.listDetailed(),
+    areaAliasesOf(stores, profile),
   ]);
   // Seasons older than our booklets have no hunts of their own: match their areas against every
   // season's hunt locations, so places without a public land still get history.
@@ -58,10 +94,15 @@ export async function importHarvestStats(
   const resolver = createAreaResolver({
     huntPlaces,
     lands: lands.map((l) => ({ id: l.id, name: l.name })),
-    aliases: profile.harvest.areaAliases,
+    aliases: aliases.aliases,
   });
   const resolved = new Map<string, AreaResolution | null>();
+  const ignored = new Set<string>();
   const resolve = (name: string): AreaResolution | null => {
+    if (aliases.ignored.has(areaKey(name))) {
+      ignored.add(name);
+      return null;
+    }
     if (!resolved.has(name)) resolved.set(name, name === '' ? null : resolver(name));
     return resolved.get(name) ?? null;
   };
@@ -129,15 +170,39 @@ export async function importHarvestStats(
     .map(([name]) => name || '(no area name)')
     .sort((a, b) => a.localeCompare(b));
 
-  if (!deps.skipBackup) await stores.backup(`before-harvest-${String(seasonStartYear)}`);
+  return {
+    seasonStartYear,
+    rowsFetched: rows.length,
+    rowsSkipped,
+    stats,
+    hunts,
+    landNames: new Map(lands.map((l) => [l.id, l.name])),
+    fuzzyWmas,
+    unmatchedWmas,
+    ignoredWmas: [...ignored].sort((a, b) => a.localeCompare(b)),
+    unparsedLabels,
+  };
+}
+
+/**
+ * Stores a prepared season (replacing the season's statistics), links it to hunts and recomputes
+ * every hunt's history. The caller takes the backup.
+ */
+export async function storeHarvestSeason(
+  prepared: PreparedHarvestSeason,
+  deps: { readonly stores: Stores; readonly logger: Logger; readonly now?: () => Date },
+  actor: AuditActor,
+): Promise<HarvestImportSummary> {
+  const { stores, logger } = deps;
+  const { seasonStartYear, stats, hunts, fuzzyWmas, unmatchedWmas, unparsedLabels } = prepared;
   const stored = await stores.harvestStats.replaceSeason(
     seasonStartYear,
     stats,
     (deps.now?.() ?? new Date()).toISOString(),
     actor,
     {
-      rowsFetched: rows.length,
-      rowsSkipped,
+      rowsFetched: prepared.rowsFetched,
+      rowsSkipped: prepared.rowsSkipped,
       statsStored: stats.length,
       fuzzyWmas: fuzzyWmas.length,
       unmatchedWmas: unmatchedWmas.length,
@@ -152,7 +217,7 @@ export async function importHarvestStats(
   const placeName = new Map(
     stats.map((s) => [
       statKey(s.sourceObjectId, s.animal),
-      lands.find((l) => l.id === s.publicLandId)?.name ?? s.locationName ?? s.sourceWma,
+      (s.publicLandId === null ? undefined : prepared.landNames.get(s.publicLandId)) ?? s.locationName ?? s.sourceWma,
     ]),
   );
   const huntLabel = new Map(stats.map((s) => [statKey(s.sourceObjectId, s.animal), s.sourceHunt]));
@@ -166,8 +231,8 @@ export async function importHarvestStats(
 
   const summary: HarvestImportSummary = {
     seasonStartYear,
-    rowsFetched: rows.length,
-    rowsSkipped,
+    rowsFetched: prepared.rowsFetched,
+    rowsSkipped: prepared.rowsSkipped,
     statsStored: stored.length,
     statsLinked: linkedStats.size,
     huntsLinked: new Set(links.map((l) => l.huntId)).size,
@@ -285,10 +350,10 @@ function bestByTags(stat: HarvestStatForMatch, hunts: readonly HarvestCandidateH
   return hunts.filter((h) => score(h) === best);
 }
 
-function statKey(objectId: number, animal: string): string {
+export function statKey(objectId: number, animal: string): string {
   return `${String(objectId)}:${animal}`;
 }
 
-function seasonLabel(year: number): string {
+export function seasonLabel(year: number): string {
   return `${String(year)}–${String(year + 1)}`;
 }

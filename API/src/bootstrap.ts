@@ -22,14 +22,32 @@ import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedWmaInfo } from './services/wma-info.js';
 import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions, seedMast } from './services/mast.js';
-import {
-  seedCountyNotices,
-  seedMissingHarvest,
-  seedMissingRut,
-  seedMissingSeasons,
-  seedMissingZoneMaps,
-} from './services/seed.js';
+import { seedCountyNotices, seedMissingRut, seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
+import type { SourceArchive } from './domain/data-sources.js';
+import type { HarvestSource } from './domain/harvest.js';
+import { pruneLoads, syncSeedLoads } from './services/data-sources/loads.js';
+import type { DataSourceDeps } from './services/data-sources/types.js';
+
+/** What the data-source adapters need, from the config (the server, CLIs and start-up). */
+export function dataSourceDeps(parts: {
+  readonly config: AppConfig;
+  readonly profile: BookletProfile;
+  readonly logger: Logger;
+  readonly stores: Stores;
+  readonly harvestSource: HarvestSource | null;
+  readonly archive: SourceArchive | null;
+}): DataSourceDeps {
+  return {
+    stores: parts.stores,
+    profile: parts.profile,
+    logger: parts.logger,
+    harvestSource: parts.harvestSource,
+    harvestSourceUrl: parts.config.harvestStats?.url ?? null,
+    harvestSeeds: harvestSeedFiles(parts.config.seedDir),
+    archive: parts.archive,
+  };
+}
 
 /**
  * Opens the database (migrating it), seeds public lands from the locations CSV on first run,
@@ -66,7 +84,10 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     );
     await seedMissingRut(stores, rutSeedFiles(config.seedDir), logger);
     await seedCountyNotices(stores, countyNoticeSeedFiles(config.seedDir), logger);
-    await seedMissingHarvest(stores, harvestSeedFiles(config.seedDir), profile, logger);
+    // Data sources on the admin framework: committed seed files become loads (services/data-sources).
+    const sourceDeps = dataSourceDeps({ config, profile, logger, stores, harvestSource: null, archive: null });
+    await syncSeedLoads(sourceDeps);
+    await pruneLoads(sourceDeps);
     await seedBearHarvest(stores, bearHarvestSeedFiles(config.seedDir), profile, logger);
     await seedMissingTurkey(stores, turkeySeedFiles(config.seedDir), profile, logger);
     const countyShapes = await readCountyShapes(config.seedDir);

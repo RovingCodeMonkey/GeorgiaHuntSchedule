@@ -1,0 +1,207 @@
+/**
+ * Data sources: the published figures the app loads (DNR's harvest summaries today; turkey, bear, CWD,
+ * acorns, amenities and outlines as their adapters are built). Every way in stages a **load** first:
+ * staff read its preview (what would change, names that matched loosely or not at all, checks that
+ * failed) and apply it. Applied loads keep their input, so any of them can be restored as a new load.
+ * No I/O here. See docs/plans/2026-12-admin-data-sources.md.
+ */
+import { z } from 'zod';
+
+/** Every source with an adapter. A new source adds its key here and its adapter to `DATA_SOURCES`. */
+export const SOURCE_KEYS = ['wma-summaries'] as const;
+export type SourceKey = (typeof SOURCE_KEYS)[number];
+
+export function isSourceKey(value: string): value is SourceKey {
+  return (SOURCE_KEYS as readonly string[]).includes(value);
+}
+
+/** How a load came in. `seed`: a committed seed file at start-up; `auto`: the daily check (later). */
+export const LOAD_ORIGINS = ['fetch', 'upload', 'form', 'seed', 'restore', 'auto'] as const;
+export type LoadOrigin = (typeof LOAD_ORIGINS)[number];
+
+/** `superseded`: was applied, then another load of the same source and season was. */
+export const LOAD_STATUSES = ['staged', 'applied', 'discarded', 'superseded'] as const;
+export type LoadStatus = (typeof LOAD_STATUSES)[number];
+
+/** Staged and discarded loads older than this are deleted at start-up; applied ones are kept. */
+export const STAGED_LOAD_DAYS = 30;
+
+/** At most this many changed rows are kept in a preview (counts stay exact). */
+export const MAX_PREVIEW_CHANGES = 2000;
+
+export type CellValue = string | number | boolean | null;
+
+/** One row a load would add, change or remove, keyed as the source keys it. */
+export interface RowChange {
+  readonly kind: 'added' | 'changed' | 'removed';
+  readonly key: string;
+  /** What a person reads ("Cohutta WMA: Deer Archery Either Sex"). */
+  readonly label: string;
+  readonly before: Readonly<Record<string, CellValue>> | null;
+  readonly after: Readonly<Record<string, CellValue>> | null;
+}
+
+export interface LooseMatch {
+  readonly sourceName: string;
+  readonly matchedName: string;
+  /** "loose", "tokens", "prefix", "parent", "alias" (a staff or profile alias). */
+  readonly method: string;
+}
+
+/** The same shape for every source; the Web renders it with one component. */
+export interface LoadPreview {
+  readonly counts: {
+    readonly added: number;
+    readonly changed: number;
+    readonly removed: number;
+    readonly unchanged: number;
+  };
+  /** Changed rows, at most `MAX_PREVIEW_CHANGES`, added first. */
+  readonly changes: readonly RowChange[];
+  /** Source-specific figures ("Rows fetched": 812, "Hunts that gain history": 14). */
+  readonly facts: readonly { readonly label: string; readonly value: number | string }[];
+  /** Source names matched to none of our places (their rows are not stored). */
+  readonly notMatched: readonly string[];
+  readonly looseMatches: readonly LooseMatch[];
+  /** Block apply. */
+  readonly errors: readonly string[];
+  /** Don't block apply. */
+  readonly warnings: readonly string[];
+}
+
+/** A load without its input, as lists show it. */
+export interface DataLoadSummary {
+  readonly id: number;
+  readonly sourceKey: SourceKey;
+  readonly seasonStartYear: number | null;
+  readonly origin: LoadOrigin;
+  readonly status: LoadStatus;
+  readonly baseLoadId: number | null;
+  readonly sourceUrl: string | null;
+  readonly fileName: string | null;
+  readonly fileSha256: string | null;
+  readonly inputSha256: string;
+  readonly archiveKeys: readonly string[];
+  readonly counts: LoadPreview['counts'];
+  readonly errorCount: number;
+  readonly warningCount: number;
+  readonly createdAt: string;
+  readonly createdBy: string | null;
+  readonly createdByLabel: string | null;
+  readonly appliedAt: string | null;
+  readonly appliedByLabel: string | null;
+  readonly restoredFrom: number | null;
+}
+
+/** One load with its preview (the input stays on the server). */
+export interface DataLoad extends DataLoadSummary {
+  readonly preview: LoadPreview;
+}
+
+/** A stored load with its input, for the services. */
+export interface StoredDataLoad extends DataLoad {
+  readonly input: unknown;
+}
+
+export interface NewDataLoad {
+  readonly sourceKey: SourceKey;
+  readonly seasonStartYear: number | null;
+  readonly origin: LoadOrigin;
+  readonly status: 'staged' | 'applied';
+  readonly baseLoadId: number | null;
+  readonly sourceUrl: string | null;
+  readonly fileName: string | null;
+  readonly fileSha256: string | null;
+  readonly inputSha256: string;
+  readonly archiveKeys: readonly string[];
+  readonly input: unknown;
+  readonly preview: LoadPreview;
+  readonly restoredFrom: number | null;
+}
+
+/** One source as the Data sources page lists it. */
+export interface DataSourceSummary {
+  readonly key: SourceKey;
+  readonly name: string;
+  readonly description: string;
+  readonly publisher: string;
+  /** Ways in this server offers (a fetch needs its source switched on). */
+  readonly ways: readonly ('fetch' | 'upload' | 'form')[];
+  readonly seasonal: boolean;
+  /** Seasons the database holds, ascending (empty for a source without seasons). */
+  readonly seasons: readonly number[];
+  readonly lastApplied: DataLoadSummary | null;
+  /** Staged loads waiting for staff. */
+  readonly staged: number;
+}
+
+/**
+ * Raw files behind loads (fetched responses, uploads), kept so a load can be checked against what the
+ * source published and re-read after a parser fix. Keyed `raw/<source>/<sha256>.<ext>`, so one file
+ * is stored once. A folder for developers and tests; S3 in production (later).
+ */
+export interface SourceArchive {
+  /** Stores the bytes (unless already there) and returns their key. */
+  put(sourceKey: SourceKey, bytes: Uint8Array, ext: string): Promise<string>;
+  /** The bytes, or null when the key isn't there. */
+  get(key: string): Promise<Uint8Array<ArrayBuffer> | null>;
+}
+
+/** The archive key of a file: content-addressed, so the same file is stored once. */
+export function archiveKey(sourceKey: SourceKey, sha256: string, ext: string): string {
+  return `raw/${sourceKey}/${sha256}.${ext}`;
+}
+
+/** Keys this archive ever hands out (anything else is refused before touching storage). */
+export const ARCHIVE_KEY_PATTERN = /^raw\/[a-z0-9-]+\/[0-9a-f]{64}\.[a-z0-9.]{1,12}$/;
+
+/** A staff-kept spelling: how a source names a place, and which of ours it is. */
+export interface PlaceAlias {
+  readonly id: number;
+  readonly sourceName: string;
+  readonly publicLandId: number | null;
+  readonly publicLandName: string | null;
+  readonly locationName: string | null;
+  /** Not one of our places: stop reporting it. */
+  readonly ignore: boolean;
+  readonly version: number;
+}
+
+const SourceNameSchema = z.string().trim().min(1).max(200);
+
+/** Exactly one of a public land, a hunt location name or "ignore". */
+export const PlaceAliasInputSchema = z
+  .object({
+    source_name: SourceNameSchema,
+    public_land_id: z.number().int().positive().nullable().default(null),
+    location_name: z.string().trim().min(1).max(300).nullable().default(null),
+    ignore: z.boolean().default(false),
+  })
+  .refine(
+    (a) => [a.public_land_id !== null, a.location_name !== null, a.ignore].filter(Boolean).length === 1,
+    'Give a public land, a hunt location name, or ignore',
+  );
+export type PlaceAliasInput = z.infer<typeof PlaceAliasInputSchema>;
+
+export const PlaceAliasUpdateSchema = z.intersection(
+  PlaceAliasInputSchema,
+  z.object({ version: z.number().int().positive() }),
+);
+
+/** Body of POST /api/admin/data/sources/:key/fetch. `season` is required for seasonal sources. */
+export const FetchLoadBodySchema = z.object({
+  season: z
+    .number()
+    .int()
+    .min(2000)
+    .refine((y) => y <= new Date().getFullYear() + 1, 'No data exists for a season that far ahead')
+    .nullable()
+    .default(null),
+});
+
+export const SourceKeyParamSchema = z.object({ key: z.enum(SOURCE_KEYS) });
+
+export const LoadListQuerySchema = z.object({
+  season: z.coerce.number().int().min(2000).max(2200).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+});

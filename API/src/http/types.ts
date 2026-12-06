@@ -2,6 +2,7 @@ import type { AppConfig } from '../config/env.js';
 import type { SignedInSession } from '../domain/auth.js';
 import type { AuthService } from '../infra/auth/index.js';
 import type { BookletProfile } from '../config/profile.js';
+import type { SourceArchive } from '../domain/data-sources.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
@@ -19,6 +20,8 @@ export interface AppDeps {
   readonly auth?: AuthService | null;
   /** The state's harvest summaries; absent or null when harvest imports are off (HARVEST_STATS_URL=off). */
   readonly harvestSource?: HarvestSource | null;
+  /** Raw files behind data loads; absent or null: not kept (tests). */
+  readonly sourceArchive?: SourceArchive | null;
 }
 
 export interface AppEnv {

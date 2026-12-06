@@ -9,6 +9,7 @@ import {
   DEFAULT_HARVEST_STATS_URL,
   DEFAULT_LOCATIONS_CSV,
   DEFAULT_SEED_DIR,
+  DEFAULT_SOURCE_ARCHIVE_DIR,
   DEFAULT_WEB_DIST,
 } from './defaults.js';
 
@@ -62,6 +63,8 @@ const EnvSchema = z.object({
   LOCATIONS_CSV: z.string().min(1).default(DEFAULT_LOCATIONS_CSV),
   /** Seed files loaded into the database for any hunt year it doesn't have. */
   SEED_DIR: z.string().min(1).default(DEFAULT_SEED_DIR),
+  /** Raw files behind data loads (fetched responses, uploads), one per content hash. */
+  SOURCE_ARCHIVE_DIR: z.string().min(1).default(DEFAULT_SOURCE_ARCHIVE_DIR),
   /** "sqlite:<path>" (or "sqlite::memory:"). Other dialects would add schemes here. */
   DATABASE_URL: z.string().startsWith('sqlite:', 'Expected sqlite:<path>').default(DEFAULT_DATABASE_URL),
   /** Database copies (automatic before imports and merges, and `npm run db:backup`). Default: `backups/` beside the database. */
@@ -166,6 +169,7 @@ export interface AppConfig {
   readonly requestTimeoutMs: number;
   readonly locationsCsvPath: string;
   readonly seedDir: string;
+  readonly sourceArchiveDir: string;
   readonly databaseUrl: string;
   readonly backup: BackupConfig;
   readonly nodeEnv: 'development' | 'test' | 'production';
@@ -218,6 +222,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     requestTimeoutMs: env.REQUEST_TIMEOUT_MS,
     locationsCsvPath: env.LOCATIONS_CSV,
     seedDir: env.SEED_DIR,
+    sourceArchiveDir: env.SOURCE_ARCHIVE_DIR,
     databaseUrl: env.DATABASE_URL,
     backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
     nodeEnv: env.NODE_ENV,

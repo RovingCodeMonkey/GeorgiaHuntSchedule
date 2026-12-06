@@ -24,6 +24,20 @@ export interface HarvestSourceRow {
   readonly totalBears: number | null;
 }
 
+const count = z.number().int().min(0).nullable();
+
+/** A source row as seed files and data loads keep it. */
+export const HarvestSourceRowSchema = z.object({
+  objectId: z.number().int(),
+  wmaName: z.string(),
+  hunt: z.string(),
+  numHunters: count,
+  numBucks: count,
+  numDoes: count,
+  totalDeer: count,
+  totalBears: count,
+}) satisfies z.ZodType<HarvestSourceRow>;
+
 /** Where harvest data comes from (the ArcGIS feature layer in production, a fake in tests). */
 export interface HarvestSource {
   /** Every row the source holds for the season starting in `seasonStartYear`. */
@@ -174,16 +188,6 @@ export interface HarvestImportSummary {
   /** Stored statistics that describe none of our hunts. */
   readonly unlinkedStats: readonly { readonly place: string; readonly hunt: string }[];
 }
-
-/** Body of POST /api/admin/harvest-stats/import. */
-export const HarvestImportBodySchema = z.object({
-  /** First year of the season (2025 for 2025–2026). */
-  year: z
-    .number()
-    .int()
-    .min(2019)
-    .refine((y) => y <= new Date().getFullYear() + 1, 'No data exists for a season that far ahead'),
-});
 
 const ids = z
   .union([z.coerce.number().int().positive(), z.array(z.coerce.number().int().positive())])

@@ -14,8 +14,12 @@ export const STATEMENTS = {
   publicLand: ['read', 'create', 'update', 'delete'],
   geometry: ['upload', 'delete'],
   import: ['read', 'run'],
-  /** Fetching a season's harvest statistics from the state's published summaries. */
-  harvestStats: ['run'],
+  /**
+   * Data sources (admin Data sources page): `read` the sources, loads and aliases; `stage` a load
+   * (fetch, upload, form, restore) or discard one; `apply` a load and keep place aliases. Split so a
+   * future editor role can stage loads an admin applies.
+   */
+  data: ['read', 'stage', 'apply'],
   audit: ['read'],
   /** Gates the whole admin area (UI and `/api/admin/*`); holders must also enrol MFA. */
   adminArea: ['access'],
@@ -51,7 +55,7 @@ const ALL: Permissions = {
   publicLand: STATEMENTS.publicLand,
   geometry: STATEMENTS.geometry,
   import: STATEMENTS.import,
-  harvestStats: STATEMENTS.harvestStats,
+  data: STATEMENTS.data,
   audit: STATEMENTS.audit,
   adminArea: STATEMENTS.adminArea,
   user: ['create', 'list', 'set-role', 'ban', 'delete', 'set-password', 'set-email', 'get', 'update'],

@@ -13,6 +13,19 @@ export type ApiRoutes = typeof apiRoutes;
 export type { CalendarEventDto, CalendarResponse, HuntDto, HuntSearchResponse } from './routes/hunts.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
 export type { PublicLandDto } from './routes/public-lands.js';
+export type {
+  CellValue,
+  DataLoad,
+  DataLoadSummary,
+  DataSourceSummary,
+  LoadOrigin,
+  LoadPreview,
+  LoadStatus,
+  LooseMatch,
+  PlaceAlias,
+  RowChange,
+  SourceKey,
+} from '../domain/data-sources.js';
 export type { RutResponse, RutSourceDto } from './routes/rut.js';
 export type { CountyNoticeDto, CountyNoticesResponse } from './routes/notices.js';
 export type { NoticeKind, PlaceNotice } from '../domain/notices.js';

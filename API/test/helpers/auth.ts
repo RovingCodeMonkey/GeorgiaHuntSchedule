@@ -13,7 +13,10 @@ export const APP_URL = 'http://localhost:5173';
 export const PASSWORD = 'correct horse battery staple';
 
 /** An app with sign-in enabled over a fresh in-memory database; emails are kept in `mailer.sent`. */
-export function authApp(env: Record<string, string> = {}, extra: Pick<AppDeps, 'harvestSource'> = {}) {
+export function authApp(
+  env: Record<string, string> = {},
+  extra: Pick<AppDeps, 'harvestSource' | 'sourceArchive'> = {},
+) {
   const config = loadConfig({
     LLM_PROVIDER: 'none',
     BETTER_AUTH_SECRET: 'test-secret-0123456789-0123456789-abcdef',

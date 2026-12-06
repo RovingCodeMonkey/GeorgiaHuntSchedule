@@ -1,0 +1,172 @@
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import type { DataLoad, DataLoadSummary, DataSourceSummary, PlaceAlias } from '../../src/domain/data-sources.js';
+import type { HarvestSource, HarvestSourceRow } from '../../src/domain/harvest.js';
+import { folderSourceArchive } from '../../src/infra/data/source-archive.js';
+import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { seedHunts } from '../helpers/hunt-fixture.js';
+
+const DATA = '/api/admin/data';
+const FETCH = `${DATA}/sources/wma-summaries/fetch`;
+
+const row = (over: Partial<HarvestSourceRow> = {}): HarvestSourceRow => ({
+  objectId: 1,
+  wmaName: 'Near WMA',
+  hunt: 'Deer Archery Either Sex',
+  numHunters: 50,
+  numBucks: 4,
+  numDoes: 6,
+  totalDeer: 10,
+  totalBears: 0,
+  ...over,
+});
+
+describe('data sources over HTTP', () => {
+  let dir: string;
+  let rows: HarvestSourceRow[];
+  let ctx: AuthApp;
+  let cookie: string;
+  const source: HarvestSource = { fetchSeason: () => Promise.resolve(rows) };
+
+  beforeAll(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'source-archive-'));
+  });
+  afterAll(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const fresh = async (): Promise<void> => {
+    rows = [row()];
+    ctx = authApp({}, { harvestSource: source, sourceArchive: folderSourceArchive(dir) });
+    await seedHunts(ctx.stores);
+    cookie = (await signedInUser(ctx, { totp: true })).cookie;
+  };
+  const post = async (path: string, json: unknown = {}): Promise<{ status: number; body: DataLoad }> => {
+    const res = await ctx.request(path, { json, cookie });
+    return { status: res.status, body: (await res.json()) as DataLoad };
+  };
+  const postAlias = async (json: unknown): Promise<{ status: number; body: PlaceAlias }> => {
+    const res = await ctx.request(`${DATA}/aliases`, { json, cookie });
+    return { status: res.status, body: (await res.json()) as PlaceAlias };
+  };
+  const get = async <T>(path: string): Promise<T> => (await (await ctx.request(path, { cookie })).json()) as T;
+  const fetchSeason = async (): Promise<DataLoad> => {
+    const { status, body } = await post(FETCH, { season: 2025 });
+    expect(status).toBe(201);
+    return body;
+  };
+
+  it('stages a fetch with its raw file, applies it, and lists it with its seed file', async () => {
+    await fresh();
+    const load = await fetchSeason();
+    expect(load).toMatchObject({
+      status: 'staged',
+      baseLoadId: null,
+      archiveKeys: [expect.stringMatching(/^raw\/wma-summaries\//)],
+    });
+    expect('input' in load).toBe(false);
+
+    const sources = await get<DataSourceSummary[]>(`${DATA}/sources`);
+    expect(sources).toEqual([
+      expect.objectContaining({ key: 'wma-summaries', ways: ['fetch'], seasons: [], staged: 1, lastApplied: null }),
+    ]);
+    const file = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });
+    expect(JSON.parse(await file.text())).toEqual(rows);
+    expect((await ctx.request(`${DATA}/loads/${String(load.id)}/files/2`, { cookie })).status).toBe(404);
+
+    expect((await post(`${DATA}/loads/${String(load.id)}/apply`)).body.status).toBe('applied');
+    const after = await get<DataSourceSummary[]>(`${DATA}/sources`);
+    expect(after[0]).toMatchObject({ seasons: [2025], staged: 0, lastApplied: { id: load.id } });
+    const loads = await get<DataLoadSummary[]>(`${DATA}/sources/wma-summaries/loads?season=2025`);
+    expect(loads.map((l) => l.id)).toEqual([load.id]);
+
+    const seed = await ctx.request(`${DATA}/loads/${String(load.id)}/seed`, { cookie });
+    expect(seed.headers.get('content-disposition')).toContain('harvest-2025.json');
+    expect(await seed.text()).toContain('"seasonStartYear":2025');
+  });
+
+  it('refuses a stale preview (409) until it is previewed again, then supersedes the earlier load', async () => {
+    await fresh();
+    const first = await fetchSeason();
+    rows = [row({ numHunters: 60 })];
+    const second = await fetchSeason();
+    expect((await post(`${DATA}/loads/${String(second.id)}/apply`)).status).toBe(200);
+
+    expect((await post(`${DATA}/loads/${String(first.id)}/apply`)).status).toBe(409);
+    const again = await post(`${DATA}/loads/${String(first.id)}/preview`);
+    expect(again.body.baseLoadId).toBe(second.id);
+    expect(again.body.preview.counts).toMatchObject({ changed: 1 });
+    expect((await post(`${DATA}/loads/${String(first.id)}/apply`)).status).toBe(200);
+    expect((await get<DataLoad>(`${DATA}/loads/${String(second.id)}`)).status).toBe('superseded');
+  });
+
+  it('restores a superseded load as a new staged one, and discards', async () => {
+    await fresh();
+    const first = await fetchSeason();
+    await post(`${DATA}/loads/${String(first.id)}/apply`);
+    rows = [row({ numHunters: 60 })];
+    const second = await fetchSeason();
+    await post(`${DATA}/loads/${String(second.id)}/apply`);
+
+    const restored = await post(`${DATA}/loads/${String(first.id)}/restore`);
+    expect(restored.status).toBe(201);
+    expect(restored.body).toMatchObject({ origin: 'restore', restoredFrom: first.id, baseLoadId: second.id });
+    const cells = restored.body.preview.changes[0];
+    expect(cells?.before?.Hunters).toBe(60);
+    expect(cells?.after?.Hunters).toBe(50);
+
+    expect((await post(`${DATA}/loads/${String(restored.body.id)}/discard`)).status).toBe(200);
+    expect((await post(`${DATA}/loads/${String(restored.body.id)}/apply`)).status).toBe(409);
+    expect((await post(`${DATA}/loads/${String(restored.body.id)}/restore`)).status).toBe(409);
+    expect((await post(`${DATA}/loads/9999/apply`)).status).toBe(404);
+  });
+
+  it('matches a name through a staff alias after a re-preview, and ignores one', async () => {
+    await fresh();
+    rows = [row(), row({ objectId: 2, wmaName: 'Zzyzx Tract' })];
+    const load = await fetchSeason();
+    expect(load.preview.notMatched).toEqual(['Zzyzx Tract']);
+    expect(load.preview.warnings.join(' ')).toContain('matched none of our places');
+
+    const land = (await ctx.stores.publicLands.listDetailed()).find((l) => l.name === 'Near WMA');
+    const created = await postAlias({ source_name: 'Zzyzx Tract', public_land_id: land?.id });
+    expect(created.status).toBe(201);
+    expect(created.body).toMatchObject({ publicLandName: 'Near WMA', version: 1 });
+    expect((await postAlias({ source_name: 'zzyzx  tract', ignore: true })).status).toBe(409);
+    expect((await postAlias({ source_name: 'Other', ignore: true, location_name: 'X' })).status).toBe(400);
+
+    const matched = await post(`${DATA}/loads/${String(load.id)}/preview`);
+    expect(matched.body.preview.notMatched).toEqual([]);
+    expect(matched.body.preview.looseMatches).toContainEqual({
+      sourceName: 'Zzyzx Tract',
+      matchedName: 'Near WMA',
+      method: 'alias',
+    });
+    expect(matched.body.preview.counts.added).toBe(2);
+
+    const put = await ctx.request(`${DATA}/aliases/${String(created.body.id)}`, {
+      method: 'PUT',
+      json: { source_name: 'Zzyzx Tract', ignore: true, version: 1 },
+      cookie,
+    });
+    expect(put.status).toBe(200);
+    const ignored = await post(`${DATA}/loads/${String(load.id)}/preview`);
+    expect(ignored.body.preview.notMatched).toEqual([]);
+    expect(ignored.body.preview.counts.added).toBe(1);
+    expect(ignored.body.preview.facts).toContainEqual({ label: 'Areas ignored by staff aliases', value: 1 });
+
+    const stale = await ctx.request(`${DATA}/aliases/${String(created.body.id)}?version=1`, {
+      method: 'DELETE',
+      cookie,
+    });
+    expect(stale.status).toBe(409);
+    const gone = await ctx.request(`${DATA}/aliases/${String(created.body.id)}?version=2`, {
+      method: 'DELETE',
+      cookie,
+    });
+    expect(gone.status).toBe(200);
+    expect(await get<PlaceAlias[]>(`${DATA}/aliases`)).toEqual([]);
+  });
+});

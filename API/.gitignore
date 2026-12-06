@@ -19,3 +19,6 @@ data/*.db-*
 # Database copies (npm run db:backup, automatic before imports and merges): they hold account data
 data/backups/
 *.db.bak
+
+# Raw source files behind data loads (admin Data sources); production keeps them in S3
+data/source-archive/

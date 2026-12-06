@@ -36,6 +36,14 @@ import type { FriendRelation } from './friends.js';
 import type { HuntInviteStatus } from './invites.js';
 import type { HuntFilterChoice, HuntMark, MarkDates } from './marks.js';
 import type { SearchScope } from './vocabulary.js';
+import type {
+  DataLoadSummary,
+  LoadPreview,
+  NewDataLoad,
+  PlaceAlias,
+  SourceKey,
+  StoredDataLoad,
+} from './data-sources.js';
 
 // ---------------------------------------------------------------------------
 // Hunts
@@ -1026,7 +1034,65 @@ export interface LandOutlineStore {
   restore(id: number, expectedVersion: number, actor: AuditActor): Promise<PublicLandDetail>;
 }
 
+// ---------------------------------------------------------------------------
+// Data sources (domain/data-sources.ts)
+// ---------------------------------------------------------------------------
+
+/** Loads of every data source: staged, applied, discarded or superseded. */
+export interface DataLoadStore {
+  /**
+   * Stores a load. One stored `applied` (a seed load) supersedes the source's applied load for that
+   * season in the same transaction. Audited as `data.stage` unless it came from a seed file.
+   */
+  create(load: NewDataLoad, actor: AuditActor): Promise<StoredDataLoad>;
+  get(id: number): Promise<StoredDataLoad | null>;
+  /** A source's loads, newest first. */
+  list(sourceKey: SourceKey, options: { readonly season?: number; readonly limit: number }): Promise<DataLoadSummary[]>;
+  /** The applied load of a source and season (`null` for a source without seasons). */
+  current(sourceKey: SourceKey, season: number | null): Promise<StoredDataLoad | null>;
+  /** Every source's latest applied load, and how many staged loads wait per source. */
+  overview(): Promise<{
+    readonly lastApplied: ReadonlyMap<SourceKey, DataLoadSummary>;
+    readonly staged: ReadonlyMap<SourceKey, number>;
+  }>;
+  /** Whether a load of this source and season already has this input (any status still kept). */
+  hasInput(sourceKey: SourceKey, season: number | null, inputSha256: string): Promise<boolean>;
+  /** Replaces a staged load's preview and the applied load it was computed against. ConflictError if not staged. */
+  updatePreview(id: number, preview: LoadPreview, baseLoadId: number | null): Promise<StoredDataLoad>;
+  /**
+   * Marks a staged load applied and the source's earlier applied load (same season) superseded, and
+   * records `data.apply` with the counts. ConflictError when it isn't staged or another load was
+   * applied since its preview (`baseLoadId`).
+   */
+  markApplied(id: number, actor: AuditActor): Promise<StoredDataLoad>;
+  /** Discards a staged load (audited `data.discard`). ConflictError if not staged. */
+  discard(id: number, actor: AuditActor): Promise<StoredDataLoad>;
+  /** Deletes staged and discarded loads created before `before` (ISO). Returns how many. */
+  prune(before: string): Promise<number>;
+}
+
+export interface PlaceAliasWrite {
+  /** `areaKey` of the source's spelling. */
+  readonly sourceKey: string;
+  readonly sourceName: string;
+  readonly publicLandId: number | null;
+  readonly locationName: string | null;
+  readonly ignore: boolean;
+}
+
+/** Staff-kept spellings of places (`place_aliases`). Versioned and audited (`alias.*`). */
+export interface PlaceAliasStore {
+  /** Every alias, by source name. */
+  list(): Promise<PlaceAlias[]>;
+  /** ConflictError when the spelling already has an alias; NotFoundError for an unknown land. */
+  create(input: PlaceAliasWrite, actor: AuditActor): Promise<PlaceAlias>;
+  update(id: number, expectedVersion: number, input: PlaceAliasWrite, actor: AuditActor): Promise<PlaceAlias>;
+  delete(id: number, expectedVersion: number, actor: AuditActor): Promise<void>;
+}
+
 export interface Stores {
+  readonly dataLoads: DataLoadStore;
+  readonly aliases: PlaceAliasStore;
   readonly hunts: HuntStore;
   readonly outlines: LandOutlineStore;
   readonly dnrInfo: DnrInfoStore;

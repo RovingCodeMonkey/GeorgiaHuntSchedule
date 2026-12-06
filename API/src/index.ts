@@ -5,6 +5,7 @@ import { loadConfig } from './config/env.js';
 import { georgiaProfile } from './config/profiles/georgia.js';
 import { ConfigError } from './domain/errors.js';
 import { openServices } from './bootstrap.js';
+import { folderSourceArchive } from './infra/data/source-archive.js';
 import { createHarvestSource } from './infra/harvest/index.js';
 import { createLlmProvider } from './infra/llm/index.js';
 import { createLogger } from './lib/logger.js';
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
     stores,
     auth,
     harvestSource: createHarvestSource(config, logger),
+    sourceArchive: folderSourceArchive(config.sourceArchiveDir),
   });
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
