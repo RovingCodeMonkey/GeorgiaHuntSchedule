@@ -9,7 +9,6 @@ import {
   matchTurkeyWmas,
   seedBearHarvest,
   seedCountyAreas,
-  seedMissingTurkey,
 } from '../../../src/services/area-harvest.js';
 import { memoryStores } from '../../helpers/stores.js';
 
@@ -211,23 +210,5 @@ describe('area harvest store (turkey)', () => {
     ]);
     // Bear figures are untouched by turkey.
     expect(await stores.areaHarvest.countySeasons('Bear')).toEqual([]);
-  });
-
-  it('loads committed springs whose hunt year has no figures, and only those', async () => {
-    const logger = createLogger('error');
-    const written: number[] = [];
-    const files = {
-      springs: () => Promise.resolve([2024, 2025]),
-      read: (y: number) => Promise.resolve(turkeySpring(y, 40)),
-      write: (s: TurkeySpring) => {
-        written.push(s.spring);
-        return Promise.resolve('');
-      },
-    };
-    await stores.areaHarvest.replaceTurkeySpring(turkeySpring(2024, 99), new Map());
-    expect(await seedMissingTurkey(stores, files, georgiaProfile, logger)).toEqual([2025]);
-    expect(await seedMissingTurkey(stores, files, georgiaProfile, logger)).toEqual([]);
-    expect(await stores.areaHarvest.turkeySeasons()).toEqual([2023, 2024]);
-    expect(written).toEqual([]);
   });
 });

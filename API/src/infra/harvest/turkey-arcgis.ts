@@ -9,6 +9,7 @@ import {
   TURKEY_HARVEST_FORMAT,
   TURKEY_SOURCE_KEY,
   TurkeySpringSchema,
+  type TurkeySource,
   type TurkeySpring,
 } from '../../domain/county-harvest.js';
 import { UpstreamError } from '../../domain/errors.js';
@@ -36,11 +37,8 @@ const BroodSchema = z.object({
 export interface TurkeySourceOptions extends ArcgisClientOptions {
   readonly harvestUrl?: string;
   readonly broodUrl?: string;
-}
-
-/** Fetches one spring as a `TurkeySpring` (the seed file's shape). */
-export interface TurkeySource {
-  fetchSpring(spring: number): Promise<TurkeySpring>;
+  /** A client shared with other DNR fetches and the daily check, so all keep to one pace; else its own. */
+  readonly client?: ArcgisClient;
 }
 
 export class ArcgisTurkeySource implements TurkeySource {
@@ -49,7 +47,7 @@ export class ArcgisTurkeySource implements TurkeySource {
   private readonly broodUrl: string;
 
   constructor(opts: TurkeySourceOptions) {
-    this.client = new ArcgisClient(opts);
+    this.client = opts.client ?? new ArcgisClient(opts);
     this.harvestUrl = (opts.harvestUrl ?? TURKEY_HARVEST_URL).replace(/\/+$/, '');
     this.broodUrl = opts.broodUrl ?? TURKEY_BROOD_URL;
   }

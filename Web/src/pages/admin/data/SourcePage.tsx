@@ -54,7 +54,7 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
     <Stack gap="lg">
       <AdminPageHeader
         title={source.name}
-        description={`${source.publisher}. ${source.description} Held: ${seasonsHeld(source.seasons)}.`}
+        description={`${source.publisher}. ${source.description} Held: ${seasonsHeld(source.seasons, source.seasonUnit)}.`}
         actions={
           <AnchorLink to="/admin/data" size="sm">
             All data sources
@@ -97,7 +97,7 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
                   <Table.Thead>
                     <Table.Tr>
                       <Table.Th>When</Table.Th>
-                      {source.seasonal && <Table.Th>Season</Table.Th>}
+                      {source.seasonal && <Table.Th>{source.seasonUnit === 'spring' ? 'Spring' : 'Season'}</Table.Th>}
                       <Table.Th>How</Table.Th>
                       <Table.Th>Changes</Table.Th>
                       <Table.Th>Status</Table.Th>
@@ -108,7 +108,7 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
                     {list.map((load) => (
                       <Table.Tr key={load.id}>
                         <Table.Td>{whenLabel(load.createdAt)}</Table.Td>
-                        {source.seasonal && <Table.Td>{seasonLabel(load.seasonStartYear)}</Table.Td>}
+                        {source.seasonal && <Table.Td>{seasonLabel(load.seasonStartYear, source.seasonUnit)}</Table.Td>}
                         <Table.Td>{originLabel(load)}</Table.Td>
                         <Table.Td>
                           <Text size="sm">{countsLabel(load.counts)}</Text>
@@ -194,7 +194,9 @@ function CheckNowButton({ source }: { readonly source: DataSourceSummary }): JSX
 function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Element {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [season, setSeason] = useState<number>(() => latestCompletedSeason(new Date()));
+  const spring = source.seasonUnit === 'spring';
+  // Loads are keyed by hunt year; a spring source's field shows the spring (the year after).
+  const [season, setSeason] = useState<number>(() => latestCompletedSeason(new Date(), source.seasonUnit));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
 
@@ -226,11 +228,11 @@ function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Elem
           <Group align="flex-end" gap="sm">
             {source.seasonal && (
               <NumberInput
-                label="Season (first year)"
-                description={seasonLabel(season)}
-                value={season}
+                label={spring ? 'Spring' : 'Season (first year)'}
+                description={spring ? `Hunt year ${seasonLabel(season)}` : seasonLabel(season)}
+                value={spring ? season + 1 : season}
                 onChange={(v) => {
-                  if (typeof v === 'number') setSeason(v);
+                  if (typeof v === 'number') setSeason(spring ? v - 1 : v);
                 }}
                 min={2000}
                 max={new Date().getFullYear() + 1}

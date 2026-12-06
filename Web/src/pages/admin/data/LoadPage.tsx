@@ -49,7 +49,8 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
   const user = useMe().data?.user;
   const sources = useDataSources();
   const queryClient = useQueryClient();
-  const name = new Map(sources.data?.map((s) => [s.key, s.name])).get(load.sourceKey) ?? load.sourceKey;
+  const source = sources.data?.find((s) => s.key === load.sourceKey);
+  const name = source?.name ?? load.sourceKey;
   const { preview } = load;
   const staged = load.status === 'staged';
   const canStage = can(user, { data: ['stage'] });
@@ -83,7 +84,7 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
   return (
     <Stack gap="lg">
       <AdminPageHeader
-        title={`${name}${load.seasonStartYear === null ? '' : `, ${seasonLabel(load.seasonStartYear)}`}`}
+        title={`${name}${load.seasonStartYear === null ? '' : `, ${seasonLabel(load.seasonStartYear, source?.seasonUnit)}`}`}
         description={`${originLabel(load)}, ${whenLabel(load.createdAt)}${
           load.restoredFrom === null ? '' : ` (from load ${String(load.restoredFrom)})`
         }`}

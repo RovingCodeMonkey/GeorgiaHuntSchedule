@@ -21,6 +21,7 @@ import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
 import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
+import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
 import { readCountyNames } from '../../../infra/data/zone-map-files.js';
 import {
   applyLoad,
@@ -62,6 +63,8 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     harvestSource: deps.harvestSource ?? null,
     harvestSourceUrl: deps.config.harvestStats?.url ?? null,
     harvestSeeds: harvestSeedFiles(deps.config.seedDir),
+    turkeySource: deps.turkeySource ?? null,
+    turkeySeeds: turkeySeedFiles(deps.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,

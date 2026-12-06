@@ -371,6 +371,17 @@ export const TurkeySpringSchema = z
   });
 export type TurkeySpring = z.infer<typeof TurkeySpringSchema>;
 
+/** Where turkey springs come from (DNR's Game Check layers in production, a fake in tests). */
+export interface TurkeySource {
+  /** One spring's figures (spring 2026 belongs to hunt year 2025). */
+  fetchSpring(spring: number): Promise<TurkeySpring>;
+}
+
+/** Game Check fills a spring in until its season ends: a spring is final from June 1. */
+export function springOver(spring: number, today: string): boolean {
+  return today >= `${String(spring)}-06-01`;
+}
+
 /** DNR's name for a WMA row: "Altamaha WMA - WEST" when the row is a tract. */
 export function turkeyWmaName(w: Pick<TurkeySpring['wmas'][number], 'name' | 'tract'>): string {
   return w.tract ? `${w.name} - ${w.tract}` : w.name;

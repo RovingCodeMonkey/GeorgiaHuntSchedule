@@ -42,7 +42,7 @@ export function DataSourcesPage(): JSX.Element {
                         {source.publisher}. {source.description}
                       </Text>
                     </Table.Td>
-                    <Table.Td>{seasonsHeld(source.seasons)}</Table.Td>
+                    <Table.Td>{seasonsHeld(source.seasons, source.seasonUnit)}</Table.Td>
                     <Table.Td>
                       {source.lastApplied ? (
                         <>

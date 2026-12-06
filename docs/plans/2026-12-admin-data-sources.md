@@ -496,6 +496,15 @@ a parser fix without asking DNR again:
    totals check. Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
 7. **Turkey** (the turkey data and `import-turkey` are built): fetch adapter over the existing client for the three layers, spring ↔ hunt year, partial
    spring.
+   **As built (branch `feat/turkey-source`):** source `turkey`, one load per hunt year, `seasonUnit: 'spring'` so
+   the pages say "Spring 2026" and the fetch form asks for the spring. A spring still running is **not** stored with a
+   `partial` flag (the turkey tables have none, and every average would need to skip it): it previews with an error
+   until June 1 and can't be applied, and the check skips it. The check probes the three layers' last edits, then
+   compares per-spring row counts and sums (gobblers; hens and poults) with the applied spring before downloading,
+   so the brood survey arriving in the fall stages the spring again. It fetches only springs we hold or newer ones,
+   never older history; the WMA summaries' check got the same rule. Turkey WMA names now go through staff aliases
+   (`areaAliasesOf`). `seedMissingTurkey` is gone (the seed rule loads the springs), and `import-turkey` stages and
+   applies through the loads path like `import-harvest`.
 8. **Acorn survey** (the acorn data is built): grid form, route → land table, PDF discovery.
 9. **WMA amenities** (the data and `import-wma-info` are built): fetch adapter, staff overrides on the land edit page.
 10. **Docs:** API/CLAUDE.md (a "Data sources" section replacing the per-import notes), root CLAUDE.md (admin UI),

@@ -33,6 +33,7 @@ const SOURCE: DataSourceSummary = {
   publisher: 'Georgia DNR',
   ways: ['fetch'],
   seasonal: true,
+  seasonUnit: 'hunt-year',
   seasons: [2024, 2025],
   lastApplied: null,
   staged: 1,
@@ -132,6 +133,45 @@ describe('admin data sources', () => {
     await user.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('heading', { name: 'WMA hunt summaries, 2025–26' })).toBeInTheDocument();
     expect(checks).toBe(1);
+  });
+
+  it('fetches a spring source by its spring, sending the hunt year before it', async () => {
+    const user = userEvent.setup();
+    const turkey: DataSourceSummary = {
+      ...SOURCE,
+      key: 'turkey',
+      name: 'Turkey harvest (Game Check)',
+      seasonUnit: 'spring',
+      seasons: [2021, 2022, 2023, 2024, 2025],
+      staged: 0,
+      badge: { kind: 'current', label: 'Up to date', detail: null },
+    };
+    const sent: unknown[] = [];
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([turkey])),
+      http.get('*/api/admin/data/sources/turkey/loads', () =>
+        HttpResponse.json([{ ...LOAD, id: 9, sourceKey: 'turkey', status: 'applied' }]),
+      ),
+      http.post('*/api/admin/data/sources/turkey/fetch', async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json({ ...LOAD, id: 8, sourceKey: 'turkey', seasonStartYear: 2026 }, { status: 201 });
+      }),
+      http.get('*/api/admin/data/loads/8', () =>
+        HttpResponse.json({ ...LOAD, id: 8, sourceKey: 'turkey', seasonStartYear: 2026 }),
+      ),
+    );
+    renderAt('/admin/data/turkey');
+    expect(await screen.findByText(/Held: Springs 2022–26 \(5\)/)).toBeInTheDocument();
+    expect(await screen.findByRole('cell', { name: 'Spring 2026' })).toBeInTheDocument();
+    const field = screen.getByRole('textbox', { name: 'Spring' });
+    await user.clear(field);
+    await user.type(field, '2027');
+    expect(screen.getByText('Hunt year 2026–27')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fetch and preview' }));
+    expect(
+      await screen.findByRole('heading', { name: 'Turkey harvest (Game Check), Spring 2027' }),
+    ).toBeInTheDocument();
+    expect(sent).toEqual([{ season: 2026 }]);
   });
 
   it('shows a preview, and a stale apply asks to preview again', async () => {

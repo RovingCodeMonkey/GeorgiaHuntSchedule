@@ -94,6 +94,8 @@ describe('the daily check', () => {
       },
       harvestSourceUrl: LAYER,
       harvestSeeds: null,
+      turkeySource: null,
+      turkeySeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve(COUNTIES),
       archive: null,
@@ -118,9 +120,11 @@ describe('the daily check', () => {
     expect((await check(['wma-summaries']))[0]?.outcome).toBe('unchanged');
     expect(fake.state.calls).toEqual(['layer']);
 
-    // The layer moved and 2025's hunters changed; 2026 is still running, so it is left alone.
+    // The layer moved and 2025's hunters changed; 2026 is still running, so it is left alone, and
+    // 2023 is older history nobody loaded.
     fake.state.edited = 2000;
     fake.state.seasons = new Map([
+      ['2023', figures(9)],
       ['2025', figures(60)],
       ['2026', figures(5)],
     ]);
@@ -245,7 +249,7 @@ describe('the daily check', () => {
 
   it('isn’t offered without probes', async () => {
     const off = { ...deps, probes: null };
-    expect((await listSources(off, NOW)).map((s) => s.ways)).toEqual([['fetch'], ['form']]);
+    expect((await listSources(off, NOW)).map((s) => s.ways)).toEqual([['fetch'], [], ['form']]);
     await expect(runChecks(off, { maxRequests: 40 })).rejects.toThrow(/doesn’t check sources/);
   });
 });

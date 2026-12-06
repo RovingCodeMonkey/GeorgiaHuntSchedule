@@ -7,7 +7,7 @@ import { ConfigError } from './domain/errors.js';
 import { dataSourceDeps, openServices } from './bootstrap.js';
 import { HttpSourceProbes } from './infra/data-checks/http-probes.js';
 import { folderSourceArchive } from './infra/data/source-archive.js';
-import { createArcgisClient, createHarvestSource } from './infra/harvest/index.js';
+import { createArcgisClient, createHarvestSource, createTurkeySource } from './infra/harvest/index.js';
 import { createLlmProvider } from './infra/llm/index.js';
 import { createLogger } from './lib/logger.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
@@ -32,6 +32,7 @@ async function main(): Promise<void> {
   // One ArcGIS client, so harvest fetches and the daily check keep to one pace.
   const arcgis = createArcgisClient(config, logger);
   const harvestSource = createHarvestSource(config, logger, arcgis);
+  const turkeySource = createTurkeySource(config, logger, arcgis);
   const sourceArchive = folderSourceArchive(config.sourceArchiveDir);
   const sourceProbes = config.dataChecks.enabled
     ? new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger })
@@ -46,6 +47,7 @@ async function main(): Promise<void> {
     stores,
     auth,
     harvestSource,
+    turkeySource,
     sourceArchive,
     sourceProbes,
   });
@@ -58,6 +60,7 @@ async function main(): Promise<void> {
         logger,
         stores,
         harvestSource,
+        turkeySource,
         archive: sourceArchive,
         probes: sourceProbes,
       }),

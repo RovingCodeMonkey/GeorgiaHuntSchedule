@@ -69,6 +69,8 @@ describe('CWD Management Area as a data source', () => {
       harvestSource: null,
       harvestSourceUrl: null,
       harvestSeeds: null,
+      turkeySource: null,
+      turkeySeeds: null,
       noticeSeeds: {
         read: () => Promise.resolve(seed),
         text: (s) => ({ name: 'county-notices.json', text: countyNoticesText(s) }),

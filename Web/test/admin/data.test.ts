@@ -23,10 +23,20 @@ describe('data source wording', () => {
     expect(seasonsHeld([2019, 2020, 2025])).toBe('2019–26 (3 seasons)');
   });
 
+  it('names a spring source’s seasons by their spring', () => {
+    expect(seasonLabel(2025, 'spring')).toBe('Spring 2026');
+    expect(seasonsHeld([2025], 'spring')).toBe('Spring 2026');
+    expect(seasonsHeld([2021, 2022, 2023, 2024, 2025], 'spring')).toBe('Springs 2022–26 (5)');
+  });
+
   it('defaults a fetch to the last season DNR has summed up', () => {
     expect(latestCompletedSeason(new Date(2026, 11, 5))).toBe(2025);
     expect(latestCompletedSeason(new Date(2027, 1, 10))).toBe(2026);
     expect(latestCompletedSeason(new Date(2027, 0, 10))).toBe(2025);
+    // Springs are final from June: spring 2026 (hunt year 2025) until June 2027.
+    expect(latestCompletedSeason(new Date(2026, 11, 5), 'spring')).toBe(2025);
+    expect(latestCompletedSeason(new Date(2027, 4, 31), 'spring')).toBe(2025);
+    expect(latestCompletedSeason(new Date(2027, 5, 1), 'spring')).toBe(2026);
   });
 
   it('says how a load came in and what it changes', () => {

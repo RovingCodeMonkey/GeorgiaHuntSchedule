@@ -41,25 +41,32 @@ export function turkeySeedFiles(dir: string): TurkeySeedFiles {
 
     async write(spring: TurkeySpring) {
       await mkdir(dir, { recursive: true });
-      const valid = TurkeySpringSchema.parse(spring);
-      const list = (rows: readonly unknown[]): string =>
-        rows.length === 0 ? '[]' : `[\n${rows.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n]`;
-      const text =
-        '{\n' +
-        [
-          `"format": ${JSON.stringify(valid.format)}`,
-          `"source": ${JSON.stringify(valid.source)}`,
-          `"spring": ${String(valid.spring)}`,
-          `"season": ${String(valid.season)}`,
-          `"fetched_at": ${JSON.stringify(valid.fetched_at)}`,
-          `"counties": ${list(valid.counties)}`,
-          `"wmas": ${list(valid.wmas)}`,
-          `"brood": ${list(valid.brood)}`,
-        ].join(',\n') +
-        '\n}\n';
-      const path = join(dir, fileName(valid.spring));
-      await writeFile(path, text, 'utf8');
+      const path = join(dir, fileName(spring.spring));
+      await writeFile(path, turkeySpringText(spring), 'utf8');
       return path;
     },
+
+    text: (spring) => ({ name: fileName(spring.spring), text: turkeySpringText(spring) }),
   };
+}
+
+/** The committed text: one row per line. */
+export function turkeySpringText(spring: TurkeySpring): string {
+  const valid = TurkeySpringSchema.parse(spring);
+  const list = (rows: readonly unknown[]): string =>
+    rows.length === 0 ? '[]' : `[\n${rows.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n]`;
+  return (
+    '{\n' +
+    [
+      `"format": ${JSON.stringify(valid.format)}`,
+      `"source": ${JSON.stringify(valid.source)}`,
+      `"spring": ${String(valid.spring)}`,
+      `"season": ${String(valid.season)}`,
+      `"fetched_at": ${JSON.stringify(valid.fetched_at)}`,
+      `"counties": ${list(valid.counties)}`,
+      `"wmas": ${list(valid.wmas)}`,
+      `"brood": ${list(valid.brood)}`,
+    ].join(',\n') +
+    '\n}\n'
+  );
 }
