@@ -143,6 +143,71 @@ describe('admin data sources', () => {
     expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
   });
 
+  it('edits the CWD county list from the one in use, then opens its preview', async () => {
+    const user = userEvent.setup();
+    const cwd: DataSourceSummary = {
+      ...SOURCE,
+      key: 'cwd',
+      name: 'CWD Management Area',
+      ways: ['form'],
+      seasonal: false,
+      seasons: [],
+      staged: 0,
+    };
+    const input = {
+      kind: 'cwd' as const,
+      name: 'Chronic Wasting Disease Management Area',
+      source_url: 'https://georgiawildlife.com/CWD',
+      as_of: '2026-11-13',
+      counties: [
+        { county: 'Coffee', since: '2026-11-13' },
+        { county: 'Lowndes', since: null },
+      ],
+    };
+    const posted: unknown[] = [];
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE, cwd])),
+      http.get('*/api/admin/data/sources/cwd/current', () => HttpResponse.json({ input })),
+      http.get('*/api/admin/lookups/county', () =>
+        HttpResponse.json({
+          kind: 'county',
+          entries: [{ id: 1, name: 'Brooks', hunts: 0, publicLands: 0 }],
+        }),
+      ),
+      http.post('*/api/admin/data/sources/cwd/form', async ({ request }) => {
+        posted.push(await request.json());
+        return HttpResponse.json({ ...LOAD, id: 9, sourceKey: 'cwd', seasonStartYear: null }, { status: 201 });
+      }),
+      http.get('*/api/admin/data/loads/9', () =>
+        HttpResponse.json({ ...LOAD, id: 9, sourceKey: 'cwd', seasonStartYear: null }),
+      ),
+    );
+    renderAt('/admin/data/cwd/edit');
+    expect(await screen.findByRole('heading', { name: 'Edit: CWD Management Area' })).toBeInTheDocument();
+    expect(await screen.findByText('Counties (2)')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Remove Coffee' }));
+    await user.type(screen.getByRole('combobox', { name: 'Add a county' }), 'Brooks');
+    await user.click(screen.getByRole('button', { name: 'Add' }));
+    await user.type(screen.getByLabelText('Brooks: since'), '2026-12-01');
+    expect(screen.getByText('+ Brooks · − Coffee')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Preview changes' }));
+    expect(await screen.findByRole('heading', { name: 'CWD Management Area' })).toBeInTheDocument();
+    expect(posted).toEqual([
+      {
+        season: null,
+        input: {
+          ...input,
+          counties: [
+            { county: 'Brooks', since: '2026-12-01' },
+            { county: 'Lowndes', since: null },
+          ],
+        },
+      },
+    ]);
+  });
+
   it('marks a name that matched nothing as not one of ours, then previews again', async () => {
     const user = userEvent.setup();
     const aliases: unknown[] = [];

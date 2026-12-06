@@ -239,6 +239,12 @@ const adminDataSourceRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/admin/data/SourcePage'), 'SourcePage'),
 });
 
+const adminDataFormRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/data/$key/edit',
+  component: lazyRouteComponent(() => import('../pages/admin/data/SourceFormPage'), 'SourceFormPage'),
+});
+
 const adminDataLoadRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/data/loads/$loadId',
@@ -286,6 +292,7 @@ const routeTree = rootRoute.addChildren([
       adminImportsRoute,
       adminDataRoute,
       adminDataSourceRoute,
+      adminDataFormRoute,
       adminDataLoadRoute,
       adminUsersRoute,
       adminAuditRoute,
