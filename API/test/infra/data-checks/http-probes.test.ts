@@ -6,6 +6,7 @@ import { createLogger } from '../../../src/lib/logger.js';
 
 const LAYER = 'https://example.test/FeatureServer/0';
 const PAGE = 'https://example.test/CWD';
+const PDF = 'https://example.test/Rut-Map.pdf';
 
 const json = (body: unknown): Response =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
@@ -13,7 +14,7 @@ const json = (body: unknown): Response =>
 /** A fake clock: `sleep` only moves time on. */
 function harness(responses: (() => Response)[], webRpm = 2) {
   let now = 0;
-  const calls: { at: number; url: string; headers: Headers }[] = [];
+  const calls: { at: number; url: string; method: string; headers: Headers }[] = [];
   const clock = {
     now: () => now,
     sleep: (ms: number) => {
@@ -23,7 +24,7 @@ function harness(responses: (() => Response)[], webRpm = 2) {
     random: () => 0,
     fetchFn: (input: string | URL | Request, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : input.toString();
-      calls.push({ at: now, url, headers: new Headers(init?.headers) });
+      calls.push({ at: now, url, method: init?.method ?? 'GET', headers: new Headers(init?.headers) });
       const next = responses.shift();
       if (!next) throw new Error('unexpected request');
       return Promise.resolve(next());
@@ -108,6 +109,22 @@ describe('HttpSourceProbes', () => {
     expect(calls[1]?.headers.get('If-Modified-Since')).toBe('Fri, 04 Dec 2026 22:18:38 GMT');
     // 2 a minute per host: 30 s apart.
     expect((calls[1]?.at ?? 0) - (calls[0]?.at ?? 0)).toBeGreaterThanOrEqual(30_000);
+  });
+
+  it('asks for a file’s headers only, conditionally', async () => {
+    const { probes, calls } = harness([
+      () => new Response(null, { status: 200, headers: { ETag: '"9"', 'Content-Length': '123456' } }),
+      () => new Response(null, { status: 304 }),
+    ]);
+    expect(await probes.file(PDF, EMPTY_PROBE)).toEqual({
+      notModified: false,
+      etag: '"9"',
+      lastModified: null,
+      length: 123456,
+    });
+    expect(calls[0]?.method).toBe('HEAD');
+    expect(await probes.file(PDF, { ...EMPTY_PROBE, etag: '"9"' })).toEqual({ notModified: true });
+    expect(calls[1]?.headers.get('If-None-Match')).toBe('"9"');
   });
 
   it('honours Retry-After, then gives up after two retries', async () => {

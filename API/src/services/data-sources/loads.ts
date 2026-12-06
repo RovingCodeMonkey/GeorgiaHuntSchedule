@@ -19,7 +19,7 @@ import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { adapterOf } from './registry.js';
-import type { AnySourceAdapter, DataSourceDeps, Fetched } from './types.js';
+import type { AnySourceAdapter, DataSourceDeps, Fetched, UploadedFile } from './types.js';
 
 /** Who start-up's seed loads are recorded as. */
 export const SEED_LOAD_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
@@ -60,9 +60,11 @@ export async function listSources(deps: DataSourceDeps, now: Date = new Date()):
       publisher: adapter.publisher,
       ways: [
         ...(adapter.canFetch(deps) && adapter.fetch ? (['fetch'] as const) : []),
+        ...(adapter.upload ? (['upload'] as const) : []),
         ...(adapter.form ? (['form'] as const) : []),
         ...(checked ? (['check'] as const) : []),
       ],
+      uploadExtensions: adapter.upload?.extensions ?? [],
       seasonal: adapter.seasonal,
       seasonUnit: adapter.seasonUnit ?? 'hunt-year',
       seasons: await adapter.storedSeasons(deps),
@@ -135,6 +137,34 @@ export async function stageChecked(
   return stage(
     adapter,
     { origin: 'auto', season, input: fetched.input, sourceUrl: fetched.sourceUrl, archiveKeys, restoredFrom: null },
+    deps,
+    actor,
+  );
+}
+
+/** Stages a file staff uploaded (read by the source's adapter); the file is archived as sent. */
+export async function stageUpload(
+  key: SourceKey,
+  season: number | null,
+  file: Omit<UploadedFile, 'ext'>,
+  deps: DataSourceDeps,
+  actor: AuditActor,
+): Promise<StoredDataLoad> {
+  const adapter = adapterOf(key);
+  if (!adapter.upload) throw new NotFoundError(`${adapter.name} takes no uploads`);
+  checkSeason(adapter, season);
+  const ext = /\.([a-z0-9]+)$/i.exec(file.name)?.[1]?.toLowerCase() ?? '';
+  if (!adapter.upload.extensions.includes(ext)) {
+    throw new ValidationError(
+      `${adapter.name} takes ${adapter.upload.extensions.map((e) => `.${e}`).join(' or ')} files`,
+    );
+  }
+  const { input, sourceUrl } = await adapter.upload.parse({ ...file, ext }, deps);
+  const valid = adapter.parseInput(input);
+  const archiveKeys = deps.archive ? [await deps.archive.put(key, file.bytes, ext)] : [];
+  return stage(
+    adapter,
+    { origin: 'upload', season, input: valid, sourceUrl, archiveKeys, restoredFrom: null },
     deps,
     actor,
   );

@@ -99,6 +99,7 @@ describe('turkey harvest as a data source', () => {
         return Promise.resolve(figures.brood);
       },
       page: () => Promise.reject(new Error('no pages here')),
+      file: () => Promise.reject(new Error('no files here')),
     };
     deps = {
       stores,
@@ -116,6 +117,7 @@ describe('turkey harvest as a data source', () => {
       },
       wmaInfoSource: null,
       wmaInfoSeeds: null,
+      rutSeeds: null,
       turkeySeeds: {
         springs: () => Promise.resolve(seeds.map((s) => s.spring)),
         read: (year) => {

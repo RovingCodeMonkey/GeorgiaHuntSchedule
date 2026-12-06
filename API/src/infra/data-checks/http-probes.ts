@@ -3,7 +3,7 @@
  * polite `ArcgisClient`, and DNR's web pages through a conditional GET paced per host at
  * `DNR_WEB_RPM`, with jitter, a generic User-Agent, at most two retries and Retry-After honoured.
  */
-import type { GroupFigures, PageProbe, ProbeState, SourceProbes } from '../../domain/data-checks.js';
+import type { FileProbe, GroupFigures, PageProbe, ProbeState, SourceProbes } from '../../domain/data-checks.js';
 import { UpstreamError } from '../../domain/errors.js';
 import type { Logger } from '../../lib/logger.js';
 import type { ArcgisClient } from '../harvest/arcgis-client.js';
@@ -61,10 +61,16 @@ export class HttpSourceProbes implements SourceProbes {
   }
 
   page(url: string, previous: ProbeState): Promise<PageProbe> {
-    const run = this.queue.then(
-      () => this.getPage(url, previous),
-      () => this.getPage(url, previous),
-    );
+    return this.queued(() => this.getPage(url, previous));
+  }
+
+  file(url: string, previous: ProbeState): Promise<FileProbe> {
+    return this.queued(() => this.getHead(url, previous));
+  }
+
+  /** One web request at a time. */
+  private queued<T>(work: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(work, work);
     this.queue = run.catch(() => undefined);
     return run;
   }
@@ -75,11 +81,48 @@ export class HttpSourceProbes implements SourceProbes {
   }
 
   private async getPage(url: string, previous: ProbeState): Promise<PageProbe> {
+    const response = await this.send(url, 'GET', 'text/html', previous);
+    if (response === null) return { notModified: true };
+    const host = new URL(url).host;
+    const length = Number(response.headers.get('content-length') ?? '0');
+    if (length > MAX_PAGE_BYTES) throw new UpstreamError(`${host} sent a page too large to check`);
+    const body = await response.text();
+    if (body.length > MAX_PAGE_BYTES) throw new UpstreamError(`${host} sent a page too large to check`);
+    return {
+      notModified: false,
+      body,
+      etag: response.headers.get('etag'),
+      lastModified: response.headers.get('last-modified'),
+    };
+  }
+
+  private async getHead(url: string, previous: ProbeState): Promise<FileProbe> {
+    const response = await this.send(url, 'HEAD', '*/*', previous);
+    if (response === null) return { notModified: true };
+    const length = response.headers.get('content-length');
+    return {
+      notModified: false,
+      etag: response.headers.get('etag'),
+      lastModified: response.headers.get('last-modified'),
+      length: length === null || !/^\d+$/.test(length) ? null : Number(length),
+    };
+  }
+
+  /**
+   * One conditional request, paced per host, with jitter, at most two retries and Retry-After.
+   * Null: 304 Not Modified.
+   */
+  private async send(
+    url: string,
+    method: 'GET' | 'HEAD',
+    accept: string,
+    previous: ProbeState,
+  ): Promise<Response | null> {
     const parsed = new URL(url);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:')
       throw new UpstreamError('Only web pages are checked');
     const log = this.opts.logger.child({ source: 'web', host: parsed.host });
-    const headers: Record<string, string> = { Accept: 'text/html', 'User-Agent': USER_AGENT };
+    const headers: Record<string, string> = { Accept: accept, 'User-Agent': USER_AGENT };
     if (previous.etag) headers['If-None-Match'] = previous.etag;
     if (previous.lastModified) headers['If-Modified-Since'] = previous.lastModified;
 
@@ -88,7 +131,7 @@ export class HttpSourceProbes implements SourceProbes {
       await this.sleep(Math.floor(this.random() * MAX_JITTER_MS));
       let response: Response;
       try {
-        response = await this.fetchFn(url, { headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+        response = await this.fetchFn(url, { method, headers, signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
       } catch (err) {
         if (attempt < MAX_RETRIES) {
           log.warn('page request failed; retrying', { attempt, error: String(err) });
@@ -97,7 +140,7 @@ export class HttpSourceProbes implements SourceProbes {
         }
         throw new UpstreamError(`${parsed.host} could not be reached`, { cause: err });
       }
-      if (response.status === 304) return { notModified: true };
+      if (response.status === 304) return null;
       if (!response.ok) {
         if (RETRY_STATUS.has(response.status) && attempt < MAX_RETRIES) {
           const wait = retryAfterMs(response.headers.get('retry-after')) ?? BACKOFF_BASE_MS * 2 ** attempt;
@@ -107,16 +150,7 @@ export class HttpSourceProbes implements SourceProbes {
         }
         throw new UpstreamError(`${parsed.host} answered HTTP ${String(response.status)}`);
       }
-      const length = Number(response.headers.get('content-length') ?? '0');
-      if (length > MAX_PAGE_BYTES) throw new UpstreamError(`${parsed.host} sent a page too large to check`);
-      const body = await response.text();
-      if (body.length > MAX_PAGE_BYTES) throw new UpstreamError(`${parsed.host} sent a page too large to check`);
-      return {
-        notModified: false,
-        body,
-        etag: response.headers.get('etag'),
-        lastModified: response.headers.get('last-modified'),
-      };
+      return response;
     }
   }
 }

@@ -4,9 +4,8 @@ import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { Stores } from '../../src/domain/stores.js';
 import type { RutResponse } from '../../src/http/rpc.js';
-import { rutSeedFiles } from '../../src/infra/data/rut-files.js';
+import { readRutMap } from '../../src/infra/data/rut-files.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { seedMissingRut } from '../../src/services/seed.js';
 import { memoryStores } from '../helpers/stores.js';
 
 const app = (stores: Stores) =>
@@ -21,7 +20,9 @@ const app = (stores: Stores) =>
 describe('GET /api/rut', () => {
   it('serves the committed map: source, stage offsets and every county’s week, revalidated by ETag', async () => {
     const stores = memoryStores();
-    await seedMissingRut(stores, rutSeedFiles('seed'), createLogger('error'));
+    const seed = await readRutMap('seed');
+    if (!seed) throw new Error('seed/rut-ga.json is missing');
+    await stores.rut.replace(seed);
     const target = app(stores);
     const res = await target.request('/api/rut');
     expect(res.status).toBe(200);

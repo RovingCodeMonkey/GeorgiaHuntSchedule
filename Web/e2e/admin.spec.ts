@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, PASSWORD, signIn, totp } from './support/accounts';
@@ -171,6 +172,37 @@ test('staff add a county to the CWD area, see the notice on its deer hunts, and 
   await page.getByRole('button', { name: 'Apply' }).click();
   await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
   expect(await cwdOnDeerHunts()).toEqual([false]);
+});
+
+test('staff upload a rut map as a CSV, see its preview, and discard it', async ({ page, context }, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // The committed map as a CSV, one county moved (each project its own), M/D weeks and yes/no flags.
+  const map = JSON.parse(await readFile(new URL('../../API/seed/rut-ga.json', import.meta.url), 'utf8')) as {
+    counties: { county: string; peak_start: string; low_sample: boolean }[];
+  };
+  const moved = phone ? 'Appling' : 'Bacon';
+  const rows = map.counties.map((c) => {
+    const [month, day] = (c.county === moved ? '12-22' : c.peak_start).split('-').map(Number);
+    return `${c.county},${String(month)}/${String(day)},${c.low_sample ? 'yes' : 'no'}`;
+  });
+  const csv = ['county,peak_start,low_sample', ...rows].join('\n');
+
+  await staffSignIn(page, context, `rut-${testInfo.project.name}@example.org`, '/admin/data');
+  await page.getByRole('link', { name: 'Deer rut map' }).click();
+  await expect(page.getByRole('link', { name: 'Fix a county' })).toBeVisible();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'rut-test.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(page.getByRole('textbox', { name: /^Map key/ })).toHaveValue('ga-dnr-dvc-2015');
+  await page.getByRole('button', { name: 'Upload and preview' }).click();
+
+  await expect(page.getByText('Waiting for review')).toBeVisible();
+  const changes = page.getByRole('group', { name: 'Changes' });
+  await expect(changes.getByText('1 changed')).toBeVisible();
+  await expect(page.getByText(`${moved} County`)).toBeVisible();
+  if (!phone) await page.screenshot({ path: 'test-results/admin-rut-upload-desktop.png', fullPage: true });
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
 });
 
 test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
