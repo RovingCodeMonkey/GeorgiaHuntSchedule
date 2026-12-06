@@ -516,6 +516,15 @@ a parser fix without asking DNR again:
    (`areaAliasesOf`). `seedMissingTurkey` is gone (the seed rule loads the springs), and `import-turkey` stages and
    applies through the loads path like `import-harvest`.
 8. **Acorn survey** (the acorn data is built): grid form, route → land table, PDF discovery.
+   **As built (branch `feat/mast-source`):** two sources sharing `mast-ga.json`: `mast` (one load a hunt year, the
+   ratings grid with spreadsheet paste) and `mast-routes` (the route table). The route table is **staged, previewed
+   and applied** like the other sources instead of edited directly: the preview shows each route's public land as
+   matched today, removing a route a survey rates is an error, and the edit is audited (`data.apply`) and
+   restorable. Routes come before surveys in `SOURCE_KEYS`, so a fresh database takes both seed parts. A load's seed
+   file is the whole `mast-ga.json` (`seedFile` may now be async), written as transcribed (`mastText`, byte-identical
+   to the committed file). The check reads DNR's bear page conditionally and leaves a note for a survey PDF no stored
+   survey has; it doesn't download or archive the PDF (a note with the link is enough to type from). `seedMast` is
+   gone. The "Needs typing" badge isn't built: the note shows as "Look at the source".
 9. **WMA amenities** (the data and `import-wma-info` are built): fetch adapter, staff overrides on the land edit page.
    **As built (branch `feat/wma-info-source`):** source `wma-info`, one load for the whole layer, checked monthly by
    the layer's last edit. Staff overrides are a table of their own (`public_land_amenities`, migration `0027`), not a
