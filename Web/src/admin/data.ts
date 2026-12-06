@@ -45,26 +45,35 @@ export function checkResultText(report: { readonly outcome: string; readonly mes
   return report.outcome === 'failed' ? `The check failed: ${report.message}` : report.message;
 }
 
-/** "2025–26", or "All" for a source without seasons. */
-export function seasonLabel(season: number | null): string {
+type SeasonUnit = DataSourceSummary['seasonUnit'];
+
+/** "2025–26" (a hunt year), "Spring 2026" (a spring source: the spring after the year begins), or "All". */
+export function seasonLabel(season: number | null, unit: SeasonUnit = 'hunt-year'): string {
   if (season === null) return 'All';
+  if (unit === 'spring') return `Spring ${String(season + 1)}`;
   return `${String(season)}–${String((season + 1) % 100).padStart(2, '0')}`;
 }
 
-/** "2019–25 (7 seasons)", "2025–26", or "None yet". */
-export function seasonsHeld(seasons: readonly number[]): string {
+/** "2019–25 (7 seasons)", "2025–26", "Springs 2022–26 (5)", "Spring 2026", or "None yet". */
+export function seasonsHeld(seasons: readonly number[], unit: SeasonUnit = 'hunt-year'): string {
   const first = seasons[0];
   const last = seasons[seasons.length - 1];
   if (first === undefined || last === undefined) return 'None yet';
-  if (first === last) return seasonLabel(first);
+  if (first === last) return seasonLabel(first, unit);
+  if (unit === 'spring') {
+    return `Springs ${String(first + 1)}–${String((last + 1) % 100).padStart(2, '0')} (${String(seasons.length)})`;
+  }
   return `${String(first)}–${String((last + 1) % 100).padStart(2, '0')} (${String(seasons.length)} seasons)`;
 }
 
 /**
- * The hunt year whose summaries are most likely published: DNR posts a season's check-ins after it
- * closes in January, so from February on it is last calendar year's season.
+ * The hunt year whose figures are most likely published. Hunt years: DNR posts a season's check-ins
+ * after it closes in January, so from February on it is last calendar year's season. Springs: Game
+ * Check's figures are final once the season ends in May, so from June on it is this year's spring
+ * (which belongs to the hunt year before).
  */
-export function latestCompletedSeason(today: Date): number {
+export function latestCompletedSeason(today: Date, unit: SeasonUnit = 'hunt-year'): number {
+  if (unit === 'spring') return today.getMonth() >= 5 ? today.getFullYear() - 1 : today.getFullYear() - 2;
   return today.getMonth() >= 1 ? today.getFullYear() - 1 : today.getFullYear() - 2;
 }
 
