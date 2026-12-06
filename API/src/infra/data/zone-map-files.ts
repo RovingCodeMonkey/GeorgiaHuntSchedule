@@ -32,6 +32,11 @@ const CountiesSchema = z.object({
 
 export type CountyShapes = FeatureCollection<Polygon | MultiPolygon, { name: string }>;
 
+/** The outlines' county names (Georgia's 159); empty when the file is missing. */
+export async function readCountyNames(seedDir: string): Promise<string[]> {
+  return (await readCountyShapes(seedDir))?.features.map((f) => f.properties.name) ?? [];
+}
+
 /** County outlines; null when the file is missing. */
 export async function readCountyShapes(seedDir: string): Promise<CountyShapes | null> {
   const text = await readFile(join(seedDir, COUNTIES_FILE), 'utf8').catch(() => null);

@@ -46,7 +46,10 @@ export async function listSources(deps: DataSourceDeps): Promise<DataSourceSumma
       name: adapter.name,
       description: adapter.description,
       publisher: adapter.publisher,
-      ways: adapter.canFetch(deps) && adapter.fetch ? ['fetch'] : [],
+      ways: [
+        ...(adapter.canFetch(deps) && adapter.fetch ? (['fetch'] as const) : []),
+        ...(adapter.form ? (['form'] as const) : []),
+      ],
       seasonal: adapter.seasonal,
       seasons: await adapter.storedSeasons(deps),
       lastApplied: lastApplied.get(key) ?? null,
@@ -79,6 +82,42 @@ export async function stageFetch(
     deps,
     actor,
   );
+}
+
+/** Stages rows staff typed in the source's form (checked against the source's own schema). */
+export async function stageForm(
+  key: SourceKey,
+  season: number | null,
+  input: unknown,
+  deps: DataSourceDeps,
+  actor: AuditActor,
+): Promise<StoredDataLoad> {
+  const adapter = adapterOf(key);
+  checkSeason(adapter, season);
+  if (!adapter.form) throw new NotFoundError(`${adapter.name} has no form`);
+  const valid = adapter.parseInput(input);
+  return stage(
+    adapter,
+    {
+      origin: 'form',
+      season,
+      input: valid,
+      sourceUrl: adapter.form.formSourceUrl(valid),
+      archiveKeys: [],
+      restoredFrom: null,
+    },
+    deps,
+    actor,
+  );
+}
+
+/** The applied load's input, which a source's form starts from (null: nothing applied yet). */
+export async function currentInput(key: SourceKey, season: number | null, deps: DataSourceDeps): Promise<unknown> {
+  const adapter = adapterOf(key);
+  checkSeason(adapter, season);
+  if (!adapter.form) throw new NotFoundError(`${adapter.name} has no form`);
+  const current = await deps.stores.dataLoads.current(key, season);
+  return current ? adapter.parseInput(current.input) : null;
 }
 
 /**

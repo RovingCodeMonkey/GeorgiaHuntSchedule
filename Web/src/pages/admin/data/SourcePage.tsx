@@ -1,5 +1,5 @@
 import { Anchor, Badge, Button, Group, NumberInput, Paper, Stack, Table, Text, Title } from '@mantine/core';
-import { IconCloudDownload } from '@tabler/icons-react';
+import { IconCloudDownload, IconPencil } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useState, type JSX, type SubmitEvent } from 'react';
@@ -16,6 +16,7 @@ import { whenLabel } from '../../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
+import { ButtonLink } from '../../../components/ButtonLink';
 
 const route = getRouteApi('/signed-in/admin/data/$key');
 
@@ -58,6 +59,13 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
         }
       />
       {canStage && source.ways.includes('fetch') && <FetchForm source={source} />}
+      {canStage && source.ways.includes('form') && (
+        <Group>
+          <ButtonLink to="/admin/data/$key/edit" params={{ key: source.key }} leftSection={<IconPencil size={18} />}>
+            Edit the list
+          </ButtonLink>
+        </Group>
+      )}
       {canStage && source.ways.length === 0 && (
         <Text size="sm" c="dimmed">
           Fetching is turned off on this server; its seed files are still loaded at start-up.

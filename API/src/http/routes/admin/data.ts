@@ -3,7 +3,9 @@ import { Hono, type Context } from 'hono';
 import { VersionQuerySchema } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
 import {
+  CurrentQuerySchema,
   FetchLoadBodySchema,
+  FormLoadBodySchema,
   LoadListQuerySchema,
   PlaceAliasInputSchema,
   PlaceAliasUpdateSchema,
@@ -12,17 +14,23 @@ import {
   type DataLoadSummary,
   type DataSourceSummary,
   type PlaceAlias,
+  type SourceCurrent,
+  type SourceFormInput,
 } from '../../../domain/data-sources.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
+import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
+import { readCountyNames } from '../../../infra/data/zone-map-files.js';
 import {
   applyLoad,
+  currentInput,
   discardLoad,
   listSources,
   refreshPreview,
   restoreLoad,
   seedFileOf,
   stageFetch,
+  stageForm,
   toDataLoad,
 } from '../../../services/data-sources/loads.js';
 import type { DataSourceDeps } from '../../../services/data-sources/types.js';
@@ -47,6 +55,8 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     harvestSource: deps.harvestSource ?? null,
     harvestSourceUrl: deps.config.harvestStats?.url ?? null,
     harvestSeeds: harvestSeedFiles(deps.config.seedDir),
+    noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
+    countyNames: () => readCountyNames(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,
   };
 }
@@ -84,6 +94,30 @@ export const adminDataRoutes = new Hono<AppEnv>()
       const load = await stageFetch(c.req.valid('param').key, c.req.valid('json').season, sourceDeps(c), actorOf(c));
       const shown: DataLoad = toDataLoad(load);
       return c.json(shown, 201);
+    },
+  )
+  .post(
+    '/sources/:key/form',
+    allow({ data: ['stage'] }),
+    zValidator('param', SourceKeyParamSchema, rejectInvalid),
+    zValidator('json', FormLoadBodySchema, rejectInvalid),
+    async (c) => {
+      const body = c.req.valid('json');
+      const load = await stageForm(c.req.valid('param').key, body.season, body.input, sourceDeps(c), actorOf(c));
+      const shown: DataLoad = toDataLoad(load);
+      return c.json(shown, 201);
+    },
+  )
+  .get(
+    '/sources/:key/current',
+    allow({ data: ['read'] }),
+    zValidator('param', SourceKeyParamSchema, rejectInvalid),
+    zValidator('query', CurrentQuerySchema, rejectInvalid),
+    async (c) => {
+      const input = await currentInput(c.req.valid('param').key, c.req.valid('query').season ?? null, sourceDeps(c));
+      // Only sources with a form answer here, and their inputs are the form inputs.
+      const current: SourceCurrent = { input: input as SourceFormInput | null };
+      return c.json(current);
     },
   )
   .get('/loads/:id', allow({ data: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {

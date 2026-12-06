@@ -21,6 +21,8 @@ import type {
   ManagedUser,
   PlaceAlias,
   PublicLandDetail,
+  SourceCurrent,
+  SourceFormInput,
   SourceKey,
   UserListResponse,
 } from '@ga-hunts/api/rpc';
@@ -38,6 +40,8 @@ export type {
   DataLoadSummary,
   DataSourceSummary,
   PlaceAlias,
+  SourceCurrent,
+  SourceFormInput,
   SourceKey,
   ImportRun,
   ImportRunSummary,
@@ -169,6 +173,14 @@ export function useDataLoad(loadId: number): UseQueryResult<DataLoad> {
   });
 }
 
+/** The applied load's input a source's form starts from (null: nothing applied yet). */
+export function useSourceCurrent(key: SourceKey): UseQueryResult<SourceCurrent> {
+  return useQuery({
+    queryKey: ['admin', 'data', 'current', key],
+    queryFn: () => unwrap(api.admin.data.sources[':key'].current.$get({ param: { key }, query: {} })),
+  });
+}
+
 export function useAliases(): UseQueryResult<readonly PlaceAlias[]> {
   return useQuery({ queryKey: ['admin', 'data', 'aliases'], queryFn: () => unwrap(api.admin.data.aliases.$get()) });
 }
@@ -200,6 +212,7 @@ export async function refreshAfterWrite(queryClient: QueryClient): Promise<void>
       'zone-map',
       'public-land',
       'harvest-stats',
+      'county-notices',
       'marks',
       'friend-marks',
     ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
@@ -222,6 +235,10 @@ export const adminWrites = {
   /** Keep the staff values; that booklet version isn't offered again. */
   dismissPendingImport: (huntId: number, version: number) =>
     unwrap(api.admin.hunts[':id'].pending.dismiss.$post({ param: id(huntId), json: { version } })),
+
+  /** Stages what staff typed in a source's form (previewed; applied separately). */
+  stageForm: (key: SourceKey, season: number | null, input: SourceFormInput) =>
+    unwrap(api.admin.data.sources[':key'].form.$post({ param: { key }, json: { season, input } })),
 
   createLookup: (kind: LookupKind, name: string) =>
     unwrap(api.admin.lookups[':kind'].$post({ param: { kind }, json: { name } })),

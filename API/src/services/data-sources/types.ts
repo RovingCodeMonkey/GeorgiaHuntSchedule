@@ -8,7 +8,7 @@ import type { BookletProfile } from '../../config/profile.js';
 import type { LoadPreview, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
-import type { HarvestSeedFiles } from '../../domain/seed.js';
+import type { CountyNoticeSeedFiles, HarvestSeedFiles } from '../../domain/seed.js';
 import type { AuditActor, Stores } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 
@@ -21,6 +21,10 @@ export interface DataSourceDeps {
   readonly harvestSource: HarvestSource | null;
   readonly harvestSourceUrl: string | null;
   readonly harvestSeeds: HarvestSeedFiles | null;
+  /** The committed county notices (CWD); null: no seed files (unit tests). */
+  readonly noticeSeeds: CountyNoticeSeedFiles | null;
+  /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
+  countyNames(): Promise<readonly string[]>;
   /** Null: raw files aren't kept (unit tests). */
   readonly archive: SourceArchive | null;
 }
@@ -55,6 +59,11 @@ export interface DataSourceAdapter<I> {
   /** Whether this server can fetch it now (the source switched on). */
   canFetch(deps: DataSourceDeps): boolean;
   fetch?(season: number | null, deps: DataSourceDeps): Promise<Fetched<I>>;
+  /**
+   * Staff type it in the admin area (`POST /sources/:key/form`), starting from the applied load's
+   * input. `formSourceUrl` names where the typed list came from.
+   */
+  readonly form?: { formSourceUrl(input: I): string | null };
   /** Matches names, runs checks and diffs against what is stored. Writes nothing. */
   preview(input: I, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
   /** Replaces the source's stored rows for that season (and recomputes what depends on them). */
@@ -79,8 +88,11 @@ export interface DataSourceAdapter<I> {
 /** An adapter whose input is checked against its schema at every call (inputs come back from the database). */
 export type AnySourceAdapter = Omit<
   DataSourceAdapter<unknown>,
-  'inputSchema' | 'inputHash' | 'preview' | 'apply' | 'seedFile'
+  'inputSchema' | 'inputHash' | 'preview' | 'apply' | 'seedFile' | 'form'
 > & {
+  readonly form?: { formSourceUrl(input: unknown): string | null };
+  /** Checks an input against the source's schema (a typed form), throwing a ValidationError. */
+  parseInput(input: unknown): unknown;
   inputHash(input: unknown): string;
   preview(input: unknown, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
   apply(input: unknown, season: number | null, deps: DataSourceDeps, actor: AuditActor): Promise<void>;
@@ -96,11 +108,17 @@ export type AnySourceAdapter = Omit<
 export function defineSource<I>(adapter: DataSourceAdapter<I>): AnySourceAdapter {
   const parse = (input: unknown): I => {
     const parsed = adapter.inputSchema.safeParse(input);
-    if (!parsed.success) throw new ValidationError(`The ${adapter.name} input doesn't match its format`);
+    if (!parsed.success) {
+      const first = parsed.error.issues[0]?.message;
+      throw new ValidationError(`The ${adapter.name} input doesn't match its format${first ? `: ${first}` : ''}`);
+    }
     return parsed.data;
   };
+  const { form, ...rest } = adapter;
   return {
-    ...adapter,
+    ...rest,
+    ...(form ? { form: { formSourceUrl: (input: unknown) => form.formSourceUrl(parse(input)) } } : {}),
+    parseInput: parse,
     inputHash: (input) => adapter.inputHash(parse(input)),
     preview: (input, season, deps) => adapter.preview(parse(input), season, deps),
     apply: (input, season, deps, actor) => adapter.apply(parse(input), season, deps, actor),
