@@ -3,12 +3,14 @@ import { IconAcorn, IconInfoCircle } from '@tabler/icons-react';
 import { Fragment, useId, type JSX } from 'react';
 import type { HuntAcornsDto, LandMastDto, MastRating, MastRatings } from '../../api/client';
 import {
+  ACORNS_LABELS,
   acornsValue,
   MAST_COLUMN_LABELS,
   MAST_COLUMNS,
   MAST_RATING_COLORS,
   MAST_SOURCE_NOTE,
   NEARBY_ROUTE_NOTE,
+  REGION_NOTE,
   routeName,
   surveyMonth,
 } from '../../mast/mast';
@@ -46,19 +48,26 @@ function PdfLink({ pdf }: { readonly pdf: string }): JSX.Element {
   );
 }
 
-/** The card's popover: each route's total oak, and north Georgia's. */
+/** The card's popover: each route's total oak, the area's ecoregion's, and north Georgia's. */
 function AcornsDetail({ acorns }: { readonly acorns: HuntAcornsDto }): JSX.Element {
   return (
     <Stack gap={6}>
       <Text size="sm" fw={600}>
         Acorn survey, {surveyMonth(acorns.surveyed_on)} (total oak)
       </Text>
+      {acorns.routes.length === 0 && acorns.region && <Text size="xs">{REGION_NOTE}</Text>}
       {acorns.routes.map((r) => (
         <Group key={r.route} gap="xs" justify="space-between" wrap="nowrap">
           <Text size="sm">{routeName(r)}</Text>
           <Rating rating={r.total_oak} />
         </Group>
       ))}
+      {acorns.region && (
+        <Group gap="xs" justify="space-between" wrap="nowrap">
+          <Text size="sm">{acorns.region.name}</Text>
+          <Rating rating={acorns.region.total_oak} />
+        </Group>
+      )}
       <Group gap="xs" justify="space-between" wrap="nowrap">
         <Text size="sm" c="dimmed">
           North Georgia
@@ -78,16 +87,20 @@ function AcornsDetail({ acorns }: { readonly acorns: HuntAcornsDto }): JSX.Eleme
   );
 }
 
-/** A Bear hunt card's line: "Acorns this fall: ● Poor · ● Good  ⓘ Survey". */
+/**
+ * A Bear hunt card's line: "Acorns this fall: ● Poor · ● Good  ⓘ Survey"; an area without a route reads
+ * "Acorns in this region ● Good  ⓘ Region-wide".
+ */
 export function AcornsLine({ acorns }: { readonly acorns: HuntAcornsDto }): JSX.Element | null {
   const value = acornsValue(acorns);
   if (!value) return null;
+  const button = value.scope === 'region' ? 'Region-wide' : 'Survey';
   return (
-    <Group gap={4} wrap="nowrap" align="flex-start" role="group" aria-label="Acorns this fall">
+    <Group gap={4} wrap="nowrap" align="flex-start" role="group" aria-label={ACORNS_LABELS[value.scope]}>
       <IconAcorn size={15} aria-hidden style={{ flexShrink: 0, marginTop: 3 }} />
       <Group gap={6} wrap="wrap">
         <Text span size="sm" c="dimmed">
-          {value.nearby ? 'Acorns nearby this fall' : 'Acorns this fall'}
+          {ACORNS_LABELS[value.scope]}
         </Text>
         {value.ratings.map((rating, i) => (
           <Fragment key={rating}>
@@ -106,10 +119,10 @@ export function AcornsLine({ acorns }: { readonly acorns: HuntAcornsDto }): JSX.
         ))}
         <Popover position="bottom" shadow="md" withinPortal withArrow width={320}>
           <Popover.Target>
-            <UnstyledButton className={classes.info} aria-label="Survey: acorn survey details">
+            <UnstyledButton className={classes.info} aria-label={`${button}: acorn survey details`}>
               <IconInfoCircle size={13} aria-hidden />
               <Text span size="xs">
-                Survey
+                {button}
               </Text>
             </UnstyledButton>
           </Popover.Target>
@@ -136,11 +149,14 @@ function RatingCells({ ratings }: { readonly ratings: MastRatings }): JSX.Elemen
 
 /**
  * The area page's "Acorns this fall" panel (Seasons tab, every animal: deer and turkey use acorns
- * too): DNR's five ratings per route on or around the area, then the region-wide rows, and last year's
- * total oak on the same routes when DNR surveyed them.
+ * too): DNR's five ratings per route on or around the area, then the region-wide rows (the area's own
+ * ecoregion first, marked), and last year's total oak on the same routes when DNR surveyed them. An area
+ * without a route shows the region rows only, with a caption saying why.
  */
 export function AreaAcorns({ mast }: { readonly mast: LandMastDto }): JSX.Element {
   const headingId = useId();
+  const own = mast.region?.ecoregion;
+  const ecoregions = [...mast.ecoregions].sort((a, b) => Number(b.ecoregion === own) - Number(a.ecoregion === own));
   return (
     <Stack gap={6} component="section" aria-labelledby={headingId}>
       <Title order={2} size="h5" id={headingId}>
@@ -149,11 +165,12 @@ export function AreaAcorns({ mast }: { readonly mast: LandMastDto }): JSX.Elemen
       <Text size="xs" c="dimmed">
         Georgia DNR survey, {surveyMonth(mast.surveyed_on)} · <PdfLink pdf={mast.pdf} />
       </Text>
+      {mast.routes.length === 0 && <Text size="sm">{REGION_NOTE}</Text>}
       <Table.ScrollContainer minWidth={600}>
         <Table aria-labelledby={headingId} verticalSpacing={4}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>Survey route</Table.Th>
+              <Table.Th>{mast.routes.length > 0 ? 'Survey route' : 'Region'}</Table.Th>
               {MAST_COLUMNS.map((c) => (
                 <Table.Th key={c}>{MAST_COLUMN_LABELS[c]}</Table.Th>
               ))}
@@ -173,12 +190,12 @@ export function AreaAcorns({ mast }: { readonly mast: LandMastDto }): JSX.Elemen
                 <RatingCells ratings={r.ratings} />
               </Table.Tr>
             ))}
-            {mast.ecoregions.map((e) => (
+            {ecoregions.map((e) => (
               <Table.Tr key={e.ecoregion}>
-                <Table.Th scope="row" fw={400}>
+                <Table.Th scope="row" fw={e.ecoregion === own ? 500 : 400}>
                   {e.name}
                   <Text size="xs" c="dimmed">
-                    Region-wide
+                    {e.ecoregion === own ? "This area's region" : 'Region-wide'}
                   </Text>
                 </Table.Th>
                 <RatingCells ratings={e.ratings} />

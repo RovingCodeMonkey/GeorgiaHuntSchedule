@@ -28,6 +28,11 @@ export default tseslint.config(
     rules: { 'no-console': 'off', '@typescript-eslint/explicit-function-return-type': 'off' },
   },
   { files: ['**/*.js', '**/*.mjs'], ...tseslint.configs.disableTypeChecked },
-  { files: ['scripts/**/*.mjs'], languageOptions: { globals: { process: 'readonly' } } },
+  {
+    // One-off Node scripts in plain JavaScript: they print to the console and have no types to declare.
+    files: ['scripts/**/*.mjs'],
+    languageOptions: { globals: { process: 'readonly', console: 'readonly' } },
+    rules: { 'no-console': 'off', '@typescript-eslint/explicit-function-return-type': 'off' },
+  },
   prettier,
 );

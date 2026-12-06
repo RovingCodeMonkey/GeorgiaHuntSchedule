@@ -27,7 +27,7 @@ import type {
 } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { DnrInfo, WmaInfoSeed } from './wma-info.js';
-import type { MastRelation, MastRouteLink, MastSeed, StoredMastSurvey } from './mast.js';
+import type { LandEcoregion, MastRelation, MastRouteLink, MastSeed, StoredMastSurvey } from './mast.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
@@ -995,6 +995,10 @@ export interface MastStore {
   survey(season: number): Promise<StoredMastSurvey | null>;
   /** Each land's routes, own first, then by name (lands without any are left out). */
   routeLinks(landIds: readonly number[]): Promise<Map<number, MastRouteLink[]>>;
+  /** Replaces every land's EPA ecoregion (lands left out get none). */
+  replaceLandEcoregions(ecoregions: ReadonlyMap<number, LandEcoregion>): Promise<void>;
+  /** Each land's EPA ecoregion (lands without one are left out). */
+  landEcoregions(landIds: readonly number[]): Promise<Map<number, LandEcoregion>>;
 }
 
 export interface Stores {

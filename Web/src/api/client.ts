@@ -14,6 +14,7 @@ export type {
   MastColumn,
   MastRating,
   MastRatings,
+  MastRegionDto,
   MastRelation,
   MastRouteDto,
   FilterOptions,

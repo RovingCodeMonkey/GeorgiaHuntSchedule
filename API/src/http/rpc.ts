@@ -37,6 +37,7 @@ export type {
   MastEcoregion,
   MastRating,
   MastRatings,
+  MastRegionDto,
   MastRelation,
   MastRouteDto,
 } from '../domain/mast.js';

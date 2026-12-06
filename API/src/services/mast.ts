@@ -2,23 +2,29 @@
  * DNR's north Georgia acorn survey (see domain/mast.ts): loading the committed surveys with their
  * routes matched to public lands, and what a land or a Bear hunt shows.
  */
+import bbox from '@turf/bbox';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import type { MultiPolygon, Polygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
 import { countyKey } from '../domain/county-graph.js';
 import {
   MAST_SOURCE_KEY,
   MastSeedSchema,
+  surveyEcoregionOf,
   toHuntAcorns,
   toLandMast,
   type HuntAcornsDto,
+  type LandEcoregion,
   type LandMastDto,
+  type MastEcoregion,
   type MastRelation,
   type MastSeed,
   type StoredMastSurvey,
 } from '../domain/mast.js';
-import type { MastSeedFiles } from '../domain/seed.js';
+import type { EcoregionShapes, MastSeedFiles } from '../domain/seed.js';
 import type { StoredHunt, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
-import { matchWmaNames } from './area-harvest.js';
+import { matchWmaNames, type CountyOutline } from './area-harvest.js';
 
 export interface MastLink {
   readonly route: string;
@@ -103,39 +109,139 @@ async function latestSurveys(
   return { latest, previous };
 }
 
-/** A land's acorn survey (the latest), or null when no route covers it. */
+/** Grid steps per side when sampling a county for its main ecoregion. */
+const COUNTY_GRID = 8;
+
+/**
+ * Places every public land in its EPA ecoregion, replacing the stored ones. Runs at every start, after
+ * public lands are seeded, so moved points and new lands are picked up. Returns how many lands got one.
+ *
+ * A land's map point (the locations point, else its first shape's centre) is used when it lies in one of
+ * the land's own counties (or the land lists none, or there are no county outlines): some points in the
+ * locations data are geocoded to the wrong place. Otherwise, or without a point, the land takes its
+ * counties' ecoregion: each county's commonest Level IV ecoregion on a grid of samples, used only when
+ * every listed county falls in the same survey ecoregion (`surveyEcoregionOf`, or all outside it).
+ */
+export async function seedLandEcoregions(
+  stores: Stores,
+  shapes: EcoregionShapes | null,
+  counties: { readonly features: readonly CountyOutline[] } | null,
+  logger: Logger,
+): Promise<number> {
+  if (!shapes) return 0;
+  const ecoAt = (lon: number, lat: number): LandEcoregion | null =>
+    shapes.features.find((f) => booleanPointInPolygon([lon, lat], f.geometry))?.properties ?? null;
+  const outlines = new Map((counties?.features ?? []).map((f) => [countyKey(f.properties.name), f.geometry]));
+  const countyEco = new Map<string, LandEcoregion | null>();
+  const ecoOfCounty = (name: string): LandEcoregion | null => {
+    const key = countyKey(name);
+    const known = countyEco.get(key);
+    if (known !== undefined) return known;
+    const geometry = outlines.get(key);
+    const eco = geometry ? commonestEcoregion(geometry, ecoAt) : null;
+    countyEco.set(key, eco);
+    return eco;
+  };
+
+  const lands = await stores.publicLands.listDetailed();
+  const points = await stores.publicLands.points(lands.map((l) => l.id));
+  const found = new Map<number, LandEcoregion>();
+  let byCounty = 0;
+  for (const land of lands) {
+    const p = points.get(land.id);
+    const own = land.counties.flatMap((c) => outlines.get(countyKey(c)) ?? []);
+    const trusted = p && (own.length === 0 || own.some((g) => booleanPointInPolygon([p.lon, p.lat], g)));
+    if (p && trusted) {
+      const eco = ecoAt(p.lon, p.lat);
+      if (eco) found.set(land.id, eco);
+      continue;
+    }
+    const ecos = land.counties.map(ecoOfCounty);
+    const first = ecos[0];
+    if (!first || ecos.some((e) => !e)) continue;
+    const region = surveyEcoregionOf(first);
+    if (ecos.every((e) => e && surveyEcoregionOf(e) === region)) {
+      found.set(land.id, first);
+      byCounty++;
+    }
+  }
+  await stores.mast.replaceLandEcoregions(found);
+  logger.debug('placed public lands in ecoregions', { lands: found.size, byCounty });
+  return found.size;
+}
+
+/** The Level IV ecoregion under most of a grid of samples inside an outline, or null when none is. */
+function commonestEcoregion(
+  geometry: Polygon | MultiPolygon,
+  ecoAt: (lon: number, lat: number) => LandEcoregion | null,
+): LandEcoregion | null {
+  const [west, south, east, north] = bbox(geometry);
+  const counts = new Map<string, { eco: LandEcoregion; n: number }>();
+  for (let i = 0; i < COUNTY_GRID; i++) {
+    for (let j = 0; j < COUNTY_GRID; j++) {
+      const lon = west + ((i + 0.5) / COUNTY_GRID) * (east - west);
+      const lat = south + ((j + 0.5) / COUNTY_GRID) * (north - south);
+      if (!booleanPointInPolygon([lon, lat], geometry)) continue;
+      const eco = ecoAt(lon, lat);
+      if (!eco) continue;
+      const entry = counts.get(eco.l4) ?? { eco, n: 0 };
+      entry.n++;
+      counts.set(eco.l4, entry);
+    }
+  }
+  let best: { eco: LandEcoregion; n: number } | null = null;
+  for (const entry of counts.values()) if (!best || entry.n > best.n) best = entry;
+  return best?.eco ?? null;
+}
+
+/** Each land's survey ecoregion (`surveyEcoregionOf`); lands outside the surveyed region are left out. */
+async function landSurveyRegions(stores: Stores, landIds: readonly number[]): Promise<Map<number, MastEcoregion>> {
+  const out = new Map<number, MastEcoregion>();
+  for (const [id, eco] of await stores.mast.landEcoregions(landIds)) {
+    const region = surveyEcoregionOf(eco);
+    if (region) out.set(id, region);
+  }
+  return out;
+}
+
+/** A land's acorn survey (the latest), or null when neither a route nor its ecoregion is rated. */
 export async function landMast(stores: Stores, landId: number): Promise<LandMastDto | null> {
-  const links = (await stores.mast.routeLinks([landId])).get(landId);
-  if (!links) return null;
+  const [links, regions] = await Promise.all([stores.mast.routeLinks([landId]), landSurveyRegions(stores, [landId])]);
+  const landLinks = links.get(landId) ?? [];
+  const region = regions.get(landId) ?? null;
+  if (landLinks.length === 0 && region === null) return null;
   const [{ latest, previous }, source] = await Promise.all([
     latestSurveys(stores),
     stores.areaHarvest.source(MAST_SOURCE_KEY),
   ]);
   if (!latest || !source) return null;
-  return toLandMast(links, latest, previous, source);
+  return toLandMast(landLinks, region, latest, previous, source);
 }
 
 /**
- * Each Bear hunt's acorn line: its land's routes in the survey of the hunt's own year (null for other
- * animals, hunts without a land or a route, and years without a survey).
+ * Each Bear hunt's acorn line: its land's routes and ecoregion in the survey of the hunt's own year
+ * (null for other animals, hunts without a land, lands outside the surveyed region without a route,
+ * and years without a survey).
  */
 export async function huntAcorns(
   stores: Stores,
   hunts: readonly StoredHunt[],
 ): Promise<Map<number, HuntAcornsDto | null>> {
-  const bear = hunts.filter((h) => h.animal.toLowerCase() === 'bear' && h.publicLandId !== null);
   const out = new Map<number, HuntAcornsDto | null>(hunts.map((h) => [h.id, null]));
+  const bear = hunts.flatMap((h) =>
+    h.animal.toLowerCase() === 'bear' && h.publicLandId !== null ? [{ hunt: h, landId: h.publicLandId }] : [],
+  );
   if (bear.length === 0) return out;
-  const links = await stores.mast.routeLinks(bear.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])));
-  if (links.size === 0) return out;
+  const landIds = bear.map((b) => b.landId);
+  const [links, regions] = await Promise.all([stores.mast.routeLinks(landIds), landSurveyRegions(stores, landIds)]);
+  if (links.size === 0 && regions.size === 0) return out;
   const surveys = new Map<number, StoredMastSurvey | null>();
-  for (const season of new Set(bear.map((h) => h.seasonStartYear))) {
+  for (const season of new Set(bear.map((b) => b.hunt.seasonStartYear))) {
     surveys.set(season, await stores.mast.survey(season));
   }
-  for (const h of bear) {
-    const landLinks = h.publicLandId === null ? undefined : links.get(h.publicLandId);
-    const survey = surveys.get(h.seasonStartYear);
-    if (landLinks && survey) out.set(h.id, toHuntAcorns(landLinks, survey));
+  for (const { hunt, landId } of bear) {
+    const survey = surveys.get(hunt.seasonStartYear);
+    if (survey) out.set(hunt.id, toHuntAcorns(links.get(landId) ?? [], regions.get(landId) ?? null, survey));
   }
   return out;
 }

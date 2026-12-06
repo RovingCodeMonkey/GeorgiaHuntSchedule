@@ -31,6 +31,25 @@ export const MAST_ECOREGIONS = {
 } as const;
 export type MastEcoregion = keyof typeof MAST_ECOREGIONS;
 
+/** A land's EPA ecoregions at its map point (Level III "66", Level IV "66d"; `seed/ga-ecoregions.geojson`). */
+export interface LandEcoregion {
+  readonly l3: string;
+  readonly l4: string;
+}
+
+/**
+ * The DNR survey row standing for a land's EPA ecoregion, or null outside the surveyed part of north
+ * Georgia (owner's choices, Dec 5, 2026): Blue Ridge (66) and Ridge and Valley (67) as DNR names them;
+ * the Southwestern Appalachians (68, Lookout and Pigeon Mountain), which DNR doesn't list, take Ridge
+ * and Valley; the Piedmont (45) counts as DNR's "Upper Piedmont" only in the Southern Inner Piedmont (45a).
+ */
+export function surveyEcoregionOf(eco: LandEcoregion): MastEcoregion | null {
+  if (eco.l3 === '66') return 'blue_ridge';
+  if (eco.l3 === '67' || eco.l3 === '68') return 'ridge_valley';
+  if (eco.l4 === '45a') return 'upper_piedmont';
+  return null;
+}
+
 /** One row's ratings; null where DNR left the cell blank (the species wasn't counted there). */
 export type MastRatings = Readonly<Record<MastColumn, MastRating | null>>;
 
@@ -132,27 +151,35 @@ export interface MastRouteDto {
   readonly ratings: MastRatings;
 }
 
+/** A survey ecoregion row and its DNR name. */
+export interface MastRegionDto {
+  readonly ecoregion: MastEcoregion;
+  readonly name: string;
+  readonly ratings: MastRatings;
+}
+
 /**
- * The acorn survey around a land (`PublicLandDto.mast`): its routes in the latest survey, with the
- * ecoregions and the north Georgia total for context, and the same routes' previous survey when
- * there is one.
+ * The acorn survey around a land (`PublicLandDto.mast`): its routes in the latest survey (none when only
+ * its ecoregion is rated), its own ecoregion's row (`region`), every ecoregion and the north Georgia
+ * total for context, and the same routes' previous survey when there is one.
  */
 export interface LandMastDto {
   readonly season: number;
   readonly surveyed_on: string;
   readonly pdf: string;
   readonly routes: readonly MastRouteDto[];
+  /** The land's own survey ecoregion (`surveyEcoregionOf`), or null outside the surveyed region. */
+  readonly region: MastRegionDto | null;
   readonly previous: { readonly season: number; readonly routes: readonly MastRouteDto[] } | null;
-  readonly ecoregions: readonly {
-    readonly ecoregion: MastEcoregion;
-    readonly name: string;
-    readonly ratings: MastRatings;
-  }[];
+  readonly ecoregions: readonly MastRegionDto[];
   readonly north_georgia: MastRatings;
   readonly source: { readonly name: string; readonly url: string };
 }
 
-/** The survey on a Bear hunt's land in the hunt's own year (`HuntDto.acorns`): total oak per route. */
+/**
+ * The survey on a Bear hunt's land in the hunt's own year (`HuntDto.acorns`): total oak per route,
+ * and the land's ecoregion's (the only figure when no route covers the land).
+ */
 export interface HuntAcornsDto {
   readonly season: number;
   readonly surveyed_on: string;
@@ -162,7 +189,19 @@ export interface HuntAcornsDto {
     readonly relation: MastRelation;
     readonly total_oak: MastRating | null;
   }[];
+  readonly region: {
+    readonly ecoregion: MastEcoregion;
+    readonly name: string;
+    readonly total_oak: MastRating | null;
+  } | null;
   readonly north_georgia: MastRating | null;
+}
+
+/** A survey's row for an ecoregion, or null (no ecoregion, or the survey didn't rate it). */
+function regionRow(ecoregion: MastEcoregion | null, survey: StoredMastSurvey): MastRegionDto | null {
+  if (ecoregion === null) return null;
+  const ratings = survey.ecoregions.get(ecoregion);
+  return ratings ? { ecoregion, name: MAST_ECOREGIONS[ecoregion], ratings } : null;
 }
 
 /** The routes' rows of one survey (routes the survey lacks are left out). */
@@ -173,41 +212,49 @@ export function routeRows(links: readonly MastRouteLink[], survey: StoredMastSur
   });
 }
 
-/** A land's acorn survey, or null when the latest survey has none of its routes. */
+/**
+ * A land's acorn survey, or null when the latest survey has none of its routes and doesn't rate its
+ * ecoregion (south Georgia, the Outer Piedmont).
+ */
 export function toLandMast(
   links: readonly MastRouteLink[],
+  ecoregion: MastEcoregion | null,
   latest: StoredMastSurvey,
   previous: StoredMastSurvey | null,
   source: { readonly name: string; readonly url: string },
 ): LandMastDto | null {
   const routes = routeRows(links, latest);
-  if (routes.length === 0) return null;
+  const region = regionRow(ecoregion, latest);
+  if (routes.length === 0 && !region) return null;
   const before = previous ? routeRows(links, previous) : [];
   return {
     season: latest.season,
     surveyed_on: latest.surveyedOn,
     pdf: latest.pdf,
     routes,
+    region,
     previous: previous && before.length > 0 ? { season: previous.season, routes: before } : null,
-    ecoregions: [...latest.ecoregions].map(([ecoregion, r]) => ({
-      ecoregion,
-      name: MAST_ECOREGIONS[ecoregion],
-      ratings: r,
-    })),
+    ecoregions: [...latest.ecoregions].map(([key, r]) => ({ ecoregion: key, name: MAST_ECOREGIONS[key], ratings: r })),
     north_georgia: latest.northGeorgia,
     source,
   };
 }
 
-/** A Bear hunt's acorn line, or null when its year's survey has none of its land's routes. */
-export function toHuntAcorns(links: readonly MastRouteLink[], survey: StoredMastSurvey): HuntAcornsDto | null {
+/** A Bear hunt's acorn line, or null when its year's survey has none of its land's routes nor its ecoregion. */
+export function toHuntAcorns(
+  links: readonly MastRouteLink[],
+  ecoregion: MastEcoregion | null,
+  survey: StoredMastSurvey,
+): HuntAcornsDto | null {
   const routes = routeRows(links, survey);
-  if (routes.length === 0) return null;
+  const region = regionRow(ecoregion, survey);
+  if (routes.length === 0 && !region) return null;
   return {
     season: survey.season,
     surveyed_on: survey.surveyedOn,
     pdf: survey.pdf,
     routes: routes.map((r) => ({ route: r.route, relation: r.relation, total_oak: r.ratings.total_oak })),
+    region: region && { ecoregion: region.ecoregion, name: region.name, total_oak: region.ratings.total_oak },
     north_georgia: survey.northGeorgia.total_oak,
   };
 }

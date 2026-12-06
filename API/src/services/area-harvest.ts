@@ -139,7 +139,7 @@ export async function seedBearHarvest(
 }
 
 /** A county outline (`seed/ga-counties.geojson`). */
-interface CountyOutline {
+export interface CountyOutline {
   readonly properties: { readonly name: string };
   readonly geometry: Polygon | MultiPolygon;
 }

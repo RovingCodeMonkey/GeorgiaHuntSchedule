@@ -38,15 +38,34 @@ export function surveyMonth(isoDay: string): string {
 export const routeName = (route: { readonly route: string; readonly relation: MastRelation }): string =>
   route.relation === 'nearby' ? `${route.route} (nearby route)` : route.route;
 
+/** Why an area without a route shows its ecoregion's rating. */
+export const REGION_NOTE = "No DNR survey route on this area: DNR's rating for its ecoregion.";
+
+/** Where the card's value comes from: routes on the land, region routes around it, or its ecoregion. */
+export type AcornsScope = 'own' | 'nearby' | 'region';
+
+/** The card line's label per scope. */
+export const ACORNS_LABELS: Readonly<Record<AcornsScope, string>> = {
+  own: 'Acorns this fall',
+  nearby: 'Acorns nearby this fall',
+  region: 'Acorns in this region',
+};
+
 /**
  * The card's value: the land's own routes' total oak ratings, each once, in route order ("Poor · Good");
- * a land with only region routes uses theirs (`nearby`). Null when no route has a total.
+ * a land with only region routes uses theirs (`nearby`), and a land without a rated route its
+ * ecoregion's (`region`). Null when none has a total.
  */
-export function acornsValue(acorns: HuntAcornsDto): { ratings: MastRating[]; nearby: boolean } | null {
-  const own = acorns.routes.filter((r) => r.relation === 'own');
-  const routes = own.length > 0 ? own : acorns.routes;
-  const ratings = [...new Set(routes.flatMap((r) => (r.total_oak ? [r.total_oak] : [])))];
-  return ratings.length === 0 ? null : { ratings, nearby: own.length === 0 };
+export function acornsValue(acorns: HuntAcornsDto): { ratings: MastRating[]; scope: AcornsScope } | null {
+  const totals = (routes: HuntAcornsDto['routes']): MastRating[] => [
+    ...new Set(routes.flatMap((r) => (r.total_oak ? [r.total_oak] : []))),
+  ];
+  const own = totals(acorns.routes.filter((r) => r.relation === 'own'));
+  if (own.length > 0) return { ratings: own, scope: 'own' };
+  const nearby = totals(acorns.routes);
+  if (nearby.length > 0) return { ratings: nearby, scope: 'nearby' };
+  const region = acorns.region?.total_oak;
+  return region ? { ratings: [region], scope: 'region' } : null;
 }
 
 /** The area page shows the survey only in the hunt year it belongs to. */

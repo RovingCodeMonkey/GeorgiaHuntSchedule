@@ -1,6 +1,7 @@
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
-import type { MastSeed } from './mast.js';
+import type { MultiPolygon, Polygon } from 'geojson';
+import type { LandEcoregion, MastSeed } from './mast.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
 import type { WmaInfoSeed } from './wma-info.js';
@@ -100,6 +101,16 @@ export interface WmaInfoSeedFiles {
 export interface MastSeedFiles {
   /** The committed surveys, or null when there are none. */
   read(): Promise<MastSeed | null>;
+  /** EPA's ecoregion outlines (`ga-ecoregions.geojson`), or null when there are none. */
+  ecoregions(): Promise<EcoregionShapes | null>;
+}
+
+/** Ecoregion outlines, each with its Level III and Level IV codes. */
+export interface EcoregionShapes {
+  readonly features: readonly {
+    readonly properties: LandEcoregion;
+    readonly geometry: Polygon | MultiPolygon;
+  }[];
 }
 
 /**

@@ -19,7 +19,7 @@ import type { Logger } from './lib/logger.js';
 import { seedBearHarvest, seedCountyAreas, seedMissingTurkey } from './services/area-harvest.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedWmaInfo } from './services/wma-info.js';
-import { seedMast } from './services/mast.js';
+import { seedLandEcoregions, seedMast } from './services/mast.js';
 import {
   seedCountyNotices,
   seedMissingHarvest,
@@ -67,9 +67,12 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await seedMissingHarvest(stores, harvestSeedFiles(config.seedDir), profile, logger);
     await seedBearHarvest(stores, bearHarvestSeedFiles(config.seedDir), profile, logger);
     await seedMissingTurkey(stores, turkeySeedFiles(config.seedDir), profile, logger);
-    await seedCountyAreas(stores, await readCountyShapes(config.seedDir), logger);
+    const countyShapes = await readCountyShapes(config.seedDir);
+    await seedCountyAreas(stores, countyShapes, logger);
     await seedWmaInfo(stores, wmaInfoSeedFiles(config.seedDir), profile, logger);
-    await seedMast(stores, mastSeedFiles(config.seedDir), profile, logger);
+    const mastFiles = mastSeedFiles(config.seedDir);
+    await seedMast(stores, mastFiles, profile, logger);
+    await seedLandEcoregions(stores, await mastFiles.ecoregions(), countyShapes, logger);
     const auth =
       config.auth &&
       createAuthService({
