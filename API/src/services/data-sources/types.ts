@@ -9,9 +9,10 @@ import type { ProbeState, SourceProbes } from '../../domain/data-checks.js';
 import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
-import type { CountyNoticeSeedFiles, HarvestSeedFiles, TurkeySeedFiles } from '../../domain/seed.js';
+import type { CountyNoticeSeedFiles, HarvestSeedFiles, TurkeySeedFiles, WmaInfoSeedFiles } from '../../domain/seed.js';
 import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../domain/stores.js';
+import type { WmaInfoSource } from '../../domain/wma-info.js';
 import type { Logger } from '../../lib/logger.js';
 
 /** Everything adapters need, injected (the HTTP deps, a CLI, or start-up). */
@@ -26,6 +27,9 @@ export interface DataSourceDeps {
   /** DNR's Game Check turkey layers; null when fetches are off (HARVEST_STATS_URL=off). */
   readonly turkeySource: TurkeySource | null;
   readonly turkeySeeds: TurkeySeedFiles | null;
+  /** DNR's property layer (amenities); null when fetches are off. */
+  readonly wmaInfoSource: WmaInfoSource | null;
+  readonly wmaInfoSeeds: WmaInfoSeedFiles | null;
   /** The committed county notices (CWD); null: no seed files (unit tests). */
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */

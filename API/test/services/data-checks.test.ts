@@ -96,6 +96,8 @@ describe('the daily check', () => {
       harvestSeeds: null,
       turkeySource: null,
       turkeySeeds: null,
+      wmaInfoSource: null,
+      wmaInfoSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve(COUNTIES),
       archive: null,
@@ -249,7 +251,7 @@ describe('the daily check', () => {
 
   it('isn’t offered without probes', async () => {
     const off = { ...deps, probes: null };
-    expect((await listSources(off, NOW)).map((s) => s.ways)).toEqual([['fetch'], [], ['form']]);
+    expect((await listSources(off, NOW)).map((s) => s.ways)).toEqual([['fetch'], [], [], ['form']]);
     await expect(runChecks(off, { maxRequests: 40 })).rejects.toThrow(/doesn’t check sources/);
   });
 });

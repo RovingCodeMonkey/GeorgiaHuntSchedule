@@ -9,6 +9,7 @@ import { LocationTypeSchema } from './hunt.js';
 import { ROLE_NAMES, type RoleName } from './permissions.js';
 import { SearchFields, toSearchInput, type HuntSearchInput } from './hunt-search.js';
 import { HUNT_ORIGINS, LOOKUP_KINDS, type HuntChange, type PublicLandInput } from './stores.js';
+import { StaffAmenitiesSchema } from './wma-info.js';
 
 const label = (max: number): z.ZodString => z.string().trim().min(1).max(max);
 const id = z.coerce.number().int().positive();
@@ -60,6 +61,9 @@ export const HuntCreateSchema = HuntFields.extend({
 }).superRefine(huntRules);
 export const HuntUpdateSchema = HuntFields.extend({ version }).superRefine(huntRules);
 export const VersionBodySchema = z.object({ version });
+
+/** Staff's amenities for a land, with the land's version read. */
+export const AmenitiesBodySchema = StaffAmenitiesSchema.extend({ version });
 
 export function toHuntChange(body: z.output<typeof HuntFields>): HuntChange {
   return {

@@ -268,6 +268,19 @@ describe('editing through the staff API', () => {
     expect(ok.status).toBe(200);
     expect(((await ok.json()) as PublicLandDetail).version).toBe(far.version + 1);
 
+    // Staff's own amenities: validated links, the land's version, and back to DNR's.
+    const amenities = `/public-lands/${String(far.id)}/amenities`;
+    expect(await (await call(amenities)).json()).toEqual({ version: far.version + 1, dnr: null, staff: null });
+    const values = { camping: true, ada: false, boat_ramp: false, dnr_url: null, lodging_url: null };
+    const script = { ...values, version: far.version + 1, dnr_url: 'javascript:alert(1)' };
+    expect((await call(amenities, { method: 'PUT', json: script })).status).toBe(400);
+    expect((await call(amenities, { method: 'PUT', json: { ...values, version: far.version } })).status).toBe(409);
+    const set = await call(amenities, { method: 'PUT', json: { ...values, version: far.version + 1 } });
+    expect(set.status).toBe(200);
+    expect(await set.json()).toMatchObject({ version: far.version + 2, staff: { camping: true } });
+    const cleared = await call(`${amenities}?version=${String(far.version + 2)}`, { method: 'DELETE' });
+    expect(await cleared.json()).toMatchObject({ version: far.version + 3, staff: null });
+
     const overview = await call('/overview');
     expect(await overview.json()).toMatchObject({ publicLands: { total: 3, withoutLocation: 1 } });
   });

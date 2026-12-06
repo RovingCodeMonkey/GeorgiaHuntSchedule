@@ -25,20 +25,27 @@ export function wmaInfoSeedFiles(dir: string): WmaInfoSeedFiles {
 
     async write(seed: WmaInfoSeed) {
       await mkdir(dir, { recursive: true });
-      const valid = WmaInfoSeedSchema.parse(seed);
-      const rows =
-        valid.rows.length === 0 ? '[]' : `[\n${valid.rows.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n]`;
-      const text =
-        '{\n' +
-        [
-          `"format": ${JSON.stringify(valid.format)}`,
-          `"source": ${JSON.stringify(valid.source)}`,
-          `"fetched_at": ${JSON.stringify(valid.fetched_at)}`,
-          `"rows": ${rows}`,
-        ].join(',\n') +
-        '\n}\n';
-      await writeFile(path, text, 'utf8');
+      await writeFile(path, wmaInfoText(seed), 'utf8');
       return path;
     },
+
+    text: (seed) => ({ name: WMA_INFO_FILE, text: wmaInfoText(seed) }),
   };
+}
+
+/** The committed text: one row per line. */
+export function wmaInfoText(seed: WmaInfoSeed): string {
+  const valid = WmaInfoSeedSchema.parse(seed);
+  const rows =
+    valid.rows.length === 0 ? '[]' : `[\n${valid.rows.map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n]`;
+  return (
+    '{\n' +
+    [
+      `"format": ${JSON.stringify(valid.format)}`,
+      `"source": ${JSON.stringify(valid.source)}`,
+      `"fetched_at": ${JSON.stringify(valid.fetched_at)}`,
+      `"rows": ${rows}`,
+    ].join(',\n') +
+    '\n}\n'
+  );
 }

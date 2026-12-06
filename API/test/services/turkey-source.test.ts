@@ -114,6 +114,8 @@ describe('turkey harvest as a data source', () => {
           return Promise.resolve(found);
         },
       },
+      wmaInfoSource: null,
+      wmaInfoSeeds: null,
       turkeySeeds: {
         springs: () => Promise.resolve(seeds.map((s) => s.spring)),
         read: (year) => {

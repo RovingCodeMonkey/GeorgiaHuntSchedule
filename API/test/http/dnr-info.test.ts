@@ -14,7 +14,9 @@ import {
 } from '../../src/domain/wma-info.js';
 import type { PublicLandDto } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { importWmaInfo, matchWmaInfo, seedWmaInfo } from '../../src/services/wma-info.js';
+import { applyLoad, stageFetch, syncSeedLoads } from '../../src/services/data-sources/loads.js';
+import type { DataSourceDeps } from '../../src/services/data-sources/types.js';
+import { importWmaInfo, matchWmaInfo } from '../../src/services/wma-info.js';
 import { memoryStores } from '../helpers/stores.js';
 
 const row = (name: string, crosswalk: string | null, flags: Partial<WmaInfoRow> = {}): WmaInfoRow => ({
@@ -77,10 +79,32 @@ beforeEach(async () => {
   for (const l of await stores.publicLands.listDetailed()) landIds.set(l.name, l.id);
 });
 
-const files = (seed: WmaInfoSeed | null): WmaInfoSeedFiles => ({
-  read: () => Promise.resolve(seed),
-  write: () => Promise.reject(new Error('not in tests')),
-});
+const STAFF = { userId: 'u1', label: 'staff@example.org', requestId: null };
+
+/** Data source deps with this file and this live layer (null: fetches off). */
+function sourceDeps(file: () => WmaInfoSeed | null, live: (() => WmaInfoSeed) | null = null): DataSourceDeps {
+  const files: WmaInfoSeedFiles = {
+    read: () => Promise.resolve(file()),
+    write: () => Promise.reject(new Error('not in tests')),
+    text: (seed) => ({ name: 'wma-info.json', text: JSON.stringify(seed) }),
+  };
+  return {
+    stores,
+    profile: georgiaProfile,
+    logger: createLogger('error'),
+    harvestSource: null,
+    harvestSourceUrl: null,
+    harvestSeeds: null,
+    turkeySource: null,
+    turkeySeeds: null,
+    wmaInfoSource: live && { fetch: () => Promise.resolve(live()) },
+    wmaInfoSeeds: files,
+    noticeSeeds: null,
+    countyNames: () => Promise.resolve([]),
+    archive: null,
+    probes: null,
+  };
+}
 
 describe('WMA info seed', () => {
   it('reads DNR flags as Y/N and keeps only web links', () => {
@@ -119,17 +143,64 @@ describe('WMA info seed', () => {
     expect(info.has(idOf('Dixon Memorial WMA'))).toBe(false);
   });
 
-  it('loads the committed file at start-up only when it changed', async () => {
-    const logger = createLogger('error');
-    expect(await seedWmaInfo(stores, files(null), georgiaProfile, logger)).toBe(false);
-    expect(await seedWmaInfo(stores, files(SEED), georgiaProfile, logger)).toBe(true);
-    expect(await seedWmaInfo(stores, files(SEED), georgiaProfile, logger)).toBe(false);
+  it('loads the committed file through the seed rule, and a changed file replaces a seeded one', async () => {
+    let file: WmaInfoSeed | null = null;
+    const deps = sourceDeps(() => file);
+    expect(await syncSeedLoads(deps, ['wma-info'])).toEqual({ applied: [], staged: [], adopted: [] });
+    file = SEED;
+    expect(await syncSeedLoads(deps, ['wma-info'])).toEqual({ applied: ['wma-info'], staged: [], adopted: [] });
+    expect(await syncSeedLoads(deps, ['wma-info'])).toEqual({ applied: [], staged: [], adopted: [] });
 
-    const fixed = seedOf([row('CEDAR CREEK WMA', 'Cedar Creek WMA', { boat_ramp: true })]);
-    expect(await seedWmaInfo(stores, files(fixed), georgiaProfile, logger)).toBe(true);
+    file = seedOf([row('CEDAR CREEK WMA', 'Cedar Creek WMA', { boat_ramp: true })]);
+    expect(await syncSeedLoads(deps, ['wma-info'])).toEqual({ applied: ['wma-info'], staged: [], adopted: [] });
     const info = await stores.dnrInfo.forLands([...landIds.values()]);
     expect([...info.keys()]).toEqual([idOf('Cedar Creek WMA')]); // the old rows went with the old copy
     expect(info.get(idOf('Cedar Creek WMA'))?.boat_ramp).toBe(true);
+  });
+
+  it('previews a fetch per land, and keeps staff’s values through it', async () => {
+    let live = SEED;
+    const deps = sourceDeps(
+      () => null,
+      () => live,
+    );
+    await applyLoad((await stageFetch('wma-info', null, deps, STAFF)).id, deps, STAFF);
+
+    // Staff set Cedar Creek's amenities themselves.
+    const cedar = idOf('Cedar Creek WMA');
+    const { version } = await stores.dnrInfo.amenities(cedar);
+    const staff = { camping: false, ada: true, boat_ramp: true, dnr_url: null, lodging_url: null };
+    const set = await stores.dnrInfo.setStaffAmenities(cedar, staff, version, STAFF);
+    expect(set.version).toBe(version + 1);
+    expect(set.staff).toMatchObject({ ...staff, updated_by: 'staff@example.org' });
+    expect(set.dnr?.camping).toBe(true);
+    await expect(stores.dnrInfo.setStaffAmenities(cedar, staff, version, STAFF)).rejects.toThrow(
+      /changed this public land/,
+    );
+
+    // DNR drops Cedar Creek's camping and adds a boat ramp at Dixon Memorial.
+    live = seedOf([
+      row('CEDAR CREEK WMA', 'Cedar Creek WMA'),
+      ...SEED.rows.slice(1),
+      row('DIXON MEMORIAL WMA', 'Dixon Memorial WMA', { boat_ramp: true }),
+    ]);
+    const load = await stageFetch('wma-info', null, deps, STAFF);
+    expect(load.preview.counts).toEqual({ added: 1, changed: 1, removed: 0, unchanged: 2 });
+    expect(load.preview.changes.map((c) => c.label)).toEqual(['Dixon Memorial WMA', 'Cedar Creek WMA']);
+    expect(load.preview.warnings).toEqual(['Set by staff, so DNR’s new values won’t show there: Cedar Creek WMA']);
+    expect(load.preview.notMatched).toEqual(['Some State Park']);
+    await applyLoad(load.id, deps, STAFF);
+
+    const info = await stores.dnrInfo.forLands([cedar, idOf('Dixon Memorial WMA')]);
+    expect(info.get(cedar)).toMatchObject({ camping: false, ada: true, boat_ramp: true });
+    expect(info.get(idOf('Dixon Memorial WMA'))?.boat_ramp).toBe(true);
+
+    // "Use DNR's values" again.
+    const cleared = await stores.dnrInfo.setStaffAmenities(cedar, null, version + 1, STAFF);
+    expect(cleared.staff).toBeNull();
+    expect((await stores.dnrInfo.forLands([cedar])).get(cedar)?.camping).toBe(false);
+    const audit = await stores.audit.list({ entity: 'publicLand', entityId: String(cedar) });
+    expect(audit.entries.map((e) => e.action)).toEqual(['amenities.clear', 'amenities.set']);
   });
 
   it('is sent with the area page', async () => {

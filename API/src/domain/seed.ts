@@ -97,6 +97,8 @@ export interface WmaInfoSeedFiles {
   read(): Promise<WmaInfoSeed | null>;
   /** Writes the file; returns its path. */
   write(seed: WmaInfoSeed): Promise<string>;
+  /** The file's name and text as committed (a load's seed file download). */
+  text(seed: WmaInfoSeed): { readonly name: string; readonly text: string };
 }
 
 /**

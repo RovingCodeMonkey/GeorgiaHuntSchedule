@@ -12,6 +12,7 @@ import {
   WmaInfoSeedSchema,
   yes,
   type WmaInfoSeed,
+  type WmaInfoSource,
 } from '../../domain/wma-info.js';
 import { ArcgisClient, type ArcgisClientOptions } from './arcgis-client.js';
 
@@ -39,14 +40,16 @@ const blankToNull = (value: string | null | undefined): string | null => {
 
 export interface WmaInfoSourceOptions extends ArcgisClientOptions {
   readonly url?: string;
+  /** The shared client (one pace with every other ArcGIS request); a new one otherwise. */
+  readonly client?: ArcgisClient;
 }
 
-export class ArcgisWmaInfoSource {
+export class ArcgisWmaInfoSource implements WmaInfoSource {
   private readonly client: ArcgisClient;
   private readonly url: string;
 
   constructor(opts: WmaInfoSourceOptions) {
-    this.client = new ArcgisClient(opts);
+    this.client = opts.client ?? new ArcgisClient(opts);
     this.url = opts.url ?? WMA_INFO_URL;
   }
 
