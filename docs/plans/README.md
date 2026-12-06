@@ -4,12 +4,12 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                 | Status | Next step                                                                              | Mockups |
-| -------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo   | Build as `feat/area-ics`                                                               | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                          | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each | No      |
-| [Admin updates for every data source](2026-12-admin-data-sources.md) | Todo   | Build step 1 (framework + WMA summaries)                                               | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked | Only if users ask for them                                                             | No      |
+| Plan                                                                 | Status      | Next step                                                                                   | Mockups |
+| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo        | Build as `feat/area-ics`                                                                    | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                          | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each      | No      |
+| [Admin updates for every data source](2026-12-admin-data-sources.md) | In progress | Step 1 (framework + WMA summaries) is `feat/data-sources-framework`; then step 4 (CWD form) | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked      | Only if users ask for them                                                                  | No      |
 
 ## Build order across plans
 
@@ -26,8 +26,7 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 7. **"Add to my calendar"**, any time: it needs nothing from the others.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the admin plan's S3 archive
-(admin step 3) waits for its Terraform. Open PRs that feed it: #30 (limits kept in the database), #31 (staff confirm
-each sign-in with their app) and #32 (exports POSTed, so locations stay out of URLs).
+(admin step 3) waits for its Terraform.
 
 ## Status
 

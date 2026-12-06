@@ -160,13 +160,13 @@ Each booklet covers July 1 to June 30.
 
    A seed file is loaded only for a year the database doesn't have. So a *corrected* seed for a year that already exists does not replace that year in an existing database. To pick it up, delete `API/data/hunts.db*` and restart.
 
-**Harvest statistics:** once the state publishes a finished season's check-in results (Georgia DNR "WMA Hunt Summaries"), load them from `API/`:
+**Harvest statistics:** once the state publishes a finished season's check-in results (Georgia DNR "WMA Hunt Summaries"), load them from the admin area's **Data sources** page (WMA hunt summaries → "Fetch and preview"), or from `API/`:
 
 ```sh
 npm run import-harvest -- --year=2026          # the 2026-2027 season; repeat --year for more (run oldest first)
 ```
 
-The command matches each summary to our deer and bear hunts by area name, weapon and dates, then prints what it matched loosely, what it couldn't place, and which statistics describe none of our hunts. It also recomputes every hunt's **history** (last season's hunters, harvest and success, and an average success rate weighted toward recent seasons), and writes the raw rows to `API/seed/harvest-YYYY.json`: **commit that file**, so other databases load the season at their next start without calling the DNR. Staff can run the same import from `POST /api/admin/harvest-stats/import` (that one doesn't write a seed file). If an area name isn't found, add it to `harvest.areaAliases` in `API/src/config/profiles/georgia.ts`. The ArcGIS layer is queried slowly on purpose (`HARVEST_STATS_RPM`, default 4 a minute).
+Either way the season is fetched, previewed and then applied. The preview shows what would be added, changed or removed, what matched loosely, which area names matched none of our places, and which statistics describe none of our hunts; on the page, staff can match an unknown name to a place (or mark it "not one of ours") and preview again. Applying stores the season and recomputes every hunt's **history** (last season's hunters, harvest and success, and an average success rate weighted toward recent seasons). Every load is kept, and any earlier one can be restored from the same page. **Commit the season's seed file** (`API/seed/harvest-YYYY.json`: the CLI writes it; on the page, use the load's "Seed file" link), so other databases load the season at their next start without calling the DNR. A changed seed file replaces a season loaded from an older seed at the next start, but never one staff applied: that is staged for review instead. Area names can also go in `harvest.areaAliases` in `API/src/config/profiles/georgia.ts`. The ArcGIS layer is queried slowly on purpose (`HARVEST_STATS_RPM`, default 4 a minute); the raw rows of every fetch are kept in `API/data/source-archive/` (`SOURCE_ARCHIVE_DIR`).
 
 **Other DNR figures** shown around an area (details in `API/CLAUDE.md`). Each is a committed seed file under `API/seed/` that other databases load at their next start; commit it after each update.
 

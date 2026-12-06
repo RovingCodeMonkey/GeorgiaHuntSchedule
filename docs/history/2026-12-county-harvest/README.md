@@ -267,7 +267,7 @@ success rate by area; three are worth a place in the app.
 One migration (the next free number when it is built: `0013`–`0015` are taken), **create-only**, as the rut plan
 requires: no change to existing tables, check the generated SQL for `__new_`. Every new table also gets the admin
 plan's `load_id` column (FK to `data_loads`, no cascade), and name matching reads staff `place_aliases` on top of the
-profile's `harvest.areaAliases` (see [Admin updates for every data source](../2026-12-admin-data-sources.md),
+profile's `harvest.areaAliases` (see [Admin updates for every data source](../../plans/2026-12-admin-data-sources.md),
 section 4).
 
 ```ts
@@ -348,7 +348,7 @@ fresh clone needs no network.
 ## 5. Import
 
 Every source here also gets an admin way in (fetch, upload with preview, or form) with history and restore: see
-[Admin updates for every data source](../2026-12-admin-data-sources.md). Its build steps go in the same PRs as steps
+[Admin updates for every data source](../../plans/2026-12-admin-data-sources.md). Its build steps go in the same PRs as steps
 1, 3, 7, 8 and 9 below.
 
 - **Bear:** the admin plan's grid form: the checker finds a new PDF, the grid is prefilled from its text, and staff
