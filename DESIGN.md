@@ -446,7 +446,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries, turkey harvest (Game Check), WMA amenities, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
+    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
     when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
     too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
@@ -464,7 +464,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       CSV (`county,peak_start,low_sample`, the format spelled out above the picker); a CSV also asks for the map's name,
       key ("A new key keeps the old map stored, to restore") and DNR link, filled in from the map in use. "Upload and
       preview" opens the load page (one row per county that changes, Peak week and Less certain). Screenshot of
-      that preview: `admin-rut-upload-desktop.png`.
+      that preview: `admin-rut-upload-desktop.png`. The bear harvest summary has "Type a summary" and **Upload a
+      file** (DNR's PDF, with its season and "DNR's link to the PDF"): the tables are read only where that is certain,
+      and the rows the reader couldn't place come back blank, listed in the load page's errors ("Type these counties
+      from the PDF: Dawson"), whose **Finish in the form** button opens the form on that load.
     - **Edit page** (`/admin/data/$key/edit`, CWD): starts from the list in use. DNR page and "As of" date, then each
       county with the day DNR announced it (optional) and a remove button; "Add a county" suggests Georgia's
       counties. A line says what changes ("+ Brooks · − Coffee"). "Preview changes" opens the load page, whose rows
@@ -477,10 +480,18 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       region and North Georgia, a Good/Fair/Poor/— select per column; a line counts the ratings typed. A new year starts
       from the route table with nothing rated. Screenshot: `admin-mast-form-desktop.png`. Acorn survey routes ("Edit
       the routes"): each route's name, WMA, or counties (which make it a region route and disable the WMA), a remove
-      button and "Add a route"; the line says what changes ("+ Burnt Mountain · 1 changed").
+      button and "Add a route"; the line says what changes ("+ Burnt Mountain · 1 changed"). For the bear harvest
+      summary ("Type a summary", or "Finish in the form" from a staged PDF read, which says "From load #12"): a
+      **Season** select (the held seasons after "2026 (new)"; a new season starts from the latest one's counties and
+      WMAs with nothing typed), DNR's PDF link, "Paste from a spreadsheet" (a name, then legal female and male), a line
+      listing the rows still to type ("2 rows to type from the PDF: Dawson, Fannin", or "Every row is typed."), then
+      two tables, Counties and WMAs: legal Female and Male per row (blank rows highlighted yellow), "Sum of rows", and
+      the PDF's SubTotal row typed underneath, with "Rows add up" (green) or "Rows don't add up to the SubTotal row"
+      (red); WMAs have a remove button and "Add a WMA". Screenshot: `admin-bear-form-desktop.png`.
     - **Load page** (`/admin/data/loads/$id`): the status, count badges (added, changed, removed, unchanged), facts
       (rows from the source, statistics to store, hunts they describe), errors in red ("this load can’t be applied",
-      Apply disabled) and warnings in yellow ("Check before applying"); Apply, Discard and Preview again. A stale
+      Apply disabled) and warnings in yellow ("Check before applying"); Apply, Discard and Preview again (and, for a
+      bear summary, Finish in the form / Edit in the form). A stale
       preview shows "Another load was applied since this preview" with Preview again. **Not matched** lists names that
       matched none of our places, each with a "Match to…" place picker and "Not one of ours": either saves a spelling
       and previews again. **Matched loosely** shows each name, its place and how. The changed rows table filters by
@@ -584,7 +595,7 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
 - **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries, turkey harvest,
-  WMA amenities, the deer rut map (upload or a form), the acorn survey and its routes (forms) and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
+  WMA amenities, the deer rut map (upload or a form), the bear harvest summary (PDF upload and a grid), the acorn survey and its routes (forms) and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
   sources
   ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
