@@ -4,11 +4,13 @@ import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { georgiaProfile } from './config/profiles/georgia.js';
 import { ConfigError } from './domain/errors.js';
-import { openServices } from './bootstrap.js';
+import { dataSourceDeps, openServices } from './bootstrap.js';
+import { HttpSourceProbes } from './infra/data-checks/http-probes.js';
 import { folderSourceArchive } from './infra/data/source-archive.js';
-import { createHarvestSource } from './infra/harvest/index.js';
+import { createArcgisClient, createHarvestSource } from './infra/harvest/index.js';
 import { createLlmProvider } from './infra/llm/index.js';
 import { createLogger } from './lib/logger.js';
+import { startCheckTimer } from './services/data-sources/check-timer.js';
 
 async function main(): Promise<void> {
   let config;
@@ -27,6 +29,13 @@ async function main(): Promise<void> {
     logger.warn('GEMINI_API_KEY is not set: search works, but booklet imports run without LLM gap filling');
   }
   const { stores, auth } = await openServices(config, georgiaProfile, logger);
+  // One ArcGIS client, so harvest fetches and the daily check keep to one pace.
+  const arcgis = createArcgisClient(config, logger);
+  const harvestSource = createHarvestSource(config, logger, arcgis);
+  const sourceArchive = folderSourceArchive(config.sourceArchiveDir);
+  const sourceProbes = config.dataChecks.enabled
+    ? new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger })
+    : null;
   if (!auth) logger.info('sign-in is off (BETTER_AUTH_SECRET unset): the admin area and its API are disabled');
   else if (config.auth?.smtpUrl === null) logger.warn('SMTP_URL is not set: sign-in emails are written to the log');
   const app = createApp({
@@ -36,9 +45,24 @@ async function main(): Promise<void> {
     llm: createLlmProvider(config, logger),
     stores,
     auth,
-    harvestSource: createHarvestSource(config, logger),
-    sourceArchive: folderSourceArchive(config.sourceArchiveDir),
+    harvestSource,
+    sourceArchive,
+    sourceProbes,
   });
+  const checkTimer =
+    sourceProbes &&
+    startCheckTimer(
+      dataSourceDeps({
+        config,
+        profile: georgiaProfile,
+        logger,
+        stores,
+        harvestSource,
+        archive: sourceArchive,
+        probes: sourceProbes,
+      }),
+      { maxRequests: config.dataChecks.maxRequests },
+    );
 
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
@@ -46,6 +70,7 @@ async function main(): Promise<void> {
 
   const shutdown = (signal: NodeJS.Signals): void => {
     logger.info('shutting down', { signal });
+    checkTimer?.stop();
     server.close(() => {
       // Closing checkpoints the WAL into the main database file.
       void stores.close().finally(() => process.exit(0));

@@ -6,6 +6,7 @@
  * No I/O here. See docs/plans/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
+import type { SourceBadge } from './data-checks.js';
 import type { CountyNoticeSet } from './notices.js';
 
 /** Every source with an adapter. A new source adds its key here and its adapter to `DATA_SOURCES`. */
@@ -16,7 +17,7 @@ export function isSourceKey(value: string): value is SourceKey {
   return (SOURCE_KEYS as readonly string[]).includes(value);
 }
 
-/** How a load came in. `seed`: a committed seed file at start-up; `auto`: the daily check (later). */
+/** How a load came in. `seed`: a committed seed file at start-up; `auto`: the daily check. */
 export const LOAD_ORIGINS = ['fetch', 'upload', 'form', 'seed', 'restore', 'auto'] as const;
 export type LoadOrigin = (typeof LOAD_ORIGINS)[number];
 
@@ -126,14 +127,17 @@ export interface DataSourceSummary {
   readonly name: string;
   readonly description: string;
   readonly publisher: string;
-  /** Ways in this server offers (a fetch needs its source switched on). */
-  readonly ways: readonly ('fetch' | 'upload' | 'form')[];
+  /** Ways in this server offers (a fetch needs its source switched on; `check`: the daily check, on demand too). */
+  readonly ways: readonly ('fetch' | 'upload' | 'form' | 'check')[];
   readonly seasonal: boolean;
   /** Seasons the database holds, ascending (empty for a source without seasons). */
   readonly seasons: readonly number[];
   readonly lastApplied: DataLoadSummary | null;
   /** Staged loads waiting for staff. */
   readonly staged: number;
+  /** When the daily check last looked (ISO), or null. */
+  readonly lastChecked: string | null;
+  readonly badge: SourceBadge;
 }
 
 /**

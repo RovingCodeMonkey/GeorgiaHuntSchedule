@@ -75,6 +75,7 @@ describe('CWD Management Area as a data source', () => {
       },
       countyNames: () => readCountyNames('seed'),
       archive: null,
+      probes: null,
     };
   });
   afterEach(async () => {

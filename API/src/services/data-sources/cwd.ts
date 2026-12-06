@@ -2,7 +2,8 @@
  * Georgia DNR's Chronic Wasting Disease Management Area: the counties under its deer rules
  * (georgiawildlife.com/CWD). A short list a person keeps, so staff type it in the admin area (a form
  * started from the applied list); committed as `seed/county-notices.json`. The preview names the
- * public lands in each county and how many deer hunts gain or lose the notice.
+ * public lands in each county and how many deer hunts gain or lose the notice. The daily check reads
+ * DNR's page (conditional GET, main text hashed) and stages the counties it names as a suggestion.
  */
 import { z } from 'zod';
 import { countyKey } from '../../domain/county-graph.js';
@@ -10,8 +11,12 @@ import { MAX_PREVIEW_CHANGES, type CellValue } from '../../domain/data-sources.j
 import { NotFoundError } from '../../domain/errors.js';
 import { CountyNoticeSetSchema, NOTICES_FORMAT, noticesByKind, type CountyNotice } from '../../domain/notices.js';
 import type { StoredHunt } from '../../domain/stores.js';
+import { CWD_PAGE_URL } from '../../config/defaults.js';
+import { EMPTY_PROBE } from '../../domain/data-checks.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 import { seasonLabel } from '../harvest-stats.js';
 import { huntNotices } from '../notices.js';
+import { cmaCounties, mainText } from './cwd-page.js';
 import { defineSource, diffRows, sha256, type DataSourceDeps } from './types.js';
 
 export const CwdInputSchema = CountyNoticeSetSchema.extend({ kind: z.literal('cwd') }).superRefine((set, ctx) => {
@@ -51,9 +56,81 @@ export const cwd = defineSource<CwdInput>({
 
   form: { formSourceUrl: (input) => input.source_url },
 
+  check: {
+    canCheck: () => true,
+    // Weekly; daily October to January, when DNR has announced new counties after the season's samples.
+    everyDays: (today) => (DAILY_MONTHS.has(Number(today.slice(5, 7))) ? 1 : 7),
+    async run(ctx) {
+      const current = await appliedList(ctx.deps);
+      const url = current?.source_url ?? CWD_PAGE_URL;
+      const previous = ctx.previous.page ?? EMPTY_PROBE;
+      const page = await ctx.probes.page(url, previous);
+      if (page.notModified) {
+        return {
+          probes: { page: previous },
+          changed: false,
+          found: [],
+          note: null,
+          message: 'The page hasn’t changed',
+        };
+      }
+      const text = mainText(page.body);
+      const probe = { ...EMPTY_PROBE, etag: page.etag, lastModified: page.lastModified, contentSha256: sha256(text) };
+      if (probe.contentSha256 === previous.contentSha256) {
+        return {
+          probes: { page: probe },
+          changed: false,
+          found: [],
+          note: null,
+          message: 'The page’s text hasn’t changed',
+        };
+      }
+      const listed = cmaCounties(text, await georgiaCounties(ctx.deps));
+      if (listed.length === 0) {
+        return {
+          probes: { page: probe },
+          changed: true,
+          found: [],
+          note: 'DNR’s CWD page changed, but no county list could be read from it: check it and edit the list by hand',
+          message: 'The page changed; no county list could be read from it',
+        };
+      }
+      const since = new Map((current?.counties ?? []).map((c) => [countyKey(c.county), c.since]));
+      const before = new Set(since.keys());
+      const same = listed.length === before.size && listed.every((c) => before.has(countyKey(c)));
+      if (same) {
+        return {
+          probes: { page: probe },
+          changed: true,
+          found: [],
+          note: null,
+          message: 'The page changed; it lists the same counties',
+        };
+      }
+      const input: CwdInput = {
+        kind: 'cwd',
+        name: current?.name ?? 'Chronic Wasting Disease Management Area',
+        source_url: url,
+        as_of: georgiaToday(ctx.now),
+        counties: listed.map((county) => ({ county, since: since.get(countyKey(county)) ?? null })),
+      };
+      return {
+        probes: { page: probe },
+        changed: true,
+        found: [
+          {
+            season: null,
+            fetched: { input, sourceUrl: url, files: [{ bytes: new TextEncoder().encode(page.body), ext: 'html' }] },
+          },
+        ],
+        note: null,
+        message: `The page lists ${listed.join(', ')}`,
+      };
+    },
+  },
+
   async preview(input, _season, deps) {
-    const georgia = await deps.countyNames();
-    const names = georgia.length > 0 ? georgia : (await deps.stores.lookups.list('county')).map((c) => c.name);
+    const names = await georgiaCounties(deps);
     const known = new Map(names.map((name) => [countyKey(name), name]));
     const stored = noticesByKind(await deps.stores.notices.list()).get('cwd') ?? [];
     const lands = await deps.stores.publicLands.list();
@@ -137,6 +214,21 @@ export const cwd = defineSource<CwdInput>({
     return deps.noticeSeeds.text({ format: NOTICES_FORMAT, notices: [input] });
   },
 });
+
+const DAILY_MONTHS: ReadonlySet<number> = new Set([10, 11, 12, 1]);
+
+/** Georgia's counties (the committed outlines), else the lookup list (unit tests). */
+async function georgiaCounties(deps: DataSourceDeps): Promise<readonly string[]> {
+  const georgia = await deps.countyNames();
+  return georgia.length > 0 ? georgia : (await deps.stores.lookups.list('county')).map((c) => c.name);
+}
+
+/** The applied load's list (null: none applied yet). */
+async function appliedList(deps: DataSourceDeps): Promise<CwdInput | null> {
+  const current = await deps.stores.dataLoads.current('cwd', null);
+  const parsed = CwdInputSchema.safeParse(current?.input);
+  return parsed.success ? parsed.data : null;
+}
 
 /** Deer hunts of a hunt year whose CWD notice appears or disappears with the new list. */
 async function deerHuntsChanging(

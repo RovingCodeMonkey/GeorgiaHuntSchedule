@@ -44,6 +44,7 @@ import type {
   SourceKey,
   StoredDataLoad,
 } from './data-sources.js';
+import type { SourceCheck } from './data-checks.js';
 
 // ---------------------------------------------------------------------------
 // Hunts
@@ -1071,6 +1072,14 @@ export interface DataLoadStore {
   prune(before: string): Promise<number>;
 }
 
+/** The daily check's state per source (`source_checks`): housekeeping, not audited. */
+export interface SourceCheckStore {
+  get(sourceKey: SourceKey): Promise<SourceCheck | null>;
+  list(): Promise<SourceCheck[]>;
+  /** Inserts or replaces the source's row. */
+  save(check: SourceCheck): Promise<void>;
+}
+
 export interface PlaceAliasWrite {
   /** `areaKey` of the source's spelling. */
   readonly sourceKey: string;
@@ -1092,6 +1101,7 @@ export interface PlaceAliasStore {
 
 export interface Stores {
   readonly dataLoads: DataLoadStore;
+  readonly sourceChecks: SourceCheckStore;
   readonly aliases: PlaceAliasStore;
   readonly hunts: HuntStore;
   readonly outlines: LandOutlineStore;

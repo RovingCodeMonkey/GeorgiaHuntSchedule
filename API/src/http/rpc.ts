@@ -28,6 +28,7 @@ export type {
   SourceFormInput,
   SourceKey,
 } from '../domain/data-sources.js';
+export type { BadgeKind, CheckOutcome, CheckReport, SourceBadge } from '../domain/data-checks.js';
 export type { RutResponse, RutSourceDto } from './routes/rut.js';
 export type { CountyNoticeDto, CountyNoticesResponse } from './routes/notices.js';
 export type { NoticeKind, PlaceNotice } from '../domain/notices.js';

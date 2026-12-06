@@ -15,7 +15,7 @@ export const PASSWORD = 'correct horse battery staple';
 /** An app with sign-in enabled over a fresh in-memory database; emails are kept in `mailer.sent`. */
 export function authApp(
   env: Record<string, string> = {},
-  extra: Pick<AppDeps, 'harvestSource' | 'sourceArchive'> = {},
+  extra: Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'sourceProbes'> = {},
 ) {
   const config = loadConfig({
     LLM_PROVIDER: 'none',

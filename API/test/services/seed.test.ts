@@ -168,6 +168,7 @@ describe('harvest seed files', () => {
       noticeSeeds: null,
       countyNames: () => Promise.resolve([]),
       archive: null,
+      probes: null,
     };
     expect(await syncSeedLoads(deps)).toEqual({ applied: ['wma-summaries 2024'], staged: [], adopted: [] });
     const [stat] = await stores.harvestStats.list();

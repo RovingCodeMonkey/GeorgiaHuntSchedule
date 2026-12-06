@@ -60,3 +60,9 @@ export const TURKEY_DASHBOARD_URL = 'https://gadnrwrd.maps.arcgis.com/apps/dashb
 
 /** Requests per minute to the harvest summaries service: deliberately slow (one every 15 s). */
 export const DEFAULT_HARVEST_STATS_RPM = 4;
+
+/** Requests per minute to DNR's web pages (the daily check of the CWD page): one every 30 s. */
+export const DEFAULT_DNR_WEB_RPM = 2;
+
+/** Georgia DNR's CWD page: the Management Area's counties, as DNR announces them. */
+export const CWD_PAGE_URL = 'https://georgiawildlife.com/CWD';

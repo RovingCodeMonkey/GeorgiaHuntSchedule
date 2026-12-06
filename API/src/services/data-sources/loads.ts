@@ -15,9 +15,11 @@ import {
   type StoredDataLoad,
 } from '../../domain/data-sources.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../domain/errors.js';
+import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 import { adapterOf } from './registry.js';
-import type { AnySourceAdapter, DataSourceDeps } from './types.js';
+import type { AnySourceAdapter, DataSourceDeps, Fetched } from './types.js';
 
 /** Who start-up's seed loads are recorded as. */
 export const SEED_LOAD_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
@@ -35,12 +37,22 @@ async function serially<T>(key: SourceKey, work: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/** Whether this server runs the source's daily check (and offers "Check now"). */
+export function checksSource(adapter: AnySourceAdapter, deps: DataSourceDeps): boolean {
+  return deps.probes !== null && (adapter.check?.canCheck(deps) ?? false);
+}
+
 /** Every source, for the Data sources page. */
-export async function listSources(deps: DataSourceDeps): Promise<DataSourceSummary[]> {
+export async function listSources(deps: DataSourceDeps, now: Date = new Date()): Promise<DataSourceSummary[]> {
   const { lastApplied, staged } = await deps.stores.dataLoads.overview();
+  const checks = new Map((await deps.stores.sourceChecks.list()).map((c) => [c.sourceKey, c]));
+  const today = georgiaToday(now);
   const sources: DataSourceSummary[] = [];
   for (const key of SOURCE_KEYS) {
     const adapter = adapterOf(key);
+    const checked = checksSource(adapter, deps);
+    const check = checks.get(key) ?? null;
+    const waiting = staged.get(key) ?? 0;
     sources.push({
       key,
       name: adapter.name,
@@ -49,11 +61,19 @@ export async function listSources(deps: DataSourceDeps): Promise<DataSourceSumma
       ways: [
         ...(adapter.canFetch(deps) && adapter.fetch ? (['fetch'] as const) : []),
         ...(adapter.form ? (['form'] as const) : []),
+        ...(checked ? (['check'] as const) : []),
       ],
       seasonal: adapter.seasonal,
       seasons: await adapter.storedSeasons(deps),
       lastApplied: lastApplied.get(key) ?? null,
-      staged: staged.get(key) ?? 0,
+      staged: waiting,
+      lastChecked: check?.checkedAt ?? null,
+      badge: sourceBadge({
+        staged: waiting,
+        check,
+        expected: (await adapter.expected?.(deps, today)) ?? null,
+        checked,
+      }),
     });
   }
   return sources;
@@ -79,6 +99,41 @@ export async function stageFetch(
   return stage(
     adapter,
     { origin: 'fetch', season, input: fetched.input, sourceUrl: fetched.sourceUrl, archiveKeys, restoredFrom: null },
+    deps,
+    actor,
+  );
+}
+
+/**
+ * Stages what the daily check downloaded (origin `auto`), unless it is what is applied or a load with
+ * the same input is kept (staged, or discarded by staff: they said no). An older automatic load of the
+ * same season still waiting is discarded, so one waits at a time. Null: nothing staged.
+ */
+export async function stageChecked(
+  key: SourceKey,
+  season: number | null,
+  fetched: Fetched<unknown>,
+  deps: DataSourceDeps,
+  actor: AuditActor,
+): Promise<StoredDataLoad | null> {
+  const adapter = adapterOf(key);
+  checkSeason(adapter, season);
+  const hash = adapter.inputHash(fetched.input);
+  const current = await deps.stores.dataLoads.current(key, season);
+  if (current?.inputSha256 === hash || (await deps.stores.dataLoads.hasInput(key, season, hash))) return null;
+  const kept = await deps.stores.dataLoads.list(key, { ...(season === null ? {} : { season }), limit: 200 });
+  for (const old of kept) {
+    if (old.status === 'staged' && old.origin === 'auto' && old.seasonStartYear === season) {
+      await deps.stores.dataLoads.discard(old.id, actor);
+    }
+  }
+  const archiveKeys: string[] = [];
+  if (deps.archive) {
+    for (const file of fetched.files) archiveKeys.push(await deps.archive.put(key, file.bytes, file.ext));
+  }
+  return stage(
+    adapter,
+    { origin: 'auto', season, input: fetched.input, sourceUrl: fetched.sourceUrl, archiveKeys, restoredFrom: null },
     deps,
     actor,
   );

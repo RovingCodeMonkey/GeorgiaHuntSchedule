@@ -7,11 +7,13 @@ import {
   DEFAULT_GEMINI_RPM,
   DEFAULT_HARVEST_STATS_RPM,
   DEFAULT_HARVEST_STATS_URL,
+  DEFAULT_DNR_WEB_RPM,
   DEFAULT_LOCATIONS_CSV,
   DEFAULT_SEED_DIR,
   DEFAULT_SOURCE_ARCHIVE_DIR,
   DEFAULT_WEB_DIST,
 } from './defaults.js';
+import { DEFAULT_CHECK_MAX_REQUESTS } from '../domain/data-checks.js';
 
 const csvList = z
   .string()
@@ -80,6 +82,15 @@ const EnvSchema = z.object({
   HARVEST_STATS_URL: z.union([z.literal('off'), z.url({ protocol: /^https?$/ })]).default(DEFAULT_HARVEST_STATS_URL),
   /** Requests per minute to it; kept low on purpose so we are never taken for a bot. */
   HARVEST_STATS_RPM: z.coerce.number().int().min(1).max(10).default(DEFAULT_HARVEST_STATS_RPM),
+  /**
+   * "on": the daily check for new data at each source (a random minute 2–5 AM Georgia time) and the
+   * admin "Check now" button. Off by default: tests, e2e servers and developer machines never call out.
+   */
+  DATA_CHECKS: z.enum(['on', 'off']).default('off'),
+  /** Requests per minute to DNR's web pages (the CWD page): slow on purpose. */
+  DNR_WEB_RPM: z.coerce.number().int().min(1).max(10).default(DEFAULT_DNR_WEB_RPM),
+  /** Requests one check run may make, all sources together; a run that would go over carries on next time. */
+  DATA_CHECK_MAX_REQUESTS: z.coerce.number().int().min(1).max(500).default(DEFAULT_CHECK_MAX_REQUESTS),
 
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
 
@@ -178,6 +189,8 @@ export interface AppConfig {
   readonly webDistPath: string;
   /** null: harvest imports are off (HARVEST_STATS_URL=off). */
   readonly harvestStats: { readonly url: string; readonly rpm: number } | null;
+  /** The daily check (domain/data-checks.ts); `enabled` false: no timer and no "Check now". */
+  readonly dataChecks: { readonly enabled: boolean; readonly webRpm: number; readonly maxRequests: number };
   /** How to tell who the client is (rate limits): CLIENT_IP_HEADER, believed only from TRUSTED_PROXIES. */
   readonly clientAddress: { readonly header: string; readonly trustedProxies: readonly string[] };
   readonly publicLimits: { readonly requestsPerMinute: number; readonly exportsPerMinute: number };
@@ -229,6 +242,11 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     auth: authConfig(env),
     webDistPath: env.WEB_DIST,
     harvestStats: env.HARVEST_STATS_URL === 'off' ? null : { url: env.HARVEST_STATS_URL, rpm: env.HARVEST_STATS_RPM },
+    dataChecks: {
+      enabled: env.DATA_CHECKS === 'on',
+      webRpm: env.DNR_WEB_RPM,
+      maxRequests: env.DATA_CHECK_MAX_REQUESTS,
+    },
     clientAddress: { header: env.CLIENT_IP_HEADER.toLowerCase(), trustedProxies: env.TRUSTED_PROXIES ?? [] },
     publicLimits: { requestsPerMinute: env.PUBLIC_REQUESTS_PER_MINUTE, exportsPerMinute: env.EXPORTS_PER_MINUTE },
   };

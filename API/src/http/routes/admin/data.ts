@@ -17,12 +17,14 @@ import {
   type SourceCurrent,
   type SourceFormInput,
 } from '../../../domain/data-sources.js';
+import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
 import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
 import { readCountyNames } from '../../../infra/data/zone-map-files.js';
 import {
   applyLoad,
+  checksSource,
   currentInput,
   discardLoad,
   listSources,
@@ -33,6 +35,8 @@ import {
   stageForm,
   toDataLoad,
 } from '../../../services/data-sources/loads.js';
+import { runChecks } from '../../../services/data-sources/check.js';
+import { adapterOf } from '../../../services/data-sources/registry.js';
 import type { DataSourceDeps } from '../../../services/data-sources/types.js';
 import { toAliasWrite } from '../../../services/place-aliases.js';
 import { actorOf, allow } from '../../middleware/auth.js';
@@ -42,6 +46,9 @@ import { rejectInvalid } from '../../validation.js';
 
 /** Each fetch calls the state's servers: a few an hour per user, on top of the client's own pacing. */
 export const DATA_FETCH_LIMIT = { name: 'data-fetch', max: 10, windowMs: 60 * 60_000 } as const;
+
+/** "Check now" asks the source too: metered like the daily run, and a few an hour per user. */
+export const DATA_CHECK_LIMIT = { name: 'data-check', max: 10, windowMs: 60 * 60_000 } as const;
 
 /** A load's raw file, by its position in the load's archive keys. */
 const FileParamSchema = IdParamSchema.extend({ n: IdParamSchema.shape.id.max(100) });
@@ -58,12 +65,14 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,
+    probes: deps.sourceProbes ?? null,
   };
 }
 
 /**
  * /api/admin/data: data sources (domain/data-sources.ts). Loads are staged, previewed, then applied
- * or discarded; an applied load can be restored. Place aliases are staff-kept spellings.
+ * or discarded; an applied load can be restored. "Check now" runs a source's daily check
+ * (domain/data-checks.ts). Place aliases are staff-kept spellings.
  */
 export const adminDataRoutes = new Hono<AppEnv>()
   .get('/sources', allow({ data: ['read'] }), async (c) => {
@@ -94,6 +103,26 @@ export const adminDataRoutes = new Hono<AppEnv>()
       const load = await stageFetch(c.req.valid('param').key, c.req.valid('json').season, sourceDeps(c), actorOf(c));
       const shown: DataLoad = toDataLoad(load);
       return c.json(shown, 201);
+    },
+  )
+  .post(
+    '/sources/:key/check',
+    allow({ data: ['stage'] }),
+    rateLimit(DATA_CHECK_LIMIT),
+    zValidator('param', SourceKeyParamSchema, rejectInvalid),
+    async (c) => {
+      const { key } = c.req.valid('param');
+      const deps = sourceDeps(c);
+      if (!checksSource(adapterOf(key), deps)) throw new NotFoundError('This server doesn’t check this source');
+      const [result] = await runChecks(deps, {
+        keys: [key],
+        force: true,
+        maxRequests: c.var.deps.config.dataChecks.maxRequests,
+        actor: actorOf(c),
+      });
+      if (!result) throw new NotFoundError('This server doesn’t check this source');
+      const shown: CheckReport = result;
+      return c.json(shown);
     },
   )
   .post(

@@ -553,6 +553,23 @@ export const dataLoads = sqliteTable(
   (t) => [index('data_loads_source_idx').on(t.sourceKey, t.seasonStartYear, t.id)],
 );
 
+/**
+ * The daily check's state per source (domain/data-checks.ts): housekeeping, updated in place. Probe
+ * states (ETag, Last-Modified, ArcGIS last edit, content hash) are a JSON object keyed by probe name.
+ */
+export const sourceChecks = sqliteTable('source_checks', {
+  sourceKey: text('source_key').primaryKey(),
+  probesJson: text('probes_json').notNull().default('{}'),
+  /** ISO timestamps. */
+  checkedAt: text('checked_at').notNull(),
+  changedAt: text('changed_at'),
+  lastOkAt: text('last_ok_at'),
+  failures: integer('failures').notNull().default(0),
+  lastError: text('last_error'),
+  note: text('note'),
+  nextCheckAt: text('next_check_at').notNull(),
+});
+
 /** Staff-kept spellings: how a source names a place → our public land or hunt location name. */
 export const placeAliases = sqliteTable('place_aliases', {
   id: integer('id').primaryKey({ autoIncrement: true }),

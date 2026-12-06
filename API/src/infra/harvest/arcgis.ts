@@ -25,13 +25,15 @@ const AttributesSchema = z.object({
 export interface ArcgisHarvestOptions extends ArcgisClientOptions {
   /** The feature layer URL (…/FeatureServer/0). */
   readonly url: string;
+  /** A client shared with the daily check, so both keep to one pace; else its own. */
+  readonly client?: ArcgisClient;
 }
 
 export class ArcgisHarvestSource implements HarvestSource {
   private readonly client: ArcgisClient;
 
   constructor(private readonly opts: ArcgisHarvestOptions) {
-    this.client = new ArcgisClient(opts);
+    this.client = opts.client ?? new ArcgisClient(opts);
   }
 
   async fetchSeason(seasonStartYear: number): Promise<HarvestSourceRow[]> {
