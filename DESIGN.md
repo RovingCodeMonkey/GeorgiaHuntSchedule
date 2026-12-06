@@ -442,13 +442,19 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries), with the seasons held, when it was last applied and how (Fetched by …, Seed file, Restored), and a
+    summaries and the CWD Management Area), with the seasons held, when it was last applied and how (Fetched by …, Seed file, Restored), and a
     "N to review" badge for staged loads. The booklet is listed too, linking to Booklet imports. Below, **Place
     spellings**: how a source names one of our places, each with Remove.
     - **Source page** (`/admin/data/$key`): "Fetch from Georgia DNR" (a season, defaulting to the last one DNR has
       summed up; it says the source is asked slowly), then every load, newest first: when, season, how, changes
       (`+3 · ~2 · −1 · 40 same`), status (Waiting for review, Applied, Replaced, Discarded), with Review/Preview,
-      Restore (applied and replaced loads) and Seed file.
+      Restore (applied and replaced loads) and Seed file. A source staff keep by hand (the CWD counties) has "Edit the
+      list" instead of a fetch.
+    - **Edit page** (`/admin/data/$key/edit`, CWD): starts from the list in use. DNR page and "As of" date, then each
+      county with the day DNR announced it (optional) and a remove button; "Add a county" suggests Georgia's
+      counties. A line says what changes ("+ Brooks · − Coffee"). "Preview changes" opens the load page, whose rows
+      name each county's public lands and whose facts count the deer hunts gaining or losing the notice. Screenshot:
+      `admin-cwd-preview-desktop.png`.
     - **Load page** (`/admin/data/loads/$id`): the status, count badges (added, changed, removed, unchanged), facts
       (rows from the source, statistics to store, hunts they describe), errors in red ("this load can’t be applied",
       Apply disabled) and warnings in yellow ("Check before applying"); Apply, Discard and Preview again. A stale
@@ -554,8 +560,8 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries; next, the other
-  DNR sources move onto it (CWD counties first, as a form), with a daily check that badges new data
+- **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries and the CWD
+  counties (a form); next, a daily check that badges new data, then the other DNR sources
   ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
   ([plan](docs/plans/2026-12-aws-deployment.md)).

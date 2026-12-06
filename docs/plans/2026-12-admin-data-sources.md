@@ -1,7 +1,7 @@
 # Plan: keep every harvest and area data source up to date from the admin area
 
-Status: **In progress**. Step 1 (framework, WMA hunt summaries moved onto it) is branch
-`feat/data-sources-framework`; steps 2–10 are Todo. Builds the admin side of the
+Status: **In progress**. Step 1 (framework, WMA hunt summaries moved onto it) is PR #50, branch
+`feat/data-sources-framework`; step 4 (CWD form) is branch `feat/cwd-form`, stacked on it; the other steps are Todo. Builds the admin side of the
 [deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](../history/2026-12-county-harvest/README.md) (built) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
 
@@ -311,6 +311,12 @@ The PDF is archived (section 7) and the load keeps its SHA-256, so the preview c
   `seed/county-notices.json` only. Same data, one place for staff; the permission is `data`, not `lookup: update`.
 - Its start-up loader (`seedCountyNotices`, "replace whenever the file differs") gives way to the shared seed rule
   (section 7), so a county staff add mid-season survives the next deploy.
+- **As built (step 4):** source `cwd`, a form (one row per county: name, optional "since" day, remove; an "Add a
+  county" box; DNR page and "as of" date) started from the applied list (`GET /sources/:key/current`), staged by
+  `POST /sources/:key/form`. The preview's rows are counties with their public lands; its facts count the latest hunt
+  year's deer hunts gaining or losing the notice (totals, not per county: one hunt can span several). Counties are
+  checked against Georgia's 159 in `seed/ga-counties.geojson`, not the county lookup, which grows on its own when a
+  name is first stored. The page check (hashing DNR's CWD page) joins the checker in step 2.
 
 ### 5.6 Acorn survey (form)
 
@@ -474,7 +480,8 @@ a parser fix without asking DNR again:
    badges and the nav count. The WMA summaries are the first source it checks.
 3. **S3 archive and seed sync:** S3 adapter, the bucket and IAM in the AWS plan's Terraform, seeds written on apply,
    `seed-sync.yml`. Can wait until the deployment is built; the folder adapter covers development until then.
-4. **CWD form** (the CWD notice is built): the smallest new source, page check, and the e2e test above.
+4. **CWD form** (the CWD notice is built; branch `feat/cwd-form`): the smallest new source and the e2e test above.
+   Its page check moves to step 2, with the checker it needs.
 5. **Rut** (the rut data is built): JSON/CSV upload as a new `rut_sources` row, fix form, PDF check.
 6. **Bear** (the bear data is built): `GridForm`, PDF discovery and prefill with the unique-placement rule,
    totals check. Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
