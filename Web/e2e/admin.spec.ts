@@ -94,6 +94,42 @@ test('staff hide a guessed published outline, and restore it', async ({ page, co
   expect(await outlineShapes()).toBe(1);
 });
 
+test('staff restore a seeded load of WMA hunt summaries, preview it and apply it', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own season: both write to the same database.
+  const season = phone ? '2019–20' : '2020–21';
+  await staffSignIn(page, context, `data-${testInfo.project.name}@example.org`, '/admin/data');
+  await expect(page.getByRole('heading', { name: 'Data sources', level: 1 })).toBeVisible();
+  await page.getByRole('link', { name: 'WMA hunt summaries' }).click();
+
+  // The seed files were applied at start-up; restoring one stages the same data again.
+  await page
+    .getByRole('row')
+    .filter({ hasText: season })
+    .first()
+    .getByRole('button', { name: 'Restore' })
+    .click();
+  await expect(page.getByRole('heading', { name: `WMA hunt summaries, ${season}`, level: 1 })).toBeVisible();
+  await expect(page.getByText('Waiting for review')).toBeVisible();
+  const changes = page.getByRole('group', { name: 'Changes' });
+  await expect(changes.getByText('0 added')).toBeVisible();
+  await expect(changes.getByText('0 changed')).toBeVisible();
+  await expect(changes.getByText('0 removed')).toBeVisible();
+  if (!phone) await page.screenshot({ path: 'test-results/admin-data-load-desktop.png', fullPage: true });
+
+  const id = /\/admin\/data\/loads\/(\d+)/.exec(page.url())?.[1] ?? '0';
+  await page.getByRole('button', { name: 'Apply' }).click();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
+  const load = (await (await page.request.get(`/api/admin/data/loads/${id}`)).json()) as {
+    status: string;
+    origin: string;
+  };
+  expect(load).toMatchObject({ status: 'applied', origin: 'restore' });
+});
+
 test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({
   page,
   context,
