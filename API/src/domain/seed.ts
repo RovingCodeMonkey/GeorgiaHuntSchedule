@@ -88,6 +88,8 @@ export interface CountyNoticeSeedFiles {
 export interface BearHarvestSeedFiles {
   /** The committed summaries, or null when there are none. */
   read(): Promise<BearHarvestSeed | null>;
+  /** The file to commit for a seed (as transcribed: newest season first, one row per line). */
+  text(seed: BearHarvestSeed): { readonly name: string; readonly text: string };
 }
 
 /**

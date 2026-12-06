@@ -79,6 +79,7 @@ describe('the deer rut map as a data source', () => {
         text: (s) => ({ name: 'rut-ga.json', text: rutMapText(s) }),
       },
       mastSeeds: null,
+      bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => readCountyNames('seed'),
       archive: null,

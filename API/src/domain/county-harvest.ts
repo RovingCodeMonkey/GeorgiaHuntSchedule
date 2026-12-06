@@ -30,9 +30,9 @@ export const BearSeasonSchema = z.object({
   county_subtotal: sexes,
   wma_subtotal: sexes,
   /** Every county the table lists (a listed county with no bears is 0, not missing). */
-  counties: z.array(sexes.extend({ county: z.string().trim().min(1) })),
+  counties: z.array(z.object({ county: z.string().trim().min(1), female: count, male: count })),
   /** Every WMA the table lists, as DNR spells it. */
-  wmas: z.array(sexes.extend({ wma: z.string().trim().min(1) })),
+  wmas: z.array(z.object({ wma: z.string().trim().min(1), female: count, male: count })),
 });
 export type BearSeason = z.infer<typeof BearSeasonSchema>;
 
@@ -73,6 +73,48 @@ export const BearHarvestSeedSchema = z
     }
   });
 export type BearHarvestSeed = z.infer<typeof BearHarvestSeedSchema>;
+
+/** The source as the seed file names it, for a database that holds no bear summary yet. */
+export const BEAR_SOURCE = {
+  key: 'ga-bear-pdf',
+  name: 'Georgia DNR North Georgia Black Bear Harvest Summary',
+  url: 'https://georgiawildlife.com/harvest-summaries',
+} as const;
+
+/** The first season the seed file's zone totals start at (earlier chart years aren't kept). */
+export const BEAR_ZONES_FROM = 2019;
+
+/** A cell staff still have to type (the PDF reader couldn't place it with certainty). */
+const typed = count.nullable();
+const typedSexes = z.object({ female: typed, male: typed });
+const zoneRow = z.object({ season: z.number().int().min(1970).max(2100), north: count, central: count, south: count });
+
+/**
+ * One season of the `bear` data source: the seed file's season, with cells that may still be blank
+ * (null: read from a PDF without certainty, or not typed yet), and optionally the summary's chart of
+ * legal harvest per zone and year (`zones`; a newer summary's chart revises earlier years).
+ */
+export const BearLoadSchema = z
+  .object({
+    season: z.number().int().min(2000).max(2100),
+    pdf: z.url(),
+    county_table: z.enum(['all', 'outside-wmas']),
+    county_subtotal: typedSexes,
+    wma_subtotal: typedSexes,
+    counties: z.array(z.object({ county: z.string().trim().min(1).max(100), female: typed, male: typed })).max(200),
+    wmas: z.array(z.object({ wma: z.string().trim().min(1).max(100), female: typed, male: typed })).max(200),
+    zones: z.array(zoneRow).max(100).optional(),
+  })
+  .refine((s) => new Set(s.counties.map((c) => c.county.toLowerCase())).size === s.counties.length, {
+    error: 'a county is listed twice',
+  })
+  .refine((s) => new Set(s.wmas.map((w) => w.wma.toLowerCase())).size === s.wmas.length, {
+    error: 'a WMA is listed twice',
+  })
+  .refine((s) => new Set((s.zones ?? []).map((z) => z.season)).size === (s.zones ?? []).length, {
+    error: 'a zone year is listed twice',
+  });
+export type BearLoad = z.infer<typeof BearLoadSchema>;
 
 export const HARVEST_LEVELS = ['high', 'moderate', 'low', 'rare'] as const;
 export type HarvestLevel = (typeof HARVEST_LEVELS)[number];

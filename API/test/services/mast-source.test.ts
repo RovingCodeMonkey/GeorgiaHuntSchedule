@@ -62,6 +62,7 @@ describe('the acorn survey as data sources', () => {
       wmaInfoSource: null,
       wmaInfoSeeds: null,
       rutSeeds: null,
+      bearSeeds: null,
       mastSeeds: {
         read: () => Promise.resolve(seed),
         ecoregions: () => Promise.resolve(null),

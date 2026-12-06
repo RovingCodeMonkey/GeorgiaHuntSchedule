@@ -104,6 +104,7 @@ describe('the daily check', () => {
       wmaInfoSeeds: null,
       rutSeeds: null,
       mastSeeds: null,
+      bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve(COUNTIES),
       archive: null,
@@ -260,6 +261,7 @@ describe('the daily check', () => {
     expect((await listSources(off, NOW)).map((s) => s.ways)).toEqual([
       ['fetch'],
       [],
+      ['upload', 'form'],
       [],
       ['upload', 'form'],
       ['form'],

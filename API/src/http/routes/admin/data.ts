@@ -23,6 +23,7 @@ import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
 import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
 import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
+import { bearHarvestSeedFiles } from '../../../infra/data/bear-harvest-files.js';
 import { mastSeedFiles } from '../../../infra/data/mast-files.js';
 import { rutSeedFiles } from '../../../infra/data/rut-files.js';
 import { wmaInfoSeedFiles } from '../../../infra/data/wma-info-files.js';
@@ -77,6 +78,7 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     wmaInfoSeeds: wmaInfoSeedFiles(deps.config.seedDir),
     rutSeeds: rutSeedFiles(deps.config.seedDir),
     mastSeeds: mastSeedFiles(deps.config.seedDir),
+    bearSeeds: bearHarvestSeedFiles(deps.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,
@@ -181,7 +183,8 @@ export const adminDataRoutes = new Hono<AppEnv>()
     zValidator('param', SourceKeyParamSchema, rejectInvalid),
     zValidator('query', CurrentQuerySchema, rejectInvalid),
     async (c) => {
-      const input = await currentInput(c.req.valid('param').key, c.req.valid('query').season ?? null, sourceDeps(c));
+      const { season, load } = c.req.valid('query');
+      const input = await currentInput(c.req.valid('param').key, season ?? null, sourceDeps(c), load ?? null);
       // Only sources with a form answer here, and their inputs are the form inputs.
       const current: SourceCurrent = { input: input as SourceFormInput | null };
       return c.json(current);
