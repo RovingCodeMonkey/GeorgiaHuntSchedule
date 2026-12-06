@@ -8,7 +8,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- | ------- |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo        | Build as `feat/area-ics`                                                                                             | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                          | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
-| [Admin updates for every data source](2026-12-admin-data-sources.md) | In progress | Steps 1, 2, 4, 7 and 9 are merged; step 5 (rut) is `feat/rut-source` (#55), step 8 (acorns) `feat/mast-source` (#56), step 6 (bear) `feat/bear-source`; then docs (10); step 3 waits for AWS | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)               | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                   | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked      | Only if users ask for them                                                                                           | No      |
 
 ## Build order across plans
@@ -25,8 +25,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
    **Harvest around an area** (items 2, 4 and 5 above, plus WMA amenities) was also built ahead of this order at the owner's request (Dec 5, 2026; [history](../history/2026-12-county-harvest/README.md)), from committed seed files; its admin steps wait for the framework.
 7. **"Add to my calendar"**, any time: it needs nothing from the others.
 
-The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the admin plan's S3 archive
-(admin step 3) waits for its Terraform.
+The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
+[S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
+built; [history](../history/2026-12-admin-data-sources.md)) waits for its Terraform.
 
 ## Status
 

@@ -1,8 +1,13 @@
 # Plan: keep every harvest and area data source up to date from the admin area
 
-Status: **In progress**. Step 1 (framework, WMA hunt summaries moved onto it) is PR #50, branch
-`feat/data-sources-framework`; step 4 (CWD form) is branch `feat/cwd-form`, stacked on it; step 2 (checker and badges)
-is branch `feat/data-checks`, stacked on that; the other steps are Todo. Builds the admin side of the
+> **Historical record** (December 2026). It predates any later change to data sources; current rules are in
+> [API/CLAUDE.md](../../API/CLAUDE.md) ("Data sources" and each source's section), [CLAUDE.md](../../CLAUDE.md) (admin
+> UI) and [DESIGN.md](../../DESIGN.md) (admin screens). How each step was built is under "As built" in section 10.
+
+Status: **Done**, except step 3. PRs: #50 (framework), #51 (CWD form), #52 (checker and badges), #53 (turkey), #54
+(WMA amenities), #55 (rut), #56 (acorn survey), #57 (bear) and the docs PR that moved this plan here. Step 3 (S3
+archive and seed sync) waits for the AWS deployment and is now its own plan:
+[raw source files in S3](../plans/2026-12-source-archive-s3.md). Builds the admin side of the
 [deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](../history/2026-12-county-harvest/README.md) (built) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
 
@@ -489,6 +494,7 @@ a parser fix without asking DNR again:
    typing" comes with the PDF sources. One ArcGIS client is shared by harvest fetches and the check (one pace).
 3. **S3 archive and seed sync:** S3 adapter, the bucket and IAM in the AWS plan's Terraform, seeds written on apply,
    `seed-sync.yml`. Can wait until the deployment is built; the folder adapter covers development until then.
+   **Not built here:** split out as [its own plan](../plans/2026-12-source-archive-s3.md) when the rest was done.
 4. **CWD form** (the CWD notice is built; branch `feat/cwd-form`): the smallest new source and the e2e test above.
    Its page check moves to step 2, with the checker it needs.
 5. **Rut** (the rut data is built): JSON/CSV upload as a new `rut_sources` row, fix form, PDF check.
@@ -549,11 +555,14 @@ a parser fix without asking DNR again:
 10. **Docs:** API/CLAUDE.md (a "Data sources" section replacing the per-import notes), root CLAUDE.md (admin UI),
     README (the yearly checklist shrinks to "review what the Data sources page shows"), DESIGN.md (admin screens).
     Move this plan to `docs/history/`.
+    **As built (branch `docs/admin-data-sources-history`):** most of the docs went in with each step's PR, as the
+    repo's rules ask; this PR checks they agree, splits step 3 out and moves the plan. The README's yearly checklist
+    points at the Data sources page for every source on the framework.
 
 The rut and county harvest plans were built ahead of this one (Dec 5), from committed seed files, so steps 4–9 now move
 an existing source onto the framework: an adapter over its existing store, its own start-up loader replaced by the
 seed rule, and its admin way in. Each is its own PR. The numbers are dependencies, not the calendar: the
-[order across plans](README.md#build-order-across-plans) builds step 4 (CWD) right after step 1, while deer season is
+[order across plans](../plans/README.md#build-order-across-plans) builds step 4 (CWD) right after step 1, while deer season is
 open, and its page check joins the checker in step 2.
 
 ## 11. Decisions (Anthony, Dec 5)
