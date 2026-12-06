@@ -4,9 +4,7 @@ import { noticesFor, type CountyNoticeSet } from '../../../src/domain/notices.js
 import type { AuditActor, Stores } from '../../../src/domain/stores.js';
 import { readCountyNotices } from '../../../src/infra/data/notice-files.js';
 import { readCountyShapes } from '../../../src/infra/data/zone-map-files.js';
-import { createLogger } from '../../../src/lib/logger.js';
 import { parseLocationsCsv } from '../../../src/services/locations.js';
-import { seedCountyNotices } from '../../../src/services/seed.js';
 import { memoryStores } from '../../helpers/stores.js';
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
@@ -79,25 +77,6 @@ describe('county notice store', () => {
     const zones = await stores.notices.zoneCounties(2026, ['Zone Cyan', 'Zone Gray']);
     expect([...zones.entries()].map(([k, v]) => [k, [...v].sort()])).toEqual([['Zone Cyan', ['Cook', 'Tift']]]);
     expect((await stores.notices.zoneCounties(2025, ['Zone Cyan'])).size).toBe(0);
-  });
-
-  it('loads the committed notices when they differ from the stored ones, and only then', async () => {
-    const logger = createLogger('error');
-    let seed = { format: 'ga-hunts/county-notices/v1' as const, notices: [cwd([{ county: 'Lowndes', since: null }])] };
-    const seeds = { read: () => Promise.resolve(seed) };
-    expect(await seedCountyNotices(stores, seeds, logger)).toEqual(['cwd']);
-    expect(await seedCountyNotices(stores, seeds, logger)).toEqual([]);
-    seed = {
-      ...seed,
-      notices: [
-        cwd([
-          { county: 'Lowndes', since: null },
-          { county: 'Coffee', since: '2026-11-13' },
-        ]),
-      ],
-    };
-    expect(await seedCountyNotices(stores, seeds, logger)).toEqual(['cwd']);
-    expect((await stores.notices.list()).map((n) => n.county)).toEqual(['Coffee', 'Lowndes']);
   });
 });
 

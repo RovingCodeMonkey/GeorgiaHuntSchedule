@@ -75,6 +75,8 @@ export interface RutSeedFiles {
 export interface CountyNoticeSeedFiles {
   /** The committed notices, or null when there are none. */
   read(): Promise<CountyNoticeSeed | null>;
+  /** The file's name and text for these notices, formatted as committed. */
+  text(seed: CountyNoticeSeed): { readonly name: string; readonly text: string };
 }
 
 /**

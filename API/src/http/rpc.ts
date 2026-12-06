@@ -24,6 +24,8 @@ export type {
   LooseMatch,
   PlaceAlias,
   RowChange,
+  SourceCurrent,
+  SourceFormInput,
   SourceKey,
 } from '../domain/data-sources.js';
 export type { RutResponse, RutSourceDto } from './routes/rut.js';

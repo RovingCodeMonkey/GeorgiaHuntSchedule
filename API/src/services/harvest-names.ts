@@ -70,7 +70,7 @@ export function createAreaResolver(input: AreaResolverInput): (sourceName: strin
 
   // Candidates' keys are computed once: older seasons match against every season's hunt locations
   // (thousands of names), and each source name tries every step.
-  const cached = <T,>(fn: (name: string) => T): ((name: string) => T) => {
+  const cached = <T>(fn: (name: string) => T): ((name: string) => T) => {
     const seen = new Map<string, T>();
     return (name) => {
       if (!seen.has(name)) seen.set(name, fn(name));

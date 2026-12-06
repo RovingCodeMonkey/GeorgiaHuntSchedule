@@ -12,7 +12,7 @@ import { turkeySeedFiles } from './infra/data/turkey-files.js';
 import { wmaInfoSeedFiles } from './infra/data/wma-info-files.js';
 import { mastSeedFiles } from './infra/data/mast-files.js';
 import { landShapesSeedFiles } from './infra/data/land-shape-files.js';
-import { readCountyShapes, zoneMapSeedFiles } from './infra/data/zone-map-files.js';
+import { readCountyNames, readCountyShapes, zoneMapSeedFiles } from './infra/data/zone-map-files.js';
 import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
@@ -22,7 +22,7 @@ import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedWmaInfo } from './services/wma-info.js';
 import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions, seedMast } from './services/mast.js';
-import { seedCountyNotices, seedMissingRut, seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
+import { seedMissingRut, seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
 import type { SourceArchive } from './domain/data-sources.js';
 import type { HarvestSource } from './domain/harvest.js';
@@ -45,6 +45,8 @@ export function dataSourceDeps(parts: {
     harvestSource: parts.harvestSource,
     harvestSourceUrl: parts.config.harvestStats?.url ?? null,
     harvestSeeds: harvestSeedFiles(parts.config.seedDir),
+    noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
+    countyNames: () => readCountyNames(parts.config.seedDir),
     archive: parts.archive,
   };
 }
@@ -83,7 +85,6 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       logger,
     );
     await seedMissingRut(stores, rutSeedFiles(config.seedDir), logger);
-    await seedCountyNotices(stores, countyNoticeSeedFiles(config.seedDir), logger);
     // Data sources on the admin framework: committed seed files become loads (services/data-sources).
     const sourceDeps = dataSourceDeps({ config, profile, logger, stores, harvestSource: null, archive: null });
     await syncSeedLoads(sourceDeps);

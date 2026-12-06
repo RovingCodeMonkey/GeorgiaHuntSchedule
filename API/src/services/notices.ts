@@ -3,7 +3,7 @@
  * A hunt's counties are its land's; without a land, the counties the hunt lists; without those,
  * its zone's in that hunt year's zone maps. A Statewide hunt covers every county.
  */
-import { NOTICE_ANIMALS, noticesFor, type PlaceNotice } from '../domain/notices.js';
+import { NOTICE_ANIMALS, noticesFor, type CountyNotice, type PlaceNotice } from '../domain/notices.js';
 import type { StoredHunt, Stores } from '../domain/stores.js';
 
 type NoticeHunt = Pick<
@@ -13,12 +13,19 @@ type NoticeHunt = Pick<
 
 const wanted = (h: NoticeHunt): boolean => Object.values(NOTICE_ANIMALS).includes(h.animal.toLowerCase());
 
-/** Each hunt's notices: empty for animals no notice applies to and for places outside every notice. */
-export async function huntNotices(stores: Stores, hunts: readonly NoticeHunt[]): Promise<Map<number, PlaceNotice[]>> {
+/**
+ * Each hunt's notices: empty for animals no notice applies to and for places outside every notice.
+ * `given` replaces the stored notices (a data load's preview compares a new county list).
+ */
+export async function huntNotices(
+  stores: Stores,
+  hunts: readonly NoticeHunt[],
+  given?: readonly CountyNotice[],
+): Promise<Map<number, PlaceNotice[]>> {
   const out = new Map<number, PlaceNotice[]>(hunts.map((h) => [h.id, []]));
   const relevant = hunts.filter(wanted);
   if (relevant.length === 0) return out;
-  const notices = await stores.notices.list();
+  const notices = given ?? (await stores.notices.list());
   if (notices.length === 0) return out;
 
   const lands = await stores.notices.landCounties(

@@ -2,7 +2,13 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { DataLoad, DataLoadSummary, DataSourceSummary, PlaceAlias } from '../../src/domain/data-sources.js';
+import type {
+  DataLoad,
+  DataLoadSummary,
+  DataSourceSummary,
+  PlaceAlias,
+  SourceCurrent,
+} from '../../src/domain/data-sources.js';
 import type { HarvestSource, HarvestSourceRow } from '../../src/domain/harvest.js';
 import { folderSourceArchive } from '../../src/infra/data/source-archive.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
@@ -71,6 +77,7 @@ describe('data sources over HTTP', () => {
     const sources = await get<DataSourceSummary[]>(`${DATA}/sources`);
     expect(sources).toEqual([
       expect.objectContaining({ key: 'wma-summaries', ways: ['fetch'], seasons: [], staged: 1, lastApplied: null }),
+      expect.objectContaining({ key: 'cwd', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
     ]);
     const file = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });
     expect(JSON.parse(await file.text())).toEqual(rows);
@@ -168,5 +175,27 @@ describe('data sources over HTTP', () => {
     });
     expect(gone.status).toBe(200);
     expect(await get<PlaceAlias[]>(`${DATA}/aliases`)).toEqual([]);
+  });
+
+  it('stages a typed CWD list from the applied one, and refuses a malformed one', async () => {
+    await fresh();
+    expect(await get<SourceCurrent>(`${DATA}/sources/cwd/current`)).toEqual({ input: null });
+    const input = {
+      kind: 'cwd',
+      name: 'Chronic Wasting Disease Management Area',
+      source_url: 'https://georgiawildlife.com/CWD',
+      as_of: '2026-11-13',
+      counties: [{ county: 'Lowndes', since: null }],
+    };
+    const first = await post(`${DATA}/sources/cwd/form`, { input });
+    expect(first.status).toBe(201);
+    expect(first.body).toMatchObject({ origin: 'form', status: 'staged', seasonStartYear: null });
+    expect(first.body.preview.counts).toEqual({ added: 1, changed: 0, removed: 0, unchanged: 0 });
+    await post(`${DATA}/loads/${String(first.body.id)}/apply`);
+    expect(await get<SourceCurrent>(`${DATA}/sources/cwd/current`)).toEqual({ input });
+
+    const bad = await post(`${DATA}/sources/cwd/form`, { input: { ...input, as_of: 'Nov 13' } });
+    expect(bad.status).toBe(400);
+    expect((await post(`${DATA}/sources/wma-summaries/form`, { season: 2025, input: {} })).status).toBe(404);
   });
 });
