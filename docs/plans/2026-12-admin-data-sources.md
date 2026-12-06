@@ -504,6 +504,19 @@ a parser fix without asking DNR again:
    weeks; a new week comes by upload. `seedMissingRut` is gone (the seed rule loads `rut-ga.json`).
 6. **Bear** (the bear data is built): `GridForm`, PDF discovery and prefill with the unique-placement rule,
    totals check. Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
+   **As built (branch `feat/bear-source`):** source `bear`, one load a hunt year, its input the seed file's season with
+   nullable cells plus the PDF's zone chart. The reader places numbers by **column position first** (the SubTotal
+   rows' right edges; DNR's numbers are right-aligned), checked against the row's sums, and falls back to the
+   unique-placement rule only when positions can't tell; order alone is rarely enough (legal and illegal cells add
+   up the same way), so positions do the real work. It reproduces the committed 2024 and 2025 transcriptions exactly.
+   Cells it can't place come back null and are preview errors; "Finish in the form" opens the grid on that staged
+   load (`GET /sources/:key/current?load=`), so the grid isn't a separate `GridForm` component but the bear form.
+   Only legal female and male are kept in the input (the seed format is unchanged); the other columns are used only
+   to place numbers. The zone chart is read too (years kept when the zones add up to Statewide) and replaces stored
+   years unless a newer summary is held. The check leaves a note for a bear PDF newer than the newest season held,
+   without downloading it (as the acorn and rut checks do), so there's no "Needs typing" badge. Not built: the
+   "county outside the bear zones and their neighbours" warning. WMA names now go through staff's place aliases.
+   `seedBearHarvest` is gone (the seed rule loads the file).
 7. **Turkey** (the turkey data and `import-turkey` are built): fetch adapter over the existing client for the three layers, spring ↔ hunt year, partial
    spring.
    **As built (branch `feat/turkey-source`):** source `turkey`, one load per hunt year, `seasonUnit: 'spring'` so

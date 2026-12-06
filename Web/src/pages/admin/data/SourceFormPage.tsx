@@ -38,6 +38,7 @@ import {
   type RutMap,
 } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
+import { BearForm } from './BearForm';
 import { MastForm, MastRoutesView } from './MastForms';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { todayIso } from '../../../search/when';
@@ -70,10 +71,12 @@ export function SourceFormPage(): JSX.Element {
 const STARTS_FROM: Partial<Record<DataSourceSummary['key'], string>> = {
   rut: 'Starts from the map in use.',
   mast: 'Starts from the survey held for that year; a new year starts from the route table’s routes.',
+  bear: 'Starts from the season held, or a PDF read staged with rows to type; a new season starts from the latest one’s counties and WMAs.',
   'mast-routes': 'Starts from the route table in use.',
 };
 
 function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+  const { load } = route.useSearch();
   return (
     <Stack gap="lg">
       <AdminPageHeader
@@ -85,7 +88,9 @@ function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Eleme
           </AnchorLink>
         }
       />
-      {source.key === 'mast' ? (
+      {source.key === 'bear' ? (
+        <BearForm source={source} loadId={load ?? null} />
+      ) : source.key === 'mast' ? (
         <MastForm source={source} />
       ) : source.key === 'mast-routes' ? (
         <MastRoutesView source={source} />

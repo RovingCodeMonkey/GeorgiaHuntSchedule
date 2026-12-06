@@ -101,6 +101,7 @@ function sourceDeps(file: () => WmaInfoSeed | null, live: (() => WmaInfoSeed) | 
     wmaInfoSeeds: files,
     rutSeeds: null,
     mastSeeds: null,
+    bearSeeds: null,
     noticeSeeds: null,
     countyNames: () => Promise.resolve([]),
     archive: null,

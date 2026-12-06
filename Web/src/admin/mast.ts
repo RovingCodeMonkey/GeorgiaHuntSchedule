@@ -5,7 +5,7 @@
  */
 import type { SourceFormInput } from './api';
 
-export type MastSurveyInput = Extract<SourceFormInput, { season: number }>;
+export type MastSurveyInput = Extract<SourceFormInput, { surveyed_on: string }>;
 export type MastRoutesTable = Exclude<SourceFormInput, { kind: 'cwd' } | { format: string } | { season: number }>;
 export type MastRouteRow = MastRoutesTable['routes'][number];
 export type MastRatingsRow = MastSurveyInput['north_georgia'];

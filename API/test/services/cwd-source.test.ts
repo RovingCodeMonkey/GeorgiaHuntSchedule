@@ -75,6 +75,7 @@ describe('CWD Management Area as a data source', () => {
       wmaInfoSeeds: null,
       rutSeeds: null,
       mastSeeds: null,
+      bearSeeds: null,
       noticeSeeds: {
         read: () => Promise.resolve(seed),
         text: (s) => ({ name: 'county-notices.json', text: countyNoticesText(s) }),

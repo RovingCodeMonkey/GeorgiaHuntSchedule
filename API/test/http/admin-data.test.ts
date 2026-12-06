@@ -79,6 +79,14 @@ describe('data sources over HTTP', () => {
     expect(sources).toEqual([
       expect.objectContaining({ key: 'wma-summaries', ways: ['fetch'], seasons: [], staged: 1, lastApplied: null }),
       expect.objectContaining({ key: 'turkey', ways: [], seasonUnit: 'spring', seasons: [], staged: 0 }),
+      expect.objectContaining({
+        key: 'bear',
+        ways: ['upload', 'form'],
+        uploadExtensions: ['pdf'],
+        seasonal: true,
+        seasons: [],
+        staged: 0,
+      }),
       expect.objectContaining({ key: 'wma-info', ways: [], seasonal: false, seasons: [], staged: 0 }),
       expect.objectContaining({
         key: 'rut',

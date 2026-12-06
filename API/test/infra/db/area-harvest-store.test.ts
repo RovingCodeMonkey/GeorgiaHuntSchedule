@@ -7,7 +7,6 @@ import { readCountyShapes } from '../../../src/infra/data/zone-map-files.js';
 import {
   matchBearWmas,
   matchTurkeyWmas,
-  seedBearHarvest,
   seedCountyAreas,
 } from '../../../src/services/area-harvest.js';
 import { memoryStores } from '../../helpers/stores.js';
@@ -108,18 +107,6 @@ describe('area harvest store (bear)', () => {
     const typo = await stores.lookups.create('county', 'Whyte', actor);
     await stores.lookups.merge('county', whiteId, typo.id, actor);
     expect((await stores.areaHarvest.countySeasons('Bear')).map((r) => r.place)).toEqual(['Union', 'Whyte']);
-  });
-
-  it('loads the committed summaries when they differ from the stored copy, and only then', async () => {
-    const logger = createLogger('error');
-    let seed = bearSeed();
-    const files = { read: () => Promise.resolve(seed) };
-    expect(await seedBearHarvest(stores, files, georgiaProfile, logger)).toBe(true);
-    expect(await seedBearHarvest(stores, files, georgiaProfile, logger)).toBe(false);
-    seed = bearSeed({ zones: [{ season: 2025, north: 330, central: 7, south: 157 }] });
-    expect(await seedBearHarvest(stores, files, georgiaProfile, logger)).toBe(true);
-    expect((await stores.areaHarvest.regionSeasons('Bear')).find((r) => r.place === 'north')?.harvested).toBe(330);
-    expect(await seedBearHarvest(stores, { read: () => Promise.resolve(null) }, georgiaProfile, logger)).toBe(false);
   });
 
   it('stores county areas from the outlines for counties it has, once, without creating counties', async () => {

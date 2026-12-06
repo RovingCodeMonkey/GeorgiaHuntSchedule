@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { summaryPdf } from '../../API/test/helpers/bear-pdf';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite, PASSWORD, signIn, totp } from './support/accounts';
 
@@ -229,6 +230,42 @@ test('staff correct a rating in the held acorn survey, see its preview, and disc
   await expect(page.getByRole('cell', { name: route, exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Discard' }).click();
   await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
+});
+
+test('staff upload a bear summary PDF, type the row it couldn’t read, and discard both loads', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  await staffSignIn(page, context, `bear-${testInfo.project.name}@example.org`, '/admin/data');
+  await page.getByRole('link', { name: 'Bear harvest summary', exact: true }).click();
+  await expect(page.getByRole('link', { name: 'Type a summary' })).toBeVisible();
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'bear-2026.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await summaryPdf()) });
+  await page.getByRole('textbox', { name: /^Season/ }).fill('2026');
+  await page.getByRole('textbox', { name: /^DNR's link to the PDF/ }).fill('https://georgiawildlife.com/bear-2026.pdf');
+  await page.getByRole('button', { name: 'Upload and preview' }).click();
+
+  // The test PDF's Dawson row has lost a number, so the reader leaves it for staff.
+  await expect(page.getByText('Type these counties from the PDF: Dawson')).toBeVisible();
+  const uploaded = page.url();
+  await page.getByRole('link', { name: 'Finish in the form' }).click();
+  await expect(page.getByText('1 rows to type from the PDF: Dawson')).toBeVisible();
+  await page.getByRole('textbox', { name: 'Dawson: female' }).fill('4');
+  await page.getByRole('textbox', { name: 'Dawson: male' }).fill('4');
+  await expect(page.getByText('Every row is typed.')).toBeVisible();
+  if (!phone) await page.screenshot({ path: 'test-results/admin-bear-form-desktop.png', fullPage: true });
+  await page.getByRole('button', { name: 'Preview changes' }).click();
+
+  await expect(page.getByText('Waiting for review')).toBeVisible();
+  await expect(page.getByText('Errors: this load can’t be applied')).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeEnabled();
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
+  await page.goto(uploaded);
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await expect(page.getByRole('button', { name: 'Discard' })).toBeHidden();
 });
 
 test('staff accept an invite, set up an authenticator app, sign in with a code and correct a hunt the public sees', async ({

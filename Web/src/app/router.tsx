@@ -242,6 +242,10 @@ const adminDataSourceRoute = createRoute({
 const adminDataFormRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/data/$key/edit',
+  validateSearch: z.object({
+    /** Start from this load of the source (a PDF read staged with cells left to type). */
+    load: z.coerce.number().int().positive().optional().catch(undefined),
+  }),
   component: lazyRouteComponent(() => import('../pages/admin/data/SourceFormPage'), 'SourceFormPage'),
 });
 

@@ -10,6 +10,7 @@ import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../do
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
 import type {
+  BearHarvestSeedFiles,
   CountyNoticeSeedFiles,
   HarvestSeedFiles,
   MastSeedFiles,
@@ -41,6 +42,7 @@ export interface DataSourceDeps {
   readonly rutSeeds: RutSeedFiles | null;
   /** The committed acorn surveys and route table; null: no seed files (unit tests). */
   readonly mastSeeds: MastSeedFiles | null;
+  readonly bearSeeds: BearHarvestSeedFiles | null;
   /** The committed county notices (CWD); null: no seed files (unit tests). */
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
