@@ -9,6 +9,9 @@ import type {
   AdminHuntSearchResponse,
   AdminOverview,
   AuditPage,
+  DataLoad,
+  DataLoadSummary,
+  DataSourceSummary,
   ImportRun,
   ImportRunSummary,
   ImportSummary,
@@ -16,7 +19,9 @@ import type {
   LookupKind,
   ManagedSession,
   ManagedUser,
+  PlaceAlias,
   PublicLandDetail,
+  SourceKey,
   UserListResponse,
 } from '@ga-hunts/api/rpc';
 import type { RoleName } from '@ga-hunts/api/permissions';
@@ -29,6 +34,11 @@ export type {
   AdminHuntDto,
   AdminOverview,
   AuditPage,
+  DataLoad,
+  DataLoadSummary,
+  DataSourceSummary,
+  PlaceAlias,
+  SourceKey,
   ImportRun,
   ImportRunSummary,
   LookupEntry,
@@ -141,6 +151,40 @@ export function useUserSessions(userId: string | null): UseQueryResult<readonly 
   });
 }
 
+export function useDataSources(): UseQueryResult<readonly DataSourceSummary[]> {
+  return useQuery({ queryKey: ['admin', 'data', 'sources'], queryFn: () => unwrap(api.admin.data.sources.$get()) });
+}
+
+export function useSourceLoads(key: SourceKey): UseQueryResult<readonly DataLoadSummary[]> {
+  return useQuery({
+    queryKey: ['admin', 'data', 'loads', key],
+    queryFn: () => unwrap(api.admin.data.sources[':key'].loads.$get({ param: { key }, query: {} })),
+  });
+}
+
+export function useDataLoad(loadId: number): UseQueryResult<DataLoad> {
+  return useQuery({
+    queryKey: ['admin', 'data', 'load', loadId],
+    queryFn: () => unwrap(api.admin.data.loads[':id'].$get({ param: id(loadId) })),
+  });
+}
+
+export function useAliases(): UseQueryResult<readonly PlaceAlias[]> {
+  return useQuery({ queryKey: ['admin', 'data', 'aliases'], queryFn: () => unwrap(api.admin.data.aliases.$get()) });
+}
+
+/** Where a load's seed file downloads from (same origin, so the staff cookie goes along). */
+export function seedFileUrl(loadId: number): string {
+  return `/api/admin/data/loads/${String(loadId)}/seed`;
+}
+
+/** Where a load's archived source file `n` (from 1) downloads from. */
+export function sourceFileUrl(loadId: number, n: number): string {
+  return `/api/admin/data/loads/${String(loadId)}/files/${String(n)}`;
+}
+
+export type AliasBody = InferRequestType<typeof api.admin.data.aliases.$post>['json'];
+
 /**
  * After a staff write: admin data and every public query that reads hunts or lands are re-read (search, map, filter
  * lists, zone map, area pages, harvest statistics, whose hunt links change with an import).
@@ -235,6 +279,18 @@ export const adminWrites = {
         query: { version: String(version), source },
       }),
     ),
+  /** Fetches a season (or the whole source) and stages it; can take a minute (the source is asked slowly). */
+  fetchLoad: (key: SourceKey, season: number | null) =>
+    unwrap(api.admin.data.sources[':key'].fetch.$post({ param: { key }, json: { season } })),
+  applyLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].apply.$post({ param: id(loadId) })),
+  discardLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].discard.$post({ param: id(loadId) })),
+  /** Previews a staged load again (after a new alias, or another load was applied). */
+  previewLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].preview.$post({ param: id(loadId) })),
+  /** Stages an applied load's input again, as a new load. */
+  restoreLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].restore.$post({ param: id(loadId) })),
+  createAlias: (json: AliasBody) => unwrap(api.admin.data.aliases.$post({ json })),
+  deleteAlias: (aliasId: number, version: number) =>
+    unwrap(api.admin.data.aliases[':id'].$delete({ param: id(aliasId), query: { version: String(version) } })),
   /** Shows a published outline staff hid (a staff shape still wins over it). */
   restoreOutline: (landId: number, version: number) =>
     unwrap(api.admin['public-lands'][':id'].outline.restore.$post({ param: id(landId), json: { version } })),
