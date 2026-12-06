@@ -9,7 +9,13 @@ import type { ProbeState, SourceProbes } from '../../domain/data-checks.js';
 import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
-import type { CountyNoticeSeedFiles, HarvestSeedFiles, TurkeySeedFiles, WmaInfoSeedFiles } from '../../domain/seed.js';
+import type {
+  CountyNoticeSeedFiles,
+  HarvestSeedFiles,
+  RutSeedFiles,
+  TurkeySeedFiles,
+  WmaInfoSeedFiles,
+} from '../../domain/seed.js';
 import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { AuditActor, Stores } from '../../domain/stores.js';
 import type { WmaInfoSource } from '../../domain/wma-info.js';
@@ -30,6 +36,8 @@ export interface DataSourceDeps {
   /** DNR's property layer (amenities); null when fetches are off. */
   readonly wmaInfoSource: WmaInfoSource | null;
   readonly wmaInfoSeeds: WmaInfoSeedFiles | null;
+  /** The committed rut map; null: no seed files (unit tests). */
+  readonly rutSeeds: RutSeedFiles | null;
   /** The committed county notices (CWD); null: no seed files (unit tests). */
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
@@ -82,6 +90,18 @@ export interface Fetched<I> {
   readonly files: readonly { readonly bytes: Uint8Array; readonly ext: string }[];
 }
 
+/** A file staff uploaded, with the upload's text fields. */
+export interface UploadedFile {
+  readonly name: string;
+  readonly ext: string;
+  readonly bytes: Uint8Array;
+  readonly fields: {
+    readonly sourceKey?: string | undefined;
+    readonly sourceName?: string | undefined;
+    readonly sourceUrl?: string | undefined;
+  };
+}
+
 /** One committed seed file's input. */
 export interface SeedEntry<I> {
   readonly season: number | null;
@@ -112,6 +132,15 @@ export interface DataSourceAdapter<I> {
    * input. `formSourceUrl` names where the typed list came from.
    */
   readonly form?: { formSourceUrl(input: I): string | null };
+  /**
+   * Staff upload a file as a load (`POST /sources/:key/upload`): `extensions` it takes (lower case,
+   * no dot), and `parse`, which reads the file and the upload's text fields into an input (a
+   * `ValidationError` for a file it can't read). The file is archived as sent.
+   */
+  readonly upload?: {
+    readonly extensions: readonly string[];
+    parse(file: UploadedFile, deps: DataSourceDeps): Promise<{ input: I; sourceUrl: string | null }>;
+  };
   /** The daily check for new data at the source. */
   readonly check?: SourceCheckSpec<I>;
   /** "The 2025–26 summaries usually appear by June" once that is overdue (Georgia date), else null. */

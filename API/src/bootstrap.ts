@@ -21,7 +21,7 @@ import { seedBearHarvest, seedCountyAreas } from './services/area-harvest.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions, seedMast } from './services/mast.js';
-import { seedMissingRut, seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
+import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
 import type { SourceProbes } from './domain/data-checks.js';
 import type { SourceArchive } from './domain/data-sources.js';
@@ -57,6 +57,7 @@ export function dataSourceDeps(parts: {
     turkeySeeds: turkeySeedFiles(parts.config.seedDir),
     wmaInfoSource: parts.wmaInfoSource ?? null,
     wmaInfoSeeds: wmaInfoSeedFiles(parts.config.seedDir),
+    rutSeeds: rutSeedFiles(parts.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     archive: parts.archive,
@@ -97,7 +98,6 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       zoneMapKinds(profile).map((k) => k.id),
       logger,
     );
-    await seedMissingRut(stores, rutSeedFiles(config.seedDir), logger);
     // Data sources on the admin framework: committed seed files become loads (services/data-sources).
     const sourceDeps = dataSourceDeps({ config, profile, logger, stores, harvestSource: null, archive: null });
     await syncSeedLoads(sourceDeps);

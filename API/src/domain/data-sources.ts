@@ -8,9 +8,10 @@
 import { z } from 'zod';
 import type { SourceBadge } from './data-checks.js';
 import type { CountyNoticeSet } from './notices.js';
+import type { RutSeed } from './rut.js';
 
 /** Every source with an adapter. A new source adds its key here and its adapter to `DATA_SOURCES`. */
-export const SOURCE_KEYS = ['wma-summaries', 'turkey', 'wma-info', 'cwd'] as const;
+export const SOURCE_KEYS = ['wma-summaries', 'turkey', 'wma-info', 'rut', 'cwd'] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
 export function isSourceKey(value: string): value is SourceKey {
@@ -132,6 +133,8 @@ export interface DataSourceSummary {
   readonly publisher: string;
   /** Ways in this server offers (a fetch needs its source switched on; `check`: the daily check, on demand too). */
   readonly ways: readonly ('fetch' | 'upload' | 'form' | 'check')[];
+  /** File extensions an upload takes, lower case without the dot (empty without `upload`). */
+  readonly uploadExtensions: readonly string[];
   readonly seasonal: boolean;
   readonly seasonUnit: SeasonUnit;
   /** Seasons the database holds, ascending (empty for a source without seasons). */
@@ -211,15 +214,33 @@ export const FetchLoadBodySchema = z.object({
 export const SourceKeyParamSchema = z.object({ key: z.enum(SOURCE_KEYS) });
 
 /**
- * What a source's form edits: today only the CWD county list. Widened (a union) as more sources get
+ * What a source's form edits: the CWD county list and the rut map. Widened (a union) as more sources get
  * forms; the adapter's own schema checks the body.
  */
-export type SourceFormInput = CountyNoticeSet;
+export type SourceFormInput = CountyNoticeSet | RutSeed;
 
 /** `POST /sources/:key/form`: rows typed in the admin area, staged like any load. */
 export const FormLoadBodySchema = z.object({
   season: z.number().int().min(2000).max(2200).nullable().default(null),
   input: z.unknown(),
+});
+
+/** The largest file staff may upload as a load (a JSON or CSV table, not a PDF). */
+export const MAX_SOURCE_UPLOAD_BYTES = 2 * 1024 * 1024;
+
+/**
+ * `POST /sources/:key/upload` (multipart): a file staff upload as a load, plus the source's own text
+ * fields (a CSV's map name and link, say); the adapter reads both.
+ */
+export const UploadLoadFormSchema = z.object({
+  file: z
+    .instanceof(File, { error: 'A file is required in the "file" field' })
+    .refine((f) => f.size > 0, 'The file is empty')
+    .refine((f) => f.size <= MAX_SOURCE_UPLOAD_BYTES, 'The file is larger than 2 MB'),
+  season: z.coerce.number().int().min(2000).max(2200).optional(),
+  source_key: z.string().trim().max(100).optional(),
+  source_name: z.string().trim().max(300).optional(),
+  source_url: z.string().trim().max(500).optional(),
 });
 
 /** `GET /sources/:key/current`: the input of the applied load a form starts from (null: none yet). */

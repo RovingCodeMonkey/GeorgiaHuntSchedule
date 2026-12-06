@@ -78,6 +78,10 @@ async function runOnce(deps: DataSourceDeps, options: CheckRunOptions): Promise<
       spend();
       return probes.page(url, previous);
     },
+    file: (url, previous) => {
+      spend();
+      return probes.file(url, previous);
+    },
   };
 
   const reports: CheckReport[] = [];

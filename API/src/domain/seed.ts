@@ -66,6 +66,8 @@ export interface RutSeedFiles {
   read(): Promise<RutSeed | null>;
   /** Writes (or replaces) the map; returns where it was written. */
   write(seed: RutSeed): Promise<string>;
+  /** The file's name and text as committed (a load's seed file download). */
+  text(seed: RutSeed): { readonly name: string; readonly text: string };
 }
 
 /**

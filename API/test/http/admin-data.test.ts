@@ -80,6 +80,14 @@ describe('data sources over HTTP', () => {
       expect.objectContaining({ key: 'wma-summaries', ways: ['fetch'], seasons: [], staged: 1, lastApplied: null }),
       expect.objectContaining({ key: 'turkey', ways: [], seasonUnit: 'spring', seasons: [], staged: 0 }),
       expect.objectContaining({ key: 'wma-info', ways: [], seasonal: false, seasons: [], staged: 0 }),
+      expect.objectContaining({
+        key: 'rut',
+        ways: ['upload', 'form'],
+        uploadExtensions: ['json', 'csv'],
+        seasonal: false,
+        seasons: [],
+        staged: 0,
+      }),
       expect.objectContaining({ key: 'cwd', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
     ]);
     const file = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });
@@ -202,6 +210,42 @@ describe('data sources over HTTP', () => {
     expect((await post(`${DATA}/sources/wma-summaries/form`, { season: 2025, input: {} })).status).toBe(404);
   });
 
+  it('stages an uploaded rut map, archives the file, and refuses files it doesn’t take', async () => {
+    await fresh();
+    const upload = (name: string, text: string, fields: Record<string, string> = {}): Promise<Response> => {
+      const form = new FormData();
+      form.set('file', new File([text], name));
+      for (const [key, value] of Object.entries(fields)) form.set(key, value);
+      return ctx.request(`${DATA}/sources/rut/upload`, { body: form, cookie });
+    };
+    const fields = {
+      source_key: 'ga-test',
+      source_name: 'Test rut map',
+      source_url: 'https://georgiawildlife.com/rut-map',
+    };
+
+    const res = await upload('rut.csv', 'county,peak_start,low_sample\nAppling,11/3,\nBacon,10-27,*', fields);
+    expect(res.status).toBe(201);
+    const load = (await res.json()) as DataLoad;
+    expect(load).toMatchObject({
+      origin: 'upload',
+      status: 'staged',
+      sourceUrl: fields.source_url,
+      seasonStartYear: null,
+    });
+    expect(load.preview.counts.added).toBe(2);
+    expect(load.archiveKeys).toHaveLength(1);
+    const raw = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });
+    expect(await raw.text()).toContain('Appling,11/3');
+
+    expect((await upload('rut.pdf', 'x', fields)).status).toBe(400);
+    expect((await upload('rut.csv', 'county,peak_start\nAppling,11-03')).status).toBe(400);
+    expect((await upload('rut.csv', '', fields)).status).toBe(400);
+    const turkey = new FormData();
+    turkey.set('file', new File(['{}'], 'turkey.json'));
+    expect((await ctx.request(`${DATA}/sources/turkey/upload`, { body: turkey, cookie })).status).toBe(404);
+  });
+
   it('checks a source now when this server checks sources, and shows its badge', async () => {
     await fresh();
     expect((await ctx.request(`${DATA}/sources/cwd/check`, { json: {}, cookie })).status).toBe(404);
@@ -210,6 +254,7 @@ describe('data sources over HTTP', () => {
     const probes: SourceProbes = {
       layerEdited: () => Promise.reject(new Error('not asked')),
       groupFigures: () => Promise.reject(new Error('not asked')),
+      file: () => Promise.reject(new Error('not asked')),
       page: (url) => {
         pages.push(url);
         return Promise.resolve({

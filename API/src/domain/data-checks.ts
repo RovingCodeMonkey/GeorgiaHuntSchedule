@@ -70,6 +70,17 @@ export type PageProbe =
       readonly lastModified: string | null;
     };
 
+/** A file's headers (HEAD): what changes when the publisher replaces it. */
+export type FileProbe =
+  | { readonly notModified: true }
+  | {
+      readonly notModified: false;
+      readonly etag: string | null;
+      readonly lastModified: string | null;
+      /** Content-Length, when sent. */
+      readonly length: number | null;
+    };
+
 /** Per group: rows and sums of the fields asked for (a cheap fingerprint of a season). */
 export interface GroupFigures {
   readonly count: number;
@@ -84,6 +95,8 @@ export interface SourceProbes {
   groupFigures(layerUrl: string, groupBy: string, sumFields: readonly string[]): Promise<Map<string, GroupFigures>>;
   /** A page, asked with If-None-Match / If-Modified-Since from the last visit. */
   page(url: string, previous: ProbeState): Promise<PageProbe>;
+  /** A file's headers only (HEAD, conditional): for PDFs too large to fetch every time. */
+  file(url: string, previous: ProbeState): Promise<FileProbe>;
 }
 
 export type CheckOutcome = 'unchanged' | 'changed' | 'staged' | 'failed' | 'skipped' | 'budget';
