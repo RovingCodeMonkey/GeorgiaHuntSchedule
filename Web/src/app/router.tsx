@@ -227,6 +227,24 @@ const adminImportsRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/admin/ImportsPage'), 'ImportsPage'),
 });
 
+const adminDataRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/data',
+  component: lazyRouteComponent(() => import('../pages/admin/data/DataSourcesPage'), 'DataSourcesPage'),
+});
+
+const adminDataSourceRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/data/$key',
+  component: lazyRouteComponent(() => import('../pages/admin/data/SourcePage'), 'SourcePage'),
+});
+
+const adminDataLoadRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/data/loads/$loadId',
+  component: lazyRouteComponent(() => import('../pages/admin/data/LoadPage'), 'LoadPage'),
+});
+
 const adminUsersRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/users',
@@ -266,6 +284,9 @@ const routeTree = rootRoute.addChildren([
       adminLandNewRoute,
       adminLandRoute,
       adminImportsRoute,
+      adminDataRoute,
+      adminDataSourceRoute,
+      adminDataLoadRoute,
       adminUsersRoute,
       adminAuditRoute,
     ]),

@@ -509,6 +509,64 @@ export const seedFiles = sqliteTable('seed_files', {
   loadedAt: text('loaded_at').notNull(),
 });
 
+// ----- data sources (domain/data-sources.ts) --------------------------------
+
+/**
+ * One attempt to load a data source (a season of it, for seasonal ones): staged with a preview, then
+ * applied or discarded. Append-only apart from `status`, the preview (re-run on request) and the
+ * applied fields. Keeps the normalised input, never the rows it became: applying is a function of
+ * the input plus our current lands and aliases.
+ */
+export const dataLoads = sqliteTable(
+  'data_loads',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** "wma-summaries", … (`SOURCE_KEYS`). */
+    sourceKey: text('source_key').notNull(),
+    /** The hunt year it covers; null for sources without one. */
+    seasonStartYear: integer('season_start_year'),
+    /** fetch | upload | form | seed | restore | auto */
+    origin: text('origin').notNull(),
+    /** staged | applied | discarded | superseded */
+    status: text('status').notNull(),
+    /** The applied load the preview was computed against; apply refuses when another was applied since. */
+    baseLoadId: integer('base_load_id'),
+    sourceUrl: text('source_url'),
+    fileName: text('file_name'),
+    fileSha256: text('file_sha256'),
+    /** SHA-256 of the input as the adapter hashes it: an unchanged source stages nothing. */
+    inputSha256: text('input_sha256').notNull(),
+    /** Raw files behind it in the source archive: JSON array of keys. */
+    archiveKeysJson: text('archive_keys_json').notNull().default('[]'),
+    inputJson: text('input_json').notNull(),
+    previewJson: text('preview_json').notNull(),
+    /** ISO timestamps. */
+    createdAt: text('created_at').notNull(),
+    createdBy: text('created_by'),
+    createdByLabel: text('created_by_label'),
+    appliedAt: text('applied_at'),
+    appliedBy: text('applied_by'),
+    appliedByLabel: text('applied_by_label'),
+    /** Restore: the load whose input this one re-applies. */
+    restoredFrom: integer('restored_from'),
+  },
+  (t) => [index('data_loads_source_idx').on(t.sourceKey, t.seasonStartYear, t.id)],
+);
+
+/** Staff-kept spellings: how a source names a place → our public land or hunt location name. */
+export const placeAliases = sqliteTable('place_aliases', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  /** `areaKey` of the source's spelling (upper case, collapsed spaces). */
+  sourceKey: text('source_key').notNull().unique(),
+  /** The spelling as staff typed or the source gave it, for display. */
+  sourceName: text('source_name').notNull(),
+  publicLandId: integer('public_land_id').references(() => publicLands.id, { onDelete: 'cascade' }),
+  locationName: text('location_name'),
+  /** True: not one of our places (a private tract, a closed WMA); stop reporting it. */
+  ignore: integer('ignore', { mode: 'boolean' }).notNull().default(false),
+  version: integer('version').notNull().default(1),
+});
+
 /** A region's legal harvest in one hunt year where the source gives no counties (bear zones "Central", "South"). */
 export const regionHarvest = sqliteTable(
   'region_harvest',

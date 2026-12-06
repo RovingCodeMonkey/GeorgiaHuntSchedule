@@ -6,7 +6,7 @@ import { allow, requireStaff } from '../../middleware/auth.js';
 import { isRead, rateLimit } from '../../middleware/rate-limit.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
-import { adminHarvestStatRoutes } from './harvest-stats.js';
+import { adminDataRoutes } from './data.js';
 import { adminHuntRoutes } from './hunts.js';
 import { adminImportRoutes, type ImportRunSummary } from './imports.js';
 import { adminLookupRoutes } from './lookups.js';
@@ -73,5 +73,5 @@ export const adminRoutes = new Hono<AppEnv>()
   .route('/lookups', adminLookupRoutes)
   .route('/public-lands', adminPublicLandRoutes)
   .route('/imports', adminImportRoutes)
-  .route('/harvest-stats', adminHarvestStatRoutes)
+  .route('/data', adminDataRoutes)
   .route('/users', adminUserRoutes);

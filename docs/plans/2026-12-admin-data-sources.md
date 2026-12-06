@@ -1,8 +1,13 @@
 # Plan: keep every harvest and area data source up to date from the admin area
 
-Status: **Todo** (plan only, Dec 5, 2026). Builds the admin side of the
+Status: **In progress**. Step 1 (framework, WMA hunt summaries moved onto it) is branch
+`feat/data-sources-framework`; steps 2–10 are Todo. Builds the admin side of the
 [deer rut](../history/2026-12-deer-rut/README.md) (built) and [county harvest](../history/2026-12-county-harvest/README.md) (built) plans, and moves the WMA
 hunt summary import we already have onto the same footing.
+
+**Reviewed Dec 5, 2026, after the rut, county harvest and land outline plans were built.** Those plans built their
+sources from committed seed files, each with its own start-up rule, before this framework existed. The sections below
+were corrected for that and for how step 1 was built; section 12 lists what changed and why.
 
 Anthony asked (Dec 5): "All of the harvest data that is being aggregated should be able to be updated via the admin
 interface. Currently there is a method to data-mine the Georgia hunting guide, grab the statistics from arcgis. All of
@@ -39,22 +44,32 @@ This plan says how each source gets into the database from the admin area, and t
 
 ## 2. What exists today
 
-| Data                                | How it gets in today                                                                                         | Admin screen?                 | Preview?                        | History / rollback                                        |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------ | ----------------------------- | ------------------------------- | --------------------------------------------------------- |
-| Hunts (booklet PDF)                 | `POST /api/admin/imports` (multipart), CLI `verify-booklets` / `extract`                                     | **Yes**, Booklet imports page | No, but verification gates it   | `imports` table, staff rows kept as pending, backup first |
-| WMA hunt summaries (ArcGIS)         | `POST /api/admin/harvest-stats/import { year }`, CLI `import-harvest`                                        | **No** (API only)             | No: replaces the season at once | One audit entry with counts; backup first; no restore     |
-| Zone maps (booklet PDF)             | CLI `extract-zones`                                                                                          | No                            | No                              | Backup first                                              |
-| Public lands, shapes, lookups       | Admin forms and shape upload; CLI `import-locations`, `import-geometries`                                    | Yes                           | Shapes are validated            | `version` + audit per edit                                |
-| Name aliases for DNR spellings      | `harvest.areaAliases` in `config/profiles/georgia.ts` (code)                                                 | No                            | n/a                             | git                                                       |
-| Deer rut map                        | Seed JSON transcribed by hand (`API/seed/rut-ga.json`), loaded at start-up into `rut_sources` / `county_rut` | No                            | No                              | git                                                       |
-| Bear, turkey, CWD, acorn, amenities | Not built. The plans say: seed JSON transcribed by hand (bear, acorn, CWD), a CLI fetch (turkey, amenities)  | Only CWD (a small edit page)  | No                              | No                                                        |
+Before step 1 (Dec 5, 2026):
 
-Two things follow:
+| Data                           | How it got in                                                                                     | Start-up rule                                                              | Admin screen?                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------- |
+| Hunts (booklet PDF)            | `POST /api/admin/imports` (multipart), CLI `verify-booklets` / `extract`                          | Missing hunt years from `seed/hunts-YYYY.json`                             | **Yes**, Booklet imports page |
+| WMA hunt summaries (ArcGIS)    | `POST /api/admin/harvest-stats/import { year }`, CLI `import-harvest`                             | Missing seasons from `seed/harvest-YYYY.json`                              | **No** (API only)             |
+| Zone maps (booklet PDF)        | CLI `extract-zones`                                                                               | Missing years                                                              | No                            |
+| Public lands, shapes, lookups  | Admin forms and shape upload; CLI `import-locations`, `import-geometries`                         | Locations file                                                             | Yes                           |
+| Land outlines (DNR, PAD-US)    | CLI `import-land-shapes`; staff shapes win per land, staff can hide and restore the published one | Reloaded when the file's SHA-256 changes (`seed_files`)                    | Per land (outline panel)      |
+| Name aliases for DNR spellings | `harvest.areaAliases` and `outlines.aliases` in `config/profiles/georgia.ts` (code)               | n/a                                                                        | No                            |
+| Deer rut map                   | `seed/rut-ga.json`, transcribed by hand                                                           | Loaded when no stored map has its key                                      | No                            |
+| CWD counties                   | `seed/county-notices.json`, by hand                                                               | **Replaced whenever the file differs**                                     | No                            |
+| Bear harvest (PDF)             | `seed/bear-harvest-ga.json`, transcribed by hand                                                  | **Reloaded whenever the file differs**                                     | No                            |
+| Turkey harvest and broods      | CLI `import-turkey` (ArcGIS), `seed/turkey-spring-YYYY.json`                                      | Missing springs                                                            | No                            |
+| WMA amenities                  | CLI `import-wma-info` (ArcGIS), `seed/wma-info.json`                                              | **Reloaded whenever the file differs**                                     | No                            |
+| Acorn survey                   | `seed/mast-ga.json`, transcribed by hand; ecoregions from EPA                                     | **Reloaded whenever the file differs**; ecoregion placement every start-up | No                            |
 
-1. **The WMA harvest import has no screen**, so "the same as the ArcGIS statistics" today means a CLI or a raw API call.
-   It is the first source to move onto the new page, and it proves the pattern on data we already have.
+Three things follow:
+
+1. **The WMA harvest import had no screen**, so "the same as the ArcGIS statistics" meant a CLI or a raw API call. It
+   is the first source on the new page, and it proves the pattern on data we already have.
 2. **Hand-transcribed seeds only reach production through a release.** That works for a developer, not for staff. Each
    source needs a way in from the admin area, and the committed seed stays as the fresh-clone copy (section 7).
+3. **"Reloaded whenever the file differs" would undo a staff apply** at the next deploy, if the committed file is
+   older than what staff applied. Each source that moves onto the framework drops its own start-up loader for the
+   shared seed rule in section 7, which never overwrites a staff load.
 
 ## 3. Per-source recommendation
 
@@ -72,8 +87,9 @@ Two things follow:
 | Acorn route → WMA table                      | (ours)                                               | When routes change               | **Edit form** on the same page                                                    | Our own judgement (Burnt Mountain and Blue Ridge Lake still to confirm).                                                                                                        |
 | DNR name spellings → our lands (all sources) | (ours)                                               | When a fetch reports a new name  | **Edit form**, offered straight from a preview's "Not matched" list               | Today in code, so a new DNR spelling needs a release. Every fetch and the bear WMA table depend on it.                                                                          |
 
-Not in scope: zone maps (they come from the booklet and stay a CLI step of the yearly booklet import) and the booklet
-itself (already on the admin area).
+Not in scope: zone maps (they come from the booklet and stay a CLI step of the yearly booklet import), the booklet
+itself (already on the admin area), and land outlines (staff already correct them per land; DNR and USGS publish new
+versions every few years, so `import-land-shapes` stays a CLI step; a fetch adapter can come later if that changes).
 
 **Network note.** The production server calls ArcGIS (`services6.arcgis.com`) and, for the checker (section 6), DNR's
 pages and PDFs on `georgiawildlife.com` and `gadnrle.org`: metered, conditional requests, per the Dec 5 decision
@@ -82,139 +98,130 @@ those hosts being reachable (older cloud sessions couldn't reach them with curl)
 
 ## 4. The shared pattern: stage, preview, apply
 
-### Data model (one create-only migration)
+### Data model (built in step 1: migration `0025_data_sources`, create-only)
 
-```ts
-/** One attempt to load a source: staged, then applied or discarded. Append-only apart from `status`. */
-export const dataLoads = sqliteTable(
-  'data_loads',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    sourceKey: text('source_key').notNull(), // "wma-summaries", "turkey", "bear-pdf", "rut", "cwd", "mast", "wma-info"
-    /** The hunt year it covers; null for sources without one (rut, CWD, amenities). */
-    seasonStartYear: integer('season_start_year'),
-    /** fetch | upload | form | seed | restore | auto (staged by the daily check, section 6) */
-    origin: text('origin').notNull(),
-    /** staged | applied | discarded | superseded */
-    status: text('status').notNull(),
-    /** The applied load this one was previewed against; apply refuses if another was applied since (409). */
-    baseLoadId: integer('base_load_id'),
-    /** Where it came from: the layer URL, or the uploaded file's name and SHA-256, or "staff form". */
-    sourceUrl: text('source_url'),
-    fileName: text('file_name'),
-    fileSha256: text('file_sha256'),
-    /** Raw files behind it in the source archive (section 7): JSON array of SHA-256 keys. */
-    archiveKeysJson: text('archive_keys_json').notNull().default('[]'),
-    /** The normalised input rows, exactly what `apply` reads. Small: at most a few hundred rows. */
-    inputJson: text('input_json').notNull(),
-    /** The preview: counts, changes, unmatched names, errors (block apply) and warnings (don't). */
-    previewJson: text('preview_json').notNull(),
-    createdAt: text('created_at').notNull(),
-    createdBy: text('created_by'), // user id; "seed" for start-up loads
-    appliedAt: text('applied_at'),
-    appliedBy: text('applied_by'),
-    /** Restore: the load whose input this one re-applies. */
-    restoredFrom: integer('restored_from'),
-  },
-  (t) => [index('data_loads_source_idx').on(t.sourceKey, t.seasonStartYear, t.id)],
-);
+`data_loads`: one attempt to load a source, staged, then applied or discarded. Append-only apart from `status`,
+`preview_json` (a re-preview) and the applied fields.
 
-/** Staff-kept spellings: how a source names a place → our public land or hunt location name. */
-export const placeAliases = sqliteTable('place_aliases', {
-  id: integer('id').primaryKey({ autoIncrement: true }),
-  /** Normalised (upper case, collapsed spaces), as the source spells it. */
-  sourceName: text('source_name').notNull().unique(),
-  publicLandId: integer('public_land_id').references(() => publicLands.id, {
-    onDelete: 'cascade',
-  }),
-  locationName: text('location_name'),
-  /** true: the name is not one of ours (a private tract, a closed WMA); stop reporting it. */
-  ignore: integer('ignore', { mode: 'boolean' }).notNull().default(false),
-  version: integer('version').notNull().default(1),
-});
-```
+| Column                                   | Holds                                                                                                     |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `source_key`                             | `wma-summaries` today; later `turkey`, `bear`, `rut`, `cwd`, `mast`, `wma-info`                           |
+| `season_start_year`                      | The hunt year it covers; null for sources without one (rut, CWD, amenities)                               |
+| `origin`                                 | `fetch` \| `upload` \| `form` \| `seed` \| `restore` \| `auto` (staged by the daily check, section 6)     |
+| `status`                                 | `staged` \| `applied` \| `superseded` \| `discarded`                                                      |
+| `base_load_id`                           | The applied load it was previewed against; apply refuses if another was applied since (409)               |
+| `source_url`, `file_name`, `file_sha256` | Where it came from: the layer URL, or an uploaded or seed file's name and SHA-256                         |
+| `input_sha256`                           | Hash of the input, ignoring when it was fetched: the seed rule and the checker compare it                 |
+| `archive_keys_json`                      | Raw files behind it in the source archive (section 7)                                                     |
+| `input_json`                             | The normalised input rows, exactly what apply reads. Small: at most a few hundred rows                    |
+| `preview_json`                           | Counts, changed rows (at most 2,000), facts, unmatched and loose names, errors and warnings               |
+| `created_*`, `applied_*`                 | When and who, with a label kept beside the user id (`created_by_label`), so a deleted account still reads |
+| `restored_from`                          | Restore: the load whose input this one re-applies                                                         |
+
+`place_aliases`: staff-kept spellings, how a source names a place → a public land, a hunt location name, or `ignore`
+(not one of ours: a private tract, a closed WMA; stop reporting it). `source_key` is the resolver's normalised key
+(unique), `source_name` as typed; versioned and audited (`alias.create`, `alias.update`, `alias.delete`).
 
 - **Input, not output, is what's kept.** A load stores the rows as the source gave them (normalised), not the database
-  rows they became. Applying is a deterministic function of the input plus our current lands and aliases, exactly as
-  `seedMissingHarvest` replays `seed/harvest-YYYY.json` today. That keeps restore simple and lets an old load pick up a
-  new alias.
-- **Data rows name their load.** Every new table from the two plans (`county_rut`, `county_harvest`, `land_harvest`,
-  `mast_surveys`, `county_notices`, `public_land_dnr_info`) gets a `load_id` column (FK to `data_loads`, no cascade).
-  `harvest_stats` gets it by `ALTER TABLE … ADD COLUMN` (nullable; Drizzle emits a plain `ADD COLUMN`, no rebuild).
-  The area page and detail sheets can then say "DNR, loaded Dec 5, 2026".
-- **Migration.** Create-only plus one `ADD COLUMN`: check the generated SQL for `__new_` before committing, as the other
-  plans require, because a table rebuild with foreign keys on would cascade-delete linked rows. Number: the next free
-  one (`0013`–`0015` are taken); the rut and county plans take the next free number when each is built.
-- **Aliases.** `place_aliases` is read on top of the profile's `harvest.areaAliases` (a staff alias wins). The profile
-  ones stay for fresh clones; the seed export writes staff aliases to `seed/place-aliases.json` so they reach git.
-- The daily check keeps its own state per source and probe in `source_checks` (`source_key`, `probe` = a layer URL or
-  page URL, `etag`, `last_modified`, `data_last_edit` (ArcGIS), `content_sha256`, `checked_at`, `changed_at`,
-  `failures`, `next_check_at`). It is housekeeping, not history, so rows are updated in place.
-- Staged loads are pruned: a staged or discarded load older than 30 days is deleted. Applied and superseded loads are
-  kept (they are a few hundred KB a year in total).
+  rows they became. Applying is a deterministic function of the input plus our current lands and aliases. That keeps
+  restore simple and lets an old load pick up a new alias.
+- **No `load_id` on data rows** (changed in step 1). "Which load is this from" is the latest applied load of that source
+  and season, which `data_loads` answers on its own. A column on every data table would need a table rebuild for
+  `harvest_stats` and would go stale whenever a store rewrites rows outside a load (merges, re-links). The area page can
+  still say "DNR, loaded Dec 5, 2026" from `GET /sources`.
+- **Migration.** Check the generated SQL for `__new_` before committing, as the other plans require, because a table
+  rebuild with foreign keys on would cascade-delete linked rows.
+- **Aliases.** `place_aliases` is read on top of the profile's `harvest.areaAliases` (a staff alias wins). Step 1
+  reads them for the WMA summaries only; each later source reads them as it moves over (the bear WMA table, turkey, the
+  amenities and acorn routes all match through `createAreaResolver`). The profile ones stay for fresh clones; the
+  seed export will write staff aliases to `seed/place-aliases.json` (step 3).
+- The daily check keeps its own state in `source_checks` (step 2, with the checker): `source_key`, `probe` (a layer
+  URL or page URL), `etag`, `last_modified`, `data_last_edit` (ArcGIS), `content_sha256`, `checked_at`, `changed_at`,
+  `failures`, `next_check_at`. It is housekeeping, not history, so rows are updated in place.
+- Staged loads are pruned at start-up: a staged or discarded load older than 30 days is deleted. Applied and
+  superseded loads are kept (a few hundred KB a year in total).
 
 ### One adapter per source (API)
 
-`src/services/data-sources/` holds a registry, `DATA_SOURCES`, with one adapter per source:
+`src/services/data-sources/` holds a registry, `DATA_SOURCES` (`registry.ts`), with one adapter per source
+(`types.ts`, built in step 1):
 
 ```ts
-interface DataSourceAdapter<Input> {
+interface DataSourceAdapter<I> {
   readonly key: SourceKey;
-  readonly name: string; // "Turkey harvest (Game Check)"
-  readonly ways: readonly ('fetch' | 'upload' | 'form')[];
+  readonly name: string; // "WMA hunt summaries"
+  readonly description: string;
+  readonly publisher: string; // "Georgia DNR"
   readonly seasonal: boolean;
-  /** How often to probe, by month, and when DNR usually publishes (section 6). */
-  readonly schedule: CheckSchedule;
-  readonly expected: readonly number[]; // months
-  /** Cheap probes and the download they lead to (section 6). */
-  probes?(deps): readonly Probe[];
-  readonly inputSchema: z.ZodType<Input>;
-  fetch?(season: number, deps): Promise<Input>; // ArcGIS
-  parseUpload?(file: Uint8Array, name: string, season: number | null, deps): Promise<Input>; // PDF, JSON, CSV
-  /** Matches names, runs checks and diffs against what is stored. Pure apart from reads. */
-  preview(input: Input, season: number | null, deps): Promise<LoadPreview>;
-  /** In one transaction: replace the source's rows for that season, write `load_id`, audit. */
-  apply(input: Input, season: number | null, loadId: number, actor: AuditActor, deps): Promise<ApplySummary>;
-  /** Recomputes what depends on it (harvest history, nearby-harvest cache). */
-  afterApply?(deps): Promise<void>;
-  /** The committed seed file for this source and season. */
-  seedFile(season: number | null, deps): Promise<{ name: string; json: string }>;
+  readonly inputSchema: z.ZodType<I>;
+  inputHash(input: I): string; // what the source said, not when it was fetched
+  canFetch(deps): boolean; // e.g. HARVEST_STATS_URL=off
+  fetch?(season: number | null, deps): Promise<Fetched<I>>; // input + raw files to archive
+  preview(input: I, season: number | null, deps): Promise<LoadPreview>; // writes nothing
+  apply(
+    input: I,
+    season: number | null,
+    deps,
+    actor: AuditActor,
+  ): Promise<void>; // and what depends on it
+  storedSeasons(deps): Promise<number[]>;
+  hasData(season: number | null, deps): Promise<boolean>; // data loaded before loads were recorded
+  seeds(deps): Promise<SeedEntry<I>[]>; // the committed seed files
+  afterSeeds?(applied: boolean, deps): Promise<void>;
+  seedFile(
+    input: I,
+    season: number | null,
+    meta,
+    deps,
+  ): { name: string; text: string };
 }
 ```
 
+Later steps add what their sources need: `parseUpload?` (step 5, rut; step 6, bear), a form's starting rows
+(`current?`, step 4, CWD), and `probes?` / `expected` for the checker (step 2). Each lands with its first user.
+
 - `LoadPreview` is the same shape for every source: counts (`added`, `changed`, `removed`, `unchanged`), the changed
-  rows (key, before, after), `notMatched` names, `looseMatches` (name → land, method), `errors` and `warnings`. The Web
-  renders it with one component.
-- The current `importHarvestStats` splits into the adapter's `preview` (fetch, parse labels, resolve names, diff) and
-  `apply` (backup, `replaceSeason`, links, history). The CLI `import-harvest` and seed loading call the same two
-  functions, so there is one code path.
+  rows (key, label, before and after cells), `facts` (labelled numbers, e.g. "Rows from the source"), `notMatched`
+  names, `looseMatches` (name → land, method), `errors` and `warnings`. The Web renders it with one component.
+- `importHarvestStats` is split into `prepareHarvestSeason` (parse labels, resolve names) and `storeHarvestSeason`
+  (`replaceSeason`, links, history). The adapter's `preview` diffs the prepared season against what is stored; its
+  `apply` stores it. The service functions `stageFetch`, `applyLoad` (one at a time per source, backup first),
+  `restoreLoad`, `discardLoad`, `refreshPreview` and `syncSeedLoads` (`loads.ts`) are what the routes, the CLI
+  `import-harvest` and start-up call, so there is one code path.
 
 ### Routes (all under `/api/admin/data`, new permission statement `data`)
 
-| Route                                      | Permission        | Does                                                                                     |
-| ------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------- |
-| `GET /sources`                             | `data: ['read']`  | Every source: last applied load, seasons held, staged loads waiting, badge               |
-| `GET /sources/:key/loads`                  | `data: ['read']`  | A source's loads, newest first                                                           |
-| `GET /loads/:id`                           | `data: ['read']`  | One load with its preview                                                                |
-| `GET /sources/:key/current?season=`        | `data: ['read']`  | What is stored now, as the form's starting rows                                          |
-| `POST /sources/:key/check`                 | `data: ['stage']` | Runs the source's probes now, metered as the daily check (section 6; 10 an hour)         |
-| `POST /sources/:key/fetch { season }`      | `data: ['stage']` | Fetches and stages (10 an hour, like today's harvest import)                             |
-| `POST /sources/:key/upload` (multipart)    | `data: ['stage']` | Parses a file and stages (10 an hour, `MAX_UPLOAD_MB`)                                   |
-| `POST /sources/:key/form { season, rows }` | `data: ['stage']` | Stages rows typed in a form                                                              |
-| `POST /loads/:id/apply`                    | `data: ['apply']` | Applies a staged load if no other load was applied since its preview (else 409)          |
-| `POST /loads/:id/discard`                  | `data: ['stage']` | Discards a staged load                                                                   |
-| `POST /loads/:id/restore`                  | `data: ['apply']` | Stages a new load with this applied load's input (`origin: restore`), shown as a preview |
-| `GET /sources/:key/seed?season=`           | `data: ['read']`  | Downloads the seed file for that source and season, to commit                            |
-| `GET/POST/PUT/DELETE /aliases`             | `data: ['apply']` | Place aliases (versioned, audited)                                                       |
+| Route                                          | Permission                     | Does                                                                                   | Step |
+| ---------------------------------------------- | ------------------------------ | -------------------------------------------------------------------------------------- | ---- |
+| `GET /sources`                                 | `data: ['read']`               | Every source: ways in, seasons held, last applied load, staged loads waiting           | 1    |
+| `GET /sources/:key/loads`                      | `data: ['read']`               | A source's loads, newest first (`?season=`, `?limit=`)                                 | 1    |
+| `GET /loads/:id`                               | `data: ['read']`               | One load with its preview                                                              | 1    |
+| `POST /sources/:key/fetch { season }`          | `data: ['stage']`              | Fetches, archives the raw rows and stages (10 an hour, as the old harvest import); 201 | 1    |
+| `POST /loads/:id/apply`                        | `data: ['apply']`              | Applies a staged load if no other load was applied since its preview (else 409)        | 1    |
+| `POST /loads/:id/discard`                      | `data: ['stage']`              | Discards a staged load                                                                 | 1    |
+| `POST /loads/:id/preview`                      | `data: ['stage']`              | Previews a staged load again against what is stored now (after a 409, or a new alias)  | 1    |
+| `POST /loads/:id/restore`                      | `data: ['apply']`              | Stages a new load with an applied or superseded load's input (`origin: restore`)       | 1    |
+| `GET /loads/:id/seed`                          | `data: ['read']`               | Downloads that load's seed file, to commit                                             | 1    |
+| `GET /loads/:id/files/:n`                      | `data: ['read']`               | Downloads one of the load's archived raw files                                         | 1    |
+| `GET/POST /aliases`, `PUT/DELETE /aliases/:id` | `data: ['read']` / `['apply']` | Place aliases (versioned, audited; DELETE takes `?version=`)                           | 1    |
+| `POST /sources/:key/check`                     | `data: ['stage']`              | Runs the source's probes now, metered as the daily check (section 6; 10 an hour)       | 2    |
+| `GET /sources/:key/current?season=`            | `data: ['read']`               | What is stored now, as the form's starting rows                                        | 4    |
+| `POST /sources/:key/form { season, rows }`     | `data: ['stage']`              | Stages rows typed in a form                                                            | 4    |
+| `POST /sources/:key/upload` (multipart)        | `data: ['stage']`              | Parses a file and stages (10 an hour, `MAX_UPLOAD_MB`)                                 | 5    |
 
-- `data: ['read', 'stage', 'apply']`, granted to `admin`. Today's `harvestStats: ['run']` is replaced by it (its one
-  route moves); keeping the two apart lets a future "editor" role stage loads that an admin applies.
+- `data: ['read', 'stage', 'apply']`, granted to `admin`. It replaced `harvestStats: ['run']` in step 1 (its one
+  route, `POST /api/admin/harvest-stats/import`, is gone); keeping the actions apart lets a future "editor" role stage
+  loads that an admin applies.
 - Every route starts with `allow(...)` before its validator, so `admin-routes.test.ts` and
   `admin-permissions.test.ts` cover them without new code.
-- **Apply** takes a backup (`stores.backup('before-<source>-<season>')`), writes in one transaction (rows, `load_id`,
-  the load's `status` → `applied`, the previous applied load → `superseded`, one audit entry `data.apply` with the
-  counts, never the rows), then runs `afterApply`. Staged loads based on the old one become stale and must be
-  re-previewed (the 409 says so).
+- **Apply** runs one at a time per source, takes a backup (`stores.backup('before-<source>-<season>')`), checks that the
+  load's `base_load_id` is still the current applied load (else 409), writes the data through the adapter, then marks
+  the load `applied` and the previous one `superseded` with one audit entry `data.apply` (counts and the load it
+  replaced, never the rows). A preview with errors is refused (400). Staged loads based on the old one become stale and
+  must be previewed again (the 409 says so).
+  - The data write and the load's status are two steps, not one transaction: a source's stores each run their own
+    transaction (`replaceSeason`, links, history). The per-source queue and the conflict check keep them in order; a
+    crash between the two leaves the data applied and the load staged, and applying it again is harmless.
 - Fetches stay synchronous in the request, as today: a turkey spring is three layers of a page or two each, about a
   minute at `HARVEST_STATS_RPM` = 4. The preview is stored, so apply is quick and the page can be reloaded.
 - Public ETags already hash the data they serve, so they change after an apply. The Web's `refreshAfterWrite` adds
@@ -244,17 +251,22 @@ correct them by staging a new load (form or upload), never by editing one row be
 
 ### 5.1 WMA hunt summaries (exists; first on the new page)
 
-- **Fetch season** (default: the latest completed hunt year). The preview shows rows fetched, statistics that would be
-  stored, added / changed / removed against the stored season (keyed by `sourceObjectId` + animal), loose and missing
-  name matches, and how many hunts would gain or lose history.
-- Apply runs today's `replaceSeason`, links and `refreshHarvestHistory`.
-- "Download seed file" gives `seed/harvest-YYYY.json` in today's format.
+Built in step 1.
+
+- **Fetch season** (default: the latest completed hunt year: last year until February, then the year before). The
+  preview shows rows fetched, other species skipped, statistics that would be stored and the hunts they describe,
+  added / changed / removed against the stored season (keyed by `statKey`: place, animal, weapon, dates, tags), loose
+  and missing name matches, and names staff marked "not one of ours".
+- Warnings: unparsed hunt labels (each once, with a count), unmatched names, statistics that describe none of the
+  season's hunts, and a season older than our booklets (it only feeds later seasons' history). Error: no rows.
+- Apply runs `replaceSeason`, links and `refreshHarvestHistory`.
+- "Seed file" gives `seed/harvest-YYYY.json` in the committed format.
 
 ### 5.2 Turkey harvest and broods (fetch)
 
 - One adapter, `turkey`, fetching three things for a **spring** and storing them under its hunt year (spring 2026 =
-  2025): county layer 0, WMA layer 1, and that year's brood survey row per region. Same client as
-  `infra/harvest/arcgis.ts` (one `RateLimiter` key `arcgis` for all layers, so turkey and WMA fetches can't stack up).
+  2025): county layer 0, WMA layer 1, and that year's brood survey row per region. Same polite client as
+  `ArcgisClient` (`infra/harvest/arcgis-client.ts`, one `RateLimiter` at `HARVEST_STATS_RPM`, so turkey and WMA fetches can't stack up).
 - The form asks for the spring, not the hunt year ("Spring 2026 (hunt year 2025–26)"), because that is how DNR labels
   it. A spring still running is fetched and stored, flagged `partial`, and left out of averages (county plan, section
   10); the preview says so.
@@ -295,8 +307,10 @@ The PDF is archived (section 7) and the load keeps its SHA-256, so the preview c
 - The form is a county multi-select with a "since" date per county and the DNR page link, prefilled with the current
   list. The preview lists counties added and removed, and **which public lands and deer hunts gain or lose the CWD badge**
   (the useful check: "Lowndes added: these 2 lands, these 14 deer hunts").
-- This replaces the county plan's separate small admin page (its section 8.1): same data, one place for staff. The
-  permission becomes `data`, not `lookup: update`.
+- This is the county plan's small admin page (its section 8.1), which wasn't built: CWD shipped from
+  `seed/county-notices.json` only. Same data, one place for staff; the permission is `data`, not `lookup: update`.
+- Its start-up loader (`seedCountyNotices`, "replace whenever the file differs") gives way to the shared seed rule
+  (section 7), so a county staff add mid-season survives the next deploy.
 
 ### 5.6 Acorn survey (form)
 
@@ -379,8 +393,10 @@ a parser fix without asking DNR again:
 - ArcGIS query responses (gzipped JSON), downloaded PDFs, staff uploads (PDF, JSON, CSV) and the CWD page's HTML.
 - Key: `raw/<source>/<sha256>.<ext>`, so the same file is stored once however often it's fetched. `data_loads.archive_keys_json`
   lists a load's files; the preview links to them ("Source file, fetched Dec 5, 2026").
-- Port `SourceArchive` (`put`, `get`, `has`) with two adapters: a folder (`data/source-archive/`, git-ignored) for
-  developers and e2e, and S3 in production.
+- Port `SourceArchive` (`put`, `get`) with two adapters: a folder (`SOURCE_ARCHIVE_DIR`, default
+  `data/source-archive/`, git-ignored; built in step 1) for developers, e2e and production until step 3, and S3.
+- Step 1 archives what a fetch returned (the season's rows as JSON), not each ArcGIS page: the pages are an artefact of
+  paging, and the rows are what the load reads. PDFs and uploads are archived as sent.
 - **Bucket:** a second bucket beside the AWS plan's `ga-hunts-db`, e.g. `ga-hunts-sources` (us-east-1, SSE-S3, public
   access blocked, versioning off, **no expiry**). Not the database bucket, whose lifecycle expires old versions after
   30 days. The app's key gets `s3:PutObject` and `s3:GetObject` on it, no delete. A few hundred MB a year at most:
@@ -390,9 +406,19 @@ a parser fix without asking DNR again:
 
 ### Seeds reach git on their own
 
-- Start-up loading stays as it is: a seed is loaded only when the database has nothing for that source and season, so
-  a production apply is never overwritten by an older committed file. Each seed load records a `data_loads` row with
-  origin `seed`, so every source's history starts somewhere.
+- **Start-up seed rule** (`syncSeedLoads`, built in step 1; decided by Anthony, Dec 5: "stage if staff applied"). For
+  each committed seed file of a source on the framework, by source and season:
+  - the newest load already has this file's input hash: nothing;
+  - no load and no data: the file is applied as a `seed` load;
+  - no load but data (loaded before loads were recorded): an applied `seed` load is recorded without writing anything
+    ("adopted"), so history starts somewhere;
+  - the current applied load came from a seed: a changed file is applied, so a release still carries corrected data;
+  - staff applied the current load (fetch, upload, form, restore): a changed file is **staged** for review, once per
+    file hash, never applied. A production apply is never overwritten by an older committed file.
+
+  This replaces each moved source's own loader (`seedMissingHarvest` in step 1; later `seedCountyNotices`,
+  `seedBearHarvest`, `seedMissingTurkey`, `seedWmaInfo`, `seedMast`, `seedMissingRut`).
+
 - **On every apply**, the server writes that source's seed file (the format committed in `API/seed/`) to
   `seeds/` in the archive bucket. Place aliases go to `seeds/place-aliases.json`.
 - **A weekly GitHub Action** (`seed-sync.yml`, read-only key to `seeds/`) copies those files into `API/seed/`, and when
@@ -407,8 +433,8 @@ a parser fix without asking DNR again:
 
 ## 8. Web
 
-- **Admin nav:** "Data sources" (permission `data: ['read']`), below "Booklet imports", with a count of sources
-  waiting for review.
+- **Admin nav:** "Data sources" (permission `data: ['read']`), below "Booklet imports" (step 1), with a count of
+  sources waiting for review (step 2, with the badges).
 - **Data sources page** (`src/pages/admin/data/DataSourcesPage.tsx`): a table of sources: name, seasons held, last
   applied (when, by whom, how: fetched / checked automatically / uploaded / typed / seed), last checked, and the
   badge (section 6). Booklet imports is listed too, linking to its own page.
@@ -439,29 +465,32 @@ a parser fix without asking DNR again:
 
 ## 10. Build order (one PR each)
 
-1. **Framework, with WMA hunt summaries moved onto it:** migration (`data_loads`, `place_aliases`, `source_checks`,
-   `harvest_stats.load_id`), adapter registry, `data` permission (replacing `harvestStats`), routes, seed loads
-   recorded, `SourceArchive` (folder adapter), the Data sources, source and preview pages, alias picker.
-   `import-harvest` CLI uses the adapter. Tests: route walk, apply conflict (409), restore, alias re-preview.
+1. **Framework, with WMA hunt summaries moved onto it** (branch `feat/data-sources-framework`): migration
+   (`data_loads`, `place_aliases`), adapter registry, `data` permission (replacing `harvestStats`), routes, the seed
+   rule, `SourceArchive` (folder adapter), the Data sources, source and preview pages, alias picker. `import-harvest`
+   CLI uses the adapter. Tests: route walk, apply conflict (409), restore, alias re-preview, the seed rule; e2e
+   restores a seed load and applies it (checks and fetches are off on the staff server).
 2. **Checker and badges:** `source_checks`, probes, metering, back-off, `data:check`, the timer behind `DATA_CHECKS`,
    badges and the nav count. The WMA summaries are the first source it checks.
 3. **S3 archive and seed sync:** S3 adapter, the bucket and IAM in the AWS plan's Terraform, seeds written on apply,
    `seed-sync.yml`. Can wait until the deployment is built; the folder adapter covers development until then.
-4. **CWD form** (with the county plan's step 7): the smallest new source, page check, and the e2e test above.
-5. **Rut** (with the rut plan's step 1): `load_id` on `county_rut`, JSON/CSV upload, fix form, PDF check.
-6. **Bear** (with the county plan's step 1): `GridForm`, PDF discovery and prefill with the unique-placement rule,
+4. **CWD form** (the CWD notice is built): the smallest new source, page check, and the e2e test above.
+5. **Rut** (the rut data is built): JSON/CSV upload as a new `rut_sources` row, fix form, PDF check.
+6. **Bear** (the bear data is built): `GridForm`, PDF discovery and prefill with the unique-placement rule,
    totals check. Unit tests on the 2024 and 2025 PDFs' text (fixtures), including rows with empty cells.
-7. **Turkey** (with the county plan's step 3): ArcGIS adapter for the three layers, spring ↔ hunt year, partial
+7. **Turkey** (the turkey data and `import-turkey` are built): fetch adapter over the existing client for the three layers, spring ↔ hunt year, partial
    spring.
-8. **Acorn survey** (with the county plan's step 8): grid form, route → land table, PDF discovery.
-9. **WMA amenities** (with the county plan's step 9): fetch adapter, staff overrides on the land edit page.
+8. **Acorn survey** (the acorn data is built): grid form, route → land table, PDF discovery.
+9. **WMA amenities** (the data and `import-wma-info` are built): fetch adapter, staff overrides on the land edit page.
 10. **Docs:** API/CLAUDE.md (a "Data sources" section replacing the per-import notes), root CLAUDE.md (admin UI),
     README (the yearly checklist shrinks to "review what the Data sources page shows"), DESIGN.md (admin screens).
     Move this plan to `docs/history/`.
 
-Steps 4–9 each go in the same PR as the data step of their own plan, so no source is built without its admin way in.
-The numbers are dependencies, not the calendar: the [order across plans](README.md#build-order-across-plans) builds
-step 4 (CWD) right after step 1, while deer season is open, and its page check joins the checker in step 2.
+The rut and county harvest plans were built ahead of this one (Dec 5), from committed seed files, so steps 4–9 now move
+an existing source onto the framework: an adapter over its existing store, its own start-up loader replaced by the
+seed rule, and its admin way in. Each is its own PR. The numbers are dependencies, not the calendar: the
+[order across plans](README.md#build-order-across-plans) builds step 4 (CWD) right after step 1, while deer season is
+open, and its page check joins the checker in step 2.
 
 ## 11. Decisions (Anthony, Dec 5)
 
@@ -473,3 +502,24 @@ step 4 (CWD) right after step 1, while deer season is open, and its page check j
   automatically too; only their reading needs a person.
 - **Keep raw source files in S3** for verification and re-use; seed files reach git through a weekly PR built from
   the bucket.
+- **Seed files after a staff apply** (asked in the Dec 5 review): a changed committed file applies itself only while
+  the source's current data came from a seed; once staff applied a load, a changed file is staged for review instead
+  (section 7).
+- **Plan corrections ride with step 1**, not a separate docs PR.
+
+## 12. What the Dec 5 review changed
+
+- Section 2 now lists the sources the rut, county harvest and land outline plans built, each with its own start-up
+  rule. Several reload "whenever the file differs", which would undo a staff apply; the seed rule in section 7 replaces
+  them as each source moves over.
+- No `load_id` columns on data rows (section 4): the latest applied load per source and season says the same, without
+  a `harvest_stats` rebuild or a column that goes stale.
+- `data_loads` gained `input_sha256` (the seed rule and the checker compare inputs, not fetch times) and
+  `created_by_label` / `applied_by_label` (history still reads after an account is deleted).
+- `source_checks` moves to step 2, with the checker that uses it; the upload, form, current-rows and check routes move
+  to the steps of their first sources; the nav count moves to step 2.
+- The adapter interface is the one built (section 4); fields for uploads, forms and probes arrive with their users.
+- The archive keeps a fetch's rows as JSON, not each ArcGIS page (section 7).
+- Staff aliases are read by the WMA summaries first; the other sources read them as they move over.
+- Land outlines stay a CLI step (section 3).
+- Steps 4–9 now move built sources onto the framework rather than building sources (section 10).

@@ -1,0 +1,150 @@
+/**
+ * What every data source adapter provides. One adapter per source (`registry.ts`); the load service
+ * (`loads.ts`) runs stage → preview → apply, restore and the start-up seed rule for all of them.
+ */
+import { createHash } from 'node:crypto';
+import type { z } from 'zod';
+import type { BookletProfile } from '../../config/profile.js';
+import type { LoadPreview, SourceArchive, SourceKey } from '../../domain/data-sources.js';
+import { ValidationError } from '../../domain/errors.js';
+import type { HarvestSource } from '../../domain/harvest.js';
+import type { HarvestSeedFiles } from '../../domain/seed.js';
+import type { AuditActor, Stores } from '../../domain/stores.js';
+import type { Logger } from '../../lib/logger.js';
+
+/** Everything adapters need, injected (the HTTP deps, a CLI, or start-up). */
+export interface DataSourceDeps {
+  readonly stores: Stores;
+  readonly profile: BookletProfile;
+  readonly logger: Logger;
+  /** Null when the source's fetches are off (HARVEST_STATS_URL=off): it then offers no fetch. */
+  readonly harvestSource: HarvestSource | null;
+  readonly harvestSourceUrl: string | null;
+  readonly harvestSeeds: HarvestSeedFiles | null;
+  /** Null: raw files aren't kept (unit tests). */
+  readonly archive: SourceArchive | null;
+}
+
+/** A fetched input and the raw files it came from (archived before staging). */
+export interface Fetched<I> {
+  readonly input: I;
+  readonly sourceUrl: string | null;
+  readonly files: readonly { readonly bytes: Uint8Array; readonly ext: string }[];
+}
+
+/** One committed seed file's input. */
+export interface SeedEntry<I> {
+  readonly season: number | null;
+  readonly input: I;
+  readonly sourceUrl: string | null;
+}
+
+export interface DataSourceAdapter<I> {
+  readonly key: SourceKey;
+  /** "WMA hunt summaries". */
+  readonly name: string;
+  /** One sentence for the Data sources page. */
+  readonly description: string;
+  /** "Georgia DNR". */
+  readonly publisher: string;
+  /** Loaded per hunt year (`season` required) or as one whole (`season` null). */
+  readonly seasonal: boolean;
+  readonly inputSchema: z.ZodType<I>;
+  /** A hash of what the source said (not when it was fetched): an unchanged source stages nothing. */
+  inputHash(input: I): string;
+  /** Whether this server can fetch it now (the source switched on). */
+  canFetch(deps: DataSourceDeps): boolean;
+  fetch?(season: number | null, deps: DataSourceDeps): Promise<Fetched<I>>;
+  /** Matches names, runs checks and diffs against what is stored. Writes nothing. */
+  preview(input: I, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
+  /** Replaces the source's stored rows for that season (and recomputes what depends on them). */
+  apply(input: I, season: number | null, deps: DataSourceDeps, actor: AuditActor): Promise<void>;
+  /** Seasons the database holds (empty for a source without seasons). */
+  storedSeasons(deps: DataSourceDeps): Promise<number[]>;
+  /** Whether the database holds anything for that season (loaded before loads were recorded, too). */
+  hasData(season: number | null, deps: DataSourceDeps): Promise<boolean>;
+  /** The committed seed files, oldest season first. */
+  seeds(deps: DataSourceDeps): Promise<SeedEntry<I>[]>;
+  /** Runs once after start-up's seed pass, told whether anything was applied. */
+  afterSeeds?(applied: boolean, deps: DataSourceDeps): Promise<void>;
+  /** The seed file for an input, to commit (`API/seed/`). */
+  seedFile(
+    input: I,
+    season: number | null,
+    meta: { readonly sourceUrl: string | null; readonly createdAt: string },
+    deps: DataSourceDeps,
+  ): { readonly name: string; readonly text: string };
+}
+
+/** An adapter whose input is checked against its schema at every call (inputs come back from the database). */
+export type AnySourceAdapter = Omit<
+  DataSourceAdapter<unknown>,
+  'inputSchema' | 'inputHash' | 'preview' | 'apply' | 'seedFile'
+> & {
+  inputHash(input: unknown): string;
+  preview(input: unknown, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
+  apply(input: unknown, season: number | null, deps: DataSourceDeps, actor: AuditActor): Promise<void>;
+  seedFile(
+    input: unknown,
+    season: number | null,
+    meta: { readonly sourceUrl: string | null; readonly createdAt: string },
+    deps: DataSourceDeps,
+  ): { readonly name: string; readonly text: string };
+};
+
+/** Wraps a typed adapter so the load service can hold every adapter in one registry. */
+export function defineSource<I>(adapter: DataSourceAdapter<I>): AnySourceAdapter {
+  const parse = (input: unknown): I => {
+    const parsed = adapter.inputSchema.safeParse(input);
+    if (!parsed.success) throw new ValidationError(`The ${adapter.name} input doesn't match its format`);
+    return parsed.data;
+  };
+  return {
+    ...adapter,
+    inputHash: (input) => adapter.inputHash(parse(input)),
+    preview: (input, season, deps) => adapter.preview(parse(input), season, deps),
+    apply: (input, season, deps, actor) => adapter.apply(parse(input), season, deps, actor),
+    seedFile: (input, season, meta, deps) => adapter.seedFile(parse(input), season, meta, deps),
+  };
+}
+
+export function sha256(text: string | Uint8Array): string {
+  return createHash('sha256').update(text).digest('hex');
+}
+
+/** Counts and changed rows between two keyed row sets (cells compared by value). */
+export function diffRows(
+  before: ReadonlyMap<string, { readonly label: string; readonly cells: Readonly<Record<string, LoadPreviewCell>> }>,
+  after: ReadonlyMap<string, { readonly label: string; readonly cells: Readonly<Record<string, LoadPreviewCell>> }>,
+  maxChanges: number,
+): Pick<LoadPreview, 'counts' | 'changes'> {
+  const added: LoadPreview['changes'][number][] = [];
+  const changed: LoadPreview['changes'][number][] = [];
+  const removed: LoadPreview['changes'][number][] = [];
+  let unchanged = 0;
+  for (const [key, row] of after) {
+    const old = before.get(key);
+    if (!old) added.push({ kind: 'added', key, label: row.label, before: null, after: row.cells });
+    else if (sameCells(old.cells, row.cells)) unchanged++;
+    else changed.push({ kind: 'changed', key, label: row.label, before: old.cells, after: row.cells });
+  }
+  for (const [key, row] of before) {
+    if (!after.has(key)) removed.push({ kind: 'removed', key, label: row.label, before: row.cells, after: null });
+  }
+  const byLabel = (a: { label: string }, b: { label: string }): number => a.label.localeCompare(b.label);
+  return {
+    counts: { added: added.length, changed: changed.length, removed: removed.length, unchanged },
+    changes: [...added.sort(byLabel), ...changed.sort(byLabel), ...removed.sort(byLabel)].slice(0, maxChanges),
+  };
+}
+
+type LoadPreviewCell = string | number | boolean | null;
+
+function sameCells(
+  a: Readonly<Record<string, LoadPreviewCell>>,
+  b: Readonly<Record<string, LoadPreviewCell>>,
+): boolean {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) if ((a[k] ?? null) !== (b[k] ?? null)) return false;
+  return true;
+}

@@ -8,7 +8,8 @@ import type { Stores } from '../../src/domain/stores.js';
 import { harvestSeedFiles } from '../../src/infra/data/harvest-seed-files.js';
 import { seedFiles } from '../../src/infra/data/seed-files.js';
 import { createLogger } from '../../src/lib/logger.js';
-import { exportSeeds, seedMissingHarvest, seedMissingSeasons } from '../../src/services/seed.js';
+import { syncSeedLoads } from '../../src/services/data-sources/loads.js';
+import { exportSeeds, seedMissingSeasons } from '../../src/services/seed.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -157,7 +158,16 @@ describe('harvest seed files', () => {
   it('loads seasons the database lacks once, giving hunts their history, and recomputes it at every start', async () => {
     const files = harvestSeedFiles(dir);
     await files.write(SEED);
-    expect(await seedMissingHarvest(stores, files, georgiaProfile, logger)).toEqual({ seeded: [2024], skipped: [] });
+    const deps = {
+      stores,
+      profile: georgiaProfile,
+      logger,
+      harvestSource: null,
+      harvestSourceUrl: null,
+      harvestSeeds: files,
+      archive: null,
+    };
+    expect(await syncSeedLoads(deps)).toEqual({ applied: ['wma-summaries 2024'], staged: [], adopted: [] });
     const [stat] = await stores.harvestStats.list();
     expect(stat?.fetchedAt).toBe(SEED.fetchedAt);
     const { hunts } = await stores.hunts.searchHunts();
@@ -166,7 +176,7 @@ describe('harvest seed files', () => {
 
     // A database from before history existed (or from an older formula): statistics, no history.
     await stores.harvestStats.replaceHistory([], new Date().toISOString());
-    expect(await seedMissingHarvest(stores, files, georgiaProfile, logger)).toEqual({ seeded: [], skipped: [2024] });
+    expect(await syncSeedLoads(deps)).toEqual({ applied: [], staged: [], adopted: [] });
     expect((await stores.hunts.searchHunts()).hunts[0]?.harvest?.lastHunters).toBe(461);
   });
 });

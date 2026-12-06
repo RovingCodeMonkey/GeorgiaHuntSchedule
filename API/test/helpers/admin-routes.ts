@@ -6,7 +6,11 @@ export const ADMIN_ROUTES: readonly { method: string; path: string }[] = [
     adminRoutes.routes
       .filter((r) => r.method !== 'ALL')
       .map((r) => {
-        const path = `/api/admin${r.path}`.replace(':kind', 'animal').replace(/:id/g, '1').replace(/\/$/, '');
+        const path = `/api/admin${r.path}`
+          .replace(':kind', 'animal')
+          .replace(':key', 'wma-summaries')
+          .replace(/:id|:n\b/g, '1')
+          .replace(/\/$/, '');
         return [`${r.method} ${path}`, { method: r.method, path }] as const;
       }),
   ).values(),

@@ -53,6 +53,8 @@ export interface HarvestSeedFiles {
   read(seasonStartYear: number): Promise<HarvestSeed>;
   /** Writes (or replaces) a season; returns where it was written. */
   write(seed: HarvestSeed): Promise<string>;
+  /** The file's name and text, exactly as `write` would write it (the admin area's seed download). */
+  text(seed: HarvestSeed): { readonly name: string; readonly text: string };
 }
 
 /**

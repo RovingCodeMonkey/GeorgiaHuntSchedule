@@ -1,0 +1,72 @@
+/** Wording for the admin Data sources pages (pure). */
+import type { CellValue, DataLoadSummary, LoadOrigin, LoadStatus, RowChange } from '@ga-hunts/api/rpc';
+
+export const ORIGIN_LABELS: Readonly<Record<LoadOrigin, string>> = {
+  fetch: 'Fetched',
+  upload: 'Uploaded',
+  form: 'Typed',
+  seed: 'Seed file',
+  restore: 'Restored',
+  auto: 'Checked automatically',
+};
+
+export const STATUS_BADGES: Readonly<Record<LoadStatus, { readonly label: string; readonly color: string }>> = {
+  staged: { label: 'Waiting for review', color: 'blue' },
+  applied: { label: 'Applied', color: 'green' },
+  superseded: { label: 'Replaced', color: 'gray' },
+  discarded: { label: 'Discarded', color: 'gray' },
+};
+
+/** "2025–26", or "All" for a source without seasons. */
+export function seasonLabel(season: number | null): string {
+  if (season === null) return 'All';
+  return `${String(season)}–${String((season + 1) % 100).padStart(2, '0')}`;
+}
+
+/** "2019–25 (7 seasons)", "2025–26", or "None yet". */
+export function seasonsHeld(seasons: readonly number[]): string {
+  const first = seasons[0];
+  const last = seasons[seasons.length - 1];
+  if (first === undefined || last === undefined) return 'None yet';
+  if (first === last) return seasonLabel(first);
+  return `${String(first)}–${String((last + 1) % 100).padStart(2, '0')} (${String(seasons.length)} seasons)`;
+}
+
+/**
+ * The hunt year whose summaries are most likely published: DNR posts a season's check-ins after it
+ * closes in January, so from February on it is last calendar year's season.
+ */
+export function latestCompletedSeason(today: Date): number {
+  return today.getMonth() >= 1 ? today.getFullYear() - 1 : today.getFullYear() - 2;
+}
+
+/** "+3 · ~2 · −1 · 40 same" for a load's counts. */
+export function countsLabel(counts: DataLoadSummary['counts']): string {
+  return `+${String(counts.added)} · ~${String(counts.changed)} · −${String(counts.removed)} · ${String(counts.unchanged)} same`;
+}
+
+/** Who and how: "Fetched by staff@example.org", "Seed file". */
+export function originLabel(load: Pick<DataLoadSummary, 'origin' | 'createdByLabel'>): string {
+  const how = ORIGIN_LABELS[load.origin];
+  return load.createdByLabel && load.origin !== 'seed' ? `${how} by ${load.createdByLabel}` : how;
+}
+
+/** The cell names of a preview's changed rows, in first-seen order. */
+export function changeColumns(changes: readonly RowChange[]): string[] {
+  const columns: string[] = [];
+  for (const change of changes) {
+    for (const key of Object.keys(change.after ?? change.before ?? {})) if (!columns.includes(key)) columns.push(key);
+  }
+  return columns;
+}
+
+export function cellText(value: CellValue | undefined): string {
+  if (value === undefined || value === null) return '—';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  return String(value);
+}
+
+/** True when a changed row's cell differs before and after. */
+export function cellChanged(change: RowChange, column: string): boolean {
+  return change.kind === 'changed' && (change.before?.[column] ?? null) !== (change.after?.[column] ?? null);
+}

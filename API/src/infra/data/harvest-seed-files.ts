@@ -8,23 +8,11 @@
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
-import type { HarvestSourceRow } from '../../domain/harvest.js';
+import { HarvestSourceRowSchema as RowSchema } from '../../domain/harvest.js';
 import type { HarvestSeed, HarvestSeedFiles } from '../../domain/seed.js';
 
 const SEED_FORMAT = 1;
 const FILE_PATTERN = /^harvest-(\d{4})\.json$/;
-
-const count = z.number().int().min(0).nullable();
-const RowSchema = z.object({
-  objectId: z.number().int(),
-  wmaName: z.string(),
-  hunt: z.string(),
-  numHunters: count,
-  numBucks: count,
-  numDoes: count,
-  totalDeer: count,
-  totalBears: count,
-}) satisfies z.ZodType<HarvestSourceRow>;
 
 const HarvestSeedSchema = z.object({
   format: z.literal(SEED_FORMAT),
@@ -67,20 +55,28 @@ export function harvestSeedFiles(dir: string): HarvestSeedFiles {
 
     async write(seed: HarvestSeed) {
       await mkdir(dir, { recursive: true });
-      const header = {
-        format: SEED_FORMAT,
-        seasonStartYear: seed.seasonStartYear,
-        source: seed.source,
-        fetchedAt: seed.fetchedAt,
-      };
-      const head = JSON.stringify(header).slice(0, -1); // reopen the object to append the rows
-      const rows = [...seed.rows]
-        .sort((a, b) => a.objectId - b.objectId)
-        .map((r) => JSON.stringify(RowSchema.parse(r)))
-        .join(',\n');
-      const path = join(dir, fileName(seed.seasonStartYear));
-      await writeFile(path, `${head},"rows":[\n${rows}\n]}\n`, 'utf8');
+      const { name, text } = harvestSeedText(seed);
+      const path = join(dir, name);
+      await writeFile(path, text, 'utf8');
       return path;
     },
+
+    text: harvestSeedText,
   };
+}
+
+/** A season's seed file: the header, then one row per line in object id order (readable git diffs). */
+export function harvestSeedText(seed: HarvestSeed): { name: string; text: string } {
+  const header = {
+    format: SEED_FORMAT,
+    seasonStartYear: seed.seasonStartYear,
+    source: seed.source,
+    fetchedAt: seed.fetchedAt,
+  };
+  const head = JSON.stringify(header).slice(0, -1); // reopen the object to append the rows
+  const rows = [...seed.rows]
+    .sort((a, b) => a.objectId - b.objectId)
+    .map((r) => JSON.stringify(RowSchema.parse(r)))
+    .join(',\n');
+  return { name: fileName(seed.seasonStartYear), text: `${head},"rows":[\n${rows}\n]}\n` };
 }

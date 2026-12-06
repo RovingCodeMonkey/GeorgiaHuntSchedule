@@ -1,0 +1,290 @@
+/**
+ * Loads: every way a source's data comes in, through one path. A load is staged with a preview;
+ * staff apply it (or discard it); an applied load can be restored as a new staged load. Start-up
+ * records committed seed files as loads too, under the owner's rule (Dec 2026): **a changed seed
+ * file applies itself only while the source's data came from a seed file; once staff applied a load,
+ * a changed file is staged for them to review instead.**
+ */
+import {
+  SOURCE_KEYS,
+  STAGED_LOAD_DAYS,
+  type DataLoad,
+  type DataSourceSummary,
+  type LoadOrigin,
+  type SourceKey,
+  type StoredDataLoad,
+} from '../../domain/data-sources.js';
+import { ConflictError, NotFoundError, ValidationError } from '../../domain/errors.js';
+import type { AuditActor } from '../../domain/stores.js';
+import { adapterOf } from './registry.js';
+import type { AnySourceAdapter, DataSourceDeps } from './types.js';
+
+/** Who start-up's seed loads are recorded as. */
+export const SEED_LOAD_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
+
+/** One apply at a time per source, so the conflict check and the write can't interleave. */
+const applying = new Map<SourceKey, Promise<unknown>>();
+
+async function serially<T>(key: SourceKey, work: () => Promise<T>): Promise<T> {
+  const before = applying.get(key) ?? Promise.resolve();
+  const run = before.then(work, work);
+  applying.set(
+    key,
+    run.catch(() => undefined),
+  );
+  return run;
+}
+
+/** Every source, for the Data sources page. */
+export async function listSources(deps: DataSourceDeps): Promise<DataSourceSummary[]> {
+  const { lastApplied, staged } = await deps.stores.dataLoads.overview();
+  const sources: DataSourceSummary[] = [];
+  for (const key of SOURCE_KEYS) {
+    const adapter = adapterOf(key);
+    sources.push({
+      key,
+      name: adapter.name,
+      description: adapter.description,
+      publisher: adapter.publisher,
+      ways: adapter.canFetch(deps) && adapter.fetch ? ['fetch'] : [],
+      seasonal: adapter.seasonal,
+      seasons: await adapter.storedSeasons(deps),
+      lastApplied: lastApplied.get(key) ?? null,
+      staged: staged.get(key) ?? 0,
+    });
+  }
+  return sources;
+}
+
+/** Fetches a season (or the whole source) and stages it. */
+export async function stageFetch(
+  key: SourceKey,
+  season: number | null,
+  deps: DataSourceDeps,
+  actor: AuditActor,
+): Promise<StoredDataLoad> {
+  const adapter = adapterOf(key);
+  checkSeason(adapter, season);
+  if (!adapter.fetch || !adapter.canFetch(deps)) {
+    throw new NotFoundError(`Fetching ${adapter.name} is turned off on this server`);
+  }
+  const fetched = await adapter.fetch(season, deps);
+  const archiveKeys: string[] = [];
+  if (deps.archive) {
+    for (const file of fetched.files) archiveKeys.push(await deps.archive.put(key, file.bytes, file.ext));
+  }
+  return stage(
+    adapter,
+    { origin: 'fetch', season, input: fetched.input, sourceUrl: fetched.sourceUrl, archiveKeys, restoredFrom: null },
+    deps,
+    actor,
+  );
+}
+
+/**
+ * Applies a staged load: refuses one with errors, or one previewed against a load that is no
+ * longer the applied one (409: preview it again). Takes a database backup first.
+ */
+export async function applyLoad(id: number, deps: DataSourceDeps, actor: AuditActor): Promise<StoredDataLoad> {
+  const load = await loadById(id, deps);
+  return serially(load.sourceKey, async () => {
+    const fresh = await loadById(id, deps);
+    if (fresh.status !== 'staged') throw new ConflictError(`This load was already ${fresh.status}`);
+    if (fresh.preview.errors.length > 0) {
+      throw new ValidationError('This load has errors; it can only be discarded');
+    }
+    const current = await deps.stores.dataLoads.current(fresh.sourceKey, fresh.seasonStartYear);
+    if ((current?.id ?? null) !== fresh.baseLoadId) {
+      throw new ConflictError('Another load was applied since this preview; preview it again');
+    }
+    const adapter = adapterOf(fresh.sourceKey);
+    await deps.stores.backup(backupReason(fresh));
+    await adapter.apply(fresh.input, fresh.seasonStartYear, deps, actor);
+    return deps.stores.dataLoads.markApplied(id, actor);
+  });
+}
+
+export async function discardLoad(id: number, deps: DataSourceDeps, actor: AuditActor): Promise<StoredDataLoad> {
+  await loadById(id, deps);
+  return deps.stores.dataLoads.discard(id, actor);
+}
+
+/** Stages an applied (or superseded) load's input again, previewed against what is stored now. */
+export async function restoreLoad(id: number, deps: DataSourceDeps, actor: AuditActor): Promise<StoredDataLoad> {
+  const load = await loadById(id, deps);
+  if (load.status !== 'applied' && load.status !== 'superseded') {
+    throw new ConflictError('Only an applied load can be restored');
+  }
+  return stage(
+    adapterOf(load.sourceKey),
+    {
+      origin: 'restore',
+      season: load.seasonStartYear,
+      input: load.input,
+      sourceUrl: load.sourceUrl,
+      archiveKeys: load.archiveKeys,
+      restoredFrom: load.id,
+    },
+    deps,
+    actor,
+  );
+}
+
+/** Previews a staged load again (after a new alias, or another load was applied). */
+export async function refreshPreview(id: number, deps: DataSourceDeps): Promise<StoredDataLoad> {
+  const load = await loadById(id, deps);
+  if (load.status !== 'staged') throw new ConflictError(`This load was already ${load.status}`);
+  const adapter = adapterOf(load.sourceKey);
+  const preview = await adapter.preview(load.input, load.seasonStartYear, deps);
+  const current = await deps.stores.dataLoads.current(load.sourceKey, load.seasonStartYear);
+  return deps.stores.dataLoads.updatePreview(id, preview, current?.id ?? null);
+}
+
+/** A load's seed file (what `API/seed/` would hold for it). */
+export async function seedFileOf(id: number, deps: DataSourceDeps): Promise<{ name: string; text: string }> {
+  const load = await loadById(id, deps);
+  return adapterOf(load.sourceKey).seedFile(
+    load.input,
+    load.seasonStartYear,
+    { sourceUrl: load.sourceUrl, createdAt: load.createdAt },
+    deps,
+  );
+}
+
+export interface SeedSyncResult {
+  readonly applied: readonly string[];
+  readonly staged: readonly string[];
+  readonly adopted: readonly string[];
+}
+
+/**
+ * Start-up: each committed seed file against the source's applied load for its season.
+ * - Same input: nothing.
+ * - No load recorded yet and nothing stored: applied (a fresh database).
+ * - No load recorded yet but data stored (a database from before loads were recorded): recorded as
+ *   the applied seed load without writing, so its history starts somewhere.
+ * - The applied load came from a seed file: the changed file is applied.
+ * - Staff applied a load: the changed file is staged for review (once per file content).
+ */
+export async function syncSeedLoads(
+  deps: DataSourceDeps,
+  keys: readonly SourceKey[] = SOURCE_KEYS,
+): Promise<SeedSyncResult> {
+  const applied: string[] = [];
+  const staged: string[] = [];
+  const adopted: string[] = [];
+  for (const key of keys) {
+    const adapter = adapterOf(key);
+    let appliedAny = false;
+    for (const seed of await adapter.seeds(deps)) {
+      const label = seed.season === null ? key : `${key} ${String(seed.season)}`;
+      const hash = adapter.inputHash(seed.input);
+      const current = await deps.stores.dataLoads.current(key, seed.season);
+      if (current?.inputSha256 === hash) continue;
+      const preview = await adapter.preview(seed.input, seed.season, deps);
+      const record = {
+        sourceKey: key,
+        seasonStartYear: seed.season,
+        origin: 'seed' as const,
+        baseLoadId: current?.id ?? null,
+        sourceUrl: seed.sourceUrl,
+        fileName: null,
+        fileSha256: null,
+        inputSha256: hash,
+        archiveKeys: [],
+        input: seed.input,
+        preview,
+        restoredFrom: null,
+      };
+      if (!current && (await adapter.hasData(seed.season, deps))) {
+        await deps.stores.dataLoads.create({ ...record, status: 'applied' }, SEED_LOAD_ACTOR);
+        adopted.push(label);
+      } else if (!current || current.origin === 'seed') {
+        if (preview.errors.length > 0) {
+          deps.logger.warn('seed file has errors; not loaded', {
+            source: key,
+            season: seed.season,
+            errors: preview.errors,
+          });
+          continue;
+        }
+        await adapter.apply(seed.input, seed.season, deps, SEED_LOAD_ACTOR);
+        await deps.stores.dataLoads.create({ ...record, status: 'applied' }, SEED_LOAD_ACTOR);
+        applied.push(label);
+        appliedAny = true;
+      } else if (!(await deps.stores.dataLoads.hasInput(key, seed.season, hash))) {
+        await deps.stores.dataLoads.create({ ...record, status: 'staged' }, SEED_LOAD_ACTOR);
+        staged.push(label);
+      }
+    }
+    await adapter.afterSeeds?.(appliedAny, deps);
+  }
+  if (applied.length + staged.length + adopted.length > 0) {
+    deps.logger.info('seed loads', { applied, staged, adopted });
+  }
+  return { applied, staged, adopted };
+}
+
+/** Deletes staged and discarded loads older than `STAGED_LOAD_DAYS`. */
+export async function pruneLoads(deps: DataSourceDeps, now: Date = new Date()): Promise<number> {
+  const before = new Date(now.getTime() - STAGED_LOAD_DAYS * 86_400_000).toISOString();
+  return deps.stores.dataLoads.prune(before);
+}
+
+/** The load the API shows (its input stays on the server). */
+export function toDataLoad(load: StoredDataLoad): DataLoad {
+  const { input: _input, ...shown } = load;
+  return shown;
+}
+
+interface StageInput {
+  readonly origin: LoadOrigin;
+  readonly season: number | null;
+  readonly input: unknown;
+  readonly sourceUrl: string | null;
+  readonly archiveKeys: readonly string[];
+  readonly restoredFrom: number | null;
+}
+
+async function stage(
+  adapter: AnySourceAdapter,
+  what: StageInput,
+  deps: DataSourceDeps,
+  actor: AuditActor,
+): Promise<StoredDataLoad> {
+  const preview = await adapter.preview(what.input, what.season, deps);
+  const current = await deps.stores.dataLoads.current(adapter.key, what.season);
+  return deps.stores.dataLoads.create(
+    {
+      sourceKey: adapter.key,
+      seasonStartYear: what.season,
+      origin: what.origin,
+      status: 'staged',
+      baseLoadId: current?.id ?? null,
+      sourceUrl: what.sourceUrl,
+      fileName: null,
+      fileSha256: null,
+      inputSha256: adapter.inputHash(what.input),
+      archiveKeys: what.archiveKeys,
+      input: what.input,
+      preview,
+      restoredFrom: what.restoredFrom,
+    },
+    actor,
+  );
+}
+
+async function loadById(id: number, deps: DataSourceDeps): Promise<StoredDataLoad> {
+  const load = await deps.stores.dataLoads.get(id);
+  if (!load) throw new NotFoundError('No such load');
+  return load;
+}
+
+function checkSeason(adapter: AnySourceAdapter, season: number | null): void {
+  if (adapter.seasonal && season === null) throw new ValidationError(`${adapter.name} needs a season`);
+  if (!adapter.seasonal && season !== null) throw new ValidationError(`${adapter.name} has no seasons`);
+}
+
+function backupReason(load: StoredDataLoad): string {
+  return `before-${load.sourceKey}${load.seasonStartYear === null ? '' : `-${String(load.seasonStartYear)}`}`;
+}

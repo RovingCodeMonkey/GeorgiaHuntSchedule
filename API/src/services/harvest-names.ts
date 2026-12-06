@@ -68,20 +68,39 @@ export function createAreaResolver(input: AreaResolverInput): (sourceName: strin
   // Hunt locations first: they are what statistics link to. Lands catch areas with no hunts this season.
   const pools = [fromHunts, fromLands];
 
-  const byKey = (fn: KeyFn, name: string): Candidate | null => firstUnique(pools, (c) => fn(c.name) === fn(name));
+  // Candidates' keys are computed once: older seasons match against every season's hunt locations
+  // (thousands of names), and each source name tries every step.
+  const cached = <T,>(fn: (name: string) => T): ((name: string) => T) => {
+    const seen = new Map<string, T>();
+    return (name) => {
+      if (!seen.has(name)) seen.set(name, fn(name));
+      return seen.get(name) as T;
+    };
+  };
+  const keyOf = new Map<KeyFn, KeyFn>([
+    [areaKey, cached(areaKey)],
+    [looseKey, cached(looseKey)],
+  ]);
+  const tokensOf = cached(tokens);
+  const byKey = (fn: KeyFn, name: string): Candidate | null => {
+    const key = keyOf.get(fn) ?? fn;
+    const wanted = key(name);
+    return firstUnique(pools, (c) => key(c.name) === wanted);
+  };
   const byTokens = (name: string): Candidate | null => {
-    const wanted = tokens(name);
+    const wanted = tokensOf(name);
     if (wanted.size < 2) return null; // one word would match too much
     return firstUnique(pools, (c) => {
-      const have = tokens(c.name);
+      const have = tokensOf(c.name);
       return [...wanted].every((t) => have.has(t));
     });
   };
+  const loose = keyOf.get(looseKey) ?? looseKey;
   const byPrefix = (name: string): Candidate | null => {
-    const loose = looseKey(name);
+    const wanted = loose(name);
     return firstUnique(pools, (c) => {
-      const k = looseKey(c.name);
-      return k.length > 4 && (loose.startsWith(`${k} `) || k.startsWith(`${loose} `));
+      const k = loose(c.name);
+      return k.length > 4 && (wanted.startsWith(`${k} `) || k.startsWith(`${wanted} `));
     });
   };
 

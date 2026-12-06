@@ -1,0 +1,189 @@
+import { zValidator } from '@hono/zod-validator';
+import { Hono, type Context } from 'hono';
+import { VersionQuerySchema } from '../../../domain/admin.js';
+import { IdParamSchema } from '../../../domain/api.js';
+import {
+  FetchLoadBodySchema,
+  LoadListQuerySchema,
+  PlaceAliasInputSchema,
+  PlaceAliasUpdateSchema,
+  SourceKeyParamSchema,
+  type DataLoad,
+  type DataLoadSummary,
+  type DataSourceSummary,
+  type PlaceAlias,
+} from '../../../domain/data-sources.js';
+import { NotFoundError } from '../../../domain/errors.js';
+import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
+import {
+  applyLoad,
+  discardLoad,
+  listSources,
+  refreshPreview,
+  restoreLoad,
+  seedFileOf,
+  stageFetch,
+  toDataLoad,
+} from '../../../services/data-sources/loads.js';
+import type { DataSourceDeps } from '../../../services/data-sources/types.js';
+import { toAliasWrite } from '../../../services/place-aliases.js';
+import { actorOf, allow } from '../../middleware/auth.js';
+import { rateLimit } from '../../middleware/rate-limit.js';
+import type { AppEnv } from '../../types.js';
+import { rejectInvalid } from '../../validation.js';
+
+/** Each fetch calls the state's servers: a few an hour per user, on top of the client's own pacing. */
+export const DATA_FETCH_LIMIT = { name: 'data-fetch', max: 10, windowMs: 60 * 60_000 } as const;
+
+/** A load's raw file, by its position in the load's archive keys. */
+const FileParamSchema = IdParamSchema.extend({ n: IdParamSchema.shape.id.max(100) });
+
+function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
+  const { deps, log } = c.var;
+  return {
+    stores: deps.stores,
+    profile: deps.profile,
+    logger: log,
+    harvestSource: deps.harvestSource ?? null,
+    harvestSourceUrl: deps.config.harvestStats?.url ?? null,
+    harvestSeeds: harvestSeedFiles(deps.config.seedDir),
+    archive: deps.sourceArchive ?? null,
+  };
+}
+
+/**
+ * /api/admin/data: data sources (domain/data-sources.ts). Loads are staged, previewed, then applied
+ * or discarded; an applied load can be restored. Place aliases are staff-kept spellings.
+ */
+export const adminDataRoutes = new Hono<AppEnv>()
+  .get('/sources', allow({ data: ['read'] }), async (c) => {
+    const sources: DataSourceSummary[] = await listSources(sourceDeps(c));
+    return c.json(sources);
+  })
+  .get(
+    '/sources/:key/loads',
+    allow({ data: ['read'] }),
+    zValidator('param', SourceKeyParamSchema, rejectInvalid),
+    zValidator('query', LoadListQuerySchema, rejectInvalid),
+    async (c) => {
+      const q = c.req.valid('query');
+      const loads: DataLoadSummary[] = await c.var.deps.stores.dataLoads.list(c.req.valid('param').key, {
+        ...(q.season === undefined ? {} : { season: q.season }),
+        limit: q.limit,
+      });
+      return c.json(loads);
+    },
+  )
+  .post(
+    '/sources/:key/fetch',
+    allow({ data: ['stage'] }),
+    rateLimit(DATA_FETCH_LIMIT),
+    zValidator('param', SourceKeyParamSchema, rejectInvalid),
+    zValidator('json', FetchLoadBodySchema, rejectInvalid),
+    async (c) => {
+      const load = await stageFetch(c.req.valid('param').key, c.req.valid('json').season, sourceDeps(c), actorOf(c));
+      const shown: DataLoad = toDataLoad(load);
+      return c.json(shown, 201);
+    },
+  )
+  .get('/loads/:id', allow({ data: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
+    const load = await c.var.deps.stores.dataLoads.get(c.req.valid('param').id);
+    if (!load) throw new NotFoundError('No such load');
+    const shown: DataLoad = toDataLoad(load);
+    return c.json(shown);
+  })
+  .post(
+    '/loads/:id/apply',
+    allow({ data: ['apply'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    async (c) => {
+      const shown: DataLoad = toDataLoad(await applyLoad(c.req.valid('param').id, sourceDeps(c), actorOf(c)));
+      return c.json(shown);
+    },
+  )
+  .post(
+    '/loads/:id/discard',
+    allow({ data: ['stage'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    async (c) => {
+      const shown: DataLoad = toDataLoad(await discardLoad(c.req.valid('param').id, sourceDeps(c), actorOf(c)));
+      return c.json(shown);
+    },
+  )
+  .post(
+    '/loads/:id/preview',
+    allow({ data: ['stage'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    async (c) => {
+      const shown: DataLoad = toDataLoad(await refreshPreview(c.req.valid('param').id, sourceDeps(c)));
+      return c.json(shown);
+    },
+  )
+  .post(
+    '/loads/:id/restore',
+    allow({ data: ['apply'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    async (c) => {
+      const shown: DataLoad = toDataLoad(await restoreLoad(c.req.valid('param').id, sourceDeps(c), actorOf(c)));
+      return c.json(shown, 201);
+    },
+  )
+  .get('/loads/:id/seed', allow({ data: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
+    const { name, text } = await seedFileOf(c.req.valid('param').id, sourceDeps(c));
+    return c.body(text, 200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Content-Disposition': `attachment; filename="${name}"`,
+    });
+  })
+  .get(
+    '/loads/:id/files/:n',
+    allow({ data: ['read'] }),
+    zValidator('param', FileParamSchema, rejectInvalid),
+    async (c) => {
+      const { id, n } = c.req.valid('param');
+      const load = await c.var.deps.stores.dataLoads.get(id);
+      const key = load?.archiveKeys[n - 1];
+      const bytes = key === undefined ? null : await c.var.deps.sourceArchive?.get(key);
+      if (key === undefined || !bytes) throw new NotFoundError('No such source file');
+      const name = key.split('/').pop() ?? 'source';
+      return c.body(bytes, 200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Disposition': `attachment; filename="${name}"`,
+      });
+    },
+  )
+  .get('/aliases', allow({ data: ['read'] }), async (c) => {
+    const aliases: PlaceAlias[] = await c.var.deps.stores.aliases.list();
+    return c.json(aliases);
+  })
+  .post('/aliases', allow({ data: ['apply'] }), zValidator('json', PlaceAliasInputSchema, rejectInvalid), async (c) => {
+    const alias: PlaceAlias = await c.var.deps.stores.aliases.create(toAliasWrite(c.req.valid('json')), actorOf(c));
+    return c.json(alias, 201);
+  })
+  .put(
+    '/aliases/:id',
+    allow({ data: ['apply'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', PlaceAliasUpdateSchema, rejectInvalid),
+    async (c) => {
+      const body = c.req.valid('json');
+      const alias: PlaceAlias = await c.var.deps.stores.aliases.update(
+        c.req.valid('param').id,
+        body.version,
+        toAliasWrite(body),
+        actorOf(c),
+      );
+      return c.json(alias);
+    },
+  )
+  .delete(
+    '/aliases/:id',
+    allow({ data: ['apply'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('query', VersionQuerySchema, rejectInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      await c.var.deps.stores.aliases.delete(id, c.req.valid('query').version, actorOf(c));
+      return c.json({ deleted: id });
+    },
+  );

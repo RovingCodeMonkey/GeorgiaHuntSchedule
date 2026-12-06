@@ -1,0 +1,224 @@
+import { Anchor, Badge, Button, Group, NumberInput, Paper, Stack, Table, Text, Title } from '@mantine/core';
+import { IconCloudDownload } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
+import { useState, type JSX, type SubmitEvent } from 'react';
+import { adminWrites, seedFileUrl, useDataSources, useSourceLoads, type DataSourceSummary } from '../../../admin/api';
+import {
+  countsLabel,
+  latestCompletedSeason,
+  originLabel,
+  seasonLabel,
+  seasonsHeld,
+  STATUS_BADGES,
+} from '../../../admin/data';
+import { whenLabel } from '../../../admin/format';
+import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
+import { can, useMe } from '../../../auth/session';
+import { AnchorLink } from '../../../components/AnchorLink';
+
+const route = getRouteApi('/signed-in/admin/data/$key');
+
+/** One source: its ways in, and every load (newest first) with preview, restore and seed file. */
+export function SourcePage(): JSX.Element {
+  const { key } = route.useParams();
+  const sources = useDataSources();
+  return (
+    <QueryView query={sources}>
+      {(list) => {
+        const source = list.find((s) => s.key === key);
+        if (!source) {
+          return (
+            <Stack gap="sm">
+              <AdminPageHeader title="Unknown data source" />
+              <AnchorLink to="/admin/data">Back to data sources</AnchorLink>
+            </Stack>
+          );
+        }
+        return <SourceView source={source} />;
+      }}
+    </QueryView>
+  );
+}
+
+function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+  const user = useMe().data?.user;
+  const loads = useSourceLoads(source.key);
+  const canStage = can(user, { data: ['stage'] });
+  const canApply = can(user, { data: ['apply'] });
+  return (
+    <Stack gap="lg">
+      <AdminPageHeader
+        title={source.name}
+        description={`${source.publisher}. ${source.description} Held: ${seasonsHeld(source.seasons)}.`}
+        actions={
+          <AnchorLink to="/admin/data" size="sm">
+            All data sources
+          </AnchorLink>
+        }
+      />
+      {canStage && source.ways.includes('fetch') && <FetchForm source={source} />}
+      {canStage && source.ways.length === 0 && (
+        <Text size="sm" c="dimmed">
+          Fetching is turned off on this server; its seed files are still loaded at start-up.
+        </Text>
+      )}
+      <Stack gap="xs">
+        <Title order={2} size="h4">
+          Loads
+        </Title>
+        <QueryView query={loads}>
+          {(list) =>
+            list.length === 0 ? (
+              <Text size="sm" c="dimmed">
+                Nothing loaded yet.
+              </Text>
+            ) : (
+              <Table.ScrollContainer minWidth={760}>
+                <Table striped verticalSpacing="xs">
+                  <Table.Thead>
+                    <Table.Tr>
+                      <Table.Th>When</Table.Th>
+                      {source.seasonal && <Table.Th>Season</Table.Th>}
+                      <Table.Th>How</Table.Th>
+                      <Table.Th>Changes</Table.Th>
+                      <Table.Th>Status</Table.Th>
+                      <Table.Th />
+                    </Table.Tr>
+                  </Table.Thead>
+                  <Table.Tbody>
+                    {list.map((load) => (
+                      <Table.Tr key={load.id}>
+                        <Table.Td>{whenLabel(load.createdAt)}</Table.Td>
+                        {source.seasonal && <Table.Td>{seasonLabel(load.seasonStartYear)}</Table.Td>}
+                        <Table.Td>{originLabel(load)}</Table.Td>
+                        <Table.Td>
+                          <Text size="sm">{countsLabel(load.counts)}</Text>
+                          {load.errorCount > 0 && (
+                            <Text size="xs" c="red">
+                              {load.errorCount} errors
+                            </Text>
+                          )}
+                        </Table.Td>
+                        <Table.Td>
+                          <Badge variant="light" color={STATUS_BADGES[load.status].color}>
+                            {STATUS_BADGES[load.status].label}
+                          </Badge>
+                        </Table.Td>
+                        <Table.Td>
+                          <Group gap="xs" justify="flex-end" wrap="nowrap">
+                            <AnchorLink to="/admin/data/loads/$loadId" params={{ loadId: String(load.id) }} size="sm">
+                              {load.status === 'staged' ? 'Review' : 'Preview'}
+                            </AnchorLink>
+                            {canApply && (load.status === 'applied' || load.status === 'superseded') && (
+                              <RestoreButton loadId={load.id} />
+                            )}
+                            <Anchor href={seedFileUrl(load.id)} size="sm">
+                              Seed file
+                            </Anchor>
+                          </Group>
+                        </Table.Td>
+                      </Table.Tr>
+                    ))}
+                  </Table.Tbody>
+                </Table>
+              </Table.ScrollContainer>
+            )
+          }
+        </QueryView>
+      </Stack>
+    </Stack>
+  );
+}
+
+/** Fetches a season from the source and opens its preview. */
+function FetchForm({ source }: { readonly source: DataSourceSummary }): JSX.Element {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [season, setSeason] = useState<number>(() => latestCompletedSeason(new Date()));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  const submit = async (event: SubmitEvent<HTMLFormElement>): Promise<void> => {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const load = await adminWrites.fetchLoad(source.key, source.seasonal ? season : null);
+      await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+      await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Paper withBorder p="md" radius="md">
+      <form onSubmit={(e) => void submit(e)}>
+        <Stack gap="sm">
+          <Title order={2} size="h4">
+            Fetch from {source.publisher}
+          </Title>
+          <Text size="sm" c="dimmed">
+            The source is asked slowly, so this can take a minute. Nothing changes until you apply the preview.
+          </Text>
+          <Group align="flex-end" gap="sm">
+            {source.seasonal && (
+              <NumberInput
+                label="Season (first year)"
+                description={seasonLabel(season)}
+                value={season}
+                onChange={(v) => {
+                  if (typeof v === 'number') setSeason(v);
+                }}
+                min={2000}
+                max={new Date().getFullYear() + 1}
+                w={180}
+              />
+            )}
+            <Button type="submit" loading={busy} leftSection={<IconCloudDownload size={18} />}>
+              Fetch and preview
+            </Button>
+          </Group>
+          <ErrorAlert error={error} />
+        </Stack>
+      </form>
+    </Paper>
+  );
+}
+
+/** Stages an applied load's data again and opens its preview. */
+function RestoreButton({ loadId }: { readonly loadId: number }): JSX.Element {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  return (
+    <>
+      <Button
+        size="compact-xs"
+        variant="subtle"
+        loading={busy}
+        onClick={() => {
+          setBusy(true);
+          setError(null);
+          void adminWrites
+            .restoreLoad(loadId)
+            .then(async (load) => {
+              await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
+              await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
+            })
+            .catch(setError)
+            .finally(() => {
+              setBusy(false);
+            });
+        }}
+      >
+        Restore
+      </Button>
+      <ErrorAlert error={error} />
+    </>
+  );
+}

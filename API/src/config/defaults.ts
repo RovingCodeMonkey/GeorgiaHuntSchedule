@@ -17,6 +17,9 @@ export const DEFAULT_LOCATIONS_CSV = 'data/ga-locations-2026.csv';
 /** Committed hunt data, one verified hunt year per file (see infra/data/seed-files.ts). */
 export const DEFAULT_SEED_DIR = 'seed';
 
+/** Raw files behind data loads (domain/data-sources.ts `SourceArchive`), git-ignored. */
+export const DEFAULT_SOURCE_ARCHIVE_DIR = 'data/source-archive';
+
 /** Local SQLite file (WAL mode adds -wal / -shm files beside it). */
 export const DEFAULT_DATABASE_URL = 'sqlite:data/hunts.db';
 

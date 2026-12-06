@@ -2,6 +2,7 @@ import { Burger, NavLink, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import {
   IconCalendarEvent,
+  IconDatabase,
   IconFileUpload,
   IconHistory,
   IconLayoutDashboard,
@@ -40,6 +41,7 @@ const ADMIN_NAV: readonly NavItem[] = [
     icon: <IconFileUpload size={18} />,
     permission: { import: ['read'] },
   },
+  { to: '/admin/data', label: 'Data sources', icon: <IconDatabase size={18} />, permission: { data: ['read'] } },
   { to: '/admin/users', label: 'Users', icon: <IconUsers size={18} />, permission: { user: ['list'] } },
   { to: '/admin/audit', label: 'Change history', icon: <IconHistory size={18} />, permission: { audit: ['read'] } },
 ];

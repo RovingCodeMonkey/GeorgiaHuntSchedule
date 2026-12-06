@@ -441,6 +441,22 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
+  - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
+    summaries), with the seasons held, when it was last applied and how (Fetched by …, Seed file, Restored), and a
+    "N to review" badge for staged loads. The booklet is listed too, linking to Booklet imports. Below, **Place
+    spellings**: how a source names one of our places, each with Remove.
+    - **Source page** (`/admin/data/$key`): "Fetch from Georgia DNR" (a season, defaulting to the last one DNR has
+      summed up; it says the source is asked slowly), then every load, newest first: when, season, how, changes
+      (`+3 · ~2 · −1 · 40 same`), status (Waiting for review, Applied, Replaced, Discarded), with Review/Preview,
+      Restore (applied and replaced loads) and Seed file.
+    - **Load page** (`/admin/data/loads/$id`): the status, count badges (added, changed, removed, unchanged), facts
+      (rows from the source, statistics to store, hunts they describe), errors in red ("this load can’t be applied",
+      Apply disabled) and warnings in yellow ("Check before applying"); Apply, Discard and Preview again. A stale
+      preview shows "Another load was applied since this preview" with Preview again. **Not matched** lists names that
+      matched none of our places, each with a "Match to…" place picker and "Not one of ours": either saves a spelling
+      and previews again. **Matched loosely** shows each name, its place and how. The changed rows table filters by
+      kind and shows a changed cell's old value struck through before the new one. Then the archived source files.
+      Nothing reaches the public site before Apply. Screenshot: `admin-data-load-desktop.png`.
   - **Users** (`/admin/users`): every account with role, status (Active, Invited, Awaiting approval, Disabled),
     sign-in methods and a note when MFA is missing. Invite (email, name, role) opens a dialog. Row menu: Approve,
     Send a new invitation, Change role…, Signed-in devices… (with Sign out everywhere), Disable… (optional reason) or
@@ -538,8 +554,9 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
-- **Admin updates for every data source**: a Data sources page where staff fetch or upload, preview, apply and restore
-  each DNR source, with a daily check that badges new data ([plan](docs/plans/2026-12-admin-data-sources.md)).
+- **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries; next, the other
+  DNR sources move onto it (CWD counties first, as a form), with a daily check that badges new data
+  ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3
   ([plan](docs/plans/2026-12-aws-deployment.md)).
 
