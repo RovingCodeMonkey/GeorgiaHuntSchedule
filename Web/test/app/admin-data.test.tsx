@@ -519,6 +519,77 @@ describe('admin data sources', () => {
     });
   });
 
+  describe('the bear harvest summary', () => {
+    const bear: DataSourceSummary = {
+      ...SOURCE,
+      key: 'bear',
+      name: 'Bear harvest summary',
+      ways: ['upload', 'form'],
+      uploadExtensions: ['pdf'],
+      seasons: [2025],
+      staged: 1,
+      badge: { kind: 'review', label: 'New data to review', detail: null },
+    };
+    const read = {
+      season: 2026,
+      pdf: 'https://georgiawildlife.com/bear-2026.pdf',
+      county_table: 'all' as const,
+      county_subtotal: { female: 6, male: 7 },
+      wma_subtotal: { female: 3, male: 5 },
+      counties: [
+        { county: 'Union', female: 2, male: 3 },
+        { county: 'Dawson', female: null, male: null },
+      ],
+      wmas: [{ wma: 'Cohutta', female: 3, male: 5 }],
+      zones: [{ season: 2026, north: 401, central: 3, south: 120 }],
+    };
+    const errors = ['Type these counties from the PDF: Dawson'];
+    const staged = {
+      ...LOAD,
+      id: 11,
+      sourceKey: 'bear' as const,
+      seasonStartYear: 2026,
+      origin: 'upload' as const,
+      preview: { ...LOAD.preview, errors },
+    };
+
+    it('sends a staged PDF read with errors to the form, where staff type the rows it couldn’t place', async () => {
+      const user = userEvent.setup();
+      const posted: unknown[] = [];
+      server.use(
+        http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE, bear])),
+        http.get('*/api/admin/data/loads/11', () => HttpResponse.json(staged)),
+        http.get('*/api/admin/data/sources/bear/current', ({ request }) =>
+          HttpResponse.json({ input: new URL(request.url).searchParams.get('load') === '11' ? read : null }),
+        ),
+        http.post('*/api/admin/data/sources/bear/form', async ({ request }) => {
+          posted.push(await request.json());
+          return HttpResponse.json({ ...staged, id: 12, preview: LOAD.preview }, { status: 201 });
+        }),
+      );
+      renderAt('/admin/data/loads/11');
+      expect(await screen.findByText(errors[0] ?? '')).toBeInTheDocument();
+      await user.click(screen.getByRole('link', { name: 'Finish in the form' }));
+
+      expect(await screen.findByText(/^From load #11/)).toBeInTheDocument();
+      expect(screen.getByText('1 rows to type from the PDF: Dawson')).toBeInTheDocument();
+      expect(screen.getAllByText('Rows don’t add up to the SubTotal row')).toHaveLength(1);
+      await user.type(screen.getByRole('textbox', { name: 'Dawson: female' }), '4');
+      await user.type(screen.getByRole('textbox', { name: 'Dawson: male' }), '4');
+      expect(screen.getByText('Every row is typed.')).toBeInTheDocument();
+      expect(screen.getAllByText('Rows add up')).toHaveLength(2);
+
+      await user.click(screen.getByRole('button', { name: 'Preview changes' }));
+      await waitFor(() => {
+        expect(posted).toHaveLength(1);
+      });
+      expect(posted[0]).toEqual({
+        season: 2026,
+        input: { ...read, counties: [read.counties[0], { county: 'Dawson', female: 4, male: 4 }] },
+      });
+    });
+  });
+
   it('marks a name that matched nothing as not one of ours, then previews again', async () => {
     const user = userEvent.setup();
     const aliases: unknown[] = [];

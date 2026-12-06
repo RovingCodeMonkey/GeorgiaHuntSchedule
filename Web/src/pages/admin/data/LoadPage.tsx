@@ -33,6 +33,7 @@ import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
+import { ButtonLink } from '../../../components/ButtonLink';
 
 const route = getRouteApi('/signed-in/admin/data/loads/$loadId');
 
@@ -186,6 +187,16 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
               >
                 Discard
               </Button>
+            )}
+            {canStage && load.sourceKey === 'bear' && (
+              <ButtonLink
+                variant="default"
+                to="/admin/data/$key/edit"
+                params={{ key: load.sourceKey }}
+                search={{ load: load.id }}
+              >
+                {preview.errors.length > 0 ? 'Finish in the form' : 'Edit in the form'}
+              </ButtonLink>
             )}
             {canStage && (
               <Button

@@ -49,6 +49,7 @@ const FORM_LABELS: Partial<Record<DataSourceSummary['key'], string>> = {
   rut: 'Fix a county',
   mast: 'Enter a survey',
   'mast-routes': 'Edit the routes',
+  bear: 'Type a summary',
 };
 
 /** One source: its ways in, and every load (newest first) with preview, restore and seed file. */
@@ -294,6 +295,8 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const withMapFields = source.key === 'rut' && file !== null && needsMapFields(file.name);
+  const withLink = source.key === 'bear';
+  const [link, setLink] = useState('');
   const fields = map ?? { key: inUse?.key ?? '', name: inUse?.name ?? '', url: inUse?.url ?? '' };
   const setField = (name: keyof typeof fields, value: string): void => {
     setMap({ ...fields, [name]: value });
@@ -308,6 +311,7 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
       const load = await adminWrites.uploadLoad(source.key, file, {
         season: source.seasonal ? season : null,
         ...(withMapFields ? { sourceKey: fields.key, sourceName: fields.name, sourceUrl: fields.url } : {}),
+        ...(withLink ? { sourceUrl: link } : {}),
       });
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
@@ -328,7 +332,9 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
           <Text size="sm" c="dimmed">
             {source.key === 'rut'
               ? 'A new map: the committed rut-ga.json format, or a CSV with a county,peak_start,low_sample header (weeks as MM-DD or M/D; low_sample yes or no). Nothing changes until you apply the preview.'
-              : 'Nothing changes until you apply the preview.'}
+              : source.key === 'bear'
+                ? 'DNR’s North Georgia Black Bear Harvest Summary PDF. Its tables are read where that is certain; rows it can’t place are left blank for you to type in the form. Nothing changes until you apply the preview.'
+                : 'Nothing changes until you apply the preview.'}
           </Text>
           <Group align="flex-end" gap="sm" wrap="wrap">
             <FileInput
@@ -353,6 +359,19 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
               />
             )}
           </Group>
+          {withLink && (
+            <TextInput
+              label="DNR's link to the PDF"
+              description="From DNR's Harvest Summaries page"
+              type="url"
+              required
+              value={link}
+              onChange={(e) => {
+                setLink(e.currentTarget.value);
+              }}
+              w={{ base: '100%', sm: 560 }}
+            />
+          )}
           {withMapFields && (
             <Group align="flex-start" gap="sm" wrap="wrap">
               <TextInput
