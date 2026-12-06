@@ -5,6 +5,7 @@ import type { BookletProfile } from '../config/profile.js';
 import type { SourceProbes } from '../domain/data-checks.js';
 import type { SourceArchive } from '../domain/data-sources.js';
 import type { TurkeySource } from '../domain/county-harvest.js';
+import type { WmaInfoSource } from '../domain/wma-info.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
@@ -24,6 +25,8 @@ export interface AppDeps {
   readonly harvestSource?: HarvestSource | null;
   /** DNR's Game Check turkey layers; absent or null when fetches are off. */
   readonly turkeySource?: TurkeySource | null;
+  /** DNR's property layer; absent or null when fetches are off. */
+  readonly wmaInfoSource?: WmaInfoSource | null;
   /** Raw files behind data loads; absent or null: not kept (tests). */
   readonly sourceArchive?: SourceArchive | null;
   /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */

@@ -1,6 +1,7 @@
 import type { SourceKey } from '../../domain/data-sources.js';
 import { cwd } from './cwd.js';
 import { turkey } from './turkey.js';
+import { wmaInfo } from './wma-info.js';
 import type { AnySourceAdapter } from './types.js';
 import { wmaSummaries } from './wma-summaries.js';
 
@@ -8,6 +9,7 @@ import { wmaSummaries } from './wma-summaries.js';
 export const DATA_SOURCES: Readonly<Record<SourceKey, AnySourceAdapter>> = {
   'wma-summaries': wmaSummaries,
   turkey,
+  'wma-info': wmaInfo,
   cwd,
 };
 

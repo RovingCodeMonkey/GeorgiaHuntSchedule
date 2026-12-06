@@ -507,6 +507,13 @@ a parser fix without asking DNR again:
    applies through the loads path like `import-harvest`.
 8. **Acorn survey** (the acorn data is built): grid form, route → land table, PDF discovery.
 9. **WMA amenities** (the data and `import-wma-info` are built): fetch adapter, staff overrides on the land edit page.
+   **As built (branch `feat/wma-info-source`):** source `wma-info`, one load for the whole layer, checked monthly by
+   the layer's last edit. Staff overrides are a table of their own (`public_land_amenities`, migration `0027`), not a
+   `manual` flag on DNR's rows: a load replaces DNR's rows wholesale, and the override must survive that. An override
+   holds every field (flags and links) and wins for that land even where DNR lists nothing; writes move the land's
+   version and are audited. The land page's Amenities panel shows DNR's values, "Set by staff…" and "Use DNR's
+   values". The preview's rows are public lands; it warns about lands set by staff whose DNR values change.
+   `seedWmaInfo` is gone and `import-wma-info` uses the loads path.
 10. **Docs:** API/CLAUDE.md (a "Data sources" section replacing the per-import notes), root CLAUDE.md (admin UI),
     README (the yearly checklist shrinks to "review what the Data sources page shows"), DESIGN.md (admin screens).
     Move this plan to `docs/history/`.

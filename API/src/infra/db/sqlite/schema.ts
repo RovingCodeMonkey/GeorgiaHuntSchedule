@@ -417,6 +417,24 @@ export const publicLandDnrInfo = sqliteTable('public_land_dnr_info', {
 });
 
 /**
+ * Staff's own amenities for a land ("Set by staff" on the admin land page): they replace DNR's for
+ * that land, and a re-fetch of DNR's layer never touches them.
+ */
+export const publicLandAmenities = sqliteTable('public_land_amenities', {
+  publicLandId: integer('public_land_id')
+    .primaryKey()
+    .references(() => publicLands.id, { onDelete: 'cascade' }),
+  camping: integer('camping', { mode: 'boolean' }).notNull(),
+  ada: integer('ada', { mode: 'boolean' }).notNull(),
+  boatRamp: integer('boat_ramp', { mode: 'boolean' }).notNull(),
+  dnrUrl: text('dnr_url'),
+  lodgingUrl: text('lodging_url'),
+  updatedAt: text('updated_at').notNull(),
+  /** The staff member's label at the time (their email). */
+  updatedBy: text('updated_by'),
+});
+
+/**
  * One row of DNR's acorn survey (domain/mast.ts): a route, an ecoregion or the north Georgia total, in
  * one hunt year. Ratings are "Good" / "Fair" / "Poor", null where DNR left the cell blank.
  */

@@ -1,10 +1,12 @@
 import type { AppConfig } from '../../config/env.js';
 import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { HarvestSource } from '../../domain/harvest.js';
+import type { WmaInfoSource } from '../../domain/wma-info.js';
 import type { Logger } from '../../lib/logger.js';
 import { ArcgisClient } from './arcgis-client.js';
 import { ArcgisHarvestSource } from './arcgis.js';
 import { ArcgisTurkeySource } from './turkey-arcgis.js';
+import { ArcgisWmaInfoSource } from './wma-info-arcgis.js';
 
 /** The ArcGIS client the server shares between harvest fetches and the daily check (one pace); null when off. */
 export function createArcgisClient(config: AppConfig, logger: Logger): ArcgisClient | null {
@@ -31,5 +33,17 @@ export function createTurkeySource(
   return (
     config.harvestStats &&
     new ArcgisTurkeySource({ rpm: config.harvestStats.rpm, logger, ...(client ? { client } : {}) })
+  );
+}
+
+/** DNR's property layer through the shared client, or null when fetches are off. */
+export function createWmaInfoSource(
+  config: AppConfig,
+  logger: Logger,
+  client: ArcgisClient | null,
+): WmaInfoSource | null {
+  return (
+    config.harvestStats &&
+    new ArcgisWmaInfoSource({ rpm: config.harvestStats.rpm, logger, ...(client ? { client } : {}) })
   );
 }

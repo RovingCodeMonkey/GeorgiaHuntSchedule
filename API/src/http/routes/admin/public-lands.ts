@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
+  AmenitiesBodySchema,
   GeometryDeleteQuerySchema,
   GeometryUploadSchema,
   PublicLandCreateSchema,
@@ -26,6 +27,10 @@ import { rejectInvalid } from '../../validation.js';
  * DELETE /api/admin/public-lands/:id/geometries?source=&version=
  *        source "seed" hides the published outline (start-up keeps it hidden)
  * POST   /api/admin/public-lands/:id/outline/restore   { version } shows a hidden published outline again
+ * GET    /api/admin/public-lands/:id/amenities    DNR's camping, ADA, boat ramp and links, and staff's
+ * PUT    /api/admin/public-lands/:id/amenities    { version, camping, ada, boat_ramp, dnr_url, lodging_url }
+ *        staff's own values: they replace DNR's for the land, and a re-fetch never changes them
+ * DELETE /api/admin/public-lands/:id/amenities?version=   use DNR's values again
  * Lands carry `outline`: their published outline's source, basis and state, or null.
  */
 export const adminPublicLandRoutes = new Hono<AppEnv>()
@@ -132,4 +137,37 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       );
       return c.json(land);
     },
+  )
+  .get(
+    '/:id/amenities',
+    allow({ publicLand: ['read'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    async (c) => c.json(await c.var.deps.stores.dnrInfo.amenities(c.req.valid('param').id)),
+  )
+  .put(
+    '/:id/amenities',
+    allow({ publicLand: ['update'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', AmenitiesBodySchema, rejectInvalid),
+    async (c) => {
+      const { version, ...values } = c.req.valid('json');
+      return c.json(
+        await c.var.deps.stores.dnrInfo.setStaffAmenities(c.req.valid('param').id, values, version, actorOf(c)),
+      );
+    },
+  )
+  .delete(
+    '/:id/amenities',
+    allow({ publicLand: ['update'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('query', VersionQuerySchema, rejectInvalid),
+    async (c) =>
+      c.json(
+        await c.var.deps.stores.dnrInfo.setStaffAmenities(
+          c.req.valid('param').id,
+          null,
+          c.req.valid('query').version,
+          actorOf(c),
+        ),
+      ),
   );

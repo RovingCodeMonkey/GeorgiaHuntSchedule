@@ -16,6 +16,7 @@ import type {
   ImportRun,
   ImportRunSummary,
   ImportSummary,
+  LandAmenities,
   LookupEntry,
   LookupKind,
   ManagedSession,
@@ -25,6 +26,7 @@ import type {
   SourceCurrent,
   SourceFormInput,
   SourceKey,
+  StaffAmenities,
   UserListResponse,
 } from '@ga-hunts/api/rpc';
 import type { RoleName } from '@ga-hunts/api/permissions';
@@ -41,8 +43,10 @@ export type {
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
+  LandAmenities,
   PlaceAlias,
   SourceCurrent,
+  StaffAmenities,
   SourceFormInput,
   SourceKey,
   ImportRun,
@@ -118,6 +122,14 @@ export function useLandShapes(landId: number): UseQueryResult<LandShapes> {
   return useQuery({
     queryKey: ['admin', 'public-lands', landId, 'geometries'],
     queryFn: () => unwrap(api.admin['public-lands'][':id'].geometries.$get({ param: id(landId) })),
+  });
+}
+
+/** DNR's amenities for a land and staff's own, with the land's version. */
+export function useLandAmenities(landId: number): UseQueryResult<LandAmenities> {
+  return useQuery({
+    queryKey: ['admin', 'public-lands', landId, 'amenities'],
+    queryFn: () => unwrap(api.admin['public-lands'][':id'].amenities.$get({ param: id(landId) })),
   });
 }
 
@@ -318,6 +330,16 @@ export const adminWrites = {
   createAlias: (json: AliasBody) => unwrap(api.admin.data.aliases.$post({ json })),
   deleteAlias: (aliasId: number, version: number) =>
     unwrap(api.admin.data.aliases[':id'].$delete({ param: id(aliasId), query: { version: String(version) } })),
+  /** Staff's own amenities for a land (null: use DNR's again); a re-fetch never changes them. */
+  setAmenities: (landId: number, version: number, values: StaffAmenities | null) =>
+    values === null
+      ? unwrap(
+          api.admin['public-lands'][':id'].amenities.$delete({
+            param: id(landId),
+            query: { version: String(version) },
+          }),
+        )
+      : unwrap(api.admin['public-lands'][':id'].amenities.$put({ param: id(landId), json: { version, ...values } })),
   /** Shows a published outline staff hid (a staff shape still wins over it). */
   restoreOutline: (landId: number, version: number) =>
     unwrap(api.admin['public-lands'][':id'].outline.restore.$post({ param: id(landId), json: { version } })),

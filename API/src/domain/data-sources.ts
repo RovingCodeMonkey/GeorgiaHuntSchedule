@@ -10,7 +10,7 @@ import type { SourceBadge } from './data-checks.js';
 import type { CountyNoticeSet } from './notices.js';
 
 /** Every source with an adapter. A new source adds its key here and its adapter to `DATA_SOURCES`. */
-export const SOURCE_KEYS = ['wma-summaries', 'turkey', 'cwd'] as const;
+export const SOURCE_KEYS = ['wma-summaries', 'turkey', 'wma-info', 'cwd'] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
 export function isSourceKey(value: string): value is SourceKey {

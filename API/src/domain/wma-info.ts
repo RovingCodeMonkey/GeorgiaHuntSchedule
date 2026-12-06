@@ -55,3 +55,68 @@ export interface DnrInfo {
   /** DNR's name(s) for it. */
   readonly source_names: readonly string[];
 }
+
+/**
+ * Each land's info from DNR's rows (`lands`: row index → public land id). When several rows land on
+ * one land, a flag is on if any row has it and the first row's links are kept.
+ */
+export function dnrInfoByLand(seed: WmaInfoSeed, lands: ReadonlyMap<number, number>): Map<number, DnrInfo> {
+  const byLand = new Map<number, DnrInfo & { source_names: string[] }>();
+  seed.rows.forEach((row, index) => {
+    const landId = lands.get(index);
+    if (landId === undefined) return;
+    const entry = byLand.get(landId);
+    if (!entry) {
+      byLand.set(landId, {
+        camping: row.camping,
+        ada: row.ada,
+        boat_ramp: row.boat_ramp,
+        dnr_url: row.dnr_url,
+        lodging_url: row.lodging_url,
+        source_names: [row.name],
+      });
+      return;
+    }
+    byLand.set(landId, {
+      camping: entry.camping || row.camping,
+      ada: entry.ada || row.ada,
+      boat_ramp: entry.boat_ramp || row.boat_ramp,
+      dnr_url: entry.dnr_url ?? row.dnr_url,
+      lodging_url: entry.lodging_url ?? row.lodging_url,
+      source_names: [...entry.source_names, row.name],
+    });
+  });
+  return new Map([...byLand].map(([id, info]) => [id, { ...info, source_names: [...info.source_names].sort() }]));
+}
+
+/**
+ * Staff's own values for a land's amenities (the admin land page's "Set by staff"). They replace
+ * DNR's for that land, and a re-fetch never changes them.
+ */
+export const StaffAmenitiesSchema = z.object({
+  camping: z.boolean(),
+  ada: z.boolean(),
+  boat_ramp: z.boolean(),
+  dnr_url: webUrl.nullable(),
+  lodging_url: webUrl.nullable(),
+});
+export type StaffAmenities = z.infer<typeof StaffAmenitiesSchema>;
+
+/** Staff's values with who set them and when. */
+export interface StoredStaffAmenities extends StaffAmenities {
+  readonly updated_at: string;
+  readonly updated_by: string | null;
+}
+
+/** A land's amenities as the admin land page shows them: DNR's, and staff's when they set them. */
+export interface LandAmenities {
+  /** The land's version (staff's writes send it back). */
+  readonly version: number;
+  readonly dnr: DnrInfo | null;
+  readonly staff: StoredStaffAmenities | null;
+}
+
+/** Where DNR's property info comes from (its ArcGIS layer in production, a fake in tests). */
+export interface WmaInfoSource {
+  fetch(): Promise<WmaInfoSeed>;
+}

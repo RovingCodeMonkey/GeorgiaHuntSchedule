@@ -4,12 +4,12 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                 | Status      | Next step                                                                                                                                                        | Mockups |
-| -------------------------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo        | Build as `feat/area-ics`                                                                                                                                         | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                          | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each                                                                           | No      |
-| [Admin updates for every data source](2026-12-admin-data-sources.md) | In progress | Step 1 (framework) is PR #50; step 4 (CWD form) is #51, step 2 (checker and badges) #52 and step 7 (turkey) `feat/turkey-source`, each stacked on the one before | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked      | Only if users ask for them                                                                                                                                       | No      |
+| Plan                                                                 | Status      | Next step                                                                                                            | Mockups |
+| -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo        | Build as `feat/area-ics`                                                                                             | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                          | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
+| [Admin updates for every data source](2026-12-admin-data-sources.md) | In progress | Steps 1, 2, 4 and 7 are merged; step 9 (WMA amenities) is `feat/wma-info-source`; then rut (5), acorns (8), bear (6) | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked      | Only if users ask for them                                                                                           | No      |
 
 ## Build order across plans
 

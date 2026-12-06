@@ -26,7 +26,7 @@ import type {
   TurkeySpring,
 } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
-import type { DnrInfo, WmaInfoSeed } from './wma-info.js';
+import type { DnrInfo, LandAmenities, StaffAmenities, StoredStaffAmenities, WmaInfoSeed } from './wma-info.js';
 import type { LandEcoregion, MastRelation, MastRouteLink, MastSeed, StoredMastSurvey } from './mast.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
@@ -984,8 +984,22 @@ export interface DnrInfoStore {
    * on one land, a flag is on if any row has it and the first row's links are kept).
    */
   replace(seed: WmaInfoSeed, lands: ReadonlyMap<number, number>): Promise<void>;
-  /** Each land's info (lands without any are left out). */
+  /** Each land's info, staff's values where they set them (lands without any are left out). */
   forLands(landIds: readonly number[]): Promise<Map<number, DnrInfo>>;
+  /** One land's DNR values and staff's, side by side (the admin land page). */
+  amenities(landId: number): Promise<LandAmenities>;
+  /** Every land staff set amenities for, with their values. */
+  staffAmenities(): Promise<Map<number, StoredStaffAmenities>>;
+  /**
+   * Sets staff's amenities for a land (null: use DNR's again), in one transaction with the land's
+   * version (+1, 409 when stale) and an audit entry (`amenities.set` / `amenities.clear`).
+   */
+  setStaffAmenities(
+    landId: number,
+    values: StaffAmenities | null,
+    expectedVersion: number,
+    actor: AuditActor,
+  ): Promise<LandAmenities>;
 }
 
 // ---------------------------------------------------------------------------

@@ -15,7 +15,12 @@ import { georgiaProfile } from '../config/profiles/georgia.js';
 import { isSourceKey, type SourceKey } from '../domain/data-sources.js';
 import { HttpSourceProbes } from '../infra/data-checks/http-probes.js';
 import { folderSourceArchive } from '../infra/data/source-archive.js';
-import { createArcgisClient, createHarvestSource, createTurkeySource } from '../infra/harvest/index.js';
+import {
+  createArcgisClient,
+  createHarvestSource,
+  createTurkeySource,
+  createWmaInfoSource,
+} from '../infra/harvest/index.js';
 import { createLogger } from '../lib/logger.js';
 import { runChecks } from '../services/data-sources/check.js';
 
@@ -43,6 +48,7 @@ async function main(): Promise<void> {
       stores,
       harvestSource: createHarvestSource(config, logger, arcgis),
       turkeySource: createTurkeySource(config, logger, arcgis),
+      wmaInfoSource: createWmaInfoSource(config, logger, arcgis),
       archive: folderSourceArchive(config.sourceArchiveDir),
       probes: new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger }),
     });

@@ -124,6 +124,8 @@ export function adminReadHandlers() {
       HttpResponse.json({ kind: params.kind, entries: params.kind === 'animal' ? ANIMALS : [] }),
     ),
     http.get('*/api/admin/public-lands', () => HttpResponse.json({ lands: [LAND] })),
+    // A land's amenities: DNR doesn't list it, staff set nothing.
+    http.get('*/api/admin/public-lands/:id/amenities', () => HttpResponse.json({ version: 1, dnr: null, staff: null })),
     http.get('*/api/admin/audit', () => HttpResponse.json({ total: 0, limit: 20, offset: 0, entries: [] })),
     http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
     // The admin menu counts sources waiting for review.
