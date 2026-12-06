@@ -122,6 +122,8 @@ export interface MastSeedFiles {
   read(): Promise<MastSeed | null>;
   /** EPA's ecoregion outlines (`ga-ecoregions.geojson`), or null when there are none. */
   ecoregions(): Promise<EcoregionShapes | null>;
+  /** The file to commit for a seed (as transcribed: one row per line). */
+  text(seed: MastSeed): { readonly name: string; readonly text: string };
 }
 
 /** Ecoregion outlines, each with its Level III and Level IV codes. */

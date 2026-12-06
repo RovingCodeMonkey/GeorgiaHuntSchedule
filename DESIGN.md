@@ -446,7 +446,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries, turkey harvest (Game Check), WMA amenities, the deer rut map and the CWD Management Area), with the seasons held (springs for
+    summaries, turkey harvest (Game Check), WMA amenities, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
     when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
     too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
@@ -471,7 +471,13 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       name each county's public lands and whose facts count the deer hunts gaining or losing the notice. Screenshot:
       `admin-cwd-preview-desktop.png`. For the rut map: "Find a county", then each county's peak week (a select of
       the map's weeks, "Nov 3") and a Less certain switch; the line says what changes ("Appling: Nov 3 → Nov 10"),
-      and "Preview changes" stays off until something does.
+      and "Preview changes" stays off until something does. For the acorn survey ("Enter a survey"): a **Survey year**
+      select (the held years, newest first, after "2027 (new)"), Surveyed on and DNR's PDF, a "Paste from a
+      spreadsheet" box with Fill in ("Filled 25 rows. Not found: …"), then the grid: one row per route, then each
+      region and North Georgia, a Good/Fair/Poor/— select per column; a line counts the ratings typed. A new year starts
+      from the route table with nothing rated. Screenshot: `admin-mast-form-desktop.png`. Acorn survey routes ("Edit
+      the routes"): each route's name, WMA, or counties (which make it a region route and disable the WMA), a remove
+      button and "Add a route"; the line says what changes ("+ Burnt Mountain · 1 changed").
     - **Load page** (`/admin/data/loads/$id`): the status, count badges (added, changed, removed, unchanged), facts
       (rows from the source, statistics to store, hunts they describe), errors in red ("this load can’t be applied",
       Apply disabled) and warnings in yellow ("Check before applying"); Apply, Discard and Preview again. A stale
@@ -578,7 +584,7 @@ Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); fi
 - **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
   ([plan](docs/plans/2026-12-area-ics.md)).
 - **Admin updates for every data source**: the Data sources page is built for WMA hunt summaries, turkey harvest,
-  WMA amenities, the deer rut map (upload or a form) and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
+  WMA amenities, the deer rut map (upload or a form), the acorn survey and its routes (forms) and the CWD counties (a form), with a daily check that stages new data and badges each source; next, the other DNR
   sources
   ([plan](docs/plans/2026-12-admin-data-sources.md)).
 - **Deployment** on AWS Lightsail with continuous database replication to S3

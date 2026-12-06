@@ -27,7 +27,15 @@ import type {
 } from './county-harvest.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { DnrInfo, LandAmenities, StaffAmenities, StoredStaffAmenities, WmaInfoSeed } from './wma-info.js';
-import type { LandEcoregion, MastRelation, MastRouteLink, MastSeed, StoredMastSurvey } from './mast.js';
+import type {
+  LandEcoregion,
+  MastRelation,
+  MastRoute,
+  MastRouteLink,
+  MastSeed,
+  MastSurvey,
+  StoredMastSurvey,
+} from './mast.js';
 import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
@@ -1015,6 +1023,18 @@ export interface MastStore {
     seed: MastSeed,
     links: readonly { readonly route: string; readonly landId: number; readonly relation: MastRelation }[],
   ): Promise<void>;
+  /**
+   * Stores one hunt year's survey (replacing that year's), keeping the route table and the other
+   * years. The stored copy in `harvest_sources` follows.
+   */
+  replaceSurvey(survey: MastSurvey): Promise<void>;
+  /** Replaces the route table and every route's land links, keeping the surveys. */
+  replaceRoutes(
+    routes: readonly MastRoute[],
+    links: readonly { readonly route: string; readonly landId: number; readonly relation: MastRelation }[],
+  ): Promise<void>;
+  /** The stored route table and surveys (oldest first), or null when nothing was ever stored. */
+  stored(): Promise<{ readonly routes: MastRoute[]; readonly surveys: MastSurvey[] } | null>;
   /** Hunt years with a survey, ascending. */
   seasons(): Promise<number[]>;
   /** One hunt year's survey, or null. */

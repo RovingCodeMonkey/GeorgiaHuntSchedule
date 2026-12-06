@@ -8,7 +8,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- | ------- |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo        | Build as `feat/area-ics`                                                                                             | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                          | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
-| [Admin updates for every data source](2026-12-admin-data-sources.md) | In progress | Steps 1, 2, 4, 7 and 9 are merged; step 5 (rut) is `feat/rut-source`; then acorns (8), bear (6) | No      |
+| [Admin updates for every data source](2026-12-admin-data-sources.md) | In progress | Steps 1, 2, 4, 7 and 9 are merged; step 5 (rut) is `feat/rut-source`, step 8 (acorns) `feat/mast-source`; then bear (6) | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked      | Only if users ask for them                                                                                           | No      |
 
 ## Build order across plans

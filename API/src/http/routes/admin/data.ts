@@ -23,6 +23,7 @@ import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
 import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
 import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
+import { mastSeedFiles } from '../../../infra/data/mast-files.js';
 import { rutSeedFiles } from '../../../infra/data/rut-files.js';
 import { wmaInfoSeedFiles } from '../../../infra/data/wma-info-files.js';
 import { readCountyNames } from '../../../infra/data/zone-map-files.js';
@@ -75,6 +76,7 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     wmaInfoSource: deps.wmaInfoSource ?? null,
     wmaInfoSeeds: wmaInfoSeedFiles(deps.config.seedDir),
     rutSeeds: rutSeedFiles(deps.config.seedDir),
+    mastSeeds: mastSeedFiles(deps.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,

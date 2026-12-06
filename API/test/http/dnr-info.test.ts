@@ -100,6 +100,7 @@ function sourceDeps(file: () => WmaInfoSeed | null, live: (() => WmaInfoSeed) | 
     wmaInfoSource: live && { fetch: () => Promise.resolve(live()) },
     wmaInfoSeeds: files,
     rutSeeds: null,
+    mastSeeds: null,
     noticeSeeds: null,
     countyNames: () => Promise.resolve([]),
     archive: null,

@@ -44,6 +44,13 @@ import { SourceBadgeView } from './SourceBadgeView';
 
 const route = getRouteApi('/signed-in/admin/data/$key');
 
+/** The form button's words, per source ("Edit the list" otherwise). */
+const FORM_LABELS: Partial<Record<DataSourceSummary['key'], string>> = {
+  rut: 'Fix a county',
+  mast: 'Enter a survey',
+  'mast-routes': 'Edit the routes',
+};
+
 /** One source: its ways in, and every load (newest first) with preview, restore and seed file. */
 export function SourcePage(): JSX.Element {
   const { key } = route.useParams();
@@ -93,7 +100,7 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
       {canStage && source.ways.includes('form') && (
         <Group>
           <ButtonLink to="/admin/data/$key/edit" params={{ key: source.key }} leftSection={<IconPencil size={18} />}>
-            {source.key === 'rut' ? 'Fix a county' : 'Edit the list'}
+            {FORM_LABELS[source.key] ?? 'Edit the list'}
           </ButtonLink>
         </Group>
       )}

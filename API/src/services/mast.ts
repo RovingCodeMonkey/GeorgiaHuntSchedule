@@ -9,7 +9,6 @@ import type { BookletProfile } from '../config/profile.js';
 import { countyKey } from '../domain/county-graph.js';
 import {
   MAST_SOURCE_KEY,
-  MastSeedSchema,
   surveyEcoregionOf,
   toHuntAcorns,
   toLandMast,
@@ -21,7 +20,7 @@ import {
   type MastSeed,
   type StoredMastSurvey,
 } from '../domain/mast.js';
-import type { EcoregionShapes, MastSeedFiles } from '../domain/seed.js';
+import type { EcoregionShapes } from '../domain/seed.js';
 import type { PublicLandDetail, StoredHunt, Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { matchWmaNames, type CountyOutline } from './area-harvest.js';
@@ -39,7 +38,7 @@ export interface MastLink {
  */
 export async function matchMastRoutes(
   stores: Stores,
-  seed: MastSeed,
+  seed: Pick<MastSeed, 'routes'>,
   profile: BookletProfile,
 ): Promise<{ links: MastLink[]; unmatched: string[] }> {
   const wmaRoutes = seed.routes.flatMap((r) => (r.wma === null ? [] : [{ route: r.route, wma: r.wma }]));
@@ -69,30 +68,6 @@ export async function matchMastRoutes(
     }
   }
   return { links, unmatched: unmatched.sort() };
-}
-
-/**
- * Loads the committed surveys when the parsed file differs from the stored copy (a new year, a fix),
- * matching routes to public lands. Run after public lands are seeded. Returns whether it loaded.
- */
-export async function seedMast(
-  stores: Stores,
-  files: MastSeedFiles,
-  profile: BookletProfile,
-  logger: Logger,
-): Promise<boolean> {
-  const read = await files.read();
-  if (!read) return false;
-  const seed = MastSeedSchema.parse(read); // the stored copy is the parsed one, keys in schema order
-  if ((await stores.areaHarvest.storedSeed(seed.source.key)) === JSON.stringify(seed)) return false;
-  const { links, unmatched } = await matchMastRoutes(stores, seed, profile);
-  await stores.mast.replace(seed, links);
-  logger.info('seeded acorn survey', {
-    surveys: seed.surveys.length,
-    links: links.length,
-    routesUnmatched: unmatched.join(', '),
-  });
-  return true;
 }
 
 /** The latest survey, and the one before it, or nulls. */

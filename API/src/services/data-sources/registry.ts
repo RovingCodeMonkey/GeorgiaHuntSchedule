@@ -1,5 +1,6 @@
 import type { SourceKey } from '../../domain/data-sources.js';
 import { cwd } from './cwd.js';
+import { mast, mastRoutes } from './mast.js';
 import { rut } from './rut.js';
 import { turkey } from './turkey.js';
 import { wmaInfo } from './wma-info.js';
@@ -12,6 +13,8 @@ export const DATA_SOURCES: Readonly<Record<SourceKey, AnySourceAdapter>> = {
   turkey,
   'wma-info': wmaInfo,
   rut,
+  'mast-routes': mastRoutes,
+  mast,
   cwd,
 };
 
