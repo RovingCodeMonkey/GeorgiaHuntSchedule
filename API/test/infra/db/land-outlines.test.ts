@@ -12,7 +12,7 @@ import { landShapesText } from '../../../src/infra/data/land-shape-files.js';
 import { createLogger } from '../../../src/lib/logger.js';
 import { seedLandOutlines } from '../../../src/services/land-outlines.js';
 import { seedLandEcoregions } from '../../../src/services/mast.js';
-import { areaLand } from '../../../src/services/public-lands.js';
+import { areaLand, landOutlines } from '../../../src/services/public-lands.js';
 import { memoryStores } from '../../helpers/stores.js';
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
@@ -195,6 +195,29 @@ describe('land outlines', () => {
 
     const audit = await stores.audit.list({ limit: 10 });
     expect(audit.entries.map((e) => e.action)).toEqual(expect.arrayContaining(['geometry.delete', 'geometry.restore']));
+  });
+
+  it('gives the search map every drawn outline: staff shapes yes, parent guesses and hidden outlines no', async () => {
+    const drawn = async () =>
+      new Map((await landOutlines(stores)).features.map((f) => [f.id, f.geometry.coordinates] as const));
+    const alpha = await idOf('Alpha WMA');
+    const beta = await idOf('Beta WMA');
+
+    const first = await landOutlines(stores);
+    expect(first.features.map((f) => f.properties)).toEqual([
+      { public_land_id: alpha, location_type: 'WMA' },
+      { public_land_id: beta, location_type: 'WMA' },
+    ]);
+    expect(first.sources).toEqual(['Georgia DNR']);
+    expect((await drawn()).get(alpha)).toEqual(outline(-84.1, 33, -84, 33.1).coordinates);
+
+    const uploaded = await stores.publicLands.setGeometries(alpha, 'survey.geojson', [staffShape], 1, actor);
+    expect((await drawn()).get(alpha)).toEqual([staffShape.coordinates]);
+    await stores.publicLands.setGeometries(beta, 'seed', [], await version('Beta WMA'), actor);
+    const after = await landOutlines(stores);
+    expect(after.features.map((f) => f.id)).toEqual([alpha]);
+    expect(after.sources).toEqual([]);
+    expect(uploaded.outline).toMatchObject({ shown: false });
   });
 
   it('refuses to restore a land without a published outline', async () => {

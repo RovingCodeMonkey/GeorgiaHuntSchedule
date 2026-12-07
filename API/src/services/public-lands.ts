@@ -1,7 +1,8 @@
+import type { MultiPolygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
-import { toLandOutlineDto, type LandOutlineDto } from '../domain/land-outlines.js';
+import { OUTLINE_SOURCES, toLandOutlineDto, type LandOutlineDto, type OutlineSource } from '../domain/land-outlines.js';
 import type { LocationInfo } from '../domain/location.js';
 import type { PlaceNotice } from '../domain/notices.js';
 import type { LandRut } from '../domain/rut.js';
@@ -132,4 +133,42 @@ export async function seedPublicLandsIfEmpty(
   }
   const result = await store.upsertLands(toPublicLandInputs(locations, profile));
   logger.info('public lands seeded', result);
+}
+
+/** One land's outline as the search map draws it; the feature id is the land id. */
+export interface LandMapFeature {
+  readonly type: 'Feature';
+  readonly id: number;
+  readonly geometry: MultiPolygon;
+  readonly properties: { readonly public_land_id: number; readonly location_type: LocationType | null };
+}
+
+/** Every drawn outline for the search map (`GET /api/public-lands/outlines`). */
+export interface LandOutlinesResponse {
+  readonly type: 'FeatureCollection';
+  readonly features: readonly LandMapFeature[];
+  /** Who published the outlines drawn ("Georgia DNR", "USGS PAD-US"), for the map's credits. */
+  readonly sources: readonly string[];
+}
+
+/** Credit order: Georgia DNR first, as outlines are matched. */
+const OUTLINE_SOURCE_KEYS = Object.keys(OUTLINE_SOURCES) as OutlineSource[];
+
+/**
+ * The search map's outlines: every land's shown polygons (published or staff's), without the
+ * `parent` guesses (a tract showing its WMA's whole shape stays a pin).
+ */
+export async function landOutlines(stores: Stores): Promise<LandOutlinesResponse> {
+  const outlines = await stores.publicLands.mapOutlines();
+  const sources = new Set(outlines.flatMap((o) => (o.source ? [o.source] : [])));
+  return {
+    type: 'FeatureCollection',
+    features: outlines.map((o) => ({
+      type: 'Feature',
+      id: o.id,
+      geometry: o.geometry,
+      properties: { public_land_id: o.id, location_type: o.locationType },
+    })),
+    sources: OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]),
+  };
 }

@@ -1,11 +1,20 @@
+import type { LayerProps } from 'react-map-gl/maplibre';
 import { describe, expect, it } from 'vitest';
 import type { HuntLocationFeature } from '../../src/api/client';
 import {
+  BARE_POINT_LAYER,
   boundsOf,
+  CLUSTER_MAX_ZOOM,
   colorFor,
   geometryBounds,
   LOCATION_TYPE_COLORS,
+  locationLayers,
   OTHER_COLOR,
+  OUTLINE_FILL_LAYER,
+  OUTLINE_ZOOM,
+  outlineLayers,
+  OUTLINES_SOURCE,
+  POINT_LAYER,
   radiusRing,
   toFeatureCollection,
 } from '../../src/map/layers';
@@ -36,6 +45,50 @@ describe('map data shaping', () => {
       [-84, 33],
     ]);
     expect(boundsOf([])).toBeNull();
+  });
+
+  it('fits the results’ outlines too, not just their pins', () => {
+    const shape = {
+      type: 'MultiPolygon',
+      coordinates: [
+        [
+          [
+            [-84.5, 32.5],
+            [-83.9, 32.5],
+            [-83.9, 33.2],
+            [-84.5, 32.5],
+          ],
+        ],
+      ],
+    };
+    expect(boundsOf([point(1, -84, 33)], null, [shape])).toEqual([
+      [-84.5, 32.5],
+      [-83.9, 33.2],
+    ]);
+  });
+
+  it('draws the results’ outlines and drops their dots once zoomed past clustering', () => {
+    // Background layers have no filter, so LayerProps doesn't declare one.
+    const filterOf = (layer: LayerProps | undefined): unknown =>
+      layer && 'filter' in layer ? layer.filter : undefined;
+    const [fill, line, hover] = outlineLayers([4, 7], 7);
+    expect(fill).toMatchObject({ id: OUTLINE_FILL_LAYER, type: 'fill', source: OUTLINES_SOURCE });
+    expect(filterOf(fill)).toEqual(['in', ['get', 'public_land_id'], ['literal', [4, 7]]]);
+    expect(filterOf(line)).toEqual(filterOf(fill));
+    expect(filterOf(hover)).toEqual(['==', ['get', 'public_land_id'], 7]);
+    expect(filterOf(outlineLayers([], null)[2])).toEqual(['==', ['get', 'public_land_id'], -1]);
+
+    const layers = locationLayers([4]);
+    const dots = layers.find((l) => l.id === POINT_LAYER);
+    const bare = layers.find((l) => l.id === BARE_POINT_LAYER);
+    expect(dots).toMatchObject({ maxzoom: OUTLINE_ZOOM });
+    expect(bare).toMatchObject({ minzoom: OUTLINE_ZOOM });
+    expect(filterOf(bare)).toEqual([
+      'all',
+      ['!', ['has', 'point_count']],
+      ['!', ['in', ['get', 'public_land_id'], ['literal', [4]]]],
+    ]);
+    expect(OUTLINE_ZOOM).toBe(CLUSTER_MAX_ZOOM + 1);
   });
 
   it('fits geometries of any type: points, polygons with holes, multi-polygons', () => {

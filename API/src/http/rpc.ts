@@ -13,6 +13,7 @@ export type ApiRoutes = typeof apiRoutes;
 export type { CalendarEventDto, CalendarResponse, HuntDto, HuntSearchResponse } from './routes/hunts.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
 export type { PublicLandDto } from './routes/public-lands.js';
+export type { LandMapFeature, LandOutlinesResponse } from '../services/public-lands.js';
 export type {
   CellValue,
   DataLoad,

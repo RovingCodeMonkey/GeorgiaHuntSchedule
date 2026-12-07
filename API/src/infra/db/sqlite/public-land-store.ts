@@ -1,4 +1,5 @@
 import { and, asc, count, eq, inArray, isNotNull, notInArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
+import type { MultiPolygon } from 'geojson';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import {
   RESERVED_GEOMETRY_SOURCES,
@@ -12,6 +13,7 @@ import type {
   AuditActor,
   GeometrySummary,
   LandGeometry,
+  LandMapOutline,
   LandPoint,
   NearbyLand,
   NearQuery,
@@ -82,6 +84,10 @@ export class SqlitePublicLandStore implements PublicLandStore {
 
   points(ids: readonly number[]): Promise<Map<number, LandPoint>> {
     return settle(() => this.pointsSync(ids));
+  }
+
+  mapOutlines(): Promise<LandMapOutline[]> {
+    return settle(() => this.mapOutlinesSync());
   }
 
   landDistances(query: Omit<NearQuery, 'limit'>): Promise<Map<number, number>> {
@@ -290,6 +296,48 @@ export class SqlitePublicLandStore implements PublicLandStore {
       }
     }
     return out;
+  }
+
+  /** The shown polygon rows of every land, one MultiPolygon each, without `parent` guesses. */
+  private mapOutlinesSync(): LandMapOutline[] {
+    const rows = this.db
+      .select({
+        id: publicLands.id,
+        locationType: publicLands.locationType,
+        source: publicLandGeometries.source,
+        geojson: publicLandGeometries.geojson,
+        published: publicLandOutlines.source,
+        basis: publicLandOutlines.basis,
+      })
+      .from(publicLandGeometries)
+      .innerJoin(publicLands, eq(publicLands.id, publicLandGeometries.publicLandId))
+      .leftJoin(publicLandOutlines, eq(publicLandOutlines.publicLandId, publicLands.id))
+      .where(inArray(publicLandGeometries.kind, [...POLYGON_KINDS]))
+      .orderBy(asc(publicLands.id), asc(publicLandGeometries.id))
+      .all();
+    const out = new Map<number, { outline: LandMapOutline; polygons: MultiPolygon['coordinates'] }>();
+    for (const r of rows) {
+      const seed = r.source === SEED_GEOMETRY_SOURCE;
+      if (seed && r.basis === 'parent') continue;
+      const g = parseGeometry(r.geojson);
+      const polygons = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
+      const entry = out.get(r.id);
+      if (entry) {
+        entry.polygons.push(...polygons);
+        continue;
+      }
+      const all = [...polygons];
+      out.set(r.id, {
+        polygons: all,
+        outline: {
+          id: r.id,
+          locationType: toLocationType(r.locationType),
+          source: seed && r.published !== null ? (r.published as OutlineSource) : null,
+          geometry: { type: 'MultiPolygon', coordinates: all },
+        },
+      });
+    }
+    return [...out.values()].map((e) => e.outline);
   }
 
   /** A point inside these polygon rows, cached by row ids (rewritten shapes get new ids). */

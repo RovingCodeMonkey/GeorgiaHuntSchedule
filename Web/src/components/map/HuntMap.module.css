@@ -43,6 +43,17 @@
   }
 }
 
+/* Legend swatch for a land's outline: a light fill with an edge, like the map's shapes. */
+.boundary {
+  display: inline-block;
+  flex: none;
+  width: 12px;
+  height: 10px;
+  border: 1.5px solid var(--mantine-color-text);
+  background: color-mix(in srgb, var(--mantine-color-text) 18%, transparent);
+  border-radius: 2px;
+}
+
 /* The user's / search location */
 .me {
   width: 18px;
