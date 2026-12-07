@@ -31,7 +31,7 @@ The public app is a search page with four views (List, Map, Both, **Calendar**),
 
 The search page has two separate sides, chosen by a **Public land | Statewide | Harvest** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default). **Harvest** opens the harvest results page; there the same switch leads back:
 
-- **Public land:** WMA, PFA, VPA, State Park and Federal Land hunts. The map shows them as points; distance search applies.
+- **Public land:** WMA, PFA, VPA, State Park and Federal Land hunts. The map shows each area's outline (a point where none is published); distance search applies.
 - **Statewide:** location types Statewide and County Zone (statewide seasons, the deer and bear zones, Extended Archery Counties, Dog-Deer Permit Counties). No distance filter: these hunts belong to no single place. The map is the **county map** (deer zones, bear zones, county-list hunts).
 - Each side has its own filter options (only values with hunts on that side). Switching clears Location type, Location and the map's chosen area; Animal, Weapon, Specifications and dates carry over.
 
@@ -218,11 +218,16 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 ### Map
 
 - **Base maps:** Streets / Topo / Satellite switch.
-- Clustered points coloured by location type, with a legend.
+- Areas drawn as their outlines (a light fill and an edge, coloured by location type), with a legend that adds
+  "Area boundary" when any is drawn. Zoomed out, clustered points sit on top of the outlines; past the cluster zoom, an
+  area with an outline shows only its outline. Areas without a published outline stay points, and so do sub-area tracts
+  whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its
+  edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, USGS PAD-US). Screenshot:
+  `map-outline-phone.png`.
 - Popup per area, with its rut line (deer areas: the dates searched when both ends are set, else each part's peak
   week), "Show these hunts", which filters the list to that public land and its sub-areas, and
   "Area page".
-- The view fits the results whenever they change, and once the map has loaded.
+- The view fits the results (their outlines too) whenever they change, and once the map has loaded.
 - Search-point marker and a radius ring.
 - A note counting the hunts whose area has no map position (not linked to a mapped public land), so aren't drawn: "N hunts without a map position are in the list only".
 
@@ -584,8 +589,6 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 
 Planned:
 
-- **Outlines on the search map.** Most lands now have a published outline (distance search already measures to its
-  nearest edge, 0 inside); the search map still draws one point per land.
 - **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
   shouldn't hard-code "Georgia" in more places than the title.
 

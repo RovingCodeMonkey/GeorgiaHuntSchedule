@@ -7,7 +7,20 @@ import { LABEL_FONT } from './basemaps';
 
 export const LOCATIONS_SOURCE = 'hunt-locations';
 export const CLUSTER_LAYER = 'hunt-clusters';
+/** Every unclustered land, up to `OUTLINE_ZOOM`. */
 export const POINT_LAYER = 'hunt-points';
+/** From `OUTLINE_ZOOM` on, only the lands without a drawn outline. */
+export const BARE_POINT_LAYER = 'hunt-points-bare';
+
+export const OUTLINES_SOURCE = 'land-outlines';
+export const OUTLINE_FILL_LAYER = 'land-outline-fill';
+export const OUTLINE_LINE_LAYER = 'land-outline-line';
+export const OUTLINE_HOVER_LAYER = 'land-outline-hover';
+
+/** Points cluster up to this zoom. */
+export const CLUSTER_MAX_ZOOM = 9;
+/** Past clustering, a land with a drawn outline shows only its outline (no dot on top of it). */
+export const OUTLINE_ZOOM = CLUSTER_MAX_ZOOM + 1;
 
 /** Marker colours by location type (also used by the legend). */
 export const LOCATION_TYPE_COLORS: Readonly<Record<string, string>> = {
@@ -23,11 +36,35 @@ export function colorFor(locationType: string | null): string {
   return (locationType && LOCATION_TYPE_COLORS[locationType]) ?? OTHER_COLOR;
 }
 
-/** Clustered circles (size and colour by count), cluster counts, and single points coloured by type. */
-export function locationLayers(): LayerProps[] {
+/** A `location_type` property → its colour, as a MapLibre expression (points and outlines). */
+function typeColorExpression(): never {
   const typeColor: unknown[] = ['match', ['get', 'location_type']];
   for (const [type, color] of Object.entries(LOCATION_TYPE_COLORS)) typeColor.push(type, color);
   typeColor.push(OTHER_COLOR);
+  return typeColor as never;
+}
+
+/** Features whose `public_land_id` is one of these lands. */
+function landIn(ids: readonly number[]): unknown[] {
+  return ['in', ['get', 'public_land_id'], ['literal', [...ids]]];
+}
+
+/**
+ * Clustered circles (size and colour by count), cluster counts, and single points coloured by type.
+ * `outlined` lands (their outline is drawn) lose their dot from `OUTLINE_ZOOM` on.
+ */
+export function locationLayers(outlined: readonly number[] = []): LayerProps[] {
+  const typeColor = typeColorExpression();
+  const point = {
+    type: 'circle',
+    source: LOCATIONS_SOURCE,
+    paint: {
+      'circle-color': typeColor,
+      'circle-radius': 9,
+      'circle-stroke-width': 2,
+      'circle-stroke-color': '#ffffff',
+    },
+  } as const;
 
   return [
     {
@@ -50,26 +87,60 @@ export function locationLayers(): LayerProps[] {
       layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': LABEL_FONT, 'text-size': 13 },
       paint: { 'text-color': '#1a1b1e' },
     },
+    { ...point, id: POINT_LAYER, maxzoom: OUTLINE_ZOOM, filter: ['!', ['has', 'point_count']] },
     {
-      id: POINT_LAYER,
-      type: 'circle',
-      source: LOCATIONS_SOURCE,
-      filter: ['!', ['has', 'point_count']],
-      paint: {
-        'circle-color': typeColor as never,
-        'circle-radius': 9,
-        'circle-stroke-width': 2,
-        'circle-stroke-color': '#ffffff',
-      },
+      ...point,
+      id: BARE_POINT_LAYER,
+      minzoom: OUTLINE_ZOOM,
+      filter: ['all', ['!', ['has', 'point_count']], ['!', landIn(outlined)]] as never,
+    },
+  ];
+}
+
+/**
+ * The results' land outlines, coloured by type like their dots: a light fill, an edge, and a
+ * thicker edge on the `hovered` land. Only `shown` lands (the current results) are drawn.
+ */
+export function outlineLayers(shown: readonly number[], hovered: number | null): LayerProps[] {
+  const typeColor = typeColorExpression();
+  const filter = landIn(shown) as never;
+  return [
+    {
+      id: OUTLINE_FILL_LAYER,
+      type: 'fill',
+      source: OUTLINES_SOURCE,
+      filter,
+      paint: { 'fill-color': typeColor, 'fill-opacity': 0.18 },
+    },
+    {
+      id: OUTLINE_LINE_LAYER,
+      type: 'line',
+      source: OUTLINES_SOURCE,
+      filter,
+      paint: { 'line-color': typeColor, 'line-width': 1.5 },
+    },
+    {
+      id: OUTLINE_HOVER_LAYER,
+      type: 'line',
+      source: OUTLINES_SOURCE,
+      filter: ['==', ['get', 'public_land_id'], hovered ?? -1],
+      paint: { 'line-color': typeColor, 'line-width': 3.5 },
     },
   ];
 }
 
 export type Bounds = [[number, number], [number, number]];
 
-/** Bounding box of the points (and the search point, so "me" stays in view), or null if empty. */
-export function boundsOf(features: readonly HuntLocationFeature[], extra: LatLon | null = null): Bounds | null {
-  const geometries: AnyGeometry[] = features.map((f) => f.geometry);
+/**
+ * Bounding box of the points, any `shapes` (the results' outlines) and the search point (so "me"
+ * stays in view), or null if empty.
+ */
+export function boundsOf(
+  features: readonly HuntLocationFeature[],
+  extra: LatLon | null = null,
+  shapes: readonly AnyGeometry[] = [],
+): Bounds | null {
+  const geometries: AnyGeometry[] = [...features.map((f) => f.geometry), ...shapes];
   if (extra) geometries.push({ type: 'Point', coordinates: [extra.lon, extra.lat] });
   return geometryBounds(geometries);
 }

@@ -15,16 +15,22 @@ import MapGL, {
 } from 'react-map-gl/maplibre';
 import type { GeoJSONSource } from 'maplibre-gl';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
+import { useLandOutlines } from '../../api/queries';
 import { countLabel, milesLabel } from '../../search/format';
 import type { LatLon } from '../../search/schema';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
 import {
+  BARE_POINT_LAYER,
   boundsOf,
   CLUSTER_LAYER,
+  CLUSTER_MAX_ZOOM,
   colorFor,
   LOCATION_TYPE_COLORS,
   locationLayers,
   LOCATIONS_SOURCE,
+  OUTLINE_FILL_LAYER,
+  outlineLayers,
+  OUTLINES_SOURCE,
   POINT_LAYER,
   radiusRing,
   toFeatureCollection,
@@ -54,8 +60,6 @@ export interface HuntMapProps {
   readonly dates: DateWindow;
 }
 
-const LAYERS = locationLayers();
-
 export default function HuntMap({
   locations,
   loading,
@@ -78,10 +82,25 @@ export default function HuntMap({
   const [selected, setSelected] = useState<HuntLocationFeature | null>(null);
   /** Markers/clusters actually drawn once the map is idle (exposed for end-to-end tests). */
   const [renderedPoints, setRenderedPoints] = useState(0);
+  /** Lands whose outline is drawn once the map is idle (exposed for end-to-end tests). */
+  const [renderedOutlines, setRenderedOutlines] = useState(0);
+  /** The outlined land under the pointer, and whether anything clickable is. */
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [overFeature, setOverFeature] = useState(false);
+  const outlines = useLandOutlines().data;
 
   const features = useMemo(() => locations?.features ?? [], [locations]);
   const byId = useMemo(() => new Map(features.map((f) => [f.id, f])), [features]);
   const geojson = useMemo(() => toFeatureCollection(features), [features]);
+  // The results' lands that have an outline: drawn as shapes, and without a dot once zoomed in.
+  const resultOutlines = useMemo(() => (outlines?.features ?? []).filter((o) => byId.has(o.id)), [outlines, byId]);
+  const outlined = useMemo(() => resultOutlines.map((o) => o.id), [resultOutlines]);
+  const pointLayers = useMemo(() => locationLayers(outlined), [outlined]);
+  const shapeLayers = useMemo(() => outlineLayers(outlined, hovered), [outlined, hovered]);
+  const outlineSource = useMemo(
+    () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
+    [outlines],
+  );
   const ring = useMemo(
     () => (searchPoint && radiusMiles !== undefined ? radiusRing(searchPoint, radiusMiles) : null),
     [searchPoint, radiusMiles],
@@ -91,11 +110,15 @@ export default function HuntMap({
   // results already cached arrive before the lazy map exists, so the effect alone would miss them.
   const fitToResults = useCallback(
     (duration: number): void => {
-      const bounds = boundsOf(features, searchPoint);
+      const bounds = boundsOf(
+        features,
+        searchPoint,
+        resultOutlines.map((o) => o.geometry),
+      );
       if (!bounds || !mapRef.current) return;
       mapRef.current.fitBounds(bounds, { padding: 56, maxZoom: 11, duration });
     },
-    [features, searchPoint],
+    [features, searchPoint, resultOutlines],
   );
   useEffect(() => {
     fitToResults(600);
@@ -103,8 +126,17 @@ export default function HuntMap({
 
   const countRendered = (): void => {
     const map = mapRef.current;
-    if (!map?.getLayer(CLUSTER_LAYER) || !map.getLayer(POINT_LAYER)) return;
-    setRenderedPoints(map.queryRenderedFeatures({ layers: [CLUSTER_LAYER, POINT_LAYER] }).length);
+    if (!map?.getLayer(CLUSTER_LAYER) || !map.getLayer(POINT_LAYER) || !map.getLayer(BARE_POINT_LAYER)) return;
+    setRenderedPoints(map.queryRenderedFeatures({ layers: [CLUSTER_LAYER, POINT_LAYER, BARE_POINT_LAYER] }).length);
+    const shapes = map.getLayer(OUTLINE_FILL_LAYER) ? map.queryRenderedFeatures({ layers: [OUTLINE_FILL_LAYER] }) : [];
+    // A land's outline comes back once per tile it crosses: count lands, not pieces.
+    setRenderedOutlines(new Set(shapes.map((f) => Number(f.properties.public_land_id))).size);
+  };
+
+  const handleMouseMove = (event: MapLayerMouseEvent): void => {
+    const feature = event.features?.[0];
+    setOverFeature(feature !== undefined);
+    setHovered(feature?.layer.id === OUTLINE_FILL_LAYER ? Number(feature.properties.public_land_id) : null);
   };
 
   const handleClick = (event: MapLayerMouseEvent): void => {
@@ -127,7 +159,8 @@ export default function HuntMap({
       });
       return;
     }
-    // Properties from the map are flattened; look the point up in the API data instead.
+    // Properties from the map are flattened; look the land up in the API data instead (a click on an
+    // outline opens the same popup, at the land's pin, which lies inside it).
     setSelected(byId.get(Number(feature.properties.public_land_id)) ?? null);
   };
 
@@ -137,15 +170,20 @@ export default function HuntMap({
   );
 
   return (
-    <Box className={classes.root} data-rendered-points={renderedPoints}>
+    <Box className={classes.root} data-rendered-points={renderedPoints} data-rendered-outlines={renderedOutlines}>
       <MapGL
         ref={mapRef}
         initialViewState={GEORGIA_VIEW}
         mapStyle={mapStyleFor(basemap, scheme)}
         style={{ width: '100%', height: '100%' }}
-        interactiveLayerIds={[CLUSTER_LAYER, POINT_LAYER]}
+        interactiveLayerIds={[CLUSTER_LAYER, POINT_LAYER, BARE_POINT_LAYER, OUTLINE_FILL_LAYER]}
         onClick={handleClick}
-        cursor={picking ? 'crosshair' : undefined}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => {
+          setHovered(null);
+          setOverFeature(false);
+        }}
+        cursor={picking ? 'crosshair' : overFeature ? 'pointer' : undefined}
         attributionControl={{ compact: !isWide }}
         onIdle={countRendered}
         onLoad={() => {
@@ -153,7 +191,7 @@ export default function HuntMap({
         }}
         onSourceData={(event) => {
           // New results finished loading into the clustering worker: count again once drawn.
-          if (event.sourceId === LOCATIONS_SOURCE && event.isSourceLoaded) {
+          if ((event.sourceId === LOCATIONS_SOURCE || event.sourceId === OUTLINES_SOURCE) && event.isSourceLoaded) {
             mapRef.current?.getMap().once('idle', countRendered);
           }
         }}
@@ -173,8 +211,29 @@ export default function HuntMap({
           </Source>
         )}
 
-        <Source id={LOCATIONS_SOURCE} type="geojson" data={geojson} cluster clusterMaxZoom={9} clusterRadius={44}>
-          {LAYERS.map((layer) => (
+        {/* Outlines first, so the dots and clusters draw on top of them. */}
+        {outlineSource && (
+          <Source
+            id={OUTLINES_SOURCE}
+            type="geojson"
+            data={outlineSource}
+            attribution={outlines?.sources.length ? `Boundaries: ${outlines.sources.join(', ')}` : undefined}
+          >
+            {shapeLayers.map((layer) => (
+              <Layer key={layer.id} {...layer} />
+            ))}
+          </Source>
+        )}
+
+        <Source
+          id={LOCATIONS_SOURCE}
+          type="geojson"
+          data={geojson}
+          cluster
+          clusterMaxZoom={CLUSTER_MAX_ZOOM}
+          clusterRadius={44}
+        >
+          {pointLayers.map((layer) => (
             <Layer key={layer.id} {...layer} />
           ))}
         </Source>
@@ -285,6 +344,12 @@ export default function HuntMap({
                 <Text size="xs">{type}</Text>
               </Group>
             ))}
+            {outlined.length > 0 && (
+              <Group gap={6} wrap="nowrap">
+                <span className={classes.boundary} aria-hidden />
+                <Text size="xs">Area boundary</Text>
+              </Group>
+            )}
           </Stack>
         </Paper>
       )}

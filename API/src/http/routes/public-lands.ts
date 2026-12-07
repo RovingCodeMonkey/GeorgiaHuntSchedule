@@ -1,9 +1,10 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
+import { compress } from 'hono/compress';
 import { etag } from 'hono/etag';
 import { IdParamSchema, NearQuerySchema } from '../../domain/api.js';
 import { NotFoundError } from '../../domain/errors.js';
-import { areaLand, type AreaLand } from '../../services/public-lands.js';
+import { areaLand, landOutlines, type AreaLand, type LandOutlinesResponse } from '../../services/public-lands.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -13,11 +14,20 @@ export type PublicLandDto = AreaLand;
 /**
  * GET /api/public-lands/near?lat=&lon=&radius_miles=&animal=&limit=
  *   Public lands within the radius, closest first (distance to the nearest of each land's shapes).
+ * GET /api/public-lands/outlines
+ *   Every drawn outline for the search map (`landOutlines`: published or staff's shapes, no `parent`
+ *   guesses), one MultiPolygon per land. The same for everyone (the Web keeps the results' lands);
+ *   gzipped (about 1 MB raw) and ETag-revalidated, since only staff and seed loads change it.
  * GET /api/public-lands/:id
  *   One land for its area page: name, type, counties, zones, map point and outline. ETag-revalidated:
  *   lands change only with staff edits and imports.
  */
 export const publicLandRoutes = new Hono<AppEnv>()
+  .get('/outlines', compress(), etag(), async (c) => {
+    const body: LandOutlinesResponse = await landOutlines(c.var.deps.stores);
+    c.header('Cache-Control', 'no-cache');
+    return c.json(body);
+  })
   .get('/near', zValidator('query', NearQuerySchema, rejectInvalid), async (c) => {
     const q = c.req.valid('query');
     const lands = await c.var.deps.stores.publicLands.findNear({

@@ -4,6 +4,7 @@ import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { NearbyLand } from '../../src/domain/stores.js';
 import type { PublicLandDto } from '../../src/http/routes/public-lands.js';
+import type { LandOutlinesResponse } from '../../src/services/public-lands.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -48,6 +49,51 @@ describe('GET /api/public-lands/near', () => {
     const app = await seededApp();
     const res = await app.request('/api/public-lands/near?lat=999&lon=-84');
     expect(res.status).toBe(400);
+  });
+});
+
+describe('GET /api/public-lands/outlines', () => {
+  it('returns each land’s drawn outline, gzipped and revalidated by ETag', async () => {
+    const stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Shaped WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 34.3, lon: -85.2 } },
+      { name: 'Pinned WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 33.3, lon: -84.2 } },
+    ]);
+    const ring: [number, number][] = [
+      [-85.25, 34.25],
+      [-85.15, 34.25],
+      [-85.15, 34.35],
+      [-85.25, 34.35],
+      [-85.25, 34.25],
+    ];
+    await stores.publicLands.replaceGeometries('SHAPED WMA', 'shapes.geojson', [
+      { type: 'Polygon', coordinates: [ring] },
+    ]);
+    const app = createApp({
+      config: loadConfig({ LLM_PROVIDER: 'none' }),
+      logger: createLogger('error'),
+      profile: georgiaProfile,
+      llm: null,
+      stores,
+    });
+
+    const gzipped = await app.request('/api/public-lands/outlines', { headers: { 'Accept-Encoding': 'gzip' } });
+    expect(gzipped.headers.get('Content-Encoding')).toBe('gzip');
+
+    const res = await app.request('/api/public-lands/outlines');
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Cache-Control')).toBe('no-cache');
+    const body = (await res.json()) as LandOutlinesResponse;
+    expect(body.features).toHaveLength(1);
+    expect(body.features[0]).toMatchObject({
+      geometry: { type: 'MultiPolygon', coordinates: [[ring]] },
+      properties: { location_type: 'WMA' },
+    });
+    expect(body.sources).toEqual([]);
+
+    const etag = res.headers.get('ETag') ?? '';
+    const again = await app.request('/api/public-lands/outlines', { headers: { 'If-None-Match': etag } });
+    expect(again.status).toBe(304);
   });
 });
 

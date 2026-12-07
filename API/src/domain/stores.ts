@@ -3,7 +3,7 @@
  * dialect (SQLite today) lives behind them in `infra/db`. All methods are
  * async so a networked database can implement them without API changes.
  */
-import type { Geometry } from 'geojson';
+import type { Geometry, MultiPolygon } from 'geojson';
 import type {
   HarvestCandidateHunt,
   HarvestHistory,
@@ -25,6 +25,7 @@ import type {
   CountyHarvestFigure,
   TurkeySpring,
 } from './county-harvest.js';
+import type { OutlineSource } from './land-outlines.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
 import type { DnrInfo, LandAmenities, StaffAmenities, StoredStaffAmenities, WmaInfoSeed } from './wma-info.js';
 import type {
@@ -313,6 +314,15 @@ export interface LocationSummary {
 }
 
 /** A public land's representative map point. */
+/** A land's outline as the search map draws it (`PublicLandStore.mapOutlines`). */
+export interface LandMapOutline {
+  readonly id: number;
+  readonly locationType: LocationType | null;
+  /** Who published it; null for staff's shapes. */
+  readonly source: OutlineSource | null;
+  readonly geometry: MultiPolygon;
+}
+
 export interface LandPoint {
   readonly id: number;
   readonly name: string;
@@ -498,6 +508,12 @@ export interface PublicLandStore {
    * Lands without any geometry are absent from the map.
    */
   points(ids: readonly number[]): Promise<Map<number, LandPoint>>;
+  /**
+   * Every land's drawn outline for the search map: its shown polygons (published or staff's) as one
+   * MultiPolygon, by land id. Lands showing a `parent` guess (a tract with its WMA's whole shape) are
+   * left out: they stay pins.
+   */
+  mapOutlines(): Promise<LandMapOutline[]>;
 
   // ----- staff edits: each writes its audit entry in the same transaction -----
 

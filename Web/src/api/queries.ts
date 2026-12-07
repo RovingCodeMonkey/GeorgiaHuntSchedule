@@ -10,6 +10,7 @@ import {
   type HarvestStatsResponse,
   type HuntLocations,
   type HuntSearchResponse,
+  type LandOutlinesResponse,
   type PublicLandDto,
   type CountyHarvestAnimal,
   type CountyHarvestResponse,
@@ -185,6 +186,20 @@ export function useAreaLand(id: number): UseQueryResult<PublicLandDto> {
     queryKey: ['public-land', id],
     queryFn: () => unwrap(api['public-lands'][':id'].$get({ param: { id: String(id) } })),
     staleTime: Infinity,
+  });
+}
+
+/**
+ * Every land's drawn outline (published or staff's; tracts with only their WMA's shape are left out),
+ * for the search map. The same for every search: the map keeps the results' lands. Under the
+ * `public-land` key, so `refreshAfterWrite` re-reads it after staff shape changes.
+ */
+export function useLandOutlines(enabled = true): UseQueryResult<LandOutlinesResponse> {
+  return useQuery({
+    queryKey: ['public-land', 'outlines'],
+    queryFn: () => unwrap(api['public-lands'].outlines.$get()),
+    staleTime: Infinity,
+    enabled,
   });
 }
 

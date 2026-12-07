@@ -109,23 +109,29 @@ test("gives an area without a survey route its ecoregion's acorn rating", async 
   await panel.screenshot({ path: `test-results/area-acorns-region-${test.info().project.name}.png` });
 });
 
-test('opens an area from the map popup', async ({ page, request }) => {
-  const id = await landId(request);
-  // One land: the map centres on its point, so the canvas centre is the marker.
+test('opens an area from the map popup, drawn as its outline', async ({ page, request }) => {
+  // One land: the map fits its outline, zoomed in past clustering, so the outline is drawn instead of
+  // a dot. Blanton Creek's outline is compact: the canvas centre (its bounds' centre) lies inside it.
+  const name = 'Blanton Creek WMA';
+  const id = await landId(request, name);
   await page.goto(`/?view=map&when=any&public_land=%5B${String(id)}%5D`);
   const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('[data-rendered-points]')).toHaveAttribute('data-rendered-points', '1');
+  const map = page.locator('[data-rendered-outlines]');
+  await expect(map).toHaveAttribute('data-rendered-outlines', '1');
+  await expect(map).toHaveAttribute('data-rendered-points', '0');
+  await expect(page.getByLabel('Map legend')).toContainText('Area boundary');
   await expect(async () => {
     const box = await canvas.boundingBox();
     if (!box) throw new Error('no canvas');
     await canvas.click({ position: { x: box.width / 2, y: box.height / 2 } });
     await expect(page.getByRole('link', { name: 'Area page' })).toBeVisible({ timeout: 2_000 });
-  }).toPass({ timeout: 20_000 }); // a fit animation may still be moving the point
+  }).toPass({ timeout: 20_000 }); // a fit animation may still be moving the outline
+  await page.screenshot({ path: `test-results/map-outline-${test.info().project.name}.png` });
 
   await page.getByRole('link', { name: 'Area page' }).click();
   await expect(page).toHaveURL(new RegExp(`/area/${String(id)}$`));
-  await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 });
 
 test('an unknown area says so', async ({ page }) => {
