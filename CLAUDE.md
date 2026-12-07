@@ -24,6 +24,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Never edit, commit or push on `main`.
   - Read-only sessions (questions, reviews) need no worktree.
 - **First steps in a new worktree:** run `npm ci`, because `node_modules` isn't shared.
+  - Install scripts follow `allowScripts` in the root `package.json` (npm 11). `better-sqlite3` is denied: it ships prebuilt binaries, and the `node-gyp rebuild` npm would otherwise run needs a C++ toolchain. A new dependency with install scripts shows in `npm approve-scripts --allow-scripts-pending`; review its script, then approve or deny it.
   - `API/.env` isn't there (it's ignored). The API runs without it, seeding a fresh `API/data/hunts.db` from `API/seed/`.
   - Copy `.env` in only if the task needs the Gemini key or sign-in, and never commit it.
 - **Branch names:** `feat/…`, `fix/…`, `docs/…`, `chore/…`. Rename the worktree's branch with `git branch -m` before the first push. Use small commits with Conventional Commit messages.
