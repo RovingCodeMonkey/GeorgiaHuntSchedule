@@ -107,6 +107,7 @@ describe('the daily check', () => {
       bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve(COUNTIES),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes: fake.probes,
     };

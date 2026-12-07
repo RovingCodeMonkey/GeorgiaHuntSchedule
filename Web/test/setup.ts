@@ -3,8 +3,9 @@ import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 
 // Lazy routes (auth, account, admin) load their chunk on first render; with every test file
-// running in parallel that can take longer than the 1 s default.
-configure({ asyncUtilTimeout: 4000 });
+// running in parallel (and `npm run check` running the API's tests first) a file's first page can
+// take longer than 4 s. Tests still time out at 15 s (vitest.config.ts).
+configure({ asyncUtilTimeout: 10_000 });
 
 afterEach(() => {
   cleanup();

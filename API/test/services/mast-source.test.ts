@@ -70,6 +70,7 @@ describe('the acorn survey as data sources', () => {
       },
       noticeSeeds: null,
       countyNames: () => readCountyNames('seed'),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes,
     };

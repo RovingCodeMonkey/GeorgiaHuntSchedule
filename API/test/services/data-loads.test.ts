@@ -79,6 +79,7 @@ describe('seed files as data loads', () => {
       bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve([]),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes: null,
     };

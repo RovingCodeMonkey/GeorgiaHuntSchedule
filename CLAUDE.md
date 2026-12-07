@@ -179,7 +179,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Components with router links (`HuntCard`, `HuntsTable`, harvest rows) need a router: render them inside `InRouter` (`test/router.tsx`) and query with `findBy…`, since the router renders asynchronously. `InRouter` also provides a query client with `['me']` filled in (signed out unless `me` is passed).
   - jsdom has no WebGL: page tests mock lazy maps, e.g. `vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }))`.
   - Admin pages also need `adminReadHandlers()` from `test/msw/admin.ts` (filters, lookups, public lands, audit, imports, and an empty data sources list for the menu's count); `adminHunt()` builds a hunt row.
-  - `test/setup.ts` stubs `document.fonts` (Mantine's autosize Textarea) and raises Testing Library's async timeout to 4 s: lazy route chunks load slowly when every file runs in parallel.
+  - `test/setup.ts` stubs `document.fonts` (Mantine's autosize Textarea) and raises Testing Library's async timeout to 10 s: lazy route chunks load slowly when every file runs in parallel.
   - Mantine marks required labels with an asterisk; find those inputs with a regex such as `getByLabelText(/^Password/)`.
 - **End-to-end tests (`e2e/`):**
   - They run against the production build, not the Vite dev server. Dev-server dependency re-optimization reloads pages mid-test.

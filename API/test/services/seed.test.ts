@@ -174,6 +174,7 @@ describe('harvest seed files', () => {
       bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve([]),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes: null,
     };

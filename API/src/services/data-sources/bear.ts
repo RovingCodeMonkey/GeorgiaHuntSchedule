@@ -9,11 +9,12 @@
  * The check reads DNR's Harvest Summaries page and leaves a note for a bear PDF newer than the
  * newest season held; it downloads nothing.
  */
-import { countyKey } from '../../domain/county-graph.js';
+import { countyKey, countyNeighbours } from '../../domain/county-graph.js';
 import {
   BEAR_HARVEST_FORMAT,
   BEAR_SOURCE,
   BEAR_SOURCE_KEY,
+  BEAR_ZONE_LAYER,
   BEAR_ZONES_FROM,
   BearHarvestSeedSchema,
   BearLoadSchema,
@@ -42,6 +43,34 @@ interface Row {
 async function storedSeed(deps: DataSourceDeps): Promise<BearHarvestSeed | null> {
   const text = await deps.stores.areaHarvest.storedSeed(BEAR_SOURCE_KEY);
   return text === null ? null : BearHarvestSeedSchema.parse(JSON.parse(text));
+}
+
+/**
+ * Counties with bears in the load that lie outside the latest stored bear zones and the counties
+ * bordering them: legal harvest happens only in the zones, so such a row is likely a typo or a
+ * number put on the wrong row. Empty when no bear zone map or no county outlines are held.
+ */
+async function outsideBearRange(load: BearLoad, deps: DataSourceDeps): Promise<string[]> {
+  const years = (await deps.stores.zoneMaps.list())
+    .filter((m) => m.layer === BEAR_ZONE_LAYER)
+    .map((m) => m.seasonStartYear);
+  if (years.length === 0) return [];
+  const map = (await deps.stores.zoneMaps.forSeason(Math.max(...years))).find((m) => m.layer === BEAR_ZONE_LAYER);
+  const outlines = await deps.countyOutlines();
+  if (!map || !outlines) return [];
+  const neighbours = new Map(
+    [...countyNeighbours(outlines)].map(([name, next]) => [countyKey(name), [...next].map(countyKey)]),
+  );
+  const near = new Set<string>();
+  for (const zone of map.seed.zones) {
+    for (const county of zone.counties) {
+      near.add(countyKey(county));
+      for (const next of neighbours.get(countyKey(county)) ?? []) near.add(next);
+    }
+  }
+  return load.counties
+    .filter((c) => (c.female ?? 0) + (c.male ?? 0) > 0 && !near.has(countyKey(c.county)))
+    .map((c) => c.county);
 }
 
 const sexCells = (r: { female: number | null; male: number | null }): Record<string, CellValue> => ({
@@ -301,6 +330,10 @@ export const bear = defineSource<BearLoad>({
     }
     if (load.county_table === 'outside-wmas') {
       warnings.push('Its county table leaves out bears taken on WMAs, so its counties aren’t used for county levels');
+    }
+    const far = await outsideBearRange(load, deps);
+    if (far.length > 0) {
+      warnings.push(`Bears in counties away from the bear zones (a typo, or the wrong row?): ${far.join(', ')}`);
     }
     const { unmatched, loose } = await matchBearWmas(deps.stores, { seasons: [{ wmas: load.wmas }] }, deps.profile);
 
