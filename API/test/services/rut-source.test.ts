@@ -82,6 +82,7 @@ describe('the deer rut map as a data source', () => {
       bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => readCountyNames('seed'),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes,
     };

@@ -81,6 +81,7 @@ describe('CWD Management Area as a data source', () => {
         text: (s) => ({ name: 'county-notices.json', text: countyNoticesText(s) }),
       },
       countyNames: () => readCountyNames('seed'),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes: null,
     };

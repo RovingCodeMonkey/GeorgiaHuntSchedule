@@ -5,6 +5,7 @@
 import { createHash } from 'node:crypto';
 import type { z } from 'zod';
 import type { BookletProfile } from '../../config/profile.js';
+import type { CountyOutlines } from '../../domain/county-graph.js';
 import type { ProbeState, SourceProbes } from '../../domain/data-checks.js';
 import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
@@ -47,6 +48,8 @@ export interface DataSourceDeps {
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
   countyNames(): Promise<readonly string[]>;
+  /** Georgia's county outlines (which counties border which); null when unknown (unit tests). */
+  countyOutlines(): Promise<CountyOutlines | null>;
   /** Null: raw files aren't kept (unit tests). */
   readonly archive: SourceArchive | null;
   /** The daily check's requests; null: this server doesn't check sources (DATA_CHECKS off). */

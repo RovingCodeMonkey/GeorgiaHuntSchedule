@@ -62,6 +62,7 @@ export function dataSourceDeps(parts: {
     bearSeeds: bearHarvestSeedFiles(parts.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
+    countyOutlines: () => readCountyShapes(parts.config.seedDir),
     archive: parts.archive,
     probes: parts.probes ?? null,
   };

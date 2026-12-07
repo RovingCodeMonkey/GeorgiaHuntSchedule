@@ -27,7 +27,7 @@ import { bearHarvestSeedFiles } from '../../../infra/data/bear-harvest-files.js'
 import { mastSeedFiles } from '../../../infra/data/mast-files.js';
 import { rutSeedFiles } from '../../../infra/data/rut-files.js';
 import { wmaInfoSeedFiles } from '../../../infra/data/wma-info-files.js';
-import { readCountyNames } from '../../../infra/data/zone-map-files.js';
+import { readCountyNames, readCountyShapes } from '../../../infra/data/zone-map-files.js';
 import {
   applyLoad,
   checksSource,
@@ -81,6 +81,7 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     bearSeeds: bearHarvestSeedFiles(deps.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
+    countyOutlines: () => readCountyShapes(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,
     probes: deps.sourceProbes ?? null,
   };

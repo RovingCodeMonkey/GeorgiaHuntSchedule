@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import {
   BEAR_SOURCE_KEY,
+  BEAR_ZONE_LAYER,
   BearHarvestSeedSchema,
   type BearHarvestSeed,
   type BearLoad,
@@ -10,7 +11,7 @@ import {
 import type { PageProbe, ProbeState, SourceProbes } from '../../src/domain/data-checks.js';
 import type { Stores } from '../../src/domain/stores.js';
 import { bearHarvestText, readBearHarvest } from '../../src/infra/data/bear-harvest-files.js';
-import { readCountyNames } from '../../src/infra/data/zone-map-files.js';
+import { readCountyNames, readCountyShapes, readZoneMaps } from '../../src/infra/data/zone-map-files.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { bearPdfs, HARVEST_SUMMARIES_URL } from '../../src/services/data-sources/bear.js';
 import { runChecks } from '../../src/services/data-sources/check.js';
@@ -73,6 +74,7 @@ describe('the bear harvest summary as a data source', () => {
       mastSeeds: null,
       noticeSeeds: null,
       countyNames: () => readCountyNames('seed'),
+      countyOutlines: () => readCountyShapes('seed'),
       archive: null,
       probes,
     };
@@ -204,6 +206,30 @@ describe('the bear harvest summary as a data source', () => {
       STAFF,
     );
     expect(wrong.preview.errors).toContain('Not Georgia counties: Atlantis');
+  });
+
+  it('warns about bears in a county away from the bear zones and their neighbours', async () => {
+    await syncSeedLoads(deps, ['bear']);
+    const old = (await currentInput('bear', 2024, deps)) as BearLoad;
+    const far = (county: string, male: number): BearLoad => ({
+      ...old,
+      counties: [...old.counties, { county, female: 0, male }],
+    });
+    const warning = (load: { preview: { warnings: readonly string[] } }): string | undefined =>
+      load.preview.warnings.find((w) => w.startsWith('Bears in counties away'));
+
+    // No bear zone map stored yet: nothing to check against.
+    expect(warning(await stageForm('bear', 2024, far('Muscogee', 2), deps, STAFF))).toBeUndefined();
+
+    for (const seed of (await readZoneMaps('seed', BEAR_ZONE_LAYER)).values()) {
+      await stores.zoneMaps.replace(BEAR_ZONE_LAYER, seed);
+    }
+    expect(warning(await stageForm('bear', 2024, old, deps, STAFF))).toBeUndefined();
+    expect(warning(await stageForm('bear', 2024, far('Muscogee', 2), deps, STAFF))).toBe(
+      'Bears in counties away from the bear zones (a typo, or the wrong row?): Muscogee',
+    );
+    // A row of zeros is fine anywhere.
+    expect(warning(await stageForm('bear', 2024, far('Muscogee', 0), deps, STAFF))).toBeUndefined();
   });
 
   describe('the check of DNR’s Harvest Summaries page', () => {

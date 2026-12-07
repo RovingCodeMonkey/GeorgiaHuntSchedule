@@ -104,6 +104,7 @@ function sourceDeps(file: () => WmaInfoSeed | null, live: (() => WmaInfoSeed) | 
     bearSeeds: null,
     noticeSeeds: null,
     countyNames: () => Promise.resolve([]),
+    countyOutlines: () => Promise.resolve(null),
     archive: null,
     probes: null,
   };

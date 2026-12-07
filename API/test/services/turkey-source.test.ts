@@ -131,6 +131,7 @@ describe('turkey harvest as a data source', () => {
       bearSeeds: null,
       noticeSeeds: null,
       countyNames: () => Promise.resolve(COUNTIES),
+      countyOutlines: () => Promise.resolve(null),
       archive: null,
       probes,
     };
