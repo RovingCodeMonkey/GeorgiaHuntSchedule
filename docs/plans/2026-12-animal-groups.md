@@ -79,7 +79,7 @@ When `animal_group` is set, `POST /api/hunts/search` (and `GET /api/hunts`) retu
      id, animal and the key fields. Each hunt's sorted tags come from one `group_concat` subquery (allowed inside the
      SQLite folder).
   2. Fold in TS, in order: a cluster sits where its first member sorts, so every sort key still works (by the best
-     member). This is the `calendarEvents` pattern (`hunt-query.ts:322-379`).
+     member). This is the calendar's pattern (`calendarSpanRows` in `hunt-query.ts` folding with `calendarSpans` in `domain/calendar.ts`).
   3. Take the page of clusters (`limit` and `offset` count clusters), then load their members with the existing
      `toStoredHunts` (counties, tags, history batched).
 
@@ -91,9 +91,10 @@ When `animal_group` is set, `POST /api/hunts/search` (and `GET /api/hunts`) retu
   - `total` counts clusters when clustering, so the Web pager needs no change.
   - `hunts` holds the page's member hunts, enriched as today (rut, notices, nearby, acorns per hunt id).
   - Without `animal_group`, `clusters` is absent and the response is unchanged.
-- **Calendar** (`calendarEvents`): when `animal_group` is set, an event's animal becomes the group's label for
-  clustered animals ("Small game · Small Game Weapons"), with `animals` listed. So a day shows one row, not six. The
-  row's link carries `animal_group`.
+- **Calendar** (`calendarSpans`, a week of bars since PR for `feat/calendar-week-bars`): when `animal_group` is set, a
+  span's animal becomes the group's label for clustered animals ("Small game · Small Game Weapons") and its `icon` the
+  group's, with `animals` listed, folded before `orderSpans`. So the week shows one bar, not six. The bar's link carries
+  `animal_group`.
 - **Unchanged:**
   - Export stays one row per hunt (the full detail).
   - The map stays one point per land; its popup already lists the animals.
@@ -141,7 +142,7 @@ When `animal_group` is set, `POST /api/hunts/search` (and `GET /api/hunts`) retu
    - **Table:** one row per cluster. The Animal cell lists the animals. The Rut, Nearby and harvest cells show the
      value when every member shares it, else "—". The row expands to its members.
    - **Count:** "12 results · 31 hunts" when clustered (`total`, `hunt_total`).
-4. **Calendar rows** show the group label. The row link (`eventSearch`) carries `animal_group`.
+4. **Calendar bars** show the group label under the group's heading. The bar's link (`spanSearch`) carries `animal_group`.
 
 ## Docs
 

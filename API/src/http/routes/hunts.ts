@@ -107,6 +107,8 @@ export interface CalendarSpanDto {
   readonly first_open: string;
   /** Latest closing of these hunts (= `to` when `closes`). */
   readonly last_close: string;
+  /** Earliest closing (= `last_close` when they all close the same day): "until Oct 10 – Jan 15". */
+  readonly first_close: string;
   /** Distinct location names. */
   readonly areas: number;
   readonly hunts: number;
@@ -145,7 +147,7 @@ export interface HuntSearchResponse {
  * GET  /api/hunts/locations          map points: every public land with matching hunts (GeoJSON)
  * POST /api/hunts/locations/search   the same with a JSON body
  * POST /api/hunts/names/search       matching hunts per location name (the zone map)
- * POST /api/hunts/calendar/search    hunts opening or closing per day, animal and weapon (from, to)
+ * POST /api/hunts/calendar/search    hunts open in a week (from, to; ≤ 7 days) as bars by animal, weapon and days
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
  * GET  /api/hunts/filters            distinct values present, for building search forms
@@ -283,6 +285,7 @@ function toSpanDto(s: CalendarSpan, icons: Readonly<Record<string, AnimalIconKey
     closes: s.closes,
     first_open: s.firstOpen,
     last_close: s.lastClose,
+    first_close: s.firstClose,
     areas: s.areas,
     hunts: s.hunts,
     names: s.names,

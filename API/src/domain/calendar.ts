@@ -39,6 +39,8 @@ export interface CalendarSpan {
   /** Earliest opening and latest closing of these hunts (equal to `from` / `to` when it opens / closes). */
   readonly firstOpen: string;
   readonly lastClose: string;
+  /** Earliest closing (equal to `lastClose` when they all close the same day). */
+  readonly firstClose: string;
   /** Distinct location names (as printed in the booklet). */
   readonly areas: number;
   readonly hunts: number;
@@ -66,6 +68,7 @@ export function calendarSpans(groups: readonly CalendarHuntGroup[], window: Cale
         ...entry.span,
         firstOpen: earlier(entry.span.firstOpen, g.startDate),
         lastClose: later(entry.span.lastClose, end),
+        firstClose: earlier(entry.span.firstClose, end),
         hunts: entry.span.hunts + g.hunts,
       };
       entry.names.add(g.locationName);
@@ -80,6 +83,7 @@ export function calendarSpans(groups: readonly CalendarHuntGroup[], window: Cale
           closes,
           firstOpen: g.startDate,
           lastClose: end,
+          firstClose: end,
           hunts: g.hunts,
         },
         names: new Set([g.locationName]),

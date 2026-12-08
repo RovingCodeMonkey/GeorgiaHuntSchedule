@@ -72,10 +72,10 @@ the animal groups plan; this plan adds only the list of buttons.
    - `activeQuickFilter(search, entries)` returns the entry whose selection is exactly the URL's (one animal and no
      group, or one group and no animal), when `when === 'weekend'` and the side is public, else null. It drives the
      pressed state (`aria-pressed`).
-2. **Icons** (`src/components/icons/AnimalIcons.tsx`):
-   - `IconBear`, `IconTurkey`, `IconDuck`, `IconSquirrel` take Tabler's props (`size`, `stroke`, `color`) and use
-     `currentColor`, so they follow the theme and dark mode.
-   - `QUICK_FILTER_ICONS: Record<key, Icon>` maps `deer` to `IconDeer`. An unknown key falls back to `IconPaw`.
+2. **Icons** (`src/components/icons/AnimalIcons.tsx`): **already built** by the season calendar's week of bars.
+   `ANIMAL_ICONS: Record<AnimalIconKey, …>` covers `deer`, `bear`, `turkey`, `duck`, `bird`, `squirrel`, `paw`,
+   `hog` (the API's `AnimalIconKey`); its line icons (bear, turkey, duck, squirrel) take `size`, `stroke` and
+   `className` and use `currentColor`. Reuse it: a quick filter's icon is `ANIMAL_ICONS[key]`, an unknown key `paw`.
 3. **`QuickFilters` component** (`src/components/layout/QuickFilters.tsx`):
    - Mantine `Button` or `Chip`-style buttons, icon plus label, `role="group" aria-label="Quick filters"`.
    - Groups come from `useFilterOptions(latestSeason, 'public')`. That is the default search's query, so it is usually

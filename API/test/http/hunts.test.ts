@@ -78,6 +78,7 @@ describe('/api/hunts', () => {
       closes: boolean;
       first_open: string;
       last_close: string;
+      first_close: string;
       areas: number;
       hunts: number;
       names: string[] | null;
@@ -116,6 +117,7 @@ describe('/api/hunts', () => {
           closes: false,
           first_open: '2026-09-12',
           last_close: '2026-10-16',
+          first_close: '2026-10-16',
           areas: 2,
           hunts: 2,
           names: [COMMA_NAME, 'Near WMA'],
@@ -130,6 +132,7 @@ describe('/api/hunts', () => {
           closes: false,
           first_open: '2026-09-01',
           last_close: '2026-09-30',
+          first_close: '2026-09-30',
           areas: 1,
           hunts: 1,
           names: ['Far WMA'],
@@ -144,6 +147,7 @@ describe('/api/hunts', () => {
           closes: false,
           first_open: '2026-08-15',
           last_close: '2027-02-28',
+          first_close: '2027-02-28',
           areas: 1,
           hunts: 1,
           names: ['Statewide'],
@@ -218,7 +222,7 @@ describe('/api/hunts', () => {
       it('names the areas only when there are five or fewer, with the earliest and latest ends', async () => {
         const ducks = await calendar({ ...window, animal: 'Duck' });
         expect(ducks.spans).toMatchObject([
-          { icon: 'duck', areas: 6, hunts: 6, names: null, first_open: '2030-11-01', last_close: '2031-01-15' },
+          { icon: 'duck', areas: 6, hunts: 6, names: null, first_open: '2030-11-01', last_close: '2031-01-15', first_close: '2031-01-10' },
         ]);
       });
 
