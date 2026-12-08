@@ -15,7 +15,6 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)       | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
-| [Feral hogs as a hunt category](2026-12-feral-hogs.md)                | Todo   | Answer the open questions in its section 9, then build as `feat/feral-hogs`                                          | No      |
 | [Ports per worktree, servers that stop](2026-12-worktree-ports.md)    | Todo   | Answer the open questions in its section 8, then build as `chore/worktree-ports`                                     | No      |
 | [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
 
@@ -46,9 +45,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     the owner's workstation, where the booklet PDFs are (its section 6).
 13. **"Recommended" sort**: built ([history](../history/2026-12-recommended-sort.md)), with migration `0028`. The animal
     quick filters need nothing for it: their reset drops `sort`, so Deer, Bear and Turkey open on Recommended.
-14. **Feral hogs**, any time: it needs nothing from the others. Its migration takes the next free number when built
-    (the saved-search and booklet-listing plans both name 0028, which the Recommended sort took). If the archery-only fix lands first, hog rows at
-    those areas follow it on the next rebuild.
+14. **Feral hogs**: built ([history](../history/2026-12-feral-hogs.md)), with migration `0029`. When the archery-only
+    fix lands, hog rows at those areas follow it on the next rebuild (bump `HOG_RULE_VERSION` only if the rule itself
+    changes). The saved-search and booklet-listing plans' migrations take the next free number (0030 on).
 15. **Ports per worktree**, first if possible: developer tooling that needs nothing from the others, and every later
     build in a worktree benefits from it.
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
