@@ -9,6 +9,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                          | No      |
 | [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`                                                              | No      |
 | [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`             | No      |
+| [Remember the search for signed-in users](2026-12-saved-search.md)      | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                     | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml` | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                        | No      |
@@ -28,6 +29,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 7. **"Add to my calendar"** and **animal quick filters**, any time: they need nothing from the others.
 8. **Specialty and Hunt specifics filters**, any time: it needs nothing from the others. If the animal quick filters
    land first, their "start fresh" leaves specialty hunts hidden, which is the intended default.
+9. **Remembered search**, any time: it needs nothing from the others. Whichever of the two filter plans lands after
+   it adds its new URL keys to the saved-search key table (a compile error until it does).
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
