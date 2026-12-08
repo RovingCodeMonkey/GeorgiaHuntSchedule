@@ -99,6 +99,20 @@ doorstep from up to 240 miles away, so a strong hunt anywhere in the hunter's ha
 The build's dev printout (section 4) shows whether that feels right; if not, the lever is the clamp (say 2×, which
 means 120 miles), not the distance curve.
 
+**Small hunts get the steeper curve** (owner, Dec 8): a deer hunt whose last season had **fewer than 100 hunters**
+uses `closeness = 1 / (1 + miles / 40)`, so 40 miles costs it **50%** instead of 25% (0.33 at 80 miles, 0.25 at 120).
+A small hunt's record can be skewed by a few lucky hunters even after the average's shrinkage, so it has to be closer
+to earn its place. Details:
+
+- The count is `last_hunters` (the most recent matched season, already stored and shown). Constants:
+  `SMALL_HUNT_HUNTERS = 100`, `SMALL_HUNT_CLOSENESS = 0.5` at the same 40 reference miles.
+- It applies only to deer hunts with history. A hunt without history has no record to be skewed (quality 1), and bear
+  and turkey quality has no hunter counts, so both keep the 25% curve.
+- It is common: 315 of the 573 2026 deer hunts with history had fewer than 100 hunters last season, including 58 of
+  the 71 quota hunts with history. Their median average success (10.3%) is a little above the larger hunts' (8.5%).
+- Same shape as the main curve, so "50% at 40 miles" means 33% at 80, not 25% (that would be a compounding curve,
+  `0.5 ^ (miles / 40)`, which punishes distance much harder).
+
 - **No search point** (location off, statewide side): closeness is 1 for every hunt, so Recommended ranks by quality
   and marks alone. The sort menu says "Add your location to include distance" under the option.
 - **Unmeasured hunts** (no land, zone-wide hunts) sort after every measured one when there is a search point, as
@@ -189,17 +203,18 @@ Only for a signed-in user; for everyone else `boost = 1`.
 
 A hunter near Macon, Deer, firearms (typical ≈ 15%), signed in:
 
-| Hunt | Miles | Avg success | Quality | Closeness | Boost            | Score | Rank |
-| ---- | ----: | ----------: | ------: | --------: | ---------------- | ----: | ---: |
-| A    |    12 |         10% |    0.67 |      0.91 | 1                |  0.61 |    6 |
-| B    |    45 |         30% |     2.0 |      0.73 | 1                |  1.45 |    3 |
-| C    |    90 |         45% |     3.0 |      0.57 | 1                |  1.71 |    1 |
-| D    |    20 |           — |     1.0 |      0.86 | 1                |  0.86 |    5 |
-| E    |    30 |         12% |     0.8 |      0.80 | 1.5 (Interested) |  0.96 |    4 |
-| F    |    25 |         15% |     1.0 |      0.83 | 2.0 (Going)      |  1.66 |    2 |
+| Hunt | Miles | Hunters last season | Avg success | Quality | Closeness | Boost            | Score | Rank |
+| ---- | ----: | ------------------: | ----------: | ------: | --------: | ---------------- | ----: | ---: |
+| A    |    12 |                 300 |         10% |    0.67 |      0.91 | 1                |  0.61 |    6 |
+| B    |    45 |                 400 |         30% |     2.0 |      0.73 | 1                |  1.45 |    2 |
+| C    |    90 |                  60 |         45% |     3.0 |      0.31 | 1                |  0.92 |    4 |
+| D    |    20 |                   — |           — |     1.0 |      0.86 | 1                |  0.86 |    5 |
+| E    |    30 |                 150 |         12% |     0.8 |      0.80 | 1.5 (Interested) |  0.96 |    3 |
+| F    |    25 |                 250 |         15% |     1.0 |      0.83 | 2.0 (Going)      |  1.66 |    1 |
 
-Recommended gives C, F, B, E, D, A. "Nearest" would give A, D, F, E, B, C; "Best success rate" C, B,
-F, E, A, D.
+Recommended gives F, B, E, C, D, A. C is a small hunt (60 hunters), so its 90 miles cost it the steeper curve; with
+100 or more hunters it would score 1.71 and lead. "Nearest" would give A, D, F, E, B, C; "Best success rate" C, B, F,
+E, A, D.
 
 ## 4. Where it is computed: the API
 
@@ -220,7 +235,8 @@ The sort must run in SQL with paging, like every other key, so it is an API sort
      object `{ huntId: quality }` and read with `json_each`; missing = 1;
    - boost from two `EXISTS` subqueries on `hunt_marks` for the viewer (this hunt's status; any other hunt with the
      same `public_land_id`), as a `CASE`;
-   - closeness from the existing distance `CASE` (`1.0 / (1 + distance / 120)`, the 120 from the constants, or 1 without a point), with
+   - closeness from the existing distance `CASE` (`1.0 / (1 + distance / 120)`, or `/ 40` when the hunt's
+     `last_hunters` is under 100 and the animal is Deer, both from the constants, or 1 without a point), with
      unmeasured rows last as for `distance`;
    - `score = quality × closeness × boost`.
      The same function backs an `npm run plan`-style dev printout (`src/cli/recommend.ts`): the top 20 for a point,
@@ -278,8 +294,8 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 
 ## 8. Verification
 
-- **API unit tests** (`domain/recommend.ts`): the clamp; quality 1 without history; closeness 0.75 at 40 miles and 1
-  without a point; the largest boost wins; bear factors; the worked example's order (section 3.7).
+- **API unit tests** (`domain/recommend.ts`): the clamp; quality 1 without history; closeness 0.75 at 40 miles (0.5 for a deer hunt
+  with 99 hunters, 0.75 with 100 or without history) and 1 without a point; the largest boost wins; bear factors; the worked example's order (section 3.7).
 - **API store test:** `sort=-recommended` near a point orders a seeded set as the pure function does; unmeasured rows
   last; a signed-in viewer's Interested hunt moves up and another viewer's marks don't; no viewer = no boost.
 - **History test:** `typical_success` equals the prior used in the average.
@@ -299,4 +315,5 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
    turkey with a real success rate.
 
 Decided by the owner on Dec 8, 2026: turkey is in (Game Check); quota hunts are ranked in full when included; Going
-hunts get a boost, not a pin; Recommended is the default whenever it applies; 40 miles costs 25%, not half.
+hunts get a boost, not a pin; Recommended is the default whenever it applies; 40 miles costs 25%, not half, except
+for deer hunts with fewer than 100 hunters last season, where it costs 50%.
