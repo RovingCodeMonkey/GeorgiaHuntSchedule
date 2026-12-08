@@ -27,6 +27,7 @@ const LAND: PublicLandDto = {
   nearbyHarvest: { bear: null, turkey: null },
   dnrInfo: null,
   mast: null,
+  feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
   outlineSource: null,
   access: { lat: 33.2, lon: -83.5 },
 };
@@ -110,8 +111,10 @@ const server = setupServer(
         ),
   ),
   http.post('*/api/hunts/search', async ({ request }) => {
-    searches.push((await request.json()) as Record<string, unknown>);
-    const body: HuntSearchResponse = huntPage(HUNTS, { limit: 1000 });
+    const sent = (await request.json()) as Record<string, unknown>;
+    searches.push(sent);
+    // The feral hog section's own search (animal set) finds none unless a test says otherwise.
+    const body: HuntSearchResponse = huntPage('animal' in sent ? [] : HUNTS, { limit: 1000 });
     return HttpResponse.json(body);
   }),
   http.get('*/api/harvest-stats', ({ request }) => {
@@ -153,7 +156,7 @@ describe('AreaPage (phone layout)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' })).toBeInTheDocument();
     expect(screen.getByText('Jasper, Jones and Putnam counties')).toBeInTheDocument();
     expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
-    expect(searches.at(-1)).toEqual({
+    expect(searches.find((s) => !('animal' in s))).toEqual({
       season: ['2026'],
       public_land: ['1'],
       sort: ['start_date'],
@@ -262,6 +265,67 @@ describe('AreaPage (phone layout)', () => {
     );
   });
 
+  it('marks a land with feral hogs and lists its hog hunts in their own collapsed section', async () => {
+    const hog = huntDto({
+      id: 40,
+      location_name: 'Cedar Creek WMA',
+      animal: 'Feral Hog',
+      weapon_type: 'Archery',
+      start_date: '2026-09-12',
+      end_date: '2026-10-09',
+      specifications: [],
+      hog_rule: {
+        seasons: [{ animal: 'Deer', weapon_type: 'Archery', start_date: '2026-09-12', end_date: '2026-10-09' }],
+      },
+    });
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({
+          ...LAND,
+          feralHogs: { status: 'yes', animal: 'Feral Hog', sections_without: ['Cedar Creek WMA (Sub-area)'] },
+        } satisfies PublicLandDto),
+      ),
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const sent = (await request.json()) as Record<string, unknown>;
+        searches.push(sent);
+        return HttpResponse.json(huntPage('animal' in sent ? [hog] : HUNTS, { limit: 1000 }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/area/1');
+    expect(await screen.findByText('Feral hogs', { selector: '.mantine-Badge-label' })).toBeInTheDocument();
+    const section = await screen.findByRole('region', { name: 'Feral hogs · 1 hunt' });
+    expect(searches.find((s) => 'animal' in s)).toEqual({
+      season: ['2026'],
+      public_land: ['1'],
+      animal: ['Feral Hog'],
+      sort: ['start_date'],
+      limit: 1000,
+      offset: 0,
+    });
+    // Collapsed until asked.
+    const toggle = within(section).getByRole('button', { name: 'Feral hogs · 1 hunt' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await user.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(within(section).getByText('During deer archery season')).toBeVisible();
+    expect(within(section).getByText('Not in Cedar Creek WMA (Sub-area).')).toBeVisible();
+    expect(within(section).getByRole('link', { name: 'Feral hog hunts here in the search' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('animal=%5B%22Feral+Hog%22%5D'),
+    );
+  });
+
+  it('has no feral hog section at a land without hogs or hog hunts', async () => {
+    renderAt('/area/1');
+    await screen.findByText(/^3 seasons in/);
+    await waitFor(() => {
+      expect(searches.some((s) => 'animal' in s)).toBe(true);
+    });
+    expect(screen.queryByRole('region', { name: /^Feral hogs/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Feral hogs')).not.toBeInTheDocument();
+  });
+
   it('has no rut panel without rut data', async () => {
     renderAt('/area/1');
     await screen.findByRole('tab', { name: 'Seasons', selected: true });
@@ -311,7 +375,7 @@ describe('AreaPage (phone layout)', () => {
   it('opens the latest hunt year for a year without a booklet', async () => {
     renderAt('/area/1?season=1999');
     expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
-    expect(searches.map((s) => s.season)).toEqual([['2026']]); // never asked for 1999
+    expect(new Set(searches.map((s) => String(s.season)))).toEqual(new Set(['2026'])); // never asked for 1999
     expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
   });
 

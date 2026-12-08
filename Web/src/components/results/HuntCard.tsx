@@ -1,6 +1,6 @@
 import { Anchor, Badge, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
+import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
@@ -15,6 +15,7 @@ import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { AcornsLine } from '../mast/Acorns';
+import { hogRuleLine, hogSeasonLines } from '../../hogs/hogs';
 import { isPlainCardClick } from './cardClick';
 import { averageHint, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
@@ -32,6 +33,8 @@ const CARD_DATA_LINES = 2;
  * the user's Going days; `rutFiltered` (a rut stage is picked) puts it before harvest history.
  * Bear and Turkey hunts at a land with DNR figures get a harvest-nearby line ("Bears taken nearby",
  * "Gobblers reported on this WMA") after harvest history, then Bear hunts the acorn survey line.
+ * A feral hog hunt made by DNR's rule says which seasons it follows ("During deer archery season")
+ * and lists them in Details.
  * With `onShowOnMap` (Both view, a land on the map beside the list), a click on the card or its
  * "Show on map" link brings the land into view there.
  */
@@ -69,8 +72,20 @@ export function HuntCard({
   const nearbyNode = hunt.nearby_harvest && <NearbyHarvestLine key="nearby" nearby={hunt.nearby_harvest} />;
   // Bear hunts only: DNR's acorn survey on the land in the hunt's own year.
   const acornsNode = hunt.acorns && <AcornsLine key="acorns" acorns={hunt.acorns} />;
+  // Hog-rule hunts only: the seasons it follows (they have no history, rut or nearby figures).
+  const hogLine = hogRuleLine(hunt.hog_rule);
+  const hogNode = hogLine && (
+    <Group key="hogs" gap={4} wrap="nowrap" align="flex-start">
+      <IconStack2 size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+      <Text size="sm" c="dimmed">
+        {hogLine}
+      </Text>
+    </Group>
+  );
   const lines = (
-    rutFiltered ? [rutNode, historyNode, nearbyNode, acornsNode] : [historyNode, rutNode, nearbyNode, acornsNode]
+    rutFiltered
+      ? [hogNode, rutNode, historyNode, nearbyNode, acornsNode]
+      : [hogNode, historyNode, rutNode, nearbyNode, acornsNode]
   ).filter((node): node is JSX.Element => Boolean(node));
   const shown = lines.slice(0, CARD_DATA_LINES);
   const overflow = lines.slice(CARD_DATA_LINES);
@@ -154,7 +169,11 @@ export function HuntCard({
             {hunt.counties.length > 0 && <Detail label="Counties" value={hunt.counties.join(', ')} />}
             {hunt.specifications_text && <Detail label="Specifications" value={hunt.specifications_text} />}
             {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}
-            <Detail label={`Booklet (PDF page ${String(hunt.source_page)})`} value={hunt.source_text} />
+            {hunt.hog_rule ? (
+              <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
+            ) : (
+              <Detail label={`Booklet (PDF page ${String(hunt.source_page)})`} value={hunt.source_text} />
+            )}
           </Stack>
         </Collapse>
       </Stack>

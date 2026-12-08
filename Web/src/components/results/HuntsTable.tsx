@@ -6,6 +6,7 @@ import type { HuntDto } from '../../api/client';
 import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../../search/clusters';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
 import { TagBadges } from './TagBadges';
+import { hogRuleLine } from '../../hogs/hogs';
 import { percentLabel } from '../../harvest/labels';
 import { useMarkLookup } from '../../marks/useMarks';
 import { dateLabel, milesLabel } from '../../search/format';
@@ -231,6 +232,11 @@ function HuntRow({
       <DateCells hunt={h} />
       <Table.Td>
         <TagBadges tags={h.specifications} />
+        {h.hog_rule && (
+          <Text size="xs" c="dimmed">
+            {hogRuleLine(h.hog_rule)}
+          </Text>
+        )}
       </Table.Td>
       {columns.showDistance && <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(h.distance_miles)}</Table.Td>}
       <DataCells hunt={h} columns={columns} />

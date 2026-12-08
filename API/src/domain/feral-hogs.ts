@@ -366,9 +366,11 @@ export interface HogRuleDto {
   }[];
 }
 
-/** `PublicLandDto.feral_hogs`: whether the land has hogs (`no` reads as unknown: we never claim none). */
+/** `PublicLandDto.feralHogs`: whether the land has hogs (`no` reads as unknown: we never claim none). */
 export interface LandFeralHogsDto {
   readonly status: 'yes' | 'unknown';
+  /** The profile's hog animal ("Feral Hog"), so the area page can search its hog hunts. */
+  readonly animal: string;
   /** Sections staff marked as having no hogs, while the land has them. */
   readonly sections_without: readonly string[];
 }

@@ -260,6 +260,7 @@ describe('hunt marks', () => {
       nearbyHarvest: { bear: null, turkey: null },
       dnrInfo: null,
       mast: null,
+      feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
       outlineSource: null,
       access: null,
     };

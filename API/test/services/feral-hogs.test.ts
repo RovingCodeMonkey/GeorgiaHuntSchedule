@@ -153,6 +153,7 @@ describe('feral hog rows', () => {
     expect((await hogRows(stores)).map((r) => r.name)).not.toContain('Hog WMA (Youth Area)');
     expect(await landHogs(stores, rule, land('Hog WMA'))).toEqual({
       status: 'yes',
+      animal: rule.animal,
       sections_without: ['Hog WMA (Youth Area)'],
     });
     // A "no" never reads as "no hogs" publicly; refuges keep the chip without rows.
@@ -200,14 +201,12 @@ describe('feral hog rows', () => {
 
   it('keeps hog rows out of searches without the hog animal, exports and staff edits', async () => {
     await mark(stores, land('Hog WMA'), [{ locationName: '', status: 'yes' }]);
-    const plain = withProfileGroups({ filter: {} as HuntFilter }, georgiaProfile.animalGroups, rule.animal).filter;
+    const none: { filter: HuntFilter } = { filter: {} };
+    const plain = withProfileGroups(none, georgiaProfile.animalGroups, rule.animal).filter;
     expect(plain.hideHogRule).toBe(true);
     expect((await listAll(stores, plain)).some((h) => h.origin === 'hog-rule')).toBe(false);
-    const hogs = withProfileGroups(
-      { filter: { animals: ['Feral Hog'] } as HuntFilter },
-      georgiaProfile.animalGroups,
-      rule.animal,
-    );
+    const hogAnimal: { filter: HuntFilter } = { filter: { animals: ['Feral Hog'] } };
+    const hogs = withProfileGroups(hogAnimal, georgiaProfile.animalGroups, rule.animal);
     expect(hogs.filter.hideHogRule).toBeUndefined();
     expect((await listAll(stores, hogs.filter)).filter((h) => h.origin === 'hog-rule')).toHaveLength(5);
 

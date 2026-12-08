@@ -34,6 +34,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   notices: [],
   nearby_harvest: null,
   acorns: null,
+  hog_rule: null,
   ...overrides,
 });
 
@@ -80,5 +81,32 @@ describe('HuntCard "Show on map" (Both view)', () => {
     );
     expect(await screen.findByText('Berry College WMA')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show on map' })).not.toBeInTheDocument();
+  });
+});
+
+describe('HuntCard feral hog rule', () => {
+  it('names the seasons a rule-made hog hunt follows, and lists them in Details', async () => {
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <HuntCard
+          hunt={hunt({
+            animal: 'Feral Hog',
+            weapon_type: 'Archery',
+            specifications: [],
+            specifications_text: '',
+            start_date: '2026-09-12',
+            end_date: '2026-10-09',
+            hog_rule: {
+              seasons: [{ animal: 'Deer', weapon_type: 'Archery', start_date: '2026-09-12', end_date: '2026-10-09' }],
+            },
+          })}
+        />
+      </InRouter>,
+    );
+    expect(await screen.findByText('During deer archery season')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Details/ }));
+    expect(screen.getByText(/^Seasons it follows/)).toBeInTheDocument();
+    expect(screen.getByText(/Deer · Archery: Sep 12 – Oct 9, 2026/)).toBeInTheDocument();
   });
 });

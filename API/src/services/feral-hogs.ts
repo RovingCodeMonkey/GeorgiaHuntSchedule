@@ -121,6 +121,7 @@ export async function landHogs(stores: HogStores, rule: FeralHogRule, landId: nu
   const status = land.status === 'yes' || sectionYes ? 'yes' : 'unknown';
   return {
     status,
+    animal: rule.animal,
     sections_without:
       status === 'yes'
         ? marks.filter((m) => m.locationName !== '' && m.status === 'no').map((m) => m.locationName)

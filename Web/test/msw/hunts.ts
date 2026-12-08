@@ -67,6 +67,7 @@ export function huntDto(overrides: Partial<HuntDto> = {}): HuntDto {
     notices: [],
     nearby_harvest: null,
     acorns: null,
+    hog_rule: null,
     ...overrides,
   };
 }

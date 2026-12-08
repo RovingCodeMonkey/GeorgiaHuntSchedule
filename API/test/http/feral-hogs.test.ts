@@ -91,7 +91,7 @@ describe('feral hogs over HTTP', () => {
     expect((await search({ season: [2026] })).hunts.every((h) => h.hog_rule === null)).toBe(true);
 
     const land = (await (await ctx.request(`/api/public-lands/${String(landId)}`)).json()) as PublicLandDto;
-    expect(land.feralHogs).toEqual({ status: 'yes', sections_without: [] });
+    expect(land.feralHogs).toEqual({ status: 'yes', animal: 'Feral Hog', sections_without: [] });
 
     const list = (await (await ctx.request('/api/admin/public-lands', { cookie })).json()) as {
       lands: { id: number; hogs: string }[];
