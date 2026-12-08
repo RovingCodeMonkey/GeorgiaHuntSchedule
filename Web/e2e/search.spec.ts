@@ -101,7 +101,7 @@ test('Recommended is the default sort for deer, bear and turkey, and only for th
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   await expect(sortBy).toHaveValue('Soonest');
   await sortBy.click();
-  await expect(page.getByRole('option', { name: 'Soonest' })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Soonest', exact: true })).toBeVisible();
   await expect(page.getByRole('option', { name: 'Recommended' })).toHaveCount(0);
 });
 
