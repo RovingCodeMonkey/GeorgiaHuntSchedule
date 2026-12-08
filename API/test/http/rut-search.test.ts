@@ -157,13 +157,12 @@ describe('rut_stage search filter', () => {
     const calendar = await post('/api/hunts/calendar/search', {
       season: [2026],
       rut_stage: ['peak'],
-      from: '2026-11-01',
-      to: '2026-11-30',
+      from: '2026-11-08',
+      to: '2026-11-14',
     });
-    const events = ((await calendar.json()) as CalendarResponse).events;
-    expect(events.map((e) => [e.date, e.kind, e.animal, e.weapon_type])).toEqual([
-      ['2026-11-10', 'open', 'Deer', 'Firearms'],
-      ['2026-11-12', 'close', 'Deer', 'Firearms'],
+    const spans = ((await calendar.json()) as CalendarResponse).spans;
+    expect(spans.map((s) => [s.from, s.to, s.opens, s.closes, s.animal, s.weapon_type])).toEqual([
+      ['2026-11-10', '2026-11-12', true, true, 'Deer', 'Firearms'],
     ]);
 
     const csv = await (await post('/api/hunts/export', { season: [2026], rut_stage: ['pre'], format: 'csv' })).text();

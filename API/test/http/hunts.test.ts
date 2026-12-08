@@ -68,16 +68,22 @@ describe('/api/hunts', () => {
   });
 
   describe('calendar', () => {
+    interface SpanJson {
+      animal: string;
+      weapon_type: string;
+      icon: string;
+      from: string;
+      to: string;
+      opens: boolean;
+      closes: boolean;
+      first_open: string;
+      last_close: string;
+      areas: number;
+      hunts: number;
+      names: string[] | null;
+    }
     interface CalendarJson {
-      readonly events: {
-        date: string;
-        kind: string;
-        animal: string;
-        weapon_type: string;
-        areas: number;
-        hunts: number;
-        names: string[] | null;
-      }[];
+      readonly spans: SpanJson[];
       readonly undated: number;
       readonly next_open: string | null;
     }
@@ -92,80 +98,146 @@ describe('/api/hunts', () => {
       expect(res.status).toBe(200);
       return (await res.json()) as CalendarJson;
     };
-    const september = { from: '2026-09-01', to: '2026-09-30' };
+    /** Sunday Sep 6 to Saturday Sep 12, 2026. */
+    const week = { from: '2026-09-06', to: '2026-09-12' };
+    const bar = (s: SpanJson): string =>
+      `${s.animal} ${s.weapon_type} ${s.from}..${s.to}${s.opens ? ' opens' : ''}${s.closes ? ' closes' : ''}`;
 
-    it('groups openings and closings by day, animal and weapon', async () => {
-      const body = await calendar({ ...september, season: 2026 });
-      expect(body.events).toEqual([
+    it('folds the hunts open this week into bars by animal, weapon and days', async () => {
+      const body = await calendar({ ...week, season: 2026 });
+      expect(body.spans).toEqual([
         {
-          date: '2026-09-01',
-          kind: 'open',
-          animal: 'Bear',
-          weapon_type: 'Archery',
-          areas: 1,
-          hunts: 1,
-          names: ['Far WMA'],
-        },
-        {
-          date: '2026-09-12',
-          kind: 'open',
           animal: 'Deer',
           weapon_type: 'Archery',
+          icon: 'deer',
+          from: '2026-09-12',
+          to: '2026-09-12',
+          opens: true,
+          closes: false,
+          first_open: '2026-09-12',
+          last_close: '2026-10-16',
           areas: 2,
           hunts: 2,
           names: [COMMA_NAME, 'Near WMA'],
         },
         {
-          date: '2026-09-30',
-          kind: 'close',
           animal: 'Bear',
           weapon_type: 'Archery',
+          icon: 'bear',
+          from: '2026-09-06',
+          to: '2026-09-12',
+          opens: false,
+          closes: false,
+          first_open: '2026-09-01',
+          last_close: '2026-09-30',
           areas: 1,
           hunts: 1,
           names: ['Far WMA'],
+        },
+        {
+          animal: 'Squirrel',
+          weapon_type: 'Small Game Weapons',
+          icon: 'squirrel',
+          from: '2026-09-06',
+          to: '2026-09-12',
+          opens: false,
+          closes: false,
+          first_open: '2026-08-15',
+          last_close: '2027-02-28',
+          areas: 1,
+          hunts: 1,
+          names: ['Statewide'],
         },
       ]);
       expect(body).toMatchObject({ undated: 1, next_open: '2026-10-17' });
     });
 
+    it('clips bars to the week, saying which ends open and close there', async () => {
+      const turn = await calendar({ from: '2026-09-27', to: '2026-10-03', animal: ['Bear', 'Deer'] });
+      expect(turn.spans.map(bar)).toEqual([
+        'Deer Archery 2026-09-27..2026-10-03',
+        'Bear Archery 2026-09-27..2026-09-30 closes',
+      ]);
+      const change = await calendar({ from: '2026-10-11', to: '2026-10-17', animal: 'Deer' });
+      expect(change.spans.map(bar)).toEqual([
+        'Deer Archery 2026-10-11..2026-10-16 closes',
+        'Deer Firearms 2026-10-17..2026-10-17 opens',
+      ]);
+    });
+
     it("applies the search's filters and side, but not its dates", async () => {
-      const deer = await calendar({ ...september, animal: 'Deer', start_date: '2026-12-01', when: 'now' });
-      expect(deer.events.map((e) => e.date)).toEqual(['2026-09-12']);
+      const deer = await calendar({ ...week, animal: 'Deer', start_date: '2026-12-01', when: 'now' });
+      expect(deer.spans.map(bar)).toEqual(['Deer Archery 2026-09-12..2026-09-12 opens']);
       expect(deer).toMatchObject({ undated: 0, next_open: '2026-10-17' });
-      const statewide = await calendar({ from: '2026-08-01', to: '2026-08-31', scope: 'statewide' });
-      expect(statewide.events.map((e) => `${e.kind} ${e.animal}`)).toEqual(['open Squirrel']);
+      const statewide = await calendar({ from: '2026-08-09', to: '2026-08-15', scope: 'statewide' });
+      expect(statewide.spans.map(bar)).toEqual(['Squirrel Small Game Weapons 2026-08-15..2026-08-15 opens']);
       expect(statewide.next_open).toBeNull();
     });
 
-    it('names the areas only when there are five or fewer', async () => {
-      await stores.hunts.importSeason({
-        seasonStartYear: 2030,
-        sourceFile: '2030.pdf',
-        fileSha256: '2030',
-        llmCalls: 0,
-        warnings: [],
-        records: ['A', 'B', 'C', 'D', 'E', 'F'].map((letter) => ({
-          location_type: 'WMA',
-          location_name: `${letter} WMA`,
-          counties: [],
-          animal: 'Duck',
-          weapon_type: 'Shotgun',
-          start_date: '2030-11-21',
-          end_date: '2031-01-31',
-          specifications: [],
-          bag_limit_notes: '',
-          source_page: 1,
-          source_text: letter,
-          publicLandKey: null,
-        })),
+    describe('merging', () => {
+      const record = (name: string, animal: string, weapon: string, start: string, end: string | null) => ({
+        location_type: 'WMA' as const,
+        location_name: name,
+        counties: [],
+        animal,
+        weapon_type: weapon,
+        start_date: start,
+        end_date: end,
+        specifications: [],
+        bag_limit_notes: '',
+        source_page: 1,
+        source_text: `${name} ${animal} ${weapon} ${start}`,
+        publicLandKey: null,
       });
-      const body = await calendar({ from: '2030-11-01', to: '2030-11-30' });
-      expect(body.events).toMatchObject([{ areas: 6, hunts: 6, names: null }]);
+      /** Sunday Nov 17 to Saturday Nov 23, 2030. */
+      const window = { from: '2030-11-17', to: '2030-11-23' };
+
+      beforeEach(async () => {
+        await stores.hunts.importSeason({
+          seasonStartYear: 2030,
+          sourceFile: '2030.pdf',
+          fileSha256: '2030',
+          llmCalls: 0,
+          warnings: [],
+          records: [
+            // Six duck areas open all week, from different days to different days: one bar.
+            ...['A', 'B', 'C', 'D', 'E', 'F'].map((letter, i) =>
+              record(`${letter} WMA`, 'Duck', 'Shotgun', `2030-11-0${String(i + 1)}`, `2031-01-${String(10 + i)}`),
+            ),
+            // Opening on Sunday, and open since before: two bars from the same Sunday.
+            record('G WMA', 'Deer', 'Firearms', '2030-11-17', '2030-11-30'),
+            record('H WMA', 'Deer', 'Firearms', '2030-11-01', '2030-11-30'),
+            // The same days in another weapon: Archery comes first (the booklet's order).
+            record('I WMA', 'Deer', 'Archery', '2030-11-17', '2030-11-30'),
+            // No end date: one day.
+            record('J WMA', 'Dove', 'Not Specified', '2030-11-20', null),
+          ],
+        });
+      });
+
+      it('names the areas only when there are five or fewer, with the earliest and latest ends', async () => {
+        const ducks = await calendar({ ...window, animal: 'Duck' });
+        expect(ducks.spans).toMatchObject([
+          { icon: 'duck', areas: 6, hunts: 6, names: null, first_open: '2030-11-01', last_close: '2031-01-15' },
+        ]);
+      });
+
+      it('keeps "opens Sunday" apart from "open since before", orders weapons and counts a hunt without an end as one day', async () => {
+        const body = await calendar(window);
+        expect(body.spans.map(bar)).toEqual([
+          'Duck Shotgun 2030-11-17..2030-11-23',
+          'Deer Archery 2030-11-17..2030-11-23 opens',
+          'Deer Firearms 2030-11-17..2030-11-23 opens',
+          'Deer Firearms 2030-11-17..2030-11-23',
+          'Dove Not Specified 2030-11-20..2030-11-20 opens closes',
+        ]);
+        expect(body.spans.at(-1)).toMatchObject({ icon: 'bird', first_open: '2030-11-20', last_close: '2030-11-20' });
+      });
     });
 
-    it('refuses a window over six weeks, or one ending before it starts', async () => {
-      expect((await post({ from: '2026-09-01', to: '2026-10-12' })).status).toBe(200);
-      expect((await post({ from: '2026-09-01', to: '2026-10-13' })).status).toBe(400);
+    it('refuses a window over a week, or one ending before it starts', async () => {
+      expect((await post({ from: '2026-09-06', to: '2026-09-12' })).status).toBe(200);
+      expect((await post({ from: '2026-09-06', to: '2026-09-13' })).status).toBe(400);
       expect((await post({ from: '2026-09-02', to: '2026-09-01' })).status).toBe(400);
       expect((await post({ from: '2026-09-01' })).status).toBe(400);
     });
