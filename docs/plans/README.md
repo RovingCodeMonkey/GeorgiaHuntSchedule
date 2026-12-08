@@ -4,22 +4,23 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                    | Status | Next step                                                                                         | Mockups |
-| ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                          | No      |
-| [Season calendar as a week of bars](2026-12-calendar-week-bars.md)      | Todo   | Build as `feat/calendar-week-bars`                                                                | No      |
-| [Animal groups and clustered results](2026-12-animal-groups.md)         | Todo   | Build as `feat/animal-groups`, before the quick filters                                           | No      |
-| [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`, after animal groups                                         | No      |
-| [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`             | No      |
-| [Remember the search for signed-in users](2026-12-saved-search.md)      | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                     | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each            | No      |
-| [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml` | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                        | No      |
+| Plan                                                                    | Status | Next step                                                                                                            | Mockups |
+| ----------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                                             | No      |
+| [Season calendar as a week of bars](2026-12-calendar-week-bars.md)      | Todo   | Build as `feat/calendar-week-bars`                                                                                   | No      |
+| [Animal groups and clustered results](2026-12-animal-groups.md)         | Todo   | Build as `feat/animal-groups`, before the quick filters                                                              | No      |
+| [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`, after animal groups                                                            | No      |
+| [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`                                | No      |
+| [Remember the search for signed-in users](2026-12-saved-search.md)      | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                                           | No      |
 | [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)         | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
 | ["Next 7 days" becomes "Open soon"](2026-12-open-soon.md)               | Todo   | Build as `feat/open-soon`                                                                         | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                      | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                     | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)           | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                   | No      |
 | ["Recommended" sort](2026-12-recommended-sort.md)                       | Todo   | Build as `feat/recommended-sort`                                                                  | No      |
+| [Feral hogs as a hunt category](2026-12-feral-hogs.md)                  | Todo   | Answer the open questions in its section 9, then build as `feat/feral-hogs`                                          | No      |
 
 ## Build order across plans
 
@@ -48,6 +49,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     the owner's workstation, where the booklet PDFs are (its section 6).
 14. **"Recommended" sort**, any time. If the animal quick filters land first, it adds `sort` to their entries; if
     after, their build does (section 6 of the plan).
+15. **Feral hogs**, any time: it needs nothing from the others. Its migration takes the next free number when built
+    (the saved-search and booklet-listing plans both name 0028). If the archery-only fix lands first, hog rows at
+    those areas follow it on the next rebuild.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
