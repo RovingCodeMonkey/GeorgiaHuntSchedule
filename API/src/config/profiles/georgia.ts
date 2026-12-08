@@ -1,5 +1,18 @@
 import type { BookletProfile } from '../profile.js';
 
+/** Small-game animals: their seasons default to small-game weapons, and they make the Small Game group. */
+const SMALL_GAME_ANIMALS = [
+  'Small Game',
+  'Quail',
+  'Rabbit',
+  'Squirrel',
+  'Grouse',
+  'Fox',
+  'Bobcat',
+  'Raccoon',
+  'Opossum',
+];
+
 export const georgiaProfile: BookletProfile = {
   id: 'georgia',
 
@@ -51,6 +64,52 @@ export const georgiaProfile: BookletProfile = {
       glyph: 'S',
       description: 'Firearms Shooting Range',
       effect: { kind: 'area-attribute', name: 'Firearms Shooting Range' },
+    },
+  ],
+
+  // Owner's groups (Dec 7, 2026). Fox, Bobcat, Raccoon and Opossum are both small game and
+  // furbearers; Coyote, Feral Hog, Alligator and Armadillo are in no group.
+  animalGroups: [
+    { key: 'big-game', label: 'Big game', animals: ['Deer', 'Bear', 'Turkey'] },
+    { key: 'small-game', label: 'Small game', animals: SMALL_GAME_ANIMALS },
+    {
+      key: 'trapping',
+      label: 'Trapping',
+      animals: [
+        'Furbearers',
+        'Mink',
+        'Muskrat',
+        'Otter',
+        'Beaver',
+        'Skunk',
+        'Weasel',
+        'Fox',
+        'Bobcat',
+        'Raccoon',
+        'Opossum',
+      ],
+    },
+    {
+      key: 'migratory-birds',
+      label: 'Migratory birds',
+      animals: [
+        'Dove',
+        'Waterfowl',
+        'Duck',
+        'Teal',
+        'Canada Goose',
+        'Snow Goose',
+        'White-Fronted Goose',
+        'White- Fronted Goose', // as one booklet year prints it
+        'Coot',
+        'Merganser',
+        'Rail',
+        'Gallinule',
+        'Sora',
+        'Snipe',
+        'Woodcock',
+        'Crow',
+      ],
     },
   ],
 
@@ -146,7 +205,7 @@ export const georgiaProfile: BookletProfile = {
       SATURDAY: 'Sat',
     },
 
-    smallGameAnimals: ['Small Game', 'Quail', 'Rabbit', 'Squirrel', 'Grouse', 'Fox', 'Bobcat', 'Raccoon', 'Opossum'],
+    smallGameAnimals: SMALL_GAME_ANIMALS,
     signInRequiredAnimals: ['Deer', 'Bear', 'Turkey'],
 
     acronyms: ['WMA', 'WMAS', 'PFA', 'VPA', 'NWR', 'NS', 'USACE', 'GA', 'HWY', 'US', 'II', 'III', 'SP', 'MARSH'],

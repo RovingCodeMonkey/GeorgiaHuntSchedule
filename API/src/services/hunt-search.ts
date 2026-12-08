@@ -1,8 +1,16 @@
+import { withAnimalGroups, type AnimalGroup } from '../domain/animal-groups.js';
 import { UnauthorizedError } from '../domain/errors.js';
 import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
 import type { LandRut } from '../domain/rut.js';
-import type { CalendarEvents, HuntFilter, HuntSearchResult, LocationNameCount, Stores } from '../domain/stores.js';
+import type {
+  CalendarEvents,
+  HuntClusterResult,
+  HuntFilter,
+  HuntSearchResult,
+  LocationNameCount,
+  Stores,
+} from '../domain/stores.js';
 import { landRuts } from './rut.js';
 
 /**
@@ -22,6 +30,44 @@ export async function searchHunts(
 ): Promise<HuntSearchResult> {
   const filter = await resolveFilter(stores, input, viewer);
   return stores.hunts.searchHunts(filter, { sort: input.sort, limit: page.limit, offset: page.offset });
+}
+
+/** The search clustered by its picked animal groups (`filter.clusterGroups`); paging counts clusters. */
+export async function searchHuntClusters(
+  stores: Stores,
+  input: HuntSearchInput,
+  viewer: string | null = null,
+): Promise<HuntClusterResult> {
+  const filter = await resolveFilter(stores, input, viewer);
+  return stores.hunts.searchClusters(filter, { sort: input.sort, limit: input.limit, offset: input.offset });
+}
+
+/**
+ * How many specialty hunts the search would add with every specialty tag picked (for the "Include
+ * specialty hunts" fix when nothing matched); 0 when the search doesn't hide them.
+ */
+export async function hiddenSpecialtyCount(
+  stores: Stores,
+  input: HuntSearchInput,
+  shown: number,
+  viewer: string | null = null,
+): Promise<number> {
+  if (!input.filter.specialty) return 0;
+  const { specialty: _specialty, ...filter } = input.filter;
+  const all = await searchHunts(stores, { ...input, filter }, { limit: 1, offset: 0 }, viewer);
+  return Math.max(0, all.total - shown);
+}
+
+/**
+ * A public search's input with its animal groups applied (`withAnimalGroups`: the groups' animals
+ * join the Animal filter, `clusterGroups` is set, deer-only specifics need Deer). Unknown group keys
+ * are a ValidationError (400).
+ */
+export function withProfileGroups<T extends Pick<HuntSearchInput, 'filter' | 'animalGroups'>>(
+  input: T,
+  groups: readonly AnimalGroup[],
+): T {
+  return { ...input, filter: withAnimalGroups(input.filter, input.animalGroups ?? [], groups) };
 }
 
 /** Properties of one map point (a public land with matching hunts). */

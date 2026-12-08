@@ -15,11 +15,15 @@ interface HuntJson {
   readonly specifications_text: string;
   readonly distance_miles: number | null;
   readonly start_date: string | null;
+  readonly source_text: string;
 }
 interface SearchJson {
   readonly total: number;
+  readonly hunt_total: number;
   readonly limit: number;
   readonly offset: number;
+  readonly clusters: { group: string | null; label: string | null; hunt_ids: number[] }[] | null;
+  readonly hidden_specialty: number;
   readonly hunts: HuntJson[];
 }
 
@@ -101,6 +105,8 @@ describe('/api/hunts', () => {
           date: '2026-09-01',
           kind: 'open',
           animal: 'Bear',
+          group: null,
+          animals: ['Bear'],
           weapon_type: 'Archery',
           areas: 1,
           hunts: 1,
@@ -110,6 +116,8 @@ describe('/api/hunts', () => {
           date: '2026-09-12',
           kind: 'open',
           animal: 'Deer',
+          group: null,
+          animals: ['Deer'],
           weapon_type: 'Archery',
           areas: 2,
           hunts: 2,
@@ -119,6 +127,8 @@ describe('/api/hunts', () => {
           date: '2026-09-30',
           kind: 'close',
           animal: 'Bear',
+          group: null,
+          animals: ['Bear'],
           weapon_type: 'Archery',
           areas: 1,
           hunts: 1,
@@ -135,6 +145,8 @@ describe('/api/hunts', () => {
       const statewide = await calendar({ from: '2026-08-01', to: '2026-08-31', scope: 'statewide' });
       expect(statewide.events.map((e) => `${e.kind} ${e.animal}`)).toEqual(['open Squirrel']);
       expect(statewide.next_open).toBeNull();
+      const grouped = await calendar({ from: '2026-08-01', to: '2026-08-31', animal_group: 'small-game' });
+      expect(grouped.events).toMatchObject([{ animal: 'Small game', group: 'small-game', animals: ['Squirrel'] }]);
     });
 
     it('names the areas only when there are five or fewer', async () => {
@@ -197,13 +209,80 @@ describe('/api/hunts', () => {
     expect(body.hunts.map((h) => h.location_name)).toEqual([COMMA_NAME]);
   });
 
-  it('combines specifications (all required), dates and seasons', async () => {
-    const body = await get('specification=Quota&specification=youth&season=2026');
-    expect(body.hunts.map((h) => h.specifications)).toEqual([
-      ['Quota', 'Youth'],
-      ['Bonus', 'Quota', 'Youth'],
+  it('hides specialty hunts unless one of their tags is picked (any of)', async () => {
+    const plain = await get('hide_specialty=true&season=2026');
+    expect(plain.hunts.map((h) => h.source_text).sort()).toEqual([
+      'commaNameDeer',
+      'nearSubTurkey',
+      'otherDoveUndated',
+      'statewideSquirrel',
     ]);
-    expect(body.hunts[0]?.specifications_text).toBe('Quota; Youth; Quota: 30');
+    const quota = await get('hide_specialty=true&specialty=quota&season=2026');
+    expect(quota.hunts.map((h) => h.source_text).sort()).toEqual([
+      'commaNameDeer',
+      'farDeerFirearms',
+      'nearDeerArchery',
+      'nearDeerFirearms',
+      'nearSubTurkey',
+      'otherDoveUndated',
+      'statewideSquirrel',
+    ]);
+    expect(quota.hunts.find((h) => h.source_text === 'nearDeerArchery')?.specifications_text).toBe(
+      'Quota; Youth; Quota: 30',
+    );
+    // Without hide_specialty, specialty changes nothing (the area page and staff see every hunt).
+    expect((await get('specialty=Quota&season=2026')).total).toBe(8);
+    expect(await status('specialty=Bonus')).toBe(400);
+  });
+
+  it('takes only hunt specifics (all required); deer-only ones need Deer', async () => {
+    expect(await status('specification=Quota')).toBe(400);
+    const bonus = await get('specification=Bonus&animal=Deer&season=2026');
+    expect(bonus.hunts.map((h) => h.source_text)).toEqual(['farDeerFirearms']);
+    expect((await get('specification=Bonus&animal_group=big-game&season=2026')).total).toBe(1);
+    // Without Deer among the animals, Bonus is dropped rather than refused (an old link still loads).
+    expect((await get('specification=Bonus&animal=Bear&season=2026')).total).toBe(1);
+    expect((await get('specification=Bonus&season=2026')).total).toBe(8);
+  });
+
+  it('matches animal groups with lone animals and clusters the results', async () => {
+    const body = await get('animal_group=Small-Game&animal=Dove&season=2026');
+    expect(body.hunts.map((h) => h.animal).sort()).toEqual(['Dove', 'Squirrel']);
+    expect(body).toMatchObject({ total: 2, hunt_total: 2 });
+    expect(body.clusters?.map((c) => [c.group, c.label, c.hunt_ids.length])).toEqual([
+      ['small-game', 'Small game', 1],
+      [null, null, 1],
+    ]);
+    // Without a group nothing is clustered.
+    expect((await get('animal=Squirrel')).clusters).toBeNull();
+    expect(await status('animal_group=fish')).toBe(400);
+  });
+
+  it('counts the specialty hunts hidden when nothing matched', async () => {
+    const none = await get('hide_specialty=true&animal=Bear&season=2026');
+    expect(none).toMatchObject({ total: 0, hidden_specialty: 1 });
+    expect((await get('hide_specialty=true&season=2026')).hidden_specialty).toBe(0);
+  });
+
+  it('offers animal groups, and no "Not Specified" on a side of the public search', async () => {
+    const options = async (query: string) =>
+      (await (await app.request(`/api/hunts/filters?${query}`)).json()) as {
+        animals: string[];
+        weaponTypes: string[];
+        animalGroups: { key: string; animals: string[] }[];
+      };
+    const publicSide = await options('scope=public&season=2026');
+    expect(publicSide.weaponTypes).not.toContain('Not Specified');
+    expect(publicSide.animalGroups.map((g) => [g.key, g.animals])).toEqual([
+      ['big-game', ['Deer', 'Bear', 'Turkey']],
+      ['small-game', []],
+      ['trapping', []],
+      ['migratory-birds', ['Dove']],
+    ]);
+    expect((await options('season=2026')).weaponTypes).toContain('Not Specified');
+  });
+
+  it('combines dates and seasons', async () => {
     expect((await get('start_date=2026-10-16&end_date=2026-10-17')).total).toBe(4);
     expect((await get('start_date=2026-01-01&include_undated=true')).hunts.some((h) => h.start_date === null)).toBe(
       true,

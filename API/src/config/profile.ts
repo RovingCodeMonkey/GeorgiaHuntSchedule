@@ -1,3 +1,4 @@
+import type { AnimalGroup } from '../domain/animal-groups.js';
 import type { HarvestAnimal } from '../domain/harvest.js';
 import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { LegendEntry } from '../domain/legend.js';
@@ -49,6 +50,13 @@ export interface BookletProfile {
 
   /** Used when the legend cannot be detected from the PDF itself. */
   readonly defaultLegend: readonly LegendEntry[];
+
+  /**
+   * The Animal filter's groups (`animal_group`), in picker order: an animal may be in several, and
+   * when two picked groups share one it is clustered under the first. Animals in no group are listed
+   * after them.
+   */
+  readonly animalGroups: readonly AnimalGroup[];
 
   readonly listings: {
     /** Big section titles that set the default location type for following areas. */

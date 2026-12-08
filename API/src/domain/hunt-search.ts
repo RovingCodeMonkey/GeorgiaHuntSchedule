@@ -8,7 +8,7 @@ import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from '.
 import { markStatuses, MARKED_FILTERS, type HuntMark } from './marks.js';
 import { RUT_STAGE_KEYS, type RutStageKey } from './rut.js';
 import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
-import { SEARCH_SCOPES } from './vocabulary.js';
+import { HUNT_SPECIFIC_TAGS, SEARCH_SCOPES, SPECIALTY_TAGS } from './vocabulary.js';
 
 /** Rows returned per page by default, the page-size cap, and the cap for file exports. */
 export const DEFAULT_PAGE_SIZE = 100;
@@ -23,6 +23,11 @@ export interface HuntSearchInput {
    * never the request. Absent: every hunt. Public searches only.
    */
   readonly marked?: readonly HuntMark[];
+  /**
+   * Animal groups picked whole (`animal_group`, public searches): `withAnimalGroups` checks them
+   * against the profile, adds their animals to the filter and sets its `clusterGroups`.
+   */
+  readonly animalGroups?: readonly string[];
   /**
    * Distance search, when lat/lon are given: distances are added and sortable. With a radius
    * only hunts at lands within it are returned; without one nothing is dropped ("any distance").
@@ -92,11 +97,21 @@ export const SearchFields = z.object({
 });
 
 /**
- * The public search's fields: the shared ones plus `marked` (interested | going | both), which keeps
- * only the signed-in user's marked hunts, and `rut_stage` (Deer hunts at areas in those rut stages).
- * Staff searches take neither.
+ * The public search's fields: the shared ones plus
+ * - `marked` (interested | going | both): only the signed-in user's marked hunts;
+ * - `rut_stage`: Deer hunts at areas in those rut stages;
+ * - `animal_group`: whole animal groups (the profile's keys), matched with `animal` (any of) and
+ *   clustering the results; checked against the profile by `withAnimalGroups`;
+ * - `hide_specialty`: leave out hunts with a `SPECIALTY_TAGS` tag, except those with one in `specialty`.
+ * On these routes `specification` takes only `HUNT_SPECIFIC_TAGS`. Staff searches take none of them.
  */
-export const PublicSearchFields = SearchFields.extend({ marked: z.enum(MARKED_FILTERS).optional(), rut_stage: multi });
+export const PublicSearchFields = SearchFields.extend({
+  marked: z.enum(MARKED_FILTERS).optional(),
+  rut_stage: multi,
+  animal_group: multi,
+  hide_specialty: flag,
+  specialty: multi,
+});
 
 /** Search (JSON results) and map locations. */
 export const HuntSearchSchema = PublicSearchFields.transform((input, ctx) => toPublicSearchInput(input, ctx));
@@ -118,6 +133,7 @@ export interface CalendarSearchInput {
   readonly filter: HuntSearchInput['filter'];
   readonly near: HuntSearchInput['near'];
   readonly marked?: HuntSearchInput['marked'];
+  readonly animalGroups?: HuntSearchInput['animalGroups'];
   readonly window: CalendarWindow;
 }
 
@@ -127,7 +143,7 @@ export interface CalendarSearchInput {
  */
 export const CalendarSearchSchema = PublicSearchFields.extend({ from: z.iso.date(), to: z.iso.date() }).transform(
   (input, ctx): CalendarSearchInput => {
-    const { filter, near, marked } = toPublicSearchInput(input, ctx);
+    const { filter, near, marked, animalGroups } = toPublicSearchInput(input, ctx);
     const days = (Date.parse(input.to) - Date.parse(input.from)) / 86_400_000 + 1;
     if (days < 1) ctx.addIssue({ code: 'custom', path: ['to'], message: 'to must be on or after from' });
     if (days > MAX_CALENDAR_DAYS) {
@@ -138,13 +154,20 @@ export const CalendarSearchSchema = PublicSearchFields.extend({ from: z.iso.date
       });
     }
     const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
-    return { filter: rest, near, ...(marked ? { marked } : {}), window: { from: input.from, to: input.to } };
+    return {
+      filter: rest,
+      near,
+      ...(marked ? { marked } : {}),
+      ...(animalGroups ? { animalGroups } : {}),
+      window: { from: input.from, to: input.to },
+    };
   },
 );
 
-/** `toSearchInput` plus the public-only `marked` and `rut_stage` filters. */
+/** `toSearchInput` plus the public-only filters (`marked`, `rut_stage`, `animal_group`, specialty). */
 function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.RefinementCtx): HuntSearchInput {
   const search = toSearchInput(input, ctx);
+  canonical(input.specification, HUNT_SPECIFIC_TAGS, 'specification', ctx);
   const rutStages = canonical(input.rut_stage, RUT_STAGE_KEYS, 'rut_stage', ctx) as RutStageKey[];
   if (rutStages.length > 0 && input.scope === 'statewide') {
     ctx.addIssue({
@@ -153,8 +176,18 @@ function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.
       message: 'rut_stage needs public land: statewide hunts have no area to place in the rut',
     });
   }
-  const withRut = rutStages.length > 0 ? { ...search, filter: { ...search.filter, rutStages } } : search;
-  return input.marked === undefined ? withRut : { ...withRut, marked: markStatuses(input.marked) };
+  const specialty = canonical(input.specialty, SPECIALTY_TAGS, 'specialty', ctx);
+  const filter = {
+    ...search.filter,
+    ...(rutStages.length > 0 ? { rutStages } : {}),
+    ...(input.hide_specialty ? { specialty: { except: specialty } } : {}),
+  };
+  return {
+    ...search,
+    filter,
+    ...(input.animal_group.length > 0 ? { animalGroups: input.animal_group } : {}),
+    ...(input.marked === undefined ? {} : { marked: markStatuses(input.marked) }),
+  };
 }
 
 /** Validates cross-field rules and maps request parameters to the store's filter, sort and paging. */
