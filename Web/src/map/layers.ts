@@ -180,6 +180,19 @@ export function geometryBounds(geometries: readonly AnyGeometry[]): Bounds | nul
   ];
 }
 
+/** "Show on map" zooms a land without an outline to here: past clustering, so its own dot shows. */
+export const FOCUS_ZOOM = OUTLINE_ZOOM + 1;
+
+/** Where the map goes to show one land: its outline's box when it has one, else its point. */
+export type FocusTarget = { readonly bounds: Bounds } | { readonly center: [number, number]; readonly zoom: number };
+
+export function focusTarget(land: HuntLocationFeature, outline: AnyGeometry | null): FocusTarget {
+  const bounds = outline ? geometryBounds([outline]) : null;
+  if (bounds) return { bounds };
+  const [lon, lat] = land.geometry.coordinates;
+  return { center: [lon, lat], zoom: FOCUS_ZOOM };
+}
+
 /** API points → a GeoJSON source (feature ids = public land ids, for click lookups). */
 export function toFeatureCollection(features: readonly HuntLocationFeature[]): FeatureCollection<Point> {
   return {

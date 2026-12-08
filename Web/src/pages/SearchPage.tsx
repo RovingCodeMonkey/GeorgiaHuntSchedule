@@ -1,7 +1,7 @@
 import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useMemo, type JSX } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
@@ -10,6 +10,7 @@ import { Header } from '../components/layout/Header';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
+import type { HuntMapHandle } from '../components/map/HuntMap';
 import { ResultsPane } from '../components/results/ResultsPane';
 import { harvestFromSearch } from '../harvest/links';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -70,6 +71,10 @@ export function SearchPage(): JSX.Element {
   const names = useHuntNames(namesBody, showMap && statewide);
   const nameCounts = useMemo(() => huntCountsByName(names.data?.names ?? []), [names.data]);
   const landNames = useMemo(() => landNameMap(options.data), [options.data]);
+  // Both view, public land: a card brings its land into view on the map beside it.
+  const huntMapRef = useRef<HuntMapHandle>(null);
+  const mappedLands = useMemo(() => new Set(locations.data?.features.map((f) => f.id) ?? []), [locations.data]);
+  const cardsShowOnMap = view === 'split' && !statewide;
   // Live result count for the drawer's button: from whichever query the current view runs.
   const resultCount = showList
     ? hunts.isPlaceholderData
@@ -140,6 +145,10 @@ export function SearchPage(): JSX.Element {
       landNames={landNames}
       layout={isDesktop && view === 'list' ? 'table' : 'cards'}
       cardColumns={view === 'split' ? 1 : isTablet ? 2 : 1}
+      mappedLands={cardsShowOnMap ? mappedLands : undefined}
+      onShowOnMap={(publicLandId) => {
+        huntMapRef.current?.showLand(publicLandId);
+      }}
     />
   );
 
@@ -170,6 +179,7 @@ export function SearchPage(): JSX.Element {
         />
       ) : (
         <HuntMap
+          ref={huntMapRef}
           locations={locations.data}
           loading={locations.isFetching}
           searchPoint={resolved.location}

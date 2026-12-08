@@ -206,6 +206,22 @@ test('changing page in the desktop "Both" view returns the list to the top', asy
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
 });
 
+test('in the desktop "Both" view, a card brings its area into view on the map', async ({ page }) => {
+  test.skip(isPhone(page), '"Both" is the desktop layout');
+  await page.goto('/?view=split&when=any');
+  const map = page.locator('[data-rendered-points]');
+  await expect(map).not.toHaveAttribute('data-rendered-points', '0', { timeout: 30_000 });
+  await expect(map).toHaveAttribute('data-focused-land', '');
+
+  // The first card on the map: its area page link carries the land's id.
+  const card = page.locator('.mantine-Card-root').filter({ has: page.getByRole('button', { name: 'Show on map' }) });
+  const href = await card.first().getByRole('link', { name: 'Area page' }).getAttribute('href');
+  const landId = /\/area\/(\d+)/.exec(href ?? '')?.[1];
+  expect(landId).toBeDefined();
+  await card.first().getByRole('button', { name: 'Show on map' }).click();
+  await expect(map).toHaveAttribute('data-focused-land', landId ?? '');
+});
+
 test('the statewide side is separate, with a county map of zones and county-list hunts', async ({ page }) => {
   await page.goto('/?when=any');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();

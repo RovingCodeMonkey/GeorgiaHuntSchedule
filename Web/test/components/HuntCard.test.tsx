@@ -1,0 +1,84 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
+import type { HuntDto } from '../../src/api/client';
+import { HuntCard } from '../../src/components/results/HuntCard';
+import { InRouter } from '../router';
+
+const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
+  id: 1,
+  season_start_year: 2026,
+  import_id: 1,
+  public_land_id: 7,
+  location_type: 'WMA',
+  location_name: 'Berry College WMA',
+  counties: ['Floyd'],
+  animal: 'Deer',
+  weapon_type: 'Firearms',
+  start_date: '2026-10-28',
+  end_date: '2026-10-31',
+  specifications: ['Quota'],
+  specifications_text: 'Quota',
+  bag_limit_notes: '',
+  source_page: 40,
+  source_text: 'Oct. 28-31',
+  distance_miles: null,
+  last_season: null,
+  last_hunters: null,
+  last_harvest: null,
+  last_success: null,
+  avg_success: null,
+  avg_seasons: null,
+  avg_first_season: null,
+  rut: null,
+  notices: [],
+  nearby_harvest: null,
+  acorns: null,
+  ...overrides,
+});
+
+describe('HuntCard "Show on map" (Both view)', () => {
+  it('shows the land on the map from a click on the card or its link', async () => {
+    const onShowOnMap = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt()} onShowOnMap={onShowOnMap} />
+      </InRouter>,
+    );
+
+    await user.click(await screen.findByText('Berry College WMA'));
+    expect(onShowOnMap).toHaveBeenCalledTimes(1);
+
+    await user.click(screen.getByRole('button', { name: 'Show on map' }));
+    expect(onShowOnMap).toHaveBeenCalledTimes(2);
+  });
+
+  it("leaves the map alone on the card's own controls and in a popover it opened", async () => {
+    const onShowOnMap = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt({ notices: [{ kind: 'cwd', counties: ['Floyd'] }] })} onShowOnMap={onShowOnMap} />
+      </InRouter>,
+    );
+
+    await user.click(await screen.findByRole('button', { name: 'Details' }));
+    await user.click(screen.getByRole('button', { name: /^CWD area/ }));
+    // The popover renders in a portal, outside the card, though React passes its clicks up to it.
+    const dialog = await screen.findByRole('dialog', { hidden: true });
+    await user.click(dialog);
+    await user.click(screen.getByRole('link', { name: 'Area page' }));
+    expect(onShowOnMap).not.toHaveBeenCalled();
+  });
+
+  it('offers nothing without a map beside the cards', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt()} />
+      </InRouter>,
+    );
+    expect(await screen.findByText('Berry College WMA')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Show on map' })).not.toBeInTheDocument();
+  });
+});

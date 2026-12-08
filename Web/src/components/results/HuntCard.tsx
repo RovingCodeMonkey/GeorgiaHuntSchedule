@@ -1,7 +1,7 @@
 import { Anchor, Badge, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
-import type { JSX } from 'react';
+import type { JSX, MouseEvent } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
@@ -30,17 +30,21 @@ const CARD_DATA_LINES = 2;
  * the user's Going days; `rutFiltered` (a rut stage is picked) puts it before harvest history.
  * Bear and Turkey hunts at a land with DNR figures get a harvest-nearby line ("Bears taken nearby",
  * "Gobblers reported on this WMA") after harvest history, then Bear hunts the acorn survey line.
+ * With `onShowOnMap` (Both view, a land on the map beside the list), a click on the card or its
+ * "Show on map" link brings the land into view there.
  */
 export function HuntCard({
   hunt,
   areaLink = true,
   searchDates = NO_DATES,
   rutFiltered = false,
+  onShowOnMap,
 }: {
   readonly hunt: HuntDto;
   readonly areaLink?: boolean;
   readonly searchDates?: DateWindow;
   readonly rutFiltered?: boolean;
+  readonly onShowOnMap?: (() => void) | undefined;
 }): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
@@ -70,7 +74,18 @@ export function HuntCard({
   const overflow = lines.slice(CARD_DATA_LINES);
 
   return (
-    <Card withBorder padding="sm" radius="md">
+    <Card
+      withBorder
+      padding="sm"
+      radius="md"
+      style={onShowOnMap ? { cursor: 'pointer' } : undefined}
+      onClick={
+        onShowOnMap &&
+        ((event) => {
+          if (isPlainCardClick(event)) onShowOnMap();
+        })
+      }
+    >
       <Stack gap={6}>
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
           <Text fw={600} size="sm" lh={1.3}>
@@ -127,6 +142,11 @@ export function HuntCard({
               Area page
             </AnchorLink>
           )}
+          {onShowOnMap && (
+            <Anchor component="button" type="button" size="xs" onClick={onShowOnMap}>
+              Show on map
+            </Anchor>
+          )}
           {marks.canMark && (
             <Group ml="auto" gap="xs" wrap="nowrap">
               <FriendBubbles hunt={hunt} />
@@ -146,6 +166,17 @@ export function HuntCard({
       </Stack>
     </Card>
   );
+}
+
+/**
+ * A click on the card itself, not on one of its controls, nor in a menu or popover it opened (React
+ * passes those up through the portal, though they aren't inside the card), nor the end of selecting text.
+ */
+function isPlainCardClick(event: MouseEvent<HTMLDivElement>): boolean {
+  const target = event.target;
+  if (!(target instanceof Element) || !event.currentTarget.contains(target)) return false;
+  if (target.closest('a, button, input, select, textarea, label, [role="button"]')) return false;
+  return !window.getSelection()?.toString();
 }
 
 function Detail({ label, value }: { readonly label: string; readonly value: string }): JSX.Element {

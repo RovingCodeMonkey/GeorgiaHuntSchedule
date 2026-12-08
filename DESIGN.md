@@ -208,6 +208,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
+  - **Show on map** link, only in the desktop Both view on the Public land side, when the hunt's area is on the map.
+    Clicking the card itself (anywhere but its links, buttons and popovers) does the same: see Map.
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
     the rut line or the bear or turkey line, then the acorn line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
@@ -228,6 +230,9 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   week), "Show these hunts", which filters the list to that public land and its sub-areas, and
   "Area page".
 - The view fits the results (their outlines too) whenever they change, and once the map has loaded.
+- **Both view:** clicking a card (or its "Show on map") flies the map to that area: it fits the area's outline and
+  thickens its edge, or, for an area without one, zooms past clustering to its dot and rings it. No popup opens, and
+  nothing goes in the URL. A click elsewhere on the map, or results without that area, clear the highlight.
 - Search-point marker and a radius ring.
 - A note counting the hunts whose area has no map position (not linked to a mapped public land), so aren't drawn: "N hunts without a map position are in the list only".
 
