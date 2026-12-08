@@ -9,19 +9,25 @@ export interface SortControlProps {
   /** The sort in effect (from the URL or the default). */
   readonly rules: readonly SortRule[];
   readonly hasLocation: boolean;
+  /** What the Recommended sort weighs (`recommendHelp`) when it applies; null hides it. */
+  readonly recommend: string | null;
   readonly onChange: (rules: SortRule[]) => void;
 }
 
 const CUSTOM = 'custom';
+const RECOMMENDED = 'recommended';
 
 /** One-tap presets, plus "Custom…" for a multi-key sort (any field, in any order). */
-export function SortControl({ rules, hasLocation, onChange }: SortControlProps): JSX.Element {
+export function SortControl({ rules, hasLocation, recommend, onChange }: SortControlProps): JSX.Element {
   const [opened, { open, close }] = useDisclosure(false);
   const preset = matchingPreset(rules);
   const data = [
-    ...SORT_PRESETS.filter((p) => !p.needsLocation || hasLocation).map((p) => ({ value: p.id, label: p.label })),
+    ...SORT_PRESETS.filter((p) => (!p.needsLocation || hasLocation) && (!p.needsRecommend || recommend !== null)).map(
+      (p) => ({ value: p.id, label: p.label }),
+    ),
     { value: CUSTOM, label: preset ? 'Custom…' : `Custom: ${rules.map((r) => SORT_LABELS[r.key]).join(', ')}` },
   ];
+  const help = recommend && (hasLocation ? recommend : `${recommend}. Add your location to include distance.`);
 
   return (
     <>
@@ -32,6 +38,18 @@ export function SortControl({ rules, hasLocation, onChange }: SortControlProps):
         data={data}
         value={preset?.id ?? CUSTOM}
         allowDeselect={false}
+        renderOption={({ option }) =>
+          option.value === RECOMMENDED && help ? (
+            <Stack gap={0}>
+              <Text size="sm">{option.label}</Text>
+              <Text size="xs" c="dimmed">
+                {help}
+              </Text>
+            </Stack>
+          ) : (
+            <Text size="sm">{option.label}</Text>
+          )
+        }
         onChange={(value) => {
           if (value === CUSTOM) {
             open();
@@ -45,7 +63,15 @@ export function SortControl({ rules, hasLocation, onChange }: SortControlProps):
           if (value === CUSTOM) open();
         }}
       />
-      {opened && <SortBuilder initial={rules} hasLocation={hasLocation} onApply={onChange} onClose={close} />}
+      {opened && (
+        <SortBuilder
+          initial={rules}
+          hasLocation={hasLocation}
+          recommend={recommend !== null}
+          onApply={onChange}
+          onClose={close}
+        />
+      )}
     </>
   );
 }
@@ -53,15 +79,16 @@ export function SortControl({ rules, hasLocation, onChange }: SortControlProps):
 interface SortBuilderProps {
   readonly initial: readonly SortRule[];
   readonly hasLocation: boolean;
+  readonly recommend: boolean;
   readonly onApply: (rules: SortRule[]) => void;
   readonly onClose: () => void;
 }
 
 /** Ordered sort keys: add, remove, reorder, flip direction. Full screen on phones. */
-function SortBuilder({ initial, hasLocation, onApply, onClose }: SortBuilderProps): JSX.Element {
+function SortBuilder({ initial, hasLocation, recommend, onApply, onClose }: SortBuilderProps): JSX.Element {
   const isPhone = useMediaQuery('(max-width: 36em)');
   const [rules, setRules] = useState<SortRule[]>([...initial]);
-  const usable = SORT_KEYS.filter((k) => hasLocation || k !== 'distance');
+  const usable = SORT_KEYS.filter((k) => (hasLocation || k !== 'distance') && (recommend || k !== 'recommended'));
   const unused = usable.filter((k) => !rules.some((r) => r.key === k));
 
   const move = (index: number, delta: number): void => {

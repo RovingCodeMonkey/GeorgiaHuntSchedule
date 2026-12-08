@@ -95,10 +95,26 @@ function hasMarkedBody(query: Query): boolean {
   return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marked' in part);
 }
 
-/** Drops the user's marks, marked searches and friends (sign-out, or another user signing in). */
+/**
+ * Searches sorted by `recommended`: the API boosts the signed-in user's marked hunts, so the order is
+ * theirs. Not re-read after a mark write (a card jumping away under the thumb is worse than an order
+ * a few minutes behind), only dropped when the user changes.
+ */
+function hasRecommendedBody(query: Query): boolean {
+  return query.queryKey.some(
+    (part) =>
+      typeof part === 'object' &&
+      part !== null &&
+      'sort' in part &&
+      Array.isArray(part.sort) &&
+      part.sort.some((s) => s === 'recommended' || s === '-recommended'),
+  );
+}
+
+/** Drops the user's marks, marked and recommended searches, and friends (sign-out, or another user signing in). */
 export function dropPersonalQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: MARKS_KEY });
-  queryClient.removeQueries({ predicate: hasMarkedBody });
+  queryClient.removeQueries({ predicate: (q) => hasMarkedBody(q) || hasRecommendedBody(q) });
   dropFriendQueries(queryClient);
 }
 

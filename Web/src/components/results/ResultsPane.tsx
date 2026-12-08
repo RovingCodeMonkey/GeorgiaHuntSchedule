@@ -9,7 +9,15 @@ import { useHuntFilter } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
 import { SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from '../../search/schema';
-import { DESCENDING_FIRST, formatSort, type SortRule } from '../../search/sort';
+import {
+  DESCENDING_FIRST,
+  formatSort,
+  matchingPreset,
+  recommendAvailable,
+  recommendHelp,
+  type RecommendOptions,
+  type SortRule,
+} from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
 import { EmptyState } from '../EmptyState';
@@ -38,6 +46,8 @@ export interface ResultsPaneProps {
   readonly onReset: () => void;
   readonly sort: readonly SortRule[];
   readonly hasLocation: boolean;
+  /** What the Recommended sort needs (undefined while loading: it isn't offered). */
+  readonly recommend?: RecommendOptions | undefined;
   readonly season: number | null;
   /** The date mode and dates in effect. */
   readonly when: When;
@@ -57,7 +67,8 @@ export interface ResultsPaneProps {
 
 export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
-  const { landNames, mappedLands, onShowOnMap } = props;
+  const { landNames, mappedLands, onShowOnMap, recommend } = props;
+  const recommendOk = recommendAvailable(search, recommend);
   const showOnMap = (landId: number | null): (() => void) | undefined =>
     landId !== null && onShowOnMap && mappedLands?.has(landId)
       ? () => {
@@ -83,7 +94,10 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   });
 
   const setSort = (rules: readonly SortRule[]): void => {
-    update({ sort: formatSort(rules) });
+    // Recommended is the default whenever it applies: picking it keeps `sort` out of the URL, so a
+    // shared link opens on it too (and falls back for a recipient searching other animals).
+    const isDefault = recommendOk && matchingPreset(rules)?.id === 'recommended';
+    update({ sort: isDefault ? undefined : formatSort(rules) });
   };
   const sortByColumn = (key: SortKey): void => {
     const first = sort[0];
@@ -132,7 +146,12 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           )}
         </Text>
         <Group gap="xs" wrap="nowrap" style={{ flex: '1 1 auto', justifyContent: 'flex-end' }}>
-          <SortControl rules={sort} hasLocation={hasLocation} onChange={setSort} />
+          <SortControl
+            rules={sort}
+            hasLocation={hasLocation}
+            recommend={recommendOk ? recommendHelp(search, recommend) : null}
+            onChange={setSort}
+          />
           {body && (
             <Menu position="bottom-end" shadow="md">
               <Menu.Target>

@@ -63,7 +63,7 @@ export function SearchPage(): JSX.Element {
   const showList = view === 'list' || view === 'split';
   const showMap = view === 'map' || view === 'split';
   const hasLocation = resolved.location !== null;
-  const sort = effectiveSort(search, hasLocation);
+  const sort = effectiveSort(search, hasLocation, resolved.recommend);
 
   const hunts = useHuntSearch(showList ? resolved.pageBody : null);
   // Public land: hunts as points. Statewide: the deer zone map, with each zone's hunt count.
@@ -155,6 +155,7 @@ export function SearchPage(): JSX.Element {
       onReset={reset}
       sort={sort}
       hasLocation={hasLocation}
+      recommend={resolved.recommend}
       season={resolved.season}
       when={resolved.when}
       dates={resolved.dates}
