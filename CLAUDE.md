@@ -35,15 +35,20 @@ Every change goes through a pull request; the owner reviews and merges.
 - **Never merge, and never push to `main`.**
   - Don't run `gh pr merge`, don't push to `main`, and don't force-push a branch someone has reviewed.
   - GitHub's ruleset on `main` and `.claude/settings.json` enforce this too.
-- **Ports:** only one session at a time can run the dev servers or e2e, because the ports are fixed (:3000, :5173, :3100, :3200). Stop yours when done.
+- **Ports:** each checkout has its own ports, so sessions in different worktrees can run the dev servers and e2e at the same time. The main checkout keeps :3000, :5173, :3200 and :3100; each worktree gets a slot from 1 to 99 for life, ports 4000 + 10 × slot to + 4 (slot 1: API :4010, Vite :4011, preview :4012, e2e :4013 and :4014). `npm run ports` shows them.
+  - Start servers only through the root scripts (`npm run dev`, `npm start`, `npm run test:e2e`). They run through `scripts/with-ports.mjs`, which sets `PORT`, `WEB_PORT`, `WEB_PREVIEW_PORT`, `API_URL`, `E2E_PUBLIC_PORT`, `E2E_ADMIN_PORT`, `GA_SLOT` and `GA_PARENT_PID`, checks the ports are free (saying who holds one that isn't), and stops the whole process tree when it stops. The API and Vite also stop within 2 s of the launcher going, however it went (`GA_PARENT_PID`). An explicit variable wins; `GA_SLOT=n` pins a slot.
+  - Run `npm run stop` when done. The `SessionEnd` hook in `.claude/settings.json` runs it for the session's worktree (never the main checkout; `GA_KEEP_SERVERS=1` skips it). `npm run stop -- --all` stops every checkout's servers, also ones left from before the slots; `npm run stop -- --list` shows them. A port held by anything outside the repository is reported, never stopped.
+  - The slot registry and run files live beside the shared `.git` folder (`.git/ga-hunts/`), never in a checkout.
+  - Under Claude Code's shell on Windows, `npm run dev`'s API never starts: `concurrently` gives `tsx watch` a piped stdin, which it waits on there. `npm start` and `npm run test:e2e` (plain `tsx`) are unaffected.
 - **After merge:** the owner removes the worktree (Claude asks "keep or remove" when the session ends; otherwise `git worktree remove <path>`, then `git branch -d <branch>`).
 
 ## Commands (from the root)
 
-- `npm run dev`: API on :3000 and Web on http://localhost:5173 (Vite proxies `/api` to the API; set `API_URL` to proxy elsewhere).
+- `npm run dev`: API on :3000 and Web on http://localhost:5173 in the main checkout, the slot's ports in a worktree (Vite proxies `/api` to the API's `API_URL`).
+- `npm run ports`: this checkout's slot, ports and what listens on them. `npm run stop` stops this checkout's servers (`-- --all`: every checkout's; `-- --list`: show only).
 - `npm run check`: typecheck + lint + unit tests for **both** workspaces. Run it before calling work done; a Web typecheck failure after an API change means the API contract broke.
-- `npm run build` then `npm start`: production. The API serves `Web/dist` from the same origin on :3000.
-- `npm run test:e2e`: builds Web, then runs Playwright (phone + desktop) against the API serving the build. Two throwaway servers, each with a fresh database in the temp folder seeded from the committed data: public search on :3200 (`e2e/support/public-server.ts`), staff flows on :3100. The developer's database and any server on :3000 are never used.
+- `npm run build` then `npm start`: production. The API serves `Web/dist` from the same origin on :3000 (the slot's API port in a worktree).
+- `npm run test:e2e`: builds Web, then runs Playwright (phone + desktop) against the API serving the build. Two throwaway servers, each with a fresh database in the temp folder seeded from the committed data: public search (`e2e/support/public-server.ts`) and staff flows, on :3200 and :3100 in the main checkout or the slot's e2e ports in a worktree (`E2E_PUBLIC_PORT`, `E2E_ADMIN_PORT`; temp folders `ga-hunts-e2e-public-<slot>`, `ga-hunts-e2e-<slot>`), so two worktrees can run it at once. The developer's database and dev servers are never used. Run `npx playwright test` directly in a worktree and it falls back to 3200/3100 with a warning.
   - First time only: `npx playwright install chromium` in `Web/`.
 - Web only (`cd Web`):
   - `npm run dev:lan` serves https://<pc-ip>:5173 with a self-signed certificate, so a phone on the same Wi-Fi gets geolocation (it needs HTTPS).
@@ -206,7 +211,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - The map exposes `data-rendered-points` (markers actually drawn) so tests wait on real rendering; the zone map exposes `data-map-idle="true"` once its county layer is drawn (wait on it before a screenshot).
   - Both e2e servers' env files (`public-env.ts`, `admin-env.ts`) raise `PUBLIC_REQUESTS_PER_MINUTE` and `EXPORTS_PER_MINUTE`, because every test comes from the same address.
   - Screenshots land in `Web/test-results/`; the ones named in `DESIGN.md` are copied to `docs/design/screenshots/` (every file there is named in `DESIGN.md`).
-  - **Staff flows (`e2e/admin.spec.ts`)** run against a second API on :3100 (`e2e/support/admin-server.ts`). It has sign-in on and a fresh database in the temp folder, seeded from the committed data at start-up, so these tests may write.
+  - **Staff flows (`e2e/admin.spec.ts`)** run against a second API on the checkout's staff e2e port (:3100 in the main checkout; `e2e/support/admin-server.ts`). It has sign-in on and a fresh database in the temp folder, seeded from the committed data at start-up, so these tests may write.
     - `ADMIN_E2E_ENV` (`e2e/support/admin-env.ts`) sets every outward-facing setting, blank where it must be off. dotenv never overrides a set variable, so the developer's `API/.env` (SMTP, OAuth, AI key) can't leak in.
     - Tests invite accounts through the API's `user:invite` command and compute TOTP codes themselves (`e2e/support/accounts.ts`). Each project uses its own email addresses.
     - Each test sends its own `X-Forwarded-For` address (localhost is the trusted proxy there), so Better Auth's 5-a-minute sign-in limit applies per test.
