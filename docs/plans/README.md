@@ -15,6 +15,9 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                                           | No      |
+| ["Next 7 days" becomes "Open soon"](2026-12-open-soon.md)               | Todo   | Build as `feat/open-soon`                                                                         | No      |
+| [Hide the search filters](2026-12-hide-filters.md)                      | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                     | No      |
+| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)           | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                   | No      |
 
 ## Build order across plans
 
@@ -35,6 +38,10 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 9. **Remembered search**, any time: it needs nothing from the others. Whichever of the two filter plans lands after
    it adds its new URL keys to the saved-search key table (a compile error until it does).
 10. **Archery-only areas**, any time: an import fix that needs nothing from the others.
+11. **"Open soon"**, any time: a small Web-only change. If the remembered search lands first, its saved `when`
+    values go through the same schema, so a saved `week` reads as `soon`.
+12. **Booklet listing in hunt details**, any time: it needs nothing from the others. Its seed files are generated on
+    the owner's workstation, where the booklet PDFs are (its section 6).
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
