@@ -8,9 +8,8 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | ------- |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                          | No      |
 | [Season calendar as a week of bars](2026-12-calendar-week-bars.md)      | Todo   | Build as `feat/calendar-week-bars`                                                                | No      |
-| [Animal groups and clustered results](2026-12-animal-groups.md)         | Todo   | Build as `feat/animal-groups`, before the quick filters                                           | No      |
+| [Animal groups and Specialty filters](2026-12-animal-and-specialty-filters.md) | In progress | Building as `feat/animal-specialty-filters` | No |
 | [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`, after animal groups                                         | No      |
-| [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`             | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)      | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                     | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml` | No      |
@@ -32,11 +31,10 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 5. **Bear and acorns** (county steps 1–2 and 8 with admin steps 6 and 8), before the fall bear season.
 6. **Rut**: built ahead of this order at the owner's request (Dec 5, 2026; [history](../history/2026-12-deer-rut/README.md)). Its admin forms (admin step 5) wait for the framework.
    **Harvest around an area** (items 2, 4 and 5 above, plus WMA amenities) was also built ahead of this order at the owner's request (Dec 5, 2026; [history](../history/2026-12-county-harvest/README.md)), from committed seed files; its admin steps wait for the framework.
-7. **"Add to my calendar"**, **animal groups** and **animal quick filters**, any time: they need nothing from the
-   others. Animal groups come before the quick filters, which use them.
-8. **Specialty and Hunt specifics filters**, any time: it needs nothing from the others. If the animal quick filters
-   land first, their "start fresh" leaves specialty hunts hidden, which is the intended default.
-9. **Remembered search**, any time: it needs nothing from the others. Whichever of the two filter plans lands after
+7. **"Add to my calendar"**, **animal groups with the Specialty filters** (one plan, being built) and **animal quick
+   filters**, any time: they need nothing from the others. The quick filters come after animal groups, which they
+   use; their "start fresh" leaves specialty hunts hidden, which is the intended default.
+8. **Remembered search**, any time: it needs nothing from the others. Whichever of the two filter plans lands after
    it adds its new URL keys to the saved-search key table (a compile error until it does).
 10. **Calendar week of bars**, any time. If animal groups or the quick filters land first, it reuses their icons file
     and the groups' calendar step applies to its spans (section 2, item 6 of the plan).

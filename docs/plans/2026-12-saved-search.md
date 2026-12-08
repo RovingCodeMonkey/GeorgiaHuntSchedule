@@ -169,7 +169,7 @@ search forgotten.", disabled when there is none).
 
 ### 5.5 How it fits the planned filter changes
 
-- **Specialty and Hunt specifics** ([plan](2026-12-search-filter-groups.md)): `specialty` and the narrowed
+- **Specialty and Hunt specifics** ([plan](2026-12-animal-and-specialty-filters.md)): `specialty` and the narrowed
   `specification` are ordinary list keys, saved as they are. A search saved before that change holds
   `specification=Quota`; restoring goes through `validateSearch`, so `migrateSpecifications` moves it to `specialty`
   exactly as for an old link. Deer-only specifics without Deer are dropped by `withoutStaleSpecifics`. Hidden
