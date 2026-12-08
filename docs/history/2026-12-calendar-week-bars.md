@@ -3,7 +3,7 @@
 > **Historical record** (December 2026). It predates any later change to the calendar; current rules are in
 > [DESIGN.md](../../DESIGN.md) ("Calendar", rule 2), [CLAUDE.md](../../CLAUDE.md) and [API/CLAUDE.md](../../API/CLAUDE.md).
 
-Status: **Done** (PR #PR_NUMBER, Dec 2026). Asked for by the owner on Dec 8, 2026; built as `feat/calendar-week-bars`.
+Status: **Done** (PR #74, Dec 2026). Asked for by the owner on Dec 8, 2026; built as `feat/calendar-week-bars`.
 The owner answered the questions in section 7 on Dec 8, 2026.
 
 ## How the build differed from the plan

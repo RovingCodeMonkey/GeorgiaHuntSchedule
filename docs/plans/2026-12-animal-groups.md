@@ -91,7 +91,7 @@ When `animal_group` is set, `POST /api/hunts/search` (and `GET /api/hunts`) retu
   - `total` counts clusters when clustering, so the Web pager needs no change.
   - `hunts` holds the page's member hunts, enriched as today (rut, notices, nearby, acorns per hunt id).
   - Without `animal_group`, `clusters` is absent and the response is unchanged.
-- **Calendar** (`calendarSpans`, a week of bars since PR for `feat/calendar-week-bars`): when `animal_group` is set, a
+- **Calendar** (`calendarSpans`, a week of bars since PR #74): when `animal_group` is set, a
   span's animal becomes the group's label for clustered animals ("Small game · Small Game Weapons") and its `icon` the
   group's, with `animals` listed, folded before `orderSpans`. So the week shows one bar, not six. The bar's link carries
   `animal_group`.
