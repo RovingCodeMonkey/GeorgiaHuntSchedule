@@ -2,6 +2,7 @@ import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
   AmenitiesBodySchema,
+  FeralHogsBodySchema,
   GeometryDeleteQuerySchema,
   GeometryUploadSchema,
   PublicLandCreateSchema,
@@ -12,6 +13,13 @@ import {
 } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
 import { NotFoundError } from '../../../domain/errors.js';
+import type { HogMarkStatus, HogStatusSource } from '../../../domain/feral-hogs.js';
+import {
+  landHogDetail,
+  landHogStatuses,
+  rebuildAllHogHunts,
+  type LandHogDetail,
+} from '../../../services/feral-hogs.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
@@ -31,12 +39,22 @@ import { rejectInvalid } from '../../validation.js';
  * PUT    /api/admin/public-lands/:id/amenities    { version, camping, ada, boat_ramp, dnr_url, lodging_url }
  *        staff's own values: they replace DNR's for the land, and a re-fetch never changes them
  * DELETE /api/admin/public-lands/:id/amenities?version=   use DNR's values again
+ * GET    /api/admin/public-lands/:id/feral-hogs   its sections with staff's hog marks, the status each
+ *        resolves to, the hog rows there and the booklet's evidence
+ * PUT    /api/admin/public-lands/:id/feral-hogs   { version, marks: [{ location_name, status, note }] }
+ *        ('' = the whole land; status null clears a mark); rebuilds the land's hog rows, every season
+ * The list carries `hogs`: staff's whole-land mark (`yes` | `no`), else `evidence`, else `unknown`.
  * Lands carry `outline`: their published outline's source, basis and state, or null.
  */
 export const adminPublicLandRoutes = new Hono<AppEnv>()
-  .get('/', allow({ publicLand: ['read'] }), async (c) =>
-    c.json({ lands: await c.var.deps.stores.publicLands.listDetailed() }),
-  )
+  .get('/', allow({ publicLand: ['read'] }), async (c) => {
+    const { stores, profile } = c.var.deps;
+    const [lands, hogs] = await Promise.all([
+      stores.publicLands.listDetailed(),
+      landHogStatuses(stores, profile.feralHogs),
+    ]);
+    return c.json({ lands: lands.map((l) => ({ ...l, hogs: hogs.get(l.id) ?? ('unknown' as const) })) });
+  })
   .get('/:id', allow({ publicLand: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
     const { id } = c.req.valid('param');
     const land = await c.var.deps.stores.publicLands.get(id);
@@ -86,7 +104,10 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
     zValidator('query', VersionQuerySchema, rejectInvalid),
     async (c) => {
       const { id } = c.req.valid('param');
-      const result = await c.var.deps.stores.publicLands.remove(id, c.req.valid('query').version, actorOf(c));
+      const { stores, profile } = c.var.deps;
+      const result = await stores.publicLands.remove(id, c.req.valid('query').version, actorOf(c));
+      // Its hog rows lost their land: the rebuild drops them.
+      await rebuildAllHogHunts(stores, profile.feralHogs);
       return c.json({ deleted: id, huntsUnlinked: result.huntsUnlinked });
     },
   )
@@ -156,6 +177,39 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       );
     },
   )
+  .get(
+    '/:id/feral-hogs',
+    allow({ publicLand: ['read'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const { stores, profile } = c.var.deps;
+      const land = await stores.publicLands.get(id);
+      if (!land) throw new NotFoundError(`No public land ${String(id)}`);
+      return c.json(toFeralHogsDto(land.version, await landHogDetail(stores, profile.feralHogs, id)));
+    },
+  )
+  .put(
+    '/:id/feral-hogs',
+    allow({ publicLand: ['update'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', FeralHogsBodySchema, rejectInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const { version, marks } = c.req.valid('json');
+      const { stores, profile } = c.var.deps;
+      await stores.feralHogs.setMarks(
+        id,
+        marks.map((m) => ({ locationName: m.location_name, status: m.status, note: m.note ?? null })),
+        version,
+        actorOf(c),
+      );
+      await rebuildAllHogHunts(stores, profile.feralHogs, [id]);
+      const land = await stores.publicLands.get(id);
+      if (!land) throw new NotFoundError(`No public land ${String(id)}`);
+      return c.json(toFeralHogsDto(land.version, await landHogDetail(stores, profile.feralHogs, id)));
+    },
+  )
   .delete(
     '/:id/amenities',
     allow({ publicLand: ['update'] }),
@@ -171,3 +225,63 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
         ),
       ),
   );
+
+/** One section of a land on the staff hog page ('' = the whole land). */
+export interface FeralHogSectionDto {
+  readonly location_name: string;
+  /** Staff's mark, or null (the evidence decides). */
+  readonly mark: {
+    readonly status: HogMarkStatus;
+    readonly note: string | null;
+    readonly updated_at: string;
+    readonly updated_by: string | null;
+  } | null;
+  /** What it resolves to, and from where. */
+  readonly status: HogMarkStatus | 'unknown';
+  readonly source: HogStatusSource;
+  /** Hog rows there now (every season), user marks on them, and the rows it would have with hogs (latest season). */
+  readonly hog_hunts: number;
+  readonly user_marks: number;
+  readonly hog_hunts_if_yes: number;
+}
+
+export interface FeralHogsDto {
+  /** The land's version: a PUT names it. */
+  readonly version: number;
+  readonly sections: readonly FeralHogSectionDto[];
+  /** The booklet's lines saying the land has hogs, newest first. */
+  readonly evidence: readonly {
+    readonly season_start_year: number;
+    readonly location_name: string;
+    readonly kind: 'hunt' | 'text';
+    readonly text: string;
+    readonly page: number;
+  }[];
+}
+
+function toFeralHogsDto(version: number, detail: LandHogDetail): FeralHogsDto {
+  return {
+    version,
+    sections: detail.sections.map((s) => ({
+      location_name: s.locationName,
+      mark: s.mark && {
+        status: s.mark.status,
+        note: s.mark.note,
+        updated_at: s.mark.updatedAt,
+        updated_by: s.mark.updatedBy,
+      },
+      status: s.status,
+      source: s.source,
+      hog_hunts: s.hogHunts,
+      user_marks: s.userMarks,
+      hog_hunts_if_yes: s.hogHuntsIfYes,
+    })),
+    evidence: detail.evidence.map((e) => ({
+      season_start_year: e.seasonStartYear,
+      location_name: e.locationName,
+      kind: e.kind,
+      text: e.text,
+      page: e.page,
+    })),
+  };
+}

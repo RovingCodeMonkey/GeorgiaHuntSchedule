@@ -1,5 +1,6 @@
 import type { AnimalGroup } from '../domain/animal-groups.js';
 import type { AnimalIconKey } from '../domain/calendar.js';
+import type { FeralHogRule } from '../domain/feral-hogs.js';
 import type { HarvestAnimal } from '../domain/harvest.js';
 import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { LegendEntry } from '../domain/legend.js';
@@ -224,4 +225,10 @@ export interface BookletProfile {
    * icon the Web draws beside it; any other animal gets `paw`.
    */
   readonly animalIcons: Readonly<Record<string, AnimalIconKey>>;
+
+  /**
+   * Feral hogs on public land (`domain/feral-hogs.ts`): which seasons let hogs be taken, with what
+   * weapon, and the booklet's wording that says a land has them.
+   */
+  readonly feralHogs: FeralHogRule;
 }

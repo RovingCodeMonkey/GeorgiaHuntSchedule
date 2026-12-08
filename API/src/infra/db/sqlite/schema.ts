@@ -153,7 +153,10 @@ export const hunts = sqliteTable(
     bagLimitNotes: text('bag_limit_notes').notNull(),
     sourcePage: integer('source_page').notNull(),
     sourceText: text('source_text').notNull(),
-    /** "import" (from a booklet) or "manual" (added or edited by staff; re-imports keep it). */
+    /**
+     * "import" (from a booklet), "manual" (added or edited by staff; re-imports keep it) or
+     * "hog-rule" (a feral hog hunt made from the land's other seasons, `domain/feral-hogs.ts`).
+     */
     origin: text('origin').notNull().default('import'),
     /** Optimistic concurrency: every change adds one; staff edits must name the version they read. */
     version: integer('version').notNull().default(1),
@@ -205,6 +208,42 @@ export const huntSpecifications = sqliteTable(
       .references(() => specifications.id),
   },
   (t) => [primaryKey({ columns: [t.huntId, t.specificationId] })],
+);
+
+/** The seasons a generated hog row (`hunts.origin = 'hog-rule'`) was made from. */
+export const huntHogSources = sqliteTable(
+  'hunt_hog_sources',
+  {
+    huntId: integer('hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+    sourceHuntId: integer('source_hunt_id')
+      .notNull()
+      .references(() => hunts.id, { onDelete: 'cascade' }),
+  },
+  (t) => [primaryKey({ columns: [t.huntId, t.sourceHuntId] }), index('hunt_hog_sources_source_idx').on(t.sourceHuntId)],
+);
+
+/**
+ * Staff's feral hog marks: a whole land (`location_name` '') or one of its sections (a booklet
+ * location name) has hogs or not. A section's mark overrides the land's; without either the
+ * booklet's evidence decides (`domain/feral-hogs.ts`).
+ */
+export const landFeralHogs = sqliteTable(
+  'land_feral_hogs',
+  {
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    locationName: text('location_name').notNull(),
+    status: text('status', { enum: ['yes', 'no'] }).notNull(),
+    note: text('note'),
+    /** ISO timestamp. */
+    updatedAt: text('updated_at').notNull(),
+    /** The staff member's label at the time (their email), or "seed". */
+    updatedBy: text('updated_by'),
+  },
+  (t) => [primaryKey({ columns: [t.publicLandId, t.locationName] })],
 );
 
 // ----- zone maps (the Statewide county map) ---------------------------------
@@ -520,7 +559,7 @@ export const publicLandOutlines = sqliteTable('public_land_outlines', {
 
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
-  /** "land-shapes". */
+  /** "land-shapes"; "hog-rule" keeps `HOG_RULE_VERSION` (the hog rows' rule) in `sha256`. */
   key: text('key').primaryKey(),
   sha256: text('sha256').notNull(),
   /** ISO timestamp. */

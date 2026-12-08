@@ -301,17 +301,25 @@ export class SqliteHuntStore implements HuntStore {
 // Staff edits
 // ---------------------------------------------------------------------------
 
-interface HuntIds {
+export interface HuntIds {
   readonly animalId: number;
   readonly weaponTypeId: number;
   readonly countyIds: ReadonlyMap<string, number>;
   readonly specIds: ReadonlyMap<string, number>;
 }
 
-/** The row at the version the editor read; NotFoundError or ConflictError otherwise. */
+/**
+ * The row at the version the editor read; NotFoundError or ConflictError otherwise. Generated feral
+ * hog rows are never edited by hand: they follow their seasons and the land's hog mark.
+ */
 function currentVersion(tx: SqliteTx, id: number, expectedVersion: number): StoredHunt {
   const hunt = getHunt(tx, id);
   if (!hunt) throw new NotFoundError(`No hunt ${String(id)}`);
+  if (hunt.origin === 'hog-rule') {
+    throw new ConflictError(
+      "This feral hog hunt is made from the land's other seasons; change those seasons or the land's hog mark instead",
+    );
+  }
   if (hunt.version !== expectedVersion) {
     throw new ConflictError('Someone else changed this hunt since you opened it; reload it and try again');
   }
@@ -325,7 +333,7 @@ function mustGet(tx: SqliteTx, id: number): StoredHunt {
 }
 
 /** Lookup ids for a change (new names are added to the lists); the public land must exist. */
-function resolveIds(tx: SqliteTx, change: HuntChange): HuntIds {
+export function resolveIds(tx: SqliteTx, change: HuntChange): HuntIds {
   if (change.publicLandId !== null) {
     const land = tx
       .select({ id: publicLands.id })
@@ -361,7 +369,7 @@ type HuntColumns = Pick<
   | 'sourceText'
 >;
 
-function huntColumns(change: HuntChange, ids: HuntIds): HuntColumns {
+export function huntColumns(change: HuntChange, ids: HuntIds): HuntColumns {
   return {
     locationType: change.location_type,
     locationName: change.location_name.trim(),
@@ -378,7 +386,7 @@ function huntColumns(change: HuntChange, ids: HuntIds): HuntColumns {
 }
 
 /** Replaces a hunt's county and tag links; records the animal as available at its land. */
-function writeLinks(tx: SqliteTx, huntId: number, change: HuntChange, ids: HuntIds): void {
+export function writeLinks(tx: SqliteTx, huntId: number, change: HuntChange, ids: HuntIds): void {
   tx.delete(huntCounties).where(eq(huntCounties.huntId, huntId)).run();
   const countyLinks = [...new Set(change.counties.map((c) => c.trim()).filter(Boolean))].map((c) => ({
     huntId,
@@ -446,7 +454,7 @@ function changeOf(h: StoredHunt): HuntChange {
 // Export and import
 // ---------------------------------------------------------------------------
 
-/** A season's rows as an import, in id order, described by the season's latest import. */
+/** A season's rows as an import (without generated hog rows), in id order, described by its latest import. */
 function exportSeason(db: SqliteDb, seasonStartYear: number): SeasonImport {
   const latest = db
     .select()
@@ -477,7 +485,8 @@ function exportSeason(db: SqliteDb, seasonStartYear: number): SeasonImport {
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .leftJoin(publicLands, eq(publicLands.id, hunts.publicLandId))
-    .where(eq(hunts.seasonStartYear, seasonStartYear))
+    // Feral hog rows are rebuilt from the seasons and marks, so seed files keep only the booklet's.
+    .where(and(eq(hunts.seasonStartYear, seasonStartYear), ne(hunts.origin, 'hog-rule')))
     .orderBy(asc(hunts.id))
     .all();
 
@@ -727,7 +736,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
  * reports) must be moved here, or a re-import that merges hunts loses it. Today: hunt marks
  * (`moveMarks`) and hunt invites (`moveInvites`).
  */
-function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly number[]): number {
+export function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly number[]): number {
   const dropping = dropIds.filter((id) => id !== keepId);
   moveMarks(tx, keepId, dropping);
   moveInvites(tx, keepId, dropping);

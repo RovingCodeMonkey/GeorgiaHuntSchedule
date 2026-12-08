@@ -7,7 +7,7 @@ import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
 import type { WmaInfoSeed } from './wma-info.js';
 import type { ZoneMapSeed } from './zone-map.js';
-import type { SeasonImport } from './stores.js';
+import type { HogMarkSeed, SeasonImport } from './stores.js';
 
 /**
  * Committed seed data: one verified hunt year per entry, stored in the same shape a booklet
@@ -148,4 +148,15 @@ export interface TurkeySeedFiles {
   write(spring: TurkeySpring): Promise<string>;
   /** The spring's file name and text, as committed (`seed/turkey-spring-YYYY.json`). */
   text(spring: TurkeySpring): { readonly name: string; readonly text: string };
+}
+
+/**
+ * Staff's feral hog marks (`feral-hogs.json`, written by `npm run db:seed -- --export`). Start-up
+ * stores them when the database has no marks. Implemented by `infra/data/feral-hog-files.ts`.
+ */
+export interface FeralHogSeedFiles {
+  /** The committed marks, or null when there is no file. */
+  read(): Promise<HogMarkSeed[] | null>;
+  /** Writes the file, one mark per line; returns its path. */
+  write(marks: readonly HogMarkSeed[]): Promise<string>;
 }

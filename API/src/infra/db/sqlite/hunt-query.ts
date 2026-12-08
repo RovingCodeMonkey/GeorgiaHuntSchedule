@@ -18,6 +18,7 @@ import {
   lte,
   max,
   min,
+  ne,
   not,
   notInArray,
   or,
@@ -296,7 +297,7 @@ function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
     source_page: r.sourcePage,
     source_text: r.sourceText,
     distanceMiles: r.distance,
-    origin: r.origin === 'manual' ? 'manual' : 'import',
+    origin: r.origin === 'manual' || r.origin === 'hog-rule' ? r.origin : 'import',
     version: r.version,
     editedAt: r.editedAt,
     editedBy: r.editedBy,
@@ -629,6 +630,8 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
   }
 
   if (filter.origins?.length) out.push(inArray(hunts.origin, [...filter.origins]));
+  // Generated feral hog rows only when the search asks for hogs (`withProfileGroups`).
+  if (filter.hideHogRule) out.push(ne(hunts.origin, 'hog-rule'));
   if (filter.pendingImport) out.push(isNotNull(hunts.pendingImportJson));
   const text = filter.text?.trim().toLowerCase();
   if (text) {

@@ -14,6 +14,9 @@ import { seedLandOutlines } from '../../../src/services/land-outlines.js';
 import { seedLandEcoregions } from '../../../src/services/mast.js';
 import { areaLand, landOutlines } from '../../../src/services/public-lands.js';
 import { memoryStores } from '../../helpers/stores.js';
+import { georgiaProfile } from '../../../src/config/profiles/georgia.js';
+
+const landPage = (stores: Stores, id: number) => areaLand(stores, id, georgiaProfile.feralHogs);
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
 const logger = createLogger('error');
@@ -101,10 +104,10 @@ describe('land outlines', () => {
 
   it('loads each land’s outline as its "seed" shape, credited on the area page', async () => {
     expect(await sources('Alpha WMA')).toEqual(['csv', 'seed']);
-    const alpha = await areaLand(stores, await idOf('Alpha WMA'));
+    const alpha = await landPage(stores, await idOf('Alpha WMA'));
     expect(alpha?.outline).toEqual([outline(-84.1, 33, -84, 33.1)]);
     expect(alpha?.outlineSource).toEqual({ source: 'ga-dnr', source_label: 'Georgia DNR', basis: 'own', parent: null });
-    expect((await areaLand(stores, await idOf('Gamma Tract')))?.outlineSource).toMatchObject({
+    expect((await landPage(stores, await idOf('Gamma Tract')))?.outlineSource).toMatchObject({
       basis: 'parent',
       parent: 'Parent WMA',
     });
@@ -141,19 +144,19 @@ describe('land outlines', () => {
     const fromEast = await stores.publicLands.landDistances({ lat: 33.05, lon: -82.9, radiusMiles: 20 });
     expect(fromEast.get(id)).toBeGreaterThan(5);
     expect(fromEast.get(id)).toBeLessThan(7); // 0.1° of longitude to the edge, not to the centre
-    const far = await areaLand(stores, id);
+    const far = await landPage(stores, id);
     expect(far?.point).toEqual({ lat: 33.05, lon: -83.05 });
     expect(far?.access).toBeNull();
 
     // A point inside (or near) its outline is still the way in.
-    expect((await areaLand(stores, await idOf('Alpha WMA')))?.access).toEqual({ lat: 33.05, lon: -84.05 });
+    expect((await landPage(stores, await idOf('Alpha WMA')))?.access).toEqual({ lat: 33.05, lon: -84.05 });
   });
 
   it('reloads only when the file changes, and drops outlines the file no longer has', async () => {
     expect(await seedLandOutlines(stores, files, logger)).toBe(false);
     current = seedOf(feature('Alpha WMA', outline(-84.2, 33, -84, 33.1)));
     expect(await seedLandOutlines(stores, files, logger)).toBe(true);
-    expect((await areaLand(stores, await idOf('Alpha WMA')))?.outline).toEqual([outline(-84.2, 33, -84, 33.1)]);
+    expect((await landPage(stores, await idOf('Alpha WMA')))?.outline).toEqual([outline(-84.2, 33, -84, 33.1)]);
     expect(await sources('Beta WMA')).toEqual([]);
     expect((await stores.publicLands.get(await idOf('Beta WMA')))?.outline).toBeNull();
     current = null;
@@ -165,7 +168,7 @@ describe('land outlines', () => {
     const uploaded = await stores.publicLands.setGeometries(id, 'survey.geojson', [staffShape], 1, actor);
     expect(uploaded.outline).toMatchObject({ shown: false, hiddenByStaff: false });
     expect(await sources('Alpha WMA')).toEqual(['csv', 'survey.geojson']);
-    expect((await areaLand(stores, id))?.outlineSource).toBeNull();
+    expect((await landPage(stores, id))?.outlineSource).toBeNull();
 
     // A new seed file doesn't override the staff shape.
     current = seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1)));
@@ -174,7 +177,7 @@ describe('land outlines', () => {
 
     await stores.publicLands.setGeometries(id, 'survey.geojson', [], uploaded.version, actor);
     expect(await sources('Alpha WMA')).toEqual(['csv', 'seed']);
-    expect((await areaLand(stores, id))?.outline).toEqual([outline(-84.3, 33, -84, 33.1)]);
+    expect((await landPage(stores, id))?.outline).toEqual([outline(-84.3, 33, -84, 33.1)]);
   });
 
   it('hides the outline when staff remove it, keeps it hidden on reload, and restores it', async () => {
@@ -191,7 +194,7 @@ describe('land outlines', () => {
     const restored = await stores.outlines.restore(id, hidden.version, actor);
     expect(restored.outline).toMatchObject({ hiddenByStaff: false, shown: true });
     expect(restored.version).toBe(hidden.version + 1);
-    expect((await areaLand(stores, id))?.outline).toEqual([outline(-84.3, 33, -84, 33.1)]);
+    expect((await landPage(stores, id))?.outline).toEqual([outline(-84.3, 33, -84, 33.1)]);
 
     const audit = await stores.audit.list({ limit: 10 });
     expect(audit.entries.map((e) => e.action)).toEqual(expect.arrayContaining(['geometry.delete', 'geometry.restore']));

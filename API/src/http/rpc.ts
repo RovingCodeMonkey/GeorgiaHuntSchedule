@@ -69,6 +69,7 @@ export type {
   MastRouteDto,
 } from '../domain/mast.js';
 export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
+export type { HogRuleDto, LandFeralHogsDto } from '../domain/feral-hogs.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';
 export type { FilterOptions, HuntSortKey, NearbyLand } from '../domain/stores.js';
 export type { LocationType, SpecificationTag } from '../domain/hunt.js';

@@ -56,13 +56,17 @@ import type {
   StoredDataLoad,
 } from './data-sources.js';
 import type { SourceCheck } from './data-checks.js';
+import type { HogMark, HogMarkStatus, HogRow, HogSourceHunt } from './feral-hogs.js';
 
 // ---------------------------------------------------------------------------
 // Hunts
 // ---------------------------------------------------------------------------
 
-/** Where a hunt row came from: a booklet import, or staff (added or edited by hand). */
-export const HUNT_ORIGINS = ['import', 'manual'] as const;
+/**
+ * Where a hunt row came from: a booklet import, staff (added or edited by hand), or the feral hog
+ * rule (a hog hunt made from the land's other seasons, `domain/feral-hogs.ts`; never exported).
+ */
+export const HUNT_ORIGINS = ['import', 'manual', 'hog-rule'] as const;
 export type HuntOrigin = (typeof HUNT_ORIGINS)[number];
 
 /** One exported row plus the public land it was matched to (by `LocationInfo.key`). */
@@ -199,6 +203,11 @@ export interface HuntFilter {
    * hunts never match.
    */
   readonly rutStages?: readonly RutStageKey[];
+  /**
+   * Public search: leave out generated feral hog rows (`origin = 'hog-rule'`). Set unless the Animal
+   * filter names the hog animal, so a hog land's seasons don't all show twice.
+   */
+  readonly hideHogRule?: boolean;
   /**
    * Specialty hunts (public search): hunts carrying a `SPECIALTY_TAGS` tag are left out unless they
    * carry one of `except` (any of).
@@ -1186,11 +1195,112 @@ export interface PlaceAliasStore {
   delete(id: number, expectedVersion: number, actor: AuditActor): Promise<void>;
 }
 
+// ---------------------------------------------------------------------------
+// Feral hogs (domain/feral-hogs.ts)
+// ---------------------------------------------------------------------------
+
+/** Staff's mark, with who set it. */
+export interface StoredHogMark extends HogMark {
+  /** ISO timestamp. */
+  readonly updatedAt: string;
+  readonly updatedBy: string | null;
+}
+
+/** A change to one mark: `status` null clears staff's mark (back to the evidence). */
+export interface HogMarkChange {
+  readonly locationName: string;
+  readonly status: HogMarkStatus | null;
+  readonly note: string | null;
+}
+
+/** A mark in the seed file: by land name key (`seed/feral-hogs.json`). */
+export interface HogMarkSeed {
+  readonly landKey: string;
+  readonly locationName: string;
+  readonly status: HogMarkStatus;
+  readonly note: string | null;
+}
+
+/** What `replaceHogHunts` did. */
+export interface HogReplaceSummary {
+  readonly inserted: number;
+  readonly updated: number;
+  /** Rows no longer made (their marks went with them) or merged into a kept one. */
+  readonly deleted: number;
+}
+
+/** A hog row's season, for the hunt's "During" line. */
+export interface HogRuleSeason {
+  readonly animal: string;
+  readonly weaponType: string;
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+}
+
+/** Hog rows at one section of a land (every season), and the user marks on them. */
+export interface HogSectionCount {
+  readonly locationName: string;
+  readonly hogHunts: number;
+  readonly marks: number;
+}
+
+export interface FeralHogStore {
+  /** Staff's marks, every land or only these. */
+  marks(landIds?: readonly number[]): Promise<StoredHogMark[]>;
+  /**
+   * Changes a land's marks (others are kept) in one transaction with the land's version (+1, 409
+   * when stale) and an audit entry (`feral-hogs.set`). NotFoundError for an unknown land.
+   */
+  setMarks(
+    landId: number,
+    changes: readonly HogMarkChange[],
+    expectedVersion: number,
+    actor: AuditActor,
+  ): Promise<void>;
+  /** True when any mark is stored (a seed file is then left alone). */
+  hasMarks(): Promise<boolean>;
+  /** Stores the seed file's marks (by `seed`); returns the land keys no land has. */
+  seedMarks(marks: readonly HogMarkSeed[]): Promise<{ readonly applied: number; readonly unknownKeys: string[] }>;
+  /** Every mark by land name key, for the seed file. */
+  exportMarks(): Promise<HogMarkSeed[]>;
+
+  /**
+   * A season's hunts at public lands (every land, or only these) that the rule reads, without the
+   * hog rows themselves.
+   */
+  sourceHunts(seasonStartYear: number, landIds?: readonly number[]): Promise<HogSourceHunt[]>;
+  /**
+   * Hunts of every season at public lands that may be evidence of hogs: the hog animal's own rows,
+   * and rows whose notes or text mention hogs (`hogEvidence` tests the wording). No counties or tags.
+   */
+  evidenceHunts(animal: string, landIds?: readonly number[]): Promise<HogSourceHunt[]>;
+  /**
+   * Replaces a season's hog rows at these lands (every land when null) with `rows`, keeping ids: a
+   * row updates the hog row at the same location name and weapon whose dates match best (same dates
+   * and tags first, then the most overlapping days, then the lowest id); other old rows it overlaps
+   * are merged into it (marks and invites move); old rows nothing takes are deleted; the rest is
+   * inserted. Hog rows hang off the season's latest import; nothing is written without one.
+   */
+  replaceHogHunts(
+    seasonStartYear: number,
+    landIds: readonly number[] | null,
+    rows: readonly HogRow[],
+  ): Promise<HogReplaceSummary>;
+  /** Each hog row's seasons, in date order. */
+  hogSeasons(huntIds: readonly number[]): Promise<Map<number, HogRuleSeason[]>>;
+  /** A land's hog rows per section (every season) and the user marks on them. */
+  sectionCounts(landId: number): Promise<HogSectionCount[]>;
+  /** The rule version the stored hog rows were made with (null: never built). */
+  ruleVersion(): Promise<string | null>;
+  setRuleVersion(version: string): Promise<void>;
+}
+
 export interface Stores {
   readonly dataLoads: DataLoadStore;
   readonly sourceChecks: SourceCheckStore;
   readonly aliases: PlaceAliasStore;
   readonly hunts: HuntStore;
+  readonly feralHogs: FeralHogStore;
   readonly outlines: LandOutlineStore;
   readonly dnrInfo: DnrInfoStore;
   readonly mast: MastStore;

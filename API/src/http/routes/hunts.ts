@@ -21,6 +21,8 @@ import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
 import { huntNearbyHarvest } from '../../services/area-harvest.js';
 import { huntAcorns } from '../../services/mast.js';
 import type { HuntAcornsDto } from '../../domain/mast.js';
+import type { HogRuleDto } from '../../domain/feral-hogs.js';
+import { huntHogRules } from '../../services/feral-hogs.js';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import {
@@ -96,6 +98,11 @@ export interface HuntDto {
    * a route, or in a year without a survey.
    */
   readonly acorns: HuntAcornsDto | null;
+  /**
+   * A generated feral hog hunt (`domain/feral-hogs.ts`): the land's seasons it follows, in date
+   * order. Null on every other hunt.
+   */
+  readonly hog_rule: HogRuleDto | null;
 }
 
 /**
@@ -270,7 +277,8 @@ function filterOptionsFor(
 
 /** A public search with the profile's animal groups applied (400 on an unknown group). */
 function grouped<T extends Pick<HuntSearchInput, 'filter' | 'animalGroups'>>(c: Context<AppEnv>, input: T): T {
-  return withProfileGroups(input, c.var.deps.profile.animalGroups);
+  const { profile } = c.var.deps;
+  return withProfileGroups(input, profile.animalGroups, profile.feralHogs.animal);
 }
 
 const CONTENT_TYPES = {
@@ -336,11 +344,12 @@ async function searchResponse(
   const result = clustered ?? (await searchHunts(stores, input, input, viewer));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
-  const [ruts, notices, nearby, acorns] = await Promise.all([
+  const [ruts, notices, nearby, acorns, hogRules] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
     huntNearbyHarvest(stores, result.hunts),
     huntAcorns(stores, result.hunts),
+    huntHogRules(stores, result.hunts),
   ]);
   return {
     total: result.total,
@@ -352,7 +361,14 @@ async function searchResponse(
       : null,
     hidden_specialty: hidden,
     hunts: result.hunts.map((h) =>
-      toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], nearby.get(h.id) ?? null, acorns.get(h.id) ?? null),
+      toDto(
+        h,
+        ruts.get(h.id) ?? null,
+        notices.get(h.id) ?? [],
+        nearby.get(h.id) ?? null,
+        acorns.get(h.id) ?? null,
+        hogRules.get(h.id) ?? null,
+      ),
     ),
   };
 }
@@ -383,6 +399,7 @@ export function toDto(
   notices: readonly PlaceNotice[] = [],
   nearbyHarvest: NearbyHarvest | null = null,
   acorns: HuntAcornsDto | null = null,
+  hogRule: HogRuleDto | null = null,
 ): HuntDto {
   return {
     id: h.id,
@@ -413,5 +430,6 @@ export function toDto(
     notices,
     nearby_harvest: nearbyHarvest,
     acorns,
+    hog_rule: hogRule,
   };
 }
