@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { FilterOptions } from '../../src/api/client';
 import { reconcileWithOptions, REMOVED_LAND_LABEL } from '../../src/search/season';
 import { dateRangeLabel, seasonLabel } from '../../src/search/format';
+import { animalGroupsOf } from '../msw/hunts';
 
 const options2024: FilterOptions = {
   seasons: [2023, 2024, 2025, 2026],
@@ -13,6 +14,7 @@ const options2024: FilterOptions = {
   specifications: ['Quota'],
   dateRange: { min: '2024-08-15', max: '2025-06-30' },
   publicLands: [{ id: 7, name: 'Allatoona WMA' }],
+  animalGroups: animalGroupsOf(['Deer', 'Bear']),
 };
 
 describe('reconcileWithOptions (switching hunt years)', () => {
@@ -30,6 +32,15 @@ describe('reconcileWithOptions (switching hunt years)', () => {
     );
     expect(removed).toEqual(['Paulding Forest WMA', 'Dove']);
     expect(search).toMatchObject({ animal: ['deer'], location_name: undefined, weapon: ['Archery'], season: 2024 });
+  });
+
+  it('drops groups without animals that year (named by label) and tags its hunts lack', () => {
+    const { search, removed } = reconcileWithOptions(
+      { animal_group: ['big-game', 'small-game'], specialty: ['Quota', 'Youth'], specification: ['Bonus'] },
+      options2024,
+    );
+    expect(removed).toEqual(['Small game', 'Youth', 'Bonus']);
+    expect(search).toMatchObject({ animal_group: ['big-game'], specialty: ['Quota'], specification: undefined });
   });
 
   it('reports no change when everything is available', () => {

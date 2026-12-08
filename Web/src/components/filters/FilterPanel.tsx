@@ -12,6 +12,7 @@ import { DistanceFilter } from './DistanceFilter';
 import { MultiFilter } from './MultiFilter';
 import { RutFilter } from '../rut/RutFilter';
 import { rutFilterAvailable } from '../../rut/rut';
+import { selectedAnimals } from '../../search/animals';
 
 export interface FilterPanelProps {
   readonly search: SearchState;
@@ -37,6 +38,7 @@ export interface FilterPanelProps {
 export function FilterPanel(props: FilterPanelProps): JSX.Element {
   const { search, update, onReset, options, optionsLoading } = props;
   const groups = locationPickerGroups(options?.locationGroups ?? []);
+  const animalGroups = options?.animalGroups;
 
   return (
     <Stack gap="md">
@@ -67,13 +69,13 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         }}
         loading={optionsLoading}
       />
-      {rutFilterAvailable(search) && (
+      {rutFilterAvailable(search, animalGroups) && (
         <RutFilter
           value={search.rut}
           onChange={(rut) => {
             update({ rut });
           }}
-          otherAnimals={(search.animal ?? []).some((a) => a.toLowerCase() !== 'deer')}
+          otherAnimals={(selectedAnimals(search, animalGroups) ?? []).some((a) => a.toLowerCase() !== 'deer')}
         />
       )}
       <MultiFilter

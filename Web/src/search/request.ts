@@ -51,7 +51,12 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   if (search.public_land?.length) body.public_land = search.public_land.map(String);
   if (search.county?.length) body.county = [...search.county];
   // Only with Deer on the public-land side: a link carrying `rut` without Deer opens unfiltered.
-  if (search.rut?.length && rutFilterAvailable(search)) body.rut_stage = [...new Set(search.rut)];
+  // Groups aren't known here: a picked group counts as maybe Deer (the API keeps only deer hunts for
+  // `rut_stage`, and the page drops a stale rut once the groups load).
+  if (search.rut?.length && rutFilterAvailable(search, undefined)) body.rut_stage = [...new Set(search.rut)];
+  // Specialty hunts (quota, youth…) are opt-in: only the picked ones show. The API drops deer-only
+  // hunt specifics itself when Deer isn't among the animals searched.
+  body.hide_specialty = true;
   const range = dateWindow(resolveWhen(search, ctx.isLatestSeason), ctx.today, search);
   if (range.start) body.start_date = range.start;
   if (range.end) body.end_date = range.end;

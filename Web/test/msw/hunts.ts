@@ -1,6 +1,40 @@
-import type { HuntDto } from '../../src/api/client';
+import type { FilterOptions, HuntDto, HuntSearchResponse } from '../../src/api/client';
 
 let nextId = 1;
+
+/** A search response over these hunts (no clusters); override any field. */
+export function huntPage(hunts: readonly HuntDto[], overrides: Partial<HuntSearchResponse> = {}): HuntSearchResponse {
+  const total = overrides.total ?? hunts.length;
+  return {
+    total,
+    hunt_total: total,
+    limit: 100,
+    offset: 0,
+    clusters: null,
+    hidden_specialty: 0,
+    hunts,
+    ...overrides,
+  };
+}
+
+/** The animal groups as the API serves them, cut to these animals. */
+export function animalGroupsOf(animals: readonly string[]): FilterOptions['animalGroups'] {
+  const groups: [string, string, string[]][] = [
+    ['big-game', 'Big game', ['Deer', 'Bear', 'Turkey']],
+    [
+      'small-game',
+      'Small game',
+      ['Small Game', 'Quail', 'Rabbit', 'Squirrel', 'Grouse', 'Fox', 'Bobcat', 'Raccoon', 'Opossum'],
+    ],
+    [
+      'trapping',
+      'Trapping',
+      ['Furbearers', 'Mink', 'Muskrat', 'Otter', 'Beaver', 'Skunk', 'Weasel', 'Fox', 'Bobcat', 'Raccoon', 'Opossum'],
+    ],
+    ['migratory-birds', 'Migratory birds', ['Dove', 'Waterfowl', 'Duck', 'Teal', 'Canada Goose', 'Woodcock']],
+  ];
+  return groups.map(([key, label, names]) => ({ key, label, animals: names.filter((a) => animals.includes(a)) }));
+}
 
 /** A 2026 deer archery hunt at Allatoona WMA (land 1), Sep 12 – Oct 16; override any field. */
 export function huntDto(overrides: Partial<HuntDto> = {}): HuntDto {

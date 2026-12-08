@@ -1,6 +1,8 @@
 import { RUT_STAGE_KEYS } from '@ga-hunts/api/rut';
+import { SPECIALTY_TAGS, SPECIFICATION_TAGS } from '@ga-hunts/api/vocabulary';
 import { z } from 'zod';
 import type { CalendarEventKind, HuntSortKey, SearchScope } from '../api/client';
+import { canonicalTags, migrateSpecifications } from './specifics';
 
 /**
  * The search lives in the URL (shareable, back/forward work). Every field is optional and
@@ -11,6 +13,18 @@ import type { CalendarEventKind, HuntSortKey, SearchScope } from '../api/client'
  * `near` only appears when the user chooses to share a link with their (rounded) location.
  */
 const list = z.array(z.string().min(1)).optional().catch(undefined);
+/** A list of known tags: each value is kept in the tag's own spelling or dropped alone. */
+const tags = (
+  allowed: readonly string[],
+): z.ZodCatch<z.ZodOptional<z.ZodPipe<z.ZodArray<z.ZodString>, z.ZodTransform<string[] | undefined, string[]>>>> =>
+  z
+    .array(z.string().min(1))
+    .transform((values) => {
+      const known = canonicalTags(values, allowed);
+      return known.length > 0 ? known : undefined;
+    })
+    .optional()
+    .catch(undefined);
 const isoDate = z.iso.date().optional().catch(undefined);
 
 /**
@@ -63,49 +77,59 @@ export const CALENDAR_EVENTS = ['open', 'close'] as const satisfies readonly Cal
 export const SCOPES = ['public', 'statewide'] as const satisfies readonly SearchScope[];
 export const SCOPE_LABELS: Readonly<Record<SearchScope, string>> = { public: 'Public land', statewide: 'Statewide' };
 
-export const searchSchema = z.object({
-  scope: z.enum(SCOPES).optional().catch(undefined),
-  season: z.number().int().min(1900).max(2200).optional().catch(undefined),
-  location_type: list,
-  location_name: list,
-  /** Public land ids (the map's "Show these hunts": every hunt linked to that land, whatever its booklet name). */
-  public_land: z.array(z.number().int().positive()).optional().catch(undefined),
-  /** County names (the Statewide map's "Show these hunts" for a county-list hunt): hunts listing that county. */
-  county: list,
-  animal: list,
-  weapon: list,
-  specification: list,
-  /**
-   * Deer rut stages (any of them). Only applies on the public-land side with Deer in `animal`;
-   * otherwise it is ignored and dropped (`withoutStaleRut`, src/rut/rut.ts).
-   */
-  rut: z.array(z.enum(RUT_STAGE_KEYS)).optional().catch(undefined),
-  /** Absent: "open now" on the latest hunt year, "any" on older ones, "dates" if dates are given. */
-  when: z.enum(WHENS).optional().catch(undefined),
-  start_date: isoDate,
-  end_date: isoDate,
-  include_undated: z.boolean().optional().catch(undefined),
-  /** Miles around the search point; absent = any distance (results still sorted by distance). */
-  radius_miles: z.number().positive().max(500).optional().catch(undefined),
-  sort: z.array(sortToken).optional().catch(undefined),
-  page: z.number().int().min(1).optional().catch(undefined),
-  page_size: z
-    .number()
-    .refine((n) => (PAGE_SIZES as readonly number[]).includes(n))
-    .optional()
-    .catch(undefined),
-  view: z.enum(VIEWS).optional().catch(undefined),
-  /** The calendar's day: phones show its week, desktops its month. Absent = today. */
-  on: isoDate,
-  /** The calendar shows only openings or only closings; absent = both. */
-  events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),
-  /** Shared search point "lat,lon" (rounded); only present on links shared with a location. */
-  near: z
-    .string()
-    .regex(/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/)
-    .optional()
-    .catch(undefined),
-});
+export const searchSchema = z
+  .object({
+    scope: z.enum(SCOPES).optional().catch(undefined),
+    season: z.number().int().min(1900).max(2200).optional().catch(undefined),
+    location_type: list,
+    location_name: list,
+    /** Public land ids (the map's "Show these hunts": every hunt linked to that land, whatever its booklet name). */
+    public_land: z.array(z.number().int().positive()).optional().catch(undefined),
+    /** County names (the Statewide map's "Show these hunts" for a county-list hunt): hunts listing that county. */
+    county: list,
+    animal: list,
+    /** Whole animal groups (profile keys, e.g. `small-game`): their animals, results clustered. */
+    animal_group: list,
+    weapon: list,
+    /**
+     * Hunt specifics: hunts must have all of them (`HUNT_SPECIFIC_TAGS`; four are deer only,
+     * `withoutStaleSpecifics`). Old links' specialty tags move to `specialty` (`migrateSpecifications`).
+     */
+    specification: tags(SPECIFICATION_TAGS),
+    /** Specialty hunts to show as well (any of them); every other specialty hunt is left out. */
+    specialty: tags(SPECIALTY_TAGS),
+    /**
+     * Deer rut stages (any of them). Only applies on the public-land side with Deer among the animals
+     * searched; otherwise it is ignored and dropped (`withoutStaleRut`, src/rut/rut.ts).
+     */
+    rut: z.array(z.enum(RUT_STAGE_KEYS)).optional().catch(undefined),
+    /** Absent: "open now" on the latest hunt year, "any" on older ones, "dates" if dates are given. */
+    when: z.enum(WHENS).optional().catch(undefined),
+    start_date: isoDate,
+    end_date: isoDate,
+    include_undated: z.boolean().optional().catch(undefined),
+    /** Miles around the search point; absent = any distance (results still sorted by distance). */
+    radius_miles: z.number().positive().max(500).optional().catch(undefined),
+    sort: z.array(sortToken).optional().catch(undefined),
+    page: z.number().int().min(1).optional().catch(undefined),
+    page_size: z
+      .number()
+      .refine((n) => (PAGE_SIZES as readonly number[]).includes(n))
+      .optional()
+      .catch(undefined),
+    view: z.enum(VIEWS).optional().catch(undefined),
+    /** The calendar's day: phones show its week, desktops its month. Absent = today. */
+    on: isoDate,
+    /** The calendar shows only openings or only closings; absent = both. */
+    events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),
+    /** Shared search point "lat,lon" (rounded); only present on links shared with a location. */
+    near: z
+      .string()
+      .regex(/^-?\d{1,2}(\.\d+)?,-?\d{1,3}(\.\d+)?$/)
+      .optional()
+      .catch(undefined),
+  })
+  .transform(migrateSpecifications);
 
 export type SearchState = z.infer<typeof searchSchema>;
 
@@ -115,7 +139,15 @@ export function scopeOf(search: Pick<SearchState, 'scope'>): SearchScope {
 }
 
 /** The multi-value filters, in display order. */
-export const LIST_FILTERS = ['location_type', 'location_name', 'animal', 'weapon', 'specification'] as const;
+export const LIST_FILTERS = [
+  'location_type',
+  'location_name',
+  'animal_group',
+  'animal',
+  'weapon',
+  'specialty',
+  'specification',
+] as const;
 export type ListFilter = (typeof LIST_FILTERS)[number];
 
 export interface LatLon {

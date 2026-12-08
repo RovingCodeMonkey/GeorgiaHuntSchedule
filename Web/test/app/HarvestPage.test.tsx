@@ -9,6 +9,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { meHandler } from '../msw/auth';
 import { harvestStat, harvestStatsHandler } from '../msw/harvest';
+import { animalGroupsOf, huntPage } from '../msw/hunts';
 
 const bigTract = { publicLandId: null, publicLandName: null, locationType: null, locationName: 'Big Tract' };
 
@@ -59,6 +60,7 @@ const options: FilterOptions = {
   specifications: ['Quota'],
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
+  animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };
 
 const asked: (number | null)[] = [];
@@ -68,7 +70,7 @@ const server = setupServer(
   harvestStatsHandler(ROWS, asked),
   http.get('*/api/hunts/filters', () => HttpResponse.json(options)),
   http.post('*/api/hunts/search', () => {
-    const response: HuntSearchResponse = { total: 0, limit: 25, offset: 0, hunts: [] };
+    const response: HuntSearchResponse = huntPage([], { limit: 25 });
     return HttpResponse.json(response);
   }),
 );

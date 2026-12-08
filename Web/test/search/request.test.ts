@@ -13,6 +13,7 @@ describe('toApiBody', () => {
     expect(toApiBody({}, { ...OLDER_YEAR, season: 2026, location: null })).toEqual({
       scope: 'public',
       season: ['2026'],
+      hide_specialty: true,
       sort: ['start_date', 'location_name'],
       limit: 25,
       offset: 0,
@@ -133,6 +134,7 @@ describe('toApiBody', () => {
       scope: 'public',
       season: ['2026'],
       animal: ['Deer', 'Bear'],
+      hide_specialty: true,
       sort: ['start_date', 'location_name'],
     });
   });

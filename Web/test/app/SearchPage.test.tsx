@@ -11,6 +11,7 @@ import { dateWindow, todayIso } from '../../src/search/when';
 import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
 import { calendarEvent, calendarHandler } from '../msw/calendar';
+import { animalGroupsOf, huntPage } from '../msw/hunts';
 
 const options = (season: number | null): FilterOptions => ({
   seasons: [2024, 2025, 2026],
@@ -22,6 +23,7 @@ const options = (season: number | null): FilterOptions => ({
   specifications: ['Quota', 'Youth'],
   dateRange: { min: `${String(season ?? 2026)}-08-15`, max: `${String((season ?? 2026) + 1)}-06-30` },
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
+  animalGroups: animalGroupsOf(season === 2024 ? ['Deer'] : ['Bear', 'Deer']),
 });
 
 const hunt = (id: number, animal: string): HuntDto => ({
@@ -68,12 +70,10 @@ const server = setupServer(
     const body = (await request.json()) as Record<string, unknown>;
     searches.push(body);
     const animals = (body.animal as string[] | undefined) ?? ['Deer', 'Bear', 'Deer'];
-    const response: HuntSearchResponse = {
-      total: animals.length,
-      limit: 25,
-      offset: 0,
-      hunts: animals.map((a, i) => hunt(i + 1, a)),
-    };
+    const response: HuntSearchResponse = huntPage(
+      animals.map((a, i) => hunt(i + 1, a)),
+      { limit: 25 },
+    );
     return HttpResponse.json(response);
   }),
   http.post('*/api/hunts/locations/search', () =>

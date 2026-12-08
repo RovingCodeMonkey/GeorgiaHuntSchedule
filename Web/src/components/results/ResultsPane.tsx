@@ -20,6 +20,8 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
 import { nearbyColumn } from '../../nearby/nearby';
 import { rutFilterAvailable } from '../../rut/rut';
+import { selectedAnimals } from '../../search/animals';
+import { useAnimalGroups } from '../../search/useAnimalGroups';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
 import { PagerRow } from './PagerRow';
@@ -60,7 +62,8 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         }
       : undefined;
   const datesLabel = whenChipLabel(when, dates);
-  const rutFiltered = rutFilterAvailable(search) && (search.rut?.length ?? 0) > 0;
+  const groups = useAnimalGroups(search);
+  const rutFiltered = rutFilterAvailable(search, groups) && (search.rut?.length ?? 0) > 0;
   const markedOnly = markedOnlySentence(useHuntFilter());
   const network = useNetwork();
   const isPhone = useMediaQuery('(max-width: 36em)');
@@ -233,7 +236,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               sort={sort}
               showDistance={hasLocation}
               showRut={scopeOf(search) === 'public'}
-              nearby={nearbyColumn(search.animal, scopeOf(search) === 'public')}
+              nearby={nearbyColumn(selectedAnimals(search, groups) ?? search.animal, scopeOf(search) === 'public')}
               dates={dates}
               onSort={sortByColumn}
             />

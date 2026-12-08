@@ -6,7 +6,9 @@ export function calendarEvent(overrides: Partial<CalendarEventDto> = {}): Calend
   return {
     date: '2026-09-12',
     kind: 'open',
-    animal: 'Deer',
+    animal: overrides.animal ?? 'Deer',
+    group: null,
+    animals: [overrides.animal ?? 'Deer'],
     weapon_type: 'Archery',
     areas: 138,
     hunts: 140,

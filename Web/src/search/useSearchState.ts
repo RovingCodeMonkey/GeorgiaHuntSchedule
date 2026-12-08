@@ -1,5 +1,7 @@
 import { getRouteApi } from '@tanstack/react-router';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
+import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
 import { useSeasons } from '../api/queries';
 import { useMarkedParam } from '../marks/useMarks';
 import { useUiStore, type LocationSource } from '../state/ui';
@@ -7,6 +9,7 @@ import { toApiBody, type ApiSearchBody } from './request';
 import { compactSearch, withPatch } from './url';
 import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
+import { withoutStaleSpecifics } from './specifics';
 import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
 
 const route = getRouteApi('/');
@@ -22,16 +25,23 @@ export interface SearchController {
 export function useSearchController(): SearchController {
   const search = route.useSearch();
   const navigate = route.useNavigate();
+  const queryClient = useQueryClient();
+  const seasons = useSeasons().data;
 
   const update = useCallback(
     (patch: Partial<SearchState>, options: { replace?: boolean } = {}) => {
       void navigate({
-        // Removing Deer or switching side drops a rut filter that no longer applies.
-        search: (prev) => withoutStaleRut(withPatch<SearchState>(prev, patch)),
+        // Removing Deer or switching side drops a rut filter and deer-only hunt specifics that no
+        // longer apply. The groups come from the cached filter options of the year and side.
+        search: (prev) => {
+          const next = withPatch<SearchState>(prev, patch);
+          const groups = cachedAnimalGroups(queryClient, next.season ?? seasons?.at(-1), scopeOf(next));
+          return withoutStaleSpecifics(withoutStaleRut(next, groups), groups);
+        },
         replace: options.replace ?? false,
       });
     },
-    [navigate],
+    [navigate, queryClient, seasons],
   );
   const reset = useCallback(() => {
     void navigate({
@@ -53,14 +63,32 @@ export function useSearchController(): SearchController {
 }
 
 /**
+ * The animal groups of a hunt year and side, from filter options already fetched (`useFilterOptions`
+ * shares the key); undefined when they aren't cached yet.
+ */
+function cachedAnimalGroups(
+  queryClient: QueryClient,
+  season: number | undefined,
+  scope: SearchScope,
+): readonly AnimalGroup[] | undefined {
+  if (season === undefined) return undefined;
+  return queryClient.getQueryData<FilterOptions>(['filters', season, scope])?.animalGroups;
+}
+
+/**
  * Number of active filters (for the badge on the filters button). `dates` is the window in
  * effect; a radius only counts with a search point (without one it isn't applied).
  */
-export function activeFilterCount(search: SearchState, dates: DateWindow, hasLocation: boolean): number {
+export function activeFilterCount(
+  search: SearchState,
+  dates: DateWindow,
+  hasLocation: boolean,
+  groups: readonly AnimalGroup[] | undefined,
+): number {
   let n = LIST_FILTERS.reduce((sum, key) => sum + (search[key]?.length ?? 0), 0);
   n += search.public_land?.length ?? 0;
   n += search.county?.length ?? 0;
-  if (rutFilterAvailable(search)) n += search.rut?.length ?? 0;
+  if (rutFilterAvailable(search, groups)) n += search.rut?.length ?? 0;
   if (dates.start || dates.end) n++;
   if (hasLocation && search.radius_miles !== undefined) n++;
   return n;

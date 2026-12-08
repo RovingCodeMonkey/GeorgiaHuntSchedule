@@ -18,7 +18,7 @@ import {
   meUser,
 } from '../msw/auth';
 import { harvestStat } from '../msw/harvest';
-import { huntDto } from '../msw/hunts';
+import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
 vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
 
@@ -35,6 +35,7 @@ const OPTIONS: FilterOptions = {
     { id: 1, name: 'Allatoona WMA' },
     { id: 2, name: 'Paulding Forest WMA' },
   ],
+  animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };
 
 const HUNTS = [
@@ -52,7 +53,7 @@ const server = setupServer(
     searches.push(body);
     // A stand-in for the API: "going" keeps hunt 1 only.
     const hunts = body.marked === 'going' ? HUNTS.slice(0, 1) : HUNTS;
-    const response: HuntSearchResponse = { total: hunts.length, limit: 25, offset: 0, hunts };
+    const response: HuntSearchResponse = huntPage(hunts, { limit: 25 });
     return HttpResponse.json(response);
   }),
   http.post('*/api/hunts/locations/search', () =>
@@ -169,7 +170,7 @@ describe('hunt marks', () => {
       http.post('*/api/hunts/search', async ({ request }) => {
         const body = (await request.json()) as Record<string, unknown>;
         const hunts = body.marked ? [] : HUNTS;
-        return HttpResponse.json({ total: hunts.length, limit: 25, offset: 0, hunts } satisfies HuntSearchResponse);
+        return HttpResponse.json(huntPage(hunts, { limit: 25 }) satisfies HuntSearchResponse);
       }),
     );
     renderAt('/?when=any');
