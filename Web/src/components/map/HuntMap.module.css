@@ -54,6 +54,16 @@
   border-radius: 2px;
 }
 
+/* A land shown from a card ("Show on map"): a ring around its dot, which stays clickable. */
+.focus {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
 /* The user's / search location */
 .me {
   width: 18px;

@@ -6,6 +6,8 @@ import {
   boundsOf,
   CLUSTER_MAX_ZOOM,
   colorFor,
+  FOCUS_ZOOM,
+  focusTarget,
   geometryBounds,
   LOCATION_TYPE_COLORS,
   locationLayers,
@@ -134,5 +136,32 @@ describe('map data shaping', () => {
     // 25 miles is about 0.36° of latitude.
     expect(Math.max(...lats)).toBeCloseTo(33.36, 1);
     expect(Math.min(...lats)).toBeCloseTo(32.64, 1);
+  });
+});
+
+describe('showing one land from a card', () => {
+  it("fits the land's outline when it has one", () => {
+    const outline = {
+      type: 'Polygon',
+      coordinates: [
+        [
+          [-85.2, 34.2],
+          [-85.0, 34.2],
+          [-85.0, 34.4],
+          [-85.2, 34.2],
+        ],
+      ],
+    };
+    expect(focusTarget(point(1, -85.1, 34.3), outline)).toEqual({
+      bounds: [
+        [-85.2, 34.2],
+        [-85.0, 34.4],
+      ],
+    });
+  });
+
+  it('zooms to its dot, past clustering, without one', () => {
+    expect(focusTarget(point(1, -84, 33), null)).toEqual({ center: [-84, 33], zoom: FOCUS_ZOOM });
+    expect(FOCUS_ZOOM).toBeGreaterThan(CLUSTER_MAX_ZOOM);
   });
 });

@@ -2,7 +2,7 @@ import '../../map/setup';
 import { Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconCurrentLocation, IconMapPin } from '@tabler/icons-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type JSX, type Ref } from 'react';
 import MapGL, {
   Layer,
   Marker,
@@ -25,6 +25,7 @@ import {
   CLUSTER_LAYER,
   CLUSTER_MAX_ZOOM,
   colorFor,
+  focusTarget,
   LOCATION_TYPE_COLORS,
   locationLayers,
   LOCATIONS_SOURCE,
@@ -58,6 +59,13 @@ export interface HuntMapProps {
   /** The hunt year in effect and the search's dates, for the popup's rut line. */
   readonly huntYear: number | null;
   readonly dates: DateWindow;
+  /** For the Both view's cards: `showLand` brings a land into view. */
+  readonly ref?: Ref<HuntMapHandle>;
+}
+
+export interface HuntMapHandle {
+  /** Fly to a land in the results (its outline, else its dot) and highlight it; no popup. */
+  readonly showLand: (publicLandId: number) => void;
 }
 
 export default function HuntMap({
@@ -69,6 +77,7 @@ export default function HuntMap({
   season,
   huntYear,
   dates,
+  ref,
 }: HuntMapProps): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)');
@@ -87,16 +96,23 @@ export default function HuntMap({
   /** The outlined land under the pointer, and whether anything clickable is. */
   const [hovered, setHovered] = useState<number | null>(null);
   const [overFeature, setOverFeature] = useState(false);
+  /** The land a card asked to see ("Show on map"), until the map is clicked elsewhere. */
+  const [highlighted, setHighlighted] = useState<number | null>(null);
   const outlines = useLandOutlines().data;
 
   const features = useMemo(() => locations?.features ?? [], [locations]);
   const byId = useMemo(() => new Map(features.map((f) => [f.id, f])), [features]);
+  // New results without that land drop the highlight.
+  const focusedId = highlighted !== null && byId.has(highlighted) ? highlighted : null;
+  const focused = focusedId !== null ? (byId.get(focusedId) ?? null) : null;
   const geojson = useMemo(() => toFeatureCollection(features), [features]);
   // The results' lands that have an outline: drawn as shapes, and without a dot once zoomed in.
   const resultOutlines = useMemo(() => (outlines?.features ?? []).filter((o) => byId.has(o.id)), [outlines, byId]);
   const outlined = useMemo(() => resultOutlines.map((o) => o.id), [resultOutlines]);
   const pointLayers = useMemo(() => locationLayers(outlined), [outlined]);
-  const shapeLayers = useMemo(() => outlineLayers(outlined, hovered), [outlined, hovered]);
+  const edged = hovered ?? focusedId;
+  const shapeLayers = useMemo(() => outlineLayers(outlined, edged), [outlined, edged]);
+  const focusedOutlined = focusedId !== null && outlined.includes(focusedId);
   const outlineSource = useMemo(
     () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
     [outlines],
@@ -124,6 +140,27 @@ export default function HuntMap({
     fitToResults(600);
   }, [fitToResults]);
 
+  useImperativeHandle(
+    ref,
+    () => ({
+      showLand: (publicLandId) => {
+        const land = byId.get(publicLandId);
+        const map = mapRef.current;
+        if (!land || !map) return;
+        setSelected(null);
+        setHighlighted(publicLandId);
+        const outline = resultOutlines.find((o) => o.id === publicLandId);
+        const target = focusTarget(land, outline?.geometry ?? null);
+        if ('bounds' in target) {
+          map.fitBounds(target.bounds, { padding: 56, maxZoom: 13, duration: 600 });
+        } else {
+          map.easeTo({ center: target.center, zoom: Math.max(map.getZoom(), target.zoom), duration: 600 });
+        }
+      },
+    }),
+    [byId, resultOutlines],
+  );
+
   const countRendered = (): void => {
     const map = mapRef.current;
     if (!map?.getLayer(CLUSTER_LAYER) || !map.getLayer(POINT_LAYER) || !map.getLayer(BARE_POINT_LAYER)) return;
@@ -145,6 +182,7 @@ export default function HuntMap({
       return;
     }
     const feature = event.features?.[0];
+    setHighlighted(null);
     if (!feature) {
       setSelected(null);
       return;
@@ -170,7 +208,12 @@ export default function HuntMap({
   );
 
   return (
-    <Box className={classes.root} data-rendered-points={renderedPoints} data-rendered-outlines={renderedOutlines}>
+    <Box
+      className={classes.root}
+      data-rendered-points={renderedPoints}
+      data-rendered-outlines={renderedOutlines}
+      data-focused-land={focusedId ?? ''}
+    >
       <MapGL
         ref={mapRef}
         initialViewState={GEORGIA_VIEW}
@@ -237,6 +280,17 @@ export default function HuntMap({
             <Layer key={layer.id} {...layer} />
           ))}
         </Source>
+
+        {/* A land without a drawn outline: a ring around its dot (an outlined one gets a thick edge). */}
+        {focused && !focusedOutlined && (
+          <Marker
+            longitude={focused.geometry.coordinates[0]}
+            latitude={focused.geometry.coordinates[1]}
+            anchor="center"
+          >
+            <div className={classes.focus} title={focused.properties.name} />
+          </Marker>
+        )}
 
         {searchPoint && (
           <Marker longitude={searchPoint.lon} latitude={searchPoint.lat} anchor="center">

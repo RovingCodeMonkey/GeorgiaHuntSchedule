@@ -42,11 +42,23 @@ export interface ResultsPaneProps {
   /** Table on wide list views; cards otherwise (in 1 or 2 columns). */
   readonly layout: 'table' | 'cards';
   readonly cardColumns: 1 | 2;
+  /**
+   * Lands drawn on the map beside the cards (Both view, public land): their cards get "Show on map",
+   * which calls `onShowOnMap`. Absent = no map beside the cards.
+   */
+  readonly mappedLands?: ReadonlySet<number> | undefined;
+  readonly onShowOnMap?: (publicLandId: number) => void;
 }
 
 export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
-  const { landNames } = props;
+  const { landNames, mappedLands, onShowOnMap } = props;
+  const showOnMap = (landId: number | null): (() => void) | undefined =>
+    landId !== null && onShowOnMap && mappedLands?.has(landId)
+      ? () => {
+          onShowOnMap(landId);
+        }
+      : undefined;
   const datesLabel = whenChipLabel(when, dates);
   const rutFiltered = rutFilterAvailable(search) && (search.rut?.length ?? 0) > 0;
   const markedOnly = markedOnlySentence(useHuntFilter());
@@ -228,7 +240,13 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           ) : (
             <SimpleGrid cols={{ base: 1, sm: cardColumns }} spacing="sm">
               {data.hunts.map((hunt) => (
-                <HuntCard key={hunt.id} hunt={hunt} searchDates={dates} rutFiltered={rutFiltered} />
+                <HuntCard
+                  key={hunt.id}
+                  hunt={hunt}
+                  searchDates={dates}
+                  rutFiltered={rutFiltered}
+                  onShowOnMap={showOnMap(hunt.public_land_id)}
+                />
               ))}
             </SimpleGrid>
           )}
