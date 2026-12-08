@@ -2,6 +2,10 @@
 
 Status: **Todo** (Dec 8, 2026). Branch: `feat/new-expanded-areas`. Open questions are in section 10.
 
+**Owner's decisions (Dec 8, 2026):** detection goes into the parsing engine and the imports are re-run; a land that
+fits the criteria is **flagged automatically**, and staff can remove a flag that is wrong. **A VPA that became a WMA
+never gets the flag.**
+
 The owner wants every public land that is **newly open to hunting** or **has been expanded** flagged **New** or
 **Expanded**. The following hunt year it keeps the flag with **"last season"** added; the year after, the flag is
 gone. The flags join the filter Bonus is in (**Hunt specifics**), and flagged hunts get a bump in the
@@ -42,7 +46,7 @@ What that tells us:
   sub-area labels.
 - **VPA to WMA conversions keep their key.** Cochrans Creek (VPA 2023, WMA 2024) is in rule .72 as recently acquired,
   so DNR bought it, yet a hunter could hunt it as a VPA the year before. Tallapoosa River and Treat Mountain did the
-  same in 2025. Whether those count is open question 1.
+  same in 2025. **Owner (Dec 8): these never get the flag.**
 - **Expansions are invisible in our data.** Nothing we store measures a land's size by year. The booklet prints it:
   each area header has an acres line ("100 acres • 229.426.5267"), which the parser recognises (`areaInfoLine` in
   the Georgia profile, `classify` → `info` in `parser/listings.ts`) and throws away. Keeping it gives a per-year
@@ -50,27 +54,33 @@ What that tells us:
 - **DNR announces changes outside the booklet.** Press releases cover new tracts ("New Tract at Bullard Creek WMA
   Opens Nov. 24 for Archery Deer Hunting"), added acres ("More Than 1,300 Acres Added to Georgia's Oconee WMA") and
   new areas (a WMA on land bought from the Okefenokee mining company, AJC, Mar 2026). They also announce purchases of
-  land already hunted (Pine Log WMA, AJC, Sep 2026), which must **not** be flagged. So a person decides.
+  land already hunted (Pine Log WMA, AJC, Sep 2026), which must **not** be flagged.
 
-**Conclusion:** the import suggests, staff decide. No flag reaches the public until staff confirm it.
+**Conclusion (owner, Dec 8):** the import flags what fits the criteria straight away, and staff remove the flags that
+are wrong (a rename such as Little River). Staff can also add a flag the booklet can't show (a press release).
 
 ## 3. How a change is found
 
-Three ways in, all ending in the same staff review (section 5):
+Detection runs in the import, after the parser, as a pure step (`API/src/services/land-changes.ts`, rules in
+`domain/land-changes.ts`), so re-running an import (or every import, on a fresh database) gives the same flags:
 
-1. **New land, suggested by the import.** After `import-booklet` writes a hunt year, list the lands with hunts that
-   year and none in any earlier year held, after `place_aliases` (so a renamed land that staff aliased is not new). A
-   key that only changed location type (VPA → WMA) is listed separately as "Converted", for staff to decide per open
-   question 1.
-2. **Expanded land, suggested by the import.** The parser keeps the header's acres (`area.acres`, the first
+1. **New land, flagged by the import.** A land with hunts this hunt year and none in any earlier year held, after
+   `place_aliases` (a renamed land that staff aliased is not new). Flagged `new` for this year.
+2. **Never flagged: VPA → WMA** (owner, Dec 8). A land whose earlier year had hunts under the same key with location
+   type VPA, or whose name matches an earlier VPA once the suffix is ignored (`TALLAPOOSA RIVER VPA` → Tallapoosa
+   River WMA), gets no flag of either kind in the year it converts, even if its acres changed. The import log names
+   it ("Tallapoosa River WMA: was a VPA, not flagged") so a surprise is easy to trace.
+3. **Expanded land, flagged by the import.** The parser keeps the header's acres (`area.acres`, the first
    `([\d,]+)\s*acres` on the info line). A land whose acres grew by **10% and at least 100 acres** over the previous
-   hunt year is suggested as Expanded, with both figures. A new sub-area label under an existing land (a new "Tract"
-   or parenthetical) is listed as a hint without a suggestion, because most are relabels.
-3. **Staff, from DNR.** Staff add a row by hand from a press release or rule 391-4-2-.72, with its link. This also
-   covers a mid-season opening (Bullard Creek's new tract opened Nov 24): the row's year is the current hunt year.
+   hunt year is flagged `expanded`, with both figures. A new sub-area label under an existing land (a new "Tract" or
+   parenthetical) is only logged, because most are relabels.
+4. **Staff, from DNR.** Staff add a flag by hand from a press release or rule 391-4-2-.72, with its link. This also
+   covers a mid-season opening (Bullard Creek's new tract opened Nov 24): the flag's year is the current hunt year.
 
-The import never applies anything itself: it stages a load on the new data source, which shows as "waiting for
-review" on the admin Data sources page (the existing badge and count in `AdminLayout`).
+**Un-flagging.** Staff remove a wrong flag (the Little River rename, a purchase of land already hunted) on the admin
+page (section 5). The row stays, marked dismissed, so the next re-import does not flag it again; a dismissed flag can
+be restored. The first run over the committed seeds would flag Little River WMA (2024): the plan expects staff to
+dismiss it, or to add the alias Cedar Creek— Little River Area → Little River WMA before re-running.
 
 ## 4. Storage
 
@@ -87,22 +97,29 @@ review" on the admin Data sources page (the existing badge and count in `AdminLa
 | `acres_after`       | integer, null |                                                                |
 | `note`              | text, null    | one line shown in the badge's popover ("New tract north of …") |
 | `source_url`        | text, null    | DNR's announcement, rule or booklet page                       |
+| `origin`            | text          | `import` (found by the import) \| `staff` (added by hand)      |
+| `dismissed_at`      | text, null    | set when staff remove the flag; the public never sees it then  |
+| `dismissed_by`      | text, null    | staff email, as `edited_by` on hunts                           |
 
-Primary key `(public_land_id, season_start_year, kind)`, plus an index on `(season_start_year)`. Only confirmed rows
-are stored: suggestions live in the staged load, as for every other data source.
+Primary key `(public_land_id, season_start_year, kind)`, plus an index on `(season_start_year)`. Every public read
+filters `dismissed_at IS NULL`. A re-import upserts its own rows (`origin = 'import'`) and never touches
+`dismissed_at` or staff rows; an import row it no longer finds (say the land turned out to have earlier hunts) is
+deleted unless dismissed.
 
 ### 4.2 Seed file
 
-`API/seed/land-changes.json` (`format: "ga-hunts/land-changes/v1"`), rows by land **name** (matched with `areaKey`,
-as the other seeds do), loaded at start-up like `county-notices.json`, so a fresh clone has the flags. Apply writes
-the seed back, as the CWD source does.
+Import flags are not seeded: they are derived from the hunt seeds at start-up, by the same step the import runs, so
+they always match the committed data. `API/seed/land-changes.json` (`format: "ga-hunts/land-changes/v1"`) holds only
+what staff did: rows they added and the import flags they dismissed, by land **name** (matched with `areaKey`, as the
+other seeds do). It is loaded after the derived flags.
 
 ### 4.3 Acres
 
 The acres from the booklet go into the hunt seed as an `areas` block (`[{ key, name, acres, page }]`) beside
 `records`, and into `public_land_acres (public_land_id, season_start_year, acres)`. The admin land page shows them by
-year. The seeds are re-extracted on the owner's workstation, where the booklet PDFs are; old seeds without `areas`
-still load (no acres, so no Expanded suggestions for those years).
+year. The seeds are re-extracted on the owner's workstation, where the booklet PDFs are (owner, Dec 8: add it to the
+parsing engine and re-run the imports); a seed without `areas` still loads (no acres, so no Expanded flags for that
+year). The 2023 seed needs acres too, as the base for 2024's comparison.
 
 ### 4.4 Domain
 
@@ -122,24 +139,24 @@ null`: the change with the smallest age in `0..1`; when a land has both kinds in
 - `FilterOptions.landChanges: ('new' | 'expanded')[]`: which kinds the season and side have (age 0 or 1), so the
   chips show only when they can match. Always empty on the statewide side (no lands).
 
-## 5. Admin: a "New and expanded land" data source
+## 5. Admin: "New and expanded land"
 
-Built on the data-sources framework like the CWD list (`services/data-sources/cwd.ts`):
+The flags are on the public site as soon as the import writes them; the admin page is for removing and adding.
 
-- Key `land-changes`, `ways: ['form']`, not seasonal (one list, each row carries its year), publisher "Georgia DNR
-  (booklet and announcements)".
-- **Form** (`LandChangesForm` in `SourceFormPage`, pure helpers in `Web/src/admin/land-changes.ts`): one row per
-  change: land (select from public lands), kind, first hunt year (held years and the next), acres before/after,
-  note, link. Starts from the applied list. "Preview changes" stages it.
-- **Import suggestions:** `import-booklet` stages a load whose input is the applied list plus the suggested rows,
-  each marked `suggested: "new" | "converted" | "expanded"` with its evidence (first page, acres). The preview shows
-  them highlighted; staff remove what is wrong (the Little River rename, a purchase of land already hunted) and
-  apply. Nothing is public until applied.
-- **Preview** counts per row how many hunts of that year and the next gain the badge, like the CWD preview's
-  "hunts gain or lose the notice".
-- Apply calls `refreshAfterWrite` (search, area pages and filter options change).
-- No daily check at first: the booklet comes once a year and press releases are irregular. Watching DNR's press
-  release page for "WMA" plus "new" or "acres" is a possible follow-up (open question 6).
+- **List page** `/admin/lands/changes` (permission `lands: ['update']`, as land edits): every flag, newest hunt year
+  first, with land, kind, year, origin ("Found by the import" / "Added by staff"), acres before and after, and the
+  evidence (first booklet page). A filter shows only this year's import flags, which is the yearly review after a
+  new booklet. `AdminLayout` shows the count of this hunt year's import flags nobody has looked at yet (a
+  `reviewed_at` stamp, set when staff open the list or act on a row), so a new booklet's flags get a glance.
+- **Remove flag** (a `ConfirmButton`) sets `dismissed_at`; **Restore** clears it. **Add a flag**: land (select from
+  public lands), kind, first hunt year (held years and the next), acres, note, link. Edits send the row's `version`
+  like other admin writes (409 on a conflict).
+- The land edit page shows the land's flags with the same buttons.
+- Every write is in the audit log and calls `refreshAfterWrite` (search, area pages and filter options change).
+- **Seed:** `API/seed/land-changes.json` keeps the staff part (staff rows and dismissals), written back on every
+  write as other admin-edited seeds are, so a fresh clone that re-derives the import flags still has the owner's
+  removals and additions.
+- No press-release check at first: the booklet comes once a year and press releases are irregular (open question 6).
 
 ## 6. Search filter: in Hunt specifics, beside Bonus
 
@@ -212,10 +229,11 @@ LAND_CHANGE_FADE = [1, 0.5]          (age 0 full, age 1 half, age ≥ 2 → fres
 
 1. **API domain and storage:** `domain/land-changes.ts`, migration, `public_land_changes` and `public_land_acres`,
    seed loader for `land-changes.json`, `HuntDto.land_change`, `PublicLandDto.changes`, `FilterOptions.landChanges`.
-2. **Parser acres:** keep the header acres, write `areas` into the hunt seed; re-extract 2025 and 2026 on the
-   owner's workstation (the booklet PDFs are there), commit the seeds.
-3. **Data source** `land-changes` (form, preview, apply, seed write-back) and the import's suggestions; first list
-   reviewed by the owner (open question 7).
+2. **Parser acres and detection:** keep the header acres, write `areas` into the hunt seed; the detection step in the
+   import (new, VPA → WMA skipped, expanded) and at start-up. Re-extract 2023–2026 on the owner's workstation (the
+   booklet PDFs are there) and commit the seeds.
+3. **Admin page** (list, remove, restore, add; land edit page; seed write-back). The owner looks over the first run's
+   flags and removes the wrong ones (Little River WMA 2024 at least).
 4. **Search:** `land_change` field, SQL condition, filter options; recommend `freshness`.
 5. **Web:** schema, chips in `HuntSpecificsFilter`, `ActiveChips`, reconcile, `LandChangeBadge` on cards, table,
    popup and area page; Harvest tab note; admin form.
@@ -223,9 +241,7 @@ LAND_CHANGE_FADE = [1, 0.5]          (age 0 full, age 1 half, age ≥ 2 → fres
 
 ## 10. Open questions for the owner
 
-1. **Does a VPA that became a WMA count as New?** Cochrans Creek (2024), Tallapoosa River and Treat Mountain (2025)
-   were huntable as VPAs before. Recommended: **no, unless the acreage grew** (then Expanded). A hunter could already
-   hunt there; the import lists them as "Converted" for staff to decide case by case.
+1. ~~Does a VPA that became a WMA count?~~ **Decided (Dec 8): no, never.**
 2. **What counts as Expanded?** Recommended: **more acres** (the booklet's figure up 10% and 100 acres, or a DNR
    announcement), not new seasons or weapons on the same land. A land opening to turkey for the first time could be
    a later "New hunt" flag.
@@ -234,12 +250,13 @@ LAND_CHANGE_FADE = [1, 0.5]          (age 0 full, age 1 half, age ≥ 2 → fres
    tells them apart). Alternative: four chips, or a "this season only" choice.
 5. **One chip or two?** Recommended: **two** ("New area", "Expanded area"), any of between them. Alternative: one
    "New or expanded" chip.
-6. **Watch DNR's press releases?** Recommended: **later**: a weekly check that stages a suggestion when a release
-   mentions a WMA with "new" or "acres", like the CWD page check.
-7. **First list.** From the seeds: Rayonier Corridor Lands WMA **New 2026**. Nothing for 2025 by the diff (the
-   conversions above aside). Expansions for 2025 and 2026 come from the acres once the seeds are re-extracted. Should
-   the owner add others known from DNR (for example Oconee WMA's added acres or Bullard Creek's new tract, if they fall
-   in 2025 or 2026)? Recommended: **yes**, through the form once it is built.
+6. **Watch DNR's press releases?** Recommended: **later**: a weekly check that adds a flag (staff can remove it, as
+   for import flags) when a release names a WMA with "new" or "acres". Its wording is less certain than the booklet's,
+   so it could instead only notify staff.
+7. **Flags DNR announced that the booklet can't show** (for example Oconee WMA's added acres or Bullard Creek's new
+   tract, if they fall in 2025 or 2026): add them by hand once the admin page is built? Recommended: **yes**. From the
+   seeds alone the first run flags Rayonier Corridor Lands WMA (New 2026) and Little River WMA (2024, a rename, to
+   remove); 2024's Featherfield WMA is past its two years.
 
 ## 11. Fit with the other plans
 
@@ -257,9 +274,10 @@ LAND_CHANGE_FADE = [1, 0.5]          (age 0 full, age 1 half, age ≥ 2 → fres
 - **API unit:** `landChangeFor` ages 0/1/2, both kinds in reach, labels; `freshness` values; recommend worked example.
 - **API store:** `land_change=[new]` returns age 0 and 1 hunts only, AND with `specification=[Bonus]`, any of between
   kinds; filter options list kinds only when in reach; Recommended order with a fresh land, SQL equals pure function.
-- **Import:** a fixture with a new land, a rename covered by an alias, a VPA → WMA conversion and a 12% acreage gain
-  stages the right suggestions; nothing public before apply.
+- **Import:** a fixture with a new land, a rename covered by an alias, a VPA → WMA conversion (with and without an
+  acreage change) and a 12% acreage gain flags the new land and the expanded one only; a dismissed flag stays
+  dismissed after a re-import; staff rows survive it.
 - **Web unit:** schema parse and drop, chip visibility per side and year, `ActiveChips` label, badge wording.
 - **e2e (phone + desktop):** pick "New area" in Hunt specifics, see Rayonier Corridor Lands WMA with its badge;
-  staff flow adds an Expanded row and the badge appears on that land's hunts, then restores the list.
+  staff flow removes Rayonier's flag (the badge and chip match go), then restores it.
 - `npm run check` and `npm run test:e2e` before the PR.
