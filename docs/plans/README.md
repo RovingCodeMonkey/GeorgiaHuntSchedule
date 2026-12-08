@@ -16,7 +16,8 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
 | [Feral hogs as a hunt category](2026-12-feral-hogs.md)                | Todo   | Answer the open questions in its section 9, then build as `feat/feral-hogs`                                          | No      |
-| [Ports per worktree, servers that stop](2026-12-worktree-ports.md)      | Todo   | Answer the open questions in its section 8, then build as `chore/worktree-ports`                                     | No      |
+| [Ports per worktree, servers that stop](2026-12-worktree-ports.md)    | Todo   | Answer the open questions in its section 8, then build as `chore/worktree-ports`                                     | No      |
+| [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
 
 ## Build order across plans
 
@@ -50,6 +51,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     those areas follow it on the next rebuild.
 15. **Ports per worktree**, first if possible: developer tooling that needs nothing from the others, and every later
     build in a worktree benefits from it.
+16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
+    extends. Its acres re-extraction (step 2) runs on the owner's workstation; do it in the same pass as the booklet
+    listing's and the archery-only fix's seeds if those are still open.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
