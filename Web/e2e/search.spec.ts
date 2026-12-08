@@ -167,6 +167,9 @@ test('quick date choices, a start date on its own, and separate start/end sortin
   await page.getByText('This weekend', { exact: true }).click();
   await expect(page).toHaveURL(/when=weekend/);
   await expect(page.getByText('Sat, Oct 17 – Sun, Oct 18')).toBeVisible();
+  await page.getByText('Open soon', { exact: true }).click();
+  await expect(page).toHaveURL(/when=soon/);
+  await expect(page.getByText('Wed, Oct 14 – Wed, Oct 28')).toBeVisible();
   await page.getByText('Any time', { exact: true }).click();
   await expect(page).toHaveURL(/when=any/);
   if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();

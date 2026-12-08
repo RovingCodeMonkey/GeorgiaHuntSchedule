@@ -15,10 +15,13 @@ export const CLEAR_DATES = {
   include_undated: undefined,
 } as const satisfies Partial<SearchState>;
 
+/** How many days past today "Open soon" reaches. */
+export const SOON_DAYS = 14;
+
 export const WHEN_LABELS: Readonly<Record<When, string>> = {
   now: 'Open now',
   weekend: 'This weekend',
-  week: 'Next 7 days',
+  soon: 'Open soon',
   any: 'Any time',
   dates: 'Pick dates',
 };
@@ -42,7 +45,7 @@ export function resolveWhen(search: SearchState, isLatestSeason: boolean): When 
  * The window for a date mode, relative to `today` (YYYY-MM-DD).
  * - now: today.
  * - weekend: the coming Saturday and Sunday; on a Saturday that's today and tomorrow, on a Sunday just today.
- * - week: today and the next 7 days.
+ * - soon: today and the next `SOON_DAYS` (14) days.
  * - dates: the URL's start/end (either may be open). any: no window.
  */
 export function dateWindow(when: When, today: string, search: SearchState = {}): DateWindow {
@@ -57,8 +60,8 @@ export function dateWindow(when: When, today: string, search: SearchState = {}):
       const saturday = day.add(6 - dow, 'day');
       return { start: iso(saturday), end: iso(saturday.add(1, 'day')) };
     }
-    case 'week':
-      return { start: today, end: iso(day.add(7, 'day')) };
+    case 'soon':
+      return { start: today, end: iso(day.add(SOON_DAYS, 'day')) };
     case 'dates':
       return {
         ...(search.start_date ? { start: search.start_date } : {}),
@@ -91,8 +94,8 @@ export function whenChipLabel(when: When, range: DateWindow): string | null {
       return 'Open now';
     case 'weekend':
       return 'Open this weekend';
-    case 'week':
-      return 'Open in the next 7 days';
+    case 'soon':
+      return `Open in the next ${String(SOON_DAYS)} days`;
     case 'dates': {
       const label = windowLabel(range);
       return label ? `Open ${label.replace(/^From /, 'from ').replace(/^Until /, 'until ')}` : null;

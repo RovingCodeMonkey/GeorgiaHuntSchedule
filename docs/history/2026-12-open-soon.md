@@ -1,6 +1,9 @@
 # Plan: "Next 7 days" becomes "Open soon" (14 days)
 
-Status: **Todo**. Asked for by the owner on Dec 7, 2026; build as `feat/open-soon`.
+Status: **Done** (PR #78, Dec 2026). Asked for by the owner on Dec 7, 2026; built as `feat/open-soon`.
+
+> Historical record, kept for why the chip is called "Open soon" and reaches 14 days. The current rules are in
+> [DESIGN.md](../../DESIGN.md) (Filters → When) and the root [CLAUDE.md](../../CLAUDE.md) (URL to request mapping).
 
 ## Context
 
@@ -57,3 +60,8 @@ Web only.
 - `DESIGN.md`, Filters → When: "**Open soon** (the next 14 days)" in place of "Next 7 days".
 - `CLAUDE.md`, URL to request mapping: `soon` ("Open soon": today + 14 days; an old link's `week` reads as `soon`).
 - When it merges, move this plan to `docs/history/` as usual.
+
+## How the build differed
+
+Built as planned. The e2e step also checks the description line's dates ("Wed, Oct 14 – Wed, Oct 28" on the test's
+fixed Wednesday), and the plan moved to `docs/history/` in the same PR.

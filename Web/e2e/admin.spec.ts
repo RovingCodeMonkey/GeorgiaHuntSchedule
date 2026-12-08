@@ -79,8 +79,13 @@ test('staff hide a guessed published outline, and restore it', async ({ page, co
     await page.screenshot({ path: 'test-results/admin-land-outline-desktop.png', fullPage: true });
   }
   const id = /\/admin\/public-lands\/(\d+)/.exec(page.url())?.[1] ?? '0';
+  // `connection: close`: a reused idle keep-alive socket was reset by the server (as in the data sources tests).
   const outlineShapes = async (): Promise<number> =>
-    ((await (await request.get(`/api/public-lands/${id}`)).json()) as { outline: unknown[] }).outline.length;
+    (
+      (await (await request.get(`/api/public-lands/${id}`, { headers: { connection: 'close' } })).json()) as {
+        outline: unknown[];
+      }
+    ).outline.length;
   expect(await outlineShapes()).toBe(1);
 
   await row.getByRole('button', { name: 'Remove' }).click();

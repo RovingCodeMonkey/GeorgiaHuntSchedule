@@ -34,6 +34,12 @@ describe('toApiBody', () => {
     expect(publicSide).toMatchObject({ scope: 'public', lat: 33.7, lon: -84.4, radius_miles: 25 });
   });
 
+  it('reads an old link\'s "next 7 days" (when=week) as "open soon"', () => {
+    expect(searchSchema.parse({ when: 'week' }).when).toBe('soon');
+    expect(searchSchema.parse({ when: 'soon' }).when).toBe('soon');
+    expect(searchSchema.parse({ when: 'fortnight' }).when).toBeUndefined();
+  });
+
   it('reads an unknown side in a link as public land', () => {
     expect(searchSchema.parse({ scope: 'everywhere' }).scope).toBeUndefined();
     expect(searchSchema.parse({ scope: 'statewide' }).scope).toBe('statewide');
@@ -74,7 +80,7 @@ describe('toApiBody', () => {
   it('turns quick date choices into dates, and sends a start date on its own', () => {
     const ctx = { season: 2026, location: null, today: '2026-12-01', isLatestSeason: true }; // a Tuesday
     expect(toApiBody({ when: 'weekend' }, ctx)).toMatchObject({ start_date: '2026-12-05', end_date: '2026-12-06' });
-    expect(toApiBody({ when: 'week' }, ctx)).toMatchObject({ start_date: '2026-12-01', end_date: '2026-12-08' });
+    expect(toApiBody({ when: 'soon' }, ctx)).toMatchObject({ start_date: '2026-12-01', end_date: '2026-12-15' });
     const startOnly = toApiBody({ when: 'dates', start_date: '2026-10-01' }, ctx);
     expect(startOnly.start_date).toBe('2026-10-01');
     expect(startOnly.end_date).toBeUndefined();
