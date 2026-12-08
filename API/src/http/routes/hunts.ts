@@ -10,7 +10,8 @@ import {
   type HuntSearchInput,
 } from '../../domain/hunt-search.js';
 import type { LocationType } from '../../domain/hunt.js';
-import type { CalendarEvent, CalendarEventKind, StoredHunt, Stores } from '../../domain/stores.js';
+import { animalIcon, type AnimalIconKey, type CalendarSpan } from '../../domain/calendar.js';
+import type { FilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
 import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
@@ -86,12 +87,28 @@ export interface HuntDto {
   readonly acorns: HuntAcornsDto | null;
 }
 
-/** Matching hunts of one animal and weapon that open (or close) on one day. */
-export interface CalendarEventDto {
-  readonly date: string;
-  readonly kind: CalendarEventKind;
+/**
+ * Matching hunts of one animal and weapon covering the same days of the week shown: one bar of the
+ * season calendar. Kept apart by whether they open on `from` and close on `to`.
+ */
+export interface CalendarSpanDto {
   readonly animal: string;
   readonly weapon_type: string;
+  /** The animal's icon (the profile's `animalIcons`, default `paw`). */
+  readonly icon: AnimalIconKey;
+  /** First and last day of the bar in the week (inclusive). */
+  readonly from: string;
+  readonly to: string;
+  /** `from` is these hunts' opening day. */
+  readonly opens: boolean;
+  /** `to` is these hunts' closing day. */
+  readonly closes: boolean;
+  /** Earliest opening of these hunts (= `from` when `opens`). */
+  readonly first_open: string;
+  /** Latest closing of these hunts (= `to` when `closes`). */
+  readonly last_close: string;
+  /** Earliest closing (= `last_close` when they all close the same day): "until Oct 10 – Jan 15". */
+  readonly first_close: string;
   /** Distinct location names. */
   readonly areas: number;
   readonly hunts: number;
@@ -100,12 +117,21 @@ export interface CalendarEventDto {
 }
 
 export interface CalendarResponse {
-  /** By date, openings before closings, then most areas first. */
-  readonly events: readonly CalendarEventDto[];
+  /**
+   * Animals by most hunts this week; within one, by first day, last day, weapon in the booklet's order
+   * (`FilterOptions.weaponOrder`), then most areas.
+   */
+  readonly spans: readonly CalendarSpanDto[];
   /** Matching hunts without published dates. */
   readonly undated: number;
   /** The first day after the window on which a matching hunt opens, or null. */
   readonly next_open: string | null;
+}
+
+/** GET /api/hunts/filters: the options present, plus the booklet's main weapons in the calendar's order. */
+export interface FilterOptionsResponse extends FilterOptions {
+  /** The weapons the calendar colours, in order (Archery, Primitive Weapons, Firearms); others share a colour. */
+  readonly weaponOrder: readonly string[];
 }
 
 export interface HuntSearchResponse {
@@ -121,7 +147,7 @@ export interface HuntSearchResponse {
  * GET  /api/hunts/locations          map points: every public land with matching hunts (GeoJSON)
  * POST /api/hunts/locations/search   the same with a JSON body
  * POST /api/hunts/names/search       matching hunts per location name (the zone map)
- * POST /api/hunts/calendar/search    hunts opening or closing per day, animal and weapon (from, to)
+ * POST /api/hunts/calendar/search    hunts open in a week (from, to; ≤ 7 days) as bars by animal, weapon and days
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
  * GET  /api/hunts/filters            distinct values present, for building search forms
@@ -155,9 +181,10 @@ export const huntRoutes = new Hono<AppEnv>()
   })
   .post('/calendar/search', zValidator('json', CalendarSearchSchema, rejectInvalid), async (c) => {
     const input = c.req.valid('json');
-    const result = await calendarForSearch(c.var.deps.stores, input, await viewerFor(c, input));
+    const { profile, stores } = c.var.deps;
+    const result = await calendarForSearch(stores, input, profile.weaponOrder, await viewerFor(c, input));
     const body: CalendarResponse = {
-      events: result.events.map(toCalendarDto),
+      spans: result.spans.map((s) => toSpanDto(s, profile.animalIcons)),
       undated: result.undated,
       next_open: result.nextOpen,
     };
@@ -167,7 +194,12 @@ export const huntRoutes = new Hono<AppEnv>()
   .post('/export', zValidator('json', HuntExportSchema, rejectInvalid), (c) => exportResponse(c, c.req.valid('json')))
   .get('/filters', zValidator('query', FilterOptionsQuerySchema, rejectInvalid), async (c) => {
     const { seasons, scope } = c.req.valid('query');
-    return c.json(await c.var.deps.stores.hunts.filterOptions(seasons, scope));
+    const { profile, stores } = c.var.deps;
+    const body: FilterOptionsResponse = {
+      ...(await stores.hunts.filterOptions(seasons, scope)),
+      weaponOrder: profile.weaponOrder,
+    };
+    return c.json(body);
   });
 
 const CONTENT_TYPES = {
@@ -242,15 +274,21 @@ async function searchResponse(
   };
 }
 
-function toCalendarDto(e: CalendarEvent): CalendarEventDto {
+function toSpanDto(s: CalendarSpan, icons: Readonly<Record<string, AnimalIconKey>>): CalendarSpanDto {
   return {
-    date: e.date,
-    kind: e.kind,
-    animal: e.animal,
-    weapon_type: e.weaponType,
-    areas: e.areas,
-    hunts: e.hunts,
-    names: e.names,
+    animal: s.animal,
+    weapon_type: s.weaponType,
+    icon: animalIcon(s.animal, icons),
+    from: s.from,
+    to: s.to,
+    opens: s.opens,
+    closes: s.closes,
+    first_open: s.firstOpen,
+    last_close: s.lastClose,
+    first_close: s.firstClose,
+    areas: s.areas,
+    hunts: s.hunts,
+    names: s.names,
   };
 }
 

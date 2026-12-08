@@ -37,6 +37,9 @@ const ZoneMap = lazy(() => import('../components/map/ZoneMap'));
  */
 export const RESULTS_LIST_ID = 'results-list';
 
+/** Until the filter options arrive, every weapon shares the "other" colour. */
+const NO_WEAPON_ORDER: readonly string[] = [];
+
 export function SearchPage(): JSX.Element {
   const { search, update, reset } = useSearchController();
   const navigate = useNavigate();
@@ -262,7 +265,8 @@ export function SearchPage(): JSX.Element {
             onReset={reset}
             body={resolved.allBody}
             today={resolved.today}
-            span={isDesktop ? 'month' : 'week'}
+            wide={isDesktop}
+            weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
             hasLocation={hasLocation}
             landNames={landNames}
           />

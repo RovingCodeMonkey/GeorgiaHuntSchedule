@@ -1,7 +1,28 @@
 # Plan: the season calendar as a week of bars
 
-Status: **Todo**. Asked for by the owner on Dec 8, 2026; build as `feat/calendar-week-bars`. The owner answered the
-questions in section 7 on Dec 8, 2026.
+> **Historical record** (December 2026). It predates any later change to the calendar; current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Calendar", rule 2), [CLAUDE.md](../../CLAUDE.md) and [API/CLAUDE.md](../../API/CLAUDE.md).
+
+Status: **Done** (PR #74, Dec 2026). Asked for by the owner on Dec 8, 2026; built as `feat/calendar-week-bars`.
+The owner answered the questions in section 7 on Dec 8, 2026.
+
+## How the build differed from the plan
+
+- **`first_close`** joined the span (API `CalendarSpan.firstClose`, DTO `first_close`): "until Oct 10 – Jan 15" needs
+  the earliest closing as well as the latest, which section 2's DTO didn't carry.
+- **Folding lives in the domain:** `calendarSpans` and `orderSpans` are pure functions in `API/src/domain/calendar.ts`
+  (unit-tested there); the store's `calendarSpanRows` only reads the grouped rows, and the service orders them with
+  the profile's `weaponOrder`. `GET /api/hunts/filters` adds `weaponOrder` in the route (`FilterOptionsResponse`), so
+  the store's `FilterOptions` stays profile-free.
+- **Order ties:** after most areas, openings come before bars already open, closings before running ones, then the
+  names, so the order is stable.
+- **Labels** add what happens this week ("Opens Sat", "Closes Wed", `spanEdges`) to the plan's weapon, place and
+  "since"/"until", so phones (no words inside the bars) still say it in text.
+- **Dark-mode shades:** `#15aabf`, `#b07a46`, `#ff7a3d`, `#a1a7ae`, all with black text (5.7:1 or more); in light
+  mode Saddle brown takes white text and the others black (4.8:1 or more).
+- **Icons:** this build created `AnimalIcons.tsx` (the quick filters weren't built yet) as `ANIMAL_ICONS` keyed by the
+  API's `AnimalIconKey`; the quick filters plan now reuses it.
+- Cap words show inside a desktop bar of two days or more, or a one-day bar with only one of them.
 
 ## 1. Context
 

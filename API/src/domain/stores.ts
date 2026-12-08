@@ -4,6 +4,7 @@
  * async so a networked database can implement them without API changes.
  */
 import type { Geometry, MultiPolygon } from 'geojson';
+import type { CalendarSpan } from './calendar.js';
 import type {
   HarvestCandidateHunt,
   HarvestHistory,
@@ -265,40 +266,20 @@ export interface LocationNameCount {
   readonly huntCount: number;
 }
 
-/** What happens to a hunt on a calendar day: it opens (start date) or closes (end date). */
-export const CALENDAR_EVENT_KINDS = ['open', 'close'] as const;
-export type CalendarEventKind = (typeof CALENDAR_EVENT_KINDS)[number];
-
-/** Inclusive ISO dates of a calendar view (a week or a month grid). */
+/** Inclusive ISO dates of a calendar view (a week). */
 export interface CalendarWindow {
   readonly from: string;
   readonly to: string;
 }
 
-/** Matching hunts of one animal and weapon that open (or close) on one day (the season calendar). */
-export interface CalendarEvent {
-  readonly date: string;
-  readonly kind: CalendarEventKind;
-  readonly animal: string;
-  readonly weaponType: string;
-  /** Distinct location names (as printed in the booklet). */
-  readonly areas: number;
-  readonly hunts: number;
-  /** Those location names, sorted, when there are `CALENDAR_NAMED_AREAS` or fewer; otherwise null. */
-  readonly names: readonly string[] | null;
-}
-
-export interface CalendarEvents {
-  /** By date, openings before closings, then most areas first. */
-  readonly events: readonly CalendarEvent[];
+export interface CalendarSpans {
+  /** Unordered (the service orders them with the profile's weapons: `orderSpans`). */
+  readonly spans: readonly CalendarSpan[];
   /** Matching hunts without dates, which no calendar day can show. */
   readonly undated: number;
   /** The first day after the window on which a matching hunt opens, or null. */
   readonly nextOpen: string | null;
 }
-
-/** Up to this many areas, a calendar event names them. */
-export const CALENDAR_NAMED_AREAS = 5;
 
 /** A statewide hunt name whose hunts list their counties ("Dog-Deer Permit Counties"). */
 export interface CountyList {
@@ -369,10 +350,11 @@ export interface HuntStore {
   /** Matching hunts per location name, most first (zone and county maps). */
   countByLocationName(filter?: HuntFilter): Promise<LocationNameCount[]>;
   /**
-   * Matching hunts that open or close within the window, grouped by day, animal and weapon (the
-   * season calendar). The filter's own date window is not applied.
+   * Dated matching hunts open on some day of the window (a hunt without an end date is one day),
+   * folded into spans by animal, weapon and the days they cover there (the season calendar). The
+   * filter's own date window is not applied.
    */
-  calendarEvents(filter: HuntFilter, window: CalendarWindow): Promise<CalendarEvents>;
+  calendarSpans(filter: HuntFilter, window: CalendarWindow): Promise<CalendarSpans>;
   /** Statewide-side hunt names whose hunts list counties, in a hunt year (the county map). */
   countyLists(seasonStartYear: number): Promise<CountyList[]>;
   /** Options across all data, or only the given seasons and side of the search. */

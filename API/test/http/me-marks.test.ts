@@ -130,11 +130,11 @@ describe('/api/me marks', () => {
 
     const calendar = (await (
       await ctx.request('/api/hunts/calendar/search', {
-        json: { ...body, from: '2026-09-01', to: '2026-10-12' },
+        json: { ...body, from: '2026-09-06', to: '2026-09-12' },
         cookie: bob,
       })
-    ).json()) as { events: { animal: string; kind: string }[] };
-    expect([...new Set(calendar.events.map((e) => e.animal))]).toEqual(['Bear']);
+    ).json()) as { spans: { animal: string }[] };
+    expect([...new Set(calendar.spans.map((s) => s.animal))]).toEqual(['Bear']);
 
     const csv = await ctx.request('/api/hunts/export?season=2026&marked=going&format=csv', { cookie: ann });
     expect(csv.headers.get('x-total-count')).toBe('2');

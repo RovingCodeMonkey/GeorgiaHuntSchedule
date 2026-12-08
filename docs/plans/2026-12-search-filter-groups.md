@@ -96,17 +96,27 @@ A chip group named **Hunt specifics**, after Specialty, with the help line "Hunt
 
 ```ts
 /** Opt-in hunts: hidden from the public search unless picked (any of). */
-export const SPECIALTY_TAGS = ['Quota', 'Youth', 'Specialty', 'Mobility-Impaired'] as const;
+export const SPECIALTY_TAGS = [
+  "Quota",
+  "Youth",
+  "Specialty",
+  "Mobility-Impaired",
+] as const;
 /** Narrowing choices: a hunt must have all picked. The deer ones apply only with Deer. */
 export const HUNT_SPECIFIC_TAGS = [
-  'Bonus',
-  'Antler Restricted',
-  'Antlerless Only',
-  'Buck Only',
-  'Archery Only Area',
-  'Dog Hunting',
+  "Bonus",
+  "Antler Restricted",
+  "Antlerless Only",
+  "Buck Only",
+  "Archery Only Area",
+  "Dog Hunting",
 ] as const;
-export const DEER_ONLY_SPECIFIC_TAGS = ['Bonus', 'Antler Restricted', 'Antlerless Only', 'Buck Only'] as const;
+export const DEER_ONLY_SPECIFIC_TAGS = [
+  "Bonus",
+  "Antler Restricted",
+  "Antlerless Only",
+  "Buck Only",
+] as const;
 ```
 
 Both `satisfies readonly SpecificationTag[]`, exported through `@ga-hunts/api/vocabulary` so Web never repeats
