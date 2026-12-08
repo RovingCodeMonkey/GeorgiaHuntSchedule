@@ -1,6 +1,7 @@
 # Plan: animal quick filters in the header
 
-Status: **Todo**. Agreed with the owner on Dec 7, 2026; build as `feat/animal-quick-filters`.
+Status: **Todo**. Agreed with the owner on Dec 7, 2026; build as `feat/animal-quick-filters`, after
+[animal groups](2026-12-animal-groups.md), whose `animal_group` filter and group list it uses.
 
 ## Context
 
@@ -29,48 +30,48 @@ Owner's choices (Dec 7):
    - Draw 4 small line SVGs in Tabler's style (24 px, 2 px stroke): bear, turkey, duck and squirrel.
    - Deer stays Tabler's `IconDeer`.
    - Every button also shows its name; colour and icon are never the only signal.
-4. **Groups** (seed spellings):
-   - **Migratory Birds:** Dove, Waterfowl, Duck, Teal, Canada Goose, Snow Goose, White-Fronted Goose, Coot, Merganser,
-     Rail, Gallinule, Sora, Snipe, Woodcock, Crow.
-   - **Small Game:** Small Game, Squirrel, Rabbit, Quail, Grouse, Raccoon, Opossum, Fox, Bobcat, plus furbearers and
-     coyote (Coyote, Mink, Muskrat, Otter, Skunk, Weasel, Beaver, Armadillo, Feral Hog).
-   - Deer, Bear and Turkey are one animal each.
+4. **Groups:** the [animal groups plan](2026-12-animal-groups.md) defines them.
+   - Deer, Bear and Turkey are single animals (items of Big Game).
+   - Migratory Birds and Small Game are that plan's groups, so these two buttons set `animal_group` and their
+     results are clustered.
+   - The owner's first answer here put furbearers and coyote in Small Game. The groups plan supersedes it:
+     furbearers are the Trapping group, and Coyote, Feral Hog and Armadillo are ungrouped. Small Game is the profile's
+     `smallGameAnimals`.
 
 ## Branch
 
 New worktree `animal-quick-filters`, branch `feat/animal-quick-filters`, from `origin/main`. Run `npm ci`.
 
-## API: the groups live in the profile and are served with the filter options
+## API: the button list lives in the profile
 
-The Web must not hard-code Georgia's vocabulary.
+The Web must not hard-code Georgia's vocabulary. Matching, the group lists and `FilterOptions.animalGroups` come from
+the animal groups plan; this plan adds only the list of buttons.
 
 1. **Profile:** add `quickFilters` to `BookletProfile` (`API/src/config/profile.ts`, Georgia values in
    `config/profiles/georgia.ts`).
-   - Each entry is `{ key, label, animals }`, in this order:
-     - `deer`;
-     - `bear`;
-     - `turkey`;
-     - `migratory-birds` ("Migratory birds");
-     - `small-game` ("Small game").
-   - Small Game reuses `harvest.smallGameAnimals` plus the furbearer and coyote names, so that list isn't duplicated.
-2. **`FilterOptions.animalGroups`** (`domain/stores.ts`, filled where `GET /api/hunts/filters` answers,
-   `http/routes/hunts.ts:168`):
-   - Each group is `{ key, label, animals }` with `animals` cut down to the ones that season and side really have
-     (case-insensitive against `animals`). That keeps URLs short and every chip real.
-   - A group left empty is still listed with `animals: []`; the Web disables its button.
-   - It is computed in a small pure helper (`services/hunt-search.ts` or `domain/quick-filters.ts`), unit-tested.
+   - Each entry is `{ key, label, animal }` or `{ key, label, group }` (a key of `animalGroups`), in this order:
+     - `deer` (animal Deer);
+     - `bear` (animal Bear);
+     - `turkey` (animal Turkey);
+     - `migratory-birds` (group, "Migratory birds");
+     - `small-game` (group, "Small game").
+   - A profile test checks that every `group` names one of `animalGroups`.
+2. **`FilterOptions.quickFilters`** (`domain/stores.ts`, filled where `GET /api/hunts/filters` answers):
+   - Each entry carries `available`: false when that season and side have none of its animals (an animal not in
+     `animals`, or a group whose `animalGroups` entry is empty). The Web disables that button.
+   - It is computed in a small pure helper (`domain/quick-filters.ts`), unit-tested.
 
 ## Web
 
 1. **Pure helpers** (`src/search/quickFilters.ts`, unit-tested):
-   - `quickFilterSearch(group, prev)` builds the new URL search.
+   - `quickFilterSearch(entry, prev)` builds the new URL search.
      - It keeps only `view` (and `on`/`events` when the view is the calendar).
-     - It sets `animal: group.animals`, `when: 'weekend'`, `scope: undefined` (public) and `season: undefined`
-       (latest).
+     - It sets `animal: [entry.animal]` or `animal_group: [entry.group]`, `when: 'weekend'`, `scope: undefined`
+       (public) and `season: undefined` (latest).
      - It passes through `compactSearch`. `rut` is dropped by the reset; the user can add it back for Deer.
-   - `activeQuickFilter(search, groups)` returns the group whose animals equal the URL's `animal` set, when
-     `when === 'weekend'` and the side is public, else null. It drives the pressed state (`aria-pressed`).
-   - `groupOfAnimals(animals, groups)` returns a group when the selection equals one, for the chip.
+   - `activeQuickFilter(search, entries)` returns the entry whose selection is exactly the URL's (one animal and no
+     group, or one group and no animal), when `when === 'weekend'` and the side is public, else null. It drives the
+     pressed state (`aria-pressed`).
 2. **Icons** (`src/components/icons/AnimalIcons.tsx`):
    - `IconBear`, `IconTurkey`, `IconDuck`, `IconSquirrel` take Tabler's props (`size`, `stroke`, `color`) and use
      `currentColor`, so they follow the theme and dark mode.
@@ -93,35 +94,33 @@ The Web must not hard-code Georgia's vocabulary.
      becomes `HEADER_HEIGHT + SCOPE_BAR_HEIGHT + QUICK_BAR_HEIGHT` (new constant, about 48, in `sizes.ts`). The
      drawer and navbar offsets follow from the shell's header height; check `safeBottom` and the sticky table header.
    - Both `SearchPage` and `HarvestPage` get it through the shell. `AreaPage` (its own `AreaShell`) does not.
-5. **Chips:**
-   - `ActiveChips` shows an animal selection equal to a group as one chip ("Small game", removing it clears
-     `animal`), not 17.
-   - The Animal multi-select in the filter panel still lists each species, so the user can drop one.
+5. **Chips and results:** nothing new. The groups plan's group chip ("Small game"), its `AnimalPicker` (where the user
+   can untick one species) and its clustered results cover the two group buttons.
 
 ## Docs
 
 - **DESIGN.md:**
   - the Header section: quick filters, and where they sit per screen size;
-  - the Filters section: what a quick filter sets, that it starts fresh, and the group chip;
+  - the Filters section: what a quick filter sets, and that it starts fresh;
   - the layout table: the third row on phones and tablets;
   - new screenshots `quick-filters-phone.png` and `quick-filters-desktop.png`.
 - **Root CLAUDE.md (Web):** `quickFilterSearch`, `activeQuickFilter`, `QuickFilters`, `AnimalIcons`,
-  `QUICK_BAR_HEIGHT`, `FilterOptions.animalGroups`.
-- **API/CLAUDE.md:** `profile.quickFilters`, `animalGroups` on `GET /api/hunts/filters`.
+  `QUICK_BAR_HEIGHT`, `FilterOptions.quickFilters`.
+- **API/CLAUDE.md:** `profile.quickFilters`, `quickFilters` on `GET /api/hunts/filters`.
 
 ## Verification
 
 - **API unit tests:**
-  - the group helper: intersects case-insensitively, keeps the order, lists empty groups;
-  - `GET /api/hunts/filters` returns `animalGroups` for the public side of 2026, with Small Game holding only
-    animals present.
+  - the quick filter helper: `available` follows the season's animals and groups, the order is kept;
+  - every profile entry's `group` is one of `animalGroups`;
+  - `GET /api/hunts/filters` returns `quickFilters` for the public side of 2026.
 - **Web unit tests:**
   - `quickFilterSearch` keeps the view and drops weapon, location, specs, near, radius, sort, rut and season;
-  - `activeQuickFilter` and `groupOfAnimals` match exact sets only;
-  - `SearchPage.test.tsx`: clicking "Bear" on a phone sets the URL to `animal=["Bear"]&when=weekend`, the button is
-    `aria-pressed`, and a Small Game selection shows one chip.
+  - `activeQuickFilter` matches exact selections only (Deer plus Bear, or a group plus an animal, is none);
+  - `SearchPage.test.tsx`: clicking "Bear" on a phone sets the URL to `animal=["Bear"]&when=weekend` and the button
+    is `aria-pressed`; clicking "Small game" sets `animal_group=["small-game"]`.
 - **e2e** (`search.spec.ts`, phone and desktop): click "Migratory birds".
-  - The URL has `when=weekend` and the bird animals, with no `scope`.
+  - The URL has `when=weekend` and `animal_group=["migratory-birds"]`, with no `scope`.
   - The chip reads "Migratory birds".
   - The results list only bird hunts.
   - Take the screenshots.
