@@ -51,12 +51,11 @@ Seasons held: 2023 (2,272 hunts, 217 places), 2024 (2,092, 218), 2025 (2,182, 20
 | Size                               | ≈ 220 listings × ~1.5 KB ≈ 0.4 MB a year of JSON                               | ≈ 220 listings × ~40–60 KB ≈ 10–15 MB a year; ≈ 50 MB in git for four years, growing yearly                                                                    |
 | Faithfulness                       | Words exactly as printed; layout simplified; icons shown as their legend names | Exactly as printed, icons included                                                                                                                             |
 | Risk                               | A reading-order slip shows a line in the wrong place (tested against fixtures) | A crop cuts a line or catches the next area or an advert; legal question of republishing the publisher's page art                                              |
-| Search later                       | The text can feed search ("dogs allowed", "no camping")                        | No                                                                                                                                                             |
 
 **Recommendation: text.** It reuses what the parser already reads, costs no native dependency, works on phones, at
 night and with screen readers, and can mark the hunt's own line. The one thing a picture does better, the icons,
 the text keeps by naming each icon from the booklet's own legend ("Q" → "Quota", shown as a small badge), which is
-clearer than the glyph. A page picture can come later for staff only (section 8, question 2), where it helps check
+clearer than the glyph. A page picture can come later for staff only (section 8, question 3), where it helps check
 the parser.
 
 ## 3. What the hunter sees
@@ -68,8 +67,8 @@ the parser.
   - hunt lines as a list, **the hunt's own line highlighted** (accent background, `aria-current="true"`, "This hunt"
     visually hidden); when one bullet makes several of our rows (Deer and Bear both from `» Sept. 13-Oct. 17`), the
     same line is highlighted for each;
-  - `AREA NOTES` and other prose as paragraphs. `DIRECTIONS` collapse behind "Directions" (long and rarely needed
-    from a hunt card; the area page shows them).
+  - `AREA NOTES` and other prose as paragraphs. `DIRECTIONS` collapse behind "Directions" (decided; long and rarely
+    needed from a hunt card; the area page shows them).
   - It loads when Details opens (a short skeleton), so searches don't grow.
 - **Statewide and zone hunts:** the table's title, its column headings and the hunt's row (all of it, as printed),
   then the table's notes.
@@ -203,11 +202,15 @@ to today's line.
 4. Web: card Details, table and season-row button, Notes tab (Web 11–15).
 5. Docs (16). One PR, `feat/booklet-excerpt`, or two (API with seeds, then Web) if the first grows large.
 
-## 8. Open questions
+## 8. Decisions and open questions
 
-1. **Directions:** fold them behind "Directions" on the hunt card (recommended), show them open, or leave them out
-   of the hunt card and keep them on the area page only?
-2. **Page picture for staff:** add a page image on the admin hunt edit page later, to check the parser against the
-   print? It would bring the native canvas dependency, but only for staff and not stored (rendered on request from
-   an uploaded PDF). Recommended: not now.
-3. **Search the listing text** (e.g. "dogs", "no camping") as a later filter? Text makes it possible; not in this plan.
+Decided by the owner (Dec 7, 2026):
+
+1. **Directions** are folded behind "Directions" on the hunt card (section 3).
+2. **Searching the listing text** is not wanted; no later filter.
+
+Still open:
+
+3. **Page picture for staff:** add a picture of the printed booklet page to the admin hunt edit page later, so staff
+   can compare our hunt and its excerpt with the print without opening the PDF? It would need the native canvas
+   dependency, but only for staff and nothing stored (rendered on request from an uploaded PDF). Recommended: not now.
