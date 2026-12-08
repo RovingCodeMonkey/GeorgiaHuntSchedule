@@ -132,7 +132,7 @@ quality = 1                                                 when it has none
   filters to one weapon this changes nothing; when they don't, it stops the list from being all quota firearms.
 - **No history = 1 = "typical".** This is the owner's "ignored where we don't have it": a hunt without figures is
   neither pushed down nor promoted, and distance and marks decide where it goes.
-- The clamp (⅓ to 3) stops one outlier (a 96% quota hunt) from beating everything within 100 miles.
+- The clamp (⅓ to 3) stops one outlier (a 96% quota hunt) from topping every list in the state.
 - **Quota hunts are ranked like any other hunt** (owner's decision, Dec 8). The Specialty filters plan hides them by
   default; when the user includes them, their records count in full, so the list helps choose which quota hunt to
   apply for. Deer quality is per hunt, so two quota hunts on the same WMA are told apart by their own records.
