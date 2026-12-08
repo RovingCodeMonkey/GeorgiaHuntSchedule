@@ -1,6 +1,11 @@
 # Plan: ports per worktree, and servers that stop when the work does
 
-Status: **Todo**. Asked for by the owner on Dec 8, 2026; build as `chore/worktree-ports`.
+Status: **done** (Dec 8, 2026), as `chore/worktree-ports` (PR #82). The owner asked for the build on Dec 8 without
+changing the recommendations in section 8, so the build follows them; "How the build differed" is at the end.
+
+> Historical record, kept for why ports come in slots and how servers are stopped. The current rules are in the root
+> [CLAUDE.md](../../CLAUDE.md) (Git workflow, "Ports"), [API/CLAUDE.md](../../API/CLAUDE.md) (`npm run dev`) and the
+> [README](../../README.md); read those, not this, before changing them.
 
 ## 1. Context
 
@@ -213,3 +218,41 @@ Each has a recommendation; the build follows it unless the owner says otherwise.
    sets it.
 5. **Allow two e2e runs at once?** Recommended: allow it. Each run is about twice as slow while they overlap, but
    neither breaks. The `workers: 1` rule stays per run.
+
+## How the build differed
+
+- **One run file per launcher**, `.git/ga-hunts/run/<slot>-<pid>.json`, not one per slot: a worktree may run
+  `npm run dev` and `npm run test:e2e` at once, and each launcher keeps its own file.
+- **The launcher checks only its own ports** (`--ports api,web`, `--ports api`, `--ports e2ePublic,e2eAdmin`), so a
+  dev server and an e2e run in the same worktree don't block each other.
+- **`npm run stop` also stops servers by command line**, not only by port: any launcher, `concurrently`, the API
+  under `tsx` (`src/index.ts` or an e2e server), Vite (not a build) or Playwright's runner whose command line runs
+  files inside the checkout (`isServerCommand`, `commandInCheckout` in `scripts/proc.mjs`). A port holder alone would
+  leave its parents (`tsx watch`, `npm`, `concurrently`) behind. Processes are read once per step
+  (`Get-CimInstance Win32_Process` on Windows, `ps` elsewhere), which took listing from 14 s to about 1 s.
+- **`--all` covers the whole repository folder**, worktrees without a slot too, which is how servers started before
+  this change are found. The main checkout alone never claims a worktree's process.
+- **A port Windows reserves** (`EACCES`, Hyper-V's excluded port ranges) is reported with a hint to pin another slot
+  with `GA_SLOT`.
+- **`vite preview`** got `strictPort` too.
+- **The `SessionEnd` hook** is `node "$CLAUDE_PROJECT_DIR/scripts/stop.mjs" --session-end`; the script takes the
+  session's folder from the hook's JSON on stdin (`cwd`), so a hook defined in the main checkout stops the worktree
+  the session was in. It always exits 0.
+- **Found while testing:** under Claude Code's background shell on Windows, `npm run dev`'s API never starts, with
+  or without the launcher: `concurrently` always gives its commands a piped stdin, and `tsx watch` waits on it there
+  (as Playwright's webServer did, which is why e2e uses plain `tsx`). The owner's own terminal is unaffected. Left as
+  is; noted in `CLAUDE.md`.
+
+### Tested
+
+- `npm run check`, now with `node --test "scripts/*.test.mjs"` (slot allocation and reuse, pruning, overrides, port
+  blocks, `netstat` and `lsof` parsing from recorded samples, command-line ownership, argument quoting).
+- On Windows: `npm run ports` gave this worktree slot 1 (4010–4014). `npm run dev` started Vite on 4011 and wrote a run
+  file; `taskkill /F` on the launcher alone left nothing running six seconds later (test 2). `npm run stop` stopped a
+  second `npm run dev` in 4 s. `npm run stop -- --list` found a stray main-checkout API on :3000 (left alone).
+- `npm run test:e2e` through the launcher in this worktree, on 4013 and 4014: 111 passed, 3 skipped; the run file
+  and both ports were clear afterwards.
+- The hook's command run by hand with the hook's JSON on stdin: a main-checkout session stopped nothing,
+  `GA_KEEP_SERVERS=1` stopped nothing, and a worktree session stopped a running `npm run dev` in 2 s.
+- Not tested here: two worktrees running e2e at once (test 3), a real Claude Code session ending (test 4: which
+  shell runs the hook, and `$CLAUDE_PROJECT_DIR`) and Linux.

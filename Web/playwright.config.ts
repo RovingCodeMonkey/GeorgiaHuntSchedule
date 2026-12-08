@@ -5,10 +5,11 @@ import { PUBLIC_E2E_URL } from './e2e/support/public-env';
 /**
  * End-to-end tests of the production setup: the built app (npm run build) served by the API
  * from one origin. Each run starts two servers with fresh databases in the temp folder, seeded
- * from the committed data: public search on :3200 (e2e/support/public-env.ts) and staff flows,
- * with sign-in on, on :3100 (e2e/support/admin-env.ts). A developer's own server and database are
+ * from the committed data: public search (e2e/support/public-env.ts) and staff flows, with sign-in
+ * on (e2e/support/admin-env.ts). Their ports are the checkout's: :3200 and :3100 in the main
+ * checkout, the slot's in a worktree (`npm run ports`). A developer's own server and database are
  * never used.
- *   npm run test:e2e        (builds first; from the repo root or Web/)
+ *   npm run test:e2e        (builds first; from the repo root, which sets this checkout's ports)
  * First run: `npx playwright install chromium`.
  */
 const webgl = { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
@@ -36,7 +37,7 @@ export default defineConfig({
     },
   ],
   webServer: [
-    // Public search: sign-in off, a fresh throwaway database, port 3200. Never reused, so a stale
+    // Public search: sign-in off, a fresh throwaway database, PUBLIC_E2E_PORT. Never reused, so a stale
     // server can't stand in for the code under test. Plain tsx, not `tsx watch`: Playwright gives
     // the server an open stdin pipe, and on Windows `tsx watch` never starts the app with one.
     {
@@ -46,7 +47,7 @@ export default defineConfig({
       timeout: 180_000,
     },
     // Staff flows (admin.spec.ts): sign-in on, a fresh throwaway database in the temp folder, port
-    // 3100. Never reused, so every run starts from the committed seed data.
+    // ADMIN_E2E_PORT. Never reused, so every run starts from the committed seed data.
     {
       command: 'npx tsx e2e/support/admin-server.ts',
       url: `${ADMIN_E2E_URL}/health`,

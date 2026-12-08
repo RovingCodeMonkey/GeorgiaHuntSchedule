@@ -2,6 +2,19 @@
   "worktree": {
     "baseRef": "fresh"
   },
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/scripts/stop.mjs\" --session-end",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "deny": [
       "Bash(gh pr merge *)",

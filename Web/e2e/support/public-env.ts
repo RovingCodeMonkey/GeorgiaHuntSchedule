@@ -1,15 +1,16 @@
 /**
  * The public end-to-end server: sign-in off and a fresh database in the temp folder, seeded with
  * the committed hunt years and zone maps at start-up, on its own port. Tests never depend on (or
- * touch) a developer's own server or database.
+ * touch) a developer's own server or database. Port and folder are per checkout, as in admin-env.ts
+ * (E2E_PUBLIC_PORT, else 3200).
  */
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { API_DIR } from './admin-env';
+import { API_DIR, E2E_SLOT_SUFFIX, e2ePort } from './admin-env';
 
-export const PUBLIC_E2E_PORT = 3200;
+export const PUBLIC_E2E_PORT = e2ePort('E2E_PUBLIC_PORT', 3200);
 export const PUBLIC_E2E_URL = `http://127.0.0.1:${String(PUBLIC_E2E_PORT)}`;
-export const PUBLIC_E2E_DIR = join(tmpdir(), 'ga-hunts-e2e-public');
+export const PUBLIC_E2E_DIR = join(tmpdir(), `ga-hunts-e2e-public${E2E_SLOT_SUFFIX}`);
 
 /** As ADMIN_E2E_ENV: every outward-facing setting given, blank where it must be off. */
 export const PUBLIC_E2E_ENV: Readonly<Record<string, string>> = {

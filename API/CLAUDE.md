@@ -10,7 +10,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
 
 ## Commands
 
-- `npm run dev`: start the API (tsx watch, default port 3000).
+- `npm run dev`: start the API (tsx watch) on `PORT` (default 3000). From the repo root (`npm run dev`, `npm start`, `npm run test:e2e`), `scripts/with-ports.mjs` sets this checkout's ports: a worktree gets its own (root `CLAUDE.md`, Ports). With `GA_PARENT_PID` set (the launcher's pid) and outside production, the server shuts down within 2 s of that process going (`lib/parent-watch.ts`). `WEB_PORT` (default 5173) is the Vite port the development sign-in origins name (`APP_URL`'s default, trusted origins).
 - `npm run check`: typecheck + lint + tests. **Run it before calling work done.**
 - `npm test -- test/infra/db/hunt-search.test.ts`: run a single test file (`npm run test:watch` to re-run on change). `typecheck`, `lint` and `format` run one step each.
   - Tests go through `scripts/vitest.mjs`, which works around a Windows drive-letter casing bug. Don't call vitest directly.

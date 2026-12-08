@@ -22,7 +22,8 @@ npm install        # once, at the repo root (npm workspaces)
 npm run dev        # API on :3000, Web on http://localhost:5173
 ```
 
-Open http://localhost:5173.
+Open http://localhost:5173. In a git worktree the ports differ (each worktree has its own; `npm run ports` shows them),
+so several checkouts can run at once. `npm run stop` stops what this checkout started.
 
 **No setup is needed for data.** The hunt data is committed in [`API/seed/`](API/seed), one file per hunt year
 (`hunts-2026.json` is the 2026–2027 season). On start-up the API creates `API/data/hunts.db` and loads any seeded year
@@ -53,7 +54,8 @@ npm run user:invite -- --email you@example.org --name "Your Name"
 ```
 
 Links in emails start with `APP_URL`, which defaults to the dev site (`http://localhost:5173`, `npm run dev`). If you
-run the built app with `npm start`, set `APP_URL=http://localhost:3000` in `API/.env` first.
+run the built app with `npm start`, set `APP_URL=http://localhost:3000` in `API/.env` first (in a worktree, the API port
+`npm run ports` shows).
 
 1. Open the printed link and choose a password (15+ characters). In development, emails are written to the API log
    instead of being sent.
@@ -190,9 +192,11 @@ Run from the repo root.
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | API (watch mode) and Web dev server |
+| `npm run dev` | API (watch mode) and Web dev server, on this checkout's ports |
+| `npm run ports` | This checkout's ports (main checkout: API 3000, Web 5173; a worktree: its own slot from 4010) and what listens on them |
+| `npm run stop` | Stops the servers this checkout started, leftovers included. `-- --all`: every checkout's; `-- --list`: show only |
 | `npm run check` | Typecheck, lint and unit tests for both workspaces. Run before committing. |
-| `npm run test:e2e` | Builds Web and runs Playwright (phone and desktop) against two throwaway servers seeded from the committed data: public search on :3200, staff flows on :3100. Your own database and a server on :3000 are never touched. First time: `npx playwright install chromium` in `Web/`. |
+| `npm run test:e2e` | Builds Web and runs Playwright (phone and desktop) against two throwaway servers seeded from the committed data: public search on :3200, staff flows on :3100 (a worktree's own e2e ports there). Your own database and dev servers are never touched. First time: `npx playwright install chromium` in `Web/`. |
 | `npm run build` / `npm start` | Production build, then serve |
 
 API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed in [API/CLAUDE.md](API/CLAUDE.md).

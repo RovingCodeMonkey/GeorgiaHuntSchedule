@@ -15,6 +15,7 @@ import {
 } from './infra/harvest/index.js';
 import { createLlmProvider } from './infra/llm/index.js';
 import { createLogger } from './lib/logger.js';
+import { watchParent } from './lib/parent-watch.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
 
 async function main(): Promise<void> {
@@ -90,6 +91,14 @@ async function main(): Promise<void> {
   };
   process.once('SIGINT', shutdown);
   process.once('SIGTERM', shutdown);
+  // Started by the root scripts (scripts/with-ports.mjs): stop with them, however they stopped.
+  if (config.parentPid !== null) {
+    const parentPid = config.parentPid;
+    watchParent(parentPid, () => {
+      logger.info('launcher gone', { pid: parentPid });
+      shutdown('SIGTERM');
+    });
+  }
 }
 
 main().catch((err: unknown) => {

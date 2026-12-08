@@ -29,6 +29,13 @@ describe('loadConfig', () => {
   it('uses Gemini when a key is given', () => {
     expect(loadConfig({ GEMINI_API_KEY: 'test-key' }).llm.provider).toBe('gemini');
   });
+
+  it('watches the launcher named by GA_PARENT_PID, never in production', () => {
+    expect(loadConfig({}).parentPid).toBeNull();
+    expect(loadConfig({ GA_PARENT_PID: '4242' }).parentPid).toBe(4242);
+    expect(loadConfig({ GA_PARENT_PID: '4242', NODE_ENV: 'production' }).parentPid).toBeNull();
+    expect(() => loadConfig({ GA_PARENT_PID: 'x' })).toThrow(ConfigError);
+  });
 });
 
 describe('loadConfig sign-in settings', () => {
@@ -39,6 +46,13 @@ describe('loadConfig sign-in settings', () => {
     const auth = loadConfig({ BETTER_AUTH_SECRET: secret }).auth;
     expect(auth).toMatchObject({ signupMode: 'invite', appUrl: 'http://localhost:5173', google: null, smtpUrl: null });
     expect(auth?.trustedOrigins).toContain('http://127.0.0.1:5173');
+  });
+
+  it('takes the dev sign-in origins from WEB_PORT (a worktree runs Vite on its own port)', () => {
+    const auth = loadConfig({ BETTER_AUTH_SECRET: secret, WEB_PORT: '4011', PORT: '4010' }).auth;
+    expect(auth?.appUrl).toBe('http://localhost:4011');
+    expect(auth?.trustedOrigins).toEqual(['http://localhost:4011', 'http://127.0.0.1:4011', 'http://localhost:4010']);
+    expect(auth?.trustedOrigins).not.toContain('http://127.0.0.1:5173');
   });
 
   it('rejects a short secret and half-configured OAuth clients', () => {

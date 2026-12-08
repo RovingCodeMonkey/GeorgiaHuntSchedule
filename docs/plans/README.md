@@ -15,7 +15,6 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)       | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
-| [Ports per worktree, servers that stop](2026-12-worktree-ports.md)    | Todo   | Answer the open questions in its section 8, then build as `chore/worktree-ports`                                     | No      |
 | [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
 
 ## Build order across plans
@@ -48,8 +47,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 14. **Feral hogs**: built ([history](../history/2026-12-feral-hogs.md)), with migration `0029`. When the archery-only
     fix lands, hog rows at those areas follow it on the next rebuild (bump `HOG_RULE_VERSION` only if the rule itself
     changes). The saved-search and booklet-listing plans' migrations take the next free number (0030 on).
-15. **Ports per worktree**, first if possible: developer tooling that needs nothing from the others, and every later
-    build in a worktree benefits from it.
+15. **Ports per worktree**: built ([history](../history/2026-12-worktree-ports.md)). Every later build in a worktree
+    runs on its own ports and stops its servers with `npm run stop`.
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
     extends. Its acres re-extraction (step 2) runs on the owner's workstation; do it in the same pass as the booklet
     listing's and the archery-only fix's seeds if those are still open.
