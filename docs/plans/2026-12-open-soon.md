@@ -14,9 +14,8 @@ changes there.
 
 ## Decisions
 
-1. **Label:** "Open soon" in sentence case, like the other chips ("Open now", "This weekend"). The owner wrote
-   "Open Soon"; title case would be the only chip in that style, so this plan uses sentence case unless the owner
-   says otherwise.
+1. **Label:** "Open soon" in sentence case, like the other chips ("Open now", "This weekend"). Owner's choice
+   (Dec 7): keep the casing consistent.
 2. **Window:** today through today + 14 days, the same shape as today's "today + 7". A hunt matches when it is open
    on any day in that window (unchanged rule).
 3. **URL value:** rename `week` to `soon`, since `week` would no longer describe it. Old links and bookmarks with
@@ -58,8 +57,3 @@ Web only.
 - `DESIGN.md`, Filters → When: "**Open soon** (the next 14 days)" in place of "Next 7 days".
 - `CLAUDE.md`, URL to request mapping: `soon` ("Open soon": today + 14 days; an old link's `week` reads as `soon`).
 - When it merges, move this plan to `docs/history/` as usual.
-
-## Open question
-
-- Title case "Open Soon" as written, or sentence case "Open soon" like the other chips? The plan assumes sentence
-  case.
