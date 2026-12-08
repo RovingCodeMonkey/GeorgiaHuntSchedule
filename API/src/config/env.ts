@@ -43,6 +43,16 @@ export type SignupMode = (typeof SIGNUP_MODES)[number];
 
 const EnvSchema = z.object({
   PORT: z.coerce.number().int().positive().default(3000),
+  /**
+   * The Vite dev server's port, for the development sign-in origins (APP_URL's default, trusted
+   * origins). The root scripts set it per checkout (scripts/ports.mjs); production ignores it.
+   */
+  WEB_PORT: z.coerce.number().int().positive().default(5173),
+  /**
+   * Set by scripts/with-ports.mjs: outside production the server shuts down once that launcher
+   * process is gone, so a killed `npm run dev` leaves nothing listening.
+   */
+  GA_PARENT_PID: z.coerce.number().int().positive().optional(),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
 
   /** "none" runs the deterministic parser only (no gap filling). */
@@ -159,6 +169,8 @@ export interface AuthConfig {
 
 export interface AppConfig {
   readonly port: number;
+  /** The launcher to watch (GA_PARENT_PID): the server stops when it is gone. Always null in production. */
+  readonly parentPid: number | null;
   readonly logLevel: LogLevel;
   /**
    * The LLM used to fill parser gaps during extraction. Serving search never needs one, so a
@@ -226,6 +238,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
 
   return {
     port: env.PORT,
+    parentPid: env.NODE_ENV === 'production' ? null : (env.GA_PARENT_PID ?? null),
     logLevel: env.LOG_LEVEL,
     llm,
     triageMode: env.TRIAGE_MODE,
@@ -254,8 +267,6 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
 
 type Env = z.infer<typeof EnvSchema>;
 
-const DEV_APP_URL = 'http://localhost:5173';
-
 function authConfig(env: Env): AuthConfig | null {
   if (!env.BETTER_AUTH_SECRET) return null;
   const production = env.NODE_ENV === 'production';
@@ -263,7 +274,9 @@ function authConfig(env: Env): AuthConfig | null {
   if (production && !env.SMTP_URL) {
     throw new ConfigError('SMTP_URL is required in production when sign-in is enabled (emails carry sign-in links)');
   }
-  const appUrl = (env.APP_URL ?? DEV_APP_URL).replace(/\/+$/, '');
+  // The Vite dev server (npm run dev); its port differs per checkout (scripts/ports.mjs).
+  const devAppUrl = `http://localhost:${String(env.WEB_PORT)}`;
+  const appUrl = (env.APP_URL ?? devAppUrl).replace(/\/+$/, '');
   if (production && !appUrl.startsWith('https://')) throw new ConfigError('APP_URL must use https in production');
 
   const pair = (id: string | undefined, secret: string | undefined, name: string): OAuthClientConfig | null => {
@@ -274,7 +287,9 @@ function authConfig(env: Env): AuthConfig | null {
   const microsoft = pair(env.MICROSOFT_CLIENT_ID, env.MICROSOFT_CLIENT_SECRET, 'MICROSOFT');
 
   // The dev server answers on both names; a cookie set on one isn't sent to the other.
-  const devOrigins = production ? [] : [DEV_APP_URL, 'http://127.0.0.1:5173', `http://localhost:${String(env.PORT)}`];
+  const devOrigins = production
+    ? []
+    : [devAppUrl, `http://127.0.0.1:${String(env.WEB_PORT)}`, `http://localhost:${String(env.PORT)}`];
   return {
     secret: env.BETTER_AUTH_SECRET,
     appUrl,
