@@ -3,6 +3,7 @@ import { IconPlus, IconSearch } from '@tabler/icons-react';
 import { getRouteApi, Link } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { usePublicLands } from '../../../admin/api';
+import { LAND_HOG_COLORS, LAND_HOG_LABELS, LAND_HOG_STATUSES } from '../../../admin/feral-hogs';
 import { OUTLINE_STATE_LABELS, OUTLINE_STATES, outlineState, type OutlineState } from '../../../admin/outline';
 import { AdminPageHeader, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
@@ -19,7 +20,7 @@ const OUTLINE_COLORS: Readonly<Record<OutlineState, string>> = {
 
 /** Every public land: where it is on the map, its counties and zones, and how many hunts use it. */
 export function PublicLandsPage(): JSX.Element {
-  const { q = '', outline } = route.useSearch();
+  const { q = '', outline, hogs } = route.useSearch();
   const navigate = route.useNavigate();
   const user = useMe().data?.user;
   const lands = usePublicLands();
@@ -63,6 +64,20 @@ export function PublicLandsPage(): JSX.Element {
             void navigate({ search: (s) => ({ ...s, outline: next }), replace: true });
           }}
         />
+        <Select
+          label="Feral hogs"
+          w={{ base: '100%', sm: 180 }}
+          data={[
+            { value: 'all', label: 'Any' },
+            ...LAND_HOG_STATUSES.map((s) => ({ value: s, label: LAND_HOG_LABELS[s] })),
+          ]}
+          value={hogs ?? 'all'}
+          allowDeselect={false}
+          onChange={(value) => {
+            const next = LAND_HOG_STATUSES.find((s) => s === value);
+            void navigate({ search: (s) => ({ ...s, hogs: next }), replace: true });
+          }}
+        />
       </Group>
       <QueryView query={lands}>
         {(list) => {
@@ -73,14 +88,15 @@ export function PublicLandsPage(): JSX.Element {
                 [l.name, ...l.counties, ...l.zones, l.locationType ?? ''].some((v) =>
                   v.toLowerCase().includes(needle),
                 )) &&
-              (!outline || outlineState(l) === outline),
+              (!outline || outlineState(l) === outline) &&
+              (!hogs || l.hogs === hogs),
           );
           return (
             <Stack gap="xs">
               <Text size="sm" c="dimmed">
                 {shown.length} of {list.length} lands
               </Text>
-              <Table.ScrollContainer minWidth={720}>
+              <Table.ScrollContainer minWidth={820}>
                 <Table striped highlightOnHover verticalSpacing="xs">
                   <Table.Thead>
                     <Table.Tr>
@@ -89,6 +105,7 @@ export function PublicLandsPage(): JSX.Element {
                       <Table.Th>Counties</Table.Th>
                       <Table.Th>On the map</Table.Th>
                       <Table.Th>Outline</Table.Th>
+                      <Table.Th>Hogs</Table.Th>
                       <Table.Th ta="right">Hunts</Table.Th>
                     </Table.Tr>
                   </Table.Thead>
@@ -131,6 +148,11 @@ export function PublicLandsPage(): JSX.Element {
                           <Table.Td>
                             <Badge size="sm" variant="light" color={OUTLINE_COLORS[state]}>
                               {OUTLINE_STATE_LABELS[state]}
+                            </Badge>
+                          </Table.Td>
+                          <Table.Td>
+                            <Badge size="sm" variant="light" color={LAND_HOG_COLORS[land.hogs]}>
+                              {LAND_HOG_LABELS[land.hogs]}
                             </Badge>
                           </Table.Td>
                           <Table.Td ta="right">{land.hunts.toLocaleString()}</Table.Td>

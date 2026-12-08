@@ -39,6 +39,7 @@ export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHun
     notices: [],
     nearby_harvest: null,
     acorns: null,
+    hog_rule: null,
     origin: 'import',
     version: 1,
     edited_at: null,

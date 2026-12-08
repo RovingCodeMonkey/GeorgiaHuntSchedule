@@ -67,7 +67,7 @@ async function main(): Promise<void> {
 
       let summary: ImportSummary | null = null;
       if (report.passed) {
-        summary = await persistExtraction(extraction, { name: file, bytes }, stores);
+        summary = await persistExtraction(extraction, { name: file, bytes }, stores, georgiaProfile.feralHogs);
         const xlsx = await toXlsx(result.records, 'Hunting Seasons', reviewSheets(result, report));
         await writeReviewFile(`${stem}.xlsx`, xlsx);
       } else {

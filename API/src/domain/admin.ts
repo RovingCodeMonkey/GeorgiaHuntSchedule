@@ -65,6 +65,27 @@ export const VersionBodySchema = z.object({ version });
 /** Staff's amenities for a land, with the land's version read. */
 export const AmenitiesBodySchema = StaffAmenitiesSchema.extend({ version });
 
+/**
+ * `PUT /api/admin/public-lands/:id/feral-hogs`: staff's hog marks on the land ('' = the whole land)
+ * or its sections (booklet location names); `status` null clears a mark (back to the evidence).
+ */
+export const FeralHogsBodySchema = z.object({
+  version,
+  marks: z
+    .array(
+      z.object({
+        location_name: z.string().trim().max(300),
+        status: z.enum(['yes', 'no']).nullable(),
+        note: z.string().trim().max(500).nullish(),
+      }),
+    )
+    .min(1)
+    .max(200)
+    .refine((marks) => new Set(marks.map((m) => m.location_name.toLowerCase())).size === marks.length, {
+      error: 'Each section may appear once',
+    }),
+});
+
 export function toHuntChange(body: z.output<typeof HuntFields>): HuntChange {
   return {
     location_type: body.location_type,

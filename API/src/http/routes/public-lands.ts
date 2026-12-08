@@ -41,7 +41,7 @@ export const publicLandRoutes = new Hono<AppEnv>()
   })
   .get('/:id', etag(), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
     const { id } = c.req.valid('param');
-    const body: PublicLandDto | null = await areaLand(c.var.deps.stores, id);
+    const body: PublicLandDto | null = await areaLand(c.var.deps.stores, id, c.var.deps.profile.feralHogs);
     if (!body) throw new NotFoundError(`No public land ${String(id)}`);
     c.header('Cache-Control', 'no-cache');
     return c.json(body);

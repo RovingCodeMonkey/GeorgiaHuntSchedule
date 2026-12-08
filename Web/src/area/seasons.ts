@@ -22,6 +22,19 @@ export function areaHuntsBody(publicLandId: number, season: number, marked?: Mar
   return body;
 }
 
+/**
+ * The land's feral hog hunts in one hunt year: the booklet's own and those DNR's rule makes from the
+ * other seasons (the API shows rule-made ones only when the hog animal is searched).
+ */
+export function areaHogHuntsBody(
+  publicLandId: number,
+  season: number,
+  hogAnimal: string,
+  marked?: MarkedFilter,
+): ApiSearchBody {
+  return { ...areaHuntsBody(publicLandId, season, marked), animal: [hogAnimal] };
+}
+
 /** The search page filtered to this land and year, at any date. */
 export function areaSearchLink(publicLandId: number, season: number | undefined): SearchState {
   return { public_land: [publicLandId], season, when: 'any' };

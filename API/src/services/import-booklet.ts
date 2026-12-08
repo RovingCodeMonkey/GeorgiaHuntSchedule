@@ -1,11 +1,13 @@
 import { createHash } from 'node:crypto';
 import type { BookletProfile } from '../config/profile.js';
 import type { DocumentSource } from '../domain/document.js';
+import type { FeralHogRule } from '../domain/feral-hogs.js';
 import type { HuntRecord, LocationType } from '../domain/hunt.js';
 import type { LocationIndex } from '../domain/location.js';
 import type { HuntInput, ImportSummary, Stores } from '../domain/stores.js';
 import type { LlmProvider } from '../infra/llm/types.js';
 import type { Logger } from '../lib/logger.js';
+import { rebuildHogHunts } from './feral-hogs.js';
 import { relinkHarvestStats } from './harvest-stats.js';
 import { buildLocationIndex } from './locations.js';
 import { runExtraction, type ExtractionOptions, type ExtractionResult } from './pipeline.js';
@@ -50,12 +52,13 @@ export async function extractForImport(
 /**
  * Stores an extraction's records for its season (re-import rule in `HuntStore.importSeason`),
  * after a backup of the database: an import replaces many rows at once. The season's harvest
- * statistics are then linked to the new hunt rows.
+ * statistics are then linked to the new hunt rows, and its feral hog rows rebuilt from them.
  */
 export async function persistExtraction(
   extraction: ExtractionForImport,
   file: SourceFile,
   stores: Stores,
+  hogRule: FeralHogRule,
 ): Promise<ImportSummary> {
   const { result, locations } = extraction;
   await stores.backup(`before-import-${String(result.seasonStartYear)}`);
@@ -68,6 +71,7 @@ export async function persistExtraction(
     records: result.records.map((r) => withPublicLand(r, locations)),
   });
   await relinkHarvestStats(stores, result.seasonStartYear);
+  await rebuildHogHunts(stores, hogRule, result.seasonStartYear);
   return summary;
 }
 
@@ -79,7 +83,7 @@ export async function importBooklet(
   opts: ExtractionOptions,
 ): Promise<{ result: ExtractionResult; summary: ImportSummary }> {
   const extraction = await extractForImport(doc, deps, opts);
-  const summary = await persistExtraction(extraction, file, deps.stores);
+  const summary = await persistExtraction(extraction, file, deps.stores, deps.profile.feralHogs);
   deps.logger.info('import stored', { ...summary });
   return { result: extraction.result, summary };
 }

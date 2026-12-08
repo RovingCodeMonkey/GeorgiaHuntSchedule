@@ -22,9 +22,17 @@ import { ApiError, type PublicLandDto } from '../api/client';
 import { useAreaHarvest, useAreaLand, useHarvestStats, useHuntSearch, useSeasons } from '../api/queries';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { outlineNote } from '../area/outline';
-import { areaHuntsBody, areaSearchLink, bookletPages, bookletPagesLabel, directionsUrl } from '../area/seasons';
+import {
+  areaHogHuntsBody,
+  areaHuntsBody,
+  areaSearchLink,
+  bookletPages,
+  bookletPagesLabel,
+  directionsUrl,
+} from '../area/seasons';
 import { AnchorLink } from '../components/AnchorLink';
 import { AreaDnrInfo } from '../components/area/AreaDnrInfo';
+import { AreaFeralHogs } from '../components/area/AreaFeralHogs';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
 import { AreaRut } from '../components/area/AreaRut';
@@ -90,6 +98,14 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const hunts = useHuntSearch(body);
   // While another year loads, the query keeps the previous year's hunts: never show them under the new year.
   const huntData = hunts.isPlaceholderData ? undefined : hunts.data;
+  // The hog hunts DNR's rule makes are left out of the seasons; their own section searches them.
+  const hogAnimal = land.data?.feralHogs.animal;
+  const hogBody = useMemo(
+    () => (season === null || hogAnimal === undefined ? null : areaHogHuntsBody(id, season, hogAnimal, marked)),
+    [id, season, hogAnimal, marked],
+  );
+  const hogHunts = useHuntSearch(hogBody);
+  const hogData = hogHunts.isPlaceholderData ? undefined : hogHunts.data;
   // Harvest only loads when its tab is open: every season DNR published, then this land's rows.
   const harvestSeasons = useHarvestStats(undefined, tab === 'harvest');
   const harvest = useAreaHarvest(id, tab === 'harvest' ? harvestSeasons.data?.seasons : undefined);
@@ -202,6 +218,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
               )}
               {showsMast(land.data.mast, season) && <AreaAcorns mast={land.data.mast} />}
               <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
+              {hogData && <AreaFeralHogs land={land.data} season={season} hunts={hogData.hunts} />}
             </Stack>
           )}
         </Tabs.Panel>
@@ -285,6 +302,11 @@ function Summary({
         {land.locationType && (
           <Badge color={colorFor(land.locationType)} variant="light">
             {land.locationType}
+          </Badge>
+        )}
+        {land.feralHogs.status === 'yes' && (
+          <Badge color="grape" variant="light">
+            Feral hogs
           </Badge>
         )}
         {counties && (

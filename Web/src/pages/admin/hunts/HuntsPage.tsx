@@ -95,11 +95,16 @@ export function HuntsPage(): JSX.Element {
             { value: 'all', label: 'All' },
             { value: 'import', label: 'Booklet' },
             { value: 'manual', label: 'Staff edits' },
+            { value: 'hog-rule', label: 'Hog rule' },
           ]}
           value={search.origin ?? 'all'}
           onChange={(v) =>
             void navigate({
-              search: (s) => ({ ...s, origin: v === 'import' || v === 'manual' ? v : undefined, page: undefined }),
+              search: (s) => ({
+                ...s,
+                origin: v === 'import' || v === 'manual' || v === 'hog-rule' ? v : undefined,
+                page: undefined,
+              }),
             })
           }
         />

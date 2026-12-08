@@ -180,6 +180,60 @@ test('staff add a county to the CWD area, see the notice on its deer hunts, and 
   expect(await cwdOnDeerHunts()).toEqual([false]);
 });
 
+test('staff mark a land as having feral hogs, find its hog hunts in the search, and undo it', async ({
+  page,
+  context,
+}, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own land: both write to the same database. Neither has hogs in the seed.
+  const land = phone ? 'Keg Creek WMA' : 'Walton WMA';
+  const filters = (await (await page.request.get('/api/hunts/filters?season=2026')).json()) as {
+    publicLands: { id: number; name: string }[];
+  };
+  const id = filters.publicLands.find((l) => l.name === land)?.id ?? 0;
+  expect(id).toBeGreaterThan(0);
+  const hogHunts = async (): Promise<{ hog_rule: { seasons: unknown[] } | null }[]> => {
+    const res = await page.request.post('/api/hunts/search', {
+      data: { season: ['2026'], public_land: [String(id)], animal: ['Feral Hog'], limit: 100 },
+      headers: { connection: 'close' },
+    });
+    return ((await res.json()) as { hunts: { hog_rule: { seasons: unknown[] } | null }[] }).hunts;
+  };
+  expect(await hogHunts()).toEqual([]);
+
+  await staffSignIn(page, context, `hogs-${testInfo.project.name}@example.org`, `/admin/public-lands/${String(id)}`);
+  const section = page.getByRole('region', { name: 'Feral hogs' });
+  const whole = section.getByRole('group', { name: 'Whole land' });
+  await expect(whole.getByText('Unknown: no hog hunts · 0 hog hunts')).toBeVisible();
+  await whole.getByText('Has hogs', { exact: true }).click();
+  await whole.getByLabel('Note').fill('Seen on trail cameras');
+  await expect(section.getByRole('status')).toHaveText(/^Adds \d+ hog hunts in the latest season$/);
+  if (!phone) await page.screenshot({ path: 'test-results/admin-land-feral-hogs-desktop.png', fullPage: true });
+  await section.getByRole('button', { name: 'Save feral hogs' }).click();
+  await expect(whole.getByText(/^Has hogs \(staff\) · \d+ hog hunts$/)).toBeVisible();
+
+  // Retried: on Windows the server has reset this request's socket once, right after the save.
+  await expect(async () => {
+    const made = await hogHunts();
+    expect(made.length).toBeGreaterThan(0);
+    expect(made.every((h) => (h.hog_rule?.seasons.length ?? 0) > 0)).toBe(true);
+  }).toPass({ timeout: 15_000 });
+
+  // The public search lists them only with Feral Hog picked; each card names the seasons it follows.
+  await page.goto(`/?view=list&when=any&public_land=%5B${String(id)}%5D&animal=%5B%22Feral+Hog%22%5D`);
+  await expect(page.getByText(/^During .+ seasons?$/).first()).toBeVisible();
+
+  // Back to the evidence (none): the hog hunts go.
+  await page.goto(`/admin/public-lands/${String(id)}`);
+  await whole.getByText('Use the evidence', { exact: true }).click();
+  await expect(section.getByRole('status')).toHaveText(/^Removes \d+ hog hunts$/);
+  await section.getByRole('button', { name: 'Save feral hogs' }).click();
+  await expect(whole.getByText('Unknown: no hog hunts · 0 hog hunts')).toBeVisible();
+  await expect(async () => {
+    expect(await hogHunts()).toEqual([]);
+  }).toPass({ timeout: 15_000 });
+});
+
 test('staff upload a rut map as a CSV, see its preview, and discard it', async ({ page, context }, testInfo) => {
   const phone = (page.viewportSize()?.width ?? 1440) < 1200;
   // The committed map as a CSV, one county moved (each project its own), M/D weeks and yes/no flags.

@@ -13,10 +13,13 @@ import type {
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
+  FeralHogsDto,
+  FeralHogSectionDto,
   ImportRun,
   ImportRunSummary,
   ImportSummary,
   LandAmenities,
+  LandHogListStatus,
   LookupEntry,
   LookupKind,
   ManagedSession,
@@ -43,7 +46,10 @@ export type {
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
+  FeralHogsDto,
+  FeralHogSectionDto,
   LandAmenities,
+  LandHogListStatus,
   PlaceAlias,
   SourceCurrent,
   StaffAmenities,
@@ -103,7 +109,12 @@ export function useLookups(kind: LookupKind): UseQueryResult<readonly LookupEntr
   });
 }
 
-export function usePublicLands(): UseQueryResult<readonly PublicLandDetail[]> {
+/** A land on the staff list: its details plus its feral hog status (staff's mark, the evidence, or unknown). */
+export type AdminLandRow = PublicLandDetail & { readonly hogs: LandHogListStatus };
+
+export type FeralHogsBody = InferRequestType<(typeof api.admin)['public-lands'][':id']['feral-hogs']['$put']>['json'];
+
+export function usePublicLands(): UseQueryResult<readonly AdminLandRow[]> {
   return useQuery({
     queryKey: ['admin', 'public-lands'],
     queryFn: async () => (await unwrap(api.admin['public-lands'].$get())).lands,
@@ -122,6 +133,14 @@ export function useLandShapes(landId: number): UseQueryResult<LandShapes> {
   return useQuery({
     queryKey: ['admin', 'public-lands', landId, 'geometries'],
     queryFn: () => unwrap(api.admin['public-lands'][':id'].geometries.$get({ param: id(landId) })),
+  });
+}
+
+/** A land's feral hog sections: staff's marks, what each resolves to, the hog rows and the evidence. */
+export function useLandFeralHogs(landId: number): UseQueryResult<FeralHogsDto> {
+  return useQuery({
+    queryKey: ['admin', 'public-lands', landId, 'feral-hogs'],
+    queryFn: () => unwrap(api.admin['public-lands'][':id']['feral-hogs'].$get({ param: id(landId) })),
   });
 }
 
@@ -380,6 +399,9 @@ export const adminWrites = {
           }),
         )
       : unwrap(api.admin['public-lands'][':id'].amenities.$put({ param: id(landId), json: { version, ...values } })),
+  /** Sets staff's feral hog marks on a land and its sections; the land's hog hunts are rebuilt. */
+  setFeralHogs: (landId: number, body: FeralHogsBody) =>
+    unwrap(api.admin['public-lands'][':id']['feral-hogs'].$put({ param: id(landId), json: body })),
   /** Shows a published outline staff hid (a staff shape still wins over it). */
   restoreOutline: (landId: number, version: number) =>
     unwrap(api.admin['public-lands'][':id'].outline.restore.$post({ param: id(landId), json: { version } })),

@@ -9,6 +9,7 @@ import {
   redirect,
 } from '@tanstack/react-router';
 import { z } from 'zod';
+import { LAND_HOG_STATUSES } from '../admin/feral-hogs';
 import { OUTLINE_STATES } from '../admin/outline';
 import { meQuery } from '../auth/session';
 import { areaSearchSchema } from '../area/schema';
@@ -170,7 +171,7 @@ const adminHuntsRoute = createRoute({
   validateSearch: z.object({
     season: z.coerce.number().int().optional().catch(undefined),
     q: z.string().max(200).optional().catch(undefined),
-    origin: z.enum(['import', 'manual']).optional().catch(undefined),
+    origin: z.enum(['import', 'manual', 'hog-rule']).optional().catch(undefined),
     /** Only staff rows with newer booklet data waiting for a decision. */
     pending: z.boolean().optional().catch(undefined),
     page,
@@ -205,6 +206,7 @@ const adminLandsRoute = createRoute({
   validateSearch: z.object({
     q: z.string().max(200).optional().catch(undefined),
     outline: z.enum(OUTLINE_STATES).optional().catch(undefined),
+    hogs: z.enum(LAND_HOG_STATUSES).optional().catch(undefined),
   }),
   component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandsPage'), 'PublicLandsPage'),
 });

@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import {
   AdminHuntSearchSchema,
   HuntCreateSchema,
@@ -11,6 +11,7 @@ import {
 import { IdParamSchema } from '../../../domain/api.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import type { HuntChange, HuntOrigin, PendingImport, Stores, StoredHunt } from '../../../domain/stores.js';
+import { rebuildHogHunts } from '../../../services/feral-hogs.js';
 import { relinkHarvestStats } from '../../../services/harvest-stats.js';
 import { searchHunts } from '../../../services/hunt-search.js';
 import { actorOf, allow } from '../../middleware/auth.js';
@@ -139,7 +140,7 @@ export const adminHuntRoutes = new Hono<AppEnv>()
     const body = c.req.valid('json');
     const { stores } = c.var.deps;
     const hunt = await stores.hunts.createHunt(body.season_start_year, toHuntChange(body), actorOf(c));
-    return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)), 201);
+    return c.json(await toDetailDto(stores, await afterHuntWrite(c, hunt)), 201);
   })
   .put(
     '/:id',
@@ -150,8 +151,9 @@ export const adminHuntRoutes = new Hono<AppEnv>()
       const { id } = c.req.valid('param');
       const body = c.req.valid('json');
       const { stores } = c.var.deps;
+      const before = await stores.hunts.getHunt(id);
       const hunt = await stores.hunts.updateHunt(id, toHuntChange(body), body.version, actorOf(c));
-      return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)));
+      return c.json(await toDetailDto(stores, await afterHuntWrite(c, hunt, before)));
     },
   )
   .delete(
@@ -161,7 +163,12 @@ export const adminHuntRoutes = new Hono<AppEnv>()
     zValidator('query', VersionQuerySchema, rejectInvalid),
     async (c) => {
       const { id } = c.req.valid('param');
-      await c.var.deps.stores.hunts.deleteHunt(id, c.req.valid('query').version, actorOf(c));
+      const { stores, profile } = c.var.deps;
+      const before = await stores.hunts.getHunt(id);
+      await stores.hunts.deleteHunt(id, c.req.valid('query').version, actorOf(c));
+      if (before?.publicLandId != null) {
+        await rebuildHogHunts(stores, profile.feralHogs, before.seasonStartYear, [before.publicLandId]);
+      }
       return c.json({ deleted: id });
     },
   )
@@ -173,8 +180,9 @@ export const adminHuntRoutes = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param');
       const { stores } = c.var.deps;
+      const before = await stores.hunts.getHunt(id);
       const hunt = await stores.hunts.revertHunt(id, c.req.valid('json').version, actorOf(c));
-      return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)));
+      return c.json(await toDetailDto(stores, await afterHuntWrite(c, hunt, before)));
     },
   )
   .post(
@@ -185,8 +193,9 @@ export const adminHuntRoutes = new Hono<AppEnv>()
     async (c) => {
       const { id } = c.req.valid('param');
       const { stores } = c.var.deps;
+      const before = await stores.hunts.getHunt(id);
       const hunt = await stores.hunts.acceptPendingImport(id, c.req.valid('json').version, actorOf(c));
-      return c.json(await toDetailDto(stores, await afterHuntWrite(stores, hunt)));
+      return c.json(await toDetailDto(stores, await afterHuntWrite(c, hunt, before)));
     },
   )
   .post(
@@ -205,9 +214,19 @@ export const adminHuntRoutes = new Hono<AppEnv>()
 
 /**
  * A written hunt's place, weapon or dates may have changed: link its season's statistics again and
- * recompute history, then read it back with the new figures. (A deleted hunt's rows cascade.)
+ * recompute history, rebuild the feral hog rows at its land (and the land it had before), then read
+ * it back with the new figures. (A deleted hunt's rows cascade.)
  */
-async function afterHuntWrite(stores: Stores, hunt: StoredHunt): Promise<StoredHunt> {
+async function afterHuntWrite(
+  c: Context<AppEnv>,
+  hunt: StoredHunt,
+  before: StoredHunt | null = null,
+): Promise<StoredHunt> {
+  const { stores, profile } = c.var.deps;
   await relinkHarvestStats(stores, hunt.seasonStartYear);
+  const lands = [...new Set([hunt.publicLandId, before?.publicLandId ?? null])].filter(
+    (id): id is number => id !== null,
+  );
+  if (lands.length > 0) await rebuildHogHunts(stores, profile.feralHogs, hunt.seasonStartYear, lands);
   return (await stores.hunts.getHunt(hunt.id)) ?? hunt;
 }

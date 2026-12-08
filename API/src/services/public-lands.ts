@@ -1,5 +1,7 @@
 import type { MultiPolygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
+import type { FeralHogRule, LandFeralHogsDto } from '../domain/feral-hogs.js';
+import { landHogs } from './feral-hogs.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
 import { OUTLINE_SOURCES, toLandOutlineDto, type LandOutlineDto, type OutlineSource } from '../domain/land-outlines.js';
@@ -60,6 +62,8 @@ export interface AreaLand {
   readonly dnrInfo: DnrInfo | null;
   /** DNR's latest acorn survey on the land's routes (its own, or a region route over its counties); null without one. */
   readonly mast: LandMastDto | null;
+  /** Whether the land has feral hogs (staff's mark, else the booklet's evidence). */
+  readonly feralHogs: LandFeralHogsDto;
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -68,11 +72,11 @@ const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' ||
 export const ACCESS_MILES = 0.62;
 
 /** One land for its area page, or null when there is no land with that id. */
-export async function areaLand(stores: Stores, id: number): Promise<AreaLand | null> {
+export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule): Promise<AreaLand | null> {
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
-  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast] = await Promise.all([
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs] = await Promise.all([
     store.points([id]),
     store.geometries(id),
     landRuts(stores, [id]),
@@ -81,6 +85,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     landsTurkeyHarvest(stores, [id]),
     stores.dnrInfo.forLands([id]),
     landMast(stores, id),
+    landHogs(stores, hogRule, id),
   ]);
   const point = points.get(id);
   const outline = shapes.map((s) => s.geometry).filter(isOutline);
@@ -104,6 +109,7 @@ export async function areaLand(stores: Stores, id: number): Promise<AreaLand | n
     nearbyHarvest: { bear: bear.get(id) ?? null, turkey: turkey.get(id) ?? null },
     dnrInfo: dnrInfo.get(id) ?? null,
     mast,
+    feralHogs,
   };
 }
 

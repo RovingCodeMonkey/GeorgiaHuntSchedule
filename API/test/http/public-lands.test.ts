@@ -121,6 +121,7 @@ describe('GET /api/public-lands/:id', () => {
       notices: [],
       nearbyHarvest: { bear: null, turkey: null },
       dnrInfo: null,
+      feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
       mast: null,
       outlineSource: null,
     });

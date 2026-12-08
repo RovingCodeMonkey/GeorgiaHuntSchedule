@@ -79,13 +79,17 @@ export async function hiddenSpecialtyCount(
 /**
  * A public search's input with its animal groups applied (`withAnimalGroups`: the groups' animals
  * join the Animal filter, `clusterGroups` is set, deer-only specifics need Deer). Unknown group keys
- * are a ValidationError (400).
+ * are a ValidationError (400). Generated feral hog rows stay out unless the Animal filter, after the
+ * groups, names the hog animal (`hideHogRule`).
  */
 export function withProfileGroups<T extends Pick<HuntSearchInput, 'filter' | 'animalGroups'>>(
   input: T,
   groups: readonly AnimalGroup[],
+  hogAnimal: string,
 ): T {
-  return { ...input, filter: withAnimalGroups(input.filter, input.animalGroups ?? [], groups) };
+  const filter = withAnimalGroups(input.filter, input.animalGroups ?? [], groups);
+  const hogs = (filter.animals ?? []).some((a) => a.trim().toLowerCase() === hogAnimal.toLowerCase());
+  return { ...input, filter: hogs ? filter : { ...filter, hideHogRule: true } };
 }
 
 /** Properties of one map point (a public land with matching hunts). */

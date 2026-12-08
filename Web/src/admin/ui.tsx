@@ -69,10 +69,14 @@ export function ErrorAlert({ error }: { readonly error: unknown }): JSX.Element 
 const ORIGIN_LABELS = {
   import: { label: 'Booklet', color: 'gray' },
   manual: { label: 'Staff edit', color: 'orange' },
+  'hog-rule': { label: 'Hog rule', color: 'grape' },
 } as const;
 
-/** Where a hunt came from; staff rows are protected from re-imports. */
-export function OriginBadge({ origin }: { readonly origin: 'import' | 'manual' }): JSX.Element {
+/**
+ * Where a hunt came from; staff rows are protected from re-imports, and hog-rule rows are made from
+ * the land's other seasons (read-only).
+ */
+export function OriginBadge({ origin }: { readonly origin: keyof typeof ORIGIN_LABELS }): JSX.Element {
   const { label, color } = ORIGIN_LABELS[origin];
   return (
     <Badge variant="light" color={color} size="sm">

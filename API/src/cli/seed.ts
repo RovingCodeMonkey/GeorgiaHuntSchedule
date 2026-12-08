@@ -1,7 +1,7 @@
 /**
  * Committed hunt data (SEED_DIR, default `seed/`):
  *   npm run db:seed                         load every seeded hunt year the database doesn't have
- *   npm run db:seed -- --export             write the database's hunt years, zone maps and rut map to the seed files
+ *   npm run db:seed -- --export             write the database's hunt years, zone maps, rut map and feral hog marks to the seed files
  *   npm run db:seed -- --export --season=2026
  *
  * The server also loads missing years on start-up, so `db:seed` is only needed to seed without
@@ -12,10 +12,12 @@ import { parseArgs } from 'node:util';
 import { openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
+import { feralHogSeedFiles } from '../infra/data/feral-hog-files.js';
 import { rutSeedFiles } from '../infra/data/rut-files.js';
 import { seedFiles } from '../infra/data/seed-files.js';
 import { zoneMapSeedFiles } from '../infra/data/zone-map-files.js';
 import { createLogger } from '../lib/logger.js';
+import { exportFeralHogSeed } from '../services/feral-hogs.js';
 import { exportRutSeed, exportSeeds, exportZoneMapSeeds } from '../services/seed.js';
 
 async function main(): Promise<void> {
@@ -35,6 +37,7 @@ async function main(): Promise<void> {
       ];
       const rut = await exportRutSeed(stores, rutSeedFiles(config.seedDir));
       if (rut) paths.push(rut);
+      paths.push(await exportFeralHogSeed(stores, feralHogSeedFiles(config.seedDir)));
       console.log(`Wrote ${String(paths.length)} seed file(s):\n  ${paths.join('\n  ')}`);
     } else {
       console.log(`Database ${config.databaseUrl} has hunt years: ${years.join(', ') || '(none)'}`);

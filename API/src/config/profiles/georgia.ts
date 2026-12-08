@@ -13,6 +13,9 @@ const SMALL_GAME_ANIMALS = [
   'Opossum',
 ];
 
+/** A line that lets feral hogs be taken during its season (mostly the May coyote line). */
+const FERAL_HOG_TEXT = /feral hogs? may (also )?be (hunted|taken)|hogs may be taken|coyote (&|and) hog season/i;
+
 export const georgiaProfile: BookletProfile = {
   id: 'georgia',
 
@@ -193,7 +196,7 @@ export const georgiaProfile: BookletProfile = {
     notesHuntText: /\bhunting\b.*\b(allowed|open|permitted)\b/i,
     noHuntsText: /\bno (\w+ )?hunts?( \w+)? (this year|will be held)\b/i,
     sameSeasonsAsText: /same season dates (?:and regulations )?as ([A-Z][A-Za-z.'’ -]+?(?:WMA|PFA|VPA|State Park))/,
-    alsoFeralHogText: /feral hogs? may (also )?be (hunted|taken)|hogs may be taken/i,
+    alsoFeralHogText: FERAL_HOG_TEXT,
 
     weekdayWords: {
       SUNDAY: 'Sun',
@@ -485,5 +488,25 @@ export const georgiaProfile: BookletProfile = {
     'Small game': 'squirrel',
     Trapping: 'paw',
     'Migratory birds': 'duck',
+  },
+
+  // DNR: on WMAs and National Forest land hogs may be taken during archery, primitive weapons and
+  // firearms deer seasons, turkey season and small game season, with those seasons' weapons; also
+  // incidentally during deer and bear seasons (391-4-2-.60(14)). No limit; no night hunting or bait.
+  feralHogs: {
+    animal: 'Feral Hog',
+    locationTypes: ['WMA', 'PFA', 'VPA', 'State Park'],
+    federalLandName: /national forest/i,
+    sameWeaponAnimals: ['Deer', 'Bear'],
+    turkeyAnimals: ['Turkey'],
+    turkeyWeapon: 'Turkey Weapons',
+    smallGameAnimals: SMALL_GAME_ANIMALS,
+    smallGameWeapon: 'Small Game Weapons',
+    smallGameExcluded: ['Falconry', 'Trapping'],
+    noWeapon: 'Not Specified',
+    evidenceText: FERAL_HOG_TEXT,
+    withDogsText: /with dogs/i,
+    noDogsText: /no dogs/i,
+    notes: 'No limit. No hunting at night or over bait on public land.',
   },
 };

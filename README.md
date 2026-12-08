@@ -149,6 +149,8 @@ Each booklet covers July 1 to June 30.
 
    Everyone else gets the new year the next time their server starts.
 
+   **Feral hog hunts need no step:** the import rebuilds them from the new year's seasons at every land known to have hogs (staff's marks, else the booklet saying so), and other databases rebuild them when they load the seed. They are never written to the seed file. Staff mark lands on the admin land page (Feral hogs); after marking lands in production, `npm run db:seed -- --export` also writes `API/seed/feral-hogs.json`: commit it so new databases start with the same marks.
+
 6. **Zone maps:** read which county is in which deer zone (from the booklet's colour zone map) and bear zone (from its county lists) into the database, then commit the two seed files it also writes:
 
    ```sh

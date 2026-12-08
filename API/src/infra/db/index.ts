@@ -19,6 +19,7 @@ import { SqliteLookupStore } from './sqlite/lookup-store.js';
 import { SqlitePublicLandStore } from './sqlite/public-land-store.js';
 import { SqliteAreaHarvestStore } from './sqlite/area-harvest-store.js';
 import { SqliteDnrInfoStore } from './sqlite/dnr-info-store.js';
+import { SqliteFeralHogStore } from './sqlite/feral-hog-store.js';
 import { SqliteMastStore } from './sqlite/mast-store.js';
 import { SqliteLandOutlineStore } from './sqlite/land-outline-store.js';
 import { SqliteCountyNoticeStore } from './sqlite/notice-store.js';
@@ -55,6 +56,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
       aliases: new SqlitePlaceAliasStore(connection.db),
       hunts: new SqliteHuntStore(connection.db),
       dnrInfo: new SqliteDnrInfoStore(connection.db),
+      feralHogs: new SqliteFeralHogStore(connection.db),
       mast: new SqliteMastStore(connection.db),
       outlines: new SqliteLandOutlineStore(connection.db),
       limits: new SqliteLimitStore(connection.db),

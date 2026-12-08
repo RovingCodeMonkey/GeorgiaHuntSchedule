@@ -69,6 +69,7 @@ export type {
   MastRouteDto,
 } from '../domain/mast.js';
 export type { HarvestImportSummary, WmaMatchMethod } from '../domain/harvest.js';
+export type { HogRuleDto, LandFeralHogsDto } from '../domain/feral-hogs.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';
 export type { FilterOptions, HuntSortKey, NearbyLand } from '../domain/stores.js';
 export type { LocationType, SpecificationTag } from '../domain/hunt.js';
@@ -102,6 +103,9 @@ export type {
   PendingImportDto,
 } from './routes/admin/hunts.js';
 export type { ImportRunSummary } from './routes/admin/imports.js';
+export type { FeralHogsDto, FeralHogSectionDto } from './routes/admin/public-lands.js';
+export type { LandHogListStatus } from '../services/feral-hogs.js';
+export type { HogMarkStatus, HogStatusSource } from '../domain/feral-hogs.js';
 export type { AdminOverview, AuditPage } from './routes/admin/index.js';
 export type {
   AuditEntry,
