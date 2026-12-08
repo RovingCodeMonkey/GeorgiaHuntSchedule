@@ -4,16 +4,17 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                    | Status | Next step                                                                                         | Mockups |
-| ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                          | No      |
-| [Animal groups and clustered results](2026-12-animal-groups.md)         | Todo   | Build as `feat/animal-groups`, before the quick filters                                           | No      |
-| [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`, after animal groups                                         | No      |
-| [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`             | No      |
-| [Remember the search for signed-in users](2026-12-saved-search.md)      | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                     | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each            | No      |
-| [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml` | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                        | No      |
+| Plan                                                                    | Status | Next step                                                                                                            | Mockups |
+| ----------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                                             | No      |
+| [Animal groups and clustered results](2026-12-animal-groups.md)         | Todo   | Build as `feat/animal-groups`, before the quick filters                                                              | No      |
+| [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)         | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
+| [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`, after animal groups                                                            | No      |
+| [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`                                | No      |
+| [Remember the search for signed-in users](2026-12-saved-search.md)      | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                             | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                                           | No      |
 
 ## Build order across plans
 
@@ -33,6 +34,7 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
    land first, their "start fresh" leaves specialty hunts hidden, which is the intended default.
 9. **Remembered search**, any time: it needs nothing from the others. Whichever of the two filter plans lands after
    it adds its new URL keys to the saved-search key table (a compile error until it does).
+10. **Archery-only areas**, any time: an import fix that needs nothing from the others.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
