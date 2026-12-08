@@ -1,7 +1,7 @@
 # Plan: a "Recommended" sort
 
-Status: **Todo**. Asked for by the owner on Dec 8, 2026. Answer the open question in section 9 when convenient (it
-doesn't block the build), then build as `feat/recommended-sort`.
+Status: **In progress** (`feat/recommended-sort`). Asked for by the owner on Dec 8, 2026. Re-checked against PRs
+#74 and #75 the same day (section 10). The open question in section 9 doesn't block the build.
 
 ## 1. Context
 
@@ -316,3 +316,33 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 Decided by the owner on Dec 8, 2026: turkey is in (Game Check); quota hunts are ranked in full when included; Going
 hunts get a boost, not a pin; Recommended is the default whenever it applies; 40 miles costs 25%, not half, except
 for deer hunts with fewer than 30 hunters last season, where it costs 50% (lowered from 100, then 50, the same day).
+
+## 10. Re-analysis after PRs #74 and #75 (Dec 8, 2026)
+
+Animal groups, clustered results, the Specialty filters (#75) and the calendar's week of bars (#74) landed after this
+plan was written. The calculation (section 3) stands. These parts change:
+
+1. **Groups count as their animals.** Section 5.2 said groups never get the option. A picked group now means its
+   animals (`selectedAnimals(search, groups)` in `Web/src/search/animals.ts`), so **Big game** (Deer, Bear, Turkey)
+   gets Recommended like Deer + Bear + Turkey picked one by one; Small game, Trapping and Migratory birds don't.
+2. **No extra round trip.** `recommendAnimals` goes on every `GET /api/hunts/filters` answer. The search already
+   waits for the all-years answer (`useSeasons`, key `['filters', 'all']`) before it builds a body, so availability
+   and the groups' animals are read from that same answer: the first search goes out with the right sort, and the
+   default never flips after the season's options arrive.
+3. **Turkey quality** is computed beside bear (`turkeyAreasIn`), which section 4.5 left out.
+4. **Deer quality in SQL.** `avg_success ÷ typical_success`, clamped, reads straight from `hunt_harvest_history`, so
+   only bear and turkey need the per-land JSON object (as `nearbyHarvestSort` does). The pure function and the SQL
+   use the same constants, and a store test checks they agree.
+5. **Marks as a JSON object, not subqueries.** The viewer's marks (one indexed read) become `{ huntId: boost }` and the
+   set of lands they marked; the SQL reads both with `json_each`. The land boost applies when the viewer marked another
+   hunt there, so a hunt's own Interested still wins over it.
+6. **Personal responses are not cached.** Today only `marked` reads the session (`viewerFor` in `routes/hunts.ts`)
+   and sets `Cache-Control: private, no-store`. A sort with `recommended` must do both too (without a session: no
+   boost, never a 401).
+7. **Clusters** sort with the same `orderBy` (`searchClusters`), so the viewer reaches both through `HuntPage`; a
+   cluster sits where its best member sorts.
+8. **Specialty hunts** stay hidden unless picked (`hide_specialty`), so quota hunts are ranked only when the user
+   includes them, as decided.
+9. **Calendar and area page** send no sort the API uses (the calendar body drops it; the area page sorts by date), so
+   they are untouched.
+10. Migration number: `0028`.
