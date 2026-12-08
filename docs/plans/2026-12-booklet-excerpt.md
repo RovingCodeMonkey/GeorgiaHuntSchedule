@@ -41,21 +41,21 @@ Seasons held: 2023 (2,272 hunts, 217 places), 2024 (2,092, 218), 2025 (2,182, 20
 
 ## 2. Text or a picture of the listing
 
-|                                    | **Text excerpt** (recommended)                                                 | **Image snapshot**                                                                                                                                             |
-| ---------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| How it's made                      | Kept from the lines the parser already reads; no new dependency                | Render pages with pdf.js in Node (needs `@napi-rs/canvas` or similar, a native binary to approve under `allowScripts`), crop each listing's boxes, encode WebP |
-| Listings over columns and pages    | Natural: the lines are already in reading order                                | Several crops per listing, stitched; neighbouring areas share a column, so crops must stop at the next header                                                  |
-| Mark the hunt's own line           | Yes, by line index                                                             | Only by drawing a box on the picture                                                                                                                           |
-| Phones, dark mode, zoom            | Reflows to any width, follows the theme, readable outdoors (rule 6)            | Fixed-width print column, white page at night, pinch to read                                                                                                   |
-| Screen readers, find in page, copy | Yes (rule 7)                                                                   | No (alt text can't hold the listing)                                                                                                                           |
-| Size                               | ≈ 220 listings × ~1.5 KB ≈ 0.4 MB a year of JSON                               | ≈ 220 listings × ~40–60 KB ≈ 10–15 MB a year; ≈ 50 MB in git for four years, growing yearly                                                                    |
-| Faithfulness                       | Words exactly as printed; layout simplified; icons shown as their legend names | Exactly as printed, icons included                                                                                                                             |
-| Risk                               | A reading-order slip shows a line in the wrong place (tested against fixtures) | A crop cuts a line or catches the next area or an advert; legal question of republishing the publisher's page art                                              |
+|                                    | **Text excerpt** (recommended)                                                 | **Image snapshot**                                                                                                                                                                 |
+| ---------------------------------- | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| How it's made                      | Kept from the lines the parser already reads; no new dependency                | Render pages with pdf.js in Node (`@napi-rs/canvas`, already in the lockfile as pdf.js's optional dependency, prebuilt, no install script), crop each listing's boxes, encode WebP |
+| Listings over columns and pages    | Natural: the lines are already in reading order                                | Several crops per listing, stitched; neighbouring areas share a column, so crops must stop at the next header                                                                      |
+| Mark the hunt's own line           | Yes, by line index                                                             | Only by drawing a box on the picture                                                                                                                                               |
+| Phones, dark mode, zoom            | Reflows to any width, follows the theme, readable outdoors (rule 6)            | Fixed-width print column, white page at night, pinch to read                                                                                                                       |
+| Screen readers, find in page, copy | Yes (rule 7)                                                                   | No (alt text can't hold the listing)                                                                                                                                               |
+| Size                               | ≈ 220 listings × ~1.5 KB ≈ 0.4 MB a year of JSON                               | ≈ 220 listings × ~40–60 KB ≈ 10–15 MB a year; ≈ 50 MB in git for four years, growing yearly                                                                                        |
+| Faithfulness                       | Words exactly as printed; layout simplified; icons shown as their legend names | Exactly as printed, icons included                                                                                                                                                 |
+| Risk                               | A reading-order slip shows a line in the wrong place (tested against fixtures) | A crop cuts a line or catches the next area or an advert; legal question of republishing the publisher's page art                                                                  |
 
 **Recommendation: text.** It reuses what the parser already reads, costs no native dependency, works on phones, at
 night and with screen readers, and can mark the hunt's own line. The one thing a picture does better, the icons,
 the text keeps by naming each icon from the booklet's own legend ("Q" → "Quota", shown as a small badge), which is
-clearer than the glyph. A page picture can come later for staff only (section 8, question 3), where it helps check
+clearer than the glyph. Staff also get a picture of the printed page (section 9), where it helps check
 the parser.
 
 ## 3. What the hunter sees
@@ -86,10 +86,12 @@ the parser.
 
 1. **One excerpt per listing, not per hunt.** Allatoona WMA's listing holds about 12 of our rows; storing it once and
    pointing hunts at their lines keeps it small and lets the area page show the same thing.
-2. **Kept as typed lines, not HTML or Markdown.** Each line is `{ kind, text, page }` with kind one of `title`,
+2. **Kept as typed lines, not HTML or Markdown.** Each line is `{ kind, text, page, box }` with kind one of `title`,
    `icons`, `info`, `box`, `label`, `hunt`, `heading` (AREA NOTES, DIRECTIONS…), `body`. Icons are
    `{ glyph, name }` from the legend. The Web decides the look; nothing from the PDF is rendered as markup, so no
-   escaping risk. Statewide tables are `{ kind: 'table', title, headings, rows, notes }`.
+   escaping risk. `box` is the line's rectangle on the page in PDF points (`[x, y, width, height]`, from the layout
+   items), used only by the staff page picture (section 9). Statewide tables are
+   `{ kind: 'table', title, headings, rows, notes }`, each row with its `box`.
 3. **Kept beside the hunts, linked by the hunt's identity, not its id.** Hunt ids differ between databases, so the
    seed links an excerpt line to `(location_type, location_name, animal, weapon_type, start_date, end_date)`, the
    identity the re-import matcher already uses. A relink after every import and seed load (like
@@ -201,6 +203,7 @@ to today's line.
 3. Endpoints and `has_excerpt` (API 9).
 4. Web: card Details, table and season-row button, Notes tab (Web 11–15).
 5. Docs (16). One PR, `feat/booklet-excerpt`, or two (API with seeds, then Web) if the first grows large.
+6. Staff page picture (section 9), its own PR `feat/booklet-page-picture` after the first.
 
 ## 8. Decisions and open questions
 
@@ -209,8 +212,62 @@ Decided by the owner (Dec 7, 2026):
 1. **Directions** are folded behind "Directions" on the hunt card (section 3).
 2. **Searching the listing text** is not wanted; no later filter.
 
-Still open:
+3. **Page picture for staff** is wanted (Dec 7, 2026): see section 9.
 
-3. **Page picture for staff:** add a picture of the printed booklet page to the admin hunt edit page later, so staff
-   can compare our hunt and its excerpt with the print without opening the PDF? It would need the native canvas
-   dependency, but only for staff and nothing stored (rendered on request from an uploaded PDF). Recommended: not now.
+## 9. Staff page picture
+
+Staff need a way to check the parser's text against the print without opening the PDF and paging to it. The admin
+hunt edit page shows the printed page beside our hunt and its excerpt, with the hunt's line boxed. Hunters never see
+it, and no picture is stored: pages are drawn from the booklet PDF when asked for.
+
+### What staff see
+
+- **Admin hunt edit page** (`pages/admin/hunts/`): a **Booklet** panel beside the form, with two tabs: **Our text**
+  (the same `BookletExcerpt` hunters see) and **Printed page** (the page picture, lazy). The hunt's line has an
+  accent rectangle drawn over it; a listing over several pages has a page switch ("Page 30 · 31"). Zoom in and out,
+  and "Open full size" in a new tab.
+- A staff-edited hunt shows the booklet's line (what it was edited from), so the edit and the print sit side by side.
+- **No PDF on this server** for that year: "This server doesn't have the 2025–2026 booklet PDF. Attach it on Booklet
+  imports." with a link.
+- **Booklet imports** (`/admin/imports`): each hunt year shows whether its PDF is here, with **Attach PDF** for a year
+  without one.
+
+### How it works
+
+1. **Keep the PDF.** Booklet uploads (`POST /api/admin/imports`) put the file in the source archive
+   (`SourceArchive.put`, key `raw/booklet/<sha256>.pdf`, the store every data source already uses; S3 once the
+   [source archive plan](2026-12-source-archive-s3.md) lands). `verify-booklets` and `extract-booklet` do the same
+   locally. A table `booklet_pdfs` (`season_start_year` primary key, `file`, `sha256`, `pages`, `stored_at`) says which
+   PDF each year has.
+2. **Attach a PDF for a year imported before**, which is every year today:
+   `POST /api/admin/booklets/:season/pdf` (multipart; permission `import: ['run']`, the same as booklet uploads;
+   audited `booklet.attach`; counts toward the 10-an-hour upload limit). It is refused unless its `sha256` is the one
+   the year's hunts came from (`imports.file_sha256` / the seed's `source.sha256`), so the picture always matches our
+   text. On the workstation, `extract-booklet` attaches it as a side effect.
+3. **Draw a page.** `GET /api/admin/booklets/:season/pages/:page` (permission `hunt: ['read']`, under `requireStaff`
+   like every admin route) renders the page with pdf.js and `@napi-rs/canvas` at 2× (about 1150 × 1500 px for the
+   576 × 756 pt page) as WebP. `Cache-Control: private, max-age=86400` and an ETag of `sha256` + page, so a browser
+   draws a page once. On the server: one render at a time (a queue), a 10-second limit, an in-memory cache of the
+   last 20 pages, pdf.js with `isEvalSupported: false`. Unknown page or no PDF: 404.
+4. **Box the hunt's line.** `AdminHuntDetailDto` gains `booklet` (the excerpt with the `box` of each line and the
+   hunt's line indexes) and `booklet_pdf` (`{ pages }` or null). The Web scales the PDF-point box to the picture (the
+   page size comes with the excerpt) and draws it as an absolutely placed outline over the `<img>`, so nothing is
+   drawn into the image.
+5. **Dependency:** declare `@napi-rs/canvas` as a direct dependency of `API` (it is already installed as pdf.js's
+   optional one, with prebuilt binaries for Windows, Linux and the Docker image, and no install script to approve).
+   Check `npm approve-scripts --allow-scripts-pending` shows nothing new.
+6. **Web:** `useBookletPdfs()` and `adminWrites.attachBookletPdf` in `src/admin/api.ts` (keys under `'admin'`);
+   `BookletPagePicture` (`pages/admin/hunts/`, lazy) and `src/admin/booklet.ts` (pure: scale a box, the page list of a
+   listing).
+7. **Tests:** render a small PDF built with pdf-lib (as `test/helpers/bear-pdf.ts` does) and check the WebP's size
+   and that it isn't blank; the attach route refuses another booklet's sha and over-limit uploads; 404 without a PDF;
+   the admin route walk covers the new routes on its own;
+   a component test for the box placement; e2e checks the "no PDF" state and the Our text tab (the committed
+   fixtures are text, not PDFs).
+8. **Docs:** DESIGN.md (admin hunt page, Booklet imports), API/CLAUDE.md (archive key, table, routes, the render
+   limits), README (attach the PDF after an import on the production server).
+
+### Workstation steps
+
+After section 6, attach each year's PDF on the production server's Booklet imports page once it runs (or let the
+next `verify-booklets` upload do it). The development database gets them from `extract-booklet`.
