@@ -32,6 +32,7 @@ import type { SqliteDb } from './client.js';
 import {
   calendarSpanRows,
   countByLocationName,
+  countHunts,
   countyLists,
   filterOptions,
   getHunt,
@@ -78,6 +79,10 @@ export class SqliteHuntStore implements HuntStore {
 
   locationSummary(filter: HuntFilter = {}): Promise<LocationSummary> {
     return settle(() => locationSummary(this.db, filter));
+  }
+
+  countHunts(filter: HuntFilter = {}): Promise<number> {
+    return settle(() => countHunts(this.db, filter));
   }
 
   countByLocationName(filter: HuntFilter = {}): Promise<LocationNameCount[]> {

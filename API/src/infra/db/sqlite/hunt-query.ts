@@ -125,19 +125,31 @@ const HUNT_COLUMNS = {
 /** The distance column: the distance search's expression, else NULL. */
 const distanceColumn = (distance: SQL | null): SQL<number | null> => (distance ?? sql`NULL`) as SQL<number | null>;
 
-export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntSearchResult {
-  if (noLandsInRadius(filter)) return { total: 0, hunts: [] };
-  const where = and(...conditions(db, filter));
-  const distance = filter.landDistances ? distanceExpression(filter.landDistances) : null;
-
-  const total =
+/** How many hunts match (the search's own total; each hunt row has one animal, so no DISTINCT). */
+function countWhere(db: SqliteDb, where: SQL | undefined): number {
+  return (
     db
       .select({ n: count() })
       .from(hunts)
       .innerJoin(animals, eq(animals.id, hunts.animalId))
       .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
       .where(where)
-      .get()?.n ?? 0;
+      .get()?.n ?? 0
+  );
+}
+
+/** How many hunts match the filter: `searchHunts`'s `total`, without loading a page. */
+export function countHunts(db: SqliteDb, filter: HuntFilter): number {
+  if (noLandsInRadius(filter)) return 0;
+  return countWhere(db, and(...conditions(db, filter)));
+}
+
+export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntSearchResult {
+  if (noLandsInRadius(filter)) return { total: 0, hunts: [] };
+  const where = and(...conditions(db, filter));
+  const distance = filter.landDistances ? distanceExpression(filter.landDistances) : null;
+
+  const total = countWhere(db, where);
 
   const sort = page.sort && page.sort.length > 0 ? page.sort : defaultSort(distance !== null);
   const rows = db

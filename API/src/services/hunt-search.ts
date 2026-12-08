@@ -2,6 +2,7 @@ import { withAnimalGroups, type AnimalGroup } from '../domain/animal-groups.js';
 import { UnauthorizedError } from '../domain/errors.js';
 import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
+import { quickFilterSelection, type QuickFilter } from '../domain/quick-filters.js';
 import type { LandRut } from '../domain/rut.js';
 import { orderSpans } from '../domain/calendar.js';
 import type {
@@ -90,6 +91,42 @@ export function withProfileGroups<T extends Pick<HuntSearchInput, 'filter' | 'an
   const filter = withAnimalGroups(input.filter, input.animalGroups ?? [], groups);
   const hogs = (filter.animals ?? []).some((a) => a.trim().toLowerCase() === hogAnimal.toLowerCase());
   return { ...input, filter: hogs ? filter : { ...filter, hideHogRule: true } };
+}
+
+/** A quick filter with the hunts its search would find. */
+export interface QuickFilterCount {
+  readonly entry: QuickFilter;
+  readonly huntCount: number;
+}
+
+/**
+ * What each quick filter's search would find: the given search (its season, side, dates, specialty
+ * rule, marks, distance) with the entry's animal or group in place of the search's own animals.
+ * Goes through the search's own filter code (`resolveFilter`, `withProfileGroups`), so a count of 1
+ * or more means the button opens to results. `marked` without a viewer is a 401.
+ */
+export async function quickFilterCounts(
+  stores: Stores,
+  input: HuntSearchInput,
+  entries: readonly QuickFilter[],
+  groups: readonly AnimalGroup[],
+  hogAnimal: string,
+  viewer: string | null = null,
+): Promise<QuickFilterCount[]> {
+  const { animals: _animals, ...rest } = input.filter;
+  // Marks and distances once; each entry only changes the animals.
+  const base = await resolveFilter(stores, { ...input, filter: rest }, viewer);
+  return Promise.all(
+    entries.map(async (entry) => {
+      const { animals, animalGroups } = quickFilterSelection(entry);
+      const one = withProfileGroups(
+        { filter: animals.length > 0 ? { ...base, animals } : base, animalGroups },
+        groups,
+        hogAnimal,
+      );
+      return { entry, huntCount: await stores.hunts.countHunts(one.filter) };
+    }),
+  );
 }
 
 /** Properties of one map point (a public land with matching hunts). */

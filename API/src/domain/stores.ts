@@ -404,6 +404,8 @@ export interface HuntStore {
    */
   importSeason(input: SeasonImport): Promise<ImportSummary>;
   searchHunts(filter?: HuntFilter, page?: HuntPage): Promise<HuntSearchResult>;
+  /** How many hunts match: the search's `total` without a page (the header's quick filter counts). */
+  countHunts(filter?: HuntFilter): Promise<number>;
   /**
    * The search clustered by `filter.clusterGroups` (see `HuntCluster`); paging counts clusters.
    * Without groups every hunt is a cluster of one.
