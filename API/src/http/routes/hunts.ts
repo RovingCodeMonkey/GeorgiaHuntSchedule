@@ -30,6 +30,7 @@ import {
   namesForSearch,
   searchHuntClusters,
   searchHunts,
+  sortsByRecommended,
   withProfileGroups,
 } from '../../services/hunt-search.js';
 import { optionalSessionUser } from '../middleware/auth.js';
@@ -156,6 +157,8 @@ export interface HuntClusterDto {
 export interface FilterOptionsResponse extends FilterOptions {
   /** The weapons the calendar colours, in order (Archery, Primitive Weapons, Firearms); others share a colour. */
   readonly weaponOrder: readonly string[];
+  /** The animals the `recommended` sort rates; the Web offers it only when every animal searched is one. */
+  readonly recommendAnimals: readonly string[];
 }
 
 export interface HuntSearchResponse {
@@ -188,7 +191,8 @@ export interface HuntSearchResponse {
  * GET  /api/hunts/filters            distinct values present, for building search forms
  *
  * `marked` (interested | going | both) keeps only the signed-in user's marked hunts: 401 when signed
- * out, and the response is never cached.
+ * out, and the response is never cached. A `recommended` sort boosts the signed-in user's marked
+ * hunts (none signed out), so its response is never cached either.
  *
  * Routes are chained so their types flow into the RPC client (see http/rpc.ts).
  */
@@ -238,6 +242,7 @@ export const huntRoutes = new Hono<AppEnv>()
     const body: FilterOptionsResponse = {
       ...filterOptionsFor(stored, scope, profile.animalGroups),
       weaponOrder: profile.weaponOrder,
+      recommendAnimals: profile.recommendAnimals,
     };
     return c.json(body);
   });
@@ -293,11 +298,15 @@ const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
 ];
 
 /**
- * The signed-in user's id when the search asks for their marked hunts (`marked`), else null. Such a
- * response is personal, so it is never cached.
+ * The signed-in user's id when the search depends on who asks: it keeps their marked hunts
+ * (`marked`) or boosts them in the `recommended` sort; else null. Such a response is personal, so it
+ * is never cached (signed out too: the same request signed in gets another order).
  */
-async function viewerFor(c: Context<AppEnv>, input: Pick<HuntSearchInput, 'marked'>): Promise<string | null> {
-  if (!input.marked) return null;
+async function viewerFor(
+  c: Context<AppEnv>,
+  input: Pick<HuntSearchInput, 'marked'> & Partial<Pick<HuntSearchInput, 'sort'>>,
+): Promise<string | null> {
+  if (!input.marked && !sortsByRecommended(input)) return null;
   c.header('Cache-Control', 'private, no-store');
   return optionalSessionUser(c);
 }

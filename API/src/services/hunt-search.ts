@@ -21,7 +21,8 @@ import { landRuts } from './rut.js';
  * geometry code never leaves the public-land store.
  *
  * `viewer` is the signed-in user's id (from the session), needed when the search asks for their
- * marked hunts (`marked`); without one such a search is refused (401).
+ * marked hunts (`marked`); without one such a search is refused (401). It also boosts their marked
+ * hunts in the `recommended` sort (no boost without one).
  */
 export async function searchHunts(
   stores: Stores,
@@ -30,7 +31,12 @@ export async function searchHunts(
   viewer: string | null = null,
 ): Promise<HuntSearchResult> {
   const filter = await resolveFilter(stores, input, viewer);
-  return stores.hunts.searchHunts(filter, { sort: input.sort, limit: page.limit, offset: page.offset });
+  return stores.hunts.searchHunts(filter, {
+    sort: input.sort,
+    limit: page.limit,
+    offset: page.offset,
+    viewerId: viewer,
+  });
 }
 
 /** The search clustered by its picked animal groups (`filter.clusterGroups`); paging counts clusters. */
@@ -40,7 +46,17 @@ export async function searchHuntClusters(
   viewer: string | null = null,
 ): Promise<HuntClusterResult> {
   const filter = await resolveFilter(stores, input, viewer);
-  return stores.hunts.searchClusters(filter, { sort: input.sort, limit: input.limit, offset: input.offset });
+  return stores.hunts.searchClusters(filter, {
+    sort: input.sort,
+    limit: input.limit,
+    offset: input.offset,
+    viewerId: viewer,
+  });
+}
+
+/** Whether a search sorts by `recommended`, so its order depends on who is signed in. */
+export function sortsByRecommended(input: Partial<Pick<HuntSearchInput, 'sort'>>): boolean {
+  return input.sort?.some((s) => s.key === 'recommended') ?? false;
 }
 
 /**
@@ -55,7 +71,8 @@ export async function hiddenSpecialtyCount(
 ): Promise<number> {
   if (!input.filter.specialty) return 0;
   const { specialty: _specialty, ...filter } = input.filter;
-  const all = await searchHunts(stores, { ...input, filter }, { limit: 1, offset: 0 }, viewer);
+  // A count: no sort needed.
+  const all = await searchHunts(stores, { ...input, filter, sort: [] }, { limit: 1, offset: 0 }, viewer);
   return Math.max(0, all.total - shown);
 }
 

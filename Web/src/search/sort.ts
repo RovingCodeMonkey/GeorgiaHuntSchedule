@@ -1,4 +1,6 @@
-import { SORT_LABELS, type SortKey } from './schema';
+import type { AnimalGroup } from '../api/client';
+import { selectedAnimals } from './animals';
+import { scopeOf, SORT_LABELS, type SearchState, type SortKey } from './schema';
 
 export { SORT_LABELS };
 
@@ -24,12 +26,15 @@ export interface SortPreset {
   readonly rules: readonly SortRule[];
   /** Needs a search point (distance sorting). */
   readonly needsLocation?: boolean;
+  /** Only when the Recommended sort applies (`recommendAvailable`). */
+  readonly needsRecommend?: boolean;
 }
 
 const asc = (key: SortKey): SortRule => ({ key, descending: false });
 
 /** Keys whose first click sorts highest first (harvest figures: the best hunts on top). */
 export const DESCENDING_FIRST: ReadonlySet<SortKey> = new Set([
+  'recommended',
   'last_hunters',
   'last_harvest',
   'last_success',
@@ -39,6 +44,12 @@ export const DESCENDING_FIRST: ReadonlySet<SortKey> = new Set([
 
 /** One-tap sorts; anything else is "Custom" (the advanced builder). */
 export const SORT_PRESETS: readonly SortPreset[] = [
+  {
+    id: 'recommended',
+    label: 'Recommended',
+    rules: [{ key: 'recommended', descending: true }, asc('start_date')],
+    needsRecommend: true,
+  },
   { id: 'nearest', label: 'Nearest', rules: [asc('distance'), asc('start_date')], needsLocation: true },
   { id: 'soonest', label: 'Soonest', rules: [asc('start_date'), asc('location_name')] },
   { id: 'latest', label: 'Latest start', rules: [{ key: 'start_date', descending: true }, asc('location_name')] },
@@ -48,9 +59,53 @@ export const SORT_PRESETS: readonly SortPreset[] = [
   { id: 'success', label: 'Best success rate', rules: [{ key: 'avg_success', descending: true }, asc('start_date')] },
 ];
 
-/** The sort when the URL has none: nearest first with a search point, else soonest. */
-export function defaultSort(hasLocation: boolean): SortRule[] {
-  const preset = SORT_PRESETS.find((p) => p.id === (hasLocation ? 'nearest' : 'soonest'));
+/**
+ * What decides whether the Recommended sort applies, from the all-years filter options: the animals
+ * it rates (`recommendAnimals`, the API's profile) and the animal groups (a group counts as its animals).
+ */
+export interface RecommendOptions {
+  readonly animals: readonly string[];
+  readonly groups: readonly AnimalGroup[];
+}
+
+/**
+ * Whether the Recommended sort applies: on the public-land side, with at least one animal searched
+ * (alone or through a group) and every one of them rated (Deer, Bear, Turkey). Unknown options
+ * (still loading) mean no.
+ */
+export function recommendAvailable(
+  search: Pick<SearchState, 'animal' | 'animal_group' | 'scope'>,
+  options: RecommendOptions | undefined,
+): boolean {
+  if (!options || scopeOf(search) !== 'public') return false;
+  const animals = selectedAnimals(search, options.groups);
+  if (!animals || animals.length === 0) return false;
+  const rated = new Set(options.animals.map((a) => a.toLowerCase()));
+  return animals.every((a) => rated.has(a.toLowerCase()));
+}
+
+/**
+ * What the Recommended sort weighs, for the sort menu. Bear and turkey use harvest around the area,
+ * never a chance of success (DESIGN.md rule 9); a mixed selection reads as deer.
+ */
+export function recommendHelp(
+  search: Pick<SearchState, 'animal' | 'animal_group'>,
+  options: RecommendOptions | undefined,
+): string {
+  const animals = (selectedAnimals(search, options?.groups) ?? []).map((a) => a.toLowerCase());
+  const only = (animal: string): boolean => animals.length > 0 && animals.every((a) => a === animal);
+  if (only('bear')) return 'Weighs distance, bears taken nearby and your marks';
+  if (only('turkey')) return 'Weighs distance, gobblers taken nearby and your marks';
+  return "Weighs distance, past success and the hunts you've marked";
+}
+
+/**
+ * The sort when the URL has none: Recommended when it applies, else nearest first with a search
+ * point, else soonest.
+ */
+export function defaultSort(hasLocation: boolean, recommend = false): SortRule[] {
+  const id = recommend ? 'recommended' : hasLocation ? 'nearest' : 'soonest';
+  const preset = SORT_PRESETS.find((p) => p.id === id);
   return preset ? [...preset.rules] : [];
 }
 

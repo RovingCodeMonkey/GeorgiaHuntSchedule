@@ -147,6 +147,11 @@ export interface HarvestHistory {
   /** Seasons that counted toward the average, and the oldest of them. */
   readonly avgSeasons: number;
   readonly avgFirstSeason: number | null;
+  /**
+   * The typical rate the average leans toward (p₀: pooled success of every earlier statistic for the
+   * animal and weapon); null when there is none. The Recommended sort compares the average with it.
+   */
+  readonly typicalSuccess: number | null;
 }
 
 export interface HuntHarvestHistory extends HarvestHistory {

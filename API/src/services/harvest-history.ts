@@ -130,6 +130,7 @@ export function buildHarvestHistory(
       avgSuccess: weightedHunters > 0 ? weightedHarvest / weightedHunters : null,
       avgSeasons: matched.length,
       avgFirstSeason: matched.at(-1)?.seasonStartYear ?? null,
+      typicalSuccess: prior,
     });
   }
   return result;

@@ -2,10 +2,11 @@ import { getRouteApi } from '@tanstack/react-router';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
-import { useSeasons } from '../api/queries';
+import { useAllFilterOptions, useSeasons } from '../api/queries';
 import { useMarkedParam } from '../marks/useMarks';
 import { useUiStore, type LocationSource } from '../state/ui';
 import { toApiBody, type ApiSearchBody } from './request';
+import type { RecommendOptions } from './sort';
 import { compactSearch, withPatch } from './url';
 import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
@@ -107,9 +108,23 @@ export interface ResolvedSearch {
   readonly dates: DateWindow;
   /** The user's local date (YYYY-MM-DD). */
   readonly today: string;
+  /** What the Recommended sort needs (undefined while the all-years options load). */
+  readonly recommend: RecommendOptions | undefined;
   /** Request bodies (null until the hunt year is known). */
   readonly pageBody: ApiSearchBody | null;
   readonly allBody: ApiSearchBody | null;
+}
+
+/**
+ * The Recommended sort's options from the all-years filter options, the same query that gives the
+ * hunt years: the search waits on it anyway, so the default sort never flips once it arrives.
+ */
+export function useRecommendOptions(): RecommendOptions | undefined {
+  const options = useAllFilterOptions().data;
+  return useMemo(
+    () => (options ? { animals: options.recommendAnimals, groups: options.animalGroups } : undefined),
+    [options],
+  );
 }
 
 /** Combines the URL, available hunt years and the user's location into API requests. */
@@ -139,13 +154,16 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
   const when = resolveWhen(search, isLatestSeason);
   const dates = useMemo(() => dateWindow(when, today, search), [when, today, search]);
 
+  const recommend = useRecommendOptions();
+
   const pageBody = useMemo(
-    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked })),
-    [search, season, location, today, isLatestSeason, marked],
+    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked, recommend })),
+    [search, season, location, today, isLatestSeason, marked, recommend],
   );
   const allBody = useMemo(
-    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked }, false)),
-    [search, season, location, today, isLatestSeason, marked],
+    () =>
+      season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked, recommend }, false),
+    [search, season, location, today, isLatestSeason, marked, recommend],
   );
-  return { season, seasons, location, locationSource, when, dates, today, pageBody, allBody };
+  return { season, seasons, location, locationSource, when, dates, today, recommend, pageBody, allBody };
 }

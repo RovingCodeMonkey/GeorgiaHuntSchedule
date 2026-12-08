@@ -89,6 +89,7 @@ const options: FilterOptions = {
   specifications: ['Buck Only'],
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
+  recommendAnimals: ['Deer', 'Bear', 'Turkey'],
   publicLands: [{ id: 1, name: 'Cedar Creek WMA' }],
   animalGroups: animalGroupsOf(['Deer']),
 };

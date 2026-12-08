@@ -32,6 +32,7 @@ const isoDate = z.iso.date().optional().catch(undefined);
  * to the API doesn't compile here until it has a label.
  */
 export const SORT_LABELS: Readonly<Record<HuntSortKey, string>> = {
+  recommended: 'Recommended',
   distance: 'Distance',
   start_date: 'Start date',
   end_date: 'End date',

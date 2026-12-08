@@ -452,6 +452,7 @@ export const georgiaProfile: BookletProfile = {
 
   // The season calendar: Archery, muzzleloader, rifle (the booklet's names); each gets its own colour.
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
+  recommendAnimals: ['Deer', 'Bear', 'Turkey'],
 
   animalIcons: {
     Deer: 'deer',

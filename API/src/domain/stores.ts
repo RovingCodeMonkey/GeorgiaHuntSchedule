@@ -245,6 +245,11 @@ export const HUNT_SORT_KEYS = [
    * land); other hunts last.
    */
   'nearby_harvest',
+  /**
+   * The Recommended score (`domain/recommend.ts`): quality × closeness × the viewer's mark boost.
+   * With a search point, unmeasured hunts last.
+   */
+  'recommended',
 ] as const;
 export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
 
@@ -258,6 +263,8 @@ export interface HuntPage {
   readonly offset?: number;
   /** Applied in order; the row id is always the final tie-break. */
   readonly sort?: readonly HuntSort[];
+  /** The signed-in user whose marks boost the `recommended` sort; absent = no boost. */
+  readonly viewerId?: string | null;
 }
 
 export interface HuntSearchResult {

@@ -1,7 +1,13 @@
 # Plan: a "Recommended" sort
 
-Status: **Todo**. Asked for by the owner on Dec 8, 2026. Answer the open question in section 9 when convenient (it
-doesn't block the build), then build as `feat/recommended-sort`.
+Status: **done** (Dec 8, 2026), as `feat/recommended-sort`. Asked for by the owner on Dec 8, 2026. Re-checked against
+PRs #74 and #75 the same day (section 10). The open question in section 9 (a DNR records request for turkey) stays
+open; it doesn't change the build.
+
+> Historical record, kept for why the Recommended sort weighs what it does. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Sort", rule 9), the root [CLAUDE.md](../../CLAUDE.md) ("Recommended sort") and
+> [API/CLAUDE.md](../../API/CLAUDE.md) (the `recommended` sort key, harvest history); read those, not this, before
+> changing them. "How the build differed" is at the end.
 
 ## 1. Context
 
@@ -316,3 +322,55 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 Decided by the owner on Dec 8, 2026: turkey is in (Game Check); quota hunts are ranked in full when included; Going
 hunts get a boost, not a pin; Recommended is the default whenever it applies; 40 miles costs 25%, not half, except
 for deer hunts with fewer than 30 hunters last season, where it costs 50% (lowered from 100, then 50, the same day).
+
+## 10. Re-analysis after PRs #74 and #75 (Dec 8, 2026)
+
+Animal groups, clustered results, the Specialty filters (#75) and the calendar's week of bars (#74) landed after this
+plan was written. The calculation (section 3) stands. These parts change:
+
+1. **Groups count as their animals.** Section 5.2 said groups never get the option. A picked group now means its
+   animals (`selectedAnimals(search, groups)` in `Web/src/search/animals.ts`), so **Big game** (Deer, Bear, Turkey)
+   gets Recommended like Deer + Bear + Turkey picked one by one; Small game, Trapping and Migratory birds don't.
+2. **No extra round trip.** `recommendAnimals` goes on every `GET /api/hunts/filters` answer. The search already
+   waits for the all-years answer (`useSeasons`, key `['filters', 'all']`) before it builds a body, so availability
+   and the groups' animals are read from that same answer: the first search goes out with the right sort, and the
+   default never flips after the season's options arrive.
+3. **Turkey quality** is computed beside bear (`turkeyAreasIn`), which section 4.5 left out.
+4. **Deer quality in SQL.** `avg_success ÷ typical_success`, clamped, reads straight from `hunt_harvest_history`, so
+   only bear and turkey need the per-land JSON object (as `nearbyHarvestSort` does). The pure function and the SQL
+   use the same constants, and a store test checks they agree.
+5. **Marks as a JSON object, not subqueries.** The viewer's marks (one indexed read) become `{ huntId: boost }` and the
+   set of lands they marked; the SQL reads both with `json_each`. The land boost applies when the viewer marked another
+   hunt there, so a hunt's own Interested still wins over it.
+6. **Personal responses are not cached.** Today only `marked` reads the session (`viewerFor` in `routes/hunts.ts`)
+   and sets `Cache-Control: private, no-store`. A sort with `recommended` must do both too (without a session: no
+   boost, never a 401).
+7. **Clusters** sort with the same `orderBy` (`searchClusters`), so the viewer reaches both through `HuntPage`; a
+   cluster sits where its best member sorts.
+8. **Specialty hunts** stay hidden unless picked (`hide_specialty`), so quota hunts are ranked only when the user
+   includes them, as decided.
+9. **Calendar and area page** send no sort the API uses (the calendar body drops it; the area page sorts by date), so
+   they are untouched.
+10. Migration number: `0028`.
+
+## 11. How the build differed
+
+- **Public-land side only.** `recommendAvailable` also needs the public-land side: statewide and zone hunts have no
+  history, no land and no distance, so every score there would be 1.
+- **Groups from the all-years answer.** Availability reads the animal groups of the all-years filter options (every
+  year's animals), not the season's, so it is known as soon as the hunt years are. A group whose animals all have a
+  model in some year but not in this one would wrongly lose the option; no profile group is like that today.
+- **Picking Recommended while it is the default** removes `sort` from the URL (section 5.4), so a shared link falls
+  back for a recipient searching other animals.
+- **Signed out, still not cached.** `viewerFor` sets `Cache-Control: private, no-store` on every `recommended` search,
+  signed in or not: the same request with a session cookie gets another order.
+- **Export** follows the same order (the viewer reaches `searchHunts` for both). Map points, zone counts and the
+  calendar ignore the sort, but a body carrying `recommended` still makes them `no-store`.
+- **Turkey's land factor** uses gobblers per sq mi only where the area page shows that figure (10 or more a spring on
+  5 sq mi or more); "a few" and "none" add nothing.
+- **Dev printout** (`npm run recommend`) prints deer quality; bear and turkey rows say "area" (their quality is
+  computed in SQL from the harvest around the land). The first run (Macon, Atlanta, Blairsville; Dec 8) showed two
+  things worth a look: a deer hunt whose weapon is "Not Specified" is compared with the pooled rate of the matched
+  statistics' weapon (Bartram Forest WMA: 24.1% against 7.1%, the archery rate, so it leads at the cap of 3), and
+  the cap lets a hunt far away with a big lift (Sapelo Island archery, 236 miles from Atlanta) sit in the top ten.
+  Both follow the plan's rules; the owner may tune `LIFT_RANGE` or the closeness reference after looking.

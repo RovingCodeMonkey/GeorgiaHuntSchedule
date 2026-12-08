@@ -21,12 +21,24 @@ import {
 } from './client';
 import { saveBlob } from './download';
 
+/**
+ * The unscoped options of every hunt year: the years, the animal groups over every year's animals and
+ * the animals the Recommended sort rates. One query; `useSeasons` reads the years from it.
+ */
+const allFilterOptions = {
+  queryKey: ['filters', 'all'],
+  queryFn: () => unwrap(api.hunts.filters.$get({ query: {} })),
+};
+
+export function useAllFilterOptions(): UseQueryResult<FilterOptions> {
+  return useQuery(allFilterOptions);
+}
+
+const seasonsOf = (options: FilterOptions): readonly number[] => options.seasons;
+
 /** Every hunt year in the database (unscoped options), newest last. */
 export function useSeasons(): UseQueryResult<readonly number[]> {
-  return useQuery({
-    queryKey: ['filters', 'all'],
-    queryFn: async () => (await unwrap(api.hunts.filters.$get({ query: {} }))).seasons,
-  });
+  return useQuery({ ...allFilterOptions, select: seasonsOf });
 }
 
 /**

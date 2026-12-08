@@ -718,6 +718,8 @@ export const huntHarvestHistory = sqliteTable(
     avgSuccess: real('avg_success'),
     avgSeasons: integer('avg_seasons').notNull(),
     avgFirstSeason: integer('avg_first_season'),
+    /** p₀: the typical rate for the animal and weapon the average leans toward (the Recommended sort's yardstick). */
+    typicalSuccess: real('typical_success'),
     /** ISO timestamp. */
     computedAt: text('computed_at').notNull(),
   },

@@ -74,7 +74,12 @@ test('device location gives nearest-first results without putting the location i
   await expect(page.getByText('Using your device location')).toBeVisible();
   if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();
 
-  await expect(page.getByRole('combobox', { name: 'Sort by' })).toHaveValue('Nearest');
+  // Bear has a Recommended sort, the default; Nearest is one pick away.
+  const sortBy = page.getByRole('combobox', { name: 'Sort by' });
+  await expect(sortBy).toHaveValue('Recommended');
+  await sortBy.click();
+  await page.getByRole('option', { name: 'Nearest' }).click();
+  await expect(sortBy).toHaveValue('Nearest');
   // Paulding Forest WMA is the closest bear area to Atlanta (~34 mi).
   await expect(page.getByText(/Paulding Forest WMA/).first()).toBeVisible();
   await expect(page.getByText(/\b3[34] mi\b/).first()).toBeVisible();
@@ -82,6 +87,22 @@ test('device location gives nearest-first results without putting the location i
   // "Any distance" only orders results: statewide and zone hunts (no public land) are still there.
   expect(await huntCount(page)).toBe(everywhere);
   await page.screenshot({ path: `test-results/nearest-${test.info().project.name}.png` });
+});
+
+test('Recommended is the default sort for deer, bear and turkey, and only for them', async ({ page }) => {
+  await page.goto('/?when=any&animal=%5B%22Deer%22%5D');
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+  const sortBy = page.getByRole('combobox', { name: 'Sort by' });
+  await expect(sortBy).toHaveValue('Recommended');
+  expect(page.url()).not.toMatch(/sort=/);
+
+  // Rabbit has no model: the sort falls back to Soonest (no location here) and Recommended isn't offered.
+  await page.goto('/?when=any&animal=%5B%22Rabbit%22%5D');
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+  await expect(sortBy).toHaveValue('Soonest');
+  await sortBy.click();
+  await expect(page.getByRole('option', { name: 'Soonest', exact: true })).toBeVisible();
+  await expect(page.getByRole('option', { name: 'Recommended' })).toHaveCount(0);
 });
 
 test.describe('themes', () => {

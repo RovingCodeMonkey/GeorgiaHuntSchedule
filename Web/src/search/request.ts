@@ -1,7 +1,7 @@
 import type { HuntSearchBody } from '../api/client';
 import type { MarkedFilter } from '../marks/marks';
 import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
-import { defaultSort, formatSort, parseSort, type SortRule } from './sort';
+import { defaultSort, formatSort, parseSort, recommendAvailable, type RecommendOptions, type SortRule } from './sort';
 import { dateWindow, hasWindow, resolveWhen } from './when';
 import { rutFilterAvailable } from '../rut/rut';
 
@@ -21,13 +21,20 @@ export interface RequestContext {
   readonly isLatestSeason: boolean;
   /** The signed-in user's "Show hunts" choice (absent = all hunts). From the account, never the URL. */
   readonly marked?: MarkedFilter | undefined;
+  /** What the Recommended sort needs to know (the all-years filter options); absent = it doesn't apply. */
+  readonly recommend?: RecommendOptions | undefined;
 }
 
-/** The effective sort: the URL's, else the default; distance is dropped when there is no search point. */
-export function effectiveSort(search: SearchState, hasLocation: boolean): SortRule[] {
-  const rules = search.sort?.length ? parseSort(search.sort) : defaultSort(hasLocation);
-  const usable = rules.filter((r) => hasLocation || r.key !== 'distance');
-  return usable.length > 0 ? usable : defaultSort(hasLocation);
+/**
+ * The effective sort: the URL's, else the default (Recommended when it applies). Distance is dropped
+ * when there is no search point, Recommended when it doesn't apply.
+ */
+export function effectiveSort(search: SearchState, hasLocation: boolean, recommend?: RecommendOptions): SortRule[] {
+  const recommendOk = recommendAvailable(search, recommend);
+  const fallback = defaultSort(hasLocation, recommendOk);
+  const rules = search.sort?.length ? parseSort(search.sort) : fallback;
+  const usable = rules.filter((r) => (hasLocation || r.key !== 'distance') && (recommendOk || r.key !== 'recommended'));
+  return usable.length > 0 ? usable : fallback;
 }
 
 export function pageSize(search: SearchState): number {
@@ -70,7 +77,7 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
     // public land sort after every measured one.
     if (search.radius_miles !== undefined) body.radius_miles = search.radius_miles;
   }
-  body.sort = formatSort(effectiveSort(search, location !== null));
+  body.sort = formatSort(effectiveSort(search, location !== null, ctx.recommend));
   if (paged) {
     const size = pageSize(search);
     body.limit = size;
