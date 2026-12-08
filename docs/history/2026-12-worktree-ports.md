@@ -1,6 +1,6 @@
 # Plan: ports per worktree, and servers that stop when the work does
 
-Status: **done** (Dec 8, 2026), as `chore/worktree-ports` (PR #PR). The owner asked for the build on Dec 8 without
+Status: **done** (Dec 8, 2026), as `chore/worktree-ports` (PR #82). The owner asked for the build on Dec 8 without
 changing the recommendations in section 8, so the build follows them; "How the build differed" is at the end.
 
 > Historical record, kept for why ports come in slots and how servers are stopped. The current rules are in the root
