@@ -250,5 +250,9 @@ Each has a recommendation; the build follows it unless the owner says otherwise.
 - On Windows: `npm run ports` gave this worktree slot 1 (4010–4014). `npm run dev` started Vite on 4011 and wrote a run
   file; `taskkill /F` on the launcher alone left nothing running six seconds later (test 2). `npm run stop` stopped a
   second `npm run dev` in 4 s. `npm run stop -- --list` found a stray main-checkout API on :3000 (left alone).
-- E2E_RESULT
-- Not tested here: two worktrees running e2e at once (test 3), a real session end (test 4) and Linux.
+- `npm run test:e2e` through the launcher in this worktree, on 4013 and 4014: 111 passed, 3 skipped; the run file
+  and both ports were clear afterwards.
+- The hook's command run by hand with the hook's JSON on stdin: a main-checkout session stopped nothing,
+  `GA_KEEP_SERVERS=1` stopped nothing, and a worktree session stopped a running `npm run dev` in 2 s.
+- Not tested here: two worktrees running e2e at once (test 3), a real Claude Code session ending (test 4: which
+  shell runs the hook, and `$CLAUDE_PROJECT_DIR`) and Linux.
