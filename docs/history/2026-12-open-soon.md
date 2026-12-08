@@ -1,6 +1,6 @@
 # Plan: "Next 7 days" becomes "Open soon" (14 days)
 
-Status: **Done** (PR #PR_NUMBER, Dec 2026). Asked for by the owner on Dec 7, 2026; built as `feat/open-soon`.
+Status: **Done** (PR #78, Dec 2026). Asked for by the owner on Dec 7, 2026; built as `feat/open-soon`.
 
 > Historical record, kept for why the chip is called "Open soon" and reaches 14 days. The current rules are in
 > [DESIGN.md](../../DESIGN.md) (Filters → When) and the root [CLAUDE.md](../../CLAUDE.md) (URL to request mapping).
