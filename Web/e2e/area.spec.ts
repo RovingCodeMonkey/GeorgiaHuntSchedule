@@ -148,7 +148,13 @@ test('marks a land with feral hogs and lists its hog hunts, kept out of the sear
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await toggle.click();
   await expect(hogs.getByText(/^During .+ seasons?$/).first()).toBeVisible();
-  if (!isPhone(page)) await page.screenshot({ path: 'test-results/area-feral-hogs-desktop.png', fullPage: true });
+  if (!isPhone(page)) {
+    // The desktop content scrolls inside its own panel: bring the section to the top of it.
+    await hogs.evaluate((el) => {
+      el.scrollIntoView({ block: 'start' });
+    });
+    await page.screenshot({ path: 'test-results/area-feral-hogs-desktop.png' });
+  }
 
   // The search leaves rule-made hog hunts out unless Feral Hog is picked.
   const search = async (animal?: string): Promise<{ hog_rule: unknown }[]> => {
