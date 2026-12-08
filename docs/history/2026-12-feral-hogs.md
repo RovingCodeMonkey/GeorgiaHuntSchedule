@@ -1,6 +1,6 @@
 # Plan: Feral hogs as a hunt category
 
-Status: **done** (Dec 8, 2026), as `feat/feral-hogs` (PR #NN). The owner answered the open questions on Dec 8
+Status: **done** (Dec 8, 2026), as `feat/feral-hogs` (PR #81). The owner answered the open questions on Dec 8
 (section 9); "How the build differed" is at the end.
 
 > Historical record, kept for why hog hunts are generated rows and how lands get marked. The current rules are in
