@@ -53,6 +53,7 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
     saved(message);
   };
 
+  const hogRule = hunt.origin === 'hog-rule';
   return (
     <Stack gap="lg">
       <AdminPageHeader
@@ -77,6 +78,19 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
           </Stack>
         </Alert>
       )}
+      {hogRule && (
+        <Alert color="grape" title="Made by the feral hog rule">
+          <Text size="sm">
+            This feral hog hunt follows the land’s other seasons. Change those seasons, or the land’s Feral hogs
+            section, instead.
+          </Text>
+          {hunt.public_land_id !== null && (
+            <AnchorLink to="/admin/public-lands/$landId" params={{ landId: String(hunt.public_land_id) }} size="sm">
+              Open the land
+            </AnchorLink>
+          )}
+        </Alert>
+      )}
       <PendingImportPanel
         hunt={hunt}
         canAccept={can(user, { hunt: ['revert'] })}
@@ -92,7 +106,7 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
         <HuntForm
           initialValues={huntValues(hunt)}
           submitLabel="Save changes"
-          readOnly={!can(user, { hunt: ['update'] })}
+          readOnly={hogRule || !can(user, { hunt: ['update'] })}
           busy={busy}
           error={isConflict(error) ? null : error}
           onSubmit={async (values) => {
@@ -123,7 +137,7 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
                   }
                 />
               )}
-              {can(user, { hunt: ['delete'] }) && (
+              {!hogRule && can(user, { hunt: ['delete'] }) && (
                 <ConfirmButton
                   label="Delete"
                   title="Delete this hunt?"
