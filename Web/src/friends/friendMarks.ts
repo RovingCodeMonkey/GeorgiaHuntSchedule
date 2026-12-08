@@ -17,6 +17,27 @@ export interface FriendsOnHunt {
   readonly interested: readonly FriendOnHunt[];
 }
 
+/**
+ * Friends on several hunts as one (a cluster card): each friend once, Going when going on any of
+ * them (with those days), else Interested; null when none.
+ */
+export function mergeFriendsOnHunts(list: readonly (FriendsOnHunt | null)[]): FriendsOnHunt | null {
+  const present = list.filter((on): on is FriendsOnHunt => on !== null);
+  const [only] = present;
+  if (only === undefined) return null;
+  if (present.length === 1) return only;
+  const going = new Map<string, FriendOnHunt>();
+  const interested = new Map<string, FriendOnHunt>();
+  for (const on of present) for (const e of on.going) if (!going.has(e.friend.id)) going.set(e.friend.id, e);
+  for (const on of present) {
+    for (const e of on.interested) {
+      if (!going.has(e.friend.id) && !interested.has(e.friend.id)) interested.set(e.friend.id, e);
+    }
+  }
+  const byName = (a: FriendOnHunt, b: FriendOnHunt): number => a.friend.name.localeCompare(b.friend.name);
+  return { going: [...going.values()].sort(byName), interested: [...interested.values()].sort(byName) };
+}
+
 /** Hunt id → its friends; hunts nobody marked are left out. */
 export function friendsByHunt(response: FriendMarksResponse): ReadonlyMap<number, FriendsOnHunt> {
   const people = new Map(response.friends.map((f) => [f.id, f]));

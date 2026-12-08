@@ -68,18 +68,21 @@ export function eventPlace(event: Pick<CalendarEventDto, 'areas' | 'names'>): st
 }
 
 /**
- * The List view of an event's hunts: hunts open on that day, of that animal and weapon (and at
- * those areas when the event names them). Other filters stay.
+ * The List view of an event's hunts: hunts open on that day, of that animal (or that picked group,
+ * when the calendar grouped them: `group`) and weapon, and at those areas when the event names them.
+ * Other filters stay.
  */
 export function eventSearch(
-  event: Pick<CalendarEventDto, 'date' | 'animal' | 'weapon_type' | 'names'>,
+  event: Pick<CalendarEventDto, 'date' | 'animal' | 'group' | 'weapon_type' | 'names'>,
 ): Partial<SearchState> {
   return {
     view: 'list',
     when: 'dates',
     start_date: event.date,
     end_date: event.date,
-    animal: [event.animal],
+    ...(event.group === null
+      ? { animal: [event.animal], animal_group: undefined }
+      : { animal: undefined, animal_group: [event.group] }),
     weapon: [event.weapon_type],
     ...(event.names ? { location_name: [...event.names] } : {}),
   };

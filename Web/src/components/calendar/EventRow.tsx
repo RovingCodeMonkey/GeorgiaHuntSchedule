@@ -18,7 +18,10 @@ export interface EventRowProps {
   readonly compact?: boolean;
 }
 
-/** OPENS / CLOSES, "Deer · Archery", and where; links to those hunts in the List view. */
+/**
+ * OPENS / CLOSES, "Deer · Archery" (or a picked group, "Small game · Small Game Weapons", with its
+ * animals), and where; links to those hunts in the List view.
+ */
 export function EventRow({ event, search, compact = false }: EventRowProps): JSX.Element {
   const tag = (
     <Badge size="xs" variant="light" color={TAG_COLORS[event.kind]} className={classes.tag}>
@@ -26,7 +29,8 @@ export function EventRow({ event, search, compact = false }: EventRowProps): JSX
     </Badge>
   );
   const title = eventTitle(event);
-  const place = eventPlace(event);
+  // A picked group's hunts come as one row ("Small game"): say which animals, then where.
+  const place = event.group === null ? eventPlace(event) : `${event.animals.join(', ')} · ${eventPlace(event)}`;
   return (
     <AnchorLink
       to="/"

@@ -5,7 +5,7 @@ import { MarkedChip } from '../marks/ShowHunts';
 import { groupLabel } from '../../search/animals';
 import { LIST_FILTERS, type ListFilter, type SearchState } from '../../search/schema';
 import { specialtyChipLabel, specificChipLabel } from '../../search/specifics';
-import { useAnimalGroups } from '../../search/useAnimalGroups';
+import { useAnimalGroups } from '../../search/useSearchOptions';
 import { CLEAR_DATES } from '../../search/when';
 import { rutChipLabel, rutFilterAvailable } from '../../rut/rut';
 

@@ -210,6 +210,26 @@ describe('SearchPage (phone layout)', () => {
     expect(screen.getByText('Also: Quota')).toBeInTheDocument();
   });
 
+  it('offers the hidden specialty hunts when nothing else matches', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        searches.push(body);
+        return HttpResponse.json(
+          body.specialty ? huntPage([hunt(1, 'Deer')]) : huntPage([], { total: 0, hunt_total: 0, hidden_specialty: 4 }),
+        );
+      }),
+    );
+    const router = renderAt('/');
+    expect(await screen.findByText(/4 quota, youth or other specialty hunts would match/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Include specialty hunts (4)' }));
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    // Every Specialty choice the year has, so nothing is reported as removed.
+    expect(router.state.location.search).toMatchObject({ specialty: ['Quota', 'Youth'] });
+    expect(screen.queryByText(/so removed from your filters/)).not.toBeInTheDocument();
+  });
+
   it('offers deer-only hunt specifics with Deer only', async () => {
     const user = userEvent.setup();
     renderAt('/?animal=%5B%22Bear%22%5D');

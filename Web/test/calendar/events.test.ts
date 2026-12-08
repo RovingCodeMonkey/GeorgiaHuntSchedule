@@ -67,8 +67,20 @@ describe('calendar events', () => {
       start_date: '2026-09-12',
       end_date: '2026-09-12',
       animal: ['Deer'],
+      animal_group: undefined,
       weapon: ['Archery'],
     });
     expect(eventSearch(calendarEvent({ names: ['Allatoona WMA'] })).location_name).toEqual(['Allatoona WMA']);
+  });
+
+  it('links a group row to the group’s hunts', () => {
+    const event = calendarEvent({
+      animal: 'Small game',
+      group: 'small-game',
+      animals: ['Squirrel', 'Rabbit'],
+      weapon_type: 'Small Game Weapons',
+    });
+    expect(eventSearch(event)).toMatchObject({ animal: undefined, animal_group: ['small-game'] });
+    expect(eventTitle(event)).toBe('Small game · Small Game Weapons');
   });
 });

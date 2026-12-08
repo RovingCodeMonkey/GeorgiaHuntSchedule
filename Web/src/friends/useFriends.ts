@@ -15,7 +15,7 @@ import {
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
 import { refreshMe, useMe } from '../auth/session';
-import { friendsByHunt, type FriendsOnHunt } from './friendMarks';
+import { friendsByHunt, mergeFriendsOnHunts, type FriendsOnHunt } from './friendMarks';
 
 /** The signed-in user's invites to hunts, sent and received. */
 export const HUNT_INVITES_KEY = ['hunt-invites'] as const;
@@ -56,14 +56,25 @@ export function useFriendsOnHunt(hunt: {
   readonly id: number;
   readonly season_start_year: number;
 }): FriendsOnHunt | null {
-  const { data } = useFriendMarks(hunt.season_start_year);
+  return useFriendsOnHunts([hunt]);
+}
+
+/**
+ * Friends on any of these hunts of one hunt year (a cluster card's): each friend once, Going if
+ * going on any of them; null when none.
+ */
+export function useFriendsOnHunts(
+  hunts: readonly { readonly id: number; readonly season_start_year: number }[],
+): FriendsOnHunt | null {
+  const { data } = useFriendMarks(hunts[0]?.season_start_year ?? 0);
   if (!data || data.marks.length === 0) return null;
   let index = indexes.get(data);
   if (!index) {
     index = friendsByHunt(data);
     indexes.set(data, index);
   }
-  return index.get(hunt.id) ?? null;
+  const found = index;
+  return mergeFriendsOnHunts(hunts.map((h) => found.get(h.id) ?? null));
 }
 
 /** The account's friend settings: phone, findable by name, sharing marks, emails. */
