@@ -1,7 +1,7 @@
 # Plan: animal quick filters in the header
 
 Status: **Todo**. Agreed with the owner on Dec 7, 2026; build as `feat/animal-quick-filters`, after
-[animal groups](2026-12-animal-and-specialty-filters.md), whose `animal_group` filter and group list it uses.
+[animal groups](../history/2026-12-animal-and-specialty-filters.md), whose `animal_group` filter and group list it uses.
 
 ## Context
 
@@ -30,7 +30,7 @@ Owner's choices (Dec 7):
    - Draw 4 small line SVGs in Tabler's style (24 px, 2 px stroke): bear, turkey, duck and squirrel.
    - Deer stays Tabler's `IconDeer`.
    - Every button also shows its name; colour and icon are never the only signal.
-4. **Groups:** the [animal groups plan](2026-12-animal-and-specialty-filters.md) defines them.
+4. **Groups:** the [animal groups plan](../history/2026-12-animal-and-specialty-filters.md) defines them.
    - Deer, Bear and Turkey are single animals (items of Big Game).
    - Migratory Birds and Small Game are that plan's groups, so these two buttons set `animal_group` and their
      results are clustered.

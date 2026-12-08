@@ -33,7 +33,7 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 
 - **Public land:** WMA, PFA, VPA, State Park and Federal Land hunts. The map shows each area's outline (a point where none is published); distance search applies.
 - **Statewide:** location types Statewide and County Zone (statewide seasons, the deer and bear zones, Extended Archery Counties, Dog-Deer Permit Counties). No distance filter: these hunts belong to no single place. The map is the **county map** (deer zones, bear zones, county-list hunts).
-- Each side has its own filter options (only values with hunts on that side). Switching clears Location type, Location and the map's chosen area; Animal, Weapon, Specifications and dates carry over.
+- Each side has its own filter options (only values with hunts on that side). Switching clears Location type, Location and the map's chosen area; Animal, Weapon, Specialty, Hunt specifics and dates carry over (choices the other side lacks drop out, and the page says so).
 
 | Width            | Filters                                              | Views                                      | Results                                                                              |
 | ---------------- | ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
@@ -57,7 +57,9 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
 - a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`;
 - the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`;
-- the desktop table filtered to Peak breeding, with the Rut column and the Deer rut filter: `rut-desktop.png`.
+- the desktop table filtered to Peak breeding, with the Rut column and the Deer rut filter: `rut-desktop.png`;
+- Small game picked at one WMA, its hunts clustered: `animal-groups-phone.png`, `animal-groups-desktop.png`;
+- the Specialty and Hunt specifics chips in the phone filters: `specialty-filters-phone.png`.
 
 ### Header
 
@@ -74,9 +76,27 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 
 All filters are in the URL, so any search can be bookmarked or shared.
 
-- Location type, Location (grouped by type), Animal, Weapon: multi-selects; a hunt matches _any_ selected value.
-- Specifications (Quota, Youth, Sign-in, …): a hunt must have _all_ selected values.
-- **Deer rut** (Public land only, and only while Deer is in Animal): chips for Pre-rut, Seeking & chasing, Peak
+Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specifics, When, Distance.
+
+- Location type, Location (grouped by type), Weapon: multi-selects; a hunt matches _any_ selected value. "Not
+  Specified" (the booklet names no animal or weapon) is never offered.
+- **Animal**: a searchable picker of **groups** (Big game, Small game, Trapping, Migratory birds, from the API's
+  profile) above the animals in no group. Each group is a checkbox row, "Small game (all)", above its animals
+  (indented); the row shows a dash when some of its animals are picked. An animal in two groups (Fox, Bobcat, Raccoon,
+  Opossum are small game and trapping) is ticked wherever it appears. Picking a group row picks the **whole group**
+  (`animal_group`, one pill, and its hunts come **clustered**, below); unticking one of its animals replaces the group
+  with its other animals one by one, which ends the clustering. Picking every animal one by one never becomes the
+  group: clustering stays an explicit choice. Searching keeps the group headers.
+- **Specialty** (chips, any of them): Quota, Youth, Specialty, Mobility impaired, Veteran, Hunt & Learn. These hunts
+  are **hidden unless picked**; each pick adds its hunts to the regular ones (a hunt shows when it has no specialty
+  tag, or any picked one). Help line: "Quota, youth and other specialty hunts are hidden unless you pick them." Each
+  chip has its icon and colour (below). Statewide too. Active chips read "Also: Quota", because they add hunts. An
+  old link's `specification=Quota` opens as this pick.
+- **Hunt specifics** (chips, all of them): Bonus, Antler restricted, Antlerless only, Buck only (these four only while
+  Deer is among the animals searched, alone or through Big game), Archery only, Dog hunting. "Hunts must have every
+  one picked." With other animals searched too, a deer choice adds "Only deer hunts are shown while a deer choice is
+  picked." Removing Deer drops the deer ones; a link with them but no Deer opens without them.
+- **Deer rut** (Public land only, and only while Deer is among the animals searched): chips for Pre-rut, Seeking & chasing, Peak
   breeding, Post-rut and Second rut, each a colour swatch (cream to rust) and its name. A hunt matches when any part
   of its area is in a picked stage on a day it is open within the dates searched. Only deer hunts are shown while a
   stage is picked (the help line says so when other animals are picked too). The help line says stage dates are
@@ -161,7 +181,15 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 ### Results
 
-- **Summary line:** "897 hunts in 2026–2027".
+- **Summary line:** "897 hunts in 2026–2027"; with a group picked, "12 results · 31 hunts in 2026–2027".
+- **Clusters** (a whole animal group picked): hunts of the group at one place, on the same dates, with the same
+  weapon and tags, are **one result**. The card's title is "Small game: Opossum, Raccoon, Squirrel · Small Game
+  Weapons"; a data line shows only when every species has the same one; **Details** lists each species with its own
+  lines, booklet text, friends and Mark button. The card's **Mark** button marks every hunt in it ("Set my days…"
+  too) and reads **Mixed** while they're marked differently; "Invite friends…" stays per species (an invite is about
+  one hunt). Friends on any of them show once. In the desktop table a cluster is one row (values only where every
+  species agrees, else "—") whose animal cell expands to a row per species. Paging counts results, so a cluster never
+  splits across pages. Animals picked alone stay separate.
 - **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
 - **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
@@ -179,7 +207,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     Screenshot: `cwd-phone.png`;
   - animal · weapon;
   - dates (italic "Dates not published" when the booklet has none);
-  - specification badges;
+  - specification badges (specialty tags with their icon and colour, the others plain);
   - distance when a location is set;
   - the **rut line** for deer hunts at an area with rut data: each part's stage on the days described, with the
     part's counties when there are several, and a **"Less certain"** tag (tooltip, tap on phones) on low-sample
@@ -209,13 +237,17 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
   - **Show on map** link, only in the desktop Both view on the Public land side, when the hunt's area is on the map.
-    Clicking the card itself (anywhere but its links, buttons and popovers) does the same: see Map.
+    Clicking the card itself (anywhere but its links, buttons and popovers) does the same: see Map. Cluster cards
+    have it too (their species share one place).
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
     the rut line or the bear or turkey line, then the acorn line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
     harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
 - **Pagination**, with 25, 50 or 100 per page.
+- **Nothing found, but specialty hunts would match:** the empty state says how many ("4 quota, youth or other
+  specialty hunts would match. They're hidden unless picked under Specialty.") and offers **Include specialty hunts
+  (4)**, which picks every Specialty chip the year has.
 
 ### Map
 
@@ -287,6 +319,9 @@ hunts _open_ on a day, so they can't answer it. Screenshots: `calendar-phone.png
   read. Order: openings first, then most areas.
 - **A row is a link** to the List view of those hunts: that day (`when=dates`), that animal and weapon, and the named
   areas. Other filters stay.
+- **With a group picked**, its animals that open or close together share a row titled with the group ("Small game ·
+  Small Game Weapons"), its animals named before the place ("Squirrel, Raccoon · at 12 areas"); the row links to the
+  group.
 - **Phone:** one card per day that has events, "Today" marked. **Desktop:** a month grid; each cell lists up to four
   rows, or three and **"+N more"**, which opens the whole day in a popover. Days of other months are dimmed; today is
   outlined in the accent.
@@ -544,6 +579,11 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 
   Cluster colours step with size: green, then yellow, then orange.
 
+- **Specialty tags** ([Web/src/search/specifics.ts](Web/src/search/specifics.ts), icons in
+  `Web/src/components/filters/HuntTagIcon.tsx`): Quota indigo (ticket), Youth teal (child), Specialty pink (star),
+  Mobility impaired cyan (wheelchair), Veteran violet (medal), Hunt & Learn lime (school). Clear of the location-type,
+  rut and CWD colours, and always beside the tag's name.
+
 - **Map styles** follow the colour scheme ([Web/src/map/basemaps.ts](Web/src/map/basemaps.ts)):
   - dark OpenFreeMap streets;
   - dimmed USGS Topo;
@@ -639,6 +679,7 @@ Open questions for design:
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |
+| Animal groups, Specialty, clusters       | `Web/src/search/animals.ts`, `Web/src/search/specifics.ts`, `Web/src/search/clusters.ts`, `Web/src/components/results/ClusterCard.tsx`                                       |
 | Sign-in pages                            | `Web/src/pages/auth/`, `Web/src/components/auth/`                                                                                                                             |
 | Account page                             | `Web/src/pages/account/`                                                                                                                                                      |
 | Admin area                               | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI)                                                                                                           |

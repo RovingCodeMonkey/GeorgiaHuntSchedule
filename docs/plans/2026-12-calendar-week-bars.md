@@ -82,9 +82,9 @@ from` (a hunt without an end date is one day, as the search treats it). Undated 
 
 5. **Order:** animals by most hunts this week, then within an animal by `from`, then `to`, then weapon in
    `profile.weaponOrder` (section 3), then most areas. The Web keeps this order.
-6. **`marked`, `rut_stage`, `animal_group`:** unchanged rules. When the [animal groups](2026-12-animal-groups.md)
-   plan lands first, its calendar step applies to spans instead of events (a clustered group's label as `animal`, its
-   icon as `icon`); whichever plan lands second adapts it.
+6. **`marked`, `rut_stage`, `animal_group`:** unchanged rules. The [animal groups](../history/2026-12-animal-and-specialty-filters.md)
+   plan landed first: a calendar event of a picked group carries the group's label as `animal`, plus `group` (its key)
+   and `animals` (its species). This plan gives spans the same fields, and a group's icon as `icon`.
 7. **API tests** (`test/…calendar…`): clipping at both ends, the `opens`/`closes` split on Sunday and Saturday, a hunt
    without an end date, `first_open`/`last_close` over merged hunts, the order, a window over 7 days is a 400, and
    the route's shape.

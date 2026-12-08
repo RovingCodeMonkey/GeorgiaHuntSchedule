@@ -259,7 +259,7 @@ export function SearchPage(): JSX.Element {
           ? 'Show calendar'
           : resultCount === undefined
             ? 'Show results'
-            : `Show ${countLabel(resultCount, 'hunt')}`
+            : `Show ${countLabel(resultCount, showList && hunts.data?.clusters ? 'result' : 'hunt')}`
       }
     >
       {view === 'list' && (

@@ -49,7 +49,8 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   const all = (
     (await (
       await page.request.post('/api/hunts/search', {
-        data: { season: ['2026'], public_land: [String(landId)], limit: 1000 },
+        // As the page searches: specialty hunts (quota, youth…) left out.
+        data: { season: ['2026'], public_land: [String(landId)], hide_specialty: true, limit: 1000 },
       })
     ).json()) as { hunts: Hunt[]; total: number }
   ).hunts;
@@ -102,4 +103,35 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await page.reload();
   await countText(page, all.length);
   await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
+});
+
+test('a cluster card marks every hunt in it, and reads Mixed once one differs', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const email = `cluster-marks-${project}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'user'), email);
+  await expect(page).toHaveURL(/\/account/);
+
+  const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
+  await page.goto(`/?view=list&when=any&location_name=${list('Alapaha River WMA')}&animal_group=${list('small-game')}`);
+  await expect(page.getByText('4 results · 8 hunts in 2026–2027')).toBeVisible();
+  const cluster = /Alapaha River WMA, Small game: Squirrel, Raccoon, Opossum/;
+  await mark(page, new RegExp(`^Mark all of ${cluster.source}`), 'Going');
+  await expect(page.getByRole('button', { name: new RegExp(`^Going: ${cluster.source}`) })).toBeVisible();
+  await expect
+    .poll(async () => {
+      const { marks } = (await (await page.request.get('/api/me/marks')).json()) as { marks: { status: string }[] };
+      return marks.filter((m) => m.status === 'going').length;
+    })
+    .toBe(3);
+
+  // One species set apart from the others: the cluster reads Mixed.
+  if ((page.viewportSize()?.width ?? 1440) < 1200) {
+    await page.getByRole('button', { name: 'Details' }).first().click();
+  } else {
+    await page.getByRole('button', { name: /^Small game: Squirrel, Raccoon, Opossum$/ }).click();
+  }
+  await mark(page, /^Going: Alapaha River WMA, Opossum · Small Game Weapons/, 'Interested');
+  await expect(page.getByRole('button', { name: new RegExp(`^Marked differently: ${cluster.source}`) })).toHaveText(
+    'Mixed',
+  );
 });

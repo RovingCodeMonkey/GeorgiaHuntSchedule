@@ -1,6 +1,11 @@
 # Plan: animal groups, clustered results, and Specialty / Hunt specifics filters (combined)
 
-Status: **In progress** (Dec 8, 2026). Branch: `feat/animal-specialty-filters`.
+Status: **done** (Dec 8, 2026), as `feat/animal-specialty-filters`.
+
+> Historical record, kept for why animal groups, clustered results and the Specialty filter work as they do. The
+> current rules are in [DESIGN.md](../../DESIGN.md) ("Filters", "Results", "Calendar"), the root
+> [CLAUDE.md](../../CLAUDE.md) ("Animal groups, Specialty and Hunt specifics") and [API/CLAUDE.md](../../API/CLAUDE.md)
+> (the search contract); read those, not this, before changing them. "How the build differed" is at the end.
 
 ## Context
 
@@ -169,3 +174,25 @@ API/CLAUDE.md (search contract, profile, filter options, clusters), plans README
 5. Web: `AnimalPicker`, Specialty and Hunt specifics filters, `FilterPanel`, tests.
 6. Web: cluster cards, table rows, cluster marks, calendar rows, empty state, tests.
 7. Docs, e2e, screenshots; plan to history (Done).
+
+## How the build differed
+
+- **Commits:** the combined plan went in first (#65 had merged, so nothing was cherry-picked), then one API commit
+  (both API steps), then the Web commits as planned.
+- **Cluster key:** bag-limit notes left out (above). A hunt of an animal picked alone, or the only hunt of its kind,
+  is a cluster of one and shows as a plain card.
+- **`hidden_specialty`** is computed only when nothing matched (one extra search with the specialty clause lifted,
+  limit 1), not on every search. "Include specialty hunts" picks only the Specialty tags the year and side have, so
+  the year reconcile doesn't report the others as removed.
+- **Groups still loading:** `toApiBody` doesn't know the groups, so it sends `rut_stage` whenever a group is picked;
+  the API keeps only deer hunts for it, and the page drops a stale rut as soon as the filter options arrive.
+- **Cluster cards are their own component** (`ClusterCard`), not `HuntCard` with members, and the cluster Mark button
+  is `ClusterMarkButton` over a new `useSetMarks` (which `useSetMark` now wraps). In the table a cluster row shows "—"
+  in the Rut and harvest-nearby columns (they differ by species); its expanded rows have them.
+- **Calendar group rows** name their animals before the place ("Squirrel, Raccoon · at 12 areas").
+- **Harvest links** (`src/harvest/links.ts`) were left alone: the harvest page takes Deer or Bear only, and a group
+  doesn't carry over.
+- **Icons:** Tabler; the booklet's icon font wasn't tried.
+- **Accessibility:** Mantine's `Pill` hides its remove button from the accessibility tree (`aria-hidden`, no tab
+  stop). That holds for the picker's pills (Backspace removes the last one, as in Mantine's own multi-selects) and for
+  the existing active-filter chips; the e2e test finds the chip's button by its label. Left as a follow-up.

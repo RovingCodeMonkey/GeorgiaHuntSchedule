@@ -12,14 +12,14 @@ test('shows what opens and closes, steps through the season and follows a group 
   const phone = isPhone(page);
   await expect(page.getByRole('heading', { name: phone ? 'Sep 6 – 12, 2026' : 'September 2026' })).toBeVisible();
 
-  // Deer · Archery opens at every one of its areas on the same day: one row, not 138.
+  // Deer · Archery opens at every one of its areas on the same day: one row, not 136 (quota hunts stay hidden).
   const day = phone
     ? page.getByRole('region', { name: 'Sat, Sep 12' })
     : page.getByRole('cell', { name: 'Sat, Sep 12' });
   const deer = day.getByRole('link', { name: /Opens\s*Deer · Archery/ });
   await expect(deer).toBeVisible();
-  if (phone) await expect(deer).toContainText('at 138 areas');
-  else await expect(deer).toHaveAttribute('title', 'Opens: Deer · Archery, at 138 areas');
+  if (phone) await expect(deer).toContainText('at 136 areas');
+  else await expect(deer).toHaveAttribute('title', 'Opens: Deer · Archery, at 136 areas');
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png` });
 
   // Step forward and back.

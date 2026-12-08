@@ -44,8 +44,8 @@ the device.
 2. **Not on the account.** The [saved-search plan](2026-12-saved-search.md) keeps the search itself on the account.
    A sidebar that suits a wide monitor may not suit a laptop, so this stays per device. The two don't interact.
 3. **Independent of the panel's contents.** The toggle lives in the shell and the header and knows nothing about
-   which filters the panel holds, so the [Specialty and Hunt specifics](2026-12-search-filter-groups.md) and
-   [animal groups](2026-12-animal-groups.md) plans can reshape the panel without touching it.
+   which filters the panel holds, so the [animal groups, Specialty and Hunt specifics](../history/2026-12-animal-and-specialty-filters.md)
+   filters (built) reshaped the panel without touching it.
 4. **Reuse the existing button and count.** One Filters button on every screen size is easier to learn than a second
    "collapse" control inside the sidebar, and the count badge already exists.
 5. **Hide fully, no narrow rail.** A rail of icons would need an icon per filter, which the filter-groups plan is
