@@ -7,7 +7,8 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | Plan                                                                 | Status      | Next step                                                                                                            | Mockups |
 | -------------------------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------- | ------- |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo        | Build as `feat/area-ics`                                                                                             | No      |
-| [Animal quick filters in the header](2026-12-animal-quick-filters.md) | Todo        | Build as `feat/animal-quick-filters`                                                                                 | No      |
+| [Animal groups and clustered results](2026-12-animal-groups.md) | Todo | Build as `feat/animal-groups`, before the quick filters | No |
+| [Animal quick filters in the header](2026-12-animal-quick-filters.md) | Todo        | Build as `feat/animal-quick-filters`, after animal groups                                                             | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                          | Todo        | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)               | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                   | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked      | Only if users ask for them                                                                                           | No      |
@@ -24,7 +25,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 5. **Bear and acorns** (county steps 1–2 and 8 with admin steps 6 and 8), before the fall bear season.
 6. **Rut**: built ahead of this order at the owner's request (Dec 5, 2026; [history](../history/2026-12-deer-rut/README.md)). Its admin forms (admin step 5) wait for the framework.
    **Harvest around an area** (items 2, 4 and 5 above, plus WMA amenities) was also built ahead of this order at the owner's request (Dec 5, 2026; [history](../history/2026-12-county-harvest/README.md)), from committed seed files; its admin steps wait for the framework.
-7. **"Add to my calendar"** and **animal quick filters**, any time: they need nothing from the others.
+7. **"Add to my calendar"**, **animal groups** and **animal quick filters**, any time: they need nothing from the
+   others. Animal groups come before the quick filters, which use them.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
