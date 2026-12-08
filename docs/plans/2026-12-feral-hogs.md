@@ -1,6 +1,11 @@
 # Plan: Feral hogs as a hunt category
 
-Status: **Todo** (Dec 8, 2026). Branch: `feat/feral-hogs`. Open questions are in section 9.
+Status: **done** (Dec 8, 2026), as `feat/feral-hogs` (PR #NN). The owner answered the open questions on Dec 8
+(section 9); "How the build differed" is at the end.
+
+> Historical record, kept for why hog hunts are generated rows and how lands get marked. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Feral hogs"), the root [CLAUDE.md](../../CLAUDE.md) ("Feral hogs") and
+> [API/CLAUDE.md](../../API/CLAUDE.md) ("Feral hogs"); read those, not this, before changing them.
 
 The owner wants **Feral Hog** to be something hunters can search for. Hogs have no season of their own on public
 land: they may be taken whenever another season is open there, with that season's weapons. Hog hunts should show only
@@ -247,3 +252,39 @@ compare. The amenities pattern (versioned land, audited, immediate) fits it. See
    existing animal name).
 5. **Incidental take during bear season** (391-4-2-.60(14)): bear seasons are in the table above. Drop them if the
    owner reads the rule as deer only.
+
+**Owner's answers (Dec 8, 2026):**
+
+1. Hidden unless Feral Hog is picked in the Animal filter. The booklet's own printed hog hunts keep showing as before.
+2. The rule covers WMA, PFA, VPA, State Park, and Federal Land whose name is a National Forest. Refuges, Fort
+   Stewart and the USACE lakes get no generated rows; their printed hog hunts stay.
+3. Turkey seasons with weapon Not Specified give the hog weapon **Turkey Weapons** (recommended default kept).
+4. The label stays "Feral hog" (recommended default kept).
+5. Bear seasons are included (recommended default kept).
+6. Seed marks: the booklet evidence plus the owner's list of places known to have hogs, matched as whole places
+   (`seed/feral-hogs.json`, 34 lands). Federal places on the list that are not National Forest get the chip (status
+   yes) but no rows.
+7. Area page: a "Feral hogs" chip in the summary, plus a separate collapsed "Feral hogs" section under the seasons
+   listing the hog hunts (markable). The main seasons list stays unchanged.
+
+## How the build differed
+
+- **Migration** `0029_feral_hogs` (0028 was the Recommended sort's).
+- **`PublicLandDto.feralHogs`** is camelCase like the other land fields, and carries the profile's hog `animal`, so
+  the area page searches its hog hunts without naming the animal in Web code.
+- **Area page:** its own collapsed section (answer 7) instead of a Feral Hog choice in `AREA_ANIMALS`. It searches
+  `animal=[Feral Hog]` at the land, so it lists the booklet's printed hog hunts too.
+- **The hide clause** (`HuntFilter.hideHogRule`) is set by `withProfileGroups` after group expansion, so a group
+  holding Feral Hog would also show them.
+- **Map points** carry no `hog_rule`; the popup reads like any hunt.
+- **Harvest evidence** (DNR's summaries' hog labels) isn't read yet; evidence is the booklet's hog rows and lines.
+- **DNR's limits** ("No limit. No hunting at night or over bait on public land.") are the hog rows' `bag_limit_notes`,
+  so Details shows them as it does any bag limit.
+- **The admin summary** counts additions for the latest season only ("Adds 9 hog hunts in the latest season");
+  removals count every season's rows and the marks on them.
+- **Real seeds:** 34 of 34 seed marks matched; 1,737 hog rows over 2023–2026 (2026: 485 rows at 51 lands). A full
+  rebuild takes about 2.5 s.
+- **Places on the owner's list with no generated rows:** Fort Stewart, Eufaula NWR, the J. Strom Thurmond Lake USACE
+  row and Bond Swamp NWR are Federal Land outside the rule (chip only). Chattahoochee National Forest's own row
+  links no hunts; its hunts sit on the WMAs inside it. Chattahoochee Fall Line WMA's Almo, Ft. Perry and Hilliard
+  hunt rows link to no public land, so they get no hog rows until staff link them.

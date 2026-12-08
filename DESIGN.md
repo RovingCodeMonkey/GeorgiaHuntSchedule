@@ -86,7 +86,9 @@ Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specif
   Opossum are small game and trapping) is ticked wherever it appears. Picking a group row picks the **whole group**
   (`animal_group`, one pill, and its hunts come **clustered**, below); unticking one of its animals replaces the group
   with its other animals one by one, which ends the clustering. Picking every animal one by one never becomes the
-  group: clustering stays an explicit choice. Searching keeps the group headers.
+  group: clustering stays an explicit choice. Searching keeps the group headers. **Feral hog** is among the animals in
+  no group; picking it adds the hog hunts DNR's rule makes at lands with hogs (see Hunt card), each with the weapon of
+  the season it follows (Turkey Weapons during turkey season, Small Game Weapons during small game seasons).
 - **Specialty** (chips, any of them): Quota, Youth, Specialty, Mobility impaired, Veteran, Hunt & Learn. These hunts
   are **hidden unless picked**; each pick adds its hunts to the regular ones (a hunt shows when it has no specialty
   tag, or any picked one). Help line: "Quota, youth and other specialty hunts are hidden unless you pick them." Each
@@ -239,6 +241,14 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     PDF. A land without a route but inside a surveyed ecoregion reads "Acorns in this region ● Good" with a
     **"ⓘ Region-wide"** button, whose popover starts "No DNR survey route on this area: DNR's rating for its
     ecoregion." It comes after the bear line, so on most bear cards it sits in Details;
+  - the **hog line** on a feral hog hunt made by DNR's rule (stacked-layers icon): "During deer archery season", or
+    "During deer archery and turkey seasons" when it follows several. On WMAs and National Forest land hogs may be
+    taken during the other seasons there, with those seasons' weapons, so the site makes these hunts from the land's
+    seasons at places known to have hogs (staff's mark, else the booklet saying so). They show **only while Feral Hog
+    is picked** in the Animal filter (else every season at a hog land would show twice); the booklet's own printed hog
+    hunts (refuges, Ossabaw) show as any hunt. Details lists **Seasons it follows** with their dates instead of the
+    booklet text, and the bag limit "No limit. No hunting at night or over bait on public land." The desktop table
+    shows the same line, dimmed, under the tags. It leads the card's data lines;
   - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
@@ -248,7 +258,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
     the rut line or the bear or turkey line, then the acorn line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
-    harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
+    harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete; the hog line is on rule-made hog hunts only, which have none of the others. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
 - **Pagination**, with 25, 50 or 100 per page.
 - **Nothing found, but specialty hunts would match:** the empty state says how many ("4 quota, youth or other
@@ -397,7 +407,9 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   what it really shows: "The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
   Forest outline (USGS PAD-US)." (the national forest cut at I-75). No line for staff shapes.
-- **Summary:** type badge, counties, "12 seasons in 2026–2027 · Booklet pages 37–38", then a "Georgia DNR lists:" row
+- **Summary:** type badge (plus a grape **Feral hogs** badge when the land has hogs: staff's mark, else the booklet
+  saying so; a "No hogs" mark never shows, since we never claim there are none), counties, "12 seasons in 2026–2027 ·
+  Booklet pages 37–38", then a "Georgia DNR lists:" row
   when DNR's property layer lists the area: outline chips **Camping**, **ADA access**, **Boat ramp** (only those DNR
   says yes to, each with an icon and its word) and the links **DNR page ↗** and **Nearby lodging ↗** (open outside the
   app); then **Directions** (Google Maps to the area's access point from the locations list when it lies at the outline, else to a point inside the outline; opens outside the app) and **Hunts in the search** (the
@@ -427,7 +439,12 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   - **Open now** (hunt cards), **Coming up** (the next six), **Dates not published**. A past hunt year, with nothing open or
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;
-  - "All N seasons in 2026–27 in the search".
+  - "All N seasons in 2026–27 in the search";
+  - a bordered **Feral hogs · N hunts** section, collapsed, at a land with hogs or any hog hunt this year: opened, it
+    says "Feral hogs may be taken here during the area's other seasons, with those seasons' weapons." (when the rule
+    made some), names sections staff marked without hogs ("Not in …"), then the hog hunts as cards (markable) and
+    "Feral hog hunts here in the search". The seasons above never list the rule-made ones. Screenshot:
+    `area-feral-hogs-desktop.png`.
 - **Harvest tab** (loads only when opened): a Deer | Bear | Turkey control (the animals with figures there), the source note, a table of every season DNR reported
   for this land (Check-ins, Deer or Bears, Bucks · does, Success; "No figures" for a season without rows), then the latest
   season's rows with a link to them in harvest results. Figures as reported (rule 9). With **Bear**, where bear is
@@ -500,6 +517,18 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       doesn't list this land"). **Set by staff…** opens a form started from DNR's values (Camping, ADA access, Boat
       ramp checkboxes; DNR page and Nearby lodging links, web links only). Saved values carry a violet "Set by staff"
       badge with who and when; a new fetch from DNR never changes them, and **Use DNR's values** (asks first) goes back.
+    - **Feral hogs** (below Amenities): the rule in one line, then the whole land and each of its sections (booklet
+      location names) with what it resolves to ("Has hogs (staff)", "Has hogs (from the booklet)", "Unknown: no hog
+      hunts") and its hog hunt count, a **Use the evidence / Has hogs / No hogs** control and, for a mark, a Note. A
+      section's mark beats the land's. **Booklet evidence** quotes up to five lines ("2026 booklet p. 112, Oaky Woods
+      WMA: Feral hogs may be hunted with dogs."). A line above **Save feral hogs** says what saving does ("Adds 9 hog
+      hunts in the latest season", "Removes 20 hog hunts; 2 marks on them go too"); when people's marks would go it
+      asks first. Saving rebuilds the land's hog hunts for every hunt year. Screenshot:
+      `admin-land-feral-hogs-desktop.png`.
+    - The list has a **Hogs** column and filter: Has hogs, From the booklet, No hogs, Unknown.
+  - Hog hunts made by the rule show in **Hunts** with a grape "Hog rule" origin badge (and filter); their edit page
+    says "Made by the feral hog rule", links to the land's hog section, and is read-only (change the season or the
+    land's mark instead).
   - **Lookup lists** (`/admin/lookups?kind=`): tabs for animals, weapons, counties and zones, each entry with its use
     count; Rename, Merge into… (fixes duplicate spellings) and Delete (only when unused).
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
@@ -698,6 +727,7 @@ Open questions for design:
 | Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                        |
 | CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                     |
 | Bear and turkey harvest around an area   | `Web/src/nearby/nearby.ts` (wording, table column), `Web/src/components/nearby/` (card line, detail, area panel)                                                              |
+| Feral hogs                               | `Web/src/hogs/hogs.ts` (card line), `Web/src/components/area/AreaFeralHogs.tsx`, `Web/src/admin/feral-hogs.ts`, `Web/src/pages/admin/lands/FeralHogsSection.tsx`               |
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |

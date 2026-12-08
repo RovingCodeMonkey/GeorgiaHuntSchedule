@@ -134,6 +134,37 @@ test('opens an area from the map popup, drawn as its outline', async ({ page, re
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 });
 
+test('marks a land with feral hogs and lists its hog hunts, kept out of the search until Feral Hog is picked', async ({
+  page,
+  request,
+}) => {
+  const land = 'Big Hammock WMA'; // on the owner's list (seed/feral-hogs.json)
+  const id = await landId(request, land);
+  await page.goto(`/area/${String(id)}?season=2026`);
+  await expect(page.getByRole('heading', { level: 1, name: land })).toBeVisible();
+  await expect(page.getByText('Feral hogs', { exact: true })).toBeVisible(); // the summary's badge
+  const hogs = page.getByRole('region', { name: /^Feral hogs · \d+ hunts?$/ });
+  const toggle = hogs.getByRole('button', { name: /^Feral hogs · / });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(hogs.getByText(/^During .+ seasons?$/).first()).toBeVisible();
+  if (!isPhone(page)) await page.screenshot({ path: 'test-results/area-feral-hogs-desktop.png', fullPage: true });
+
+  // The search leaves rule-made hog hunts out unless Feral Hog is picked.
+  const search = async (animal?: string): Promise<{ hog_rule: unknown }[]> => {
+    const res = await request.post('/api/hunts/search', {
+      data: { season: ['2026'], public_land: [String(id)], limit: 1000, ...(animal ? { animal: [animal] } : {}) },
+    });
+    return ((await res.json()) as { hunts: { hog_rule: unknown }[] }).hunts;
+  };
+  expect((await search()).some((h) => h.hog_rule !== null)).toBe(false);
+  expect((await search('Feral Hog')).some((h) => h.hog_rule !== null)).toBe(true);
+
+  await hogs.getByRole('link', { name: 'Feral hog hunts here in the search' }).click();
+  await expect(page).toHaveURL(/animal=/);
+  await expect(page.getByText(/^During .+ seasons?$/).first()).toBeVisible();
+});
+
 test('an unknown area says so', async ({ page }) => {
   await page.goto('/area/999999');
   await expect(page.getByText("We don't know this area")).toBeVisible();

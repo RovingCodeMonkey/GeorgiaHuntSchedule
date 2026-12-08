@@ -164,8 +164,9 @@ export interface LandHogDetail {
 }
 
 /**
- * The staff page: the land itself plus each section (its location names in the latest season, and
- * any marked one), with staff's mark, the status it resolves to, and what the rule makes there.
+ * The staff page: the land itself plus each section (its location names in the latest season when
+ * there are several, and any marked one), with staff's mark, the status it resolves to, and what the
+ * rule makes there.
  */
 export async function landHogDetail(stores: HogStores, rule: FeralHogRule, landId: number): Promise<LandHogDetail> {
   const marks = await stores.feralHogs.marks([landId]);
@@ -174,9 +175,11 @@ export async function landHogDetail(stores: HogStores, rule: FeralHogRule, landI
   const seasons = await stores.hunts.seasons();
   const latest = seasons.at(-1);
   const sources = latest === undefined ? [] : await stores.feralHogs.sourceHunts(latest, [landId]);
-  const names = [...new Set([...sources.map((s) => s.locationName), ...marks.map((m) => m.locationName)])]
+  const allNames = [...new Set([...sources.map((s) => s.locationName), ...marks.map((m) => m.locationName)])]
     .filter((n) => n !== '')
     .sort((a, b) => a.localeCompare(b));
+  // A land under one name is only "the whole land"; its name is listed alone only when staff marked it.
+  const names = allNames.length > 1 ? allNames : allNames.filter((n) => marks.some((m) => m.locationName === n));
   const counts = new Map((await stores.feralHogs.sectionCounts(landId)).map((c) => [c.locationName, c]));
   const ifYes = new Map<string, number>();
   if (latest !== undefined) {

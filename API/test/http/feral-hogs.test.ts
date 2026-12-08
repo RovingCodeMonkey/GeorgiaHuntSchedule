@@ -54,10 +54,8 @@ describe('feral hogs over HTTP', () => {
 
   it('marks a land, then shows its hog hunts only to searches for hogs', async () => {
     const before = await hogPage();
-    expect(before.sections.map((s) => [s.location_name, s.status, s.hog_hunts_if_yes])).toEqual([
-      ['', 'unknown', 2],
-      ['Hog WMA', 'unknown', 2],
-    ]);
+    // A land under one name is only the whole land.
+    expect(before.sections.map((s) => [s.location_name, s.status, s.hog_hunts_if_yes])).toEqual([['', 'unknown', 2]]);
 
     const res = await ctx.request(`/api/admin/public-lands/${String(landId)}/feral-hogs`, {
       method: 'PUT',
