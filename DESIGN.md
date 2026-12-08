@@ -190,7 +190,13 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   one hunt). Friends on any of them show once. In the desktop table a cluster is one row (values only where every
   species agrees, else "—") whose animal cell expands to a row per species. Paging counts results, so a cluster never
   splits across pages. Animals picked alone stay separate.
-- **Sort:** presets Soonest, Nearest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
+- **Sort:** presets Recommended, Nearest, Soonest, Latest start, Ending soonest, Location A–Z, Animal, Best success rate, plus a custom multi-field sort.
+  **Recommended** is offered on the public-land side only when every animal searched is one it rates (Deer, Bear,
+  Turkey; a group counts as its animals, so Big game gets it and Small game doesn't), and is then the default, kept out
+  of the URL. It weighs past success over the typical rate (deer) or harvest around the area (bear, turkey), distance
+  (40 miles costs a quarter; half for deer hunts under 30 hunters) and the hunts the user marked. Its menu line says
+  what it weighs, plus "Add your location to include distance" without a location. Elsewhere the default stays
+  Nearest with a location, else Soonest. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
 - **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
   card's bear line without its lead-in, sortable by the highest county level, most bears first; **Gobblers nearby**
@@ -639,6 +645,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    with a visible "County-wide", "Zone-wide" or "Region-wide" label that explains private land is included. A WMA's
    own turkey count shows as a number only with five or more gobblers a spring, and per sq mi only with ten or more on
    at least 5 sq mi. They are levels or counts of animals taken, never a chance of success.
+   A ranking may use them (the Recommended sort weighs bear and turkey hunts by harvest around the area), but its name
+   and help text never call the order odds: they say what it weighs ("bears taken nearby").
 10. **Rut dates are estimates, labelled with their source.** Wherever stages show (filter help, area panel, County map),
     the text says they are estimates from Georgia DNR's county rut map and offers "About the rut map". Stages are our
     two-week estimate around each county's own peak week, never an average across an area's counties; low-sample

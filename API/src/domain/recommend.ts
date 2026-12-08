@@ -1,5 +1,5 @@
 /**
- * The "Recommended" sort (docs/plans/2026-12-recommended-sort.md): every hunt gets
+ * The "Recommended" sort (docs/history/2026-12-recommended-sort.md): every hunt gets
  * `score = quality × closeness × boost`, higher first. Pure; the SQL in `hunt-query.ts` uses the
  * same constants, and a store test checks the two agree.
  *

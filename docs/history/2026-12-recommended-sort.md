@@ -1,7 +1,13 @@
 # Plan: a "Recommended" sort
 
-Status: **In progress** (`feat/recommended-sort`). Asked for by the owner on Dec 8, 2026. Re-checked against PRs
-#74 and #75 the same day (section 10). The open question in section 9 doesn't block the build.
+Status: **done** (Dec 8, 2026), as `feat/recommended-sort`. Asked for by the owner on Dec 8, 2026. Re-checked against
+PRs #74 and #75 the same day (section 10). The open question in section 9 (a DNR records request for turkey) stays
+open; it doesn't change the build.
+
+> Historical record, kept for why the Recommended sort weighs what it does. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Sort", rule 9), the root [CLAUDE.md](../../CLAUDE.md) ("Recommended sort") and
+> [API/CLAUDE.md](../../API/CLAUDE.md) (the `recommended` sort key, harvest history); read those, not this, before
+> changing them. "How the build differed" is at the end.
 
 ## 1. Context
 
@@ -346,3 +352,25 @@ plan was written. The calculation (section 3) stands. These parts change:
 9. **Calendar and area page** send no sort the API uses (the calendar body drops it; the area page sorts by date), so
    they are untouched.
 10. Migration number: `0028`.
+
+## 11. How the build differed
+
+- **Public-land side only.** `recommendAvailable` also needs the public-land side: statewide and zone hunts have no
+  history, no land and no distance, so every score there would be 1.
+- **Groups from the all-years answer.** Availability reads the animal groups of the all-years filter options (every
+  year's animals), not the season's, so it is known as soon as the hunt years are. A group whose animals all have a
+  model in some year but not in this one would wrongly lose the option; no profile group is like that today.
+- **Picking Recommended while it is the default** removes `sort` from the URL (section 5.4), so a shared link falls
+  back for a recipient searching other animals.
+- **Signed out, still not cached.** `viewerFor` sets `Cache-Control: private, no-store` on every `recommended` search,
+  signed in or not: the same request with a session cookie gets another order.
+- **Export** follows the same order (the viewer reaches `searchHunts` for both). Map points, zone counts and the
+  calendar ignore the sort, but a body carrying `recommended` still makes them `no-store`.
+- **Turkey's land factor** uses gobblers per sq mi only where the area page shows that figure (10 or more a spring on
+  5 sq mi or more); "a few" and "none" add nothing.
+- **Dev printout** (`npm run recommend`) prints deer quality; bear and turkey rows say "area" (their quality is
+  computed in SQL from the harvest around the land). The first run (Macon, Atlanta, Blairsville; Dec 8) showed two
+  things worth a look: a deer hunt whose weapon is "Not Specified" is compared with the pooled rate of the matched
+  statistics' weapon (Bartram Forest WMA: 24.1% against 7.1%, the archery rate, so it leads at the cap of 3), and
+  the cap lets a hunt far away with a big lift (Sapelo Island archery, 236 miles from Atlanta) sit in the top ten.
+  Both follow the plan's rules; the owner may tune `LIFT_RANGE` or the closeness reference after looking.
