@@ -102,7 +102,7 @@ Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specif
   stage is picked (the help line says so when other animals are picked too). The help line says stage dates are
   estimates, with "About the rut map" (source, method, stage offsets, "Less certain" counties, every county's peak
   week). Removing Deer, switching side or "Clear all" drops it; a link with `rut` but no Deer opens without it.
-- **When**: chips for **Open now** (default), **This weekend**, **Next 7 days**, **Any time** and **Pick dates**.
+- **When**: chips for **Open now** (default), **This weekend**, **Open soon** (the next 14 days), **Any time** and **Pick dates**.
   - Pick dates shows optional Start and End pickers; either may be left empty.
   - "Also show hunts without published dates".
   - Hidden on the Calendar, whose days replace it; the URL keeps it for the other views.

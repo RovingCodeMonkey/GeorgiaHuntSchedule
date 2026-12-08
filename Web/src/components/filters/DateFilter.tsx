@@ -24,7 +24,7 @@ export interface DateFilterProps {
 }
 
 /**
- * When the hunts are open: quick choices (open now, this weekend, next 7 days, any time), or
+ * When the hunts are open: quick choices (open now, this weekend, open soon (next 14 days), any time), or
  * picked dates. Either picked date may be left empty: a start date alone means "open on or
  * after", an end date alone "open on or before". A hunt matches if it's open on any day in range.
  */

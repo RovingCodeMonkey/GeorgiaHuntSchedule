@@ -19,9 +19,9 @@ describe('dateWindow', () => {
     expect(dateWindow('weekend', '2026-12-31')).toEqual({ start: '2027-01-02', end: '2027-01-03' }); // over New Year
   });
 
-  it('"now" is today, "next 7 days" runs a week past today, "any" has no dates', () => {
+  it('"now" is today, "open soon" runs 14 days past today, "any" has no dates', () => {
     expect(dateWindow('now', '2026-12-01')).toEqual({ start: '2026-12-01', end: '2026-12-01' });
-    expect(dateWindow('week', '2026-12-28')).toEqual({ start: '2026-12-28', end: '2027-01-04' });
+    expect(dateWindow('soon', '2026-12-28')).toEqual({ start: '2026-12-28', end: '2027-01-11' }); // over New Year
     expect(dateWindow('any', '2026-12-01')).toEqual({});
   });
 
@@ -39,6 +39,7 @@ describe('labels', () => {
     expect(windowLabel({ start: '2026-10-01' })).toBe('From Oct 1, 2026');
     expect(whenChipLabel('dates', { start: '2026-10-01' })).toBe('Open from Oct 1, 2026');
     expect(whenChipLabel('now', {})).toBe('Open now');
+    expect(whenChipLabel('soon', { start: '2026-12-01', end: '2026-12-15' })).toBe('Open in the next 14 days');
     expect(whenChipLabel('any', {})).toBeNull();
   });
 

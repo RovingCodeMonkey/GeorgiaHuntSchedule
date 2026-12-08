@@ -60,7 +60,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Exports too: `downloadExport` (`src/api/queries.ts`) POSTs `/api/hunts/export` and saves the file with `saveBlob` (`src/api/download.ts`), so the user's location never appears in a URL.
 - **URL to request mapping:** `src/search/request.ts` is pure and unit-tested.
   - The hunt year defaults to the latest season.
-  - Dates come from the URL's `when` (`src/search/when.ts`): `now`, `weekend`, `week` (today + 7 days), `any`, or `dates` (`start_date`/`end_date`, either may be empty).
+  - Dates come from the URL's `when` (`src/search/when.ts`): `now`, `weekend`, `soon` ("Open soon": today + `SOON_DAYS`, 14 days; an old link's `week` reads as `soon`), `any`, or `dates` (`start_date`/`end_date`, either may be empty).
     - The quick choices are relative to the user's local "today" whenever the link is opened.
     - Without `when`: given dates mean `dates`; otherwise the latest hunt year opens on "open now" and older years on "any". "Clear all" sets `when=any`.
     - The API matches hunts open on any day in the window: a start alone means "on or after", an end alone "on or before".

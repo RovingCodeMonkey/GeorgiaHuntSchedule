@@ -60,7 +60,7 @@ const sortToken = z.string().regex(new RegExp(`^-?(${SORT_KEYS.join('|')})$`));
  * Which dates to search. The quick choices are relative ("open now" means today whenever the
  * link is opened); "dates" uses `start_date`/`end_date`, either of which may be left open.
  */
-export const WHENS = ['now', 'weekend', 'week', 'any', 'dates'] as const;
+export const WHENS = ['now', 'weekend', 'soon', 'any', 'dates'] as const;
 export type When = (typeof WHENS)[number];
 
 export const RADIUS_CHOICES = [10, 25, 50, 100, 250] as const;
@@ -105,8 +105,11 @@ export const searchSchema = z
      * searched; otherwise it is ignored and dropped (`withoutStaleRut`, src/rut/rut.ts).
      */
     rut: z.array(z.enum(RUT_STAGE_KEYS)).optional().catch(undefined),
-    /** Absent: "open now" on the latest hunt year, "any" on older ones, "dates" if dates are given. */
-    when: z.enum(WHENS).optional().catch(undefined),
+    /**
+     * Absent: "open now" on the latest hunt year, "any" on older ones, "dates" if dates are given.
+     * `week` is the old "Next 7 days": old links and bookmarks read it as `soon`.
+     */
+    when: z.preprocess((v) => (v === 'week' ? 'soon' : v), z.enum(WHENS).optional()).catch(undefined),
     start_date: isoDate,
     end_date: isoDate,
     include_undated: z.boolean().optional().catch(undefined),
