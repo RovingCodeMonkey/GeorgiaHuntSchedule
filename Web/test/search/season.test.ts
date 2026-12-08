@@ -13,6 +13,7 @@ const options2024: FilterOptions = {
   weaponTypes: ['Archery'],
   specifications: ['Quota'],
   dateRange: { min: '2024-08-15', max: '2025-06-30' },
+  weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   publicLands: [{ id: 7, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Deer', 'Bear']),
 };

@@ -20,6 +20,7 @@ const options: FilterOptions = {
   weaponTypes: ['Firearms'],
   specifications: [],
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
+  weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   publicLands: [{ id: 1, name: 'Lake Seminole WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };

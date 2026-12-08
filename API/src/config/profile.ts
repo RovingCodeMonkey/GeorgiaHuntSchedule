@@ -1,4 +1,5 @@
 import type { AnimalGroup } from '../domain/animal-groups.js';
+import type { AnimalIconKey } from '../domain/calendar.js';
 import type { HarvestAnimal } from '../domain/harvest.js';
 import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { LegendEntry } from '../domain/legend.js';
@@ -205,4 +206,16 @@ export interface BookletProfile {
     /** The dividing line, south to north, as [longitude, latitude] (I-75 through north Georgia). */
     readonly splitLine: readonly (readonly [number, number])[];
   };
+
+  /**
+   * The booklet's main weapons, in the season calendar's order; the Web gives each position its own
+   * colour (`FilterOptions.weaponOrder`). Other weapons come after them and share one colour.
+   */
+  readonly weaponOrder: readonly string[];
+
+  /**
+   * Animal (the booklet's name), or an animal group's label (a picked group's calendar bars) → the
+   * icon the Web draws beside it; any other animal gets `paw`.
+   */
+  readonly animalIcons: Readonly<Record<string, AnimalIconKey>>;
 }

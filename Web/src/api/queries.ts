@@ -79,10 +79,10 @@ export function useHuntNames(
 }
 
 /**
- * What opens and closes on each day shown, grouped by animal and weapon (the season calendar).
- * Keyed under 'hunts', so staff edits refresh it too. Keeps the previous days while ‹ › loads.
+ * The hunts open in the week shown, as bars by animal, weapon and days (the season calendar).
+ * Keyed under 'hunts', so staff edits refresh it too. Keeps the previous week while ‹ › loads.
  */
-export function useCalendarEvents(body: CalendarSearchBody | null): UseQueryResult<CalendarResponse> {
+export function useCalendarSpans(body: CalendarSearchBody | null): UseQueryResult<CalendarResponse> {
   return useQuery({
     queryKey: ['hunts', 'calendar', body],
     queryFn: () => unwrap(api.hunts.calendar.search.$post({ json: body ?? { from: '', to: '' } })),

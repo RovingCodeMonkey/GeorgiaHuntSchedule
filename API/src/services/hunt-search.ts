@@ -3,8 +3,9 @@ import { UnauthorizedError } from '../domain/errors.js';
 import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
 import type { LandRut } from '../domain/rut.js';
+import { orderSpans } from '../domain/calendar.js';
 import type {
-  CalendarEvents,
+  CalendarSpans,
   HuntClusterResult,
   HuntFilter,
   HuntSearchResult,
@@ -174,11 +175,16 @@ export async function namesForSearch(
   return stores.hunts.countByLocationName(await resolveFilter(stores, input, viewer));
 }
 
-/** Matching hunts that open or close in the calendar's window, grouped by day, animal and weapon. */
+/**
+ * Matching hunts open in the calendar's week, as spans by animal, weapon and the days they cover,
+ * ordered by `orderSpans` with the booklet's weapon order.
+ */
 export async function calendarForSearch(
   stores: Stores,
   input: CalendarSearchInput,
+  weaponOrder: readonly string[],
   viewer: string | null = null,
-): Promise<CalendarEvents> {
-  return stores.hunts.calendarEvents(await resolveFilter(stores, input, viewer), input.window);
+): Promise<CalendarSpans> {
+  const result = await stores.hunts.calendarSpans(await resolveFilter(stores, input, viewer), input.window);
+  return { ...result, spans: orderSpans(result.spans, weaponOrder) };
 }

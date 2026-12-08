@@ -1,10 +1,11 @@
-import type { ApiRoutes, CalendarEventDto, ErrorBody } from '@ga-hunts/api/rpc';
+import type { ApiRoutes, ErrorBody } from '@ga-hunts/api/rpc';
 import { hc, type InferRequestType } from 'hono/client';
 
 export type {
+  AnimalIconKey,
   BearRegion,
-  CalendarEventDto,
   CalendarResponse,
+  CalendarSpanDto,
   CountyHarvestAnimal,
   CountyHarvestResponse,
   CountyNoticesResponse,
@@ -24,7 +25,7 @@ export type {
   MastRelation,
   MastRouteDto,
   AnimalGroup,
-  FilterOptions,
+  FilterOptionsResponse as FilterOptions,
   HarvestLevel,
   HarvestStatDto,
   HarvestStatsResponse,
@@ -67,9 +68,6 @@ export type HuntSearchBody = InferRequestType<typeof api.hunts.search.$post>['js
 
 /** JSON body of POST /api/hunts/calendar/search: the search's filters plus the days shown. */
 export type CalendarSearchBody = InferRequestType<typeof api.hunts.calendar.search.$post>['json'];
-
-/** Opens or closes. */
-export type CalendarEventKind = CalendarEventDto['kind'];
 
 /** A failed API call, carrying the server's error code and request id for support. */
 export class ApiError extends Error {

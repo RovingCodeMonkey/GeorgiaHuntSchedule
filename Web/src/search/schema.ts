@@ -1,7 +1,7 @@
 import { RUT_STAGE_KEYS } from '@ga-hunts/api/rut';
 import { SPECIALTY_TAGS, SPECIFICATION_TAGS } from '@ga-hunts/api/vocabulary';
 import { z } from 'zod';
-import type { CalendarEventKind, HuntSortKey, SearchScope } from '../api/client';
+import type { HuntSortKey, SearchScope } from '../api/client';
 import { canonicalTags, migrateSpecifications } from './specifics';
 
 /**
@@ -67,8 +67,9 @@ export const PAGE_SIZES = [25, 50, 100] as const;
 export const VIEWS = ['list', 'map', 'split', 'calendar'] as const;
 export type View = (typeof VIEWS)[number];
 
-/** What the calendar shows: openings, closings (absent = both). */
-export const CALENDAR_EVENTS = ['open', 'close'] as const satisfies readonly CalendarEventKind[];
+/** What the calendar shows: the bars that open this week, or that close (absent = every bar). */
+export const CALENDAR_EVENTS = ['open', 'close'] as const;
+export type CalendarEventFilter = (typeof CALENDAR_EVENTS)[number];
 
 /**
  * The two separate sides of the search: hunts on public land, and statewide rules (statewide
@@ -118,9 +119,9 @@ export const searchSchema = z
       .optional()
       .catch(undefined),
     view: z.enum(VIEWS).optional().catch(undefined),
-    /** The calendar's day: phones show its week, desktops its month. Absent = today. */
+    /** The calendar's day: it shows that day's week (Sunday first). Absent = today. */
     on: isoDate,
-    /** The calendar shows only openings or only closings; absent = both. */
+    /** The calendar shows only the bars that open, or that close, this week; absent = every bar. */
     events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),
     /** Shared search point "lat,lon" (rounded); only present on links shared with a location. */
     near: z

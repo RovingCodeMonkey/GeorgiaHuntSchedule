@@ -35,11 +35,11 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 - **Statewide:** location types Statewide and County Zone (statewide seasons, the deer and bear zones, Extended Archery Counties, Dog-Deer Permit Counties). No distance filter: these hunts belong to no single place. The map is the **county map** (deer zones, bear zones, county-list hunts).
 - Each side has its own filter options (only values with hunts on that side). Switching clears Location type, Location and the map's chosen area; Animal, Weapon, Specialty, Hunt specifics and dates carry over (choices the other side lacks drop out, and the page says so).
 
-| Width            | Filters                                              | Views                                      | Results                                                                              |
-| ---------------- | ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------ |
-| Phone (< 36em)   | Drawer (☰ button with an active-filter count badge) | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar shows a week                      |
-| Tablet (36–75em) | Drawer                                               | List / Map / Calendar                      | Cards (two columns from 48em); the calendar shows a week                             |
-| Desktop (≥ 75em) | Fixed 340px sidebar                                  | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; the calendar shows a month |
+| Width            | Filters                                              | Views                                      | Results                                                                               |
+| ---------------- | ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Phone (< 36em)   | Drawer (☰ button with an active-filter count badge) | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar's labels sit above their bars      |
+| Tablet (36–75em) | Drawer                                               | List / Map / Calendar                      | Cards (two columns from 48em); the calendar's labels sit above their bars             |
+| Desktop (≥ 75em) | Fixed 340px sidebar                                  | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
 
 The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
 
@@ -52,7 +52,7 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - desktop map in dark mode: `dark-map-desktop.png`;
 - phone filters in dark mode: `dark-filters-phone.png`;
 - nearest-first on a phone: `nearest-phone.png`;
-- season calendar, a week on a phone and a month on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
+- season calendar, a week of bars on a phone and on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
 - hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
 - a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`;
@@ -183,7 +183,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 - **Summary line:** "897 hunts in 2026–2027"; with a group picked, "12 results · 31 hunts in 2026–2027".
 - **Clusters** (a whole animal group picked): hunts of the group at one place, on the same dates, with the same
-  weapon and tags, are **one result**. The card's title is "Small game: Opossum, Raccoon, Squirrel · Small Game
+  weapon and tags, are **one result**. The card's title is "Small game: Squirrel, Raccoon, Opossum · Small Game
   Weapons"; a data line shows only when every species has the same one; **Details** lists each species with its own
   lines, booklet text, friends and Mark button. The card's **Mark** button marks every hunt in it ("Set my days…"
   too) and reads **Mixed** while they're marked differently; "Invite friends…" stays per species (an invite is about
@@ -306,28 +306,37 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 ### Calendar (`view=calendar`)
 
-What opens and what closes, day by day: "what starts this weekend, anywhere I could go?". The search's dates match
-hunts _open_ on a day, so they can't answer it. Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
+A week of bars: what is open, what opens and what closes, day by day ("what starts this weekend, anywhere I could
+go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
 
-- **Same filters and side** as the other views; only **When** steps aside. The days shown come from `on=YYYY-MM-DD`
-  (absent = today): phones and tablets show its Sunday-to-Saturday week, desktops its month (six whole weeks).
-- **Toolbar:** ‹ › (44px), the week or month as a heading, **This week** / **Today** (disabled when already there),
-  and **Both | Opens | Closes** (`events=open|close`, absent = both).
-- **Rows are groups, not single hunts:** an **OPENS** (green) or **CLOSES** (orange) tag, "Deer · Archery" (just
-  "Dove" when the booklet names no weapon), and where: the area names when there are five or fewer, else "at 138
-  areas". On busy days the booklet opens six waterfowl species at the same 121 areas, so one row per hunt can't be
-  read. Order: openings first, then most areas.
-- **A row is a link** to the List view of those hunts: that day (`when=dates`), that animal and weapon, and the named
-  areas. Other filters stay.
-- **With a group picked**, its animals that open or close together share a row titled with the group ("Small game ·
-  Small Game Weapons"), its animals named before the place ("Squirrel, Raccoon · at 12 areas"); the row links to the
-  group.
-- **Phone:** one card per day that has events, "Today" marked. **Desktop:** a month grid; each cell lists up to four
-  rows, or three and **"+N more"**, which opens the whole day in a popover. Days of other months are dimmed; today is
-  outlined in the accent.
+- **Same filters and side** as the other views; only **When** steps aside. The week shown holds `on=YYYY-MM-DD`
+  (absent = today): Sunday to Saturday on **every screen size**, today's column tinted in the accent.
+- **Toolbar:** ‹ › (44px, "Previous week" / "Next week"), the week as a heading ("Sep 6 – 12, 2026"), **This week**
+  (disabled when there), and **All | Opens | Closes** (`events=open|close`, absent = all). Opens keeps the bars that
+  open this week, Closes those that close.
+- **Legend** under the toolbar: the weapons on screen as swatches with their names (Primitive Weapons adds
+  "(muzzleloader)"; every weapon outside the booklet's three is "Other weapons"), and "‹ › open before or after this
+  week".
+- **A bar per group, not per hunt:** hunts of one animal and weapon covering the same days this week share a bar, from
+  its first day this week to its last, under a heading per animal (its icon and name; animals with most hunts first).
+  Each WMA has its own archery dates, so grouping by the hunts' exact dates would leave 80–120 bars a week; grouping by
+  the days shown leaves 25–76, and the Animal filter narrows it.
+  - **Ends:** a rounded end where the hunts open or close inside the week; a flat end with ‹ or › where they were
+    already open or keep going. On desktop the words "Opens" / "Closes" sit inside the bar.
+  - **Label:** the weapon (nothing when the booklet names none: under "Dove"), where (the area names when five or
+    fewer, else "138 areas"), what happens this week ("Opens Sat", "Closes Wed"), and the real ends of a bar that runs
+    off the week ("since Sep 12", "until Oct 16", or "until Oct 10 – Jan 15" when its hunts close on different days).
+    Desktop puts the labels in a column beside the days; phones and tablets put each on its own line above its bar.
+  - Bars are 28px tall in a 44px row; the whole row is the link.
+- **With a group picked** (`animal_group`), its animals share bars under the group's heading and icon ("Small game"),
+  the animals named before the place ("Squirrel, Raccoon · 12 areas"); such a bar links to the group, not one animal.
+- **A bar is a link** to the List view of its hunts: its days (`when=dates`), its animal and weapon, and its named
+  areas. Other filters stay. Its accessible name says everything it draws ("Deer · Archery at 138 areas, opens
+  Saturday, Sep 12, until Oct 16"); the day header is hidden from screen readers.
+- **Weapon colours:** fixed, see rule 2. Every bar's label names its weapon, so colour is never the only signal (rule 7).
 - A note counts the matching hunts without published dates, which no day can show.
-- **Empty:** "Nothing opens or closes this week (month)", plus **Next opening: Sat, Sep 12** when one comes later.
-- Tags carry text, so colour is never the only signal (rule 7).
+- **Empty:** "Nothing open this week" (or "Nothing opens / closes this week"), plus **Next opening: Sat, Sep 12** when
+  one comes later.
 
 ### Harvest results (`/harvest`)
 
@@ -602,6 +611,11 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    - Friends see each other's names, sign-in photos and (unless turned off) marks, never an email address or phone
      number. Finding someone needs their exact email or phone, or their consent to be found by name.
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.
+   So do the calendar's **weapon colours**: Archery teal `#0c8599`, Primitive Weapons saddle brown `#8d5524`,
+   Firearms hunter orange `#e8590c`, every other weapon warm grey `#868e96` (by position in the API's
+   `weaponOrder`, so the Web doesn't name Georgia's weapons). Dark mode uses lighter shades (`#15aabf`, `#b07a46`,
+   `#ff7a3d`, `#a1a7ae`); text on a bar is at least 4.5:1 in both. The calendar never shows location-type colours,
+   so the two palettes don't meet.
 3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
    The one exception is personal: hunt marks and the **Show hunts** choice belong to the account, not the link, so a
@@ -669,7 +683,7 @@ Open questions for design:
 | Filters                                  | `Web/src/components/filters/`                                                                                                                                                 |
 | Cards, table, results                    | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                  |
 | Map                                      | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/`                                                                                                                          |
-| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (window, grouping, row links)                                                                                             |
+| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week, spans, weapon colours), `Web/src/components/icons/AnimalIcons.tsx`                                                 |
 | County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                  |
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
 | Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
@@ -679,7 +693,7 @@ Open questions for design:
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |
-| Animal groups, Specialty, clusters       | `Web/src/search/animals.ts`, `Web/src/search/specifics.ts`, `Web/src/search/clusters.ts`, `Web/src/components/results/ClusterCard.tsx`                                       |
+| Animal groups, Specialty, clusters       | `Web/src/search/animals.ts`, `Web/src/search/specifics.ts`, `Web/src/search/clusters.ts`, `Web/src/components/results/ClusterCard.tsx`                                        |
 | Sign-in pages                            | `Web/src/pages/auth/`, `Web/src/components/auth/`                                                                                                                             |
 | Account page                             | `Web/src/pages/account/`                                                                                                                                                      |
 | Admin area                               | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI)                                                                                                           |

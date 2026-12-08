@@ -11,13 +11,15 @@ import type { apiRoutes } from './api.js';
 export type ApiRoutes = typeof apiRoutes;
 
 export type {
-  CalendarEventDto,
   CalendarResponse,
+  CalendarSpanDto,
+  FilterOptionsResponse,
   HuntClusterDto,
   HuntDto,
   HuntSearchResponse,
 } from './routes/hunts.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';
+export type { AnimalIconKey } from '../domain/calendar.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
 export type { PublicLandDto } from './routes/public-lands.js';
 export type { LandMapFeature, LandOutlinesResponse } from '../services/public-lands.js';

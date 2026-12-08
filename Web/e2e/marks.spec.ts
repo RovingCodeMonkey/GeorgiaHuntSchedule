@@ -86,11 +86,11 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await expect(page.getByText('Only your going hunts are shown.')).toBeVisible();
   await expect(page.getByText(/^1 season in 2026–2027/)).toBeVisible();
 
-  // So does the calendar, on the day the Going hunt opens.
+  // So does the calendar, in the week the Going hunt opens.
   if (going.start_date) {
     await page.goto(`/?view=calendar&events=open&on=${going.start_date}`);
     const title = `${going.animal} · ${going.weapon_type}`;
-    await expect(page.getByRole('link', { name: new RegExp(title) }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: new RegExp(`^${title} at .*, opens`) }).first()).toBeVisible();
   }
 
   // The choice is saved on the account: a reload keeps it.

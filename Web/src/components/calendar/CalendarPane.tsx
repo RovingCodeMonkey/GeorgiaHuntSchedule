@@ -1,20 +1,21 @@
 import { ActionIcon, Button, Group, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useMemo, type JSX } from 'react';
-import { useCalendarEvents } from '../../api/queries';
-import { eventsByDay, toCalendarBody } from '../../calendar/events';
+import { useCalendarSpans } from '../../api/queries';
+import { spansByAnimal, toCalendarBody } from '../../calendar/spans';
+import { legendWeapons } from '../../calendar/weapons';
+import { dayTitle, holdsDay, rangeTitle, step, weekOf } from '../../calendar/window';
 import { useHuntFilter } from '../../marks/useMarks';
-import { dayTitle, holdsDay, rangeOf, rangeTitle, step, type CalendarSpan } from '../../calendar/window';
+import { markedOnlySentence } from '../../marks/marks';
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton } from '../marks/ShowHunts';
-import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
-import { DayList } from './DayList';
-import { MonthGrid } from './MonthGrid';
+import { WeaponLegend } from './WeaponLegend';
+import { WeekGrid } from './WeekGrid';
 
 export interface CalendarPaneProps {
   readonly search: SearchState;
@@ -23,33 +24,49 @@ export interface CalendarPaneProps {
   /** The search's filters (every match, unpaged); null until the hunt year is known. */
   readonly body: ApiSearchBody | null;
   readonly today: string;
-  /** Phones: a week as a list of days. Desktop: a month grid. */
-  readonly span: CalendarSpan;
+  /** Desktop: labels in a column beside the days. Phones and tablets: each label above its bar. */
+  readonly wide: boolean;
+  /** The booklet's main weapons, in order (`FilterOptions.weaponOrder`): their colours. */
+  readonly weaponOrder: readonly string[];
   readonly hasLocation: boolean;
   readonly landNames: ReadonlyMap<number, string>;
 }
 
 const SHOW_CHOICES = [
-  { value: 'both', label: 'Both' },
+  { value: 'all', label: 'All' },
   { value: 'open', label: 'Opens' },
   { value: 'close', label: 'Closes' },
 ];
 
+const EMPTY_TITLES = {
+  all: 'Nothing open this week',
+  open: 'Nothing opens this week',
+  close: 'Nothing closes this week',
+} as const;
+
 /**
- * The season calendar: what opens and closes on each day of a week (phones) or month (desktop),
- * grouped by animal and weapon. The search's filters apply; its dates are replaced by the days shown.
+ * The season calendar: a week, Sunday first, with a bar per group of hunts from the day they open (or
+ * the week's first day) to the day they close (or its last), under a heading per animal. The search's
+ * filters apply; its dates are replaced by the week shown.
  */
 export function CalendarPane(props: CalendarPaneProps): JSX.Element {
-  const { search, update, today, span } = props;
+  const { search, update, today, wide, weaponOrder } = props;
   const on = search.on ?? today;
-  const range = useMemo(() => rangeOf(on, span), [on, span]);
-  const body = useMemo(() => (props.body ? toCalendarBody(props.body, range) : null), [props.body, range]);
-  const result = useCalendarEvents(body);
+  const week = useMemo(() => weekOf(on), [on]);
+  const body = useMemo(() => (props.body ? toCalendarBody(props.body, week) : null), [props.body, week]);
+  const result = useCalendarSpans(body);
   const data = result.data;
-  const byDay = useMemo(() => eventsByDay(data?.events ?? [], search.events), [data, search.events]);
-  const period = span === 'week' ? 'week' : 'month';
+  const sections = useMemo(() => spansByAnimal(data?.spans ?? [], search.events), [data, search.events]);
+  const legend = useMemo(
+    () =>
+      legendWeapons(
+        sections.flatMap((s) => s.spans),
+        weaponOrder,
+      ),
+    [sections, weaponOrder],
+  );
   const markedOnly = markedOnlySentence(useHuntFilter());
-  const empty = data !== undefined && !result.isPlaceholderData && byDay.size === 0;
+  const empty = data !== undefined && !result.isPlaceholderData && sections.length === 0;
 
   const go = (next: string | undefined): void => {
     update({ on: next }, { replace: true });
@@ -62,9 +79,9 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           <ActionIcon
             variant="default"
             size={44}
-            aria-label={`Previous ${period}`}
+            aria-label="Previous week"
             onClick={() => {
-              go(step(on, -1, span));
+              go(step(on, -1));
             }}
           >
             <IconChevronLeft size={20} />
@@ -72,32 +89,32 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           <ActionIcon
             variant="default"
             size={44}
-            aria-label={`Next ${period}`}
+            aria-label="Next week"
             onClick={() => {
-              go(step(on, 1, span));
+              go(step(on, 1));
             }}
           >
             <IconChevronRight size={20} />
           </ActionIcon>
           <Title order={2} size="h4" px="xs" aria-live="polite">
-            {rangeTitle(on, span)}
+            {rangeTitle(on)}
           </Title>
         </Group>
         <Group gap="xs" wrap="nowrap">
           <Button
             variant="default"
             size="sm"
-            disabled={holdsDay(on, today, span)}
+            disabled={holdsDay(on, today)}
             onClick={() => {
               go(undefined);
             }}
           >
-            {span === 'week' ? 'This week' : 'Today'}
+            This week
           </Button>
           <SegmentedControl
             size="sm"
             aria-label="Show"
-            value={search.events ?? 'both'}
+            value={search.events ?? 'all'}
             onChange={(value) => {
               update({ events: CALENDAR_EVENTS.find((k) => k === value) }, { replace: true });
             }}
@@ -105,6 +122,8 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           />
         </Group>
       </Group>
+
+      {legend.length > 0 && <WeaponLegend weapons={legend} />}
 
       <ActiveChips
         search={search}
@@ -132,12 +151,12 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
         </Text>
       )}
 
-      {!data && result.isLoading && <Skeleton height={span === 'week' ? 320 : 560} radius="md" aria-busy />}
+      {!data && result.isLoading && <Skeleton height={360} radius="md" aria-busy />}
 
       {empty ? (
         <EmptyState
           icon={<IconCalendarOff size={32} opacity={0.5} />}
-          title={`Nothing ${search.events === 'open' ? 'opens' : search.events === 'close' ? 'closes' : 'opens or closes'} this ${period}`}
+          title={EMPTY_TITLES[search.events ?? 'all']}
           action={
             <Group gap="xs" justify="center">
               {data.next_open !== null && search.events !== 'close' && (
@@ -157,12 +176,18 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           {markedOnly ?? undefined}
         </EmptyState>
       ) : (
-        data &&
-        (span === 'week' ? (
-          <DayList days={range.days} byDay={byDay} today={today} search={search} />
-        ) : (
-          <MonthGrid days={range.days} on={on} byDay={byDay} today={today} search={search} />
-        ))
+        data && (
+          <div style={{ opacity: result.isPlaceholderData ? 0.6 : 1, transition: 'opacity 120ms' }}>
+            <WeekGrid
+              week={week}
+              sections={sections}
+              today={today}
+              weaponOrder={weaponOrder}
+              wide={wide}
+              search={search}
+            />
+          </div>
+        )
       )}
     </Stack>
   );

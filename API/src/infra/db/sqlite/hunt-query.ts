@@ -31,11 +31,9 @@ import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.j
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { SPECIALTY_TAGS, STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
+import { calendarSpans, type CalendarHuntGroup } from '../../../domain/calendar.js';
 import {
-  CALENDAR_EVENT_KINDS,
-  CALENDAR_NAMED_AREAS,
-  type CalendarEvent,
-  type CalendarEvents,
+  type CalendarSpans,
   type CalendarWindow,
   type CountyList,
   type HuntClusterResult,
@@ -385,70 +383,39 @@ export function countByLocationName(db: SqliteDb, filter: HuntFilter): LocationN
 }
 
 /**
- * Matching hunts that open (start date) or close (end date) in the window, grouped by day, animal
- * and weapon. SQL groups down to location names; the names are folded into area counts here.
+ * Dated matching hunts open on some day of the window (a hunt without an end date is one day). SQL
+ * groups them down to animal, weapon, dates and location name; `calendarSpans` clips and folds them.
  */
-export function calendarEvents(db: SqliteDb, filter: HuntFilter, window: CalendarWindow): CalendarEvents {
-  if (noLandsInRadius(filter)) return { events: [], undated: 0, nextOpen: null };
+export function calendarSpanRows(db: SqliteDb, filter: HuntFilter, window: CalendarWindow): CalendarSpans {
+  if (noLandsInRadius(filter)) return { spans: [], undated: 0, nextOpen: null };
   const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
   const where = conditions(db, rest);
-  const clusterGroups = filter.clusterGroups ?? [];
-  const groups = new Map<
-    string,
-    { event: Omit<CalendarEvent, 'areas' | 'names' | 'animals'>; names: Set<string>; animals: Set<string> }
-  >();
-  for (const kind of CALENDAR_EVENT_KINDS) {
-    const day = kind === 'open' ? hunts.startDate : hunts.endDate;
-    const n = count();
-    const rows = db
-      .select({ date: day, animal: animals.name, weaponType: weaponTypes.name, locationName: hunts.locationName, n })
-      .from(hunts)
-      .innerJoin(animals, eq(animals.id, hunts.animalId))
-      .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
-      .where(and(...where, gte(day, window.from), lte(day, window.to)))
-      .groupBy(day, animals.name, weaponTypes.name, hunts.locationName)
-      .all();
-    for (const row of rows) {
-      if (row.date === null) continue;
-      // A picked group's animals share one event under the group's label.
-      const cluster = groupOfAnimal(row.animal, clusterGroups);
-      const key = [row.date, kind, cluster ? `group:${cluster.key}` : row.animal, row.weaponType].join('\u0000');
-      const group = groups.get(key) ?? {
-        event: {
-          date: row.date,
-          kind,
-          animal: cluster?.label ?? row.animal,
-          group: cluster?.key ?? null,
-          weaponType: row.weaponType,
-          hunts: 0,
-        },
-        names: new Set<string>(),
-        animals: new Set<string>(),
-      };
-      group.event = { ...group.event, hunts: group.event.hunts + row.n };
-      group.names.add(row.locationName);
-      group.animals.add(row.animal);
-      groups.set(key, group);
-    }
-  }
-
-  const events = [...groups.values()].map(({ event, names, animals: kinds }): CalendarEvent => {
-    const sorted = [...names].sort((a, b) => a.localeCompare(b));
-    return {
-      ...event,
-      animals: [...kinds].sort((a, b) => a.localeCompare(b)),
-      areas: names.size,
-      names: names.size <= CALENDAR_NAMED_AREAS ? sorted : null,
-    };
-  });
-  events.sort(
-    (a, b) =>
-      a.date.localeCompare(b.date) ||
-      CALENDAR_EVENT_KINDS.indexOf(a.kind) - CALENDAR_EVENT_KINDS.indexOf(b.kind) ||
-      b.areas - a.areas ||
-      a.animal.localeCompare(b.animal) ||
-      a.weaponType.localeCompare(b.weaponType),
+  const n = count();
+  const rows = db
+    .select({
+      animal: animals.name,
+      weaponType: weaponTypes.name,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
+      locationName: hunts.locationName,
+      hunts: n,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(
+      and(
+        ...where,
+        lte(hunts.startDate, window.to),
+        gte(sql`coalesce(${hunts.endDate}, ${hunts.startDate})`, window.from),
+      ),
+    )
+    .groupBy(animals.name, weaponTypes.name, hunts.startDate, hunts.endDate, hunts.locationName)
+    .all();
+  const groups = rows.flatMap((r): CalendarHuntGroup[] =>
+    r.startDate === null ? [] : [{ ...r, startDate: r.startDate }],
   );
+  const spans = calendarSpans(groups, window, filter.clusterGroups);
 
   const undated = db
     .select({ n: count() })
@@ -464,7 +431,7 @@ export function calendarEvents(db: SqliteDb, filter: HuntFilter, window: Calenda
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .where(and(...where, gt(hunts.startDate, window.to)))
     .get();
-  return { events, undated: undated?.n ?? 0, nextOpen: next?.day ?? null };
+  return { spans, undated: undated?.n ?? 0, nextOpen: next?.day ?? null };
 }
 
 export function countyLists(db: SqliteDb, seasonStartYear: number): CountyList[] {

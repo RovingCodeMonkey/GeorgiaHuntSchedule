@@ -117,14 +117,22 @@ describe('clustered search', () => {
     ]);
   });
 
-  it('groups calendar events of a picked group under its label', async () => {
+  it('folds calendar bars of a picked group under its label', async () => {
     const clusterGroups = groups('small-game');
-    const { events } = await stores.hunts.calendarEvents(
+    const { spans } = await stores.hunts.calendarSpans(
       { animals: clusterGroups[0]?.animals ?? [], clusterGroups, specialty: { except: [] } },
-      { from: '2026-08-01', to: '2026-08-31' },
+      { from: '2026-08-09', to: '2026-08-15' },
     );
-    expect(events).toMatchObject([
-      { animal: 'Small game', group: 'small-game', animals: ['Opossum', 'Raccoon', 'Squirrel'], areas: 2, hunts: 4 },
+    expect(spans).toMatchObject([
+      {
+        animal: 'Small game',
+        group: 'small-game',
+        animals: ['Opossum', 'Raccoon', 'Squirrel'],
+        from: '2026-08-15',
+        opens: true,
+        areas: 2,
+        hunts: 4,
+      },
     ]);
   });
 });

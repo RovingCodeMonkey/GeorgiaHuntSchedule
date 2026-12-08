@@ -1,62 +1,146 @@
-.row {
-  display: block;
-  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm);
-  min-height: 44px;
-  border-radius: var(--mantine-radius-sm);
-}
-
-.row:hover,
-.compactRow:hover {
-  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
-}
-
-.compactRow {
-  display: block;
-  padding: 1px 4px;
-  border-radius: var(--mantine-radius-xs);
-}
-
-.tag {
-  flex-shrink: 0;
-  width: 52px;
-}
-
-.grid {
+/*
+ * The week of bars. Every row (the day header, each bar) is its own grid with the same columns: on
+ * desktop a label column then seven days; on phones and tablets seven days, the label on a line above.
+ */
+.track {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border-top: 1px solid var(--mantine-color-default-border);
-  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.wide .track {
+  grid-template-columns: 15rem repeat(7, minmax(0, 1fr));
+}
+
+.header {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  padding-bottom: 4px;
 }
 
 .weekday {
-  padding: 4px 6px;
-  border-right: 1px solid var(--mantine-color-default-border);
-  border-bottom: 1px solid var(--mantine-color-default-border);
+  text-align: center;
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1.3;
+  padding: 2px 0;
+  border-radius: var(--mantine-radius-sm) var(--mantine-radius-sm) 0 0;
 }
 
-.cell {
-  min-height: 112px;
-  padding: 4px;
-  border-right: 1px solid var(--mantine-color-default-border);
-  border-bottom: 1px solid var(--mantine-color-default-border);
-  background: var(--mantine-color-body);
+.weekday strong {
+  display: block;
+  font-size: var(--mantine-font-size-sm);
 }
 
-.otherMonth {
-  background: transparent;
-}
-
-.otherMonth .dayNumber {
-  opacity: 0.5;
-}
-
+/* Today's column, tinted on every row. */
 .today {
+  background: var(--mantine-primary-color-light);
+}
+
+.section + .section {
+  margin-top: var(--mantine-spacing-sm);
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 0 2px;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 700;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* One bar: the whole row is the link (at least 44 px tall). */
+.row {
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.row:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.row:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: -2px;
 }
 
-.dayNumber {
+.todayCell {
+  align-self: stretch;
+  grid-row: 1;
+}
+
+.label {
+  grid-row: 1;
+  grid-column: 1;
+  padding: 2px 8px 2px 0;
+  font-size: var(--mantine-font-size-sm);
+  line-height: 1.3;
+  min-width: 0;
+}
+
+.narrow .label {
+  grid-column: 1 / -1;
+  padding: 6px 0 2px;
+}
+
+.narrow .todayCell {
+  grid-row: 2;
+}
+
+.bar {
+  grid-row: 1;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  height: 28px;
+  margin: 8px 0;
+  padding: 0 6px;
+  background: var(--bar-fill);
+  color: var(--bar-text);
   font-size: var(--mantine-font-size-xs);
-  font-weight: 600;
-  padding: 0 4px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.narrow .bar {
+  grid-row: 2;
+  margin: 0 0 8px;
+}
+
+/* An end inside the week (it opens or closes there) is rounded; one running off it is flat. */
+.opens {
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+  padding-left: 10px;
+}
+
+.closes {
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+  padding-right: 10px;
+}
+
+.glyph {
+  font-size: var(--mantine-font-size-md);
+  line-height: 1;
+}
+
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bar-fill);
 }

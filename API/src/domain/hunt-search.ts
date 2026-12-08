@@ -125,8 +125,8 @@ export interface HuntExportInput extends HuntSearchInput {
   readonly format: 'csv' | 'xlsx';
 }
 
-/** The longest calendar window, in days: a month grid is 6 weeks. */
-export const MAX_CALENDAR_DAYS = 42;
+/** The longest calendar window, in days: the calendar shows a week. */
+export const MAX_CALENDAR_DAYS = 7;
 
 export interface CalendarSearchInput {
   /** The search's filters without its own date window (the calendar's window replaces it). */

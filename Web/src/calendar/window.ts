@@ -1,9 +1,6 @@
 import dayjs from 'dayjs';
 
-/** Phones show a week (a list of days), desktops a month (a grid). */
-export type CalendarSpan = 'week' | 'month';
-
-/** The days a calendar view shows, Sunday first (inclusive ISO dates). */
+/** The days the calendar shows: a Sunday-to-Saturday week (inclusive ISO dates). */
 export interface CalendarRange {
   readonly from: string;
   readonly to: string;
@@ -12,45 +9,26 @@ export interface CalendarRange {
 
 const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
 
-/** Every day from `start`, `count` of them. */
-function daysFrom(start: dayjs.Dayjs, count: number): CalendarRange {
-  const days = Array.from({ length: count }, (_, i) => iso(start.add(i, 'day')));
-  return { from: days[0] ?? iso(start), to: days[days.length - 1] ?? iso(start), days };
-}
-
-/** The Sunday-to-Saturday week holding `on`. */
+/** The Sunday-to-Saturday week holding `on` (any day: an old link's `on` opens that day's week). */
 export function weekOf(on: string): CalendarRange {
   const day = dayjs(on);
-  return daysFrom(day.subtract(day.day(), 'day'), 7);
+  const start = day.subtract(day.day(), 'day');
+  const days = Array.from({ length: 7 }, (_, i) => iso(start.add(i, 'day')));
+  return { from: days[0] ?? iso(start), to: days[6] ?? iso(start), days };
 }
 
-/**
- * The month grid holding `on`: six whole weeks, Sunday first, starting on the week of the 1st.
- * Always 42 days, so the grid keeps its height from month to month.
- */
-export function monthGridOf(on: string): CalendarRange {
-  const first = dayjs(on).startOf('month');
-  return daysFrom(first.subtract(first.day(), 'day'), 42);
+/** The day one week earlier (-1) or later (1). */
+export function step(on: string, direction: 1 | -1): string {
+  return iso(dayjs(on).add(direction * 7, 'day'));
 }
 
-export function rangeOf(on: string, span: CalendarSpan): CalendarRange {
-  return span === 'week' ? weekOf(on) : monthGridOf(on);
+/** Whether `day` (e.g. today) is in the week shown for `on`. */
+export function holdsDay(on: string, day: string): boolean {
+  return weekOf(on).days.includes(day);
 }
 
-/** The day one week or month earlier (-1) or later (1). Months step to their 1st. */
-export function step(on: string, direction: 1 | -1, span: CalendarSpan): string {
-  const day = dayjs(on);
-  return span === 'week' ? iso(day.add(direction * 7, 'day')) : iso(day.startOf('month').add(direction, 'month'));
-}
-
-/** Whether `day` (e.g. today) is in the week or month shown for `on`. */
-export function holdsDay(on: string, day: string, span: CalendarSpan): boolean {
-  return span === 'week' ? weekOf(on).days.includes(day) : dayjs(on).isSame(dayjs(day), 'month');
-}
-
-/** "September 2026", or a week: "Sep 6 – 12, 2026", "Sep 27 – Oct 3, 2026", "Dec 27, 2026 – Jan 2, 2027". */
-export function rangeTitle(on: string, span: CalendarSpan): string {
-  if (span === 'month') return dayjs(on).format('MMMM YYYY');
+/** The week: "Sep 6 – 12, 2026", "Sep 27 – Oct 3, 2026", "Dec 27, 2026 – Jan 2, 2027". */
+export function rangeTitle(on: string): string {
   const { from, to } = weekOf(on);
   const start = dayjs(from);
   const end = dayjs(to);
@@ -64,12 +42,8 @@ export function dayTitle(day: string): string {
   return dayjs(day).format('ddd, MMM D');
 }
 
-/** Whether `day` is in the month of `on` (days of other months are dimmed on the grid). */
-export function inMonth(day: string, on: string): boolean {
-  return dayjs(day).isSame(dayjs(on), 'month');
-}
-
-/** Day of the month, "12". */
-export function dayNumber(day: string): string {
-  return String(dayjs(day).date());
+/** A day column's heading: "Sat" and "12". */
+export function dayHeading(day: string): { readonly weekday: string; readonly date: string } {
+  const d = dayjs(day);
+  return { weekday: d.format('ddd'), date: String(d.date()) };
 }
