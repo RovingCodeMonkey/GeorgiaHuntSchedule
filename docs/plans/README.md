@@ -16,6 +16,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
 | [Feral hogs as a hunt category](2026-12-feral-hogs.md)                | Todo   | Answer the open questions in its section 9, then build as `feat/feral-hogs`                                          | No      |
+| [Ports per worktree, servers that stop](2026-12-worktree-ports.md)      | Todo   | Answer the open questions in its section 8, then build as `chore/worktree-ports`                                     | No      |
 
 ## Build order across plans
 
@@ -47,6 +48,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 14. **Feral hogs**, any time: it needs nothing from the others. Its migration takes the next free number when built
     (the saved-search and booklet-listing plans both name 0028, which the Recommended sort took). If the archery-only fix lands first, hog rows at
     those areas follow it on the next rebuild.
+15. **Ports per worktree**, first if possible: developer tooling that needs nothing from the others, and every later
+    build in a worktree benefits from it.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
