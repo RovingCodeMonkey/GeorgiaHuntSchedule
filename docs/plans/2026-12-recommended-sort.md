@@ -1,0 +1,275 @@
+# Plan: a "Recommended" sort
+
+Status: **Todo**. Asked for by the owner on Dec 8, 2026. Answer the open questions in section 9, then build as
+`feat/recommended-sort`.
+
+## 1. Context
+
+The owner wants a **Recommended** sort that weighs several things at once, and that the animal quick filters use by
+default:
+
+- **Deer:** distance, success rate (where we have it, ignored where we don't), and whether the user has marked the
+  hunt Interested or Going, or has history with the area.
+- **Bear:** distance, plus success if there is enough data.
+- **Other animals:** probably not available.
+
+Their questions: what calculation balances a higher success rate against distance, how to move hunts up for marks
+and history, and whether bear has enough success data.
+
+Today's sorts (`SORT_PRESETS` in `Web/src/search/sort.ts`) are single-minded: **Nearest** (`distance`, then start
+date), **Best success rate** (`-avg_success`), and so on. "Nearest" puts a 3% archery hunt 10 miles away above a
+30% hunt 25 miles away; "Best success rate" sends a hunter from Atlanta to the coast.
+
+## 2. What the data supports (measured Dec 8, 2026 on the committed seed)
+
+Searched the public-land side of each hunt year through the API (`POST /api/hunts/search`, every page):
+
+| Hunt year | Animal | Hunts | With check-in history (`avg_success`) | With "around this area" figures (`nearby_harvest`) |
+| --------- | ------ | ----: | ------------------------------------: | -------------------------------------------------: |
+| 2026      | Deer   |   631 |                             573 (91%) |                                                  — |
+| 2026      | Bear   |   172 |                    149, but see below |                                          163 (95%) |
+| 2026      | Turkey |   231 |                                     0 |                                          211 (91%) |
+
+**Deer has good success data.** 2026 deer hunts with history have a median average success of 9.5% (10th–90th
+percentile 3.6%–30%), mostly from 5–7 seasons. The average (`HISTORY_DECAY` 0.7, `PRIOR_HUNTERS` 30 in
+`API/src/services/harvest-history.ts`) is already shrunk toward the typical rate for the animal and weapon, so a
+3-hunter hunt with 2 deer does not read as 67%. **The Recommended sort needs no new small-sample handling for deer:
+it reuses that average.**
+
+Success differs a lot by weapon, so raw success would bury archery:
+
+| Weapon (2026 deer, with history) | Hunts | Median avg success | Highest |
+| -------------------------------- | ----: | -----------------: | ------: |
+| Archery                          |   255 |               5.8% |     46% |
+| Primitive Weapons                |    48 |              13.7% |     60% |
+| Firearms                         |   260 |              14.4% |     96% |
+| Quota hunts (any weapon)         |    85 |                31% |         |
+
+**Bear does not have usable success data.** Its check-in "success" is bears ÷ hunters on DNR's combined
+"Deer/Bear …" check-ins, where nearly every hunter is after deer: the 2026 median is 0.1% and the 90th percentile
+1.5%. Bear-only check-in rows numbered 0 in 2024 and 2025, and DNR publishes no bear hunter counts anywhere (the
+county-harvest plan's finding). What bear does have is the "around this area" data already on every bear hunt
+(`nearby_harvest`): the land's counties' harvest level (High / Moderate / Low / Rare) for 163 of 172 hunts, and
+bears taken on the WMA itself (DNR's WMA table) for 30 lands, from 0 to 39 a season. That is a fair measure of
+**where bears are**, not of a hunter's chance (DESIGN.md rule 9), and it is what the Recommended sort uses for bear.
+
+**Turkey** has the same kind of "around" data (Game Check gobblers on the WMA, county levels) and no check-in
+success. **Small game, migratory birds, hogs and the rest** have no per-area figures at all. (DNR's WMA summaries do
+have hog rows; the harvest import skips them today, `harvest.otherSpecies` in the Georgia profile. The hog-category
+thread may change that; until it does, hogs get nothing here.)
+
+## 3. The calculation
+
+Every hunt gets a score; higher sorts first. Ties go to start date, then location name (as every preset does).
+
+```
+score = quality × closeness × boost
+```
+
+All three are plain multipliers around 1, so they read as trade-offs: "twice as good" is worth the same as "half the
+penalty for distance".
+
+### 3.1 Closeness: how distance counts
+
+```
+closeness = 1 / (1 + miles / 40)
+```
+
+`RECOMMEND_HALF_MILES = 40`: a hunt 40 miles away counts half as much as one on the doorstep. The curve flattens with
+distance, which matches how people choose: once you are driving an hour, another 20 minutes matters less.
+
+What a better hunt must offer to beat a closer one:
+
+| Closer hunt | Farther hunt | Farther one must be this much better |
+| ----------: | -----------: | -----------------------------------: |
+|        0 mi |        40 mi |                                 2.0× |
+|       20 mi |        60 mi |                                 1.7× |
+|       40 mi |        80 mi |                                 1.5× |
+|       60 mi |       120 mi |                                 1.6× |
+
+- **No search point** (location off, statewide side): closeness is 1 for every hunt, so Recommended ranks by quality
+  and marks alone. The sort menu says "Add your location to include distance" under the option.
+- **Unmeasured hunts** (no land, zone-wide hunts) sort after every measured one when there is a search point, as
+  **Nearest** does today.
+- A radius filter still applies first; Recommended only orders what is left.
+
+### 3.2 Quality: deer
+
+```
+quality = clamp(avg_success / typical_success, 1/3, 3)      when the hunt has history
+quality = 1                                                 when it has none
+```
+
+- `typical_success` is the p₀ the history already computes: the pooled success of every earlier statistic for the
+  same animal and weapon. Comparing against it (a "lift") is what keeps archery alive: a 12% archery hunt (about
+  2× the typical archery rate) ranks like a 29% firearms hunt, not below every 15% firearms hunt. When the user
+  filters to one weapon this changes nothing; when they don't, it stops the list from being all quota firearms.
+- **No history = 1 = "typical".** This is the owner's "ignored where we don't have it": a hunt without figures is
+  neither pushed down nor promoted, and distance and marks decide where it goes.
+- The clamp (⅓ to 3) stops one outlier (a 96% quota hunt) from beating everything within 100 miles.
+- Small samples are already handled: `avg_success` leans toward `typical_success` by 30 hunters' worth, and a single
+  season weighs less than a long record. Nothing more is needed.
+
+### 3.3 Quality: bear
+
+Bear uses where bears are taken, from the hunt's `nearby_harvest`, never the check-in success:
+
+```
+quality = level factor × land factor
+level factor = High 1.6 · Moderate 1.3 · Low 1.0 · Rare 0.7 · no figure 1.0   (highest level among the land's counties)
+land factor  = 1 + 0.5 × min(1, bears on the land per season / 10)             (1 when DNR's WMA table doesn't list it)
+```
+
+So a High-county WMA where 10 or more bears are checked in a season scores 2.4; a Rare-county one with none, 0.7.
+This follows the order of the existing **Bears nearby** column (`bearSortValue`: level first, then the land's own
+count) but as a multiplier, so it can be weighed against distance. The constants (`BEAR_LEVEL_FACTORS`,
+`BEAR_LAND_FULL = 10`) live in one place and are checked by eye against the north Georgia list during the build.
+
+Rule 9 still holds: the sort is named Recommended, the cards keep their "nearby" wording, and nothing calls this a
+chance of success.
+
+### 3.4 Quality: other animals
+
+Quality is 1 for any hunt without a model, so a mixed search (Deer plus Rabbit) still sorts sensibly. But the option
+is only **offered** when every selected animal has a model (section 5), so the owner's "not available" holds for
+small game, birds and hogs. Turkey is open question 1.
+
+### 3.5 Boost: marks and history with the area
+
+Only for a signed-in user; for everyone else `boost = 1`.
+
+| The user has…                                                                                                               | Boost |
+| --------------------------------------------------------------------------------------------------------------------------- | ----: |
+| marked **this hunt** Going                                                                                                  |   2.0 |
+| marked **this hunt** Interested                                                                                             |   1.5 |
+| **history with the area**: marked any hunt at the same public land in an earlier hunt year, or another hunt there this year |  1.25 |
+| none of these                                                                                                               |   1.0 |
+
+- Take the **largest** that applies, not the product, so a Going hunt on a familiar WMA is still 2.0 and no hunt runs
+  away with the list.
+- Read as trade-offs: Interested is worth about 20 more miles from home (or a 50% better record); Going is worth
+  about 40 miles (or double the record). A Going hunt usually lands on the first page without hiding everything else.
+  If the owner wants Going hunts **pinned** to the top instead, that is open question 2.
+- "History with the area" is what we store today: the user's marks. Marks are per hunt, and hunts carry their public
+  land, so earlier seasons' marks find the land even though the hunt ids differ each year. A future "I hunted here"
+  log would feed the same boost.
+- Friends' marks are not part of it (they are shown with `FriendBubbles`, and a boost from them would be hard to
+  explain).
+
+### 3.6 Worked example
+
+A hunter near Macon, Deer, firearms (typical ≈ 15%), signed in:
+
+| Hunt | Miles | Avg success | Quality | Closeness | Boost            | Score | Rank |
+| ---- | ----: | ----------: | ------: | --------: | ---------------- | ----: | ---: |
+| A    |    12 |         10% |    0.67 |      0.77 | 1                |  0.51 |    5 |
+| B    |    45 |         30% |     2.0 |      0.47 | 1                |  0.94 |    1 |
+| C    |    90 |         45% |     3.0 |      0.31 | 1                |  0.92 |    2 |
+| D    |    20 |           — |     1.0 |      0.67 | 1                |  0.67 |    4 |
+| E    |    30 |         12% |     0.8 |      0.57 | 1.5 (Interested) |  0.69 |    3 |
+
+"Nearest" would give A, D, E, B, C; "Best success rate" C, B, E, A, D.
+
+## 4. Where it is computed: the API
+
+The sort must run in SQL with paging, like every other key, so it is an API sort key, not a Web-side reorder.
+
+1. **Pure domain module** `API/src/domain/recommend.ts` (unit-tested): the constants above
+   (`RECOMMEND_HALF_MILES`, `LIFT_RANGE`, `BEAR_LEVEL_FACTORS`, `BEAR_LAND_FULL`, `MARK_BOOSTS`),
+   `deerQuality(avg, typical)`, `bearQuality(area)`, `closeness(miles)`, `markBoost(...)` and `recommendScore(...)`.
+2. **Typical success stored with the history.** Add `typical_success` (real, nullable) to `hunt_harvest_history`
+   (next migration after `0027`), written by `buildHarvestHistory` from the `prior` it already computes, and add it
+   to `HuntHarvestHistory`. Not sent to the Web (no DTO change).
+3. **Sort key** `'recommended'` in `HUNT_SORT_KEYS` (`domain/stores.ts`), descending only in practice (the Web sends
+   `-recommended`; ascending stays valid for symmetry).
+4. **Viewer in the page.** `HuntPage` gains `viewerId?: string`. `services/hunt-search.ts` passes the signed-in user
+   when the sort includes `recommended` (search and export). The filter is untouched, so `markedBy` keeps its meaning.
+5. **SQL** (`infra/db/sqlite/hunt-query.ts`), following `nearbyHarvestSort`'s pattern:
+   - quality per hunt in TS for the season's Deer and Bear hunts (history rows, `bearAreasIn`), bound as one JSON
+     object `{ huntId: quality }` and read with `json_each`; missing = 1;
+   - boost from two `EXISTS` subqueries on `hunt_marks` for the viewer (this hunt's status; any other hunt with the
+     same `public_land_id`), as a `CASE`;
+   - closeness from the existing distance `CASE` (`1.0 / (1 + distance / 40)`, or 1 without a point), with
+     unmeasured rows last as for `distance`;
+   - `score = quality × closeness × boost`.
+     The same function backs an `npm run plan`-style dev printout (`src/cli/recommend.ts`): the top 20 for a point,
+     animal and when, to tune the constants by eye.
+6. **Which animals have a model:** `profile.recommendAnimals` (Georgia: `['Deer', 'Bear']`, plus `'Turkey'` if open
+   question 1 says so), sent as `FilterOptions.recommendAnimals` on `GET /api/hunts/filters`, so the Web doesn't
+   hard-code Georgia's list.
+
+## 5. Web
+
+1. **Preset** in `SORT_PRESETS`: `{ id: 'recommended', label: 'Recommended', rules: [desc('recommended'),
+asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommended'`. Help text under it in the
+   sort menu: "Weighs distance, past success and the hunts you've marked" (deer), "Weighs distance, bears taken
+   nearby and your marks" (bear only).
+2. **Offered only when it applies** (`recommendAvailable(search, options)` in `src/search/sort.ts`, pure): the
+   `animal` selection is non-empty and every animal is in `filterOptions.recommendAnimals`. Not offered for "all
+   animals", groups (Small game, Migratory birds) or any other animal.
+3. **Falls back when it stops applying:** `effectiveSort` (`src/search/request.ts`) drops `recommended` when
+   `recommendAvailable` is false, as it drops `distance` without a point, so a link or a changed animal filter never
+   sends a sort that means nothing. The default sort then applies.
+4. **Quick filters default to it.** The quick filters' profile entries gain `sort?: 'recommended'` (Deer and Bear;
+   Turkey per question 1), and `quickFilterSearch` sets `sort: ['-recommended']` from it. `activeQuickFilter`
+   ignores `sort`, so changing the sort keeps the button pressed. Plain searches keep today's default (Nearest or
+   Soonest); see open question 3.
+5. **Caching per user.** The result now depends on who is signed in, so `useMarksOwner` also drops queries whose body
+   sort contains `recommended` when the user changes, and sign-out's `dropPersonalQueries` does the same.
+   A mark write does **not** re-sort the list at once (a card jumping away under the thumb right after a tap is worse
+   than a list that is a few minutes behind); the new order shows on the next search or refetch.
+6. **Table and cards:** no new column. The desktop table's header sort leaves the preset on "Custom" as today when a
+   column is clicked.
+
+## 6. Fit with the other plans
+
+- **Animal quick filters** (not built yet): if this lands first, add `sort` to its `quickFilters` entries and to
+  `quickFilterSearch` here; if it lands after, its build adds them following this plan's section 5, item 4.
+- **Animal groups:** clusters sit where their first member sorts, so Recommended needs nothing from it. Groups never
+  get the option.
+- **Remembered search:** `sort` is already a saved key (up to 5 strings), so `-recommended` is saved and restored with
+  no change. A saved Recommended that no longer applies falls back through `effectiveSort`.
+- **Specialty and Hunt specifics filters:** independent. Whether quota hunts end up hidden by default there affects
+  how much question 4 matters, not how this sort works.
+- **Harvest around an area:** reused as is (`bearAreasIn`, levels, the WMA table). No new figures are shown.
+- **Hogs:** no model, so no option, unless the hog thread brings in hog check-ins; then a `recommendAnimals` entry and
+  a quality rule would be a small follow-up.
+
+## 7. Docs
+
+- **DESIGN.md:** the Sort line (Recommended first; when it is offered; that it is the quick filters' default); a
+  sentence under rule 9 that a ranking may use "around" figures without calling them odds.
+- **Root CLAUDE.md (Web):** `recommendAvailable`, the preset, `filterOptions.recommendAnimals`, the cache rule in
+  `useMarksOwner`.
+- **API/CLAUDE.md:** the `recommended` sort key, `domain/recommend.ts` and its constants, `typical_success`,
+  `profile.recommendAnimals`.
+
+## 8. Verification
+
+- **API unit tests** (`domain/recommend.ts`): the clamp; quality 1 without history; closeness 0.5 at 40 miles and 1
+  without a point; the largest boost wins; bear factors; the worked example's order (section 3.6).
+- **API store test:** `sort=-recommended` near a point orders a seeded set as the pure function does; unmeasured rows
+  last; a signed-in viewer's Interested hunt moves up and another viewer's marks don't; no viewer = no boost.
+- **History test:** `typical_success` equals the prior used in the average.
+- **Web unit tests:** `recommendAvailable` (Deer, Bear, Deer + Bear yes; none, Rabbit, Deer + Rabbit, a group no);
+  `effectiveSort` drops `recommended` when it doesn't apply; `quickFilterSearch` sets it for Deer and Bear only.
+- **e2e** (`search.spec.ts`, phone and desktop): click the Deer quick filter; the sort reads Recommended and the URL
+  has `sort=["-recommended"]`; pick Rabbit and the sort falls back.
+- **By eye:** the dev printout for Atlanta, Macon and Blairsville, deer and bear, this weekend; the owner looks at the
+  top 10 before the PR.
+- Run `npm run check` and `npm run test:e2e`, then open the PR.
+
+## 9. Open questions for the owner
+
+1. **Turkey:** offer Recommended for turkey too, using gobblers on the WMA and county levels the way bear uses
+   bears? Recommended: **yes**, the data is as good as bear's (211 of 231 hunts have it), and make it the Turkey quick
+   filter's default.
+2. **Going hunts:** a 2× boost (above), or pin them to the top? Recommended: **the boost**: a hunter who is already
+   going knows where they are going, and the list is for finding the next one.
+3. **Default beyond quick filters:** keep today's default (Nearest / Soonest) for plain searches, or make
+   Recommended the default whenever it is offered? Recommended: **quick filters only** for now, as asked; revisit
+   once people have used it.
+4. **Quota hunts:** they have the best records (median 31%) but need a drawn permit, so they would crowd a "this
+   weekend" list most people can't use. Recommended: **cap a quota hunt's quality at 1 unless the user has marked
+   it** (marking suggests they hold the permit).
+5. **The 40-mile half distance:** fine for Georgia, or does the owner want distance to count more (30) or less (60)?

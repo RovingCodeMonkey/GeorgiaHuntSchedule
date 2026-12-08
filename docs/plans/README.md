@@ -19,6 +19,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | ["Next 7 days" becomes "Open soon"](2026-12-open-soon.md)               | Todo   | Build as `feat/open-soon`                                                                         | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                      | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                     | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)           | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                   | No      |
+| ["Recommended" sort](2026-12-recommended-sort.md)                       | Todo   | Answer the open questions in its section 9, then build as `feat/recommended-sort`                 | No      |
 
 ## Build order across plans
 
@@ -45,6 +46,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     values go through the same schema, so a saved `week` reads as `soon`.
 13. **Booklet listing in hunt details**, any time: it needs nothing from the others. Its seed files are generated on
     the owner's workstation, where the booklet PDFs are (its section 6).
+14. **"Recommended" sort**, any time. If the animal quick filters land first, it adds `sort` to their entries; if
+    after, their build does (section 6 of the plan).
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
