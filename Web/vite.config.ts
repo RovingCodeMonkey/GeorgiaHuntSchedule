@@ -7,10 +7,56 @@ import { accentSwatch, DEFAULT_ACCENT } from './src/app/themes';
 const API_TARGET = process.env.API_URL ?? 'http://localhost:3000';
 
 /**
+ * Ports: the root scripts (scripts/with-ports.mjs) set WEB_PORT and WEB_PREVIEW_PORT per checkout
+ * (a worktree gets its own; `npm run ports`). Run directly, the usual 5173 and 4173.
  * `npm run dev`      → http://localhost:5173
  * `npm run dev:lan`  → https://<this-pc-ip>:5173 with a self-signed certificate, so a phone on
  *                      the same Wi-Fi can use geolocation (browsers allow it only on HTTPS or localhost).
  */
+const WEB_PORT = portFrom(process.env.WEB_PORT, 5173);
+const WEB_PREVIEW_PORT = portFrom(process.env.WEB_PREVIEW_PORT, 4173);
+
+function portFrom(value: string | undefined, fallback: number): number {
+  const port = Number(value);
+  return Number.isInteger(port) && port > 0 ? port : fallback;
+}
+
+/** True while the process exists (one we may not signal still exists). */
+function processAlive(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err instanceof Error && 'code' in err && err.code === 'EPERM';
+  }
+}
+
+/**
+ * With GA_PARENT_PID (set by scripts/with-ports.mjs), the dev and preview servers close once that
+ * launcher is gone, however it went: on Windows a killed parent leaves its children running.
+ */
+function stopWithLauncher(): Plugin {
+  const pid = Number(process.env.GA_PARENT_PID);
+  const watch = (close: () => Promise<void>): void => {
+    if (!Number.isInteger(pid) || pid <= 0) return;
+    const timer = setInterval(() => {
+      if (processAlive(pid)) return;
+      clearInterval(timer);
+      void close().finally(() => process.exit(0));
+    }, 2000);
+    timer.unref();
+  };
+  return {
+    name: 'stop-with-launcher',
+    configureServer: (server) => {
+      watch(() => server.close());
+    },
+    configurePreviewServer: (server) => {
+      watch(() => server.close());
+    },
+  };
+}
+
 /** Browser toolbar colour before the app runs: the default accent's light-mode colour (as useThemeColorMeta sets it). */
 function themeColorMeta(): Plugin {
   return {
@@ -23,9 +69,9 @@ export default defineConfig(({ mode }) => {
   const lan = mode === 'lan';
   const proxy = { '/api': { target: API_TARGET, changeOrigin: false } };
   return {
-    plugins: [react(), themeColorMeta(), ...(lan ? [basicSsl()] : [])],
-    server: { host: lan ? true : '127.0.0.1', port: 5173, strictPort: true, proxy },
-    preview: { port: 4173, proxy },
+    plugins: [react(), themeColorMeta(), stopWithLauncher(), ...(lan ? [basicSsl()] : [])],
+    server: { host: lan ? true : '127.0.0.1', port: WEB_PORT, strictPort: true, proxy },
+    preview: { port: WEB_PREVIEW_PORT, strictPort: true, proxy },
     // Pre-bundle the lazily loaded map's dependencies at startup; otherwise Vite discovers
     // them on first map view, re-optimizes and reloads the page mid-session.
     optimizeDeps: { include: ['maplibre-gl', 'react-map-gl/maplibre', '@turf/circle'] },

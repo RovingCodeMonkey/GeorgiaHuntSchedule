@@ -2,14 +2,34 @@
  * The admin end-to-end server: sign-in on, a fresh database in the temp folder (seeded with the
  * committed hunt years at start-up), on its own port so the real database is never written.
  * Shared by the server launcher and the specs (which run the invite command against it).
+ *
+ * The port and folder are per checkout: `npm run test:e2e` from the root goes through
+ * scripts/with-ports.mjs, which sets E2E_ADMIN_PORT and GA_SLOT (3100 and no suffix otherwise),
+ * so two worktrees can run the tests at once. Playwright's workers inherit them.
  */
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-export const ADMIN_E2E_PORT = 3100;
+/** A port from the environment, else the usual one (with a warning inside a worktree, where it may clash). */
+export function e2ePort(name: string, fallback: number): number {
+  const port = Number(process.env[name]);
+  if (Number.isInteger(port) && port > 0) return port;
+  if (/[\\/]\.claude[\\/]worktrees[\\/]/.test(process.cwd()) && process.env.GA_E2E_PORT_WARNED !== '1') {
+    process.env.GA_E2E_PORT_WARNED = '1';
+    process.stderr.write(
+      `${name} is unset: using the main checkout's port ${String(fallback)}. Run npm run test:e2e from the repository root for this worktree's ports.\n`,
+    );
+  }
+  return fallback;
+}
+
+/** The temp folder's suffix: the checkout's slot when the root scripts set one. */
+export const E2E_SLOT_SUFFIX = process.env.GA_SLOT ? `-${process.env.GA_SLOT}` : '';
+
+export const ADMIN_E2E_PORT = e2ePort('E2E_ADMIN_PORT', 3100);
 export const ADMIN_E2E_URL = `http://127.0.0.1:${String(ADMIN_E2E_PORT)}`;
 export const API_DIR = resolve(import.meta.dirname, '..', '..', '..', 'API');
-export const ADMIN_E2E_DIR = join(tmpdir(), 'ga-hunts-e2e');
+export const ADMIN_E2E_DIR = join(tmpdir(), `ga-hunts-e2e${E2E_SLOT_SUFFIX}`);
 
 /**
  * Every setting the API reads that could reach the outside world or the real data is given here,
