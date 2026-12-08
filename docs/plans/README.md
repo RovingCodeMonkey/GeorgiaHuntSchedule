@@ -19,7 +19,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | ["Next 7 days" becomes "Open soon"](2026-12-open-soon.md)               | Todo   | Build as `feat/open-soon`                                                                         | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                      | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                     | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)           | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                   | No      |
-| ["Recommended" sort](2026-12-recommended-sort.md)                       | Todo   | Answer the open questions in its section 9, then build as `feat/recommended-sort`                 | No      |
+| ["Recommended" sort](2026-12-recommended-sort.md)                       | Todo   | Build as `feat/recommended-sort`                                                                  | No      |
 
 ## Build order across plans
 

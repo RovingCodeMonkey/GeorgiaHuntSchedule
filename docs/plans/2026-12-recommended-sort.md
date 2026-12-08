@@ -1,12 +1,12 @@
 # Plan: a "Recommended" sort
 
-Status: **Todo**. Asked for by the owner on Dec 8, 2026. Answer the open questions in section 9, then build as
-`feat/recommended-sort`.
+Status: **Todo**. Asked for by the owner on Dec 8, 2026. Answer the open question in section 9 when convenient (it
+doesn't block the build), then build as `feat/recommended-sort`.
 
 ## 1. Context
 
-The owner wants a **Recommended** sort that weighs several things at once, and that the animal quick filters use by
-default:
+The owner wants a **Recommended** sort that weighs several things at once. It is the **default sort whenever it applies
+to the selected animals** (owner, Dec 8), which includes the animal quick filters:
 
 - **Deer:** distance, success rate (where we have it, ignored where we don't), and whether the user has marked the
   hunt Interested or Going, or has history with the area.
@@ -71,26 +71,33 @@ Every hunt gets a score; higher sorts first. Ties go to start date, then locatio
 score = quality × closeness × boost
 ```
 
-All three are plain multipliers around 1, so they read as trade-offs: "twice as good" is worth the same as "half the
-penalty for distance".
+All three are plain multipliers around 1, so they read as trade-offs: a hunt with a record 1.25× better is worth the
+same as being 40 miles closer to home.
 
 ### 3.1 Closeness: how distance counts
 
 ```
-closeness = 1 / (1 + miles / 40)
+closeness = 1 / (1 + miles / 120)
 ```
 
-`RECOMMEND_HALF_MILES = 40`: a hunt 40 miles away counts half as much as one on the doorstep. The curve flattens with
-distance, which matches how people choose: once you are driving an hour, another 20 minutes matters less.
+Owner's choice (Dec 8): **a hunt 40 miles away counts 75% as much as one on the doorstep** (25% less). In code that is
+two constants, `RECOMMEND_REFERENCE_MILES = 40` and `RECOMMEND_REFERENCE_CLOSENESS = 0.75`, from which the 120 follows
+(`40 × 0.75 / 0.25`). The curve flattens with distance, which matches how people choose: once you are driving an hour,
+another 20 minutes matters less. Closeness is 0.6 at 80 miles, 0.5 at 120 and 0.33 at 240.
 
 What a better hunt must offer to beat a closer one:
 
 | Closer hunt | Farther hunt | Farther one must be this much better |
 | ----------: | -----------: | -----------------------------------: |
-|        0 mi |        40 mi |                                 2.0× |
-|       20 mi |        60 mi |                                 1.7× |
-|       40 mi |        80 mi |                                 1.5× |
-|       60 mi |       120 mi |                                 1.6× |
+|        0 mi |        40 mi |                                1.33× |
+|       20 mi |        60 mi |                                1.29× |
+|       40 mi |        80 mi |                                1.25× |
+|       60 mi |       120 mi |                                1.33× |
+
+Distance now counts for less than success: the best possible record (3×, section 3.2) beats a typical hunt on the
+doorstep from up to 240 miles away, so a strong hunt anywhere in the hunter's half of the state can lead the list.
+The build's dev printout (section 4) shows whether that feels right; if not, the lever is the clamp (say 2×, which
+means 120 miles), not the distance curve.
 
 - **No search point** (location off, statewide side): closeness is 1 for every hunt, so Recommended ranks by quality
   and marks alone. The sort menu says "Add your location to include distance" under the option.
@@ -169,9 +176,9 @@ Only for a signed-in user; for everyone else `boost = 1`.
 
 - Take the **largest** that applies, not the product, so a Going hunt on a familiar WMA is still 2.0 and no hunt runs
   away with the list.
-- Read as trade-offs: Interested is worth about 20 more miles from home (or a 50% better record); Going is worth
-  about 40 miles (or double the record). A Going hunt usually lands on the first page without hiding everything else.
-  If the owner wants Going hunts **pinned** to the top instead, that is open question 2.
+- Read as trade-offs: Interested is worth about 60 more miles from home (or a 50% better record); Going is worth
+  about 120 miles (or double the record). Going hunts get a boost, not a pin (owner, Dec 8): they usually land on the
+  first page without hiding everything else.
 - "History with the area" is what we store today: the user's marks. Marks are per hunt, and hunts carry their public
   land, so earlier seasons' marks find the land even though the hunt ids differ each year. A future "I hunted here"
   log would feed the same boost.
@@ -184,20 +191,22 @@ A hunter near Macon, Deer, firearms (typical ≈ 15%), signed in:
 
 | Hunt | Miles | Avg success | Quality | Closeness | Boost            | Score | Rank |
 | ---- | ----: | ----------: | ------: | --------: | ---------------- | ----: | ---: |
-| A    |    12 |         10% |    0.67 |      0.77 | 1                |  0.51 |    5 |
-| B    |    45 |         30% |     2.0 |      0.47 | 1                |  0.94 |    1 |
-| C    |    90 |         45% |     3.0 |      0.31 | 1                |  0.92 |    2 |
-| D    |    20 |           — |     1.0 |      0.67 | 1                |  0.67 |    4 |
-| E    |    30 |         12% |     0.8 |      0.57 | 1.5 (Interested) |  0.69 |    3 |
+| A    |    12 |         10% |    0.67 |      0.91 | 1                |  0.61 |    6 |
+| B    |    45 |         30% |     2.0 |      0.73 | 1                |  1.45 |    3 |
+| C    |    90 |         45% |     3.0 |      0.57 | 1                |  1.71 |    1 |
+| D    |    20 |           — |     1.0 |      0.86 | 1                |  0.86 |    5 |
+| E    |    30 |         12% |     0.8 |      0.80 | 1.5 (Interested) |  0.96 |    4 |
+| F    |    25 |         15% |     1.0 |      0.83 | 2.0 (Going)      |  1.66 |    2 |
 
-"Nearest" would give A, D, E, B, C; "Best success rate" C, B, E, A, D.
+Recommended gives C, F, B, E, D, A. "Nearest" would give A, D, F, E, B, C; "Best success rate" C, B,
+F, E, A, D.
 
 ## 4. Where it is computed: the API
 
 The sort must run in SQL with paging, like every other key, so it is an API sort key, not a Web-side reorder.
 
 1. **Pure domain module** `API/src/domain/recommend.ts` (unit-tested): the constants above
-   (`RECOMMEND_HALF_MILES`, `LIFT_RANGE`, `BEAR_LEVEL_FACTORS`, `BEAR_LAND_FULL`, `MARK_BOOSTS`),
+   (`RECOMMEND_REFERENCE_MILES`, `RECOMMEND_REFERENCE_CLOSENESS`, `LIFT_RANGE`, `BEAR_LEVEL_FACTORS`, `BEAR_LAND_FULL`, `MARK_BOOSTS`),
    `deerQuality(avg, typical)`, `bearQuality(area)`, `closeness(miles)`, `markBoost(...)` and `recommendScore(...)`.
 2. **Typical success stored with the history.** Add `typical_success` (real, nullable) to `hunt_harvest_history`
    (next migration after `0027`), written by `buildHarvestHistory` from the `prior` it already computes, and add it
@@ -211,7 +220,7 @@ The sort must run in SQL with paging, like every other key, so it is an API sort
      object `{ huntId: quality }` and read with `json_each`; missing = 1;
    - boost from two `EXISTS` subqueries on `hunt_marks` for the viewer (this hunt's status; any other hunt with the
      same `public_land_id`), as a `CASE`;
-   - closeness from the existing distance `CASE` (`1.0 / (1 + distance / 40)`, or 1 without a point), with
+   - closeness from the existing distance `CASE` (`1.0 / (1 + distance / 120)`, the 120 from the constants, or 1 without a point), with
      unmeasured rows last as for `distance`;
    - `score = quality × closeness × boost`.
      The same function backs an `npm run plan`-style dev printout (`src/cli/recommend.ts`): the top 20 for a point,
@@ -232,10 +241,11 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 3. **Falls back when it stops applying:** `effectiveSort` (`src/search/request.ts`) drops `recommended` when
    `recommendAvailable` is false, as it drops `distance` without a point, so a link or a changed animal filter never
    sends a sort that means nothing. The default sort then applies.
-4. **Quick filters default to it.** The quick filters' profile entries gain `sort?: 'recommended'` (Deer and Bear;
-   and Turkey), and `quickFilterSearch` sets `sort: ['-recommended']` from it. `activeQuickFilter`
-   ignores `sort`, so changing the sort keeps the button pressed. Plain searches keep today's default (Nearest or
-   Soonest); see open question 3.
+4. **The default when it applies.** `defaultSort(hasLocation, recommendOk)`: Recommended (`-recommended`, then start
+   date) when `recommendAvailable`, else today's Nearest or Soonest. The URL keeps no `sort` for a default, so a
+   shared link opens on Recommended for the recipient too, with their own marks. The quick filters need nothing extra:
+   `quickFilterSearch` already drops `sort`, and Deer, Bear and Turkey then get the default. Picking another sort
+   writes it to the URL as today; picking Recommended again while it is the default removes `sort`.
 5. **Caching per user.** The result now depends on who is signed in, so `useMarksOwner` also drops queries whose body
    sort contains `recommended` when the user changes, and sign-out's `dropPersonalQueries` does the same.
    A mark write does **not** re-sort the list at once (a card jumping away under the thumb right after a tap is worse
@@ -245,8 +255,8 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 
 ## 6. Fit with the other plans
 
-- **Animal quick filters** (not built yet): if this lands first, add `sort` to its `quickFilters` entries and to
-  `quickFilterSearch` here; if it lands after, its build adds them following this plan's section 5, item 4.
+- **Animal quick filters** (not built yet): nothing to add in either order. Their reset drops `sort`, so Deer, Bear
+  and Turkey open on Recommended through the default.
 - **Animal groups:** clusters sit where their first member sorts, so Recommended needs nothing from it. Groups never
   get the option.
 - **Remembered search:** `sort` is already a saved key (up to 5 strings), so `-recommended` is saved and restored with
@@ -259,7 +269,7 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 
 ## 7. Docs
 
-- **DESIGN.md:** the Sort line (Recommended first; when it is offered; that it is the quick filters' default); a
+- **DESIGN.md:** the Sort line (Recommended first; when it is offered; that it is the default whenever it is offered); a
   sentence under rule 9 that a ranking may use "around" figures without calling them odds.
 - **Root CLAUDE.md (Web):** `recommendAvailable`, the preset, `filterOptions.recommendAnimals`, the cache rule in
   `useMarksOwner`.
@@ -268,15 +278,16 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 
 ## 8. Verification
 
-- **API unit tests** (`domain/recommend.ts`): the clamp; quality 1 without history; closeness 0.5 at 40 miles and 1
+- **API unit tests** (`domain/recommend.ts`): the clamp; quality 1 without history; closeness 0.75 at 40 miles and 1
   without a point; the largest boost wins; bear factors; the worked example's order (section 3.7).
 - **API store test:** `sort=-recommended` near a point orders a seeded set as the pure function does; unmeasured rows
   last; a signed-in viewer's Interested hunt moves up and another viewer's marks don't; no viewer = no boost.
 - **History test:** `typical_success` equals the prior used in the average.
 - **Web unit tests:** `recommendAvailable` (Deer, Bear, Deer + Bear yes; none, Rabbit, Deer + Rabbit, a group no);
-  `effectiveSort` drops `recommended` when it doesn't apply; `quickFilterSearch` sets it for Deer and Bear only.
-- **e2e** (`search.spec.ts`, phone and desktop): click the Deer quick filter; the sort reads Recommended and the URL
-  has `sort=["-recommended"]`; pick Rabbit and the sort falls back.
+  `effectiveSort` drops `recommended` when it doesn't apply; `defaultSort` is Recommended for Deer, Bear, Turkey and
+  mixes of them, else Nearest or Soonest.
+- **e2e** (`search.spec.ts`, phone and desktop): pick Deer; the sort reads Recommended with no `sort` in the URL; pick
+  Rabbit and the sort reads Nearest (or Soonest without a location).
 - **By eye:** the dev printout for Atlanta, Macon and Blairsville, deer and bear, this weekend; the owner looks at the
   top 10 before the PR.
 - Run `npm run check` and `npm run test:e2e`, then open the PR.
@@ -285,10 +296,7 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 
 1. **Turkey records request:** DNR has per-WMA turkey sign-in success but publishes only the top five. Ask DNR for the
    full table? Recommended: **later**, once the sort is built on Game Check; it would replace the land factor for
-   turkey with a real success rate. (Turkey itself is in, using Game Check, owner's question Dec 8.)
-2. **Going hunts:** a 2× boost (above), or pin them to the top? Recommended: **the boost**: a hunter who is already
-   going knows where they are going, and the list is for finding the next one.
-3. **Default beyond quick filters:** keep today's default (Nearest / Soonest) for plain searches, or make
-   Recommended the default whenever it is offered? Recommended: **quick filters only** for now, as asked; revisit
-   once people have used it.
-4. **The 40-mile half distance:** fine for Georgia, or does the owner want distance to count more (30) or less (60)?
+   turkey with a real success rate.
+
+Decided by the owner on Dec 8, 2026: turkey is in (Game Check); quota hunts are ranked in full when included; Going
+hunts get a boost, not a pin; Recommended is the default whenever it applies; 40 miles costs 25%, not half.
