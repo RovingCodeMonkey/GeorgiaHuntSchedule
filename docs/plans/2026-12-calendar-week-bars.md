@@ -1,7 +1,7 @@
 # Plan: the season calendar as a week of bars
 
-Status: **Todo**. Asked for by the owner on Dec 8, 2026; build as `feat/calendar-week-bars`. The open questions in
-section 7 have recommended answers; build with those unless the owner picks otherwise.
+Status: **Todo**. Asked for by the owner on Dec 8, 2026; build as `feat/calendar-week-bars`. The owner answered the
+questions in section 7 on Dec 8, 2026.
 
 ## 1. Context
 
@@ -190,16 +190,16 @@ Phones and tablets put the label on its own line above the track, so a one-day b
 - **API/CLAUDE.md:** the calendar endpoint's answer, `MAX_CALENDAR_DAYS` = 7, `profile.weaponOrder`,
   `profile.animalIcons`, `FilterOptions.weaponOrder`.
 
-## 7. Open questions (recommended answers in bold)
+## 7. Owner's choices (Dec 8, 2026)
 
-1. **Weapon names:** keep the booklet's **Archery / Primitive Weapons / Firearms** in labels and the legend, or say
-   "Muzzleloader" and "Rifle"? Recommended: the booklet's names (Firearms also covers shotguns and muzzleloaders, and
-   rule 5 keeps the booklet the authority), with the legend adding "(muzzleloader)" after Primitive Weapons.
-2. **Shared dates:** group by **the days shown this week** (25–76 bars), or by the hunts' exact open and close dates
-   (80–120 bars, each with its real dates)? Recommended: the days shown; a bar still links to exactly its hunts, and
-   says "since"/"until" for the real ends.
-3. **Busy weeks:** keep every animal section **expanded**, or collapse sections past the first three on phones?
-   Recommended: expanded; the Animal filter (and later the quick filters) is the way to narrow.
+The owner took every recommendation:
+
+1. **Weapon names:** the booklet's Archery / Primitive Weapons / Firearms in labels and the legend (Firearms also
+   covers shotguns and muzzleloaders, and rule 5 keeps the booklet the authority), with the legend adding
+   "(muzzleloader)" after Primitive Weapons.
+2. **Shared dates:** a bar groups hunts by the days it covers this week (25–76 bars), not by their exact open and
+   close dates. A bar still links to exactly its hunts, and says "since"/"until" for the real ends.
+3. **Busy weeks:** every animal section stays expanded; the Animal filter (and later the quick filters) narrows it.
 
 ## 8. Verification
 

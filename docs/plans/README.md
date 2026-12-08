@@ -7,7 +7,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | Plan                                                                    | Status | Next step                                                                                         | Mockups |
 | ----------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | ------- |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)            | Todo   | Build as `feat/area-ics`                                                                          | No      |
-| [Season calendar as a week of bars](2026-12-calendar-week-bars.md)      | Todo   | Confirm the open questions in its section 7, then build as `feat/calendar-week-bars`              | No      |
+| [Season calendar as a week of bars](2026-12-calendar-week-bars.md)      | Todo   | Build as `feat/calendar-week-bars`                                                                | No      |
 | [Animal groups and clustered results](2026-12-animal-groups.md)         | Todo   | Build as `feat/animal-groups`, before the quick filters                                           | No      |
 | [Animal quick filters in the header](2026-12-animal-quick-filters.md)   | Todo   | Build as `feat/animal-quick-filters`, after animal groups                                         | No      |
 | [Specialty and Hunt specifics filters](2026-12-search-filter-groups.md) | Todo   | Answer the open questions in its section 6, then build as `feat/search-filter-groups`             | No      |
