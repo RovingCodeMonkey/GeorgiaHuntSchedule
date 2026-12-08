@@ -69,9 +69,13 @@ export function spanTitle(span: Pick<CalendarSpanDto, 'animal' | 'weapon_type'>)
   return namesWeapon(span) ? `${span.animal} · ${span.weapon_type}` : span.animal;
 }
 
-/** Where: the area names when there are a few ("Allatoona WMA, Pine Log WMA"), else "138 areas". */
-export function spanPlace(span: Pick<CalendarSpanDto, 'areas' | 'names'>): string {
-  return span.names ? span.names.join(', ') : countLabel(span.areas, 'area');
+/**
+ * Where: the area names when there are a few ("Allatoona WMA, Pine Log WMA"), else "138 areas". A
+ * picked group's bar ("Small game") first says which animals: "Rabbit, Squirrel · 3 areas".
+ */
+export function spanPlace(span: Pick<CalendarSpanDto, 'areas' | 'names' | 'group' | 'animals'>): string {
+  const where = span.names ? span.names.join(', ') : countLabel(span.areas, 'area');
+  return span.group === null ? where : `${span.animals.join(', ')} · ${where}`;
 }
 
 const shortDate = (day: string): string => dayjs(day).format('MMM D');
@@ -134,18 +138,21 @@ export function spanAccessibleName(span: CalendarSpanDto, week: Pick<CalendarRan
 }
 
 /**
- * The List view of a bar's hunts: hunts open on its days, of its animal and weapon (and at its areas
- * when it names them). Other filters stay.
+ * The List view of a bar's hunts: hunts open on its days, of its animal (or its picked group, when
+ * the calendar grouped them: `group`) and weapon, and at its areas when it names them. Other
+ * filters stay.
  */
 export function spanSearch(
-  span: Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'weapon_type' | 'names'>,
+  span: Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>,
 ): Partial<SearchState> {
   return {
     view: 'list',
     when: 'dates',
     start_date: span.from,
     end_date: span.to,
-    animal: [span.animal],
+    ...(span.group === null
+      ? { animal: [span.animal], animal_group: undefined }
+      : { animal: undefined, animal_group: [span.group] }),
     weapon: [span.weapon_type],
     ...(span.names ? { location_name: [...span.names] } : {}),
   };

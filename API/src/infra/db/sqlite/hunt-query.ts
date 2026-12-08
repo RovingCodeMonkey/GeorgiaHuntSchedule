@@ -18,23 +18,25 @@ import {
   lte,
   max,
   min,
+  not,
   notInArray,
   or,
   sql,
   type AnyColumn,
   type SQL,
 } from 'drizzle-orm';
+import { groupOfAnimal } from '../../../domain/animal-groups.js';
 import type { HarvestHistory } from '../../../domain/harvest.js';
 import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { rutStages, type RutStageKey } from '../../../domain/rut.js';
-import { STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
+import { SPECIALTY_TAGS, STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
 import { calendarSpans, type CalendarHuntGroup } from '../../../domain/calendar.js';
 import {
   type CalendarSpans,
   type CalendarWindow,
   type CountyList,
-  type FilterOptions,
+  type HuntClusterResult,
   type HuntFilter,
   type HuntPage,
   type HuntSearchResult,
@@ -44,6 +46,7 @@ import {
   type LocationNameCount,
   type LocationSummary,
   type SeasonStats,
+  type StoredFilterOptions,
   type StoredHunt,
 } from '../../../domain/stores.js';
 import { ValidationError } from '../../../domain/errors.js';
@@ -85,6 +88,33 @@ export function defaultSort(hasDistance: boolean): HuntSort[] {
   return keys.map((key) => ({ key, descending: false }));
 }
 
+/** The columns of a `HuntRow` but its distance. */
+const HUNT_COLUMNS = {
+  id: hunts.id,
+  importId: hunts.importId,
+  seasonStartYear: hunts.seasonStartYear,
+  publicLandId: hunts.publicLandId,
+  locationType: hunts.locationType,
+  locationName: hunts.locationName,
+  animal: animals.name,
+  weaponType: weaponTypes.name,
+  startDate: hunts.startDate,
+  endDate: hunts.endDate,
+  specificationsText: hunts.specificationsText,
+  bagLimitNotes: hunts.bagLimitNotes,
+  sourcePage: hunts.sourcePage,
+  sourceText: hunts.sourceText,
+  origin: hunts.origin,
+  version: hunts.version,
+  editedAt: hunts.editedAt,
+  editedBy: hunts.editedBy,
+  revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
+  hasPendingImport: sql<number>`(${hunts.pendingImportJson} IS NOT NULL)`,
+};
+
+/** The distance column: the distance search's expression, else NULL. */
+const distanceColumn = (distance: SQL | null): SQL<number | null> => (distance ?? sql`NULL`) as SQL<number | null>;
+
 export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntSearchResult {
   if (noLandsInRadius(filter)) return { total: 0, hunts: [] };
   const where = and(...conditions(db, filter));
@@ -101,29 +131,7 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
 
   const sort = page.sort && page.sort.length > 0 ? page.sort : defaultSort(distance !== null);
   const rows = db
-    .select({
-      id: hunts.id,
-      importId: hunts.importId,
-      seasonStartYear: hunts.seasonStartYear,
-      publicLandId: hunts.publicLandId,
-      locationType: hunts.locationType,
-      locationName: hunts.locationName,
-      animal: animals.name,
-      weaponType: weaponTypes.name,
-      startDate: hunts.startDate,
-      endDate: hunts.endDate,
-      specificationsText: hunts.specificationsText,
-      bagLimitNotes: hunts.bagLimitNotes,
-      sourcePage: hunts.sourcePage,
-      sourceText: hunts.sourceText,
-      origin: hunts.origin,
-      version: hunts.version,
-      editedAt: hunts.editedAt,
-      editedBy: hunts.editedBy,
-      revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
-      hasPendingImport: sql<number>`(${hunts.pendingImportJson} IS NOT NULL)`,
-      distance: distance ?? sql<number | null>`NULL`,
-    })
+    .select({ ...HUNT_COLUMNS, distance: distanceColumn(distance) })
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
@@ -136,32 +144,93 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
   return { total, hunts: toStoredHunts(db, rows) };
 }
 
+/** A hunt's canonical tag names, '|'-separated (unordered), or NULL without any. */
+const tagList = sql<string | null>`(SELECT group_concat(${specifications.name}, '|') FROM ${huntSpecifications}
+  INNER JOIN ${specifications} ON ${specifications.id} = ${huntSpecifications.specificationId}
+  WHERE ${huntSpecifications.huntId} = ${hunts.id})`;
+
+/**
+ * The search clustered by its picked animal groups: every match is read once in the search's order
+ * (only the fields of the cluster key), folded into clusters in TS, and only the page's clusters'
+ * hunts are loaded in full. A cluster takes the place of its first hunt, so every sort still works.
+ * The key is the group, the place (location type and name as printed), the dates, the weapon and the
+ * tags: booklet rows that differ only in animal. A hunt whose animal is in no picked group (picked as
+ * a lone animal) is a cluster of one.
+ */
+export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntClusterResult {
+  if (noLandsInRadius(filter)) return { total: 0, huntTotal: 0, clusters: [], hunts: [] };
+  const where = and(...conditions(db, filter));
+  const distance = filter.landDistances ? distanceExpression(filter.landDistances) : null;
+  const sort = page.sort && page.sort.length > 0 ? page.sort : defaultSort(distance !== null);
+  const rows = db
+    .select({
+      id: hunts.id,
+      animal: animals.name,
+      locationType: hunts.locationType,
+      locationName: hunts.locationName,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
+      weaponType: weaponTypes.name,
+      tags: tagList,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(where)
+    .orderBy(...orderBy(db, sort, distance))
+    .all();
+
+  const groups = filter.clusterGroups ?? [];
+  const byKey = new Map<string, { group: string | null; label: string | null; huntIds: number[] }>();
+  const clusters: { group: string | null; label: string | null; huntIds: number[] }[] = [];
+  for (const row of rows) {
+    const group = groupOfAnimal(row.animal, groups);
+    const key = group
+      ? [
+          group.key,
+          row.locationType,
+          row.locationName.toLowerCase(),
+          row.startDate ?? '',
+          row.endDate ?? '',
+          row.weaponType.toLowerCase(),
+          (row.tags ?? '').split('|').sort().join('|'),
+        ].join('\u0000')
+      : `#${String(row.id)}`;
+    let cluster = byKey.get(key);
+    if (!cluster) {
+      cluster = { group: group?.key ?? null, label: group?.label ?? null, huntIds: [] };
+      byKey.set(key, cluster);
+      clusters.push(cluster);
+    }
+    cluster.huntIds.push(row.id);
+  }
+
+  const offset = page.offset ?? 0;
+  const shown = clusters.slice(offset, offset + (page.limit ?? DEFAULT_PAGE_SIZE));
+  const ids = shown.flatMap((c) => c.huntIds);
+  const loaded = new Map<number, HuntRow>();
+  for (const part of chunks(ids, IN_CHUNK)) {
+    for (const row of db
+      .select({ ...HUNT_COLUMNS, distance: distanceColumn(distance) })
+      .from(hunts)
+      .innerJoin(animals, eq(animals.id, hunts.animalId))
+      .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+      .where(inArray(hunts.id, part))
+      .all()) {
+      loaded.set(row.id, row);
+    }
+  }
+  const ordered = ids.flatMap((id) => {
+    const row = loaded.get(id);
+    return row ? [row] : [];
+  });
+  return { total: clusters.length, huntTotal: rows.length, clusters: shown, hunts: toStoredHunts(db, ordered) };
+}
+
 /** One hunt by id (no distance), or null. */
 export function getHunt(db: Queryable, id: number): StoredHunt | null {
   const row = db
-    .select({
-      id: hunts.id,
-      importId: hunts.importId,
-      seasonStartYear: hunts.seasonStartYear,
-      publicLandId: hunts.publicLandId,
-      locationType: hunts.locationType,
-      locationName: hunts.locationName,
-      animal: animals.name,
-      weaponType: weaponTypes.name,
-      startDate: hunts.startDate,
-      endDate: hunts.endDate,
-      specificationsText: hunts.specificationsText,
-      bagLimitNotes: hunts.bagLimitNotes,
-      sourcePage: hunts.sourcePage,
-      sourceText: hunts.sourceText,
-      origin: hunts.origin,
-      version: hunts.version,
-      editedAt: hunts.editedAt,
-      editedBy: hunts.editedBy,
-      revertible: sql<number>`(${hunts.importedJson} IS NOT NULL)`,
-      hasPendingImport: sql<number>`(${hunts.pendingImportJson} IS NOT NULL)`,
-      distance: sql<number | null>`NULL`,
-    })
+    .select({ ...HUNT_COLUMNS, distance: distanceColumn(null) })
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
@@ -346,7 +415,7 @@ export function calendarSpanRows(db: SqliteDb, filter: HuntFilter, window: Calen
   const groups = rows.flatMap((r): CalendarHuntGroup[] =>
     r.startDate === null ? [] : [{ ...r, startDate: r.startDate }],
   );
-  const spans = calendarSpans(groups, window);
+  const spans = calendarSpans(groups, window, filter.clusterGroups);
 
   const undated = db
     .select({ n: count() })
@@ -387,7 +456,7 @@ export function filterOptions(
   db: SqliteDb,
   seasonStartYears: readonly number[] = [],
   searchScope?: SearchScope,
-): FilterOptions {
+): StoredFilterOptions {
   const scope = and(
     seasonStartYears.length > 0 ? inArray(hunts.seasonStartYear, [...seasonStartYears]) : undefined,
     scopeWhere(searchScope),
@@ -513,6 +582,22 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
       .groupBy(huntSpecifications.huntId)
       .having(sql`count(distinct ${huntSpecifications.specificationId}) = ${wanted.length}`);
     out.push(inArray(hunts.id, withAll));
+  }
+
+  // Specialty hunts only when one of their tags is picked; hunts without such a tag always.
+  if (filter.specialty) {
+    const hasTag = (names: readonly string[]): SQL =>
+      inArray(
+        hunts.id,
+        db
+          .select({ huntId: huntSpecifications.huntId })
+          .from(huntSpecifications)
+          .innerJoin(specifications, eq(specifications.id, huntSpecifications.specificationId))
+          .where(inArray(sql`lower(${specifications.name})`, [...names])),
+      );
+    const plain = not(hasTag(lowered(SPECIALTY_TAGS)));
+    const picked = lowered(filter.specialty.except);
+    out.push(picked.length > 0 ? or(plain, hasTag(picked)) : plain);
   }
 
   // Open during the window (overlap, inclusive); undated rows only when asked for.

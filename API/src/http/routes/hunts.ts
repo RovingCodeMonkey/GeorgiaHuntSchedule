@@ -9,9 +9,11 @@ import {
   type HuntExportInput,
   type HuntSearchInput,
 } from '../../domain/hunt-search.js';
+import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups.js';
 import type { LocationType } from '../../domain/hunt.js';
 import { animalIcon, type AnimalIconKey, type CalendarSpan } from '../../domain/calendar.js';
-import type { FilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
+import type { FilterOptions, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
+import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
 import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
@@ -21,7 +23,15 @@ import { huntAcorns } from '../../services/mast.js';
 import type { HuntAcornsDto } from '../../domain/mast.js';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
-import { calendarForSearch, locationsForSearch, namesForSearch, searchHunts } from '../../services/hunt-search.js';
+import {
+  calendarForSearch,
+  hiddenSpecialtyCount,
+  locationsForSearch,
+  namesForSearch,
+  searchHuntClusters,
+  searchHunts,
+  withProfileGroups,
+} from '../../services/hunt-search.js';
 import { optionalSessionUser } from '../middleware/auth.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
@@ -92,9 +102,14 @@ export interface HuntDto {
  * season calendar. Kept apart by whether they open on `from` and close on `to`.
  */
 export interface CalendarSpanDto {
+  /** The animal, or the group's label when the search picked a whole group (`animal_group`). */
   readonly animal: string;
+  /** That group's key when `animal` is its label; else null. */
+  readonly group: string | null;
+  /** The animals of the span's hunts, sorted. */
+  readonly animals: readonly string[];
   readonly weapon_type: string;
-  /** The animal's icon (the profile's `animalIcons`, default `paw`). */
+  /** The animal's (or group label's) icon (the profile's `animalIcons`, default `paw`). */
   readonly icon: AnimalIconKey;
   /** First and last day of the bar in the week (inclusive). */
   readonly from: string;
@@ -128,6 +143,15 @@ export interface CalendarResponse {
   readonly next_open: string | null;
 }
 
+/** Hunts of one picked animal group at one place, on the same dates, with the same weapon and tags. */
+export interface HuntClusterDto {
+  /** The group's key and label; null for a hunt matched as a lone animal (a cluster of one). */
+  readonly group: string | null;
+  readonly label: string | null;
+  /** Its hunts (all in `hunts`), in the search's order. */
+  readonly hunt_ids: readonly number[];
+}
+
 /** GET /api/hunts/filters: the options present, plus the booklet's main weapons in the calendar's order. */
 export interface FilterOptionsResponse extends FilterOptions {
   /** The weapons the calendar colours, in order (Archery, Primitive Weapons, Firearms); others share a colour. */
@@ -135,9 +159,20 @@ export interface FilterOptionsResponse extends FilterOptions {
 }
 
 export interface HuntSearchResponse {
+  /** Matching results before paging: clusters when the search picked an animal group, else hunts. */
   readonly total: number;
+  /** Matching hunts before paging (equals `total` without clusters). */
+  readonly hunt_total: number;
   readonly limit: number;
   readonly offset: number;
+  /** One page of clusters (`animal_group` given), each naming its hunts; null otherwise. */
+  readonly clusters: readonly HuntClusterDto[] | null;
+  /**
+   * When nothing matched and the search hides specialty hunts: how many it would find with every
+   * specialty tag picked (0 otherwise).
+   */
+  readonly hidden_specialty: number;
+  /** The page's hunts (every hunt of the page's clusters when clustered). */
   readonly hunts: readonly HuntDto[];
 }
 
@@ -159,28 +194,28 @@ export interface HuntSearchResponse {
  */
 export const huntRoutes = new Hono<AppEnv>()
   .get('/', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('query');
+    const input = grouped(c, c.req.valid('query'));
     return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input)));
   })
   .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('json');
+    const input = grouped(c, c.req.valid('json'));
     return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input)));
   })
   .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('query');
+    const input = grouped(c, c.req.valid('query'));
     return c.json(await locationsForSearch(c.var.deps.stores, input, await viewerFor(c, input)));
   })
   .post('/locations/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('json');
+    const input = grouped(c, c.req.valid('json'));
     return c.json(await locationsForSearch(c.var.deps.stores, input, await viewerFor(c, input)));
   })
   .post('/names/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('json');
+    const input = grouped(c, c.req.valid('json'));
     const names = await namesForSearch(c.var.deps.stores, input, await viewerFor(c, input));
     return c.json({ names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) });
   })
   .post('/calendar/search', zValidator('json', CalendarSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('json');
+    const input = grouped(c, c.req.valid('json'));
     const { profile, stores } = c.var.deps;
     const result = await calendarForSearch(stores, input, profile.weaponOrder, await viewerFor(c, input));
     const body: CalendarResponse = {
@@ -190,17 +225,48 @@ export const huntRoutes = new Hono<AppEnv>()
     };
     return c.json(body);
   })
-  .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), (c) => exportResponse(c, c.req.valid('query')))
-  .post('/export', zValidator('json', HuntExportSchema, rejectInvalid), (c) => exportResponse(c, c.req.valid('json')))
+  .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), (c) =>
+    exportResponse(c, grouped(c, c.req.valid('query'))),
+  )
+  .post('/export', zValidator('json', HuntExportSchema, rejectInvalid), (c) =>
+    exportResponse(c, grouped(c, c.req.valid('json'))),
+  )
   .get('/filters', zValidator('query', FilterOptionsQuerySchema, rejectInvalid), async (c) => {
     const { seasons, scope } = c.req.valid('query');
     const { profile, stores } = c.var.deps;
+    const stored = await stores.hunts.filterOptions(seasons, scope);
     const body: FilterOptionsResponse = {
-      ...(await stores.hunts.filterOptions(seasons, scope)),
+      ...filterOptionsFor(stored, scope, profile.animalGroups),
       weaponOrder: profile.weaponOrder,
     };
     return c.json(body);
   });
+
+/**
+ * The filter options with the profile's animal groups (cut to the animals present). A side of the
+ * public search (`scope` given) never offers "Not Specified" as an animal or weapon; staff pages do.
+ */
+function filterOptionsFor(
+  stored: StoredFilterOptions,
+  scope: SearchScope | undefined,
+  groups: readonly AnimalGroup[],
+): FilterOptions {
+  const publicSide = scope !== undefined;
+  const keep = (values: readonly string[]): readonly string[] =>
+    publicSide ? values.filter((v) => v !== NOT_SPECIFIED) : values;
+  const animalNames = keep(stored.animals);
+  return {
+    ...stored,
+    animals: animalNames,
+    weaponTypes: keep(stored.weaponTypes),
+    animalGroups: animalGroupOptions(animalNames, groups),
+  };
+}
+
+/** A public search with the profile's animal groups applied (400 on an unknown group). */
+function grouped<T extends Pick<HuntSearchInput, 'filter' | 'animalGroups'>>(c: Context<AppEnv>, input: T): T {
+  return withProfileGroups(input, c.var.deps.profile.animalGroups);
+}
 
 const CONTENT_TYPES = {
   csv: 'text/csv; charset=utf-8',
@@ -257,7 +323,10 @@ async function searchResponse(
   input: HuntSearchInput,
   viewer: string | null,
 ): Promise<HuntSearchResponse> {
-  const result = await searchHunts(stores, input, input, viewer);
+  const clustered = input.filter.clusterGroups?.length ? await searchHuntClusters(stores, input, viewer) : null;
+  const result = clustered ?? (await searchHunts(stores, input, input, viewer));
+  const huntTotal = clustered ? clustered.huntTotal : result.total;
+  const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
   const [ruts, notices, nearby, acorns] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
@@ -266,8 +335,13 @@ async function searchResponse(
   ]);
   return {
     total: result.total,
+    hunt_total: huntTotal,
     limit: input.limit,
     offset: input.offset,
+    clusters: clustered
+      ? clustered.clusters.map((cl) => ({ group: cl.group, label: cl.label, hunt_ids: cl.huntIds }))
+      : null,
+    hidden_specialty: hidden,
     hunts: result.hunts.map((h) =>
       toDto(h, ruts.get(h.id) ?? null, notices.get(h.id) ?? [], nearby.get(h.id) ?? null, acorns.get(h.id) ?? null),
     ),
@@ -277,6 +351,8 @@ async function searchResponse(
 function toSpanDto(s: CalendarSpan, icons: Readonly<Record<string, AnimalIconKey>>): CalendarSpanDto {
   return {
     animal: s.animal,
+    group: s.group,
+    animals: s.animals,
     weapon_type: s.weaponType,
     icon: animalIcon(s.animal, icons),
     from: s.from,

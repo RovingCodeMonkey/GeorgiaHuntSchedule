@@ -9,6 +9,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
+import { animalGroupsOf, huntPage } from '../msw/hunts';
 
 const options: FilterOptions = {
   seasons: [2026],
@@ -21,6 +22,7 @@ const options: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   publicLands: [{ id: 1, name: 'Lake Seminole WMA' }],
+  animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };
 
 const seminole: HuntDto = {
@@ -88,7 +90,7 @@ const server = setupServer(
   http.get('*/api/rut', () => HttpResponse.json(rutMap)),
   http.post('*/api/hunts/search', async ({ request }) => {
     searches.push((await request.json()) as Record<string, unknown>);
-    const response: HuntSearchResponse = { total: 1, limit: 25, offset: 0, hunts: [seminole] };
+    const response: HuntSearchResponse = huntPage([seminole], { limit: 25 });
     return HttpResponse.json(response);
   }),
   http.post('*/api/hunts/locations/search', () =>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { LandRut } from '../../src/api/client';
+import type { AnimalGroup, LandRut } from '../../src/api/client';
 import {
   partLabel,
   rutCellRows,
@@ -24,20 +24,39 @@ const CEDAR: LandRut = {
 
 const hunt = { start_date: '2026-11-10', end_date: '2026-11-12' };
 
+const GROUPS: AnimalGroup[] = [
+  { key: 'big-game', label: 'Big game', animals: ['Deer', 'Bear', 'Turkey'] },
+  { key: 'small-game', label: 'Small game', animals: ['Squirrel', 'Rabbit'] },
+];
+
 describe('rut filter availability', () => {
   it('exists only with Deer on the public-land side', () => {
-    expect(rutFilterAvailable({ animal: ['Deer'] })).toBe(true);
-    expect(rutFilterAvailable({ animal: ['Bear', 'deer'] })).toBe(true);
-    expect(rutFilterAvailable({})).toBe(false);
-    expect(rutFilterAvailable({ animal: ['Bear'] })).toBe(false);
-    expect(rutFilterAvailable({ scope: 'statewide', animal: ['Deer'] })).toBe(false);
+    expect(rutFilterAvailable({ animal: ['Deer'] }, GROUPS)).toBe(true);
+    expect(rutFilterAvailable({ animal: ['Bear', 'deer'] }, GROUPS)).toBe(true);
+    expect(rutFilterAvailable({}, GROUPS)).toBe(false);
+    expect(rutFilterAvailable({ animal: ['Bear'] }, GROUPS)).toBe(false);
+    expect(rutFilterAvailable({ scope: 'statewide', animal: ['Deer'] }, GROUPS)).toBe(false);
+  });
+
+  it('counts Deer in a picked group, and keeps the filter while the groups are unknown', () => {
+    expect(rutFilterAvailable({ animal_group: ['big-game'] }, GROUPS)).toBe(true);
+    expect(rutFilterAvailable({ animal_group: ['small-game'] }, GROUPS)).toBe(false);
+    expect(rutFilterAvailable({ animal_group: ['small-game'] }, undefined)).toBe(true);
+    expect(rutFilterAvailable({ animal: ['Bear'] }, undefined)).toBe(false);
   });
 
   it('drops a rut filter that no longer applies, and keeps one that does', () => {
-    expect(withoutStaleRut({ animal: ['Bear'], rut: ['peak'], page: 2 })).toEqual({ animal: ['Bear'], page: 2 });
-    expect(withoutStaleRut({ scope: 'statewide', animal: ['Deer'], rut: ['peak'] })).not.toHaveProperty('rut');
+    expect(withoutStaleRut({ animal: ['Bear'], rut: ['peak'], page: 2 }, GROUPS)).toEqual({
+      animal: ['Bear'],
+      page: 2,
+    });
+    expect(withoutStaleRut({ scope: 'statewide', animal: ['Deer'], rut: ['peak'] }, GROUPS)).not.toHaveProperty('rut');
+    expect(withoutStaleRut({ animal_group: ['small-game'], rut: ['peak'] }, GROUPS)).not.toHaveProperty('rut');
     const kept = { animal: ['Deer'], rut: ['peak' as const] };
-    expect(withoutStaleRut(kept)).toBe(kept);
+    expect(withoutStaleRut(kept, GROUPS)).toBe(kept);
+    const big = { animal_group: ['big-game'], rut: ['peak' as const] };
+    expect(withoutStaleRut(big, GROUPS)).toBe(big);
+    expect(withoutStaleRut(big, undefined)).toBe(big);
   });
 
   it('reads stage keys from links, and drops unknown ones', () => {

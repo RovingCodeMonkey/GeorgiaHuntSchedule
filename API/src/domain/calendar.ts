@@ -2,6 +2,7 @@
  * The season calendar (a week of bars): matching hunts folded into spans, one per animal, weapon
  * and the days they cover in the window. Pure; the store reads the rows, `calendarSpans` folds them.
  */
+import { groupOfAnimal, type AnimalGroup } from './animal-groups.js';
 import type { CalendarWindow } from './stores.js';
 
 /** Up to this many areas, a calendar span names them. */
@@ -29,7 +30,12 @@ export interface CalendarHuntGroup {
  * "open since September" are two bars even when both start on Sunday.
  */
 export interface CalendarSpan {
+  /** The animal, or the group's label when its animals are clustered under a picked group. */
   readonly animal: string;
+  /** The picked group's key when `animal` is its label; else null. */
+  readonly group: string | null;
+  /** The animals of the span's hunts, sorted. */
+  readonly animals: readonly string[];
   readonly weaponType: string;
   /** First and last day of the bar in the window (inclusive). */
   readonly from: string;
@@ -51,9 +57,19 @@ export interface CalendarSpan {
 const later = (a: string, b: string): string => (a > b ? a : b);
 const earlier = (a: string, b: string): string => (a < b ? a : b);
 
-/** Clips each group to the window and folds them into spans (unordered: see `orderSpans`). */
-export function calendarSpans(groups: readonly CalendarHuntGroup[], window: CalendarWindow): CalendarSpan[] {
-  const folded = new Map<string, { span: Omit<CalendarSpan, 'areas' | 'names'>; names: Set<string> }>();
+/**
+ * Clips each group to the window and folds them into spans (unordered: see `orderSpans`). Animals of
+ * a picked group (`clusterGroups`, the search's `animal_group`) share one span under the group's label.
+ */
+export function calendarSpans(
+  groups: readonly CalendarHuntGroup[],
+  window: CalendarWindow,
+  clusterGroups: readonly AnimalGroup[] = [],
+): CalendarSpan[] {
+  const folded = new Map<
+    string,
+    { span: Omit<CalendarSpan, 'areas' | 'names' | 'animals'>; names: Set<string>; animals: Set<string> }
+  >();
   for (const g of groups) {
     const end = g.endDate ?? g.startDate;
     if (g.startDate > window.to || end < window.from) continue;
@@ -61,7 +77,9 @@ export function calendarSpans(groups: readonly CalendarHuntGroup[], window: Cale
     const to = earlier(end, window.to);
     const opens = g.startDate === from;
     const closes = end === to;
-    const key = [g.animal, g.weaponType, from, to, String(opens), String(closes)].join('\u0000');
+    const cluster = groupOfAnimal(g.animal, clusterGroups);
+    const who = cluster ? `group:${cluster.key}` : g.animal;
+    const key = [who, g.weaponType, from, to, String(opens), String(closes)].join('\u0000');
     const entry = folded.get(key);
     if (entry) {
       entry.span = {
@@ -72,10 +90,12 @@ export function calendarSpans(groups: readonly CalendarHuntGroup[], window: Cale
         hunts: entry.span.hunts + g.hunts,
       };
       entry.names.add(g.locationName);
+      entry.animals.add(g.animal);
     } else {
       folded.set(key, {
         span: {
-          animal: g.animal,
+          animal: cluster?.label ?? g.animal,
+          group: cluster?.key ?? null,
           weaponType: g.weaponType,
           from,
           to,
@@ -87,12 +107,18 @@ export function calendarSpans(groups: readonly CalendarHuntGroup[], window: Cale
           hunts: g.hunts,
         },
         names: new Set([g.locationName]),
+        animals: new Set([g.animal]),
       });
     }
   }
-  return [...folded.values()].map(({ span, names }) => {
+  return [...folded.values()].map(({ span, names, animals }) => {
     const sorted = [...names].sort((a, b) => a.localeCompare(b));
-    return { ...span, areas: names.size, names: names.size <= CALENDAR_NAMED_AREAS ? sorted : null };
+    return {
+      ...span,
+      animals: [...animals].sort((a, b) => a.localeCompare(b)),
+      areas: names.size,
+      names: names.size <= CALENDAR_NAMED_AREAS ? sorted : null,
+    };
   });
 }
 

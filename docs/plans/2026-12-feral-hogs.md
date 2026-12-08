@@ -118,7 +118,7 @@ left out of the rule (its refuges print their own hog hunts, which stay as they 
 | Anything else (waterfowl, dove, alligator, coyote, trapping…) | —                                              | none                                      |
 
 - Tags kept: Quota, Youth, Mobility-Impaired, Specialty, Dog Hunting, Archery Only Area (so the
-  [Specialty filter](2026-12-search-filter-groups.md) hides quota hog hunts like quota deer hunts). Deer-only tags
+  [Specialty filter](../history/2026-12-animal-and-specialty-filters.md) hides quota hog hunts like quota deer hunts). Deer-only tags
   (`DEER_ONLY_TAGS`) are dropped.
 - **Merging:** seasons at one location name with the same hog weapon and kept tags merge into one hog row per run of
   overlapping or touching dates. 2026, the 40 booklet-evidence places: 604 seasons → about **302 hog rows** (4,890
@@ -195,7 +195,7 @@ compare. The amenities pattern (versioned land, audited, immediate) fits it. See
 ## 6. Web (public)
 
 - **Animal dropdown:** `Feral Hog` appears as soon as hog rows exist (label "Feral hog" in sentence case like the
-  others, question 4). In the [animal groups plan](2026-12-animal-groups.md) it is already in the ungrouped list.
+  others, question 4). With [animal groups](../history/2026-12-animal-and-specialty-filters.md) (built) it is in the ungrouped list.
 - **Cards and table:** a hog row reads like any hunt (Feral Hog · Archery · dates) plus one line "During deer archery
   season" (two or more: "During deer archery and small game seasons"), from `hogRuleLine(hog_rule)` in
   `src/hogs/hogs.ts` (pure). Details lists each season with its dates and adds DNR's limits: "No limit. No night

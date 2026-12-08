@@ -7,8 +7,8 @@ import type {
   AuditActor,
   CalendarSpans,
   CalendarWindow,
-  FilterOptions,
   HuntChange,
+  HuntClusterResult,
   HuntFilter,
   HuntInput,
   HuntPage,
@@ -22,6 +22,7 @@ import type {
   PendingImport,
   SeasonImport,
   SeasonStats,
+  StoredFilterOptions,
   StoredHunt,
 } from '../../../domain/stores.js';
 import { recordAuditTx } from './audit-store.js';
@@ -35,6 +36,7 @@ import {
   filterOptions,
   getHunt,
   locationSummary,
+  searchClusters,
   searchHunts,
   seasons,
   seasonStats,
@@ -70,6 +72,10 @@ export class SqliteHuntStore implements HuntStore {
     return settle(() => searchHunts(this.db, filter, page));
   }
 
+  searchClusters(filter: HuntFilter, page: HuntPage): Promise<HuntClusterResult> {
+    return settle(() => searchClusters(this.db, filter, page));
+  }
+
   locationSummary(filter: HuntFilter = {}): Promise<LocationSummary> {
     return settle(() => locationSummary(this.db, filter));
   }
@@ -86,7 +92,7 @@ export class SqliteHuntStore implements HuntStore {
     return settle(() => countyLists(this.db, seasonStartYear));
   }
 
-  filterOptions(seasonStartYears?: readonly number[], scope?: SearchScope): Promise<FilterOptions> {
+  filterOptions(seasonStartYears?: readonly number[], scope?: SearchScope): Promise<StoredFilterOptions> {
     return settle(() => filterOptions(this.db, seasonStartYears, scope));
   }
 

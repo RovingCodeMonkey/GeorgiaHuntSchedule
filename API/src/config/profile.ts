@@ -1,3 +1,4 @@
+import type { AnimalGroup } from '../domain/animal-groups.js';
 import type { AnimalIconKey } from '../domain/calendar.js';
 import type { HarvestAnimal } from '../domain/harvest.js';
 import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
@@ -50,6 +51,13 @@ export interface BookletProfile {
 
   /** Used when the legend cannot be detected from the PDF itself. */
   readonly defaultLegend: readonly LegendEntry[];
+
+  /**
+   * The Animal filter's groups (`animal_group`), in picker order: an animal may be in several, and
+   * when two picked groups share one it is clustered under the first. Animals in no group are listed
+   * after them.
+   */
+  readonly animalGroups: readonly AnimalGroup[];
 
   readonly listings: {
     /** Big section titles that set the default location type for following areas. */
@@ -205,6 +213,9 @@ export interface BookletProfile {
    */
   readonly weaponOrder: readonly string[];
 
-  /** Animal (the booklet's name) → the icon the Web draws beside it; any other animal gets `paw`. */
+  /**
+   * Animal (the booklet's name), or an animal group's label (a picked group's calendar bars) → the
+   * icon the Web draws beside it; any other animal gets `paw`.
+   */
   readonly animalIcons: Readonly<Record<string, AnimalIconKey>>;
 }

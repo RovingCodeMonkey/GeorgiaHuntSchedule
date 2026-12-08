@@ -10,9 +10,10 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   // Every screen size shows a week.
   await expect(page.getByRole('heading', { name: 'Sep 6 – 12, 2026' })).toBeVisible();
 
-  // Deer · Archery opens at every one of its areas on the same day: one bar, not one per area.
+  // Deer · Archery opens at every one of its areas on the same day: one bar, not one per area (quota hunts
+  // stay hidden).
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('link', { name: /^Deer · Archery at 138 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('link', { name: /^Deer · Archery at 136 areas, opens Saturday, Sep 12/ });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png`, fullPage: true });
@@ -37,6 +38,17 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(page).toHaveURL(/end_date=2026-09-12/);
   await expect(page).toHaveURL(/animal=%5B%22Deer%22%5D/);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+});
+
+test("folds a picked group's animals into its own bars and follows one to the group's hunts", async ({ page }) => {
+  await page.goto('/?view=calendar&animal_group=%5B%22small-game%22%5D');
+  const group = page.getByRole('region', { name: 'Small game' });
+  const bar = group.getByRole('link', { name: /^Small game · / }).first();
+  await expect(bar).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Squirrel' })).toHaveCount(0);
+  await bar.click();
+  await expect(page).toHaveURL(/view=list/);
+  await expect(page).toHaveURL(/animal_group=%5B%22small-game%22%5D/);
 });
 
 test('shows only the bars that open, on the Statewide side', async ({ page }) => {

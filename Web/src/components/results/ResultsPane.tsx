@@ -2,7 +2,7 @@ import { ActionIcon, Alert, Button, Group, Menu, SimpleGrid, Skeleton, Stack, Te
 import { useMediaQuery, useNetwork } from '@mantine/hooks';
 import { IconDownload, IconFilterOff, IconWifiOff } from '@tabler/icons-react';
 import { useMutation, type UseQueryResult } from '@tanstack/react-query';
-import type { JSX } from 'react';
+import { useMemo, type JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
 import { downloadExport } from '../../api/queries';
 import { useHuntFilter } from '../../marks/useMarks';
@@ -20,6 +20,11 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
 import { nearbyColumn } from '../../nearby/nearby';
 import { rutFilterAvailable } from '../../rut/rut';
+import { selectedAnimals } from '../../search/animals';
+import { resultEntries, resultsCountLabel } from '../../search/clusters';
+import { ALL_SPECIALTY, visibleSpecialty } from '../../search/specifics';
+import { ClusterCard } from './ClusterCard';
+import { useSearchOptions } from '../../search/useSearchOptions';
 import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
 import { PagerRow } from './PagerRow';
@@ -60,13 +65,16 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         }
       : undefined;
   const datesLabel = whenChipLabel(when, dates);
-  const rutFiltered = rutFilterAvailable(search) && (search.rut?.length ?? 0) > 0;
+  const options = useSearchOptions(search);
+  const groups = options?.animalGroups;
+  const rutFiltered = rutFilterAvailable(search, groups) && (search.rut?.length ?? 0) > 0;
   const markedOnly = markedOnlySentence(useHuntFilter());
   const network = useNetwork();
   const isPhone = useMediaQuery('(max-width: 36em)');
   const removed = useUiStore((s) => s.removedOnSeasonChange);
   const clearRemoved = useUiStore((s) => s.setRemovedOnSeasonChange);
   const data = result.data;
+  const entries = useMemo(() => (data ? resultEntries(data) : []), [data]);
   const size = pageSize(search);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
   const download = useMutation({
@@ -115,7 +123,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
 
       <Group justify="space-between" gap="xs">
         <Text fw={600} aria-live="polite">
-          {data ? countLabel(data.total, 'hunt') : result.isLoading ? 'Searching…' : ''}
+          {data ? resultsCountLabel(data) : result.isLoading ? 'Searching…' : ''}
           {season !== null && (
             <Text span c="dimmed" fw={400}>
               {' '}
@@ -150,7 +158,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                 )}
               </Menu.Target>
               <Menu.Dropdown>
-                <Menu.Label>All {data ? countLabel(data.total, 'hunt') : ''}</Menu.Label>
+                <Menu.Label>All {data ? countLabel(data.hunt_total, 'hunt') : ''}</Menu.Label>
                 <Menu.Item
                   onClick={() => {
                     download.mutate({ request: body, format: 'csv' });
@@ -205,6 +213,17 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           action={
             <Group gap="xs" justify="center">
               <ShowAllHuntsButton />
+              {data.hidden_specialty > 0 && (
+                <Button
+                  variant="light"
+                  onClick={() => {
+                    // Every Specialty choice the year and side have.
+                    update({ specialty: visibleSpecialty(options?.specifications ?? ALL_SPECIALTY).map((c) => c.tag) });
+                  }}
+                >
+                  Include specialty hunts ({data.hidden_specialty.toLocaleString()})
+                </Button>
+              )}
               {datesLabel && (
                 <Button
                   variant="light"
@@ -221,7 +240,10 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             </Group>
           }
         >
-          {markedOnly ?? 'Try removing a filter, widening the dates or distance, or switching the hunt year.'}
+          {markedOnly ??
+            (data.hidden_specialty > 0
+              ? `${countLabel(data.hidden_specialty, 'quota, youth or other specialty hunt')} would match. They're hidden unless picked under Specialty.`
+              : 'Try removing a filter, widening the dates or distance, or switching the hunt year.')}
         </EmptyState>
       )}
 
@@ -230,24 +252,35 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           {layout === 'table' ? (
             <HuntsTable
               hunts={data.hunts}
+              entries={entries}
               sort={sort}
               showDistance={hasLocation}
               showRut={scopeOf(search) === 'public'}
-              nearby={nearbyColumn(search.animal, scopeOf(search) === 'public')}
+              nearby={nearbyColumn(selectedAnimals(search, groups) ?? search.animal, scopeOf(search) === 'public')}
               dates={dates}
               onSort={sortByColumn}
             />
           ) : (
             <SimpleGrid cols={{ base: 1, sm: cardColumns }} spacing="sm">
-              {data.hunts.map((hunt) => (
-                <HuntCard
-                  key={hunt.id}
-                  hunt={hunt}
-                  searchDates={dates}
-                  rutFiltered={rutFiltered}
-                  onShowOnMap={showOnMap(hunt.public_land_id)}
-                />
-              ))}
+              {entries.map((entry) =>
+                entry.kind === 'hunt' ? (
+                  <HuntCard
+                    key={entry.key}
+                    hunt={entry.hunt}
+                    searchDates={dates}
+                    rutFiltered={rutFiltered}
+                    onShowOnMap={showOnMap(entry.hunt.public_land_id)}
+                  />
+                ) : (
+                  <ClusterCard
+                    key={entry.key}
+                    label={entry.cluster.label}
+                    hunts={entry.hunts}
+                    searchDates={dates}
+                    onShowOnMap={showOnMap(entry.hunts[0].public_land_id)}
+                  />
+                ),
+              )}
             </SimpleGrid>
           )}
         </div>

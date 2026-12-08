@@ -18,7 +18,7 @@ import {
   meUser,
 } from '../msw/auth';
 import { harvestStat } from '../msw/harvest';
-import { huntDto } from '../msw/hunts';
+import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
 vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
 
@@ -36,6 +36,7 @@ const OPTIONS: FilterOptions = {
     { id: 1, name: 'Allatoona WMA' },
     { id: 2, name: 'Paulding Forest WMA' },
   ],
+  animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };
 
 const HUNTS = [
@@ -53,7 +54,7 @@ const server = setupServer(
     searches.push(body);
     // A stand-in for the API: "going" keeps hunt 1 only.
     const hunts = body.marked === 'going' ? HUNTS.slice(0, 1) : HUNTS;
-    const response: HuntSearchResponse = { total: hunts.length, limit: 25, offset: 0, hunts };
+    const response: HuntSearchResponse = huntPage(hunts, { limit: 25 });
     return HttpResponse.json(response);
   }),
   http.post('*/api/hunts/locations/search', () =>
@@ -121,6 +122,49 @@ describe('hunt marks', () => {
     expect(state.marks.map((m) => m.hunt_id)).toEqual([2]);
   });
 
+  it('marks every hunt of a cluster card, which reads Mixed while they differ', async () => {
+    const user = userEvent.setup();
+    const state = signedIn({}, [huntMark({ hunt_id: 11, status: 'interested' })]);
+    const animals = ['Bear', 'Deer', 'Rabbit', 'Squirrel'];
+    const small = [
+      huntDto({ id: 11, animal: 'Squirrel', weapon_type: 'Small Game Weapons' }),
+      huntDto({ id: 12, animal: 'Rabbit', weapon_type: 'Small Game Weapons' }),
+    ];
+    server.use(
+      http.get('*/api/hunts/filters', () =>
+        HttpResponse.json({ ...OPTIONS, animals, animalGroups: animalGroupsOf(animals) }),
+      ),
+      http.post('*/api/hunts/search', () =>
+        HttpResponse.json(
+          huntPage(small, {
+            limit: 25,
+            total: 1,
+            hunt_total: 2,
+            clusters: [{ group: 'small-game', label: 'Small game', hunt_ids: [11, 12] }],
+          }),
+        ),
+      ),
+    );
+    renderAt('/?when=any&animal_group=%5B%22small-game%22%5D');
+    expect(await screen.findByText('1 result · 2 hunts')).toBeInTheDocument();
+    expect(screen.getByText('Small game: Squirrel, Rabbit · Small Game Weapons')).toBeVisible();
+
+    // Squirrel is Interested, Rabbit isn't marked.
+    expect(
+      await screen.findByRole('button', { name: /^Marked differently: Allatoona WMA, Small game/ }),
+    ).toHaveTextContent('Mixed');
+    await pick(user, /^Marked differently: Allatoona WMA, Small game/, 'Going');
+    expect(await screen.findByRole('button', { name: /^Going: Allatoona WMA, Small game/ })).toBeVisible();
+    await waitFor(() => {
+      expect(
+        state.marks
+          .filter((m) => m.status === 'going')
+          .map((m) => m.hunt_id)
+          .sort(),
+      ).toEqual([11, 12]);
+    });
+  });
+
   it('puts a mark back and says so when saving fails', async () => {
     const user = userEvent.setup();
     signedIn();
@@ -170,7 +214,7 @@ describe('hunt marks', () => {
       http.post('*/api/hunts/search', async ({ request }) => {
         const body = (await request.json()) as Record<string, unknown>;
         const hunts = body.marked ? [] : HUNTS;
-        return HttpResponse.json({ total: hunts.length, limit: 25, offset: 0, hunts } satisfies HuntSearchResponse);
+        return HttpResponse.json(huntPage(hunts, { limit: 25 }) satisfies HuntSearchResponse);
       }),
     );
     renderAt('/?when=any');

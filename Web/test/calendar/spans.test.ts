@@ -97,9 +97,22 @@ describe('calendar spans', () => {
       start_date: '2026-09-06',
       end_date: '2026-09-09',
       animal: ['Deer'],
+      animal_group: undefined,
       weapon: ['Firearms'],
       location_name: ['A WMA', 'B WMA'],
     });
     expect(spanSearch(running)).not.toHaveProperty('location_name');
+  });
+
+  it("names a group bar's animals and links it to the group's hunts", () => {
+    const span = calendarSpan({
+      animal: 'Small game',
+      group: 'small-game',
+      animals: ['Rabbit', 'Squirrel'],
+      weapon_type: 'Small Game Weapons',
+      icon: 'squirrel',
+    });
+    expect(spanSearch(span)).toMatchObject({ animal: undefined, animal_group: ['small-game'] });
+    expect(spanLabel(span)).toMatch(/^Small Game Weapons · Rabbit, Squirrel · 138 areas · /);
   });
 });

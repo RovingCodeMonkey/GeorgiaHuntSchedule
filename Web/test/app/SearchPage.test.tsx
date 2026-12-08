@@ -11,6 +11,7 @@ import { dateWindow, todayIso } from '../../src/search/when';
 import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
 import { calendarHandler, calendarSpan } from '../msw/calendar';
+import { animalGroupsOf, huntPage } from '../msw/hunts';
 
 const options = (season: number | null): FilterOptions => ({
   seasons: [2024, 2025, 2026],
@@ -19,10 +20,11 @@ const options = (season: number | null): FilterOptions => ({
   locationGroups: [{ locationType: 'WMA', names: ['Allatoona WMA', 'Paulding Forest WMA'] }],
   animals: season === 2024 ? ['Deer'] : ['Bear', 'Deer'],
   weaponTypes: ['Archery', 'Firearms'],
-  specifications: ['Quota', 'Youth'],
+  specifications: ['Bonus', 'Dog Hunting', 'Quota', 'Youth'],
   dateRange: { min: `${String(season ?? 2026)}-08-15`, max: `${String((season ?? 2026) + 1)}-06-30` },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
+  animalGroups: animalGroupsOf(season === 2024 ? ['Deer'] : ['Bear', 'Deer']),
 });
 
 const hunt = (id: number, animal: string): HuntDto => ({
@@ -69,12 +71,10 @@ const server = setupServer(
     const body = (await request.json()) as Record<string, unknown>;
     searches.push(body);
     const animals = (body.animal as string[] | undefined) ?? ['Deer', 'Bear', 'Deer'];
-    const response: HuntSearchResponse = {
-      total: animals.length,
-      limit: 25,
-      offset: 0,
-      hunts: animals.map((a, i) => hunt(i + 1, a)),
-    };
+    const response: HuntSearchResponse = huntPage(
+      animals.map((a, i) => hunt(i + 1, a)),
+      { limit: 25 },
+    );
     return HttpResponse.json(response);
   }),
   http.post('*/api/hunts/locations/search', () =>
@@ -170,6 +170,93 @@ describe('SearchPage (phone layout)', () => {
     });
     expect(router.state.location.search).toMatchObject({ animal: ['Bear'] });
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+  });
+
+  it('picks a whole animal group, which counts Deer for the rut filter', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    await screen.findByText('3 hunts');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    expect(within(drawer).queryByRole('group', { name: 'Deer rut' })).not.toBeInTheDocument();
+    await user.click(within(drawer).getByRole('combobox', { name: 'Animal' }));
+    await user.click(await screen.findByRole('option', { name: 'Big game (all)', hidden: true }));
+
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({ animal_group: ['big-game'] });
+    });
+    expect(router.state.location.search).toMatchObject({ animal_group: ['big-game'] });
+    expect(router.state.location.search).not.toHaveProperty('animal');
+    expect(within(drawer).getByRole('group', { name: 'Deer rut' })).toBeInTheDocument();
+    // The picker's pill and the active-filter chip (behind the drawer) name the group.
+    expect(screen.getAllByText('Big game', { selector: '.mantine-Pill-label' })).toHaveLength(2);
+  });
+
+  it('hides specialty hunts unless picked, and adds the picked ones', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    await screen.findByText('3 hunts');
+    expect(searches.at(-1)).toMatchObject({ hide_specialty: true });
+    expect(searches.at(-1)).not.toHaveProperty('specialty');
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    const specialty = within(drawer).getByRole('group', { name: 'Specialty' });
+    await user.click(within(specialty).getByRole('checkbox', { name: 'Quota' }));
+
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({ hide_specialty: true, specialty: ['Quota'] });
+    });
+    expect(router.state.location.search).toMatchObject({ specialty: ['Quota'] });
+    expect(screen.getByText('Also: Quota')).toBeInTheDocument();
+  });
+
+  it('offers the hidden specialty hunts when nothing else matches', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        searches.push(body);
+        return HttpResponse.json(
+          body.specialty ? huntPage([hunt(1, 'Deer')]) : huntPage([], { total: 0, hunt_total: 0, hidden_specialty: 4 }),
+        );
+      }),
+    );
+    const router = renderAt('/');
+    expect(await screen.findByText(/4 quota, youth or other specialty hunts would match/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Include specialty hunts (4)' }));
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    // Every Specialty choice the year has, so nothing is reported as removed.
+    expect(router.state.location.search).toMatchObject({ specialty: ['Quota', 'Youth'] });
+    expect(screen.queryByText(/so removed from your filters/)).not.toBeInTheDocument();
+  });
+
+  it('offers deer-only hunt specifics with Deer only', async () => {
+    const user = userEvent.setup();
+    renderAt('/?animal=%5B%22Bear%22%5D');
+    await screen.findByText('1 hunt');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    const specifics = within(drawer).getByRole('group', { name: 'Hunt specifics' });
+    expect(within(specifics).queryByRole('checkbox', { name: 'Bonus' })).not.toBeInTheDocument();
+    expect(within(specifics).getByRole('checkbox', { name: 'Dog hunting' })).toBeInTheDocument();
+  });
+
+  it('drops deer-only specifics from a link without Deer', async () => {
+    const router = renderAt('/?animal=%5B%22Bear%22%5D&specification=%5B%22Bonus%22%2C%22Dog%20Hunting%22%5D');
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ specification: ['Dog Hunting'] });
+    });
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({ specification: ['Dog Hunting'] });
+    });
+  });
+
+  it('opens an old link’s specialty tag as a Specialty pick', async () => {
+    const router = renderAt('/?specification=%5B%22Quota%22%5D');
+    await screen.findByText('Also: Quota');
+    expect(router.state.location.search).toMatchObject({ specialty: ['Quota'] });
+    expect(router.state.location.search).not.toHaveProperty('specification');
   });
 
   it('switches between public land and statewide, keeping only the shared filters', async () => {

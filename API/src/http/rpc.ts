@@ -14,9 +14,11 @@ export type {
   CalendarResponse,
   CalendarSpanDto,
   FilterOptionsResponse,
+  HuntClusterDto,
   HuntDto,
   HuntSearchResponse,
 } from './routes/hunts.js';
+export type { AnimalGroup } from '../domain/animal-groups.js';
 export type { AnimalIconKey } from '../domain/calendar.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';
 export type { PublicLandDto } from './routes/public-lands.js';

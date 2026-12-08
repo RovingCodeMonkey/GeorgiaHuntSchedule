@@ -7,11 +7,16 @@ import type { SearchState, When } from '../../search/schema';
 import type { LocationSource } from '../../state/ui';
 import type { DateWindow } from '../../search/when';
 import { locationPickerGroups } from '../../search/options';
+import { AnimalPicker } from './AnimalPicker';
 import { DateFilter } from './DateFilter';
 import { DistanceFilter } from './DistanceFilter';
+import { HuntSpecificsFilter } from './HuntSpecificsFilter';
 import { MultiFilter } from './MultiFilter';
+import { SpecialtyFilter } from './SpecialtyFilter';
 import { RutFilter } from '../rut/RutFilter';
 import { rutFilterAvailable } from '../../rut/rut';
+import { selectedAnimals } from '../../search/animals';
+import { deerSpecificsAvailable, visibleSpecialty, visibleSpecifics } from '../../search/specifics';
 
 export interface FilterPanelProps {
   readonly search: SearchState;
@@ -37,6 +42,9 @@ export interface FilterPanelProps {
 export function FilterPanel(props: FilterPanelProps): JSX.Element {
   const { search, update, onReset, options, optionsLoading } = props;
   const groups = locationPickerGroups(options?.locationGroups ?? []);
+  const animalGroups = options?.animalGroups;
+  const tags = options?.specifications ?? [];
+  const otherAnimals = (selectedAnimals(search, animalGroups) ?? []).some((a) => a.toLowerCase() !== 'deer');
 
   return (
     <Stack gap="md">
@@ -58,22 +66,22 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         }}
         loading={optionsLoading}
       />
-      <MultiFilter
-        label="Animal"
-        data={[...(options?.animals ?? [])]}
-        value={search.animal}
-        onChange={(animal) => {
-          update({ animal });
+      <AnimalPicker
+        value={{ animal: search.animal, animal_group: search.animal_group }}
+        onChange={({ animal, animal_group }) => {
+          update({ animal, animal_group });
         }}
+        animals={options?.animals ?? []}
+        groups={animalGroups ?? []}
         loading={optionsLoading}
       />
-      {rutFilterAvailable(search) && (
+      {rutFilterAvailable(search, animalGroups) && (
         <RutFilter
           value={search.rut}
           onChange={(rut) => {
             update({ rut });
           }}
-          otherAnimals={(search.animal ?? []).some((a) => a.toLowerCase() !== 'deer')}
+          otherAnimals={otherAnimals}
         />
       )}
       <MultiFilter
@@ -85,15 +93,20 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         }}
         loading={optionsLoading}
       />
-      <MultiFilter
-        label="Specifications"
-        description="Hunts must have all selected"
-        data={[...(options?.specifications ?? [])]}
+      <SpecialtyFilter
+        chips={visibleSpecialty(tags)}
+        value={search.specialty}
+        onChange={(specialty) => {
+          update({ specialty });
+        }}
+      />
+      <HuntSpecificsFilter
+        chips={visibleSpecifics(tags, deerSpecificsAvailable(search, animalGroups) !== false)}
         value={search.specification}
         onChange={(specification) => {
           update({ specification });
         }}
-        loading={optionsLoading}
+        otherAnimals={otherAnimals}
       />
       {props.showDates !== false && (
         <DateFilter

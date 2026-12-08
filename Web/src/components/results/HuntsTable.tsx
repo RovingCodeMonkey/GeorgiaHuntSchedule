@@ -1,6 +1,11 @@
-import { Badge, Group, Table, Text, Tooltip } from '@mantine/core';
+import { Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { IconChevronRight } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
+import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../../search/clusters';
+import { ClusterMarkButton } from '../marks/ClusterMarkButton';
+import { TagBadges } from './TagBadges';
 import { percentLabel } from '../../harvest/labels';
 import { useMarkLookup } from '../../marks/useMarks';
 import { dateLabel, milesLabel } from '../../search/format';
@@ -21,6 +26,8 @@ import { SortableTh } from './SortableTh';
 
 export interface HuntsTableProps {
   readonly hunts: readonly HuntDto[];
+  /** The page as results (`resultEntries`): clusters show as one row that expands. Default: `hunts`. */
+  readonly entries?: readonly ResultEntry[];
   readonly sort: readonly SortRule[];
   readonly showDistance: boolean;
   /** The Rut column (the public-land side: statewide hunts have no area to place in the rut). */
@@ -42,6 +49,7 @@ const NONE = '—';
  */
 export function HuntsTable({
   hunts,
+  entries,
   sort,
   showDistance,
   showRut,
@@ -51,6 +59,7 @@ export function HuntsTable({
 }: HuntsTableProps): JSX.Element {
   const primary = sort[0];
   const marks = useMarkLookup();
+  const columns: Columns = { canMark: marks.canMark, showDistance, showRut, nearby: nearby !== null, dates };
   const header = (key: SortKey, label: string, hint?: string): ReactNode => (
     <SortableTh
       label={label}
@@ -89,93 +98,210 @@ export function HuntsTable({
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {hunts.map((h) => (
-            <Table.Tr key={h.id}>
-              {marks.canMark && (
-                <Table.Td>
-                  <MarkButton hunt={h} mark={marks.markOf(h.id)} />
-                </Table.Td>
-              )}
-              <Table.Td>
-                {h.public_land_id === null ? (
-                  <Text size="sm" fw={500}>
-                    {h.location_name}
-                  </Text>
-                ) : (
-                  <AnchorLink
-                    to="/area/$publicLandId"
-                    params={{ publicLandId: String(h.public_land_id) }}
-                    search={{ season: h.season_start_year }}
-                    size="sm"
-                    fw={500}
-                  >
-                    {h.location_name}
-                  </AnchorLink>
-                )}
-                <Text size="xs" c="dimmed">
-                  {h.location_type}
-                  {h.counties.length > 0 && ` · ${h.counties.join(', ')}`}
-                </Text>
-                <NoticeBadges notices={h.notices} place={noticePlaceOf(h.location_type)} />
-                {marks.canMark && <FriendBubbles hunt={h} />}
-              </Table.Td>
-              <Table.Td>{h.animal}</Table.Td>
-              <Table.Td>{h.weapon_type}</Table.Td>
-              {h.start_date === null || h.end_date === null ? (
-                <Table.Td colSpan={2}>
-                  <Text span size="sm" c="dimmed" fs="italic">
-                    Dates not published
-                  </Text>
-                </Table.Td>
+          {(entries ?? hunts.map((hunt): ResultEntry => ({ kind: 'hunt', key: `h${String(hunt.id)}`, hunt }))).map(
+            (entry) =>
+              entry.kind === 'hunt' ? (
+                <HuntRow key={entry.key} hunt={entry.hunt} columns={columns} />
               ) : (
-                <>
-                  <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateLabel(h.start_date)}</Table.Td>
-                  <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateLabel(h.end_date)}</Table.Td>
-                </>
-              )}
-              <Table.Td>
-                <Group gap={4}>
-                  {h.specifications.map((s) => (
-                    <Badge key={s} size="xs" variant="outline" color="gray">
-                      {s}
-                    </Badge>
-                  ))}
-                </Group>
-              </Table.Td>
-              {showDistance && <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(h.distance_miles)}</Table.Td>}
-              {showRut && (
-                <Table.Td>
-                  <RutCell hunt={h} dates={dates} />
-                </Table.Td>
-              )}
-              {nearby && (
-                <Table.Td>{h.nearby_harvest ? <NearbyHarvestLine nearby={h.nearby_harvest} compact /> : NONE}</Table.Td>
-              )}
-              <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>
-              <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>
-              <Table.Td ta="right">
-                {percentLabel(h.last_success) ?? NONE}
-                {lastSeasonIsOlder(h) && (
-                  <Text size="xs" c="dimmed">
-                    {h.last_season}
-                  </Text>
-                )}
-              </Table.Td>
-              <Table.Td ta="right">
-                {h.avg_success === null ? (
-                  NONE
-                ) : (
-                  <Tooltip label={averageHint(h)} withArrow>
-                    <Text span size="sm">
-                      {percentLabel(h.avg_success)}
-                    </Text>
-                  </Tooltip>
-                )}
-              </Table.Td>
-            </Table.Tr>
-          ))}
+                <ClusterRows key={entry.key} label={entry.cluster.label} hunts={entry.hunts} columns={columns} />
+              ),
+          )}
         </Table.Tbody>
       </Table>
     </Table.ScrollContainer>
+  );
+}
+
+/** Which optional columns the table shows. */
+interface Columns {
+  readonly canMark: boolean;
+  readonly showDistance: boolean;
+  readonly showRut: boolean;
+  readonly nearby: boolean;
+  readonly dates: DateWindow;
+}
+
+function LocationCell({ hunt, children }: { readonly hunt: HuntDto; readonly children?: ReactNode }): JSX.Element {
+  return (
+    <Table.Td>
+      {hunt.public_land_id === null ? (
+        <Text size="sm" fw={500}>
+          {hunt.location_name}
+        </Text>
+      ) : (
+        <AnchorLink
+          to="/area/$publicLandId"
+          params={{ publicLandId: String(hunt.public_land_id) }}
+          search={{ season: hunt.season_start_year }}
+          size="sm"
+          fw={500}
+        >
+          {hunt.location_name}
+        </AnchorLink>
+      )}
+      <Text size="xs" c="dimmed">
+        {hunt.location_type}
+        {hunt.counties.length > 0 && ` · ${hunt.counties.join(', ')}`}
+      </Text>
+      {children}
+    </Table.Td>
+  );
+}
+
+function DateCells({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
+  return hunt.start_date === null || hunt.end_date === null ? (
+    <Table.Td colSpan={2}>
+      <Text span size="sm" c="dimmed" fs="italic">
+        Dates not published
+      </Text>
+    </Table.Td>
+  ) : (
+    <>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateLabel(hunt.start_date)}</Table.Td>
+      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateLabel(hunt.end_date)}</Table.Td>
+    </>
+  );
+}
+
+/** The rut, nearby harvest and harvest history cells of one hunt. */
+function DataCells({ hunt: h, columns }: { readonly hunt: HuntDto; readonly columns: Columns }): JSX.Element {
+  return (
+    <>
+      {columns.showRut && (
+        <Table.Td>
+          <RutCell hunt={h} dates={columns.dates} />
+        </Table.Td>
+      )}
+      {columns.nearby && (
+        <Table.Td>{h.nearby_harvest ? <NearbyHarvestLine nearby={h.nearby_harvest} compact /> : NONE}</Table.Td>
+      )}
+      <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>
+      <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>
+      <Table.Td ta="right">
+        {percentLabel(h.last_success) ?? NONE}
+        {lastSeasonIsOlder(h) && (
+          <Text size="xs" c="dimmed">
+            {h.last_season}
+          </Text>
+        )}
+      </Table.Td>
+      <Table.Td ta="right">
+        {h.avg_success === null ? (
+          NONE
+        ) : (
+          <Tooltip label={averageHint(h)} withArrow>
+            <Text span size="sm">
+              {percentLabel(h.avg_success)}
+            </Text>
+          </Tooltip>
+        )}
+      </Table.Td>
+    </>
+  );
+}
+
+/** One hunt's row; `nested` is a cluster's species row (the place and dates are on the row above). */
+function HuntRow({
+  hunt: h,
+  columns,
+  nested = false,
+}: {
+  readonly hunt: HuntDto;
+  readonly columns: Columns;
+  readonly nested?: boolean;
+}): JSX.Element {
+  const marks = useMarkLookup();
+  return (
+    <Table.Tr>
+      {columns.canMark && (
+        <Table.Td>
+          <MarkButton hunt={h} mark={marks.markOf(h.id)} />
+        </Table.Td>
+      )}
+      {nested ? (
+        <Table.Td>{columns.canMark && <FriendBubbles hunt={h} />}</Table.Td>
+      ) : (
+        <LocationCell hunt={h}>
+          <NoticeBadges notices={h.notices} place={noticePlaceOf(h.location_type)} />
+          {columns.canMark && <FriendBubbles hunt={h} />}
+        </LocationCell>
+      )}
+      <Table.Td pl={nested ? 'xl' : undefined}>{h.animal}</Table.Td>
+      <Table.Td>{h.weapon_type}</Table.Td>
+      <DateCells hunt={h} />
+      <Table.Td>
+        <TagBadges tags={h.specifications} />
+      </Table.Td>
+      {columns.showDistance && <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(h.distance_miles)}</Table.Td>}
+      <DataCells hunt={h} columns={columns} />
+    </Table.Tr>
+  );
+}
+
+/**
+ * A cluster: one row with the group's animals ("Small game: Squirrel, Raccoon"), a Mark button for
+ * them all and values only where every species has the same; it expands to a row per species.
+ */
+function ClusterRows({
+  label,
+  hunts,
+  columns,
+}: {
+  readonly label: string;
+  readonly hunts: readonly [HuntDto, ...HuntDto[]];
+  readonly columns: Columns;
+}): JSX.Element {
+  const [opened, { toggle }] = useDisclosure(false);
+  const first = hunts[0];
+  const notices = hunts.find((h) => h.notices.length > 0)?.notices ?? [];
+  const same = <T,>(pick: (h: HuntDto) => T | null): T | null => sharedValue(hunts, pick);
+  const avg = same((h) => h.avg_success);
+  const success = same((h) => h.last_success);
+  return (
+    <>
+      <Table.Tr>
+        {columns.canMark && (
+          <Table.Td>
+            <ClusterMarkButton hunts={hunts} title={clusterTitle(label, hunts)} />
+          </Table.Td>
+        )}
+        <LocationCell hunt={first}>
+          <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
+          {columns.canMark && <FriendBubbles hunts={hunts} />}
+        </LocationCell>
+        <Table.Td>
+          <UnstyledButton onClick={toggle} aria-expanded={opened} fz="sm">
+            <Group gap={4} wrap="nowrap" align="flex-start">
+              <IconChevronRight
+                size={14}
+                aria-hidden
+                style={{ marginTop: 3, flexShrink: 0, transform: opened ? 'rotate(90deg)' : undefined }}
+              />
+              <span>
+                <Text span fw={600} size="sm">
+                  {label}:
+                </Text>{' '}
+                {clusterAnimals(hunts)}
+              </span>
+            </Group>
+          </UnstyledButton>
+        </Table.Td>
+        <Table.Td>{first.weapon_type}</Table.Td>
+        <DateCells hunt={first} />
+        <Table.Td>
+          <TagBadges tags={first.specifications} />
+        </Table.Td>
+        {columns.showDistance && (
+          <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(first.distance_miles)}</Table.Td>
+        )}
+        {columns.showRut && <Table.Td>{NONE}</Table.Td>}
+        {columns.nearby && <Table.Td>{NONE}</Table.Td>}
+        <Table.Td ta="right">{same((h) => h.last_hunters)?.toLocaleString() ?? NONE}</Table.Td>
+        <Table.Td ta="right">{same((h) => h.last_harvest)?.toLocaleString() ?? NONE}</Table.Td>
+        <Table.Td ta="right">{percentLabel(success) ?? NONE}</Table.Td>
+        <Table.Td ta="right">{percentLabel(avg) ?? NONE}</Table.Td>
+      </Table.Tr>
+      {opened && hunts.map((h) => <HuntRow key={h.id} hunt={h} columns={columns} nested />)}
+    </>
   );
 }

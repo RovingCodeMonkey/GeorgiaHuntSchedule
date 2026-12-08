@@ -1,0 +1,90 @@
+import { expect, test, type Page } from '@playwright/test';
+
+/**
+ * Animal groups (clustered results), Specialty (hidden unless picked) and Hunt specifics, against
+ * the committed 2026 hunts at Alapaha River WMA.
+ */
+const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
+const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
+const ALAPAHA = `/?view=list&when=any&location_name=${list('Alapaha River WMA')}`;
+
+/** Opens the filters (drawer on phones, always visible on desktop). */
+async function openFilters(page: Page): Promise<void> {
+  if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
+}
+
+/** Closes the phone drawer to see the results. */
+async function closeFilters(page: Page): Promise<void> {
+  if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();
+}
+
+async function pickAnimal(page: Page, option: string): Promise<void> {
+  await page.getByRole('combobox', { name: 'Animal' }).click();
+  await page.getByRole('option', { name: option, exact: true }).first().click();
+  await page.keyboard.press('Escape');
+}
+
+test('a whole animal group clusters its hunts; unticking one animal splits them', async ({ page }) => {
+  await page.goto(ALAPAHA);
+  await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
+  await openFilters(page);
+  await pickAnimal(page, 'Small game (all)');
+  await expect(page).toHaveURL(/animal_group=%5B%22small-game%22%5D/);
+  await closeFilters(page);
+
+  // Squirrel, Raccoon and Opossum share dates and weapon: one result. Eight hunts in four results.
+  await expect(page.getByText('4 results · 8 hunts in 2026–2027')).toBeVisible();
+  // Cards carry the whole title; the desktop table's cluster row names the group and animals in its expand button.
+  await expect(
+    isPhone(page)
+      ? page.getByText('Small game: Squirrel, Raccoon, Opossum · Small Game Weapons')
+      : page.getByRole('button', { name: 'Small game: Squirrel, Raccoon, Opossum' }),
+  ).toBeVisible();
+  await page.screenshot({ path: `test-results/animal-groups-${test.info().project.name}.png` });
+
+  // Unticking Opossum leaves single animals: no group, no clusters.
+  await openFilters(page);
+  await pickAnimal(page, 'Opossum');
+  await expect(page).not.toHaveURL(/animal_group/);
+  await expect(page).toHaveURL(/animal=/);
+  await closeFilters(page);
+  await expect(page.getByText('7 hunts in 2026–2027')).toBeVisible();
+});
+
+test('specialty hunts are hidden unless picked', async ({ page }) => {
+  await page.goto(`${ALAPAHA}&animal=${list('Dove')}`);
+  // Eight dove days, one of them a quota hunt.
+  await expect(page.getByText('7 hunts in 2026–2027')).toBeVisible();
+  await openFilters(page);
+  const specialty = page.getByRole('group', { name: 'Specialty' });
+  await expect(specialty).toBeVisible();
+  if (isPhone(page)) await page.screenshot({ path: `test-results/specialty-filters-${test.info().project.name}.png` });
+  await specialty.getByText('Quota', { exact: true }).click();
+  await expect(page).toHaveURL(/specialty=%5B%22Quota%22%5D/);
+  await closeFilters(page);
+  await expect(page.getByText('8 hunts in 2026–2027')).toBeVisible();
+  await expect(page.getByLabel('Active filters').getByText('Also: Quota')).toBeVisible();
+});
+
+test('an old link’s specialty specification opens as a Specialty pick', async ({ page }) => {
+  await page.goto(`${ALAPAHA}&animal=${list('Dove')}&specification=${list('Quota')}`);
+  await expect(page).toHaveURL(/specialty=%5B%22Quota%22%5D/);
+  await expect(page).not.toHaveURL(/specification=/);
+  await expect(page.getByText('8 hunts in 2026–2027')).toBeVisible();
+});
+
+test('deer-only hunt specifics narrow deer hunts, and go when Deer does', async ({ page }) => {
+  await page.goto(`${ALAPAHA}&animal=${list('Deer')}`);
+  await expect(page.getByText('5 hunts in 2026–2027')).toBeVisible();
+  await openFilters(page);
+  await page.getByRole('group', { name: 'Hunt specifics' }).getByText('Bonus', { exact: true }).click();
+  await expect(page).toHaveURL(/specification=%5B%22Bonus%22%5D/);
+  await closeFilters(page);
+  await expect(page.getByText('1 hunt in 2026–2027')).toBeVisible();
+
+  // Removing Deer drops Bonus too (it only means something for deer).
+  // Mantine hides a pill's remove button from the accessibility tree, so find it by its label.
+  await page.getByLabel('Active filters').locator('[aria-label="Remove Deer"]').click();
+  await expect(page).not.toHaveURL(/specification=/);
+  await expect(page.getByLabel('Active filters').getByText('Bonus')).toHaveCount(0);
+});

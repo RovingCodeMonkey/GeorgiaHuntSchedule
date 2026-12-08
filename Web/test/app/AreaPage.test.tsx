@@ -9,7 +9,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { meHandler } from '../msw/auth';
 import { harvestStat } from '../msw/harvest';
-import { huntDto } from '../msw/hunts';
+import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
 // MapLibre needs WebGL, which jsdom lacks; the map itself is covered by e2e.
 vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
@@ -90,6 +90,7 @@ const options: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   publicLands: [{ id: 1, name: 'Cedar Creek WMA' }],
+  animalGroups: animalGroupsOf(['Deer']),
 };
 
 /** Search bodies and harvest queries the page sent. */
@@ -109,7 +110,7 @@ const server = setupServer(
   ),
   http.post('*/api/hunts/search', async ({ request }) => {
     searches.push((await request.json()) as Record<string, unknown>);
-    const body: HuntSearchResponse = { total: HUNTS.length, limit: 1000, offset: 0, hunts: HUNTS };
+    const body: HuntSearchResponse = huntPage(HUNTS, { limit: 1000 });
     return HttpResponse.json(body);
   }),
   http.get('*/api/harvest-stats', ({ request }) => {

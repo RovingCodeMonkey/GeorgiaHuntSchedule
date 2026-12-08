@@ -1,13 +1,19 @@
 import type { FilterOptions } from '../api/client';
+import { groupLabel } from './animals';
 import { LIST_FILTERS, type ListFilter, type SearchState } from './schema';
 
-/** The values each list filter can take in a hunt year. */
+/**
+ * The values each list filter can take in a hunt year and side: groups with animals there, and the
+ * Specialty and Hunt specifics tags its hunts carry.
+ */
 export function availableValues(options: FilterOptions): Readonly<Record<ListFilter, readonly string[]>> {
   return {
     location_type: options.locationTypes,
     location_name: options.locationNames,
+    animal_group: options.animalGroups.filter((g) => g.animals.length > 0).map((g) => g.key),
     animal: options.animals,
     weapon: options.weaponTypes,
+    specialty: options.specifications,
     specification: options.specifications,
   };
 }
@@ -38,7 +44,8 @@ export function reconcileWithOptions(search: SearchState, options: FilterOptions
     const kept = selected.filter((v) => allowed.has(v.toLowerCase()));
     if (kept.length !== selected.length) {
       changed = true;
-      removed.push(...selected.filter((v) => !allowed.has(v.toLowerCase())));
+      const gone = selected.filter((v) => !allowed.has(v.toLowerCase()));
+      removed.push(...(key === 'animal_group' ? gone.map((k) => groupLabel(k, options.animalGroups)) : gone));
       next[key] = kept.length > 0 ? kept : undefined;
     }
   }

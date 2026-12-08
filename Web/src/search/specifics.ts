@@ -1,0 +1,140 @@
+/**
+ * The Specialty and Hunt specifics filters. Specialty hunts (quota, youth, specialty,
+ * mobility-impaired, veteran, Hunt & Learn) are left out of the search unless picked (`specialty`,
+ * any of); Hunt specifics narrow it (`specification`, all of), four of them deer only. The tag lists
+ * are the API's (`@ga-hunts/api/vocabulary`). Pure.
+ */
+import {
+  DEER_ONLY_SPECIFIC_TAGS,
+  HUNT_SPECIFIC_TAGS,
+  SPECIALTY_TAGS,
+  SPECIFICATION_TAGS,
+} from '@ga-hunts/api/vocabulary';
+import type { AnimalGroup } from '../api/client';
+import { coversAnimal } from './animals';
+import type { SearchState } from './schema';
+
+export type SpecialtyTag = (typeof SPECIALTY_TAGS)[number];
+export type HuntSpecificTag = (typeof HUNT_SPECIFIC_TAGS)[number];
+
+export interface SpecialtyChip {
+  readonly tag: SpecialtyTag;
+  readonly label: string;
+  /**
+   * A Mantine colour, clear of the location-type colours, the rut's and the CWD yellow. Always
+   * beside the chip's name: colour is never the only signal.
+   */
+  readonly color: string;
+}
+
+export interface SpecificChip {
+  readonly tag: HuntSpecificTag;
+  readonly label: string;
+  /** Shown (and applied) only while Deer is among the animals searched. */
+  readonly deerOnly: boolean;
+}
+
+/** In display order. */
+export const SPECIALTY_CHIPS: readonly SpecialtyChip[] = [
+  { tag: 'Quota', label: 'Quota', color: 'indigo' },
+  { tag: 'Youth', label: 'Youth', color: 'teal' },
+  { tag: 'Specialty', label: 'Specialty', color: 'pink' },
+  { tag: 'Mobility-Impaired', label: 'Mobility impaired', color: 'cyan' },
+  { tag: 'Veteran', label: 'Veteran', color: 'violet' },
+  { tag: 'Hunt & Learn', label: 'Hunt & Learn', color: 'lime' },
+];
+
+const DEER_ONLY: readonly string[] = DEER_ONLY_SPECIFIC_TAGS;
+
+const SPECIFIC_LABELS: Readonly<Record<HuntSpecificTag, string>> = {
+  Bonus: 'Bonus',
+  'Antler Restricted': 'Antler restricted',
+  'Antlerless Only': 'Antlerless only',
+  'Buck Only': 'Buck only',
+  'Archery Only Area': 'Archery only',
+  'Dog Hunting': 'Dog hunting',
+};
+
+/** In display order (the API's); which ones are deer only is the API's list too. */
+export const SPECIFIC_CHIPS: readonly SpecificChip[] = HUNT_SPECIFIC_TAGS.map((tag) => ({
+  tag,
+  label: SPECIFIC_LABELS[tag],
+  deerOnly: DEER_ONLY.includes(tag),
+}));
+
+export const SPECIALTY_HELP = 'Quota, youth and other specialty hunts are hidden unless you pick them.';
+
+/** The values of `allowed` named in `values` (case-insensitive), in `allowed`'s spelling, once each. */
+export function canonicalTags<T extends string>(values: readonly string[], allowed: readonly T[]): T[] {
+  const byLower = new Map(allowed.map((a) => [a.toLowerCase(), a]));
+  const out: T[] = [];
+  for (const value of values) {
+    const tag = byLower.get(value.toLowerCase());
+    if (tag !== undefined && !out.includes(tag)) out.push(tag);
+  }
+  return out;
+}
+
+/** Every specification tag the booklet has (old links may carry any of them). */
+export const ALL_SPECIFICATION_TAGS: readonly string[] = SPECIFICATION_TAGS;
+
+/**
+ * An old link's `specification` meant "only these hunts" for every tag. Specialty tags there move
+ * to `specialty` (the link's hunts still show, with the regular ones); tags that are no longer
+ * filters (Sign-in Required, State Season…) drop out one by one.
+ */
+export function migrateSpecifications<T extends { specification?: string[]; specialty?: string[] }>(search: T): T {
+  const given = search.specification ?? [];
+  if (given.length === 0) return search;
+  const moved = canonicalTags(given, SPECIALTY_TAGS);
+  const kept = canonicalTags(given, HUNT_SPECIFIC_TAGS);
+  if (moved.length === 0 && kept.length === given.length) return search;
+  const specialty = canonicalTags([...(search.specialty ?? []), ...moved], SPECIALTY_TAGS);
+  return {
+    ...search,
+    specification: kept.length > 0 ? kept : undefined,
+    specialty: specialty.length > 0 ? specialty : undefined,
+  };
+}
+
+/**
+ * Whether the deer-only specifics apply: true, false, or null while a picked group isn't known (the
+ * caller then keeps them).
+ */
+export function deerSpecificsAvailable(
+  search: Pick<SearchState, 'animal' | 'animal_group'>,
+  groups: readonly AnimalGroup[] | undefined,
+): boolean | null {
+  return coversAnimal(search, groups, 'deer');
+}
+
+/** The URL without deer-only specifics once Deer is no longer among the animals searched. */
+export function withoutStaleSpecifics<T extends SearchState>(search: T, groups: readonly AnimalGroup[] | undefined): T {
+  const picked = search.specification ?? [];
+  if (!picked.some((t) => DEER_ONLY.includes(t)) || deerSpecificsAvailable(search, groups) !== false) return search;
+  const kept = picked.filter((t) => !DEER_ONLY.includes(t));
+  return { ...search, specification: kept.length > 0 ? kept : undefined };
+}
+
+/** The Specialty chips the year and side have (`filterOptions.specifications`). */
+export function visibleSpecialty(available: readonly string[]): SpecialtyChip[] {
+  return SPECIALTY_CHIPS.filter((c) => available.includes(c.tag));
+}
+
+/** The Hunt specifics chips the year and side have; deer-only ones only with Deer. */
+export function visibleSpecifics(available: readonly string[], withDeer: boolean): SpecificChip[] {
+  return SPECIFIC_CHIPS.filter((c) => available.includes(c.tag) && (withDeer || !c.deerOnly));
+}
+
+/** A Specialty pick as an active-filter chip: "Also: Quota" (it adds hunts, unlike other filters). */
+export function specialtyChipLabel(tag: string): string {
+  return `Also: ${SPECIALTY_CHIPS.find((c) => c.tag === tag)?.label ?? tag}`;
+}
+
+/** A Hunt specifics pick as an active-filter chip ("Archery only", not the tag). */
+export function specificChipLabel(tag: string): string {
+  return SPECIFIC_CHIPS.find((c) => c.tag === tag)?.label ?? tag;
+}
+
+/** Every Specialty tag, for "Include specialty hunts" (the empty state's fix). */
+export const ALL_SPECIALTY: readonly SpecialtyTag[] = SPECIALTY_TAGS;

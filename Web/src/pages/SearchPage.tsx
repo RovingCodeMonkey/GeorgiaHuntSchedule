@@ -21,6 +21,7 @@ import { effectiveSort } from '../search/request';
 import { scopeOf, type View } from '../search/schema';
 import { rutFilterAvailable } from '../rut/rut';
 import { reconcileWithOptions } from '../search/season';
+import { withoutStaleSpecifics } from '../search/specifics';
 import { huntCountsByName, withoutLocationNames } from '../map/zones';
 import { activeFilterCount, useResolvedSearch, useSearchController } from '../search/useSearchState';
 import { useUiStore } from '../state/ui';
@@ -92,11 +93,23 @@ export function SearchPage(): JSX.Element {
         : locations.data.features.reduce((sum, f) => sum + f.properties.hunt_count, locations.data.unmapped);
 
   // After switching hunt years, drop selections that year doesn't have (and say so).
-  // A link carrying a rut filter without Deer (or on the Statewide side) opens without it.
-  const staleRut = search.rut !== undefined && !rutFilterAvailable(search);
+  // A link carrying a rut filter or deer-only hunt specifics without Deer (or a rut filter on the
+  // Statewide side) opens without them. Groups count once known (Big game holds Deer).
+  const groups = options.data?.animalGroups;
+  const staleRut = search.rut !== undefined && !rutFilterAvailable(search, groups);
+  const specifics = withoutStaleSpecifics(search, groups).specification;
+  const staleSpecifics = specifics !== search.specification;
   useEffect(() => {
-    if (staleRut) update({ rut: undefined, page: search.page }, { replace: true });
-  }, [staleRut, update, search.page]);
+    if (!staleRut && !staleSpecifics) return;
+    update(
+      {
+        ...(staleRut ? { rut: undefined } : {}),
+        ...(staleSpecifics ? { specification: specifics } : {}),
+        page: search.page,
+      },
+      { replace: true },
+    );
+  }, [staleRut, staleSpecifics, specifics, update, search.page]);
 
   useEffect(() => {
     if (!options.data) return;
@@ -215,7 +228,7 @@ export function SearchPage(): JSX.Element {
           }}
           showFilterButton={!isDesktop}
           filtersOpen={drawerOpen}
-          activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation)}
+          activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation, groups)}
           onToggleFilters={drawer.toggle}
         />
       }
@@ -249,7 +262,7 @@ export function SearchPage(): JSX.Element {
           ? 'Show calendar'
           : resultCount === undefined
             ? 'Show results'
-            : `Show ${countLabel(resultCount, 'hunt')}`
+            : `Show ${countLabel(resultCount, showList && hunts.data?.clusters ? 'result' : 'hunt')}`
       }
     >
       {view === 'list' && (

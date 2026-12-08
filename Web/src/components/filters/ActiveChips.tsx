@@ -2,7 +2,10 @@ import { Button, CloseButton, Group, Pill } from '@mantine/core';
 import type { JSX } from 'react';
 import { useHuntFilter } from '../../marks/useMarks';
 import { MarkedChip } from '../marks/ShowHunts';
-import { LIST_FILTERS, type SearchState } from '../../search/schema';
+import { groupLabel } from '../../search/animals';
+import { LIST_FILTERS, type ListFilter, type SearchState } from '../../search/schema';
+import { specialtyChipLabel, specificChipLabel } from '../../search/specifics';
+import { useAnimalGroups } from '../../search/useSearchOptions';
 import { CLEAR_DATES } from '../../search/when';
 import { rutChipLabel, rutFilterAvailable } from '../../rut/rut';
 
@@ -27,12 +30,25 @@ interface Chip {
 /** Every active filter as a removable chip, plus "Clear all". */
 export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   const { search, datesLabel, hasLocation, landNames, update, onClearAll } = props;
+  const groups = useAnimalGroups(search);
+  const labelOf = (filter: ListFilter, value: string): string => {
+    switch (filter) {
+      case 'animal_group':
+        return groupLabel(value, groups);
+      case 'specialty':
+        return specialtyChipLabel(value);
+      case 'specification':
+        return specificChipLabel(value);
+      default:
+        return value;
+    }
+  };
   const chips: Chip[] = [];
   for (const filter of LIST_FILTERS) {
     for (const value of search[filter] ?? []) {
       chips.push({
         key: `${filter}:${value}`,
-        label: value,
+        label: labelOf(filter, value),
         remove: () => {
           update({ [filter]: (search[filter] ?? []).filter((v) => v !== value) });
         },
@@ -57,7 +73,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
       },
     });
   }
-  if (search.rut?.length && rutFilterAvailable(search)) {
+  if (search.rut?.length && rutFilterAvailable(search, groups)) {
     chips.push({
       key: 'rut',
       label: rutChipLabel(search.rut),

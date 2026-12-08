@@ -107,38 +107,60 @@ export function dropPersonalQueries(queryClient: QueryClient): void {
  * `days` sets the days the mark covers (null: the whole hunt); left out, the mark keeps its days.
  */
 export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: MarkDays | null) => Promise<void> {
+  const setMarks = useSetMarks();
+  return useCallback((hunt, status, days) => setMarks([hunt], status, days), [setMarks]);
+}
+
+/**
+ * Marks several hunts alike (a cluster card's Mark button), at once on screen. The requests go side
+ * by side; any failure re-reads the marks (some may have saved) and shows one message.
+ */
+export function useSetMarks(): (
+  hunts: readonly HuntDto[],
+  status: HuntMark | null,
+  days?: MarkDays | null,
+) => Promise<void> {
   const queryClient = useQueryClient();
   const filterOn = useHuntFilter() !== 'all';
   return useCallback(
-    async (hunt, status, days) => {
+    async (hunts, status, days) => {
       await queryClient.cancelQueries({ queryKey: MARKS_KEY });
       const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
-      const previous = (before ?? []).find((m) => m.hunt_id === hunt.id) ?? null;
-      const others = (before ?? []).filter((m) => m.hunt_id !== hunt.id);
-      const kept = days === undefined ? markDays(previous) : days;
-      queryClient.setQueryData<readonly HuntMarkDto[]>(
-        MARKS_KEY,
-        status === null ? others : [optimisticMark(hunt, status, kept), ...others],
-      );
+      const ids = new Set(hunts.map((h) => h.id));
+      const previous = new Map((before ?? []).filter((m) => ids.has(m.hunt_id)).map((m) => [m.hunt_id, m]));
+      const others = (before ?? []).filter((m) => !ids.has(m.hunt_id));
+      const optimistic =
+        status === null
+          ? []
+          : hunts.map((h) =>
+              optimisticMark(h, status, days === undefined ? markDays(previous.get(h.id) ?? null) : days),
+            );
+      queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, [...optimistic, ...others]);
       try {
-        const param = { huntId: String(hunt.id) };
-        if (status === null) {
-          await unwrap(api.me.marks[':huntId'].$delete({ param }));
-        } else {
-          const json = days === undefined ? { status } : { status, from: days?.from ?? null, to: days?.to ?? null };
-          const saved = await unwrap(api.me.marks[':huntId'].$put({ param, json }));
-          queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
-            saved,
-            ...(now ?? []).filter((m) => m.hunt_id !== hunt.id),
-          ]);
-        }
+        const saved = await Promise.all(
+          hunts.map(async (hunt) => {
+            const param = { huntId: String(hunt.id) };
+            if (status === null) {
+              await unwrap(api.me.marks[':huntId'].$delete({ param }));
+              return null;
+            }
+            const json = days === undefined ? { status } : { status, from: days?.from ?? null, to: days?.to ?? null };
+            return unwrap(api.me.marks[':huntId'].$put({ param, json }));
+          }),
+        );
+        const stored = saved.filter((m): m is HuntMarkDto => m !== null);
+        queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
+          ...stored,
+          ...(now ?? []).filter((m) => !ids.has(m.hunt_id)),
+        ]);
         if (filterOn) await refreshMarkedSearches(queryClient);
-        // No longer going: the server withdrew the user's pending invites to this hunt.
-        if (previous?.status === 'going' && status !== 'going') {
+        // No longer going: the server withdrew the user's pending invites to these hunts.
+        if (status !== 'going' && [...previous.values()].some((m) => m.status === 'going')) {
           await queryClient.invalidateQueries({ queryKey: HUNT_INVITES_KEY });
         }
       } catch (err) {
         queryClient.setQueryData(MARKS_KEY, before);
+        if (hunts.length > 1) void queryClient.invalidateQueries({ queryKey: MARKS_KEY });
         notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });
       }
     },

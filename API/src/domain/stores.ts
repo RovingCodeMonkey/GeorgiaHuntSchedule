@@ -4,6 +4,7 @@
  * async so a networked database can implement them without API changes.
  */
 import type { Geometry, MultiPolygon } from 'geojson';
+import type { AnimalGroup } from './animal-groups.js';
 import type { CalendarSpan } from './calendar.js';
 import type {
   HarvestCandidateHunt,
@@ -199,6 +200,17 @@ export interface HuntFilter {
    */
   readonly rutStages?: readonly RutStageKey[];
   /**
+   * Specialty hunts (public search): hunts carrying a `SPECIALTY_TAGS` tag are left out unless they
+   * carry one of `except` (any of).
+   */
+  readonly specialty?: { readonly except: readonly string[] };
+  /**
+   * Animal groups picked as a whole (public search, already expanded into `animals`): results are
+   * clustered per group, place, dates and weapon (`searchClusters`), and calendar events are grouped
+   * under the group's label.
+   */
+  readonly clusterGroups?: readonly AnimalGroup[];
+  /**
    * Distance search: public land id → miles from the search point (from
    * `PublicLandStore.landDistances`). Enables the `distance` sort; hunts with no distance
    * (no public land, or a land with no known position) sort after every measured one.
@@ -251,6 +263,29 @@ export interface HuntPage {
 export interface HuntSearchResult {
   /** Matching rows before paging. */
   readonly total: number;
+  readonly hunts: StoredHunt[];
+}
+
+/**
+ * Hunts of one picked animal group at one place, on the same dates, with the same weapon and tags:
+ * booklet rows that differ only in animal. A hunt matched as a lone animal is a cluster of one.
+ */
+export interface HuntCluster {
+  /** The group's key and label; null for a cluster of one matched as a lone animal. */
+  readonly group: string | null;
+  readonly label: string | null;
+  /** In the search's order. */
+  readonly huntIds: readonly number[];
+}
+
+export interface HuntClusterResult {
+  /** Matching clusters before paging. */
+  readonly total: number;
+  /** Matching hunts before paging. */
+  readonly huntTotal: number;
+  /** One page of clusters, in the search's order (a cluster sorts where its first hunt does). */
+  readonly clusters: readonly HuntCluster[];
+  /** Every hunt of the page's clusters, in cluster order. */
   readonly hunts: StoredHunt[];
 }
 
@@ -312,8 +347,16 @@ export interface LandPoint {
   readonly lon: number;
 }
 
+/**
+ * What `GET /api/hunts/filters` returns: the values present plus the profile's animal groups, each
+ * cut down to the animals present (a group may be empty).
+ */
+export interface FilterOptions extends StoredFilterOptions {
+  readonly animalGroups: readonly AnimalGroup[];
+}
+
 /** Distinct values present in the data, for building search forms. */
-export interface FilterOptions {
+export interface StoredFilterOptions {
   readonly seasons: readonly number[];
   readonly locationTypes: readonly string[];
   readonly locationNames: readonly string[];
@@ -345,6 +388,11 @@ export interface HuntStore {
    */
   importSeason(input: SeasonImport): Promise<ImportSummary>;
   searchHunts(filter?: HuntFilter, page?: HuntPage): Promise<HuntSearchResult>;
+  /**
+   * The search clustered by `filter.clusterGroups` (see `HuntCluster`); paging counts clusters.
+   * Without groups every hunt is a cluster of one.
+   */
+  searchClusters(filter: HuntFilter, page: HuntPage): Promise<HuntClusterResult>;
   /** Matching hunts grouped by public land (for maps), plus how many have no public land. */
   locationSummary(filter?: HuntFilter): Promise<LocationSummary>;
   /** Matching hunts per location name, most first (zone and county maps). */
@@ -358,7 +406,7 @@ export interface HuntStore {
   /** Statewide-side hunt names whose hunts list counties, in a hunt year (the county map). */
   countyLists(seasonStartYear: number): Promise<CountyList[]>;
   /** Options across all data, or only the given seasons and side of the search. */
-  filterOptions(seasonStartYears?: readonly number[], scope?: SearchScope): Promise<FilterOptions>;
+  filterOptions(seasonStartYears?: readonly number[], scope?: SearchScope): Promise<StoredFilterOptions>;
   /** Hunt years present, ascending. */
   seasons(): Promise<number[]>;
   /**

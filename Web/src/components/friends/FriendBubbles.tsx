@@ -1,11 +1,16 @@
 import { Avatar, Group, Popover, Stack, Text, UnstyledButton } from '@mantine/core';
 import type { JSX } from 'react';
 import { friendDaysLabel, friendsOnHuntLabel, type FriendOnHunt } from '../../friends/friendMarks';
-import { useFriendsOnHunt } from '../../friends/useFriends';
+import { useFriendsOnHunts } from '../../friends/useFriends';
 import { UserAvatar } from '../UserAvatar';
 
 /** Avatars shown per group before "+N". */
 const SHOWN = 3;
+
+interface HuntRef {
+  readonly id: number;
+  readonly season_start_year: number;
+}
 
 /**
  * Friends going and interested on one hunt: two small avatar groups, each with its word (colour
@@ -14,10 +19,13 @@ const SHOWN = 3;
  */
 export function FriendBubbles({
   hunt,
+  hunts,
 }: {
-  readonly hunt: { readonly id: number; readonly season_start_year: number };
+  readonly hunt?: HuntRef;
+  /** Several hunts as one (a cluster card's): each friend once. */
+  readonly hunts?: readonly HuntRef[];
 }): JSX.Element | null {
-  const on = useFriendsOnHunt(hunt);
+  const on = useFriendsOnHunts(hunts ?? (hunt ? [hunt] : []));
   if (!on) return null;
   const label = friendsOnHuntLabel(on);
   return (

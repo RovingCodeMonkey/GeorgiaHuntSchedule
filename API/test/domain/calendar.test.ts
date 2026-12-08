@@ -34,6 +34,24 @@ describe('calendarSpans', () => {
     const [span] = calendarSpans([group({ hunts: 2 }), group({ startDate: '2026-08-20', hunts: 1 })], week);
     expect(span).toMatchObject({ areas: 1, hunts: 3, names: ['A WMA'], firstOpen: '2026-08-20' });
   });
+
+  it("folds a picked group's animals into one bar under its label; other animals keep their own", () => {
+    const smallGame = georgiaProfile.animalGroups.filter((g) => g.key === 'small-game');
+    const spans = calendarSpans(
+      [
+        group({ animal: 'Squirrel', weaponType: 'Small Game Weapons' }),
+        group({ animal: 'Raccoon', weaponType: 'Small Game Weapons', locationName: 'B WMA' }),
+        group({ animal: 'Deer' }),
+      ],
+      week,
+      smallGame,
+    );
+    expect(spans).toMatchObject([
+      { animal: 'Small game', group: 'small-game', animals: ['Raccoon', 'Squirrel'], areas: 2, hunts: 2 },
+      { animal: 'Deer', group: null, animals: ['Deer'] },
+    ]);
+    expect(animalIcon('Small game', georgiaProfile.animalIcons)).toBe('squirrel');
+  });
 });
 
 describe('orderSpans', () => {

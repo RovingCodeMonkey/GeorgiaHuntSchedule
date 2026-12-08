@@ -45,3 +45,39 @@ export const SPECIFICATION_TAGS = [
   /** The booklet gives no dates (e.g. "see refuge website"). */
   'Dates Not Published',
 ] as const;
+
+type SpecificationTagName = (typeof SPECIFICATION_TAGS)[number];
+
+/**
+ * Restricted hunts (draw, age, ability or service): the public search leaves them out unless the
+ * hunter picks them (`hide_specialty` plus `specialty`, any of).
+ */
+export const SPECIALTY_TAGS = [
+  'Quota',
+  'Youth',
+  'Specialty',
+  'Mobility-Impaired',
+  'Veteran',
+  'Hunt & Learn',
+] as const satisfies readonly SpecificationTagName[];
+
+/** The public search's narrowing tags ("Hunt specifics"): a hunt must carry every one picked. */
+export const HUNT_SPECIFIC_TAGS = [
+  'Bonus',
+  'Antler Restricted',
+  'Antlerless Only',
+  'Buck Only',
+  'Archery Only Area',
+  'Dog Hunting',
+] as const satisfies readonly SpecificationTagName[];
+
+/** Hunt specifics that only deer hunts carry: they apply only while Deer is among the animals searched. */
+export const DEER_ONLY_SPECIFIC_TAGS = [
+  'Bonus',
+  'Antler Restricted',
+  'Antlerless Only',
+  'Buck Only',
+] as const satisfies readonly (typeof HUNT_SPECIFIC_TAGS)[number][];
+
+/** What the booklet prints when it names no animal or weapon; never a public filter choice. */
+export const NOT_SPECIFIED = 'Not Specified';

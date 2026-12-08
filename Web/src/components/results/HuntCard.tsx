@@ -1,7 +1,7 @@
 import { Anchor, Badge, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
-import type { JSX, MouseEvent } from 'react';
+import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { colorFor } from '../../map/layers';
@@ -15,7 +15,9 @@ import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { AcornsLine } from '../mast/Acorns';
+import { isPlainCardClick } from './cardClick';
 import { averageHint, historyLine } from './harvest';
+import { TagBadges } from './TagBadges';
 
 const NO_DATES: DateWindow = {};
 
@@ -119,15 +121,7 @@ export function HuntCard({
           </Text>
         </Group>
         {shown}
-        {hunt.specifications.length > 0 && (
-          <Group gap={4}>
-            {hunt.specifications.map((s) => (
-              <Badge key={s} size="xs" variant="outline" color="gray">
-                {s}
-              </Badge>
-            ))}
-          </Group>
-        )}
+        <TagBadges tags={hunt.specifications} />
         <Group gap="md" wrap="nowrap">
           <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
             {opened ? 'Hide details' : 'Details'}
@@ -166,17 +160,6 @@ export function HuntCard({
       </Stack>
     </Card>
   );
-}
-
-/**
- * A click on the card itself, not on one of its controls, nor in a menu or popover it opened (React
- * passes those up through the portal, though they aren't inside the card), nor the end of selecting text.
- */
-function isPlainCardClick(event: MouseEvent<HTMLDivElement>): boolean {
-  const target = event.target;
-  if (!(target instanceof Element) || !event.currentTarget.contains(target)) return false;
-  if (target.closest('a, button, input, select, textarea, label, [role="button"]')) return false;
-  return !window.getSelection()?.toString();
 }
 
 function Detail({ label, value }: { readonly label: string; readonly value: string }): JSX.Element {

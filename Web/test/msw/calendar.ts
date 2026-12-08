@@ -7,7 +7,9 @@ import type { CalendarResponse, CalendarSpanDto } from '../../src/api/client';
  */
 export function calendarSpan(overrides: Partial<CalendarSpanDto> = {}): CalendarSpanDto {
   return {
-    animal: 'Deer',
+    animal: overrides.animal ?? 'Deer',
+    group: null,
+    animals: [overrides.animal ?? 'Deer'],
     weapon_type: 'Archery',
     icon: 'deer',
     from: '2026-09-12',

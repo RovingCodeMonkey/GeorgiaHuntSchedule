@@ -4,8 +4,9 @@
  * (`@ga-hunts/api/rut`), so the browser and the search filter agree on every day.
  */
 import { RUT_STAGES, rutPeak, rutStageLabel, rutStages, type RutStageKey } from '@ga-hunts/api/rut';
-import type { LandRut, RutPart } from '../api/client';
+import type { AnimalGroup, LandRut, RutPart } from '../api/client';
 import type { MarkDays } from '../marks/marks';
+import { coversAnimal } from '../search/animals';
 import { scopeOf, type SearchState } from '../search/schema';
 import type { DateWindow } from '../search/when';
 
@@ -26,16 +27,22 @@ export const RUT_COLORS: Readonly<Record<RutStageKey, string>> = {
 /** The tooltip on a low-sample county's dates. */
 export const LESS_CERTAIN_NOTE = 'DNR had few records for this county, so its rut dates are a rough estimate.';
 
-const isDeer = (animal: string): boolean => animal.toLowerCase() === 'deer';
-
-/** The rut filter exists only on the public-land side, while Deer is in the Animal filter. */
-export function rutFilterAvailable(search: Pick<SearchState, 'scope' | 'animal'>): boolean {
-  return scopeOf(search) === 'public' && (search.animal ?? []).some(isDeer);
+/**
+ * The rut filter exists only on the public-land side, while Deer is among the animals searched (on
+ * its own or through a group such as Big game). While a picked group isn't known yet (`groups`
+ * undefined, filter options loading) it counts as available, so a link's rut stages aren't dropped
+ * on first load.
+ */
+export function rutFilterAvailable(
+  search: Pick<SearchState, 'scope' | 'animal' | 'animal_group'>,
+  groups: readonly AnimalGroup[] | undefined,
+): boolean {
+  return scopeOf(search) === 'public' && coversAnimal(search, groups, 'Deer') !== false;
 }
 
 /** The URL without a rut filter that no longer applies (Deer removed, the Statewide side). */
-export function withoutStaleRut<T extends SearchState>(search: T): T {
-  if (search.rut === undefined || rutFilterAvailable(search)) return search;
+export function withoutStaleRut<T extends SearchState>(search: T, groups: readonly AnimalGroup[] | undefined): T {
+  if (search.rut === undefined || rutFilterAvailable(search, groups)) return search;
   const { rut: _dropped, ...rest } = search;
   return rest as T;
 }
