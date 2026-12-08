@@ -214,6 +214,12 @@ export interface BookletProfile {
   readonly weaponOrder: readonly string[];
 
   /**
+   * The animals the "Recommended" sort knows how to rate (`domain/recommend.ts`): the Web offers it
+   * only when every animal searched is one of them (`FilterOptions.recommendAnimals`).
+   */
+  readonly recommendAnimals: readonly string[];
+
+  /**
    * Animal (the booklet's name), or an animal group's label (a picked group's calendar bars) → the
    * icon the Web draws beside it; any other animal gets `paw`.
    */

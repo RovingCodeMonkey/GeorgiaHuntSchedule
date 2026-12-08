@@ -54,6 +54,7 @@ describe('buildHarvestHistory', () => {
       avgSuccess: 85 / 461,
       avgSeasons: 1,
       avgFirstSeason: 2024,
+      typicalSuccess: 85 / 461,
     });
   });
 
@@ -149,6 +150,8 @@ describe('buildHarvestHistory', () => {
     const p0 = (200 + 2) / (1000 + 3);
     const history = only([hunt()], [elsewhere, small]);
     expect(history.avgSuccess).toBeCloseTo((2 + k * p0) / (3 + k));
+    // The typical rate is kept for the Recommended sort.
+    expect(history.typicalSuccess).toBeCloseTo(p0);
     expect(history.lastSuccess).toBeCloseTo(2 / 3); // last season's figures stay as reported
     // A big hunt barely moves.
     const big = stat({ hunterNumber: 3000, harvestedTotal: 600 * 2 });

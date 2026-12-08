@@ -1,0 +1,1 @@
+ALTER TABLE `hunt_harvest_history` ADD `typical_success` real;

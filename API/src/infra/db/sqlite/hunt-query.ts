@@ -33,6 +33,15 @@ import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { SPECIALTY_TAGS, STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
 import { calendarSpans, type CalendarHuntGroup } from '../../../domain/calendar.js';
 import {
+  bearQuality,
+  CLOSENESS_SCALE,
+  LIFT_RANGE,
+  markBoost,
+  SMALL_HUNT_HUNTERS,
+  SMALL_HUNT_SCALE,
+  turkeyQuality,
+} from '../../../domain/recommend.js';
+import {
   type CalendarSpans,
   type CalendarWindow,
   type CountyList,
@@ -136,7 +145,7 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .where(where)
-    .orderBy(...orderBy(db, sort, distance))
+    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null }))
     .limit(page.limit ?? DEFAULT_PAGE_SIZE)
     .offset(page.offset ?? 0)
     .all();
@@ -177,7 +186,7 @@ export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .where(where)
-    .orderBy(...orderBy(db, sort, distance))
+    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null }))
     .all();
 
   const groups = filter.clusterGroups ?? [];
@@ -748,8 +757,71 @@ function nearbyHarvestSort(db: Queryable): SQL {
     WHEN 'turkey' THEN (SELECT value FROM json_each(${JSON.stringify(turkey)}) WHERE key = ${land}) END)`;
 }
 
+/** What some sort keys need besides the row: the search point's distances and the signed-in viewer. */
+interface SortContext {
+  readonly distance: SQL | null;
+  readonly viewerId: string | null;
+}
+
+/** A JSON object read as a lookup: `(SELECT value FROM json_each(?) WHERE key = <key>)`. */
+const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
+  sql`(SELECT value FROM json_each(${JSON.stringify(object)}) WHERE key = ${key})`;
+
+/**
+ * The Recommended score (`domain/recommend.ts`): quality × closeness × boost, with the same
+ * constants as the pure functions.
+ * - Quality: Deer from its history (average ÷ typical, clamped; 1 without); Bear and Turkey from the
+ *   harvest around their land (computed in TS per land, bound as one JSON object each); others 1.
+ * - Closeness: 1 / (1 + miles / scale), the small-hunt scale for Deer hunts under 30 hunters last
+ *   season; 1 without a search point. Unmeasured rows are put last by the caller.
+ * - Boost: the viewer's mark on the hunt, else 1.25 when they marked another hunt at its land.
+ */
+function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): SQL {
+  const animal = sql`lower(${animals.name})`;
+  const land = sql`CAST(${hunts.publicLandId} AS TEXT)`;
+  const avg = historyColumn(huntHarvestHistory.avgSuccess);
+  const typical = historyColumn(huntHarvestHistory.typicalSuccess);
+  const deer = sql`COALESCE(CASE WHEN ${typical} > 0 THEN
+    max(${LIFT_RANGE.min}, min(${LIFT_RANGE.max}, ${avg} * 1.0 / ${typical})) END, 1)`;
+  const bear: Record<string, number> = {};
+  for (const [landId, area] of bearAreasIn(db)) bear[String(landId)] = bearQuality(area);
+  const turkey: Record<string, number> = {};
+  for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeyQuality(area);
+  const quality = sql`(CASE ${animal}
+    WHEN 'deer' THEN ${deer}
+    WHEN 'bear' THEN COALESCE(${jsonLookup(bear, land)}, 1)
+    WHEN 'turkey' THEN COALESCE(${jsonLookup(turkey, land)}, 1)
+    ELSE 1 END)`;
+
+  const small = sql`(${animal} = 'deer' AND ${historyColumn(huntHarvestHistory.lastHunters)} < ${SMALL_HUNT_HUNTERS})`;
+  const closeness = distance
+    ? sql`(1.0 / (1 + ${distance} / (CASE WHEN ${small} THEN ${SMALL_HUNT_SCALE} ELSE ${CLOSENESS_SCALE} END)))`
+    : sql`1`;
+
+  let boost = sql`1`;
+  if (viewerId !== null) {
+    const own: Record<string, number> = {};
+    const lands = new Set<number>();
+    for (const m of db
+      .select({ huntId: huntMarks.huntId, status: huntMarks.status, landId: hunts.publicLandId })
+      .from(huntMarks)
+      .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
+      .where(eq(huntMarks.userId, viewerId))
+      .all()) {
+      own[String(m.huntId)] = markBoost(m.status, false);
+      if (m.landId !== null) lands.add(m.landId);
+    }
+    const landBoost = markBoost(null, true);
+    boost = sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)},
+      CASE WHEN ${hunts.publicLandId} IN (SELECT value FROM json_each(${JSON.stringify([...lands])}))
+        THEN ${landBoost} ELSE 1 END)`;
+  }
+  return sql`(${quality} * ${closeness} * ${boost})`;
+}
+
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
-function sortExpressions(db: Queryable, key: HuntSortKey, distance: SQL | null): { value: SQL; nullsLast?: SQL } {
+function sortExpressions(db: Queryable, key: HuntSortKey, context: SortContext): { value: SQL; nullsLast?: SQL } {
+  const { distance } = context;
   switch (key) {
     case 'distance':
       if (!distance) throw new ValidationError('Sorting by distance needs lat and lon');
@@ -784,14 +856,17 @@ function sortExpressions(db: Queryable, key: HuntSortKey, distance: SQL | null):
       return nullsLastOn(rutPeakSort);
     case 'nearby_harvest':
       return nullsLastOn(nearbyHarvestSort(db));
+    case 'recommended':
+      // With a search point, hunts at no measured land go last (as for `distance`).
+      return { value: recommendedScore(db, context), ...(distance ? { nullsLast: sql`(${distance} IS NULL)` } : {}) };
   }
 }
 
 /** Requested keys in order (undated rows last for date keys), then id for stable paging. */
-function orderBy(db: Queryable, sort: readonly HuntSort[], distance: SQL | null): SQL[] {
+function orderBy(db: Queryable, sort: readonly HuntSort[], context: SortContext): SQL[] {
   const out: SQL[] = [];
   for (const { key, descending } of sort) {
-    const { value, nullsLast } = sortExpressions(db, key, distance);
+    const { value, nullsLast } = sortExpressions(db, key, context);
     if (nullsLast) out.push(asc(nullsLast));
     out.push(descending ? desc(value) : asc(value));
   }
