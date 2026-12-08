@@ -53,8 +53,13 @@ county-harvest plan's finding). What bear does have is the "around this area" da
 bears taken on the WMA itself (DNR's WMA table) for 30 lands, from 0 to 39 a season. That is a fair measure of
 **where bears are**, not of a hunter's chance (DESIGN.md rule 9), and it is what the Recommended sort uses for bear.
 
-**Turkey** has the same kind of "around" data (Game Check gobblers on the WMA, county levels) and no check-in
-success. **Small game, migratory birds, hogs and the rest** have no per-area figures at all. (DNR's WMA summaries do
+**Turkey has no per-hunt success data either** (checked again Dec 8 at the owner's question). DNR's WMA check-in
+summaries, our deer source, have no turkey rows in any season 2019–2025. DNR's Statewide Turkey Harvest Annual Report
+has WMA sign-in success, but only statewide (5.9% for WMA hunters in 2024) and a "Top five WMAs for hunter success"
+list, which DNR itself says may be skewed on small tracts. Game Check, which we already import, counts gobblers per
+WMA and per county but has no hunter counts. So turkey gets the same kind of quality as bear: where gobblers are
+taken (section 3.4), on 211 of 231 2026 hunts. DNR does collect WMA sign-ins, so a full per-WMA table is a possible
+records request to DNR later (open question 1). **Small game, migratory birds, hogs and the rest** have no per-area figures at all. (DNR's WMA summaries do
 have hog rows; the harvest import skips them today, `harvest.otherSpecies` in the Georgia profile. The hog-category
 thread may change that; until it does, hogs get nothing here.)
 
@@ -107,6 +112,9 @@ quality = 1                                                 when it has none
 - **No history = 1 = "typical".** This is the owner's "ignored where we don't have it": a hunt without figures is
   neither pushed down nor promoted, and distance and marks decide where it goes.
 - The clamp (⅓ to 3) stops one outlier (a 96% quota hunt) from beating everything within 100 miles.
+- **Quota hunts are ranked like any other hunt** (owner's decision, Dec 8). The Specialty filters plan hides them by
+  default; when the user includes them, their records count in full, so the list helps choose which quota hunt to
+  apply for. Deer quality is per hunt, so two quota hunts on the same WMA are told apart by their own records.
 - Small samples are already handled: `avg_success` leans toward `typical_success` by 30 hunters' worth, and a single
   season weighs less than a long record. Nothing more is needed.
 
@@ -128,13 +136,27 @@ count) but as a multiplier, so it can be weighed against distance. The constants
 Rule 9 still holds: the sort is named Recommended, the cards keep their "nearby" wording, and nothing calls this a
 chance of success.
 
-### 3.4 Quality: other animals
+### 3.4 Quality: turkey
+
+Like bear, from the hunt's `nearby_harvest` (Game Check), never as a chance of success:
+
+```
+quality = level factor × land factor
+level factor = the bear table's (highest level among the land's counties)
+land factor  = 1 + 0.5 × min(1, gobblers per sq mi on the WMA / 0.30)
+               only where rule 9 already allows the per-sq-mi figure (10+ gobblers a spring on 5+ sq mi), else 1
+```
+
+0.30 per sq mi is the county "High" threshold, so a WMA as productive as a High county gets the full 1.5. Bear and
+turkey quality is the same for every hunt on a land; only deer separates hunts on the same WMA.
+
+### 3.5 Quality: other animals
 
 Quality is 1 for any hunt without a model, so a mixed search (Deer plus Rabbit) still sorts sensibly. But the option
 is only **offered** when every selected animal has a model (section 5), so the owner's "not available" holds for
-small game, birds and hogs. Turkey is open question 1.
+small game, birds and hogs.
 
-### 3.5 Boost: marks and history with the area
+### 3.6 Boost: marks and history with the area
 
 Only for a signed-in user; for everyone else `boost = 1`.
 
@@ -156,7 +178,7 @@ Only for a signed-in user; for everyone else `boost = 1`.
 - Friends' marks are not part of it (they are shown with `FriendBubbles`, and a boost from them would be hard to
   explain).
 
-### 3.6 Worked example
+### 3.7 Worked example
 
 A hunter near Macon, Deer, firearms (typical ≈ 15%), signed in:
 
@@ -194,8 +216,7 @@ The sort must run in SQL with paging, like every other key, so it is an API sort
    - `score = quality × closeness × boost`.
      The same function backs an `npm run plan`-style dev printout (`src/cli/recommend.ts`): the top 20 for a point,
      animal and when, to tune the constants by eye.
-6. **Which animals have a model:** `profile.recommendAnimals` (Georgia: `['Deer', 'Bear']`, plus `'Turkey'` if open
-   question 1 says so), sent as `FilterOptions.recommendAnimals` on `GET /api/hunts/filters`, so the Web doesn't
+6. **Which animals have a model:** `profile.recommendAnimals` (Georgia: `['Deer', 'Bear', 'Turkey']`), sent as `FilterOptions.recommendAnimals` on `GET /api/hunts/filters`, so the Web doesn't
    hard-code Georgia's list.
 
 ## 5. Web
@@ -203,7 +224,8 @@ The sort must run in SQL with paging, like every other key, so it is an API sort
 1. **Preset** in `SORT_PRESETS`: `{ id: 'recommended', label: 'Recommended', rules: [desc('recommended'),
 asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommended'`. Help text under it in the
    sort menu: "Weighs distance, past success and the hunts you've marked" (deer), "Weighs distance, bears taken
-   nearby and your marks" (bear only).
+   nearby and your marks" (bear only), "Weighs distance, gobblers taken nearby and your marks" (turkey only); a
+   mixed selection uses the deer text.
 2. **Offered only when it applies** (`recommendAvailable(search, options)` in `src/search/sort.ts`, pure): the
    `animal` selection is non-empty and every animal is in `filterOptions.recommendAnimals`. Not offered for "all
    animals", groups (Small game, Migratory birds) or any other animal.
@@ -211,7 +233,7 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
    `recommendAvailable` is false, as it drops `distance` without a point, so a link or a changed animal filter never
    sends a sort that means nothing. The default sort then applies.
 4. **Quick filters default to it.** The quick filters' profile entries gain `sort?: 'recommended'` (Deer and Bear;
-   Turkey per question 1), and `quickFilterSearch` sets `sort: ['-recommended']` from it. `activeQuickFilter`
+   and Turkey), and `quickFilterSearch` sets `sort: ['-recommended']` from it. `activeQuickFilter`
    ignores `sort`, so changing the sort keeps the button pressed. Plain searches keep today's default (Nearest or
    Soonest); see open question 3.
 5. **Caching per user.** The result now depends on who is signed in, so `useMarksOwner` also drops queries whose body
@@ -229,8 +251,8 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
   get the option.
 - **Remembered search:** `sort` is already a saved key (up to 5 strings), so `-recommended` is saved and restored with
   no change. A saved Recommended that no longer applies falls back through `effectiveSort`.
-- **Specialty and Hunt specifics filters:** independent. Whether quota hunts end up hidden by default there affects
-  how much question 4 matters, not how this sort works.
+- **Specialty and Hunt specifics filters:** independent. Quota hunts are hidden by default there; when the user turns
+  them on, Recommended ranks them like every other hunt.
 - **Harvest around an area:** reused as is (`bearAreasIn`, levels, the WMA table). No new figures are shown.
 - **Hogs:** no model, so no option, unless the hog thread brings in hog check-ins; then a `recommendAnimals` entry and
   a quality rule would be a small follow-up.
@@ -247,7 +269,7 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 ## 8. Verification
 
 - **API unit tests** (`domain/recommend.ts`): the clamp; quality 1 without history; closeness 0.5 at 40 miles and 1
-  without a point; the largest boost wins; bear factors; the worked example's order (section 3.6).
+  without a point; the largest boost wins; bear factors; the worked example's order (section 3.7).
 - **API store test:** `sort=-recommended` near a point orders a seeded set as the pure function does; unmeasured rows
   last; a signed-in viewer's Interested hunt moves up and another viewer's marks don't; no viewer = no boost.
 - **History test:** `typical_success` equals the prior used in the average.
@@ -261,15 +283,12 @@ asc('start_date')] }`, first in the menu. `SORT_LABELS.recommended = 'Recommende
 
 ## 9. Open questions for the owner
 
-1. **Turkey:** offer Recommended for turkey too, using gobblers on the WMA and county levels the way bear uses
-   bears? Recommended: **yes**, the data is as good as bear's (211 of 231 hunts have it), and make it the Turkey quick
-   filter's default.
+1. **Turkey records request:** DNR has per-WMA turkey sign-in success but publishes only the top five. Ask DNR for the
+   full table? Recommended: **later**, once the sort is built on Game Check; it would replace the land factor for
+   turkey with a real success rate. (Turkey itself is in, using Game Check, owner's question Dec 8.)
 2. **Going hunts:** a 2× boost (above), or pin them to the top? Recommended: **the boost**: a hunter who is already
    going knows where they are going, and the list is for finding the next one.
 3. **Default beyond quick filters:** keep today's default (Nearest / Soonest) for plain searches, or make
    Recommended the default whenever it is offered? Recommended: **quick filters only** for now, as asked; revisit
    once people have used it.
-4. **Quota hunts:** they have the best records (median 31%) but need a drawn permit, so they would crowd a "this
-   weekend" list most people can't use. Recommended: **cap a quota hunt's quality at 1 unless the user has marked
-   it** (marking suggests they hold the permit).
-5. **The 40-mile half distance:** fine for Georgia, or does the owner want distance to count more (30) or less (60)?
+4. **The 40-mile half distance:** fine for Georgia, or does the owner want distance to count more (30) or less (60)?
