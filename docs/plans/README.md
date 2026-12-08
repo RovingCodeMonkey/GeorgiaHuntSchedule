@@ -16,9 +16,10 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Raw source files in S3](2026-12-source-archive-s3.md)                  | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)          | Parked | Only if users ask for them                                                                                           | No      |
 | [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)         | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
-| ["Next 7 days" becomes "Open soon"](2026-12-open-soon.md)               | Todo   | Build as `feat/open-soon`                                                                                            | No      |
-| [Hide the search filters](2026-12-hide-filters.md)                      | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
-| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)           | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
+| ["Next 7 days" becomes "Open soon"](2026-12-open-soon.md)               | Todo   | Build as `feat/open-soon`                                                                         | No      |
+| [Hide the search filters](2026-12-hide-filters.md)                      | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                     | No      |
+| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)           | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                   | No      |
+| ["Recommended" sort](2026-12-recommended-sort.md)                       | Todo   | Build as `feat/recommended-sort`                                                                  | No      |
 | [Feral hogs as a hunt category](2026-12-feral-hogs.md)                  | Todo   | Answer the open questions in its section 9, then build as `feat/feral-hogs`                                          | No      |
 
 ## Build order across plans
@@ -46,7 +47,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     values go through the same schema, so a saved `week` reads as `soon`.
 13. **Booklet listing in hunt details**, any time: it needs nothing from the others. Its seed files are generated on
     the owner's workstation, where the booklet PDFs are (its section 6).
-14. **Feral hogs**, any time: it needs nothing from the others. Its migration takes the next free number when built
+14. **"Recommended" sort**, any time. If the animal quick filters land first, it adds `sort` to their entries; if
+    after, their build does (section 6 of the plan).
+15. **Feral hogs**, any time: it needs nothing from the others. Its migration takes the next free number when built
     (the saved-search and booklet-listing plans both name 0028). If the archery-only fix lands first, hog rows at
     those areas follow it on the next rebuild.
 
