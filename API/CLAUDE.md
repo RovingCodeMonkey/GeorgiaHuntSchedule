@@ -65,7 +65,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
 - **`src/http`**: Hono sub-apps, `zValidator` + `rejectInvalid`, and one error handler.
   - `src/app.ts` builds the app from injected deps.
   - `src/bootstrap.ts` opens the stores, seeds public lands, then loads missing seeded hunt years (`services/seed.ts` through the `SeedFiles` port in `domain/seed.ts`; the files are read by `infra/data/seed-files.ts`), zone maps, the data sources' seed files (`syncSeedLoads`, see "Data sources") and the other seeded figures.
-- **`src/config/profiles/georgia.ts`**: all Georgia-specific vocabulary, table specs and regexes, and the public search's animal groups (`animalGroups`: Big game, Small game, Trapping, Migratory birds; an animal may be in two), the animals the Recommended sort rates (`recommendAnimals`), and the Web header's quick filters (`quickFilters`: Deer, Bear, Turkey, Migratory birds, Small game; each `{ key, label, animal }` or `{ key, label, group }`, `domain/quick-filters.ts`). A new state means a new profile, not parser edits.
+- **`src/config/profiles/georgia.ts`**: all Georgia-specific vocabulary, table specs and regexes, and the public search's animal groups (`animalGroups`: Big game, Small game, Trapping, Migratory birds; an animal may be in two), the animals the Recommended sort rates (`recommendAnimals`), and the Web header's quick filters (`quickFilters`: Deer, Bear, Feral hog, Turkey, Migratory birds, Small game; each `{ key, label, animal }` or `{ key, label, group }`, `domain/quick-filters.ts`). A new state means a new profile, not parser edits.
 
 ## Durable rules
 
