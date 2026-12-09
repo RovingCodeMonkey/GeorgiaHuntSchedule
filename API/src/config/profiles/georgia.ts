@@ -116,10 +116,12 @@ export const georgiaProfile: BookletProfile = {
     },
   ],
 
-  // Owner's choice (Dec 7, 2026): the header's one-tap searches. No Feral Hog button for now (Dec 8).
+  // Owner's choice (Dec 7, 2026): the header's one-tap searches. Feral hog added after Bear (Dec 9); it counts the
+  // hunts made by the hog rule too, so it rarely hides.
   quickFilters: [
     { key: 'deer', label: 'Deer', animal: 'Deer' },
     { key: 'bear', label: 'Bear', animal: 'Bear' },
+    { key: 'feral-hog', label: 'Feral hog', animal: 'Feral Hog' },
     { key: 'turkey', label: 'Turkey', animal: 'Turkey' },
     { key: 'migratory-birds', label: 'Migratory birds', group: 'migratory-birds' },
     { key: 'small-game', label: 'Small game', group: 'small-game' },

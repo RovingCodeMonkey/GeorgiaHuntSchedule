@@ -5,6 +5,7 @@ import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { Stores } from '../../src/domain/stores.js';
 import type { FilterOptionsResponse, QuickFiltersResponse } from '../../src/http/routes/hunts.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { rebuildAllHogHunts } from '../../src/services/feral-hogs.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -54,6 +55,7 @@ describe('POST /api/hunts/quick-filters/search', () => {
     expect(json.quick_filters).toEqual([
       { key: 'deer', label: 'Deer', animal: 'Deer', group: null, icon: 'deer', hunt_count: 1 },
       { key: 'bear', label: 'Bear', animal: 'Bear', group: null, icon: 'bear', hunt_count: 0 },
+      { key: 'feral-hog', label: 'Feral hog', animal: 'Feral Hog', group: null, icon: 'hog', hunt_count: 0 },
       { key: 'turkey', label: 'Turkey', animal: 'Turkey', group: null, icon: 'turkey', hunt_count: 0 },
       {
         key: 'migratory-birds',
@@ -97,6 +99,32 @@ describe('POST /api/hunts/quick-filters/search', () => {
     expect((await counts({ ...SOON, include_undated: true }))['migratory-birds']).toBe(1);
   });
 
+  it('counts hunts made by the feral hog rule under the hog button, as its search finds them', async () => {
+    // The fixture's September bear season at Far WMA is a Youth hunt, so its hog row is a specialty hunt too.
+    const body = { ...SOON, hide_specialty: false };
+    expect((await counts(body))['feral-hog']).toBe(0);
+    // Staff mark Far WMA as having hogs: the bear season makes a hog row.
+    const farId = (await stores.publicLands.listDetailed()).find((l) => l.name === 'Far WMA')?.id ?? 0;
+    const far = await stores.publicLands.get(farId);
+    await stores.feralHogs.setMarks(farId, [{ locationName: '', status: 'yes', note: null }], far?.version ?? 0, {
+      userId: 'u1',
+      label: 'staff@example.org',
+      requestId: null,
+    });
+    await rebuildAllHogHunts(stores, georgiaProfile.feralHogs, [farId]);
+
+    const search = await app.request('/api/hunts/search', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...body, animal: ['Feral Hog'] }),
+    });
+    const { total } = (await search.json()) as { total: number };
+    expect(total).toBe(1);
+    expect((await counts(body))['feral-hog']).toBe(total);
+    // The Bear button still counts only the bear season.
+    expect((await counts(body)).bear).toBe(1);
+  });
+
   it("ignores the body's own animals, groups, sort and paging", async () => {
     const plain = await counts(SOON);
     expect(
@@ -119,11 +147,12 @@ describe('POST /api/hunts/quick-filters/search', () => {
     expect(json.quickFilters.map((q) => [q.key, q.icon])).toEqual([
       ['deer', 'deer'],
       ['bear', 'bear'],
+      ['feral-hog', 'hog'],
       ['turkey', 'turkey'],
       ['migratory-birds', 'duck'],
       ['small-game', 'squirrel'],
     ]);
-    expect(json.quickFilters[3]).toEqual({
+    expect(json.quickFilters[4]).toEqual({
       key: 'migratory-birds',
       label: 'Migratory birds',
       animal: null,
