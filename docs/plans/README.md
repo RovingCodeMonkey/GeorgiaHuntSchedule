@@ -4,17 +4,18 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                  | Status | Next step                                                                                                            | Mockups |
-| --------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)          | Todo   | Build as `feat/area-ics`                                                                                             | No      |
-| [Remember the search for signed-in users](2026-12-saved-search.md)    | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                           | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
-| [Raw source files in S3](2026-12-source-archive-s3.md)                | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)        | Parked | Only if users ask for them                                                                                           | No      |
-| [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
-| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
-| [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
-| [The calendar as a hunt planner](2026-12-calendar-planner/README.md) | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`               | Yes     |
+| Plan                                                                 | Status | Next step                                                                                              | Mockups |
+| -------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------ | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo   | Build as `feat/area-ics`                                                                               | No      |
+| [Remember the search for signed-in users](2026-12-saved-search.md)   | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                          | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                          | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                 | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)               | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`      | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked | Only if users ask for them                                                                             | No      |
+| [Hide the search filters](2026-12-hide-filters.md)                   | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                          | No      |
+| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)        | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                        | No      |
+| [New and expanded public land](2026-12-new-expanded-areas.md)        | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                   | No      |
+| [The calendar as a hunt planner](2026-12-calendar-planner/README.md) | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts` | Yes     |
+| [Name labels on the map's area shapes](2026-12-area-labels.md)       | Todo   | Answer the open questions in its section 9, then build as `feat/area-labels`                           | No      |
 | [Weapon colours for colour-blind hunters](2026-12-weapon-colours.md)  | Todo   | Answer the open questions in its section 6, then build as `fix/weapon-colours`                                       | No      |
 
 ## Build order across plans
@@ -57,7 +58,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 17. **The calendar as a hunt planner**, any time, in its three PRs' order. Its day-ranges migration takes the next
     free number (0030 unless the saved-search or booklet-listing plan lands first). The saved-search plan adds its URL
     keys `cal`, `period` and `mine` if it lands after PR C.
-18. **Weapon colours for colour-blind hunters**, any time, best before the planner's PR C: My hunts' outlined
+18. **Name labels on the map's area shapes**, any time: it needs nothing from the others. Outlines that the "fill in
+    missing area maps" work adds get labels whichever lands first.
+19. **Weapon colours for colour-blind hunters**, any time, best before the planner's PR C: My hunts' outlined
     Interested bars carry their weapon only in a thin edge, so the colours must already be apart. It also updates the
     planner's mockups.
 
