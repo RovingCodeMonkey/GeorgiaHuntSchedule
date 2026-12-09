@@ -48,7 +48,15 @@ export const TURKEY_BROOD_URL =
 export const WMA_INFO_URL =
   'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/WMA_HuntingOpportunities/FeatureServer/0';
 
-/** Georgia DNR's managed lands (polygons, "dnr18b"): the first source of land outlines. */
+/**
+ * Georgia DNR's hunting map (the Interactive Hunting Map's service): layer 14 Boundary (properties and
+ * their tracts), 16 Designated_Areas (archery blocks, no-hunting zones…), 17 Dove_Fields. The first
+ * source of land outlines.
+ */
+export const DNR_HUNTING_MAP_URL =
+  'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/WRD_WMA_Public/FeatureServer';
+
+/** Georgia DNR's managed lands (polygons, "dnr18b", 2018): outlines the hunting map lacks. */
 export const DNR_LANDS_URL =
   'https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/GADNR_Managed_Lands/FeatureServer/0';
 

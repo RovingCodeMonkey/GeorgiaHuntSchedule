@@ -4,8 +4,11 @@ import type { FeralHogRule, LandFeralHogsDto } from '../domain/feral-hogs.js';
 import { landHogs } from './feral-hogs.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
+import { areaKindOf, type LandAreaDto } from '../domain/land-areas.js';
 import { OUTLINE_SOURCES, toLandOutlineDto, type LandOutlineDto, type OutlineSource } from '../domain/land-outlines.js';
+import type { PublicLandsSeedFiles } from '../domain/seed.js';
 import type { LocationInfo } from '../domain/location.js';
+import { PUBLIC_LANDS_SEED_KEY, type PublicLandsSeed } from '../domain/public-lands-seed.js';
 import type { PlaceNotice } from '../domain/notices.js';
 import type { LandRut } from '../domain/rut.js';
 import type { DnrInfo } from '../domain/wma-info.js';
@@ -13,7 +16,7 @@ import type { LandMastDto } from '../domain/mast.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
 import { distanceMiles } from '../lib/geo.js';
 import type { Logger } from '../lib/logger.js';
-import { normalizeHeader, toTitleCase } from '../parser/text.js';
+import { areaKey, normalizeHeader, toTitleCase } from '../parser/text.js';
 import { landsBearHarvest, landsTurkeyHarvest } from './area-harvest.js';
 import { landMast } from './mast.js';
 import { landNotices } from './notices.js';
@@ -46,6 +49,11 @@ export interface AreaLand {
   readonly outline: readonly LandOutline[];
   /** Where a published outline came from and whether it is a guess; null for staff shapes or none. */
   readonly outlineSource: LandOutlineDto | null;
+  /**
+   * DNR's designated areas inside the land (archery blocks, no-hunting zones…), largest first; only
+   * with the land's own published outline from DNR's hunting map, else empty.
+   */
+  readonly areas: readonly LandAreaDto[];
   /** Deer rut: one part per peak week of its counties; null when none has rut data. */
   readonly rut: LandRut | null;
   /** County-wide rules over any of its counties (CWD Management Area), every kind; empty when none. */
@@ -76,7 +84,8 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
-  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs] = await Promise.all([
+  const outlineSource = toLandOutlineDto(land.outline);
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas] = await Promise.all([
     store.points([id]),
     store.geometries(id),
     landRuts(stores, [id]),
@@ -86,6 +95,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
     stores.dnrInfo.forLands([id]),
     landMast(stores, id),
     landHogs(stores, hogRule, id),
+    outlineSource?.basis === 'own' ? stores.outlines.areas(id) : [],
   ]);
   const point = points.get(id);
   const outline = shapes.map((s) => s.geometry).filter(isOutline);
@@ -103,7 +113,8 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
     point: point ? { lat: point.lat, lon: point.lon } : null,
     access,
     outline,
-    outlineSource: toLandOutlineDto(land.outline),
+    outlineSource,
+    areas: areas.map((a) => ({ ...a, kind: areaKindOf(a.designation) })),
     rut: ruts.get(id) ?? null,
     notices: notices.get(id) ?? [],
     nearbyHarvest: { bear: bear.get(id) ?? null, turkey: turkey.get(id) ?? null },
@@ -131,6 +142,50 @@ export function toPublicLandInputs(locations: readonly LocationInfo[], profile: 
     zones: l.zones,
     counties: l.counties,
     position: l.position,
+  }));
+}
+
+/**
+ * Adds the committed lands (`seed/public-lands.json`) a database has never had, when the file
+ * changed since the last start-up (its hash). Without the file, an empty table is filled from the
+ * locations file instead (`seedPublicLandsIfEmpty`).
+ */
+export async function seedPublicLands(
+  stores: Stores,
+  files: PublicLandsSeedFiles,
+  readLocations: () => Promise<readonly LocationInfo[]>,
+  profile: BookletProfile,
+  logger: Logger,
+): Promise<void> {
+  const read = await files.read();
+  if (!read) {
+    await seedPublicLandsIfEmpty(stores.publicLands, readLocations, profile, logger);
+    return;
+  }
+  if ((await stores.outlines.seedHash(PUBLIC_LANDS_SEED_KEY)) === read.sha256) return;
+  const { added } = await stores.publicLands.addSeedLands(
+    read.seed.lands.map((l) => ({
+      name: l.name,
+      locationType: l.type,
+      origin: l.origin,
+      zones: l.zones,
+      counties: l.counties,
+      position: l.point,
+    })),
+    read.sha256,
+  );
+  if (added.length > 0) logger.info('public lands added', { count: added.length, lands: added.slice(0, 50) });
+}
+
+/** The committed lands as the link index reads them (to link listings without a database). */
+export function seedLandInfos(seed: PublicLandsSeed): LocationInfo[] {
+  return seed.lands.map((l) => ({
+    name: l.name,
+    key: areaKey(l.name),
+    zones: l.zones,
+    counties: l.counties,
+    position: l.point,
+    locationType: l.type,
   }));
 }
 
@@ -185,6 +240,6 @@ export async function landOutlines(stores: Stores): Promise<LandOutlinesResponse
       geometry: o.geometry,
       properties: { public_land_id: o.id, location_type: o.locationType },
     })),
-    sources: OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]),
+    sources: [...new Set(OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]))],
   };
 }

@@ -3,12 +3,13 @@
 <!-- plan
 index: Area maps for every place, and Corps lands
 status: In progress
-next: Build `feat/dnr-boundary-outlines` (step 2), with the designated areas on the area page
+next: Build `feat/land-outlines-source` (step 2b), then `feat/corps-lands` (step 3)
 mockups: no
 -->
 
 Status: **In progress** (Dec 9, 2026). Branches, in the owner's order: `fix/hunt-land-links` (step 1, in review),
-`feat/dnr-boundary-outlines`, `feat/corps-lands`, `feat/federal-outlines` (section 8). The owner answered section 10
+`feat/dnr-boundary-outlines` (step 2, in review), `feat/land-outlines-source` (step 2b), `feat/corps-lands`,
+`feat/federal-outlines` (section 8). The owner answered section 10
 on Dec 9, 2026.
 
 The owner asked two things:
@@ -164,6 +165,17 @@ What a dry run against the layer's 222 names says it fixes (names checked by han
 Sub-areas in brackets ("Rum Creek WMA (Youth Area)", "West Point WMA (Daniels Pond and Pond 1)") keep linking to the
 land, as now. Drawing them is a later step (question 4).
 
+**As built (step 2, Dec 9):** 172 of 173 lands have an outline: 164 their own from the hunting map, 1 from PAD-US
+(Bond Swamp NWR), the forest's 2 halves, and 5 parent guesses (Altamaha's Waterfowl Management Area, Oconee's Dan
+Denton and Rock Hawk, Redlands' Watsons Springs, and Blackjack Crossing, given the Almo tract by the profile). Sparks
+Cut Off VPA has none (`Public_Map = No`). 262 designated areas on 78 lands. `parent` resolver matches are refused
+like `prefix` ones (a tract name otherwise outlined its whole WMA), a land matched under a property and its single
+tract keeps each polygon once, and `outlines.unions` outlines Chattahoochee Fall Line's "Almo, Ft. Perry, Hilliard".
+`seed/public-lands.json` holds 173 lands (148 from the owner's file, its duplicate Ossabaw Island row counted once, and 25 added from DNR's map). The
+2018 layer stays fetched as a fallback; Federal and Corps places stay unplaced for steps 3 and 4. The locations-file
+points that lie outside their new outline (Gum Swamp Creek 11.4 mi, Altamaha's Buffalo Swamp tract 11.2 mi, Ohoopee
+Dunes South 5.5 mi, and five under 2.1 mi) are for the owner to check; the outline wins for pins and distance.
+
 The `import-land-shapes` command stays, with the new layer first. The admin data-sources framework gets a
 **`land-outlines` source** (`ways: fetch, check`): the freshness probe reads layer 14's `dataLastEditDate` (the
 same probe the turkey layer uses), "Check now" stages a load, and the preview lists lands gaining, changing (area
@@ -286,8 +298,11 @@ they are GeoPDFs happens on the owner's workstation.
 
 1. **`fix/hunt-land-links`**: stricter `find`, profile aliases, `relink-lands`, re-written seeds (fixes B; tests).
 2. **`feat/dnr-boundary-outlines`**: `seed/public-lands.json` and `import-lands` (gap A lands from DNR's layer),
-   `WRD_WMA_Public` as first outline source with tracts and designated areas, re-made `land-shapes.geojson`, the
-   `land-outlines` data source. Expected: about 160 of 189 places with an outline of their own (from 106).
+   `WRD_WMA_Public` as first outline source with tracts and designated areas (drawn on the area page with a legend),
+   re-made `land-shapes.geojson`, new `land-areas.geojson`. Built: 165 of 173 lands with an outline of their own
+   (from 106), see "As built" in section 4.3.
+   2b. **`feat/land-outlines-source`**: the `land-outlines` data source of section 4.3 (fetch, the layer-14 freshness
+   check, a preview of lands gaining, changing or losing an outline), split out of step 2 to keep it reviewable.
 3. **`feat/corps-lands`**: the Corps lands, derived outlines, `corps-lands.json`, rule-made hunts, migration, Web
    permit line, admin form.
 4. **`feat/federal-outlines`**: NWR, national forest (minus WMAs), NPS and army post lands and outlines.

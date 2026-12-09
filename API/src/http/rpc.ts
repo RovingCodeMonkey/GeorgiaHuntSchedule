@@ -60,6 +60,7 @@ export type {
 export type { LandRut, RutCounty, RutPart, RutStageDates, RutStageKey } from '../domain/rut.js';
 export type { DnrInfo, LandAmenities, StaffAmenities, StoredStaffAmenities } from '../domain/wma-info.js';
 export type { LandOutlineDto, OutlineBasis, OutlineSource, StoredLandOutline } from '../domain/land-outlines.js';
+export type { AreaKind, LandAreaDto } from '../domain/land-areas.js';
 export type {
   HuntAcornsDto,
   LandMastDto,

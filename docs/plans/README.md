@@ -11,7 +11,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                   | Status      | Next step                                                                                                   | Mockups |
 | -------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------- | ------- |
-| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | In progress | Build `feat/dnr-boundary-outlines` (step 2), with the designated areas on the area page                     | No      |
+| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | In progress | Build `feat/land-outlines-source` (step 2b), then `feat/corps-lands` (step 3)                               | No      |
 | [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md)                     | Todo        | Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login` | No      |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)                           | Todo        | Build as `feat/area-ics`                                                                                    | No      |
 | [Name labels on the map's area shapes](2026-12-area-labels.md)                         | Todo        | Answer the open questions in its section 9, then build as `feat/area-labels`                                | No      |

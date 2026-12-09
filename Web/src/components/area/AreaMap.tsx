@@ -3,8 +3,18 @@ import { Box, Center, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconMapPinFilled } from '@tabler/icons-react';
 import { useMemo, useRef, useState, type JSX } from 'react';
-import MapGL, { Layer, Marker, NavigationControl, ScaleControl, Source, type MapRef } from 'react-map-gl/maplibre';
+import MapGL, {
+  Layer,
+  Marker,
+  NavigationControl,
+  Popup,
+  ScaleControl,
+  Source,
+  type MapLayerMouseEvent,
+  type MapRef,
+} from 'react-map-gl/maplibre';
 import type { PublicLandDto } from '../../api/client';
+import { AREA_KIND_COLORS, areaLabel } from '../../area/areas';
 import { mapStyleFor } from '../../map/basemaps';
 import { colorFor, geometryBounds } from '../../map/layers';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
@@ -12,9 +22,25 @@ import { useUiStore } from '../../state/ui';
 import { BasemapSwitch } from '../map/BasemapSwitch';
 import classes from './AreaMap.module.css';
 
+/** Each area's fill and edge by its kind (`AREA_KIND_COLORS`). */
+const AREA_COLOR = [
+  'match',
+  ['get', 'kind'],
+  ...Object.entries(AREA_KIND_COLORS).flat(),
+  AREA_KIND_COLORS.other,
+] as never;
+const AREA_FILL = 'area-designated-fill';
+
+interface AreaPick {
+  readonly lon: number;
+  readonly lat: number;
+  readonly label: string;
+}
+
 /**
  * One public land on a map: its outline when it has one (published or staff's), else a pin at its
- * point, with the base-map switch and visible attributions. Lazy-loaded: MapLibre is large.
+ * point, with DNR's designated areas inside it (a tap names one), the base-map switch and visible
+ * attributions. Lazy-loaded: MapLibre is large.
  */
 export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX.Element {
   const mapRef = useRef<MapRef>(null);
@@ -33,6 +59,22 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
     }),
     [land.outline],
   );
+  const areas = useMemo(
+    () => ({
+      type: 'FeatureCollection' as const,
+      features: land.areas.map((a) => ({
+        type: 'Feature' as const,
+        properties: { kind: a.kind, label: areaLabel(a) },
+        geometry: a.geometry,
+      })),
+    }),
+    [land.areas],
+  );
+  const [picked, setPicked] = useState<AreaPick | null>(null);
+  const onClick = (e: MapLayerMouseEvent): void => {
+    const label: unknown = e.features?.[0]?.properties.label;
+    setPicked(typeof label === 'string' ? { lon: e.lngLat.lng, lat: e.lngLat.lat, label } : null);
+  };
 
   if (!land.point && !bounds) {
     return (
@@ -46,7 +88,12 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
   }
 
   return (
-    <Box className={classes.root} data-map-idle={idle ? 'true' : 'false'} data-outline-shapes={land.outline.length}>
+    <Box
+      className={classes.root}
+      data-map-idle={idle ? 'true' : 'false'}
+      data-outline-shapes={land.outline.length}
+      data-area-shapes={land.areas.length}
+    >
       <MapGL
         ref={mapRef}
         initialViewState={
@@ -61,6 +108,8 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
           setIdle(true);
         }}
         onError={onError}
+        interactiveLayerIds={land.areas.length > 0 ? [AREA_FILL] : []}
+        onClick={onClick}
       >
         <NavigationControl position="top-right" showCompass={false} />
         <ScaleControl position="bottom-left" unit="imperial" />
@@ -69,6 +118,28 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
             <Layer id="area-outline-fill" type="fill" paint={{ 'fill-color': color, 'fill-opacity': 0.15 }} />
             <Layer id="area-outline-line" type="line" paint={{ 'line-color': color, 'line-width': 2 }} />
           </Source>
+        )}
+        {land.areas.length > 0 && (
+          <Source id="area-designated" type="geojson" data={areas}>
+            <Layer id={AREA_FILL} type="fill" paint={{ 'fill-color': AREA_COLOR, 'fill-opacity': 0.3 }} />
+            <Layer
+              id="area-designated-line"
+              type="line"
+              paint={{ 'line-color': AREA_COLOR, 'line-width': 1.5, 'line-dasharray': [2, 1] }}
+            />
+          </Source>
+        )}
+        {picked && (
+          <Popup
+            longitude={picked.lon}
+            latitude={picked.lat}
+            closeOnClick={false}
+            onClose={() => {
+              setPicked(null);
+            }}
+          >
+            <Text size="sm">{picked.label}</Text>
+          </Popup>
         )}
         {!bounds && land.point && (
           <Marker longitude={land.point.lon} latitude={land.point.lat} anchor="bottom">

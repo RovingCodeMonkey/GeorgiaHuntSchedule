@@ -1,21 +1,28 @@
 /**
- * Fetches published land outlines (Georgia DNR's managed lands, then USGS PAD-US for the gaps; a few
- * slow requests), matches them to public lands, stores them, prints what matched how, the lands left
- * without an outline and the locations-file points that lie outside their land, and writes
- * `seed/land-shapes.geojson` (commit it) unless `--no-save` is given.
- *   npm run import-land-shapes [-- --no-save]
+ * Fetches published land outlines (Georgia DNR's hunting map, then its 2018 managed lands, then USGS
+ * PAD-US for the gaps; a few slow requests) and DNR's designated areas, matches them to public lands,
+ * stores them, prints what matched how, the lands left without an outline and the locations-file
+ * points that lie outside their land, and writes `seed/land-shapes.geojson` and
+ * `seed/land-areas.geojson` (commit them) unless `--no-save` is given.
+ * `--cache <file>` keeps what was fetched in that file and reads it back next time (no requests), to
+ * try alias changes against one fetch.
+ *   npm run import-land-shapes [-- --no-save] [--cache <file>]
  */
 import 'dotenv/config';
 import { createHash } from 'node:crypto';
+import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
+import { LAND_AREAS_SEED_KEY } from '../domain/land-areas.js';
 import { LAND_SHAPES_SEED_KEY } from '../domain/land-outlines.js';
+import { landAreasSeedFiles, landAreasText } from '../infra/data/land-area-files.js';
 import { landShapesSeedFiles, landShapesText } from '../infra/data/land-shape-files.js';
-import { ArcgisLandOutlineSource } from '../infra/harvest/land-outlines-arcgis.js';
+import { ArcgisLandOutlineSource, type PublishedLandShapes } from '../infra/harvest/land-outlines-arcgis.js';
 import { distanceMiles } from '../lib/geo.js';
 import { createLogger } from '../lib/logger.js';
+import { areaKey } from '../parser/text.js';
 import { buildLandOutlines } from '../services/land-outline-build.js';
 import { seedOutlinesForLands } from '../services/land-outlines.js';
 
@@ -23,7 +30,9 @@ import { seedOutlinesForLands } from '../services/land-outlines.js';
 const POINT_OUTSIDE_MILES = 0.62;
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({ options: { 'no-save': { type: 'boolean', default: false } } });
+  const { values } = parseArgs({
+    options: { 'no-save': { type: 'boolean', default: false }, cache: { type: 'string' } },
+  });
   const config = loadConfig();
   const logger = createLogger(config.logLevel);
   if (!config.harvestStats) throw new Error('DNR imports are off (HARVEST_STATS_URL=off)');
@@ -31,13 +40,18 @@ async function main(): Promise<void> {
 
   const stores = await openStores(config, georgiaProfile, logger);
   try {
-    const published = await source.fetch();
+    const cache = values.cache;
+    const cached = cache === undefined ? null : await readFile(cache, 'utf8').catch(() => null);
+    const fetched = cached === null ? await source.fetch() : (JSON.parse(cached) as PublishedLandShapes);
+    if (cache !== undefined && cached === null) await writeFile(cache, JSON.stringify(fetched), 'utf8');
+    const { outlines: published, areas } = fetched;
     const lands = await stores.publicLands.listDetailed();
     const build = buildLandOutlines({
       lands,
       huntPlaces: await stores.harvestStats.historyCandidates(),
       profile: georgiaProfile,
       published,
+      areas,
     });
 
     const counts = new Map<string, number>();
@@ -82,9 +96,25 @@ async function main(): Promise<void> {
     console.log(
       `Stored: ${String(result.shown)} shown, ${String(result.held)} held back by staff, ${String(result.dropped)} dropped`,
     );
+    const areaLands = new Set(build.areas.features.map((f) => f.properties.land));
+    console.log(`${String(build.areas.features.length)} designated areas on ${String(areaLands.size)} lands`);
+    const areasText = landAreasText(build.areas);
+    const areasSha = createHash('sha256').update(areasText, 'utf8').digest('hex');
+    const byKey = new Map(lands.map((l) => [l.nameKey, l.id]));
+    const stored = build.areas.features.flatMap((f) => {
+      const landId = byKey.get(areaKey(f.properties.land));
+      return landId === undefined
+        ? []
+        : [{ landId, name: f.properties.name, designation: f.properties.designation, geometry: f.geometry }];
+    });
+    await stores.outlines.replaceAreas(stored, LAND_AREAS_SEED_KEY, areasSha);
+
     const kb = Math.round(Buffer.byteLength(text, 'utf8') / 1024);
-    if (!values['no-save'])
+    const areasKb = Math.round(Buffer.byteLength(areasText, 'utf8') / 1024);
+    if (!values['no-save']) {
       console.error(`Saved ${await landShapesSeedFiles(config.seedDir).write(build.seed)} (${String(kb)} KB)`);
+      console.error(`Saved ${await landAreasSeedFiles(config.seedDir).write(build.areas)} (${String(areasKb)} KB)`);
+    }
   } finally {
     await stores.close();
   }

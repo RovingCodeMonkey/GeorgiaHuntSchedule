@@ -1,7 +1,9 @@
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { MultiPolygon, Polygon } from 'geojson';
+import type { LandAreasSeed } from './land-areas.js';
 import type { LandOutlinesSeed } from './land-outlines.js';
+import type { PublicLandsSeed } from './public-lands-seed.js';
 import type { LandEcoregion, MastSeed } from './mast.js';
 import type { CountyNoticeSeed } from './notices.js';
 import type { RutSeed } from './rut.js';
@@ -113,6 +115,22 @@ export interface LandShapesSeedFiles {
   read(): Promise<{ readonly seed: LandOutlinesSeed; readonly sha256: string } | null>;
   /** Writes the file, one feature per line; returns its path. */
   write(seed: LandOutlinesSeed): Promise<string>;
+}
+
+/** The committed designated areas (`land-areas.geojson`, written with the land outlines). */
+export interface LandAreasSeedFiles {
+  /** The committed file with its SHA-256 (of the bytes read), or null when there is none. */
+  read(): Promise<{ readonly seed: LandAreasSeed; readonly sha256: string } | null>;
+  /** Writes the file, one feature per line; returns its path. */
+  write(seed: LandAreasSeed): Promise<string>;
+}
+
+/** The committed list of public lands (`public-lands.json`, written by `npm run import-lands`). */
+export interface PublicLandsSeedFiles {
+  /** The committed file with its SHA-256 (of the bytes read), or null when there is none. */
+  read(): Promise<{ readonly seed: PublicLandsSeed; readonly sha256: string } | null>;
+  /** Writes the file, one land per line; returns its path. */
+  write(seed: PublicLandsSeed): Promise<string>;
 }
 
 /**

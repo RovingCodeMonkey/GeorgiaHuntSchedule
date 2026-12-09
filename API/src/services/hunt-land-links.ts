@@ -16,7 +16,7 @@ import { buildLocationIndex } from './locations.js';
  * Bump whenever `buildLocationIndex` or the profile's `landLinks` change which land a listing gets:
  * start-up then relinks every stored booklet row once (`syncHuntLandLinks`).
  */
-export const LAND_LINK_VERSION = '2026-12-09';
+export const LAND_LINK_VERSION = '2026-12-09.2';
 
 /** Location types that can match a public land. */
 const PUBLIC_LAND_TYPES: ReadonlySet<LocationType> = new Set(['WMA', 'PFA', 'VPA', 'State Park', 'Federal Land']);

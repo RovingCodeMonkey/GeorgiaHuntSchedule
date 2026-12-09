@@ -420,6 +420,8 @@ export const georgiaProfile: BookletProfile = {
         'Chattahoochee National Forest East of I-75 (Outside of WMAS)',
       'CHATTAHOOCHEE NATIONAL FOREST OUTSIDE OF WMAS WEST OF I 75':
         'Chattahoochee National Forest West of I-75 (Outside of WMAS)',
+      // One place listed twice: as a state park and as a WMA "recreation area" (DNR: Standing Boy Creek WMA).
+      'STANDING BOY STATE PARK': 'Standing Boy Creek Recreation Area',
     },
   },
 
@@ -448,6 +450,15 @@ export const georgiaProfile: BookletProfile = {
       'Rogers State Prison Farm Dove Fields': 'Rogers WMA',
       'Walton WMA': 'WALTON PUBLIC DOVE FIELD & HATCHERY',
       'Tallulah Gorge WMA': 'TALLULAH GORGE SP',
+      // DNR's map doesn't outline it; its access point lies in the Almo tract ("VPA Tracts" by the dash rule).
+      'Chattahoochee Fall Line WMA—Blackjack Crossing Area': 'Chattahoochee Fall Line WMA—Almo',
+    },
+    unions: {
+      'Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard': [
+        'Chattahoochee Fall Line WMA—Almo',
+        'Chattahoochee Fall Line WMA—Fort Perry Area',
+        'Chattahoochee Fall Line WMA—Hilliard',
+      ],
     },
     splits: [
       {

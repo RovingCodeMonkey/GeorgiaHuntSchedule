@@ -82,6 +82,7 @@ export const LAND: PublicLandDetail = {
   hunts: 12,
   version: 1,
   outline: null,
+  origin: 'owner',
 };
 
 export const ANIMALS: LookupEntry[] = [

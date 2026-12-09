@@ -43,6 +43,8 @@ import type { RutCounty, RutSeed, RutStageKey } from './rut.js';
 import type { ZoneMapSeed } from './zone-map.js';
 import type { LocationInfo } from './location.js';
 import type { SeedLandOutline, SeedOutlinesResult, StoredLandOutline } from './land-outlines.js';
+import type { LandAreaDto, SeedLandArea } from './land-areas.js';
+import type { LandOrigin } from './public-lands-seed.js';
 import type { FriendRelation } from './friends.js';
 import type { HuntInviteStatus } from './invites.js';
 import type { HuntMark, MarkView, PlanMark } from './marks.js';
@@ -561,6 +563,11 @@ export interface PublicLandInput {
   readonly position: { readonly lat: number; readonly lon: number } | null;
 }
 
+/** A land from `seed/public-lands.json`, with where it came from. */
+export interface SeedLandInput extends PublicLandInput {
+  readonly origin: LandOrigin;
+}
+
 /** Point / polygon / multipolygon in WGS84 longitude-latitude (GeoJSON order). */
 export type LandGeometry = Extract<Geometry, { type: 'Point' | 'MultiPoint' | 'Polygon' | 'MultiPolygon' }>;
 
@@ -587,6 +594,13 @@ export interface NearbyLand {
 export interface PublicLandStore {
   /** Inserts or updates lands by name key; replaces their zones, counties and "csv" point. */
   upsertLands(lands: readonly PublicLandInput[]): Promise<{ readonly inserted: number; readonly updated: number }>;
+  /**
+   * Adds the committed lands whose name key this database has never seeded and doesn't hold, and
+   * remembers every key of the file (`seeded_land_keys`), so a land staff renamed or deleted is never
+   * added again. Lands it holds are never changed. Stores the file's hash under `seed_files` key
+   * `public-lands`, in the same transaction. Returns the names added.
+   */
+  addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<{ readonly added: readonly string[] }>;
   count(): Promise<number>;
   list(): Promise<LocationInfo[]>;
   /**
@@ -654,6 +668,8 @@ export interface PublicLandDetail {
   /** Hunts linked to it, across all years. */
   readonly hunts: number;
   readonly version: number;
+  /** Where the land came from: the owner's locations file, a published map, or staff. */
+  readonly origin: LandOrigin;
   /** Its published outline (`LandOutlineStore`), also when hidden or replaced by a staff shape. */
   readonly outline: StoredLandOutline | null;
 }
@@ -1179,6 +1195,10 @@ export interface LandOutlineStore {
    * an outline; ConflictError for a stale version. Audited as `geometry.restore`.
    */
   restore(id: number, expectedVersion: number, actor: AuditActor): Promise<PublicLandDetail>;
+  /** Replaces every land's designated areas and stores the file's hash, in one transaction. */
+  replaceAreas(areas: readonly SeedLandArea[], key: string, hash: string): Promise<number>;
+  /** A land's designated areas, largest first (smaller ones are drawn on top). */
+  areas(landId: number): Promise<Omit<LandAreaDto, 'kind'>[]>;
 }
 
 // ---------------------------------------------------------------------------

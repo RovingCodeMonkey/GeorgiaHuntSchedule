@@ -9,6 +9,7 @@ import {
   type StoredLandOutline,
 } from '../../../domain/land-outlines.js';
 import type { LocationInfo } from '../../../domain/location.js';
+import { LAND_ORIGINS, PUBLIC_LANDS_SEED_KEY, type LandOrigin } from '../../../domain/public-lands-seed.js';
 import type {
   AuditActor,
   GeometrySummary,
@@ -20,6 +21,7 @@ import type {
   PublicLandDetail,
   PublicLandInput,
   PublicLandStore,
+  SeedLandInput,
   StoredGeometry,
 } from '../../../domain/stores.js';
 import { distanceMiles, geometryBounds, interiorPoint, searchBox } from '../../../lib/geo.js';
@@ -37,6 +39,8 @@ import {
   publicLandOutlines,
   publicLands,
   publicLandZones,
+  seededLandKeys,
+  seedFiles,
   zones,
 } from './schema.js';
 
@@ -55,6 +59,10 @@ export class SqlitePublicLandStore implements PublicLandStore {
 
   upsertLands(lands: readonly PublicLandInput[]): Promise<{ inserted: number; updated: number }> {
     return settle(() => this.db.transaction((tx) => upsertLandsTx(tx, lands)));
+  }
+
+  addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<{ added: string[] }> {
+    return settle(() => this.db.transaction((tx) => addSeedLandsTx(tx, lands, hash)));
   }
 
   count(): Promise<number> {
@@ -126,7 +134,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
         assertKeyFree(tx, nameKey, null);
         const id = tx
           .insert(publicLands)
-          .values({ name: input.name.trim(), nameKey, locationType: input.locationType })
+          .values({ name: input.name.trim(), nameKey, locationType: input.locationType, origin: 'staff' })
           .returning({ id: publicLands.id })
           .get().id;
         writeLandLinks(tx, id, input);
@@ -467,6 +475,67 @@ export class SqlitePublicLandStore implements PublicLandStore {
   }
 }
 
+function addSeedLandsTx(tx: SqliteTx, lands: readonly SeedLandInput[], hash: string): { added: string[] } {
+  const now = new Date().toISOString();
+  const seeded = new Set(
+    tx
+      .select({ key: seededLandKeys.key })
+      .from(seededLandKeys)
+      .all()
+      .map((r) => r.key),
+  );
+  const held = new Set(
+    tx
+      .select({ key: publicLands.nameKey })
+      .from(publicLands)
+      .all()
+      .map((r) => r.key),
+  );
+  const fresh = lands.filter((l) => !seeded.has(areaKey(l.name)) && !held.has(areaKey(l.name)));
+  const ids = {
+    zoneIds: lookupIds(
+      tx,
+      zones,
+      fresh.flatMap((l) => l.zones),
+    ),
+    countyIds: lookupIds(
+      tx,
+      counties,
+      fresh.flatMap((l) => l.counties),
+    ),
+  };
+  for (const land of fresh) {
+    const id = tx
+      .insert(publicLands)
+      .values({
+        name: land.name.trim(),
+        nameKey: areaKey(land.name),
+        locationType: land.locationType,
+        origin: land.origin,
+      })
+      .returning({ id: publicLands.id })
+      .get().id;
+    writeLandLinks(tx, id, land, ids);
+  }
+  const keys = [...new Set(lands.map((l) => areaKey(l.name)))].filter((k) => !seeded.has(k));
+  for (const part of chunks(keys, IN_CHUNK)) {
+    tx.insert(seededLandKeys)
+      .values(part.map((key) => ({ key, seededAt: now })))
+      .onConflictDoNothing()
+      .run();
+  }
+  const row = { sha256: hash, loadedAt: now };
+  tx.insert(seedFiles)
+    .values({ key: PUBLIC_LANDS_SEED_KEY, ...row })
+    .onConflictDoUpdate({ target: seedFiles.key, set: row })
+    .run();
+  return { added: fresh.map((l) => l.name.trim()) };
+}
+
+function toLandOrigin(value: string): LandOrigin {
+  return (LAND_ORIGINS as readonly string[]).includes(value) ? (value as LandOrigin) : 'owner';
+}
+
 function upsertLandsTx(tx: SqliteTx, lands: readonly PublicLandInput[]): { inserted: number; updated: number } {
   const zoneIds = lookupIds(
     tx,
@@ -612,6 +681,7 @@ function landDetails(db: SqliteDb | SqliteTx, onlyId: number | null): PublicLand
     geometries: summaries.get(land.id) ?? [],
     hunts: huntCounts.get(land.id) ?? 0,
     version: land.version,
+    origin: toLandOrigin(land.origin),
     outline: outlines.get(land.id) ?? null,
   }));
 }

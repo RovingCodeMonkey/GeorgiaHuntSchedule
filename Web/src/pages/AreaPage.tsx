@@ -32,6 +32,7 @@ import {
 } from '../area/seasons';
 import { AnchorLink } from '../components/AnchorLink';
 import { AreaDnrInfo } from '../components/area/AreaDnrInfo';
+import { AreaZonesLegend } from '../components/area/AreaZonesLegend';
 import { AreaFeralHogs } from '../components/area/AreaFeralHogs';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
@@ -346,6 +347,7 @@ function Summary({
           {boundary}
         </Text>
       )}
+      <AreaZonesLegend areas={land.areas} />
       <AreaDnrInfo info={land.dnrInfo} />
       <Group gap="xs" grow={false}>
         {directionsTo && (

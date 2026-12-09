@@ -488,6 +488,12 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Map:** the area's outline when it has one, otherwise its point; the Streets / Topo / Satellite switch. "No map
   position for this area yet" when it has neither. Outlines come from published GIS data (Georgia DNR, then USGS
   PAD-US), or from shapes staff uploaded instead. Screenshot: `area-outline-phone.png`.
+- **Marked areas** on the map, only over the land's own published outline: DNR's designated areas inside it, a light
+  fill and a dashed edge coloured by kind (no hunting red, restricted orange, archery only violet, others grey). A tap
+  names one ("Lake · No Hunting Zone"). Under the boundary line, a small legend, "Marked areas on the map": a swatch
+  per kind with DNR's own designations beside it, then "Areas as marked on Georgia DNR's hunting map. The booklet's
+  rules for this area apply; check them before you go." Colour never stands alone: the legend names each kind. Screenshot:
+  `area-marked-phone.png`.
 - **Boundary line** (small, dimmed, under the counties) for a published outline: "Boundary: Georgia DNR". A guess says
   what it really shows: "The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National

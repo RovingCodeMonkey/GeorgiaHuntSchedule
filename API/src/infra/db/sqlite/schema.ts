@@ -64,6 +64,18 @@ export const publicLands = sqliteTable('public_lands', {
   locationType: text('location_type'),
   /** Optimistic concurrency: every change adds one; staff edits must name the version they read. */
   version: integer('version').notNull().default(1),
+  /** Where the land came from (`LAND_ORIGINS`): "owner", "dnr", "pad-us", "corps" or "staff". */
+  origin: text('origin').notNull().default('owner'),
+});
+
+/**
+ * Name keys `seed/public-lands.json` has added (or found) once: start-up never adds them again, so a
+ * land staff renamed or deleted stays that way.
+ */
+export const seededLandKeys = sqliteTable('seeded_land_keys', {
+  key: text('key').primaryKey(),
+  /** ISO timestamp. */
+  seededAt: text('seeded_at').notNull(),
 });
 
 export const publicLandGeometries = sqliteTable(
@@ -556,6 +568,24 @@ export const publicLandOutlines = sqliteTable('public_land_outlines', {
   /** ISO timestamp. */
   hiddenAt: text('hidden_at'),
 });
+
+/** DNR's designated areas inside a land (`seed/land-areas.geojson`), drawn on the area page. */
+export const publicLandAreas = sqliteTable(
+  'public_land_areas',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    /** DNR's name for the area, when it has one. */
+    name: text('name'),
+    /** DNR's designation ("No Hunting Zone"). */
+    designation: text('designation').notNull(),
+    /** GeoJSON MultiPolygon (WGS84). */
+    geojson: text('geojson').notNull(),
+  },
+  (t) => [index('public_land_areas_land_idx').on(t.publicLandId)],
+);
 
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
