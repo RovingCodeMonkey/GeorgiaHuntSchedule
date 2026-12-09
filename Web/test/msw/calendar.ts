@@ -1,12 +1,18 @@
 import { http, HttpResponse } from 'msw';
 import type { CalendarResponse, CalendarSpanDto } from '../../src/api/client';
 
+/** `count` made-up area names, sorted as the API sends them: "Area 001 WMA", "Area 002 WMA", … */
+export function areaNames(count: number): string[] {
+  return Array.from({ length: count }, (_, i) => `Area ${String(i + 1).padStart(3, '0')} WMA`);
+}
+
 /**
  * Deer · Archery at 138 areas, opening on Sat Sep 12, 2026 and running past the week (until Oct 16);
- * override any field.
+ * override any field. Without `names`, the areas get made-up names (`areaNames`).
  */
 export function calendarSpan(overrides: Partial<CalendarSpanDto> = {}): CalendarSpanDto {
   return {
+    names: areaNames(overrides.areas ?? 138),
     animal: overrides.animal ?? 'Deer',
     group: null,
     animals: [overrides.animal ?? 'Deer'],
@@ -21,7 +27,6 @@ export function calendarSpan(overrides: Partial<CalendarSpanDto> = {}): Calendar
     first_close: '2026-10-16',
     areas: 138,
     hunts: 140,
-    names: null,
     ...overrides,
   };
 }

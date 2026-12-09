@@ -123,7 +123,7 @@ export const searchSchema = z
       .optional()
       .catch(undefined),
     view: z.enum(VIEWS).optional().catch(undefined),
-    /** The calendar's day: it shows that day's week (Sunday first). Absent = today. */
+    /** The calendar's day: it shows that day's week (Monday first). Absent = today. */
     on: isoDate,
     /** The calendar shows only the bars that open, or that close, this week; absent = every bar. */
     events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),

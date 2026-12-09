@@ -1,6 +1,6 @@
 import { ActionIcon, Button, Group, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core';
 import { IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
-import { useMemo, type JSX } from 'react';
+import { useEffect, useMemo, type JSX } from 'react';
 import { useCalendarSpans } from '../../api/queries';
 import { spansByAnimal, toCalendarBody } from '../../calendar/spans';
 import { legendWeapons } from '../../calendar/weapons';
@@ -10,6 +10,7 @@ import { markedOnlySentence } from '../../marks/marks';
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
+import { useCalendarReturn } from '../../state/calendarReturn';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton } from '../marks/ShowHunts';
@@ -45,7 +46,7 @@ const EMPTY_TITLES = {
 } as const;
 
 /**
- * The season calendar: a week, Sunday first, with a bar per group of hunts from the day they open (or
+ * The season calendar: a week, Monday first, with a bar per group of hunts from the day they open (or
  * the week's first day) to the day they close (or its last), under a heading per animal. The search's
  * filters apply; its dates are replaced by the week shown.
  */
@@ -67,6 +68,11 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
   );
   const markedOnly = markedOnlySentence(useHuntFilter());
   const empty = data !== undefined && !result.isPlaceholderData && sections.length === 0;
+  // Back on the calendar: the List's "Back to calendar" has done its job.
+  const clearReturn = useCalendarReturn((s) => s.clear);
+  useEffect(() => {
+    clearReturn();
+  }, [clearReturn]);
 
   const go = (next: string | undefined): void => {
     update({ on: next }, { replace: true });

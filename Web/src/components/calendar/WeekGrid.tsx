@@ -17,7 +17,7 @@ export interface WeekGridProps {
 }
 
 /**
- * Seven day columns, Sunday first, today tinted; then a section per animal (its icon and name) with
+ * Seven day columns, Monday first, today tinted; then a section per animal (its icon and name) with
  * a bar per group of hunts. The day header is hidden from screen readers: every bar's name says its days.
  */
 export function WeekGrid({ week, sections, today, weaponOrder, wide, search }: WeekGridProps): JSX.Element {

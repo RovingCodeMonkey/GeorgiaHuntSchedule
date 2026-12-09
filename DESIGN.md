@@ -347,8 +347,9 @@ A week of bars: what is open, what opens and what closes, day by day ("what star
 go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
 
 - **Same filters and side** as the other views; only **When** steps aside. The week shown holds `on=YYYY-MM-DD`
-  (absent = today): Sunday to Saturday on **every screen size**, today's column tinted in the accent.
-- **Toolbar:** ‹ › (44px, "Previous week" / "Next week"), the week as a heading ("Sep 6 – 12, 2026"), **This week**
+  (absent = today): Monday to Sunday on **every screen size**, so a weekend sits together at the end of its week;
+  today's column tinted in the accent.
+- **Toolbar:** ‹ › (44px, "Previous week" / "Next week"), the week as a heading ("Sep 7 – 13, 2026"), **This week**
   (disabled when there), and **All | Opens | Closes** (`events=open|close`, absent = all). Opens keeps the bars that
   open this week, Closes those that close.
 - **Legend** under the toolbar: the weapons on screen as swatches with their names (Primitive Weapons adds
@@ -360,16 +361,25 @@ go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
   the days shown leaves 25–76, and the Animal filter narrows it.
   - **Ends:** a rounded end where the hunts open or close inside the week; a flat end with ‹ or › where they were
     already open or keep going. On desktop the words "Opens" / "Closes" sit inside the bar.
-  - **Label:** the weapon (nothing when the booklet names none: under "Dove"), where (the area names when five or
-    fewer, else "138 areas"), what happens this week ("Opens Sat", "Closes Wed"), and the real ends of a bar that runs
+  - **Label:** the weapon (nothing when the booklet names none: under "Dove"), where (the area's name when there is
+    one, else "138 areas"), what happens this week ("Opens Sat", "Closes Wed"), and the real ends of a bar that runs
     off the week ("since Sep 12", "until Oct 16", or "until Oct 10 – Jan 15" when its hunts close on different days).
     Desktop puts the labels in a column beside the days; phones and tablets put each on its own line above its bar.
   - Bars are 28px tall in a 44px row; the whole row is the link.
+  - **Area lines:** under a bar of two areas or more, its areas one per line (a list named "Deer · Archery areas"),
+    sorted: the first five, then **▸ 132 more areas** (a button with `aria-expanded`; "Fewer areas" folds them back).
+    Each line links to that area's hunts on the bar's days. Lines are 44px tall on phones and tablets, compact in the
+    desktop label column.
 - **With a group picked** (`animal_group`), its animals share bars under the group's heading and icon ("Small game"),
   the animals named before the place ("Squirrel, Raccoon · 12 areas"); such a bar links to the group, not one animal.
-- **A bar is a link** to the List view of its hunts: its days (`when=dates`), its animal and weapon, and its named
-  areas. Other filters stay. Its accessible name says everything it draws ("Deer · Archery at 138 areas, opens
-  Saturday, Sep 12, until Oct 16"); the day header is hidden from screen readers.
+- **A bar is a link** to the List view of its hunts: its days (`when=dates`), its animal and weapon, and its areas
+  when five or fewer (more would make a long link; the animal, weapon and days already pick them). Other filters stay.
+  Its accessible name says everything it draws ("Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16");
+  the day header is hidden from screen readers.
+- **Back to calendar:** following a bar or an area line remembers the calendar's search for the browser tab
+  (sessionStorage, never the URL). The List then starts with **← Back to calendar · Sep 7 – 13, 2026**, which opens that
+  week again with its filters; on the Map view it sits at the top left, under the base map switch. Opening the
+  calendar, **Clear all**, a quick filter or the side switch forgets it.
 - **Weapon colours:** fixed, see rule 2. Every bar's label names its weapon, so colour is never the only signal (rule 7).
 - A note counts the matching hunts without published dates, which no day can show.
 - **Empty:** "Nothing open this week" (or "Nothing opens / closes this week"), plus **Next opening: Sat, Sep 12** when
@@ -741,7 +751,7 @@ Open questions for design:
 | Filters                                  | `Web/src/components/filters/`                                                                                                                                                 |
 | Cards, table, results                    | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                  |
 | Map                                      | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/`                                                                                                                          |
-| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week, spans, weapon colours), `Web/src/components/icons/AnimalIcons.tsx`                                                 |
+| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week, spans, weapon colours), `Web/src/state/calendarReturn.ts` (Back to calendar), `Web/src/components/icons/AnimalIcons.tsx` |
 | County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                  |
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
 | Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
