@@ -1,5 +1,12 @@
 # Plan: the booklet's full listing in a hunt's details
 
+<!-- plan
+index: Booklet listing in hunt details
+status: Todo
+next: Answer the open question in its section 8, then build as `feat/booklet-excerpt`
+mockups: no
+-->
+
 Status: **Todo** (Dec 8, 2026). Branch: `feat/booklet-excerpt`.
 
 A hunt's **Details** show the whole entry the booklet prints for it (the area's listing, or the statewide table row),

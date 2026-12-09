@@ -1,5 +1,12 @@
 # Plan: deploy to AWS
 
+<!-- plan
+index: AWS deployment
+status: Todo
+next: Answer the open questions in its section 6, then the changes in section 5, one PR each
+mockups: no
+-->
+
 Status: **todo** (Dec 4, 2026; a proposal, with open questions in section 6). Nothing here is built yet. Anthony builds it on the workstation; each
 numbered change in section 5 can be its own PR.
 

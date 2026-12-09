@@ -1,5 +1,12 @@
 # Plan: harvest results map and export
 
+<!-- plan
+index: Harvest map and export
+status: Parked
+next: Only if users ask for them
+mockups: no
+-->
+
 Status: **parked** (Dec 3, 2026). These are possible follow-ups to the harvest results page (`/harvest`, PR #4).
 They were cut from the first version, because the table and filters already answer "where did hunting go well".
 Pick them up only if users ask for them.

@@ -1,5 +1,12 @@
 # Plan: name labels on the map's area shapes
 
+<!-- plan
+index: Name labels on the map's area shapes
+status: Todo
+next: Answer the open questions in its section 9, then build as `feat/area-labels`
+mockups: no
+-->
+
 Status: **Todo** (Dec 9, 2026). Branch: `feat/area-labels`.
 
 On the search map, each area's outline carries its name ("Cohutta WMA") inside the shape. The name shows while the

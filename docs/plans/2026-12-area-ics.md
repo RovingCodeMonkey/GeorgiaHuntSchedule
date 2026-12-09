@@ -1,5 +1,12 @@
 # Plan: "Add to my calendar" on the area page
 
+<!-- plan
+index: "Add to my calendar" on the area page
+status: Todo
+next: Build as `feat/area-ics`
+mockups: no
+-->
+
 Status: **todo** (Dec 4, 2026). Split from the season calendar plan
 ([docs/history/2026-12-season-calendar](../history/2026-12-season-calendar/README.md), "Left out, and why") when the
 calendar was built. Branch: `feat/area-ics`.

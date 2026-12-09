@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import {
+  END,
+  PLANS_DIR,
+  START,
+  builtIndex,
+  conflictsOnlyInTable,
+  parsePlan,
+  renderTable,
+  replaceBlock,
+} from './plans-index.mjs';
+import { selfResolvable, strategy } from './sync-main.mjs';
+
+const plan = (block, rest = '') => `# Plan: x\n\n<!-- plan\n${block}\n-->\n\n${rest}`;
+const BLOCK = 'index: Hide the filters\nstatus: todo\nnext: Build as `feat/x`: one PR\nmockups: no';
+
+test('a plan block gives the label, status, next step (colons kept) and mockups', () => {
+  assert.deepEqual(parsePlan(plan(BLOCK, 'Status: **Todo** (Dec 8, 2026).'), 'a.md'), {
+    index: 'Hide the filters',
+    status: 'Todo',
+    next: 'Build as `feat/x`: one PR',
+    mockups: false,
+  });
+});
+
+test('a plan block that is missing, incomplete, done or contradicted by its Status line is refused', () => {
+  assert.throws(() => parsePlan('# Plan: x\n\nStatus: **Todo**.', 'a.md'), /a\.md: no <!-- plan/);
+  assert.throws(() => parsePlan(plan('index: X\nstatus: Todo\nmockups: no'), 'a.md'), /no next/);
+  assert.throws(() => parsePlan(plan(BLOCK.replace('todo', 'Done')), 'a.md'), /docs\/history/);
+  assert.throws(() => parsePlan(plan(`${BLOCK}\nowner: me`), 'a.md'), /unknown line/);
+  assert.throws(() => parsePlan(plan(BLOCK, 'Status: **parked** (Dec 3).'), 'a.md'), /Status line says parked/);
+});
+
+test('the table lists plans in progress first, then todo, then parked, each by file name', () => {
+  const row = (path, status) => ({ path, index: path, status, next: 'n | m', mockups: status === 'Parked' });
+  const table = renderTable([
+    row('b.md', 'Todo'),
+    row('p.md', 'Parked'),
+    row('a.md', 'Todo'),
+    row('i.md', 'In progress'),
+  ]);
+  assert.deepEqual(table.split('\n').slice(2), [
+    '| [i.md](i.md) | In progress | n \\| m | No |',
+    '| [a.md](a.md) | Todo | n \\| m | No |',
+    '| [b.md](b.md) | Todo | n \\| m | No |',
+    '| [p.md](p.md) | Parked | n \\| m | Yes |',
+  ]);
+});
+
+test('the table replaces only what lies between the markers', () => {
+  const readme = `# Plans\n\nIntro.\n\n${START}\n\nold\n\n${END}\n\n## Status\n`;
+  assert.equal(replaceBlock(readme, 'new'), `# Plans\n\nIntro.\n\n${START}\n\nnew\n\n${END}\n\n## Status\n`);
+  assert.throws(() => replaceBlock('# Plans\n', 'new'), /markers are missing/);
+});
+
+test('only conflicts inside the table can be fixed by regenerating it', () => {
+  const conflict = '<<<<<<< HEAD\n| a |\n=======\n| b |\n>>>>>>> origin/main';
+  const inTable = `${START}\n\n${conflict}\n\n${END}\n\n## Status\n`;
+  const outside = `${START}\n\n| a |\n\n${END}\n\n${conflict}\n`;
+  assert.equal(conflictsOnlyInTable(inTable), true);
+  assert.equal(conflictsOnlyInTable(outside), false);
+  assert.equal(conflictsOnlyInTable(`${START}\n\n| a |\n\n${END}\n`), false);
+  assert.equal(
+    selfResolvable(['docs/plans/README.md'], () => inTable),
+    true,
+  );
+  assert.equal(
+    selfResolvable(['docs/plans/README.md', 'CLAUDE.md'], () => inTable),
+    false,
+  );
+});
+
+test('a branch never pushed rebases onto main; a pushed one merges main in (pushes are never forced)', () => {
+  assert.equal(strategy({ pushed: false }), 'rebase');
+  assert.equal(strategy({ pushed: true }), 'merge');
+});
+
+test('the committed plans table is up to date', async () => {
+  assert.equal(await builtIndex(), readFileSync(join(PLANS_DIR, 'README.md'), 'utf8'), 'run `npm run plans`');
+});

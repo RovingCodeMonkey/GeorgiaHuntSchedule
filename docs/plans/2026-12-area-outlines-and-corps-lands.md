@@ -1,5 +1,12 @@
 # Plan: an area map for every place, and Corps of Engineers lands
 
+<!-- plan
+index: Area maps for every place, and Corps lands
+status: Todo
+next: Answer the open questions in its section 10, then build `fix/hunt-land-links` first
+mockups: no
+-->
+
 Status: **Todo** (Dec 9, 2026). Branches: `fix/hunt-land-links`, `feat/dnr-boundary-outlines`,
 `feat/federal-outlines`, `feat/corps-lands` (section 8). Open questions are in section 10.
 
