@@ -843,6 +843,7 @@ export interface StoredHuntMark {
   readonly updatedAt: string;
   readonly seasonStartYear: number;
   readonly publicLandId: number | null;
+  readonly locationType: string;
   readonly locationName: string;
   readonly animal: string;
   readonly weaponType: string;

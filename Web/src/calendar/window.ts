@@ -47,3 +47,33 @@ export function dayHeading(day: string): { readonly weekday: string; readonly da
   const d = dayjs(day);
   return { weekday: d.format('ddd'), date: String(d.date()) };
 }
+
+/** A month as the calendar stacks it: its first day (YYYY-MM-01) and its Monday-to-Sunday weeks (4 to 6). */
+export interface CalendarMonth {
+  readonly month: string;
+  readonly weeks: readonly CalendarRange[];
+}
+
+/** The month holding `on`, as Monday-first weeks: the first holds the 1st, the last the month's last day. */
+export function monthOf(on: string): CalendarMonth {
+  const first = dayjs(on).startOf('month');
+  const last = first.endOf('month');
+  const weeks: CalendarRange[] = [];
+  for (let week = weekOf(iso(first)); week.from <= iso(last); week = weekOf(step(week.from, 1))) weeks.push(week);
+  return { month: iso(first), weeks };
+}
+
+/** The first day of the month before (-1) or after (1) the one holding `on`. */
+export function stepMonth(on: string, direction: 1 | -1): string {
+  return iso(dayjs(on).startOf('month').add(direction, 'month'));
+}
+
+/** "September 2026" */
+export function monthTitle(on: string): string {
+  return dayjs(on).format('MMMM YYYY');
+}
+
+/** Whether `day` (e.g. today, or a day of a stacked week) is in the month holding `on`. */
+export function holdsMonth(on: string, day: string): boolean {
+  return on.slice(0, 7) === day.slice(0, 7);
+}

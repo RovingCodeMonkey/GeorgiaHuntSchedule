@@ -56,6 +56,7 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - phone filters in dark mode: `dark-filters-phone.png`;
 - nearest-first on a phone: `nearest-phone.png`;
 - season calendar, a week of bars on a phone and on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
+- My hunts by month on a phone, a Going hunt in two batches of days: `calendar-mine-month-phone.png`;
 - hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
 - the days dialog after First 5 days and Weekends: `mark-days-phone.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
@@ -94,7 +95,7 @@ All filters are in the URL, so any search can be bookmarked or shared.
 
 Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specifics, When, Distance.
 
-A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week), then
+A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week and choices), then
 sets its animal (Deer, Bear, Feral hog, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
 public-land side and the latest hunt year. Back undoes it. Its button stays pressed while the search is exactly that
 animal or group, Open soon, on public land; other filters added since don't unpress it. Its count is the button's
@@ -158,6 +159,7 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
   The badge then reads "Going · Oct 3–6" for one run of days, or "Going · 9 days" for several. Changing Interested ↔
   Going keeps the days. Runs of days that a booklet change puts outside the hunt drop out; when none is left, the mark
   covers the whole hunt. A mark keeps at most 60 runs of days (a season's weekends are about 22).
+
 - The change shows at once; if saving fails it goes back and a message says so.
 - **Show hunts:** All | Interested | Going | Both, a segmented control in the account menu, so it is on every page. It is
   **saved on the account** (it follows the user to other devices) and is never in the URL: a shared link shows the
@@ -356,7 +358,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 ### Calendar (`view=calendar`)
 
 A week of bars: what is open, what opens and what closes, day by day ("what starts this weekend, anywhere I could
-go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
+go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`. A first row switches **All hunts | My hunts**
+(`cal=mine`, absent = all hunts); My hunts is below.
 
 - **Same filters and side** as the other views; only **When** steps aside. The week shown holds `on=YYYY-MM-DD`
   (absent = today): Monday to Sunday on **every screen size**, so a weekend sits together at the end of its week;
@@ -396,6 +399,35 @@ go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
 - A note counts the matching hunts without published dates, which no day can show.
 - **Empty:** "Nothing open this week" (or "Nothing opens / closes this week"), plus **Next opening: Sat, Sep 12** when
   one comes later.
+
+#### My hunts (`cal=mine`)
+
+The user's own plan ("what am I doing, and when?"): only their Interested and Going hunts, by week or by month.
+Screenshot: `calendar-mine-month-phone.png`.
+
+- **The search's filters step aside:** no sidebar, no filters button, no quick filters and no active chips; only the
+  header's hunt year and the toolbar's **Both | Going | Interested** (`mine=going|interested`, absent = both) apply,
+  so a forgotten filter can't hide a planned hunt. The URL keeps the filters for All hunts.
+- **Toolbar:** ‹ › step a week or a month ("Previous month"), the heading "Sep 7 – 13, 2026" or "September 2026",
+  **This week** / **This month**, **Week | Month** (`period=month`, absent = week) and Both | Going | Interested.
+  `on` picks the week, or the month holding that day.
+- **One bar per hunt and range of days,** not grouped: a mark with days (several batches) draws each range; one
+  without draws the whole hunt. Under a heading per animal, as All hunts; sorted by first day, then title and place.
+  - **Label:** weapon, place, status, then where it really runs: "Archery · Allatoona WMA · Going · your days Sep
+    12–16", or for a whole-hunt mark "since Sep 12" / "until Oct 16" when it runs off the week. No cap words inside.
+  - **Going is solid, Interested outlined** in the weapon colour; the label always says which (rule 7).
+  - The accessible name says the hunt, place, status and days ("Deer · Archery at Allatoona WMA, Going, Monday, Sep
+    14 to Wednesday, Sep 16, your days Sep 12–16").
+- **A bar links** to the hunt's area page (Seasons tab, the hunt's year); a hunt without a public land (statewide,
+  zone) opens the List for its place, animal and weapon on the bar's whole range, on its own side. Both remember the
+  calendar, so the List shows **← Back to My hunts · September 2026** (or the week); the area page's Back returns.
+- **Month:** the month's weeks (4–6) stacked, each a strip with its own day header; days of the month before or after
+  dimmed. A week with nothing shows one thin "Nothing planned" row. Same on every screen size.
+- **No search:** the bars come from the user's marks (`['marks']`, already read on every page), so a mark changed
+  anywhere shows at once. A note counts marked hunts without published dates ("2 marked hunts have no dates yet.").
+- **Signed out:** "Sign in to plan your hunts" with a Sign in button that comes back here.
+- **Empty:** "No Going or Interested hunts in this hunt year" (or only the choice) with **Find hunts to mark**; a
+  week or month with nothing offers **Next planned: Sat, Sep 19**.
 
 ### Harvest results (`/harvest`)
 
@@ -756,32 +788,32 @@ Open questions for design:
 
 ## Where things live (for implementation)
 
-| Area                                     | Files                                                                                                                                                                         |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page layout and views                    | `Web/src/pages/SearchPage.tsx`; the frame shared with harvest results: `Web/src/components/layout/FilteredPageShell.tsx`                                                      |
-| Header, year picker and ⋮ menu           | `Web/src/components/layout/`                                                                                                                                                  |
-| Filters                                  | `Web/src/components/filters/`                                                                                                                                                 |
-| Cards, table, results                    | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                  |
-| Map                                      | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/`                                                                                                                          |
-| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week, spans, weapon colours), `Web/src/state/calendarReturn.ts` (Back to calendar), `Web/src/components/icons/AnimalIcons.tsx` |
-| County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                  |
-| Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
-| Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
-| Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                        |
-| CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                     |
-| Bear and turkey harvest around an area   | `Web/src/nearby/nearby.ts` (wording, table column), `Web/src/components/nearby/` (card line, detail, area panel)                                                              |
-| Feral hogs                               | `Web/src/hogs/hogs.ts` (card line), `Web/src/components/area/AreaFeralHogs.tsx`, `Web/src/admin/feral-hogs.ts`, `Web/src/pages/admin/lands/FeralHogsSection.tsx`              |
-| Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
-| Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
-| URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |
-| Animal groups, Specialty, clusters       | `Web/src/search/animals.ts`, `Web/src/search/specifics.ts`, `Web/src/search/clusters.ts`, `Web/src/components/results/ClusterCard.tsx`                                        |
-| Sign-in pages                            | `Web/src/pages/auth/`, `Web/src/components/auth/`                                                                                                                             |
-| Account page                             | `Web/src/pages/account/`                                                                                                                                                      |
-| Admin area                               | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI)                                                                                                           |
-| Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                                                                                   |
-| Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
-| Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx` |
-| Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`, `Web/src/components/marks/DaysPicker.tsx`, `Web/src/marks/days.ts` |
-| Hunt invites                             | `Web/src/components/marks/InviteFriendsModal.tsx`, `Web/src/components/friends/HuntInvites.tsx`, `Web/src/friends/useInvites.ts`, `Web/src/friends/invites.ts`                |
+| Area                                     | Files                                                                                                                                                                                                                   |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page layout and views                    | `Web/src/pages/SearchPage.tsx`; the frame shared with harvest results: `Web/src/components/layout/FilteredPageShell.tsx`                                                                                                |
+| Header, year picker and ⋮ menu           | `Web/src/components/layout/`                                                                                                                                                                                            |
+| Filters                                  | `Web/src/components/filters/`                                                                                                                                                                                           |
+| Cards, table, results                    | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                                                            |
+| Map                                      | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/`                                                                                                                                                                    |
+| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week and month, spans, My hunts' bars `mine.ts`, weapon colours), `Web/src/state/calendarReturn.ts` (Back to calendar), `Web/src/components/icons/AnimalIcons.tsx` |
+| County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                                                            |
+| Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                                                             |
+| Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                                                                     |
+| Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                                                                  |
+| CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                                                               |
+| Bear and turkey harvest around an area   | `Web/src/nearby/nearby.ts` (wording, table column), `Web/src/components/nearby/` (card line, detail, area panel)                                                                                                        |
+| Feral hogs                               | `Web/src/hogs/hogs.ts` (card line), `Web/src/components/area/AreaFeralHogs.tsx`, `Web/src/admin/feral-hogs.ts`, `Web/src/pages/admin/lands/FeralHogsSection.tsx`                                                        |
+| Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                                                                  |
+| Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                                                                         |
+| URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                                                              |
+| Animal groups, Specialty, clusters       | `Web/src/search/animals.ts`, `Web/src/search/specifics.ts`, `Web/src/search/clusters.ts`, `Web/src/components/results/ClusterCard.tsx`                                                                                  |
+| Sign-in pages                            | `Web/src/pages/auth/`, `Web/src/components/auth/`                                                                                                                                                                       |
+| Account page                             | `Web/src/pages/account/`                                                                                                                                                                                                |
+| Admin area                               | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI)                                                                                                                                                     |
+| Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                                                                                                                             |
+| Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                                                                 |
+| Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx`                                           |
+| Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`, `Web/src/components/marks/DaysPicker.tsx`, `Web/src/marks/days.ts`                      |
+| Hunt invites                             | `Web/src/components/marks/InviteFriendsModal.tsx`, `Web/src/components/friends/HuntInvites.tsx`, `Web/src/friends/useInvites.ts`, `Web/src/friends/invites.ts`                                                          |
 
 Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.

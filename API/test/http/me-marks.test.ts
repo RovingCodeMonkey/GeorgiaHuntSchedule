@@ -57,15 +57,22 @@ describe('/api/me marks', () => {
     const set = await mark(ann, 'nearDeerArchery', 'interested');
     expect(set.status).toBe(200);
     expect(set.headers.get('cache-control')).toBe('no-store');
-    expect(await set.json()).toMatchObject({ hunt_id: id('nearDeerArchery'), status: 'interested', animal: 'Deer' });
+    // With what My hunts draws without a search: the side (location type) and the animal's icon.
+    expect(await set.json()).toMatchObject({
+      hunt_id: id('nearDeerArchery'),
+      status: 'interested',
+      animal: 'Deer',
+      icon: 'deer',
+      location_type: 'WMA',
+    });
     await mark(ann, 'nearDeerArchery', 'going');
     await mark(ann, 'farBearArchery', 'interested');
 
     const list = (await (await ctx.request('/api/me/marks', { cookie: ann })).json()) as MyMarksResponse;
-    expect(list.marks.map((m) => [m.hunt_id, m.status]).sort()).toEqual(
+    expect(list.marks.map((m) => [m.hunt_id, m.status, m.icon]).sort()).toEqual(
       [
-        [id('nearDeerArchery'), 'going'],
-        [id('farBearArchery'), 'interested'],
+        [id('nearDeerArchery'), 'going', 'deer'],
+        [id('farBearArchery'), 'interested', 'bear'],
       ].sort(),
     );
 

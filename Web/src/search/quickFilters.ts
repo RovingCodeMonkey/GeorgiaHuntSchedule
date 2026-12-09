@@ -33,6 +33,9 @@ function freshSearch(prev: SearchState): SearchState {
     view: prev.view,
     on: calendar ? prev.on : undefined,
     events: calendar ? prev.events : undefined,
+    cal: calendar ? prev.cal : undefined,
+    period: calendar ? prev.period : undefined,
+    mine: calendar ? prev.mine : undefined,
     when: 'soon',
   });
 }

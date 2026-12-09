@@ -10,7 +10,7 @@ import { createAppRouter } from '../../src/app/router';
 import { dateWindow, todayIso } from '../../src/search/when';
 import { useCalendarReturn } from '../../src/state/calendarReturn';
 import { useUiStore } from '../../src/state/ui';
-import { meHandler } from '../msw/auth';
+import { huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
 import { calendarHandler, calendarSpan } from '../msw/calendar';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
@@ -588,5 +588,132 @@ describe('SearchPage calendar', () => {
       // The Date filter gives way to the calendar's own days.
       expect(screen.queryByRole('radio', { name: 'Open now' })).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('SearchPage My hunts', () => {
+  // Deer archery at Allatoona WMA (Sep 12 – Oct 16), Going on two batches of days; bear archery at
+  // Cohutta WMA on Sep 14, Interested; deer firearms in the Northern Zone (no land), Going.
+  const marks = [
+    huntMark({
+      hunt_id: 1,
+      days: [
+        { from: '2026-09-12', to: '2026-09-16' },
+        { from: '2026-09-19', to: '2026-09-20' },
+      ],
+    }),
+    huntMark({
+      hunt_id: 2,
+      status: 'interested',
+      animal: 'Bear',
+      icon: 'bear',
+      public_land_id: 9,
+      location_name: 'Cohutta WMA',
+      start_date: '2026-09-14',
+      end_date: '2026-09-14',
+    }),
+    huntMark({
+      hunt_id: 3,
+      public_land_id: null,
+      location_type: 'County Zone',
+      location_name: 'Northern Zone',
+      weapon_type: 'Firearms',
+      start_date: '2026-10-17',
+      end_date: '2027-01-01',
+    }),
+    huntMark({ hunt_id: 4, start_date: null, end_date: null }),
+  ];
+  const signedIn = () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(...marksHandlers(marks).handlers);
+  };
+  afterEach(() => {
+    useCalendarReturn.getState().clear();
+  });
+
+  it('asks a visitor to sign in', async () => {
+    renderAt('/?view=calendar&cal=mine');
+    expect(await screen.findByText('Sign in to plan your hunts')).toBeInTheDocument();
+    // The account menu has its own "Sign in"; this one comes back here.
+    const links = screen.getAllByRole('link', { name: 'Sign in' }).map((a) => a.getAttribute('href'));
+    expect(links).toContain(`/login?redirect=${encodeURIComponent('/?view=calendar&cal=mine')}`);
+  });
+
+  it("shows the week's marked hunts without the search's filters, and switches to Going only", async () => {
+    signedIn();
+    const user = userEvent.setup();
+    // An Animal filter in the URL doesn't hide the bear hunt here; no calendar search runs.
+    const router = renderAt('/?view=calendar&cal=mine&on=2026-09-15&animal=%5B%22Deer%22%5D');
+    const deer = await screen.findByRole('region', { name: 'Deer' });
+    expect(screen.getByRole('heading', { name: 'Sep 14 – 20, 2026' })).toBeInTheDocument();
+    expect(
+      within(deer).getByRole('link', {
+        name: 'Deer · Archery at Allatoona WMA, Going, Monday, Sep 14 to Wednesday, Sep 16, your days Sep 12–16',
+      }),
+    ).toHaveAttribute('href', '/area/7?season=2026');
+    expect(within(deer).getByText('Archery · Allatoona WMA · Going · your days Sep 19–20')).toBeInTheDocument();
+    const bear = screen.getByRole('region', { name: 'Bear' });
+    expect(within(bear).getByText('Archery · Cohutta WMA · Interested')).toBeInTheDocument();
+    expect(screen.getByText('1 marked hunt has no dates yet.')).toBeInTheDocument();
+    // The filters step aside.
+    expect(screen.queryByRole('button', { name: 'Filters' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Active filters' })).not.toBeInTheDocument();
+    expect(searches).toHaveLength(0);
+
+    await user.click(screen.getByRole('radio', { name: 'Going' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Bear' })).not.toBeInTheDocument();
+    });
+    expect(router.state.location.search).toMatchObject({ cal: 'mine', mine: 'going' });
+  });
+
+  it('stacks the weeks of a month, and leads a hunt without a land to the List and back', async () => {
+    signedIn();
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&cal=mine&period=month&on=2026-09-10');
+    expect(await screen.findByRole('heading', { name: 'September 2026' })).toBeInTheDocument();
+    await screen.findAllByRole('region', { name: 'Deer' });
+    // Five weeks (Aug 31 to Oct 4): the first and the last two have nothing.
+    expect(screen.getAllByText('Nothing planned')).toHaveLength(3);
+    expect(screen.getAllByRole('region', { name: 'Deer' })).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(await screen.findByRole('heading', { name: 'October 2026' })).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ on: '2026-10-01', period: 'month' });
+    const zone = await screen.findByRole('link', {
+      name: /^Deer · Firearms at Northern Zone, Going, Saturday, Oct 17/,
+    });
+    expect(zone.getAttribute('href')).toContain('location_name=%5B%22Northern+Zone%22%5D');
+    await user.click(zone);
+    // (The List then drops the zone's name: this test's filter options don't know it.)
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        view: 'list',
+        scope: 'statewide',
+        season: 2026,
+        when: 'dates',
+        start_date: '2026-10-17',
+        end_date: '2027-01-01',
+        animal: ['Deer'],
+        weapon: ['Firearms'],
+      });
+    });
+    await user.click(await screen.findByRole('link', { name: 'Back to My hunts · October 2026' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({
+        view: 'calendar',
+        cal: 'mine',
+        period: 'month',
+        on: '2026-10-01',
+      });
+    });
+  });
+
+  it('says so when nothing is marked in the hunt year', async () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(...marksHandlers([]).handlers);
+    renderAt('/?view=calendar&cal=mine');
+    expect(await screen.findByText('No Going or Interested hunts in this hunt year')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Find hunts to mark' })).toBeInTheDocument();
   });
 });
