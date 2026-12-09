@@ -14,8 +14,8 @@ Run `npm install` once at the root; dependencies are hoisted to the root `node_m
 - **Data:** the hunt data is committed as `API/seed/hunts-YYYY.json` (and DNR harvest summaries as `API/seed/harvest-YYYY.json`) and loaded into `API/data/hunts.db` at start-up, so a fresh clone works without a Gemini key or network calls.
 - **Yearly booklet import:** the steps are in `README.md`.
 - **Design brief:** `DESIGN.md` is the brief for visual and UX work. Keep it current when screens, filters, themes or rules change.
-- **Plans and history:** `docs/plans/README.md` lists every unfinished plan with its status (Todo, In progress, Parked). Finished plans move to `docs/history/` (listed in its README) once their PR merges; they record reasoning, not current rules. The steps are in `docs/plans/README.md`.
-  - **Nothing is left for later without a plan.** Any follow-up a change knowingly leaves undone gets a plan in `docs/plans/` and a row in its README, in the same PR ("Work left for later" in `docs/plans/README.md`).
+- **Plans and history:** `docs/plans/README.md` lists every unfinished plan with its status (Todo, In progress, Parked). The table is generated from each plan's hidden `<!-- plan … -->` block by `npm run plans` (`scripts/plans-index.mjs`); never edit it by hand, and `npm run check` fails while it is stale. Finished plans move to `docs/history/` (listed in its README) once their PR merges; they record reasoning, not current rules. The steps are in `docs/plans/README.md`.
+  - **Nothing is left for later without a plan.** Any follow-up a change knowingly leaves undone gets a plan in `docs/plans/` (with its `plan` block, then `npm run plans`), in the same PR ("Work left for later" in `docs/plans/README.md`).
 
 ## Git workflow
 
@@ -29,8 +29,14 @@ Every change goes through a pull request; the owner reviews and merges.
   - `API/.env` isn't there (it's ignored). The API runs without it, seeding a fresh `API/data/hunts.db` from `API/seed/`.
   - Copy `.env` in only if the task needs the Gemini key or sign-in, and never commit it.
 - **Branch names:** `feat/…`, `fix/…`, `docs/…`, `chore/…`. Rename the worktree's branch with `git branch -m` before the first push. Use small commits with Conventional Commit messages.
+- **Sync with main before every push** (several worktrees run PRs at once, so `main` moves under them): commit, then `npm run sync` (`scripts/sync-main.mjs`).
+  - It fetches, takes commits pushed to the branch from elsewhere (the owner merging main on GitHub), then rebases a never-pushed branch onto `origin/main` or merges `origin/main` into a pushed one (pushes are never forced). A conflict only in the plans table is fixed by regenerating it; it also rebuilds a stale table and commits it.
+  - Any other conflict stops it with the files listed. Resolve them keeping **both** sides' intent (never drop what main added; re-read both versions of a doc; leave a conflict inside the plans table to `npm run plans`), `git add`, finish with `git rebase --continue` or `git commit --no-edit`, then run `npm run sync` again until it reports the branch up to date.
+  - It never pushes. Run the checks below after it, since main's changes are now in the branch.
 - **Before pushing:** run `npm run check`. Also run `npm run test:e2e` when UI, map or API behaviour changes.
 - **Open the PR:** push the branch (`git push -u origin <branch>`) and run `gh pr create`. The description says what changed, why, how it was tested, and any follow-ups.
+  - **Right after `gh pr create`**, run `npm run sync` again: main may have moved while the checks ran. If it merged anything, run `npm run check` and push. Don't trust GitHub's "mergeable" flag for this; it lags behind main.
+  - **Whenever a session picks up an open PR's branch again** (review comments, follow-up commits, a new session), run `npm run sync` first, and push its merge with the rest.
   - Keep documentation (`DESIGN.md`, both CLAUDE.md files, `README.md`) current in the same PR.
   - Every follow-up the description lists links its plan in `docs/plans/`, added in the same PR.
   - A PR that finishes a plan also sets it to Done and moves it to `docs/history/` (see `docs/plans/README.md`).
@@ -48,7 +54,8 @@ Every change goes through a pull request; the owner reviews and merges.
 
 - `npm run dev`: API on :3000 and Web on http://localhost:5173 in the main checkout, the slot's ports in a worktree (Vite proxies `/api` to the API's `API_URL`).
 - `npm run ports`: this checkout's slot, ports and what listens on them. `npm run stop` stops this checkout's servers (`-- --all`: every checkout's; `-- --list`: show only).
-- `npm run check`: typecheck + lint + unit tests for **both** workspaces. Run it before calling work done; a Web typecheck failure after an API change means the API contract broke.
+- `npm run sync`: brings the branch up to date with `origin/main` (see Git workflow). `npm run plans` rebuilds the plans table (`-- --check`: fails when stale).
+- `npm run check`: the `scripts/` tests (the plans table among them), then typecheck + lint + unit tests for **both** workspaces. Run it before calling work done; a Web typecheck failure after an API change means the API contract broke.
 - `npm run build` then `npm start`: production. The API serves `Web/dist` from the same origin on :3000 (the slot's API port in a worktree).
 - `npm run test:e2e`: builds Web, then runs Playwright (phone + desktop) against the API serving the build. Two throwaway servers, each with a fresh database in the temp folder seeded from the committed data: public search (`e2e/support/public-server.ts`) and staff flows, on :3200 and :3100 in the main checkout or the slot's e2e ports in a worktree (`E2E_PUBLIC_PORT`, `E2E_ADMIN_PORT`; temp folders `ga-hunts-e2e-public-<slot>`, `ga-hunts-e2e-<slot>`), so two worktrees can run it at once. The developer's database and dev servers are never used. Run `npx playwright test` directly in a worktree and it falls back to 3200/3100 with a warning.
   - First time only: `npx playwright install chromium` in `Web/`.

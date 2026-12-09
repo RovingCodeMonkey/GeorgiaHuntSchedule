@@ -1,5 +1,12 @@
 # Plan: drop `locationGroups` from the filter options
 
+<!-- plan
+index: Drop `locationGroups` from the filter options
+status: Todo
+next: After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`
+mockups: no
+-->
+
 Status: **todo** (Dec 8, 2026). Left over from `feat/location-alphabetical`, which made the search's Location filter
 one alphabetical list. Branch: `chore/drop-location-groups`.
 

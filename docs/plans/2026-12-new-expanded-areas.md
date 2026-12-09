@@ -1,5 +1,12 @@
 # Plan: flag new and expanded public land
 
+<!-- plan
+index: New and expanded public land
+status: Todo
+next: Answer the open questions in its section 10, then build as `feat/new-expanded-areas`
+mockups: no
+-->
+
 Status: **Todo** (Dec 8, 2026). Branch: `feat/new-expanded-areas`. Open questions are in section 10.
 
 **Owner's decisions (Dec 8, 2026):** detection goes into the parsing engine and the imports are re-run; a land that

@@ -1,5 +1,12 @@
 # Plan: get into the admin area (MFA set-up)
 
+<!-- plan
+index: Get into the admin area (MFA set-up)
+status: Todo
+next: Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login`
+mockups: no
+-->
+
 Status: **Todo** (Dec 9, 2026). Branch: `fix/admin-mfa-setup`.
 
 A new admin signs in with their password, is sent to the account page to set up an authenticator app, and finds the

@@ -1,5 +1,12 @@
 # Plan: the friends e2e test runs out of time
 
+<!-- plan
+index: Friends e2e test runs out of time
+status: Todo
+next: Read a failed run's trace, then build as `fix/friends-e2e-timeout`
+mockups: no
+-->
+
 Status: **todo** (Dec 9, 2026). Found while testing `feat/location-alphabetical` (PR #90); it fails on `origin/main`
 too. Branch: `fix/friends-e2e-timeout`.
 

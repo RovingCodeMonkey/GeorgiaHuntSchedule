@@ -1,5 +1,12 @@
 # Plan: weapon colours that colour-blind hunters can tell apart
 
+<!-- plan
+index: Weapon colours for colour-blind hunters
+status: Todo
+next: Answer the open questions in its section 6, then build as `fix/weapon-colours`
+mockups: no
+-->
+
 Status: **Todo** (Dec 9, 2026). Asked for by the owner on Dec 9, 2026. Build as `fix/weapon-colours`.
 
 ## 1. Context
