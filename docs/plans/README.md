@@ -14,6 +14,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
 | [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
+| [The calendar as a hunt planner](2026-12-calendar-planner/README.md) | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`               | Yes     |
 
 ## Build order across plans
 
@@ -52,6 +53,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
     extends. Its acres re-extraction (step 2) runs on the owner's workstation; do it in the same pass as the booklet
     listing's seeds if that is still open.
+17. **The calendar as a hunt planner**, any time, in its three PRs' order. Its day-ranges migration takes the next
+    free number (0030 unless the saved-search or booklet-listing plan lands first). The saved-search plan adds its URL
+    keys `cal`, `period` and `mine` if it lands after PR C.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
