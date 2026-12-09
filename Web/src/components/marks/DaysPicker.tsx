@@ -3,7 +3,7 @@ import { Button, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { useMediaQuery } from '@mantine/hooks';
 import { useState, type JSX } from 'react';
-import { daysSummary, firstDays, rangesOf, weekendDays, type DayRange } from '../../marks/days';
+import { daysSummary, firstDays, rangesOf, SUMMARY_RUNS, weekendDays, type DayRange } from '../../marks/days';
 
 /** The "First N days" quick pick: 1 to this many, 5 to begin with. */
 const MAX_FIRST_DAYS = 14;
@@ -102,7 +102,7 @@ export function DaysPicker({ start, end, value, onChange, allowed, emptyText }: 
       <Text size="sm" aria-live="polite">
         {value.length === 0
           ? emptyText
-          : `Picked: ${String(value.length)} ${value.length === 1 ? 'day' : 'days'} · ${daysSummary(ranges)}`}
+          : `Picked: ${String(value.length)} ${value.length === 1 ? 'day' : 'days'} · ${daysSummary(ranges, SUMMARY_RUNS)}`}
       </Text>
     </Stack>
   );

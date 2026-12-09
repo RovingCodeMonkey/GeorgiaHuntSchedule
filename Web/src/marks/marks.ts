@@ -5,7 +5,7 @@
 import type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter } from '@ga-hunts/api/rpc';
 import type { HarvestStatDto, HuntDto } from '../api/client';
 import { dateRangeLabel, daysLabel, huntTitle } from '../search/format';
-import { dayCount, daysSummary, type DayRange } from './days';
+import { dayCount, daysSummary, SUMMARY_RUNS, type DayRange } from './days';
 
 export type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter };
 
@@ -81,7 +81,7 @@ export function markLabel(mark: Pick<HuntMarkDto, 'status' | 'days'>): string {
 /** "Sep 12–16, 19–20, 26–27" (the menu and Details); null for the whole hunt. */
 export function markDaysSummary(mark: Pick<HuntMarkDto, 'days'> | null): string | null {
   const days = markDays(mark);
-  return days ? daysSummary(days) : null;
+  return days ? daysSummary(days, SUMMARY_RUNS) : null;
 }
 
 /**

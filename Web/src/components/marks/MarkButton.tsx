@@ -9,7 +9,7 @@ import {
 } from '@tabler/icons-react';
 import { lazy, Suspense, useState, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
-import { daysSummary } from '../../marks/days';
+import { daysSummary, SUMMARY_RUNS } from '../../marks/days';
 import { MARK_LABELS, markDays, markLabel, markTarget, type HuntMark, type HuntMarkDto } from '../../marks/marks';
 import { useSetMark } from '../../marks/useMarks';
 
@@ -83,7 +83,7 @@ export function MarkButton({ hunt, mark }: { readonly hunt: HuntDto; readonly ma
           {mark && dated && (
             <>
               <Menu.Divider />
-              {days && <Menu.Label>Your days: {daysSummary(days)}</Menu.Label>}
+              {days && <Menu.Label>Your days: {daysSummary(days, SUMMARY_RUNS)}</Menu.Label>}
               <Menu.Item
                 leftSection={<IconCalendarEvent size={14} />}
                 onClick={() => {

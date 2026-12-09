@@ -58,6 +58,12 @@ describe('mark days', () => {
     expect(markLabel({ status: 'going', days: batches })).toBe('Going · 9 days');
     expect(markDaysSummary({ days: batches })).toBe('Sep 12–16, 19–20, 26–27');
     expect(markDaysSummary({ days: null })).toBeNull();
+    // A season of weekends: six runs, then the rest counted.
+    const weekends = ['05', '12', '19', '26'].flatMap((d) => [
+      r(`2026-09-${d}`, `2026-09-${d}`),
+      r(`2026-10-${d}`, `2026-10-${d}`),
+    ]);
+    expect(markDaysSummary({ days: weekends })).toBe('Sep 5, 12, 19, 26, Oct 5, 12 +2 more');
     expect(markDays({ days: [] })).toBeNull();
   });
 });

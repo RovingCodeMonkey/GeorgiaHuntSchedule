@@ -2,7 +2,7 @@ import { Button, Checkbox, Group, Modal, Stack, Text, Textarea } from '@mantine/
 import { MAX_INVITE_NOTE, MAX_INVITE_RECIPIENTS } from '@ga-hunts/api/invites';
 import { useState, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
-import { daysSummary, MAX_DAY_RANGES, rangesOf } from '../../marks/days';
+import { daysSummary, MAX_DAY_RANGES, rangesOf, SUMMARY_RUNS } from '../../marks/days';
 import { markDays, type HuntMarkDto } from '../../marks/marks';
 import { useFriends, useFriendsOnHunt } from '../../friends/useFriends';
 import { useInviteActions } from '../../friends/useInvites';
@@ -42,15 +42,17 @@ export default function InviteFriendsModal({ hunt, mark, onClose }: InviteFriend
       : on?.interested.some((e) => e.friend.id === id)
         ? 'interested'
         : null;
-  const ownLabel = own ? daysSummary(own) : (dateRangeLabel(hunt.start_date, hunt.end_date) ?? 'the whole hunt');
+  const ownLabel = own
+    ? daysSummary(own, SUMMARY_RUNS)
+    : (dateRangeLabel(hunt.start_date, hunt.end_date) ?? 'the whole hunt');
   const list = friends.data?.friends ?? [];
 
   return (
     <Modal opened onClose={onClose} title={`Invite friends: ${huntTitle(hunt)}`} centered size="md">
       <Stack gap="sm">
         <Text size="sm" c="dimmed">
-          {hunt.location_name} · you’re going {own ? daysSummary(own) : 'for the whole hunt'}. Friends who accept are
-          marked Going for the days you pick.
+          {hunt.location_name} · you’re going {own ? daysSummary(own, SUMMARY_RUNS) : 'for the whole hunt'}. Friends who
+          accept are marked Going for the days you pick.
         </Text>
         {friends.isPending ? (
           <Text size="sm">Loading your friends…</Text>

@@ -151,7 +151,8 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
     **Weekends** (every Saturday and Sunday of the hunt) and **Clear**;
   - a calendar bounded by the hunt's dates, two months side by side from 48em and one on phones, Monday first; each tap
     picks or drops a day;
-  - "Picked: 9 days · Sep 12–16, 19–20, 26–27" (said politely to screen readers);
+  - "Picked: 9 days · Sep 12–16, 19–20, 26–27" (said politely to screen readers; past six runs of days, "+N more",
+    as in the menu and on invites);
   - **Whole hunt**, Cancel, **Save days**. Picking every day of the hunt saves the whole hunt.
 
   The badge then reads "Going · Oct 3–6" for one run of days, or "Going · 9 days" for several. Changing Interested ↔

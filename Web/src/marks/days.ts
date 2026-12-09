@@ -9,6 +9,9 @@ import dayjs from 'dayjs';
 export { MAX_DAY_RANGES, normalizeDays, sameDays };
 export type { DayRange };
 
+/** Runs of days a summary names before "+N more" (a season's weekends would otherwise fill a dialog or menu). */
+export const SUMMARY_RUNS = 6;
+
 /** Every ISO day from `from` to `to`, inclusive. */
 function eachDay(from: string, to: string): string[] {
   const out: string[] = [];
