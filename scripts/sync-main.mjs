@@ -81,7 +81,8 @@ async function resolveConflicts(finish) {
   }
   console.error(`\nsync: conflicts to resolve by hand:\n${files.map((f) => `  ${f}`).join('\n')}`);
   console.error(
-    `Keep both sides' intent. If a plan's block changed, run \`npm run plans\` after resolving.\n` +
+    `Keep both sides' intent. Leave conflicts inside the plans table alone: once the rest is resolved,\n` +
+      `\`npm run plans\` rebuilds it from the plans (run it too when a plan's block changed).\n` +
       `Then \`git add\` the files and ${finish}, and run \`npm run sync\` again.`,
   );
   return false;
