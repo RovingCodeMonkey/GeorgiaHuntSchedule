@@ -92,6 +92,7 @@
       "types": "./src/http/rpc.ts"
     },
     "./invites": "./src/domain/invites.ts",
+    "./marks": "./src/domain/marks.ts",
     "./permissions": "./src/domain/permissions.ts",
     "./rut": "./src/domain/rut.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"

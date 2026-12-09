@@ -19,6 +19,7 @@ import type {
 } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
+import { PLAN_MARKS, type PlanMark } from '../../../domain/marks.js';
 import { markDay } from './hunt-mark-store.js';
 import { account, friendships, huntInvites, huntMarks, hunts, user, userSettings } from './schema.js';
 
@@ -267,6 +268,8 @@ export class SqliteFriendStore implements FriendStore {
             eq(friendships.status, 'accepted'),
             usable(),
             or(isNull(userSettings.shareMarks), eq(userSettings.shareMarks, true)),
+            // Ignoring a hunt is private: friends see only plans.
+            inArray(huntMarks.status, [...PLAN_MARKS]),
             eq(hunts.seasonStartYear, seasonStartYear),
           ),
         )
@@ -276,7 +279,14 @@ export class SqliteFriendStore implements FriendStore {
       for (const row of rows) users.set(row.user.id, row.user);
       return {
         users: [...users.values()],
-        marks: rows.map((r) => ({ huntId: r.huntId, userId: r.user.id, status: r.status, from: r.from, to: r.to })),
+        marks: rows.map((r) => ({
+          huntId: r.huntId,
+          userId: r.user.id,
+          // The query keeps plan marks only.
+          status: r.status as PlanMark,
+          from: r.from,
+          to: r.to,
+        })),
       };
     });
   }

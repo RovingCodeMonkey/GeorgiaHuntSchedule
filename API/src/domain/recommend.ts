@@ -8,6 +8,7 @@
  */
 import type { AreaBearHarvest, AreaTurkeyHarvest, HarvestLevel } from './county-harvest.js';
 import { TURKEY_LEVELS } from './county-harvest.js';
+import type { HuntMark } from './marks.js';
 
 /** A hunt this far away counts `RECOMMEND_REFERENCE_CLOSENESS` as much as one on the doorstep (owner, Dec 8). */
 export const RECOMMEND_REFERENCE_MILES = 40;
@@ -78,12 +79,14 @@ export function turkeyQuality(area: Pick<AreaTurkeyHarvest, 'levelRange' | 'land
   return levelFactor(area.levelRange) * landFactor(area.land?.perSqMi ?? null, TURKEY_LAND_FULL);
 }
 
-export type MarkStatus = 'interested' | 'going';
-
-/** This hunt's own mark, else the user's history with its land (another hunt marked there, any year). */
-export function markBoost(own: MarkStatus | null, markedLand: boolean): number {
+/**
+ * This hunt's own mark, else the user's history with its land (another hunt marked Interested or
+ * Going there, any year). An Ignored hunt gets no boost at all.
+ */
+export function markBoost(own: HuntMark | null, markedLand: boolean): number {
   if (own === 'going') return MARK_BOOSTS.going;
   if (own === 'interested') return MARK_BOOSTS.interested;
+  if (own === 'ignored') return MARK_BOOSTS.none;
   return markedLand ? MARK_BOOSTS.land : MARK_BOOSTS.none;
 }
 

@@ -88,6 +88,10 @@ describe('markBoost', () => {
     expect(markBoost(null, true)).toBe(1.25);
     expect(markBoost(null, false)).toBe(1);
   });
+
+  it('gives an Ignored hunt no boost, even at a marked land', () => {
+    expect(markBoost('ignored', true)).toBe(1);
+  });
 });
 
 describe('recommendScore', () => {

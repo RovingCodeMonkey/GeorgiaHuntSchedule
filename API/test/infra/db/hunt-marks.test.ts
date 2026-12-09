@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { MAX_MARKS_PER_USER } from '../../../src/domain/marks.js';
+import { HuntMarkBodySchema, MAX_MARKS_PER_USER, type MarkView } from '../../../src/domain/marks.js';
 import type { HuntInput, SeasonImport, Stores } from '../../../src/domain/stores.js';
 import { authApp, inviteVia, type AuthApp } from '../../helpers/auth.js';
 import { listAll } from '../../helpers/stores.js';
@@ -76,26 +76,49 @@ describe('SqliteHuntMarkStore', () => {
     await expect(stores.marks.set(ann, 99_999, 'going')).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
 
-  it('keeps the "Show hunts" choice per user, "all" until set', async () => {
-    expect(await stores.marks.getFilter(ann)).toBe('all');
-    await stores.marks.setFilter(ann, 'going');
-    await stores.marks.setFilter(ann, 'both');
-    expect(await stores.marks.getFilter(ann)).toBe('both');
-    expect(await stores.marks.getFilter(bob)).toBe('all');
+  it('keeps the "My marks" choice per user, in order, the default until set', async () => {
+    expect(await stores.marks.getShowMarks(ann)).toEqual(['none', 'interested', 'going']);
+    await stores.marks.setShowMarks(ann, ['going']);
+    await stores.marks.setShowMarks(ann, ['ignored', 'none']);
+    expect(await stores.marks.getShowMarks(ann)).toEqual(['none', 'ignored']);
+    expect(await stores.marks.getShowMarks(bob)).toEqual(['none', 'interested', 'going']);
+    await stores.marks.setShowMarks(ann, ['going', 'interested', 'none']);
+    expect(await stores.marks.getShowMarks(ann)).toEqual(['none', 'interested', 'going']);
   });
 
-  it('filters searches to one user’s marks', async () => {
-    const [deer = 0, bear = 0] = ids;
-    await stores.marks.set(ann, deer, 'interested');
-    await stores.marks.set(ann, bear, 'going');
-    await stores.marks.set(bob, deer, 'going');
-    const huntsOf = async (userId: string, statuses: ('interested' | 'going')[]) =>
-      (await listAll(stores, { markedBy: { userId, statuses } })).map((h) => h.animal);
+  it('filters searches by one user’s marks', async () => {
+    await stores.hunts.importSeason(
+      season([hunt({ animal: 'Turkey', start_date: '2026-11-01', end_date: '2026-11-05' })]),
+    );
+    const all = await listAll(stores);
+    const idOf = (animal: string) => all.find((h) => h.animal === animal)?.id ?? 0;
+    await stores.marks.set(ann, idOf('Deer'), 'interested');
+    await stores.marks.set(ann, idOf('Bear'), 'going');
+    await stores.marks.set(ann, idOf('Turkey'), 'ignored');
+    await stores.marks.set(bob, idOf('Deer'), 'going');
+    const huntsOf = async (userId: string, show: MarkView[]) =>
+      (await listAll(stores, { markedBy: { userId, show } })).map((h) => h.animal).sort();
 
     expect(await huntsOf(ann, ['going'])).toEqual(['Bear']);
     expect(await huntsOf(ann, ['interested'])).toEqual(['Deer']);
-    expect(await huntsOf(ann, ['interested', 'going'])).toEqual(['Deer', 'Bear']);
+    expect(await huntsOf(ann, ['interested', 'going'])).toEqual(['Bear', 'Deer']);
+    expect(await huntsOf(ann, ['ignored'])).toEqual(['Turkey']);
+    // The default hides only Ignored hunts; with every kind ticked, nothing is hidden.
+    expect(await huntsOf(ann, ['none', 'interested', 'going'])).toEqual(['Bear', 'Deer']);
+    expect(await huntsOf(ann, ['none', 'interested', 'going', 'ignored'])).toEqual(['Bear', 'Deer', 'Turkey']);
+    expect(await huntsOf(ann, ['none', 'ignored'])).toEqual(['Turkey']);
     expect(await huntsOf(bob, ['interested'])).toEqual([]);
+    expect(await huntsOf(bob, ['none', 'interested'])).toEqual(['Bear', 'Turkey']);
+  });
+
+  it('ignores a whole hunt: its days go, and no days may be given', async () => {
+    const [deer = 0] = ids; // Sep 12 – Oct 16
+    await stores.marks.set(ann, deer, 'going', { from: '2026-10-03', to: '2026-10-06' });
+    expect(await stores.marks.set(ann, deer, 'ignored')).toMatchObject({ status: 'ignored', from: null, to: null });
+    expect(HuntMarkBodySchema.safeParse({ status: 'ignored', from: '2026-10-03', to: '2026-10-06' }).success).toBe(
+      false,
+    );
+    expect(HuntMarkBodySchema.safeParse({ status: 'ignored', from: null, to: null }).success).toBe(true);
   });
 
   it('goes with a deleted hunt', async () => {
@@ -112,8 +135,9 @@ describe('SqliteHuntMarkStore', () => {
     expect((await stores.marks.list(ann)).map((m) => m.huntId)).toEqual([deer]);
   });
 
-  it('moves marks when a re-import merges hunts: going wins, then the newer mark', async () => {
+  it('moves marks when a re-import merges hunts: going wins, then interested, then the newer mark', async () => {
     const carol = (await inviteVia(ctx.auth, 'carol@example.org', 'user')).userId;
+    const dan = (await inviteVia(ctx.auth, 'dan@example.org', 'user')).userId;
     await stores.hunts.importSeason(
       season([
         hunt({ start_date: '2026-11-01', end_date: '2026-11-05', source_text: 'short' }),
@@ -128,6 +152,9 @@ describe('SqliteHuntMarkStore', () => {
     await stores.marks.set(bob, short, 'interested');
     await stores.marks.set(carol, long, 'interested');
     await stores.marks.set(carol, short, 'interested');
+    // Dan ignored the kept hunt last: a plan on the absorbed one still wins.
+    await stores.marks.set(dan, short, 'interested');
+    await stores.marks.set(dan, long, 'ignored');
 
     // One record now covers both: the longer overlap keeps its id, the other is absorbed.
     await stores.hunts.importSeason(season([hunt(), hunt({ start_date: '2026-11-01', end_date: '2026-11-30' })]));
@@ -136,6 +163,7 @@ describe('SqliteHuntMarkStore', () => {
     expect(await statusOn(ann)).toEqual([[long, 'going']]);
     expect(await statusOn(bob)).toEqual([[long, 'interested']]);
     expect(await statusOn(carol)).toEqual([[long, 'interested']]);
+    expect(await statusOn(dan)).toEqual([[long, 'interested']]);
   });
 
   it('keeps the days a mark covers, inside the hunt’s own dates', async () => {

@@ -225,8 +225,8 @@ export interface HuntSearchResponse {
  *                                    search a button opens, minus its animal (animal, animal_group, sort and
  *                                    paging are ignored); every profile entry, 0 included
  *
- * `marked` (interested | going | both) keeps only the signed-in user's marked hunts: 401 when signed
- * out, and the response is never cached. A `recommended` sort boosts the signed-in user's marked
+ * `marks` (none | interested | going | ignored, any of) keeps only the signed-in user's hunts with those
+ * marks ('none' = unmarked): 401 when signed out, and the response is never cached. A `recommended` sort boosts the signed-in user's marked
  * hunts (none signed out), so its response is never cached either.
  *
  * Routes are chained so their types flow into the RPC client (see http/rpc.ts).
@@ -273,8 +273,8 @@ export const huntRoutes = new Hono<AppEnv>()
   .post('/quick-filters/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
     const input = c.req.valid('json');
     const { profile, stores } = c.var.deps;
-    // Only `marked` makes this personal: the sort is ignored.
-    const viewer = await viewerFor(c, { marked: input.marked });
+    // Only `marks` makes this personal: the sort is ignored.
+    const viewer = await viewerFor(c, input.marks ? { marks: input.marks } : {});
     const counts = await quickFilterCounts(
       stores,
       input,
@@ -367,14 +367,14 @@ const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
 
 /**
  * The signed-in user's id when the search depends on who asks: it keeps their marked hunts
- * (`marked`) or boosts them in the `recommended` sort; else null. Such a response is personal, so it
+ * (`marks`) or boosts them in the `recommended` sort; else null. Such a response is personal, so it
  * is never cached (signed out too: the same request signed in gets another order).
  */
 async function viewerFor(
   c: Context<AppEnv>,
-  input: Pick<HuntSearchInput, 'marked'> & Partial<Pick<HuntSearchInput, 'sort'>>,
+  input: Partial<Pick<HuntSearchInput, 'marks' | 'sort'>>,
 ): Promise<string | null> {
-  if (!input.marked && !sortsByRecommended(input)) return null;
+  if (!input.marks && !sortsByRecommended(input)) return null;
   c.header('Cache-Control', 'private, no-store');
   return optionalSessionUser(c);
 }

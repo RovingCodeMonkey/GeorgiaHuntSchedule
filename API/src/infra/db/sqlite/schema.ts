@@ -782,7 +782,7 @@ export const huntMarks = sqliteTable(
     huntId: integer('hunt_id')
       .notNull()
       .references(() => hunts.id, { onDelete: 'cascade' }),
-    status: text('status', { enum: ['interested', 'going'] }).notNull(),
+    status: text('status', { enum: ['interested', 'going', 'ignored'] }).notNull(),
     /** The days the mark covers (both or neither, inside the hunt's dates); null = the whole hunt. */
     fromDate: text('from_date'),
     toDate: text('to_date'),
@@ -799,10 +799,11 @@ export const userSettings = sqliteTable(
     userId: text('user_id')
       .primaryKey()
       .references(() => user.id, { onDelete: 'cascade' }),
-    /** Which hunts every page shows: all, or only the user's marked ones. */
-    huntFilter: text('hunt_filter', { enum: ['all', 'interested', 'going', 'both'] })
-      .notNull()
-      .default('all'),
+    /**
+     * The "My marks" choice: a JSON array of `MarkView`s ('none' = unmarked hunts), in `MARK_VIEWS`
+     * order; null = `DEFAULT_SHOW_MARKS` (everything but Ignored hunts).
+     */
+    showMarks: text('show_marks'),
     /** E.164, unverified: only for exact-match friend search, so not unique. */
     phone: text('phone'),
     /** Others may find this user by part of their name. */

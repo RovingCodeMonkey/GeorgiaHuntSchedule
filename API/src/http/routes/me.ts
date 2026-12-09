@@ -1,12 +1,12 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
-  HuntFilterBodySchema,
   HuntIdParamSchema,
   bodyDates,
   HuntMarkBodySchema,
-  type HuntFilterChoice,
+  MySettingsBodySchema,
   type HuntMark,
+  type MarkView,
 } from '../../domain/marks.js';
 import { FriendProfileBodySchema } from '../../domain/friends.js';
 import type { FriendProfile, StoredHuntMark } from '../../domain/stores.js';
@@ -35,7 +35,8 @@ export interface MyMarksResponse {
 }
 
 export interface MySettingsResponse {
-  readonly hunt_filter: HuntFilterChoice;
+  /** The "My marks" choice, in `MARK_VIEWS` order. */
+  readonly show_marks: readonly MarkView[];
 }
 
 /** The account's friend settings. Only the user themself ever sees `phone`. */
@@ -77,10 +78,11 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  * cached, never audited; the user is always the session's, never one named in the request.
  *
  * GET    /api/me/marks            every mark, newest first
- * PUT    /api/me/marks/:huntId    { status: "interested" | "going", from?, to? } (replaces an earlier mark;
- *                                  from/to: the days it covers, null for the whole hunt, absent to keep them)
+ * PUT    /api/me/marks/:huntId    { status: "interested" | "going" | "ignored", from?, to? } (replaces an earlier mark;
+ *                                  from/to: the days it covers, null for the whole hunt, absent to keep them;
+ *                                  none with "ignored", which always covers the whole hunt)
  * DELETE /api/me/marks/:huntId
- * PUT    /api/me/settings         { hunt_filter: "all" | "interested" | "going" | "both" }
+ * PUT    /api/me/settings         { show_marks?: ("none" | "interested" | "going" | "ignored")[] } (1–4, distinct)
  * GET    /api/me/profile          the account's friend settings
  * PUT    /api/me/profile          { phone (US, or null), findable_by_name, share_marks, email_notices }
  */
@@ -126,10 +128,11 @@ export const myDataRoutes = new Hono<AppEnv>()
     });
     return c.json(profileDto(saved));
   })
-  .put('/settings', requireSession, limit, zValidator('json', HuntFilterBodySchema, rejectInvalid), async (c) => {
+  .put('/settings', requireSession, limit, zValidator('json', MySettingsBodySchema, rejectInvalid), async (c) => {
     c.header('Cache-Control', 'no-store');
-    const { hunt_filter } = c.req.valid('json');
-    await c.var.deps.stores.marks.setFilter(c.var.session.user.id, hunt_filter);
-    const body: MySettingsResponse = { hunt_filter };
+    const userId = c.var.session.user.id;
+    const { show_marks } = c.req.valid('json');
+    if (show_marks) await c.var.deps.stores.marks.setShowMarks(userId, show_marks);
+    const body: MySettingsResponse = { show_marks: await c.var.deps.stores.marks.getShowMarks(userId) };
     return c.json(body);
   });

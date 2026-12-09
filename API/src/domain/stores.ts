@@ -45,7 +45,7 @@ import type { LocationInfo } from './location.js';
 import type { SeedLandOutline, SeedOutlinesResult, StoredLandOutline } from './land-outlines.js';
 import type { FriendRelation } from './friends.js';
 import type { HuntInviteStatus } from './invites.js';
-import type { HuntFilterChoice, HuntMark, MarkDates } from './marks.js';
+import type { HuntMark, MarkDates, MarkView, PlanMark } from './marks.js';
 import type { SearchScope } from './vocabulary.js';
 import type {
   DataLoadSummary,
@@ -193,8 +193,11 @@ export interface HuntFilter {
   readonly pendingImport?: boolean;
   /** Staff search: text found (case-insensitive) in the location name, notes or source text. */
   readonly text?: string;
-  /** Only hunts this user marked with one of these statuses (the user id comes from the session). */
-  readonly markedBy?: { readonly userId: string; readonly statuses: readonly HuntMark[] };
+  /**
+   * Only hunts whose mark by this user is one of `show` ('none' = hunts the user hasn't marked; the
+   * user id comes from the session).
+   */
+  readonly markedBy?: { readonly userId: string; readonly show: readonly MarkView[] };
   /** With a date filter, also return undated rows (Dates Not Published, unresolved State Season). */
   readonly includeUndated?: boolean;
   /**
@@ -859,9 +862,9 @@ export interface HuntMarkStore {
   set(userId: string, huntId: number, status: HuntMark, dates?: MarkDates | null): Promise<StoredHuntMark>;
   /** Removes the user's mark on a hunt (nothing when there is none). */
   clear(userId: string, huntId: number): Promise<void>;
-  /** The user's "Show hunts" choice ("all" until they pick one). */
-  getFilter(userId: string): Promise<HuntFilterChoice>;
-  setFilter(userId: string, filter: HuntFilterChoice): Promise<void>;
+  /** The user's "My marks" choice, in `MARK_VIEWS` order (`DEFAULT_SHOW_MARKS` until they pick one). */
+  getShowMarks(userId: string): Promise<MarkView[]>;
+  setShowMarks(userId: string, show: readonly MarkView[]): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------
@@ -907,11 +910,11 @@ export interface FriendProfile {
   readonly emailNotices: boolean;
 }
 
-/** A friend's mark on a hunt (days null = the whole hunt). */
+/** A friend's mark on a hunt (days null = the whole hunt). Ignored marks are never shared. */
 export interface FriendMark {
   readonly huntId: number;
   readonly userId: string;
-  readonly status: HuntMark;
+  readonly status: PlanMark;
   readonly from: string | null;
   readonly to: string | null;
 }

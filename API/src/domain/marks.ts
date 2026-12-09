@@ -1,28 +1,46 @@
 /**
- * A signed-in user's own marks on hunts ("Interested", "Going") and which hunts they want to see.
- * Personal data: never audited, never in a shared link, always keyed by the session's user.
+ * A signed-in user's own marks on hunts ("Interested", "Going", "Ignored") and which hunts they want
+ * to see. Personal data: never audited, never in a shared link, always keyed by the session's user.
  */
 import { z } from 'zod';
 
-/** A hunt is one or the other: Going replaces Interested. */
-export const HUNT_MARKS = ['interested', 'going'] as const;
+/** A hunt has one mark at most: a new one replaces the old. Ignored always covers the whole hunt. */
+export const HUNT_MARKS = ['interested', 'going', 'ignored'] as const;
 export type HuntMark = (typeof HUNT_MARKS)[number];
 
-/** The "Show hunts" choice saved on the account: everything, or only marked hunts. */
-export const HUNT_FILTERS = ['all', 'interested', 'going', 'both'] as const;
-export type HuntFilterChoice = (typeof HUNT_FILTERS)[number];
+/** The marks that say the user may hunt it (Ignored says the opposite). */
+export const PLAN_MARKS = ['interested', 'going'] as const satisfies readonly HuntMark[];
+export type PlanMark = (typeof PLAN_MARKS)[number];
 
-/** The search parameter `marked` (absent = every hunt). */
-export const MARKED_FILTERS = ['interested', 'going', 'both'] as const;
-export type MarkedFilter = (typeof MARKED_FILTERS)[number];
+/** What the "My marks" choice can show: hunts without a mark (`none`) and each mark. */
+export const MARK_VIEWS = ['none', ...HUNT_MARKS] as const;
+export type MarkView = (typeof MARK_VIEWS)[number];
+
+/** The choice of a new account: everything except Ignored hunts. */
+export const DEFAULT_SHOW_MARKS: readonly MarkView[] = ['none', 'interested', 'going'];
+
+/** Puts a choice in `MARK_VIEWS` order, once each. */
+export function sortShowMarks(views: Iterable<MarkView>): MarkView[] {
+  const set = new Set(views);
+  return MARK_VIEWS.filter((v) => set.has(v));
+}
+
+/** One to four distinct views, kept in `MARK_VIEWS` order. */
+export const ShowMarksSchema = z
+  .array(z.enum(MARK_VIEWS))
+  .min(1, { error: 'Pick at least one kind of hunt to show' })
+  .max(MARK_VIEWS.length)
+  .refine((v) => new Set(v).size === v.length, { error: 'Each kind once' })
+  .transform(sortShowMarks);
+
+/** The retired search parameter `marked`, still read so a tab open across a release keeps working. */
+export const LEGACY_MARKED = ['interested', 'going', 'both'] as const;
+export function legacyMarked(old: (typeof LEGACY_MARKED)[number]): MarkView[] {
+  return old === 'both' ? ['interested', 'going'] : [old];
+}
 
 /** Marks one user may keep: far more than anyone plans, small enough to list in one response. */
 export const MAX_MARKS_PER_USER = 5000;
-
-/** The marks a `marked` filter keeps. */
-export function markStatuses(filter: MarkedFilter): HuntMark[] {
-  return filter === 'both' ? [...HUNT_MARKS] : [filter];
-}
 
 /** The days of a hunt a mark covers (inclusive, ISO dates); a mark without them covers the whole hunt. */
 export interface MarkDates {
@@ -48,7 +66,8 @@ export const HuntMarkBodySchema = z
   .refine((b) => (b.from == null) === (b.to == null) && (b.from === undefined) === (b.to === undefined), {
     error: 'Give both "from" and "to", or neither',
   })
-  .refine((b) => b.from == null || b.to == null || b.from <= b.to, { error: '"from" must not be after "to"' });
+  .refine((b) => b.from == null || b.to == null || b.from <= b.to, { error: '"from" must not be after "to"' })
+  .refine((b) => b.status !== 'ignored' || b.from == null, { error: 'An ignored hunt takes no days' });
 
 /** The days a mark body asks for: undefined keeps the stored ones, null means the whole hunt. */
 export function bodyDates(body: z.output<typeof HuntMarkBodySchema>): MarkDates | null | undefined {
@@ -57,5 +76,9 @@ export function bodyDates(body: z.output<typeof HuntMarkBodySchema>): MarkDates 
   return { from: body.from, to: body.to };
 }
 
-export const HuntFilterBodySchema = z.object({ hunt_filter: z.enum(HUNT_FILTERS) });
+/** `PUT /api/me/settings`: every field optional, at least one given. */
+export const MySettingsBodySchema = z
+  .object({ show_marks: ShowMarksSchema.optional() })
+  .refine((b) => (Object.values(b) as unknown[]).some((v) => v !== undefined), { error: 'Nothing to change' });
+
 export const HuntIdParamSchema = z.object({ huntId: z.coerce.number().int().positive() });

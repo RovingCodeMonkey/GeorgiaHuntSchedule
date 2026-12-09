@@ -101,6 +101,14 @@ describe('sort=recommended', () => {
     const base = ['nearDeerFirearms', 'nearDeerArchery', 'farDeerFirearms', 'commaNameDeer'];
     expect((await search(bob)).order).toEqual(base);
     expect((await search()).order).toEqual(base);
+
+    // An Ignored hunt gets no boost, and gives its land none.
+    await ctx.request(`/api/me/marks/${String(id('nearDeerArchery'))}`, {
+      method: 'PUT',
+      json: { status: 'ignored' },
+      cookie: bob,
+    });
+    expect((await search(bob)).order).toEqual(base);
   });
 
   it('lists the animals it rates with the filter options', async () => {

@@ -2,17 +2,20 @@ import { and, count, desc, eq, ne, sql, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import {
   datesWithin,
+  DEFAULT_SHOW_MARKS,
   MAX_MARKS_PER_USER,
-  type HuntFilterChoice,
+  ShowMarksSchema,
+  sortShowMarks,
   type HuntMark,
   type MarkDates,
+  type MarkView,
 } from '../../../domain/marks.js';
 import type { HuntMarkStore, StoredHuntMark } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import { animals, huntInvites, huntMarks, hunts, userSettings, weaponTypes } from './schema.js';
 
-/** A user's marks and "Show hunts" choice (personal data: no audit entries). */
+/** A user's marks and "My marks" choice (personal data: no audit entries). */
 export class SqliteHuntMarkStore implements HuntMarkStore {
   constructor(private readonly db: SqliteDb) {}
 
@@ -42,25 +45,37 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
     });
   }
 
-  getFilter(userId: string): Promise<HuntFilterChoice> {
-    return settle(
-      () =>
-        this.db
-          .select({ filter: userSettings.huntFilter })
-          .from(userSettings)
-          .where(eq(userSettings.userId, userId))
-          .get()?.filter ?? 'all',
+  getShowMarks(userId: string): Promise<MarkView[]> {
+    return settle(() =>
+      readShowMarks(
+        this.db.select({ show: userSettings.showMarks }).from(userSettings).where(eq(userSettings.userId, userId)).get()
+          ?.show ?? null,
+      ),
     );
   }
 
-  setFilter(userId: string, filter: HuntFilterChoice): Promise<void> {
+  setShowMarks(userId: string, show: readonly MarkView[]): Promise<void> {
+    const sorted = sortShowMarks(show);
+    // The default is stored as null, so a later change of the default reaches users who never chose.
+    const stored = sorted.join() === DEFAULT_SHOW_MARKS.join() ? null : JSON.stringify(sorted);
     return settle(() => {
       this.db
         .insert(userSettings)
-        .values({ userId, huntFilter: filter })
-        .onConflictDoUpdate({ target: userSettings.userId, set: { huntFilter: filter } })
+        .values({ userId, showMarks: stored })
+        .onConflictDoUpdate({ target: userSettings.userId, set: { showMarks: stored } })
         .run();
     });
+  }
+}
+
+/** The stored choice; null, or anything unreadable, is the default. */
+function readShowMarks(stored: string | null): MarkView[] {
+  if (stored === null) return [...DEFAULT_SHOW_MARKS];
+  try {
+    const parsed = ShowMarksSchema.safeParse(JSON.parse(stored));
+    return parsed.success ? parsed.data : [...DEFAULT_SHOW_MARKS];
+  } catch {
+    return [...DEFAULT_SHOW_MARKS];
   }
 }
 
@@ -92,8 +107,13 @@ export function writeMark(
     throw new ConflictError(`You can mark at most ${String(MAX_MARKS_PER_USER)} hunts; clear some first`);
   }
   const updatedAt = new Date().toISOString();
-  // undefined keeps the stored days; null clears them (the whole hunt).
-  const days = dates === undefined ? {} : { fromDate: dates?.from ?? null, toDate: dates?.to ?? null };
+  // undefined keeps the stored days; null clears them (the whole hunt). Ignored always covers the whole hunt.
+  const days =
+    status === 'ignored'
+      ? { fromDate: null, toDate: null }
+      : dates === undefined
+        ? {}
+        : { fromDate: dates?.from ?? null, toDate: dates?.to ?? null };
   tx.insert(huntMarks)
     .values({ userId, huntId, status, updatedAt, ...days })
     .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt, ...days } })
@@ -180,12 +200,14 @@ function marksOf(db: SqliteDb | SqliteTx, userId: string, huntId?: number): Stor
 
 /**
  * Moves every mark on the dropped hunts to the kept one (a re-import merged them). A user who marked
- * both keeps one mark: "going" wins over "interested", then the newer one. A mark's days stay only
- * while they lie inside the kept hunt's dates (else it covers the whole hunt).
+ * both keeps one mark: "going" wins over "interested", which wins over "ignored" (a plan beats a
+ * dismissal), then the newer one. A mark's days stay only while they lie inside the kept hunt's dates
+ * (else it covers the whole hunt).
  */
 export function moveMarks(tx: SqliteTx, keepId: number, dropIds: readonly number[]): void {
   if (dropIds.length === 0) return;
-  const rank = (status: HuntMark): number => (status === 'going' ? 1 : 0);
+  const RANK: Record<HuntMark, number> = { going: 2, interested: 1, ignored: 0 };
+  const rank = (status: HuntMark): number => RANK[status];
   const keep = tx.select({ start: hunts.startDate, end: hunts.endDate }).from(hunts).where(eq(hunts.id, keepId)).get();
   const fits = (m: { fromDate: string | null; toDate: string | null }): boolean =>
     m.fromDate !== null &&
