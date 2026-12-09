@@ -17,6 +17,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [New and expanded public land](2026-12-new-expanded-areas.md)                    | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
 | [The calendar as a hunt planner](2026-12-calendar-planner/README.md)             | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`               | Yes     |
 | [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md) | Todo   | After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`                                | No      |
+| [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)              | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                                   | No      |
 
 ## Build order across plans
 
