@@ -2,13 +2,14 @@
 
 <!-- plan
 index: Area maps for every place, and Corps lands
-status: Todo
-next: Answer the open questions in its section 10, then build `fix/hunt-land-links` first
+status: In progress
+next: Build `feat/dnr-boundary-outlines` (step 2), with the designated areas on the area page
 mockups: no
 -->
 
-Status: **Todo** (Dec 9, 2026). Branches: `fix/hunt-land-links`, `feat/dnr-boundary-outlines`,
-`feat/federal-outlines`, `feat/corps-lands` (section 8). Open questions are in section 10.
+Status: **In progress** (Dec 9, 2026). Branches, in the owner's order: `fix/hunt-land-links` (step 1, in review),
+`feat/dnr-boundary-outlines`, `feat/corps-lands`, `feat/federal-outlines` (section 8). The owner answered section 10
+on Dec 9, 2026.
 
 The owner asked two things:
 
@@ -104,8 +105,16 @@ Field VPA). See question 1.
 - The national forest's 2026 wording "(Outside of WMAS) (East of I-75)" is matched by dropping every trailing
   bracket that is a sub-area, not only the last, plus a profile alias for each half.
 - A pure **relink** (`npm run relink-lands`) recomputes `publicLandKey` for every committed `hunts-YYYY.json` from its
-  location names and our lands, and rewrites the seeds. No LLM and no PDFs, so it runs anywhere. Start-up already
-  re-seeds a changed file.
+  location names and our lands, and rewrites the seeds. No LLM and no PDFs, so it runs anywhere.
+- Correction found while building it: start-up does **not** re-seed a changed hunt file (`seedMissingSeasons` only
+  loads hunt years a database lacks). So start-up relinks the stored booklet rows once per `LAND_LINK_VERSION`
+  (`syncHuntLandLinks`, like `HOG_RULE_VERSION`): only `origin='import'` rows, then the lands' animal lists, harvest
+  links and the changed years' hog rows.
+- As built (step 1): the prefix match is gone entirely rather than kept for same-type lands; a sub-area before a dash
+  links to its land only when the types agree. The relink changed exactly the six wrong links of section 1 (2026:
+  6 listings, 73 rows). "Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard" stays unlinked until step 2 adds
+  its parent land. Four cross-type links are kept on purpose (renamed lands and a booklet label): Cochrans Creek
+  VPA, Tallapoosa River WMA, Treat Mountain WMA, "Chattahoochee Fall Line WMA—Fort Perry Area".
 - Tests: the six wrong links in section 1 as a fixture, plus "every listing of a public-land type in the four seeds
   resolves to a land of the same type, or to none".
 
@@ -279,9 +288,9 @@ they are GeoPDFs happens on the owner's workstation.
 2. **`feat/dnr-boundary-outlines`**: `seed/public-lands.json` and `import-lands` (gap A lands from DNR's layer),
    `WRD_WMA_Public` as first outline source with tracts and designated areas, re-made `land-shapes.geojson`, the
    `land-outlines` data source. Expected: about 160 of 189 places with an outline of their own (from 106).
-3. **`feat/federal-outlines`**: NWR, national forest (minus WMAs), NPS and army post lands and outlines.
-4. **`feat/corps-lands`**: the Corps lands, derived outlines, `corps-lands.json`, rule-made hunts, migration, Web
+3. **`feat/corps-lands`**: the Corps lands, derived outlines, `corps-lands.json`, rule-made hunts, migration, Web
    permit line, admin form.
+4. **`feat/federal-outlines`**: NWR, national forest (minus WMAs), NPS and army post lands and outlines.
 5. Only if needed: **`feat/geopdf-outlines`** (section 4.5) for what is still missing.
 
 Each PR updates `API/CLAUDE.md` ("Land outlines", "One public land"), `CLAUDE.md` and `DESIGN.md`, and the last
@@ -300,6 +309,12 @@ moves this plan to `docs/history/`.
 - **Raw source files in S3**: the new layers' raw GeoJSON goes in the archive bucket like the others.
 
 ## 10. Open questions for the owner
+
+Answered Dec 9, 2026: (1) use `WRD_WMA_Public`, credited "Georgia DNR"; (2) links, DNR outlines, then Corps, then
+federal; (3) the GeoPDF reader only if more than 5 lands still lack an outline after step 2; (4) yes, draw the
+designated areas on the area page in this work (map layer and legend in step 2); (5) the derived Corps outline with
+its note; (6) rule-made Corps hunts (`origin` `corps-rule`); (7) Georgia side only; (8) the whole post outline plus
+an iSportsman note.
 
 1. **Licence**: DNR's `WRD_WMA_Public` has no licence text (nor does the layer we use today). Use it as the public
    hunting map it is, credited "Georgia DNR", or ask DNR first?

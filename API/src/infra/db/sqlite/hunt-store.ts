@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import { HuntRecordSchema, LocationTypeSchema, SpecificationTagSchema } from '../../../domain/hunt.js';
@@ -11,6 +11,9 @@ import type {
   HuntClusterResult,
   HuntFilter,
   HuntInput,
+  HuntLandLink,
+  HuntLandRelink,
+  HuntLandRelinkSummary,
   HuntPage,
   HuntSearchResult,
   HuntStore,
@@ -52,6 +55,7 @@ import {
   imports,
   publicLandAnimals,
   publicLands,
+  seedFiles,
   specifications,
   weaponTypes,
 } from './schema.js';
@@ -107,6 +111,48 @@ export class SqliteHuntStore implements HuntStore {
 
   exportSeason(seasonStartYear: number): Promise<SeasonImport> {
     return settle(() => exportSeason(this.db, seasonStartYear));
+  }
+
+  landLinks(): Promise<HuntLandLink[]> {
+    return settle(() =>
+      this.db
+        .selectDistinct({
+          seasonStartYear: hunts.seasonStartYear,
+          locationType: hunts.locationType,
+          locationName: hunts.locationName,
+          publicLandId: hunts.publicLandId,
+          publicLandKey: publicLands.nameKey,
+        })
+        .from(hunts)
+        .leftJoin(publicLands, eq(publicLands.id, hunts.publicLandId))
+        .where(eq(hunts.origin, 'import'))
+        .orderBy(asc(hunts.seasonStartYear), asc(hunts.locationType), asc(hunts.locationName))
+        .all()
+        .map((r) => ({ ...r, locationType: LocationTypeSchema.parse(r.locationType) })),
+    );
+  }
+
+  relinkLands(changes: readonly HuntLandRelink[]): Promise<HuntLandRelinkSummary> {
+    return settle(() => this.db.transaction((tx) => relinkLandsTx(tx, changes)));
+  }
+
+  landLinkVersion(): Promise<string | null> {
+    return settle(
+      () =>
+        this.db.select({ v: seedFiles.sha256 }).from(seedFiles).where(eq(seedFiles.key, LAND_LINK_KEY)).get()?.v ??
+        null,
+    );
+  }
+
+  setLandLinkVersion(version: string): Promise<void> {
+    return settle(() => {
+      const row = { sha256: version, loadedAt: new Date().toISOString() };
+      this.db
+        .insert(seedFiles)
+        .values({ key: LAND_LINK_KEY, ...row })
+        .onConflictDoUpdate({ target: seedFiles.key, set: row })
+        .run();
+    });
   }
 
   getHunt(id: number): Promise<StoredHunt | null> {
@@ -971,6 +1017,53 @@ function sameDates(record: HuntInput, seasonStartYear: number): SQL | undefined 
     return and(lte(hunts.startDate, record.end_date), gte(hunts.endDate, record.start_date));
   }
   return and(isNull(hunts.startDate), eq(hunts.seasonStartYear, seasonStartYear));
+}
+
+/** `seed_files` key holding the link rule version booklet rows were relinked with. */
+const LAND_LINK_KEY = 'land-links';
+
+function relinkLandsTx(tx: SqliteTx, changes: readonly HuntLandRelink[]): HuntLandRelinkSummary {
+  const landIds = publicLandIds(
+    tx,
+    changes.flatMap((c) => (c.publicLandKey === null ? [] : [c.publicLandKey])),
+  );
+  const touched = new Set<number>();
+  const seasonsChanged = new Set<number>();
+  let rows = 0;
+  for (const change of changes) {
+    const target = change.publicLandKey === null ? null : (landIds.get(change.publicLandKey) ?? null);
+    const where = and(
+      eq(hunts.origin, 'import'),
+      eq(hunts.seasonStartYear, change.seasonStartYear),
+      eq(hunts.locationType, change.locationType),
+      eq(hunts.locationName, change.locationName),
+      target === null ? isNotNull(hunts.publicLandId) : or(isNull(hunts.publicLandId), ne(hunts.publicLandId, target)),
+    );
+    const before = tx.selectDistinct({ id: hunts.publicLandId }).from(hunts).where(where).all();
+    const changed = tx.update(hunts).set({ publicLandId: target }).where(where).run().changes;
+    if (changed === 0) continue;
+    rows += changed;
+    seasonsChanged.add(change.seasonStartYear);
+    for (const b of before) if (b.id !== null) touched.add(b.id);
+    if (target !== null) touched.add(target);
+  }
+  const lands = [...touched].sort((a, b) => a - b);
+  refreshLandAnimals(tx, lands);
+  return { rows, landIds: lands, seasons: [...seasonsChanged].sort((a, b) => a - b) };
+}
+
+/** Works out these lands' animal lists again from the hunts linked to them. */
+function refreshLandAnimals(tx: SqliteTx, landIds: readonly number[]): void {
+  for (const part of chunks(landIds, IN_CHUNK)) {
+    tx.delete(publicLandAnimals).where(inArray(publicLandAnimals.publicLandId, part)).run();
+    const pairs = tx
+      .selectDistinct({ publicLandId: hunts.publicLandId, animalId: hunts.animalId })
+      .from(hunts)
+      .where(inArray(hunts.publicLandId, part))
+      .all()
+      .flatMap((p) => (p.publicLandId === null ? [] : [{ publicLandId: p.publicLandId, animalId: p.animalId }]));
+    if (pairs.length > 0) tx.insert(publicLandAnimals).values(pairs).onConflictDoNothing().run();
+  }
 }
 
 function publicLandIds(tx: SqliteTx, keys: readonly string[]): Map<string, number> {

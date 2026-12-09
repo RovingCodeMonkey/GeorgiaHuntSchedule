@@ -19,6 +19,7 @@
     "dump-text": "tsx src/cli/dump-text.ts",
     "verify-booklets": "tsx src/cli/verify-booklets.ts",
     "import-locations": "tsx src/cli/import-locations.ts",
+    "relink-lands": "tsx src/cli/relink-lands.ts",
     "import-geometries": "tsx src/cli/import-geometries.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx src/cli/migrate.ts",

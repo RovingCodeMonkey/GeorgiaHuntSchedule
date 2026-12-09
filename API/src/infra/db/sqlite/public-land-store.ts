@@ -253,6 +253,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
       zones: zonesByLand.get(land.id) ?? [],
       counties: countiesByLand.get(land.id) ?? [],
       position: points.get(land.id) ?? null,
+      locationType: toLocationType(land.locationType),
     }));
   }
 

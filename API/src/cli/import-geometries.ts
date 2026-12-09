@@ -29,7 +29,7 @@ async function main(): Promise<void> {
   const stores = await openStores(config, georgiaProfile, logger);
   try {
     const geojson = JSON.parse(await readFile(path, 'utf8')) as GeoJSON;
-    const locations = buildLocationIndex(await stores.publicLands.list());
+    const locations = buildLocationIndex(await stores.publicLands.list(), georgiaProfile.landLinks);
     const { byLand, unmatched, skipped } = assignGeometries(geojson, values['name-property'], locations);
 
     const source = basename(path);

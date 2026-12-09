@@ -193,6 +193,15 @@ export interface BookletProfile {
     readonly areaAliases: Readonly<Record<string, string>>;
   };
 
+  /** Linking booklet listings to public lands (`services/locations.ts`, `services/hunt-land-links.ts`). */
+  readonly landLinks: {
+    /**
+     * `areaKey` of a booklet listing (whole, or without a trailing bracket) → the land it names,
+     * where no rule finds it ("Chattahoochee National Forest (Outside of WMAS) (East of I-75)").
+     */
+    readonly aliases: Readonly<Record<string, string>>;
+  };
+
   /** Matching published land outlines to public lands (`services/land-outline-build.ts`). */
   readonly outlines: {
     /** Source spellings → ours before matching ("Wildlife Management Area" → "WMA"). */
