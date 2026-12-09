@@ -7,6 +7,8 @@ import type { SearchState, When } from '../../search/schema';
 import type { LocationSource } from '../../state/ui';
 import type { DateWindow } from '../../search/when';
 import { locationPickerNames } from '../../search/options';
+import { useMe } from '../../auth/session';
+import { ShowMarksControl } from '../marks/ShowMarks';
 import { AnimalPicker } from './AnimalPicker';
 import { DateFilter } from './DateFilter';
 import { DistanceFilter } from './DistanceFilter';
@@ -45,6 +47,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
   const animalGroups = options?.animalGroups;
   const tags = options?.specifications ?? [];
   const otherAnimals = (selectedAnimals(search, animalGroups) ?? []).some((a) => a.toLowerCase() !== 'deer');
+  const signedIn = Boolean(useMe().data?.user);
 
   return (
     <Stack gap="md">
@@ -147,6 +150,13 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
               update({ radius_miles });
             }}
           />
+        </>
+      )}
+      {signedIn && (
+        <>
+          <Divider />
+          {/* Saved on the account, never in the link; "Reset all filters" leaves it. */}
+          <ShowMarksControl />
         </>
       )}
       <Divider />

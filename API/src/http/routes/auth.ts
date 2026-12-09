@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 import type { AuthPublicConfig } from '../../domain/auth.js';
-import type { HuntFilterChoice } from '../../domain/marks.js';
+import type { MarkView } from '../../domain/marks.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
@@ -27,8 +27,8 @@ export interface MeUser {
   readonly staff: boolean;
   /** Staff only: the sign-in is too old for the admin area; sign in again. */
   readonly staffSessionExpired: boolean;
-  /** Which hunts every page shows (saved on the account): all, or only the user's marked ones. */
-  readonly hunt_filter: HuntFilterChoice;
+  /** The "My marks" choice (saved on the account): which hunts every page shows, by the user's mark. */
+  readonly show_marks: readonly MarkView[];
   /** A sign-in provider's photo URL, or null (the Web shows initials). */
   readonly image: string | null;
   /** What is waiting for the user (the dot on their avatar). */
@@ -76,7 +76,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       mfaVerified: session.mfaVerified,
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
-      hunt_filter: await c.var.deps.stores.marks.getFilter(user.id),
+      show_marks: await c.var.deps.stores.marks.getShowMarks(user.id),
       notices: {
         friend_requests: await c.var.deps.stores.friends.incomingCount(user.id),
         hunt_invites: await c.var.deps.stores.invites.incomingCount(user.id, georgiaToday()),

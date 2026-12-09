@@ -5,7 +5,7 @@ import { useMutation, type UseQueryResult } from '@tanstack/react-query';
 import { useMemo, type JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
 import { downloadExport } from '../../api/queries';
-import { useHuntFilter } from '../../marks/useMarks';
+import { useShowMarks } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
 import { SCOPE_LABELS, scopeOf, type SearchState, type SortKey, type When } from '../../search/schema';
@@ -23,7 +23,7 @@ import { useUiStore } from '../../state/ui';
 import { BackToCalendar } from '../calendar/BackToCalendar';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
-import { ShowAllHuntsButton } from '../marks/ShowHunts';
+import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
@@ -80,7 +80,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const options = useSearchOptions(search);
   const groups = options?.animalGroups;
   const rutFiltered = rutFilterAvailable(search, groups) && (search.rut?.length ?? 0) > 0;
-  const markedOnly = markedOnlySentence(useHuntFilter());
+  const markedOnly = markedOnlySentence(useShowMarks());
   const network = useNetwork();
   const isPhone = useMediaQuery('(max-width: 36em)');
   const removed = useUiStore((s) => s.removedOnSeasonChange);
@@ -234,6 +234,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
           action={
             <Group gap="xs" justify="center">
               <ShowAllHuntsButton />
+              <ShowIgnoredButton />
               {data.hidden_specialty > 0 && (
                 <Button
                   variant="light"

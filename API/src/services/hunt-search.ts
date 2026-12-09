@@ -206,18 +206,18 @@ export async function locationsForSearch(
 }
 
 /**
- * The store's filter for a search: the viewer's marks when `marked` asks for them, and distances for a
+ * The store's filter for a search: the viewer's marks when `marks` asks for them, and distances for a
  * search near a point (a radius also limits results to the lands within it).
  */
 async function resolveFilter(
   stores: Stores,
-  input: Pick<HuntSearchInput, 'filter' | 'near' | 'marked'>,
+  input: Pick<HuntSearchInput, 'filter' | 'near' | 'marks'>,
   viewer: string | null,
 ): Promise<HuntFilter> {
   let filter: HuntFilter = input.filter;
-  if (input.marked) {
+  if (input.marks) {
     if (viewer === null) throw new UnauthorizedError('Sign in to see your marked hunts');
-    filter = { ...filter, markedBy: { userId: viewer, statuses: input.marked } };
+    filter = { ...filter, markedBy: { userId: viewer, show: input.marks } };
   }
   if (!input.near) return filter;
   const landDistances = await stores.publicLands.landDistances(input.near);

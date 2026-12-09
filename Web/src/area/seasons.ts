@@ -1,6 +1,6 @@
 /** The area page's seasons: request, sections around today, booklet pages and notes. Pure. */
 import type { HuntDto } from '../api/client';
-import type { MarkedFilter } from '../marks/marks';
+import type { MarkView } from '../marks/marks';
 import { huntTitle } from '../search/format';
 import type { ApiSearchBody } from '../search/request';
 import type { SearchState } from '../search/schema';
@@ -8,9 +8,10 @@ import { formatSort } from '../search/sort';
 
 /**
  * Every hunt of one land in one hunt year (any dates), soonest first. The API allows 1,000 a page.
- * `marked` (the user's "Show hunts" choice) keeps only their marked hunts.
+ * `marks` (signed in: the "My marks" choice, plus Ignored so the page can count what it hides) keeps
+ * only the user's hunts with those marks.
  */
-export function areaHuntsBody(publicLandId: number, season: number, marked?: MarkedFilter): ApiSearchBody {
+export function areaHuntsBody(publicLandId: number, season: number, marks?: readonly MarkView[]): ApiSearchBody {
   const body: ApiSearchBody = {
     season: [String(season)],
     public_land: [String(publicLandId)],
@@ -18,7 +19,7 @@ export function areaHuntsBody(publicLandId: number, season: number, marked?: Mar
     limit: 1000,
     offset: 0,
   };
-  if (marked) body.marked = marked;
+  if (marks) body.marks = [...marks];
   return body;
 }
 
@@ -30,9 +31,9 @@ export function areaHogHuntsBody(
   publicLandId: number,
   season: number,
   hogAnimal: string,
-  marked?: MarkedFilter,
+  marks?: readonly MarkView[],
 ): ApiSearchBody {
-  return { ...areaHuntsBody(publicLandId, season, marked), animal: [hogAnimal] };
+  return { ...areaHuntsBody(publicLandId, season, marks), animal: [hogAnimal] };
 }
 
 /** The search page filtered to this land and year, at any date. */

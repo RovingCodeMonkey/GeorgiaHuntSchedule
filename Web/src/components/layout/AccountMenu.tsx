@@ -4,9 +4,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { refreshMe, useMe } from '../../auth/session';
-import { huntFilterLabel } from '../../marks/marks';
-import { dropPersonalQueries, useHuntFilter } from '../../marks/useMarks';
-import { ShowHuntsControl } from '../marks/ShowHunts';
+import { showMarksLabel } from '../../marks/marks';
+import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
+import { ShowMarksControl } from '../marks/ShowMarks';
 import { UserAvatar } from '../UserAvatar';
 
 /** "Account menu (2 friend requests, 1 hunt invite, showing going only)". */
@@ -14,15 +14,15 @@ function menuLabel(requests: number, invites: number, markedOnly: string | null)
   const notes = [
     ...(requests > 0 ? [`${String(requests)} friend request${requests === 1 ? '' : 's'}`] : []),
     ...(invites > 0 ? [`${String(invites)} hunt invite${invites === 1 ? '' : 's'}`] : []),
-    ...(markedOnly ? [`showing ${markedOnly.toLowerCase()} only`] : []),
+    ...(markedOnly ? [`my marks: ${markedOnly.toLowerCase()}`] : []),
   ];
   return notes.length > 0 ? `Account menu (${notes.join(', ')})` : 'Account menu';
 }
 
 /**
- * Signed in: avatar menu ("Show hunts" choice, friends, account, admin area for staff, sign out).
- * The avatar shows the number of friend requests and hunt invites waiting, else a dot while only
- * marked hunts show.
+ * Signed in: avatar menu ("My marks" choice, friends, account, admin area for staff, sign out).
+ * The avatar shows the number of friend requests and hunt invites waiting, else a dot while "My
+ * marks" isn't the default.
  * Signed out: a "Sign in" button only when the site allows registration; while accounts are
  * invite-only the public header stays clean (staff go to /admin, which sends them to sign in).
  */
@@ -32,7 +32,7 @@ export function AccountMenu(): JSX.Element | null {
   const navigate = useNavigate();
   const user = me.data?.user;
   const config = me.data?.config;
-  const markedOnly = huntFilterLabel(useHuntFilter());
+  const markedOnly = showMarksLabel(useShowMarks());
 
   if (!user) {
     if (!config?.enabled || config.signupMode === 'invite') return null;
@@ -84,7 +84,7 @@ export function AccountMenu(): JSX.Element | null {
         </Menu.Label>
         <Menu.Divider />
         <Box px="sm" py={6}>
-          <ShowHuntsControl />
+          <ShowMarksControl />
         </Box>
         <Menu.Divider />
         <Menu.Item

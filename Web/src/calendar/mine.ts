@@ -29,10 +29,11 @@ export interface MyBar {
   readonly daysSet: boolean;
 }
 
+// Ignored marks are never plans: My hunts shows Going and Interested only.
 const statusPasses = (mark: HuntMarkDto, show: MineChoice | undefined): boolean =>
-  show === undefined || mark.status === show;
+  show === undefined ? mark.status !== 'ignored' : mark.status === show;
 
-/** The user's marks in the hunt year that pass the choice (absent = both). */
+/** The user's marks in the hunt year that pass the choice (absent = both; never Ignored). */
 export function myMarks(marks: readonly HuntMarkDto[], season: number, show: MineChoice | undefined): HuntMarkDto[] {
   return marks.filter((m) => m.season_start_year === season && statusPasses(m, show));
 }

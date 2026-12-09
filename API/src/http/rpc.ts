@@ -97,7 +97,7 @@ export type {
 export type { FriendRelation } from '../domain/friends.js';
 export type { HuntInviteDto, HuntInvitesResponse, InviteHuntDto } from './routes/invites.js';
 export type { HuntInviteStatus } from '../domain/invites.js';
-export type { HuntFilterChoice, HuntMark, MarkedFilter } from '../domain/marks.js';
+export type { HuntMark, MarkView } from '../domain/marks.js';
 export type { DayRange } from '../domain/mark-days.js';
 export type {
   AdminHuntDetailDto,

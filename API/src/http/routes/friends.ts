@@ -15,7 +15,7 @@ import {
   type FriendRelation,
 } from '../../domain/friends.js';
 import type { DayRange } from '../../domain/mark-days.js';
-import type { HuntMark } from '../../domain/marks.js';
+import type { PlanMark } from '../../domain/marks.js';
 import type { FriendLink, FriendLists, FriendUser } from '../../domain/stores.js';
 import { actorOf, allow, authOrNotFound, requireSession } from '../middleware/auth.js';
 import { onceADay } from '../once-a-day.js';
@@ -61,7 +61,7 @@ export interface FriendRequestResponse {
 export interface FriendMarkDto {
   readonly hunt_id: number;
   readonly user_id: string;
-  readonly status: HuntMark;
+  readonly status: PlanMark;
   /** The ranges of days it covers (ISO, inclusive, merged); null = the whole hunt. */
   readonly days: readonly DayRange[] | null;
 }

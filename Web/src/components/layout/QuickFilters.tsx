@@ -3,7 +3,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, type JSX } from 'react';
 import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
-import { useMarkedParam } from '../../marks/useMarks';
+import { useMarksParam } from '../../marks/useMarks';
 import {
   activeQuickFilter,
   quickFilterBody,
@@ -35,12 +35,12 @@ const EMPTY: readonly QuickFilterEntry[] = [];
 export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Element {
   const options = useAllFilterOptions().data;
   const latest = options?.seasons.at(-1);
-  const marked = useMarkedParam();
+  const marks = useMarksParam();
   // Re-read on each render: the body (and so the query key) moves on at local midnight.
   const today = todayIso();
   const body = useMemo(
-    () => (latest === undefined ? null : quickFilterBody(today, latest, marked)),
-    [today, latest, marked],
+    () => (latest === undefined ? null : quickFilterBody(today, latest, marks)),
+    [today, latest, marks],
   );
   const counts = useQuickFilters(body);
   const navigate = useNavigate();

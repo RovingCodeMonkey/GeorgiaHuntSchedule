@@ -1,6 +1,6 @@
 /**
- * The signed-in user's marks and "Show hunts" choice: queries, optimistic writes, and dropping
- * them when the user changes. Signed out, there are no marks and the choice is All.
+ * The signed-in user's marks and "My marks" choice: queries, optimistic writes, and dropping them
+ * when the user changes. Signed out, there are no marks and nothing is filtered.
  */
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
@@ -8,15 +8,18 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { api, ApiError, unwrap, type AnimalIconKey, type HuntDto } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
+import { showIgnoredToast } from './ignoredToast';
 import {
+  DEFAULT_SHOW_MARKS,
   markDays,
-  markedParam,
   marksById,
-  type MarkDays,
-  type HuntFilterChoice,
+  markVisible,
+  sortShowMarks,
+  visibilityChanged,
   type HuntMark,
   type HuntMarkDto,
-  type MarkedFilter,
+  type MarkDays,
+  type MarkView,
 } from './marks';
 
 export const MARKS_KEY = ['marks'] as const;
@@ -70,29 +73,34 @@ export function useMarkLookup(): MarkLookup {
   );
 }
 
-/** The "Show hunts" choice saved on the account; All when signed out. */
-export function useHuntFilter(): HuntFilterChoice {
-  return useMe().data?.user?.hunt_filter ?? 'all';
+/** The "My marks" choice saved on the account; the default when signed out. */
+export function useShowMarks(): readonly MarkView[] {
+  return useMe().data?.user?.show_marks ?? DEFAULT_SHOW_MARKS;
 }
 
-/** The search parameter for the user's choice (absent for All or signed out). */
-export function useMarkedParam(): MarkedFilter | undefined {
-  return markedParam(useHuntFilter());
+/**
+ * The search parameter `marks`: the user's choice whenever signed in (the default too, so Ignored
+ * hunts stay hidden); absent signed out. Searches are POSTs, so this loses no HTTP cache.
+ */
+export function useMarksParam(): readonly MarkView[] | undefined {
+  const signedIn = Boolean(useMe().data?.user);
+  const show = useShowMarks();
+  return signedIn ? show : undefined;
 }
 
-/** Re-reads the user's marks and every search sent with `marked` (a mark changed elsewhere, e.g. an accepted invite). */
+/** Re-reads the user's marks and every search sent with `marks` (a mark changed elsewhere, e.g. an accepted invite). */
 export function refreshMarks(queryClient: QueryClient): Promise<unknown> {
   return Promise.all([queryClient.invalidateQueries({ queryKey: MARKS_KEY }), refreshMarkedSearches(queryClient)]);
 }
 
-/** Searches that depend on marks: re-read after a mark changes while the filter is on. */
+/** Searches that depend on marks: re-read after a mark moves a hunt in or out of the choice. */
 function refreshMarkedSearches(queryClient: QueryClient): Promise<unknown> {
   return queryClient.invalidateQueries({ predicate: hasMarkedBody });
 }
 
-/** Queries fetched for one user: their marks and every search sent with `marked`. */
+/** Queries fetched for one user: their marks and every search sent with `marks`. */
 function hasMarkedBody(query: Query): boolean {
-  return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marked' in part);
+  return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marks' in part);
 }
 
 /**
@@ -137,69 +145,115 @@ export function useSetMarks(): (
   days?: MarkDays | null,
 ) => Promise<void> {
   const queryClient = useQueryClient();
-  const filterOn = useHuntFilter() !== 'all';
+  const show = useShowMarks();
   return useCallback(
-    async (hunts, status, days) => {
-      await queryClient.cancelQueries({ queryKey: MARKS_KEY });
-      const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
-      const ids = new Set(hunts.map((h) => h.id));
-      const previous = new Map((before ?? []).filter((m) => ids.has(m.hunt_id)).map((m) => [m.hunt_id, m]));
-      const others = (before ?? []).filter((m) => !ids.has(m.hunt_id));
-      const optimistic =
-        status === null
-          ? []
-          : hunts.map((h) =>
-              optimisticMark(
-                h,
-                status,
-                days === undefined ? markDays(previous.get(h.id) ?? null) : days,
-                previous.get(h.id)?.icon,
-              ),
-            );
-      queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, [...optimistic, ...others]);
-      try {
-        const saved = await Promise.all(
-          hunts.map(async (hunt) => {
-            const param = { huntId: String(hunt.id) };
-            if (status === null) {
-              await unwrap(api.me.marks[':huntId'].$delete({ param }));
-              return null;
-            }
-            const json = days === undefined ? { status } : { status, days: days ? [...days] : null };
-            return unwrap(api.me.marks[':huntId'].$put({ param, json }));
-          }),
-        );
-        const stored = saved.filter((m): m is HuntMarkDto => m !== null);
-        queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
-          ...stored,
-          ...(now ?? []).filter((m) => !ids.has(m.hunt_id)),
-        ]);
-        if (filterOn) await refreshMarkedSearches(queryClient);
-        // No longer going: the server withdrew the user's pending invites to these hunts.
-        if (status !== 'going' && [...previous.values()].some((m) => m.status === 'going')) {
-          await queryClient.invalidateQueries({ queryKey: HUNT_INVITES_KEY });
-        }
-      } catch (err) {
-        queryClient.setQueryData(MARKS_KEY, before);
-        if (hunts.length > 1) void queryClient.invalidateQueries({ queryKey: MARKS_KEY });
-        notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });
-      }
-    },
-    [queryClient, filterOn],
+    (hunts, status, days) =>
+      writeMarks(
+        queryClient,
+        show,
+        hunts.map((hunt) => ({ hunt, status, days })),
+        true,
+      ),
+    [queryClient, show],
   );
 }
 
-/** Saves the "Show hunts" choice on the account, at once on screen; a failure puts it back. */
-export function useSetHuntFilter(): (filter: HuntFilterChoice) => Promise<void> {
+/** One hunt's new mark: `days` undefined keeps the mark's days, null means the whole hunt. */
+interface MarkWrite {
+  readonly hunt: HuntDto;
+  readonly status: HuntMark | null;
+  readonly days?: MarkDays | null | undefined;
+}
+
+/**
+ * Writes marks optimistically, side by side. Searches are read again when a hunt moves in or out of
+ * the "My marks" choice; ignoring hunts that the choice then hides offers Undo (`undoable`), which
+ * writes the earlier marks back.
+ */
+async function writeMarks(
+  queryClient: QueryClient,
+  show: readonly MarkView[],
+  writes: readonly MarkWrite[],
+  undoable: boolean,
+): Promise<void> {
+  await queryClient.cancelQueries({ queryKey: MARKS_KEY });
+  const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
+  const ids = new Set(writes.map((w) => w.hunt.id));
+  const previous = new Map((before ?? []).filter((m) => ids.has(m.hunt_id)).map((m) => [m.hunt_id, m]));
+  const others = (before ?? []).filter((m) => !ids.has(m.hunt_id));
+  // Ignored always covers the whole hunt.
+  const daysOf = (w: MarkWrite): MarkDays | null | undefined => (w.status === 'ignored' ? undefined : w.days);
+  const optimistic = writes.flatMap((w) => {
+    if (w.status === null) return [];
+    const days = daysOf(w);
+    const kept = w.status === 'ignored' ? null : markDays(previous.get(w.hunt.id) ?? null);
+    return [optimisticMark(w.hunt, w.status, days === undefined ? kept : days, previous.get(w.hunt.id)?.icon)];
+  });
+  queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, [...optimistic, ...others]);
+  try {
+    const saved = await Promise.all(
+      writes.map(async (w) => {
+        const param = { huntId: String(w.hunt.id) };
+        if (w.status === null) {
+          await unwrap(api.me.marks[':huntId'].$delete({ param }));
+          return null;
+        }
+        const days = daysOf(w);
+        const json = days === undefined ? { status: w.status } : { status: w.status, days: days ? [...days] : null };
+        return unwrap(api.me.marks[':huntId'].$put({ param, json }));
+      }),
+    );
+    const stored = saved.filter((m): m is HuntMarkDto => m !== null);
+    queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, (now) => [
+      ...stored,
+      ...(now ?? []).filter((m) => !ids.has(m.hunt_id)),
+    ]);
+    const statusOf = (w: MarkWrite): HuntMark | null => previous.get(w.hunt.id)?.status ?? null;
+    if (writes.some((w) => visibilityChanged(show, statusOf(w), w.status))) {
+      await refreshMarkedSearches(queryClient);
+    } else if (writes.some((w) => statusOf(w) !== w.status)) {
+      // Nothing moves under this choice, but cached searches for another choice are now wrong:
+      // mark them stale without re-reading the ones on screen.
+      await queryClient.invalidateQueries({ predicate: hasMarkedBody, refetchType: 'none' });
+    }
+    // No longer going: the server withdrew the user's pending invites to these hunts.
+    if (writes.some((w) => w.status !== 'going' && previous.get(w.hunt.id)?.status === 'going')) {
+      await queryClient.invalidateQueries({ queryKey: HUNT_INVITES_KEY });
+    }
+    const hidden = writes.filter(
+      (w) =>
+        w.status === 'ignored' &&
+        !markVisible(show, 'ignored') &&
+        markVisible(show, previous.get(w.hunt.id)?.status ?? null),
+    );
+    if (undoable && hidden.length > 0) {
+      showIgnoredToast(hidden.length, () => {
+        const back = hidden.map((w) => {
+          const was = previous.get(w.hunt.id) ?? null;
+          return { hunt: w.hunt, status: was?.status ?? null, days: markDays(was) };
+        });
+        void writeMarks(queryClient, show, back, false);
+      });
+    }
+  } catch (err) {
+    queryClient.setQueryData(MARKS_KEY, before);
+    if (writes.length > 1) void queryClient.invalidateQueries({ queryKey: MARKS_KEY });
+    notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });
+  }
+}
+
+/** Saves the "My marks" choice on the account, at once on screen; a failure puts it back. */
+export function useSetShowMarks(): (show: readonly MarkView[]) => Promise<void> {
   const queryClient = useQueryClient();
   return useCallback(
-    async (filter) => {
+    async (show) => {
       const before = queryClient.getQueryData<MeResponse>(meQuery.queryKey);
       const user = before?.user;
       if (!before || !user) return;
-      queryClient.setQueryData<MeResponse>(meQuery.queryKey, { ...before, user: { ...user, hunt_filter: filter } });
+      const next = sortShowMarks(show);
+      queryClient.setQueryData<MeResponse>(meQuery.queryKey, { ...before, user: { ...user, show_marks: next } });
       try {
-        await unwrap(api.me.settings.$put({ json: { hunt_filter: filter } }));
+        await unwrap(api.me.settings.$put({ json: { show_marks: next } }));
       } catch (err) {
         queryClient.setQueryData(meQuery.queryKey, before);
         notifications.show({ color: 'red', message: errorText(err, 'Could not save that choice. Try again.') });

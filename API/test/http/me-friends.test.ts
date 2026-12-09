@@ -272,6 +272,7 @@ describe('/api/me friends’ marks and dated marks', () => {
     }
     await mark(bob, 'nearDeerArchery2025', { status: 'going' });
     await mark(cal, 'farBearArchery', { status: 'interested' });
+    await mark(cal, 'nearDeerFirearms', { status: 'ignored' }); // private: never shared
     await mark(dee, 'nearDeerArchery', { status: 'going' }); // not Ann's friend
 
     const marksOf = async (who: Person, season: number) =>

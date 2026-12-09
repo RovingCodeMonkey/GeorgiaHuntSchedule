@@ -1,5 +1,5 @@
 import type { HuntSearchBody } from '../api/client';
-import type { MarkedFilter } from '../marks/marks';
+import type { MarkView } from '../marks/marks';
 import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
 import { defaultSort, formatSort, parseSort, recommendAvailable, type RecommendOptions, type SortRule } from './sort';
 import { dateWindow, hasWindow, resolveWhen } from './when';
@@ -19,8 +19,8 @@ export interface RequestContext {
   readonly today: string;
   /** Whether `season` is the latest hunt year (the default date mode depends on it). */
   readonly isLatestSeason: boolean;
-  /** The signed-in user's "Show hunts" choice (absent = all hunts). From the account, never the URL. */
-  readonly marked?: MarkedFilter | undefined;
+  /** The signed-in user's "My marks" choice (absent = every hunt: signed out). From the account, never the URL. */
+  readonly marks?: readonly MarkView[] | undefined;
   /** What the Recommended sort needs to know (the all-years filter options); absent = it doesn't apply. */
   readonly recommend?: RecommendOptions | undefined;
 }
@@ -68,7 +68,7 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   if (range.start) body.start_date = range.start;
   if (range.end) body.end_date = range.end;
   if (hasWindow(range) && search.include_undated) body.include_undated = true;
-  if (ctx.marked) body.marked = ctx.marked;
+  if (ctx.marks) body.marks = [...ctx.marks];
 
   if (location) {
     body.lat = location.lat;

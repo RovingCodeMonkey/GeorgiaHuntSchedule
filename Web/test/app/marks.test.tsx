@@ -8,6 +8,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import type { MeUser } from '../../src/auth/session';
+import { markVisible, type HuntMarkDto, type MarkView } from '../../src/marks/marks';
 import {
   friendMarksHandler,
   huntMark,
@@ -23,6 +24,9 @@ import { quickFiltersHandler } from '../msw/quickFilters';
 
 /** Quick filter count bodies the header sent, newest last. */
 const quickBodies: Record<string, unknown>[] = [];
+
+/** The signed-in test user's marks, as the marks handlers keep them (null signed out). */
+let marksState: { marks: HuntMarkDto[] } | null = null;
 
 vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
 
@@ -59,8 +63,10 @@ const server = setupServer(
   http.post('*/api/hunts/search', async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
     searches.push(body);
-    // A stand-in for the API: "going" keeps hunt 1 only.
-    const hunts = body.marked === 'going' ? HUNTS.slice(0, 1) : HUNTS;
+    // A stand-in for the API: `marks` keeps the hunts whose mark (in the marks handlers' state) it shows.
+    const shown = body.marks as MarkView[] | undefined;
+    const statusOf = (id: number) => marksState?.marks.find((m) => m.hunt_id === id)?.status ?? null;
+    const hunts = shown ? HUNTS.filter((h) => markVisible(shown, statusOf(h.id))) : HUNTS;
     const response: HuntSearchResponse = huntPage(hunts, { limit: 25 });
     return HttpResponse.json(response);
   }),
@@ -75,6 +81,7 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   searches.length = 0;
+  marksState = null;
 });
 afterAll(() => {
   server.close();
@@ -82,6 +89,7 @@ afterAll(() => {
 
 function signedIn(user: Partial<MeUser> = {}, marks = [huntMark({ hunt_id: 1, status: 'interested' })]) {
   const handlers = marksHandlers(marks);
+  marksState = handlers.state;
   server.use(
     meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false, ...user }) }),
     ...handlers.handlers,
@@ -106,12 +114,12 @@ function renderAt(url: string) {
 }
 
 describe('hunt marks', () => {
-  it('shows no mark buttons and sends no "marked" when signed out', async () => {
+  it('shows no mark buttons and sends no "marks" when signed out', async () => {
     server.use(meHandler());
     renderAt('/?when=any');
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /^Mark / })).not.toBeInTheDocument();
-    expect(searches.every((b) => !('marked' in b))).toBe(true);
+    expect(searches.every((b) => !('marks' in b))).toBe(true);
   });
 
   it('marks a hunt from its card, replaces and clears the mark', async () => {
@@ -183,48 +191,95 @@ describe('hunt marks', () => {
     expect(screen.getByRole('button', { name: /^Mark Paulding Forest WMA/ })).toBeInTheDocument();
   });
 
-  it('filters searches by the account’s choice, with a chip that shows all hunts again', async () => {
+  it('filters searches by the account’s choice, with a chip that goes back to the default', async () => {
     const user = userEvent.setup();
-    const state = signedIn({ hunt_filter: 'going' });
+    const state = signedIn({ show_marks: ['going'] }, [huntMark({ hunt_id: 1, status: 'going' })]);
     renderAt('/?when=any');
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
-    expect(searches.at(-1)).toMatchObject({ marked: 'going' });
+    expect(searches.at(-1)).toMatchObject({ marks: ['going'] });
     // The quick filters count what their buttons would open: marked hunts only.
     await waitFor(() => {
-      expect(quickBodies.at(-1)).toMatchObject({ marked: 'going' });
+      expect(quickBodies.at(-1)).toMatchObject({ marks: ['going'] });
     });
-    // The account menu's avatar says the filter is on.
-    expect(screen.getByRole('button', { name: 'Account menu (showing going hunts only)' })).toBeInTheDocument();
+    // The account menu's avatar says the choice isn't the default.
+    expect(screen.getByRole('button', { name: 'Account menu (my marks: only going)' })).toBeInTheDocument();
     const chips = screen.getByRole('group', { name: 'Active filters' });
-    expect(within(chips).getByText('Only going hunts')).toBeInTheDocument();
+    expect(within(chips).getByText('Only going')).toBeInTheDocument();
 
     await user.click(within(chips).getByRole('button', { name: 'Show all hunts' }));
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
-    expect(state.filter).toBe('all');
-    expect(searches.at(-1)).not.toHaveProperty('marked');
+    expect(state.show).toEqual(['none', 'interested', 'going']);
+    // Signed in, the default is sent too: it keeps Ignored hunts out.
+    expect(searches.at(-1)).toMatchObject({ marks: ['none', 'interested', 'going'] });
     expect(screen.getByRole('button', { name: 'Account menu' })).toBeInTheDocument();
   });
 
-  it('saves the "Show hunts" choice from the account menu', async () => {
+  it('saves the "My marks" choice from the account menu, never unticking the last box', async () => {
     const user = userEvent.setup();
     const state = signedIn();
     renderAt('/?when=any');
     await screen.findByText('2 hunts');
     await user.click(screen.getByRole('button', { name: 'Account menu' }));
-    const show = await screen.findByRole('radiogroup', { name: 'Show hunts', hidden: true });
-    await user.click(within(show).getByRole('radio', { name: 'Going', hidden: true }));
+    const show = await screen.findByRole('group', { name: 'My marks', hidden: true });
+    await user.click(within(show).getByRole('checkbox', { name: 'Not marked', hidden: true }));
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
-    expect(state.filter).toBe('going');
-    expect(searches.at(-1)).toMatchObject({ marked: 'going' });
+    expect(state.show).toEqual(['interested', 'going']);
+    expect(searches.at(-1)).toMatchObject({ marks: ['interested', 'going'] });
+    await user.click(within(show).getByRole('checkbox', { name: 'Going', hidden: true }));
+    await waitFor(() => {
+      expect(state.show).toEqual(['interested']);
+    });
+    expect(within(show).getByRole('checkbox', { name: 'Interested', hidden: true })).toBeDisabled();
+  });
+
+  it('ignores a hunt: it leaves the results, and Undo brings it back', async () => {
+    const user = userEvent.setup();
+    const state = signedIn();
+    renderAt('/?when=any');
+    await screen.findByText('2 hunts');
+    await pick(user, /^Mark Paulding Forest WMA/, 'Ignore');
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(state.marks.map((m) => [m.hunt_id, m.status])).toContainEqual([2, 'ignored']);
+    expect(screen.getByText(/Hunt ignored/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+    expect(await screen.findByText('2 hunts')).toBeInTheDocument();
+    expect(state.marks.map((m) => m.hunt_id)).toEqual([1]);
+    expect(await screen.findByRole('button', { name: /^Mark Paulding Forest WMA/ })).toBeVisible();
+  });
+
+  it('shows Ignored hunts again once Ignored is ticked', async () => {
+    const user = userEvent.setup();
+    const state = signedIn({}, [
+      huntMark({ hunt_id: 1, status: 'ignored' }),
+      huntMark({ hunt_id: 2, status: 'ignored' }),
+    ]);
+    renderAt('/?when=any');
+    const empty = (await screen.findByText('No hunts match these filters')).parentElement;
+    if (!empty) throw new Error('no empty state');
+    await user.click(await within(empty).findByRole('button', { name: 'Show ignored' }));
+    expect(await screen.findByText('2 hunts')).toBeInTheDocument();
+    expect(state.show).toEqual(['none', 'interested', 'going', 'ignored']);
+    expect(screen.getByRole('button', { name: /^Ignored: Allatoona WMA/ })).toBeVisible();
+
+    // Un-ignoring moves nothing under this choice, but the default's cached search is now wrong.
+    await pick(user, /^Ignored: Allatoona WMA/, 'Not marked');
+    await waitFor(() => {
+      expect(state.marks.map((m) => m.hunt_id)).toEqual([2]);
+    });
+    const chips = screen.getByRole('group', { name: 'Active filters' });
+    await user.click(within(chips).getByRole('button', { name: 'Show all hunts' }));
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(searches.at(-1)).toMatchObject({ marks: ['none', 'interested', 'going'] });
   });
 
   it('offers "Show all hunts" when nothing marked matches', async () => {
     const user = userEvent.setup();
-    signedIn({ hunt_filter: 'interested' });
+    signedIn({ show_marks: ['interested'] });
     server.use(
       http.post('*/api/hunts/search', async ({ request }) => {
-        const body = (await request.json()) as Record<string, unknown>;
-        const hunts = body.marked ? [] : HUNTS;
+        const body = (await request.json()) as { marks?: string[] };
+        const hunts = body.marks?.includes('none') === false ? [] : HUNTS;
         return HttpResponse.json(huntPage(hunts, { limit: 25 }) satisfies HuntSearchResponse);
       }),
     );
@@ -237,7 +292,7 @@ describe('hunt marks', () => {
   });
 
   it('keeps the harvest results of marked places and animals', async () => {
-    signedIn({ hunt_filter: 'both' }, [huntMark({ hunt_id: 1, public_land_id: 1, animal: 'Deer' })]);
+    signedIn({ show_marks: ['interested', 'going'] }, [huntMark({ hunt_id: 1, public_land_id: 1, animal: 'Deer' })]);
     const response: HarvestStatsResponse = {
       season: 2025,
       seasons: [2025],
@@ -252,35 +307,50 @@ describe('hunt marks', () => {
       expect(screen.getAllByText('Allatoona WMA').length).toBeGreaterThan(0);
     });
     expect(screen.queryByText('Paulding Forest WMA')).not.toBeInTheDocument();
-    expect(screen.getByText('Only marked hunts')).toBeInTheDocument();
+    expect(screen.getByText('Only interested & going')).toBeInTheDocument();
   });
 
+  const LAND: PublicLandDto = {
+    id: 1,
+    name: 'Allatoona WMA',
+    locationType: 'WMA',
+    counties: ['Bartow'],
+    zones: [],
+    point: null,
+    outline: [],
+    rut: null,
+    notices: [],
+    nearbyHarvest: { bear: null, turkey: null },
+    dnrInfo: null,
+    mast: null,
+    feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
+    outlineSource: null,
+    access: null,
+  };
+
   it('filters the area page’s seasons and says so', async () => {
-    signedIn({ hunt_filter: 'going' });
-    const land: PublicLandDto = {
-      id: 1,
-      name: 'Allatoona WMA',
-      locationType: 'WMA',
-      counties: ['Bartow'],
-      zones: [],
-      point: null,
-      outline: [],
-      rut: null,
-      notices: [],
-      nearbyHarvest: { bear: null, turkey: null },
-      dnrInfo: null,
-      mast: null,
-      feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
-      outlineSource: null,
-      access: null,
-    };
-    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(land)));
+    signedIn({ show_marks: ['going'] });
+    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(LAND)));
     renderAt('/area/1');
     expect(await screen.findByText('Only your going hunts are shown.')).toBeInTheDocument();
+    // Ignored hunts are fetched too, so the page can count what it hides.
     await waitFor(() => {
-      expect(searches.at(-1)).toMatchObject({ public_land: ['1'], marked: 'going' });
+      expect(searches.at(-1)).toMatchObject({ public_land: ['1'], marks: ['going', 'ignored'] });
     });
     expect(screen.getByRole('button', { name: 'Show all hunts' })).toBeInTheDocument();
+  });
+
+  it('says how many ignored hunts the area page hides, and shows them on request', async () => {
+    const user = userEvent.setup();
+    const state = signedIn({}, [huntMark({ hunt_id: 1, status: 'ignored' })]);
+    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(LAND)));
+    renderAt('/area/1');
+    expect(await screen.findByText('1 ignored hunt hidden')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Show ignored' }));
+    await waitFor(() => {
+      expect(state.show).toEqual(['none', 'interested', 'going', 'ignored']);
+    });
+    expect(screen.queryByText('1 ignored hunt hidden')).not.toBeInTheDocument();
   });
 
   it('sets the days a mark covers, and goes back to the whole hunt', async () => {

@@ -223,7 +223,8 @@ export class SqliteFeralHogStore implements FeralHogStore {
           marks: sql<number>`count(${huntMarks.huntId})`,
         })
         .from(hunts)
-        .leftJoin(huntMarks, eq(huntMarks.huntId, hunts.id))
+        // Only plans count: losing a hunt someone ignored loses them nothing.
+        .leftJoin(huntMarks, and(eq(huntMarks.huntId, hunts.id), ne(huntMarks.status, 'ignored')))
         .where(and(eq(hunts.publicLandId, landId), eq(hunts.origin, 'hog-rule')))
         .groupBy(hunts.locationName)
         .orderBy(asc(hunts.locationName))

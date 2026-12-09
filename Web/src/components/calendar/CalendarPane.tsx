@@ -5,7 +5,7 @@ import { useCalendarSpans } from '../../api/queries';
 import { spansByAnimal, toCalendarBody } from '../../calendar/spans';
 import { legendWeapons } from '../../calendar/weapons';
 import { dayTitle, holdsDay, rangeTitle, step, weekOf } from '../../calendar/window';
-import { useHuntFilter } from '../../marks/useMarks';
+import { useShowMarks } from '../../marks/useMarks';
 import { markedOnlySentence } from '../../marks/marks';
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
@@ -13,7 +13,7 @@ import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
 import { useCalendarReturn } from '../../state/calendarReturn';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
-import { ShowAllHuntsButton } from '../marks/ShowHunts';
+import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { MyHuntsPane } from './MyHuntsPane';
 import { SpanBar } from './SpanBar';
@@ -82,7 +82,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
       ),
     [sections, weaponOrder],
   );
-  const markedOnly = markedOnlySentence(useHuntFilter());
+  const markedOnly = markedOnlySentence(useShowMarks());
   const empty = data !== undefined && !result.isPlaceholderData && sections.length === 0;
   // Back on the calendar: the List's "Back to calendar" has done its job.
   const clearReturn = useCalendarReturn((s) => s.clear);
@@ -222,6 +222,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
                 </Button>
               )}
               <ShowAllHuntsButton />
+              <ShowIgnoredButton />
             </Group>
           }
         >

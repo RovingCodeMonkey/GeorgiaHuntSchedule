@@ -1,40 +1,87 @@
 /**
- * Interested / Going marks: pure helpers (labels, the search parameter, the harvest page's filter).
- * Marks are personal: they come from /api/me/marks, never from a shared link.
+ * Interested / Going / Ignored marks: pure helpers (labels, the "My marks" choice, the harvest page's
+ * filter). Marks are personal: they come from /api/me/marks, never from a shared link.
  */
-import type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter } from '@ga-hunts/api/rpc';
+import { DEFAULT_SHOW_MARKS, HUNT_MARKS, MARK_VIEWS, sortShowMarks } from '@ga-hunts/api/marks';
+import type { HuntMark, HuntMarkDto, MarkView } from '@ga-hunts/api/rpc';
 import type { HarvestStatDto, HuntDto } from '../api/client';
 import { dateRangeLabel, daysLabel, huntTitle } from '../search/format';
 import { dayCount, daysSummary, SUMMARY_RUNS, type DayRange } from './days';
 
-export type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter };
+export type { HuntMark, HuntMarkDto, MarkView };
+export { DEFAULT_SHOW_MARKS, HUNT_MARKS, MARK_VIEWS, sortShowMarks };
 
-export const MARK_LABELS: Readonly<Record<HuntMark, string>> = { interested: 'Interested', going: 'Going' };
+export const MARK_LABELS: Readonly<Record<HuntMark, string>> = {
+  interested: 'Interested',
+  going: 'Going',
+  ignored: 'Ignored',
+};
 
-/** The "Show hunts" choices, in the order the toggle shows them. */
-export const HUNT_FILTER_OPTIONS: readonly { readonly value: HuntFilterChoice; readonly label: string }[] = [
-  { value: 'all', label: 'All' },
+/** The "My marks" tick boxes, in order. */
+export const SHOW_MARK_OPTIONS: readonly { readonly value: MarkView; readonly label: string }[] = [
+  { value: 'none', label: 'Not marked' },
   { value: 'interested', label: 'Interested' },
   { value: 'going', label: 'Going' },
-  { value: 'both', label: 'Both' },
+  { value: 'ignored', label: 'Ignored' },
 ];
 
-/** "Interested hunts", "Going hunts", "Marked hunts" (chips and notes); null for All. */
-export function huntFilterLabel(filter: HuntFilterChoice): string | null {
-  switch (filter) {
-    case 'all':
-      return null;
-    case 'both':
-      return 'Marked hunts';
-    default:
-      return `${MARK_LABELS[filter]} hunts`;
-  }
+/** The view a hunt with this mark (null: none) falls under. */
+export function viewOf(status: HuntMark | null): MarkView {
+  return status ?? 'none';
 }
 
-/** "Only your going hunts are shown." (empty states and the area page's note); null for All. */
-export function markedOnlySentence(filter: HuntFilterChoice): string | null {
-  const label = huntFilterLabel(filter);
-  return label ? `Only your ${label.toLowerCase()} are shown.` : null;
+/** Whether a hunt with this mark shows under the choice. */
+export function markVisible(show: readonly MarkView[], status: HuntMark | null): boolean {
+  return show.includes(viewOf(status));
+}
+
+/** Whether changing a hunt's mark moves it in or out of view (searches must be read again). */
+export function visibilityChanged(show: readonly MarkView[], before: HuntMark | null, after: HuntMark | null): boolean {
+  return markVisible(show, before) !== markVisible(show, after);
+}
+
+/** Whether the choice is the default (everything but Ignored hunts). */
+export function isDefaultShow(show: readonly MarkView[]): boolean {
+  return sortShowMarks(show).join() === DEFAULT_SHOW_MARKS.join();
+}
+
+const lower = (mark: HuntMark): string => MARK_LABELS[mark].toLowerCase();
+const listed = (words: readonly string[]): string =>
+  words.length <= 1 ? (words[0] ?? '') : `${words.slice(0, -1).join(', ')} & ${words.at(-1) ?? ''}`;
+
+/**
+ * The chip for a choice other than the default: "Only going", "Only interested & going", "Hiding
+ * interested", "Including ignored", "Hiding going, including ignored"; null for the default.
+ */
+export function showMarksLabel(show: readonly MarkView[]): string | null {
+  if (isDefaultShow(show)) return null;
+  const marks = HUNT_MARKS.filter((m) => show.includes(m));
+  if (!show.includes('none')) return `Only ${listed(marks.map(lower))}`;
+  const hidden = HUNT_MARKS.filter((m) => m !== 'ignored' && !show.includes(m));
+  const parts = [
+    ...(hidden.length > 0 ? [`hiding ${listed(hidden.map(lower))}`] : []),
+    ...(show.includes('ignored') ? ['including ignored'] : []),
+  ];
+  const text = parts.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * Why a page may show fewer hunts than the search finds (empty states and the area page's note):
+ * "Only your going hunts are shown.", "Hunts you marked interested are hidden."; null when the
+ * choice hides nothing but Ignored hunts.
+ */
+export function markedOnlySentence(show: readonly MarkView[]): string | null {
+  const marks = HUNT_MARKS.filter((m) => show.includes(m));
+  if (!show.includes('none')) return `Only your ${listed(marks.map(lower))} hunts are shown.`;
+  const hidden = HUNT_MARKS.filter((m) => m !== 'ignored' && !show.includes(m));
+  return hidden.length > 0 ? `Hunts you marked ${listed(hidden.map(lower))} are hidden.` : null;
+}
+
+/** The choice with one view added or taken away (never empty: the last one stays). */
+export function toggleShowMark(show: readonly MarkView[], view: MarkView, on: boolean): MarkView[] {
+  const next = on ? [...show, view] : show.filter((v) => v !== view);
+  return next.length === 0 ? [...show] : sortShowMarks(next);
 }
 
 /** What a mark button is about, for screen readers: "Allatoona WMA, Deer · Archery, Sep 12 – Oct 16". */
@@ -43,16 +90,6 @@ export function markTarget(
 ): string {
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date) ?? 'dates not published';
   return `${hunt.location_name}, ${huntTitle(hunt)}, ${dates}`;
-}
-
-/** The search parameter for a choice: absent for All. */
-export function markedParam(filter: HuntFilterChoice): MarkedFilter | undefined {
-  return filter === 'all' ? undefined : filter;
-}
-
-/** Whether a mark passes a choice. */
-export function markPasses(status: HuntMark, filter: HuntFilterChoice): boolean {
-  return filter === 'all' || filter === 'both' || filter === status;
 }
 
 /** Hunt id → its mark. */
@@ -85,17 +122,18 @@ export function markDaysSummary(mark: Pick<HuntMarkDto, 'days'> | null): string 
 }
 
 /**
- * The harvest page's filter while "Show hunts" isn't All: a row stays when the user marked a hunt
- * (passing the choice) at the same place (public land, else location name) for the same animal.
+ * The harvest page's filter while the choice leaves out unmarked hunts: a row stays when the user
+ * marked a hunt (with a mark the choice shows) at the same place (public land, else location name)
+ * for the same animal. Null while unmarked hunts show: harvest rows are places, not hunts.
  */
 export function harvestRowFilter(
   marks: readonly HuntMarkDto[],
-  filter: HuntFilterChoice,
+  show: readonly MarkView[],
 ): ((row: Pick<HarvestStatDto, 'publicLandId' | 'locationName' | 'animal'>) => boolean) | null {
-  if (filter === 'all') return null;
+  if (show.includes('none')) return null;
   const keys = new Set(
     marks
-      .filter((m) => markPasses(m.status, filter))
+      .filter((m) => show.includes(m.status))
       .map((m) => placeAnimalKey(m.public_land_id, m.location_name, m.animal)),
   );
   return (row) => keys.has(placeAnimalKey(row.publicLandId, row.locationName ?? '', row.animal));

@@ -11,7 +11,7 @@ import { HarvestFilters } from '../components/harvest/HarvestFilters';
 import { HarvestTable } from '../components/harvest/HarvestTable';
 import { HarvestTiles } from '../components/harvest/HarvestTiles';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
-import { ShowAllHuntsButton } from '../components/marks/ShowHunts';
+import { ShowAllHuntsButton } from '../components/marks/ShowMarks';
 import { Header } from '../components/layout/Header';
 import { QuickFilters } from '../components/layout/QuickFilters';
 import layout from '../components/layout/layout.module.css';
@@ -23,7 +23,7 @@ import { HARVEST_SOURCE_NOTE } from '../harvest/labels';
 import { searchFromHarvest } from '../harvest/links';
 import { compareTotals, filterRows, harvestOptions, placeKey, sortRows, summarise } from '../harvest/rows';
 import { harvestRowFilter, markedOnlySentence } from '../marks/marks';
-import { useHuntFilter, useMyMarks } from '../marks/useMarks';
+import { useMyMarks, useShowMarks } from '../marks/useMarks';
 import {
   HARVEST_ANIMALS,
   HARVEST_DESCENDING_FIRST,
@@ -87,17 +87,18 @@ export function HarvestPage(): JSX.Element {
     () => (data ? harvestOptions(data.stats, { animal: state.animal }) : undefined),
     [data, state.animal],
   );
-  // The account's "Show hunts" choice keeps the places and animals of the user's marked hunts.
-  const huntFilter = useHuntFilter();
+  // The account's "My marks" choice, when it leaves out unmarked hunts, keeps the places and animals
+  // of the user's marked hunts (rows are places, so it hides nothing else).
+  const show = useShowMarks();
   const { marks } = useMyMarks();
-  const markedOnly = markedOnlySentence(huntFilter);
+  const markedOnly = show.includes('none') ? null : markedOnlySentence(show);
   const filterAll = useMemo(() => {
-    const keep = harvestRowFilter(marks, huntFilter);
+    const keep = harvestRowFilter(marks, show);
     return (stats: Parameters<typeof filterRows>[0]) => {
       const filtered = filterRows(stats, state);
       return keep ? filtered.filter(keep) : filtered;
     };
-  }, [marks, huntFilter, state]);
+  }, [marks, show, state]);
   const rows = useMemo(() => (data ? sortRows(filterAll(data.stats), sort) : []), [data, filterAll, sort]);
   const totals = useMemo(() => summarise(rows), [rows]);
   const areas = useMemo(() => new Set(rows.map(placeKey)).size, [rows]);

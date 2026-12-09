@@ -30,6 +30,7 @@ import { groupOfAnimal } from '../../../domain/animal-groups.js';
 import type { HarvestHistory } from '../../../domain/harvest.js';
 import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
+import { HUNT_MARKS, type HuntMark } from '../../../domain/marks.js';
 import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { SPECIALTY_TAGS, STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
 import { calendarSpans, type CalendarHuntGroup } from '../../../domain/calendar.js';
@@ -571,6 +572,25 @@ function scopeWhere(scope: SearchScope | undefined): SQL | undefined {
   return scope === 'statewide' ? inArray(hunts.locationType, statewide) : notInArray(hunts.locationType, statewide);
 }
 
+/**
+ * The viewer's "My marks" choice: with unmarked hunts shown, leave out the hunts whose mark isn't
+ * shown (nothing to leave out when every mark is); else keep only hunts with a shown mark.
+ */
+function markedWhere(db: SqliteDb, markedBy: NonNullable<HuntFilter['markedBy']>): SQL | undefined {
+  const shown = HUNT_MARKS.filter((m) => markedBy.show.includes(m));
+  const markedWith = (statuses: readonly HuntMark[], keep: boolean): SQL =>
+    (keep ? inArray : notInArray)(
+      hunts.id,
+      db
+        .select({ huntId: huntMarks.huntId })
+        .from(huntMarks)
+        .where(and(eq(huntMarks.userId, markedBy.userId), inArray(huntMarks.status, [...statuses]))),
+    );
+  if (!markedBy.show.includes('none')) return markedWith(shown, true);
+  const hidden = HUNT_MARKS.filter((m) => !shown.includes(m));
+  return hidden.length === 0 ? undefined : markedWith(hidden, false);
+}
+
 function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
   const out: (SQL | undefined)[] = [];
   const lowered = (values: readonly string[]): string[] => [...new Set(values.map((v) => v.trim().toLowerCase()))];
@@ -632,14 +652,7 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
     out.push(filter.includeUndated ? or(dated, isNull(hunts.startDate)) : dated);
   }
 
-  if (filter.markedBy) {
-    const { userId, statuses } = filter.markedBy;
-    const marked = db
-      .select({ huntId: huntMarks.huntId })
-      .from(huntMarks)
-      .where(and(eq(huntMarks.userId, userId), inArray(huntMarks.status, [...statuses])));
-    out.push(inArray(hunts.id, marked));
-  }
+  if (filter.markedBy) out.push(markedWhere(db, filter.markedBy));
 
   if (filter.origins?.length) out.push(inArray(hunts.origin, [...filter.origins]));
   // Generated feral hog rows only when the search asks for hogs (`withProfileGroups`).
@@ -789,7 +802,8 @@ const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
  *   harvest around their land (computed in TS per land, bound as one JSON object each); others 1.
  * - Closeness: 1 / (1 + miles / scale), the small-hunt scale for Deer hunts under 30 hunters last
  *   season; 1 without a search point. Unmeasured rows are put last by the caller.
- * - Boost: the viewer's mark on the hunt, else 1.25 when they marked another hunt at its land.
+ * - Boost: the viewer's mark on the hunt, else 1.25 when they marked another hunt at its land
+ *   Interested or Going; none for an Ignored hunt.
  */
 function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): SQL {
   const animal = sql`lower(${animals.name})`;
@@ -823,8 +837,9 @@ function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): S
       .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
       .where(eq(huntMarks.userId, viewerId))
       .all()) {
+      // An Ignored hunt's entry (1) also keeps it from the land boost; it marks no land either.
       own[String(m.huntId)] = markBoost(m.status, false);
-      if (m.landId !== null) lands.add(m.landId);
+      if (m.landId !== null && m.status !== 'ignored') lands.add(m.landId);
     }
     const landBoost = markBoost(null, true);
     boost = sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)},

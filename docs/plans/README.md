@@ -17,6 +17,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | Todo   | Answer the open questions in its section 10, then build `fix/hunt-land-links` first                         | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                          | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                             | No      |
+| [Drop the legacy `marked` search field](2026-12-drop-legacy-marked.md)                 | Todo   | A few days after PR #92 is live, build as `chore/drop-legacy-marked`                                        | No      |
 | [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md)       | Todo   | After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`                       | No      |
 | [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                    | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                                     | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                               | No      |
@@ -59,7 +60,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     quick filters need nothing for it: their reset drops `sort`, so Deer, Bear and Turkey open on Recommended.
 14. **Feral hogs**: built ([history](../history/2026-12-feral-hogs.md)), with migration `0029`. Hog rows at the
     archery-only areas follow that fix on the next rebuild (`HOG_RULE_VERSION` unchanged: the rule itself didn't
-    change). The saved-search and booklet-listing plans' migrations take the next free number (0030 on).
+    change). The saved-search and booklet-listing plans' migrations take the next free number (0032 on: the
+    Ignored mark took `0030` and `0031`).
 15. **Ports per worktree**: built ([history](../history/2026-12-worktree-ports.md)). Every later build in a worktree
     runs on its own ports and stops its servers with `npm run stop`.
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it

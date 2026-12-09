@@ -21,13 +21,13 @@ visitors and every link with filters in it work exactly as today.
   and `withoutStaleRut`) and `reset()` ("Clear all": keeps side, year, view and calendar day, sets `when=any`). The
   page also calls `update(…, { replace: true })` itself to drop stale values (year reconcile, stale rut).
 - **Already remembered, but not per search:** the zustand store (`Web/src/state/ui.ts`, localStorage) keeps the
-  user's location, base map, accent and share choice on the device. The account keeps the **Show hunts** choice
-  (`user_settings.hunt_filter`, `PUT /api/me/settings`, returned in `GET /api/me` as `me.user.hunt_filter`,
-  optimistic write in `useSetHuntFilter`, `Web/src/marks/useMarks.ts`).
+  user's location, base map, accent and share choice on the device. The account keeps the **My marks** choice
+  (`user_settings.show_marks`, `PUT /api/me/settings`, returned in `GET /api/me` as `me.user.show_marks`,
+  optimistic write in `useSetShowMarks`, `Web/src/marks/useMarks.ts`).
 - **API:** `user_settings` (migration `0009`, later columns for friends) is one row per user, created on the first
   change. `GET /api/me` (`API/src/http/routes/auth.ts`) is fetched by every page and is `no-store`. `/api/me/*`
   routes (`API/src/http/routes/me.ts`) use `requireSession` and a per-user write limit (120 a minute).
-- **DESIGN.md rule 4:** filters belong in the URL; marks and Show hunts are the personal exception. **Rule 1:** the
+- **DESIGN.md rule 4:** filters belong in the URL; marks and My marks are the personal exception. **Rule 1:** the
   user's location is never sent anywhere but the search and export requests. **Rule 8:** public pages never need
   sign-in and never load the sign-in code.
 - **Sign-in at launch:** the AWS plan's open question is effectively answered yes (its section 6, Dec 5: marks and
@@ -64,7 +64,7 @@ visitors and every link with filters in it work exactly as today.
    `withoutStaleSpecifics`, and the year reconcile. No separate schema version or migration code is needed when the
    filters change shape.
 2. **Server-side on the account, not localStorage.** The user asked for it when logged in, and the account already
-   holds the Show hunts choice "so it follows the user to other devices". It also keeps a shared computer from
+   holds the My marks choice "so it follows the user to other devices". It also keeps a shared computer from
    carrying one person's search to the next.
 3. **Delivered in `GET /api/me`.** Every page already waits for it; a separate request would add a round trip
    before the search could start. The body is small (capped at 4 KB, section 4.2).
@@ -125,7 +125,7 @@ Deleting the user deletes the rows (cascade), like marks.
 - `PUT /api/me/searches/:page` `{ search }`: saves it and answers `{ saved: true }`. Same `requireSession` and write
   limit as marks.
 - `DELETE /api/me/searches/:page`: forgets it.
-- `PUT /api/me/settings` accepts `remember_search` beside `hunt_filter` (both optional, at least one given), so the
+- `PUT /api/me/settings` accepts `remember_search` beside `show_marks` (both optional, at least one given; the schema already enforces that), so the
   account page has one settings write.
 - Types flow to the Web through `rpc.ts` as usual.
 
@@ -185,7 +185,7 @@ search forgotten.", disabled when there is none).
 - **Animal quick filters** ([plan](../history/2026-12-animal-quick-filters.md)): a quick filter is a user change, so it is
   saved, and a restored search that equals a quick filter shows that button pressed (`activeQuickFilter` reads the
   URL). The quick filter's "start fresh" does not change the year or view rules here.
-- **Show hunts** stays its own account setting, unchanged.
+- **My marks** stays its own account setting, unchanged.
 - **Build order:** this plan needs nothing from either; if it lands first, they only add keys to `SAVED_KEYS`
   (the typed table makes that a compile error until done).
 

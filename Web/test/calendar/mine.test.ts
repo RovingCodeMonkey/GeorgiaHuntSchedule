@@ -75,6 +75,16 @@ describe('My hunts bars', () => {
     expect(undatedNote(0)).toBeNull();
   });
 
+  it('never shows an Ignored mark: ignoring a hunt is not a plan', () => {
+    const week = weekOf('2026-09-14');
+    const ignored = huntMark({ hunt_id: 7, status: 'ignored' });
+    const ignoredUndated = huntMark({ hunt_id: 8, status: 'ignored', start_date: null, end_date: null });
+    const marks = [whole, ignored, ignoredUndated];
+    expect(myBars(marks, 2026, undefined, week).map((b) => b.mark.hunt_id)).toEqual([1]);
+    expect(undatedCount(marks, 2026, undefined)).toBe(0);
+    expect(nextPlanned([ignored], 2026, undefined, '2026-09-01')).toBeNull();
+  });
+
   it('groups bars by animal in the order their first bar comes', () => {
     // Both start on Monday: "Bear · Archery" sorts first.
     const sections = myBarsByAnimal(myBars([whole, batches, bear], 2026, undefined, weekOf('2026-09-14')));

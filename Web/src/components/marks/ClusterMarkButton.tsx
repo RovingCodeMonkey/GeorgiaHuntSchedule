@@ -1,20 +1,15 @@
 import { Button, Menu, VisuallyHidden } from '@mantine/core';
-import { IconBookmark, IconCalendarEvent, IconCheck, IconCircleCheck, IconStar, IconStars } from '@tabler/icons-react';
+import { IconCalendarEvent, IconCheck } from '@tabler/icons-react';
 import { lazy, Suspense, useState, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { sameDays } from '../../marks/days';
-import { MARK_LABELS, markDays, markLabel, type HuntMark } from '../../marks/marks';
+import { markDays, markLabel } from '../../marks/marks';
 import { useMarkLookup, useSetMarks } from '../../marks/useMarks';
 import { sharedStatus } from '../../search/clusters';
 import { dateRangeLabel } from '../../search/format';
+import { MARK_CHOICES, markButtonLook, markIcon } from './markLook';
 
 const MarkDaysModal = lazy(() => import('./MarkDaysModal'));
-
-const CHOICES: readonly { readonly value: HuntMark | null; readonly label: string }[] = [
-  { value: 'interested', label: MARK_LABELS.interested },
-  { value: 'going', label: MARK_LABELS.going },
-  { value: null, label: 'Not marked' },
-];
 
 const NO_ICON = <span style={{ width: 14, display: 'inline-block' }} />;
 
@@ -42,25 +37,14 @@ export function ClusterMarkButton({
   const dated = first.start_date !== null && first.end_date !== null;
   const target = `${first.location_name}, ${title}, ${dateRangeLabel(first.start_date, first.end_date) ?? 'dates not published'}`;
   const label = status === 'mixed' ? 'Mixed' : status === null ? 'Mark' : markLabel(days ?? { status, days: null });
-  const icon =
-    status === 'going' ? (
-      <IconCircleCheck size={14} />
-    ) : status === 'interested' ? (
-      <IconStar size={14} />
-    ) : status === 'mixed' ? (
-      <IconStars size={14} />
-    ) : (
-      <IconBookmark size={14} />
-    );
   return (
     <>
       <Menu position="bottom-end" shadow="md" withinPortal>
         <Menu.Target>
           <Button
             size="compact-xs"
-            variant={status === 'going' ? 'filled' : status === null ? 'subtle' : 'light'}
-            color={status === null || status === 'mixed' ? 'gray' : status === 'going' ? 'green' : undefined}
-            leftSection={icon}
+            {...markButtonLook(status)}
+            leftSection={markIcon(status)}
             aria-label={
               status === 'mixed'
                 ? `Marked differently: ${target}`
@@ -75,7 +59,7 @@ export function ClusterMarkButton({
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Label>All {String(hunts.length)} hunts</Menu.Label>
-          {CHOICES.map((choice) => {
+          {MARK_CHOICES.map((choice) => {
             const current = choice.value === status;
             return (
               <Menu.Item
@@ -90,7 +74,7 @@ export function ClusterMarkButton({
               </Menu.Item>
             );
           })}
-          {status !== null && status !== 'mixed' && dated && (
+          {status !== null && status !== 'mixed' && status !== 'ignored' && dated && (
             <>
               <Menu.Divider />
               <Menu.Item

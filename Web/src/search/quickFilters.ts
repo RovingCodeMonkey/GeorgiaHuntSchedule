@@ -5,7 +5,7 @@
  * POST /api/hunts/quick-filters/search. Pure, so the rules are unit-tested.
  */
 import type { QuickFilterDto, QuickFilterEntryDto } from '../api/client';
-import type { MarkedFilter } from '../marks/marks';
+import type { MarkView } from '../marks/marks';
 import { toApiBody, type ApiSearchBody } from './request';
 import { scopeOf, type SearchState } from './schema';
 import { compactSearch } from './url';
@@ -56,10 +56,14 @@ export function activeQuickFilter<T extends QuickFilterEntry>(search: SearchStat
  * The counts request: the body the quick filters' searches send, without an animal (the API counts each
  * entry's in turn), sort or paging. No search point: without a radius it never narrows the results.
  */
-export function quickFilterBody(today: string, latestSeason: number, marked: MarkedFilter | undefined): ApiSearchBody {
+export function quickFilterBody(
+  today: string,
+  latestSeason: number,
+  marks: readonly MarkView[] | undefined,
+): ApiSearchBody {
   const { sort: _sort, ...body } = toApiBody(
     freshSearch({}),
-    { season: latestSeason, location: null, today, isLatestSeason: true, marked },
+    { season: latestSeason, location: null, today, isLatestSeason: true, marks },
     false,
   );
   return body;

@@ -23,8 +23,8 @@ describe('/api/me marks with sign-in off', () => {
   it('has no account routes (404), and a marked search needs a sign-in (401)', async () => {
     expect((await app.request('/api/me/marks')).status).toBe(404);
     expect((await app.request('/api/me/settings', { method: 'PUT' })).status).toBe(404);
-    const res = await app.request('/api/hunts?marked=going');
-    expect(res.status).toBe(401);
+    expect((await app.request('/api/hunts?marks=going')).status).toBe(401);
+    expect((await app.request('/api/hunts?marked=going')).status).toBe(401);
   });
 });
 
@@ -47,8 +47,10 @@ describe('/api/me marks', () => {
   it('needs a session (401) for every account route and for a marked search', async () => {
     expect((await ctx.request('/api/me/marks')).status).toBe(401);
     expect((await mark('', 'nearDeerArchery', 'going')).status).toBe(401);
-    expect((await ctx.request('/api/me/settings', { method: 'PUT', json: { hunt_filter: 'going' } })).status).toBe(401);
-    const search = await ctx.request('/api/hunts/search', { json: { marked: 'going', season: 2026 } });
+    expect((await ctx.request('/api/me/settings', { method: 'PUT', json: { show_marks: ['going'] } })).status).toBe(
+      401,
+    );
+    const search = await ctx.request('/api/hunts/search', { json: { marks: ['none'], season: 2026 } });
     expect(search.status).toBe(401);
     expect(await errorCode(search)).toBe('UNAUTHORIZED');
   });
@@ -77,6 +79,12 @@ describe('/api/me marks', () => {
     );
 
     expect((await mark(ann, 'nearDeerArchery', 'maybe')).status).toBe(400);
+    const ignoredWithDays = await ctx.request(`/api/me/marks/${String(id('nearDeerArchery'))}`, {
+      method: 'PUT',
+      json: { status: 'ignored', days: [{ from: '2026-09-12', to: '2026-09-13' }] },
+      cookie: ann,
+    });
+    expect(ignoredWithDays.status).toBe(400);
     expect(
       (await ctx.request('/api/me/marks/999999', { method: 'PUT', json: { status: 'going' }, cookie: ann })).status,
     ).toBe(404);
@@ -90,23 +98,25 @@ describe('/api/me marks', () => {
     expect(after.marks.map((m) => m.hunt_id)).toEqual([id('nearDeerArchery')]);
   });
 
-  it('saves the "Show hunts" choice on the account and reports it in /api/me', async () => {
+  it('saves the "My marks" choice on the account and reports it in /api/me', async () => {
     const me = async (cookie: string) => ((await (await ctx.request('/api/me', { cookie })).json()) as MeResponse).user;
-    expect((await me(bob))?.hunt_filter).toBe('all');
-    const res = await ctx.request('/api/me/settings', { method: 'PUT', json: { hunt_filter: 'going' }, cookie: bob });
-    expect(await res.json()).toEqual({ hunt_filter: 'going' });
-    expect((await me(bob))?.hunt_filter).toBe('going');
-    expect((await me(ann))?.hunt_filter).toBe('all');
-    expect(
-      (await ctx.request('/api/me/settings', { method: 'PUT', json: { hunt_filter: 'some' }, cookie: bob })).status,
-    ).toBe(400);
+    const put = (json: unknown) => ctx.request('/api/me/settings', { method: 'PUT', json, cookie: bob });
+    expect((await me(bob))?.show_marks).toEqual(['none', 'interested', 'going']);
+    const res = await put({ show_marks: ['ignored', 'going'] });
+    expect(await res.json()).toEqual({ show_marks: ['going', 'ignored'] });
+    expect((await me(bob))?.show_marks).toEqual(['going', 'ignored']);
+    expect((await me(ann))?.show_marks).toEqual(['none', 'interested', 'going']);
+    expect((await put({ show_marks: ['some'] })).status).toBe(400);
+    expect((await put({ show_marks: [] })).status).toBe(400);
+    expect((await put({ show_marks: ['going', 'going'] })).status).toBe(400);
+    expect((await put({})).status).toBe(400);
   });
 
   it('filters every search endpoint to the user’s own marks, never another user’s', async () => {
     await mark(ann, 'nearDeerFirearms', 'going');
     await mark(ann, 'farDeerFirearms', 'interested');
     await mark(bob, 'farBearArchery', 'going');
-    const body = { season: 2026, marked: 'going' };
+    const body = { season: 2026, marks: ['going'] };
 
     const search = await ctx.request('/api/hunts/search', { json: body, cookie: ann });
     expect(search.headers.get('cache-control')).toBe('private, no-store');
@@ -114,12 +124,17 @@ describe('/api/me marks', () => {
     expect(going).toEqual([id('nearDeerArchery'), id('nearDeerFirearms')].sort());
 
     const both = (await (
-      await ctx.request('/api/hunts/search', { json: { ...body, marked: 'both' }, cookie: ann })
+      await ctx.request('/api/hunts/search', { json: { ...body, marks: ['interested', 'going'] }, cookie: ann })
     ).json()) as HuntSearchResponse;
     expect(both.total).toBe(3);
+    // The retired `marked` still reads.
+    const legacy = (await (
+      await ctx.request('/api/hunts/search', { json: { season: 2026, marked: 'both' }, cookie: ann })
+    ).json()) as HuntSearchResponse;
+    expect(legacy.total).toBe(3);
 
     const get = (await (
-      await ctx.request('/api/hunts?season=2026&marked=going', { cookie: bob })
+      await ctx.request('/api/hunts?season=2026&marks=going', { cookie: bob })
     ).json()) as HuntSearchResponse;
     expect(get.hunts.map((h) => h.id)).toEqual([id('farBearArchery')]);
 
@@ -143,7 +158,25 @@ describe('/api/me marks', () => {
     ).json()) as { spans: { animal: string }[] };
     expect([...new Set(calendar.spans.map((s) => s.animal))]).toEqual(['Bear']);
 
-    const csv = await ctx.request('/api/hunts/export?season=2026&marked=going&format=csv', { cookie: ann });
+    const csv = await ctx.request('/api/hunts/export?season=2026&marks=going&format=csv', { cookie: ann });
     expect(csv.headers.get('x-total-count')).toBe('2');
+  });
+
+  it('hides Ignored hunts unless the search asks for them', async () => {
+    const carol = (await signedInUser(ctx, { email: 'carol@example.org', role: 'user' })).cookie;
+    const total = async (json: object) =>
+      (
+        (await (
+          await ctx.request('/api/hunts/search', { json: { season: 2026, ...json }, cookie: carol })
+        ).json()) as HuntSearchResponse
+      ).total;
+    const all = await total({});
+    await mark(carol, 'nearDeerArchery', 'ignored');
+    expect(await total({})).toBe(all);
+    expect(await total({ marks: ['none', 'interested', 'going'] })).toBe(all - 1);
+    expect(await total({ marks: ['ignored'] })).toBe(1);
+    expect(await total({ marks: ['none', 'interested', 'going', 'ignored'] })).toBe(all);
+    const get = await ctx.request('/api/hunts?season=2026&marks=none&marks=going', { cookie: carol });
+    expect(((await get.json()) as HuntSearchResponse).total).toBe(all - 1);
   });
 });

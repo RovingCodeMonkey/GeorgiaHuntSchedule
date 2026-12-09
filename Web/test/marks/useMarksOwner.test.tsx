@@ -20,7 +20,7 @@ afterAll(() => {
   server.close();
 });
 
-const markedKey = ['hunts', 'search', { season: ['2026'], marked: 'going' }];
+const markedKey = ['hunts', 'search', { season: ['2026'], marks: ['going'] }];
 
 function setup() {
   const queryClient = createQueryClient({ retry: false });

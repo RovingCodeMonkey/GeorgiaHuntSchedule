@@ -18,7 +18,7 @@ import {
 import { IconArrowLeft, IconDirections, IconList } from '@tabler/icons-react';
 import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, type JSX } from 'react';
-import { ApiError, type PublicLandDto } from '../api/client';
+import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
 import { useAreaHarvest, useAreaLand, useHarvestStats, useHuntSearch, useSeasons } from '../api/queries';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { outlineNote } from '../area/outline';
@@ -50,13 +50,13 @@ import layout from '../components/layout/layout.module.css';
 import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { SettingsMenu } from '../components/layout/SettingsMenu';
 import { HEADER_HEIGHT } from '../components/layout/sizes';
-import { ShowAllHuntsButton } from '../components/marks/ShowHunts';
+import { ShowAllHuntsButton, ShowIgnoredButton } from '../components/marks/ShowMarks';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { colorFor } from '../map/layers';
-import { markedOnlySentence, markedParam } from '../marks/marks';
-import { useHuntFilter } from '../marks/useMarks';
+import { markedOnlySentence, markVisible, toggleShowMark } from '../marks/marks';
+import { useMarkLookup, useMarksParam, useShowMarks } from '../marks/useMarks';
 import { countiesLabel, countLabel, seasonLabel } from '../search/format';
 import { todayIso } from '../search/when';
 import classes from './AreaPage.module.css';
@@ -90,10 +90,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const latest = huntYears.at(-1) ?? null;
   // A year we have no booklet for (an old or edited link) falls back to the latest, as the search page does.
   const season = search.season !== undefined && huntYears.includes(search.season) ? search.season : latest;
-  // The account's "Show hunts" choice applies here too (a note says so).
-  const huntFilter = useHuntFilter();
-  const marked = markedParam(huntFilter);
-  const markedOnly = markedOnlySentence(huntFilter);
+  // The account's "My marks" choice applies here too (a note says so). Ignored hunts are fetched as
+  // well and hidden here, so the page can say how many it hides.
+  const show = useShowMarks();
+  const marksParam = useMarksParam();
+  const marked = useMemo(() => (marksParam ? toggleShowMark(marksParam, 'ignored', true) : undefined), [marksParam]);
+  const { statusOf } = useMarkLookup();
+  const markedOnly = markedOnlySentence(show);
   const body = useMemo(() => (season === null ? null : areaHuntsBody(id, season, marked)), [id, season, marked]);
   const hunts = useHuntSearch(body);
   // While another year loads, the query keeps the previous year's hunts: never show them under the new year.
@@ -135,7 +138,11 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   }
   const harvestError = harvestSeasons.error ?? harvest.error;
 
-  const huntList = huntData?.hunts ?? [];
+  const fetched = huntData?.hunts ?? [];
+  const visible = (h: HuntDto): boolean => markVisible(show, statusOf(h.id));
+  const huntList = fetched.filter(visible);
+  const hogList = hogData?.hunts.filter(visible);
+  const ignoredHidden = fetched.length - huntList.length;
   const yearPicker = (
     <SeasonSelect
       seasons={huntYears}
@@ -164,7 +171,12 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const content = (
     <Stack gap="md" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
       {land.data ? (
-        <Summary land={land.data} season={season} huntCount={huntData?.total} pages={huntList} />
+        <Summary
+          land={land.data}
+          season={season}
+          huntCount={huntData ? huntData.total - ignoredHidden : undefined}
+          pages={huntList}
+        />
       ) : (
         <Skeleton h={90} />
       )}
@@ -182,6 +194,14 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
             {markedOnly}
           </Text>
           <ShowAllHuntsButton />
+        </Group>
+      )}
+      {ignoredHidden > 0 && (
+        <Group gap="xs" justify="space-between" wrap="wrap" role="note">
+          <Text size="sm" c="dimmed">
+            {ignoredHidden === 1 ? '1 ignored hunt hidden' : `${String(ignoredHidden)} ignored hunts hidden`}
+          </Text>
+          <ShowIgnoredButton force />
         </Group>
       )}
       {isTablet && season !== null && huntData && <SeasonTimeline season={season} hunts={huntList} today={today} />}
@@ -218,7 +238,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
               )}
               {showsMast(land.data.mast, season) && <AreaAcorns mast={land.data.mast} />}
               <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
-              {hogData && <AreaFeralHogs land={land.data} season={season} hunts={hogData.hunts} />}
+              {hogList && <AreaFeralHogs land={land.data} season={season} hunts={hogList} />}
             </Stack>
           )}
         </Tabs.Panel>

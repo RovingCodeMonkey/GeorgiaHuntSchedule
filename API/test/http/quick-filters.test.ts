@@ -136,7 +136,7 @@ describe('POST /api/hunts/quick-filters/search', () => {
     const res = await app.request('/api/hunts/quick-filters/search', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...SOON, marked: 'going' }),
+      body: JSON.stringify({ ...SOON, marks: ['going'] }),
     });
     expect(res.status).toBe(401);
   });
