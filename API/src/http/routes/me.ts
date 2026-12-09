@@ -2,13 +2,14 @@ import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
   HuntIdParamSchema,
-  bodyDates,
   HuntMarkBodySchema,
   MySettingsBodySchema,
   type HuntMark,
   type MarkView,
 } from '../../domain/marks.js';
 import { FriendProfileBodySchema } from '../../domain/friends.js';
+import { animalIcon, type AnimalIconKey } from '../../domain/calendar.js';
+import type { DayRange } from '../../domain/mark-days.js';
 import type { FriendProfile, StoredHuntMark } from '../../domain/stores.js';
 import { requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
@@ -19,15 +20,21 @@ import { rejectInvalid } from '../validation.js';
 export interface HuntMarkDto {
   readonly hunt_id: number;
   readonly status: HuntMark;
-  /** The days the mark covers (ISO, inclusive); null = the whole hunt. */
-  readonly from: string | null;
-  readonly to: string | null;
+  /** The ranges of days the mark covers (ISO, inclusive, merged); null = the whole hunt. */
+  readonly days: readonly DayRange[] | null;
   readonly updated_at: string;
   readonly season_start_year: number;
   readonly public_land_id: number | null;
+  /** The hunt's location type: which side of the search it is on (`STATEWIDE_LOCATION_TYPES`). */
+  readonly location_type: string;
   readonly location_name: string;
   readonly animal: string;
+  /** The animal's icon (the profile's `animalIcons`, default `paw`), for My hunts' headings. */
+  readonly icon: AnimalIconKey;
   readonly weapon_type: string;
+  /** The hunt's own dates (null when unpublished), so My hunts can draw a whole-hunt mark. */
+  readonly start_date: string | null;
+  readonly end_date: string | null;
 }
 
 export interface MyMarksResponse {
@@ -58,17 +65,20 @@ const profileDto = (p: FriendProfile): MyProfileResponse => ({
 /** Marking is quick to click; this only stops a runaway script. Per user. */
 export const MARK_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
 
-const toDto = (m: StoredHuntMark): HuntMarkDto => ({
+const toDto = (m: StoredHuntMark, icons: Readonly<Record<string, AnimalIconKey>>): HuntMarkDto => ({
   hunt_id: m.huntId,
   status: m.status,
-  from: m.from,
-  to: m.to,
+  days: m.days,
   updated_at: m.updatedAt,
   season_start_year: m.seasonStartYear,
   public_land_id: m.publicLandId,
+  location_type: m.locationType,
   location_name: m.locationName,
   animal: m.animal,
+  icon: animalIcon(m.animal, icons),
   weapon_type: m.weaponType,
+  start_date: m.startDate,
+  end_date: m.endDate,
 });
 
 const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a short time. Wait a moment.' });
@@ -78,8 +88,8 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  * cached, never audited; the user is always the session's, never one named in the request.
  *
  * GET    /api/me/marks            every mark, newest first
- * PUT    /api/me/marks/:huntId    { status: "interested" | "going" | "ignored", from?, to? } (replaces an earlier mark;
- *                                  from/to: the days it covers, null for the whole hunt, absent to keep them;
+ * PUT    /api/me/marks/:huntId    { status: "interested" | "going" | "ignored", days? } (replaces an earlier mark;
+ *                                  days: [{ from, to }] ranges it covers, null for the whole hunt, absent to keep them;
  *                                  none with "ignored", which always covers the whole hunt)
  * DELETE /api/me/marks/:huntId
  * PUT    /api/me/settings         { show_marks?: ("none" | "interested" | "going" | "ignored")[] } (1–4, distinct)
@@ -90,7 +100,7 @@ export const myDataRoutes = new Hono<AppEnv>()
   .get('/marks', requireSession, async (c) => {
     c.header('Cache-Control', 'no-store');
     const marks = await c.var.deps.stores.marks.list(c.var.session.user.id);
-    const body: MyMarksResponse = { marks: marks.map(toDto) };
+    const body: MyMarksResponse = { marks: marks.map((m) => toDto(m, c.var.deps.profile.animalIcons)) };
     return c.json(body);
   })
   .put(
@@ -103,8 +113,8 @@ export const myDataRoutes = new Hono<AppEnv>()
       c.header('Cache-Control', 'no-store');
       const { huntId } = c.req.valid('param');
       const body = c.req.valid('json');
-      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, body.status, bodyDates(body));
-      return c.json(toDto(mark));
+      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, body.status, body.days);
+      return c.json(toDto(mark, c.var.deps.profile.animalIcons));
     },
   )
   .delete('/marks/:huntId', requireSession, limit, zValidator('param', HuntIdParamSchema, rejectInvalid), async (c) => {

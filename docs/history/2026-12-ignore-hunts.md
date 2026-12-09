@@ -61,8 +61,12 @@ go to:
 ## How the build differed
 
 - **Two migrations, not one:** `drizzle-kit generate` asks interactively whether a new column is a rename, which a
-  non-TTY shell can't answer. `0030_show_marks` adds the column and fills it; `0031_drop_hunt_filter` drops the old
-  one (a clean `ALTER TABLE … DROP COLUMN`, no table rebuild).
+  non-TTY shell can't answer. `0031_show_marks` adds the column and fills it; `0032_drop_hunt_filter` drops the old
+  one (a clean `ALTER TABLE … DROP COLUMN`, no table rebuild). They were written as `0030` and `0031`, and renumbered
+  when main's `0030_mark_day_ranges` (PR #95) landed first.
+- **Merged with day ranges and My hunts (PRs #95, #96):** an Ignored mark keeps no day rows in `hunt_mark_days`
+  (`writeMark` clears them, `HuntMarkBodySchema` refuses `days` with it), friends' marks keep plan marks only, and the
+  My hunts calendar (`myMarks`) never shows an Ignored mark.
 - **`marks` takes one value or a list**, so a GET with a single `marks=going` parses too. `marks` wins over the
   legacy `marked` when both are sent.
 - **The vocabulary is a runtime export** (`@ga-hunts/api/marks`), so the Web uses the API's lists and

@@ -8,8 +8,9 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { dateWindow, todayIso } from '../../src/search/when';
+import { useCalendarReturn } from '../../src/state/calendarReturn';
 import { useUiStore } from '../../src/state/ui';
-import { meHandler } from '../msw/auth';
+import { huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
 import { calendarHandler, calendarSpan } from '../msw/calendar';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
@@ -391,12 +392,12 @@ describe('SearchPage quick filters (phone row)', () => {
 describe('SearchPage calendar', () => {
   const asked: Record<string, unknown>[] = [];
   const septemberSpans = [
-    // Week of Sep 6: Deer · Archery opens Saturday; Deer · Firearms at two areas closes Wednesday;
-    // Bear · Archery runs all week; Dove has no weapon.
+    // Week of Monday Sep 7: Deer · Archery opens Saturday; Deer · Firearms at two areas closes
+    // Wednesday; Bear · Archery runs all week.
     calendarSpan(),
     calendarSpan({
       weapon_type: 'Firearms',
-      from: '2026-09-06',
+      from: '2026-09-07',
       to: '2026-09-09',
       opens: false,
       closes: true,
@@ -404,45 +405,49 @@ describe('SearchPage calendar', () => {
       last_close: '2026-09-09',
       first_close: '2026-09-09',
       areas: 2,
-      names: ['A WMA', 'B WMA'],
+      // Names the year's filter options know (the List drops the others).
+      names: ['Allatoona WMA', 'Paulding Forest WMA'],
     }),
     calendarSpan({
       animal: 'Bear',
       icon: 'bear',
-      from: '2026-09-06',
-      to: '2026-09-12',
+      from: '2026-09-07',
+      to: '2026-09-13',
       opens: false,
       first_open: '2026-09-01',
       last_close: '2026-09-30',
       first_close: '2026-09-30',
       areas: 17,
     }),
-    // Week of Sep 13: Deer · Archery keeps going from Sunday.
+    // Week of Sep 14: Deer · Archery keeps going from Monday.
     calendarSpan({
-      from: '2026-09-13',
-      to: '2026-09-19',
+      from: '2026-09-14',
+      to: '2026-09-20',
       opens: false,
       areas: 2,
       names: ['Allatoona WMA', 'Paulding Forest WMA'],
     }),
   ];
+  /** The bars' row links in a section (each area line is a link too). */
+  const barLinks = (section: HTMLElement) => within(section).getAllByRole('link', { name: / at .+, (open|close)/ });
   afterEach(() => {
     asked.length = 0;
+    useCalendarReturn.getState().clear();
   });
 
-  it('shows a week of bars under a heading per animal, and links a bar to its hunts', async () => {
+  it('shows a Monday-first week of bars under a heading per animal, and links a bar to its hunts', async () => {
     server.use(calendarHandler(septemberSpans, { undated: 4 }, asked));
     const user = userEvent.setup();
     const router = renderAt('/?view=calendar&on=2026-09-10&animal=%5B%22Deer%22%2C%22Bear%22%5D');
     const deer = await screen.findByRole('region', { name: 'Deer' });
-    expect(screen.getByRole('heading', { name: 'Sep 6 – 12, 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeInTheDocument();
     // Each animal's heading has its icon.
     expect(within(deer).getByRole('heading', { name: 'Deer' }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('region', { name: 'Bear' })).toBeInTheDocument();
     expect(
       within(deer).getByRole('link', { name: 'Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16' }),
     ).toBeInTheDocument();
-    expect(within(deer).getByText('Firearms · A WMA, B WMA · Closes Wed · since Aug 15')).toBeInTheDocument();
+    expect(within(deer).getByText('Firearms · 2 areas · Closes Wed · since Aug 15')).toBeInTheDocument();
     // The legend names only the weapons on screen.
     const legend = screen.getByRole('group', { name: 'Weapon colours' });
     expect(within(legend).getByText('Archery')).toBeInTheDocument();
@@ -453,30 +458,85 @@ describe('SearchPage calendar', () => {
     expect(asked.at(-1)).toMatchObject({
       season: ['2026'],
       animal: ['Deer', 'Bear'],
-      from: '2026-09-06',
-      to: '2026-09-12',
+      from: '2026-09-07',
+      to: '2026-09-13',
     });
     expect(asked.at(-1)).not.toHaveProperty('start_date');
     expect(searches).toHaveLength(0);
 
     await user.click(screen.getByRole('button', { name: 'Next week' }));
-    expect(await screen.findByRole('heading', { name: 'Sep 13 – 19, 2026' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Sep 14 – 20, 2026' })).toBeInTheDocument();
     expect(router.state.location.search).toMatchObject({ on: '2026-09-17' });
-    const continuing = await screen.findByRole('link', {
-      name: /^Deer · Archery at Allatoona WMA, Paulding Forest WMA, open all week/,
-    });
+    const continuing = await screen.findByRole('link', { name: /^Deer · Archery at 2 areas, open all week/ });
 
     await user.click(continuing);
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         view: 'list',
         when: 'dates',
-        start_date: '2026-09-13',
-        end_date: '2026-09-19',
+        start_date: '2026-09-14',
+        end_date: '2026-09-20',
         animal: ['Deer'],
         weapon: ['Archery'],
         location_name: ['Allatoona WMA', 'Paulding Forest WMA'],
       });
+    });
+  });
+
+  it("lists a bar's areas, five then the rest on demand, each linking to that area's hunts", async () => {
+    server.use(calendarHandler(septemberSpans, {}, asked));
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&on=2026-09-10');
+    const deer = await screen.findByRole('region', { name: 'Deer' });
+    const archery = within(deer).getByRole('list', { name: 'Deer · Archery areas' });
+    expect(
+      within(archery)
+        .getAllByRole('link')
+        .map((a) => a.textContent),
+    ).toEqual(['Area 001 WMA', 'Area 002 WMA', 'Area 003 WMA', 'Area 004 WMA', 'Area 005 WMA']);
+    const more = within(deer).getByRole('button', { name: '133 more areas' });
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    await user.click(more);
+    expect(within(archery).getAllByRole('link')).toHaveLength(138);
+    expect(within(deer).getByRole('button', { name: 'Fewer areas' })).toHaveAttribute('aria-expanded', 'true');
+    // Two areas: both listed, no toggle.
+    const firearms = within(deer).getByRole('list', { name: 'Deer · Firearms areas' });
+    expect(within(firearms).getAllByRole('link')).toHaveLength(2);
+
+    await user.click(within(firearms).getByRole('link', { name: 'Paulding Forest WMA' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        view: 'list',
+        when: 'dates',
+        start_date: '2026-09-07',
+        end_date: '2026-09-09',
+        animal: ['Deer'],
+        weapon: ['Firearms'],
+        location_name: ['Paulding Forest WMA'],
+      });
+    });
+  });
+
+  it('brings the List back to the calendar week it came from, until Clear all', async () => {
+    server.use(calendarHandler(septemberSpans, {}, asked));
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&on=2026-09-17&animal=%5B%22Deer%22%5D');
+    await user.click(await screen.findByRole('link', { name: /^Deer · Archery at 2 areas, open all week/ }));
+    const back = await screen.findByRole('link', { name: 'Back to calendar · Sep 14 – 20, 2026' });
+
+    await user.click(back);
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ view: 'calendar', on: '2026-09-17', animal: ['Deer'] });
+    });
+    // Back on the calendar, the way back is spent.
+    await screen.findByRole('region', { name: 'Deer' });
+    expect(useCalendarReturn.getState().search).toBeNull();
+
+    await user.click(screen.getByRole('link', { name: /^Deer · Archery at 2 areas, open all week/ }));
+    expect(await screen.findByRole('link', { name: /^Back to calendar/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Clear all' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('link', { name: /^Back to calendar/ })).not.toBeInTheDocument();
     });
   });
 
@@ -487,12 +547,12 @@ describe('SearchPage calendar', () => {
     expect(await screen.findByText('Nothing open this week')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Next opening: Sat, Sep 12' }));
     const deer = await screen.findByRole('region', { name: 'Deer' });
-    expect(within(deer).getAllByRole('link')).toHaveLength(2);
+    expect(barLinks(deer)).toHaveLength(2);
     await user.click(screen.getByRole('radio', { name: 'Opens' }));
     await waitFor(() => {
       expect(screen.queryByRole('region', { name: 'Bear' })).not.toBeInTheDocument();
     });
-    expect(within(screen.getByRole('region', { name: 'Deer' })).getAllByRole('link')).toHaveLength(1);
+    expect(barLinks(screen.getByRole('region', { name: 'Deer' }))).toHaveLength(1);
     expect(router.state.location.search).toMatchObject({ on: '2026-09-12', events: 'open' });
   });
 
@@ -521,12 +581,139 @@ describe('SearchPage calendar', () => {
       server.use(calendarHandler(septemberSpans, {}, asked));
       renderAt('/?view=calendar&on=2026-09-10');
       const deer = await screen.findByRole('region', { name: 'Deer' });
-      expect(screen.getByRole('heading', { name: 'Sep 6 – 12, 2026' })).toBeInTheDocument();
-      expect(asked.at(-1)).toMatchObject({ from: '2026-09-06', to: '2026-09-12' });
+      expect(screen.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeInTheDocument();
+      expect(asked.at(-1)).toMatchObject({ from: '2026-09-07', to: '2026-09-13' });
       expect(within(deer).getByText('Opens')).toBeInTheDocument();
       expect(within(deer).getByText('Closes')).toBeInTheDocument();
       // The Date filter gives way to the calendar's own days.
       expect(screen.queryByRole('radio', { name: 'Open now' })).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('SearchPage My hunts', () => {
+  // Deer archery at Allatoona WMA (Sep 12 – Oct 16), Going on two batches of days; bear archery at
+  // Cohutta WMA on Sep 14, Interested; deer firearms in the Northern Zone (no land), Going.
+  const marks = [
+    huntMark({
+      hunt_id: 1,
+      days: [
+        { from: '2026-09-12', to: '2026-09-16' },
+        { from: '2026-09-19', to: '2026-09-20' },
+      ],
+    }),
+    huntMark({
+      hunt_id: 2,
+      status: 'interested',
+      animal: 'Bear',
+      icon: 'bear',
+      public_land_id: 9,
+      location_name: 'Cohutta WMA',
+      start_date: '2026-09-14',
+      end_date: '2026-09-14',
+    }),
+    huntMark({
+      hunt_id: 3,
+      public_land_id: null,
+      location_type: 'County Zone',
+      location_name: 'Northern Zone',
+      weapon_type: 'Firearms',
+      start_date: '2026-10-17',
+      end_date: '2027-01-01',
+    }),
+    huntMark({ hunt_id: 4, start_date: null, end_date: null }),
+  ];
+  const signedIn = () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(...marksHandlers(marks).handlers);
+  };
+  afterEach(() => {
+    useCalendarReturn.getState().clear();
+  });
+
+  it('asks a visitor to sign in', async () => {
+    renderAt('/?view=calendar&cal=mine');
+    expect(await screen.findByText('Sign in to plan your hunts')).toBeInTheDocument();
+    // The account menu has its own "Sign in"; this one comes back here.
+    const links = screen.getAllByRole('link', { name: 'Sign in' }).map((a) => a.getAttribute('href'));
+    expect(links).toContain(`/login?redirect=${encodeURIComponent('/?view=calendar&cal=mine')}`);
+  });
+
+  it("shows the week's marked hunts without the search's filters, and switches to Going only", async () => {
+    signedIn();
+    const user = userEvent.setup();
+    // An Animal filter in the URL doesn't hide the bear hunt here; no calendar search runs.
+    const router = renderAt('/?view=calendar&cal=mine&on=2026-09-15&animal=%5B%22Deer%22%5D');
+    const deer = await screen.findByRole('region', { name: 'Deer' });
+    expect(screen.getByRole('heading', { name: 'Sep 14 – 20, 2026' })).toBeInTheDocument();
+    expect(
+      within(deer).getByRole('link', {
+        name: 'Deer · Archery at Allatoona WMA, Going, Monday, Sep 14 to Wednesday, Sep 16, your days Sep 12–16',
+      }),
+    ).toHaveAttribute('href', '/area/7?season=2026');
+    expect(within(deer).getByText('Archery · Allatoona WMA · Going · your days Sep 19–20')).toBeInTheDocument();
+    const bear = screen.getByRole('region', { name: 'Bear' });
+    expect(within(bear).getByText('Archery · Cohutta WMA · Interested')).toBeInTheDocument();
+    expect(screen.getByText('1 marked hunt has no dates yet.')).toBeInTheDocument();
+    // The filters step aside.
+    expect(screen.queryByRole('button', { name: 'Filters' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('group', { name: 'Active filters' })).not.toBeInTheDocument();
+    expect(searches).toHaveLength(0);
+
+    await user.click(screen.getByRole('radio', { name: 'Going' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Bear' })).not.toBeInTheDocument();
+    });
+    expect(router.state.location.search).toMatchObject({ cal: 'mine', mine: 'going' });
+  });
+
+  it('stacks the weeks of a month, and leads a hunt without a land to the List and back', async () => {
+    signedIn();
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&cal=mine&period=month&on=2026-09-10');
+    expect(await screen.findByRole('heading', { name: 'September 2026' })).toBeInTheDocument();
+    await screen.findAllByRole('region', { name: 'Deer' });
+    // Five weeks (Aug 31 to Oct 4): the first and the last two have nothing.
+    expect(screen.getAllByText('Nothing planned')).toHaveLength(3);
+    expect(screen.getAllByRole('region', { name: 'Deer' })).toHaveLength(2);
+
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(await screen.findByRole('heading', { name: 'October 2026' })).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ on: '2026-10-01', period: 'month' });
+    const zone = await screen.findByRole('link', {
+      name: /^Deer · Firearms at Northern Zone, Going, Saturday, Oct 17/,
+    });
+    expect(zone.getAttribute('href')).toContain('location_name=%5B%22Northern+Zone%22%5D');
+    await user.click(zone);
+    // (The List then drops the zone's name: this test's filter options don't know it.)
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({
+        view: 'list',
+        scope: 'statewide',
+        season: 2026,
+        when: 'dates',
+        start_date: '2026-10-17',
+        end_date: '2027-01-01',
+        animal: ['Deer'],
+        weapon: ['Firearms'],
+      });
+    });
+    await user.click(await screen.findByRole('link', { name: 'Back to My hunts · October 2026' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({
+        view: 'calendar',
+        cal: 'mine',
+        period: 'month',
+        on: '2026-10-01',
+      });
+    });
+  });
+
+  it('says so when nothing is marked in the hunt year', async () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(...marksHandlers([]).handlers);
+    renderAt('/?view=calendar&cal=mine');
+    expect(await screen.findByText('No Going or Interested hunts in this hunt year')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Find hunts to mark' })).toBeInTheDocument();
   });
 });

@@ -147,7 +147,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - `GET /health` (outside `/api`, in `src/app.ts`).
   - `GET /api/auth-config` (sign-in options) and `GET /api/me` (that plus the signed-in user; the Web's one source of who is signed in).
   - `GET /api/hunts` and `POST /api/hunts/search` (the Web uses the POST: location names contain commas); `GET /api/hunts/locations` and `POST /api/hunts/locations/search` (map points, GeoJSON; the Web uses the POST); `POST /api/hunts/names/search` (hunt counts per location name, for the zone map); `POST /api/hunts/calendar/search` (bars over one week, for the season calendar); `POST /api/hunts/quick-filters/search` (hunt counts per header quick filter); `GET /api/hunts/export` and `POST /api/hunts/export` (CSV/Excel; the Web uses the POST); `GET /api/hunts/filters` (options per season and `scope`).
-    - **Season calendar:** `POST /api/hunts/calendar/search` takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 7: the Web sends a Sunday-to-Saturday week; the search's own dates, sort and paging are ignored) and returns `{ spans, undated, next_open }`. Dated matching hunts open on some day of the window (`start_date <= to` and `coalesce(end_date, start_date) >= from`: no end date = one day) are clipped to it and folded by `(animal, weapon, from, to, opens, closes)` (`calendarSpans`, `domain/calendar.ts`, pure): `from`/`to` are the bar's days in the window, `opens` = the hunts open on `from`, `closes` = they close on `to` (so "opens Sunday" and "open since September" stay two bars), `first_open`/`first_close`/`last_close` their real ends, `areas` distinct location names, `names` them when `CALENDAR_NAMED_AREAS` (5) or fewer, `icon` the animal's `AnimalIconKey` (`profile.animalIcons`, default `paw`). Order (`orderSpans`): animals by most hunts this week, then `from`, `to`, weapon in `profile.weaponOrder` (others after, by name), most areas. `HuntStore.calendarSpans` groups in SQL down to animal, weapon, dates and location name (`calendarSpanRows`, `infra/db/sqlite/hunt-query.ts`); the service orders. `GET /api/hunts/filters` adds `weaponOrder` (`FilterOptionsResponse`) for the Web's weapon colours.
+    - **Season calendar:** `POST /api/hunts/calendar/search` takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 7: the Web sends a Monday-to-Sunday week; the search's own dates, sort and paging are ignored) and returns `{ spans, undated, next_open }`. Dated matching hunts open on some day of the window (`start_date <= to` and `coalesce(end_date, start_date) >= from`: no end date = one day) are clipped to it and folded by `(animal, weapon, from, to, opens, closes)` (`calendarSpans`, `domain/calendar.ts`, pure): `from`/`to` are the bar's days in the window, `opens` = the hunts open on `from`, `closes` = they close on `to` (so "opens Sunday" and "open since September" stay two bars), `first_open`/`first_close`/`last_close` their real ends, `areas` distinct location names, `names` every one of them, sorted (the Web lists the first few under the bar and expands the rest), `icon` the animal's `AnimalIconKey` (`profile.animalIcons`, default `paw`). Order (`orderSpans`): animals by most hunts this week, then `from`, `to`, weapon in `profile.weaponOrder` (others after, by name), most areas, then the names. `HuntStore.calendarSpans` groups in SQL down to animal, weapon, dates and location name (`calendarSpanRows`, `infra/db/sqlite/hunt-query.ts`); the service orders. `GET /api/hunts/filters` adds `weaponOrder` (`FilterOptionsResponse`) for the Web's weapon colours.
   - `GET /api/public-lands/near` (lands within a radius, closest first), `GET /api/public-lands/outlines` (every drawn outline, for the search map; see "Land outlines") and `GET /api/public-lands/:id` (one land, for the area page; see "One public land").
   - `GET /api/statewide/zones?season=` (the county map), `GET /api/rut` (see "Deer rut"), `GET /api/county-notices` (see "County notices"), `GET /api/county-harvest` (see "Harvest around an area") and `GET /api/harvest-stats` (see "Harvest statistics").
   - The signed-in user's own data (see "Account data"): `GET /api/me/marks`, `PUT`/`DELETE /api/me/marks/:huntId`,
@@ -181,25 +181,32 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Auth tables are in `src/infra/db/sqlite/auth-schema.ts`. Their property names must match Better Auth's field names.
   - Tests: `test/helpers/auth.ts` builds an app with sign-in on and walks the real invite → password → TOTP flow.
 - **Account data** (`http/routes/me.ts`, port `HuntMarkStore` = `stores.marks`, `infra/db/sqlite/hunt-mark-store.ts`;
-  tables `hunt_marks`, `user_settings`):
+  tables `hunt_marks`, `hunt_mark_days`, `user_settings`):
   - Hunt marks: one per user and hunt, `interested`, `going` or `ignored` (`HUNT_MARKS`, `domain/marks.ts`, also
     exported to the Web as `@ga-hunts/api/marks`; a new one replaces the old). `ignored` always covers the whole hunt:
     days with it are a 400, and `writeMark` clears stored days. It is private (never shown to friends), gives no
     Recommended boost and doesn't count as a plan (feral hog `user_marks`). At most
     `MAX_MARKS_PER_USER` (5,000; changing an existing mark is still allowed). An unknown hunt is a 404.
-  - A mark may cover some days of its hunt: `PUT /api/me/marks/:huntId` takes optional `from`/`to` (both or neither,
-    inside the hunt's dates; an undated hunt takes none, else a 400). Left out, the stored days stay; `null` clears
-    them (the whole hunt). Days are **clamped at read time** (`markDay()` in `hunt-mark-store.ts`): days that a
-    re-import or staff edit put outside the hunt read as null, so nothing rewrites marks when dates move.
+  - A mark may cover some days of its hunt, in several batches: `PUT /api/me/marks/:huntId` takes optional
+    `days: [{ from, to }]` (`DayRangesSchema`: 1 to `MAX_DAY_RANGES` = 60 ranges, each `from ≤ to`; every range inside
+    the hunt's dates, else a 400; an undated hunt takes none). Left out, the stored days stay; `null` clears them (the
+    whole hunt). Ranges are merged before they are stored (`normalizeDays`: sorted, overlapping or touching ones
+    joined), and ranges covering every day of the hunt are stored as the whole hunt (`daysOrWhole`). One row per range
+    in `hunt_mark_days` (migration `0030`, which copied the old `from_date`/`to_date` pairs and dropped those columns),
+    cascading with the mark. Days are **clamped at read time** (`fitDays`, `domain/mark-days.ts`, pure, also exported
+    to the Web as `@ga-hunts/api/days`, after one batch read of the day rows, `markDayRows`): ranges a re-import or
+    staff edit put outside the hunt are left out, none left reads as null, so nothing rewrites marks when dates move.
+    `HuntMarkDto` carries `days` (merged ranges or null) and the hunt's `start_date`/`end_date`, `location_type` and
+    the animal's `icon` (`profile.animalIcons`), so the Web's My hunts calendar draws marks without a search.
   - `user_settings.show_marks` is the "My marks" choice (a JSON array of `MARK_VIEWS`, null = `DEFAULT_SHOW_MARKS`;
-    migration `0030` filled it from the old `hunt_filter`, dropped in `0031`), returned as `MeUser.show_marks` by
+    migration `0031` filled it from the old `hunt_filter`, dropped in `0032`), returned as `MeUser.show_marks` by
     `GET /api/me`. `PUT /api/me/settings` takes `{ show_marks? }` (1–4 distinct values, kept in `MARK_VIEWS` order;
     at least one field) and returns the stored choice.
   - Routes use `requireSession` (404 with sign-in off, 401 signed out) and are `no-store`; writes are limited to 120 a
     minute per user. Marks are personal and high volume, so they are **not audited**.
   - Marks follow their hunt: a staff delete cascades, a re-import keeps the id, and `absorbHunts` moves them with
-    `moveMarks` (when a user marked both hunts, `going` wins over `interested` over `ignored`, then the newer mark; days are kept only if they fit the
-    kept hunt). A user's deletion cascades too.
+    `moveMarks` (when a user marked both hunts, `going` wins over `interested` over `ignored`, then the newer mark;
+    only the ranges that fit the kept hunt move). A user's deletion cascades too.
   - `GET`/`PUT /api/me/profile` are the friend settings in `user_settings`: `phone` (US numbers only, stored as
     E.164, unverified, so indexed but **not unique**), `findable_by_name` (false), `share_marks` (true),
     `email_notices` (true). Only the user themself ever gets `phone`.
@@ -227,17 +234,18 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - Request emails (`friendRequestEmail`, linking to `/friends`) go only to users with `email_notices` on, at most one
     a day per sender and recipient (`onceADay`, counted in the database). Failures are logged, never thrown.
   - `GET /marks?season=` gives friends' marks on that hunt year's hunts: `{ friends: FriendDto[], marks: [{ hunt_id,
-user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on and who aren't disabled, and only
-    Interested and Going marks (`PLAN_MARKS`: Ignored marks are never shared). Search
+user_id, status, days }] }` (days clamped as the user's own), only accepted friends whose `share_marks` is on and who
+    aren't disabled, and only Interested and Going marks (`PLAN_MARKS`: Ignored marks are never shared). Search
     responses stay the same for everyone; the Web merges.
   - Friendships are personal data and **not audited**; deleting either user deletes the row. Unfriending also deletes
     pending hunt invites between the two.
 - **Hunt invites** (`http/routes/invites.ts` at `/api/me/invites`, port `HuntInviteStore` = `stores.invites`,
   `infra/db/sqlite/hunt-invite-store.ts`, rules in `domain/invites.ts`, also exported to the Web as
-  `@ga-hunts/api/invites`; table `hunt_invites`, at most one pending per hunt, sender and recipient):
-  - `POST /` `{ hunt_id, user_ids (1–20), from?, to?, note? (≤ 200) }`: the sender must have the hunt marked Going
-    (409); recipients must be accepted, usable friends (400); days must lie inside the sender's days, or the hunt's
-    when they set none (400); without days the invite takes the sender's days; a hunt that ended before today is a
+  `@ga-hunts/api/invites`; table `hunt_invites`, at most one pending per hunt, sender and recipient; its days in
+  `hunt_invite_days`, one row per range, as marks):
+  - `POST /` `{ hunt_id, user_ids (1–20), days?, note? (≤ 200) }`: the sender must have the hunt marked Going
+    (409); recipients must be accepted, usable friends (400); each range must lie inside one of the sender's ranges,
+    or the hunt's dates when they set none (`daysWithin`, 400); without days the invite takes the sender's days; a hunt that ended before today is a
     409 ("This hunt has ended": its invites would never be listed). Sending again to someone waiting updates that
     invite. At most `MAX_PENDING_INVITES` (200) waiting per sender. Limited to 30 sends an hour.
   - `GET /` `{ incoming, outgoing }`: waiting invites to the user, and the user's waiting or lately answered ones (30
@@ -246,13 +254,13 @@ user_id, status, from, to }] }`, only accepted friends whose `share_marks` is on
     Unlike friend requests, a declined invite shows as declined to its sender: it answers a plan for particular days
     (so they know to ask someone else), not a person.
   - `POST /:inviteId/accept` sets the invitee's mark to Going for the invite's days (`writeMark`, replacing any mark;
-    days no longer inside the hunt mean the whole hunt); `…/decline`; `DELETE /:inviteId` (sender withdraws).
+    ranges no longer inside the hunt drop out, none left means the whole hunt); `…/decline`; `DELETE /:inviteId` (sender withdraws).
     Each returns the lists.
   - A mark that stops being Going (or is cleared) deletes the sender's pending invites to that hunt (`writeMark`,
-    `clear`). Narrowing one's Going days narrows those invites to the days they still share, and withdraws the ones
-    left with none (`fitInvites`); widening changes nothing. Days are clamped at read time, like marks;
+    `clear`). Narrowing one's Going days narrows those invites to the days they still share, range by range
+    (`intersectDays`), and withdraws the ones left with none (`fitInvites`); widening changes nothing. Days are clamped at read time, like marks;
     `moveInvites` moves invites with merged hunts.
-  - `huntInviteEmail` (hunt, days, note; links to `/friends`) goes to new recipients with `email_notices` on, at most
+  - `huntInviteEmail` (hunt, days, every range listed: "on Sep 12–16, Sep 19 and Sep 26, 2026"; note; links to `/friends`) goes to new recipients with `email_notices` on, at most
     once a day per sender, hunt and recipient. One request sends them side by side (`Promise.all`), so a slow mail
     server delays the reply by one send. Personal data: **not audited**.
 - **Deer rut** (`domain/rut.ts`, also exported to the Web as `@ga-hunts/api/rut`; port `RutStore` = `stores.rut`, `infra/db/sqlite/rut-store.ts`; tables `rut_sources`, `county_rut`):

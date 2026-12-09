@@ -1,8 +1,8 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "0d3f052e-a97a-47e8-a46f-4a67fa47ef27",
-  "prevId": "41e4fa12-00bf-45ac-b118-5bb05921ecdc",
+  "id": "41e4fa12-00bf-45ac-b118-5bb05921ecdc",
+  "prevId": "6fce2031-eecc-42dc-9b0d-a34ecc646629",
   "tables": {
     "animals": {
       "name": "animals",
@@ -1259,6 +1259,59 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "hunt_invite_days": {
+      "name": "hunt_invite_days",
+      "columns": {
+        "invite_id": {
+          "name": "invite_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "from_date": {
+          "name": "from_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "to_date": {
+          "name": "to_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "hunt_invite_days_invite_id_hunt_invites_id_fk": {
+          "name": "hunt_invite_days_invite_id_hunt_invites_id_fk",
+          "tableFrom": "hunt_invite_days",
+          "tableTo": "hunt_invites",
+          "columnsFrom": [
+            "invite_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "hunt_invite_days_invite_id_from_date_pk": {
+          "columns": [
+            "invite_id",
+            "from_date"
+          ],
+          "name": "hunt_invite_days_invite_id_from_date_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "hunt_invites": {
       "name": "hunt_invites",
       "columns": {
@@ -1288,20 +1341,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "from_date": {
-          "name": "from_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "to_date": {
-          "name": "to_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         },
         "note": {
@@ -1406,6 +1445,69 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "hunt_mark_days": {
+      "name": "hunt_mark_days",
+      "columns": {
+        "user_id": {
+          "name": "user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hunt_id": {
+          "name": "hunt_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "from_date": {
+          "name": "from_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "to_date": {
+          "name": "to_date",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "hunt_mark_days_user_id_hunt_id_hunt_marks_user_id_hunt_id_fk": {
+          "name": "hunt_mark_days_user_id_hunt_id_hunt_marks_user_id_hunt_id_fk",
+          "tableFrom": "hunt_mark_days",
+          "tableTo": "hunt_marks",
+          "columnsFrom": [
+            "user_id",
+            "hunt_id"
+          ],
+          "columnsTo": [
+            "user_id",
+            "hunt_id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "hunt_mark_days_user_id_hunt_id_from_date_pk": {
+          "columns": [
+            "user_id",
+            "hunt_id",
+            "from_date"
+          ],
+          "name": "hunt_mark_days_user_id_hunt_id_from_date_pk"
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "hunt_marks": {
       "name": "hunt_marks",
       "columns": {
@@ -1428,20 +1530,6 @@
           "type": "text",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "from_date": {
-          "name": "from_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "to_date": {
-          "name": "to_date",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         },
         "updated_at": {
@@ -3387,6 +3475,14 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "hunt_filter": {
+          "name": "hunt_filter",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'all'"
         },
         "phone": {
           "name": "phone",

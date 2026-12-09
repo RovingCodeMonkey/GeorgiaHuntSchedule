@@ -13,6 +13,7 @@ import {
 } from '../../search/quickFilters';
 import type { SearchState } from '../../search/schema';
 import { SOON_DAYS, todayIso } from '../../search/when';
+import { clearCalendarReturn } from '../../state/calendarReturn';
 import { AnchorLink } from '../AnchorLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import { QUICK_BAR_HEIGHT } from './sizes';
@@ -67,6 +68,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         leftSection={iconOnly ? undefined : <Icon size={18} />}
         style={{ flexShrink: 0 }}
         onClick={() => {
+          clearCalendarReturn();
           void navigate({ to: '/', search: quickFilterSearch(entry, current ?? {}) });
         }}
       >

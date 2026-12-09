@@ -4,6 +4,7 @@ import { useCallback, useMemo } from 'react';
 import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
 import { useAllFilterOptions, useSeasons } from '../api/queries';
 import { useMarksParam } from '../marks/useMarks';
+import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore, type LocationSource } from '../state/ui';
 import { toApiBody, type ApiSearchBody } from './request';
 import type { RecommendOptions } from './sort';
@@ -45,6 +46,8 @@ export function useSearchController(): SearchController {
     [navigate, queryClient, seasons],
   );
   const reset = useCallback(() => {
+    // A fresh search: the List no longer came from the calendar.
+    clearCalendarReturn();
     void navigate({
       search: (prev) => {
         const current: SearchState = prev;
@@ -54,6 +57,9 @@ export function useSearchController(): SearchController {
           view: current.view,
           on: current.on,
           events: current.events,
+          cal: current.cal,
+          period: current.period,
+          mine: current.mine,
           when: 'any',
         });
       },

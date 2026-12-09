@@ -107,7 +107,8 @@ Deleting the user deletes the rows (cascade), like marks.
   - lists (`location_type`, `location_name`, `county`, `animal`, `weapon`, `specification`, `specialty`, `rut`):
     `z.array(z.string().min(1).max(200)).max(200)`;
   - `public_land`: positive integers, max 200;
-  - `scope`, `when`, `view`, `events`: short strings; `start_date`/`end_date`: ISO dates; `include_undated`:
+  - `scope`, `when`, `view`, `events`, and the calendar's `cal`, `period`, `mine` (My hunts, PR C of the calendar
+    planner): short strings; `start_date`/`end_date`: ISO dates; `include_undated`:
     boolean; `radius_miles`, `page_size`: numbers; `sort`: up to 5 strings;
   - `.strict()`: an unknown key (for example `near`, `season`, `page`, `on`) is a 400, so a Web bug that tries to send
     the location is caught in tests rather than stored. Whole body capped at 4 KB (checked on the serialised JSON).

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import dayjs from 'dayjs';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite } from './support/accounts';
 
@@ -25,6 +26,7 @@ interface Hunt {
   readonly animal: string;
   readonly weapon_type: string;
   readonly start_date: string | null;
+  readonly end_date: string | null;
 }
 
 async function countText(page: Page, count: number): Promise<void> {
@@ -210,4 +212,125 @@ test('an ignored hunt leaves every search until Ignored is ticked in My marks', 
   await expect(page.getByRole('button', { name: /^Ignored: / })).toHaveCount(0);
   await page.getByRole('button', { name: 'Show all hunts' }).first().click();
   await countText(page, total);
+});
+
+test('a user marks Going days in several batches: the first days, then every weekend', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const email = `batches-${project}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'user'), email);
+  await expect(page).toHaveURL(/\/account/);
+
+  const filters = (await (await page.request.get('/api/hunts/filters?season=2026')).json()) as {
+    publicLands: { id: number; name: string }[];
+  };
+  const landId = filters.publicLands.find((l) => l.name === LAND)?.id;
+  if (landId === undefined) throw new Error(`${LAND} is not in the seeded data`);
+  const { hunts } = (await (
+    await page.request.post('/api/hunts/search', {
+      data: { season: ['2026'], public_land: [String(landId)], hide_specialty: true, limit: 1000 },
+    })
+  ).json()) as { hunts: Hunt[] };
+  // A hunt of three weeks or more: the first five days and its weekends make several batches.
+  const long = hunts.find(
+    (h) => h.start_date !== null && h.end_date !== null && dayjs(h.end_date).diff(h.start_date, 'day') >= 21,
+  );
+  if (!long?.start_date || !long.end_date) throw new Error(`no long hunt at ${LAND}`);
+  await page.request.put(`/api/me/marks/${String(long.id)}`, { data: { status: 'going' } });
+
+  await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await page.getByRole('button', { name: /^Going: / }).click();
+  await page.getByRole('menuitem', { name: 'Set my days…' }).click();
+  const dialog = page.getByRole('dialog', { name: /^Your days: / });
+  await dialog.getByRole('button', { name: 'First 5 days' }).click();
+  await dialog.getByRole('button', { name: 'Weekends' }).click();
+
+  // What the picks should be: the first five days plus every Saturday and Sunday of the hunt.
+  const expected = new Set<string>();
+  for (let d = dayjs(long.start_date); !d.isAfter(long.end_date); d = d.add(1, 'day')) {
+    if (d.diff(long.start_date, 'day') < 5 || d.day() === 0 || d.day() === 6) expected.add(d.format('YYYY-MM-DD'));
+  }
+  await expect(dialog.getByText(new RegExp(`^Picked: ${String(expected.size)} days · `))).toBeVisible();
+  if (project === 'phone') await page.screenshot({ path: 'test-results/mark-days-phone.png' });
+  await dialog.getByRole('button', { name: 'Save days' }).click();
+  await expect(
+    page.getByRole('button', { name: new RegExp(`^Going · ${String(expected.size)} days: `) }),
+  ).toBeVisible();
+
+  const { marks } = (await (await page.request.get('/api/me/marks')).json()) as {
+    marks: { hunt_id: number; days: { from: string; to: string }[] | null }[];
+  };
+  const stored = marks.find((m) => m.hunt_id === long.id)?.days ?? [];
+  expect(stored.length).toBeGreaterThan(1);
+  const covered = stored.flatMap((r) => {
+    const days: string[] = [];
+    for (let d = dayjs(r.from); !d.isAfter(r.to); d = d.add(1, 'day')) days.push(d.format('YYYY-MM-DD'));
+    return days;
+  });
+  expect(covered).toEqual([...expected].sort());
+});
+
+test('My hunts shows a Going hunt in two batches by month, and a bar leads to its area and back', async ({
+  page,
+}, testInfo) => {
+  const project = testInfo.project.name;
+  const email = `my-hunts-${project}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'user'), email);
+  await expect(page).toHaveURL(/\/account/);
+
+  const filters = (await (await page.request.get('/api/hunts/filters?season=2026')).json()) as {
+    publicLands: { id: number; name: string }[];
+  };
+  const landId = filters.publicLands.find((l) => l.name === LAND)?.id;
+  if (landId === undefined) throw new Error(`${LAND} is not in the seeded data`);
+  const { hunts } = (await (
+    await page.request.post('/api/hunts/search', {
+      data: { season: ['2026'], public_land: [String(landId)], hide_specialty: true, limit: 1000 },
+    })
+  ).json()) as { hunts: Hunt[] };
+  const long = hunts.find(
+    (h) => h.start_date !== null && h.end_date !== null && dayjs(h.end_date).diff(h.start_date, 'day') >= 21,
+  );
+  if (!long?.start_date) throw new Error(`no long hunt at ${LAND}`);
+  // Two batches: the first three days, and two days a fortnight later.
+  const start = dayjs(long.start_date);
+  const first = { from: start, to: start.add(2, 'day') };
+  const second = { from: start.add(14, 'day'), to: start.add(15, 'day') };
+  const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
+  const put = await page.request.put(`/api/me/marks/${String(long.id)}`, {
+    data: { status: 'going', days: [first, second].map((b) => ({ from: iso(b.from), to: iso(b.to) })) },
+  });
+  expect(put.ok()).toBe(true);
+
+  const title =
+    long.weapon_type.toLowerCase() === 'not specified' ? long.animal : `${long.animal} · ${long.weapon_type}`;
+  // "your days Sep 12–14" or "your days Sep 30 – Oct 1", as the label words a range.
+  const said = (b: typeof first): string =>
+    b.from.month() === b.to.month()
+      ? `${b.from.format('MMM D')}–${b.to.format('D')}`
+      : `${b.from.format('MMM D')} – ${b.to.format('MMM D')}`;
+  const bar = (b: typeof first) =>
+    page.getByRole('link', { name: new RegExp(`^${title} at ${LAND}, Going, .*your days ${said(b)}$`) });
+
+  await page.goto(`/?view=calendar&cal=mine&period=month&on=${iso(start)}`);
+  const month = page.getByRole('heading', { name: start.format('MMMM YYYY') });
+  await expect(month).toBeVisible();
+  await expect(bar(first).first()).toBeVisible();
+  // The days between the batches aren't drawn: the second batch is its own bar, in its own week.
+  if (second.from.month() === start.month()) await expect(bar(second).first()).toBeVisible();
+  await expect(page.getByText('Nothing planned').first()).toBeVisible();
+  if (project === 'phone') {
+    await page.screenshot({ path: 'test-results/calendar-mine-month-phone.png', fullPage: true });
+  }
+
+  // A bar opens the area page on its hunt year; its Back comes back to My hunts.
+  await bar(first).first().click();
+  await expect(page).toHaveURL(new RegExp(`/area/${String(landId)}\\?season=2026`));
+  await expect(page.getByRole('heading', { name: LAND, level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page).toHaveURL(/cal=mine/);
+  await expect(month).toBeVisible();
+
+  // Interested only: the Going hunt steps aside.
+  await page.getByRole('radiogroup', { name: 'Show' }).getByText('Interested', { exact: true }).click();
+  await expect(page.getByText('No Interested hunts in this hunt year')).toBeVisible();
 });

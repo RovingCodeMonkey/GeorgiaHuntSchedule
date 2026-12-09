@@ -77,14 +77,17 @@ export function huntMark(overrides: Partial<HuntMarkDto> = {}): HuntMarkDto {
   return {
     hunt_id: 1,
     status: 'going',
-    from: null,
-    to: null,
+    days: null,
     updated_at: '2026-12-01T10:00:00.000Z',
     season_start_year: 2026,
     public_land_id: 7,
+    location_type: 'WMA',
     location_name: 'Allatoona WMA',
     animal: 'Deer',
+    icon: 'deer',
     weapon_type: 'Archery',
+    start_date: '2026-09-12',
+    end_date: '2026-10-16',
     ...overrides,
   };
 }
@@ -105,8 +108,7 @@ export function huntInvite(overrides: Partial<HuntInviteDto> = {}): HuntInviteDt
     },
     from_user: { id: 'u2', name: 'Lee Woods', image: null },
     to_user: { id: 'u1', name: 'Sam Hunter', image: null },
-    from: '2026-10-03',
-    to: '2026-10-06',
+    days: [{ from: '2026-10-03', to: '2026-10-06' }],
     note: '',
     status: 'pending',
     created_at: '2026-12-01T10:00:00.000Z',
@@ -163,14 +165,13 @@ export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
     http.get('*/api/me/marks', () => HttpResponse.json({ marks: state.marks })),
     http.put('*/api/me/marks/:huntId', async ({ request, params }) => {
       const huntId = Number(params.huntId);
-      const body = (await request.json()) as { status: HuntMark; from?: string | null; to?: string | null };
+      const body = (await request.json()) as { status: HuntMark; days?: HuntMarkDto['days'] };
       const old = state.marks.find((m) => m.hunt_id === huntId);
       const mark = huntMark({
         hunt_id: huntId,
         status: body.status,
         // Ignored always covers the whole hunt.
-        from: body.status === 'ignored' ? null : body.from === undefined ? (old?.from ?? null) : body.from,
-        to: body.status === 'ignored' ? null : body.to === undefined ? (old?.to ?? null) : body.to,
+        days: body.status === 'ignored' ? null : body.days === undefined ? (old?.days ?? null) : body.days,
       });
       state.marks = [mark, ...state.marks.filter((m) => m.hunt_id !== huntId)];
       return HttpResponse.json(mark);

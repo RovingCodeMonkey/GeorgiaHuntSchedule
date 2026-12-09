@@ -17,7 +17,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | Todo   | Answer the open questions in its section 10, then build `fix/hunt-land-links` first                         | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                          | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                             | No      |
-| [The calendar as a hunt planner](2026-12-calendar-planner/README.md)                   | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`      | Yes     |
 | [Drop the legacy `marked` search field](2026-12-drop-legacy-marked.md)                 | Todo   | A few days after PR #92 is live, build as `chore/drop-legacy-marked`                                        | No      |
 | [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md)       | Todo   | After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`                       | No      |
 | [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                    | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
@@ -68,9 +67,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
     extends. Its acres re-extraction (step 2) runs on the owner's workstation; do it in the same pass as the booklet
     listing's seeds if that is still open.
-17. **The calendar as a hunt planner**, any time, in its three PRs' order. Its day-ranges migration takes the next
-    free number (0030 unless the saved-search or booklet-listing plan lands first). The saved-search plan adds its URL
-    keys `cal`, `period` and `mine` if it lands after PR C.
+17. **The calendar as a hunt planner**: built ([history](../history/2026-12-calendar-planner/README.md)), with
+    migration `0030` (day ranges). The saved-search plan's key table includes its URL keys `cal`, `period` and `mine`.
 18. **Get into the admin area (MFA set-up)**, first: every admin-area plan needs the owner to be able to sign in and
     test. It needs nothing from the others and adds no migration.
 19. **Area maps for every place, and Corps lands**: its link fix (step 1) any time, ideally before the new and

@@ -20,6 +20,7 @@ import {
 } from '../../search/sort';
 import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
+import { BackToCalendar } from '../calendar/BackToCalendar';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
@@ -107,6 +108,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
 
   return (
     <Stack gap="sm">
+      <BackToCalendar />
       {!network.online && (
         <Alert color="gray" icon={<IconWifiOff size={18} />} p="xs">
           You're offline. Results shown may be out of date.

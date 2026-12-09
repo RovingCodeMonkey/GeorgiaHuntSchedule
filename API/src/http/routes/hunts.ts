@@ -138,8 +138,8 @@ export interface CalendarSpanDto {
   /** Distinct location names. */
   readonly areas: number;
   readonly hunts: number;
-  /** The location names, sorted, when there are 5 or fewer; otherwise null. */
-  readonly names: readonly string[] | null;
+  /** Every location name, sorted (the Web lists the first few and expands the rest). */
+  readonly names: readonly string[];
 }
 
 /** One header quick filter (the profile's `quickFilters`): what its button searches and shows. */

@@ -2,6 +2,7 @@ import { Button, Menu, VisuallyHidden } from '@mantine/core';
 import { IconCalendarEvent, IconCheck, IconUserPlus } from '@tabler/icons-react';
 import { lazy, Suspense, useState, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
+import { daysSummary, SUMMARY_RUNS } from '../../marks/days';
 import { markDays, markLabel, markTarget, type HuntMarkDto } from '../../marks/marks';
 import { useSetMark } from '../../marks/useMarks';
 import { MARK_CHOICES, markButtonLook, markIcon } from './markLook';
@@ -63,6 +64,7 @@ export function MarkButton({ hunt, mark }: { readonly hunt: HuntDto; readonly ma
           {mark && canSetDays && (
             <>
               <Menu.Divider />
+              {days && <Menu.Label>Your days: {daysSummary(days, SUMMARY_RUNS)}</Menu.Label>}
               <Menu.Item
                 leftSection={<IconCalendarEvent size={14} />}
                 onClick={() => {

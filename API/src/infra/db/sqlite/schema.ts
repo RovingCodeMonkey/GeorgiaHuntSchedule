@@ -7,7 +7,7 @@
  * sync triggers, which live in a custom migration (drizzle/sqlite).
  */
 import { sql } from 'drizzle-orm';
-import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { foreignKey, index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { user } from './auth-schema.js';
 
 export const imports = sqliteTable('imports', {
@@ -783,13 +783,31 @@ export const huntMarks = sqliteTable(
       .notNull()
       .references(() => hunts.id, { onDelete: 'cascade' }),
     status: text('status', { enum: ['interested', 'going', 'ignored'] }).notNull(),
-    /** The days the mark covers (both or neither, inside the hunt's dates); null = the whole hunt. */
-    fromDate: text('from_date'),
-    toDate: text('to_date'),
     /** ISO timestamp. */
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.huntId] }), index('hunt_marks_hunt_idx').on(t.huntId)],
+);
+
+/**
+ * The days a mark covers, one row per range (merged, inside the hunt's dates when written); a mark without rows
+ * covers the whole hunt. Read through `fitDays`: ranges a later date change put outside the hunt are left out.
+ * Deleting the mark deletes them.
+ */
+export const huntMarkDays = sqliteTable(
+  'hunt_mark_days',
+  {
+    userId: text('user_id').notNull(),
+    huntId: integer('hunt_id').notNull(),
+    fromDate: text('from_date').notNull(),
+    toDate: text('to_date').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.huntId, t.fromDate] }),
+    foreignKey({ columns: [t.userId, t.huntId], foreignColumns: [huntMarks.userId, huntMarks.huntId] }).onDelete(
+      'cascade',
+    ),
+  ],
 );
 
 /** Per-user settings kept on the account (one row once the user changes one). */
@@ -840,8 +858,8 @@ export const friendships = sqliteTable(
 );
 
 /**
- * A user going on a hunt invites a friend to it, for some or all of their days (null: the whole
- * hunt). At most one pending invite per hunt, sender and recipient. Personal data, not audited;
+ * A user going on a hunt invites a friend to it, for some or all of their days (`hunt_invite_days`; none: the
+ * whole hunt). At most one pending invite per hunt, sender and recipient. Personal data, not audited;
  * deleting the hunt or either user deletes it, and `absorbHunts` moves it.
  */
 export const huntInvites = sqliteTable(
@@ -857,8 +875,6 @@ export const huntInvites = sqliteTable(
     toUserId: text('to_user_id')
       .notNull()
       .references(() => user.id, { onDelete: 'cascade' }),
-    fromDate: text('from_date'),
-    toDate: text('to_date'),
     note: text('note').notNull().default(''),
     status: text('status', { enum: ['pending', 'accepted', 'declined'] }).notNull(),
     /** ISO timestamps. */
@@ -872,6 +888,19 @@ export const huntInvites = sqliteTable(
     index('hunt_invites_to_idx').on(t.toUserId, t.status),
     index('hunt_invites_from_idx').on(t.fromUserId),
   ],
+);
+
+/** The days an invite covers, one row per range (as `hunt_mark_days`); deleting the invite deletes them. */
+export const huntInviteDays = sqliteTable(
+  'hunt_invite_days',
+  {
+    inviteId: integer('invite_id')
+      .notNull()
+      .references(() => huntInvites.id, { onDelete: 'cascade' }),
+    fromDate: text('from_date').notNull(),
+    toDate: text('to_date').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.inviteId, t.fromDate] })],
 );
 
 /**

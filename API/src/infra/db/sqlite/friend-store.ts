@@ -20,8 +20,9 @@ import type {
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import { PLAN_MARKS, type PlanMark } from '../../../domain/marks.js';
-import { markDay } from './hunt-mark-store.js';
-import { account, friendships, huntInvites, huntMarks, hunts, user, userSettings } from './schema.js';
+import { fitDays } from '../../../domain/mark-days.js';
+import { markDayRows, markKey } from './hunt-mark-store.js';
+import { account, friendships, huntInvites, huntMarkDays, huntMarks, hunts, user, userSettings } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -254,8 +255,8 @@ export class SqliteFriendStore implements FriendStore {
           user: USER_FIELDS,
           huntId: huntMarks.huntId,
           status: huntMarks.status,
-          from: markDay(huntMarks.fromDate),
-          to: markDay(huntMarks.toDate),
+          start: hunts.startDate,
+          end: hunts.endDate,
         })
         .from(friendships)
         .innerJoin(user, eq(user.id, otherSide(userId)))
@@ -277,6 +278,13 @@ export class SqliteFriendStore implements FriendStore {
         .all();
       const users = new Map<string, FriendUser>();
       for (const row of rows) users.set(row.user.id, row.user);
+      const days =
+        users.size === 0
+          ? new Map<string, never>()
+          : markDayRows(
+              this.db,
+              and(inArray(huntMarkDays.userId, [...users.keys()]), eq(hunts.seasonStartYear, seasonStartYear)),
+            );
       return {
         users: [...users.values()],
         marks: rows.map((r) => ({
@@ -284,8 +292,7 @@ export class SqliteFriendStore implements FriendStore {
           userId: r.user.id,
           // The query keeps plan marks only.
           status: r.status as PlanMark,
-          from: r.from,
-          to: r.to,
+          days: fitDays(days.get(markKey(r.user.id, r.huntId)) ?? [], r.start, r.end),
         })),
       };
     });

@@ -11,7 +11,7 @@ export interface FilteredPageShellProps {
   readonly scopeSwitch: ReactNode;
   /** The quick filters, in a third row under the switch (phones and tablets; desktop puts them in the header). */
   readonly quickFilters?: ReactNode;
-  /** The filter panel: a fixed sidebar on desktop, a drawer elsewhere. */
+  /** The filter panel: a fixed sidebar on desktop, a drawer elsewhere; null when filters don't apply (no sidebar). */
   readonly filters: ReactNode;
   /** The phone and tablet drawer; the page owns its state (the header's filter button toggles it). */
   readonly drawerOpen: boolean;
@@ -39,7 +39,7 @@ export function FilteredPageShell({
   return (
     <AppShell
       header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT + (quickFilters ? QUICK_BAR_HEIGHT : 0) }}
-      navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: false } }}
+      navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: filters === null } }}
       padding={0}
     >
       <AppShell.Header>
@@ -54,7 +54,7 @@ export function FilteredPageShell({
         )}
       </AppShell.Header>
 
-      {isDesktop && (
+      {isDesktop && filters !== null && (
         <AppShell.Navbar>
           <ScrollArea p="md" type="auto">
             {filters}
