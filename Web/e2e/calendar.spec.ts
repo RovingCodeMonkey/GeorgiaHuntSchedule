@@ -10,10 +10,11 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   // Every screen size shows a week, Monday first.
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
-  // Deer · Archery opens at every one of its areas on the same day: one bar, not one per area (quota hunts
-  // stay hidden). Archery-only areas' state seasons count among them.
+  // Deer · Archery opens at its areas on the same day: one bar, not one per area (quota hunts
+  // stay hidden). Archery-only areas' state seasons count among them. Two areas whose archery closes on Sunday,
+  // Sep 13, get a bar of their own.
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('link', { name: /^Deer · Archery at 139 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('link', { name: /^Deer · Archery at 137 areas, opens Saturday, Sep 12/ });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png`, fullPage: true });
@@ -21,11 +22,11 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   // Under the bar, its areas one per line: the first five, then the rest on demand.
   const areas = deer.getByRole('list', { name: 'Deer · Archery areas' }).first();
   await expect(areas.getByRole('link')).toHaveCount(5);
-  const more = deer.getByRole('button', { name: '134 more areas' });
+  const more = deer.getByRole('button', { name: '132 more areas' });
   await expect(more).toHaveAttribute('aria-expanded', 'false');
   await more.click();
   await expect(deer.getByRole('button', { name: 'Fewer areas' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(areas.getByRole('link')).toHaveCount(139);
+  await expect(areas.getByRole('link')).toHaveCount(137);
   await deer.getByRole('button', { name: 'Fewer areas' }).click();
 
   // Next week, the same hunts keep going from Monday; then back.
@@ -45,7 +46,7 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await opening.click();
   await expect(page).toHaveURL(/view=list/);
   await expect(page).toHaveURL(/start_date=2026-09-12/);
-  await expect(page).toHaveURL(/end_date=2026-09-12/);
+  await expect(page).toHaveURL(/end_date=2026-09-13/);
   await expect(page).toHaveURL(/animal=%5B%22Deer%22%5D/);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 

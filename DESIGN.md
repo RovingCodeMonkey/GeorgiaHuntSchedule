@@ -367,7 +367,7 @@ go?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`.
     Desktop puts the labels in a column beside the days; phones and tablets put each on its own line above its bar.
   - Bars are 28px tall in a 44px row; the whole row is the link.
   - **Area lines:** under a bar of two areas or more, its areas one per line (a list named "Deer · Archery areas"),
-    sorted: the first five, then **▸ 134 more areas** (a button with `aria-expanded`; "Fewer areas" folds them back).
+    sorted: the first five, then **▸ 132 more areas** (a button with `aria-expanded`; "Fewer areas" folds them back).
     Each line links to that area's hunts on the bar's days. Lines are 44px tall on phones and tablets, compact in the
     desktop label column.
 - **With a group picked** (`animal_group`), its animals share bars under the group's heading and icon ("Small game"),
@@ -751,7 +751,7 @@ Open questions for design:
 | Filters                                  | `Web/src/components/filters/`                                                                                                                                                 |
 | Cards, table, results                    | `Web/src/components/results/` (harvest labels: `harvest.ts`)                                                                                                                  |
 | Map                                      | `Web/src/components/map/HuntMap.tsx`, `Web/src/map/`                                                                                                                          |
-| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week, spans, weapon colours), `Web/src/components/icons/AnimalIcons.tsx`                                                 |
+| Calendar                                 | `Web/src/components/calendar/`, `Web/src/calendar/` (week, spans, weapon colours), `Web/src/state/calendarReturn.ts` (Back to calendar), `Web/src/components/icons/AnimalIcons.tsx` |
 | County map (Statewide)                   | `Web/src/components/map/ZoneMap.tsx`, `Web/src/map/zones.ts`                                                                                                                  |
 | Public land / Statewide / Harvest switch | `Web/src/components/layout/ScopeSwitch.tsx`                                                                                                                                   |
 | Harvest results page                     | `Web/src/pages/HarvestPage.tsx`, `Web/src/components/harvest/`, `Web/src/harvest/` (URL state, rows, labels, links)                                                           |
