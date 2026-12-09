@@ -102,4 +102,34 @@ describe('parseListings (Georgia 2026–2027 area pages)', () => {
     expect(typeOf('Pleasant Valley VPA')).toBe('VPA');
     expect(typeOf('Piedmont NWR')).toBe('Federal Land');
   });
+
+  // "a Archery Only Area" under the name: the icon glyph and the words on one line.
+  it.each(['Bartram Forest WMA', 'Rum Creek WMA— Berry Creek Area', 'Camp Thunder VPA'])(
+    'gives an archery-only area’s undated-weapon deer hunts Archery and the tag (%s)',
+    (name) => {
+      const area = result.areas.find((a) => a.name === name);
+      expect(area?.areaTags).toContain('Archery Only Area');
+      const deer = huntsOf(name).filter((h) => h.animals.includes('Deer'));
+      expect(deer.length).toBeGreaterThan(0);
+      for (const hunt of deer) {
+        expect(hunt.weapon_type).toBe('Archery');
+        expect(hunt.specifications).toContain('Archery Only Area');
+      }
+      // Deer only: other animals keep what the booklet prints.
+      expect(huntsOf(name).find((h) => h.animals.includes('Turkey'))?.weapon_type).toBe('Not Specified');
+    },
+  );
+
+  it('keeps a printed weapon in an archery-only area (Clayhole Swamp’s Firearms hunts)', () => {
+    const deer = huntsOf('Clayhole Swamp WMA').filter((h) => h.animals.includes('Deer'));
+    expect(deer.filter((h) => h.weapon_type === 'Firearms').length).toBeGreaterThan(0);
+  });
+
+  it('leaves an excepted animal out of the archery-only rule (Rocky Mountain, "except waterfowl")', () => {
+    const rocky = huntsOf('Rocky Mountain Recreation Area & PFA');
+    const waterfowl = rocky.filter((h) => h.animals.includes('Waterfowl'));
+    expect(waterfowl.length).toBeGreaterThan(0);
+    for (const hunt of waterfowl) expect(hunt.specifications).not.toContain('Archery Only Area');
+    expect(rocky.find((h) => h.animals.includes('Deer'))?.specifications).toContain('Archery Only Area');
+  });
 });
