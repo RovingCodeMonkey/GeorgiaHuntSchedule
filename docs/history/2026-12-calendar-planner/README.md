@@ -4,9 +4,9 @@
 > rules are in [DESIGN.md](../../../DESIGN.md) ("Calendar", "My hunts", hunt marks), [CLAUDE.md](../../../CLAUDE.md)
 > and [API/CLAUDE.md](../../../API/CLAUDE.md).
 
-Status: **Done** (PRs #94, #95 and the `feat/calendar-my-hunts` PR, Dec 2026). Asked for by the owner on Dec 8, 2026;
-the owner answered the questions in section 1 the same day. Built as three PRs, in order:
-`feat/calendar-monday-areas-back` (#94), `feat/mark-day-ranges` (#95), `feat/calendar-my-hunts`.
+Status: **Done** (PRs #94, #95, #96, Dec 2026). Asked for by the owner on Dec 8, 2026; the owner answered the
+questions in section 1 the same day. Built as three PRs, in order: `feat/calendar-monday-areas-back` (#94),
+`feat/mark-day-ranges` (#95), `feat/calendar-my-hunts` (#96).
 Mockups: [phone](mockups/CalendarPlannerPhone.html), [desktop](mockups/CalendarPlannerDesktop.html).
 
 ## How the build differed from the plan
@@ -17,7 +17,7 @@ Mockups: [phone](mockups/CalendarPlannerPhone.html), [desktop](mockups/CalendarP
     "Picked" line.
   - The invite email lists every range ("on Sep 12–16, Sep 19 and Sep 30 – Oct 2, 2026", `inviteDaysPhrase`).
   - The invite dialog reuses `DaysPicker`, limited to the sender's days (`allowed`).
-- **PR C** (My hunts):
+- **PR C** (#96, My hunts):
   - `HuntMarkDto` gained `location_type` and the animal's `icon` (`profile.animalIcons`). Section 6 assumed the marks
     already carried enough: the headings need the icon, and a hunt without a land opens the List on its own side
     (statewide or public), which needs the location type.
