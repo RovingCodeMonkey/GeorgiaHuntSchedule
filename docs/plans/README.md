@@ -4,18 +4,19 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                 | Status | Next step                                                                                                            | Mockups |
-| -------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)         | Todo   | Build as `feat/area-ics`                                                                                             | No      |
-| [Remember the search for signed-in users](2026-12-saved-search.md)   | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                          | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
-| [Raw source files in S3](2026-12-source-archive-s3.md)               | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)       | Parked | Only if users ask for them                                                                                           | No      |
-| [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)      | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
-| [Hide the search filters](2026-12-hide-filters.md)                   | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
-| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)        | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
-| [New and expanded public land](2026-12-new-expanded-areas.md)        | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
-| [The calendar as a hunt planner](2026-12-calendar-planner/README.md) | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`               | Yes     |
+| Plan                                                                             | Status | Next step                                                                                                            | Mockups |
+| -------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)                     | Todo   | Build as `feat/area-ics`                                                                                             | No      |
+| [Remember the search for signed-in users](2026-12-saved-search.md)               | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                                      | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)                           | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)                   | Parked | Only if users ask for them                                                                                           | No      |
+| [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)                  | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
+| [Hide the search filters](2026-12-hide-filters.md)                               | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
+| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                    | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
+| [New and expanded public land](2026-12-new-expanded-areas.md)                    | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
+| [The calendar as a hunt planner](2026-12-calendar-planner/README.md)             | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`               | Yes     |
+| [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md) | Todo   | After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`                                | No      |
 
 ## Build order across plans
 
@@ -69,6 +70,18 @@ Every plan's first line after the title says one of:
 - **In progress:** a branch or PR exists (name it).
 - **Parked:** written down, not planned; pick it up only if asked.
 - **Done:** merged. A done plan doesn't stay here.
+
+## Work left for later
+
+Anything a change knowingly leaves undone (a follow-up, a clean-up, a field or path left unused, a step split off) gets
+a plan here **in the same PR**, never only a line in the PR description or a chat reply:
+
+1. Write `docs/plans/YYYY-MM-<slug>.md`: status **Todo**, where it came from (the branch or PR), why, what to change
+   (files), compatibility concerns, and how to test it. A few lines is enough for a small follow-up.
+2. Add it to the table above with its next step.
+3. Link the plan from the PR description's follow-ups.
+
+A plan that is only partly built follows the same rule (see step 4 below).
 
 ## When a plan's PR merges
 
