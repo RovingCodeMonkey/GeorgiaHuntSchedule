@@ -2,7 +2,7 @@ import { and, asc, desc, eq, gte, inArray, isNull, lte, ne, type SQL } from 'dri
 import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import { HuntRecordSchema, LocationTypeSchema, SpecificationTagSchema } from '../../../domain/hunt.js';
-import type { SearchScope } from '../../../domain/vocabulary.js';
+import { NOT_SPECIFIED, type SearchScope } from '../../../domain/vocabulary.js';
 import type {
   AuditActor,
   CalendarSpans,
@@ -563,7 +563,8 @@ interface ManualRow {
  *  1. record the import;
  *  2. per new row, find booklet rows from *earlier* imports with the same location type, location
  *     name, animal and weapon type whose dates overlap it (or, for undated rows, that are undated
- *     in the same season);
+ *     in the same season); a row with weapon "Not Specified" also matches a record that names one,
+ *     and an archery-only area's state-season span matches every "State Season" row (`weaponMatches`);
  *  3. if a staff row of the season covers the new row (by its current values, the booklet values it
  *     was edited from, or the version already waiting on it), skip the new row: its values wait on
  *     the staff row as pending import data (unless they equal the row's values or the version staff
@@ -615,6 +616,11 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
     records.map((r) => r.publicLandKey).filter((k): k is string => k !== null),
   );
   const manualRows = manualRowsOf(tx, seasonStartYear);
+  const noWeaponId = tx
+    .select({ id: weaponTypes.id })
+    .from(weaponTypes)
+    .where(eq(weaponTypes.name, NOT_SPECIFIED))
+    .get()?.id;
 
   // First pass, before any write: each record's matches and the staff rows covering it.
   const plans = records.map((record): RecordPlan => {
@@ -640,6 +646,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
       matches: tx
         .select({
           id: hunts.id,
+          weaponTypeId: hunts.weaponTypeId,
           startDate: hunts.startDate,
           endDate: hunts.endDate,
           specificationsText: hunts.specificationsText,
@@ -654,11 +661,11 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
             eq(hunts.locationType, record.location_type),
             eq(hunts.locationName, record.location_name),
             eq(hunts.animalId, animalId),
-            eq(hunts.weaponTypeId, weaponTypeId),
             sameDates(record, seasonStartYear),
           ),
         )
-        .all(),
+        .all()
+        .filter((m) => weaponMatches(record, weaponTypeId, m, noWeaponId)),
     };
   });
   const assigned = assignMatches(plans);
@@ -755,6 +762,7 @@ export function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly numb
 /** An earlier booklet row a record matches, with what tells close matches apart. */
 interface Match {
   readonly id: number;
+  readonly weaponTypeId: number;
   readonly startDate: string | null;
   readonly endDate: string | null;
   readonly specificationsText: string;
@@ -780,7 +788,9 @@ interface RecordPlan {
  */
 function assignMatches(plans: readonly RecordPlan[]): Map<number, number> {
   const pairs = plans.flatMap((plan, index) =>
-    plan.covering.length > 0 ? [] : plan.matches.map((m) => ({ index, id: m.id, score: matchScore(plan.record, m) })),
+    plan.covering.length > 0
+      ? []
+      : plan.matches.map((m) => ({ index, id: m.id, score: matchScore(plan.record, m, plan.ids.weaponTypeId) })),
   );
   pairs.sort((a, b) => {
     for (let i = 0; i < a.score.length; i++) {
@@ -799,13 +809,42 @@ function assignMatches(plans: readonly RecordPlan[]): Map<number, number> {
   return assigned;
 }
 
-function matchScore(record: HuntInput, m: Match): readonly number[] {
+/**
+ * Whether an earlier row's weapon lets a record match it: the same weapon; or the row had none
+ * ("Not Specified") and the booklet now names one (an archery-only area's deer hunts); or the record is an
+ * archery-only area's state-season span, which once came out as one row per zone weapon ("State Season" rows
+ * with Archery, Primitive Weapons and Firearms).
+ */
+function weaponMatches(
+  record: HuntInput,
+  weaponTypeId: number,
+  m: Pick<Match, 'weaponTypeId' | 'specificationsText'>,
+  noWeaponId: number | undefined,
+): boolean {
+  if (m.weaponTypeId === weaponTypeId || m.weaponTypeId === noWeaponId) return true;
+  const tags = (text: string): readonly string[] => text.split(SPEC_SEPARATOR);
+  return (
+    record.weapon_type === 'Archery' &&
+    record.specifications.includes('Archery Only Area') &&
+    record.specifications.includes('State Season') &&
+    tags(m.specificationsText).includes('State Season')
+  );
+}
+
+function matchScore(record: HuntInput, m: Match, weaponTypeId: number): readonly number[] {
+  const sameWeapon = m.weaponTypeId === weaponTypeId;
   const sameDates = m.startDate === record.start_date && m.endDate === record.end_date;
   const sameDetails =
     m.specificationsText === record.specifications.join(SPEC_SEPARATOR) &&
     m.bagLimitNotes === record.bag_limit_notes &&
     m.sourceText === record.source_text;
-  return [sameDates && sameDetails ? 1 : 0, sameDates ? 1 : 0, sameDetails ? 1 : 0, overlapDays(record, m)];
+  return [
+    sameWeapon ? 1 : 0,
+    sameDates && sameDetails ? 1 : 0,
+    sameDates ? 1 : 0,
+    sameDetails ? 1 : 0,
+    overlapDays(record, m),
+  ];
 }
 
 const DAY_MS = 86_400_000;

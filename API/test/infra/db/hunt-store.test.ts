@@ -179,6 +179,61 @@ describe('SqliteHuntStore.importSeason', () => {
     expect(await listAll(stores)).toHaveLength(3);
   });
 
+  it('lets a record that now names its weapon update the "Not Specified" row (same id, next version)', async () => {
+    await stores.hunts.importSeason(season([hunt({ weapon_type: 'Not Specified' })]));
+    const [old] = await listAll(stores);
+    const summary = await stores.hunts.importSeason(season([hunt({ specifications: ['Archery Only Area'] })]));
+
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsInserted: 0, rowsReplaced: 0 });
+    const stored = await listAll(stores);
+    expect(stored.map((h) => [h.id, h.version, h.weapon_type])).toEqual([
+      [old?.id, (old?.version ?? 0) + 1, 'Archery'],
+    ]);
+  });
+
+  it('keeps a "Not Specified" row for a record that is still Not Specified, before a named weapon takes it', async () => {
+    await stores.hunts.importSeason(season([hunt({ weapon_type: 'Not Specified' }), hunt({ weapon_type: 'Archery' })]));
+    const before = await listAll(stores);
+    const summary = await stores.hunts.importSeason(
+      season([hunt({ weapon_type: 'Archery' }), hunt({ weapon_type: 'Not Specified' })]),
+    );
+
+    expect(summary).toMatchObject({ rowsUpdated: 2, rowsInserted: 0, rowsReplaced: 0 });
+    const after = await listAll(stores);
+    expect(after.map((h) => [h.id, h.weapon_type])).toEqual(before.map((h) => [h.id, h.weapon_type]));
+  });
+
+  it('folds an archery-only area’s state-season rows of every zone weapon into its one Archery span', async () => {
+    const stateSeason = (weapon: string, start: string, end: string): HuntInput =>
+      hunt({ weapon_type: weapon, start_date: start, end_date: end, specifications: ['State Season'] });
+    await stores.hunts.importSeason(
+      season([
+        stateSeason('Archery', '2026-09-12', '2027-01-10'),
+        stateSeason('Primitive Weapons', '2026-10-10', '2026-10-16'),
+        stateSeason('Firearms', '2026-10-17', '2027-01-01'),
+        hunt({ weapon_type: 'Firearms', start_date: '2026-11-01', end_date: '2026-11-03', source_text: 'quota' }),
+      ]),
+    );
+    const [archery] = await listAll(stores);
+    const summary = await stores.hunts.importSeason(
+      season([
+        hunt({
+          start_date: '2026-09-12',
+          end_date: '2027-01-10',
+          specifications: ['Archery Only Area', 'State Season'],
+        }),
+      ]),
+    );
+
+    // The printed Firearms hunt isn't a state-season row: it stays.
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsReplaced: 2, rowsInserted: 0 });
+    const stored = await listAll(stores);
+    expect(stored.map((h) => [h.id, h.weapon_type])).toEqual([
+      [archery?.id, 'Archery'],
+      [expect.any(Number), 'Firearms'],
+    ]);
+  });
+
   it('matches undated rows within the same season only', async () => {
     const undated = hunt({ start_date: null, end_date: null, specifications: ['Dates Not Published'] });
     await stores.hunts.importSeason(season([undated], 2025));

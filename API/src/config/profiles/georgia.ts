@@ -218,6 +218,9 @@ export const georgiaProfile: BookletProfile = {
     },
 
     smallGameAnimals: SMALL_GAME_ANIMALS,
+    // Deer only for now: several areas' notes allow firearms for turkey and small game, and some say the rule
+    // "applies only to deer" (docs/history/2026-12-archery-only-areas.md).
+    archeryOnlyAnimals: ['Deer'],
     signInRequiredAnimals: ['Deer', 'Bear', 'Turkey'],
 
     acronyms: ['WMA', 'WMAS', 'PFA', 'VPA', 'NWR', 'NS', 'USACE', 'GA', 'HWY', 'US', 'II', 'III', 'SP', 'MARSH'],
