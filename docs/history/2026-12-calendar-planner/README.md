@@ -1,17 +1,38 @@
 # Plan: the calendar as a hunt planner
 
-<!-- plan
-index: The calendar as a hunt planner
-status: In progress
-next: `feat/calendar-monday-areas-back` merged (PR #94); `feat/mark-day-ranges` is PR #95; then `feat/calendar-my-hunts`
-mockups: yes
--->
+> **Historical record** (December 2026). It predates any later change to the calendar or to hunt marks; current
+> rules are in [DESIGN.md](../../../DESIGN.md) ("Calendar", "My hunts", hunt marks), [CLAUDE.md](../../../CLAUDE.md)
+> and [API/CLAUDE.md](../../../API/CLAUDE.md).
 
-Status: **In progress** (Dec 9, 2026: the first PR, `feat/calendar-monday-areas-back`, merged as PR #94; the second,
-`feat/mark-day-ranges`, is PR #95). Asked for by the owner on Dec 8, 2026; the owner answered the questions in section
-1 the same day.
-Build as three PRs, in order: `feat/calendar-monday-areas-back`, `feat/mark-day-ranges`, `feat/calendar-my-hunts`.
+Status: **Done** (PRs #94, #95 and the `feat/calendar-my-hunts` PR, Dec 2026). Asked for by the owner on Dec 8, 2026;
+the owner answered the questions in section 1 the same day. Built as three PRs, in order:
+`feat/calendar-monday-areas-back` (#94), `feat/mark-day-ranges` (#95), `feat/calendar-my-hunts`.
 Mockups: [phone](mockups/CalendarPlannerPhone.html), [desktop](mockups/CalendarPlannerDesktop.html).
+
+## How the build differed from the plan
+
+- **PR A** (#94) built sections 2–4 as planned.
+- **PR B** (#95):
+  - Day summaries stop at six runs, then "+N more" (`SUMMARY_RUNS`): a season's weekends filled the days dialog's
+    "Picked" line.
+  - The invite email lists every range ("on Sep 12–16, Sep 19 and Sep 30 – Oct 2, 2026", `inviteDaysPhrase`).
+  - The invite dialog reuses `DaysPicker`, limited to the sender's days (`allowed`).
+- **PR C** (My hunts):
+  - `HuntMarkDto` gained `location_type` and the animal's `icon` (`profile.animalIcons`). Section 6 assumed the marks
+    already carried enough: the headings need the icon, and a hunt without a land opens the List on its own side
+    (statewide or public), which needs the location type.
+  - A bar's label leaves out the animal (its heading says it, as on All hunts): "Archery · Allatoona WMA · Going ·
+    your days Sep 12–16". There are no cap words inside My hunts' bars; the label carries the ends.
+  - The quick filters step aside too, not only the sidebar, the filters button and the chips: they set filters My
+    hunts ignores.
+  - A week or month with nothing offers **Next planned: Sat, Sep 19**, as All hunts offers the next opening.
+  - The List's way back reads **Back to My hunts · September 2026** (or the week) for a My hunts search.
+  - `WeekGrid` became generic (`GridSection<T>`, `itemKey`, `renderItem`, `dimDay`, `empty`) rather than taking
+    two kinds of bars.
+  - **A bug fixed on the way:** `useMarksOwner` read `/api/me` still loading as "signed out", so the user's first
+    answer looked like a user change and dropped the marked searches just started. The area page's seasons then
+    stayed a skeleton on a fresh load with "Show hunts" on Going (the intermittent "1 season" e2e failure), and My
+    hunts' `['marks']` was at the same risk. Loading now counts as unknown.
 
 ## 1. Context
 

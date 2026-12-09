@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { rangeTitle } from '../calendar/window';
+import { monthTitle, rangeTitle } from '../calendar/window';
 import type { SearchState } from '../search/schema';
 
 /**
@@ -38,7 +38,12 @@ export function clearCalendarReturn(): void {
   useCalendarReturn.getState().clear();
 }
 
-/** The button's words: "Back to calendar · Sep 7 – 13, 2026" (the saved week, else this week). */
-export function returnLabel(saved: Pick<SearchState, 'on'>, today: string): string {
-  return `Back to calendar · ${rangeTitle(saved.on ?? today)}`;
+/**
+ * The button's words: "Back to calendar · Sep 7 – 13, 2026" (the saved week, else this week); from My
+ * hunts "Back to My hunts · Sep 7 – 13, 2026", or "· September 2026" by month.
+ */
+export function returnLabel(saved: Pick<SearchState, 'on' | 'cal' | 'period'>, today: string): string {
+  const on = saved.on ?? today;
+  if (saved.cal !== 'mine') return `Back to calendar · ${rangeTitle(on)}`;
+  return `Back to My hunts · ${saved.period === 'month' ? monthTitle(on) : rangeTitle(on)}`;
 }

@@ -5,7 +5,7 @@
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { api, ApiError, unwrap, type HuntDto } from '../api/client';
+import { api, ApiError, unwrap, type AnimalIconKey, type HuntDto } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import {
@@ -149,7 +149,12 @@ export function useSetMarks(): (
         status === null
           ? []
           : hunts.map((h) =>
-              optimisticMark(h, status, days === undefined ? markDays(previous.get(h.id) ?? null) : days),
+              optimisticMark(
+                h,
+                status,
+                days === undefined ? markDays(previous.get(h.id) ?? null) : days,
+                previous.get(h.id)?.icon,
+              ),
             );
       queryClient.setQueryData<readonly HuntMarkDto[]>(MARKS_KEY, [...optimistic, ...others]);
       try {
@@ -207,15 +212,25 @@ export function useSetHuntFilter(): (filter: HuntFilterChoice) => Promise<void> 
 /** Drops the previous user's marks and marked searches whenever the signed-in user changes. */
 export function useMarksOwner(): void {
   const queryClient = useQueryClient();
-  const userId = useMe().data?.user?.id ?? null;
+  const me = useMe().data;
+  // Unknown while /api/me loads: not "signed out". Reading it as signed out made the user's first
+  // answer look like a change, which dropped the marked searches just started and left them pending.
+  const userId = me === undefined ? undefined : (me.user?.id ?? null);
   const previous = useRef<string | null | undefined>(undefined);
   useEffect(() => {
+    if (userId === undefined) return;
     if (previous.current !== undefined && previous.current !== userId) dropPersonalQueries(queryClient);
     previous.current = userId;
   }, [queryClient, userId]);
 }
 
-function optimisticMark(hunt: HuntDto, status: HuntMark, days: MarkDays | null): HuntMarkDto {
+/** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */
+function optimisticMark(
+  hunt: HuntDto,
+  status: HuntMark,
+  days: MarkDays | null,
+  icon: AnimalIconKey = 'paw',
+): HuntMarkDto {
   return {
     hunt_id: hunt.id,
     status,
@@ -223,8 +238,10 @@ function optimisticMark(hunt: HuntDto, status: HuntMark, days: MarkDays | null):
     updated_at: new Date().toISOString(),
     season_start_year: hunt.season_start_year,
     public_land_id: hunt.public_land_id,
+    location_type: hunt.location_type,
     location_name: hunt.location_name,
     animal: hunt.animal,
+    icon,
     weapon_type: hunt.weapon_type,
     start_date: hunt.start_date,
     end_date: hunt.end_date,

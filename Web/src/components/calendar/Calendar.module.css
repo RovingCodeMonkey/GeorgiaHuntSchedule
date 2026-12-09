@@ -181,3 +181,20 @@
   border-radius: 5px;
   background: var(--bar-fill);
 }
+
+/* My hunts: an Interested hunt's bar is outlined in its weapon colour; Going stays solid. */
+.interested {
+  background: transparent;
+  border: 2px solid var(--bar-fill);
+  color: var(--mantine-color-text);
+}
+
+/* A stacked month's days of the month before or after. */
+.outside {
+  opacity: 0.45;
+}
+
+/* A stacked month's week with nothing marked: one thin row. */
+.nothingPlanned {
+  padding: 6px 0;
+}

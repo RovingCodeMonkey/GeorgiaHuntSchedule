@@ -230,6 +230,7 @@ function marksOf(db: SqliteDb | SqliteTx, userId: string, huntId?: number): Stor
       updatedAt: huntMarks.updatedAt,
       seasonStartYear: hunts.seasonStartYear,
       publicLandId: hunts.publicLandId,
+      locationType: hunts.locationType,
       locationName: hunts.locationName,
       animal: animals.name,
       weaponType: weaponTypes.name,

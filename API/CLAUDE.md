@@ -188,7 +188,8 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
     cascading with the mark. Days are **clamped at read time** (`fitDays`, `domain/mark-days.ts`, pure, also exported
     to the Web as `@ga-hunts/api/days`, after one batch read of the day rows, `markDayRows`): ranges a re-import or
     staff edit put outside the hunt are left out, none left reads as null, so nothing rewrites marks when dates move.
-    `HuntMarkDto` carries `days` (merged ranges or null) and the hunt's `start_date`/`end_date`.
+    `HuntMarkDto` carries `days` (merged ranges or null) and the hunt's `start_date`/`end_date`, `location_type` and
+    the animal's `icon` (`profile.animalIcons`), so the Web's My hunts calendar draws marks without a search.
   - `user_settings.hunt_filter` is the "Show hunts" choice (`all` default), returned as `MeUser.hunt_filter` by
     `GET /api/me`.
   - Routes use `requireSession` (404 with sign-in off, 401 signed out) and are `no-store`; writes are limited to 120 a

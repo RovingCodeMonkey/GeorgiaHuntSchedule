@@ -62,6 +62,8 @@ export function SearchPage(): JSX.Element {
   const view: View =
     search.view && views.includes(search.view) ? search.view : views.includes('split') ? 'split' : 'list';
   const calendar = view === 'calendar';
+  // My hunts ignores the search's filters: they step aside (no sidebar, drawer or quick filters).
+  const myHunts = calendar && search.cal === 'mine';
   useDocumentTitle(calendar ? 'Season calendar' : null);
   const showList = view === 'list' || view === 'split';
   const showMap = view === 'map' || view === 'split';
@@ -230,14 +232,14 @@ export function SearchPage(): JSX.Element {
           onViewChange={(next) => {
             update({ view: next }, { replace: true });
           }}
-          showFilterButton={!isDesktop}
+          showFilterButton={!isDesktop && !myHunts}
           filtersOpen={drawerOpen}
           activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation, groups)}
           onToggleFilters={drawer.toggle}
-          quickFilters={isDesktop ? <QuickFilters current={search} placement="header" /> : undefined}
+          quickFilters={isDesktop && !myHunts ? <QuickFilters current={search} placement="header" /> : undefined}
         />
       }
-      quickFilters={isDesktop ? undefined : <QuickFilters current={search} placement="row" />}
+      quickFilters={isDesktop || myHunts ? undefined : <QuickFilters current={search} placement="row" />}
       scopeSwitch={
         <ScopeSwitch
           scope={scope}
@@ -261,7 +263,7 @@ export function SearchPage(): JSX.Element {
           }}
         />
       }
-      filters={panel}
+      filters={myHunts ? null : panel}
       drawerOpen={drawerOpen}
       onCloseDrawer={drawer.close}
       drawerButtonLabel={
@@ -289,6 +291,7 @@ export function SearchPage(): JSX.Element {
             weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
             hasLocation={hasLocation}
             landNames={landNames}
+            season={resolved.season}
           />
         </Container>
       )}

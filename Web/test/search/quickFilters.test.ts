@@ -56,8 +56,15 @@ describe('quickFilterSearch', () => {
     expect(quickFilterSearch(small, {})).toEqual({ animal_group: ['small-game'], when: 'soon' });
   });
 
-  it("keeps the calendar's week and events with the calendar view only", () => {
-    const calendar: SearchState = { view: 'calendar', on: '2026-12-10', events: 'open' };
+  it("keeps the calendar's week, events and My hunts choices with the calendar view only", () => {
+    const calendar: SearchState = {
+      view: 'calendar',
+      on: '2026-12-10',
+      events: 'open',
+      cal: 'mine',
+      period: 'month',
+      mine: 'going',
+    };
     expect(quickFilterSearch(deer, calendar)).toEqual({ ...calendar, animal: ['Deer'], when: 'soon' });
     expect(quickFilterSearch(deer, { ...calendar, view: 'list' })).toEqual({
       view: 'list',

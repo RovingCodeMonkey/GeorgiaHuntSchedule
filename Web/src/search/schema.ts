@@ -72,6 +72,15 @@ export type View = (typeof VIEWS)[number];
 export const CALENDAR_EVENTS = ['open', 'close'] as const;
 export type CalendarEventFilter = (typeof CALENDAR_EVENTS)[number];
 
+/** Which calendar: `mine` shows the user's own Interested and Going hunts (absent = all hunts). */
+export const CALENDAR_MODES = ['mine'] as const;
+/** My hunts shows a week or a month (absent = a week). */
+export const CALENDAR_PERIODS = ['week', 'month'] as const;
+export type CalendarPeriod = (typeof CALENDAR_PERIODS)[number];
+/** My hunts shows only Going or only Interested hunts (absent = both). */
+export const MINE_CHOICES = ['going', 'interested'] as const;
+export type MineChoice = (typeof MINE_CHOICES)[number];
+
 /**
  * The two separate sides of the search: hunts on public land, and statewide rules (statewide
  * seasons, zones, county lists). Absent from the URL = public land.
@@ -127,6 +136,12 @@ export const searchSchema = z
     on: isoDate,
     /** The calendar shows only the bars that open, or that close, this week; absent = every bar. */
     events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),
+    /** The calendar shows the user's own marked hunts (My hunts) instead of every hunt. */
+    cal: z.enum(CALENDAR_MODES).optional().catch(undefined),
+    /** My hunts: a week or a month (absent = week). */
+    period: z.enum(CALENDAR_PERIODS).optional().catch(undefined),
+    /** My hunts: only Going or only Interested hunts (absent = both). */
+    mine: z.enum(MINE_CHOICES).optional().catch(undefined),
     /** Shared search point "lat,lon" (rounded); only present on links shared with a location. */
     near: z
       .string()

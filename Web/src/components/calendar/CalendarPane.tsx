@@ -15,6 +15,8 @@ import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton } from '../marks/ShowHunts';
 import { QueryErrorAlert } from '../QueryErrorAlert';
+import { MyHuntsPane } from './MyHuntsPane';
+import { SpanBar } from './SpanBar';
 import { WeaponLegend } from './WeaponLegend';
 import { WeekGrid } from './WeekGrid';
 
@@ -31,7 +33,14 @@ export interface CalendarPaneProps {
   readonly weaponOrder: readonly string[];
   readonly hasLocation: boolean;
   readonly landNames: ReadonlyMap<number, string>;
+  /** The hunt year shown (My hunts keeps that year's marks); null until known. */
+  readonly season: number | null;
 }
+
+const MODE_CHOICES = [
+  { value: 'all', label: 'All hunts' },
+  { value: 'mine', label: 'My hunts' },
+];
 
 const SHOW_CHOICES = [
   { value: 'all', label: 'All' },
@@ -46,18 +55,25 @@ const EMPTY_TITLES = {
 } as const;
 
 /**
- * The season calendar: a week, Monday first, with a bar per group of hunts from the day they open (or
- * the week's first day) to the day they close (or its last), under a heading per animal. The search's
- * filters apply; its dates are replaced by the week shown.
+ * The season calendar. All hunts: a week, Monday first, with a bar per group of hunts from the day
+ * they open (or the week's first day) to the day they close (or its last), under a heading per
+ * animal; the search's filters apply, its dates replaced by the week shown. My hunts: the user's own
+ * marked hunts by week or month (`MyHuntsPane`).
  */
 export function CalendarPane(props: CalendarPaneProps): JSX.Element {
   const { search, update, today, wide, weaponOrder } = props;
+  const mine = search.cal === 'mine';
   const on = search.on ?? today;
   const week = useMemo(() => weekOf(on), [on]);
-  const body = useMemo(() => (props.body ? toCalendarBody(props.body, week) : null), [props.body, week]);
+  // My hunts reads the user's marks: no calendar search then.
+  const body = useMemo(() => (props.body && !mine ? toCalendarBody(props.body, week) : null), [props.body, week, mine]);
   const result = useCalendarSpans(body);
   const data = result.data;
   const sections = useMemo(() => spansByAnimal(data?.spans ?? [], search.events), [data, search.events]);
+  const gridSections = useMemo(
+    () => sections.map((s) => ({ animal: s.animal, icon: s.icon, items: s.spans })),
+    [sections],
+  );
   const legend = useMemo(
     () =>
       legendWeapons(
@@ -78,8 +94,38 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
     update({ on: next }, { replace: true });
   };
 
+  const modeSwitch = (
+    <SegmentedControl
+      size="sm"
+      aria-label="Calendar"
+      value={mine ? 'mine' : 'all'}
+      onChange={(value) => {
+        update({ cal: value === 'mine' ? 'mine' : undefined }, { replace: true });
+      }}
+      data={MODE_CHOICES}
+      style={{ alignSelf: 'flex-start' }}
+    />
+  );
+
+  if (mine) {
+    return (
+      <Stack gap="sm">
+        {modeSwitch}
+        <MyHuntsPane
+          search={search}
+          update={update}
+          today={today}
+          wide={wide}
+          weaponOrder={weaponOrder}
+          season={props.season}
+        />
+      </Stack>
+    );
+  }
+
   return (
     <Stack gap="sm">
+      {modeSwitch}
       <Group justify="space-between" gap="xs">
         <Group gap={4} wrap="nowrap">
           <ActionIcon
@@ -186,11 +232,22 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
           <div style={{ opacity: result.isPlaceholderData ? 0.6 : 1, transition: 'opacity 120ms' }}>
             <WeekGrid
               week={week}
-              sections={sections}
+              sections={gridSections}
               today={today}
-              weaponOrder={weaponOrder}
               wide={wide}
-              search={search}
+              itemKey={(span) =>
+                [span.weapon_type, span.from, span.to, String(span.opens), String(span.closes)].join('|')
+              }
+              renderItem={(span, todayColumn) => (
+                <SpanBar
+                  span={span}
+                  week={week}
+                  todayColumn={todayColumn}
+                  weaponOrder={weaponOrder}
+                  wide={wide}
+                  search={search}
+                />
+              )}
             />
           </div>
         )

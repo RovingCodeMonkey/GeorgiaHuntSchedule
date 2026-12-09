@@ -19,7 +19,7 @@ a small difference in lightness.
 
 Every bar already names its weapon (rule 7), so nobody is misled, but the colour is meant to let a hunter scan a week
 at a glance, and for about 1 in 12 men it doesn't. The calendar-planner plan
-([2026-12-calendar-planner](2026-12-calendar-planner/README.md)) leans on these colours more: its My hunts view shows
+([2026-12-calendar-planner](../history/2026-12-calendar-planner/README.md)) leans on these colours more: its My hunts view shows
 Interested hunts as outlined bars, where only a thin edge carries the colour.
 
 ## 2. Measurements
@@ -97,8 +97,8 @@ light grey 11.6:1 on the dark body.
 - No API change: `weaponOrder` is untouched, and the colours stay by position.
 - Calendar screenshots (`docs/design/screenshots/calendar-phone.png`, `calendar-desktop.png`) are re-taken by the e2e
   run.
-- The calendar-planner mockups (`docs/plans/2026-12-calendar-planner/mockups/*.html`, `--primitive`, and the grey
-  where used) take the new colours, so that plan builds with them.
+- The calendar-planner mockups (`docs/history/2026-12-calendar-planner/mockups/*.html`) are history now (that plan
+  is built) and keep the old colours; My hunts' bars take the new ones from `WEAPON_COLORS` like every other bar.
 
 ## 6. Open questions
 

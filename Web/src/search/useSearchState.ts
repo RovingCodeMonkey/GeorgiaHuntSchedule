@@ -57,6 +57,9 @@ export function useSearchController(): SearchController {
           view: current.view,
           on: current.on,
           events: current.events,
+          cal: current.cal,
+          period: current.period,
+          mine: current.mine,
           when: 'any',
         });
       },
