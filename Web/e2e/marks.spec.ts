@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ADMIN_E2E_URL } from './support/admin-env';
 import { acceptInviteAndSignIn, invite } from './support/accounts';
 
@@ -29,6 +29,15 @@ interface Hunt {
 
 async function countText(page: Page, count: number): Promise<void> {
   await expect(page.getByText(new RegExp(`^${String(count)} hunts? in 2026–2027$`))).toBeVisible();
+}
+
+/**
+ * Ticks or unticks one of the "My marks" boxes. Not `check()`: the box follows the cached account,
+ * which re-renders a tick after the click, and `check()` reads the state at once.
+ */
+async function toggle(box: Locator, checked: boolean): Promise<void> {
+  await box.click();
+  await expect(box).toBeChecked({ checked });
 }
 
 /** Opens one hunt's mark menu (the first matching button) and picks a choice. */
@@ -73,10 +82,14 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await mark(page, /^Mark /, 'Interested');
   await expect(page.getByRole('button', { name: /^Interested: / })).toHaveCount(1);
 
-  const { marks } = (await (await page.request.get('/api/me/marks', FRESH)).json()) as {
-    marks: { hunt_id: number; status: string }[];
-  };
-  expect(marks.map((m) => m.status).sort()).toEqual(['going', 'interested']);
+  // The badges show before the saves finish: wait for the server to have both.
+  let marks: { hunt_id: number; status: string }[] = [];
+  await expect
+    .poll(async () => {
+      ({ marks } = (await (await page.request.get('/api/me/marks', FRESH)).json()) as { marks: typeof marks });
+      return marks.map((m) => m.status).sort();
+    })
+    .toEqual(['going', 'interested']);
   const goingId = marks.find((m) => m.status === 'going')?.hunt_id;
   const going = all.find((h) => h.id === goingId);
   if (!going) throw new Error('the Going hunt is not at this land');
@@ -85,8 +98,8 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await page.getByRole('button', { name: 'Account menu' }).click();
   // The menu's own boxes: on desktop the filter sidebar has a second "My marks" group.
   const myMarks = page.getByRole('menu', { name: 'Account menu' }).getByRole('group', { name: 'My marks' });
-  await myMarks.getByRole('checkbox', { name: 'Not marked' }).uncheck();
-  await myMarks.getByRole('checkbox', { name: 'Interested' }).uncheck();
+  await toggle(myMarks.getByRole('checkbox', { name: 'Not marked' }), false);
+  await toggle(myMarks.getByRole('checkbox', { name: 'Interested' }), false);
   // The last ticked box can't be unticked.
   await expect(myMarks.getByRole('checkbox', { name: 'Going' })).toBeDisabled();
   await page.screenshot({ path: `test-results/marks-${project}.png` });
@@ -180,11 +193,13 @@ test('an ignored hunt leaves every search until Ignored is ticked in My marks', 
 
   // Tick Ignored in My marks: the hunt is back, marked Ignored.
   await page.getByRole('button', { name: 'Account menu' }).click();
-  await page
-    .getByRole('menu', { name: 'Account menu' })
-    .getByRole('group', { name: 'My marks' })
-    .getByRole('checkbox', { name: 'Ignored' })
-    .check();
+  await toggle(
+    page
+      .getByRole('menu', { name: 'Account menu' })
+      .getByRole('group', { name: 'My marks' })
+      .getByRole('checkbox', { name: 'Ignored' }),
+    true,
+  );
   await page.keyboard.press('Escape');
   await countText(page, total);
   await expect(page.getByRole('group', { name: 'Active filters' }).getByText('Including ignored')).toBeVisible();
