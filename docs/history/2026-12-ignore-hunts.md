@@ -1,6 +1,6 @@
 # Plan: an "Ignored" mark and the "My marks" choice
 
-Status: **done** (Dec 8, 2026), as `feat/ignore-hunts`. Built on [Interested / Going marks](2026-12-hunt-marks.md),
+Status: **done** (Dec 9, 2026), as `feat/ignore-hunts` (PR #92). Built on [Interested / Going marks](2026-12-hunt-marks.md),
 whose "Show hunts" choice it replaces. "How the build differed" is at the end.
 
 > Historical record, kept for why Ignored hunts hide by default and why the choice became tick boxes. The current

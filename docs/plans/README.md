@@ -4,17 +4,18 @@ Work that is planned but not finished. Finished plans move to [`docs/history/`](
 behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
 [API/CLAUDE.md](../../API/CLAUDE.md), never only in a plan.
 
-| Plan                                                                  | Status | Next step                                                                                                            | Mockups |
-| --------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)          | Todo   | Build as `feat/area-ics`                                                                                             | No      |
-| [Remember the search for signed-in users](2026-12-saved-search.md)    | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
-| [AWS deployment](2026-12-aws-deployment.md)                           | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
-| [Raw source files in S3](2026-12-source-archive-s3.md)                | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)        | Parked | Only if users ask for them                                                                                           | No      |
-| [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)       | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
-| [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
-| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
-| [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
+| Plan                                                               | Status | Next step                                                                                                            | Mockups |
+| ------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------------------------------------------------- | ------- |
+| ["Add to my calendar" on the area page](2026-12-area-ics.md)       | Todo   | Build as `feat/area-ics`                                                                                             | No      |
+| [Remember the search for signed-in users](2026-12-saved-search.md) | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                        | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                        | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)             | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)     | Parked | Only if users ask for them                                                                                           | No      |
+| [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)    | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
+| [Hide the search filters](2026-12-hide-filters.md)                 | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
+| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)      | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
+| [New and expanded public land](2026-12-new-expanded-areas.md)      | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
+| [Drop the legacy `marked` field](2026-12-drop-legacy-marked.md)    | Todo   | A few days after PR #92 is live, build as `chore/drop-legacy-marked`                                                 | No      |
 
 ## Build order across plans
 
@@ -46,7 +47,8 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     quick filters need nothing for it: their reset drops `sort`, so Deer, Bear and Turkey open on Recommended.
 14. **Feral hogs**: built ([history](../history/2026-12-feral-hogs.md)), with migration `0029`. When the archery-only
     fix lands, hog rows at those areas follow it on the next rebuild (bump `HOG_RULE_VERSION` only if the rule itself
-    changes). The saved-search and booklet-listing plans' migrations take the next free number (0030 on).
+    changes). The saved-search and booklet-listing plans' migrations take the next free number (0032 on: the
+    Ignored mark took `0030` and `0031`).
 15. **Ports per worktree**: built ([history](../history/2026-12-worktree-ports.md)). Every later build in a worktree
     runs on its own ports and stops its servers with `npm run stop`.
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
