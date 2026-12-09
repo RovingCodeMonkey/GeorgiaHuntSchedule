@@ -18,6 +18,7 @@ export type {
   HuntDto,
   HuntSearchResponse,
   QuickFilterDto,
+  QuickFilterEntryDto,
   QuickFiltersResponse,
 } from './routes/hunts.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';

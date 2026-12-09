@@ -3,7 +3,7 @@ import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { Stores } from '../../src/domain/stores.js';
-import type { QuickFiltersResponse } from '../../src/http/routes/hunts.js';
+import type { FilterOptionsResponse, QuickFiltersResponse } from '../../src/http/routes/hunts.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
@@ -111,5 +111,24 @@ describe('POST /api/hunts/quick-filters/search', () => {
       body: JSON.stringify({ ...SOON, marked: 'going' }),
     });
     expect(res.status).toBe(401);
+  });
+
+  it('lists the entries without counts in the filter options', async () => {
+    const res = await app.request('/api/hunts/filters');
+    const json = (await res.json()) as FilterOptionsResponse;
+    expect(json.quickFilters.map((q) => [q.key, q.icon])).toEqual([
+      ['deer', 'deer'],
+      ['bear', 'bear'],
+      ['turkey', 'turkey'],
+      ['migratory-birds', 'duck'],
+      ['small-game', 'squirrel'],
+    ]);
+    expect(json.quickFilters[3]).toEqual({
+      key: 'migratory-birds',
+      label: 'Migratory birds',
+      animal: null,
+      group: 'migratory-birds',
+      icon: 'duck',
+    });
   });
 });

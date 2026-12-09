@@ -9,9 +9,10 @@ import {
   type HuntExportInput,
   type HuntSearchInput,
 } from '../../domain/hunt-search.js';
+import type { BookletProfile } from '../../config/profile.js';
 import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups.js';
 import type { LocationType } from '../../domain/hunt.js';
-import { quickFilterIconName } from '../../domain/quick-filters.js';
+import { quickFilterIconName, type QuickFilter } from '../../domain/quick-filters.js';
 import { animalIcon, type AnimalIconKey, type CalendarSpan } from '../../domain/calendar.js';
 import type { FilterOptions, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
@@ -141,14 +142,18 @@ export interface CalendarSpanDto {
   readonly names: readonly string[] | null;
 }
 
-/** One header quick filter and how many hunts its search would find (0 included: the Web decides what to hide). */
-export interface QuickFilterDto {
+/** One header quick filter (the profile's `quickFilters`): what its button searches and shows. */
+export interface QuickFilterEntryDto {
   readonly key: string;
   readonly label: string;
   /** Exactly one of `animal` (the booklet's name) and `group` (an `animal_group` key) is set. */
   readonly animal: string | null;
   readonly group: string | null;
   readonly icon: AnimalIconKey;
+}
+
+/** A quick filter and how many hunts its search would find (0 included: the Web decides what to hide). */
+export interface QuickFilterDto extends QuickFilterEntryDto {
   readonly hunt_count: number;
 }
 
@@ -184,6 +189,8 @@ export interface FilterOptionsResponse extends FilterOptions {
   readonly weaponOrder: readonly string[];
   /** The animals the `recommended` sort rates; the Web offers it only when every animal searched is one. */
   readonly recommendAnimals: readonly string[];
+  /** The header's quick filters, in order, without counts (the Web shows them all when the counts fail). */
+  readonly quickFilters: readonly QuickFilterEntryDto[];
 }
 
 export interface HuntSearchResponse {
@@ -278,11 +285,7 @@ export const huntRoutes = new Hono<AppEnv>()
     );
     const body: QuickFiltersResponse = {
       quick_filters: counts.map(({ entry, huntCount }) => ({
-        key: entry.key,
-        label: entry.label,
-        animal: 'animal' in entry ? entry.animal : null,
-        group: 'group' in entry ? entry.group : null,
-        icon: animalIcon(quickFilterIconName(entry, profile.animalGroups), profile.animalIcons),
+        ...quickFilterEntryDto(entry, profile),
         hunt_count: huntCount,
       })),
     };
@@ -296,9 +299,20 @@ export const huntRoutes = new Hono<AppEnv>()
       ...filterOptionsFor(stored, scope, profile.animalGroups),
       weaponOrder: profile.weaponOrder,
       recommendAnimals: profile.recommendAnimals,
+      quickFilters: profile.quickFilters.map((entry) => quickFilterEntryDto(entry, profile)),
     };
     return c.json(body);
   });
+
+function quickFilterEntryDto(entry: QuickFilter, profile: BookletProfile): QuickFilterEntryDto {
+  return {
+    key: entry.key,
+    label: entry.label,
+    animal: 'animal' in entry ? entry.animal : null,
+    group: 'group' in entry ? entry.group : null,
+    icon: animalIcon(quickFilterIconName(entry, profile.animalGroups), profile.animalIcons),
+  };
+}
 
 /**
  * The filter options with the profile's animal groups (cut to the animals present). A side of the
