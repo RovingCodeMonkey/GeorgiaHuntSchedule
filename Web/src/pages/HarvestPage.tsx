@@ -13,6 +13,7 @@ import { HarvestTiles } from '../components/harvest/HarvestTiles';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { ShowAllHuntsButton } from '../components/marks/ShowHunts';
 import { Header } from '../components/layout/Header';
+import { QuickFilters } from '../components/layout/QuickFilters';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
@@ -307,8 +308,10 @@ export function HarvestPage(): JSX.Element {
             (state.hunt_type?.length ?? 0)
           }
           onToggleFilters={drawer.toggle}
+          quickFilters={isDesktop ? <QuickFilters current={null} placement="header" /> : undefined}
         />
       }
+      quickFilters={isDesktop ? undefined : <QuickFilters current={null} placement="row" />}
       scopeSwitch={
         <ScopeSwitch
           scope="harvest"

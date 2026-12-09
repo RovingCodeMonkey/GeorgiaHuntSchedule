@@ -4,6 +4,7 @@ import type { FeralHogRule } from '../domain/feral-hogs.js';
 import type { HarvestAnimal } from '../domain/harvest.js';
 import type { LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { LegendEntry } from '../domain/legend.js';
+import type { QuickFilter } from '../domain/quick-filters.js';
 import type { TableSpec } from '../domain/table-spec.js';
 
 /** What an inline qualifier ("Buck Only:", "Dog/Bear:", "Youth or Veteran:") does to a hunt. */
@@ -59,6 +60,12 @@ export interface BookletProfile {
    * after them.
    */
   readonly animalGroups: readonly AnimalGroup[];
+
+  /**
+   * The Web header's quick filters, in order: each one animal or one of `animalGroups` (by key),
+   * opening that search, open soon, on public land (`domain/quick-filters.ts`).
+   */
+  readonly quickFilters: readonly QuickFilter[];
 
   readonly listings: {
     /** Big section titles that set the default location type for following areas. */

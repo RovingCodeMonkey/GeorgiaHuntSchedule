@@ -1,6 +1,6 @@
 import { Burger, Group, Indicator, SegmentedControl, Text, Title } from '@mantine/core';
 import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
-import type { JSX } from 'react';
+import type { JSX, ReactNode } from 'react';
 import type { View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
 import { SeasonSelect } from './SeasonSelect';
@@ -21,6 +21,8 @@ export interface HeaderProps {
   readonly filtersOpen: boolean;
   readonly activeFilters: number;
   readonly onToggleFilters: () => void;
+  /** Desktop: the quick filters, between the title and the year picker. */
+  readonly quickFilters?: ReactNode;
 }
 
 const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> = {
@@ -52,6 +54,8 @@ export function Header(props: HeaderProps): JSX.Element {
           GA Hunts
         </Title>
       </Group>
+
+      {props.quickFilters}
 
       <Group gap="xs" wrap="nowrap">
         <SeasonSelect seasons={seasons} season={season} onChange={onSeasonChange} label={yearLabel} />

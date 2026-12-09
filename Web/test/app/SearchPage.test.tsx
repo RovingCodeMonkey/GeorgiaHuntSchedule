@@ -12,6 +12,7 @@ import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
 import { calendarHandler, calendarSpan } from '../msw/calendar';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
+import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 
 const options = (season: number | null): FilterOptions => ({
   seasons: [2024, 2025, 2026],
@@ -24,6 +25,7 @@ const options = (season: number | null): FilterOptions => ({
   dateRange: { min: `${String(season ?? 2026)}-08-15`, max: `${String((season ?? 2026) + 1)}-06-30` },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(season === 2024 ? ['Deer'] : ['Bear', 'Deer']),
 });
@@ -65,6 +67,7 @@ const searches: Record<string, unknown>[] = [];
 
 const server = setupServer(
   meHandler(),
+  quickFiltersHandler(),
   http.get('*/api/hunts/filters', ({ request }) => {
     const season = new URL(request.url).searchParams.get('season');
     return HttpResponse.json(options(season ? Number(season) : null));
@@ -315,6 +318,73 @@ describe('SearchPage (phone layout)', () => {
     renderAt('/');
     expect(await screen.findByText('end_date must be on or after start_date')).toBeInTheDocument();
     expect(screen.getByText('Reference: req-42')).toBeInTheDocument();
+  });
+});
+
+describe('SearchPage quick filters (phone row)', () => {
+  const bar = async () => screen.findByRole('group', { name: 'Quick filters' });
+
+  it('shows only the buttons that find hunts, and starts a fresh search', async () => {
+    const bodies: unknown[] = [];
+    server.use(quickFiltersHandler(undefined, bodies));
+    const user = userEvent.setup();
+    const router = renderAt('/?weapon=Archery&season=2025');
+    const group = await bar();
+    expect(await within(group).findByRole('button', { name: 'Bear' })).toHaveAttribute('aria-pressed', 'false');
+    expect(within(group).queryByRole('button', { name: 'Turkey' })).not.toBeInTheDocument();
+    expect(
+      within(group)
+        .getAllByRole('button')
+        .map((b) => b.textContent),
+    ).toEqual(['Deer', 'Bear', 'Migratory birds', 'Small game']);
+    // Counted over the buttons' own search: latest year, public side, Open soon from today.
+    const soon = dateWindow('soon', todayIso());
+    expect(bodies[0]).toEqual({
+      scope: 'public',
+      season: ['2026'],
+      hide_specialty: true,
+      start_date: soon.start,
+      end_date: soon.end,
+    });
+
+    await user.click(within(group).getByRole('button', { name: 'Bear' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ animal: ['Bear'], when: 'soon' });
+    });
+    expect(within(group).getByRole('button', { name: 'Bear' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({ animal: ['Bear'], season: ['2026'], start_date: soon.start });
+    });
+  });
+
+  it('sets a group as animal_group', async () => {
+    server.use(
+      http.get('*/api/hunts/filters', () => {
+        const animals = ['Bear', 'Deer', 'Squirrel'];
+        return HttpResponse.json({ ...options(null), animals, animalGroups: animalGroupsOf(animals) });
+      }),
+    );
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    await user.click(await within(await bar()).findByRole('button', { name: 'Small game' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toEqual({ animal_group: ['small-game'], when: 'soon' });
+    });
+  });
+
+  it('says so when no button finds anything, with a link to the season calendar', async () => {
+    server.use(quickFiltersHandler({}));
+    renderAt('/');
+    expect(await screen.findByText(/Nothing open in the next 2 weeks/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Season calendar' })).toHaveAttribute('href', '/?view=calendar');
+  });
+
+  it('shows every button when the counts fail', async () => {
+    server.use(quickFiltersHandler(null));
+    renderAt('/');
+    const group = await bar();
+    expect(await within(group).findByRole('button', { name: 'Turkey' })).toBeInTheDocument();
+    expect(within(group).getAllByRole('button')).toHaveLength(5);
   });
 });
 

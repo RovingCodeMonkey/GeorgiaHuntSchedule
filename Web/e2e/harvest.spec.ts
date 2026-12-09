@@ -59,7 +59,12 @@ test('older seasons are listed in full, and say when they have no bear figures',
   // No 2019 booklet, so no row is marked as missing from it.
   await expect(page.getByText('Not in our booklet')).toHaveCount(0);
 
-  await page.getByText('Bear', { exact: true }).first().click();
+  // Not the header's Bear quick filter (which opens the search).
+  await page
+    .getByText('Bear', { exact: true })
+    .and(page.locator(':not([aria-label="Quick filters"] *)'))
+    .first()
+    .click();
   await expect(page.getByText('No bear figures for 2019–2020')).toBeVisible();
 });
 

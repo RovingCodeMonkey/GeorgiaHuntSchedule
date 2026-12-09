@@ -7,6 +7,7 @@ import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { Header } from '../components/layout/Header';
+import { QuickFilters } from '../components/layout/QuickFilters';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
@@ -231,8 +232,10 @@ export function SearchPage(): JSX.Element {
           filtersOpen={drawerOpen}
           activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation, groups)}
           onToggleFilters={drawer.toggle}
+          quickFilters={isDesktop ? <QuickFilters current={search} placement="header" /> : undefined}
         />
       }
+      quickFilters={isDesktop ? undefined : <QuickFilters current={search} placement="row" />}
       scopeSwitch={
         <ScopeSwitch
           scope={scope}

@@ -41,6 +41,9 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 | Tablet (36–75em) | Drawer                                               | List / Map / Calendar                      | Cards (two columns from 48em); the calendar's labels sit above their bars             |
 | Desktop (≥ 75em) | Fixed 340px sidebar                                  | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
 
+The search and harvest pages also have **quick filters** (see Header): in the header bar on desktop, and in a third
+header row (48 px, scrolls sideways) under the side switch on phones and tablets.
+
 The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
 
 - phone list: `home-phone.png`;
@@ -59,11 +62,22 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`;
 - the desktop table filtered to Peak breeding, with the Rut column and the Deer rut filter: `rut-desktop.png`;
 - Small game picked at one WMA, its hunts clustered: `animal-groups-phone.png`, `animal-groups-desktop.png`;
-- the Specialty and Hunt specifics chips in the phone filters: `specialty-filters-phone.png`.
+- the Specialty and Hunt specifics chips in the phone filters: `specialty-filters-phone.png`;
+- Migratory birds picked from the quick filters in mid-December (no Turkey button): `quick-filters-phone.png`,
+  `quick-filters-desktop.png`.
 
 ### Header
 
 - Title.
+- **Quick filters** (search and harvest pages): Deer, Bear, Turkey, Migratory birds, Small game (the API's profile
+  lists them), each a pill with its animal icon and name. On desktop they sit between the title and the year picker
+  (icon only, with a tooltip, from 75 to 90em, so the header fits at 1200 px); on phones and tablets they are a third
+  header row, scrolling sideways, buttons 40 px tall. What one does is under Filters.
+  - A button shows only when its search finds at least one hunt; the pressed one always shows. Nothing shows until
+    the counts arrive, so buttons never appear and then vanish. If the counts fail, every button shows.
+  - With no button to show, the phone and tablet row reads "Nothing open in the next 2 weeks." with a **Season
+    calendar** link (keeping the row's height); the desktop slot stays empty.
+  - The pressed button is filled (`aria-pressed`), the others light.
 - **Hunt year** picker: the latest season is the default.
 - View toggle.
 - **Account avatar** (signed-in users only): menu with the **Show hunts** choice (below), Account and security, Admin
@@ -77,6 +91,12 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 All filters are in the URL, so any search can be bookmarked or shared.
 
 Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specifics, When, Distance.
+
+A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week), then
+sets its animal (Deer, Bear, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
+public-land side and the latest hunt year. Back undoes it. Its button stays pressed while the search is exactly that
+animal or group, Open soon, on public land; other filters added since don't unpress it. Its count is the button's
+own search, "Show hunts" included, so a shown button never opens an empty list.
 
 - Location type, Location (grouped by type), Weapon: multi-selects; a hunt matches _any_ selected value. "Not
   Specified" (the booklet names no animal or weapon) is never offered.
