@@ -4,8 +4,9 @@ import { acceptInviteAndSignIn, invite } from './support/accounts';
 
 /**
  * Hunt marks against the sign-in e2e server (its own fresh database, so these tests may write).
- * Any signed-in user marks hunts Interested or Going; the account's "Show hunts" choice then
- * filters the list, the area page and the calendar, and survives a reload.
+ * Any signed-in user marks hunts Interested, Going or Ignored; the account's "My marks" choice then
+ * filters the list, the area page and the calendar, and survives a reload. Ignored hunts stay hidden
+ * until Ignored is ticked.
  */
 test.use({ baseURL: ADMIN_E2E_URL });
 
@@ -15,6 +16,9 @@ test.beforeEach(async ({ context }, testInfo) => {
 });
 
 const LAND = 'Allatoona WMA';
+
+// API checks use a fresh connection: an idle kept-alive one can be closed by the server as it is reused.
+const FRESH = { headers: { connection: 'close' } } as const;
 
 interface Hunt {
   readonly id: number;
@@ -28,7 +32,11 @@ async function countText(page: Page, count: number): Promise<void> {
 }
 
 /** Opens one hunt's mark menu (the first matching button) and picks a choice. */
-async function mark(page: Page, button: RegExp, choice: 'Interested' | 'Going' | 'Not marked'): Promise<void> {
+async function mark(
+  page: Page,
+  button: RegExp,
+  choice: 'Interested' | 'Going' | 'Ignore' | 'Not marked',
+): Promise<void> {
   await page.getByRole('button', { name: button }).first().click();
   await page.getByRole('menuitem', { name: choice }).click();
 }
@@ -41,7 +49,7 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await acceptInviteAndSignIn(page, invite(email, 'user'), email);
   await expect(page).toHaveURL(/\/account/);
 
-  const filters = (await (await page.request.get('/api/hunts/filters?season=2026')).json()) as {
+  const filters = (await (await page.request.get('/api/hunts/filters?season=2026', FRESH)).json()) as {
     publicLands: { id: number; name: string }[];
   };
   const landId = filters.publicLands.find((l) => l.name === LAND)?.id;
@@ -51,6 +59,7 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
       await page.request.post('/api/hunts/search', {
         // As the page searches: specialty hunts (quota, youth…) left out.
         data: { season: ['2026'], public_land: [String(landId)], hide_specialty: true, limit: 1000 },
+        ...FRESH,
       })
     ).json()) as { hunts: Hunt[]; total: number }
   ).hunts;
@@ -64,7 +73,7 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await mark(page, /^Mark /, 'Interested');
   await expect(page.getByRole('button', { name: /^Interested: / })).toHaveCount(1);
 
-  const { marks } = (await (await page.request.get('/api/me/marks')).json()) as {
+  const { marks } = (await (await page.request.get('/api/me/marks', FRESH)).json()) as {
     marks: { hunt_id: number; status: string }[];
   };
   expect(marks.map((m) => m.status).sort()).toEqual(['going', 'interested']);
@@ -72,14 +81,19 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   const going = all.find((h) => h.id === goingId);
   if (!going) throw new Error('the Going hunt is not at this land');
 
-  // Show only Going hunts, from the account menu.
+  // Show only Going hunts, from the account menu: untick Not marked and Interested.
   await page.getByRole('button', { name: 'Account menu' }).click();
-  await page.getByRole('radiogroup', { name: 'Show hunts' }).getByText('Going', { exact: true }).click();
+  // The menu's own boxes: on desktop the filter sidebar has a second "My marks" group.
+  const myMarks = page.getByRole('menu', { name: 'Account menu' }).getByRole('group', { name: 'My marks' });
+  await myMarks.getByRole('checkbox', { name: 'Not marked' }).uncheck();
+  await myMarks.getByRole('checkbox', { name: 'Interested' }).uncheck();
+  // The last ticked box can't be unticked.
+  await expect(myMarks.getByRole('checkbox', { name: 'Going' })).toBeDisabled();
   await page.screenshot({ path: `test-results/marks-${project}.png` });
   await page.keyboard.press('Escape');
   await countText(page, 1);
-  await expect(page.getByRole('button', { name: 'Account menu (showing going hunts only)' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'Active filters' }).getByText('Only going hunts')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Account menu (my marks: only going)' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Active filters' }).getByText('Only going')).toBeVisible();
 
   // The area page agrees, and says why.
   await page.goto(`/area/${String(landId)}?season=2026`);
@@ -119,7 +133,9 @@ test('a cluster card marks every hunt in it, and reads Mixed once one differs', 
   await expect(page.getByRole('button', { name: new RegExp(`^Going: ${cluster.source}`) })).toBeVisible();
   await expect
     .poll(async () => {
-      const { marks } = (await (await page.request.get('/api/me/marks')).json()) as { marks: { status: string }[] };
+      const { marks } = (await (await page.request.get('/api/me/marks', FRESH)).json()) as {
+        marks: { status: string }[];
+      };
       return marks.filter((m) => m.status === 'going').length;
     })
     .toBe(3);
@@ -134,4 +150,49 @@ test('a cluster card marks every hunt in it, and reads Mixed once one differs', 
   await expect(page.getByRole('button', { name: new RegExp(`^Marked differently: ${cluster.source}`) })).toHaveText(
     'Mixed',
   );
+});
+
+test('an ignored hunt leaves every search until Ignored is ticked in My marks', async ({ page }, testInfo) => {
+  const project = testInfo.project.name;
+  const email = `ignore-${project}@example.org`;
+  await acceptInviteAndSignIn(page, invite(email, 'user'), email);
+  await expect(page).toHaveURL(/\/account/);
+
+  const filters = (await (await page.request.get('/api/hunts/filters?season=2026', FRESH)).json()) as {
+    publicLands: { id: number; name: string }[];
+  };
+  const landId = filters.publicLands.find((l) => l.name === LAND)?.id;
+  if (landId === undefined) throw new Error(`${LAND} is not in the seeded data`);
+  const total = (
+    (await (
+      await page.request.post('/api/hunts/search', {
+        data: { season: ['2026'], public_land: [String(landId)], hide_specialty: true, limit: 1 },
+        ...FRESH,
+      })
+    ).json()) as { total: number }
+  ).total;
+
+  await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await countText(page, total);
+  await mark(page, /^Mark /, 'Ignore');
+  await countText(page, total - 1);
+  await expect(page.getByText(/^Hunt ignored/)).toBeVisible();
+
+  // Tick Ignored in My marks: the hunt is back, marked Ignored.
+  await page.getByRole('button', { name: 'Account menu' }).click();
+  await page
+    .getByRole('menu', { name: 'Account menu' })
+    .getByRole('group', { name: 'My marks' })
+    .getByRole('checkbox', { name: 'Ignored' })
+    .check();
+  await page.keyboard.press('Escape');
+  await countText(page, total);
+  await expect(page.getByRole('group', { name: 'Active filters' }).getByText('Including ignored')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Ignored: / })).toHaveCount(1);
+
+  // Un-ignore it, then go back to the default: it stays.
+  await mark(page, /^Ignored: /, 'Not marked');
+  await expect(page.getByRole('button', { name: /^Ignored: / })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show all hunts' }).first().click();
+  await countText(page, total);
 });

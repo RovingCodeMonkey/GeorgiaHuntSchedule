@@ -1,7 +1,8 @@
 import { Button, CloseButton, Group, Pill } from '@mantine/core';
 import type { JSX } from 'react';
-import { useHuntFilter } from '../../marks/useMarks';
-import { MarkedChip } from '../marks/ShowHunts';
+import { isDefaultShow } from '../../marks/marks';
+import { useShowMarks } from '../../marks/useMarks';
+import { MarkedChip } from '../marks/ShowMarks';
 import { groupLabel } from '../../search/animals';
 import { LIST_FILTERS, type ListFilter, type SearchState } from '../../search/schema';
 import { specialtyChipLabel, specificChipLabel } from '../../search/specifics';
@@ -100,8 +101,8 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
       },
     });
   }
-  // The account's "Show hunts" choice gets a chip too; "Clear all" leaves it (it isn't in the URL).
-  const markedOnly = useHuntFilter() !== 'all';
+  // The account's "My marks" choice gets a chip too; "Clear all" leaves it (it isn't in the URL).
+  const markedOnly = !isDefaultShow(useShowMarks());
   if (chips.length === 0 && !markedOnly) return null;
 
   return (

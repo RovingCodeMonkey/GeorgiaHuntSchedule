@@ -2,8 +2,8 @@ import { Badge, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useId, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { areaSearchLink, seasonSections } from '../../area/seasons';
-import { huntFilterLabel } from '../../marks/marks';
-import { useHuntFilter, useMarkLookup } from '../../marks/useMarks';
+import { HUNT_MARKS, MARK_LABELS } from '../../marks/marks';
+import { useMarkLookup, useShowMarks } from '../../marks/useMarks';
 import { countLabel, dateRangeLabel, huntTitle, seasonLabelShort, weekdayLabel } from '../../search/format';
 import { AnchorLink } from '../AnchorLink';
 import { FriendBubbles } from '../friends/FriendBubbles';
@@ -31,7 +31,13 @@ export function AreaSeasons({
   readonly today: string;
 }): JSX.Element {
   const { open, upcoming, past, undated } = seasonSections(hunts, today);
-  const marked = huntFilterLabel(useHuntFilter());
+  const show = useShowMarks();
+  // Only marked hunts show: say which.
+  const marked = show.includes('none')
+    ? null
+    : HUNT_MARKS.filter((m) => show.includes(m))
+        .map((m) => MARK_LABELS[m].toLowerCase())
+        .join(' or ');
   const current = open.length + upcoming.length > 0;
   const all = (
     <AnchorLink to="/" search={areaSearchLink(landId, season)} size="sm">
@@ -43,7 +49,7 @@ export function AreaSeasons({
     return (
       <Text size="sm" c="dimmed">
         {marked
-          ? `None of your ${marked.toLowerCase()} are at this area in ${seasonLabelShort(season)}.`
+          ? `None of your ${marked} hunts are at this area in ${seasonLabelShort(season)}.`
           : `No seasons at this area in ${seasonLabelShort(season)}.`}
       </Text>
     );

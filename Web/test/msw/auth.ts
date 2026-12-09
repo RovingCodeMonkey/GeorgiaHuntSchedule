@@ -2,11 +2,11 @@ import type {
   FriendMarksResponse,
   HuntInviteDto,
   HuntInvitesResponse,
-  HuntFilterChoice,
   HuntMark,
   HuntMarkDto,
   MeResponse,
   MeUser,
+  MarkView,
 } from '@ga-hunts/api/rpc';
 import { http, HttpResponse } from 'msw';
 
@@ -29,7 +29,7 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     mfaVerified: true,
     staff: true,
     staffSessionExpired: false,
-    hunt_filter: 'all',
+    show_marks: ['none', 'interested', 'going'],
     image: null,
     notices: { friend_requests: 0, hunt_invites: 0 },
     ...overrides,
@@ -153,11 +153,11 @@ export function friendMarksHandler(response: FriendMarksResponse = { friends: []
 }
 
 /**
- * The account's marks and "Show hunts" routes, kept in memory: `state.marks` and `state.filter`
+ * The account's marks and "My marks" routes, kept in memory: `state.marks` and `state.show`
  * show what the page saved. Writes answer like the API. Friends' marks answer empty (`friendMarksHandler`).
  */
 export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
-  const state: { marks: HuntMarkDto[]; filter: HuntFilterChoice | null } = { marks: [...initial], filter: null };
+  const state: { marks: HuntMarkDto[]; show: MarkView[] | null } = { marks: [...initial], show: null };
   const handlers = [
     friendMarksHandler(),
     http.get('*/api/me/marks', () => HttpResponse.json({ marks: state.marks })),
@@ -168,8 +168,9 @@ export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
       const mark = huntMark({
         hunt_id: huntId,
         status: body.status,
-        from: body.from === undefined ? (old?.from ?? null) : body.from,
-        to: body.to === undefined ? (old?.to ?? null) : body.to,
+        // Ignored always covers the whole hunt.
+        from: body.status === 'ignored' ? null : body.from === undefined ? (old?.from ?? null) : body.from,
+        to: body.status === 'ignored' ? null : body.to === undefined ? (old?.to ?? null) : body.to,
       });
       state.marks = [mark, ...state.marks.filter((m) => m.hunt_id !== huntId)];
       return HttpResponse.json(mark);
@@ -181,9 +182,9 @@ export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
       return HttpResponse.json({ cleared });
     }),
     http.put('*/api/me/settings', async ({ request }) => {
-      const { hunt_filter } = (await request.json()) as { hunt_filter: HuntFilterChoice };
-      state.filter = hunt_filter;
-      return HttpResponse.json({ hunt_filter });
+      const { show_marks } = (await request.json()) as { show_marks: MarkView[] };
+      state.show = show_marks;
+      return HttpResponse.json({ show_marks });
     }),
   ];
   return { state, handlers };

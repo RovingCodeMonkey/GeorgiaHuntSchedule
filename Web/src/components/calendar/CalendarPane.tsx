@@ -5,14 +5,14 @@ import { useCalendarSpans } from '../../api/queries';
 import { spansByAnimal, toCalendarBody } from '../../calendar/spans';
 import { legendWeapons } from '../../calendar/weapons';
 import { dayTitle, holdsDay, rangeTitle, step, weekOf } from '../../calendar/window';
-import { useHuntFilter } from '../../marks/useMarks';
+import { useShowMarks } from '../../marks/useMarks';
 import { markedOnlySentence } from '../../marks/marks';
 import { countLabel } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
-import { ShowAllHuntsButton } from '../marks/ShowHunts';
+import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { WeaponLegend } from './WeaponLegend';
 import { WeekGrid } from './WeekGrid';
@@ -65,7 +65,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
       ),
     [sections, weaponOrder],
   );
-  const markedOnly = markedOnlySentence(useHuntFilter());
+  const markedOnly = markedOnlySentence(useShowMarks());
   const empty = data !== undefined && !result.isPlaceholderData && sections.length === 0;
 
   const go = (next: string | undefined): void => {
@@ -170,6 +170,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
                 </Button>
               )}
               <ShowAllHuntsButton />
+              <ShowIgnoredButton />
             </Group>
           }
         >

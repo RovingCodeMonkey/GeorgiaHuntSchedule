@@ -3,7 +3,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
 import { useAllFilterOptions, useSeasons } from '../api/queries';
-import { useMarkedParam } from '../marks/useMarks';
+import { useMarksParam } from '../marks/useMarks';
 import { useUiStore, type LocationSource } from '../state/ui';
 import { toApiBody, type ApiSearchBody } from './request';
 import type { RecommendOptions } from './sort';
@@ -150,20 +150,20 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
   // Re-read on each render, so a page left open overnight moves on to the new day.
   const today = todayIso();
   const isLatestSeason = season !== null && season === latest;
-  const marked = useMarkedParam();
+  const marks = useMarksParam();
   const when = resolveWhen(search, isLatestSeason);
   const dates = useMemo(() => dateWindow(when, today, search), [when, today, search]);
 
   const recommend = useRecommendOptions();
 
   const pageBody = useMemo(
-    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked, recommend })),
-    [search, season, location, today, isLatestSeason, marked, recommend],
+    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marks, recommend })),
+    [search, season, location, today, isLatestSeason, marks, recommend],
   );
   const allBody = useMemo(
     () =>
-      season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marked, recommend }, false),
-    [search, season, location, today, isLatestSeason, marked, recommend],
+      season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marks, recommend }, false),
+    [search, season, location, today, isLatestSeason, marks, recommend],
   );
   return { season, seasons, location, locationSource, when, dates, today, recommend, pageBody, allBody };
 }
