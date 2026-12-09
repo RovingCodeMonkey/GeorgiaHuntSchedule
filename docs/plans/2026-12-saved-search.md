@@ -174,7 +174,7 @@ search forgotten.", disabled when there is none).
   `specification=Quota`; restoring goes through `validateSearch`, so `migrateSpecifications` moves it to `specialty`
   exactly as for an old link. Deer-only specifics without Deer are dropped by `withoutStaleSpecifics`. Hidden
   specialty hunts stay hidden on a restored search with no `specialty`, which is that plan's default.
-- **Animal quick filters** ([plan](2026-12-animal-quick-filters.md)): a quick filter is a user change, so it is
+- **Animal quick filters** ([plan](../history/2026-12-animal-quick-filters.md)): a quick filter is a user change, so it is
   saved, and a restored search that equals a quick filter shows that button pressed (`activeQuickFilter` reads the
   URL). The quick filter's "start fresh" does not change the year or view rules here.
 - **Show hunts** stays its own account setting, unchanged.

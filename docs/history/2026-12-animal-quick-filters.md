@@ -1,9 +1,14 @@
 # Plan: animal quick filters in the header
 
-Status: **Todo**. Agreed with the owner on Dec 7, 2026, and revised on Dec 8, 2026 (see "Revision, Dec 8"); build as
-`feat/animal-quick-filters`, after [animal groups](../history/2026-12-animal-and-specialty-filters.md), whose
-`animal_group` filter and group list it uses, and ["Open soon"](../history/2026-12-open-soon.md) (built), whose
-`when=soon` it sets.
+Status: **done** (Dec 8, 2026), as `feat/animal-quick-filters` (PR #PRNUM). Agreed with the owner on Dec 7, 2026, and
+revised on Dec 8, 2026 (see "Revision, Dec 8"); built after [animal groups](2026-12-animal-and-specialty-filters.md),
+whose `animal_group` filter and group list it uses, and ["Open soon"](2026-12-open-soon.md), whose `when=soon` it
+sets. The owner asked for the build on Dec 8 with the recommended answers to the open questions; "Review before the
+build" and "How the build differed" are at the end.
+
+> Historical record, kept for why the quick filters count their own search and start fresh. The current rules are in
+> [DESIGN.md](../../DESIGN.md) (Header, Filters), the root [CLAUDE.md](../../CLAUDE.md) ("Quick filters") and
+> [API/CLAUDE.md](../../API/CLAUDE.md) (search semantics, "Quick filters"); read those, not this, before changing them.
 
 ## Revision, Dec 8
 
@@ -45,7 +50,7 @@ Owner's choices (Dec 7):
    - Draw 4 small line SVGs in Tabler's style (24 px, 2 px stroke): bear, turkey, duck and squirrel.
    - Deer stays Tabler's `IconDeer`.
    - Every button also shows its name; colour and icon are never the only signal.
-4. **Groups:** the [animal groups plan](../history/2026-12-animal-and-specialty-filters.md) defines them.
+4. **Groups:** the [animal groups plan](2026-12-animal-and-specialty-filters.md) defines them.
    - Deer, Bear and Turkey are single animals (items of Big Game).
    - Migratory Birds and Small Game are that plan's groups, so these two buttons set `animal_group` and their
      results are clustered.
@@ -213,3 +218,45 @@ the animal groups plan; this plan adds only the list of buttons.
 5. **Feral Hog button:** if the [feral hogs plan](2026-12-feral-hogs.md) lands, hogs are open somewhere most of the
    year, so a Hog button would rarely hide. **Recommended: not on the bar for now**; adding it later is one profile
    entry.
+
+The owner took every recommendation (Dec 8).
+
+## Review before the build (Dec 8)
+
+Checked against what had landed since the plan was revised:
+
+- **Feral hogs** ([history](2026-12-feral-hogs.md)) landed first. Hog hunts made by DNR's rule are already left out of
+  every public search unless Feral Hog is among the animals searched (`withProfileGroups` sets `hideHogRule`), so the
+  counts, which go through the same function, never count them. No Hog button (question 5).
+- **Recommended sort** ([history](2026-12-recommended-sort.md)) is the default for Deer, Bear and Turkey. The reset
+  drops `sort`, so those buttons open on Recommended; the counts body leaves the sort out, and the API ignores it.
+- **One animal per hunt row** (the booklet rule, "One row per animal and per date range"): a group's count is a plain
+  `COUNT(*)` over the hunts of any of its animals, not `COUNT(DISTINCT …)` as the plan assumed.
+- **Group icons:** the profile's `animalIcons` already lists the group labels (the calendar's group bars use them), so
+  a group entry's icon is looked up by its label: Migratory birds `duck`, Small game `squirrel`.
+
+## How the build differed
+
+- **Entries in the filter options too:** the plan's "if the counts fail, show every button" needs the list without
+  counts, but the counts response was the only place listing them. `GET /api/hunts/filters` adds `quickFilters` (the
+  entries, no counts), read from the all-years options the page already loads; the counts are matched to them by key.
+  `shownQuickFilters` takes the entries, the counts (or `null` on error) and the pressed entry.
+- **Wording:** "Nothing open in the next 2 weeks." rather than "Nothing opens…": the counts include hunts already open
+  (the overlap rule), so "opens" would be wrong when a season runs on.
+- **`quickFilterBody`** builds the body from the same fresh search as `quickFilterSearch` (no search point: without a
+  radius it never narrows the results), and a test checks it equals the Bear button's body minus `animal` and `sort`.
+- **Header slot:** the buttons sit between the title and the year picker, `xs` pills 32 px tall; below 90em icon only
+  with a tooltip and `aria-label`. The phone and tablet row's pills are 40 px tall in the 48 px row. The harvest page
+  shows the bar with nothing pressed (`current={null}`).
+- **e2e day:** the test runs on Dec 14, not any December day: the 2026 booklet data has a Turkey row at Cochrans Creek
+  WMA on Nov 18–21 and Dec 9–12 (its source text reads "Buck Only", so probably a misread deer listing worth checking),
+  which puts a Turkey button on the bar in those windows. The desktop run also checks the header at 1200 px (icon
+  only, no overflow), and both check that Back undoes the quick filter.
+- **Not checked by hand:** dark mode and the midnight change were not looked at in a browser; the icons use
+  `currentColor` like the calendar's, and the query key holds the day's dates.
+
+Tests: API `test/domain/quick-filters.test.ts` and `test/http/quick-filters.test.ts` (order and icons, counts equal to
+the search's total for the same body, specialty, side and undated, ignored animal and sort, 401 for `marked`, the
+filter options' entries); Web `test/search/quickFilters.test.ts`, `SearchPage.test.tsx` (phone row: Turkey hidden,
+Bear and Small game clicks, the all-zero line, every button on error), `marks.test.tsx` (counts carry `marked`); e2e
+`search.spec.ts` (Migratory birds, phone and desktop).

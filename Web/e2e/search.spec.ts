@@ -281,3 +281,38 @@ test('the statewide side is separate, with a county map of zones and county-list
     page.getByLabel('Dog-Deer Permit Counties').getByText(/^Dog-Deer Permit Counties · \d+ hunts?$/),
   ).toBeVisible();
 });
+
+test('a quick filter starts a fresh search for its animals, open soon, on public land', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T10:00:00')); // a Monday: duck season, no turkey
+  await page.goto('/?when=any&weapon=%5B%22Archery%22%5D&scope=statewide');
+  const bar = page.getByRole('group', { name: 'Quick filters' });
+  await expect(bar.getByRole('button', { name: 'Migratory birds' })).toBeVisible();
+  // Turkey opens in the spring: nothing to find in the next 2 weeks, so no button.
+  await expect(bar.getByRole('button', { name: 'Turkey' })).toHaveCount(0);
+
+  await bar.getByRole('button', { name: 'Migratory birds' }).click();
+  await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page).toHaveURL(/when=soon/);
+  const search = new URL(page.url()).searchParams;
+  expect(search.get('animal_group')).toBe('["migratory-birds"]');
+  expect(search.has('scope')).toBe(false);
+  expect(search.has('weapon')).toBe(false);
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips.getByText('Migratory birds')).toBeVisible();
+  await expect(chips.getByText('Open in the next 14 days')).toBeVisible();
+  await expect(page.getByText(/^[\d,]+ results? · [\d,]+ hunts?/)).toBeVisible();
+  await expect(page.getByText(/^Deer · /)).toHaveCount(0);
+  await page.screenshot({ path: `test-results/quick-filters-${test.info().project.name}.png` });
+
+  if (!isPhone(page)) {
+    // From 75 to 90em the buttons show their icon only (named by aria-label), so the header fits at 1200 px.
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveText('');
+    const header = page.locator('.mantine-AppShell-header');
+    expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+
+  // Back undoes the quick filter.
+  await page.goBack();
+  await expect(page).toHaveURL(/scope=statewide/);
+});

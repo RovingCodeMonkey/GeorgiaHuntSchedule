@@ -68,7 +68,7 @@ the device.
    (MapLibre watches it), so nothing else should need changing; check the sticky table header and the calendar's
    month grid at full width.
 6. **Header width:** the button adds about 40 px on desktop. The
-   [animal quick filters plan](2026-12-animal-quick-filters.md) puts its buttons in the desktop header and tests it
+   [animal quick filters plan](../history/2026-12-animal-quick-filters.md) puts its buttons in the desktop header and tests it
    at 1200 px; whichever builds second re-checks that width with both in place.
 
 A working prototype of steps 1 to 4 (with the test below) was written before this plan and is kept as
