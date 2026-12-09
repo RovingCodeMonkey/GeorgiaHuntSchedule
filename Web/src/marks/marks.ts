@@ -5,6 +5,7 @@
 import type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter } from '@ga-hunts/api/rpc';
 import type { HarvestStatDto, HuntDto } from '../api/client';
 import { dateRangeLabel, daysLabel, huntTitle } from '../search/format';
+import { dayCount, daysSummary, type DayRange } from './days';
 
 export type { HuntFilterChoice, HuntMark, HuntMarkDto, MarkedFilter };
 
@@ -59,21 +60,28 @@ export function marksById(marks: readonly HuntMarkDto[]): ReadonlyMap<number, Hu
   return new Map(marks.map((m) => [m.hunt_id, m]));
 }
 
-/** The days of a hunt a mark covers (inclusive, ISO); none = the whole hunt. */
-export interface MarkDays {
-  readonly from: string;
-  readonly to: string;
-}
+/** The ranges of days of a hunt a mark covers (inclusive, ISO, merged); null = the whole hunt. */
+export type MarkDays = readonly DayRange[];
 
 /** A mark's own days, or null when it covers the whole hunt. */
-export function markDays(mark: Pick<HuntMarkDto, 'from' | 'to'> | null): MarkDays | null {
-  return mark?.from && mark.to ? { from: mark.from, to: mark.to } : null;
+export function markDays(mark: Pick<HuntMarkDto, 'days'> | null): MarkDays | null {
+  return mark?.days && mark.days.length > 0 ? mark.days : null;
 }
 
-/** "Going · Oct 3–6" (or just "Going" for the whole hunt). */
-export function markLabel(mark: Pick<HuntMarkDto, 'status' | 'from' | 'to'>): string {
+/** "Going · Oct 3–6" for one range, "Going · 9 days" for several (just "Going" for the whole hunt). */
+export function markLabel(mark: Pick<HuntMarkDto, 'status' | 'days'>): string {
   const days = markDays(mark);
-  return days ? `${MARK_LABELS[mark.status]} · ${daysLabel(days.from, days.to)}` : MARK_LABELS[mark.status];
+  const [only] = days ?? [];
+  if (!days || !only) return MARK_LABELS[mark.status];
+  return days.length === 1
+    ? `${MARK_LABELS[mark.status]} · ${daysLabel(only.from, only.to)}`
+    : `${MARK_LABELS[mark.status]} · ${String(dayCount(days))} days`;
+}
+
+/** "Sep 12–16, 19–20, 26–27" (the menu and Details); null for the whole hunt. */
+export function markDaysSummary(mark: Pick<HuntMarkDto, 'days'> | null): string | null {
+  const days = markDays(mark);
+  return days ? daysSummary(days) : null;
 }
 
 /**

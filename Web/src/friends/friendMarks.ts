@@ -1,14 +1,13 @@
 /** Friends' marks per hunt: pure helpers for the bubbles on cards, table rows and the area page. */
 import type { FriendDto, FriendMarksResponse } from '@ga-hunts/api/rpc';
-import { daysLabel } from '../search/format';
+import { daysSummary, type DayRange } from '../marks/days';
 
 export type { FriendDto, FriendMarksResponse };
 
 /** A friend on one hunt, with the days they marked (null: the whole hunt). */
 export interface FriendOnHunt {
   readonly friend: FriendDto;
-  readonly from: string | null;
-  readonly to: string | null;
+  readonly days: readonly DayRange[] | null;
 }
 
 /** Who is going and who is interested, each sorted by name. */
@@ -50,7 +49,7 @@ export function friendsByHunt(response: FriendMarksResponse): ReadonlyMap<number
       entry = { going: [], interested: [] };
       byHunt.set(mark.hunt_id, entry);
     }
-    entry[mark.status].push({ friend, from: mark.from, to: mark.to });
+    entry[mark.status].push({ friend, days: mark.days });
   }
   const byName = (a: FriendOnHunt, b: FriendOnHunt): number => a.friend.name.localeCompare(b.friend.name);
   for (const entry of byHunt.values()) {
@@ -60,9 +59,11 @@ export function friendsByHunt(response: FriendMarksResponse): ReadonlyMap<number
   return byHunt;
 }
 
-/** "Sam · Oct 3–6", or just "Sam" for the whole hunt. */
+/** "Sam · Oct 3–6", "Sam · Sep 12–16, 19–20 +1 more", or just "Sam" for the whole hunt. */
 export function friendDaysLabel(entry: FriendOnHunt): string {
-  return entry.from && entry.to ? `${entry.friend.name} · ${daysLabel(entry.from, entry.to)}` : entry.friend.name;
+  return entry.days && entry.days.length > 0
+    ? `${entry.friend.name} · ${daysSummary(entry.days, 2)}`
+    : entry.friend.name;
 }
 
 /** "2 friends going: Sam, Lee. 1 friend interested: Jo." (the bubbles' accessible name). */

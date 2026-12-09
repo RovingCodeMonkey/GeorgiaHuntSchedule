@@ -82,8 +82,7 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   const hunt = await markedHunt(page, landId);
   const day = dayjs(hunt.start_date);
   const dialog = page.getByRole('dialog', { name: /^Your days: / });
-  // One day: the same day picked twice.
-  await dialog.getByRole('button', { name: day.format('D MMMM YYYY'), exact: true }).click();
+  // One day: a tap picks it.
   await dialog.getByRole('button', { name: day.format('D MMMM YYYY'), exact: true }).click();
   await dialog.getByRole('button', { name: 'Save days' }).click();
   await expect(page.getByRole('button', { name: new RegExp(`^Going · ${day.format('MMM D')}: `) })).toBeVisible();

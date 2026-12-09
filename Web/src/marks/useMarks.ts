@@ -160,7 +160,7 @@ export function useSetMarks(): (
               await unwrap(api.me.marks[':huntId'].$delete({ param }));
               return null;
             }
-            const json = days === undefined ? { status } : { status, from: days?.from ?? null, to: days?.to ?? null };
+            const json = days === undefined ? { status } : { status, days: days ? [...days] : null };
             return unwrap(api.me.marks[':huntId'].$put({ param, json }));
           }),
         );
@@ -219,14 +219,15 @@ function optimisticMark(hunt: HuntDto, status: HuntMark, days: MarkDays | null):
   return {
     hunt_id: hunt.id,
     status,
-    from: days?.from ?? null,
-    to: days?.to ?? null,
+    days,
     updated_at: new Date().toISOString(),
     season_start_year: hunt.season_start_year,
     public_land_id: hunt.public_land_id,
     location_name: hunt.location_name,
     animal: hunt.animal,
     weapon_type: hunt.weapon_type,
+    start_date: hunt.start_date,
+    end_date: hunt.end_date,
   };
 }
 
