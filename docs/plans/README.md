@@ -15,6 +15,7 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
 | [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
 | [The calendar as a hunt planner](2026-12-calendar-planner/README.md) | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`               | Yes     |
+| [Weapon colours for colour-blind hunters](2026-12-weapon-colours.md)  | Todo   | Answer the open questions in its section 6, then build as `fix/weapon-colours`                                       | No      |
 
 ## Build order across plans
 
@@ -56,6 +57,9 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 17. **The calendar as a hunt planner**, any time, in its three PRs' order. Its day-ranges migration takes the next
     free number (0030 unless the saved-search or booklet-listing plan lands first). The saved-search plan adds its URL
     keys `cal`, `period` and `mine` if it lands after PR C.
+18. **Weapon colours for colour-blind hunters**, any time, best before the planner's PR C: My hunts' outlined
+    Interested bars carry their weapon only in a thin edge, so the colours must already be apart. It also updates the
+    planner's mockups.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
