@@ -11,6 +11,7 @@ import type {
   MeResponse,
   MyProfileResponse,
 } from '../../src/http/rpc.js';
+import { MAX_DAY_RANGES } from '../../src/domain/mark-days.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
@@ -255,15 +256,19 @@ describe('/api/me friends’ marks and dated marks', () => {
     const mark = (who: Person, label: string, json: Record<string, unknown>) =>
       ctx.request(`/api/me/marks/${String(id(label))}`, { method: 'PUT', json, cookie: who.cookie });
 
-    // Dated marks: both days or neither, in order, inside the hunt.
-    const dated = await mark(bob, 'nearDeerArchery', { status: 'going', from: '2026-10-03', to: '2026-10-06' });
-    expect(await dated.json()).toMatchObject({ status: 'going', from: '2026-10-03', to: '2026-10-06' });
+    // Dated marks: ranges with both days, in order, inside the hunt; 1 to MAX_DAY_RANGES of them.
+    const range = { from: '2026-10-03', to: '2026-10-06' };
+    const dated = await mark(bob, 'nearDeerArchery', { status: 'going', days: [range] });
+    expect(await dated.json()).toMatchObject({ status: 'going', days: [range] });
+    const tooMany = Array.from({ length: MAX_DAY_RANGES + 1 }, () => range);
     for (const bad of [
-      { from: '2026-10-03' },
-      { from: '2026-10-06', to: '2026-10-03' },
-      { from: '2026-08-01', to: '2026-08-03' },
+      [{ from: '2026-10-03' }],
+      [{ from: '2026-10-06', to: '2026-10-03' }],
+      [{ from: '2026-08-01', to: '2026-08-03' }],
+      [],
+      tooMany,
     ]) {
-      expect((await mark(bob, 'nearDeerArchery', { status: 'going', ...bad })).status).toBe(400);
+      expect((await mark(bob, 'nearDeerArchery', { status: 'going', days: bad })).status).toBe(400);
     }
     await mark(bob, 'nearDeerArchery2025', { status: 'going' });
     await mark(cal, 'farBearArchery', { status: 'interested' });
@@ -275,10 +280,10 @@ describe('/api/me friends’ marks and dated marks', () => {
       ).json()) as FriendMarksResponse;
     const seen = await marksOf(ann, 2026);
     expect(seen.friends.map((f) => f.name).sort()).toEqual(['bob', 'cal']);
-    expect(seen.marks.map((m) => [m.hunt_id, m.user_id, m.status, m.from, m.to]).sort()).toEqual(
+    expect(seen.marks.map((m) => [m.hunt_id, m.user_id, m.status, JSON.stringify(m.days)]).sort()).toEqual(
       [
-        [id('nearDeerArchery'), bob.userId, 'going', '2026-10-03', '2026-10-06'],
-        [id('farBearArchery'), cal.userId, 'interested', null, null],
+        [id('nearDeerArchery'), bob.userId, 'going', JSON.stringify([range])],
+        [id('farBearArchery'), cal.userId, 'interested', 'null'],
       ].sort(),
     );
     expect((await marksOf(ann, 2025)).marks.map((m) => m.hunt_id)).toEqual([id('nearDeerArchery2025')]);

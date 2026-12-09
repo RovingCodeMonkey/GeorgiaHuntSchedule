@@ -14,6 +14,7 @@ import {
   type FriendQuery,
   type FriendRelation,
 } from '../../domain/friends.js';
+import type { DayRange } from '../../domain/mark-days.js';
 import type { HuntMark } from '../../domain/marks.js';
 import type { FriendLink, FriendLists, FriendUser } from '../../domain/stores.js';
 import { actorOf, allow, authOrNotFound, requireSession } from '../middleware/auth.js';
@@ -61,9 +62,8 @@ export interface FriendMarkDto {
   readonly hunt_id: number;
   readonly user_id: string;
   readonly status: HuntMark;
-  /** The days it covers (ISO, inclusive); null = the whole hunt. */
-  readonly from: string | null;
-  readonly to: string | null;
+  /** The ranges of days it covers (ISO, inclusive, merged); null = the whole hunt. */
+  readonly days: readonly DayRange[] | null;
 }
 
 export interface FriendMarksResponse {
@@ -154,7 +154,7 @@ export const friendRoutes = new Hono<AppEnv>()
     );
     const body: FriendMarksResponse = {
       friends: users.map(toDto),
-      marks: marks.map((m) => ({ hunt_id: m.huntId, user_id: m.userId, status: m.status, from: m.from, to: m.to })),
+      marks: marks.map((m) => ({ hunt_id: m.huntId, user_id: m.userId, status: m.status, days: m.days })),
     };
     return c.json(body);
   })

@@ -1,6 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context } from 'hono';
 import { HuntInviteBodySchema, InviteIdParamSchema, type HuntInviteStatus } from '../../domain/invites.js';
+import type { DayRange } from '../../domain/mark-days.js';
 import type { HuntInviteLists, StoredHuntInvite } from '../../domain/stores.js';
 import { authOrNotFound, requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
@@ -27,9 +28,8 @@ export interface HuntInviteDto {
   readonly hunt: InviteHuntDto;
   readonly from_user: FriendDto;
   readonly to_user: FriendDto;
-  /** The days invited to (ISO, inclusive); null = the whole hunt. */
-  readonly from: string | null;
-  readonly to: string | null;
+  /** The ranges of days invited to (ISO, inclusive, merged); null = the whole hunt. */
+  readonly days: readonly DayRange[] | null;
   readonly note: string;
   readonly status: HuntInviteStatus;
   readonly created_at: string;
@@ -68,8 +68,7 @@ const inviteDto = (i: StoredHuntInvite): HuntInviteDto => ({
   },
   from_user: { id: i.from.id, name: i.from.name, image: i.from.image },
   to_user: { id: i.to.id, name: i.to.name, image: i.to.image },
-  from: i.fromDate,
-  to: i.toDate,
+  days: i.days,
   note: i.note,
   status: i.status,
   created_at: i.createdAt,
@@ -90,7 +89,7 @@ async function listsOf(c: Context<AppEnv>): Promise<HuntInviteLists> {
  * out). Never cached, never audited. People are `FriendDto`s: never an email or phone.
  *
  * GET    /                      { incoming, outgoing }
- * POST   /                      { hunt_id, user_ids, from?, to?, note? } → invites friends to a hunt the user is Going on
+ * POST   /                      { hunt_id, user_ids, days?, note? } → invites friends to a hunt the user is Going on
  * POST   /:inviteId/accept      marks the hunt Going for the invite's days
  * POST   /:inviteId/decline
  * DELETE /:inviteId             the sender withdraws an invite
@@ -105,7 +104,7 @@ export const inviteRoutes = new Hono<AppEnv>()
   .post('/', sendLimit, zValidator('json', HuntInviteBodySchema, rejectInvalid), async (c) => {
     const me = c.var.session.user;
     const body = c.req.valid('json');
-    const days = body.from && body.to ? { from: body.from, to: body.to } : null;
+    const days = body.days ?? null;
     const note = body.note ?? '';
     const { invited } = await c.var.deps.stores.invites.send(
       me.id,
@@ -132,8 +131,7 @@ export const inviteRoutes = new Hono<AppEnv>()
         await auth.sendHuntInviteNotice(to, {
           sender: me.name,
           hunt: `${sent.hunt.animal} · ${sent.hunt.weaponType} at ${sent.hunt.locationName}`,
-          from: sent.fromDate,
-          to: sent.toDate,
+          days: sent.days,
           note,
         });
       }),

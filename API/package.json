@@ -91,6 +91,7 @@
     "./rpc": {
       "types": "./src/http/rpc.ts"
     },
+    "./days": "./src/domain/mark-days.ts",
     "./invites": "./src/domain/invites.ts",
     "./permissions": "./src/domain/permissions.ts",
     "./rut": "./src/domain/rut.ts",

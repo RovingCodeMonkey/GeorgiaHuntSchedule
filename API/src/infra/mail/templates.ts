@@ -1,4 +1,5 @@
 import type { MailMessage } from '../../domain/mail.js';
+import type { DayRange } from '../../domain/mark-days.js';
 
 const APP_NAME = 'Georgia Hunts';
 
@@ -73,21 +74,15 @@ export interface HuntInviteNotice {
   readonly sender: string;
   /** "Deer · Archery at Allatoona WMA". */
   readonly hunt: string;
-  /** ISO days invited to; null for the whole hunt. */
-  readonly from: string | null;
-  readonly to: string | null;
+  /** The ranges of days invited to; null for the whole hunt. */
+  readonly days: readonly DayRange[] | null;
   readonly note: string;
 }
 
 /** A friend going on a hunt invited the recipient to it. */
 export function huntInviteEmail(to: string, url: string, invite: HuntInviteNotice): MailMessage {
   const from = oneLine(invite.sender);
-  const days =
-    invite.from && invite.to
-      ? invite.from === invite.to
-        ? `on ${dayLabel(invite.from)}`
-        : `from ${dayLabel(invite.from)} to ${dayLabel(invite.to)}`
-      : 'for the whole hunt';
+  const days = invite.days && invite.days.length > 0 ? inviteDaysPhrase(invite.days) : 'for the whole hunt';
   const note = invite.note.replace(/\s+/g, ' ').trim();
   return message(
     to,
@@ -109,6 +104,32 @@ function dayLabel(iso: string): string {
     year: 'numeric',
     timeZone: 'UTC',
   });
+}
+
+/** "Oct 3" for an ISO date. */
+function shortDay(iso: string): string {
+  return new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+}
+
+/**
+ * "on Oct 3, 2026", "from Oct 3, 2026 to Oct 6, 2026" for one range; "on Sep 12–16, Sep 19–20 and Sep 26, 2026"
+ * for several (the year of the last day).
+ */
+function inviteDaysPhrase(days: readonly DayRange[]): string {
+  const [only] = days;
+  if (days.length === 1 && only) {
+    return only.from === only.to ? `on ${dayLabel(only.from)}` : `from ${dayLabel(only.from)} to ${dayLabel(only.to)}`;
+  }
+  const parts = days.map((d) => {
+    if (d.from === d.to) return shortDay(d.from);
+    const sameMonth = d.from.slice(0, 7) === d.to.slice(0, 7);
+    return sameMonth
+      ? `${shortDay(d.from)}–${d.to.slice(8).replace(/^0/, '')}`
+      : `${shortDay(d.from)} – ${shortDay(d.to)}`;
+  });
+  const last = parts.pop() ?? '';
+  const year = days.at(-1)?.to.slice(0, 4) ?? '';
+  return `on ${parts.join(', ')} and ${last}, ${year}`;
 }
 
 export function resetPasswordEmail(to: string, url: string): MailMessage {
