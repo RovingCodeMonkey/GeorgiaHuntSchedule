@@ -12,6 +12,7 @@ import {
   type HuntSearchResponse,
   type LandOutlinesResponse,
   type PublicLandDto,
+  type QuickFiltersResponse,
   type CountyHarvestAnimal,
   type CountyHarvestResponse,
   type CountyNoticesResponse,
@@ -87,6 +88,20 @@ export function useHuntNames(
     queryFn: () => unwrap(api.hunts.names.search.$post({ json: body ?? { season: [] } })),
     enabled: enabled && body !== null,
     placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * How many hunts each header quick filter would find (`quickFilterBody`). Keyed under 'hunts', so staff
+ * edits refresh it, and a body with `marked` is dropped with the user's other personal queries. The
+ * body holds today's dates, so the key changes at local midnight.
+ */
+export function useQuickFilters(body: ApiSearchBody | null): UseQueryResult<QuickFiltersResponse> {
+  return useQuery({
+    queryKey: ['hunts', 'quick-filters', body],
+    queryFn: () => unwrap(api.hunts['quick-filters'].search.$post({ json: body ?? { season: [] } })),
+    enabled: body !== null,
+    staleTime: 10 * 60 * 1000,
   });
 }
 

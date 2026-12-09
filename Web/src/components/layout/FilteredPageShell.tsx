@@ -1,7 +1,7 @@
 import { AppShell, Box, Button, Drawer, Group, ScrollArea } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import classes from './layout.module.css';
-import { HEADER_HEIGHT, NAVBAR_WIDTH, SCOPE_BAR_HEIGHT } from './sizes';
+import { HEADER_HEIGHT, NAVBAR_WIDTH, QUICK_BAR_HEIGHT, SCOPE_BAR_HEIGHT } from './sizes';
 import { useBreakpoints } from './useBreakpoints';
 
 export interface FilteredPageShellProps {
@@ -9,6 +9,8 @@ export interface FilteredPageShellProps {
   readonly header: ReactNode;
   /** The Public land / Statewide / Harvest switch, in its own row under the header. */
   readonly scopeSwitch: ReactNode;
+  /** The quick filters, in a third row under the switch (phones and tablets; desktop puts them in the header). */
+  readonly quickFilters?: ReactNode;
   /** The filter panel: a fixed sidebar on desktop, a drawer elsewhere. */
   readonly filters: ReactNode;
   /** The phone and tablet drawer; the page owns its state (the header's filter button toggles it). */
@@ -26,6 +28,7 @@ export interface FilteredPageShellProps {
 export function FilteredPageShell({
   header,
   scopeSwitch,
+  quickFilters,
   filters,
   drawerOpen,
   onCloseDrawer,
@@ -35,7 +38,7 @@ export function FilteredPageShell({
   const { isDesktop, isTablet } = useBreakpoints();
   return (
     <AppShell
-      header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT }}
+      header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT + (quickFilters ? QUICK_BAR_HEIGHT : 0) }}
       navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: false } }}
       padding={0}
     >
@@ -44,6 +47,11 @@ export function FilteredPageShell({
         <Group h={SCOPE_BAR_HEIGHT} px="sm" className={classes.scopeBar}>
           {scopeSwitch}
         </Group>
+        {quickFilters && (
+          <Box h={QUICK_BAR_HEIGHT} className={classes.scopeBar}>
+            {quickFilters}
+          </Box>
+        )}
       </AppShell.Header>
 
       {isDesktop && (

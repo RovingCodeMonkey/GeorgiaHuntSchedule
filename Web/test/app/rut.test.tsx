@@ -9,6 +9,7 @@ import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
+import { quickFiltersHandler } from '../msw/quickFilters';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 
 const options: FilterOptions = {
@@ -22,6 +23,7 @@ const options: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  quickFilters: [],
   publicLands: [{ id: 1, name: 'Lake Seminole WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };
@@ -88,6 +90,7 @@ const searches: Record<string, unknown>[] = [];
 
 const server = setupServer(
   meHandler(),
+  quickFiltersHandler(),
   http.get('*/api/hunts/filters', () => HttpResponse.json(options)),
   http.get('*/api/rut', () => HttpResponse.json(rutMap)),
   http.post('*/api/hunts/search', async ({ request }) => {

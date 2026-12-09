@@ -19,6 +19,10 @@ import {
 } from '../msw/auth';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
+import { quickFiltersHandler } from '../msw/quickFilters';
+
+/** Quick filter count bodies the header sent, newest last. */
+const quickBodies: Record<string, unknown>[] = [];
 
 vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
 
@@ -33,6 +37,7 @@ const OPTIONS: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  quickFilters: [],
   publicLands: [
     { id: 1, name: 'Allatoona WMA' },
     { id: 2, name: 'Paulding Forest WMA' },
@@ -49,6 +54,7 @@ const HUNTS = [
 const searches: Record<string, unknown>[] = [];
 
 const server = setupServer(
+  quickFiltersHandler(undefined, quickBodies),
   http.get('*/api/hunts/filters', () => HttpResponse.json(OPTIONS)),
   http.post('*/api/hunts/search', async ({ request }) => {
     const body = (await request.json()) as Record<string, unknown>;
@@ -183,6 +189,10 @@ describe('hunt marks', () => {
     renderAt('/?when=any');
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
     expect(searches.at(-1)).toMatchObject({ marked: 'going' });
+    // The quick filters count what their buttons would open: marked hunts only.
+    await waitFor(() => {
+      expect(quickBodies.at(-1)).toMatchObject({ marked: 'going' });
+    });
     // The account menu's avatar says the filter is on.
     expect(screen.getByRole('button', { name: 'Account menu (showing going hunts only)' })).toBeInTheDocument();
     const chips = screen.getByRole('group', { name: 'Active filters' });

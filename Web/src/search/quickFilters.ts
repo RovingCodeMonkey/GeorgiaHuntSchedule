@@ -1,0 +1,77 @@
+/**
+ * The header's quick filters (Deer, Bear, Turkey, Migratory birds, Small game): one tap starts a fresh
+ * search for that animal or group, open soon, on public land, in the latest hunt year. The entries come
+ * from the API's profile (`FilterOptions.quickFilters`); their counts from
+ * POST /api/hunts/quick-filters/search. Pure, so the rules are unit-tested.
+ */
+import type { QuickFilterDto, QuickFilterEntryDto } from '../api/client';
+import type { MarkedFilter } from '../marks/marks';
+import { toApiBody, type ApiSearchBody } from './request';
+import { scopeOf, type SearchState } from './schema';
+import { compactSearch } from './url';
+
+/** What a quick filter's button needs: its entry, and its count when known. */
+export type QuickFilterEntry = QuickFilterEntryDto;
+
+/**
+ * The search a quick filter opens: like "Clear all" (only the view is kept, and the calendar's week
+ * and events with the calendar view), then the entry's animal or group, Open soon, the public side and
+ * the latest hunt year.
+ */
+export function quickFilterSearch(entry: QuickFilterEntry, prev: SearchState): SearchState {
+  return compactSearch<SearchState>({
+    ...freshSearch(prev),
+    animal: entry.group === null && entry.animal !== null ? [entry.animal] : undefined,
+    animal_group: entry.group === null ? undefined : [entry.group],
+  });
+}
+
+/** Every quick filter's search before its animal: Open soon, the view kept, nothing else. */
+function freshSearch(prev: SearchState): SearchState {
+  const calendar = prev.view === 'calendar';
+  return compactSearch<SearchState>({
+    view: prev.view,
+    on: calendar ? prev.on : undefined,
+    events: calendar ? prev.events : undefined,
+    when: 'soon',
+  });
+}
+
+/**
+ * The entry whose search the URL shows (its button is pressed): exactly its animal (no group) or its
+ * group (no animal), Open soon, on the public side. Other filters added since don't unpress it.
+ */
+export function activeQuickFilter<T extends QuickFilterEntry>(search: SearchState, entries: readonly T[]): T | null {
+  if (search.when !== 'soon' || scopeOf(search) !== 'public') return null;
+  const animals = search.animal ?? [];
+  const groups = search.animal_group ?? [];
+  if (animals.length + groups.length !== 1) return null;
+  return entries.find((e) => (e.group === null ? e.animal === animals[0] : e.group === groups[0])) ?? null;
+}
+
+/**
+ * The counts request: the body the quick filters' searches send, without an animal (the API counts each
+ * entry's in turn), sort or paging. No search point: without a radius it never narrows the results.
+ */
+export function quickFilterBody(today: string, latestSeason: number, marked: MarkedFilter | undefined): ApiSearchBody {
+  const { sort: _sort, ...body } = toApiBody(
+    freshSearch({}),
+    { season: latestSeason, location: null, today, isLatestSeason: true, marked },
+    false,
+  );
+  return body;
+}
+
+/**
+ * The buttons to show: the entries whose search finds a hunt, plus the pressed one whatever its count,
+ * so it never vanishes under the user. Without counts (they failed), every entry.
+ */
+export function shownQuickFilters(
+  entries: readonly QuickFilterEntry[],
+  counts: readonly QuickFilterDto[] | null,
+  active: QuickFilterEntry | null,
+): QuickFilterEntry[] {
+  if (counts === null) return [...entries];
+  const found = new Set(counts.filter((c) => c.hunt_count > 0).map((c) => c.key));
+  return entries.filter((e) => found.has(e.key) || e.key === active?.key);
+}

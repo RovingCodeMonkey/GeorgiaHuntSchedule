@@ -8,6 +8,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { meHandler } from '../msw/auth';
+import { quickFiltersHandler } from '../msw/quickFilters';
 import { harvestStat, harvestStatsHandler } from '../msw/harvest';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 
@@ -61,6 +62,7 @@ const options: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  quickFilters: [],
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),
 };
@@ -69,6 +71,7 @@ const asked: (number | null)[] = [];
 
 const server = setupServer(
   meHandler(),
+  quickFiltersHandler(),
   harvestStatsHandler(ROWS, asked),
   http.get('*/api/hunts/filters', () => HttpResponse.json(options)),
   http.post('*/api/hunts/search', () => {
