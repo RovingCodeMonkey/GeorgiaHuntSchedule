@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Calendar as a hunt planner: desktop</title>
+    <style>
+      :root {
+        --accent: #2f9e44;
+        --archery: #0c8599;
+        --primitive: #8d5524;
+        --firearms: #e8590c;
+        --line: #dee2e6;
+        --muted: #868e96;
+        --page: #f8f6f1;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #e9ecef;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-size: 14px;
+        color: #212529;
+      }
+      h1.sheet {
+        font-size: 18px;
+        margin: 0 0 4px;
+      }
+      p.sheet {
+        margin: 0 0 16px;
+        color: #495057;
+      }
+      figure {
+        margin: 0 0 32px;
+      }
+      figcaption {
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .screen {
+        width: 1440px;
+        background: var(--page);
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      header {
+        height: 60px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 16px;
+        border-bottom: 1px solid var(--line);
+        background: #fff;
+      }
+      header h2 {
+        margin: 0;
+        font-size: 20px;
+        flex-grow: 1;
+      }
+      .layout {
+        display: flex;
+      }
+      aside {
+        width: 300px;
+        flex-shrink: 0;
+        border-right: 1px solid var(--line);
+        background: #fff;
+        padding: 16px;
+        box-sizing: border-box;
+        color: #495057;
+      }
+      aside .f {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 8px;
+        margin: 4px 0 12px;
+        font-size: 13px;
+      }
+      main {
+        flex-grow: 1;
+        padding: 16px 20px;
+      }
+      .seg {
+        display: inline-flex;
+        background: #f1f3f5;
+        border-radius: 8px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg span {
+        padding: 5px 12px;
+        border-radius: 6px;
+        color: #495057;
+      }
+      .seg span.on {
+        background: #fff;
+        color: #212529;
+        font-weight: 600;
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.1);
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: #fff;
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .btn[disabled] {
+        color: #adb5bd;
+      }
+      h3.week {
+        margin: 0;
+        font-size: 20px;
+      }
+      .legend {
+        font-size: 12px;
+        color: #495057;
+        margin-bottom: 10px;
+      }
+      .sw {
+        display: inline-block;
+        width: 14px;
+        height: 10px;
+        border-radius: 3px;
+        margin: 0 4px 0 10px;
+        vertical-align: middle;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 22rem repeat(7, 1fr);
+        column-gap: 0;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+      }
+      .dh {
+        font-size: 12px;
+        text-align: center;
+        color: #495057;
+        padding-bottom: 6px;
+        border-bottom: 1px solid var(--line);
+      }
+      .dh b {
+        display: block;
+        font-size: 15px;
+        color: #212529;
+      }
+      .dh.today {
+        background: #ebfbee;
+        border-radius: 6px 6px 0 0;
+      }
+      .animal {
+        grid-column: 1 / -1;
+        font-weight: 700;
+        font-size: 15px;
+        margin: 12px 0 4px;
+      }
+      .lab {
+        grid-column: 1;
+        padding: 10px 8px 0 12px;
+        font-size: 13px;
+      }
+      .lab small {
+        color: var(--muted);
+      }
+      .bar {
+        height: 28px;
+        margin-top: 8px;
+        color: #fff;
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        padding: 0 8px;
+        box-sizing: border-box;
+      }
+      .bar.archery {
+        background: var(--archery);
+      }
+      .bar.firearms {
+        background: var(--firearms);
+        color: #000;
+      }
+      .bar.primitive {
+        background: var(--primitive);
+      }
+      .bar.opens {
+        border-top-left-radius: 14px;
+        border-bottom-left-radius: 14px;
+      }
+      .bar.closes {
+        border-top-right-radius: 14px;
+        border-bottom-right-radius: 14px;
+        justify-content: flex-end;
+      }
+      .bar.opens.closes {
+        justify-content: space-between;
+      }
+      .bar.interested {
+        background: #fff !important;
+        border: 2px dashed var(--archery);
+        color: var(--archery);
+      }
+      .areas {
+        grid-column: 1;
+        list-style: none;
+        margin: 2px 0 6px 24px;
+        padding: 0;
+      }
+      .areas li a {
+        display: block;
+        padding: 3px 0;
+        color: #2b8a3e;
+        text-decoration: none;
+        font-size: 13px;
+      }
+      .areas li.more {
+        color: #495057;
+        font-size: 13px;
+        padding: 3px 0;
+      }
+      .badge {
+        font-size: 11px;
+        border-radius: 10px;
+        padding: 1px 7px;
+        font-weight: 600;
+      }
+      .badge.going {
+        background: #2f9e44;
+        color: #fff;
+      }
+      .badge.interested {
+        border: 1px solid #2f9e44;
+        color: #2b8a3e;
+      }
+      .note {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1 class="sheet">The calendar as a hunt planner: desktop (1440 wide)</h1>
+    <p class="sheet">
+      Plan <code>docs/plans/2026-12-calendar-planner/README.md</code>. Static
+      mockup.
+    </p>
+
+    <figure>
+      <figcaption>
+        1. All hunts · week, Monday first; a grouped bar lists 5 areas, then
+        "133 more areas"
+      </figcaption>
+      <div class="screen">
+        <header>
+          <h2>GA Hunts</h2>
+          <span class="seg"
+            ><span>List</span><span>Map</span><span>Both</span
+            ><span class="on">Calendar</span></span
+          >
+        </header>
+        <div class="layout">
+          <aside>
+            <strong>Filters</strong>
+            <div class="f">Animal: Deer, Bear</div>
+            <div class="f">Weapon: any</div>
+            <div class="f">Location: any</div>
+          </aside>
+          <main>
+            <div class="row">
+              <span class="seg"
+                ><span class="on">All hunts</span><span>My hunts</span></span
+              >
+            </div>
+            <div class="row">
+              <span class="icon-btn">‹</span><span class="icon-btn">›</span>
+              <h3 class="week">Sep 7 – 13, 2026</h3>
+              <span class="btn" disabled>This week</span>
+              <span style="flex-grow: 1"></span>
+              <span class="seg"
+                ><span class="on">All</span><span>Opens</span
+                ><span>Closes</span></span
+              >
+            </div>
+            <div class="legend">
+              <span
+                class="sw"
+                style="background: var(--archery); margin-left: 0"
+              ></span
+              >Archery
+              <span class="sw" style="background: var(--primitive)"></span
+              >Primitive Weapons (muzzleloader)
+              <span class="sw" style="background: var(--firearms)"></span
+              >Firearms · ‹ › open before or after this week
+            </div>
+            <div class="grid">
+              <div></div>
+              <div class="dh">Mon<b>7</b></div>
+              <div class="dh">Tue<b>8</b></div>
+              <div class="dh">Wed<b>9</b></div>
+              <div class="dh today">Thu<b>10</b></div>
+              <div class="dh">Fri<b>11</b></div>
+              <div class="dh">Sat<b>12</b></div>
+              <div class="dh">Sun<b>13</b></div>
+
+              <div class="animal">🦌 Deer</div>
+              <div class="lab">
+                Archery · 138 areas · Opens Sat <small>· until Oct 16</small>
+              </div>
+              <div class="bar archery opens" style="grid-column: 7 / 9">
+                Opens
+              </div>
+              <ul class="areas">
+                <li><a href="#">Allatoona WMA</a></li>
+                <li><a href="#">Berry College WMA</a></li>
+                <li><a href="#">Big Lazer Creek WMA</a></li>
+                <li><a href="#">Blanton Creek WMA</a></li>
+                <li><a href="#">Buck Shoals WMA</a></li>
+                <li class="more">▸ 133 more areas</li>
+              </ul>
+              <div class="lab">
+                Archery · Rum Creek WMA · Opens Wed · Closes Sun
+              </div>
+              <div class="bar archery opens closes" style="grid-column: 4 / 9">
+                <span>Opens</span><span>Closes</span>
+              </div>
+              <div class="lab">
+                Archery · 4 areas · Closes Fri <small>· since Aug 29</small>
+              </div>
+              <div class="bar archery closes" style="grid-column: 2 / 7">
+                ‹ <span style="flex-grow: 1"></span>Closes
+              </div>
+              <ul class="areas">
+                <li><a href="#">Clybel WMA</a></li>
+                <li><a href="#">Dawson Forest WMA</a></li>
+                <li><a href="#">Paulding Forest WMA</a></li>
+                <li><a href="#">Sheffield WMA</a></li>
+              </ul>
+
+              <div class="animal">🐻 Bear</div>
+              <div class="lab">
+                Archery · 3 areas · Opens Sat <small>· until Oct 9</small>
+              </div>
+              <div class="bar archery opens" style="grid-column: 7 / 9">
+                Opens
+              </div>
+              <ul class="areas">
+                <li><a href="#">Chattahoochee WMA</a></li>
+                <li><a href="#">Cohutta WMA</a></li>
+                <li><a href="#">Warwoman WMA</a></li>
+              </ul>
+            </div>
+            <p class="note">
+              The bar row links to all its hunts on its days; each area line
+              links to that area's hunts on the same days. Following either
+              saves this calendar search for "Back to calendar".
+            </p>
+          </main>
+        </div>
+      </div>
+    </figure>
+
+    <figure>
+      <figcaption>
+        2. My hunts · week: one bar per hunt and day batch; filters step aside
+      </figcaption>
+      <div class="screen">
+        <header>
+          <h2>GA Hunts</h2>
+          <span class="seg"
+            ><span>List</span><span>Map</span><span>Both</span
+            ><span class="on">Calendar</span></span
+          >
+        </header>
+        <div class="layout">
+          <main>
+            <div class="row">
+              <span class="seg"
+                ><span>All hunts</span><span class="on">My hunts</span></span
+              >
+              <span class="seg"
+                ><span class="on">Week</span><span>Month</span></span
+              >
+              <span class="seg"
+                ><span class="on">Both</span><span>Going</span
+                ><span>Interested</span></span
+              >
+            </div>
+            <div class="row">
+              <span class="icon-btn">‹</span><span class="icon-btn">›</span>
+              <h3 class="week">Sep 14 – 20, 2026</h3>
+              <span class="btn">This week</span>
+            </div>
+            <div class="grid">
+              <div></div>
+              <div class="dh">Mon<b>14</b></div>
+              <div class="dh">Tue<b>15</b></div>
+              <div class="dh">Wed<b>16</b></div>
+              <div class="dh">Thu<b>17</b></div>
+              <div class="dh">Fri<b>18</b></div>
+              <div class="dh">Sat<b>19</b></div>
+              <div class="dh">Sun<b>20</b></div>
+
+              <div class="animal">🦌 Deer</div>
+              <div class="lab">
+                Archery · Allatoona WMA <span class="badge going">Going</span>
+                <small>· your days Sep 12–16, 19–20, 26–27</small>
+              </div>
+              <div
+                style="
+                  grid-column: 2 / 9;
+                  display: grid;
+                  grid-template-columns: repeat(7, 1fr);
+                "
+              >
+                <div class="bar archery closes" style="grid-column: 1 / 4">
+                  ‹ <span style="flex-grow: 1"></span>Closes
+                </div>
+                <div
+                  class="bar archery opens closes"
+                  style="grid-column: 6 / 8"
+                >
+                  <span>Opens</span><span>Closes</span>
+                </div>
+              </div>
+
+              <div class="animal">🐻 Bear</div>
+              <div class="lab">
+                Archery · Cohutta WMA
+                <span class="badge interested">Interested</span>
+                <small>· until Oct 9</small>
+              </div>
+              <div class="bar archery interested" style="grid-column: 2 / 9">
+                ‹ <span style="flex-grow: 1"></span>›
+              </div>
+            </div>
+            <p class="note">
+              Going bars are solid, Interested bars outlined; the label always
+              says which. A bar opens the area page's Seasons tab (or the List
+              when the hunt has no public land). Signed out: "Sign in to plan
+              your hunts".
+            </p>
+          </main>
+        </div>
+      </div>
+    </figure>
+  </body>
+</html>

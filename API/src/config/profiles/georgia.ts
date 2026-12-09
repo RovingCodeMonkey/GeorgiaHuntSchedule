@@ -116,10 +116,12 @@ export const georgiaProfile: BookletProfile = {
     },
   ],
 
-  // Owner's choice (Dec 7, 2026): the header's one-tap searches. No Feral Hog button for now (Dec 8).
+  // Owner's choice (Dec 7, 2026): the header's one-tap searches. Feral hog added after Bear (Dec 9); it counts the
+  // hunts made by the hog rule too, so it rarely hides.
   quickFilters: [
     { key: 'deer', label: 'Deer', animal: 'Deer' },
     { key: 'bear', label: 'Bear', animal: 'Bear' },
+    { key: 'feral-hog', label: 'Feral hog', animal: 'Feral Hog' },
     { key: 'turkey', label: 'Turkey', animal: 'Turkey' },
     { key: 'migratory-birds', label: 'Migratory birds', group: 'migratory-birds' },
     { key: 'small-game', label: 'Small game', group: 'small-game' },
@@ -218,6 +220,9 @@ export const georgiaProfile: BookletProfile = {
     },
 
     smallGameAnimals: SMALL_GAME_ANIMALS,
+    // Deer only for now: several areas' notes allow firearms for turkey and small game, and some say the rule
+    // "applies only to deer" (docs/history/2026-12-archery-only-areas.md).
+    archeryOnlyAnimals: ['Deer'],
     signInRequiredAnimals: ['Deer', 'Bear', 'Turkey'],
 
     acronyms: ['WMA', 'WMAS', 'PFA', 'VPA', 'NWR', 'NS', 'USACE', 'GA', 'HWY', 'US', 'II', 'III', 'SP', 'MARSH'],

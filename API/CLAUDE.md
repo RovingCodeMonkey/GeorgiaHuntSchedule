@@ -65,7 +65,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
 - **`src/http`**: Hono sub-apps, `zValidator` + `rejectInvalid`, and one error handler.
   - `src/app.ts` builds the app from injected deps.
   - `src/bootstrap.ts` opens the stores, seeds public lands, then loads missing seeded hunt years (`services/seed.ts` through the `SeedFiles` port in `domain/seed.ts`; the files are read by `infra/data/seed-files.ts`), zone maps, the data sources' seed files (`syncSeedLoads`, see "Data sources") and the other seeded figures.
-- **`src/config/profiles/georgia.ts`**: all Georgia-specific vocabulary, table specs and regexes, and the public search's animal groups (`animalGroups`: Big game, Small game, Trapping, Migratory birds; an animal may be in two), the animals the Recommended sort rates (`recommendAnimals`), and the Web header's quick filters (`quickFilters`: Deer, Bear, Turkey, Migratory birds, Small game; each `{ key, label, animal }` or `{ key, label, group }`, `domain/quick-filters.ts`). A new state means a new profile, not parser edits.
+- **`src/config/profiles/georgia.ts`**: all Georgia-specific vocabulary, table specs and regexes, and the public search's animal groups (`animalGroups`: Big game, Small game, Trapping, Migratory birds; an animal may be in two), the animals the Recommended sort rates (`recommendAnimals`), and the Web header's quick filters (`quickFilters`: Deer, Bear, Feral hog, Turkey, Migratory birds, Small game; each `{ key, label, animal }` or `{ key, label, group }`, `domain/quick-filters.ts`). A new state means a new profile, not parser edits.
 
 ## Durable rules
 
@@ -82,6 +82,7 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
 - **One row per animal and per date range.**
   - Deer-only tags stay on deer rows.
   - "State Season" rows copy statewide dates: deer zones come from the locations data, bear zones from the booklet's county lists.
+  - **Archery-only areas:** an area whose header says "Archery Only Area" (the `a` icon, alone or on one line with the words, read in `handleNameHeader`) tags its hunts; ", except small game" keeps the tag off those animals (`archeryExcept`). Its hunts of the profile's `listings.archeryOnlyAnimals` (Deer) that print no weapon get **Archery**; a printed weapon always wins, and a box shared with other animals ("DEER & BEAR") is split so only the deer change. A "State seasons" deer listing there becomes one Archery row per zone, from the zone's first deer opening to its last closing (`resolveStateSeasons`), never the zone's Primitive Weapons or Firearms rows.
 - **Database portability.**
   - Services use only the interfaces in `src/domain/stores.ts`, and interfaces stay async.
   - Dialect-specific SQL is allowed only inside `src/infra/db/sqlite`: PRAGMAs, the R*Tree query, `group_concat`.
@@ -90,8 +91,8 @@ A TypeScript REST API (Node 24, Hono, Zod 4) that extracts every hunting season 
   - **Backups:** `Stores.backup(reason)` writes a copy through SQLite's backup API (`infra/db/sqlite/backup.ts`). It runs automatically before every import (`persistExtraction`) and lookup merge. Copies hold account data: never commit them (`data/backups/` is ignored).
   - **CSV exports** pass every cell through `csvSafe` (a leading `'` on text starting with `= + - @`, tab or CR), because staff-edited text reaches public exports.
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`). Hunt ids are stable:** an import updates matched rows in place and never deletes and re-inserts them. Ids are stable within a database; a fresh seed load numbers rows itself.
-  - A new record matches booklet rows from _earlier_ imports with the same location type, location name, animal and weapon type, whose dates overlap (inclusive) or that are both undated in the same season.
-  - Each record **updates** its closest match (`assignMatches`): same dates and details first, then the most overlapping days, then the lowest id. Every record takes its own row before any is merged away, so overlapping hunts of one booklet keep their ids.
+  - A new record matches booklet rows from _earlier_ imports with the same location type, location name, animal and weapon type, whose dates overlap (inclusive) or that are both undated in the same season. Two weapon exceptions (`weaponMatches`): a row with weapon "Not Specified" also matches a record that names one (the booklet now names it), and an archery-only area's state-season Archery span matches every earlier "State Season" row there, whatever its weapon.
+  - Each record **updates** its closest match (`assignMatches`): same weapon first, then same dates and details, then the most overlapping days, then the lowest id. Every record takes its own row before any is merged away, so overlapping hunts of one booklet keep their ids.
     - `version` moves only when a value changed, so an open staff edit form gets a 409.
     - County and specification links are replaced (`writeLinks`, as staff edits do).
   - Matches no record takes are **absorbed** into the updated row and deleted (`rowsReplaced`). `absorbHunts` must move every user-data table keyed by hunt id before deleting (today `moveMarks` and `moveInvites`).

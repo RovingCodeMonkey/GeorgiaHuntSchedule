@@ -98,7 +98,7 @@ describe('quickFilterBody', () => {
     });
   });
 
-  it('carries the "Show hunts" choice', () => {
+  it('carries the "My marks" choice', () => {
     expect(quickFilterBody('2026-12-08', 2026, ['going']).marks).toEqual(['going']);
   });
 });

@@ -384,7 +384,7 @@ describe('SearchPage quick filters (phone row)', () => {
     renderAt('/');
     const group = await bar();
     expect(await within(group).findByRole('button', { name: 'Turkey' })).toBeInTheDocument();
-    expect(within(group).getAllByRole('button')).toHaveLength(5);
+    expect(within(group).getAllByRole('button')).toHaveLength(6);
   });
 });
 

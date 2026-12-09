@@ -6,7 +6,7 @@ import type { GeoStatus } from '../../hooks/useGeolocation';
 import type { SearchState, When } from '../../search/schema';
 import type { LocationSource } from '../../state/ui';
 import type { DateWindow } from '../../search/when';
-import { locationPickerGroups } from '../../search/options';
+import { locationPickerNames } from '../../search/options';
 import { useMe } from '../../auth/session';
 import { ShowMarksControl } from '../marks/ShowMarks';
 import { AnimalPicker } from './AnimalPicker';
@@ -43,7 +43,7 @@ export interface FilterPanelProps {
 /** Every search filter. Empty = all. Values come from the selected hunt year. */
 export function FilterPanel(props: FilterPanelProps): JSX.Element {
   const { search, update, onReset, options, optionsLoading } = props;
-  const groups = locationPickerGroups(options?.locationGroups ?? []);
+  const locations = locationPickerNames(options?.locationNames ?? []);
   const animalGroups = options?.animalGroups;
   const tags = options?.specifications ?? [];
   const otherAnimals = (selectedAnimals(search, animalGroups) ?? []).some((a) => a.toLowerCase() !== 'deer');
@@ -62,7 +62,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
       />
       <MultiFilter
         label="Location"
-        data={groups}
+        data={locations}
         value={search.location_name}
         onChange={(location_name) => {
           update({ location_name });

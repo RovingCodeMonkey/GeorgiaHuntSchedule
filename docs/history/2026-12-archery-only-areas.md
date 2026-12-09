@@ -1,6 +1,12 @@
 # Plan: Archery-only areas give their deer hunts the Archery weapon
 
-Status: **Todo** (Dec 7, 2026). Branch: `fix/archery-only-areas`.
+Status: **done** (Dec 8, 2026), as `fix/archery-only-areas` (PR #85). Written Dec 7, 2026; the owner asked for the build on
+Dec 8, and the open question (section 6) took its recommended answer, deer only. "Review before the build" and "How
+the build differed" are at the end.
+
+> Historical record, kept for why archery-only areas' hunts read as they do. The current rules are in
+> [API/CLAUDE.md](../../API/CLAUDE.md) ("One row per animal and per date range", "Re-import rule") and the profile's
+> `listings.archeryOnlyAnimals`.
 
 Bartram Forest WMA, Camp Thunder VPA and Rum Creek WMA — Berry Creek Area are archery-only areas, but their deer hunts
 are stored with the weapon **Not Specified** and without the **Archery Only Area** specification. A hunter who picks
@@ -121,3 +127,47 @@ import data.
 - `API/CLAUDE.md`: the re-import rule's weapon refinement; "Archery Only Area sets Archery on deer hunts with no
   printed weapon" under the parser rules.
 - `docs/plans/README.md`: move this plan to history once merged.
+
+**Answer (Dec 8):** deer only, as recommended (`listings.archeryOnlyAnimals: ['Deer']` in the profile).
+
+## Review before the build (Dec 8)
+
+Checked against what changed since the plan was written:
+
+- **Feral hogs** (PR #81) make hog rows from each land's seasons with those seasons' weapons. They follow this fix
+  with no change of their own: once the deer rows read Archery, the hog rows made from them do too, at the next
+  rebuild (every booklet import, and start-up for seeded years). `HOG_RULE_VERSION` stays, since the rule didn't
+  change.
+- **Hunt specifics** (PR #75) offer "Archery only" as a filter chip, so the missing tag on these areas also hid them
+  from that chip, not only from the Weapon filter.
+- **2026 needs the LLM.** `verify-booklets --no-llm` fails 2026 on two lines the LLM fills (Altamaha's waterfowl
+  "Opens after last saturday…", Redlands' "May 16-3"), so step 5 couldn't re-import 2026 as written. 2023–2025 had no
+  LLM rows.
+
+## How the build differed
+
+- **Shared boxes split.** Some archery-only areas print deer with another animal in one box ("DEER & SMALL GAME" at
+  Rum Creek — Berry Creek in 2023 and 2024, "DEER & BEAR" at Rocky Mountain in 2024 and 2025). The plan's rule
+  ("whose animals are all Deer") would have left those deer Not Specified, so `emit` splits the box: the deer take
+  Archery, the other animals keep the default weapon (small game now reads Small Game Weapons there, as it does in a
+  box of its own). The plan's test that Rocky Mountain's bear hunts are Archery became the opposite, given the deer-only
+  answer.
+- **No `weapon_from_area` flag.** `resolveStateSeasons` recognises the case by the draft itself: weapon Archery and
+  the Archery Only Area tag. The span keeps the draft's tags plus State Season, not the zone rows' (an "Either-Sex"
+  from the zone's archery days doesn't describe the whole span).
+- **Excepted animals lose the tag.** "Archery Only Area, except waterfowl" now keeps the tag off the excepted
+  animals' hunts. Every other hunt in a tagged area still carries it, as Clayhole Swamp's and McGraw Ford's already
+  did (turkey, coyote, small game, waterfowl); the tag describes the area.
+- **Re-import, third case.** Besides "a Not Specified row matches a record that names its weapon", an archery-only
+  area's state-season span matches every earlier "State Season" row there, whatever its weapon, so the 2023 Firearms
+  and Primitive Weapons rows are absorbed (marks moved) instead of kept. The match score now puts "same weapon"
+  first, so a record still Not Specified keeps its own row before a named weapon takes it.
+- **How the seeds were made.** Each booklet was imported over a database seeded from the committed files: first
+  with `main`'s parser (every row updated in place, nothing inserted: the committed seeds are what the parser makes),
+  then with this branch's. 2023–2025 went through `verify-booklets --no-llm`; 2026's parser rows were imported with
+  the same `extractForImport` and `persistExtraction` but without the verification gate (a throwaway script), so its
+  two LLM rows stayed as kept rows. The 2026 file keeps its committed header (one LLM call, no warnings). The
+  re-import merged away 13 rows in 2023, 2 in 2024 and 3 in 2025 (the zone-weapon state-season rows); in 2026 every
+  parser row was updated in place.
+- **Spirit Creek Forest's deer hunts** in 2023–2025 still aren't parsed ("no deer hunt", section 3); left for another
+  fix.

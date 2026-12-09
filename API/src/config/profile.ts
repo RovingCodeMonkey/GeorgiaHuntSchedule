@@ -102,6 +102,11 @@ export interface BookletProfile {
     readonly weekdayWords: Readonly<Record<string, Weekday>>;
     /** Animals whose seasons default to small-game weapons when no weapon sub-header is given. */
     readonly smallGameAnimals: readonly string[];
+    /**
+     * Animals whose hunts in an "Archery Only Area" take the Archery weapon when the booklet prints none
+     * (the area's line under its name, or its `a` icon). A printed weapon always wins.
+     */
+    readonly archeryOnlyAnimals: readonly string[];
     /** Animals for which the booklet requires sign-in on public land (added as a tag). */
     readonly signInRequiredAnimals: readonly string[];
     /** Acronyms kept upper-case when title-casing area names. */

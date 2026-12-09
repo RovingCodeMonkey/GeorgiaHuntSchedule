@@ -1,6 +1,13 @@
 # Plan: drop the legacy `marked` search field
 
-Status: **Todo**. Left from [the Ignored mark](../history/2026-12-ignore-hunts.md) (PR #92).
+<!-- plan
+index: Drop the legacy `marked` search field
+status: Todo
+next: A few days after PR #92 is live, build as `chore/drop-legacy-marked`
+mockups: no
+-->
+
+Status: **todo** (Dec 9, 2026). Left from [the Ignored mark](../history/2026-12-ignore-hunts.md) (PR #92).
 
 ## Context
 

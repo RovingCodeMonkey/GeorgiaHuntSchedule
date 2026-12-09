@@ -1,5 +1,12 @@
 # Plan: flag new and expanded public land
 
+<!-- plan
+index: New and expanded public land
+status: Todo
+next: Answer the open questions in its section 10, then build as `feat/new-expanded-areas`
+mockups: no
+-->
+
 Status: **Todo** (Dec 8, 2026). Branch: `feat/new-expanded-areas`. Open questions are in section 10.
 
 **Owner's decisions (Dec 8, 2026):** detection goes into the parsing engine and the imports are re-run; a land that
@@ -265,8 +272,9 @@ LAND_CHANGE_FADE = [1, 0.5]          (age 0 full, age 1 half, age ≥ 2 → fres
 - **Remembered search** (Todo): adds `land_change` to its key table.
 - **Animal quick filters** (Todo): their reset drops `land_change` with the rest.
 - **Feral hogs** (Todo): hog rows sit on lands, so they get the badge and filter with no extra work.
-- **Booklet listing in hunt details** and **Archery-only areas** (Todo) also re-extract seeds on the workstation; doing
-  step 2 in the same run saves one pass.
+- **Booklet listing in hunt details** (Todo) also re-extracts seeds on the workstation; doing step 2 in the same run
+  saves one pass. **Archery-only areas** (built,
+  [history](../history/2026-12-archery-only-areas.md)) changed the hunt seeds already; nothing waits on it.
 - Migration numbers: whichever lands first takes the next free one.
 
 ## 12. Verification

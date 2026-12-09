@@ -1,5 +1,12 @@
 # Plan: remember the search for signed-in users
 
+<!-- plan
+index: Remember the search for signed-in users
+status: Todo
+next: Answer the open questions in its section 9, then build as `feat/saved-search`
+mockups: no
+-->
+
 Status: **Todo** (Dec 8, 2026). Branch: `feat/saved-search`.
 
 When a signed-in user comes back to the search page, it opens on the filters they last used, on any device. Signed-out

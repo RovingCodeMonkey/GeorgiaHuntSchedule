@@ -13,7 +13,9 @@
     "start": "node scripts/with-ports.mjs --ports api -- npm run start -w API",
     "test:e2e": "node scripts/with-ports.mjs --ports e2ePublic,e2eAdmin -- npm run test:e2e -w Web",
     "ports": "node scripts/ports.mjs",
-    "stop": "node scripts/stop.mjs"
+    "stop": "node scripts/stop.mjs",
+    "plans": "node scripts/plans-index.mjs",
+    "sync": "node scripts/sync-main.mjs"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import type { DraftHunt, RawDateRange } from '../../src/domain/hunt.js';
+import { areaKey } from '../../src/parser/text.js';
+import { buildLocationIndex } from '../../src/services/locations.js';
+import { resolveStateSeasons } from '../../src/services/state-seasons.js';
+
+const range = (from: string, to: string): RawDateRange => {
+  const [sm, sd] = from.split('/').map(Number);
+  const [em, ed] = to.split('/').map(Number);
+  return { start: { month: sm ?? 0, day: sd ?? 0 }, end: { month: em ?? 0, day: ed ?? 0 } };
+};
+
+function draft(values: Partial<DraftHunt>): DraftHunt {
+  return {
+    origin: 'parser',
+    page: 1,
+    area_key: 'x',
+    location_type: 'WMA',
+    location_name: 'Bartram Forest WMA',
+    counties: [],
+    animals: ['Deer'],
+    weapon_type: 'Not Specified',
+    date_ranges: [],
+    follows_state_season: false,
+    dates_not_published: false,
+    weekdays: [],
+    specifications: [],
+    quota_slots: null,
+    bag_limit_notes: '',
+    source_text: 'DEER: State seasons.',
+    ...values,
+  };
+}
+
+const zoneRow = (zone: string, weapon: string, ...ranges: RawDateRange[]): DraftHunt =>
+  draft({
+    location_type: 'County Zone',
+    location_name: `Zone ${zone}`,
+    weapon_type: weapon,
+    date_ranges: ranges,
+    source_text: `${zone.toUpperCase()}: ${weapon}`,
+  });
+
+const STATEWIDE = [
+  zoneRow('Green', 'Archery', range('9/12', '1/10')),
+  zoneRow('Green', 'Primitive Weapons', range('10/10', '10/16')),
+  zoneRow('Green', 'Firearms', range('10/17', '11/27'), range('11/28', '1/1')),
+  zoneRow('Orange', 'Archery', range('9/12', '10/9')),
+  zoneRow('Orange', 'Firearms', range('10/17', '1/15')),
+];
+
+function resolve(zones: string[], hunt: DraftHunt): DraftHunt[] {
+  const locations = buildLocationIndex([
+    { name: hunt.location_name, key: areaKey(hunt.location_name), zones, counties: ['Baldwin'], position: null },
+  ]);
+  return resolveStateSeasons([hunt], STATEWIDE, locations, georgiaProfile).drafts;
+}
+
+const days = (h: DraftHunt): string[] =>
+  h.date_ranges.map(
+    (r) => `${String(r.start.month)}/${String(r.start.day)}-${String(r.end.month)}/${String(r.end.day)}`,
+  );
+
+describe('resolveStateSeasons', () => {
+  it('clones every zone weapon for an ordinary "State seasons" deer listing', () => {
+    const rows = resolve(['Green'], draft({ follows_state_season: true }));
+    expect(rows.map((r) => r.weapon_type)).toEqual(['Archery', 'Primitive Weapons', 'Firearms']);
+  });
+
+  it('gives an archery-only area one Archery span, first opening to last closing', () => {
+    const rows = resolve(
+      ['Green'],
+      draft({ weapon_type: 'Archery', follows_state_season: true, specifications: ['Archery Only Area'] }),
+    );
+    expect(rows.map((r) => [r.weapon_type, days(r)])).toEqual([['Archery', ['9/12-1/10']]]);
+    expect(rows[0]?.specifications).toEqual(['Archery Only Area', 'State Season']);
+  });
+
+  it('gives a split archery-only area one span per zone', () => {
+    const rows = resolve(
+      ['Green', 'Orange'],
+      draft({ weapon_type: 'Archery', follows_state_season: true, specifications: ['Archery Only Area'] }),
+    );
+    expect(rows.map((r) => [r.weapon_type, days(r), r.bag_limit_notes])).toEqual([
+      ['Archery', ['9/12-1/10'], 'Zone Green portion'],
+      ['Archery', ['9/12-1/15'], 'Zone Orange portion'],
+    ]);
+  });
+});

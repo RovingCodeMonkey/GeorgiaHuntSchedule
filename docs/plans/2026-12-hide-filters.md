@@ -1,5 +1,12 @@
 # Plan: hide the search filters
 
+<!-- plan
+index: Hide the search filters
+status: Todo
+next: Answer the open questions in its section 8, then build as `feat/hide-filters`
+mockups: no
+-->
+
 Status: **Todo** (Dec 8, 2026). Branch: `feat/hide-filters`.
 
 Desktop users can hide the filters sidebar to give the results, table or map the full width, and bring it back with

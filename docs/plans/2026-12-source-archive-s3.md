@@ -1,5 +1,12 @@
 # Plan: raw source files in S3, and seed files reaching git on their own
 
+<!-- plan
+index: Raw source files in S3
+status: Todo
+next: After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`
+mockups: no
+-->
+
 Status: **Todo**. Waits for the [AWS deployment](2026-12-aws-deployment.md)'s Terraform. Split out of the
 [admin data-sources plan](../history/2026-12-admin-data-sources.md) (its step 3) when the rest of that plan was built;
 its sections 7 and 11 hold the reasoning.

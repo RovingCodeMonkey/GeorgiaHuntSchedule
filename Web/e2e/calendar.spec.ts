@@ -11,9 +11,9 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(page.getByRole('heading', { name: 'Sep 6 – 12, 2026' })).toBeVisible();
 
   // Deer · Archery opens at every one of its areas on the same day: one bar, not one per area (quota hunts
-  // stay hidden).
+  // stay hidden). Archery-only areas' state seasons count among them.
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('link', { name: /^Deer · Archery at 136 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('link', { name: /^Deer · Archery at 139 areas, opens Saturday, Sep 12/ });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png`, fullPage: true });
