@@ -18,9 +18,9 @@ area's seasons are: a hunter who picks an area wants its openings next to everyt
 - Undated hunts are left out; say so next to the button when there are any.
 - Built in the browser from the hunts the page already has: no new endpoint.
 - **"Add my Going hunts to my calendar"** (signed-in users, added Dec 5 now that marks exist): an item in the
-  account menu, beside "Show hunts", downloads one `.ics` with an all-day event per hunt marked Going, for the **days on the
+  account menu, beside "My marks", downloads one `.ics` with an all-day event per hunt marked Going, for the **days on the
   mark** (`from`/`to` on `HuntMarkDto`) or the whole hunt when the mark has none. Titled "Going: Deer · Archery at
-  Allatoona WMA". Built in the browser from `useMyMarks` plus the marked hunts (a search with `marked=going`, no new
+  Allatoona WMA". Built in the browser from `useMyMarks` plus the marked hunts (a search with `marks=going`, no new
   endpoint). Re-downloading replaces the events, because the `UID` stays the same per hunt and the file carries a
   higher `SEQUENCE` when the days changed.
 

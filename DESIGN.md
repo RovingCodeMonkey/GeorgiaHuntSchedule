@@ -56,7 +56,7 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - phone filters in dark mode: `dark-filters-phone.png`;
 - nearest-first on a phone: `nearest-phone.png`;
 - season calendar, a week of bars on a phone and on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
-- hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
+- hunt marks with "My marks" on Going only, the account menu open: `marks-phone.png`, `marks-desktop.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
 - a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`;
 - the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`;
@@ -80,8 +80,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
   - The pressed button is filled (`aria-pressed`), the others light.
 - **Hunt year** picker: the latest season is the default.
 - View toggle.
-- **Account avatar** (signed-in users only): menu with the **Show hunts** choice (below), Account and security, Admin
-  area (staff only) and Sign out. A dot on the avatar means only marked hunts are showing.
+- **Account avatar** (signed-in users only): menu with the **My marks** choice (below), Account and security, Admin
+  area (staff only) and Sign out. A dot on the avatar means My marks isn't the default.
   - Signed out, the header shows a "Sign in" button only when registration is open. While accounts are invite-only,
     the public header has no sign-in entry; staff go to `/admin` or `/login`.
 - **⋮ menu**, containing "Share this search", Light/Dark/System, and accent colour swatches.
@@ -96,7 +96,7 @@ A **quick filter** (header) starts fresh, like "Clear all": it keeps only the vi
 sets its animal (Deer, Bear, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
 public-land side and the latest hunt year. Back undoes it. Its button stays pressed while the search is exactly that
 animal or group, Open soon, on public land; other filters added since don't unpress it. Its count is the button's
-own search, "Show hunts" included, so a shown button never opens an empty list.
+own search, "My marks" included, so a shown button never opens an empty list.
 
 - Location type, Location (grouped by type), Weapon: multi-selects; a hunt matches _any_ selected value. "Not
   Specified" (the booklet names no animal or weapon) is never offered.
@@ -135,27 +135,37 @@ own search, "Show hunts" included, so a shown button never opens an empty list.
 
 ### Hunt marks (signed-in users)
 
-Any signed-in user can mark a hunt **Interested** or **Going** (one or the other: Going replaces Interested). No
+Any signed-in user can mark a hunt **Interested**, **Going** or **Ignored** (one at a time: a new mark replaces the
+old one). Ignored is for hunts the user will never go to: they leave every search until the user asks to see them. No
 sign-in entry is added for this: while accounts are invite-only, marks are for the people who have one (rule 8).
 
 - **Mark button** on hunt cards (bottom right), in a first **Mark** column of the desktop table, and on the area page's
-  season rows. Unmarked it reads "Mark"; marked it is a text badge, **Interested** (light, star) or **Going** (filled
-  green, check). It opens a menu: Interested, Going, Not marked, with the current one checked. Its accessible name
-  says which hunt: "Mark Allatoona WMA, Deer · Archery, Sep 12 – Oct 16" or "Going: Allatoona WMA, …".
-- **Days:** hunts run for weeks, so a marked, dated hunt's menu also offers **Set my days…** (then **Change my
-  days…** and **Whole hunt**). It opens a dialog with a range calendar bounded by the hunt's dates (one day: pick it
-  twice), "Picked: Oct 3–6", and **Whole hunt**, Cancel, **Save days**. The badge then reads "Going · Oct 3–6".
-  Changing Interested ↔ Going keeps the days. Days a booklet change puts outside the hunt read as the whole hunt.
+  season rows. Unmarked it reads "Mark"; marked it is a text badge, **Interested** (light, star), **Going** (filled
+  green, check) or **Ignored** (light gray, eye crossed out). It opens a menu: Interested, Going, Ignore, Not marked,
+  with the current one checked. Its accessible name says which hunt: "Mark Allatoona WMA, Deer · Archery, Sep 12 – Oct
+  16" or "Going: Allatoona WMA, …". A cluster's button offers the same choices for all its hunts.
+- **Days:** hunts run for weeks, so an Interested or Going, dated hunt's menu also offers **Set my days…** (then
+  **Change my days…** and **Whole hunt**). It opens a dialog with a range calendar bounded by the hunt's dates (one
+  day: pick it twice), "Picked: Oct 3–6", and **Whole hunt**, Cancel, **Save days**. The badge then reads "Going · Oct
+  3–6". Changing Interested ↔ Going keeps the days; Ignored always covers the whole hunt. Days a booklet change puts
+  outside the hunt read as the whole hunt.
 - The change shows at once; if saving fails it goes back and a message says so.
-- **Show hunts:** All | Interested | Going | Both, a segmented control in the account menu, so it is on every page. It is
-  **saved on the account** (it follows the user to other devices) and is never in the URL: a shared link shows the
-  recipient their own choice. While it isn't All:
-  - it _hides_ unmarked hunts from the list, map, county map counts, calendar, export and the area page's seasons;
-  - the harvest results keep only the places and animals of the user's marked hunts;
-  - a chip, "Only going hunts" (or interested / marked), leads the active filters; its × shows all hunts again.
-    "Clear all" leaves it, because it isn't a URL filter;
-  - empty states say "Only your going hunts are shown." and offer **Show all hunts**; the area page shows the same
-    sentence and button above its tabs.
+- **Ignoring** a hunt that then leaves the page shows "Hunt ignored: hidden from your searches." with **Undo**, which
+  puts back the previous mark and its days.
+- Ignored marks are private: friends never see them, they give no Recommended boost, and they don't count as plans.
+- **My marks:** four tick boxes, **Not marked**, **Interested**, **Going**, **Ignored**; a hunt shows when its mark (or
+  no mark) is ticked. The default ticks the first three, so Ignored hunts are hidden. The last ticked box can't be
+  unticked. It sits in the account menu (on every page) and, signed in, at the end of the search filters; both edit the
+  same choice. It is **saved on the account** (it follows the user to other devices) and is never in the URL: a shared
+  link shows the recipient their own choice. While it isn't the default:
+  - it _hides_ hunts with an unticked mark from the list, map, county map counts, calendar, export, quick filter counts
+    and the area page's seasons;
+  - with Not marked unticked, the harvest results keep only the places and animals of the user's shown marked hunts;
+  - a chip leads the active filters: "Only going", "Only interested & going", "Hiding interested", "Including
+    ignored"…; its × puts back the default. "Clear all" leaves it, because it isn't a URL filter;
+  - empty states say "Only your going hunts are shown." (or what is hidden) and offer **Show all hunts**; with ignored
+    hunts hidden they also offer **Show ignored**. The area page shows the same sentence and button above its tabs.
+- The area page counts the ignored hunts it hides: "2 ignored hunts hidden" with **Show ignored**.
 - Signing out, or another user signing in, drops the previous user's marks from the page.
 
 ### Friends (signed-in users)
@@ -231,7 +241,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     counties, else the hunt's listed counties, else its zone's; a Statewide hunt always). Tapping or clicking it
     opens the rule: "Part of this area is in Georgia's Chronic Wasting Disease Management Area (Lowndes County).
     Carcass transport and testing rules apply. DNR's CWD rules ↗" ("this zone" on zone hunts; "This hunt includes…"
-    on Statewide hunts). A rule, not an estimate: no "County-wide" label, and "Show hunts" never hides it.
+    on Statewide hunts). A rule, not an estimate: no "County-wide" label, and "My marks" never hides it.
     Screenshot: `cwd-phone.png`;
   - animal · weapon;
   - dates (italic "Dates not published" when the booklet has none);
@@ -481,7 +491,7 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 
 - Loading: card skeletons; map loading overlays.
 - **Empty:** "No hunts match these filters", with one-tap fixes such as "Show any dates" (and "Show all hunts" while
-  Show hunts isn't All).
+  My marks isn't the default, and "Show ignored" while ignored hunts are hidden).
 - **Error:** "Search failed" alert.
 - **Offline:** "You're offline. Results shown may be out of date."
 - Location prompts: "Tap the map to set your location".
@@ -673,7 +683,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    so the two palettes don't meet.
 3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
-   The one exception is personal: hunt marks and the **Show hunts** choice belong to the account, not the link, so a
+   The one exception is personal: hunt marks and the **My marks** choice belong to the account, not the link, so a
    shared search never carries someone's marks.
 5. **The booklet is the authority.**
    - Keep the path from any hunt to its booklet page and source text.
@@ -756,7 +766,7 @@ Open questions for design:
 | Account page                             | `Web/src/pages/account/`                                                                                                                                                      |
 | Admin area                               | `Web/src/pages/admin/`, `Web/src/admin/` (queries, shared admin UI)                                                                                                           |
 | Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                                                                                   |
-| Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
+| Hunt marks and My marks                  | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
 | Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx` |
 | Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`                                                |
 | Hunt invites                             | `Web/src/components/marks/InviteFriendsModal.tsx`, `Web/src/components/friends/HuntInvites.tsx`, `Web/src/friends/useInvites.ts`, `Web/src/friends/invites.ts`                |
