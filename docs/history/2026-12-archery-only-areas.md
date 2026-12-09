@@ -1,6 +1,6 @@
 # Plan: Archery-only areas give their deer hunts the Archery weapon
 
-Status: **done** (Dec 8, 2026), as `fix/archery-only-areas`. Written Dec 7, 2026; the owner asked for the build on
+Status: **done** (Dec 8, 2026), as `fix/archery-only-areas` (PR #85). Written Dec 7, 2026; the owner asked for the build on
 Dec 8, and the open question (section 6) took its recommended answer, deer only. "Review before the build" and "How
 the build differed" are at the end.
 
