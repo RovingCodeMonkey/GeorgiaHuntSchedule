@@ -12,7 +12,7 @@ import {
   renderTable,
   replaceBlock,
 } from './plans-index.mjs';
-import { selfResolvable, strategy } from './sync-main.mjs';
+import { ontoRef, selfResolvable, strategy } from './sync-main.mjs';
 
 const plan = (block, rest = '') => `# Plan: x\n\n<!-- plan\n${block}\n-->\n\n${rest}`;
 const BLOCK = 'index: Hide the filters\nstatus: todo\nnext: Build as `feat/x`: one PR\nmockups: no';
@@ -76,6 +76,12 @@ test('only conflicts inside the table can be fixed by regenerating it', () => {
 test('a branch never pushed rebases onto main; a pushed one merges main in (pushes are never forced)', () => {
   assert.equal(strategy({ pushed: false }), 'rebase');
   assert.equal(strategy({ pushed: true }), 'merge');
+});
+
+test('sync goes onto origin/main unless --onto names another branch', () => {
+  assert.equal(ontoRef([]), 'origin/main');
+  assert.equal(ontoRef(['--onto', 'origin/feat/x']), 'origin/feat/x');
+  assert.throws(() => ontoRef(['--onto']), /needs a branch/);
 });
 
 test('the committed plans table is up to date', async () => {

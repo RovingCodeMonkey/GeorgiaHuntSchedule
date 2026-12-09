@@ -13,6 +13,9 @@
  *
  * It never pushes. After it: `npm run check` (and `npm run test:e2e` when UI, map or API behaviour
  * changed), then `git push`.
+ *
+ * `npm run sync -- --onto <ref>` syncs with another branch instead of origin/main (a PR stacked on
+ * another PR's branch).
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -24,6 +27,16 @@ import { isMain } from './proc.mjs';
 const ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const INDEX = 'docs/plans/README.md';
 const EDITORLESS = { ...process.env, GIT_EDITOR: 'true', GIT_MERGE_AUTOEDIT: 'no' };
+
+/** The branch to sync with: `--onto <ref>`, else origin/main. */
+export function ontoRef(argv) {
+  const at = argv.indexOf('--onto');
+  if (at < 0) return 'origin/main';
+  const ref = argv[at + 1];
+  if (ref === undefined || ref.startsWith('-'))
+    throw new Error('sync: --onto needs a branch, e.g. --onto origin/feat/x');
+  return ref;
+}
 
 /** How the branch takes in main: never-pushed branches rebase, pushed ones merge (no force-push). */
 export function strategy({ pushed }) {
@@ -92,6 +105,7 @@ async function rebase(ref) {
 }
 
 async function main() {
+  const onto = ontoRef(process.argv.slice(2));
   const branch = git('branch', '--show-current');
   if (branch === '' || branch === 'main') {
     console.error('sync: run it on a feature branch, never on main (or a detached HEAD).');
@@ -110,16 +124,16 @@ async function main() {
     if (!(await merge(remote))) return 1;
   }
 
-  const behind = count('HEAD..origin/main');
+  const behind = count(`HEAD..${onto}`);
   if (behind === 0) {
-    console.log(`sync: ${branch} already has everything on origin/main.`);
+    console.log(`sync: ${branch} already has everything on ${onto}.`);
   } else {
     const how = strategy({ pushed });
     console.log(
-      `sync: origin/main is ${String(behind)} commit(s) ahead; ${how === 'merge' ? 'merging it in' : 'rebasing onto it'}.`,
+      `sync: ${onto} is ${String(behind)} commit(s) ahead; ${how === 'merge' ? 'merging it in' : 'rebasing onto it'}.`,
     );
-    if (!(await (how === 'merge' ? merge('origin/main') : rebase('origin/main')))) return 1;
-    console.log(`sync: ${branch} is up to date with origin/main.`);
+    if (!(await (how === 'merge' ? merge(onto) : rebase(onto)))) return 1;
+    console.log(`sync: ${branch} is up to date with ${onto}.`);
   }
 
   // Both sides' rows can merge cleanly and still leave the table stale (or unaligned).
@@ -132,7 +146,7 @@ async function main() {
     console.log('sync: rebuilt the plans table and committed it.');
   }
 
-  const ahead = pushed ? count(`${remote}..HEAD`) : count('origin/main..HEAD');
+  const ahead = pushed ? count(`${remote}..HEAD`) : count(`${onto}..HEAD`);
   console.log(
     ahead > 0
       ? 'Next: `npm run check` (and `npm run test:e2e` when UI, map or API behaviour changed), then `git push`.'
