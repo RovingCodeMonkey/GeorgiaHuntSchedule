@@ -1,6 +1,6 @@
 # Plan: animal quick filters in the header
 
-Status: **done** (Dec 8, 2026), as `feat/animal-quick-filters` (PR #PRNUM). Agreed with the owner on Dec 7, 2026, and
+Status: **done** (Dec 8, 2026), as `feat/animal-quick-filters` (PR #83). Agreed with the owner on Dec 7, 2026, and
 revised on Dec 8, 2026 (see "Revision, Dec 8"); built after [animal groups](2026-12-animal-and-specialty-filters.md),
 whose `animal_group` filter and group list it uses, and ["Open soon"](2026-12-open-soon.md), whose `when=soon` it
 sets. The owner asked for the build on Dec 8 with the recommended answers to the open questions; "Review before the
