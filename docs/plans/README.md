@@ -11,7 +11,6 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [AWS deployment](2026-12-aws-deployment.md)                           | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                    | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)        | Parked | Only if users ask for them                                                                                           | No      |
-| [Archery-only areas' deer hunts](2026-12-archery-only-areas.md)       | Todo   | Answer the open question in its section 6, then build as `fix/archery-only-areas` and re-import the booklets locally | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                    | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                                        | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)         | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                                      | No      |
 | [New and expanded public land](2026-12-new-expanded-areas.md)         | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                                 | No      |
@@ -37,21 +36,22 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
    it adds its new URL keys to the saved-search key table (a compile error until it does).
 9. **Calendar week of bars**: built ([history](../history/2026-12-calendar-week-bars.md)). It created the icons file the
    quick filters reuse; the animal groups' calendar step was applied to its spans.
-10. **Archery-only areas**, any time: an import fix that needs nothing from the others.
+10. **Archery-only areas**: built ([history](../history/2026-12-archery-only-areas.md)), with the four hunt years'
+    seeds re-made.
 11. **"Open soon"**: built ([history](../history/2026-12-open-soon.md)). The remembered search's saved `when` values
     go through the same schema, so a saved `week` reads as `soon`.
 12. **Booklet listing in hunt details**, any time: it needs nothing from the others. Its seed files are generated on
     the owner's workstation, where the booklet PDFs are (its section 6).
 13. **"Recommended" sort**: built ([history](../history/2026-12-recommended-sort.md)), with migration `0028`. The animal
     quick filters need nothing for it: their reset drops `sort`, so Deer, Bear and Turkey open on Recommended.
-14. **Feral hogs**: built ([history](../history/2026-12-feral-hogs.md)), with migration `0029`. When the archery-only
-    fix lands, hog rows at those areas follow it on the next rebuild (bump `HOG_RULE_VERSION` only if the rule itself
-    changes). The saved-search and booklet-listing plans' migrations take the next free number (0030 on).
+14. **Feral hogs**: built ([history](../history/2026-12-feral-hogs.md)), with migration `0029`. Hog rows at the
+    archery-only areas follow that fix on the next rebuild (`HOG_RULE_VERSION` unchanged: the rule itself didn't
+    change). The saved-search and booklet-listing plans' migrations take the next free number (0030 on).
 15. **Ports per worktree**: built ([history](../history/2026-12-worktree-ports.md)). Every later build in a worktree
     runs on its own ports and stops its servers with `npm run stop`.
 16. **New and expanded public land**, after the admin framework (built) and the Recommended sort (built), which it
     extends. Its acres re-extraction (step 2) runs on the owner's workstation; do it in the same pass as the booklet
-    listing's and the archery-only fix's seeds if those are still open.
+    listing's seeds if that is still open.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
