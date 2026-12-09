@@ -1,5 +1,6 @@
 import type { BookletProfile } from '../config/profile.js';
-import type { DraftHunt, LocationType, SpecificationTag } from '../domain/hunt.js';
+import type { DraftHunt, LocationType, MonthDay, RawDateRange, SpecificationTag } from '../domain/hunt.js';
+import { SEASON_ROLLOVER_MONTH } from '../domain/season-dates.js';
 import type { CountyZone } from '../domain/county-zone.js';
 import type { LocationIndex, LocationInfo } from './locations.js';
 
@@ -64,6 +65,21 @@ export function resolveStateSeasons(
 
       if (sources.length === 0) continue;
       resolvedAny = true;
+      if (archeryOnlyDraft(draft) && config.zoneAnimals.includes(animal)) {
+        // An archery-only area follows the zone's dates, never its weapons: one Archery span per zone.
+        for (const span of zoneSpans(sources)) {
+          out.push({
+            ...enriched,
+            animals: [animal],
+            date_ranges: [span.range],
+            follows_state_season: true,
+            specifications: mergeTags(draft.specifications, ['State Season']),
+            bag_limit_notes: [draft.bag_limit_notes, span.zoneNote].filter(Boolean).join('; '),
+            source_text: `${draft.source_text} → ${span.names}: first opening to last closing`,
+          });
+        }
+        continue;
+      }
       for (const { source, zoneNote } of sources) {
         out.push({
           ...enriched,
@@ -217,6 +233,30 @@ function unzonedSources(
   return statewide
     .filter((s) => s.animals.includes(animal) && !profile.stateSeasons.specialWeapons.includes(s.weapon_type))
     .map((source) => ({ source, zoneNote: `${source.location_name} dates; area zone not determined` }));
+}
+
+/** A draft the listings parser gave Archery because its area is archery-only (or that prints Archery there). */
+function archeryOnlyDraft(draft: DraftHunt): boolean {
+  return draft.weapon_type === 'Archery' && draft.specifications.includes('Archery Only Area');
+}
+
+/** Hunt-year order of a month/day: July first, June last. */
+function seasonOrder({ month, day }: MonthDay): number {
+  return (month >= SEASON_ROLLOVER_MONTH ? month : month + 12) * 100 + day;
+}
+
+/** Each zone's sources folded into one range, from its first opening to its last closing. */
+function zoneSpans(sources: readonly Source[]): { range: RawDateRange; zoneNote: string; names: string }[] {
+  const byZone = new Map<string, Source[]>();
+  for (const source of sources) byZone.set(source.zoneNote, [...(byZone.get(source.zoneNote) ?? []), source]);
+  return [...byZone].flatMap(([zoneNote, group]) => {
+    const ranges = group.flatMap((s) => s.source.date_ranges);
+    const start = ranges.map((r) => r.start).sort((a, b) => seasonOrder(a) - seasonOrder(b))[0];
+    const end = ranges.map((r) => r.end).sort((a, b) => seasonOrder(b) - seasonOrder(a))[0];
+    if (!start || !end) return [];
+    const names = [...new Set(group.map((s) => s.source.location_name))].join(', ');
+    return [{ range: { start, end }, zoneNote, names }];
+  });
 }
 
 function isGenericWeapon(weapon: string): boolean {

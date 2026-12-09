@@ -136,6 +136,8 @@ interface AreaState {
   readonly type: LocationType;
   readonly pages: Set<number>;
   readonly areaTags: SpecificationTag[];
+  /** Animals an "Archery Only Area, except …" line leaves out ("except small game"). */
+  readonly archeryExcept: string[];
   readonly attributes: string[];
   readonly text: string[];
   /** Every line of the listing, for area-level statements. */
@@ -255,10 +257,7 @@ class ListingStateMachine {
       if (vocab.nonHuntBoxes.test(upper)) return this.switchMode('skip', i);
     }
 
-    if (isAreaTagText(text)) {
-      addAreaTag(area, text);
-      return i;
-    }
+    if (this.applyTagLine(line, area)) return i;
     if (this.mode === 'directions' || this.mode === 'notes') {
       if (kind === 'bullet') this.bullets.nonHuntSections++;
       else if (this.mode === 'notes') area.text.push(text);
@@ -367,6 +366,7 @@ class ListingStateMachine {
       type: this.deps.profile.locationSuffixes.find((s) => s.pattern.test(normalizeHeader(name)))?.type ?? this.section,
       pages: new Set([page]),
       areaTags: [],
+      archeryExcept: [],
       attributes: [],
       text: [],
       allText: [],
@@ -376,12 +376,13 @@ class ListingStateMachine {
     this.area = area;
     this.mode = 'area';
 
-    // Header icons / acres-phone lines that follow the name.
+    // Header icons, the area's tag line ("a Archery Only Area") and acres-phone lines that follow the name.
     while (j < lines.length) {
       const next = lines[j];
       const nextKind = next ? this.classify(next) : null;
-      if (!next || (nextKind !== 'icons' && nextKind !== 'info')) break;
-      if (nextKind === 'icons') this.applyHeaderIcons(next, area);
+      if (!next || nextKind === 'bullet') break;
+      if (nextKind === 'icons') this.applyHeaderIcons(next.items, area);
+      else if (nextKind !== 'info' && !this.applyTagLine(next, area)) break;
       j++;
     }
     return j - 1;
@@ -681,29 +682,44 @@ class ListingStateMachine {
       this.issue(page, 'hunt without a species', decoded.source);
       return;
     }
-    const isSmallGame = animals.every((a) => this.vocab.smallGameAnimals.includes(a));
-    const weapon = decoded.weapon ?? box?.weapon ?? (isSmallGame ? 'Small Game Weapons' : 'Not Specified');
+    const printed = decoded.weapon ?? box?.weapon ?? null;
+    // An archery-only area's deer hunts print only dates: the area's line names the weapon. A printed weapon
+    // always wins; a box shared with other animals ("DEER & SMALL GAME") splits so only the deer take Archery.
+    const archeryArea = area.areaTags.includes('Archery Only Area');
+    const archery =
+      printed === null && archeryArea
+        ? animals.filter((a) => this.vocab.archeryOnlyAnimals.includes(a) && !area.archeryExcept.includes(a))
+        : [];
+    const others = animals.filter((a) => !archery.includes(a));
     const notes = [...new Set([decoded.notes, ...extraNotes].map(cleanNote).filter(Boolean))];
     const subArea = decoded.subArea ?? box?.subArea ?? null;
 
-    this.hunts.push({
-      origin: 'parser',
-      page,
-      area_key: area.key,
-      location_type: area.type,
-      location_name: subArea ? `${area.name} (${subArea})` : area.name,
-      counties: [],
-      animals,
-      weapon_type: weapon,
-      date_ranges: decoded.ranges,
-      follows_state_season: decoded.stateSeason,
-      dates_not_published: decoded.datesNotPublished,
-      weekdays: decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []),
-      specifications: [...new Set([...decoded.tags, ...area.areaTags])],
-      quota_slots: decoded.quotaSlots,
-      bag_limit_notes: notes.join('; '),
-      source_text: decoded.source,
-    });
+    for (const group of [archery, others]) {
+      if (group.length === 0) continue;
+      const isSmallGame = group.every((a) => this.vocab.smallGameAnimals.includes(a));
+      const weapon = printed ?? (group === archery ? 'Archery' : isSmallGame ? 'Small Game Weapons' : 'Not Specified');
+      // "Archery Only Area, except waterfowl": the excepted animals' hunts don't carry the tag.
+      const excepted = group.some((a) => area.archeryExcept.includes(a));
+      const areaTags = excepted ? area.areaTags.filter((t) => t !== 'Archery Only Area') : area.areaTags;
+      this.hunts.push({
+        origin: 'parser',
+        page,
+        area_key: area.key,
+        location_type: area.type,
+        location_name: subArea ? `${area.name} (${subArea})` : area.name,
+        counties: [],
+        animals: group,
+        weapon_type: weapon,
+        date_ranges: decoded.ranges,
+        follows_state_season: decoded.stateSeason,
+        dates_not_published: decoded.datesNotPublished,
+        weekdays: decoded.weekdays.length > 0 ? decoded.weekdays : (box?.weekdays ?? []),
+        specifications: [...new Set([...decoded.tags, ...areaTags])],
+        quota_slots: decoded.quotaSlots,
+        bag_limit_notes: notes.join('; '),
+        source_text: decoded.source,
+      });
+    }
     area.huntCount++;
   }
 
@@ -800,8 +816,21 @@ class ListingStateMachine {
     );
   }
 
-  private applyHeaderIcons(line: Line, area: AreaState): void {
-    for (const item of line.items) {
+  /**
+   * An area tag line: "Antler Restricted Area", or "Archery Only Area" with its icon glyph on the same line
+   * ("a Archery Only Area", "…, except small game"). Applies its tags and glyphs; false for any other line.
+   */
+  private applyTagLine(line: Line, area: AreaState): boolean {
+    const isGlyph = (i: TextItem): boolean => this.isGlyph(i);
+    const text = joinItems(line.items.filter((i) => !isGlyph(i))).replace(/^[\s•,;-]+/, '');
+    if (!isAreaTagText(text)) return false;
+    this.applyHeaderIcons(line.items.filter(isGlyph), area);
+    addAreaTag(area, text, this.vocab);
+    return true;
+  }
+
+  private applyHeaderIcons(items: readonly TextItem[], area: AreaState): void {
+    for (const item of items) {
       if (this.roles.quota.has(item.font)) continue; // a header quota marker only signals that quota hunts exist
       for (const glyph of item.str.trim().split(/\s+/)) {
         const effect = resolveIcon(this.deps.legend, item.font, glyph);
@@ -850,18 +879,26 @@ function splitParenthetical(
   return speciesOf(base, vocab) ? { base, qualifier: qualifiers.join(', ') } : { base: text, qualifier: null };
 }
 
+/** Area tag lines; group 1, when present, holds what an archery-only area excepts ("small game"). */
 const AREA_TAG_TEXT: readonly (readonly [RegExp, SpecificationTag])[] = [
   [/^antler restricted area\.?$/i, 'Antler Restricted'],
-  [/^archery only area(, except .*)?\.?$/i, 'Archery Only Area'],
+  [/^archery only area(?:, except (.*?))?\.?$/i, 'Archery Only Area'],
 ];
 
 function isAreaTagText(text: string): boolean {
   return AREA_TAG_TEXT.some(([re]) => re.test(text.trim()));
 }
 
-function addAreaTag(area: AreaState, text: string): void {
+function addAreaTag(area: AreaState, text: string, vocab: BookletProfile['listings']): void {
   for (const [re, tag] of AREA_TAG_TEXT) {
-    if (re.test(text.trim()) && !area.areaTags.includes(tag)) area.areaTags.push(tag);
+    const match = re.exec(text.trim());
+    if (!match) continue;
+    if (!area.areaTags.includes(tag)) area.areaTags.push(tag);
+    const except = match[1];
+    if (except === undefined) continue;
+    for (const animal of speciesOf(except, vocab) ?? []) {
+      if (!area.archeryExcept.includes(animal)) area.archeryExcept.push(animal);
+    }
   }
 }
 

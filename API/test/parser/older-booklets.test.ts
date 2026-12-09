@@ -61,6 +61,30 @@ describe('2025–2026 booklet', () => {
   it('keeps hunts whose prose also says "No furbearer hunting" (Cedar Grove VPA)', () => {
     expect(huntsOf('Cedar Grove VPA').some((h) => h.animals.includes('Deer'))).toBe(true);
   });
+
+  it('splits a shared "DEER & BEAR" box in an archery-only area: only the deer take Archery (Rocky Mountain)', () => {
+    const rocky = huntsOf('Rocky Mountain Recreation Area & PFA');
+    const deer = rocky.filter((h) => h.animals.includes('Deer'));
+    expect(deer.map((h) => [h.animals, h.weapon_type])).toEqual([[['Deer'], 'Archery']]);
+    expect(rocky.find((h) => h.animals.includes('Bear'))?.weapon_type).toBe('Not Specified');
+  });
+
+  it('reads an archery-only line printed with its icon (Rum Creek — Berry Creek, Bartram Forest)', () => {
+    for (const name of ['Rum Creek WMA— Berry Creek Area', 'Bartram Forest WMA']) {
+      const deer = huntsOf(name).filter((h) => h.animals.includes('Deer'));
+      expect(deer.length).toBeGreaterThan(0);
+      expect(deer.every((h) => h.weapon_type === 'Archery')).toBe(true);
+    }
+  });
+});
+
+describe('2023–2024 booklet: "DEER: State seasons." in an archery-only area', () => {
+  it('makes the state-season deer draft Archery, tagged, so it is resolved as one archery span', () => {
+    const result = listings('2023', range(44, 58));
+    const deer = result.hunts.filter((h) => h.location_name === 'Bartram Forest WMA' && h.animals.includes('Deer'));
+    expect(deer.map((h) => [h.weapon_type, h.follows_state_season])).toEqual([['Archery', true]]);
+    expect(deer[0]?.specifications).toContain('Archery Only Area');
+  });
 });
 
 describe('2024–2025 booklet', () => {
