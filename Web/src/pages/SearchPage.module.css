@@ -1,6 +1,15 @@
 /* Main area height = viewport minus header. dvh tracks mobile browser toolbars. */
 .fullMap {
+  position: relative;
   height: calc(100dvh - var(--app-shell-header-height, 60px));
+}
+
+/* "Back to calendar" over the full map: top left, under the base map switch. */
+.mapBack {
+  position: absolute;
+  top: 52px;
+  left: 10px;
+  z-index: 2;
 }
 
 .split {

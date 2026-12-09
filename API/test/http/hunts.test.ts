@@ -85,7 +85,7 @@ describe('/api/hunts', () => {
       first_close: string;
       areas: number;
       hunts: number;
-      names: string[] | null;
+      names: string[];
     }
     interface CalendarJson {
       readonly spans: SpanJson[];
@@ -233,14 +233,14 @@ describe('/api/hunts', () => {
         });
       });
 
-      it('names the areas only when there are five or fewer, with the earliest and latest ends', async () => {
+      it('names every area, sorted, with the earliest and latest ends', async () => {
         const ducks = await calendar({ ...window, animal: 'Duck' });
         expect(ducks.spans).toMatchObject([
           {
             icon: 'duck',
             areas: 6,
             hunts: 6,
-            names: null,
+            names: ['A WMA', 'B WMA', 'C WMA', 'D WMA', 'E WMA', 'F WMA'],
             first_open: '2030-11-01',
             last_close: '2031-01-15',
             first_close: '2031-01-10',

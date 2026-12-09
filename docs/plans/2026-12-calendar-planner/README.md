@@ -3,13 +3,13 @@
 <!-- plan
 index: The calendar as a hunt planner
 status: In progress
-next: `feat/calendar-monday-areas-back` (PR #94) and `feat/mark-day-ranges` are built; then `feat/calendar-my-hunts`
+next: `feat/calendar-monday-areas-back` merged (PR #94); `feat/mark-day-ranges` is PR #95; then `feat/calendar-my-hunts`
 mockups: yes
 -->
 
-Status: **In progress** (Dec 9, 2026: the first PR, `feat/calendar-monday-areas-back`, is PR #94; the second,
-`feat/mark-day-ranges`, is built). Asked for by the owner on Dec 8, 2026; the owner answered the questions in section 1
-the same day.
+Status: **In progress** (Dec 9, 2026: the first PR, `feat/calendar-monday-areas-back`, merged as PR #94; the second,
+`feat/mark-day-ranges`, is PR #95). Asked for by the owner on Dec 8, 2026; the owner answered the questions in section
+1 the same day.
 Build as three PRs, in order: `feat/calendar-monday-areas-back`, `feat/mark-day-ranges`, `feat/calendar-my-hunts`.
 Mockups: [phone](mockups/CalendarPlannerPhone.html), [desktop](mockups/CalendarPlannerDesktop.html).
 

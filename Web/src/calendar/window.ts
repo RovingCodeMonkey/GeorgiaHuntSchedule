@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 
-/** The days the calendar shows: a Sunday-to-Saturday week (inclusive ISO dates). */
+/** The days the calendar shows: a Monday-to-Sunday week (inclusive ISO dates). */
 export interface CalendarRange {
   readonly from: string;
   readonly to: string;
@@ -9,10 +9,10 @@ export interface CalendarRange {
 
 const iso = (d: dayjs.Dayjs): string => d.format('YYYY-MM-DD');
 
-/** The Sunday-to-Saturday week holding `on` (any day: an old link's `on` opens that day's week). */
+/** The Monday-to-Sunday week holding `on` (any day: an old link's `on` opens that day's week). */
 export function weekOf(on: string): CalendarRange {
   const day = dayjs(on);
-  const start = day.subtract(day.day(), 'day');
+  const start = day.subtract((day.day() + 6) % 7, 'day');
   const days = Array.from({ length: 7 }, (_, i) => iso(start.add(i, 'day')));
   return { from: days[0] ?? iso(start), to: days[6] ?? iso(start), days };
 }
@@ -27,7 +27,7 @@ export function holdsDay(on: string, day: string): boolean {
   return weekOf(on).days.includes(day);
 }
 
-/** The week: "Sep 6 – 12, 2026", "Sep 27 – Oct 3, 2026", "Dec 27, 2026 – Jan 2, 2027". */
+/** The week: "Sep 7 – 13, 2026", "Sep 28 – Oct 4, 2026", "Dec 28, 2026 – Jan 3, 2027". */
 export function rangeTitle(on: string): string {
   const { from, to } = weekOf(on);
   const start = dayjs(from);

@@ -5,9 +5,6 @@
 import { groupOfAnimal, type AnimalGroup } from './animal-groups.js';
 import type { CalendarWindow } from './stores.js';
 
-/** Up to this many areas, a calendar span names them. */
-export const CALENDAR_NAMED_AREAS = 5;
-
 /** The icons the Web draws beside an animal (the profile maps each animal to one; default `paw`). */
 export const ANIMAL_ICON_KEYS = ['deer', 'bear', 'turkey', 'duck', 'bird', 'squirrel', 'paw', 'hog'] as const;
 export type AnimalIconKey = (typeof ANIMAL_ICON_KEYS)[number];
@@ -50,8 +47,8 @@ export interface CalendarSpan {
   /** Distinct location names (as printed in the booklet). */
   readonly areas: number;
   readonly hunts: number;
-  /** Those location names, sorted, when there are `CALENDAR_NAMED_AREAS` or fewer; otherwise null. */
-  readonly names: readonly string[] | null;
+  /** Those location names, sorted (all of them: the Web lists a few and expands the rest). */
+  readonly names: readonly string[];
 }
 
 const later = (a: string, b: string): string => (a > b ? a : b);
@@ -111,15 +108,12 @@ export function calendarSpans(
       });
     }
   }
-  return [...folded.values()].map(({ span, names, animals }) => {
-    const sorted = [...names].sort((a, b) => a.localeCompare(b));
-    return {
-      ...span,
-      animals: [...animals].sort((a, b) => a.localeCompare(b)),
-      areas: names.size,
-      names: names.size <= CALENDAR_NAMED_AREAS ? sorted : null,
-    };
-  });
+  return [...folded.values()].map(({ span, names, animals }) => ({
+    ...span,
+    animals: [...animals].sort((a, b) => a.localeCompare(b)),
+    areas: names.size,
+    names: [...names].sort((a, b) => a.localeCompare(b)),
+  }));
 }
 
 /**
@@ -145,7 +139,7 @@ export function orderSpans(spans: readonly CalendarSpan[], weaponOrder: readonly
       b.areas - a.areas ||
       Number(b.opens) - Number(a.opens) ||
       Number(b.closes) - Number(a.closes) ||
-      (a.names ?? []).join('\u0000').localeCompare((b.names ?? []).join('\u0000')),
+      a.names.join('\u0000').localeCompare(b.names.join('\u0000')),
   );
 }
 

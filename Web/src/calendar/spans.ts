@@ -48,7 +48,7 @@ export function spansByAnimal(
   return [...sections].map(([animal, s]) => ({ animal, icon: s.icon, spans: s.spans }));
 }
 
-/** The bar's first and last day columns, 1–7 (Sunday = 1). */
+/** The bar's first and last day columns, 1–7 (Monday = 1). */
 export function spanColumns(
   span: Pick<CalendarSpanDto, 'from' | 'to'>,
   week: Pick<CalendarRange, 'days'>,
@@ -69,13 +69,22 @@ export function spanTitle(span: Pick<CalendarSpanDto, 'animal' | 'weapon_type'>)
   return namesWeapon(span) ? `${span.animal} · ${span.weapon_type}` : span.animal;
 }
 
+/** How many of a bar's areas are listed, one per line, before "▸ N more areas". */
+export const AREA_LINES = 5;
+
 /**
- * Where: the area names when there are a few ("Allatoona WMA, Pine Log WMA"), else "138 areas". A
- * picked group's bar ("Small game") first says which animals: "Rabbit, Squirrel · 3 areas".
+ * Where, in the bar's title: the area's name when it has one ("Allatoona WMA"), else "138 areas"
+ * (the names are listed under the bar). A picked group's bar ("Small game") first says which
+ * animals: "Rabbit, Squirrel · 3 areas".
  */
 export function spanPlace(span: Pick<CalendarSpanDto, 'areas' | 'names' | 'group' | 'animals'>): string {
-  const where = span.names ? span.names.join(', ') : countLabel(span.areas, 'area');
+  const where = span.areas === 1 && span.names[0] !== undefined ? span.names[0] : countLabel(span.areas, 'area');
   return span.group === null ? where : `${span.animals.join(', ')} · ${where}`;
+}
+
+/** The area names listed under a bar: none when its title names its one area. */
+export function spanAreaLines(span: Pick<CalendarSpanDto, 'areas' | 'names'>): readonly string[] {
+  return span.areas === 1 ? [] : span.names;
 }
 
 const shortDate = (day: string): string => dayjs(day).format('MMM D');
@@ -139,8 +148,8 @@ export function spanAccessibleName(span: CalendarSpanDto, week: Pick<CalendarRan
 
 /**
  * The List view of a bar's hunts: hunts open on its days, of its animal (or its picked group, when
- * the calendar grouped them: `group`) and weapon, and at its areas when it names them. Other
- * filters stay.
+ * the calendar grouped them: `group`) and weapon, and at its areas when there are `AREA_LINES` or
+ * fewer (more would make a long URL; the animal, weapon and days already pick them). Other filters stay.
  */
 export function spanSearch(
   span: Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>,
@@ -154,6 +163,14 @@ export function spanSearch(
       ? { animal: [span.animal], animal_group: undefined }
       : { animal: undefined, animal_group: [span.group] }),
     weapon: [span.weapon_type],
-    ...(span.names ? { location_name: [...span.names] } : {}),
+    ...(span.names.length > 0 && span.names.length <= AREA_LINES ? { location_name: [...span.names] } : {}),
   };
+}
+
+/** One area line's List view: the bar's hunts at that area alone. */
+export function spanAreaSearch(
+  span: Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>,
+  name: string,
+): Partial<SearchState> {
+  return { ...spanSearch(span), location_name: [name] };
 }

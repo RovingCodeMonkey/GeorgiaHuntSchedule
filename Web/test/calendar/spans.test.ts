@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AREA_LINES,
   spanAccessibleName,
+  spanAreaLines,
+  spanAreaSearch,
   spanColumns,
   spanEnds,
   spanLabel,
@@ -9,15 +12,15 @@ import {
   toCalendarBody,
 } from '../../src/calendar/spans';
 import { weekOf } from '../../src/calendar/window';
-import { calendarSpan } from '../msw/calendar';
+import { areaNames, calendarSpan } from '../msw/calendar';
 
 const week = weekOf('2026-09-10');
-/** Open all week: since Sep 1, until Sep 30. */
+/** Open all week (Monday Sep 7 to Sunday Sep 13): since Sep 1, until Sep 30. */
 const running = calendarSpan({
   animal: 'Bear',
   icon: 'bear',
-  from: '2026-09-06',
-  to: '2026-09-12',
+  from: '2026-09-07',
+  to: '2026-09-13',
   opens: false,
   first_open: '2026-09-01',
   last_close: '2026-09-30',
@@ -26,7 +29,7 @@ const running = calendarSpan({
 });
 const closing = calendarSpan({
   weapon_type: 'Firearms',
-  from: '2026-09-06',
+  from: '2026-09-07',
   to: '2026-09-09',
   opens: false,
   closes: true,
@@ -43,13 +46,13 @@ describe('calendar spans', () => {
       { season: ['2026'], animal: ['Deer'], start_date: '2026-12-01', sort: ['start_date'], limit: 25, offset: 0 },
       week,
     );
-    expect(body).toEqual({ season: ['2026'], animal: ['Deer'], from: '2026-09-06', to: '2026-09-12' });
+    expect(body).toEqual({ season: ['2026'], animal: ['Deer'], from: '2026-09-07', to: '2026-09-13' });
   });
 
-  it('places a bar on its days, Sunday = 1', () => {
-    expect(spanColumns(calendarSpan(), week)).toEqual({ start: 7, end: 7 });
+  it('places a bar on its days, Monday = 1', () => {
+    expect(spanColumns(calendarSpan(), week)).toEqual({ start: 6, end: 6 });
     expect(spanColumns(running, week)).toEqual({ start: 1, end: 7 });
-    expect(spanColumns(closing, week)).toEqual({ start: 1, end: 4 });
+    expect(spanColumns(closing, week)).toEqual({ start: 1, end: 3 });
   });
 
   it('says the real ends of a bar that runs off the week', () => {
@@ -65,10 +68,12 @@ describe('calendar spans', () => {
 
   it('labels a bar, and names it for screen readers', () => {
     expect(spanLabel(calendarSpan())).toBe('Archery · 138 areas · Opens Sat · until Oct 16');
-    expect(spanLabel(closing)).toBe('Firearms · A WMA, B WMA · Closes Wed · since Aug 15');
-    expect(spanLabel(calendarSpan({ animal: 'Dove', weapon_type: 'Not Specified', areas: 1 }))).toBe(
-      '1 area · Opens Sat · until Oct 16',
-    );
+    // The names go on lines under the bar; the title counts them.
+    expect(spanLabel(closing)).toBe('Firearms · 2 areas · Closes Wed · since Aug 15');
+    // One area: its name is the title.
+    expect(
+      spanLabel(calendarSpan({ animal: 'Dove', weapon_type: 'Not Specified', areas: 1, names: ['Dove Field WMA'] })),
+    ).toBe('Dove Field WMA · Opens Sat · until Oct 16');
     expect(spanAccessibleName(running, week)).toBe(
       'Bear · Archery at 17 areas, open all week, since Sep 1, until Sep 30',
     );
@@ -94,14 +99,33 @@ describe('calendar spans', () => {
     expect(spanSearch(closing)).toEqual({
       view: 'list',
       when: 'dates',
-      start_date: '2026-09-06',
+      start_date: '2026-09-07',
       end_date: '2026-09-09',
       animal: ['Deer'],
       animal_group: undefined,
       weapon: ['Firearms'],
       location_name: ['A WMA', 'B WMA'],
     });
+    // Up to AREA_LINES names go in the link; past that the animal, weapon and days pick the hunts.
+    expect(spanSearch(calendarSpan({ areas: AREA_LINES }))).toHaveProperty('location_name', areaNames(AREA_LINES));
     expect(spanSearch(running)).not.toHaveProperty('location_name');
+  });
+
+  it("lists a bar's areas under it, and links each to its own hunts", () => {
+    expect(spanAreaLines(closing)).toEqual(['A WMA', 'B WMA']);
+    expect(spanAreaLines(running)).toHaveLength(17);
+    // The title already names a lone area.
+    expect(spanAreaLines(calendarSpan({ areas: 1, names: ['Dove Field WMA'] }))).toEqual([]);
+    expect(spanAreaSearch(running, 'Area 003 WMA')).toEqual({
+      view: 'list',
+      when: 'dates',
+      start_date: '2026-09-07',
+      end_date: '2026-09-13',
+      animal: ['Bear'],
+      animal_group: undefined,
+      weapon: ['Archery'],
+      location_name: ['Area 003 WMA'],
+    });
   });
 
   it("names a group bar's animals and links it to the group's hunts", () => {
