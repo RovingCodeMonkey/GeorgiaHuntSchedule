@@ -79,10 +79,12 @@ describe('rut filter availability', () => {
 
 describe('rut window', () => {
   it('prefers the Going days, then the search’s dates inside the hunt, then the hunt', () => {
-    expect(rutWindow(hunt, { from: '2026-11-11', to: '2026-11-11' }, { start: '2026-11-10' })).toEqual({
+    const going = [{ from: '2026-11-11', to: '2026-11-11' }];
+    expect(rutWindow(hunt, going, { start: '2026-11-10' })).toEqual({
       from: '2026-11-11',
       to: '2026-11-11',
       source: 'mark',
+      ranges: going,
     });
     expect(rutWindow(hunt, null, { start: '2026-11-11', end: '2026-11-30' })).toEqual({
       from: '2026-11-11',
@@ -124,6 +126,15 @@ describe('rut lines', () => {
     const seminole: LandRut = { parts: [{ peak_start: '12-22', counties: ['Seminole'], low_sample: false }] };
     expect(rutLines(seminole, 2026, { from: '2027-01-05', to: '2027-01-05' })[0]?.stages).toEqual(['post']);
     expect(rutLines(seminole, 2026, null)[0]).toMatchObject({ stages: [], peak: '2026-12-22' });
+    // Batches of Going days: a stage counts when it overlaps one of them, never the gap between.
+    const batches = [
+      { from: '2026-11-25', to: '2026-11-26' },
+      { from: '2027-01-05', to: '2027-01-05' },
+    ];
+    expect(rutLines(seminole, 2026, { from: '2026-11-25', to: '2027-01-05', ranges: batches })[0]?.stages).toEqual([
+      'pre',
+      'post',
+    ]);
   });
 
   it('merges parts that read the same for a table cell, keeping certainty apart', () => {

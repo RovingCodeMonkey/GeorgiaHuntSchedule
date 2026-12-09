@@ -8,8 +8,8 @@ describe('hunt invite labels', () => {
   it('names the hunt and the days invited to', () => {
     expect(inviteHuntLabel(huntInvite())).toBe('Deer · Archery · Allatoona WMA');
     expect(inviteDaysLabel(huntInvite())).toBe('Oct 3–6');
-    expect(inviteDaysLabel(huntInvite({ from: null, to: null }))).toBe('Whole hunt · Sep 12 – Oct 16, 2026');
-    const undated = huntInvite({ from: null, to: null });
+    expect(inviteDaysLabel(huntInvite({ days: null }))).toBe('Whole hunt · Sep 12 – Oct 16, 2026');
+    const undated = huntInvite({ days: null });
     expect(inviteDaysLabel({ ...undated, hunt: { ...undated.hunt, start_date: null, end_date: null } })).toBe(
       'Whole hunt',
     );

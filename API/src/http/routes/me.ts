@@ -3,12 +3,12 @@ import { Hono } from 'hono';
 import {
   HuntFilterBodySchema,
   HuntIdParamSchema,
-  bodyDates,
   HuntMarkBodySchema,
   type HuntFilterChoice,
   type HuntMark,
 } from '../../domain/marks.js';
 import { FriendProfileBodySchema } from '../../domain/friends.js';
+import type { DayRange } from '../../domain/mark-days.js';
 import type { FriendProfile, StoredHuntMark } from '../../domain/stores.js';
 import { requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
@@ -19,15 +19,17 @@ import { rejectInvalid } from '../validation.js';
 export interface HuntMarkDto {
   readonly hunt_id: number;
   readonly status: HuntMark;
-  /** The days the mark covers (ISO, inclusive); null = the whole hunt. */
-  readonly from: string | null;
-  readonly to: string | null;
+  /** The ranges of days the mark covers (ISO, inclusive, merged); null = the whole hunt. */
+  readonly days: readonly DayRange[] | null;
   readonly updated_at: string;
   readonly season_start_year: number;
   readonly public_land_id: number | null;
   readonly location_name: string;
   readonly animal: string;
   readonly weapon_type: string;
+  /** The hunt's own dates (null when unpublished), so My hunts can draw a whole-hunt mark. */
+  readonly start_date: string | null;
+  readonly end_date: string | null;
 }
 
 export interface MyMarksResponse {
@@ -60,14 +62,15 @@ export const MARK_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
 const toDto = (m: StoredHuntMark): HuntMarkDto => ({
   hunt_id: m.huntId,
   status: m.status,
-  from: m.from,
-  to: m.to,
+  days: m.days,
   updated_at: m.updatedAt,
   season_start_year: m.seasonStartYear,
   public_land_id: m.publicLandId,
   location_name: m.locationName,
   animal: m.animal,
   weapon_type: m.weaponType,
+  start_date: m.startDate,
+  end_date: m.endDate,
 });
 
 const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a short time. Wait a moment.' });
@@ -77,8 +80,8 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  * cached, never audited; the user is always the session's, never one named in the request.
  *
  * GET    /api/me/marks            every mark, newest first
- * PUT    /api/me/marks/:huntId    { status: "interested" | "going", from?, to? } (replaces an earlier mark;
- *                                  from/to: the days it covers, null for the whole hunt, absent to keep them)
+ * PUT    /api/me/marks/:huntId    { status: "interested" | "going", days? } (replaces an earlier mark;
+ *                                  days: [{ from, to }] ranges it covers, null for the whole hunt, absent to keep them)
  * DELETE /api/me/marks/:huntId
  * PUT    /api/me/settings         { hunt_filter: "all" | "interested" | "going" | "both" }
  * GET    /api/me/profile          the account's friend settings
@@ -101,7 +104,7 @@ export const myDataRoutes = new Hono<AppEnv>()
       c.header('Cache-Control', 'no-store');
       const { huntId } = c.req.valid('param');
       const body = c.req.valid('json');
-      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, body.status, bodyDates(body));
+      const mark = await c.var.deps.stores.marks.set(c.var.session.user.id, huntId, body.status, body.days);
       return c.json(toDto(mark));
     },
   )

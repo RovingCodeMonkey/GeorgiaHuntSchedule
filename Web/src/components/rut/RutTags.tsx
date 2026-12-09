@@ -2,6 +2,7 @@ import { Badge, Group, Stack, Text, Tooltip } from '@mantine/core';
 import { IconDeer } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import type { HuntDto, LandRut } from '../../api/client';
+import { daysSummary, SUMMARY_RUNS } from '../../marks/days';
 import { markDays } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
 import {
@@ -103,7 +104,7 @@ export interface RutLineProps {
 export function RutLine({ rut, season, window }: RutLineProps): JSX.Element {
   const lines = rutLines(rut, season, window);
   const name = window
-    ? `${WINDOW_LABELS[window.source]} (${daysLabel(window.from, window.to)})`
+    ? `${WINDOW_LABELS[window.source]} (${window.ranges ? daysSummary(window.ranges, SUMMARY_RUNS) : daysLabel(window.from, window.to)})`
     : 'Deer rut peak weeks';
   const lead = leadIn(window);
   return (

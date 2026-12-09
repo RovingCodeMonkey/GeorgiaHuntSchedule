@@ -140,29 +140,68 @@ describe('SqliteHuntMarkStore', () => {
 
   it('keeps the days a mark covers, inside the hunt’s own dates', async () => {
     const [deer = 0] = ids; // Sep 12 – Oct 16
-    const days = { from: '2026-10-03', to: '2026-10-06' };
-    expect(await stores.marks.set(ann, deer, 'interested', days)).toMatchObject({ status: 'interested', ...days });
+    const days = [{ from: '2026-10-03', to: '2026-10-06' }];
+    expect(await stores.marks.set(ann, deer, 'interested', days)).toMatchObject({ status: 'interested', days });
     // A status change alone keeps the days; null clears them.
-    expect(await stores.marks.set(ann, deer, 'going')).toMatchObject({ status: 'going', ...days });
-    expect(await stores.marks.set(ann, deer, 'going', null)).toMatchObject({ from: null, to: null });
+    expect(await stores.marks.set(ann, deer, 'going')).toMatchObject({ status: 'going', days });
+    expect(await stores.marks.set(ann, deer, 'going', null)).toMatchObject({ days: null });
 
-    await expect(stores.marks.set(ann, deer, 'going', { from: '2026-09-01', to: '2026-09-20' })).rejects.toMatchObject({
-      code: 'VALIDATION_FAILED',
-    });
+    await expect(
+      stores.marks.set(ann, deer, 'going', [{ from: '2026-09-01', to: '2026-09-20' }]),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     await stores.hunts.importSeason(season([hunt({ location_name: 'Undated WMA', start_date: null, end_date: null })]));
     const undated = (await listAll(stores)).find((h) => h.location_name === 'Undated WMA')?.id ?? 0;
     await expect(stores.marks.set(ann, undated, 'going', days)).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
   });
 
-  it('reads days that no longer fit the hunt as the whole hunt, and moves fitting days with merged marks', async () => {
+  it('keeps several batches of days, merged, and returns the hunt’s dates', async () => {
     const [deer = 0] = ids; // Sep 12 – Oct 16
-    await stores.marks.set(ann, deer, 'going', { from: '2026-10-10', to: '2026-10-16' });
-    await stores.marks.set(bob, deer, 'going', { from: '2026-09-12', to: '2026-09-14' });
-    // The booklet now ends the hunt on Oct 12: Ann's days no longer fit, Bob's still do.
+    const mark = await stores.marks.set(ann, deer, 'going', [
+      { from: '2026-09-26', to: '2026-09-27' },
+      { from: '2026-09-12', to: '2026-09-16' },
+      { from: '2026-09-17', to: '2026-09-17' }, // touches the first five days
+      { from: '2026-09-19', to: '2026-09-20' },
+      { from: '2026-09-19', to: '2026-09-19' }, // inside the weekend
+    ]);
+    expect(mark).toMatchObject({
+      days: [
+        { from: '2026-09-12', to: '2026-09-17' },
+        { from: '2026-09-19', to: '2026-09-20' },
+        { from: '2026-09-26', to: '2026-09-27' },
+      ],
+      startDate: '2026-09-12',
+      endDate: '2026-10-16',
+    });
+    // Every day of the hunt is the whole hunt.
+    const whole = await stores.marks.set(ann, deer, 'going', [
+      { from: '2026-09-12', to: '2026-09-30' },
+      { from: '2026-10-01', to: '2026-10-16' },
+    ]);
+    expect(whole.days).toBeNull();
+    // One range outside the hunt refuses the lot.
+    await expect(
+      stores.marks.set(ann, deer, 'going', [
+        { from: '2026-09-12', to: '2026-09-13' },
+        { from: '2026-10-17', to: '2026-10-18' },
+      ]),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+  });
+
+  it('reads ranges that no longer fit the hunt as left out, and moves fitting days with merged marks', async () => {
+    const [deer = 0] = ids; // Sep 12 – Oct 16
+    const carol = (await inviteVia(ctx.auth, 'carol@example.org', 'user')).userId;
+    await stores.marks.set(ann, deer, 'going', [{ from: '2026-10-10', to: '2026-10-16' }]);
+    await stores.marks.set(bob, deer, 'going', [{ from: '2026-09-12', to: '2026-09-14' }]);
+    await stores.marks.set(carol, deer, 'going', [
+      { from: '2026-09-12', to: '2026-09-13' },
+      { from: '2026-10-10', to: '2026-10-16' },
+    ]);
+    // The booklet now ends the hunt on Oct 12: Ann's days no longer fit, Bob's still do, Carol keeps her first batch.
     await stores.hunts.importSeason(season([hunt({ end_date: '2026-10-12' })]));
-    const byUser = async (userId: string) => (await stores.marks.list(userId)).map((m) => [m.huntId, m.from, m.to]);
-    expect(await byUser(ann)).toEqual([[deer, null, null]]);
-    expect(await byUser(bob)).toEqual([[deer, '2026-09-12', '2026-09-14']]);
+    const byUser = async (userId: string) => (await stores.marks.list(userId)).map((m) => [m.huntId, m.days]);
+    expect(await byUser(ann)).toEqual([[deer, null]]);
+    expect(await byUser(bob)).toEqual([[deer, [{ from: '2026-09-12', to: '2026-09-14' }]]]);
+    expect(await byUser(carol)).toEqual([[deer, [{ from: '2026-09-12', to: '2026-09-13' }]]]);
   });
 
   // Slow on purpose: it really stores the maximum number of marks.

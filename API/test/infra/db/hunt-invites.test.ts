@@ -70,26 +70,24 @@ describe('SqliteHuntInviteStore', () => {
   });
 
   it('keeps days inside the sender’s own days, and defaults to them', async () => {
-    await stores.marks.set(ann, deer, 'going', { from: '2026-10-01', to: '2026-10-10' });
+    await stores.marks.set(ann, deer, 'going', [{ from: '2026-10-01', to: '2026-10-10' }]);
     await expect(
-      stores.invites.send(ann, deer, [bob], { from: '2026-09-20', to: '2026-10-02' }, '', TODAY),
+      stores.invites.send(ann, deer, [bob], [{ from: '2026-09-20', to: '2026-10-02' }], '', TODAY),
     ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
     await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     expect((await stores.invites.list(bob, TODAY)).incoming[0]).toMatchObject({
-      fromDate: '2026-10-01',
-      toDate: '2026-10-10',
+      days: [{ from: '2026-10-01', to: '2026-10-10' }],
     });
     // Sending again updates the pending invite instead of adding one (and emails nobody new).
     expect(
-      await stores.invites.send(ann, deer, [bob], { from: '2026-10-03', to: '2026-10-04' }, 'Two days', TODAY),
+      await stores.invites.send(ann, deer, [bob], [{ from: '2026-10-03', to: '2026-10-04' }], 'Two days', TODAY),
     ).toEqual({
       invited: [],
     });
     const { incoming } = await stores.invites.list(bob, TODAY);
     expect(incoming).toHaveLength(1);
     expect(incoming[0]).toMatchObject({
-      fromDate: '2026-10-03',
-      toDate: '2026-10-04',
+      days: [{ from: '2026-10-03', to: '2026-10-04' }],
       note: 'Two days',
       status: 'pending',
       from: { id: ann, name: 'ann' },
@@ -104,13 +102,13 @@ describe('SqliteHuntInviteStore', () => {
   it('accepting marks the invitee Going for the invite’s days', async () => {
     await stores.marks.set(ann, deer, 'going');
     await stores.marks.set(bob, deer, 'interested');
-    await stores.invites.send(ann, deer, [bob], { from: '2026-10-03', to: '2026-10-06' }, '', TODAY);
+    await stores.invites.send(ann, deer, [bob], [{ from: '2026-10-03', to: '2026-10-06' }], '', TODAY);
     const id = (await stores.invites.list(bob, TODAY)).incoming[0]?.id ?? 0;
     // Only the recipient can answer.
     await expect(stores.invites.accept(ann, id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
     await stores.invites.accept(bob, id);
-    expect((await stores.marks.list(bob)).map((m) => [m.huntId, m.status, m.from, m.to])).toEqual([
-      [deer, 'going', '2026-10-03', '2026-10-06'],
+    expect((await stores.marks.list(bob)).map((m) => [m.huntId, m.status, m.days])).toEqual([
+      [deer, 'going', [{ from: '2026-10-03', to: '2026-10-06' }]],
     ]);
     expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
     expect((await stores.invites.list(ann, TODAY)).outgoing[0]).toMatchObject({ status: 'accepted' });
@@ -159,19 +157,58 @@ describe('SqliteHuntInviteStore', () => {
     await stores.friends.accept(dee, ann);
     await stores.marks.set(ann, deer, 'going'); // the whole hunt: Sep 12 – Oct 16
     await stores.invites.send(ann, deer, [bob], null, '', TODAY);
-    await stores.invites.send(ann, deer, [cal], { from: '2026-10-01', to: '2026-10-08' }, '', TODAY);
-    await stores.invites.send(ann, deer, [dee], { from: '2026-09-12', to: '2026-09-14' }, '', TODAY);
+    await stores.invites.send(ann, deer, [cal], [{ from: '2026-10-01', to: '2026-10-08' }], '', TODAY);
+    await stores.invites.send(ann, deer, [dee], [{ from: '2026-09-12', to: '2026-09-14' }], '', TODAY);
 
-    await stores.marks.set(ann, deer, 'going', { from: '2026-10-05', to: '2026-10-12' });
-    const days = async (who: string) =>
-      (await stores.invites.list(who, TODAY)).incoming.map((i) => [i.fromDate, i.toDate]);
-    expect(await days(bob)).toEqual([['2026-10-05', '2026-10-12']]); // the whole hunt, now Ann's days
-    expect(await days(cal)).toEqual([['2026-10-05', '2026-10-08']]); // what the two share
+    await stores.marks.set(ann, deer, 'going', [{ from: '2026-10-05', to: '2026-10-12' }]);
+    const days = async (who: string) => (await stores.invites.list(who, TODAY)).incoming.map((i) => i.days);
+    expect(await days(bob)).toEqual([[{ from: '2026-10-05', to: '2026-10-12' }]]); // the whole hunt, now Ann's days
+    expect(await days(cal)).toEqual([[{ from: '2026-10-05', to: '2026-10-08' }]]); // what the two share
     expect(await days(dee)).toEqual([]); // nothing shared: withdrawn
 
     // Widening takes nothing away.
     await stores.marks.set(ann, deer, 'going', null);
-    expect(await days(cal)).toEqual([['2026-10-05', '2026-10-08']]);
+    expect(await days(cal)).toEqual([[{ from: '2026-10-05', to: '2026-10-08' }]]);
+  });
+
+  it('keeps an invite inside the sender’s batches, range by range, and narrows it batch by batch', async () => {
+    await stores.marks.set(ann, deer, 'going', [
+      { from: '2026-09-12', to: '2026-09-16' },
+      { from: '2026-09-19', to: '2026-09-20' },
+      { from: '2026-09-26', to: '2026-09-27' },
+    ]);
+    // A range across the gap between two batches is refused.
+    await expect(
+      stores.invites.send(ann, deer, [bob], [{ from: '2026-09-15', to: '2026-09-19' }], '', TODAY),
+    ).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
+    // Without days the invite takes all three batches.
+    await stores.invites.send(ann, deer, [bob], null, '', TODAY);
+    const days = async () => (await stores.invites.list(bob, TODAY)).incoming.map((i) => i.days);
+    expect(await days()).toEqual([
+      [
+        { from: '2026-09-12', to: '2026-09-16' },
+        { from: '2026-09-19', to: '2026-09-20' },
+        { from: '2026-09-26', to: '2026-09-27' },
+      ],
+    ]);
+    // Ann drops the middle weekend and the first two days: the invite keeps what the two still share.
+    await stores.marks.set(ann, deer, 'going', [
+      { from: '2026-09-14', to: '2026-09-16' },
+      { from: '2026-09-26', to: '2026-09-27' },
+    ]);
+    expect(await days()).toEqual([
+      [
+        { from: '2026-09-14', to: '2026-09-16' },
+        { from: '2026-09-26', to: '2026-09-27' },
+      ],
+    ]);
+    // Accepting marks Bob Going for both batches.
+    const id = (await stores.invites.list(bob, TODAY)).incoming[0]?.id ?? 0;
+    await stores.invites.accept(bob, id);
+    expect((await stores.marks.list(bob))[0]?.days).toEqual([
+      { from: '2026-09-14', to: '2026-09-16' },
+      { from: '2026-09-26', to: '2026-09-27' },
+    ]);
   });
 
   it('follows its hunt through a re-import that merges hunts', async () => {
@@ -185,10 +222,10 @@ describe('SqliteHuntInviteStore', () => {
     const short = all.find((h) => h.source_text === 'short')?.id ?? 0;
     const long = all.find((h) => h.source_text === 'long')?.id ?? 0;
     await stores.marks.set(ann, short, 'going');
-    await stores.invites.send(ann, short, [bob], { from: '2026-11-02', to: '2026-11-03' }, '', TODAY);
+    await stores.invites.send(ann, short, [bob], [{ from: '2026-11-02', to: '2026-11-03' }], '', TODAY);
 
     await stores.hunts.importSeason(season([hunt(), hunt({ start_date: '2026-11-01', end_date: '2026-11-30' })]));
     const [moved] = (await stores.invites.list(bob, TODAY)).incoming;
-    expect(moved).toMatchObject({ hunt: { id: long }, fromDate: '2026-11-02', toDate: '2026-11-03' });
+    expect(moved).toMatchObject({ hunt: { id: long }, days: [{ from: '2026-11-02', to: '2026-11-03' }] });
   });
 });

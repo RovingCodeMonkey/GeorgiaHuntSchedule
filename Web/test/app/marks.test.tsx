@@ -290,14 +290,17 @@ describe('hunt marks', () => {
     await screen.findByRole('button', { name: /^Interested: Allatoona WMA/ });
     await pick(user, /^Interested: Allatoona WMA/, 'Set my days…');
     const dialog = await screen.findByRole('dialog', { name: 'Your days: Deer · Archery' });
-    // The calendar opens on the hunt's first month (Sep 12 – Oct 16).
+    // The calendar opens on the hunt's first month (Sep 12 – Oct 16); each tap picks a day.
     await user.click(await within(dialog).findByRole('button', { name: '13 September 2026' }));
+    await user.click(within(dialog).getByRole('button', { name: '14 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
-    expect(within(dialog).getByText('Picked: Sep 13–15')).toBeInTheDocument();
+    expect(within(dialog).getByText('Picked: 3 days · Sep 13–15')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Save days' }));
     expect(await screen.findByRole('button', { name: /^Interested · Sep 13–15: Allatoona WMA/ })).toBeVisible();
     await waitFor(() => {
-      expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({ from: '2026-09-13', to: '2026-09-15' });
+      expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({
+        days: [{ from: '2026-09-13', to: '2026-09-15' }],
+      });
     });
 
     // A status change keeps the days; "Whole hunt" clears them.
@@ -306,8 +309,41 @@ describe('hunt marks', () => {
     await pick(user, /^Going · Sep 13–15: Allatoona WMA/, 'Whole hunt');
     expect(await screen.findByRole('button', { name: /^Going: Allatoona WMA/ })).toBeVisible();
     await waitFor(() => {
-      expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({ status: 'going', from: null, to: null });
+      expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({ status: 'going', days: null });
     });
+  });
+
+  it('marks Going days in several batches with the quick picks', async () => {
+    const user = userEvent.setup();
+    const state = signedIn({}, [huntMark({ hunt_id: 1, status: 'going' })]);
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
+    await pick(user, /^Going: Allatoona WMA/, 'Set my days…');
+    const dialog = await screen.findByRole('dialog', { name: 'Your days: Deer · Archery' });
+    // The hunt runs Sep 12 (a Saturday) to Oct 16: the first five days, then every weekend.
+    await user.click(await within(dialog).findByRole('button', { name: 'First 5 days' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Weekends' }));
+    expect(within(dialog).getByText('Picked: 13 days · Sep 12–16, 19–20, 26–27, Oct 3–4, 10–11')).toBeInTheDocument();
+    // A tap takes a day back out.
+    await user.click(within(dialog).getByRole('button', { name: '27 September 2026' }));
+    expect(within(dialog).getByText('Picked: 12 days · Sep 12–16, 19–20, 26, Oct 3–4, 10–11')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Save days' }));
+
+    expect(await screen.findByRole('button', { name: /^Going · 12 days: Allatoona WMA/ })).toBeVisible();
+    await waitFor(() => {
+      expect(state.marks.find((m) => m.hunt_id === 1)?.days).toEqual([
+        { from: '2026-09-12', to: '2026-09-16' },
+        { from: '2026-09-19', to: '2026-09-20' },
+        { from: '2026-09-26', to: '2026-09-26' },
+        { from: '2026-10-03', to: '2026-10-04' },
+        { from: '2026-10-10', to: '2026-10-11' },
+      ]);
+    });
+    // The menu names the days.
+    await user.click(screen.getByRole('button', { name: /^Going · 12 days: Allatoona WMA/ }));
+    expect(
+      await screen.findByText('Your days: Sep 12–16, 19–20, 26, Oct 3–4, 10–11', undefined, { timeout: 5000 }),
+    ).toBeInTheDocument();
   });
 
   it('shows friends going and interested on a hunt, with their days', async () => {
@@ -321,9 +357,9 @@ describe('hunt marks', () => {
           { id: 'f3', name: 'Cy Crossbow', image: null },
         ],
         marks: [
-          { hunt_id: 1, user_id: 'f2', status: 'going', from: null, to: null },
-          { hunt_id: 1, user_id: 'f1', status: 'going', from: '2026-10-03', to: '2026-10-06' },
-          { hunt_id: 1, user_id: 'f3', status: 'interested', from: null, to: null },
+          { hunt_id: 1, user_id: 'f2', status: 'going', days: null },
+          { hunt_id: 1, user_id: 'f1', status: 'going', days: [{ from: '2026-10-03', to: '2026-10-06' }] },
+          { hunt_id: 1, user_id: 'f3', status: 'interested', days: null },
         ],
       }),
     );
@@ -376,15 +412,17 @@ describe('hunt marks', () => {
     const invite = within(dialog).getByRole('button', { name: 'Invite' });
     expect(invite).toBeDisabled();
     await user.click(await within(dialog).findByRole('checkbox', { name: 'Lee Woods' }));
+    expect(within(dialog).getByText('Inviting for all your days.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: '13 September 2026' }));
+    await user.click(within(dialog).getByRole('button', { name: '14 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
-    expect(within(dialog).getByText('Inviting for Sep 13–15')).toBeInTheDocument();
+    expect(within(dialog).getByText('Picked: 3 days · Sep 13–15')).toBeInTheDocument();
     await user.type(within(dialog).getByRole('textbox', { name: 'Note (optional)' }), 'See you at 5');
     await user.click(invite);
 
     expect(await screen.findByText('Invite sent')).toBeInTheDocument();
     expect(invites.state.sent).toEqual([
-      { hunt_id: 1, user_ids: ['f1'], from: '2026-09-13', to: '2026-09-15', note: 'See you at 5' },
+      { hunt_id: 1, user_ids: ['f1'], days: [{ from: '2026-09-13', to: '2026-09-15' }], note: 'See you at 5' },
     ]);
   });
 

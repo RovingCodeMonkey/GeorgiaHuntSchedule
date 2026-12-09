@@ -10,6 +10,7 @@ import { api, ApiError, unwrap } from '../api/client';
 import { refreshMe, useMe } from '../auth/session';
 import { refreshMarks } from '../marks/useMarks';
 import { friendErrorText, HUNT_INVITES_KEY } from './useFriends';
+import type { DayRange } from '../marks/days';
 
 export type { HuntInviteDto, HuntInvitesResponse };
 
@@ -28,7 +29,7 @@ export interface InviteRequest {
   readonly huntId: number;
   readonly userIds: readonly string[];
   /** Null: the sender's own days. */
-  readonly days: { readonly from: string; readonly to: string } | null;
+  readonly days: readonly DayRange[] | null;
   readonly note: string;
 }
 
@@ -65,7 +66,12 @@ export function useInviteActions(): InviteActions {
           () =>
             unwrap(
               api.me.invites.$post({
-                json: { hunt_id: huntId, user_ids: [...userIds], ...(days ?? {}), ...(note.trim() && { note }) },
+                json: {
+                  hunt_id: huntId,
+                  user_ids: [...userIds],
+                  ...(days && { days: [...days] }),
+                  ...(note.trim() && { note }),
+                },
               }),
             ),
           userIds.length === 1 ? 'Invite sent' : `Invites sent to ${String(userIds.length)} friends`,

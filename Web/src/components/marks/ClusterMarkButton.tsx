@@ -2,6 +2,7 @@ import { Button, Menu, VisuallyHidden } from '@mantine/core';
 import { IconBookmark, IconCalendarEvent, IconCheck, IconCircleCheck, IconStar, IconStars } from '@tabler/icons-react';
 import { lazy, Suspense, useState, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
+import { sameDays } from '../../marks/days';
 import { MARK_LABELS, markDays, markLabel, type HuntMark } from '../../marks/marks';
 import { useMarkLookup, useSetMarks } from '../../marks/useMarks';
 import { sharedStatus } from '../../search/clusters';
@@ -37,14 +38,10 @@ export function ClusterMarkButton({
   const status = sharedStatus(marks.map((m) => m?.status ?? null));
   const firstMark = marks[0] ?? null;
   // The days every hunt's mark covers, when they agree (else the dialog starts empty).
-  const days =
-    firstMark && marks.every((m) => m !== null && m.from === firstMark.from && m.to === firstMark.to)
-      ? firstMark
-      : null;
+  const days = firstMark && marks.every((m) => m !== null && sameDays(m.days, firstMark.days)) ? firstMark : null;
   const dated = first.start_date !== null && first.end_date !== null;
   const target = `${first.location_name}, ${title}, ${dateRangeLabel(first.start_date, first.end_date) ?? 'dates not published'}`;
-  const label =
-    status === 'mixed' ? 'Mixed' : status === null ? 'Mark' : markLabel(days ?? { status, from: null, to: null });
+  const label = status === 'mixed' ? 'Mixed' : status === null ? 'Mark' : markLabel(days ?? { status, days: null });
   const icon =
     status === 'going' ? (
       <IconCircleCheck size={14} />
@@ -114,7 +111,7 @@ export function ClusterMarkButton({
             hunt={first}
             hunts={hunts}
             title={title}
-            mark={days ?? { status, from: null, to: null }}
+            mark={days ?? { status, days: null }}
             opened
             onClose={() => {
               setDaysOpen(false);

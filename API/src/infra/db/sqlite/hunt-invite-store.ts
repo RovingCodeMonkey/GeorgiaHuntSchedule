@@ -1,14 +1,14 @@
-import { and, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQL } from 'drizzle-orm';
+import { and, count, desc, eq, gte, inArray, isNull, ne, or, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/sqlite-core';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import { ANSWERED_INVITE_DAYS, MAX_LISTED_INVITES, MAX_PENDING_INVITES } from '../../../domain/invites.js';
-import { datesWithin, type MarkDates } from '../../../domain/marks.js';
+import { daysWithin, fitDays, huntDays, normalizeDays, type DayRange } from '../../../domain/mark-days.js';
 import type { HuntInviteLists, HuntInviteStore, StoredHuntInvite } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { friendsNow, usable } from './friend-store.js';
-import { markDay, writeMark } from './hunt-mark-store.js';
+import { inviteDayRows, markDayRows, markKey, writeInviteDays, writeMark } from './hunt-mark-store.js';
 import { settle, type SqliteTx } from './lookups.js';
-import { animals, huntInvites, huntMarks, hunts, user, weaponTypes } from './schema.js';
+import { animals, huntInvites, huntMarkDays, huntMarks, hunts, user, weaponTypes } from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -23,7 +23,7 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
     fromId: string,
     huntId: number,
     toIds: readonly string[],
-    days: MarkDates | null | undefined,
+    days: readonly DayRange[] | null | undefined,
     note: string,
     today: string,
   ): Promise<{ readonly invited: string[] }> {
@@ -32,8 +32,6 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
         const own = tx
           .select({
             status: huntMarks.status,
-            from: markDay(huntMarks.fromDate),
-            to: markDay(huntMarks.toDate),
             start: hunts.startDate,
             end: hunts.endDate,
           })
@@ -48,18 +46,17 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
         }
         if (own?.status !== 'going') throw new ConflictError('Mark this hunt Going before inviting friends');
         if (own.end !== null && own.end < today) throw new ConflictError('This hunt has ended');
-        const ownDays = own.from !== null && own.to !== null ? { from: own.from, to: own.to } : null;
-        // The invite's days: the sender's own (or the whole hunt) unless narrowed inside them.
-        let chosen = ownDays;
+        const stored = markDayRows(tx, and(eq(huntMarkDays.userId, fromId), eq(huntMarkDays.huntId, huntId)));
+        const ownDays = fitDays(stored.get(markKey(fromId, huntId)) ?? [], own.start, own.end);
+        // The invite's days: the sender's own (or the whole hunt) unless narrowed inside them, range by range.
+        let chosen: readonly DayRange[] | null = ownDays;
         if (days) {
-          const start = ownDays?.from ?? own.start;
-          const end = ownDays?.to ?? own.end;
-          if (!datesWithin(days, start, end)) {
+          if (!daysWithin(days, ownDays ?? huntDays(own.start, own.end))) {
             throw new ValidationError(
               ownDays ? 'Pick days within your own days on this hunt' : 'Pick days within the hunt’s own dates',
             );
           }
-          chosen = days;
+          chosen = normalizeDays(days);
         }
 
         const recipients = [...new Set(toIds)].filter((id) => id !== fromId);
@@ -82,7 +79,7 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
             .from(huntInvites)
             .where(and(eq(huntInvites.fromUserId, fromId), eq(huntInvites.status, 'pending')))
             .get()?.n ?? 0;
-        const values = { fromDate: chosen?.from ?? null, toDate: chosen?.to ?? null, note };
+        const values = { note };
         const invited: string[] = [];
         const now = new Date().toISOString();
         for (const toId of recipients) {
@@ -100,6 +97,7 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
             .get();
           if (pending) {
             tx.update(huntInvites).set(values).where(eq(huntInvites.id, pending.id)).run();
+            writeInviteDays(tx, pending.id, chosen);
             continue;
           }
           if (pendingNow() >= MAX_PENDING_INVITES) {
@@ -107,9 +105,12 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
               `You can have at most ${String(MAX_PENDING_INVITES)} invites waiting; cancel some first`,
             );
           }
-          tx.insert(huntInvites)
+          const inserted = tx
+            .insert(huntInvites)
             .values({ huntId, fromUserId: fromId, toUserId: toId, status: 'pending', createdAt: now, ...values })
-            .run();
+            .returning({ id: huntInvites.id })
+            .get();
+          writeInviteDays(tx, inserted.id, chosen);
           invited.push(toId);
         }
         return { invited };
@@ -163,10 +164,12 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
           .from(hunts)
           .where(eq(hunts.id, invite.huntId))
           .get();
-        const days =
-          invite.fromDate !== null && invite.toDate !== null ? { from: invite.fromDate, to: invite.toDate } : null;
-        // Days a later booklet change put outside the hunt mean the whole hunt, as for marks.
-        const fitting = days && datesWithin(days, hunt?.start ?? null, hunt?.end ?? null) ? days : null;
+        // Ranges a later booklet change put outside the hunt are left out (none left: the whole hunt), as for marks.
+        const fitting = fitDays(
+          inviteDayRows(tx, [inviteId]).get(inviteId) ?? [],
+          hunt?.start ?? null,
+          hunt?.end ?? null,
+        );
         writeMark(tx, userId, invite.huntId, 'going', fitting);
         answer(tx, inviteId, 'accepted');
       });
@@ -194,8 +197,8 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
 
 /**
  * Moves every invite on the dropped hunts to the kept one (a re-import merged them). A pending
- * invite the kept hunt already has (same sender and recipient) is dropped; days stay only while
- * they lie inside the kept hunt's dates.
+ * invite the kept hunt already has (same sender and recipient) is dropped; ranges stay only while
+ * they lie inside the kept hunt's dates (none left: the whole hunt).
  */
 export function moveInvites(tx: SqliteTx, keepId: number, dropIds: readonly number[]): void {
   if (dropIds.length === 0) return;
@@ -220,14 +223,9 @@ export function moveInvites(tx: SqliteTx, keepId: number, dropIds: readonly numb
         continue;
       }
     }
-    const fits =
-      moving.fromDate !== null &&
-      moving.toDate !== null &&
-      datesWithin({ from: moving.fromDate, to: moving.toDate }, keep?.start ?? null, keep?.end ?? null);
-    tx.update(huntInvites)
-      .set({ huntId: keepId, ...(fits ? {} : { fromDate: null, toDate: null }) })
-      .where(eq(huntInvites.id, moving.id))
-      .run();
+    tx.update(huntInvites).set({ huntId: keepId }).where(eq(huntInvites.id, moving.id)).run();
+    const stored = inviteDayRows(tx, [moving.id]).get(moving.id) ?? [];
+    writeInviteDays(tx, moving.id, fitDays(stored, keep?.start ?? null, keep?.end ?? null));
   }
 }
 
@@ -264,15 +262,8 @@ function notEnded(today: string): SQL | undefined {
   return or(isNull(hunts.endDate), gte(hunts.endDate, today));
 }
 
-/** One of an invite's days, or null when they no longer fit the hunt (read as the whole hunt). */
-function inviteDay(column: typeof huntInvites.fromDate | typeof huntInvites.toDate): SQL<string | null> {
-  return sql<
-    string | null
-  >`case when ${huntInvites.fromDate} >= ${hunts.startDate} and ${huntInvites.toDate} <= ${hunts.endDate} then ${column} end`;
-}
-
 function invitesWhere(db: SqliteDb, today: string, where: SQL | undefined): StoredHuntInvite[] {
-  return db
+  const rows = db
     .select({
       id: huntInvites.id,
       hunt: {
@@ -287,8 +278,6 @@ function invitesWhere(db: SqliteDb, today: string, where: SQL | undefined): Stor
       },
       from: { id: sender.id, name: sender.name, image: sender.image },
       to: { id: recipient.id, name: recipient.name, image: recipient.image },
-      fromDate: inviteDay(huntInvites.fromDate),
-      toDate: inviteDay(huntInvites.toDate),
       note: huntInvites.note,
       status: huntInvites.status,
       createdAt: huntInvites.createdAt,
@@ -304,4 +293,10 @@ function invitesWhere(db: SqliteDb, today: string, where: SQL | undefined): Stor
     .orderBy(desc(huntInvites.createdAt), desc(huntInvites.id))
     .limit(MAX_LISTED_INVITES)
     .all();
+  const days = inviteDayRows(
+    db,
+    rows.map((r) => r.id),
+  );
+  // Ranges no longer inside the hunt are left out (none left: the whole hunt), as for marks.
+  return rows.map((r) => ({ ...r, days: fitDays(days.get(r.id) ?? [], r.hunt.startDate, r.hunt.endDate) }));
 }

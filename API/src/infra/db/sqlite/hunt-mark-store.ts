@@ -1,16 +1,28 @@
-import { and, count, desc, eq, ne, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, ne, type SQL } from 'drizzle-orm';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import {
-  datesWithin,
-  MAX_MARKS_PER_USER,
-  type HuntFilterChoice,
-  type HuntMark,
-  type MarkDates,
-} from '../../../domain/marks.js';
+  daysOrWhole,
+  daysWithin,
+  fitDays,
+  huntDays,
+  intersectDays,
+  sameDays,
+  type DayRange,
+} from '../../../domain/mark-days.js';
+import { MAX_MARKS_PER_USER, type HuntFilterChoice, type HuntMark } from '../../../domain/marks.js';
 import type { HuntMarkStore, StoredHuntMark } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
-import { animals, huntInvites, huntMarks, hunts, userSettings, weaponTypes } from './schema.js';
+import {
+  animals,
+  huntInviteDays,
+  huntInvites,
+  huntMarkDays,
+  huntMarks,
+  hunts,
+  userSettings,
+  weaponTypes,
+} from './schema.js';
 
 /** A user's marks and "Show hunts" choice (personal data: no audit entries). */
 export class SqliteHuntMarkStore implements HuntMarkStore {
@@ -20,10 +32,10 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
     return settle(() => marksOf(this.db, userId));
   }
 
-  set(userId: string, huntId: number, status: HuntMark, dates?: MarkDates | null): Promise<StoredHuntMark> {
+  set(userId: string, huntId: number, status: HuntMark, days?: readonly DayRange[] | null): Promise<StoredHuntMark> {
     return settle(() =>
       this.db.transaction((tx) => {
-        writeMark(tx, userId, huntId, status, dates);
+        writeMark(tx, userId, huntId, status, days);
         const [mark] = marksOf(tx, userId, huntId);
         if (!mark) throw new NotFoundError(`No hunt ${String(huntId)}`);
         return mark;
@@ -66,20 +78,21 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
 
 /**
  * Marks a hunt inside a transaction (`set`, and accepting a hunt invite). NotFoundError for an
- * unknown hunt, ValidationError for days outside it, ConflictError at the marks cap. `dates`:
- * undefined keeps the stored days, null clears them. A mark that stops being Going withdraws the
- * user's pending invites to the hunt; narrowing Going days narrows them too (`fitInvites`).
+ * unknown hunt, ValidationError for days outside it, ConflictError at the marks cap. `days`:
+ * undefined keeps the stored days, null clears them; ranges are merged, and ranges covering the
+ * whole hunt are stored as the whole hunt. A mark that stops being Going withdraws the user's
+ * pending invites to the hunt; narrowing Going days narrows them too (`fitInvites`).
  */
 export function writeMark(
   tx: SqliteTx,
   userId: string,
   huntId: number,
   status: HuntMark,
-  dates: MarkDates | null | undefined,
+  days: readonly DayRange[] | null | undefined,
 ): void {
   const hunt = tx.select({ start: hunts.startDate, end: hunts.endDate }).from(hunts).where(eq(hunts.id, huntId)).get();
   if (!hunt) throw new NotFoundError(`No hunt ${String(huntId)}`);
-  if (dates && !datesWithin(dates, hunt.start, hunt.end)) {
+  if (days && !daysWithin(days, huntDays(hunt.start, hunt.end))) {
     throw new ValidationError('Pick days within the hunt’s own dates');
   }
   const others =
@@ -92,14 +105,80 @@ export function writeMark(
     throw new ConflictError(`You can mark at most ${String(MAX_MARKS_PER_USER)} hunts; clear some first`);
   }
   const updatedAt = new Date().toISOString();
-  // undefined keeps the stored days; null clears them (the whole hunt).
-  const days = dates === undefined ? {} : { fromDate: dates?.from ?? null, toDate: dates?.to ?? null };
   tx.insert(huntMarks)
-    .values({ userId, huntId, status, updatedAt, ...days })
-    .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt, ...days } })
+    .values({ userId, huntId, status, updatedAt })
+    .onConflictDoUpdate({ target: [huntMarks.userId, huntMarks.huntId], set: { status, updatedAt } })
     .run();
+  // undefined keeps the stored days; null clears them (the whole hunt).
+  if (days === undefined) {
+    if (status !== 'going') withdrawInvites(tx, userId, huntId);
+    return;
+  }
+  const stored = days && daysOrWhole(days, hunt.start, hunt.end);
+  writeMarkDays(tx, userId, huntId, stored);
   if (status !== 'going') withdrawInvites(tx, userId, huntId);
-  else if (dates) fitInvites(tx, userId, huntId, dates, hunt);
+  else if (stored) fitInvites(tx, userId, huntId, stored, hunt);
+}
+
+/** Replaces a mark's day rows (null: none, the whole hunt). */
+function writeMarkDays(tx: SqliteTx, userId: string, huntId: number, days: readonly DayRange[] | null): void {
+  tx.delete(huntMarkDays)
+    .where(and(eq(huntMarkDays.userId, userId), eq(huntMarkDays.huntId, huntId)))
+    .run();
+  if (days && days.length > 0) {
+    tx.insert(huntMarkDays)
+      .values(days.map((d) => ({ userId, huntId, fromDate: d.from, toDate: d.to })))
+      .run();
+  }
+}
+
+/** Replaces an invite's day rows (null: none, the whole hunt). */
+export function writeInviteDays(tx: SqliteTx, inviteId: number, days: readonly DayRange[] | null): void {
+  tx.delete(huntInviteDays).where(eq(huntInviteDays.inviteId, inviteId)).run();
+  if (days && days.length > 0) {
+    tx.insert(huntInviteDays)
+      .values(days.map((d) => ({ inviteId, fromDate: d.from, toDate: d.to })))
+      .run();
+  }
+}
+
+/** Invites' stored day rows, by invite id (no rows: the whole hunt). */
+export function inviteDayRows(db: SqliteDb | SqliteTx, inviteIds: readonly number[]): Map<number, DayRange[]> {
+  const out = new Map<number, DayRange[]>();
+  if (inviteIds.length === 0) return out;
+  const rows = db
+    .select({ id: huntInviteDays.inviteId, from: huntInviteDays.fromDate, to: huntInviteDays.toDate })
+    .from(huntInviteDays)
+    .where(inArray(huntInviteDays.inviteId, [...inviteIds]))
+    .orderBy(asc(huntInviteDays.fromDate))
+    .all();
+  for (const r of rows) out.set(r.id, [...(out.get(r.id) ?? []), { from: r.from, to: r.to }]);
+  return out;
+}
+
+/** The key of one user's mark on one hunt in `markDayRows`. */
+export const markKey = (userId: string, huntId: number): string => `${userId}\u0000${String(huntId)}`;
+
+/** Marks' stored day rows matching `where` (on `hunt_mark_days` joined to `hunts`), by `markKey`. */
+export function markDayRows(db: SqliteDb | SqliteTx, where: SQL | undefined): Map<string, DayRange[]> {
+  const rows = db
+    .select({
+      userId: huntMarkDays.userId,
+      huntId: huntMarkDays.huntId,
+      from: huntMarkDays.fromDate,
+      to: huntMarkDays.toDate,
+    })
+    .from(huntMarkDays)
+    .innerJoin(hunts, eq(hunts.id, huntMarkDays.huntId))
+    .where(where)
+    .orderBy(asc(huntMarkDays.fromDate))
+    .all();
+  const out = new Map<string, DayRange[]>();
+  for (const r of rows) {
+    const key = markKey(r.userId, r.huntId);
+    out.set(key, [...(out.get(key) ?? []), { from: r.from, to: r.to }]);
+  }
+  return out;
 }
 
 /**
@@ -111,28 +190,26 @@ function fitInvites(
   tx: SqliteTx,
   userId: string,
   huntId: number,
-  own: MarkDates,
+  own: readonly DayRange[],
   hunt: { readonly start: string | null; readonly end: string | null },
 ): void {
   const pending = tx
-    .select({ id: huntInvites.id, fromDate: huntInvites.fromDate, toDate: huntInvites.toDate })
+    .select({ id: huntInvites.id })
     .from(huntInvites)
     .where(and(eq(huntInvites.fromUserId, userId), eq(huntInvites.huntId, huntId), eq(huntInvites.status, 'pending')))
     .all();
+  const stored = inviteDayRows(
+    tx,
+    pending.map((p) => p.id),
+  );
   for (const invite of pending) {
-    // Stored days that no longer fit the hunt read as the whole hunt (as `markDay` does).
-    const fits =
-      invite.fromDate !== null &&
-      invite.toDate !== null &&
-      datesWithin({ from: invite.fromDate, to: invite.toDate }, hunt.start, hunt.end);
-    const start = (fits ? invite.fromDate : hunt.start) ?? own.from;
-    const end = (fits ? invite.toDate : hunt.end) ?? own.to;
-    const from = start > own.from ? start : own.from;
-    const to = end < own.to ? end : own.to;
-    if (from > to) {
+    // Stored ranges that no longer fit the hunt are left out; none left reads as the whole hunt.
+    const current = fitDays(stored.get(invite.id) ?? [], hunt.start, hunt.end);
+    const kept = intersectDays(current ?? huntDays(hunt.start, hunt.end) ?? own, own);
+    if (kept.length === 0) {
       tx.delete(huntInvites).where(eq(huntInvites.id, invite.id)).run();
-    } else if (from !== invite.fromDate || to !== invite.toDate) {
-      tx.update(huntInvites).set({ fromDate: from, toDate: to }).where(eq(huntInvites.id, invite.id)).run();
+    } else if (!sameDays(kept, current)) {
+      writeInviteDays(tx, invite.id, kept);
     }
   }
 }
@@ -144,30 +221,20 @@ function withdrawInvites(tx: SqliteTx, userId: string, huntId: number): void {
     .run();
 }
 
-/**
- * One of a mark's stored days, or null when the days no longer fit inside the hunt's dates (a
- * re-import or a staff edit moved them): the mark then covers the whole hunt. Query must join `hunts`.
- */
-export function markDay(column: typeof huntMarks.fromDate | typeof huntMarks.toDate): SQL<string | null> {
-  return sql<
-    string | null
-  >`case when ${huntMarks.fromDate} >= ${hunts.startDate} and ${huntMarks.toDate} <= ${hunts.endDate} then ${column} end`;
-}
-
-/** The user's marks (one hunt's, when given), newest first, with the hunt's place, animal and weapon. */
+/** The user's marks (one hunt's, when given), newest first, with the hunt's place, animal, weapon and dates. */
 function marksOf(db: SqliteDb | SqliteTx, userId: string, huntId?: number): StoredHuntMark[] {
-  return db
+  const rows = db
     .select({
       huntId: huntMarks.huntId,
       status: huntMarks.status,
-      from: markDay(huntMarks.fromDate),
-      to: markDay(huntMarks.toDate),
       updatedAt: huntMarks.updatedAt,
       seasonStartYear: hunts.seasonStartYear,
       publicLandId: hunts.publicLandId,
       locationName: hunts.locationName,
       animal: animals.name,
       weaponType: weaponTypes.name,
+      startDate: hunts.startDate,
+      endDate: hunts.endDate,
     })
     .from(huntMarks)
     .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
@@ -176,43 +243,48 @@ function marksOf(db: SqliteDb | SqliteTx, userId: string, huntId?: number): Stor
     .where(and(eq(huntMarks.userId, userId), huntId === undefined ? undefined : eq(huntMarks.huntId, huntId)))
     .orderBy(desc(huntMarks.updatedAt), desc(huntMarks.huntId))
     .all();
+  const days = markDayRows(
+    db,
+    and(eq(huntMarkDays.userId, userId), huntId === undefined ? undefined : eq(huntMarkDays.huntId, huntId)),
+  );
+  return rows.map((m) => ({
+    ...m,
+    days: fitDays(days.get(markKey(userId, m.huntId)) ?? [], m.startDate, m.endDate),
+  }));
 }
 
 /**
  * Moves every mark on the dropped hunts to the kept one (a re-import merged them). A user who marked
- * both keeps one mark: "going" wins over "interested", then the newer one. A mark's days stay only
- * while they lie inside the kept hunt's dates (else it covers the whole hunt).
+ * both keeps one mark: "going" wins over "interested", then the newer one. A mark's ranges stay only
+ * while they lie inside the kept hunt's dates (none left: the whole hunt).
  */
 export function moveMarks(tx: SqliteTx, keepId: number, dropIds: readonly number[]): void {
   if (dropIds.length === 0) return;
   const rank = (status: HuntMark): number => (status === 'going' ? 1 : 0);
   const keep = tx.select({ start: hunts.startDate, end: hunts.endDate }).from(hunts).where(eq(hunts.id, keepId)).get();
-  const fits = (m: { fromDate: string | null; toDate: string | null }): boolean =>
-    m.fromDate !== null &&
-    m.toDate !== null &&
-    datesWithin({ from: m.fromDate, to: m.toDate }, keep?.start ?? null, keep?.end ?? null);
   for (const dropId of dropIds) {
-    for (const moving of tx.select().from(huntMarks).where(eq(huntMarks.huntId, dropId)).all()) {
+    const moving = tx.select().from(huntMarks).where(eq(huntMarks.huntId, dropId)).all();
+    const days = markDayRows(tx, eq(huntMarkDays.huntId, dropId));
+    for (const mark of moving) {
       const kept = tx
         .select()
         .from(huntMarks)
-        .where(and(eq(huntMarks.userId, moving.userId), eq(huntMarks.huntId, keepId)))
+        .where(and(eq(huntMarks.userId, mark.userId), eq(huntMarks.huntId, keepId)))
         .get();
       const better =
         !kept ||
-        rank(moving.status) > rank(kept.status) ||
-        (rank(moving.status) === rank(kept.status) && moving.updatedAt > kept.updatedAt);
+        rank(mark.status) > rank(kept.status) ||
+        (rank(mark.status) === rank(kept.status) && mark.updatedAt > kept.updatedAt);
       if (better) {
-        const days = fits(moving)
-          ? { fromDate: moving.fromDate, toDate: moving.toDate }
-          : { fromDate: null, toDate: null };
         tx.insert(huntMarks)
-          .values({ ...moving, ...days, huntId: keepId })
+          .values({ ...mark, huntId: keepId })
           .onConflictDoUpdate({
             target: [huntMarks.userId, huntMarks.huntId],
-            set: { status: moving.status, updatedAt: moving.updatedAt, ...days },
+            set: { status: mark.status, updatedAt: mark.updatedAt },
           })
           .run();
+        const fitting = fitDays(days.get(markKey(mark.userId, dropId)) ?? [], keep?.start ?? null, keep?.end ?? null);
+        writeMarkDays(tx, mark.userId, keepId, fitting);
       }
     }
     // The dropped hunt's own rows go with it (cascade), so nothing else to delete here.

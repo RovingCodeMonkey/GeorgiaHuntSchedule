@@ -3,6 +3,7 @@
  * Accepting marks the invitee Going for those days. Personal data: never audited.
  */
 import { z } from 'zod';
+import { DayRangesSchema } from './mark-days.js';
 
 export const HUNT_INVITE_STATUSES = ['pending', 'accepted', 'declined'] as const;
 export type HuntInviteStatus = (typeof HUNT_INVITE_STATUSES)[number];
@@ -18,18 +19,14 @@ export const MAX_LISTED_INVITES = 100;
 export const ANSWERED_INVITE_DAYS = 30;
 
 /**
- * `{ hunt_id, user_ids, from?, to?, note? }`. Without days the invite covers the sender's own days
- * (the whole hunt when they set none); with them, they must lie inside the sender's days.
+ * `{ hunt_id, user_ids, days?, note? }`. Without days the invite covers the sender's own days
+ * (the whole hunt when they set none); with them, each range must lie inside the sender's days.
  */
-export const HuntInviteBodySchema = z
-  .object({
-    hunt_id: z.number().int().positive(),
-    user_ids: z.array(z.string().trim().min(1).max(100)).min(1).max(MAX_INVITE_RECIPIENTS),
-    from: z.iso.date().nullable().optional(),
-    to: z.iso.date().nullable().optional(),
-    note: z.string().trim().max(MAX_INVITE_NOTE).optional(),
-  })
-  .refine((b) => (b.from == null) === (b.to == null), { error: 'Give both "from" and "to", or neither' })
-  .refine((b) => b.from == null || b.to == null || b.from <= b.to, { error: '"from" must not be after "to"' });
+export const HuntInviteBodySchema = z.object({
+  hunt_id: z.number().int().positive(),
+  user_ids: z.array(z.string().trim().min(1).max(100)).min(1).max(MAX_INVITE_RECIPIENTS),
+  days: DayRangesSchema.nullable().optional(),
+  note: z.string().trim().max(MAX_INVITE_NOTE).optional(),
+});
 
 export const InviteIdParamSchema = z.object({ inviteId: z.coerce.number().int().positive() });

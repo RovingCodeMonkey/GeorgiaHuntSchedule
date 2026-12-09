@@ -42,8 +42,7 @@ describe('clustered results', () => {
   it('merges friends over a cluster’s hunts, Going first', () => {
     const friend = (id: string, name: string): FriendOnHunt => ({
       friend: { id, name, image: null },
-      from: null,
-      to: null,
+      days: null,
     });
     const merged = mergeFriendsOnHunts([
       { going: [], interested: [friend('a', 'Ann'), friend('b', 'Bo')] },

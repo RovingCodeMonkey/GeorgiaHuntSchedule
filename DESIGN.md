@@ -57,6 +57,7 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - nearest-first on a phone: `nearest-phone.png`;
 - season calendar, a week of bars on a phone and on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
 - hunt marks with "Show hunts" on Going, the account menu open: `marks-phone.png`, `marks-desktop.png`;
+- the days dialog after First 5 days and Weekends: `mark-days-phone.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
 - a friend's Going bubble on a hunt, its popover open with the day she marked: `friend-bubbles-desktop.png`;
 - the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`;
@@ -144,9 +145,19 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
   green, check). It opens a menu: Interested, Going, Not marked, with the current one checked. Its accessible name
   says which hunt: "Mark Allatoona WMA, Deer · Archery, Sep 12 – Oct 16" or "Going: Allatoona WMA, …".
 - **Days:** hunts run for weeks, so a marked, dated hunt's menu also offers **Set my days…** (then **Change my
-  days…** and **Whole hunt**). It opens a dialog with a range calendar bounded by the hunt's dates (one day: pick it
-  twice), "Picked: Oct 3–6", and **Whole hunt**, Cancel, **Save days**. The badge then reads "Going · Oct 3–6".
-  Changing Interested ↔ Going keeps the days. Days a booklet change puts outside the hunt read as the whole hunt.
+  days…** and **Whole hunt**, under a "Your days: Sep 12–16, 19–20, 26–27" label). The days come in as many batches as
+  the hunter likes (the first five days, then every weekend). The dialog:
+  - **Quick picks**, each adding to what is picked: **First 5 days** (the number beside it goes from 1 to 14),
+    **Weekends** (every Saturday and Sunday of the hunt) and **Clear**;
+  - a calendar bounded by the hunt's dates, two months side by side from 48em and one on phones, Monday first; each tap
+    picks or drops a day;
+  - "Picked: 9 days · Sep 12–16, 19–20, 26–27" (said politely to screen readers; past six runs of days, "+N more",
+    as in the menu and on invites);
+  - **Whole hunt**, Cancel, **Save days**. Picking every day of the hunt saves the whole hunt.
+
+  The badge then reads "Going · Oct 3–6" for one run of days, or "Going · 9 days" for several. Changing Interested ↔
+  Going keeps the days. Runs of days that a booklet change puts outside the hunt drop out; when none is left, the mark
+  covers the whole hunt. A mark keeps at most 60 runs of days (a season's weekends are about 22).
 - The change shows at once; if saving fails it goes back and a message says so.
 - **Show hunts:** All | Interested | Going | Both, a segmented control in the account menu, so it is on every page. It is
   **saved on the account** (it follows the user to other devices) and is never in the URL: a shared link shows the
@@ -165,8 +176,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 
 - **Friends page** (`/friends`, from **Friends** in the account menu):
   - **Hunt invites** (first, only when there are any): each says "Ann invited you" or "You invited Bob", the hunt
-    ("Deer · Archery · Allatoona WMA", linking to its area page), the days ("Oct 3–6", or "Whole hunt · Sep 12 – Oct
-    16, 2026") and the note in quotes. Incoming ones have **Accept** (marks the hunt Going for those days, replacing
+    ("Deer · Archery · Allatoona WMA", linking to its area page), the days ("Oct 3–6", "Sep 12–16, 19–20", or "Whole
+    hunt · Sep 12 – Oct 16, 2026") and the note in quotes. Incoming ones have **Accept** (marks the hunt Going for those days, replacing
     any mark) and Decline; sent ones show Waiting, Accepted or Declined, with Withdraw (or Remove once answered).
     Unlike a friend request, a declined invite says so: it answers a plan, not a person. Invites on hunts that have
     ended drop off, and so do invites from accounts that were disabled.
@@ -189,10 +200,11 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   page's season rows: up to three small avatars and "+N" for friends **going**, then for friends **interested**, each
   group followed by its word (colour is never the only signal). Its accessible name lists them: "2 friends going: Ann,
   Bob. 1 friend interested: Cy." Tapping opens a popover, Going then Interested, each friend with their days ("Ann ·
-  Oct 3–6"). Nothing shows when no friend marked the hunt, or for friends who turned off "Share my … marks".
+  Oct 3–6", or "Ann · Sep 12–16, 19–20 +1 more" past two runs). Nothing shows when no friend marked the hunt, or for friends who turned off "Share my … marks".
 - **Invite friends…** (the Mark menu of a hunt the user is Going on) opens a dialog: the user's days ("you're going
-  Oct 3–6"), a checklist of friends with avatars (each marked "going" or "interested" when they already are; up to
-  20), a range calendar bounded by the user's own days (none picked = all of them; **All my days** clears a pick), an
+  Sep 12–16, 19–20"), a checklist of friends with avatars (each marked "going" or "interested" when they already are;
+  up to 20), the days picker above with only the user's own days open (none picked = all of them, "Inviting for all
+  your days."; **Clear** goes back to that), an
   optional note (200 characters) and **Invite** / "Invite 3 friends". At 20, the other friends are disabled and the
   list says "Up to 20 friends at a time". No friends yet: a link to the Friends page. An ended hunt can't be shared
   ("This hunt has ended"). Stopping going (Interested, Not marked) withdraws the waiting invites to that hunt; so does
@@ -769,7 +781,7 @@ Open questions for design:
 | Account menu                             | `Web/src/components/layout/AccountMenu.tsx`                                                                                                                                   |
 | Hunt marks and Show hunts                | `Web/src/components/marks/`, `Web/src/marks/` (queries, writes, labels, harvest filter)                                                                                       |
 | Friends                                  | `Web/src/pages/FriendsPage.tsx`, `Web/src/friends/` (queries, writes, people helpers), `Web/src/components/UserAvatar.tsx`, `Web/src/pages/account/FriendSettingsSection.tsx` |
-| Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`                                                |
+| Friend bubbles, mark days                | `Web/src/components/friends/FriendBubbles.tsx`, `Web/src/friends/friendMarks.ts`, `Web/src/components/marks/MarkDaysModal.tsx`, `Web/src/components/marks/DaysPicker.tsx`, `Web/src/marks/days.ts` |
 | Hunt invites                             | `Web/src/components/marks/InviteFriendsModal.tsx`, `Web/src/components/friends/HuntInvites.tsx`, `Web/src/friends/useInvites.ts`, `Web/src/friends/invites.ts`                |
 
 Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.

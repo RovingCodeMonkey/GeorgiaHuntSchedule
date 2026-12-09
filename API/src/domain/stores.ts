@@ -45,7 +45,8 @@ import type { LocationInfo } from './location.js';
 import type { SeedLandOutline, SeedOutlinesResult, StoredLandOutline } from './land-outlines.js';
 import type { FriendRelation } from './friends.js';
 import type { HuntInviteStatus } from './invites.js';
-import type { HuntFilterChoice, HuntMark, MarkDates } from './marks.js';
+import type { HuntFilterChoice, HuntMark } from './marks.js';
+import type { DayRange } from './mark-days.js';
 import type { SearchScope } from './vocabulary.js';
 import type {
   DataLoadSummary,
@@ -836,9 +837,8 @@ export interface CountyNoticeStore {
 export interface StoredHuntMark {
   readonly huntId: number;
   readonly status: HuntMark;
-  /** The days the mark covers (ISO, inclusive); null = the whole hunt. */
-  readonly from: string | null;
-  readonly to: string | null;
+  /** The days the mark covers (merged ranges inside the hunt); null = the whole hunt. */
+  readonly days: readonly DayRange[] | null;
   /** ISO timestamp of the last change. */
   readonly updatedAt: string;
   readonly seasonStartYear: number;
@@ -846,6 +846,9 @@ export interface StoredHuntMark {
   readonly locationName: string;
   readonly animal: string;
   readonly weaponType: string;
+  /** The hunt's own dates (null when unpublished). */
+  readonly startDate: string | null;
+  readonly endDate: string | null;
 }
 
 export interface HuntMarkStore {
@@ -853,10 +856,11 @@ export interface HuntMarkStore {
   list(userId: string): Promise<StoredHuntMark[]>;
   /**
    * Marks a hunt (replacing an earlier mark of it). NotFoundError for an unknown hunt; ConflictError
-   * when the user already has `MAX_MARKS_PER_USER` other marks. `dates`: undefined keeps the stored days, null
-   * clears them (the whole hunt); days outside the hunt's own dates are a ValidationError.
+   * when the user already has `MAX_MARKS_PER_USER` other marks. `days`: undefined keeps the stored days, null
+   * clears them (the whole hunt); days outside the hunt's own dates are a ValidationError. Ranges are merged
+   * before they are stored, and ranges covering the whole hunt are stored as the whole hunt.
    */
-  set(userId: string, huntId: number, status: HuntMark, dates?: MarkDates | null): Promise<StoredHuntMark>;
+  set(userId: string, huntId: number, status: HuntMark, days?: readonly DayRange[] | null): Promise<StoredHuntMark>;
   /** Removes the user's mark on a hunt (nothing when there is none). */
   clear(userId: string, huntId: number): Promise<void>;
   /** The user's "Show hunts" choice ("all" until they pick one). */
@@ -912,8 +916,7 @@ export interface FriendMark {
   readonly huntId: number;
   readonly userId: string;
   readonly status: HuntMark;
-  readonly from: string | null;
-  readonly to: string | null;
+  readonly days: readonly DayRange[] | null;
 }
 
 /**
@@ -983,9 +986,8 @@ export interface StoredHuntInvite {
   readonly hunt: InviteHunt;
   readonly from: FriendUser;
   readonly to: FriendUser;
-  /** The days invited to (null: the whole hunt; days no longer inside the hunt read as null). */
-  readonly fromDate: string | null;
-  readonly toDate: string | null;
+  /** The days invited to (null: the whole hunt; ranges no longer inside the hunt are left out, as for marks). */
+  readonly days: readonly DayRange[] | null;
   readonly note: string;
   readonly status: HuntInviteStatus;
   /** ISO timestamps. */
@@ -1013,7 +1015,7 @@ export interface HuntInviteStore {
     fromId: string,
     huntId: number,
     toIds: readonly string[],
-    days: MarkDates | null | undefined,
+    days: readonly DayRange[] | null | undefined,
     note: string,
     today: string,
   ): Promise<{ readonly invited: string[] }>;

@@ -67,14 +67,22 @@ describe('/api/me/invites', () => {
   });
 
   it('invites a friend for part of a hunt; accepting marks them Going for those days', async () => {
-    const body = { hunt_id: deer, user_ids: [bob.userId], from: '2026-10-03', to: '2026-10-06', note: ' Stand 4 ' };
+    const body = {
+      hunt_id: deer,
+      user_ids: [bob.userId],
+      days: [{ from: '2026-10-03', to: '2026-10-06' }],
+      note: ' Stand 4 ',
+    };
     // Not Going yet.
     expect((await as(ann, '/api/me/invites', { json: body })).status).toBe(409);
-    await mark(ann, { status: 'going', from: '2026-10-01', to: '2026-10-10' });
+    await mark(ann, { status: 'going', days: [{ from: '2026-10-01', to: '2026-10-10' }] });
     // Only friends; days inside Ann's own; a valid body.
     expect((await as(ann, '/api/me/invites', { json: { ...body, user_ids: [cal.userId] } })).status).toBe(400);
-    expect((await as(ann, '/api/me/invites', { json: { ...body, from: '2026-09-20' } })).status).toBe(400);
-    expect((await as(ann, '/api/me/invites', { json: { ...body, to: undefined } })).status).toBe(400);
+    const days = (from: string, to: string) => ({ ...body, days: [{ from, to }] });
+    expect((await as(ann, '/api/me/invites', { json: days('2026-09-20', '2026-10-06') })).status).toBe(400);
+    expect((await as(ann, '/api/me/invites', { json: days('2026-10-06', '2026-10-03') })).status).toBe(400);
+    expect((await as(ann, '/api/me/invites', { json: { ...body, days: [{ from: '2026-10-03' }] } })).status).toBe(400);
+    expect((await as(ann, '/api/me/invites', { json: { ...body, days: [] } })).status).toBe(400);
     expect((await as(ann, '/api/me/invites', { json: { ...body, user_ids: [] } })).status).toBe(400);
     expect((await as(ann, '/api/me/invites', { json: { ...body, note: 'x'.repeat(201) } })).status).toBe(400);
 
@@ -83,7 +91,7 @@ describe('/api/me/invites', () => {
     expect(sent.headers.get('cache-control')).toBe('no-store');
     const { outgoing } = (await sent.json()) as HuntInvitesResponse;
     expect(outgoing).toMatchObject([
-      { to_user: { id: bob.userId, name: 'bob' }, from: '2026-10-03', to: '2026-10-06', note: 'Stand 4' },
+      { to_user: { id: bob.userId, name: 'bob' }, days: [{ from: '2026-10-03', to: '2026-10-06' }], note: 'Stand 4' },
     ]);
     expect(JSON.stringify(outgoing)).not.toContain('example.org');
 
@@ -104,18 +112,18 @@ describe('/api/me/invites', () => {
     expect(accepted.status).toBe(200);
     expect(((await accepted.json()) as HuntInvitesResponse).incoming).toEqual([]);
     const { marks } = (await (await as(bob, '/api/me/marks')).json()) as MyMarksResponse;
-    expect(marks.map((m) => [m.hunt_id, m.status, m.from, m.to])).toEqual([
-      [deer, 'going', '2026-10-03', '2026-10-06'],
+    expect(marks.map((m) => [m.hunt_id, m.status, m.days])).toEqual([
+      [deer, 'going', [{ from: '2026-10-03', to: '2026-10-06' }]],
     ]);
     expect((await invites(ann)).outgoing.map((i) => i.status)).toEqual(['accepted']);
     expect((await as(bob, '/api/me/invites/abc/accept', { method: 'POST' })).status).toBe(400);
   });
 
   it('declines and cancels', async () => {
-    await mark(ann, { status: 'going', from: null, to: null });
+    await mark(ann, { status: 'going', days: null });
     await as(ann, '/api/me/invites', { json: { hunt_id: deer, user_ids: [bob.userId] } });
     const pending = (await invites(bob)).incoming[0];
-    expect(pending).toMatchObject({ from: null, to: null });
+    expect(pending).toMatchObject({ days: null });
     const id = String(pending?.id);
     expect((await as(bob, `/api/me/invites/${id}/decline`, { method: 'POST' })).status).toBe(200);
     expect((await invites(ann)).outgoing.map((i) => i.status)).toContain('declined');

@@ -5,6 +5,7 @@
  */
 import { RUT_STAGES, rutPeak, rutStageLabel, rutStages, type RutStageKey } from '@ga-hunts/api/rut';
 import type { AnimalGroup, LandRut, RutPart } from '../api/client';
+import type { DayRange } from '../marks/days';
 import type { MarkDays } from '../marks/marks';
 import { coversAnimal } from '../search/animals';
 import { scopeOf, type SearchState } from '../search/schema';
@@ -53,6 +54,8 @@ export interface RutWindow {
   readonly to: string;
   /** `mark`: the user's Going days; `search`: the search's dates; `hunt`: the whole hunt. */
   readonly source: 'mark' | 'search' | 'hunt';
+  /** The user's batches of Going days (`mark`, from `from` to `to`); a stage counts when it overlaps one. */
+  readonly ranges?: readonly DayRange[];
 }
 
 /**
@@ -66,7 +69,9 @@ export function rutWindow(
 ): RutWindow | null {
   const { start_date: start, end_date: end } = hunt;
   if (start === null || end === null) return null;
-  if (goingDays) return { from: goingDays.from, to: goingDays.to, source: 'mark' };
+  const first = goingDays?.[0];
+  const last = goingDays?.at(-1);
+  if (goingDays && first && last) return { from: first.from, to: last.to, source: 'mark', ranges: goingDays };
   const from = search.start !== undefined && search.start > start ? search.start : start;
   const to = search.end !== undefined && search.end < end ? search.end : end;
   if (from > to) return { from: start, to: end, source: 'hunt' };
@@ -96,15 +101,18 @@ export interface RutPartLine {
  * Every part of an area with its stages during `window` (inclusive ISO dates) in the hunt year
  * `season`. Without a window (an undated hunt), `stages` is empty and `peak` says when it is.
  */
-export function rutLines(rut: LandRut, season: number, window: Pick<RutWindow, 'from' | 'to'> | null): RutPartLine[] {
+export function rutLines(
+  rut: LandRut,
+  season: number,
+  window: Pick<RutWindow, 'from' | 'to' | 'ranges'> | null,
+): RutPartLine[] {
+  const ranges = window ? (window.ranges ?? [window]) : [];
   return rut.parts.map((part) => ({
     part,
     peak: rutPeak(part.peak_start, season),
-    stages: window
-      ? rutStages(part.peak_start, season)
-          .filter((s) => s.from <= window.to && window.from <= s.to)
-          .map((s) => s.key)
-      : [],
+    stages: rutStages(part.peak_start, season)
+      .filter((s) => ranges.some((r) => s.from <= r.to && r.from <= s.to))
+      .map((s) => s.key),
   }));
 }
 
