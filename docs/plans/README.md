@@ -18,6 +18,8 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [AWS deployment](2026-12-aws-deployment.md)                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                          | Todo   | Answer the open question in its section 8, then build as `feat/booklet-excerpt`                             | No      |
 | [The calendar as a hunt planner](2026-12-calendar-planner/README.md)                   | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts`      | Yes     |
+| [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md)       | Todo   | After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`                       | No      |
+| [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                    | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                                     | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                               | No      |
 | [New and expanded public land](2026-12-new-expanded-areas.md)                          | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                        | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                     | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                               | No      |
@@ -105,6 +107,18 @@ mockups: no
 The prose `Status: **…**` line under it, when a plan has one, gives the date and context and must say the same
 status. A new plan, or a change to a block, is followed by `npm run plans`; `npm run check` fails while the table is
 out of date.
+
+## Work left for later
+
+Anything a change knowingly leaves undone (a follow-up, a clean-up, a field or path left unused, a step split off) gets
+a plan here **in the same PR**, never only a line in the PR description or a chat reply:
+
+1. Write `docs/plans/YYYY-MM-<slug>.md`: status **Todo**, where it came from (the branch or PR), why, what to change
+   (files), compatibility concerns, and how to test it. A few lines is enough for a small follow-up.
+2. Give it its `plan` block (status Todo, its next step) and run `npm run plans`.
+3. Link the plan from the PR description's follow-ups.
+
+A plan that is only partly built follows the same rule (see step 4 below).
 
 ## When a plan's PR merges
 

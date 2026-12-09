@@ -15,6 +15,7 @@ Run `npm install` once at the root; dependencies are hoisted to the root `node_m
 - **Yearly booklet import:** the steps are in `README.md`.
 - **Design brief:** `DESIGN.md` is the brief for visual and UX work. Keep it current when screens, filters, themes or rules change.
 - **Plans and history:** `docs/plans/README.md` lists every unfinished plan with its status (Todo, In progress, Parked). The table is generated from each plan's hidden `<!-- plan … -->` block by `npm run plans` (`scripts/plans-index.mjs`); never edit it by hand, and `npm run check` fails while it is stale. Finished plans move to `docs/history/` (listed in its README) once their PR merges; they record reasoning, not current rules. The steps are in `docs/plans/README.md`.
+  - **Nothing is left for later without a plan.** Any follow-up a change knowingly leaves undone gets a plan in `docs/plans/` (with its `plan` block, then `npm run plans`), in the same PR ("Work left for later" in `docs/plans/README.md`).
 
 ## Git workflow
 
@@ -37,6 +38,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - **Right after `gh pr create`**, run `npm run sync` again: main may have moved while the checks ran. If it merged anything, run `npm run check` and push. Don't trust GitHub's "mergeable" flag for this; it lags behind main.
   - **Whenever a session picks up an open PR's branch again** (review comments, follow-up commits, a new session), run `npm run sync` first, and push its merge with the rest.
   - Keep documentation (`DESIGN.md`, both CLAUDE.md files, `README.md`) current in the same PR.
+  - Every follow-up the description lists links its plan in `docs/plans/`, added in the same PR.
   - A PR that finishes a plan also sets it to Done and moves it to `docs/history/` (see `docs/plans/README.md`).
 - **Never merge, and never push to `main`.**
   - Don't run `gh pr merge`, don't push to `main`, and don't force-push a branch someone has reviewed.
