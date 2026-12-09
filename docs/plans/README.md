@@ -16,6 +16,8 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [New and expanded public land](2026-12-new-expanded-areas.md)                          | Todo   | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                   | No      |
 | [The calendar as a hunt planner](2026-12-calendar-planner/README.md)                   | Todo   | Build as `feat/calendar-monday-areas-back`, then `feat/mark-day-ranges`, then `feat/calendar-my-hunts` | Yes     |
 | [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | Todo   | Answer the open questions in its section 10, then build `fix/hunt-land-links` first                    | No      |
+| [Name labels on the map's area shapes](2026-12-area-labels.md)       | Todo   | Answer the open questions in its section 9, then build as `feat/area-labels`                           | No      |
+| [Weapon colours for colour-blind hunters](2026-12-weapon-colours.md)  | Todo   | Answer the open questions in its section 6, then build as `fix/weapon-colours`                                       | No      |
 
 ## Build order across plans
 
@@ -60,6 +62,11 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
 18. **Area maps for every place, and Corps lands**: its link fix (step 1) any time, ideally before the new and
     expanded land build, so that plan's first-year detection sees the corrected links. The Corps step's migration
     takes the next free number.
+19. **Name labels on the map's area shapes**, any time: it needs nothing from the others. Outlines that the "fill in
+    missing area maps" work adds get labels whichever lands first.
+20. **Weapon colours for colour-blind hunters**, any time, best before the planner's PR C: My hunts' outlined
+    Interested bars carry their weapon only in a thin edge, so the colours must already be apart. It also updates the
+    planner's mockups.
 
 The AWS deployment runs alongside: its app changes (section 5, items 1–7) come first, and the
 [S3 source archive](2026-12-source-archive-s3.md) (the admin data-sources plan's step 3, split out when the rest was
