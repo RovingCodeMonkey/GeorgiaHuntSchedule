@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
+import { BackToCalendar } from '../components/calendar/BackToCalendar';
 import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
@@ -25,6 +26,7 @@ import { reconcileWithOptions } from '../search/season';
 import { withoutStaleSpecifics } from '../search/specifics';
 import { huntCountsByName, withoutLocationNames } from '../map/zones';
 import { activeFilterCount, useResolvedSearch, useSearchController } from '../search/useSearchState';
+import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore } from '../state/ui';
 import classes from './SearchPage.module.css';
 
@@ -241,6 +243,7 @@ export function SearchPage(): JSX.Element {
           scope={scope}
           fullWidth={!isTablet}
           onChange={(next) => {
+            clearCalendarReturn();
             if (next === 'harvest') {
               void navigate({ to: '/harvest', search: harvestFromSearch(search, resolved.season) });
               return;
@@ -289,7 +292,14 @@ export function SearchPage(): JSX.Element {
           />
         </Container>
       )}
-      {view === 'map' && <Box className={classes.fullMap}>{map}</Box>}
+      {view === 'map' && (
+        <Box className={classes.fullMap}>
+          {map}
+          <div className={classes.mapBack}>
+            <BackToCalendar />
+          </div>
+        </Box>
+      )}
       {view === 'split' && (
         <Box className={classes.split}>
           <ScrollArea className={classes.splitList} p="md" type="auto" viewportProps={{ id: RESULTS_LIST_ID }}>

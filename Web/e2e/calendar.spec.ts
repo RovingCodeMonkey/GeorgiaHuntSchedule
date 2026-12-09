@@ -7,8 +7,8 @@ test.beforeEach(async ({ page }) => {
 
 test('shows a week of bars, steps through the season and follows a bar to its hunts', async ({ page }) => {
   await page.goto('/?view=calendar');
-  // Every screen size shows a week.
-  await expect(page.getByRole('heading', { name: 'Sep 6 – 12, 2026' })).toBeVisible();
+  // Every screen size shows a week, Monday first.
+  await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
   // Deer · Archery opens at every one of its areas on the same day: one bar, not one per area (quota hunts
   // stay hidden). Archery-only areas' state seasons count among them.
@@ -18,9 +18,19 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png`, fullPage: true });
 
-  // Next week, the same hunts keep going from Sunday; then back.
+  // Under the bar, its areas one per line: the first five, then the rest on demand.
+  const areas = deer.getByRole('list', { name: 'Deer · Archery areas' }).first();
+  await expect(areas.getByRole('link')).toHaveCount(5);
+  const more = deer.getByRole('button', { name: '134 more areas' });
+  await expect(more).toHaveAttribute('aria-expanded', 'false');
+  await more.click();
+  await expect(deer.getByRole('button', { name: 'Fewer areas' })).toHaveAttribute('aria-expanded', 'true');
+  await expect(areas.getByRole('link')).toHaveCount(139);
+  await deer.getByRole('button', { name: 'Fewer areas' }).click();
+
+  // Next week, the same hunts keep going from Monday; then back.
   await page.getByRole('button', { name: 'Next week' }).click();
-  await expect(page.getByRole('heading', { name: 'Sep 13 – 19, 2026' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sep 14 – 20, 2026' })).toBeVisible();
   await expect(
     page
       .getByRole('region', { name: 'Deer' })
@@ -29,7 +39,7 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'This week' })).toBeEnabled();
   await page.getByRole('button', { name: 'Previous week' }).click();
-  await expect(page.getByRole('heading', { name: 'Sep 6 – 12, 2026' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
   // A bar opens those hunts in the List view, on its days.
   await opening.click();
@@ -38,6 +48,20 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(page).toHaveURL(/end_date=2026-09-12/);
   await expect(page).toHaveURL(/animal=%5B%22Deer%22%5D/);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+
+  // The List leads back to the week it came from.
+  await page.getByRole('link', { name: 'Back to calendar · Sep 7 – 13, 2026' }).click();
+  await expect(page).toHaveURL(/view=calendar/);
+  await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /^Back to calendar/ })).toHaveCount(0);
+
+  // An area line opens that area's hunts alone.
+  const area = areas.getByRole('link').first();
+  const name = (await area.textContent()) ?? '';
+  await area.click();
+  await expect(page).toHaveURL(/view=list/);
+  await expect.poll(() => new URL(page.url()).searchParams.get('location_name')).toBe(JSON.stringify([name]));
+  await expect(page.getByRole('link', { name: /^Back to calendar/ })).toBeVisible();
 });
 
 test("folds a picked group's animals into its own bars and follows one to the group's hunts", async ({ page }) => {
