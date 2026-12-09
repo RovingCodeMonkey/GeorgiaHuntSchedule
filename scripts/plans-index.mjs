@@ -89,15 +89,43 @@ export function replaceBlock(readme, table) {
   return [...lines.slice(0, at.start), START, '', ...table.split('\n'), '', ...lines.slice(at.end)].join(eol);
 }
 
-/** True when `readme` has merge conflicts and all of them lie inside the generated table (so regenerating fixes them). */
-export function conflictsOnlyInTable(readme) {
+const CONFLICT_LINE = /^(<{7}|\|{7}|={7}|>{7})( |$)/;
+const isStart = (line) => line.startsWith('<!-- plans-index:start');
+/** A line that may sit in a conflict about the table: a row, a blank, or one of its markers. */
+const isTableLine = (line) => line.trim() === '' || line.startsWith('|') || isStart(line) || line === END;
+
+/**
+ * `readme` with every merge conflict about the table resolved, keeping only the table's markers from
+ * either side (the rows are rebuilt anyway). A conflict can reach past the table's end marker when
+ * one side's last row sat next to it. Unchanged without conflicts; null when a conflict holds anything
+ * but table rows, blanks and markers, or starts outside the table: a person must resolve that.
+ */
+export function withoutTableConflicts(readme) {
+  const eol = readme.includes('\r\n') ? '\r\n' : '\n';
   const lines = readme.split(/\r?\n/);
-  const marks = lines.flatMap((l, i) => (/^(<{7}|={7}|>{7}|\|{7})( |$)/.test(l) ? [i] : []));
-  if (marks.length === 0) return false;
-  // The start marker line itself may be in a conflict when its wording changed: use the first one found.
-  const start = lines.findIndex((l) => l.startsWith('<!-- plans-index:start'));
-  const end = lines.lastIndexOf(END);
-  return start >= 0 && end > start && marks.every((i) => i > start && i < end);
+  const start = lines.findIndex(isStart);
+  const end = lines.indexOf(END); // the first one, which may sit inside a conflict
+  const out = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!lines[i].startsWith('<<<<<<<')) {
+      out.push(lines[i]);
+      continue;
+    }
+    // Only conflicts that start inside the table: rows after its end belong to some other table.
+    if (start < 0 || i < start || end < i) return null;
+    const close = lines.findIndex((l, at) => at > i && l.startsWith('>>>>>>>'));
+    if (close < 0) return null;
+    const body = lines.slice(i + 1, close).filter((l) => !CONFLICT_LINE.test(l));
+    if (!body.every(isTableLine)) return null;
+    out.push(...new Set(body.filter((l) => isStart(l) || l === END)));
+    i = close;
+  }
+  return out.join(eol);
+}
+
+/** True when `readme` has merge conflicts and all of them are about the generated table (so regenerating fixes them). */
+export function conflictsOnlyInTable(readme) {
+  return readme.split(/\r?\n/).some((l) => l.startsWith('<<<<<<<')) && withoutTableConflicts(readme) !== null;
 }
 
 /** Every plan file, relative to docs/plans. */
@@ -116,8 +144,10 @@ export async function builtIndex(dir = PLANS_DIR) {
     path,
     ...parsePlan(readFileSync(join(dir, path), 'utf8'), `docs/plans/${path}`),
   }));
-  const readme = readFileSync(join(dir, 'README.md'), 'utf8');
-  // Conflict markers inside the table are thrown away with it; elsewhere they stay for a person to resolve.
+  const readme = withoutTableConflicts(readFileSync(join(dir, 'README.md'), 'utf8'));
+  if (readme === null) {
+    throw new Error('docs/plans/README.md: resolve the conflicts outside the plans table first, then run this again.');
+  }
   const unformatted = replaceBlock(readme, renderTable(plans));
   const prettier = await import('prettier');
   const options = (await prettier.resolveConfig(join(dir, 'README.md'))) ?? {};

@@ -11,6 +11,7 @@ import {
   parsePlan,
   renderTable,
   replaceBlock,
+  withoutTableConflicts,
 } from './plans-index.mjs';
 import { ontoRef, selfResolvable, strategy } from './sync-main.mjs';
 
@@ -63,6 +64,14 @@ test('only conflicts inside the table can be fixed by regenerating it', () => {
   assert.equal(conflictsOnlyInTable(inTable), true);
   assert.equal(conflictsOnlyInTable(outside), false);
   assert.equal(conflictsOnlyInTable(`${START}\n\n| a |\n\n${END}\n`), false);
+  // One side's last row next to the end marker pulls the marker into the conflict (as on PR #91).
+  const pastEnd = `${START}\n\n| x |\n<<<<<<< HEAD\n| a |\n\n${END}\n=======\n| b |\n| c |\n>>>>>>> origin/main\n\n## Status\n`;
+  assert.equal(conflictsOnlyInTable(pastEnd), true);
+  assert.equal(withoutTableConflicts(pastEnd), `${START}\n\n| x |\n${END}\n\n## Status\n`);
+  assert.equal(replaceBlock(withoutTableConflicts(pastEnd) ?? '', 'new'), `${START}\n\nnew\n\n${END}\n\n## Status\n`);
+  // Prose inside a conflict is never thrown away.
+  assert.equal(withoutTableConflicts(`${START}\n<<<<<<< HEAD\n| a |\n=======\nSome prose\n>>>>>>> x\n${END}\n`), null);
+  assert.equal(withoutTableConflicts(`<<<<<<< HEAD\n| a |\n=======\n| b |\n>>>>>>> x\n${START}\n\n${END}\n`), null);
   assert.equal(
     selfResolvable(['docs/plans/README.md'], () => inTable),
     true,
