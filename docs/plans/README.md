@@ -19,6 +19,8 @@ behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md
 | [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | Todo   | Answer the open questions in its section 10, then build `fix/hunt-land-links` first                         | No      |
 | [Name labels on the map's area shapes](2026-12-area-labels.md)                         | Todo   | Answer the open questions in its section 9, then build as `feat/area-labels`                                | No      |
 | [Weapon colours for colour-blind hunters](2026-12-weapon-colours.md)                   | Todo   | Answer the open questions in its section 6, then build as `fix/weapon-colours`                              | No      |
+| [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md)       | Todo   | After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`                       | No      |
+| [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                    | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
 
 ## Build order across plans
 
@@ -83,6 +85,18 @@ Every plan's first line after the title says one of:
 - **In progress:** a branch or PR exists (name it).
 - **Parked:** written down, not planned; pick it up only if asked.
 - **Done:** merged. A done plan doesn't stay here.
+
+## Work left for later
+
+Anything a change knowingly leaves undone (a follow-up, a clean-up, a field or path left unused, a step split off) gets
+a plan here **in the same PR**, never only a line in the PR description or a chat reply:
+
+1. Write `docs/plans/YYYY-MM-<slug>.md`: status **Todo**, where it came from (the branch or PR), why, what to change
+   (files), compatibility concerns, and how to test it. A few lines is enough for a small follow-up.
+2. Add it to the table above with its next step.
+3. Link the plan from the PR description's follow-ups.
+
+A plan that is only partly built follows the same rule (see step 4 below).
 
 ## When a plan's PR merges
 

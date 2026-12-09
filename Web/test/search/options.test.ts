@@ -1,18 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { landNameMap, locationPickerGroups } from '../../src/search/options';
+import { landNameMap, locationPickerNames } from '../../src/search/options';
 
-describe('locationPickerGroups', () => {
-  it('lists a name found under two location types once, under the first, and drops emptied groups', () => {
+describe('locationPickerNames', () => {
+  it('lists every name once, alphabetically, ignoring case and sorting numbers by value', () => {
     expect(
-      locationPickerGroups([
-        { locationType: 'PFA', names: ['X Lake', 'Y PFA'] },
-        { locationType: 'WMA', names: ['X Lake'] },
-        { locationType: 'VPA', names: ['Z VPA'] },
-      ]),
-    ).toEqual([
-      { group: 'PFA', items: ['X Lake', 'Y PFA'] },
-      { group: 'VPA', items: ['Z VPA'] },
-    ]);
+      locationPickerNames(['Zahnd WMA', 'Area 10', 'allatoona WMA', 'X Lake', 'Area 2', 'B. F. Grant WMA', 'X Lake']),
+    ).toEqual(['allatoona WMA', 'Area 2', 'Area 10', 'B. F. Grant WMA', 'X Lake', 'Zahnd WMA']);
+  });
+
+  it('is empty before options load', () => {
+    expect(locationPickerNames([])).toEqual([]);
   });
 });
 

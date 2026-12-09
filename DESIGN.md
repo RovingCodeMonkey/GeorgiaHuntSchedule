@@ -98,8 +98,8 @@ public-land side and the latest hunt year. Back undoes it. Its button stays pres
 animal or group, Open soon, on public land; other filters added since don't unpress it. Its count is the button's
 own search, "Show hunts" included, so a shown button never opens an empty list.
 
-- Location type, Location (grouped by type), Weapon: multi-selects; a hunt matches _any_ selected value. "Not
-  Specified" (the booklet names no animal or weapon) is never offered.
+- Location type, Location (one alphabetical list, no type headings), Weapon: multi-selects; a hunt matches _any_
+  selected value. "Not Specified" (the booklet names no animal or weapon) is never offered.
 - **Animal**: a searchable picker of **groups** (Big game, Small game, Trapping, Migratory birds, from the API's
   profile) above the animals in no group. Each group is a checkbox row, "Small game (all)", above its animals
   (indented); the row shows a dash when some of its animals are picked. An animal in two groups (Fox, Bobcat, Raccoon,
@@ -747,7 +747,7 @@ Open questions for design:
 | Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                        |
 | CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                     |
 | Bear and turkey harvest around an area   | `Web/src/nearby/nearby.ts` (wording, table column), `Web/src/components/nearby/` (card line, detail, area panel)                                                              |
-| Feral hogs                               | `Web/src/hogs/hogs.ts` (card line), `Web/src/components/area/AreaFeralHogs.tsx`, `Web/src/admin/feral-hogs.ts`, `Web/src/pages/admin/lands/FeralHogsSection.tsx`               |
+| Feral hogs                               | `Web/src/hogs/hogs.ts` (card line), `Web/src/components/area/AreaFeralHogs.tsx`, `Web/src/admin/feral-hogs.ts`, `Web/src/pages/admin/lands/FeralHogsSection.tsx`              |
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                        |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                               |
 | URL state (filters)                      | `Web/src/search/schema.ts`                                                                                                                                                    |
