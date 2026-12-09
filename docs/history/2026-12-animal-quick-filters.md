@@ -221,6 +221,10 @@ the animal groups plan; this plan adds only the list of buttons.
 
 The owner took every recommendation (Dec 8).
 
+**Later change (Dec 9):** the owner asked for the Feral hog button after all, right after Bear. It is one profile
+entry; its count includes the hunts made by the hog rule (the search shows them once Feral Hog is the animal), so the
+button rarely hides, as question 5 expected.
+
 ## Review before the build (Dec 8)
 
 Checked against what had landed since the plan was revised:

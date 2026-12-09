@@ -29,7 +29,7 @@ describe('quick filters', () => {
 
   it("Georgia's entries: unique keys, every group defined, every one with its own icon", () => {
     const entries = georgiaProfile.quickFilters;
-    expect(entries.map((e) => e.key)).toEqual(['deer', 'bear', 'turkey', 'migratory-birds', 'small-game']);
+    expect(entries.map((e) => e.key)).toEqual(['deer', 'bear', 'feral-hog', 'turkey', 'migratory-birds', 'small-game']);
     for (const entry of entries) {
       expect(quickFilterAnimals(entry, georgiaProfile.animalGroups)).not.toBeNull();
       const name = quickFilterIconName(entry, georgiaProfile.animalGroups);
@@ -37,6 +37,6 @@ describe('quick filters', () => {
     }
     expect(
       entries.map((e) => animalIcon(quickFilterIconName(e, georgiaProfile.animalGroups), georgiaProfile.animalIcons)),
-    ).toEqual(['deer', 'bear', 'turkey', 'duck', 'squirrel']);
+    ).toEqual(['deer', 'bear', 'hog', 'turkey', 'duck', 'squirrel']);
   });
 });

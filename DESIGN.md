@@ -69,12 +69,13 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 ### Header
 
 - Title.
-- **Quick filters** (search and harvest pages): Deer, Bear, Turkey, Migratory birds, Small game (the API's profile
-  lists them), each a pill with its animal icon and name. On desktop they sit between the title and the year picker
+- **Quick filters** (search and harvest pages): Deer, Bear, Feral hog, Turkey, Migratory birds, Small game (the API's
+  profile lists them), each a pill with its animal icon and name. On desktop they sit between the title and the year picker
   (icon only, with a tooltip, from 75 to 90em, so the header fits at 1200 px); on phones and tablets they are a third
   header row, scrolling sideways, buttons 40 px tall. What one does is under Filters.
   - A button shows only when its search finds at least one hunt; the pressed one always shows. Nothing shows until
     the counts arrive, so buttons never appear and then vanish. If the counts fail, every button shows.
+  - Feral hog rarely hides: its search includes the hunts made by the hog rule, open during most other seasons.
   - With no button to show, the phone and tablet row reads "Nothing open in the next 2 weeks." with a **Season
     calendar** link (keeping the row's height); the desktop slot stays empty.
   - The pressed button is filled (`aria-pressed`), the others light.
@@ -93,7 +94,7 @@ All filters are in the URL, so any search can be bookmarked or shared.
 Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specifics, When, Distance.
 
 A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week), then
-sets its animal (Deer, Bear, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
+sets its animal (Deer, Bear, Feral hog, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
 public-land side and the latest hunt year. Back undoes it. Its button stays pressed while the search is exactly that
 animal or group, Open soon, on public land; other filters added since don't unpress it. Its count is the button's
 own search, "Show hunts" included, so a shown button never opens an empty list.

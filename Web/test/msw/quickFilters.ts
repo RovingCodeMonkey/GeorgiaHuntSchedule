@@ -5,6 +5,7 @@ import type { QuickFilterEntryDto, QuickFiltersResponse } from '../../src/api/cl
 export const QUICK_FILTERS: QuickFilterEntryDto[] = [
   { key: 'deer', label: 'Deer', animal: 'Deer', group: null, icon: 'deer' },
   { key: 'bear', label: 'Bear', animal: 'Bear', group: null, icon: 'bear' },
+  { key: 'feral-hog', label: 'Feral hog', animal: 'Feral Hog', group: null, icon: 'hog' },
   { key: 'turkey', label: 'Turkey', animal: 'Turkey', group: null, icon: 'turkey' },
   { key: 'migratory-birds', label: 'Migratory birds', animal: null, group: 'migratory-birds', icon: 'duck' },
   { key: 'small-game', label: 'Small game', animal: null, group: 'small-game', icon: 'squirrel' },

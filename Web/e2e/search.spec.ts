@@ -305,14 +305,37 @@ test('a quick filter starts a fresh search for its animals, open soon, on public
   await page.screenshot({ path: `test-results/quick-filters-${test.info().project.name}.png` });
 
   if (!isPhone(page)) {
+    const header = page.locator('.mantine-AppShell-header');
+    // From 90em (1440 px) every button has its label, and the header still fits.
+    await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveText('Migratory birds');
+    expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     // From 75 to 90em the buttons show their icon only (named by aria-label), so the header fits at 1200 px.
     await page.setViewportSize({ width: 1200, height: 900 });
     await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveText('');
-    const header = page.locator('.mantine-AppShell-header');
     expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   }
 
   // Back undoes the quick filter.
   await page.goBack();
   await expect(page).toHaveURL(/scope=statewide/);
+});
+
+test('the Feral hog quick filter lists hog hunts, those made by the hog rule included', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-14T10:00:00'));
+  await page.goto('/?view=list');
+  const bar = page.getByRole('group', { name: 'Quick filters' });
+  const hog = bar.getByRole('button', { name: 'Feral hog' });
+  await expect(hog).toBeVisible();
+  // Right after Bear (or Deer, when no bear season opens soon).
+  const names = await bar
+    .getByRole('button')
+    .evaluateAll((els) => els.map((el) => el.getAttribute('aria-label') ?? el.textContent));
+  const before = names.includes('Bear') ? 'Bear' : 'Deer';
+  expect(names.indexOf('Feral hog')).toBe(names.indexOf(before) + 1);
+
+  await hog.click();
+  await expect(hog).toHaveAttribute('aria-pressed', 'true');
+  expect(new URL(page.url()).searchParams.get('animal')).toBe('["Feral Hog"]');
+  // The seed's lands with hogs make rule hunts during their deer seasons.
+  await expect(page.getByText(/^During .+ seasons?$/).first()).toBeVisible();
 });
