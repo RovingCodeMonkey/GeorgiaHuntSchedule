@@ -110,6 +110,81 @@ describe('buildLandOutlines', () => {
   });
 });
 
+describe('buildLandOutlines with DNR’s hunting map', () => {
+  const FALL_LINE = 'Chattahoochee Fall Line WMA';
+  const mapLands = [
+    'Echeconnee Creek WMA',
+    `${FALL_LINE}—Almo`,
+    `${FALL_LINE}—Fort Perry Area`,
+    `${FALL_LINE}—Hilliard`,
+    `${FALL_LINE}—Almo, Ft. Perry, Hilliard`,
+    'Ocmulgee WMA',
+  ].map((name, i) => ({ id: i + 1, name }));
+  const almo = box(-84.8, 32.4, -84.7, 32.5);
+  const echeconnee = box(-83.7, 32.6, -83.6, 32.7);
+  const build = buildLandOutlines({
+    lands: mapLands,
+    huntPlaces: [],
+    profile: georgiaProfile,
+    published: [
+      {
+        source: source('ga-dnr-wma'),
+        polygons: [
+          // A property with one tract: the same shape under both names.
+          { name: 'ECHECONNEE CREEK WMA', geometry: echeconnee },
+          { name: 'ECHECONNEE CREEK WMA - ECHECONNEE CREEK TRACT', geometry: echeconnee },
+          { name: 'CHATTAHOOCHEE FALL LINE WMA - ALMO', geometry: almo },
+          { name: 'CHATTAHOOCHEE FALL LINE WMA - FORT PERRY', geometry: box(-84.6, 32.4, -84.5, 32.5) },
+          { name: 'CHATTAHOOCHEE FALL LINE WMA - HILLIARD', geometry: box(-84.4, 32.4, -84.3, 32.5) },
+        ],
+      },
+      { source: source('ga-dnr'), polygons: [{ name: 'OCMULGEE WMA', geometry: box(-83.3, 32.2, -83.2, 32.3) }] },
+    ],
+    areas: [
+      // Inside Almo.
+      {
+        property: FALL_LINE,
+        name: 'Range',
+        designation: 'No Hunting Zone',
+        geometry: box(-84.78, 32.42, -84.76, 32.44),
+      },
+      // Mostly outside every land: under a tenth of it inside.
+      { property: FALL_LINE, name: 'Edge', designation: 'Archery', geometry: box(-84.705, 32.42, -84.6, 32.44) },
+      // Too small to draw.
+      {
+        property: FALL_LINE,
+        name: null,
+        designation: 'Restricted Area',
+        geometry: box(-84.75, 32.45, -84.7498, 32.4502),
+      },
+      // Another property's area never lands here.
+      { property: 'OCMULGEE WMA', name: 'Field', designation: 'Archery', geometry: box(-83.3, 32.2, -83.25, 32.25) },
+    ],
+  });
+  const feature = (land: string) => build.seed.features.find((f) => f.properties.land === land);
+
+  it('keeps one copy of a shape a land matched under two names', () => {
+    expect(feature('Echeconnee Creek WMA')?.properties).toMatchObject({ source: 'ga-dnr-wma', basis: 'own' });
+    expect(feature('Echeconnee Creek WMA')?.geometry.coordinates).toHaveLength(1);
+  });
+
+  it('outlines a land made of several of ours with their outlines together', () => {
+    expect(feature(`${FALL_LINE}—Almo, Ft. Perry, Hilliard`)?.properties).toMatchObject({
+      source: 'ga-dnr-wma',
+      basis: 'own',
+    });
+    expect(feature(`${FALL_LINE}—Almo, Ft. Perry, Hilliard`)?.geometry.coordinates).toHaveLength(3);
+  });
+
+  it('puts designated areas on the hunting map’s lands that hold them, clipped and filtered', () => {
+    expect(build.areas.sources.map((s) => s.key)).toEqual(['ga-dnr-wma']);
+    expect(build.areas.features.map((f) => [f.properties.land, f.properties.name, f.properties.designation])).toEqual([
+      [`${FALL_LINE}—Almo`, 'Range', 'No Hunting Zone'],
+      [`${FALL_LINE}—Almo, Ft. Perry, Hilliard`, 'Range', 'No Hunting Zone'],
+    ]);
+  });
+});
+
 describe('tidy', () => {
   it('rounds to 5 decimals, drops repeated positions and collapsed polygons', () => {
     const tiny = box(-84, 33, -83.999999, 33.000001).coordinates;

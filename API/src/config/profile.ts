@@ -218,6 +218,11 @@ export interface BookletProfile {
      * Our land names or source names (after `nameWords`).
      */
     readonly parents: Readonly<Record<string, string>>;
+    /**
+     * A land the booklet lists as several of our lands at once ("Chattahoochee Fall Line WMA—Almo,
+     * Ft. Perry, Hilliard") → those lands: its outline is theirs together (still `own`).
+     */
+    readonly unions: Readonly<Record<string, readonly string[]>>;
     /** Lands whose outline is a published outline clipped on one side of `splitLine`. */
     readonly splits: readonly {
       readonly land: string;

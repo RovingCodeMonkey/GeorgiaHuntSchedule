@@ -2,8 +2,10 @@
  * Public land outlines from published GIS data, committed as `seed/land-shapes.geojson` (written by
  * `npm run import-land-shapes`) and loaded at start-up as each land's `seed` shapes.
  *
- * Sources, in order: Georgia DNR's managed lands layer, then USGS PAD-US (public domain) for lands DNR
- * doesn't name (Corps of Engineers lakes, the national forest, refuges, newer WMAs). A sub-area neither
+ * Sources, in order: Georgia DNR's hunting map (`WRD_WMA_Public`: properties and their tracts, plus
+ * dove fields for properties it doesn't outline), DNR's older managed lands layer (2018), then USGS
+ * PAD-US (public domain) for lands DNR doesn't name (Corps of Engineers lakes, the national forest,
+ * refuges). A sub-area neither
  * names takes its parent WMA's outline (`basis: 'parent'`), and the national forest's two halves are
  * the forest clipped at I-75 (`split`): both are guesses for staff to check. A staff-uploaded shape
  * always wins over the seed; staff can also hide a seed outline and restore it.
@@ -20,7 +22,11 @@ export const SEED_GEOMETRY_SOURCE = 'seed';
 export const RESERVED_GEOMETRY_SOURCES: readonly string[] = ['csv', SEED_GEOMETRY_SOURCE];
 
 /** Where an outline was published, with the name the Web credits. */
-export const OUTLINE_SOURCES = { 'ga-dnr': 'Georgia DNR', 'pad-us': 'USGS PAD-US' } as const;
+export const OUTLINE_SOURCES = {
+  'ga-dnr-wma': 'Georgia DNR',
+  'ga-dnr': 'Georgia DNR',
+  'pad-us': 'USGS PAD-US',
+} as const;
 export type OutlineSource = keyof typeof OUTLINE_SOURCES;
 const OUTLINE_SOURCE_KEYS = Object.keys(OUTLINE_SOURCES) as [OutlineSource, ...OutlineSource[]];
 

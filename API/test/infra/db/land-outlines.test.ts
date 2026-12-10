@@ -6,13 +6,17 @@ import {
   type LandOutlinesSeed,
   type OutlineGeometry,
 } from '../../../src/domain/land-outlines.js';
-import type { LandShapesSeedFiles } from '../../../src/domain/seed.js';
+import { LAND_AREAS_FORMAT, areaKindOf, type LandAreasSeed } from '../../../src/domain/land-areas.js';
+import { PUBLIC_LANDS_FORMAT, type PublicLandsSeed } from '../../../src/domain/public-lands-seed.js';
+import type { LandAreasSeedFiles, LandShapesSeedFiles, PublicLandsSeedFiles } from '../../../src/domain/seed.js';
 import type { AuditActor, LandGeometry, Stores } from '../../../src/domain/stores.js';
+import { landAreasText } from '../../../src/infra/data/land-area-files.js';
 import { landShapesText } from '../../../src/infra/data/land-shape-files.js';
+import { publicLandsText } from '../../../src/infra/data/public-land-files.js';
 import { createLogger } from '../../../src/lib/logger.js';
-import { seedLandOutlines } from '../../../src/services/land-outlines.js';
+import { seedLandAreas, seedLandOutlines } from '../../../src/services/land-outlines.js';
 import { seedLandEcoregions } from '../../../src/services/mast.js';
-import { areaLand, landOutlines } from '../../../src/services/public-lands.js';
+import { areaLand, landOutlines, seedPublicLands } from '../../../src/services/public-lands.js';
 import { memoryStores } from '../../helpers/stores.js';
 import { georgiaProfile } from '../../../src/config/profiles/georgia.js';
 
@@ -276,5 +280,154 @@ describe('land outlines', () => {
     };
     await seedLandEcoregions(stores, shapes, null, logger);
     expect((await stores.mast.landEcoregions([id])).get(id)).toEqual({ l3: '67', l4: '67f' });
+  });
+});
+
+describe('land areas', () => {
+  let stores: Stores;
+  let current: LandAreasSeed;
+  const files: LandAreasSeedFiles = {
+    read: () => Promise.resolve({ seed: current, sha256: landAreasText(current) }),
+    write: () => Promise.resolve('unused'),
+  };
+  const area = (land: string, name: string | null, designation: string, geometry: OutlineGeometry) => ({
+    type: 'Feature' as const,
+    properties: { land, name, designation },
+    geometry,
+  });
+  const areasOf = (...features: ReturnType<typeof area>[]): LandAreasSeed => ({
+    type: 'FeatureCollection',
+    format: LAND_AREAS_FORMAT,
+    sources: seedOf().sources,
+    features,
+  });
+  const idOf = async (name: string): Promise<number> =>
+    (await stores.publicLands.listDetailed()).find((l) => l.name === name)?.id ?? 0;
+
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Alpha WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+      { name: 'Gamma Tract', locationType: 'WMA', zones: [], counties: [], position: null },
+    ]);
+    await seedLandOutlines(
+      stores,
+      filesOf(() =>
+        seedOf(
+          feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+          feature('Gamma Tract', outline(-84.1, 33, -84, 33.1), 'parent'),
+        ),
+      ),
+      logger,
+    );
+    current = areasOf(
+      area('Alpha WMA', null, 'Archery Deer', outline(-84.09, 33.01, -84.08, 33.02)),
+      area('Alpha WMA', 'Lake', 'No Hunting Zone', outline(-84.09, 33.01, -84.05, 33.05)),
+      area('Gamma Tract', 'Field', 'Dog Training', outline(-84.09, 33.01, -84.08, 33.02)),
+      area('Nowhere WMA', null, 'Archery', outline(-82, 31, -81.9, 31.1)),
+    );
+    expect(await seedLandAreas(stores, files, logger)).toBe(true);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('draws a land’s areas on its own outline, largest first, with their kind', async () => {
+    expect((await landPage(stores, await idOf('Alpha WMA')))?.areas).toEqual([
+      {
+        name: 'Lake',
+        designation: 'No Hunting Zone',
+        kind: 'no-hunting',
+        geometry: outline(-84.09, 33.01, -84.05, 33.05),
+      },
+      { name: null, designation: 'Archery Deer', kind: 'archery', geometry: outline(-84.09, 33.01, -84.08, 33.02) },
+    ]);
+  });
+
+  it('draws none on a guessed outline', async () => {
+    expect((await landPage(stores, await idOf('Gamma Tract')))?.areas).toEqual([]);
+  });
+
+  it('loads the file once per hash, and replaces every area when it changes', async () => {
+    expect(await seedLandAreas(stores, files, logger)).toBe(false);
+    current = areasOf(area('Alpha WMA', null, 'Restricted Area', outline(-84.09, 33.01, -84.08, 33.02)));
+    expect(await seedLandAreas(stores, files, logger)).toBe(true);
+    expect((await landPage(stores, await idOf('Alpha WMA')))?.areas.map((a) => a.kind)).toEqual(['restricted']);
+  });
+
+  it('groups DNR’s designations into colour kinds', () => {
+    expect(areaKindOf('Out Area')).toBe('no-hunting');
+    expect(areaKindOf(' waterfowl refuge ')).toBe('restricted');
+    expect(areaKindOf('Archery')).toBe('archery');
+    expect(areaKindOf('Goose Grazing Area')).toBe('other');
+  });
+});
+
+describe('seeded public lands', () => {
+  let stores: Stores;
+  let current: PublicLandsSeed;
+  const files: PublicLandsSeedFiles = {
+    read: () => Promise.resolve({ seed: current, sha256: publicLandsText(current) }),
+    write: () => Promise.resolve('unused'),
+  };
+  const csv = () => Promise.reject(new Error('the locations file is read only without public-lands.json'));
+  const seedLand = (name: string, origin: 'owner' | 'dnr' = 'owner') => ({
+    name,
+    type: 'WMA' as const,
+    origin,
+    counties: ['Bartow'],
+    zones: ['Green'],
+    point: { lat: 34.2, lon: -84.6 },
+  });
+  const seedOfLands = (...lands: ReturnType<typeof seedLand>[]): PublicLandsSeed => ({
+    format: PUBLIC_LANDS_FORMAT,
+    lands,
+  });
+  const names = async () => (await stores.publicLands.listDetailed()).map((l) => [l.name, l.origin]);
+
+  beforeEach(async () => {
+    stores = memoryStores();
+    current = seedOfLands(seedLand('Alpha WMA'), seedLand('Beta WMA', 'dnr'));
+    await seedPublicLands(stores, files, csv, georgiaProfile, logger);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('adds the file’s lands with where they came from', async () => {
+    expect(await names()).toEqual([
+      ['Alpha WMA', 'owner'],
+      ['Beta WMA', 'dnr'],
+    ]);
+    const alpha = (await stores.publicLands.list()).find((l) => l.name === 'Alpha WMA');
+    expect(alpha).toMatchObject({ counties: ['Bartow'], zones: ['Green'], position: { lat: 34.2, lon: -84.6 } });
+  });
+
+  it('adds only new lands when the file changes, never one staff deleted or renamed', async () => {
+    const beta = (await stores.publicLands.listDetailed()).find((l) => l.name === 'Beta WMA');
+    if (!beta) throw new Error('Beta WMA was not added');
+    await stores.publicLands.remove(beta.id, beta.version, actor);
+    const alpha = (await stores.publicLands.listDetailed()).find((l) => l.name === 'Alpha WMA');
+    if (!alpha) throw new Error('Alpha WMA was not added');
+    await stores.publicLands.update(
+      alpha.id,
+      { name: 'Alpha WMA North', locationType: 'WMA', zones: [], counties: [], position: null },
+      alpha.version,
+      actor,
+    );
+    current = seedOfLands(seedLand('Alpha WMA'), seedLand('Beta WMA', 'dnr'), seedLand('Delta WMA', 'dnr'));
+    await seedPublicLands(stores, files, csv, georgiaProfile, logger);
+    expect(await names()).toEqual([
+      ['Alpha WMA North', 'owner'],
+      ['Delta WMA', 'dnr'],
+    ]);
+  });
+
+  it('marks lands staff create as theirs', async () => {
+    await stores.publicLands.create(
+      { name: 'Staff WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+      actor,
+    );
+    expect(await names()).toContainEqual(['Staff WMA', 'staff']);
   });
 });

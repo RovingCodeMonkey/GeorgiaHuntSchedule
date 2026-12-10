@@ -20,7 +20,15 @@ import {
   type OutlineSource,
   type PublishedOutlines,
 } from '../domain/land-outlines.js';
+import { areaSqMi } from '../domain/county-harvest.js';
 import type { WmaMatchMethod } from '../domain/harvest.js';
+import {
+  LAND_AREAS_FORMAT,
+  LandAreasSeedSchema,
+  type LandAreaFeature,
+  type LandAreasSeed,
+  type PublishedArea,
+} from '../domain/land-areas.js';
 import { areaKey } from '../parser/text.js';
 import { createAreaResolver, type HuntPlace } from './harvest-names.js';
 import { looseKey } from './locations.js';
@@ -28,8 +36,17 @@ import { looseKey } from './locations.js';
 /** Simplification tolerance in degrees (about 10 m) and decimals kept (about 1 m). */
 const SIMPLIFY_TOLERANCE = 0.0001;
 const DECIMALS = 5;
-/** Matches too loose for shapes: a greenway, a hatchery or a boat ramp shares its first words with a WMA. */
-const REFUSED_METHODS: ReadonlySet<WmaMatchMethod> = new Set(['prefix']);
+/**
+ * Matches too loose for shapes: a greenway, a hatchery or a boat ramp shares its first words with a
+ * WMA, and a tract we don't list ("TOWNSEND WMA - NORTH") is not its whole WMA.
+ */
+const REFUSED_METHODS: ReadonlySet<WmaMatchMethod> = new Set(['prefix', 'parent']);
+/** The source whose properties carry DNR's designated areas. */
+const AREAS_SOURCE: OutlineSource = 'ga-dnr-wma';
+/** A designated area belongs to a land when this much of it lies inside (the rest is simplification slop). */
+const AREA_INSIDE_SHARE = 0.1;
+/** Smaller clipped pieces are dropped (about 1.3 acres). */
+const MIN_AREA_SQ_MI = 0.002;
 /** How far past Georgia the split half-planes reach. */
 const HALF_PLANE = { south: 30, north: 37, west: -86.5, east: -80 };
 
@@ -39,6 +56,8 @@ export interface OutlineBuildInput {
   readonly profile: BookletProfile;
   /** Most trusted first. */
   readonly published: readonly PublishedOutlines[];
+  /** DNR's designated areas, by property name. */
+  readonly areas?: readonly PublishedArea[];
 }
 
 /** How a land got its outline, for the importer's report. */
@@ -53,6 +72,8 @@ export interface OutlineMatch {
 
 export interface OutlineBuild {
   readonly seed: LandOutlinesSeed;
+  /** The designated areas inside lands with an outline of DNR's hunting map. */
+  readonly areas: LandAreasSeed;
   readonly matches: readonly OutlineMatch[];
   /** Our lands left without an outline. */
   readonly missing: readonly string[];
@@ -63,6 +84,8 @@ interface Parts {
   readonly names: Set<string>;
   readonly methods: Set<WmaMatchMethod>;
   readonly polygons: Position[][][];
+  /** The polygons held, as JSON: a property and its tract name share their shapes. */
+  readonly seen: Set<string>;
 }
 
 /** A source's shapes grouped by (renamed) name. */
@@ -115,10 +138,21 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
     if (parentName !== null && areaKey(parentName) === areaKey(shapes.name)) continue;
     const parts = own.get(hit.publicLandId);
     if (parts && parts.source !== shapes.source) continue;
-    const entry = parts ?? { source: shapes.source, names: new Set(), methods: new Set(), polygons: [] };
+    const entry = parts ?? {
+      source: shapes.source,
+      names: new Set(),
+      methods: new Set(),
+      polygons: [],
+      seen: new Set(),
+    };
     entry.names.add(shapes.name);
     entry.methods.add(hit.method);
-    entry.polygons.push(...shapes.polygons);
+    for (const polygon of shapes.polygons) {
+      const key = JSON.stringify(polygon);
+      if (entry.seen.has(key)) continue;
+      entry.seen.add(key);
+      entry.polygons.push(polygon);
+    }
     own.set(hit.publicLandId, entry);
   }
 
@@ -132,6 +166,10 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
   const matches: OutlineMatch[] = [];
   const missing: string[] = [];
   const splits = new Map(profile.outlines.splits.map((s) => [s.land, s]));
+  const landIds = new Map(input.lands.map((l) => [areaKey(l.name), l.id]));
+  const unions = new Map(Object.entries(profile.outlines.unions).map(([land, parts]) => [areaKey(land), parts]));
+  /** Lands outlined by DNR's hunting map: where its designated areas go. */
+  const mapped: { land: string; names: readonly string[]; geometry: OutlineGeometry }[] = [];
 
   for (const land of [...input.lands].sort((a, b) => a.name.localeCompare(b.name))) {
     const add = (
@@ -153,6 +191,7 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
         geometry,
       });
       matches.push({ land: land.name, source, sourceNames, basis, methods });
+      if (basis === 'own' && source === AREAS_SOURCE) mapped.push({ land: land.name, names: sourceNames, geometry });
     };
 
     // 2. A split: a named outline clipped on one side of the line.
@@ -168,6 +207,28 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
     const parts = own.get(land.id);
     if (parts) {
       add(parts.source, [...parts.names].sort(), 'own', null, parts.polygons, [...parts.methods]);
+      continue;
+    }
+
+    // A land listed as several of ours at once: their own outlines together.
+    const members = unions.get(areaKey(land.name));
+    if (members) {
+      const memberParts = members.map((m) => {
+        const id = landIds.get(areaKey(m));
+        return id === undefined ? undefined : own.get(id);
+      });
+      const first = memberParts[0];
+      if (first && memberParts.every((p) => p !== undefined)) {
+        const all = memberParts;
+        add(
+          first.source,
+          [...new Set(all.flatMap((p) => [...p.names]))].sort(),
+          'own',
+          null,
+          all.flatMap((p) => p.polygons),
+          [...new Set(all.flatMap((p) => [...p.methods]))],
+        );
+      } else missing.push(land.name);
       continue;
     }
 
@@ -189,13 +250,61 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
     missing.push(land.name);
   }
 
+  const sources = input.published.map((p) => p.source);
   const seed = LandOutlinesSeedSchema.parse({
     type: 'FeatureCollection',
     format: LAND_OUTLINES_FORMAT,
-    sources: input.published.map((p) => p.source),
+    sources,
     features,
   });
-  return { seed, matches, missing };
+  const areaSources = sources.filter((s) => s.key === AREAS_SOURCE);
+  const areas = LandAreasSeedSchema.parse({
+    type: 'FeatureCollection',
+    format: LAND_AREAS_FORMAT,
+    sources: areaSources.length > 0 ? areaSources : sources,
+    features: landAreas(mapped, input.areas ?? []),
+  });
+  return { seed, areas, matches, missing };
+}
+
+/**
+ * Each designated area on the lands outlined from its property ("WEST POINT WMA") or one of the
+ * property's tracts ("TOWNSEND WMA - BUCK ISLAND"), clipped to the land: a tract gets only the areas
+ * inside it.
+ */
+export function landAreas(
+  lands: readonly { land: string; names: readonly string[]; geometry: OutlineGeometry }[],
+  areas: readonly PublishedArea[],
+): LandAreaFeature[] {
+  const out: LandAreaFeature[] = [];
+  for (const land of [...lands].sort((a, b) => a.land.localeCompare(b.land))) {
+    const keys = land.names.map(areaKey);
+    for (const area of areas) {
+      const property = areaKey(area.property);
+      if (!keys.some((k) => k === property || k.startsWith(`${property} `))) continue;
+      // DNR draws a few slivers with too few points to be a ring: they are not areas.
+      const polygons = polygonsOf(area.geometry).filter((poly) => (poly[0]?.length ?? 0) >= 4);
+      if (polygons.length === 0) continue;
+      const pieces = clip(
+        polygons.map((poly) => poly.filter((ring) => ring.length >= 4)),
+        land.geometry,
+      );
+      const inside = pieces.length === 0 ? 0 : areaSqMi({ type: 'MultiPolygon', coordinates: pieces });
+      if (
+        inside < MIN_AREA_SQ_MI ||
+        inside < AREA_INSIDE_SHARE * areaSqMi({ type: 'MultiPolygon', coordinates: polygons })
+      )
+        continue;
+      const geometry = tidy(pieces);
+      if (!geometry) continue;
+      out.push({
+        type: 'Feature',
+        properties: { land: land.land, name: area.name, designation: area.designation },
+        geometry,
+      });
+    }
+  }
+  return out;
 }
 
 /** "Townsend WMA— Buck Island Tract" → "Townsend WMA"; null without a dash between words. */
@@ -227,7 +336,7 @@ function halfPlane(line: readonly (readonly [number, number])[], side: 'east' | 
 }
 
 /** The parts of the polygons inside a clip polygon. */
-function clip(polygons: Position[][][], by: Polygon): Position[][][] {
+function clip(polygons: Position[][][], by: Polygon | MultiPolygon): Position[][][] {
   const shape: Feature<MultiPolygon> = {
     type: 'Feature',
     properties: {},
@@ -241,7 +350,13 @@ function clip(polygons: Position[][][], by: Polygon): Position[][][] {
 }
 
 /** Simplified (about 10 m), rounded (5 decimals), with collapsed rings and polygons dropped; null when none is left. */
-export function tidy(polygons: Position[][][]): OutlineGeometry | null {
+export function tidy(input: Position[][][]): OutlineGeometry | null {
+  // Rings with fewer than 4 distinct-in-a-row positions (DNR's map has a few) break simplification.
+  const polygons = input.flatMap((poly) => {
+    const rings = poly.map((ring) => dedupe(ring.map(([lon = 0, lat = 0]): [number, number] => [lon, lat])));
+    const [outer, ...holes] = rings;
+    return outer && outer.length >= 4 ? [[outer, ...holes.filter((h) => h.length >= 4)]] : [];
+  });
   if (polygons.length === 0) return null;
   const simplified = simplify(
     { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polygons } },

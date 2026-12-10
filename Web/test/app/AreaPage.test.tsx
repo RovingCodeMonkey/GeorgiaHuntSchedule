@@ -29,6 +29,7 @@ const LAND: PublicLandDto = {
   mast: null,
   feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
   outlineSource: null,
+  areas: [],
   access: { lat: 33.2, lon: -83.5 },
 };
 
@@ -244,6 +245,45 @@ describe('AreaPage (phone layout)', () => {
       'https://georgiawildlife.com/cedar-creek-wma',
     );
     expect(within(dnr).queryByRole('link', { name: 'Nearby lodging' })).not.toBeInTheDocument();
+  });
+
+  it("names DNR's marked areas on the map by kind, and says the booklet's rules apply", async () => {
+    const square = {
+      type: 'MultiPolygon' as const,
+      coordinates: [
+        [
+          [
+            [-83.5, 33.2],
+            [-83.4, 33.2],
+            [-83.4, 33.3],
+            [-83.5, 33.2],
+          ],
+        ],
+      ],
+    };
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({
+          ...LAND,
+          areas: [
+            { name: 'Lake', designation: 'No Hunting Zone', kind: 'no-hunting', geometry: square },
+            { name: null, designation: 'Archery Deer', kind: 'archery', geometry: square },
+            { name: 'Range', designation: 'Out Area', kind: 'no-hunting', geometry: square },
+          ],
+        } satisfies PublicLandDto),
+      ),
+    );
+    renderAt('/area/1');
+    const legend = await screen.findByRole('region', { name: 'Marked areas on the map' });
+    expect(within(legend).getByText(': No Hunting Zone, Out Area')).toBeInTheDocument();
+    expect(within(legend).getByText('Archery only')).toBeInTheDocument();
+    expect(within(legend).getByText(/booklet’s rules for this area apply/)).toBeInTheDocument();
+  });
+
+  it('shows no area legend without marked areas', async () => {
+    renderAt('/area/1');
+    await screen.findByText(/Jasper, Jones/);
+    expect(screen.queryByRole('region', { name: 'Marked areas on the map' })).not.toBeInTheDocument();
   });
 
   it('warns of the CWD Management Area at a land with deer hunts there', async () => {

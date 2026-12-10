@@ -3,13 +3,12 @@ import { describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { LocationType } from '../../src/domain/hunt.js';
 import type { LocationInfo } from '../../src/domain/location.js';
-import { readLocationsFile } from '../../src/infra/data/locations-file.js';
+import { publicLandsSeedFiles } from '../../src/infra/data/public-land-files.js';
 import { seedFiles } from '../../src/infra/data/seed-files.js';
-import { createLogger } from '../../src/lib/logger.js';
 import { areaKey } from '../../src/parser/text.js';
 import { landKeyOf, relinkRecords } from '../../src/services/hunt-land-links.js';
 import { buildLocationIndex, listingNames } from '../../src/services/locations.js';
-import { landTypeOf, withLandTypes } from '../../src/services/public-lands.js';
+import { landTypeOf, seedLandInfos } from '../../src/services/public-lands.js';
 
 const API_ROOT = join(import.meta.dirname, '..', '..');
 
@@ -138,12 +137,15 @@ const CROSS_TYPE_LINKS = new Set([
   'WMA|Tallapoosa River WMA',
   'WMA|Treat Mountain WMA',
   'Federal Land|Chattahoochee Fall Line WMA—Fort Perry Area',
+  // The booklet calls the Corps' recreation area a state park.
+  'State Park|Standing Boy State Park',
 ]);
 
 describe('committed hunt seeds', () => {
   it('are linked by the current rule, and cross types only where known', async () => {
-    const locations = await readLocationsFile(join(API_ROOT, 'data', 'ga-locations-2026.csv'), createLogger('error'));
-    const typed = withLandTypes(locations, georgiaProfile);
+    const committed = await publicLandsSeedFiles(join(API_ROOT, 'seed')).read();
+    if (!committed) throw new Error('seed/public-lands.json is missing');
+    const typed = seedLandInfos(committed.seed);
     const csvIndex = buildLocationIndex(typed, georgiaProfile.landLinks);
     const typeOf = new Map(typed.map((l) => [l.key, l.locationType ?? null]));
     const seeds = seedFiles(join(API_ROOT, 'seed'));

@@ -124,6 +124,7 @@ describe('GET /api/public-lands/:id', () => {
       feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
       mast: null,
       outlineSource: null,
+      areas: [],
     });
     const again = await app.request(`/api/public-lands/${String(id)}`, {
       headers: { 'If-None-Match': res.headers.get('etag') ?? '' },

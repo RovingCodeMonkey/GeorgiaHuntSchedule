@@ -12,7 +12,9 @@ import { seedFiles } from './infra/data/seed-files.js';
 import { turkeySeedFiles } from './infra/data/turkey-files.js';
 import { wmaInfoSeedFiles } from './infra/data/wma-info-files.js';
 import { mastSeedFiles } from './infra/data/mast-files.js';
+import { landAreasSeedFiles } from './infra/data/land-area-files.js';
 import { landShapesSeedFiles } from './infra/data/land-shape-files.js';
+import { publicLandsSeedFiles } from './infra/data/public-land-files.js';
 import { readCountyNames, readCountyShapes, zoneMapSeedFiles } from './infra/data/zone-map-files.js';
 import { createAuthService, type AuthService } from './infra/auth/index.js';
 import { openDatabase } from './infra/db/index.js';
@@ -20,8 +22,8 @@ import { createMailer } from './infra/mail/index.js';
 import type { Logger } from './lib/logger.js';
 import { seedCountyAreas } from './services/area-harvest.js';
 import { syncHuntLandLinks } from './services/hunt-land-links.js';
-import { seedPublicLandsIfEmpty } from './services/public-lands.js';
-import { seedLandOutlines } from './services/land-outlines.js';
+import { seedPublicLands } from './services/public-lands.js';
+import { seedLandAreas, seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions } from './services/mast.js';
 import { syncFeralHogs } from './services/feral-hogs.js';
 import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
@@ -92,8 +94,10 @@ export interface Services {
 export async function openServices(config: AppConfig, profile: BookletProfile, logger: Logger): Promise<Services> {
   const { stores, authDatabase } = openDatabase(config.databaseUrl, config.backup);
   try {
-    await seedPublicLandsIfEmpty(
-      stores.publicLands,
+    // The committed lands a database has never had (the locations file fills an empty one without it).
+    await seedPublicLands(
+      stores,
+      publicLandsSeedFiles(config.seedDir),
       () => readLocationsFile(config.locationsCsvPath, logger),
       profile,
       logger,
@@ -114,6 +118,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     const countyShapes = await readCountyShapes(config.seedDir);
     await seedCountyAreas(stores, countyShapes, logger);
     await seedLandOutlines(stores, landShapesSeedFiles(config.seedDir), logger);
+    await seedLandAreas(stores, landAreasSeedFiles(config.seedDir), logger);
     await seedLandEcoregions(stores, await mastSeedFiles(config.seedDir).ecoregions(), countyShapes, logger);
     // Feral hog rows: staff's marks from the seed file on a fresh database, then a rebuild when the
     // rule changed, marks were seeded, or hunt years were loaded or relinked to other lands.

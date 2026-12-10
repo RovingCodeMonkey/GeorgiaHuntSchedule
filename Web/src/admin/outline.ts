@@ -3,7 +3,8 @@ import type { PublicLandDetail } from './api';
 
 /** Who published an outline, as the admin pages name it. */
 export const OUTLINE_SOURCE_LABELS: Readonly<Record<OutlineSource, string>> = {
-  'ga-dnr': 'Georgia DNR',
+  'ga-dnr-wma': 'Georgia DNR hunting map',
+  'ga-dnr': 'Georgia DNR (2018)',
   'pad-us': 'USGS PAD-US',
 };
 

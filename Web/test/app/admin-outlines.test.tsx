@@ -31,7 +31,7 @@ function renderAt(url: string): void {
 
 const guessed: NonNullable<PublicLandDetail['outline']> = {
   landId: 3,
-  source: 'ga-dnr',
+  source: 'ga-dnr-wma',
   sourceName: 'TOWNSEND WMA',
   basis: 'parent',
   parent: 'Townsend WMA',
@@ -96,7 +96,7 @@ describe('a public land’s published outline', () => {
     );
     renderAt('/admin/public-lands/3');
 
-    const label = await screen.findByText('Published outline (Georgia DNR)');
+    const label = await screen.findByText('Published outline (Georgia DNR hunting map)');
     expect(screen.getByText('Guessed: please check')).toBeInTheDocument();
     expect(screen.getByText(/It shows all of Townsend WMA/)).toBeInTheDocument();
 
@@ -105,13 +105,13 @@ describe('a public land’s published outline', () => {
     await user.click(within(row).getByRole('button', { name: 'Remove' }));
     const dialog = await screen.findByRole('dialog', { name: 'Hide the published outline?' });
     await user.click(within(dialog).getByRole('button', { name: 'Hide outline' }));
-    expect(await screen.findByText(/Staff removed the Georgia DNR outline/)).toBeInTheDocument();
+    expect(await screen.findByText(/Staff removed the Georgia DNR hunting map outline/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Restore published outline' }));
     await waitFor(() => {
       expect(calls).toEqual(['delete seed v1', 'restore v2']);
     });
-    expect(await screen.findByText('Published outline (Georgia DNR)')).toBeInTheDocument();
+    expect(await screen.findByText('Published outline (Georgia DNR hunting map)')).toBeInTheDocument();
   });
 
   it('says when uploaded shapes replace it', async () => {
@@ -126,7 +126,9 @@ describe('a public land’s published outline', () => {
       http.get('*/api/admin/public-lands/3/geometries', () => HttpResponse.json(shapes)),
     );
     renderAt('/admin/public-lands/3');
-    expect(await screen.findByText(/The shapes uploaded here replace the Georgia DNR outline/)).toBeInTheDocument();
+    expect(
+      await screen.findByText(/The shapes uploaded here replace the Georgia DNR hunting map outline/),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Restore published outline' })).not.toBeInTheDocument();
   });
 });

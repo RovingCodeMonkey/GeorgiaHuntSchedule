@@ -60,8 +60,9 @@ async function staffSignIn(page: Page, context: BrowserContext, email: string, r
 
 test('staff hide a guessed published outline, and restore it', async ({ page, context, request }, testInfo) => {
   const phone = (page.viewportSize()?.width ?? 1440) < 1200;
-  // Each project its own tract: both write to the same database.
-  const land = phone ? 'Townsend WMA— Buck Island Tract' : 'Townsend WMA— North, South and Pine Island Tracts';
+  // Each project its own area: both write to the same database. The owner's file spells them with
+  // non-breaking spaces, so match loosely.
+  const land = phone ? /^Oconee WMA— Dan\s+Denton Waterfowl Area$/ : /^Oconee WMA—Rock\s+Hawk Trails & Effigy$/;
   await staffSignIn(
     page,
     context,
@@ -71,9 +72,9 @@ test('staff hide a guessed published outline, and restore it', async ({ page, co
   await expect(page.getByRole('heading', { name: 'Public lands', level: 1 })).toBeVisible();
   await page.getByRole('link', { name: land }).click();
 
-  const row = page.getByRole('row', { name: /Published outline \(Georgia DNR\)/ });
+  const row = page.getByRole('row', { name: /Published outline \(Georgia DNR hunting map\)/ });
   await expect(row.getByText('Guessed: please check')).toBeVisible();
-  await expect(row.getByText(/It shows all of Townsend WMA/)).toBeVisible();
+  await expect(row.getByText(/It shows all of Oconee WMA/)).toBeVisible();
   if (!phone) {
     await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 }); // lazy map + WebGL
     await page.screenshot({ path: 'test-results/admin-land-outline-desktop.png', fullPage: true });
@@ -93,7 +94,7 @@ test('staff hide a guessed published outline, and restore it', async ({ page, co
     .getByRole('dialog', { name: 'Hide the published outline?' })
     .getByRole('button', { name: 'Hide outline' })
     .click();
-  await expect(page.getByText(/Staff removed the Georgia DNR outline/)).toBeVisible();
+  await expect(page.getByText(/Staff removed the Georgia DNR hunting map outline/)).toBeVisible();
   expect(await outlineShapes()).toBe(0);
 
   await page.getByRole('button', { name: 'Restore published outline' }).click();
