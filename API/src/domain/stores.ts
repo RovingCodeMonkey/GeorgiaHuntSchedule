@@ -390,6 +390,33 @@ export interface StoredFilterOptions {
   readonly publicLands: readonly { readonly id: number; readonly name: string }[];
 }
 
+/** Booklet rows of one hunt year, location type and name, and the land they are linked to. */
+export interface HuntLandLink {
+  readonly seasonStartYear: number;
+  readonly locationType: LocationType;
+  readonly locationName: string;
+  readonly publicLandId: number | null;
+  /** The land's name key; null without a land. */
+  readonly publicLandKey: string | null;
+}
+
+/** Booklet rows of one hunt year, location type and name, to be linked to the land with this key. */
+export interface HuntLandRelink {
+  readonly seasonStartYear: number;
+  readonly locationType: LocationType;
+  readonly locationName: string;
+  readonly publicLandKey: string | null;
+}
+
+export interface HuntLandRelinkSummary {
+  /** Hunt rows whose land changed. */
+  readonly rows: number;
+  /** Lands those rows left or joined. */
+  readonly landIds: readonly number[];
+  /** Hunt years with a changed row. */
+  readonly seasons: readonly number[];
+}
+
 export interface HuntStore {
   /**
    * Stores a season's records. Hunt ids are stable: a record that matches booklet rows of earlier
@@ -436,6 +463,21 @@ export interface HuntStore {
    * its latest import. Replaying it into an empty database rebuilds the season (seed files).
    */
   exportSeason(seasonStartYear: number): Promise<SeasonImport>;
+  /**
+   * Booklet rows' land links (`origin` "import" only): one entry per hunt year, location type,
+   * location name and land.
+   */
+  landLinks(): Promise<HuntLandLink[]>;
+  /**
+   * Points the booklet rows of each hunt year, location type and name at the land named by key
+   * (none for null or an unknown key). Staff rows and rule-made rows are left alone: staff may set
+   * a hunt's land by hand, and rule-made rows follow their sources when rebuilt. The lands' animal
+   * lists are worked out again from their hunts.
+   */
+  relinkLands(changes: readonly HuntLandRelink[]): Promise<HuntLandRelinkSummary>;
+  /** The link rule version booklet rows were last relinked with (`LAND_LINK_VERSION`), or null. */
+  landLinkVersion(): Promise<string | null>;
+  setLandLinkVersion(version: string): Promise<void>;
 
   // ----- staff edits: each writes its audit entry in the same transaction -----
 

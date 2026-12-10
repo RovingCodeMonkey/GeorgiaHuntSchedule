@@ -19,6 +19,7 @@ import { openDatabase } from './infra/db/index.js';
 import { createMailer } from './infra/mail/index.js';
 import type { Logger } from './lib/logger.js';
 import { seedCountyAreas } from './services/area-harvest.js';
+import { syncHuntLandLinks } from './services/hunt-land-links.js';
 import { seedPublicLandsIfEmpty } from './services/public-lands.js';
 import { seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions } from './services/mast.js';
@@ -98,6 +99,8 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       logger,
     );
     const { seeded } = await seedMissingSeasons(stores, seedFiles(config.seedDir), logger);
+    // Stored booklet rows follow a changed link rule once (seeds only load missing hunt years).
+    const relinked = await syncHuntLandLinks(stores, profile, logger);
     await seedMissingZoneMaps(
       stores,
       zoneMapSeedFiles(config.seedDir),
@@ -113,8 +116,10 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await seedLandOutlines(stores, landShapesSeedFiles(config.seedDir), logger);
     await seedLandEcoregions(stores, await mastSeedFiles(config.seedDir).ecoregions(), countyShapes, logger);
     // Feral hog rows: staff's marks from the seed file on a fresh database, then a rebuild when the
-    // rule changed, marks were seeded or hunt years were loaded.
-    await syncFeralHogs(stores, profile.feralHogs, feralHogSeedFiles(config.seedDir), logger, seeded);
+    // rule changed, marks were seeded, or hunt years were loaded or relinked to other lands.
+    await syncFeralHogs(stores, profile.feralHogs, feralHogSeedFiles(config.seedDir), logger, [
+      ...new Set([...seeded, ...relinked]),
+    ]);
     const auth =
       config.auth &&
       createAuthService({

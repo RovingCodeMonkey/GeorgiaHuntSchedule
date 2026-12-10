@@ -413,6 +413,16 @@ export const georgiaProfile: BookletProfile = {
     },
   },
 
+  landLinks: {
+    aliases: {
+      // The booklet puts "East/West of I-75" after "(Outside of WMAS)"; our lands say it the other way round.
+      'CHATTAHOOCHEE NATIONAL FOREST OUTSIDE OF WMAS EAST OF I 75':
+        'Chattahoochee National Forest East of I-75 (Outside of WMAS)',
+      'CHATTAHOOCHEE NATIONAL FOREST OUTSIDE OF WMAS WEST OF I 75':
+        'Chattahoochee National Forest West of I-75 (Outside of WMAS)',
+    },
+  },
+
   outlines: {
     // PAD-US spells designations out.
     nameWords: [

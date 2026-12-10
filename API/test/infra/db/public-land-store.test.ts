@@ -44,11 +44,12 @@ describe('SqlitePublicLandStore', () => {
     await stores.close();
   });
 
-  it('round-trips lands as LocationInfo (zones, counties, position)', async () => {
+  it('round-trips lands as LocationInfo (type, zones, counties, position)', async () => {
     const list = await stores.publicLands.list();
     expect(list.find((l) => l.key === 'ALLATOONA WMA')).toEqual({
       name: 'Allatoona WMA',
       key: 'ALLATOONA WMA',
+      locationType: 'WMA',
       zones: ['Green', 'Orange'],
       counties: ['Bartow', 'Cherokee'],
       position: { lat: 34.214966, lon: -84.671466 },

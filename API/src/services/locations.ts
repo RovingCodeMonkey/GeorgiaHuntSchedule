@@ -1,3 +1,4 @@
+import type { LocationType } from '../domain/hunt.js';
 import type { LocationIndex, LocationInfo } from '../domain/location.js';
 import { areaKey } from '../parser/text.js';
 
@@ -41,26 +42,85 @@ function parsePosition(text: string): LocationInfo['position'] {
   return match ? { lat: Number(match[1]), lon: Number(match[2]) } : null;
 }
 
-export function buildLocationIndex(locations: readonly LocationInfo[]): LocationIndex {
+export interface LocationIndexOptions {
+  /** `areaKey` of a booklet listing → the land it names (the profile's `landLinks.aliases`). */
+  readonly aliases?: Readonly<Record<string, string>>;
+}
+
+/**
+ * A dash that starts a sub-area after its land's name: an em or en dash, or a hyphen with spaces
+ * ("Cedar Creek— Little River Area"); never a hyphen inside a word ("Di-Lane", "I-75").
+ */
+const SUB_AREA_DASH = /\s*[—–]\s*|\s+-\s+/;
+
+/**
+ * Booklet listing → public land. Tried in order, on the whole name and then without each trailing
+ * bracket ("… (Outside of WMAS) (East of I-75)" → "… (Outside of WMAS)" → "…"): a profile alias, the
+ * exact key, the loose key (`looseKey`: "Di-Lane WMA" = "Di-Lane Plantation WMA"). Last, a sub-area
+ * listed under its land's name before a dash ("Cedar Creek— Little River Area" → Cedar Creek WMA),
+ * only when that land is of the listing's type.
+ *
+ * There is no word-prefix match any more: it linked "Oconee National Forest" to Oconee WMA and
+ * "Chattahoochee Fall Line WMA—Satellite Tracts" to Chattahoochee WMA. A listing no rule finds is
+ * left without a land, and a real case gets an alias.
+ */
+export function buildLocationIndex(
+  locations: readonly LocationInfo[],
+  options: LocationIndexOptions = {},
+): LocationIndex {
   const byKey = new Map(locations.map((l) => [l.key, l]));
   const byLoose = new Map(locations.map((l) => [looseKey(l.name), l]));
+  const aliases = new Map(Object.entries(options.aliases ?? {}).map(([from, to]) => [areaKey(from), to]));
+  const lookup = (name: string): LocationInfo | null => byKey.get(areaKey(name)) ?? byLoose.get(looseKey(name)) ?? null;
   return {
     all: locations,
-    find(areaName: string): LocationInfo | null {
-      const base = areaName.replace(/\s*\([^)]*\)\s*$/, ''); // drop sub-area suffix
-      const exact = byKey.get(areaKey(base));
-      if (exact) return exact;
-      const loose = looseKey(base);
-      const fuzzy = byLoose.get(loose);
-      if (fuzzy) return fuzzy;
-      // Prefix match on word boundaries ("Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard" → "...—Almo").
-      const candidates = locations.filter((l) => {
-        const k = looseKey(l.name);
-        return k.length > 4 && (loose.startsWith(`${k} `) || k.startsWith(`${loose} `));
-      });
-      return candidates.length === 1 ? (candidates[0] ?? null) : null;
+    find(areaName: string, locationType?: LocationType): LocationInfo | null {
+      const names = listingNames(areaName);
+      for (const name of names) {
+        const aliased = aliases.get(areaKey(name));
+        if (aliased !== undefined) return lookup(aliased);
+        const hit = lookup(name);
+        if (hit) return hit;
+      }
+      const base = names[names.length - 1] ?? areaName;
+      const head = base.split(SUB_AREA_DASH)[0]?.trim() ?? '';
+      if (head === '' || head === base) return null;
+      const land = lookup(head);
+      return land && sameType(land, locationType) ? land : null;
     },
   };
+}
+
+/** The listing's own type and its land's agree, or one isn't known. */
+function sameType(land: LocationInfo, locationType: LocationType | undefined): boolean {
+  return locationType === undefined || land.locationType == null || land.locationType === locationType;
+}
+
+/**
+ * The names to try for a booklet listing, longest first: the whole name, then without each trailing
+ * bracket in turn. Brackets may nest ("Clarks Hill WMA – East (Field 1 (McDuffie))").
+ */
+export function listingNames(name: string): string[] {
+  const out = [name.trim()];
+  for (let cut = withoutTrailingBracket(name.trim()); cut !== null && cut !== ''; cut = withoutTrailingBracket(cut)) {
+    out.push(cut);
+  }
+  return out;
+}
+
+/** The name without its last bracket group, or null when it doesn't end in one. */
+function withoutTrailingBracket(name: string): string | null {
+  if (!name.endsWith(')')) return null;
+  let depth = 0;
+  for (let i = name.length - 1; i >= 0; i--) {
+    const ch = name.charAt(i);
+    if (ch === ')') depth++;
+    else if (ch === '(') {
+      depth--;
+      if (depth === 0) return name.slice(0, i).trim();
+    }
+  }
+  return null;
 }
 
 function splitList(text: string, separator: string): string[] {

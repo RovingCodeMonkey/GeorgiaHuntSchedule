@@ -2,13 +2,14 @@ import { createHash } from 'node:crypto';
 import type { BookletProfile } from '../config/profile.js';
 import type { DocumentSource } from '../domain/document.js';
 import type { FeralHogRule } from '../domain/feral-hogs.js';
-import type { HuntRecord, LocationType } from '../domain/hunt.js';
+import type { HuntRecord } from '../domain/hunt.js';
 import type { LocationIndex } from '../domain/location.js';
 import type { HuntInput, ImportSummary, Stores } from '../domain/stores.js';
 import type { LlmProvider } from '../infra/llm/types.js';
 import type { Logger } from '../lib/logger.js';
 import { rebuildHogHunts } from './feral-hogs.js';
 import { relinkHarvestStats } from './harvest-stats.js';
+import { landKeyOf } from './hunt-land-links.js';
 import { buildLocationIndex } from './locations.js';
 import { runExtraction, type ExtractionOptions, type ExtractionResult } from './pipeline.js';
 
@@ -31,16 +32,13 @@ export interface ExtractionForImport {
   readonly locations: LocationIndex;
 }
 
-/** Location types that can match a row of the PublicLand table. */
-const PUBLIC_LAND_TYPES: ReadonlySet<LocationType> = new Set(['WMA', 'PFA', 'VPA', 'State Park', 'Federal Land']);
-
 /** Runs the extraction with public-land reference data (zones, counties) from the database. */
 export async function extractForImport(
   doc: DocumentSource,
   deps: ImportDeps,
   opts: ExtractionOptions,
 ): Promise<ExtractionForImport> {
-  const locations = buildLocationIndex(await deps.stores.publicLands.list());
+  const locations = buildLocationIndex(await deps.stores.publicLands.list(), deps.profile.landLinks);
   const result = await runExtraction(
     doc,
     { profile: deps.profile, llm: deps.llm, locations, logger: deps.logger },
@@ -89,6 +87,5 @@ export async function importBooklet(
 }
 
 function withPublicLand(record: HuntRecord, locations: LocationIndex): HuntInput {
-  const land = PUBLIC_LAND_TYPES.has(record.location_type) ? locations.find(record.location_name) : null;
-  return { ...record, publicLandKey: land?.key ?? null };
+  return { ...record, publicLandKey: landKeyOf(locations, record.location_type, record.location_name) };
 }

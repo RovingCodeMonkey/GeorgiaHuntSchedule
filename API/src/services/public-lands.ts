@@ -113,11 +113,21 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
   };
 }
 
+/** A land's type, from its name's suffix ("… WMA", "… State Park"); null when none fits. */
+export function landTypeOf(name: string, profile: BookletProfile): LocationType | null {
+  return profile.locationSuffixes.find((s) => s.pattern.test(normalizeHeader(name)))?.type ?? null;
+}
+
+/** Locations-file rows with their type, as the stored lands carry it (to link listings without a database). */
+export function withLandTypes(locations: readonly LocationInfo[], profile: BookletProfile): LocationInfo[] {
+  return locations.map((l) => ({ ...l, locationType: landTypeOf(l.name, profile) }));
+}
+
 /** Locations-file rows → public lands (display-cased names, type from the name's suffix). */
 export function toPublicLandInputs(locations: readonly LocationInfo[], profile: BookletProfile): PublicLandInput[] {
   return locations.map((l) => ({
     name: toTitleCase(l.name, profile.listings.acronyms),
-    locationType: profile.locationSuffixes.find((s) => s.pattern.test(normalizeHeader(l.name)))?.type ?? null,
+    locationType: landTypeOf(l.name, profile),
     zones: l.zones,
     counties: l.counties,
     position: l.position,

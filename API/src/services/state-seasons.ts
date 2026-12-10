@@ -35,7 +35,9 @@ export function resolveStateSeasons(
   const out: DraftHunt[] = [];
 
   for (const draft of drafts) {
-    const location = PUBLIC_AREA_TYPES.has(draft.location_type) ? locations.find(draft.location_name) : null;
+    const location = PUBLIC_AREA_TYPES.has(draft.location_type)
+      ? locations.find(draft.location_name, draft.location_type)
+      : null;
     const counties = draft.counties.length > 0 ? draft.counties : (location?.counties ?? []);
     const enriched: DraftHunt = { ...draft, counties };
 
