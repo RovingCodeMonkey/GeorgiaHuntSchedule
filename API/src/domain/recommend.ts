@@ -11,10 +11,10 @@ import { TURKEY_LEVELS } from './county-harvest.js';
 
 /** A hunt this far away counts `RECOMMEND_REFERENCE_CLOSENESS` as much as one on the doorstep (owner, Dec 8). */
 export const RECOMMEND_REFERENCE_MILES = 40;
-export const RECOMMEND_REFERENCE_CLOSENESS = 0.75;
+export const RECOMMEND_REFERENCE_CLOSENESS = 0.60;
 /** Deer hunts with fewer hunters than this last season use the steeper curve: 40 miles cost them half. */
-export const SMALL_HUNT_HUNTERS = 30;
-export const SMALL_HUNT_CLOSENESS = 0.5;
+export const SMALL_HUNT_HUNTERS = 35;
+export const SMALL_HUNT_CLOSENESS = 0.4;
 
 /** Deer quality is the hunt's average success over the typical rate for its weapon, clamped to this range. */
 export const LIFT_RANGE = { min: 1 / 3, max: 3 } as const;
