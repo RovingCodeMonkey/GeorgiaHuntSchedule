@@ -61,13 +61,16 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 });
 
-test("shows the booklet's notes, and opens the area's hunts in the search", async ({ page, request }) => {
+test("shows the booklet's listing, and opens the area's hunts in the search", async ({ page, request }) => {
   const id = await landId(request);
   await page.goto(`/area/${String(id)}?tab=notes`);
   await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
   await expect(page).toHaveTitle(`${LAND} · Georgia Hunting Seasons`);
   await expect(page.getByRole('tab', { name: 'Notes', selected: true })).toBeVisible();
-  await expect(page.getByText(/^From the hunting regulations booklet, booklet page/)).toBeVisible();
+  // seed/booklet-2026.json: Allatoona's listing, whole, directions in place.
+  await expect(page.getByText(/^As printed in the 2026–2027 booklet of hunting regulations, page/)).toBeVisible();
+  await expect(page.getByText('ALLATOONA WMA', { exact: true })).toBeVisible();
+  await expect(page.getByText('DIRECTIONS', { exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: 'Hunts in the search' }).click();
   await expect(page).toHaveURL(new RegExp(`/\\?.*public_land=%5B${String(id)}%5D`));
