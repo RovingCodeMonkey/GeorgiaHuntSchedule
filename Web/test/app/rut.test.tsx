@@ -16,7 +16,6 @@ const options: FilterOptions = {
   seasons: [2026],
   locationTypes: ['WMA'],
   locationNames: ['Lake Seminole WMA'],
-  locationGroups: [{ locationType: 'WMA', names: ['Lake Seminole WMA'] }],
   animals: ['Bear', 'Deer'],
   weaponTypes: ['Firearms'],
   specifications: [],

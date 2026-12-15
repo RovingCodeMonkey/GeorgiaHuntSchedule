@@ -237,19 +237,15 @@ describe('hunt search', () => {
     expect(all.animals).toEqual(['Bear', 'Deer', 'Dove', 'Squirrel', 'Turkey']);
     expect(all.specifications).toEqual(['Bonus', 'Dates Not Published', 'Quota', 'Youth']);
     expect(all.dateRange).toEqual({ min: '2025-09-13', max: '2027-05-15' });
-    expect(all.locationGroups).toEqual([
-      { locationType: 'Statewide', names: ['Statewide'] },
-      {
-        locationType: 'WMA',
-        names: [
-          'Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake Tracts',
-          'Far WMA',
-          'Near WMA',
-          'Near WMA (Sub Area)',
-          'Other WMA',
-        ],
-      },
+    expect(all.locationNames).toEqual([
+      'Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake Tracts',
+      'Far WMA',
+      'Near WMA',
+      'Near WMA (Sub Area)',
+      'Other WMA',
+      'Statewide',
     ]);
+    expect(all).not.toHaveProperty('locationGroups');
 
     const only2025 = await stores.hunts.filterOptions([2025]);
     expect(only2025).toMatchObject({ seasons: [2025, 2026], animals: ['Deer'], locationNames: ['Near WMA'] });
