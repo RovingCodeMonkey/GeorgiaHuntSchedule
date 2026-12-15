@@ -61,6 +61,9 @@ describe('the acorn survey as data sources', () => {
       turkeySeeds: null,
       wmaInfoSource: null,
       wmaInfoSeeds: null,
+      landOutlineSource: null,
+      landShapeSeeds: null,
+      landAreaSeeds: null,
       rutSeeds: null,
       bearSeeds: null,
       mastSeeds: {

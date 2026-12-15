@@ -33,6 +33,7 @@ const SOURCE: DataSourceSummary = {
   publisher: 'Georgia DNR',
   ways: ['fetch'],
   uploadExtensions: [],
+  seedFiles: ['Seed file'],
   seasonal: true,
   seasonUnit: 'hunt-year',
   seasons: [2024, 2025],
@@ -134,6 +135,32 @@ describe('admin data sources', () => {
     await user.click(screen.getByRole('button', { name: 'Check now' }));
     expect(await screen.findByRole('heading', { name: 'WMA hunt summaries, 2025–26' })).toBeInTheDocument();
     expect(checks).toBe(1);
+  });
+
+  it('links each seed file of a load that writes several', async () => {
+    const outlines: DataSourceSummary = {
+      ...SOURCE,
+      key: 'land-outlines',
+      name: 'Land outlines (DNR, PAD-US)',
+      seasonal: false,
+      seasons: [],
+      seedFiles: ['Outlines', 'Marked areas'],
+      staged: 0,
+      badge: { kind: 'current', label: 'Up to date', detail: null },
+    };
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([outlines])),
+      http.get('*/api/admin/data/sources/land-outlines/loads', () =>
+        HttpResponse.json([{ ...LOAD, id: 12, sourceKey: 'land-outlines', seasonStartYear: null, status: 'applied' }]),
+      ),
+    );
+    renderAt('/admin/data/land-outlines');
+    const first = await screen.findByRole('link', { name: 'Seed file: Outlines' });
+    expect(first).toHaveAttribute('href', '/api/admin/data/loads/12/seed');
+    expect(screen.getByRole('link', { name: 'Seed file: Marked areas' })).toHaveAttribute(
+      'href',
+      '/api/admin/data/loads/12/seed?part=1',
+    );
   });
 
   it('fetches a spring source by its spring, sending the hunt year before it', async () => {

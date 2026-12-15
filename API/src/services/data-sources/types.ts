@@ -10,10 +10,13 @@ import type { ProbeState, SourceProbes } from '../../domain/data-checks.js';
 import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../domain/data-sources.js';
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
+import type { LandOutlineSource } from '../../domain/land-outlines.js';
 import type {
   BearHarvestSeedFiles,
   CountyNoticeSeedFiles,
   HarvestSeedFiles,
+  LandAreasSeedFiles,
+  LandShapesSeedFiles,
   MastSeedFiles,
   RutSeedFiles,
   TurkeySeedFiles,
@@ -39,6 +42,11 @@ export interface DataSourceDeps {
   /** DNR's property layer (amenities); null when fetches are off. */
   readonly wmaInfoSource: WmaInfoSource | null;
   readonly wmaInfoSeeds: WmaInfoSeedFiles | null;
+  /** DNR's hunting map, its 2018 layer and PAD-US (land outlines); null when fetches are off. */
+  readonly landOutlineSource: LandOutlineSource | null;
+  /** The committed land outlines and designated areas; null: no seed files (unit tests). */
+  readonly landShapeSeeds: LandShapesSeedFiles | null;
+  readonly landAreaSeeds: LandAreasSeedFiles | null;
   /** The committed rut map; null: no seed files (unit tests). */
   readonly rutSeeds: RutSeedFiles | null;
   /** The committed acorn surveys and route table; null: no seed files (unit tests). */
@@ -165,14 +173,25 @@ export interface DataSourceAdapter<I> {
   seeds(deps: DataSourceDeps): Promise<SeedEntry<I>[]>;
   /** Runs once after start-up's seed pass, told whether anything was applied. */
   afterSeeds?(applied: boolean, deps: DataSourceDeps): Promise<void>;
-  /** The seed file for an input, to commit (`API/seed/`): a file shared by several loads reads the rest. */
+  /**
+   * What each seed file is, for a source with several ("Outlines", "Marked areas"); one file
+   * otherwise. `seedFile` returns them in this order.
+   */
+  readonly seedFileLabels?: readonly string[];
+  /**
+   * The seed file(s) for an input, to commit (`API/seed/`): a file shared by several loads reads the
+   * rest. Several files in `seedFileLabels` order.
+   */
   seedFile(
     input: I,
     season: number | null,
     meta: { readonly sourceUrl: string | null; readonly createdAt: string },
     deps: DataSourceDeps,
-  ): SeedFileText | Promise<SeedFileText>;
+  ): SeedFiles | Promise<SeedFiles>;
 }
+
+/** One seed file, or several in `seedFileLabels` order. */
+export type SeedFiles = SeedFileText | readonly SeedFileText[];
 
 /** An adapter whose input is checked against its schema at every call (inputs come back from the database). */
 export type AnySourceAdapter = Omit<
@@ -190,7 +209,7 @@ export type AnySourceAdapter = Omit<
     season: number | null,
     meta: { readonly sourceUrl: string | null; readonly createdAt: string },
     deps: DataSourceDeps,
-  ): SeedFileText | Promise<SeedFileText>;
+  ): SeedFiles | Promise<SeedFiles>;
 };
 
 export interface SeedFileText {

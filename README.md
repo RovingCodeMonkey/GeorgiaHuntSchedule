@@ -40,7 +40,7 @@ npm run db:seed
 
 Copy `API/.env.example` to `API/.env` to change settings. Every value has a default, and a blank value counts as unset.
 
-- `GEMINI_API_KEY` is needed only to *import* booklets with LLM gap filling. Search never needs it.
+- `GEMINI_API_KEY` is needed only to _import_ booklets with LLM gap filling. Search never needs it.
 - `BETTER_AUTH_SECRET` (32+ characters) turns on sign-in and the admin area. Without it, every admin endpoint returns 404.
 
 ### Sign-in and the admin area
@@ -162,7 +162,7 @@ Each booklet covers July 1 to June 30.
 
    It finds the zone map page by its legend and county names (or pass `--page N`). It refuses to write if a county, legend colour or bear zone is missing or unknown. Check each layer of the Statewide map before committing (no restart needed). Other databases pick the files up at their next start. Extended Archery and Dog-Deer Permit counties need no step: they come from the hunts themselves. County outlines (`API/seed/ga-counties.geojson`, U.S. Census Bureau, public domain) don't change yearly.
 
-   A seed file is loaded only for a year the database doesn't have. So a *corrected* seed for a year that already exists does not replace that year in an existing database. To pick it up, delete `API/data/hunts.db*` and restart.
+   A seed file is loaded only for a year the database doesn't have. So a _corrected_ seed for a year that already exists does not replace that year in an existing database. To pick it up, delete `API/data/hunts.db*` and restart.
 
 **Harvest statistics:** once the state publishes a finished season's check-in results (Georgia DNR "WMA Hunt Summaries"), load them from the admin area's **Data sources** page (WMA hunt summaries → "Fetch and preview"), or from `API/`:
 
@@ -183,7 +183,7 @@ Either way the season is fetched, previewed and then applied. The preview shows 
 - **Acorn survey**, each September (with the daily check on, a new PDF on DNR's bear page leaves a note): in the admin area, Data sources → Acorn survey → Enter a survey, pick the new year and type the five ratings per route, the regions and the North Georgia total from DNR's "Mast Summary" PDF (linked from georgiawildlife.com/bear-info), or paste the rows from a spreadsheet; leave blank cells blank. A new route goes in first (Acorn survey routes → Edit the routes: the WMA it lies on, or, for a region route, its counties). Check the preview, apply it, then download the load's seed file into `mast-ga.json` and commit it. Areas without a route show their ecoregion's rating; which ecoregion an area is in comes from `ga-ecoregions.geojson`, EPA's Level IV ecoregions of Georgia (U.S. EPA, Office of Research and Development, public domain; Griffith, Omernik et al.). It needs no yearly update; `node scripts/ecoregions-to-geojson.mjs <unzipped ga_eco_l4 folder>` in `API/` rebuilds it from EPA's download.
 - **DNR facilities** (camping, ADA, boat ramp, DNR page): in the admin area, Data sources → WMA amenities (DNR), fetch and check the preview (the lands whose values change, names that matched none of our places), then apply; or run `npm run import-wma-info` in `API/`, which does the same and rewrites `wma-info.json`. With the daily check on, a changed layer is staged on its own. When DNR is wrong about a land, set its amenities on the land's admin page (Amenities → Set by staff…): DNR's later changes never overwrite them.
 - **New public lands**: `npm run import-lands` (in `API/`) rewrites `public-lands.json`: the owner's locations file plus every booklet place that links to none of its lands but DNR's hunting map outlines. Run it after importing a new booklet, then `npm run relink-lands` and `npm run import-land-shapes`, and commit the seeds. It prints the places still without a land; a real one gets a row in the locations file or an alias in the profile's `landLinks`. Start-up adds the new lands only; lands staff deleted or renamed never come back.
-- **Public land outlines**: `npm run import-land-shapes` (in `API/`) rewrites `land-shapes.geojson` and `land-areas.geojson` (the no-hunting, archery-only and other areas marked inside each land) from Georgia DNR's hunting map, DNR's older managed lands layer and USGS PAD-US. Run it when DNR or USGS publish a new version, or when new public lands appear. It prints the lands left without an outline, the guessed ones (tracts given their WMA's outline, the national forest cut at I-75) and the locations-file points that lie outside their outline; fix those points in the admin area. A new source spelling may need an entry in the profile's `outlines` section. Start-up loads the file when it changed; staff uploads and hidden outlines are kept.
+- **Public land outlines**: `npm run import-land-shapes` (in `API/`) rewrites `land-shapes.geojson` and `land-areas.geojson` (the no-hunting, archery-only and other areas marked inside each land) from Georgia DNR's hunting map, DNR's older managed lands layer and USGS PAD-US. Run it when DNR or USGS publish a new version, or when new public lands appear. It prints the lands left without an outline, the guessed ones (tracts given their WMA's outline, the national forest cut at I-75) and the locations-file points that lie outside their outline; fix those points in the admin area. A new source spelling may need an entry in the profile's `outlines` section. The command applies them as a load of the `land-outlines` data source; staff can also fetch a new version from the admin area's Data sources page, where the monthly check stages one when DNR edits the map. Start-up applies the committed files through the seed rule (a changed file is only staged for review where staff applied a load); staff uploads and hidden outlines are kept.
 
 **New public lands:** if the booklet adds areas that `import-lands` can't place, add them to `API/data/ga-locations-2026.csv` and run `npm run import-lands` again. Map points and distance search come from the outlines, else from the file's points.
 
@@ -191,14 +191,14 @@ Either way the season is fetched, previewed and then applied. The preview shows 
 
 Run from the repo root.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | API (watch mode) and Web dev server, on this checkout's ports |
-| `npm run ports` | This checkout's ports (main checkout: API 3000, Web 5173; a worktree: its own slot from 4010) and what listens on them |
-| `npm run stop` | Stops the servers this checkout started, leftovers included. `-- --all`: every checkout's; `-- --list`: show only |
-| `npm run check` | Typecheck, lint and unit tests for both workspaces. Run before committing. |
-| `npm run test:e2e` | Builds Web and runs Playwright (phone and desktop) against two throwaway servers seeded from the committed data: public search on :3200, staff flows on :3100 (a worktree's own e2e ports there). Your own database and dev servers are never touched. First time: `npx playwright install chromium` in `Web/`. |
-| `npm run build` / `npm start` | Production build, then serve |
+| Command                       | What it does                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                 | API (watch mode) and Web dev server, on this checkout's ports                                                                                                                                                                                                                                                   |
+| `npm run ports`               | This checkout's ports (main checkout: API 3000, Web 5173; a worktree: its own slot from 4010) and what listens on them                                                                                                                                                                                          |
+| `npm run stop`                | Stops the servers this checkout started, leftovers included. `-- --all`: every checkout's; `-- --list`: show only                                                                                                                                                                                               |
+| `npm run check`               | Typecheck, lint and unit tests for both workspaces. Run before committing.                                                                                                                                                                                                                                      |
+| `npm run test:e2e`            | Builds Web and runs Playwright (phone and desktop) against two throwaway servers seeded from the committed data: public search on :3200, staff flows on :3100 (a worktree's own e2e ports there). Your own database and dev servers are never touched. First time: `npx playwright install chromium` in `Web/`. |
+| `npm run build` / `npm start` | Production build, then serve                                                                                                                                                                                                                                                                                    |
 
 API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed in [API/CLAUDE.md](API/CLAUDE.md).
 

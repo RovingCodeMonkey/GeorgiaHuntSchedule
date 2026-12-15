@@ -29,6 +29,8 @@ export function landAreasSeedFiles(dir: string): LandAreasSeedFiles {
       await writeFile(path, landAreasText(seed), 'utf8');
       return path;
     },
+
+    text: (seed: LandAreasSeed) => ({ name: LAND_AREAS_FILE, text: landAreasText(seed) }),
   };
 }
 

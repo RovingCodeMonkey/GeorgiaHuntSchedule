@@ -73,6 +73,9 @@ describe('the deer rut map as a data source', () => {
       turkeySeeds: null,
       wmaInfoSource: null,
       wmaInfoSeeds: null,
+      landOutlineSource: null,
+      landShapeSeeds: null,
+      landAreaSeeds: null,
       rutSeeds: {
         read: () => Promise.resolve(seed),
         write: () => Promise.resolve('seed/rut-ga.json'),

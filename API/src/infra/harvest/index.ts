@@ -1,11 +1,13 @@
 import type { AppConfig } from '../../config/env.js';
 import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { HarvestSource } from '../../domain/harvest.js';
+import type { LandOutlineSource } from '../../domain/land-outlines.js';
 import type { WmaInfoSource } from '../../domain/wma-info.js';
 import type { Logger } from '../../lib/logger.js';
 import { ArcgisClient } from './arcgis-client.js';
 import { ArcgisHarvestSource } from './arcgis.js';
 import { ArcgisTurkeySource } from './turkey-arcgis.js';
+import { ArcgisLandOutlineSource } from './land-outlines-arcgis.js';
 import { ArcgisWmaInfoSource } from './wma-info-arcgis.js';
 
 /** The ArcGIS client the server shares between harvest fetches and the daily check (one pace); null when off. */
@@ -45,5 +47,17 @@ export function createWmaInfoSource(
   return (
     config.harvestStats &&
     new ArcgisWmaInfoSource({ rpm: config.harvestStats.rpm, logger, ...(client ? { client } : {}) })
+  );
+}
+
+/** DNR's hunting map, its 2018 layer and PAD-US through the shared client, or null when fetches are off. */
+export function createLandOutlineSource(
+  config: AppConfig,
+  logger: Logger,
+  client: ArcgisClient | null,
+): LandOutlineSource | null {
+  return (
+    config.harvestStats &&
+    new ArcgisLandOutlineSource({ rpm: config.harvestStats.rpm, logger, ...(client ? { client } : {}) })
   );
 }

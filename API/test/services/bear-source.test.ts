@@ -66,6 +66,9 @@ describe('the bear harvest summary as a data source', () => {
       turkeySeeds: null,
       wmaInfoSource: null,
       wmaInfoSeeds: null,
+      landOutlineSource: null,
+      landShapeSeeds: null,
+      landAreaSeeds: null,
       rutSeeds: null,
       bearSeeds: {
         read: () => Promise.resolve(seed),

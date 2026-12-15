@@ -29,6 +29,8 @@ export function landShapesSeedFiles(dir: string): LandShapesSeedFiles {
       await writeFile(path, landShapesText(seed), 'utf8');
       return path;
     },
+
+    text: (seed: LandOutlinesSeed) => ({ name: LAND_SHAPES_FILE, text: landShapesText(seed) }),
   };
 }
 

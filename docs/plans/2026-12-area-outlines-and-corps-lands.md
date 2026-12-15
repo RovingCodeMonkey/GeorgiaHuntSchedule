@@ -3,12 +3,12 @@
 <!-- plan
 index: Area maps for every place, and Corps lands
 status: In progress
-next: Build `feat/land-outlines-source` (step 2b), then `feat/corps-lands` (step 3)
+next: Build `feat/corps-lands` (step 3)
 mockups: no
 -->
 
-Status: **In progress** (Dec 9, 2026). Branches, in the owner's order: `fix/hunt-land-links` (step 1, in review),
-`feat/dnr-boundary-outlines` (step 2, in review), `feat/land-outlines-source` (step 2b), `feat/corps-lands`,
+Status: **In progress** (Dec 15, 2026). Branches, in the owner's order: `fix/hunt-land-links` (step 1, merged),
+`feat/dnr-boundary-outlines` (step 2, merged), `feat/land-outlines-source` (step 2b, in review), `feat/corps-lands`,
 `feat/federal-outlines` (section 8). The owner answered section 10
 on Dec 9, 2026.
 
@@ -180,6 +180,20 @@ The `import-land-shapes` command stays, with the new layer first. The admin data
 **`land-outlines` source** (`ways: fetch, check`): the freshness probe reads layer 14's `dataLastEditDate` (the
 same probe the turkey layer uses), "Check now" stages a load, and the preview lists lands gaining, changing (area
 change over 5 %) or losing an outline. Staff shapes still win and nothing applies itself.
+
+**As built (step 2b, Dec 15):** the `land-outlines` source (`services/data-sources/land-outlines.ts`) stores the
+**built files** (outlines and designated areas together, `LandOutlinesLoadSchema`) as its input, not the raw layers,
+so the seed rule works with the committed `land-shapes.geojson` and `land-areas.geojson`; the raw layers are
+archived with the load. The input hash leaves out the sources' fetch times and versions (the hunting map's version
+is the fetch date), so an unchanged map hashes the same. Start-up applies the files through `syncSeedLoads`
+(`seedLandOutlines` and `seedLandAreas` are gone); a database already holding the committed files adopts them. The
+check runs every 30 days and watches layers 14, 16 and 17, so a change to the designated areas or dove fields counts
+too. The preview's rows are lands (Source, Source name, Outline, Shows, Area, Marked areas), with an area change
+under 5 % read as unchanged; it warns about lands left without an outline, more than 10 outlines lost, and lands
+where staff's shape or a hidden outline keeps the change from showing; no land outlined at all is an error. One load
+writes two seed files, so a source may now name several (`seedFileLabels`; the seed route takes `?part=`).
+`import-land-shapes` stages and applies a load the same way. Land ecoregions are still worked out at start-up only,
+so they follow a staff apply at the next restart.
 
 ### 4.4 Federal lands
 

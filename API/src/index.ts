@@ -11,6 +11,7 @@ import {
   createArcgisClient,
   createHarvestSource,
   createTurkeySource,
+  createLandOutlineSource,
   createWmaInfoSource,
 } from './infra/harvest/index.js';
 import { createLlmProvider } from './infra/llm/index.js';
@@ -40,6 +41,7 @@ async function main(): Promise<void> {
   const harvestSource = createHarvestSource(config, logger, arcgis);
   const turkeySource = createTurkeySource(config, logger, arcgis);
   const wmaInfoSource = createWmaInfoSource(config, logger, arcgis);
+  const landOutlineSource = createLandOutlineSource(config, logger, arcgis);
   const sourceArchive = folderSourceArchive(config.sourceArchiveDir);
   const sourceProbes = config.dataChecks.enabled
     ? new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger })
@@ -56,6 +58,7 @@ async function main(): Promise<void> {
     harvestSource,
     turkeySource,
     wmaInfoSource,
+    landOutlineSource,
     sourceArchive,
     sourceProbes,
   });

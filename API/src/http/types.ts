@@ -5,6 +5,7 @@ import type { BookletProfile } from '../config/profile.js';
 import type { SourceProbes } from '../domain/data-checks.js';
 import type { SourceArchive } from '../domain/data-sources.js';
 import type { TurkeySource } from '../domain/county-harvest.js';
+import type { LandOutlineSource } from '../domain/land-outlines.js';
 import type { WmaInfoSource } from '../domain/wma-info.js';
 import type { HarvestSource } from '../domain/harvest.js';
 import type { LlmProvider } from '../infra/llm/index.js';
@@ -27,6 +28,8 @@ export interface AppDeps {
   readonly turkeySource?: TurkeySource | null;
   /** DNR's property layer; absent or null when fetches are off. */
   readonly wmaInfoSource?: WmaInfoSource | null;
+  /** DNR's hunting map, its 2018 layer and PAD-US (land outlines); absent or null when fetches are off. */
+  readonly landOutlineSource?: LandOutlineSource | null;
   /** Raw files behind data loads; absent or null: not kept (tests). */
   readonly sourceArchive?: SourceArchive | null;
   /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */

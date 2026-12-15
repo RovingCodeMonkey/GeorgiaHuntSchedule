@@ -23,7 +23,6 @@ import type { Logger } from './lib/logger.js';
 import { seedCountyAreas } from './services/area-harvest.js';
 import { syncHuntLandLinks } from './services/hunt-land-links.js';
 import { seedPublicLands } from './services/public-lands.js';
-import { seedLandAreas, seedLandOutlines } from './services/land-outlines.js';
 import { seedLandEcoregions } from './services/mast.js';
 import { syncFeralHogs } from './services/feral-hogs.js';
 import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
@@ -31,6 +30,7 @@ import { zoneMapKinds } from './services/zone-map.js';
 import type { SourceProbes } from './domain/data-checks.js';
 import type { SourceArchive } from './domain/data-sources.js';
 import type { TurkeySource } from './domain/county-harvest.js';
+import type { LandOutlineSource } from './domain/land-outlines.js';
 import type { WmaInfoSource } from './domain/wma-info.js';
 import type { HarvestSource } from './domain/harvest.js';
 import { pruneLoads, syncSeedLoads } from './services/data-sources/loads.js';
@@ -47,6 +47,8 @@ export function dataSourceDeps(parts: {
   readonly turkeySource?: TurkeySource | null;
   /** DNR's property layer (null: fetches off, or start-up). */
   readonly wmaInfoSource?: WmaInfoSource | null;
+  /** DNR's hunting map, its 2018 layer and PAD-US (null: fetches off, or start-up). */
+  readonly landOutlineSource?: LandOutlineSource | null;
   readonly archive: SourceArchive | null;
   /** The daily check's requests (null: off). */
   readonly probes?: SourceProbes | null;
@@ -62,6 +64,9 @@ export function dataSourceDeps(parts: {
     turkeySeeds: turkeySeedFiles(parts.config.seedDir),
     wmaInfoSource: parts.wmaInfoSource ?? null,
     wmaInfoSeeds: wmaInfoSeedFiles(parts.config.seedDir),
+    landOutlineSource: parts.landOutlineSource ?? null,
+    landShapeSeeds: landShapesSeedFiles(parts.config.seedDir),
+    landAreaSeeds: landAreasSeedFiles(parts.config.seedDir),
     rutSeeds: rutSeedFiles(parts.config.seedDir),
     mastSeeds: mastSeedFiles(parts.config.seedDir),
     bearSeeds: bearHarvestSeedFiles(parts.config.seedDir),
@@ -117,8 +122,6 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await pruneLoads(sourceDeps);
     const countyShapes = await readCountyShapes(config.seedDir);
     await seedCountyAreas(stores, countyShapes, logger);
-    await seedLandOutlines(stores, landShapesSeedFiles(config.seedDir), logger);
-    await seedLandAreas(stores, landAreasSeedFiles(config.seedDir), logger);
     await seedLandEcoregions(stores, await mastSeedFiles(config.seedDir).ecoregions(), countyShapes, logger);
     // Feral hog rows: staff's marks from the seed file on a fresh database, then a rebuild when the
     // rule changed, marks were seeded, or hunt years were loaded or relinked to other lands.

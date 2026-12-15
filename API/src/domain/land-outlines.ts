@@ -13,6 +13,7 @@
 import type { MultiPolygon, Polygon } from 'geojson';
 import { z } from 'zod';
 import { MAX_POSITIONS, MultiPolygonGeometrySchema } from './geojson.js';
+import type { PublishedArea } from './land-areas.js';
 
 export const LAND_OUTLINES_FORMAT = 'ga-hunts/land-outlines/v1';
 
@@ -78,6 +79,17 @@ export interface PublishedPolygon {
 export interface PublishedOutlines {
   readonly source: LandOutlineSourceInfo;
   readonly polygons: readonly PublishedPolygon[];
+}
+
+/** Every outline source, most trusted first, and DNR's designated areas: what one fetch reads. */
+export interface PublishedLandShapes {
+  readonly outlines: readonly PublishedOutlines[];
+  readonly areas: readonly PublishedArea[];
+}
+
+/** Fetches every published outline and area (`infra/harvest/land-outlines-arcgis.ts`). */
+export interface LandOutlineSource {
+  fetch(): Promise<PublishedLandShapes>;
 }
 
 export const LandOutlinesSeedSchema = z

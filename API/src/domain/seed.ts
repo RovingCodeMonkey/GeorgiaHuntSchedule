@@ -115,6 +115,8 @@ export interface LandShapesSeedFiles {
   read(): Promise<{ readonly seed: LandOutlinesSeed; readonly sha256: string } | null>;
   /** Writes the file, one feature per line; returns its path. */
   write(seed: LandOutlinesSeed): Promise<string>;
+  /** The file's name and text as committed (a load's seed file download). */
+  text(seed: LandOutlinesSeed): { readonly name: string; readonly text: string };
 }
 
 /** The committed designated areas (`land-areas.geojson`, written with the land outlines). */
@@ -123,6 +125,8 @@ export interface LandAreasSeedFiles {
   read(): Promise<{ readonly seed: LandAreasSeed; readonly sha256: string } | null>;
   /** Writes the file, one feature per line; returns its path. */
   write(seed: LandAreasSeed): Promise<string>;
+  /** The file's name and text as committed (a load's seed file download). */
+  text(seed: LandAreasSeed): { readonly name: string; readonly text: string };
 }
 
 /** The committed list of public lands (`public-lands.json`, written by `npm run import-lands`). */
