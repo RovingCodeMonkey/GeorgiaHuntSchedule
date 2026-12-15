@@ -93,7 +93,7 @@ export function useHuntNames(
 
 /**
  * How many hunts each header quick filter would find (`quickFilterBody`). Keyed under 'hunts', so staff
- * edits refresh it, and a body with `marked` is dropped with the user's other personal queries. The
+ * edits refresh it, and a body with `marks` is dropped with the user's other personal queries. The
  * body holds today's dates, so the key changes at local midnight.
  */
 export function useQuickFilters(body: ApiSearchBody | null): UseQueryResult<QuickFiltersResponse> {

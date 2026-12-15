@@ -5,7 +5,7 @@
  */
 import { z } from 'zod';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
-import { LEGACY_MARKED, legacyMarked, MARK_VIEWS, sortShowMarks, type MarkView } from './marks.js';
+import { MARK_VIEWS, sortShowMarks, type MarkView } from './marks.js';
 import { RUT_STAGE_KEYS, type RutStageKey } from './rut.js';
 import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
 import { HUNT_SPECIFIC_TAGS, SEARCH_SCOPES, SPECIALTY_TAGS } from './vocabulary.js';
@@ -99,7 +99,7 @@ export const SearchFields = z.object({
 /**
  * The public search's fields: the shared ones plus
  * - `marks` (none | interested | going | ignored, any of): only the signed-in user's hunts with those
- *   marks ('none' = unmarked); the retired `marked` (interested | going | both) is still read;
+ *   marks ('none' = unmarked);
  * - `rut_stage`: Deer hunts at areas in those rut stages;
  * - `animal_group`: whole animal groups (the profile's keys), matched with `animal` (any of) and
  *   clustering the results; checked against the profile by `withAnimalGroups`;
@@ -108,7 +108,6 @@ export const SearchFields = z.object({
  */
 export const PublicSearchFields = SearchFields.extend({
   marks: z.union([z.enum(MARK_VIEWS), z.array(z.enum(MARK_VIEWS)).min(1).max(MARK_VIEWS.length)]).optional(),
-  marked: z.enum(LEGACY_MARKED).optional(),
   rut_stage: multi,
   animal_group: multi,
   hide_specialty: flag,
@@ -188,18 +187,14 @@ function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.
     ...search,
     filter,
     ...(input.animal_group.length > 0 ? { animalGroups: input.animal_group } : {}),
-    ...markViews(input.marks, input.marked),
+    ...markViews(input.marks),
   };
 }
 
-/** The `marks` choice (or the retired `marked` one), in `MARK_VIEWS` order; nothing when neither is given. */
-function markViews(
-  marks: MarkView | MarkView[] | undefined,
-  legacy: (typeof LEGACY_MARKED)[number] | undefined,
-): { marks?: MarkView[] } {
-  if (marks !== undefined) return { marks: sortShowMarks(Array.isArray(marks) ? marks : [marks]) };
-  if (legacy !== undefined) return { marks: legacyMarked(legacy) };
-  return {};
+/** The `marks` choice, in `MARK_VIEWS` order; nothing when it isn't given. */
+function markViews(marks: MarkView | MarkView[] | undefined): { marks?: MarkView[] } {
+  if (marks === undefined) return {};
+  return { marks: sortShowMarks(Array.isArray(marks) ? marks : [marks]) };
 }
 
 /** Validates cross-field rules and maps request parameters to the store's filter, sort and paging. */

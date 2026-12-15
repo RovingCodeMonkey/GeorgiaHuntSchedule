@@ -103,7 +103,7 @@ export interface QuickFilterCount {
  * What each quick filter's search would find: the given search (its season, side, dates, specialty
  * rule, marks, distance) with the entry's animal or group in place of the search's own animals.
  * Goes through the search's own filter code (`resolveFilter`, `withProfileGroups`), so a count of 1
- * or more means the button opens to results. `marked` without a viewer is a 401.
+ * or more means the button opens to results. `marks` without a viewer is a 401.
  */
 export async function quickFilterCounts(
   stores: Stores,
