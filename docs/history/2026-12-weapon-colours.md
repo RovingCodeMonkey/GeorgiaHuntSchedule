@@ -3,7 +3,7 @@
 > **Historical record** (December 2026). It predates any later change to the calendar's colours; the current rule
 > is DESIGN.md rule 2 ([DESIGN.md](../../DESIGN.md)), checked by `Web/test/calendar/weapons.test.ts`.
 
-Status: **Done** (PR #TBD, Dec 2026). Asked for by the owner on Dec 9, 2026; on Dec 15 the owner asked for the
+Status: **Done** (PR #100, Dec 2026). Asked for by the owner on Dec 9, 2026; on Dec 15 the owner asked for the
 build, which took the recommended answers to section 6 (the grey changes too; no pattern). Built as
 `fix/weapon-colours`.
 
