@@ -25,6 +25,11 @@ import { huntAcorns } from '../../services/mast.js';
 import type { HuntAcornsDto } from '../../domain/mast.js';
 import type { HogRuleDto } from '../../domain/feral-hogs.js';
 import { huntHogRules } from '../../services/feral-hogs.js';
+import { huntBooklet, huntsWithExcerpt } from '../../services/booklet.js';
+import { IdParamSchema } from '../../domain/api.js';
+import type { HuntBookletDto } from '../../domain/booklet.js';
+import { NotFoundError } from '../../domain/errors.js';
+import { etag } from 'hono/etag';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import {
@@ -106,6 +111,11 @@ export interface HuntDto {
    * order. Null on every other hunt.
    */
   readonly hog_rule: HogRuleDto | null;
+  /**
+   * The booklet's own entry for this hunt (its listing or table) is stored: `GET /api/hunts/:id/booklet`
+   * returns it. False for staff-added and rule-made hunts and years without excerpts.
+   */
+  readonly has_excerpt: boolean;
 }
 
 /**
@@ -221,6 +231,9 @@ export interface HuntSearchResponse {
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
  * GET  /api/hunts/filters            distinct values present, for building search forms
+ * GET  /api/hunts/:id/booklet        the booklet's own entry for one hunt (its listing or table, and the hunt's
+ *                                    lines there); 404 when it has none. ETag-revalidated: excerpts change only
+ *                                    with a booklet
  * POST /api/hunts/quick-filters/search  how many hunts each header quick filter would find: the body is the
  *                                    search a button opens, minus its animal (animal, animal_group, sort and
  *                                    paging are ignored); every profile entry, 0 included
@@ -301,6 +314,14 @@ export const huntRoutes = new Hono<AppEnv>()
       recommendAnimals: profile.recommendAnimals,
       quickFilters: profile.quickFilters.map((entry) => quickFilterEntryDto(entry, profile)),
     };
+    return c.json(body);
+  })
+  // After the named routes, so none of them is read as an id.
+  .get('/:id/booklet', etag(), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
+    const { id } = c.req.valid('param');
+    const body: HuntBookletDto | null = await huntBooklet(c.var.deps.stores, id);
+    if (!body) throw new NotFoundError(`No booklet excerpt for hunt ${String(id)}`);
+    c.header('Cache-Control', 'no-cache');
     return c.json(body);
   });
 
@@ -404,12 +425,16 @@ async function searchResponse(
   const result = clustered ?? (await searchHunts(stores, input, input, viewer));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
-  const [ruts, notices, nearby, acorns, hogRules] = await Promise.all([
+  const [ruts, notices, nearby, acorns, hogRules, excerpts] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
     huntNearbyHarvest(stores, result.hunts),
     huntAcorns(stores, result.hunts),
     huntHogRules(stores, result.hunts),
+    huntsWithExcerpt(
+      stores,
+      result.hunts.map((h) => h.id),
+    ),
   ]);
   return {
     total: result.total,
@@ -428,6 +453,7 @@ async function searchResponse(
         nearby.get(h.id) ?? null,
         acorns.get(h.id) ?? null,
         hogRules.get(h.id) ?? null,
+        excerpts.has(h.id),
       ),
     ),
   };
@@ -460,6 +486,7 @@ export function toDto(
   nearbyHarvest: NearbyHarvest | null = null,
   acorns: HuntAcornsDto | null = null,
   hogRule: HogRuleDto | null = null,
+  hasExcerpt = false,
 ): HuntDto {
   return {
     id: h.id,
@@ -491,5 +518,6 @@ export function toDto(
     nearby_harvest: nearbyHarvest,
     acorns,
     hog_rule: hogRule,
+    has_excerpt: hasExcerpt,
   };
 }

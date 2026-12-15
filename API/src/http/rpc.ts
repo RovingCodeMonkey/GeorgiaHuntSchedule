@@ -62,6 +62,18 @@ export type { DnrInfo, LandAmenities, StaffAmenities, StoredStaffAmenities } fro
 export type { LandOutlineDto, OutlineBasis, OutlineSource, StoredLandOutline } from '../domain/land-outlines.js';
 export type { AreaKind, LandAreaDto } from '../domain/land-areas.js';
 export type {
+  BookletExcerpt,
+  BookletExcerptDto,
+  ExcerptIcon,
+  ExcerptLine,
+  ExcerptLineKind,
+  HuntBookletDto,
+  LandBookletDto,
+  ListingExcerpt,
+  TableExcerpt,
+  TableExcerptRow,
+} from '../domain/booklet.js';
+export type {
   HuntAcornsDto,
   LandMastDto,
   MastColumn,

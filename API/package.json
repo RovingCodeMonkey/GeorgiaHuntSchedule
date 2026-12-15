@@ -32,6 +32,7 @@
     "import-turkey": "tsx src/cli/import-turkey.ts",
     "import-wma-info": "tsx src/cli/import-wma-info.ts",
     "import-land-shapes": "tsx src/cli/import-land-shapes.ts",
+    "extract-booklet": "tsx src/cli/extract-booklet.ts",
     "extract-zones": "tsx src/cli/extract-zones.ts"
   },
   "repository": {

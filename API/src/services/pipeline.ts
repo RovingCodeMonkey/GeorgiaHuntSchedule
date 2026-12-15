@@ -1,12 +1,20 @@
 import type { TriageMode } from '../config/env.js';
 import type { BookletProfile } from '../config/profile.js';
+import {
+  excerptPages,
+  identityKey,
+  type BookletExtraction,
+  type BookletLink,
+  type ExcerptRef,
+  type StoredExcerpt,
+} from '../domain/booklet.js';
 import type { DocumentSource } from '../domain/document.js';
 import type { HuntRecord } from '../domain/hunt.js';
 import type { PageText } from '../domain/text.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import { detectLegend } from '../parser/legend.js';
-import { parseListings, type BulletStats, type ParsedArea } from '../parser/listings.js';
+import { parseListings, type BulletStats, type ParsedArea, type ParsedListing } from '../parser/listings.js';
 import { parsePropertyIndex } from '../parser/property-index.js';
 import { parseCountyZones } from '../parser/county-zones.js';
 import { parseStatewide } from '../parser/statewide.js';
@@ -59,6 +67,8 @@ export interface ExtractionDiagnostics {
 export interface ExtractionResult {
   readonly seasonStartYear: number;
   readonly records: readonly HuntRecord[];
+  /** The booklet's listings and tables the records came from, and each record's lines there. */
+  readonly booklet: BookletExtraction;
   readonly warnings: readonly string[];
   readonly stats: ExtractionStats;
   readonly diagnostics: ExtractionDiagnostics;
@@ -152,12 +162,25 @@ export async function runExtraction(
   const resolved = resolveStateSeasons(areaDrafts, statewide.hunts, deps.locations, profile, countyZones);
   warnings.push(...resolved.warnings);
 
-  const normalized = normalizeDrafts([...statewide.hunts, ...resolved.drafts], selection.seasonStartYear, profile);
+  const drafts = [...statewide.hunts, ...resolved.drafts];
+  const normalized = normalizeDrafts(drafts, selection.seasonStartYear, profile);
   warnings.push(...normalized.warnings);
+  // Their Details fall back to the hunt's own line; worth a look, never a failed import.
+  const unplaced = drafts.filter((d) => d.origin === 'parser' && !d.excerpt);
+  if (unplaced.length > 0) {
+    warnings.push(
+      `Booklet excerpt: ${String(unplaced.length)} parser rows have no listing line (` +
+        `${unplaced
+          .slice(0, 5)
+          .map((d) => `${d.location_name}: "${d.source_text.slice(0, 60)}"`)
+          .join('; ')})`,
+    );
+  }
 
   return {
     seasonStartYear: selection.seasonStartYear,
     records: normalized.records,
+    booklet: bookletOf(listing.listings, statewide.excerpts, normalized.records, normalized.excerpts),
     warnings,
     stats: {
       pageCount: pages.length,
@@ -175,4 +198,47 @@ export async function runExtraction(
     },
     diagnostics: { areas: listing.areas, areaPages, referencePages: selection.referencePages },
   };
+}
+
+/**
+ * The excerpts records point at (listings and tables no record uses are left out) and one link per record
+ * identity and excerpt, its lines merged.
+ */
+export function bookletOf(
+  listings: readonly ParsedListing[],
+  tables: readonly StoredExcerpt[],
+  records: readonly HuntRecord[],
+  refs: readonly (ExcerptRef | null)[],
+): BookletExtraction {
+  const links = new Map<string, BookletLink>();
+  records.forEach((record, k) => {
+    const ref = refs[k];
+    if (!ref) return;
+    const identity = {
+      location_type: record.location_type,
+      location_name: record.location_name,
+      animal: record.animal,
+      weapon_type: record.weapon_type,
+      start_date: record.start_date,
+      end_date: record.end_date,
+    };
+    const key = `${identityKey(identity)}|${ref.key}`;
+    const lines = [...new Set([...(links.get(key)?.lines ?? []), ...ref.lines])].sort((a, b) => a - b);
+    links.set(key, { ...identity, excerpt: ref.key, lines });
+  });
+  const used = new Set([...links.values()].map((l) => l.excerpt));
+  const excerpts: StoredExcerpt[] = [
+    ...listings.map((listing): StoredExcerpt => {
+      const body = {
+        kind: 'listing' as const,
+        name: listing.name,
+        location_type: listing.type,
+        lines: [...listing.lines],
+      };
+      const pages = excerptPages(body);
+      return { key: listing.key, page_from: pages.from, page_to: pages.to, body };
+    }),
+    ...tables,
+  ].filter((e) => used.has(e.key));
+  return { excerpts, links: [...links.values()] };
 }

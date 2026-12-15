@@ -3,7 +3,9 @@ import { Hono } from 'hono';
 import { compress } from 'hono/compress';
 import { etag } from 'hono/etag';
 import { IdParamSchema, NearQuerySchema } from '../../domain/api.js';
+import { LandBookletQuerySchema, type LandBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
+import { landBooklet } from '../../services/booklet.js';
 import { areaLand, landOutlines, type AreaLand, type LandOutlinesResponse } from '../../services/public-lands.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
@@ -21,6 +23,9 @@ export type PublicLandDto = AreaLand;
  * GET /api/public-lands/:id
  *   One land for its area page: name, type, counties, zones, map point and outline. ETag-revalidated:
  *   lands change only with staff edits and imports.
+ * GET /api/public-lands/:id/booklet?season=
+ *   The booklet listings the land's hunts of that year come from, in booklet order (`LandBookletDto`;
+ *   none for a year without excerpts). ETag-revalidated: excerpts change only with a booklet.
  */
 export const publicLandRoutes = new Hono<AppEnv>()
   .get('/outlines', compress(), etag(), async (c) => {
@@ -45,4 +50,19 @@ export const publicLandRoutes = new Hono<AppEnv>()
     if (!body) throw new NotFoundError(`No public land ${String(id)}`);
     c.header('Cache-Control', 'no-cache');
     return c.json(body);
-  });
+  })
+  .get(
+    '/:id/booklet',
+    etag(),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('query', LandBookletQuerySchema, rejectInvalid),
+    async (c) => {
+      const { id } = c.req.valid('param');
+      const { season } = c.req.valid('query');
+      const { stores } = c.var.deps;
+      if (!(await stores.publicLands.get(id))) throw new NotFoundError(`No public land ${String(id)}`);
+      const body: LandBookletDto = await landBooklet(stores, id, season);
+      c.header('Cache-Control', 'no-cache');
+      return c.json(body);
+    },
+  );

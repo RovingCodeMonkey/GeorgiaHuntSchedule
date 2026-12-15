@@ -7,6 +7,7 @@ import type { LocationIndex } from '../domain/location.js';
 import type { HuntInput, ImportSummary, Stores } from '../domain/stores.js';
 import type { LlmProvider } from '../infra/llm/types.js';
 import type { Logger } from '../lib/logger.js';
+import { storeBooklet } from './booklet.js';
 import { rebuildHogHunts } from './feral-hogs.js';
 import { relinkHarvestStats } from './harvest-stats.js';
 import { landKeyOf } from './hunt-land-links.js';
@@ -49,8 +50,9 @@ export async function extractForImport(
 
 /**
  * Stores an extraction's records for its season (re-import rule in `HuntStore.importSeason`),
- * after a backup of the database: an import replaces many rows at once. The season's harvest
- * statistics are then linked to the new hunt rows, and its feral hog rows rebuilt from them.
+ * after a backup of the database: an import replaces many rows at once. The booklet's listings and
+ * tables are stored with them (the hunt year's excerpts), the season's harvest statistics linked to the
+ * new hunt rows, and its feral hog rows rebuilt from them.
  */
 export async function persistExtraction(
   extraction: ExtractionForImport,
@@ -60,14 +62,17 @@ export async function persistExtraction(
 ): Promise<ImportSummary> {
   const { result, locations } = extraction;
   await stores.backup(`before-import-${String(result.seasonStartYear)}`);
+  const fileSha256 = createHash('sha256').update(file.bytes).digest('hex');
   const summary = await stores.hunts.importSeason({
     seasonStartYear: result.seasonStartYear,
     sourceFile: file.name,
-    fileSha256: createHash('sha256').update(file.bytes).digest('hex'),
+    fileSha256,
     llmCalls: result.stats.llmCalls,
     warnings: result.warnings,
     records: result.records.map((r) => withPublicLand(r, locations)),
   });
+  // The booklet's listings and tables, from the same file as the hunts.
+  await storeBooklet(stores, result.seasonStartYear, result.booklet, { file: file.name, sha256: fileSha256 });
   await relinkHarvestStats(stores, result.seasonStartYear);
   await rebuildHogHunts(stores, hogRule, result.seasonStartYear);
   return summary;

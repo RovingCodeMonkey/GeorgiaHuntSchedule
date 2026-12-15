@@ -1,4 +1,5 @@
 import type { BookletProfile } from '../config/profile.js';
+import type { ExcerptBox, ExcerptIcon, ExcerptLine, ExcerptLineKind } from '../domain/booklet.js';
 import type { DraftHunt, LocationType, SpecificationTag, Weekday } from '../domain/hunt.js';
 import type { IconLegend } from '../domain/legend.js';
 import { uprightItems, type PageText, type TextItem } from '../domain/text.js';
@@ -46,8 +47,18 @@ export interface BulletStats {
   outsideArea: number;
 }
 
+/** An area's whole listing as printed, line by line, for the booklet excerpt. */
+export interface ParsedListing {
+  /** Unique per booklet: the area key, with "#2" when a name is printed twice. */
+  readonly key: string;
+  readonly name: string;
+  readonly type: LocationType;
+  readonly lines: readonly ExcerptLine[];
+}
+
 export interface ListingParseResult {
   readonly areas: readonly ParsedArea[];
+  readonly listings: readonly ParsedListing[];
   readonly bullets: Readonly<BulletStats>;
   readonly hunts: readonly DraftHunt[];
   readonly issues: readonly ParseIssue[];
@@ -127,12 +138,23 @@ interface BoxState {
   baseWeapon: string | null;
   weekdays: readonly Weekday[];
   readonly notes: string[];
-  readonly hunts: { readonly decoded: DecodedHunt; readonly page: number }[];
+  readonly hunts: { readonly decoded: DecodedHunt; readonly page: number; readonly line: number }[];
+  /** Excerpt line of the box's heading (-1 when none), and of its prose. */
+  headerLine: number;
+  readonly noteLines: number[];
 }
 
 interface AreaState {
   readonly name: string;
   readonly key: string;
+  /** The listing's excerpt key (`key`, or `key#2` for a name printed again). */
+  readonly excerptKey: string;
+  /** The listing as printed, for the excerpt. */
+  readonly lines: ExcerptLine[];
+  /** Excerpt lines whose text went to `text` (area notes and loose prose). */
+  readonly noteLines: number[];
+  /** The last physical line recorded, to tell wrapped prose from a new paragraph. */
+  lastPhysical: PageLine | null;
   readonly type: LocationType;
   readonly pages: Set<number>;
   readonly areaTags: SpecificationTag[];
@@ -155,8 +177,11 @@ class ListingStateMachine {
   private readonly hunts: DraftHunt[] = [];
   private readonly issues: ParseIssue[] = [];
   private readonly notices: string[] = [];
+  private readonly listings: ParsedListing[] = [];
+  private readonly excerptKeys = new Set<string>();
   private readonly crossReferences: {
     readonly key: string;
+    readonly excerptKey: string;
     readonly name: string;
     readonly type: LocationType;
     readonly page: number;
@@ -181,7 +206,36 @@ class ListingStateMachine {
   finish(): Omit<ListingParseResult, 'roles'> {
     this.closeArea();
     this.resolveCrossReferences();
-    return { areas: this.areas, hunts: this.hunts, issues: this.issues, notices: this.notices, bullets: this.bullets };
+    return {
+      areas: this.areas,
+      listings: this.listings,
+      hunts: this.hunts,
+      issues: this.issues,
+      notices: this.notices,
+      bullets: this.bullets,
+    };
+  }
+
+  /**
+   * A "same season dates and regulations as X" listing's excerpt: its own lines, then X's boxes and seasons
+   * marked as copied. Returns where each of X's lines went (absent: not copied).
+   */
+  private copyListing(refKey: string, targetKey: string): Map<number, number> {
+    const moved = new Map<number, number>();
+    const index = this.listings.findIndex((l) => l.key === refKey);
+    const ref = this.listings[index];
+    const target = this.listings.find((l) => l.key === targetKey);
+    if (!ref || !target) return moved;
+    const lines = [...ref.lines];
+    let directions = false; // the other area's directions aren't this one's
+    target.lines.forEach((line, k) => {
+      if (line.kind === 'heading') directions = this.vocab.directionsHeader.test(normalizeHeader(line.text));
+      if (directions || line.kind === 'title' || line.kind === 'icons' || line.kind === 'info') return;
+      moved.set(k, lines.length);
+      lines.push({ ...line, copied: true });
+    });
+    this.listings[index] = { ...ref, lines };
+    return moved;
   }
 
   /** Copies the referenced area's hunts to areas that say "same season dates and regulations as X". */
@@ -199,9 +253,16 @@ class ListingStateMachine {
         });
         continue;
       }
+      const targetExcerpt = copies[0]?.excerpt?.key;
+      const moved = targetExcerpt ? this.copyListing(ref.excerptKey, targetExcerpt) : new Map<number, number>();
       for (const hunt of copies) {
+        const lines = (hunt.excerpt?.lines ?? []).flatMap((k) => {
+          const to = moved.get(k);
+          return to === undefined ? [] : [to];
+        });
         this.hunts.push({
           ...hunt,
+          excerpt: lines.length > 0 ? { key: ref.excerptKey, lines } : undefined,
           page: ref.page,
           area_key: ref.key,
           location_type: ref.type,
@@ -239,7 +300,10 @@ class ListingStateMachine {
     const vocab = this.vocab;
 
     // Noise-only continuation of a wrapped header ("SMALL GAME & WATERFOWL" / "SEASONS").
-    if ((kind === 'header' || kind === 'label') && isNoiseOnly(line.text, vocab)) return i;
+    if ((kind === 'header' || kind === 'label') && isNoiseOnly(line.text, vocab)) {
+      this.appendToHeading(line);
+      return i;
+    }
     if (kind === 'header' && !this.isVocabHeader(line.text)) return this.handleNameHeader(page, lines, i);
 
     const area = this.area;
@@ -252,25 +316,57 @@ class ListingStateMachine {
     area.allText.push(text);
 
     if (kind === 'header' || kind === 'label') {
-      if (vocab.areaNotesHeader.test(upper)) return this.switchMode('notes', i);
-      if (vocab.directionsHeader.test(upper)) return this.switchMode('directions', i);
-      if (vocab.nonHuntBoxes.test(upper)) return this.switchMode('skip', i);
+      const mode: Mode | null = vocab.areaNotesHeader.test(upper)
+        ? 'notes'
+        : vocab.directionsHeader.test(upper)
+          ? 'directions'
+          : vocab.nonHuntBoxes.test(upper)
+            ? 'skip'
+            : null;
+      if (mode) {
+        this.record('heading', lines, i);
+        return this.switchMode(mode, i);
+      }
     }
 
-    if (this.applyTagLine(line, area)) return i;
+    if (this.applyTagLine(line, area)) {
+      this.record('info', lines, i);
+      return i;
+    }
     if (this.mode === 'directions' || this.mode === 'notes') {
-      if (kind === 'bullet') this.bullets.nonHuntSections++;
-      else if (this.mode === 'notes') area.text.push(text);
+      if (kind === 'bullet') {
+        this.bullets.nonHuntSections++;
+        this.record('item', lines, i);
+      } else {
+        const at = this.record('body', lines, i);
+        if (this.mode === 'notes') {
+          area.text.push(text);
+          area.noteLines.push(at);
+        }
+      }
       return i;
     }
 
     if (kind === 'label') {
       const label = this.joinWrappedLabel(lines, i);
-      if (this.handleBoxHeader(page, kind, label.text)) return label.last;
+      const before = this.box;
+      const as = this.handleBoxHeader(page, kind, label.text);
+      if (as) {
+        this.recordBoxLine(as, before, lines, i, label.last);
+        return label.last;
+      }
     }
-    if (kind === 'header' && this.handleBoxHeader(page, kind, text)) return i;
+    if (kind === 'header') {
+      const before = this.box;
+      const as = this.handleBoxHeader(page, kind, text);
+      if (as) {
+        this.recordBoxLine(as, before, lines, i, i);
+        return i;
+      }
+    }
     if (this.mode === 'skip') {
       if (kind === 'bullet') this.bullets.nonHuntSections++;
+      this.record(kind === 'bullet' ? 'item' : 'body', lines, i);
       return i;
     }
 
@@ -286,9 +382,97 @@ class ListingStateMachine {
       return this.handleHuntLine(page, lines, i);
     }
 
-    if (this.box) this.box.notes.push(text);
-    else area.text.push(text);
+    const at = this.record('body', lines, i);
+    if (this.box) {
+      this.box.notes.push(text);
+      this.box.noteLines.push(at);
+    } else {
+      area.text.push(text);
+      area.noteLines.push(at);
+    }
     return i;
+  }
+
+  // ----- the excerpt -----
+
+  /**
+   * Records lines[from..to] as one excerpt line of the current area and returns its index. Prose wrapped over
+   * several lines joins the paragraph before it, and a note's bullet takes its indented wrapped lines.
+   */
+  private record(kind: ExcerptLineKind, lines: readonly PageLine[], from: number, to: number = from): number {
+    const area = this.area;
+    if (!area) return -1;
+    const physical = lines.slice(from, to + 1);
+    const first = physical[0];
+    if (!first) return -1;
+    const items = physical.flatMap((l) => l.items);
+    const isGlyph = (i: TextItem): boolean => this.isGlyph(i);
+    const text = printedText(items.filter((i) => !isGlyph(i)));
+    const icons = this.iconsOf(items.filter(isGlyph));
+    const box = boxOf(physical.filter((l) => l.page === first.page && l.block === first.block).flatMap((l) => l.items));
+    const previous = area.lines.at(-1);
+    const last = area.lastPhysical;
+    area.lastPhysical = physical.at(-1) ?? first;
+
+    if (kind === 'body' && previous && icons.length === 0 && last && continuesProse(previous, last, first)) {
+      area.lines[area.lines.length - 1] = {
+        ...previous,
+        text: joinProse(previous.text, text),
+        box: previous.page === first.page && previous.box && box ? unionBox(previous.box, box) : previous.box,
+      };
+      return area.lines.length - 1;
+    }
+    area.lines.push({ kind, text, ...(icons.length > 0 ? { icons } : {}), page: first.page, box });
+    return area.lines.length - 1;
+  }
+
+  /** A box or label line; a line that opened a box becomes its heading line. */
+  private recordBoxLine(
+    kind: ExcerptLineKind,
+    before: BoxState | null,
+    lines: readonly PageLine[],
+    from: number,
+    to: number,
+  ): void {
+    const at = this.record(kind, lines, from, to);
+    const box = this.box;
+    if (box && box !== before) box.headerLine = at;
+    else if (box && kind === 'body') box.noteLines.push(at);
+  }
+
+  /** "SEASONS" left over from a wrapped heading joins the heading it continues. */
+  private appendToHeading(line: PageLine): void {
+    const area = this.area;
+    const previous = area?.lines.at(-1);
+    if (!area || !previous || !['box', 'label', 'heading'].includes(previous.kind)) return;
+    area.lines[area.lines.length - 1] = { ...previous, text: `${previous.text} ${printedText(line.items)}`.trim() };
+    area.lastPhysical = line;
+  }
+
+  /** Icon and quota glyphs with their names in the booklet's legend. */
+  private iconsOf(items: readonly TextItem[]): ExcerptIcon[] {
+    const legend = this.deps.legend;
+    const icons: ExcerptIcon[] = [];
+    for (const item of items) {
+      const str = item.str.trim();
+      if (str === '') continue;
+      if (this.roles.quota.has(item.font)) {
+        const quota = legendName(legend.entries.find((e) => e.effect.kind === 'quota')?.description ?? 'Quota');
+        for (const m of str.matchAll(/Q(\d+)?/g)) {
+          icons.push({ glyph: m[0], name: m[1] ? `${quota} (${m[1]})` : quota });
+        }
+        continue;
+      }
+      for (const glyph of str.split(/\s+/)) {
+        const effect = resolveIcon(legend, item.font, glyph);
+        const same = effect ? JSON.stringify(effect) : null;
+        const entry =
+          legend.entries.find((e) => e.glyph === glyph && JSON.stringify(e.effect) === same) ??
+          legend.entries.find((e) => e.glyph === glyph);
+        icons.push({ glyph, name: legendName(entry?.description ?? glyph) });
+      }
+    }
+    return icons.slice(0, 12);
   }
 
   /**
@@ -354,15 +538,27 @@ class ListingStateMachine {
     const isArea = afterKind === 'icons' || afterKind === 'info' || (hasAreaWord && afterKind !== 'bullet');
 
     if (!isArea) {
-      if (this.area) this.openBox(page, normalizeHeader(name), null, toTitleCase(name, this.vocab.acronyms));
+      if (this.area) {
+        this.openBox(page, normalizeHeader(name), null, toTitleCase(name, this.vocab.acronyms));
+        const at = this.record('box', lines, i, j - 1);
+        if (this.box) this.box.headerLine = at;
+      }
       return j - 1;
     }
 
     this.closeArea();
     const display = toTitleCase(name, this.vocab.acronyms);
+    const key = areaKey(display);
+    let excerptKey = key;
+    for (let n = 2; this.excerptKeys.has(excerptKey); n++) excerptKey = `${key}#${String(n)}`;
+    this.excerptKeys.add(excerptKey);
     const area: AreaState = {
       name: display,
-      key: areaKey(display),
+      key,
+      excerptKey,
+      lines: [],
+      noteLines: [],
+      lastPhysical: null,
       type: this.deps.profile.locationSuffixes.find((s) => s.pattern.test(normalizeHeader(name)))?.type ?? this.section,
       pages: new Set([page]),
       areaTags: [],
@@ -375,21 +571,25 @@ class ListingStateMachine {
     };
     this.area = area;
     this.mode = 'area';
+    this.record('title', lines, i, j - 1);
 
     // Header icons, the area's tag line ("a Archery Only Area") and acres-phone lines that follow the name.
     while (j < lines.length) {
       const next = lines[j];
       const nextKind = next ? this.classify(next) : null;
       if (!next || nextKind === 'bullet') break;
-      if (nextKind === 'icons') this.applyHeaderIcons(next.items, area);
-      else if (nextKind !== 'info' && !this.applyTagLine(next, area)) break;
+      if (nextKind === 'icons') {
+        this.applyHeaderIcons(next.items, area);
+        this.record('icons', lines, j);
+      } else if (nextKind === 'info' || this.applyTagLine(next, area)) this.record('info', lines, j);
+      else break;
       j++;
     }
     return j - 1;
   }
 
-  /** Species / weapon / weekday / sub-area headers. Returns true when the line was consumed. */
-  private handleBoxHeader(page: number, kind: 'header' | 'label', rawText: string): boolean {
+  /** Species / weapon / weekday / sub-area headers. Returns the excerpt kind of a consumed line, else null. */
+  private handleBoxHeader(page: number, kind: 'header' | 'label', rawText: string): ExcerptLineKind | null {
     const vocab = this.vocab;
     // "DEER (EAST OF I-75)": species plus a parenthetical sub-area.
     const { base, qualifier } = splitParenthetical(rawText, vocab);
@@ -402,7 +602,7 @@ class ListingStateMachine {
       const subArea = parenSubArea ?? (kind === 'label' ? (this.box?.subArea ?? null) : null);
       this.openBox(page, normalizeHeader(text), animals, subArea);
       if (combo && this.box) this.box.weapon = combo.weapon;
-      return true;
+      return 'box';
     }
     const box = this.box;
     const weapon = weaponOf(text, vocab);
@@ -410,25 +610,25 @@ class ListingStateMachine {
       box.weapon = weapon;
       if (box.subArea === null) box.baseWeapon = weapon;
       box.weekdays = [];
-      return true;
+      return 'label';
     }
     if (kind === 'label' && box && isWeekdayLabel(text, vocab)) {
       box.weekdays = weekdaysOf(text, vocab);
-      return true;
+      return 'label';
     }
     const isStateSeasonPhrase = cleanNote(text.replace(vocab.stateSeasonText, ' ').replace(/\bduring\b/gi, '')) === '';
     if (kind === 'label' && box && (/:\s*\S/.test(text) || isStateSeasonPhrase)) {
       // "Montgomery Tract: Antler Restricted Area" / a wrapped "state season" — statements, not sub-areas.
       box.notes.push(text);
-      return true;
+      return 'body';
     }
     if (kind === 'label' && box) {
       // A non-vocabulary label names a sub-area within the box ("FIELD 1 (MCDUFFIE)").
       this.openBox(page, box.header, box.animals, toTitleCase(cleanNote(text), vocab.acronyms));
       if (this.box) this.box.weapon = this.box.baseWeapon = box.baseWeapon;
-      return true;
+      return 'label';
     }
-    return false;
+    return null;
   }
 
   private handleHuntLine(page: number, lines: readonly PageLine[], i: number): number {
@@ -445,6 +645,7 @@ class ListingStateMachine {
     }
 
     const result = decodeHuntLine(items, { roles: this.roles, legend: this.deps.legend, profile: this.deps.profile });
+    const at = this.record(result.kind === 'info' ? 'item' : 'hunt', lines, i, j);
     const counted = startsWithBullet(line.items[0]?.str ?? '');
     if (counted) {
       if (result.kind === 'hunt') this.bullets.hunts++;
@@ -490,6 +691,7 @@ class ListingStateMachine {
             weekdays: result.weekdays.length > 0 ? result.weekdays : box.weekdays,
           },
           page,
+          line: at,
         });
       } else this.issue(page, 'hunt line outside a species box', result.source);
     }
@@ -500,7 +702,19 @@ class ListingStateMachine {
 
   private openBox(page: number, header: string, animals: readonly string[] | null, subArea: string | null): void {
     this.closeBox();
-    this.box = { animals, weapon: null, baseWeapon: null, weekdays: [], subArea, notes: [], hunts: [], page, header };
+    this.box = {
+      animals,
+      weapon: null,
+      baseWeapon: null,
+      weekdays: [],
+      subArea,
+      notes: [],
+      hunts: [],
+      page,
+      header,
+      headerLine: -1,
+      noteLines: [],
+    };
     this.mode = 'area';
   }
 
@@ -513,10 +727,11 @@ class ListingStateMachine {
     const text = cleanNote(box.notes.join(' '));
     const boxNotes = text === '' ? [] : [text];
     const noteTags = qualifierTags(text, this.deps.profile);
+    const proseLines = box.noteLines.length > 0 ? box.noteLines : [box.headerLine];
 
     if (box.hunts.length > 0) {
-      for (const { decoded, page } of box.hunts) {
-        this.emit({ ...decoded, tags: [...new Set([...decoded.tags, ...noteTags])] }, page, box, boxNotes);
+      for (const { decoded, page, line } of box.hunts) {
+        this.emit({ ...decoded, tags: [...new Set([...decoded.tags, ...noteTags])] }, page, box, boxNotes, [line]);
       }
       return;
     }
@@ -545,6 +760,7 @@ class ListingStateMachine {
         box.page,
         box,
         boxNotes,
+        proseLines,
       );
     } else if (box.animals) {
       const dates = parseDateList(text);
@@ -569,6 +785,7 @@ class ListingStateMachine {
           box.page,
           box,
           boxNotes,
+          proseLines,
         );
       } else {
         // Several date lists in prose are ambiguous (units, meeting dates…): leave to the LLM.
@@ -607,6 +824,7 @@ class ListingStateMachine {
         page,
         null,
         [],
+        area.noteLines,
       );
     }
   }
@@ -623,7 +841,14 @@ class ListingStateMachine {
       const sameAs = this.vocab.sameSeasonsAsText.exec(text)?.[1]?.trim();
       if (sameAs) {
         // "This area has the same season dates and regulations as Dawson Forest WMA" — copied in finish().
-        this.crossReferences.push({ key: area.key, name: area.name, type: area.type, page: firstPage, target: sameAs });
+        this.crossReferences.push({
+          key: area.key,
+          excerptKey: area.excerptKey,
+          name: area.name,
+          type: area.type,
+          page: firstPage,
+          target: sameAs,
+        });
       } else if (
         this.vocab.datesNotPublishedText.test(text) ||
         /hunting (for .+ )?is offered|offers? .*hunts?/i.test(text)
@@ -647,6 +872,7 @@ class ListingStateMachine {
           firstPage,
           null,
           [],
+          area.noteLines,
         );
       } else if (this.noHuntsReason(area) === null) {
         this.issue(firstPage, 'area without any hunts', area.name);
@@ -663,6 +889,9 @@ class ListingStateMachine {
       huntCount: area.huntCount,
       noHuntsReason: area.huntCount === 0 ? this.noHuntsReason(area) : null,
     });
+    if (area.lines.length > 0) {
+      this.listings.push({ key: area.excerptKey, name: area.name, type: area.type, lines: area.lines });
+    }
     this.area = null;
     this.mode = 'idle';
   }
@@ -674,9 +903,16 @@ class ListingStateMachine {
     return area.noSeasonStatements > 0 ? 'Only "no season" statements listed' : null;
   }
 
-  private emit(decoded: DecodedHunt, page: number, box: BoxState | null, extraNotes: readonly string[]): void {
+  private emit(
+    decoded: DecodedHunt,
+    page: number,
+    box: BoxState | null,
+    extraNotes: readonly string[],
+    lines: readonly number[],
+  ): void {
     const area = this.area;
     if (!area) return;
+    const excerptLines = [...new Set(lines.filter((k) => k >= 0))].sort((a, b) => a - b);
     const animals = decoded.animals ?? box?.animals ?? null;
     if (!animals || animals.length === 0) {
       this.issue(page, 'hunt without a species', decoded.source);
@@ -718,6 +954,7 @@ class ListingStateMachine {
         quota_slots: decoded.quotaSlots,
         bag_limit_notes: notes.join('; '),
         source_text: decoded.source,
+        ...(excerptLines.length > 0 ? { excerpt: { key: area.excerptKey, lines: excerptLines } } : {}),
       });
     }
     area.huntCount++;
@@ -852,6 +1089,61 @@ const DATE_START = /^(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z
 const LEADING_WEEKDAYS =
   /^(?:(?:sun|mon|tues?|wed(?:nes)?|thu(?:rs?)?|fri|sat(?:ur)?)(?:days?)?\.?[\s,&-]*(?:and\s+)?)+(?:from|during)?\s*/i;
 const MONTH_END = /\b(jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\s*$/i;
+
+/** A legend description without its page pointer ("Youth Hunt (see pg. 22)" → "Youth Hunt"). */
+function legendName(description: string): string {
+  return description.replace(/\s*\(see\s+p[a-z]*\.?\s*\d+\)\s*$/i, '').trim() || description;
+}
+
+/** A line's words as printed, without its bullet. */
+function printedText(items: readonly TextItem[]): string {
+  const text = joinItems(items.filter((i) => !isBullet(i.str)));
+  return startsWithBullet(text) ? text.slice(1).trim() : text;
+}
+
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+
+/** The items' rectangle in PDF points (`ExcerptBox`), or null without items. */
+function boxOf(items: readonly TextItem[]): ExcerptBox | null {
+  if (items.length === 0) return null;
+  const minX = Math.min(...items.map((i) => i.x));
+  const minY = Math.min(...items.map((i) => i.y));
+  const maxX = Math.max(...items.map((i) => i.x + i.width));
+  const maxY = Math.max(...items.map((i) => i.y + i.height));
+  return [round1(minX), round1(minY), round1(maxX - minX), round1(maxY - minY)];
+}
+
+function unionBox(a: ExcerptBox, b: ExcerptBox): ExcerptBox {
+  const minX = Math.min(a[0], b[0]);
+  const minY = Math.min(a[1], b[1]);
+  const maxX = Math.max(a[0] + a[2], b[0] + b[2]);
+  const maxY = Math.max(a[1] + a[3], b[1] + b[3]);
+  return [round1(minX), round1(minY), round1(maxX - minX), round1(maxY - minY)];
+}
+
+/**
+ * Whether a prose line continues the excerpt line before it: a note's bullet takes its indented wrapped lines;
+ * a paragraph goes on unless a label closes it (":") or a blank band sets the next one apart.
+ */
+function continuesProse(previous: ExcerptLine, last: PageLine, next: PageLine): boolean {
+  if (previous.kind !== 'body' && previous.kind !== 'item') return false;
+  if (/:\s*$/.test(previous.text)) return false;
+  const sameColumn = last.page === next.page && last.block === next.block;
+  if (previous.kind === 'item') return sameColumn && next.x > (previous.box?.[0] ?? next.x) + 1;
+  if (!sameColumn) return true; // a paragraph carried on to the next column or page
+  const height = Math.max(1, ...next.items.map((i) => i.height));
+  return last.y - next.y <= height * PARAGRAPH_GAP;
+}
+
+/** Baseline distance, in line heights, past which prose starts a new paragraph. */
+const PARAGRAPH_GAP = 1.6;
+
+/** Joins a wrapped prose line onto its paragraph ("hunt-" + "ing" → "hunting"). */
+function joinProse(text: string, next: string): string {
+  if (next === '') return text;
+  if (/[a-z]-$/.test(text) && /^[a-z]/.test(next)) return `${text.slice(0, -1)}${next}`;
+  return `${text} ${next}`;
+}
 
 /** True for header lines made only of noise words ("SEASONS") left over from a wrapped header. */
 function isNoiseOnly(text: string, vocab: BookletProfile['listings']): boolean {
