@@ -232,6 +232,12 @@ export interface BookletProfile {
     }[];
     /** The dividing line, south to north, as [longitude, latitude] (I-75 through north Georgia). */
     readonly splitLine: readonly (readonly [number, number])[];
+    /**
+     * Corps of Engineers lakes: each project's land and the shapes its outline is worked out from
+     * (`basis: 'corps'`): its PAD-US units, minus the lake (USACE's reservoir) and the project's
+     * recreation areas, minus every other land's own outline (DNR's WMAs on Corps land).
+     */
+    readonly corps: readonly CorpsOutline[];
   };
 
   /**
@@ -257,4 +263,31 @@ export interface BookletProfile {
    * weapon, and the booklet's wording that says a land has them.
    */
   readonly feralHogs: FeralHogRule;
+
+  /** Which statewide seasons a Corps project's rule-made hunts follow (`domain/corps.ts`). */
+  readonly corps: CorpsSeasonRule;
+}
+
+/** One Corps of Engineers project's land and the published shapes its outline comes from. */
+export interface CorpsOutline {
+  /** Our public land's name, exactly ("West Point Lake (USACE)"). */
+  readonly land: string;
+  /** PAD-US `Unit_Nm` of the project's fee land in Georgia ("West Point Recreation Area"). */
+  readonly padusUnits: readonly string[];
+  /** USACE reservoir `NAME` (`usace_rez`): the lake, taken out. */
+  readonly reservoir: string;
+  /** USACE recreation areas' `RECPROJECTSITENAME` (`usace_recreation_areas`): parks and ramps, taken out. */
+  readonly recreationSite: string;
+}
+
+/** Picking the statewide seasons a Corps project's hunts follow (`corpsSourceSeasons`). */
+export interface CorpsSeasonRule {
+  /** Statewide listings for private land only ("Statewide (Private Lands)"): never followed. */
+  readonly privateLandsName: RegExp;
+  /** Statewide listings for public land ("Statewide (Public Lands)", "… (WMAs, VPAs & National Forest)"): preferred. */
+  readonly publicLandsName: RegExp;
+  /** County Zone listings that are county lists, not zones ("Extended Archery Counties"): never followed. */
+  readonly countyListName: RegExp;
+  /** Weapons whose seasons are never followed (Falconry, Trapping). */
+  readonly excludedWeapons: readonly string[];
 }

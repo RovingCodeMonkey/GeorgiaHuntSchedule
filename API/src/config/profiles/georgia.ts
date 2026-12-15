@@ -486,6 +486,69 @@ export const georgiaProfile: BookletProfile = {
       [-85.12, 34.92],
       [-85.2, 34.99],
     ],
+    // The Corps lakes' Georgia land (PAD-US is split by state): the project's fee land, its park units left out.
+    corps: [
+      {
+        land: 'Allatoona Lake (USACE)',
+        padusUnits: ['Allatoona Recreation Area', 'Lake Allatoona Reservation'],
+        reservoir: 'Lake Allatoona',
+        recreationSite: 'ALLATOONA LAKE',
+      },
+      {
+        land: 'Carters Lake (USACE)',
+        padusUnits: ['Carters Recreation Area'],
+        reservoir: 'Carters Lake',
+        recreationSite: 'CARTERS LAKE',
+      },
+      {
+        land: 'George W. Andrews Lake (USACE)',
+        padusUnits: ['George W. Andrews Recreation Area'],
+        reservoir: 'George W Andrews Lake',
+        recreationSite: 'GEORGE W. ANDREWS LOCK - APALACHICOLA CHATTAHOOCHEE and FLINT',
+      },
+      {
+        land: 'Hartwell Lake (USACE)',
+        padusUnits: ['Hartwell Recreation Area'],
+        reservoir: 'Hartwell Lake',
+        recreationSite: 'HARTWELL DAM AND LAKE',
+      },
+      {
+        land: 'J. Strom Thurmond Lake (USACE)',
+        padusUnits: ['J. Strom Thurmond Recreation Area'],
+        reservoir: 'J. Strom Thurmond Lake',
+        recreationSite: 'J STROM THURMOND DAM AND LAKE',
+      },
+      {
+        land: 'Lake Seminole (USACE)',
+        padusUnits: ['Seminole Recreation Area'],
+        reservoir: 'Lake Seminole',
+        recreationSite: 'JIM WOODRUFF LOCK AND DAM - LAKE SEMINOLE',
+      },
+      {
+        land: 'Lake Sidney Lanier (USACE)',
+        padusUnits: ['Sidney Lanier Recreation Area'],
+        reservoir: 'Lake Sidney Lanier',
+        recreationSite: 'BUFORD DAM - LAKE SIDNEY LANIER',
+      },
+      {
+        land: 'Richard B. Russell Lake (USACE)',
+        padusUnits: ['Richard B. Russell Recreation Area'],
+        reservoir: 'Richard B. Russell Lake',
+        recreationSite: 'RICHARD B RUSSELL DAM AND LAKE',
+      },
+      {
+        land: 'Walter F. George Lake (USACE)',
+        padusUnits: ['Walter F. George Recreation Area'],
+        reservoir: 'Walter F. George Lake',
+        recreationSite: 'WALTER F GEORGE LOCK AND DAM',
+      },
+      {
+        land: 'West Point Lake (USACE)',
+        padusUnits: ['West Point Recreation Area'],
+        reservoir: 'West Point Lake',
+        recreationSite: 'WEST POINT LAKE',
+      },
+    ],
   },
 
   // The season calendar: Archery, muzzleloader, rifle (the booklet's names); each gets its own colour.
@@ -543,5 +606,13 @@ export const georgiaProfile: BookletProfile = {
     withDogsText: /with dogs/i,
     noDogsText: /no dogs/i,
     notes: 'No limit. No hunting at night or over bait on public land.',
+  },
+
+  // Corps land is public, so a Corps hunt follows the public-land opening (turkey: April, not March).
+  corps: {
+    privateLandsName: /\bprivate lands?\b/i,
+    publicLandsName: /\bpublic lands?\b|\bWMAs?\b/i,
+    countyListName: /\bcounties\b/i,
+    excludedWeapons: ['Falconry', 'Trapping'],
   },
 };

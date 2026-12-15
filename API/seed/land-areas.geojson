@@ -6,9 +6,9 @@
     "key": "ga-dnr-wma",
     "name": "Georgia DNR Interactive Hunting Map (WRD_WMA_Public)",
     "url": "https://services6.arcgis.com/9QlSLDqa0P1cHLhu/arcgis/rest/services/WRD_WMA_Public/FeatureServer",
-    "version": "2026-12-09",
+    "version": "2026-12-15",
     "citation": null,
-    "fetched_at": "2026-12-09T21:07:39.637Z"
+    "fetched_at": "2026-12-15T14:23:59.900Z"
   }
 ],
 "features": [

@@ -6,10 +6,21 @@
  * first.
  */
 import type { MultiPolygon, Polygon } from 'geojson';
-import { DNR_HUNTING_MAP_URL, DNR_LANDS_URL, PADUS_URL } from '../../config/defaults.js';
+import {
+  DNR_HUNTING_MAP_URL,
+  DNR_LANDS_URL,
+  PADUS_URL,
+  USACE_RECREATION_URL,
+  USACE_RESERVOIRS_URL,
+} from '../../config/defaults.js';
 import { UpstreamError } from '../../domain/errors.js';
 import type { PublishedArea } from '../../domain/land-areas.js';
-import type { LandOutlineSource, PublishedLandShapes, PublishedPolygon } from '../../domain/land-outlines.js';
+import type {
+  CorpsCuts,
+  LandOutlineSource,
+  PublishedLandShapes,
+  PublishedPolygon,
+} from '../../domain/land-outlines.js';
 import { ArcgisClient, type ArcgisClientOptions, type ArcgisFeature } from './arcgis-client.js';
 
 /** About 5 m: the importer simplifies further. */
@@ -25,7 +36,12 @@ export interface LandOutlineSourceOptions extends ArcgisClientOptions {
   readonly padusUrl?: string;
   /** The shared client (one pace with every other ArcGIS request); a new one otherwise. */
   readonly client?: ArcgisClient;
+  /** The Corps lakes' reservoir and recreation-site names to fetch (`profile.outlines.corps`); none: not fetched. */
+  readonly corps?: { readonly reservoirs: readonly string[]; readonly sites: readonly string[] };
 }
+
+/** An SQL list of quoted names (single quotes doubled). */
+const sqlList = (names: readonly string[]): string => names.map((n) => `'${n.replaceAll("'", "''")}'`).join(',');
 
 export type { PublishedLandShapes };
 
@@ -34,12 +50,65 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
   private readonly huntingMapUrl: string;
   private readonly dnrUrl: string;
   private readonly padusUrl: string;
+  private readonly corps: LandOutlineSourceOptions['corps'];
 
   constructor(opts: LandOutlineSourceOptions) {
     this.client = opts.client ?? new ArcgisClient(opts);
     this.huntingMapUrl = opts.huntingMapUrl ?? DNR_HUNTING_MAP_URL;
     this.dnrUrl = opts.dnrUrl ?? DNR_LANDS_URL;
     this.padusUrl = opts.padusUrl ?? PADUS_URL;
+    this.corps = opts.corps;
+  }
+
+  /** PAD-US Georgia shapes with these unit names (the Corps lakes' land, for `import-lands`). */
+  async padusUnits(names: readonly string[]): Promise<PublishedPolygon[]> {
+    if (names.length === 0) return [];
+    const units = await this.client.queryFeatures({
+      layerUrl: this.padusUrl,
+      where: `State_Nm='GA' AND Unit_Nm IN (${sqlList(names)})`,
+      outFields: ['OBJECTID', 'Unit_Nm'],
+      orderBy: 'OBJECTID',
+      label: 'PAD-US Corps units',
+      maxAllowableOffset: SERVER_OFFSET,
+      precision: 6,
+    });
+    return polygons(units, 'Unit_Nm', 'PAD-US Corps units');
+  }
+
+  /** The Corps lakes' reservoirs and recreation areas (two requests); null when none are asked for. */
+  async corpsCuts(fetchedAt: string): Promise<CorpsCuts | null> {
+    const corps = this.corps;
+    if (!corps || corps.reservoirs.length === 0) return null;
+    const reservoirs = await this.client.queryFeatures({
+      layerUrl: USACE_RESERVOIRS_URL,
+      where: `NAME IN (${sqlList(corps.reservoirs)})`,
+      outFields: ['OBJECTID', 'NAME'],
+      orderBy: 'OBJECTID',
+      label: 'USACE reservoirs',
+      maxAllowableOffset: SERVER_OFFSET,
+      precision: 6,
+    });
+    const recreation = await this.client.queryFeatures({
+      layerUrl: USACE_RECREATION_URL,
+      where: `RECPROJECTSITENAME IN (${sqlList(corps.sites)})`,
+      outFields: ['OBJECTID', 'RECPROJECTSITENAME'],
+      orderBy: 'OBJECTID',
+      label: 'USACE recreation areas',
+      maxAllowableOffset: SERVER_OFFSET,
+      precision: 6,
+    });
+    return {
+      source: {
+        key: 'usace',
+        name: 'US Army Corps of Engineers: reservoirs and recreation areas',
+        url: USACE_RESERVOIRS_URL,
+        version: fetchedAt.slice(0, 10),
+        citation: null,
+        fetched_at: fetchedAt,
+      },
+      reservoirs: polygons(reservoirs, 'NAME', 'USACE reservoirs'),
+      recreation: polygons(recreation, 'RECPROJECTSITENAME', 'USACE recreation areas'),
+    };
   }
 
   /** DNR's hunting map's properties and tracts, without shapes DNR keeps off its public map. */
@@ -133,6 +202,7 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
         },
       ],
       areas: designatedAreas(designated),
+      corps: await this.corpsCuts(fetchedAt),
     };
   }
 }

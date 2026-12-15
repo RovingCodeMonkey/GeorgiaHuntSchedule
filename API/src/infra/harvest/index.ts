@@ -1,4 +1,5 @@
 import type { AppConfig } from '../../config/env.js';
+import { georgiaProfile } from '../../config/profiles/georgia.js';
 import type { TurkeySource } from '../../domain/county-harvest.js';
 import type { HarvestSource } from '../../domain/harvest.js';
 import type { LandOutlineSource } from '../../domain/land-outlines.js';
@@ -58,6 +59,14 @@ export function createLandOutlineSource(
 ): LandOutlineSource | null {
   return (
     config.harvestStats &&
-    new ArcgisLandOutlineSource({ rpm: config.harvestStats.rpm, logger, ...(client ? { client } : {}) })
+    new ArcgisLandOutlineSource({
+      rpm: config.harvestStats.rpm,
+      logger,
+      ...(client ? { client } : {}),
+      corps: {
+        reservoirs: georgiaProfile.outlines.corps.map((c) => c.reservoir),
+        sites: georgiaProfile.outlines.corps.map((c) => c.recreationSite),
+      },
+    })
   );
 }

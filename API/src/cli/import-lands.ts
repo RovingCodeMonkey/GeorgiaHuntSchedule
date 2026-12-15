@@ -1,6 +1,6 @@
 /**
  * Builds `seed/public-lands.json` (commit it): the owner's locations file plus a land for every
- * booklet place a published map outlines that the file lacks (one slow request to DNR's hunting map).
+ * booklet place a published map outlines that the file lacks (one slow request to DNR's hunting map, one to PAD-US for the Corps lakes).
  * Prints the lands added, with the map names they were matched to, and the booklet places still
  * without a land. Then run `npm run import-land-shapes` and `npm run relink-lands`.
  *   npm run import-lands [-- --dry-run]
@@ -46,6 +46,7 @@ async function main(): Promise<void> {
 
   const source = new ArcgisLandOutlineSource({ rpm: config.harvestStats.rpm, logger });
   const boundaries = await source.boundaries();
+  const corpsUnits = await source.padusUnits(georgiaProfile.outlines.corps.flatMap((c) => c.padusUnits));
   const catalog = buildPublicLandsSeed({
     profile: georgiaProfile,
     owner,
@@ -54,6 +55,7 @@ async function main(): Promise<void> {
     maps: [{ origin: 'dnr', polygons: huntingMapPolygons(boundaries, []) }],
     counties: counties.features.map((f) => ({ name: f.properties.name, geometry: f.geometry })),
     deerZones: latestDeer?.zones.map((z) => ({ name: z.name, counties: z.counties })) ?? [],
+    corpsUnits,
   });
 
   console.log(`${String(catalog.seed.lands.length)} lands (${String(catalog.added.length)} added this run)`);

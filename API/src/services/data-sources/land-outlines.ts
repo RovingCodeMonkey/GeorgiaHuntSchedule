@@ -33,13 +33,14 @@ import { defineSource, diffRows, sha256, type DataSourceDeps, type Fetched } fro
 
 /** The hunting map's layers the check watches: Boundary, Designated_Areas, Dove_Fields. */
 const WATCHED_LAYERS = { boundary: 14, areas: 16, dove: 17 } as const;
-/** Requests one fetch makes (three hunting map layers, DNR's 2018 layer, PAD-US). */
-const FETCH_REQUESTS = 5;
+/** Requests one fetch makes (three hunting map layers, DNR's 2018 layer, PAD-US, USACE's lakes and parks). */
+const FETCH_REQUESTS = 7;
 
 const BASIS_LABELS: Record<OutlineBasis, string> = {
   own: 'Its own',
   parent: 'Its parent’s (a guess)',
   split: 'Part of a larger outline (a guess)',
+  corps: 'Corps land, worked out',
 };
 
 export const landOutlines = defineSource<LandOutlinesLoad>({
@@ -130,13 +131,15 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
     }
     const errors = features.length === 0 ? ['The layers outlined none of our lands'] : [];
 
-    const guessed = features.filter((f) => f.properties.basis !== 'own').length;
+    const guessed = features.filter((f) => f.properties.basis === 'parent' || f.properties.basis === 'split').length;
+    const corps = features.filter((f) => f.properties.basis === 'corps').length;
     return {
       ...diff,
       facts: [
         { label: 'Public lands', value: lands.length },
-        { label: 'With an outline of their own', value: features.length - guessed },
+        { label: 'With an outline of their own', value: features.length - guessed - corps },
         { label: 'With a guessed outline', value: guessed },
+        { label: 'Corps land, worked out from federal maps', value: corps },
         { label: 'Without an outline', value: withoutOutline.length },
         { label: 'Marked areas', value: input.areas.features.length },
         { label: 'Sources', value: input.outlines.sources.map((s) => s.name).join('; ') },
