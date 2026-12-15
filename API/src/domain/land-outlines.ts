@@ -3,12 +3,13 @@
  * `npm run import-land-shapes`) and loaded at start-up as each land's `seed` shapes.
  *
  * Sources, in order: Georgia DNR's hunting map (`WRD_WMA_Public`: properties and their tracts, plus
- * dove fields for properties it doesn't outline), DNR's older managed lands layer (2018), then USGS
- * PAD-US (public domain) for lands DNR doesn't name (Corps of Engineers lakes, the national forest,
- * refuges). A sub-area neither
- * names takes its parent WMA's outline (`basis: 'parent'`), and the national forest's two halves are
- * the forest clipped at I-75 (`split`): both are guesses for staff to check. A staff-uploaded shape
- * always wins over the seed; staff can also hide a seed outline and restore it.
+ * dove fields for properties it doesn't outline), DNR's older managed lands layer (2018), the US Fish and
+ * Wildlife Service's refuge land (realty tracts), the Department of Defense's installations (MIRTA), then
+ * USGS PAD-US (public domain) for lands none of them names (Corps of Engineers lakes, the national
+ * forests, Cumberland Island). A sub-area none names takes its parent's outline (`basis: 'parent'`), and
+ * the national forest's two halves are the forest clipped at I-75 (`split`): both are guesses for staff
+ * to check. A staff-uploaded shape always wins over the seed; staff can also hide a seed outline and
+ * restore it.
  */
 import type { MultiPolygon, Polygon } from 'geojson';
 import { z } from 'zod';
@@ -26,6 +27,8 @@ export const RESERVED_GEOMETRY_SOURCES: readonly string[] = ['csv', SEED_GEOMETR
 export const OUTLINE_SOURCES = {
   'ga-dnr-wma': 'Georgia DNR',
   'ga-dnr': 'Georgia DNR',
+  fws: 'US Fish and Wildlife Service',
+  dod: 'US Department of Defense',
   'pad-us': 'USGS PAD-US',
   usace: 'US Army Corps of Engineers',
 } as const;
@@ -33,11 +36,13 @@ export type OutlineSource = keyof typeof OUTLINE_SOURCES;
 const OUTLINE_SOURCE_KEYS = Object.keys(OUTLINE_SOURCES) as [OutlineSource, ...OutlineSource[]];
 
 /**
- * The land's own published outline, its parent WMA's (a guess), a published outline clipped (a guess), or
- * a Corps lake's land worked out from federal maps (the project's land minus the lake, its parks and DNR's
- * WMAs: only the project's designated hunting areas are open).
+ * The land's own published outline, its parent WMA's (a guess), a published outline clipped (a guess), a
+ * Corps lake's land worked out from federal maps (the project's land minus the lake, its parks and DNR's
+ * WMAs: only the project's designated hunting areas are open), or a national forest outside the lands
+ * inside it (`outside`: the forest's published outline minus every other land's own, the WMAs with
+ * their own rules; `outlines.outside`).
  */
-export const OUTLINE_BASES = ['own', 'parent', 'split', 'corps'] as const;
+export const OUTLINE_BASES = ['own', 'parent', 'split', 'corps', 'outside'] as const;
 export type OutlineBasis = (typeof OUTLINE_BASES)[number];
 
 const MultiPolygon = MultiPolygonGeometrySchema;

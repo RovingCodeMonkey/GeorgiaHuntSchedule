@@ -422,6 +422,8 @@ export const georgiaProfile: BookletProfile = {
         'Chattahoochee National Forest West of I-75 (Outside of WMAS)',
       // One place listed twice: as a state park and as a WMA "recreation area" (DNR: Standing Boy Creek WMA).
       'STANDING BOY STATE PARK': 'Standing Boy Creek Recreation Area',
+      // Renamed in 2023 (the 2023 booklet still says Fort Gordon).
+      'FORT GORDON': 'Fort Eisenhower',
     },
   },
 
@@ -431,8 +433,12 @@ export const georgiaProfile: BookletProfile = {
       { pattern: /\bWildlife Management Area\b/gi, replacement: 'WMA' },
       { pattern: /\bNational Wildlife Refuge\b/gi, replacement: 'NWR' },
       { pattern: /\bPublic Fishing Area\b/gi, replacement: 'PFA' },
+      { pattern: /\bNational Seashore\b/gi, replacement: 'NS' },
     ],
     aliases: {
+      // The booklet lists the post and its airfield as one place; DoD's map has two sites.
+      'FORT STEWART': 'Fort Stewart & Hunter Army Airfield',
+      'HUNTER ARMY AIRFIELD': 'Fort Stewart & Hunter Army Airfield',
       'COOSAWATTEE CARTERS LAKE WMA': 'Carters Lake WMA', // the Corps land around the lake; Coosawattee WMA has its own
       'CHARLIE ELLIOTT WILDLIFE CENTER CLYBEL WMA MARBEN PFA': 'Clybel WMA',
       'HANNAHATCHEE CREEK WMA': 'Hannahatchee WMA',
@@ -452,6 +458,10 @@ export const georgiaProfile: BookletProfile = {
       'Tallulah Gorge WMA': 'TALLULAH GORGE SP',
       // DNR's map doesn't outline it; its access point lies in the Almo tract ("VPA Tracts" by the dash rule).
       'Chattahoochee Fall Line WMA—Blackjack Crossing Area': 'Chattahoochee Fall Line WMA—Almo',
+      // The refuge's hunt units: FWS outlines the refuge only.
+      'Okefenokee - Cowhouse Unit': 'Okefenokee NWR',
+      'Okefenokee - Pocket Unit': 'Okefenokee NWR',
+      'Okefenokee NWR - Suwannee Canal Unit': 'Okefenokee NWR',
     },
     unions: {
       'Chattahoochee Fall Line WMA—Almo, Ft. Perry, Hilliard': [
@@ -460,6 +470,8 @@ export const georgiaProfile: BookletProfile = {
         'Chattahoochee Fall Line WMA—Hilliard',
       ],
     },
+    // The booklet's national forest listings are "(Outside of WMAS)": the WMAs on forest land are lands of their own.
+    outside: ['Chattahoochee National Forest', 'Oconee National Forest'],
     splits: [
       {
         land: 'Chattahoochee National Forest East of I-75 (Outside of WMAS)',

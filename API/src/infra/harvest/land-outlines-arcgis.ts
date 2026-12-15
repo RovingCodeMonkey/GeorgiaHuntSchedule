@@ -1,14 +1,17 @@
 /**
  * Published land outlines, read with the polite `ArcgisClient`: Georgia DNR's hunting map
  * (`WRD_WMA_Public`: Boundary, Dove_Fields and Designated_Areas, one page each), DNR's older managed
- * lands layer (one page) and USGS PAD-US 4.1's Georgia land managed by the state and federal agencies
- * that hold hunting land (one page). Only names and shapes are asked for; the servers thin the shapes
- * first.
+ * lands layer (one page), the Fish and Wildlife Service's refuge land around Georgia (one page), the
+ * Defense Department's Georgia installations (one page) and USGS PAD-US 4.1's Georgia land managed by
+ * the state and federal agencies that hold hunting land (one page). Only names and shapes are asked
+ * for; the servers thin the shapes first.
  */
 import type { MultiPolygon, Polygon } from 'geojson';
 import {
   DNR_HUNTING_MAP_URL,
   DNR_LANDS_URL,
+  FWS_REALTY_URL,
+  MIRTA_URL,
   PADUS_URL,
   USACE_RECREATION_URL,
   USACE_RESERVOIRS_URL,
@@ -19,14 +22,26 @@ import type {
   CorpsCuts,
   LandOutlineSource,
   PublishedLandShapes,
+  PublishedOutlines,
   PublishedPolygon,
 } from '../../domain/land-outlines.js';
 import { ArcgisClient, type ArcgisClientOptions, type ArcgisFeature } from './arcgis-client.js';
 
 /** About 5 m: the importer simplifies further. */
 const SERVER_OFFSET = 0.00005;
-/** PAD-US managers whose Georgia land can hold a hunt (state DNR, Corps of Engineers, Forest Service, refuges). */
-const PADUS_MANAGERS = ['SDNR', 'USACE', 'USFS', 'FWS'];
+/**
+ * PAD-US managers whose Georgia land can hold a hunt (state DNR, Corps of Engineers, Forest Service,
+ * refuges, Park Service: Cumberland Island).
+ */
+const PADUS_MANAGERS = ['SDNR', 'USACE', 'USFS', 'FWS', 'NPS'];
+/** Georgia, [west, south, east, north]: the refuge layer has no state field. */
+const GEORGIA_BOX = [-85.61, 30.35, -80.75, 35.0] as const;
+/**
+ * The refuge's own interest types that are hunting land: owned (O), on another agency's land it manages
+ * (S: Eufaula on the Corps' lake) and agreements (A). Easements (E) and reserved rights (R) are private
+ * land.
+ */
+const FWS_INTERESTS = ['O', 'S', 'A'];
 /** The hunting map's layers. */
 const LAYERS = { boundary: 14, designated: 16, dove: 17 } as const;
 
@@ -34,6 +49,8 @@ export interface LandOutlineSourceOptions extends ArcgisClientOptions {
   readonly huntingMapUrl?: string;
   readonly dnrUrl?: string;
   readonly padusUrl?: string;
+  readonly fwsUrl?: string;
+  readonly mirtaUrl?: string;
   /** The shared client (one pace with every other ArcGIS request); a new one otherwise. */
   readonly client?: ArcgisClient;
   /** The Corps lakes' reservoir and recreation-site names to fetch (`profile.outlines.corps`); none: not fetched. */
@@ -50,6 +67,8 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
   private readonly huntingMapUrl: string;
   private readonly dnrUrl: string;
   private readonly padusUrl: string;
+  private readonly fwsUrl: string;
+  private readonly mirtaUrl: string;
   private readonly corps: LandOutlineSourceOptions['corps'];
 
   constructor(opts: LandOutlineSourceOptions) {
@@ -57,7 +76,83 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
     this.huntingMapUrl = opts.huntingMapUrl ?? DNR_HUNTING_MAP_URL;
     this.dnrUrl = opts.dnrUrl ?? DNR_LANDS_URL;
     this.padusUrl = opts.padusUrl ?? PADUS_URL;
+    this.fwsUrl = opts.fwsUrl ?? FWS_REALTY_URL;
+    this.mirtaUrl = opts.mirtaUrl ?? MIRTA_URL;
     this.corps = opts.corps;
+  }
+
+  /** The national wildlife refuges' hunting land around Georgia, by refuge (`ORGNAME`). */
+  async refuges(fetchedAt: string): Promise<PublishedOutlines> {
+    const rows = await this.client.queryFeatures({
+      layerUrl: this.fwsUrl,
+      where: `RSL_TYPE='NWR' AND INTTYPE1 IN (${sqlList(FWS_INTERESTS)})`,
+      outFields: ['OBJECTID', 'ORGNAME'],
+      orderBy: 'OBJECTID',
+      label: 'FWS refuge land',
+      maxAllowableOffset: SERVER_OFFSET,
+      precision: 6,
+      envelope: GEORGIA_BOX,
+    });
+    return {
+      source: {
+        key: 'fws',
+        name: 'US Fish and Wildlife Service National Realty Tracts (simplified)',
+        url: this.fwsUrl,
+        version: fetchedAt.slice(0, 10),
+        citation: null,
+        fetched_at: fetchedAt,
+      },
+      polygons: polygons(rows, 'ORGNAME', 'FWS refuge land'),
+    };
+  }
+
+  /** The Defense Department's Georgia installations, by site (`SITENAME`). */
+  async installations(fetchedAt: string): Promise<PublishedOutlines> {
+    const rows = await this.client.queryFeatures({
+      layerUrl: this.mirtaUrl,
+      where: "STATENAMECODE='GA'",
+      outFields: ['OBJECTID', 'SITENAME'],
+      orderBy: 'OBJECTID',
+      label: 'DoD installations',
+      maxAllowableOffset: SERVER_OFFSET,
+      precision: 6,
+    });
+    return {
+      source: {
+        key: 'dod',
+        name: 'Department of Defense Military Installations, Ranges, and Training Areas (MIRTA)',
+        url: this.mirtaUrl,
+        version: fetchedAt.slice(0, 10),
+        citation: null,
+        fetched_at: fetchedAt,
+      },
+      polygons: polygons(rows, 'SITENAME', 'DoD installations'),
+    };
+  }
+
+  /** PAD-US's Georgia land of the agencies that hold hunting land. */
+  async padus(fetchedAt: string): Promise<PublishedOutlines> {
+    const rows = await this.client.queryFeatures({
+      layerUrl: this.padusUrl,
+      where: `State_Nm='GA' AND Mang_Name IN (${sqlList(PADUS_MANAGERS)})`,
+      outFields: ['OBJECTID', 'Unit_Nm'],
+      orderBy: 'OBJECTID',
+      label: 'PAD-US Georgia',
+      maxAllowableOffset: SERVER_OFFSET,
+      precision: 6,
+    });
+    return {
+      source: {
+        key: 'pad-us',
+        name: 'USGS Protected Areas Database of the United States (PAD-US) 4.1',
+        url: this.padusUrl,
+        version: 'PAD-US 4.1',
+        citation:
+          'U.S. Geological Survey (USGS) Gap Analysis Project (GAP), 2024, Protected Areas Database of the United States (PAD-US) 4.1: U.S. Geological Survey data release, https://doi.org/10.5066/P96WBCHS.',
+        fetched_at: fetchedAt,
+      },
+      polygons: polygons(rows, 'Unit_Nm', 'PAD-US'),
+    };
   }
 
   /** PAD-US Georgia shapes with these unit names (the Corps lakes' land, for `import-lands`). */
@@ -124,7 +219,10 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
     });
   }
 
-  /** The hunting map first, then DNR's 2018 layer, then PAD-US: the order the importer trusts them. */
+  /**
+   * The hunting map first, then DNR's 2018 layer, the refuges, the installations, then PAD-US: the order
+   * the importer trusts them.
+   */
   async fetch(): Promise<PublishedLandShapes> {
     const fetchedAt = new Date().toISOString();
     const boundaries = await this.boundaries();
@@ -155,15 +253,9 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
       maxAllowableOffset: SERVER_OFFSET,
       precision: 6,
     });
-    const padus = await this.client.queryFeatures({
-      layerUrl: this.padusUrl,
-      where: `State_Nm='GA' AND Mang_Name IN (${PADUS_MANAGERS.map((m) => `'${m}'`).join(',')})`,
-      outFields: ['OBJECTID', 'Unit_Nm'],
-      orderBy: 'OBJECTID',
-      label: 'PAD-US Georgia',
-      maxAllowableOffset: SERVER_OFFSET,
-      precision: 6,
-    });
+    const refuges = await this.refuges(fetchedAt);
+    const installations = await this.installations(fetchedAt);
+    const padus = await this.padus(fetchedAt);
     return {
       outlines: [
         {
@@ -188,18 +280,9 @@ export class ArcgisLandOutlineSource implements LandOutlineSource {
           },
           polygons: polygons(dnr, 'NAME', 'DNR managed lands'),
         },
-        {
-          source: {
-            key: 'pad-us',
-            name: 'USGS Protected Areas Database of the United States (PAD-US) 4.1',
-            url: this.padusUrl,
-            version: 'PAD-US 4.1',
-            citation:
-              'U.S. Geological Survey (USGS) Gap Analysis Project (GAP), 2024, Protected Areas Database of the United States (PAD-US) 4.1: U.S. Geological Survey data release, https://doi.org/10.5066/P96WBCHS.',
-            fetched_at: fetchedAt,
-          },
-          polygons: polygons(padus, 'Unit_Nm', 'PAD-US'),
-        },
+        refuges,
+        installations,
+        padus,
       ],
       areas: designatedAreas(designated),
       corps: await this.corpsCuts(fetchedAt),

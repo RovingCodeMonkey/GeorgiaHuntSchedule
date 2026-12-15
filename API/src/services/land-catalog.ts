@@ -5,10 +5,12 @@
  *
  * The owner's lands come first, as typed. A booklet place of a public-land type that links to none of
  * them gets a land of its own when a published map outlines it (matched as the outline build matches
- * names, so the outline follows), or when the profile lists it as several lands at once
- * (`outlines.unions`). It is named as the newest booklet spells it (without trailing brackets), takes
- * the listing's type, and its counties are those its outline covers. Lands an earlier run added stay,
- * so a land never disappears from the file.
+ * names, so the outline follows), when the profile lists it as several lands at once
+ * (`outlines.unions`), or when a map outlines the parent the profile gives it (`outlines.parents`: a
+ * refuge's hunt unit). It is named as the newest booklet spells it (without trailing brackets; a
+ * renamed place under the name `landLinks.aliases` gives it), takes the listing's type, and its
+ * counties are those its outline covers. Lands an earlier run added stay, so a land never disappears
+ * from the file.
  */
 import bbox from '@turf/bbox';
 import intersect from '@turf/intersect';
@@ -29,6 +31,7 @@ import {
 import { areaKey, toTitleCase } from '../parser/text.js';
 import { createAreaResolver } from './harvest-names.js';
 import { landKeyOf } from './hunt-land-links.js';
+import { sourceName } from './land-outline-build.js';
 import { buildLocationIndex, listingNames } from './locations.js';
 import { landTypeOf } from './public-lands.js';
 
@@ -109,7 +112,7 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
   for (const map of input.maps) {
     const here = new Map<number, { names: Set<string>; polygons: (Polygon | MultiPolygon)[] }>();
     for (const p of map.polygons) {
-      const hit = resolve(p.name);
+      const hit = resolve(sourceName(profile, p.name));
       if (!hit || REFUSED_METHODS.has(hit.method) || hit.publicLandId === null) continue;
       if (!byId.has(hit.publicLandId) || found.has(hit.publicLandId)) continue;
       const entry = here.get(hit.publicLandId) ?? { names: new Set(), polygons: [] };
@@ -129,6 +132,16 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
       .sort();
   const baseByKey = new Map(base.map((l) => [areaKey(l.name), l]));
   const unions = new Map(Object.entries(profile.outlines.unions).map(([land, parts]) => [areaKey(land), parts]));
+  const parents = new Map(Object.entries(profile.outlines.parents).map(([land, parent]) => [areaKey(land), parent]));
+  /** A map's shapes under one name (in our words), with the map's origin; undefined when it has none. */
+  const shapesOf = (
+    map: LandCatalogInput['maps'][number],
+    name: string,
+  ): { origin: LandOrigin; names: Set<string>; polygons: (Polygon | MultiPolygon)[] } | undefined => {
+    const shapes = map.polygons.filter((p) => areaKey(sourceName(profile, p.name)) === areaKey(name));
+    if (shapes.length === 0) return undefined;
+    return { origin: map.origin, names: new Set(shapes.map((s) => s.name)), polygons: shapes.map((s) => s.geometry) };
+  };
 
   for (const c of candidates) {
     const members = unions.get(areaKey(c.name))?.map((m) => baseByKey.get(areaKey(m)));
@@ -141,7 +154,11 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
       });
       continue;
     }
-    const hit = found.get(c.id);
+    // A sub-area the maps don't outline (a refuge's hunt unit): its parent's shapes give its counties.
+    const parent = parents.get(areaKey(c.name));
+    const hit =
+      found.get(c.id) ??
+      (parent === undefined ? undefined : input.maps.map((m) => shapesOf(m, parent)).find((s) => s !== undefined));
     if (!hit) {
       unplaced.push({ locationType: c.locationType, name: c.name });
       continue;
@@ -208,7 +225,9 @@ function unlinkedPlaces(
   for (const l of listings) {
     if (!PUBLIC_LAND_TYPES.has(l.locationType)) continue;
     if (landKeyOf(index, l.locationType, l.locationName) !== null) continue;
-    const base = listingNames(l.locationName).at(-1) ?? l.locationName;
+    const named = listingNames(l.locationName).at(-1) ?? l.locationName;
+    // A renamed place ("Fort Gordon") is the land its alias names, once that land is added.
+    const base = profile.landLinks.aliases[areaKey(named)] ?? named;
     const key = areaKey(base);
     const seen = newest.get(key);
     if (!seen || l.seasonStartYear > seen.seasonStartYear) newest.set(key, { ...l, base });

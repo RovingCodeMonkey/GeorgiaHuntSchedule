@@ -223,6 +223,12 @@ export interface BookletProfile {
      * Ft. Perry, Hilliard") → those lands: its outline is theirs together (still `own`).
      */
     readonly unions: Readonly<Record<string, readonly string[]>>;
+    /**
+     * Source names (after `nameWords`) whose land is the published outline minus every other land's own
+     * (`basis: 'outside'`): a national forest "Outside of WMAs", whose WMAs are lands with their own
+     * rules. A split of one (`splits`) is clipped from that shape too.
+     */
+    readonly outside: readonly string[];
     /** Lands whose outline is a published outline clipped on one side of `splitLine`. */
     readonly splits: readonly {
       readonly land: string;

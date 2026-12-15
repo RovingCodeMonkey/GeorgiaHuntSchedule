@@ -13,10 +13,11 @@ export const PUBLIC_LANDS_FORMAT = 'ga-hunts/public-lands/v1';
 export const PUBLIC_LANDS_SEED_KEY = 'public-lands';
 
 /**
- * Where a land came from: the owner's locations file, a published map (Georgia DNR, USGS PAD-US),
- * the Corps of Engineers' project list, or staff in the admin area.
+ * Where a land came from: the owner's locations file, a published map (Georgia DNR, the Fish and
+ * Wildlife Service's refuges, the Defense Department's installations, USGS PAD-US), the Corps of
+ * Engineers' project list, or staff in the admin area.
  */
-export const LAND_ORIGINS = ['owner', 'dnr', 'pad-us', 'corps', 'staff'] as const;
+export const LAND_ORIGINS = ['owner', 'dnr', 'fws', 'dod', 'pad-us', 'corps', 'staff'] as const;
 export type LandOrigin = (typeof LAND_ORIGINS)[number];
 
 export const SeedLandSchema = z.object({
