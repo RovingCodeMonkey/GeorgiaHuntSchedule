@@ -313,7 +313,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     shows its own lines, then "From the listing it refers to, page 47:" and X's lines. A statewide or zone hunt shows
     the table's title, the hunt's row with each column heading beside its cell, and the table's notes. A hunt staff
     corrected reads "Staff corrected this hunt; the booklet printed:" above the entry. Hunts without a stored entry
-    (staff-added, a row the AI read, a hunt the hog or Corps rule made) keep the one line "Booklet (PDF page N): …". In a
+    (staff-added, a row the AI read) keep the one line "Booklet (PDF page N): …"; a hunt the hog or Corps rule made shows
+    **Seasons it follows** instead. In a
     cluster card each species gets a **Booklet text** link that opens the entry in a dialog, so a shared listing
     isn't repeated. Screenshot: `booklet-excerpt-phone.png`;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
