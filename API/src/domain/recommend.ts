@@ -10,10 +10,10 @@ import type { AreaBearHarvest, AreaTurkeyHarvest, HarvestLevel } from './county-
 import { TURKEY_LEVELS } from './county-harvest.js';
 import type { HuntMark } from './marks.js';
 
-/** A hunt this far away counts `RECOMMEND_REFERENCE_CLOSENESS` as much as one on the doorstep (owner, Dec 8). */
+/** A hunt this far away counts `RECOMMEND_REFERENCE_CLOSENESS` as much as one on the doorstep (owner, Dec 14). */
 export const RECOMMEND_REFERENCE_MILES = 40;
-export const RECOMMEND_REFERENCE_CLOSENESS = 0.60;
-/** Deer hunts with fewer hunters than this last season use the steeper curve: 40 miles cost them half. */
+export const RECOMMEND_REFERENCE_CLOSENESS = 0.6;
+/** Deer hunts with fewer hunters than this last season use the steeper curve: 40 miles cost them 60%. */
 export const SMALL_HUNT_HUNTERS = 35;
 export const SMALL_HUNT_CLOSENESS = 0.4;
 
@@ -37,16 +37,16 @@ export function closenessScale(closenessAtReference: number): number {
   return (RECOMMEND_REFERENCE_MILES * closenessAtReference) / (1 - closenessAtReference);
 }
 
-/** The usual curve's scale (120 miles) and the small hunts' (40 miles). */
+/** The usual curve's scale (60 miles) and the small hunts' (about 26.7 miles). */
 export const CLOSENESS_SCALE = closenessScale(RECOMMEND_REFERENCE_CLOSENESS);
 export const SMALL_HUNT_SCALE = closenessScale(SMALL_HUNT_CLOSENESS);
 
-/** Whether a hunt gets the steeper distance curve: a Deer hunt with fewer than 30 hunters last season. */
+/** Whether a hunt gets the steeper distance curve: a Deer hunt with fewer than 35 hunters last season. */
 export function isSmallHunt(animal: string, lastHunters: number | null): boolean {
   return animal.toLowerCase() === 'deer' && lastHunters !== null && lastHunters < SMALL_HUNT_HUNTERS;
 }
 
-/** 1 on the doorstep, 0.75 at 40 miles (0.5 for a small hunt); 1 without a search point (`miles` null). */
+/** 1 on the doorstep, 0.6 at 40 miles (0.4 for a small hunt); 1 without a search point (`miles` null). */
 export function closeness(miles: number | null, small = false): number {
   if (miles === null) return 1;
   return 1 / (1 + miles / (small ? SMALL_HUNT_SCALE : CLOSENESS_SCALE));

@@ -31,16 +31,16 @@ describe('closeness', () => {
     expect(closeness(null, true)).toBe(1);
   });
 
-  it('costs 25% at 40 miles, 50% for a small hunt', () => {
-    expect(CLOSENESS_SCALE).toBeCloseTo(120);
-    expect(SMALL_HUNT_SCALE).toBeCloseTo(40);
-    expect(closeness(40)).toBeCloseTo(0.75);
-    expect(closeness(40, true)).toBeCloseTo(0.5);
+  it('costs 40% at 40 miles, 60% for a small hunt', () => {
+    expect(CLOSENESS_SCALE).toBeCloseTo(60);
+    expect(SMALL_HUNT_SCALE).toBeCloseTo(80 / 3);
+    expect(closeness(40)).toBeCloseTo(0.6);
+    expect(closeness(40, true)).toBeCloseTo(0.4);
   });
 
-  it('uses the steeper curve only for deer hunts under 30 hunters', () => {
-    expect(isSmallHunt('Deer', 29)).toBe(true);
-    expect(isSmallHunt('Deer', 30)).toBe(false);
+  it('uses the steeper curve only for deer hunts under 35 hunters', () => {
+    expect(isSmallHunt('Deer', 34)).toBe(true);
+    expect(isSmallHunt('Deer', 35)).toBe(false);
     expect(isSmallHunt('Deer', null)).toBe(false);
     expect(isSmallHunt('Bear', 5)).toBe(false);
   });
@@ -95,7 +95,9 @@ describe('markBoost', () => {
 });
 
 describe('recommendScore', () => {
-  it('orders the plan’s worked example F, B, E, C, D, A', () => {
+  // The plan's worked example read F, B, E, C, D, A with its constants. The owner's steeper curves
+  // (Dec 14) cost C, a small hunt 90 miles away, more: it falls below D.
+  it('orders the plan’s worked example F, B, E, D, C, A', () => {
     const typical = 0.15;
     const hunts = [
       { id: 'A', miles: 12, hunters: 300, avg: 0.1, boost: 1 },
@@ -114,7 +116,8 @@ describe('recommendScore', () => {
         boost: h.boost,
       }),
     }));
-    expect(scored.sort((a, b) => b.score - a.score).map((s) => s.id)).toEqual(['F', 'B', 'E', 'C', 'D', 'A']);
-    expect(scored.find((s) => s.id === 'C')?.score).toBeCloseTo(0.92, 2);
+    expect(scored.sort((a, b) => b.score - a.score).map((s) => s.id)).toEqual(['F', 'B', 'E', 'D', 'C', 'A']);
+    // Quality 3 (0.45 over 0.15) × 1 / (1 + 90 / 26.7).
+    expect(scored.find((s) => s.id === 'C')?.score).toBeCloseTo(0.686, 2);
   });
 });

@@ -71,7 +71,7 @@ describe('sort=recommended', () => {
     expect([...scored].sort((a, b) => b.score - a.score).map((s) => s.label)).toEqual(scored.map((s) => s.label));
   });
 
-  it('gives deer hunts under 30 hunters the steeper distance curve', async () => {
+  it('gives deer hunts under 35 hunters the steeper distance curve', async () => {
     await ctx.stores.harvestStats.replaceHistory(
       [history('nearDeerArchery', 0.1, 300), history('farDeerFirearms', 0.18, 20)],
       '2026-12-08T00:00:00Z',

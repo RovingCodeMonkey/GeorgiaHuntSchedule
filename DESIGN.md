@@ -241,7 +241,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   **Recommended** is offered on the public-land side only when every animal searched is one it rates (Deer, Bear,
   Turkey; a group counts as its animals, so Big game gets it and Small game doesn't), and is then the default, kept out
   of the URL. It weighs past success over the typical rate (deer) or harvest around the area (bear, turkey), distance
-  (40 miles costs a quarter; half for deer hunts under 30 hunters) and the hunts the user marked. Its menu line says
+  (40 miles costs 40%; 60% for deer hunts under 35 hunters) and the hunts the user marked. Its menu line says
   what it weighs, plus "Add your location to include distance" without a location. Elsewhere the default stays
   Nearest with a location, else Soonest. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
 - **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
