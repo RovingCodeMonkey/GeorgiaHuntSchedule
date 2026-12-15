@@ -737,11 +737,13 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    - Friends see each other's names, sign-in photos and (unless turned off) marks, never an email address or phone
      number. Finding someone needs their exact email or phone, or their consent to be found by name.
 2. **Location-type colours carry meaning.** Don't tie them to the accent, and keep a legend wherever they appear.
-   So do the calendar's **weapon colours**: Archery teal `#0c8599`, Primitive Weapons saddle brown `#8d5524`,
-   Firearms hunter orange `#e8590c`, every other weapon warm grey `#868e96` (by position in the API's
-   `weaponOrder`, so the Web doesn't name Georgia's weapons). Dark mode uses lighter shades (`#15aabf`, `#b07a46`,
-   `#ff7a3d`, `#a1a7ae`); text on a bar is at least 4.5:1 in both. The calendar never shows location-type colours,
-   so the two palettes don't meet.
+   So do the calendar's **weapon colours**: Archery teal `#0c8599`, Primitive Weapons violet `#6741d9`, Firearms
+   hunter orange `#e8590c`, every other weapon dark grey `#495057` (by position in the API's `weaponOrder`, so the
+   Web doesn't name Georgia's weapons). Dark mode uses lighter shades (`#15aabf`, `#9775fa`, `#ff7a3d`, and a light
+   grey `#dee2e6`); text on a bar is at least 4.5:1 in both. Weapon colours must stay apart for colour-blind
+   hunters: every pair is at least 0.10 apart (OKLab) under simulated red- and green-blind vision and 0.08 under
+   blue-blind vision, in both schemes (`Web/test/calendar/weapons.test.ts` checks it, and the text contrast). The
+   calendar never shows location-type colours, so the two palettes don't meet.
 3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
    The one exception is personal: hunt marks and the **My marks** choice belong to the account, not the link, so a

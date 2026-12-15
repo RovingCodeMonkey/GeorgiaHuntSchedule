@@ -24,7 +24,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [New and expanded public land](2026-12-new-expanded-areas.md)                          | Todo        | Answer the open questions in its section 10, then build as `feat/new-expanded-areas`                        | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                     | Todo        | Answer the open questions in its section 9, then build as `feat/saved-search`                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`           | No      |
-| [Weapon colours for colour-blind hunters](2026-12-weapon-colours.md)                   | Todo        | Answer the open questions in its section 6, then build as `fix/weapon-colours`                              | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                         | Parked      | Only if users ask for them                                                                                  | No      |
 
 <!-- plans-index:end -->

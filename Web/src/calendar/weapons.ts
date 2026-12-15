@@ -15,18 +15,26 @@ export interface WeaponColor {
   readonly darkText: string;
 }
 
-/** By position in the weapon order: teal (Archery), saddle brown (Primitive Weapons), hunter orange (Firearms). */
+/**
+ * By position in the weapon order: teal (Archery), violet (Primitive Weapons), hunter orange (Firearms).
+ * Violet, not brown, for Primitive Weapons: brown and orange differ only along the red–green axis, which
+ * red- and green-blind eyes don't see; violet and orange sit at the two ends of the blue–yellow axis.
+ * `test/calendar/weapons.test.ts` keeps every pair apart under colour-blind simulation.
+ */
 export const WEAPON_COLORS: readonly WeaponColor[] = [
   { fill: '#0c8599', text: '#000000', darkFill: '#15aabf', darkText: '#000000' },
-  { fill: '#8d5524', text: '#ffffff', darkFill: '#b07a46', darkText: '#000000' },
+  { fill: '#6741d9', text: '#ffffff', darkFill: '#9775fa', darkText: '#000000' },
   { fill: '#e8590c', text: '#000000', darkFill: '#ff7a3d', darkText: '#000000' },
 ];
 
-/** Every weapon outside the order (Small Game Weapons, Falconry, Not Specified…): warm grey. */
+/**
+ * Every weapon outside the order (Small Game Weapons, Falconry, Not Specified…): a grey set apart from the
+ * coloured bars by lightness, which every kind of colour vision keeps (dark in light mode, light in dark mode).
+ */
 export const OTHER_WEAPON_COLOR: WeaponColor = {
-  fill: '#868e96',
-  text: '#000000',
-  darkFill: '#a1a7ae',
+  fill: '#495057',
+  text: '#ffffff',
+  darkFill: '#dee2e6',
   darkText: '#000000',
 };
 

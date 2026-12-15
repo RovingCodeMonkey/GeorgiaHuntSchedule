@@ -1,13 +1,21 @@
 # Plan: weapon colours that colour-blind hunters can tell apart
 
-<!-- plan
-index: Weapon colours for colour-blind hunters
-status: Todo
-next: Answer the open questions in its section 6, then build as `fix/weapon-colours`
-mockups: no
--->
+> **Historical record** (December 2026). It predates any later change to the calendar's colours; the current rule
+> is DESIGN.md rule 2 ([DESIGN.md](../../DESIGN.md)), checked by `Web/test/calendar/weapons.test.ts`.
 
-Status: **Todo** (Dec 9, 2026). Asked for by the owner on Dec 9, 2026. Build as `fix/weapon-colours`.
+Status: **Done** (PR #TBD, Dec 2026). Asked for by the owner on Dec 9, 2026; on Dec 15 the owner asked for the
+build, which took the recommended answers to section 6 (the grey changes too; no pattern). Built as
+`fix/weapon-colours`.
+
+## How the build differed from the plan
+
+- Built as planned: violet for Primitive Weapons, the darker and lighter greys for other weapons, the palette test.
+- The test also pins its simulation to the plan's own figures (old brown–orange 0.092 and teal–grey 0.053 for
+  protans), so a slip in the matrices or the colour maths can't make it pass by accident. Section 2's numbers come
+  from the simulation on **linear** RGB; applied to gamma-encoded values it gives different ones.
+- With the new colours the closest pairs for protans and deutans are 0.142 (Archery – Other, deutan, light mode) and
+  0.119 (Archery – Primitive, deutan, dark mode), as section 4 said; for tritans 0.096 (Primitive – Other, light
+  mode). All are above the test's floors (0.10, and 0.08 for tritans).
 
 ## 1. Context
 
@@ -19,7 +27,7 @@ a small difference in lightness.
 
 Every bar already names its weapon (rule 7), so nobody is misled, but the colour is meant to let a hunter scan a week
 at a glance, and for about 1 in 12 men it doesn't. The calendar-planner plan
-([2026-12-calendar-planner](../history/2026-12-calendar-planner/README.md)) leans on these colours more: its My hunts view shows
+([2026-12-calendar-planner](2026-12-calendar-planner/README.md)) leans on these colours more: its My hunts view shows
 Interested hunts as outlined bars, where only a thin edge carries the colour.
 
 ## 2. Measurements
