@@ -250,8 +250,10 @@ test('staff remove a land’s New flag, and restore it', async ({ page, context 
 
   await staffSignIn(page, context, `flags-${testInfo.project.name}@example.org`, '/admin/public-lands/changes');
   await expect(page.getByRole('heading', { name: 'New and expanded land' })).toBeVisible();
+  const remove = page.getByRole('button', { name: `Remove ${land}'s flag` });
+  await expect(remove).toBeVisible();
   if (!phone) await page.screenshot({ path: 'test-results/admin-land-changes-desktop.png', fullPage: true });
-  await page.getByRole('button', { name: `Remove ${land}'s flag` }).click();
+  await remove.click();
   await page.getByRole('button', { name: 'Remove flag' }).click();
   const restore = page.getByRole('button', { name: `Restore ${land}'s flag` });
   await expect(restore).toBeVisible();
