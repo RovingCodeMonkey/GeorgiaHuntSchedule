@@ -295,6 +295,14 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     hunts (refuges, Ossabaw) show as any hunt. Details lists **Seasons it follows** with their dates instead of the
     booklet text, and the bag limit "No limit. No hunting at night or over bait on public land." The desktop table
     shows the same line, dimmed, under the tags. It leads the card's data lines;
+  - **Corps of Engineers lakes:** every hunt at a Corps lake (Allatoona, Hartwell, West Point…) leads its data lines
+    with the project's permit: "Corps permit needed", "Corps permit needed in some areas" or "Corps lake rules apply"
+    (a permit icon; the desktop table shows it dimmed under the tags). Details adds the project's permit sentence and
+    rules in brief, **Get the permit ↗**, **Project page ↗** and its phone. The booklet barely lists these lakes, so
+    the site makes the hunts each project's published rules allow from Georgia's seasons for the lake's counties
+    (only days every zone of the lake is open; never where the booklet lists that animal there); those say
+    "Listed from the Corps project's rules and Georgia's seasons; it isn't in DNR's booklet. Check the project's
+    rules and hunting map before you go." and show **Seasons it follows** instead of booklet text;
   - expandable **Details**: counties, specifications, notes, then **From the booklet** ("2025–2026 booklet, page
     30"): the booklet's whole entry for the hunt, loaded when Details opens (a short skeleton). A listing shows the
     area's name as printed, its icons as small outlined badges with their legend names ("Youth Hunt", "Quota Hunt
@@ -305,7 +313,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     shows its own lines, then "From the listing it refers to, page 47:" and X's lines. A statewide or zone hunt shows
     the table's title, the hunt's row with each column heading beside its cell, and the table's notes. A hunt staff
     corrected reads "Staff corrected this hunt; the booklet printed:" above the entry. Hunts without a stored entry
-    (staff-added, a row the AI read, a hog hunt the rule made) keep the one line "Booklet (PDF page N): …". In a
+    (staff-added, a row the AI read, a hunt the hog or Corps rule made) keep the one line "Booklet (PDF page N): …". In a
     cluster card each species gets a **Booklet text** link that opens the entry in a dialog, so a shared listing
     isn't repeated. Screenshot: `booklet-excerpt-phone.png`;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
@@ -316,7 +324,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - **Line budget:** below the dates and badges, a card shows at most **two data lines** (today: harvest history and
     the rut line or the bear or turkey line, then the acorn line; distance shares the animal · weapon row). Lines (the rut stage, harvest nearby)
     each take one of the two by priority: the line the active filter is about (rut while a rut stage is picked), then
-    harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete; the hog line is on rule-made hog hunts only, which have none of the others. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
+    harvest history. The rut line is deer only and the bear and turkey lines their own animal only, so they never compete; the hog line is on rule-made hog hunts only, which have none of the others. The Corps permit line comes first at a Corps lake: it says whether you may go at all. Rule notices (CWD) are badges beside the location, not lines. Whatever doesn't fit goes in **Details**, never a third line, so a phone still shows two or three cards a
     screen.
 - **Pagination**, with 25, 50 or 100 per page.
 - **Nothing found, but specialty hunts would match:** the empty state says how many ("4 quota, youth or other
@@ -510,7 +518,17 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Boundary line** (small, dimmed, under the counties) for a published outline: "Boundary: Georgia DNR". A guess says
   what it really shows: "The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
-  Forest outline (USGS PAD-US)." (the national forest cut at I-75). No line for staff shapes.
+  Forest outline (USGS PAD-US)." (the national forest cut at I-75). A Corps lake's outline is worked out (the
+  project's federal land minus the lake, its recreation areas and DNR's WMAs): "Corps land around the lake, worked
+  out from federal maps (USGS PAD-US). Only the project's designated hunting areas are open: see its hunting map." No
+  line for staff shapes.
+- **Corps of Engineers panel** (a bordered section under the DNR row, at a Corps lake only), titled "Allatoona Lake: US
+  Army Corps of Engineers": the permit sentence ("You need the project's hunting permit. $25 a season…"), **Hunting the
+  project allows** ("Deer: archery only", "Feral Hog: archery only, during deer season", each with its note, then "The
+  site lists these hunts with Georgia's seasons for the lake's counties, only where DNR's booklet doesn't list them."),
+  or, when the rules name none, "The project's published rules don't name the hunts it allows: call the project office
+  before you go."; the rules in brief; **Get the permit ↗**, **Project page ↗**, the phone; "Rules as of Dec 15,
+  2026".
 - **Summary:** type badge (plus a grape **Feral hogs** badge when the land has hogs: staff's mark, else the booklet
   saying so; a "No hogs" mark never shows, since we never claim there are none), counties, "12 seasons in 2026–2027 ·
   Booklet pages 37–38", then a "Georgia DNR lists:" row
@@ -614,8 +632,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       good. Each button shows only with its permission. Only the latest import's version waits.
   - **Public lands** (`/admin/public-lands`, `/$id`, `/new`): name, type, counties, zones, map point; map shapes are
     uploaded as GeoJSON per source and previewed on a small map.
-    - The list has an **Outline** column and filter: Published, Guessed (a parent WMA's or a cut outline), Staff (an
-      upload) or None, so staff can work through the guesses.
+    - The list has an **Outline** column and filter: Published, Guessed (a parent WMA's or a cut outline), Worked out
+      (a Corps lake's land from federal maps), Staff (an upload) or None, so staff can work through the guesses. A
+      Corps outline's row on the edit page has a cyan "Worked out from federal maps" badge and suggests uploading the
+      project's hunting areas.
     - On the edit page the published outline is the row "Published outline (Georgia DNR)"; a guess adds an orange
       "Guessed: please check" badge and a line saying what it really shows. **Remove** asks first ("Hide the published
       outline?") and hides it for good, data updates included; an alert then offers **Restore published outline**.
@@ -636,14 +656,15 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     - The list has a **Hogs** column and filter: Has hogs, From the booklet, No hogs, Unknown.
   - Hog hunts made by the rule show in **Hunts** with a grape "Hog rule" origin badge (and filter); their edit page
     says "Made by the feral hog rule", links to the land's hog section, and is read-only (change the season or the
-    land's mark instead).
+    land's mark instead). Corps hunts likewise get a teal "Corps rule" badge (and filter); their edit page says "Made
+    from a Corps project's rules", links to the Corps lakes source, and is read-only.
   - **Lookup lists** (`/admin/lookups?kind=`): tabs for animals, weapons, counties and zones, each entry with its use
     count; Rename, Merge into… (fixes duplicate spellings) and Delete (only when unused).
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
+    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the Corps of Engineers lakes, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
     when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
     too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
@@ -687,7 +708,13 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       listing the rows still to type ("2 rows to type from the PDF: Dawson, Fannin", or "Every row is typed."), then
       two tables, Counties and WMAs: legal Female and Male per row (blank rows highlighted yellow), "Sum of rows", and
       the PDF's SubTotal row typed underneath, with "Rows add up" (green) or "Rows don't add up to the SubTotal row"
-      (red); WMAs have a remove button and "Add a WMA". Screenshot: `admin-bear-form-desktop.png`.
+      (red); WMAs have a remove button and "Add a WMA". Screenshot: `admin-bear-form-desktop.png`. For the Corps of
+      Engineers lakes: a line asking to type only what a project's published rules say, then one collapsed item per
+      project ("Hartwell Lake · 2 hunts"); opened: project name, public land (suggests our lands), rules as of, phone,
+      hunting page, a Permit box (Needed / Needed in some areas / Not needed / The rules don't say, in brief, where to
+      get it), rules one per line, **Hunts the rules allow** (animal, only weapon (blank: Georgia's), during another
+      animal's seasons, note; remove; "Add a hunt"), sources one per line and "Remove this project"; "Add a project"
+      below. The load page has a row per project and counts the latest hunt year's Corps hunts before and after.
     - **Load page** (`/admin/data/loads/$id`): the status, count badges (added, changed, removed, unchanged), facts
       (rows from the source, statistics to store, hunts they describe), errors in red ("this load can’t be applied",
       Apply disabled) and warnings in yellow ("Check before applying"); Apply, Discard and Preview again (and, for a
@@ -842,6 +869,7 @@ Open questions for design:
 | Area page                                | `Web/src/pages/AreaPage.tsx`, `Web/src/components/area/`, `Web/src/area/` (URL state, seasons, timeline, harvest, rut)                                                                                                  |
 | CWD notice                               | `Web/src/notices/notices.ts` (wording), `Web/src/components/notices/` (badge, area banner), `Web/src/map/notices.ts` (county map outline)                                                                               |
 | Bear and turkey harvest around an area   | `Web/src/nearby/nearby.ts` (wording, table column), `Web/src/components/nearby/` (card line, detail, area panel)                                                                                                        |
+| Corps of Engineers lakes                 | `Web/src/corps/corps.ts` (wording), `Web/src/components/corps/CorpsProject.tsx` (card line, Details, area panel), `Web/src/admin/corps.ts`, `Web/src/pages/admin/data/CorpsForm.tsx`                                    |
 | Feral hogs                               | `Web/src/hogs/hogs.ts` (card line), `Web/src/components/area/AreaFeralHogs.tsx`, `Web/src/admin/feral-hogs.ts`, `Web/src/pages/admin/lands/FeralHogsSection.tsx`                                                        |
 | Deer rut                                 | `Web/src/rut/rut.ts`, `Web/src/components/rut/` (filter, lines, About dialog), `Web/src/map/rut.ts` (County map layer)                                                                                                  |
 | Theme                                    | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html`                                                                                                                                                         |

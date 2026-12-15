@@ -25,6 +25,7 @@ import { parseCountyZones } from '../parser/county-zones.js';
 import { isZoneMapPage, readZoneMap } from '../parser/zone-map.js';
 import { createLogger } from '../lib/logger.js';
 import { detectSeasonStartYear } from '../services/triage.js';
+import { rebuildCorpsHunts } from '../services/corps.js';
 import { countyZoneMaps } from '../services/zone-map.js';
 
 async function main(): Promise<void> {
@@ -115,6 +116,11 @@ async function main(): Promise<void> {
       await stores.zoneMaps.replace(kind.id, seed);
       console.log(`Stored ${kind.label} ${String(season)} in ${config.databaseUrl}`);
     }
+    // Corps lakes follow their zones' seasons: new zone counties can change their hunts.
+    const corps = await rebuildCorpsHunts(stores, profile.corps, season);
+    console.log(
+      `Corps hunts: ${String(corps.inserted)} added, ${String(corps.updated)} kept, ${String(corps.deleted)} removed`,
+    );
   } finally {
     await stores.close();
   }
