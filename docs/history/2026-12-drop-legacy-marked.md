@@ -3,7 +3,7 @@
 > **Historical record** (December 2026). It predates any later change to the search's mark filter; the current rule
 > is `marks` under "Search API semantics" in [API/CLAUDE.md](../../API/CLAUDE.md).
 
-Status: **Done** (PR #TBD, Dec 2026). Left from [the Ignored mark](2026-12-ignore-hunts.md) (PR #92). Built on Dec 15,
+Status: **Done** (PR #102, Dec 2026). Left from [the Ignored mark](2026-12-ignore-hunts.md) (PR #92). Built on Dec 15,
 2026, together with [dropping `locationGroups`](2026-12-drop-location-groups.md), as `chore/drop-legacy-fields`.
 
 ## How the build differed from the plan

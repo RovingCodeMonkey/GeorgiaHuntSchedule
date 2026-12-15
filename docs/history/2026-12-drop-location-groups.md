@@ -3,7 +3,7 @@
 > **Historical record** (December 2026). It predates any later change to the filter options; the current shape is
 > `FilterOptionsResponse` in `API/src/http/rpc.ts`.
 
-Status: **Done** (PR #TBD, Dec 2026). Left over from `feat/location-alphabetical` (PR #90, merged Dec 9), which made
+Status: **Done** (PR #102, Dec 2026). Left over from `feat/location-alphabetical` (PR #90, merged Dec 9), which made
 the search's Location filter one alphabetical list. Built on Dec 15, 2026, together with
 [dropping `marked`](2026-12-drop-legacy-marked.md), as `chore/drop-legacy-fields`.
 
