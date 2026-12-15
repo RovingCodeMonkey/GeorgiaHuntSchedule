@@ -6,7 +6,7 @@
       "land": "Allatoona Lake (USACE)",
       "name": "Allatoona Lake",
       "phone": "678-721-6700",
-      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
       "permit": {
         "needed": "yes",
         "text": "$25 a season on recreation.gov; about 500 a year, first come, first served; no cancellations or transfers",
@@ -15,6 +15,7 @@
       "rules": [
         "Only the shaded areas on the project's hunting maps are open; Allatoona WMA is DNR's and needs no Corps permit",
         "Deer: archery only, in Georgia's deer seasons",
+        "Vineyard Mountain area: deer only, archery, December 1–31",
         "Feral hogs and coyotes: archery during deer season, no limit",
         "Small game and spring turkey: shotgun with #4 shot or smaller, only in the Bartow Beach Road, Macedonia and Webster Overlook areas",
         "No firearms within 600 feet of any developed area",
@@ -68,6 +69,7 @@
         }
       ],
       "sources": [
+        "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
         "https://www.recreation.gov/permits/5161616",
         "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
       ],
@@ -305,18 +307,27 @@
       "land": "West Point Lake (USACE)",
       "name": "West Point Lake",
       "phone": "706-645-2937",
-      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/West-Point-Lake/Hunting/",
       "permit": {
-        "needed": "unknown",
-        "text": null,
+        "needed": "yes",
+        "text": "$25 from the Project Management Office; hunters under 16 with an adult who holds a licence and permit need none",
         "url": null
       },
       "rules": [
         "Most of the Corps land here is West Point WMA, DNR's, with its own seasons",
-        "Contact the project for its hunting areas and any permit"
+        "Only the areas on the project's hunting map are open, each limited to the weapons its colour shows: shotguns, primitive weapons and rimfire rifles; bows, primitive weapons and shotguns with #4 lead shot or smaller; bows only, with shotguns outside deer season; or bows only",
+        "No centerfire rifles or pistols anywhere; no buckshot for deer; no deer drives with dogs or people",
+        "Rimfire for small game only above the 635-foot contour (the treeline), where the map shows it",
+        "No hunting in developed recreation areas unless the map shows it; no firearm within 50 yards of an open road",
+        "Waterfowl: not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges; steel shot size T or smaller; temporary blinds removed when not in use",
+        "Small game dogs allowed; no trapping",
+        "No permanent stands; temporary stands removed when not in use",
+        "No vehicles off open roads or behind closed gates; no ATVs",
+        "Report game taken to the Project Management Office, 706-645-2937"
       ],
       "hunts": [],
       "sources": [
+        "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/West-Point-Lake/Hunting/",
         "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
       ],
       "as_of": "2026-12-15"

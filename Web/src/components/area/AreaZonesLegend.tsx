@@ -1,13 +1,20 @@
 import { Box, Group, Stack, Text } from '@mantine/core';
 import { useId, type JSX } from 'react';
-import type { LandAreaDto } from '../../api/client';
-import { AREAS_NOTE, areaLegend } from '../../area/areas';
+import type { LandAreaDto, LandOutlineDto } from '../../api/client';
+import { areaLegend, areasNote } from '../../area/areas';
 
 /**
- * The legend for DNR's designated areas drawn on the area map: a swatch and heading per kind, with
- * DNR's own designations under it, and the note that the booklet's rules apply. Nothing without areas.
+ * The legend for the designated areas drawn on the area map (DNR's, or a Corps lake's hunting areas):
+ * a swatch and heading per kind, with the publisher's own designations under it, and the note on whose
+ * rules apply. Nothing without areas.
  */
-export function AreaZonesLegend({ areas }: { readonly areas: readonly LandAreaDto[] }): JSX.Element | null {
+export function AreaZonesLegend({
+  areas,
+  outline,
+}: {
+  readonly areas: readonly LandAreaDto[];
+  readonly outline: LandOutlineDto | null;
+}): JSX.Element | null {
   const titleId = useId();
   const entries = areaLegend(areas);
   if (entries.length === 0) return null;
@@ -46,7 +53,7 @@ export function AreaZonesLegend({ areas }: { readonly areas: readonly LandAreaDt
         ))}
       </Group>
       <Text size="xs" c="dimmed">
-        {AREAS_NOTE}
+        {areasNote(outline)}
       </Text>
     </Stack>
   );

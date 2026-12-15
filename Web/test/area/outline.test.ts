@@ -24,6 +24,11 @@ describe('outlineNote', () => {
     expect(outlineNote({ source: 'pad-us', source_label: 'USGS PAD-US', basis: 'corps', parent: null })).toBe(
       'Corps land around the lake, worked out from federal maps (USGS PAD-US). Only the project’s designated hunting areas are open: see its hunting map.',
     );
+    expect(
+      outlineNote({ source: 'usace', source_label: 'US Army Corps of Engineers', basis: 'corps-areas', parent: null }),
+    ).toBe(
+      'Boundary: the project’s hunting areas, from the Corps of Engineers’ hunting maps (US Army Corps of Engineers). Hunting is allowed only inside them; the project’s permit and rules apply.',
+    );
     expect(outlineNote({ source: 'pad-us', source_label: 'USGS PAD-US', basis: 'outside', parent: null })).toBe(
       'The forest’s land outside the WMAs in it, worked out from federal maps (USGS PAD-US). The WMAs have their own pages and rules.',
     );
@@ -65,6 +70,10 @@ describe('admin outline states', () => {
     expect(guessCaption({ ...outline, basis: 'corps' })).toMatch(/^It is the Corps land around the lake/);
     expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'outside' } })).toBe('derived');
     expect(guessCaption({ ...outline, basis: 'outside' })).toMatch(/^It is the national forest minus/);
+    expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'corps-areas' } })).toBe(
+      'published',
+    );
+    expect(guessCaption({ ...outline, basis: 'corps-areas' })).toBeNull();
     expect(seedSourceLabel({ ...outline, source: 'dod' })).toBe('Published outline (Department of Defense (MIRTA))');
     expect(outlineState({ ...LAND, outline: { ...outline, hiddenByStaff: true, shown: false } })).toBe('none');
     expect(

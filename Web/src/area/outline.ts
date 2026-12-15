@@ -17,6 +17,8 @@ export function outlineNote(source: LandOutlineDto | null): string | null {
       return `Approximate boundary: part of the ${source.parent ?? 'larger'} outline (${source.source_label}).`;
     case 'corps':
       return `Corps land around the lake, worked out from federal maps (${source.source_label}). Only the project’s designated hunting areas are open: see its hunting map.`;
+    case 'corps-areas':
+      return `Boundary: the project’s hunting areas, from the Corps of Engineers’ hunting maps (${source.source_label}). Hunting is allowed only inside them; the project’s permit and rules apply.`;
     case 'outside':
       return `The forest’s land outside the WMAs in it, worked out from federal maps (${source.source_label}). The WMAs have their own pages and rules.`;
   }

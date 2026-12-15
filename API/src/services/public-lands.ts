@@ -106,7 +106,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
       stores.dnrInfo.forLands([id]),
       landMast(stores, id),
       landHogs(stores, hogRule, id),
-      outlineSource?.basis === 'own' ? stores.outlines.areas(id) : [],
+      outlineSource?.basis === 'own' || outlineSource?.basis === 'corps-areas' ? stores.outlines.areas(id) : [],
       landCorps(stores, id),
       landChangeRows(stores, id),
     ]);

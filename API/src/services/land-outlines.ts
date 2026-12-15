@@ -4,6 +4,7 @@
  * `npm run import-land-shapes`. Building them from the published layers is `land-outline-build.ts`.
  */
 import type { BookletProfile } from '../config/profile.js';
+import type { CorpsAreasSeed } from '../domain/corps-areas.js';
 import { LAND_AREAS_SEED_KEY, type SeedLandArea } from '../domain/land-areas.js';
 import type { LandOutlinesLoad } from '../domain/land-outline-load.js';
 import {
@@ -44,11 +45,12 @@ export async function seedOutlinesForLands(
   return { outlines, unknown };
 }
 
-/** The published layers matched to our lands as they are now. */
+/** The published layers (and the Corps' hunting areas read off its maps) matched to our lands as they are now. */
 export async function outlineBuildOf(
   stores: Stores,
   profile: BookletProfile,
   published: PublishedLandShapes,
+  corpsAreas: CorpsAreasSeed | null = null,
 ): Promise<OutlineBuild> {
   return buildLandOutlines({
     lands: await stores.publicLands.listDetailed(),
@@ -57,6 +59,7 @@ export async function outlineBuildOf(
     published: published.outlines,
     areas: published.areas,
     corps: published.corps ?? null,
+    corpsAreas,
   });
 }
 

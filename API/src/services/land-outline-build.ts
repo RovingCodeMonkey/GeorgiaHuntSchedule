@@ -6,6 +6,9 @@
  * posts, then PAD-US), minus every other land's own outline for a national forest outside its WMAs
  * (`outlines.outside`); a profile split (the national forest clipped at I-75); else, for a sub-area
  * ("Townsend WMA— Buck Island Tract"), its parent's outline. The last two are guesses, marked for staff.
+ * A Corps land with hunting areas traced from its maps (`seed/corps-hunting-areas.geojson`) takes their
+ * union first (`corps-areas`), and each area becomes one of its marked areas; else it is worked out from
+ * federal maps (`corps`).
  */
 import bbox from '@turf/bbox';
 import difference from '@turf/difference';
@@ -13,6 +16,7 @@ import intersect from '@turf/intersect';
 import simplify from '@turf/simplify';
 import type { Feature, MultiPolygon, Polygon, Position } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
+import type { CorpsAreasSeed } from '../domain/corps-areas.js';
 import {
   LAND_OUTLINES_FORMAT,
   LandOutlinesSeedSchema,
@@ -69,6 +73,8 @@ export interface OutlineBuildInput {
   readonly areas?: readonly PublishedArea[];
   /** The Corps' lakes and recreation areas, cut out of a Corps land (`profile.outlines.corps`). */
   readonly corps?: CorpsCuts | null;
+  /** A Corps project's hunting areas read off its maps: the land's outline and named areas when given. */
+  readonly corpsAreas?: CorpsAreasSeed | null;
 }
 
 /** How a land got its outline, for the importer's report. */
@@ -205,6 +211,8 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
   };
   /** Lands outlined by DNR's hunting map: where its designated areas go. */
   const mapped: { land: string; names: readonly string[]; geometry: OutlineGeometry }[] = [];
+  /** Corps hunting areas, already on their lands. */
+  const corpsAreaFeatures: LandAreaFeature[] = [];
 
   for (const land of [...input.lands].sort((a, b) => a.name.localeCompare(b.name))) {
     const add = (
@@ -237,6 +245,28 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
       const clipped = base ? clip(base, halfPlane(profile.outlines.splitLine, split.side)) : [];
       if (shapes && clipped.length > 0) add(shapes.source, [shapes.name], 'split', split.sourceName, clipped);
       else missing.push(land.name);
+      continue;
+    }
+
+    // A Corps lake whose hunting maps were read: its designated hunting areas, each named.
+    const huntingAreas = (input.corpsAreas?.features ?? []).filter(
+      (f) => areaKey(f.properties.land) === areaKey(land.name),
+    );
+    if (huntingAreas.length > 0) {
+      const names = huntingAreas.map((f) => f.properties.name).sort();
+      add(
+        'usace',
+        names,
+        'corps-areas',
+        null,
+        huntingAreas.flatMap((f) => f.geometry.coordinates),
+      );
+      for (const f of huntingAreas) {
+        const geometry = tidy(f.geometry.coordinates);
+        if (!geometry) continue;
+        const { name, designation } = f.properties;
+        corpsAreaFeatures.push({ type: 'Feature', properties: { land: land.name, name, designation }, geometry });
+      }
       continue;
     }
 
@@ -315,19 +345,24 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
     missing.push(land.name);
   }
 
-  const sources = [...input.published.map((p) => p.source), ...(corpsUsed && input.corps ? [input.corps.source] : [])];
+  const corpsMaps = corpsAreaFeatures.length > 0 && input.corpsAreas ? [input.corpsAreas.source] : [];
+  const sources = [
+    ...input.published.map((p) => p.source),
+    ...(corpsUsed && input.corps ? [input.corps.source] : []),
+    ...corpsMaps,
+  ];
   const seed = LandOutlinesSeedSchema.parse({
     type: 'FeatureCollection',
     format: LAND_OUTLINES_FORMAT,
     sources,
     features,
   });
-  const areaSources = sources.filter((s) => s.key === AREAS_SOURCE);
+  const areaSources = [...sources.filter((s) => s.key === AREAS_SOURCE), ...corpsMaps];
   const areas = LandAreasSeedSchema.parse({
     type: 'FeatureCollection',
     format: LAND_AREAS_FORMAT,
     sources: areaSources.length > 0 ? areaSources : sources,
-    features: landAreas(mapped, input.areas ?? []),
+    features: [...landAreas(mapped, input.areas ?? []), ...corpsAreaFeatures],
   });
   return { seed, areas, matches, missing };
 }

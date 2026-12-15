@@ -46,6 +46,7 @@ const BASIS_LABELS: Record<OutlineBasis, string> = {
   split: 'Part of a larger outline (a guess)',
   corps: 'Corps land, worked out',
   outside: 'Outside the lands in it, worked out',
+  'corps-areas': 'Corps hunting areas, from its maps',
 };
 
 export const landOutlines = defineSource<LandOutlinesLoad>({
@@ -139,13 +140,15 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
     const guessed = features.filter((f) => f.properties.basis === 'parent' || f.properties.basis === 'split').length;
     const corps = features.filter((f) => f.properties.basis === 'corps').length;
     const outside = features.filter((f) => f.properties.basis === 'outside').length;
+    const corpsAreas = features.filter((f) => f.properties.basis === 'corps-areas').length;
     return {
       ...diff,
       facts: [
         { label: 'Public lands', value: lands.length },
-        { label: 'With an outline of their own', value: features.length - guessed - corps - outside },
+        { label: 'With an outline of their own', value: features.length - guessed - corps - outside - corpsAreas },
         { label: 'With a guessed outline', value: guessed },
         { label: 'Corps land, worked out from federal maps', value: corps },
+        { label: 'Corps hunting areas, from the project’s maps', value: corpsAreas },
         { label: 'National forest outside its WMAs, worked out', value: outside },
         { label: 'Without an outline', value: withoutOutline.length },
         { label: 'Marked areas', value: input.areas.features.length },
@@ -207,7 +210,8 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
 
 /** The layers matched to our lands, with the raw layers to archive. */
 async function fetchedOf(published: PublishedLandShapes, deps: DataSourceDeps): Promise<Fetched<LandOutlinesLoad>> {
-  const build = await outlineBuildOf(deps.stores, deps.profile, published);
+  const corpsAreas = (await deps.corpsAreaSeeds?.read()) ?? null;
+  const build = await outlineBuildOf(deps.stores, deps.profile, published, corpsAreas);
   return {
     input: { outlines: build.seed, areas: build.areas },
     sourceUrl: DNR_HUNTING_MAP_URL,

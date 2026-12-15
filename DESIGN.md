@@ -531,7 +531,10 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   names one ("Lake · No Hunting Zone"). Under the boundary line, a small legend, "Marked areas on the map": a swatch
   per kind with DNR's own designations beside it, then "Areas as marked on Georgia DNR's hunting map. The booklet's
   rules for this area apply; check them before you go." Colour never stands alone: the legend names each kind. Screenshot:
-  `area-marked-phone.png`.
+  `area-marked-phone.png`. A Corps lake whose hunting maps we have (Allatoona) draws each of its hunting areas the
+  same way, green ("Hunting area"; an archery-only one violet, "Archery only: deer, Dec 1–31"), a tap naming it
+  ("Mill Creek · Hunting area"), and the legend's note reads "Areas as marked on the Corps of Engineers' hunting
+  maps. Hunting is allowed only inside them, with the project's permit and rules; check them before you go."
 - **New or expanded** (under the season line, when the land is flagged for the hunt year shown or the one before):
   a sparkle, "New for 2026–27" or "Expanded for 2026–27" in bold, then the badge's sentence, staff's note and DNR's
   link. On the **Harvest tab** of an Expanded land, a dimmed line above the figures: "Expanded in 2026–27: earlier
@@ -541,7 +544,10 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
   Forest outline (USGS PAD-US)." (the national forest cut at I-75). A Corps lake's outline is worked out (the
   project's federal land minus the lake, its recreation areas and DNR's WMAs): "Corps land around the lake, worked
-  out from federal maps (USGS PAD-US). Only the project's designated hunting areas are open: see its hunting map." A
+  out from federal maps (USGS PAD-US). Only the project's designated hunting areas are open: see its hunting map."
+  Where we have the project's hunting maps, the outline is those areas instead: "Boundary: the project's hunting
+  areas, from the Corps of Engineers' hunting maps (US Army Corps of Engineers). Hunting is allowed only inside them;
+  the project's permit and rules apply." A
   national forest listed "Outside of WMAs" is worked out too (the forest minus the WMAs on it): "The forest's land
   outside the WMAs in it, worked out from federal maps (USGS PAD-US). The WMAs have their own pages and rules." An army
   post's outline is the whole post: "Boundary: the whole post (US Department of Defense). Only the training areas the
@@ -658,7 +664,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - **Public lands** (`/admin/public-lands`, `/$id`, `/new`): name, type, counties, zones, map point; map shapes are
     uploaded as GeoJSON per source and previewed on a small map.
     - The list has an **Outline** column and filter: Published, Guessed (a parent WMA's or a cut outline), Worked out
-      (a Corps lake's land from federal maps), Staff (an upload) or None, so staff can work through the guesses. A
+      (a Corps lake's land from federal maps), Staff (an upload) or None, so staff can work through the guesses (a
+      Corps lake's hunting areas read off its maps count as Published). A
       Corps outline's row on the edit page has a cyan "Worked out from federal maps" badge and suggests uploading the
       project's hunting areas.
     - On the edit page the published outline is the row "Published outline (Georgia DNR)"; a guess adds an orange

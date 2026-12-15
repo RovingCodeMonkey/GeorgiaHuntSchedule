@@ -16,7 +16,8 @@ export const SEED_SOURCE = 'seed';
 const SYSTEM_SOURCES: ReadonlySet<string> = new Set(['csv', SEED_SOURCE]);
 
 /**
- * A land's boundary as the lands list shows it: its own published outline, a guessed one (its parent
+ * A land's boundary as the lands list shows it: its own published outline (a Corps lake's hunting areas
+ * read off the project's maps count as published), a guessed one (its parent
  * WMA's or a clipped outline), one worked out from federal maps (a Corps lake's land, a national forest
  * outside its WMAs), staff's shapes, or none (a pin only, also when staff hid the outline).
  */
@@ -34,7 +35,7 @@ export const OUTLINE_STATE_LABELS: Readonly<Record<OutlineState, string>> = {
 export function outlineState(land: PublicLandDetail): OutlineState {
   if (land.geometries.some((g) => !SYSTEM_SOURCES.has(g.source))) return 'staff';
   if (!land.outline?.shown) return 'none';
-  if (land.outline.basis === 'own') return 'published';
+  if (land.outline.basis === 'own' || land.outline.basis === 'corps-areas') return 'published';
   return isWorkedOut(land.outline) ? 'derived' : 'guessed';
 }
 
@@ -48,9 +49,9 @@ export function seedSourceLabel(outline: StoredLandOutline | null): string {
   return outline ? `Published outline (${OUTLINE_SOURCE_LABELS[outline.source]})` : 'Published outline';
 }
 
-/** What a guessed outline really shows; null for a land's own. */
+/** What a guessed outline really shows; null for a land's own (a Corps lake's hunting areas too). */
 export function guessCaption(outline: StoredLandOutline | null): string | null {
-  if (!outline || outline.basis === 'own') return null;
+  if (!outline || outline.basis === 'own' || outline.basis === 'corps-areas') return null;
   if (outline.basis === 'corps') {
     return 'It is the Corps land around the lake, worked out from federal maps: the project’s land minus the water, its recreation areas and other public lands. Upload the project’s hunting areas if you have them.';
   }

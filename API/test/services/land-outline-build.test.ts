@@ -1,6 +1,7 @@
 import type { MultiPolygon, Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { CORPS_AREAS_FORMAT, type CorpsAreaFeature } from '../../src/domain/corps-areas.js';
 import type { LandOutlineSourceInfo, PublishedOutlines } from '../../src/domain/land-outlines.js';
 import { buildLandOutlines, dashParent, tidy } from '../../src/services/land-outline-build.js';
 
@@ -241,6 +242,65 @@ describe('Corps lakes', () => {
     expect(corps?.properties.basis).toBe('corps');
     expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0]))).toBeLessThanOrEqual(-85.05);
     expect(build.seed.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'pad-us']);
+  });
+
+  it('takes a project’s hunting areas read off its maps as its outline and named areas', () => {
+    const maps = { ...source('usace'), name: 'Corps hunting maps' };
+    const area = (name: string, designation: string, geometry: Polygon): CorpsAreaFeature => ({
+      type: 'Feature',
+      properties: {
+        land: 'West Point Lake (USACE)',
+        name,
+        designation,
+        source_url: 'https://example.test/hunting',
+        map_sha256: 'a'.repeat(64),
+      },
+      geometry: { type: 'MultiPolygon', coordinates: [geometry.coordinates as [number, number][][]] },
+    });
+    const build = buildLandOutlines({
+      lands: [
+        { id: 1, name: 'West Point Lake (USACE)' },
+        { id: 2, name: 'West Point WMA' },
+      ],
+      huntPlaces: [],
+      profile: georgiaProfile,
+      published: [
+        {
+          source: source('ga-dnr-wma'),
+          polygons: [{ name: 'WEST POINT WMA', geometry: box(-85.05, 33.0, -85.0, 33.2) }],
+        },
+        {
+          source: source('pad-us'),
+          polygons: [{ name: 'West Point Recreation Area', geometry: box(-85.2, 33.0, -85.0, 33.2) }],
+        },
+      ],
+      corpsAreas: {
+        type: 'FeatureCollection',
+        format: CORPS_AREAS_FORMAT,
+        source: maps,
+        features: [
+          area('North Point', 'Hunting area', box(-85.19, 33.15, -85.17, 33.17)),
+          area('South Point', 'Archery only: deer, Dec 1–31', box(-85.19, 33.03, -85.17, 33.05)),
+        ],
+      },
+    });
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toEqual({
+      land: 'West Point Lake (USACE)',
+      source: 'usace',
+      source_name: 'North Point; South Point',
+      basis: 'corps-areas',
+      parent: null,
+    });
+    expect(corps?.geometry.coordinates).toHaveLength(2);
+    // Each area is named on the land, beside DNR's areas of the WMA (none here).
+    expect(build.areas.features.map((f) => [f.properties.land, f.properties.name, f.properties.designation])).toEqual([
+      ['West Point Lake (USACE)', 'North Point', 'Hunting area'],
+      ['West Point Lake (USACE)', 'South Point', 'Archery only: deer, Dec 1–31'],
+    ]);
+    expect(build.seed.sources.map((s) => s.name)).toContain('Corps hunting maps');
+    expect(build.areas.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'usace']);
+    expect(build.seed.features.find((f) => f.properties.land === 'West Point WMA')?.properties.basis).toBe('own');
   });
 });
 
