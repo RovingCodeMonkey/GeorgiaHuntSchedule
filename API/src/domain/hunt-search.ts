@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
 import { MARK_VIEWS, sortShowMarks, type MarkView } from './marks.js';
+import { LAND_CHANGE_KINDS, type LandChangeKind } from './land-changes.js';
 import { RUT_STAGE_KEYS, type RutStageKey } from './rut.js';
 import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
 import { HUNT_SPECIFIC_TAGS, SEARCH_SCOPES, SPECIALTY_TAGS } from './vocabulary.js';
@@ -103,7 +104,9 @@ export const SearchFields = z.object({
  * - `rut_stage`: Deer hunts at areas in those rut stages;
  * - `animal_group`: whole animal groups (the profile's keys), matched with `animal` (any of) and
  *   clustering the results; checked against the profile by `withAnimalGroups`;
- * - `hide_specialty`: leave out hunts with a `SPECIALTY_TAGS` tag, except those with one in `specialty`.
+ * - `hide_specialty`: leave out hunts with a `SPECIALTY_TAGS` tag, except those with one in `specialty`;
+ * - `land_change` (new | expanded, any of): hunts on land flagged New or Expanded this hunt year or the
+ *   one before (`domain/land-changes.ts`).
  * On these routes `specification` takes only `HUNT_SPECIFIC_TAGS`. Staff searches take none of them.
  */
 export const PublicSearchFields = SearchFields.extend({
@@ -112,6 +115,7 @@ export const PublicSearchFields = SearchFields.extend({
   animal_group: multi,
   hide_specialty: flag,
   specialty: multi,
+  land_change: multi,
 });
 
 /** Search (JSON results) and map locations. */
@@ -165,7 +169,7 @@ export const CalendarSearchSchema = PublicSearchFields.extend({ from: z.iso.date
   },
 );
 
-/** `toSearchInput` plus the public-only filters (`marks`,`rut_stage`, `animal_group`, specialty). */
+/** `toSearchInput` plus the public-only filters (`marks`,`rut_stage`, `animal_group`, specialty, `land_change`). */
 function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.RefinementCtx): HuntSearchInput {
   const search = toSearchInput(input, ctx);
   canonical(input.specification, HUNT_SPECIFIC_TAGS, 'specification', ctx);
@@ -178,9 +182,11 @@ function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.
     });
   }
   const specialty = canonical(input.specialty, SPECIALTY_TAGS, 'specialty', ctx);
+  const landChange = canonical(input.land_change, LAND_CHANGE_KINDS, 'land_change', ctx) as LandChangeKind[];
   const filter = {
     ...search.filter,
     ...(rutStages.length > 0 ? { rutStages } : {}),
+    ...(landChange.length > 0 ? { landChange } : {}),
     ...(input.hide_specialty ? { specialty: { except: specialty } } : {}),
   };
   return {

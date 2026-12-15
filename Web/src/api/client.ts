@@ -22,6 +22,8 @@ export type {
   DnrInfo,
   HuntAcornsDto,
   LandAreaDto,
+  LandChangeDto,
+  LandChangeRowDto,
   LandMapFeature,
   LandMastDto,
   LandOutlineDto,

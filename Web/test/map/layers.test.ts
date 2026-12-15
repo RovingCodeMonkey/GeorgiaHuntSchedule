@@ -33,6 +33,7 @@ const point = (id: number, lon: number, lat: number, type: string | null = 'WMA'
     animals: ['Deer'],
     distance_miles: null,
     rut: null,
+    land_change: null,
   },
 });
 

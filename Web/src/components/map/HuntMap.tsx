@@ -1,7 +1,7 @@
 import '../../map/setup';
 import { Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconCurrentLocation, IconMapPin } from '@tabler/icons-react';
+import { IconCurrentLocation, IconMapPin, IconSparkles } from '@tabler/icons-react';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type JSX, type Ref } from 'react';
 import MapGL, {
   Layer,
@@ -40,6 +40,7 @@ import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
 import { RutLine } from '../rut/RutTags';
+import { landChangeSentence } from '../../lands/changes';
 import { searchRutWindow } from '../../rut/rut';
 import type { DateWindow } from '../../search/when';
 import { BasemapSwitch } from './BasemapSwitch';
@@ -325,6 +326,14 @@ export default function HuntMap({
                 </Text>
               </Group>
               <Text size="xs">{selected.properties.animals.join(', ')}</Text>
+              {selected.properties.land_change && (
+                <Group gap={4} wrap="nowrap" align="flex-start">
+                  <IconSparkles size={14} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+                  <Text size="xs">
+                    <b>{selected.properties.land_change.label}:</b> {landChangeSentence(selected.properties.land_change)}
+                  </Text>
+                </Group>
+              )}
               {selected.properties.rut && huntYear !== null && (
                 <RutLine rut={selected.properties.rut} season={huntYear} window={searchRutWindow(dates)} />
               )}

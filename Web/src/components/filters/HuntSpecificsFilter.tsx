@@ -1,5 +1,7 @@
 import { Chip, Group, Stack, Text } from '@mantine/core';
+import { IconSparkles } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
+import type { LandChangeChip, LandChangeKind } from '../../lands/changes';
 import type { SpecificChip } from '../../search/specifics';
 
 export interface HuntSpecificsFilterProps {
@@ -9,18 +11,32 @@ export interface HuntSpecificsFilterProps {
   readonly onChange: (tags: string[]) => void;
   /** Animals other than Deer are searched too: a deer-only pick then keeps deer hunts only. */
   readonly otherAnimals: boolean;
+  /** "New area" and "Expanded area", when the year and side have them (`landChangeChips`). */
+  readonly landChips?: readonly LandChangeChip[];
+  readonly landValue?: readonly string[] | undefined;
+  readonly onLandChange?: (kinds: LandChangeKind[]) => void;
 }
 
-/** "Hunt specifics": hunts must have every picked one (Bonus, Buck only, Dog hunting…). */
+/** Land flags share the chip group with the booklet tags; their values are told apart by this prefix. */
+const LAND = 'land:';
+
+/**
+ * "Hunt specifics": hunts must have every picked one (Bonus, Buck only, Dog hunting…). The land
+ * chips (New area, Expanded area) join them; between those two it is either.
+ */
 export function HuntSpecificsFilter({
   chips,
   value,
   onChange,
   otherAnimals,
+  landChips = [],
+  landValue,
+  onLandChange,
 }: HuntSpecificsFilterProps): JSX.Element | null {
   const labelId = useId();
-  if (chips.length === 0) return null;
+  if (chips.length === 0 && landChips.length === 0) return null;
   const picked = value ?? [];
+  const landPicked = landValue ?? [];
   const deerPicked = chips.some((c) => c.deerOnly && picked.includes(c.tag));
   return (
     <Stack gap={6} role="group" aria-labelledby={labelId}>
@@ -29,10 +45,13 @@ export function HuntSpecificsFilter({
       </Text>
       <Chip.Group
         multiple
-        value={[...picked]}
+        value={[...picked, ...landPicked.map((k) => LAND + k)]}
         onChange={(next) => {
           // In the chips' order, whatever order they were tapped in.
-          onChange(chips.map((c) => c.tag).filter((t) => next.includes(t)));
+          const tags = chips.map((c) => c.tag).filter((t) => next.includes(t));
+          const kinds = landChips.map((c) => c.kind).filter((k) => next.includes(LAND + k));
+          if (tags.length !== picked.length || tags.some((t, i) => t !== picked[i])) onChange(tags);
+          if (kinds.length !== landPicked.length || kinds.some((k, i) => k !== landPicked[i])) onLandChange?.(kinds);
         }}
       >
         <Group gap={6}>
@@ -41,10 +60,23 @@ export function HuntSpecificsFilter({
               {c.label}
             </Chip>
           ))}
+          {landChips.map((c) => (
+            <Chip
+              key={c.kind}
+              value={LAND + c.kind}
+              size="sm"
+              variant="outline"
+              icon={<IconSparkles size={12} aria-hidden />}
+            >
+              {c.label}
+            </Chip>
+          ))}
         </Group>
       </Chip.Group>
       <Text size="xs" c="dimmed">
-        Hunts must have every one picked.
+        Hunts must have every one picked
+        {landChips.length > 1 ? ', but New area and Expanded area find either' : ''}.
+        {landChips.length > 0 && ' Areas new or expanded last season count too.'}
         {otherAnimals && deerPicked && ' Only deer hunts are shown while a deer choice is picked.'}
       </Text>
     </Stack>

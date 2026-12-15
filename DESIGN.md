@@ -122,6 +122,12 @@ own search, "My marks" included, so a shown button never opens an empty list.
   Deer is among the animals searched, alone or through Big game), Archery only, Dog hunting. "Hunts must have every
   one picked." With other animals searched too, a deer choice adds "Only deer hunts are shown while a deer choice is
   picked." Removing Deer drops the deer ones; a link with them but no Deer opens without them.
+  - Two more chips close the group, each with a sparkle: **New area** and **Expanded area** (Public land only, and
+    only when the hunt year has such a land). They aren't booklet tags (URL key `land_change`), but to the hunter
+    it is one filter: with the other specifics it is _all of_, between the two it is _either_ ("Hunts must have every
+    one picked, but New area and Expanded area find either."). Each also finds lands flagged last season ("Areas
+    new or expanded last season count too."). Active chips read "New area" / "Expanded area". "Clear all" and
+    switching side drop them.
 - **Deer rut** (Public land only, and only while Deer is among the animals searched): chips for Pre-rut, Seeking & chasing, Peak
   breeding, Post-rut and Second rut, each a colour swatch (cream to rust) and its name. A hunt matches when any part
   of its area is in a picked stage on a day it is open within the dates searched. Only deer hunts are shown while a
@@ -242,10 +248,11 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   **Recommended** is offered on the public-land side only when every animal searched is one it rates (Deer, Bear,
   Turkey; a group counts as its animals, so Big game gets it and Small game doesn't), and is then the default, kept out
   of the URL. It weighs past success over the typical rate (deer) or harvest around the area (bear, turkey), distance
-  (40 miles costs 40%; 60% for deer hunts under 35 hunters) and the hunts the user marked. Its menu line says
+  (40 miles costs 40%; 60% for deer hunts under 35 hunters), the hunts the user marked, and a small lift for new
+  (+30%) and expanded (+20%) land, halved the next hunt year. Its menu line says
   what it weighs, plus "Add your location to include distance" without a location. Elsewhere the default stays
   Nearest with a location, else Soonest. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
-- **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
+- **Desktop table** columns: Location (with the land flag and "CWD area" badges under the type and counties), Animal, Weapon, Start, End, Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
   card's bear line without its lead-in, sortable by the highest county level, most bears first; **Gobblers nearby**
   with Turkey, **Harvest nearby** with both), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
@@ -259,6 +266,13 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     Carcass transport and testing rules apply. DNR's CWD rules ↗" ("this zone" on zone hunts; "This hunt includes…"
     on Statewide hunts). A rule, not an estimate: no "County-wide" label, and "My marks" never hides it.
     Screenshot: `cwd-phone.png`;
+  - before that, the **land flag** on hunts at a land new to hunting or grown by 10% and 100 acres (the API decides,
+    from the booklet; staff can add and remove flags): an ink outline badge with a sparkle, **"New"**, **"Expanded"**,
+    **"New last season"** or **"Expanded last season"** (a flag shows for two hunt years). Ink because every colour
+    nearby already means something (location types, Specialty, rut, CWD). Tapping or clicking it says what changed:
+    "First open to hunting in 2026–27." or "About 770 acres added for 2026–27 (now 7,589).", staff's note, and "More
+    from DNR ↗" when staff gave a link. It sits in the badge row, so it never costs a data line. Cluster cards show
+    their place's flag. Screenshot: `land-change-badge-phone.png`;
   - animal · weapon;
   - dates (italic "Dates not published" when the booklet has none);
   - specification badges (specialty tags with their icon and colour, the others plain);
@@ -341,7 +355,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its
   edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, USGS PAD-US). Screenshot:
   `map-outline-phone.png`.
-- Popup per area, with its rut line (deer areas: the dates searched when both ends are set, else each part's peak
+- Popup per area, with its land flag as a line ("✦ New: First open to hunting in 2026–27.", when the search covers
+  one hunt year), its rut line (deer areas: the dates searched when both ends are set, else each part's peak
   week), "Show these hunts", which filters the list to that public land and its sub-areas, and
   "Area page".
 - The view fits the results (their outlines too) whenever they change, and once the map has loaded.
@@ -516,6 +531,10 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   per kind with DNR's own designations beside it, then "Areas as marked on Georgia DNR's hunting map. The booklet's
   rules for this area apply; check them before you go." Colour never stands alone: the legend names each kind. Screenshot:
   `area-marked-phone.png`.
+- **New or expanded** (under the season line, when the land is flagged for the hunt year shown or the one before):
+  a sparkle, "New for 2026–27" or "Expanded for 2026–27" in bold, then the badge's sentence, staff's note and DNR's
+  link. On the **Harvest tab** of an Expanded land, a dimmed line above the figures: "Expanded in 2026–27: earlier
+  seasons were on a smaller area." (A New land has no history to qualify.)
 - **Boundary line** (small, dimmed, under the counties) for a published outline: "Boundary: Georgia DNR". A guess says
   what it really shows: "The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
@@ -655,6 +674,15 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       asks first. Saving rebuilds the land's hog hunts for every hunt year. Screenshot:
       `admin-land-feral-hogs-desktop.png`.
     - The list has a **Hogs** column and filter: Has hogs, From the booklet, No hogs, Unknown.
+    - **New and expanded** (below Feral hogs): the land's flags, as on the page below.
+  - **New and expanded land** (`/admin/public-lands/changes`; nav item "New and expanded" with a sparkle, counting the
+    latest hunt year's import flags nobody has kept or removed): every flag, newest hunt year first, with Land (link
+    to its edit page), Change (kind and its sentence), Hunt year, Acres ("6,818 → 7,589 ac"), Found by ("Found by the
+    import" / "Added by staff") and a status badge (**To review**, **Shown**, **Removed**). **Keep** marks an import
+    flag looked at; **Remove** asks first ("the next booklet import keeps it removed"); **Restore** puts it back. A
+    switch shows only the latest year's import flags, the yearly review after a new booklet (`?review=true`). **Add a
+    flag**: land, New or Expanded, first hunt year (held years and the next), acres before and after (after must be
+    more), a note hunters see, and DNR's link. Screenshot: `admin-land-changes-desktop.png`.
   - Hog hunts made by the rule show in **Hunts** with a grape "Hog rule" origin badge (and filter); their edit page
     says "Made by the feral hog rule", links to the land's hog section, and is read-only (change the season or the
     land's mark instead). Corps hunts likewise get a teal "Corps rule" badge (and filter); their edit page says "Made

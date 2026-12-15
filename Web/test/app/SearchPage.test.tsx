@@ -25,6 +25,7 @@ const options = (season: number | null): FilterOptions => ({
   dateRange: { min: `${String(season ?? 2026)}-08-15`, max: `${String((season ?? 2026) + 1)}-06-30` },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  landChanges: [],
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
   animalGroups: animalGroupsOf(season === 2024 ? ['Deer'] : ['Bear', 'Deer']),
@@ -62,6 +63,7 @@ const hunt = (id: number, animal: string): HuntDto => ({
   hog_rule: null,
   has_excerpt: false,
   corps: null,
+  land_change: null,
 });
 
 /** Search request bodies the page sent, newest last. */

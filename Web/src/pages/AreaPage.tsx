@@ -15,7 +15,7 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { IconArrowLeft, IconDirections, IconList } from '@tabler/icons-react';
+import { IconArrowLeft, IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
 import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, type JSX } from 'react';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
@@ -29,6 +29,8 @@ import {
 } from '../api/queries';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { outlineNote } from '../area/outline';
+import { expandedHarvestNote, landChangeForSeason, landChangeTitle } from '../lands/changes';
+import { LandChangeDetail } from '../components/results/LandChangeBadge';
 import {
   areaHogHuntsBody,
   areaHuntsBody,
@@ -149,6 +151,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
     );
   }
   const harvestError = harvestSeasons.error ?? harvest.error;
+  const expandedNote = land.data ? expandedHarvestNote(land.data.changes) : null;
 
   const fetched = huntData?.hunts ?? [];
   const visible = (h: HuntDto): boolean => markVisible(show, statusOf(h.id));
@@ -255,6 +258,11 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           )}
         </Tabs.Panel>
         <Tabs.Panel value="harvest" pt="md">
+          {expandedNote && (
+            <Text size="sm" c="dimmed" mb="sm">
+              {expandedNote}
+            </Text>
+          )}
           {harvestError ? (
             <QueryErrorAlert
               title="Could not load the harvest figures"
@@ -332,6 +340,7 @@ function Summary({
   const counties = countiesLabel(land.counties);
   const booklet = bookletPagesLabel(bookletPages(pages));
   const boundary = outlineNote(land.outlineSource);
+  const change = season === null ? null : landChangeForSeason(land.changes, season);
   // The hand-collected access point when it fits the outline, else the outline's own pin.
   const directionsTo = land.access ?? land.point;
   return (
@@ -358,6 +367,17 @@ function Summary({
           {countLabel(huntCount, 'season')} in {seasonLabel(season)}
           {booklet && ` · ${booklet}`}
         </Text>
+      )}
+      {change && (
+        <Group gap={6} wrap="nowrap" align="flex-start">
+          <IconSparkles size={18} aria-hidden style={{ flexShrink: 0 }} />
+          <Stack gap={2}>
+            <Text size="sm" fw={600}>
+              {landChangeTitle(change)}
+            </Text>
+            <LandChangeDetail change={change} />
+          </Stack>
+        </Group>
       )}
       {boundary && (
         <Text size="xs" c="dimmed">

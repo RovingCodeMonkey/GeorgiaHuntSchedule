@@ -1,6 +1,7 @@
 /**
  * The "Recommended" sort (docs/history/2026-12-recommended-sort.md): every hunt gets
- * `score = quality × closeness × boost`, higher first. Pure; the SQL in `hunt-query.ts` uses the
+ * `score = quality × closeness × boost × freshness`, higher first (freshness: the land's New or
+ * Expanded flag, `freshness` in domain/land-changes.ts). Pure; the SQL in `hunt-query.ts` uses the
  * same constants, and a store test checks the two agree.
  *
  * Bear and turkey quality come from harvest *around* an area (DESIGN.md rule 9): they rank hunts,
@@ -96,8 +97,10 @@ export interface RecommendInput {
   readonly miles: number | null;
   readonly small?: boolean;
   readonly boost?: number;
+  /** The land's New or Expanded factor (`freshness`); 1 without a flag. */
+  readonly freshness?: number;
 }
 
 export function recommendScore(input: RecommendInput): number {
-  return input.quality * closeness(input.miles, input.small ?? false) * (input.boost ?? 1);
+  return input.quality * closeness(input.miles, input.small ?? false) * (input.boost ?? 1) * (input.freshness ?? 1);
 }

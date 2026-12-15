@@ -42,6 +42,7 @@ export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHun
     hog_rule: null,
     has_excerpt: false,
     corps: null,
+    land_change: null,
     origin: 'import',
     version: 1,
     edited_at: null,
@@ -133,6 +134,8 @@ export function adminReadHandlers() {
     http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
     // The admin menu counts sources waiting for review.
     http.get('*/api/admin/data/sources', () => HttpResponse.json([])),
+    // The admin menu counts the latest booklet's land flags nobody has looked at.
+    http.get('*/api/admin/land-changes', () => HttpResponse.json({ changes: [], latestSeason: 2026, unreviewed: 0 })),
     http.get('*/api/admin/imports/:id', () =>
       HttpResponse.json({ ...IMPORTS[0], warnings: ['Kept staff-edited hunt #7 (Allatoona WMA, Deer, Archery)'] }),
     ),

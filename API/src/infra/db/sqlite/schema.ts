@@ -505,6 +505,44 @@ export const publicLandAmenities = sqliteTable('public_land_amenities', {
 });
 
 /**
+ * A public land flagged New or Expanded from a hunt year on (domain/land-changes.ts). Rows with origin
+ * `import` are worked out from the hunt years held (`services/land-changes.ts`) and replaced on every
+ * run, except that a dismissal stays; staff rows are only changed by staff.
+ */
+export const publicLandChanges = sqliteTable(
+  'public_land_changes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    /** The first hunt year the change applies to. */
+    seasonStartYear: integer('season_start_year').notNull(),
+    /** "new" or "expanded". */
+    kind: text('kind').notNull(),
+    acresBefore: integer('acres_before'),
+    acresAfter: integer('acres_after'),
+    /** One line shown in the badge's popover. */
+    note: text('note'),
+    /** DNR's announcement or rule. */
+    sourceUrl: text('source_url'),
+    /** "import" (found by the rule) or "staff" (added by hand). */
+    origin: text('origin').notNull(),
+    /** ISO timestamp: staff removed the flag. */
+    dismissedAt: text('dismissed_at'),
+    dismissedBy: text('dismissed_by'),
+    /** ISO timestamp: staff looked at an import flag (kept or removed it). */
+    reviewedAt: text('reviewed_at'),
+    createdAt: text('created_at').notNull(),
+    version: integer('version').notNull().default(1),
+  },
+  (t) => [
+    uniqueIndex('public_land_changes_land_season_kind').on(t.publicLandId, t.seasonStartYear, t.kind),
+    index('public_land_changes_season_idx').on(t.seasonStartYear),
+  ],
+);
+
+/**
  * One row of DNR's acorn survey (domain/mast.ts): a route, an ecoregion or the north Georgia total, in
  * one hunt year. Ratings are "Good" / "Fair" / "Poor", null where DNR left the cell blank.
  */

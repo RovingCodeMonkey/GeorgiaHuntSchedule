@@ -9,6 +9,7 @@ import { specialtyChipLabel, specificChipLabel } from '../../search/specifics';
 import { useAnimalGroups } from '../../search/useSearchOptions';
 import { CLEAR_DATES } from '../../search/when';
 import { rutChipLabel, rutFilterAvailable } from '../../rut/rut';
+import { landChangeChipLabel } from '../../lands/changes';
 
 export interface ActiveChipsProps {
   readonly search: SearchState;
@@ -40,6 +41,8 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
         return specialtyChipLabel(value);
       case 'specification':
         return specificChipLabel(value);
+      case 'land_change':
+        return landChangeChipLabel(value);
       default:
         return value;
     }

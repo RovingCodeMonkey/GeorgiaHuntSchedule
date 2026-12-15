@@ -11,9 +11,11 @@ import { openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import { HuntSearchSchema } from '../domain/hunt-search.js';
+import { freshness } from '../domain/land-changes.js';
 import { closeness, deerQuality, isSmallHunt } from '../domain/recommend.js';
 import { createLogger } from '../lib/logger.js';
 import { searchHunts } from '../services/hunt-search.js';
+import { huntLandChanges } from '../services/land-changes.js';
 
 const pct = (rate: number | null | undefined): string =>
   rate === null || rate === undefined ? '—' : `${(rate * 100).toFixed(1)}%`;
@@ -46,8 +48,9 @@ async function main(): Promise<void> {
   const stores = await openStores(config, georgiaProfile, createLogger(config.logLevel));
   try {
     const { hunts, total } = await searchHunts(stores, input);
+    const changes = await huntLandChanges(stores, hunts);
     console.log(`${String(total)} hunts; top ${String(hunts.length)} by Recommended:`);
-    console.log('rank  miles  close  hunters  avg     typical  quality  hunt');
+    console.log('rank  miles  close  hunters  avg     typical  quality  fresh  hunt');
     hunts.forEach((h, i) => {
       const miles = h.distanceMiles;
       const small = isSmallHunt(h.animal, h.harvest?.lastHunters ?? null);
@@ -63,6 +66,9 @@ async function main(): Promise<void> {
         pct(h.harvest?.avgSuccess).padStart(6),
         pct(h.harvest?.typicalSuccess).padStart(8),
         quality.padStart(8),
+        freshness(changes.get(h.id) ?? null)
+          .toFixed(2)
+          .padStart(6),
       ];
       const dates = `${h.start_date ?? 'undated'}–${h.end_date ?? ''}`;
       console.log(`${cells.join(' ')}  ${h.location_name} · ${h.animal} ${h.weapon_type} · ${dates}`);

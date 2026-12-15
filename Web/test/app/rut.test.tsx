@@ -22,6 +22,7 @@ const options: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  landChanges: [],
   quickFilters: [],
   publicLands: [{ id: 1, name: 'Lake Seminole WMA' }],
   animalGroups: animalGroupsOf(['Bear', 'Deer']),
@@ -58,6 +59,7 @@ const seminole: HuntDto = {
   hog_rule: null,
   has_excerpt: false,
   corps: null,
+  land_change: null,
   rut: {
     parts: [
       { peak_start: '12-22', counties: ['Seminole'], low_sample: false },

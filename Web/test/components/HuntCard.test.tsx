@@ -37,6 +37,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   hog_rule: null,
   has_excerpt: false,
   corps: null,
+  land_change: null,
   ...overrides,
 });
 
@@ -149,5 +150,43 @@ describe('HuntCard at a Corps lake', () => {
       'https://www.recreation.gov/permits/5161616',
     );
     expect(screen.getByText('Deer · Archery, Zone Green, 2026-09-12 – 2026-10-09')).toBeInTheDocument();
+  });
+});
+
+describe('HuntCard land flag', () => {
+  it('shows the flag beside the type, and what changed in its popover', async () => {
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <HuntCard
+          hunt={hunt({
+            land_change: {
+              kind: 'expanded',
+              season: 2025,
+              age: 1,
+              label: 'Expanded last season',
+              acres_before: 6818,
+              acres_after: 7589,
+              note: 'The north tract joined the WMA.',
+              source_url: 'https://georgiawildlife.com/news',
+            },
+          })}
+        />
+      </InRouter>,
+    );
+    await user.click(await screen.findByRole('button', { name: /^Expanded last season: About 770 acres added/ }));
+    const dialog = await screen.findByRole('dialog', { hidden: true });
+    expect(dialog).toHaveTextContent('About 770 acres added for 2025–26 (now 7,589).');
+    expect(dialog).toHaveTextContent('The north tract joined the WMA.');
+  });
+
+  it('shows nothing on a land without one', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt()} />
+      </InRouter>,
+    );
+    expect(await screen.findByText('Berry College WMA')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(New|Expanded)/ })).not.toBeInTheDocument();
   });
 });

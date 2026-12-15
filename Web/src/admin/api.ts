@@ -6,6 +6,8 @@
 import type {
   AdminHuntDetailDto,
   AdminHuntDto,
+  AdminLandChangeDto,
+  AdminLandChangesResponse,
   AdminHuntSearchResponse,
   AdminOverview,
   AuditPage,
@@ -40,6 +42,8 @@ import { api, unwrap } from '../api/client';
 export type {
   AdminHuntDetailDto,
   AdminHuntDto,
+  AdminLandChangeDto,
+  AdminLandChangesResponse,
   AdminOverview,
   AuditPage,
   CheckReport,
@@ -69,6 +73,7 @@ export type AdminHuntSearchBody = InferRequestType<typeof api.admin.hunts.search
 export type HuntCreateBody = InferRequestType<typeof api.admin.hunts.$post>['json'];
 export type HuntUpdateBody = InferRequestType<(typeof api.admin.hunts)[':id']['$put']>['json'];
 export type PublicLandBody = InferRequestType<(typeof api.admin)['public-lands']['$post']>['json'];
+export type LandChangeAddBody = InferRequestType<(typeof api.admin)['land-changes']['$post']>['json'];
 export type AuditQuery = InferRequestType<typeof api.admin.audit.$get>['query'];
 
 /** A land's stored shapes, as GET /public-lands/:id/geometries returns them (a GeoJSON FeatureCollection). */
@@ -141,6 +146,15 @@ export function useLandFeralHogs(landId: number): UseQueryResult<FeralHogsDto> {
   return useQuery({
     queryKey: ['admin', 'public-lands', landId, 'feral-hogs'],
     queryFn: () => unwrap(api.admin['public-lands'][':id']['feral-hogs'].$get({ param: id(landId) })),
+  });
+}
+
+/** Every New and Expanded flag, the latest hunt year held and its import flags nobody has looked at. */
+export function useLandChanges(enabled = true): UseQueryResult<AdminLandChangesResponse> {
+  return useQuery({
+    queryKey: ['admin', 'land-changes'],
+    queryFn: () => unwrap(api.admin['land-changes'].$get()),
+    enabled,
   });
 }
 
@@ -408,6 +422,15 @@ export const adminWrites = {
   setFeralHogs: (landId: number, body: FeralHogsBody) =>
     unwrap(api.admin['public-lands'][':id']['feral-hogs'].$put({ param: id(landId), json: body })),
   /** Shows a published outline staff hid (a staff shape still wins over it). */
+  addLandChange: (json: LandChangeAddBody) => unwrap(api.admin['land-changes'].$post({ json })),
+  /** Removes a flag from the public site; the next import keeps it removed. */
+  dismissLandChange: (changeId: number, version: number) =>
+    unwrap(api.admin['land-changes'][':id'].dismiss.$post({ param: id(changeId), json: { version } })),
+  restoreLandChange: (changeId: number, version: number) =>
+    unwrap(api.admin['land-changes'][':id'].restore.$post({ param: id(changeId), json: { version } })),
+  /** Marks an import flag looked at and kept. */
+  reviewLandChange: (changeId: number, version: number) =>
+    unwrap(api.admin['land-changes'][':id'].review.$post({ param: id(changeId), json: { version } })),
   restoreOutline: (landId: number, version: number) =>
     unwrap(api.admin['public-lands'][':id'].outline.restore.$post({ param: id(landId), json: { version } })),
 };

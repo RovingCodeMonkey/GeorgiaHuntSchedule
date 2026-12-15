@@ -4,6 +4,7 @@ import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { MultiPolygon, Polygon } from 'geojson';
 import type { LandAreasSeed } from './land-areas.js';
+import type { LandChangesSeed } from './land-changes.js';
 import type { LandOutlinesSeed } from './land-outlines.js';
 import type { PublicLandsSeed } from './public-lands-seed.js';
 import type { LandEcoregion, MastSeed } from './mast.js';
@@ -196,6 +197,14 @@ export interface TurkeySeedFiles {
  * Staff's feral hog marks (`feral-hogs.json`, written by `npm run db:seed -- --export`). Start-up
  * stores them when the database has no marks. Implemented by `infra/data/feral-hog-files.ts`.
  */
+/** `seed/land-changes.json`: staff's flags and removals (domain/land-changes.ts). */
+export interface LandChangeSeedFiles {
+  /** The committed file, or null when there is none. */
+  read(): Promise<LandChangesSeed | null>;
+  /** Writes the file, one flag per line; returns its path. */
+  write(seed: LandChangesSeed): Promise<string>;
+}
+
 export interface FeralHogSeedFiles {
   /** The committed marks, or null when there is no file. */
   read(): Promise<HogMarkSeed[] | null>;

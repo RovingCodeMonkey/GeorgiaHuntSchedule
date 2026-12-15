@@ -4,6 +4,7 @@ import type { LandCorpsDto } from '../domain/corps.js';
 import type { FeralHogRule, LandFeralHogsDto } from '../domain/feral-hogs.js';
 import { landCorps } from './corps.js';
 import { landHogs } from './feral-hogs.js';
+import { landChangeRows, type LandChangeRowDto } from './land-changes.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
 import { areaKindOf, type LandAreaDto } from '../domain/land-areas.js';
@@ -76,6 +77,11 @@ export interface AreaLand {
   readonly feralHogs: LandFeralHogsDto;
   /** The Corps of Engineers project on this land (permit, rules, the hunts its rules allow); null elsewhere. */
   readonly corps: LandCorpsDto | null;
+  /**
+   * The land's New and Expanded flags staff haven't removed, newest first (the area page shows the
+   * one in reach of its hunt year).
+   */
+  readonly changes: readonly LandChangeRowDto[];
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -89,19 +95,21 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
   const land = await store.get(id);
   if (!land) return null;
   const outlineSource = toLandOutlineDto(land.outline);
-  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas, corps] = await Promise.all([
-    store.points([id]),
-    store.geometries(id),
-    landRuts(stores, [id]),
-    landNotices(stores, [id]),
-    landsBearHarvest(stores, [id]),
-    landsTurkeyHarvest(stores, [id]),
-    stores.dnrInfo.forLands([id]),
-    landMast(stores, id),
-    landHogs(stores, hogRule, id),
-    outlineSource?.basis === 'own' ? stores.outlines.areas(id) : [],
-    landCorps(stores, id),
-  ]);
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas, corps, changes] =
+    await Promise.all([
+      store.points([id]),
+      store.geometries(id),
+      landRuts(stores, [id]),
+      landNotices(stores, [id]),
+      landsBearHarvest(stores, [id]),
+      landsTurkeyHarvest(stores, [id]),
+      stores.dnrInfo.forLands([id]),
+      landMast(stores, id),
+      landHogs(stores, hogRule, id),
+      outlineSource?.basis === 'own' ? stores.outlines.areas(id) : [],
+      landCorps(stores, id),
+      landChangeRows(stores, id),
+    ]);
   const point = points.get(id);
   const outline = shapes.map((s) => s.geometry).filter(isOutline);
   const csv = land.position;
@@ -127,6 +135,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
     mast,
     feralHogs,
     corps,
+    changes,
   };
 }
 

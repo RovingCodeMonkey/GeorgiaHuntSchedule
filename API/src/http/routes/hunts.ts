@@ -28,6 +28,8 @@ import type { HuntCorpsDto } from '../../domain/corps.js';
 import { huntCorps } from '../../services/corps.js';
 import { huntHogRules } from '../../services/feral-hogs.js';
 import { huntBooklet, huntsWithExcerpt } from '../../services/booklet.js';
+import { huntLandChanges, type LandChangeDto } from '../../services/land-changes.js';
+import type { LandChangeKind } from '../../domain/land-changes.js';
 import { IdParamSchema } from '../../domain/api.js';
 import type { HuntBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
@@ -124,6 +126,11 @@ export interface HuntDto {
    * seasons (`origin` `corps-rule`). Null at every other place.
    */
   readonly corps: HuntCorpsDto | null;
+  /**
+   * The hunt's land is flagged New or Expanded for this hunt year or the one before
+   * (`domain/land-changes.ts`); null otherwise.
+   */
+  readonly land_change: LandChangeDto | null;
 }
 
 /**
@@ -209,6 +216,11 @@ export interface FilterOptionsResponse extends FilterOptions {
   readonly recommendAnimals: readonly string[];
   /** The header's quick filters, in order, without counts (the Web shows them all when the counts fail). */
   readonly quickFilters: readonly QuickFilterEntryDto[];
+  /**
+   * The land flags a `land_change` search can find in the (first) hunt year asked for, on the public
+   * side only: lands with hunts that year flagged then or the year before. Empty on the statewide side.
+   */
+  readonly landChanges: readonly LandChangeKind[];
 }
 
 export interface HuntSearchResponse {
@@ -316,11 +328,14 @@ export const huntRoutes = new Hono<AppEnv>()
     const { seasons, scope } = c.req.valid('query');
     const { profile, stores } = c.var.deps;
     const stored = await stores.hunts.filterOptions(seasons, scope);
+    // The year asked for, else the latest held (the Web's default).
+    const season = seasons[0] ?? (stored.seasons.length > 0 ? Math.max(...stored.seasons) : undefined);
     const body: FilterOptionsResponse = {
       ...filterOptionsFor(stored, scope, profile.animalGroups),
       weaponOrder: profile.weaponOrder,
       recommendAnimals: profile.recommendAnimals,
       quickFilters: profile.quickFilters.map((entry) => quickFilterEntryDto(entry, profile)),
+      landChanges: scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
     };
     return c.json(body);
   })
@@ -433,7 +448,7 @@ async function searchResponse(
   const result = clustered ?? (await searchHunts(stores, input, input, viewer));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
-  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps] = await Promise.all([
+  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
     huntNearbyHarvest(stores, result.hunts),
@@ -444,6 +459,7 @@ async function searchResponse(
       result.hunts.map((h) => h.id),
     ),
     huntCorps(stores, result.hunts),
+    huntLandChanges(stores, result.hunts),
   ]);
   return {
     total: result.total,
@@ -464,6 +480,7 @@ async function searchResponse(
         hogRules.get(h.id) ?? null,
         excerpts.has(h.id),
         corps.get(h.id) ?? null,
+        landChanges.get(h.id) ?? null,
       ),
     ),
   };
@@ -498,6 +515,7 @@ export function toDto(
   hogRule: HogRuleDto | null = null,
   hasExcerpt = false,
   corps: HuntCorpsDto | null = null,
+  landChange: LandChangeDto | null = null,
 ): HuntDto {
   return {
     id: h.id,
@@ -531,5 +549,6 @@ export function toDto(
     hog_rule: hogRule,
     has_excerpt: hasExcerpt,
     corps,
+    land_change: landChange,
   };
 }

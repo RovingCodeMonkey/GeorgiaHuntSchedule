@@ -39,6 +39,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   hog_rule: null,
   has_excerpt: false,
   corps: null,
+  land_change: null,
   ...overrides,
 });
 

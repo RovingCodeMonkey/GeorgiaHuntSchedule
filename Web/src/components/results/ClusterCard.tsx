@@ -17,6 +17,7 @@ import { MarkButton } from '../marks/MarkButton';
 import { AcornsLine } from '../mast/Acorns';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { NoticeBadges } from '../notices/NoticeBadges';
+import { LandChangeBadge } from './LandChangeBadge';
 import { HuntRutLine } from '../rut/RutTags';
 import { isPlainCardClick } from './cardClick';
 import { averageHint, historyLine } from './harvest';
@@ -70,6 +71,7 @@ export function ClusterCard({
             {first.location_name}
           </Text>
           <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+            <LandChangeBadge change={first.land_change} />
             <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
             <Badge size="sm" color={colorFor(first.location_type)} variant="light">
               {first.location_type}
