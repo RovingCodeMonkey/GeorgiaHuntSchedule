@@ -4,7 +4,7 @@ import { LIST_FILTERS, type ListFilter, type SearchState } from './schema';
 
 /**
  * The values each list filter can take in a hunt year and side: groups with animals there, and the
- * Specialty and Hunt specifics tags its hunts carry.
+ * Specialty and Hunt specifics tags its hunts carry, and the land flags in reach.
  */
 export function availableValues(options: FilterOptions): Readonly<Record<ListFilter, readonly string[]>> {
   return {
@@ -15,6 +15,7 @@ export function availableValues(options: FilterOptions): Readonly<Record<ListFil
     weapon: options.weaponTypes,
     specialty: options.specifications,
     specification: options.specifications,
+    land_change: options.landChanges,
   };
 }
 

@@ -19,6 +19,8 @@ import { RutFilter } from '../rut/RutFilter';
 import { rutFilterAvailable } from '../../rut/rut';
 import { selectedAnimals } from '../../search/animals';
 import { deerSpecificsAvailable, visibleSpecialty, visibleSpecifics } from '../../search/specifics';
+import { landChangeChips } from '../../lands/changes';
+import { scopeOf } from '../../search/schema';
 
 export interface FilterPanelProps {
   readonly search: SearchState;
@@ -110,6 +112,11 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
           update({ specification });
         }}
         otherAnimals={otherAnimals}
+        landChips={scopeOf(search) === 'public' ? landChangeChips(options?.landChanges ?? []) : []}
+        landValue={search.land_change}
+        onLandChange={(kinds) => {
+          update({ land_change: kinds.length > 0 ? kinds : undefined });
+        }}
       />
       {props.showDates !== false && (
         <DateFilter

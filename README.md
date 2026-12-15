@@ -155,6 +155,8 @@ Each booklet covers July 1 to June 30.
 
    **Feral hog hunts need no step:** the import rebuilds them from the new year's seasons at every land known to have hogs (staff's marks, else the booklet saying so), and other databases rebuild them when they load the seed. They are never written to the seed file. Staff mark lands on the admin land page (Feral hogs); after marking lands in production, `npm run db:seed -- --export` also writes `API/seed/feral-hogs.json`: commit it so new databases start with the same marks.
 
+   **Review the new and expanded land flags:** the import flags lands first open to hunting that year (New) and lands whose booklet acres grew by 10% and 100 acres (Expanded); they show on the public site at once. In the admin area, **New and expanded** (its count is the new year's flags nobody has looked at) lists them; tick "Only … flags found by the import", then **Keep** or **Remove** each (a renamed area or a merged tract is not new). Add what the booklet can't show (a tract bought mid-year, with DNR's link) with **Add a flag**. Afterwards `npm run db:seed -- --export` also writes `API/seed/land-changes.json` (staff's removals and additions): commit it.
+
 6. **Zone maps:** read which county is in which deer zone (from the booklet's colour zone map) and bear zone (from its county lists) into the database, then commit the two seed files it also writes:
 
    ```sh

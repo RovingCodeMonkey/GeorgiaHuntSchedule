@@ -17,6 +17,7 @@ import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { NoticeBadges } from '../notices/NoticeBadges';
+import { LandChangeBadge } from './LandChangeBadge';
 import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import type { DateWindow } from '../../search/when';
@@ -225,6 +226,7 @@ function HuntRow({
         <Table.Td>{columns.canMark && <FriendBubbles hunt={h} />}</Table.Td>
       ) : (
         <LocationCell hunt={h}>
+          <LandChangeBadge change={h.land_change} />
           <NoticeBadges notices={h.notices} place={noticePlaceOf(h.location_type)} />
           {columns.canMark && <FriendBubbles hunt={h} />}
         </LocationCell>
@@ -284,6 +286,7 @@ function ClusterRows({
           </Table.Td>
         )}
         <LocationCell hunt={first}>
+          <LandChangeBadge change={first.land_change} />
           <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
           {columns.canMark && <FriendBubbles hunts={hunts} />}
         </LocationCell>

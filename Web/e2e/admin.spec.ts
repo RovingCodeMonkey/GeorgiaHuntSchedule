@@ -235,6 +235,37 @@ test('staff mark a land as having feral hogs, find its hog hunts in the search, 
   }).toPass({ timeout: 15_000 });
 });
 
+test('staff remove a land’s New flag, and restore it', async ({ page, context }, testInfo) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own land: both write to the same database. Both are New in 2026.
+  const land = phone ? 'Rayonier Corridor Lands WMA' : 'Upatoi Natural Area';
+  const flagged = async (): Promise<number> => {
+    const res = await page.request.post('/api/hunts/search', {
+      data: { season: ['2026'], location_name: [land], land_change: ['new'], limit: 1 },
+      headers: { connection: 'close' },
+    });
+    return ((await res.json()) as { total: number }).total;
+  };
+  expect(await flagged()).toBeGreaterThan(0);
+
+  await staffSignIn(page, context, `flags-${testInfo.project.name}@example.org`, '/admin/public-lands/changes');
+  await expect(page.getByRole('heading', { name: 'New and expanded land' })).toBeVisible();
+  if (!phone) await page.screenshot({ path: 'test-results/admin-land-changes-desktop.png', fullPage: true });
+  await page.getByRole('button', { name: `Remove ${land}'s flag` }).click();
+  await page.getByRole('button', { name: 'Remove flag' }).click();
+  const restore = page.getByRole('button', { name: `Restore ${land}'s flag` });
+  await expect(restore).toBeVisible();
+  await expect(async () => {
+    expect(await flagged()).toBe(0);
+  }).toPass({ timeout: 15_000 });
+
+  await restore.click();
+  await expect(page.getByRole('button', { name: `Remove ${land}'s flag` })).toBeVisible();
+  await expect(async () => {
+    expect(await flagged()).toBeGreaterThan(0);
+  }).toPass({ timeout: 15_000 });
+});
+
 test('staff upload a rut map as a CSV, see its preview, and discard it', async ({ page, context }, testInfo) => {
   const phone = (page.viewportSize()?.width ?? 1440) < 1200;
   // The committed map as a CSV, one county moved (each project its own), M/D weeks and yes/no flags.

@@ -217,6 +217,16 @@ const adminLandNewRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/admin/lands/PublicLandEditPage'), 'PublicLandNewPage'),
 });
 
+const adminLandChangesRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/public-lands/changes',
+  validateSearch: z.object({
+    /** Only the latest hunt year's flags found by the import: the yearly review. */
+    review: z.boolean().optional().catch(undefined),
+  }),
+  component: lazyRouteComponent(() => import('../pages/admin/lands/LandChangesPage'), 'LandChangesPage'),
+});
+
 const adminLandRoute = createRoute({
   getParentRoute: () => adminRoute,
   path: '/public-lands/$landId',
@@ -294,6 +304,7 @@ const routeTree = rootRoute.addChildren([
       adminLookupsRoute,
       adminLandsRoute,
       adminLandNewRoute,
+      adminLandChangesRoute,
       adminLandRoute,
       adminImportsRoute,
       adminDataRoute,

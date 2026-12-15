@@ -73,6 +73,28 @@ test('an old link’s specialty specification opens as a Specialty pick', async 
   await expect(page.getByText('8 hunts in 2026–2027')).toBeVisible();
 });
 
+test('"New area" finds a land first open this hunt year, with its badge', async ({ page }) => {
+  // Rayonier Corridor Lands WMA is in the 2026 booklet and none before it.
+  await page.goto(`/?view=list&when=any&location_name=${list('Rayonier Corridor Lands WMA')}`);
+  await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
+  const total = await page.getByText(/^\d+ hunts in 2026–2027$/).innerText();
+  await openFilters(page);
+  await page.getByRole('group', { name: 'Hunt specifics' }).getByText('New area', { exact: true }).click();
+  await expect(page).toHaveURL(/land_change=%5B%22new%22%5D/);
+  await closeFilters(page);
+  await expect(page.getByText(total)).toBeVisible();
+  await expect(page.getByLabel('Active filters').getByText('New area')).toBeVisible();
+  const badge = page.getByRole('button', { name: 'New: First open to hunting in 2026–27.' }).first();
+  await expect(badge).toBeVisible();
+  await badge.click();
+  await expect(page.getByRole('dialog').getByText('First open to hunting in 2026–27.')).toBeVisible();
+  await page.screenshot({ path: `test-results/land-change-badge-${test.info().project.name}.png` });
+
+  // Allatoona WMA grew for 2026: not New.
+  await page.goto(`/?view=list&when=any&location_name=${list('Allatoona WMA')}&land_change=${list('new')}`);
+  await expect(page.getByText('No hunts match')).toBeVisible();
+});
+
 test('deer-only hunt specifics narrow deer hunts, and go when Deer does', async ({ page }) => {
   await page.goto(`${ALAPAHA}&animal=${list('Deer')}`);
   await expect(page.getByText('5 hunts in 2026–2027')).toBeVisible();

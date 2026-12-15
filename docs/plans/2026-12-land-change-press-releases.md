@@ -1,0 +1,37 @@
+# Plan: watch DNR's press releases for new and expanded land
+
+<!-- plan
+index: New and expanded land from DNR's press releases
+status: Todo
+next: Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news`
+mockups: no
+-->
+
+Status: **Todo** (Dec 15, 2026). Split off the new and expanded land build (`feat/new-expanded-areas`;
+[history](../history/2026-12-new-expanded-areas.md)) at the owner's request.
+
+## Why
+
+The booklet flags New and Expanded land once a year, and only from what it prints: a tract DNR buys in the spring
+waits for next year's booklet, and a land whose acres the booklet doesn't print is never Expanded. DNR announces
+most purchases in its news releases. Today staff add those by hand (admin **New and expanded** → Add a flag, with
+DNR's link).
+
+## What to build
+
+- A probe on the daily check (`domain/data-checks.ts`, `services/data-sources/check.ts`, `SourceProbes.page`):
+  DNR's news page or feed, conditionally, weekly, at `DNR_WEB_RPM`, as the CWD and bear checks do.
+- Read only items whose title or first paragraph names a WMA, PFA, VPA or "acres" with a purchase or opening word;
+  match the land name with `createAreaResolver` (staff aliases count).
+- Leave a **note** (never a flag): "DNR news, Mar 3: 1,200 acres added to Rum Creek WMA ↗". Staff then add the flag
+  with the link. A suggestion list on the admin page (land, kind, acres read, link, "Add as a flag") can come with it.
+- Nothing is applied on its own: a press release is prose, and a wrong flag lifts a land in Recommended.
+
+## Compatibility
+
+No schema change beyond the check's stored state (`source_checks`); flags keep `origin = staff`.
+
+## How to test
+
+- Unit: the item reader on saved DNR news pages (fixtures), matched names, ignored items (fishing, events).
+- `test/services/data-checks.test.ts`: an unchanged page leaves nothing; a new purchase item leaves one note.

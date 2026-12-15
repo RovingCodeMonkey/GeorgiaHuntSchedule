@@ -1,13 +1,40 @@
 # Plan: flag new and expanded public land
 
-<!-- plan
-index: New and expanded public land
-status: Todo
-next: Answer the open questions in its section 10, then build as `feat/new-expanded-areas`
-mockups: no
--->
+> **Historical record** (December 2026). The current rules are in `API/CLAUDE.md` ("New and expanded land"), the
+> root `CLAUDE.md` and `DESIGN.md`.
 
-Status: **Todo** (Dec 8, 2026). Branch: `feat/new-expanded-areas`. Open questions are in section 10.
+Status: **Done** (Dec 15, 2026). Built as `feat/new-expanded-areas`, with migration `0036` (after the Corps lakes' `0035`, which merges first). On Dec 15 the owner
+answered section 10: Expanded means acres up 10% **and** 100 acres; the bump is New 1.30 and Expanded 1.20, halved the
+next hunt year; two chips, any of between them, each also finding last season's flags; the press-release check comes
+later ([plan](../plans/2026-12-land-change-press-releases.md)); staff add flags by hand meanwhile.
+
+## How the build differed from the plan
+
+- **No acres re-extraction.** Section 4.3's `areas` block and `public_land_acres` table were not built. The booklet
+  excerpts (`booklet_excerpts`, built since this plan was written) already keep every listing's info line, "6,870
+  acres • 229.426.5267", so the rule reads acres from them (`acresOf`), summed per land over that year's listings.
+  Nothing had to be re-extracted on the owner's workstation, and a new booklet's import stores them as it goes.
+- **The rule runs over the stored hunt years** (`findLandChanges`) after every import and at start-up, rather than
+  inside the parsing engine. It takes about 25 ms for four hunt years, and a re-run never undoes staff's removals.
+- **Seed write-back only through `db:seed -- --export`**, as the feral hog marks do, not on every admin write: an
+  API writing into its own `seed/` folder would dirty a production checkout. Start-up applies the file only to a
+  database without staff state.
+- **Review stamp:** `reviewed_at` is set when staff Keep, Remove or Restore a flag, not when they open the list, so the
+  nav count goes down only for flags someone decided on.
+- **Permission:** the routes use `publicLand: ['read' | 'update']`, the land edit page's own (the plan said
+  `lands: ['update']`, which isn't a resource).
+- **Page path:** `/admin/public-lands/changes`, under the lands list, with its own nav item ("New and expanded").
+- **Badge colour:** an ink outline (`color="dark"`, `variant="outline"`) with a sparkle: every hue near the badge row
+  already carries a meaning.
+- **First run on the committed seeds** (Dec 15): 20 flags. 2026: Expanded Allatoona, Chattahoochee Fall Line (Almo,
+  Ft. Perry, Hilliard; VPA Tracts), Conasauga River, Coosawattee, Doerun Pitcherplant Bog, Lake Walter F. George; New
+  Rayonier Corridor Lands (the booklet prints 41 acres) and Upatoi Natural Area. 2025: Expanded Altama Plantation,
+  Sansavilla; New Chattahoochee Fall Line Almo… and Satellite Tracts. 2024: New F.D. Roosevelt State Park,
+  Featherfield, Little River (removed in `seed/land-changes.json`: a rename), Mistletoe State Park; Expanded Flat
+  Tub, Sprewell Bluff West, Tallapoosa River VPA. Not flagged as VPAs that became WMAs: Cochrans Creek (2024),
+  Tallapoosa (2025), Treat Mountain (2025). The owner reviews the rest on the admin page.
+
+## The plan as written (Dec 8, 2026)
 
 **Owner's decisions (Dec 8, 2026):** detection goes into the parsing engine and the imports are re-run; a land that
 fits the criteria is **flagged automatically**, and staff can remove a flag that is wrong. **A VPA that became a WMA

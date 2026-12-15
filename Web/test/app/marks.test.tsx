@@ -40,6 +40,7 @@ const OPTIONS: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  landChanges: [],
   quickFilters: [],
   publicLands: [
     { id: 1, name: 'Allatoona WMA' },
@@ -326,6 +327,7 @@ describe('hunt marks', () => {
     corps: null,
     outlineSource: null,
     areas: [],
+    changes: [],
     access: null,
   };
 

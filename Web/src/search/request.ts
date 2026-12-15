@@ -53,6 +53,8 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   const location = scope === 'statewide' ? null : ctx.location;
   for (const key of LIST_FILTERS) {
     const values = search[key];
+    // Land flags are about public land: the statewide side has none.
+    if (key === 'land_change' && scope === 'statewide') continue;
     if (values?.length) body[key] = [...values];
   }
   if (search.public_land?.length) body.public_land = search.public_land.map(String);

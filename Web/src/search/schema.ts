@@ -1,3 +1,4 @@
+import { LAND_CHANGE_KINDS } from '@ga-hunts/api/land-changes';
 import { RUT_STAGE_KEYS } from '@ga-hunts/api/rut';
 import { SPECIALTY_TAGS, SPECIFICATION_TAGS } from '@ga-hunts/api/vocabulary';
 import { z } from 'zod';
@@ -110,6 +111,11 @@ export const searchSchema = z
     /** Specialty hunts to show as well (any of them); every other specialty hunt is left out. */
     specialty: tags(SPECIALTY_TAGS),
     /**
+     * New and expanded land (any of them; each also finds last season's flags). Public-land side only:
+     * the year reconcile drops kinds the year's filter options lack (`FilterOptions.landChanges`).
+     */
+    land_change: tags(LAND_CHANGE_KINDS),
+    /**
      * Deer rut stages (any of them). Only applies on the public-land side with Deer among the animals
      * searched; otherwise it is ignored and dropped (`withoutStaleRut`, src/rut/rut.ts).
      */
@@ -167,6 +173,7 @@ export const LIST_FILTERS = [
   'weapon',
   'specialty',
   'specification',
+  'land_change',
 ] as const;
 export type ListFilter = (typeof LIST_FILTERS)[number];
 

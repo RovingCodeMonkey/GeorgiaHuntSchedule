@@ -8,6 +8,7 @@ import { colorFor } from '../../map/layers';
 import { useMarkLookup } from '../../marks/useMarks';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { NoticeBadges } from '../notices/NoticeBadges';
+import { LandChangeBadge } from './LandChangeBadge';
 import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
@@ -114,6 +115,7 @@ export function HuntCard({
             {hunt.location_name}
           </Text>
           <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+            <LandChangeBadge change={hunt.land_change} />
             <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
             <Badge size="sm" color={colorFor(hunt.location_type)} variant="light">
               {hunt.location_type}

@@ -250,7 +250,7 @@ export function SearchPage(): JSX.Element {
               void navigate({ to: '/harvest', search: harvestFromSearch(search, resolved.season) });
               return;
             }
-            // The two sides share animals, weapons, specifications and dates; locations don't carry over.
+            // The two sides share animals, weapons, specifications and dates; locations and land flags don't carry over.
             setRemoved([]);
             update({
               scope: next === 'public' ? undefined : next,
@@ -259,6 +259,7 @@ export function SearchPage(): JSX.Element {
               public_land: undefined,
               county: undefined,
               rut: undefined,
+              land_change: undefined,
             });
           }}
         />

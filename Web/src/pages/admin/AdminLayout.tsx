@@ -8,12 +8,13 @@ import {
   IconLayoutDashboard,
   IconList,
   IconMap2,
+  IconSparkles,
   IconUsers,
 } from '@tabler/icons-react';
 import type { Permissions } from '@ga-hunts/api/permissions';
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import type { JSX } from 'react';
-import { useDataSources } from '../../admin/api';
+import { useDataSources, useLandChanges } from '../../admin/api';
 import { sourcesToReview } from '../../admin/data';
 import { can, useMe } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
@@ -34,6 +35,12 @@ const ADMIN_NAV: readonly NavItem[] = [
     to: '/admin/public-lands',
     label: 'Public lands',
     icon: <IconMap2 size={18} />,
+    permission: { publicLand: ['read'] },
+  },
+  {
+    to: '/admin/public-lands/changes',
+    label: 'New and expanded',
+    icon: <IconSparkles size={18} />,
     permission: { publicLand: ['read'] },
   },
   { to: '/admin/lookups', label: 'Lookup lists', icon: <IconList size={18} />, permission: { lookup: ['read'] } },
@@ -57,6 +64,16 @@ export function AdminLayout(): JSX.Element {
   // Sources with loads waiting for review, beside "Data sources".
   const sources = useDataSources(can(me.data?.user, { data: ['read'] }));
   const waiting = sourcesToReview(sources.data ?? []);
+  // The latest booklet's New and Expanded flags nobody has kept or removed yet.
+  const flags = useLandChanges(can(me.data?.user, { publicLand: ['read'] }));
+  const toReview = flags.data?.unreviewed ?? 0;
+  const countOf = (to: string): number => (to === '/admin/data' ? waiting : to === '/admin/public-lands/changes' ? toReview : 0);
+  const activeOf = (to: string): boolean => {
+    if (to === '/admin') return pathname === '/admin' || pathname === '/admin/';
+    // The lands list doesn't light up on the flags page under it.
+    if (to === '/admin/public-lands' && pathname.startsWith('/admin/public-lands/changes')) return false;
+    return pathname.startsWith(to);
+  };
 
   return (
     <PageShell
@@ -69,18 +86,19 @@ export function AdminLayout(): JSX.Element {
               key={item.to}
               component={Link}
               to={item.to}
+              // The router marks every parent path as current (aria-current, which Mantine styles):
+              // only the exact page; `active` below decides the highlight.
+              activeOptions={{ exact: true }}
               label={item.label}
               leftSection={item.icon}
               rightSection={
-                item.to === '/admin/data' && waiting > 0 ? (
-                  <Badge size="sm" circle aria-label={`${String(waiting)} waiting for review`}>
-                    {waiting}
+                countOf(item.to) > 0 ? (
+                  <Badge size="sm" circle aria-label={`${String(countOf(item.to))} waiting for review`}>
+                    {countOf(item.to)}
                   </Badge>
                 ) : undefined
               }
-              active={
-                item.to === '/admin' ? pathname === '/admin' || pathname === '/admin/' : pathname.startsWith(item.to)
-              }
+              active={activeOf(item.to)}
               onClick={close}
             />
           ))}
