@@ -61,6 +61,7 @@ const hunt = (id: number, animal: string): HuntDto => ({
   acorns: null,
   hog_rule: null,
   has_excerpt: false,
+  corps: null,
 });
 
 /** Search request bodies the page sent, newest last. */

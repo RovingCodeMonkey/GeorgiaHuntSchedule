@@ -16,6 +16,7 @@ import { HuntRutLine } from '../rut/RutTags';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { AcornsLine } from '../mast/Acorns';
 import { hogRuleLine, hogSeasonLines } from '../../hogs/hogs';
+import { CorpsDetails, CorpsLine } from '../corps/CorpsProject';
 import { isPlainCardClick } from './cardClick';
 import { averageHint, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
@@ -74,6 +75,8 @@ export function HuntCard({
   const nearbyNode = hunt.nearby_harvest && <NearbyHarvestLine key="nearby" nearby={hunt.nearby_harvest} />;
   // Bear hunts only: DNR's acorn survey on the land in the hunt's own year.
   const acornsNode = hunt.acorns && <AcornsLine key="acorns" acorns={hunt.acorns} />;
+  // At a Corps lake: whether the project's permit is needed (first: it decides whether you may go).
+  const corpsNode = hunt.corps && <CorpsLine key="corps" corps={hunt.corps} />;
   // Hog-rule hunts only: the seasons it follows (they have no history, rut or nearby figures).
   const hogLine = hogRuleLine(hunt.hog_rule);
   const hogNode = hogLine && (
@@ -86,8 +89,8 @@ export function HuntCard({
   );
   const lines = (
     rutFiltered
-      ? [hogNode, rutNode, historyNode, nearbyNode, acornsNode]
-      : [hogNode, historyNode, rutNode, nearbyNode, acornsNode]
+      ? [corpsNode, hogNode, rutNode, historyNode, nearbyNode, acornsNode]
+      : [corpsNode, hogNode, historyNode, rutNode, nearbyNode, acornsNode]
   ).filter((node): node is JSX.Element => Boolean(node));
   const shown = lines.slice(0, CARD_DATA_LINES);
   const overflow = lines.slice(CARD_DATA_LINES);
@@ -171,8 +174,11 @@ export function HuntCard({
             {hunt.counties.length > 0 && <Detail label="Counties" value={hunt.counties.join(', ')} />}
             {hunt.specifications_text && <Detail label="Specifications" value={hunt.specifications_text} />}
             {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}
+            {hunt.corps && <CorpsDetails corps={hunt.corps} />}
             {hunt.hog_rule ? (
               <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
+            ) : hunt.corps?.rule_made ? (
+              <Detail label="Seasons it follows" value={hunt.source_text.replace(/^Follows Georgia’s seasons: /, '')} />
             ) : (
               <HuntBooklet hunt={hunt} enabled={opened} />
             )}

@@ -323,6 +323,7 @@ describe('hunt marks', () => {
     dnrInfo: null,
     mast: null,
     feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
+    corps: null,
     outlineSource: null,
     areas: [],
     access: null,

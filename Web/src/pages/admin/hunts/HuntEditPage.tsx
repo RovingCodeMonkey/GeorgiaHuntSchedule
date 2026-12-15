@@ -54,6 +54,8 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
   };
 
   const hogRule = hunt.origin === 'hog-rule';
+  const corpsRule = hunt.origin === 'corps-rule';
+  const ruleMade = hogRule || corpsRule;
   return (
     <Stack gap="lg">
       <AdminPageHeader
@@ -76,6 +78,17 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
               Reload
             </Button>
           </Stack>
+        </Alert>
+      )}
+      {corpsRule && (
+        <Alert color="teal" title="Made from a Corps project’s rules">
+          <Text size="sm">
+            This hunt follows Georgia’s statewide or zone seasons, cut to what the Corps project allows. Change those
+            seasons, or the project in Data sources › Corps of Engineers lakes, instead.
+          </Text>
+          <AnchorLink to="/admin/data/$key" params={{ key: 'corps-lands' }} size="sm">
+            Open the Corps lakes
+          </AnchorLink>
         </Alert>
       )}
       {hogRule && (
@@ -106,7 +119,7 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
         <HuntForm
           initialValues={huntValues(hunt)}
           submitLabel="Save changes"
-          readOnly={hogRule || !can(user, { hunt: ['update'] })}
+          readOnly={ruleMade || !can(user, { hunt: ['update'] })}
           busy={busy}
           error={isConflict(error) ? null : error}
           onSubmit={async (values) => {
@@ -137,7 +150,7 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
                   }
                 />
               )}
-              {!hogRule && can(user, { hunt: ['delete'] }) && (
+              {!ruleMade && can(user, { hunt: ['delete'] }) && (
                 <ConfirmButton
                   label="Delete"
                   title="Delete this hunt?"

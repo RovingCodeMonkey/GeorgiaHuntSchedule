@@ -135,6 +135,6 @@ export async function landCorps(stores: Pick<Stores, 'corps'>, landId: number): 
   if (!stored) return null;
   return {
     ...toCorpsProjectDto(stored.project),
-    hunts: stored.project.hunts.map((h) => ({ animal: h.animal, weapon: h.weapon, note: h.note })),
+    hunts: stored.project.hunts.map((h) => ({ animal: h.animal, weapon: h.weapon, during: h.during, note: h.note })),
   };
 }

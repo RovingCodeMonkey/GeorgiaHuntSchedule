@@ -36,6 +36,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   acorns: null,
   hog_rule: null,
   has_excerpt: false,
+  corps: null,
   ...overrides,
 });
 
@@ -109,5 +110,44 @@ describe('HuntCard feral hog rule', () => {
     await user.click(screen.getByRole('button', { name: /Details/ }));
     expect(screen.getByText(/^Seasons it follows/)).toBeInTheDocument();
     expect(screen.getByText(/Deer · Archery: Sep 12 – Oct 9, 2026/)).toBeInTheDocument();
+  });
+});
+
+describe('HuntCard at a Corps lake', () => {
+  it('says the project’s permit is needed, and gives its rules, links and the seasons a rule-made hunt follows', async () => {
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <HuntCard
+          hunt={hunt({
+            location_type: 'Federal Land',
+            location_name: 'Allatoona Lake (USACE)',
+            weapon_type: 'Archery',
+            specifications: [],
+            specifications_text: '',
+            source_text: 'Follows Georgia’s seasons: Deer · Archery, Zone Green, 2026-09-12 – 2026-10-09',
+            corps: {
+              key: 'allatoona',
+              name: 'Allatoona Lake',
+              phone: '678-721-6700',
+              url: 'https://www.sam.usace.army.mil/allatoona',
+              permit: { needed: 'yes', text: '$25 a season.', url: 'https://www.recreation.gov/permits/5161616' },
+              rules: ['Only in the designated hunting areas.'],
+              as_of: '2026-12-15',
+              rule_made: true,
+            },
+          })}
+        />
+      </InRouter>,
+    );
+    expect(await screen.findByText('Corps permit needed')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Details/ }));
+    expect(screen.getByText(/isn’t in DNR’s booklet/)).toBeInTheDocument();
+    expect(screen.getByText(/You need the project’s hunting permit\. \$25 a season\./)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Get the permit' })).toHaveAttribute(
+      'href',
+      'https://www.recreation.gov/permits/5161616',
+    );
+    expect(screen.getByText('Deer · Archery, Zone Green, 2026-09-12 – 2026-10-09')).toBeInTheDocument();
   });
 });

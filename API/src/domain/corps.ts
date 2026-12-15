@@ -281,7 +281,12 @@ export interface HuntCorpsDto extends CorpsProjectDto {
 
 /** `PublicLandDto.corps`: the project and the hunts its rules allow. */
 export interface LandCorpsDto extends CorpsProjectDto {
-  readonly hunts: readonly { readonly animal: string; readonly weapon: string | null; readonly note: string | null }[];
+  readonly hunts: readonly {
+    readonly animal: string;
+    readonly weapon: string | null;
+    readonly during: string | null;
+    readonly note: string | null;
+  }[];
 }
 
 export function toCorpsProjectDto(p: CorpsProject): CorpsProjectDto {

@@ -247,6 +247,68 @@ describe('admin data sources', () => {
     expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
   });
 
+  it('edits a Corps project’s hunts from the list in use, then opens its preview', async () => {
+    const user = userEvent.setup();
+    const corps: DataSourceSummary = {
+      ...SOURCE,
+      key: 'corps-lands',
+      name: 'Corps of Engineers lakes',
+      ways: ['form'],
+      seasonal: false,
+      seasons: [],
+      staged: 0,
+      badge: { kind: 'unchecked', label: 'Not checked', detail: 'This server doesn’t check this source' },
+    };
+    const project = {
+      key: 'hartwell',
+      land: 'Hartwell Lake (USACE)',
+      name: 'Hartwell Lake',
+      phone: null,
+      url: null,
+      permit: { needed: 'some' as const, text: null, url: null },
+      rules: ['Only in the designated areas.'],
+      hunts: [{ animal: 'Deer', weapon: 'Archery', during: null, note: null }],
+      sources: [],
+      as_of: '2026-12-15',
+    };
+    const input = { format: 'ga-hunts/corps-lands/v1' as const, projects: [project] };
+    const posted: unknown[] = [];
+    server.use(
+      http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE, corps])),
+      http.get('*/api/admin/data/sources/corps-lands/current', () => HttpResponse.json({ input })),
+      http.post('*/api/admin/data/sources/corps-lands/form', async ({ request }) => {
+        posted.push(await request.json());
+        return HttpResponse.json({ ...LOAD, id: 9, sourceKey: 'corps-lands', seasonStartYear: null }, { status: 201 });
+      }),
+      http.get('*/api/admin/data/loads/9', () =>
+        HttpResponse.json({ ...LOAD, id: 9, sourceKey: 'corps-lands', seasonStartYear: null }),
+      ),
+    );
+    renderAt('/admin/data/corps-lands/edit');
+    expect(await screen.findByRole('heading', { name: 'Edit: Corps of Engineers lakes' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: /Hartwell Lake/ }));
+    await user.click(screen.getByRole('button', { name: 'Add a hunt' }));
+    await user.type(screen.getByRole('combobox', { name: 'Hunt 2: animal' }), 'Turkey');
+    await user.type(screen.getByRole('combobox', { name: 'Hunt 2: only weapon' }), 'Archery');
+
+    await user.click(screen.getByRole('button', { name: 'Preview changes' }));
+    expect(await screen.findByRole('heading', { name: 'Corps of Engineers lakes' })).toBeInTheDocument();
+    expect(posted).toEqual([
+      {
+        season: null,
+        input: {
+          ...input,
+          projects: [
+            {
+              ...project,
+              hunts: [...project.hunts, { animal: 'Turkey', weapon: 'Archery', during: null, note: null }],
+            },
+          ],
+        },
+      },
+    ]);
+  });
+
   it('edits the CWD county list from the one in use, then opens its preview', async () => {
     const user = userEvent.setup();
     const cwd: DataSourceSummary = {

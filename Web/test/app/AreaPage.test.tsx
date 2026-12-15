@@ -29,6 +29,7 @@ const LAND: PublicLandDto = {
   dnrInfo: null,
   mast: null,
   feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
+  corps: null,
   outlineSource: null,
   areas: [],
   access: { lat: 33.2, lon: -83.5 },
@@ -246,6 +247,41 @@ describe('AreaPage (phone layout)', () => {
       'https://georgiawildlife.com/cedar-creek-wma',
     );
     expect(within(dnr).queryByRole('link', { name: 'Nearby lodging' })).not.toBeInTheDocument();
+  });
+
+  it('gives a Corps lake’s permit, the hunts its rules allow and its rules, and nothing elsewhere', async () => {
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({
+          ...LAND,
+          name: 'Allatoona Lake (USACE)',
+          locationType: 'Federal Land',
+          corps: {
+            key: 'allatoona',
+            name: 'Allatoona Lake',
+            phone: '678-721-6700',
+            url: 'https://www.sam.usace.army.mil/allatoona',
+            permit: { needed: 'yes', text: '$25 a season.', url: 'https://www.recreation.gov/permits/5161616' },
+            rules: ['Only in the designated hunting areas.'],
+            as_of: '2026-12-15',
+            hunts: [{ animal: 'Feral Hog', weapon: 'Archery', during: 'Deer', note: 'With a deer permit' }],
+          },
+        } satisfies PublicLandDto),
+      ),
+    );
+    renderAt('/area/1');
+    const panel = await screen.findByRole('region', { name: 'Allatoona Lake: US Army Corps of Engineers' });
+    expect(within(panel).getByText('You need the project’s hunting permit. $25 a season.')).toBeInTheDocument();
+    expect(within(panel).getByText(/Feral Hog: archery only, during deer season/)).toBeInTheDocument();
+    expect(within(panel).getByText('Only in the designated hunting areas.')).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: '678-721-6700' })).toHaveAttribute('href', 'tel:678-721-6700');
+    expect(within(panel).getByText('Rules as of Dec 15, 2026')).toBeInTheDocument();
+  });
+
+  it('has no Corps panel away from a Corps lake', async () => {
+    renderAt('/area/1');
+    await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
+    expect(screen.queryByRole('region', { name: /US Army Corps of Engineers/ })).not.toBeInTheDocument();
   });
 
   it("names DNR's marked areas on the map by kind, and says the booklet's rules apply", async () => {

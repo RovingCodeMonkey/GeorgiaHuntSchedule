@@ -41,6 +41,7 @@ export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHun
     acorns: null,
     hog_rule: null,
     has_excerpt: false,
+    corps: null,
     origin: 'import',
     version: 1,
     edited_at: null,

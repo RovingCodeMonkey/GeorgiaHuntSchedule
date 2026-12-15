@@ -127,7 +127,7 @@ describe('Corps of Engineers lakes', () => {
     });
     expect(await landCorps(stores, hunt.publicLandId ?? 0)).toMatchObject({
       name: 'Allatoona Lake',
-      hunts: [{ animal: 'Deer', weapon: 'Archery', note: 'Only in the designated areas' }],
+      hunts: [{ animal: 'Deer', weapon: 'Archery', during: null, note: 'Only in the designated areas' }],
     });
 
     // A rebuild keeps the id; staff can't edit a rule-made hunt.
