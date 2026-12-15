@@ -8,7 +8,9 @@ import {
   type CalendarSearchBody,
   type FilterOptions,
   type HarvestStatsResponse,
+  type HuntBookletDto,
   type HuntLocations,
+  type LandBookletDto,
   type HuntSearchResponse,
   type LandOutlinesResponse,
   type PublicLandDto,
@@ -212,6 +214,36 @@ export function useAreaLand(id: number): UseQueryResult<PublicLandDto> {
   return useQuery({
     queryKey: ['public-land', id],
     queryFn: () => unwrap(api['public-lands'][':id'].$get({ param: { id: String(id) } })),
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * The booklet's own entry for one hunt (its listing or table row, and the hunt's lines there), fetched
+ * when the hunt's Details open (`enabled`). It changes only with a booklet or a staff edit, and the API
+ * revalidates by ETag, so it is kept for the session; `refreshAfterWrite` re-reads it.
+ */
+export function useHuntBooklet(id: number, enabled = true): UseQueryResult<HuntBookletDto> {
+  return useQuery({
+    queryKey: ['hunt-booklet', id],
+    queryFn: () => unwrap(api.hunts[':id'].booklet.$get({ param: { id: String(id) } })),
+    enabled,
+    staleTime: Infinity,
+  });
+}
+
+/**
+ * Every booklet listing one land's hunts of a hunt year come from, in booklet order (the area page's
+ * Notes tab). Under the `public-land` key, so `refreshAfterWrite` re-reads it.
+ */
+export function useLandBooklet(id: number, season: number | undefined, enabled = true): UseQueryResult<LandBookletDto> {
+  return useQuery({
+    queryKey: ['public-land', id, 'booklet', season],
+    queryFn: () =>
+      unwrap(
+        api['public-lands'][':id'].booklet.$get({ param: { id: String(id) }, query: { season: String(season ?? 0) } }),
+      ),
+    enabled: enabled && season !== undefined,
     staleTime: Infinity,
   });
 }

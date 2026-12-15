@@ -1,4 +1,4 @@
-import { Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
+import { Box, Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconChevronRight } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
@@ -6,6 +6,7 @@ import type { HuntDto } from '../../api/client';
 import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../../search/clusters';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
 import { TagBadges } from './TagBadges';
+import { BookletButton } from '../booklet/BookletButton';
 import { hogRuleLine } from '../../hogs/hogs';
 import { percentLabel } from '../../harvest/labels';
 import { useMarkLookup } from '../../marks/useMarks';
@@ -231,7 +232,12 @@ function HuntRow({
       <Table.Td>{h.weapon_type}</Table.Td>
       <DateCells hunt={h} />
       <Table.Td>
-        <TagBadges tags={h.specifications} />
+        <Group gap={4} wrap="nowrap" justify="space-between" align="flex-start">
+          <Box flex={1}>
+            <TagBadges tags={h.specifications} />
+          </Box>
+          <BookletButton hunt={h} />
+        </Group>
         {h.hog_rule && (
           <Text size="xs" c="dimmed">
             {hogRuleLine(h.hog_rule)}

@@ -33,6 +33,11 @@ export interface ParsedTable {
   readonly page: number;
   /** Text directly above the header row (e.g. "YELLOW", "EXTENDED ARCHERY SEASON"). */
   readonly title: string | null;
+  /** The header row's column names, left to right as printed. */
+  readonly headings: readonly string[];
+  /** The table's left and right edges (PDF points), for each row's box in the booklet excerpt. */
+  readonly left: number;
+  readonly right: number;
   readonly rows: readonly TableRow[];
   readonly notes: string;
 }
@@ -325,6 +330,9 @@ function buildTable(
     spec,
     page: page.page,
     title: titleItems.length > 0 ? joinItems([...titleItems].sort((a, b) => a.x - b.x)) : null,
+    headings: [...inst.columns].sort((a, b) => a.left - b.left).map((c) => c.name),
+    left: inst.leftBound,
+    right: inst.rightBound,
     rows: anchors.map((anchor, idx) => ({
       y: anchor.y,
       anchor: anchor.text,

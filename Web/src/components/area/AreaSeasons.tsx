@@ -8,6 +8,7 @@ import { countLabel, dateRangeLabel, huntTitle, seasonLabelShort, weekdayLabel }
 import { AnchorLink } from '../AnchorLink';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
+import { BookletButton } from '../booklet/BookletButton';
 import { HuntCard } from '../results/HuntCard';
 
 /** How many coming seasons to list before pointing to the full list in the search. */
@@ -148,6 +149,7 @@ function SeasonRow({ hunt, landName }: { readonly hunt: HuntDto; readonly landNa
         <Text size="sm" c="dimmed" fs={dates ? undefined : 'italic'} style={{ whiteSpace: 'nowrap' }}>
           {dates ?? 'Dates not published'}
         </Text>
+        <BookletButton hunt={hunt} />
         {marks.canMark && <FriendBubbles hunt={hunt} />}
         {marks.canMark && <MarkButton hunt={hunt} mark={marks.markOf(hunt.id)} />}
       </Group>

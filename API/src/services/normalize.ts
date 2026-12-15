@@ -1,4 +1,5 @@
 import type { BookletProfile } from '../config/profile.js';
+import type { ExcerptRef } from '../domain/booklet.js';
 import {
   DEER_ONLY_TAGS,
   HuntRecordSchema,
@@ -15,6 +16,8 @@ const SPECIES_SEPARATOR = /\s*(?:&|\/|,|\band\b)\s*/i;
 
 export interface NormalizeResult {
   readonly records: HuntRecord[];
+  /** Each record's booklet excerpt and lines, by position in `records` (null: none, e.g. an LLM row). */
+  readonly excerpts: (ExcerptRef | null)[];
   readonly warnings: string[];
 }
 
@@ -34,7 +37,8 @@ export function normalizeDrafts(
 ): NormalizeResult {
   const warnings: string[] = [];
   const records: HuntRecord[] = [];
-  const seen = new Set<string>();
+  const excerpts: (ExcerptRef | null)[] = [];
+  const seen = new Map<string, number>();
 
   for (const draft of drafts) {
     const animals = splitAnimals(draft.animals);
@@ -76,13 +80,24 @@ export function normalizeDrafts(
           continue;
         }
         const key = JSON.stringify([candidate.location_name, animal, candidate.weapon_type, start, end, tags]);
-        if (seen.has(key)) continue;
-        seen.add(key);
+        const at = seen.get(key);
+        if (at !== undefined) {
+          excerpts[at] = mergeRefs(excerpts[at] ?? null, draft.excerpt ?? null);
+          continue;
+        }
+        seen.set(key, records.length);
         records.push(parsed.data);
+        excerpts.push(draft.excerpt ?? null);
       }
     }
   }
-  return { records, warnings };
+  return { records, excerpts, warnings };
+}
+
+/** A duplicate row's lines join the kept row's when both come from one excerpt. */
+function mergeRefs(kept: ExcerptRef | null, other: ExcerptRef | null): ExcerptRef | null {
+  if (!kept || kept.key !== other?.key) return kept ?? other;
+  return { key: kept.key, lines: [...new Set([...kept.lines, ...other.lines])].sort((a, b) => a - b) };
 }
 
 /** Splits any combined animal labels that slipped through ("Deer & Bear", "Squirrel/Rabbit"). */

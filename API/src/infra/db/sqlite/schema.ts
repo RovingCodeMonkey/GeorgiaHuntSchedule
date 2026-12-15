@@ -587,6 +587,66 @@ export const publicLandAreas = sqliteTable(
   (t) => [index('public_land_areas_land_idx').on(t.publicLandId)],
 );
 
+// ----- booklet excerpts (domain/booklet.ts) ----------------------------------
+
+/** The booklet a hunt year's excerpts were read from, and the seed file's hash when loaded from one. */
+export const bookletSources = sqliteTable('booklet_sources', {
+  seasonStartYear: integer('season_start_year').primaryKey(),
+  file: text('file').notNull(),
+  sha256: text('sha256').notNull(),
+  /** `seed/booklet-YYYY.json`'s hash when the excerpts came from it; null after an import. */
+  seedSha256: text('seed_sha256'),
+  /** ISO timestamp. */
+  loadedAt: text('loaded_at').notNull(),
+});
+
+/** One listing or statewide table as the booklet prints it (`BookletExcerpt` as JSON). */
+export const bookletExcerpts = sqliteTable(
+  'booklet_excerpts',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    seasonStartYear: integer('season_start_year')
+      .notNull()
+      .references(() => bookletSources.seasonStartYear, { onDelete: 'cascade' }),
+    /** The listing's area key, or `table:<page>:<n>`. */
+    key: text('key').notNull(),
+    /** The listing's location type; null for a table. */
+    locationType: text('location_type'),
+    title: text('title').notNull(),
+    pageFrom: integer('page_from').notNull(),
+    pageTo: integer('page_to').notNull(),
+    bodyJson: text('body_json').notNull(),
+  },
+  (t) => [uniqueIndex('booklet_excerpts_key_idx').on(t.seasonStartYear, t.key)],
+);
+
+/**
+ * A booklet hunt's lines in an excerpt, by the hunt's identity (never its id: ids differ between databases).
+ * Read with the hunt: a booklet row by its own values, a staff row by the booklet values it was edited from.
+ */
+export const bookletLinks = sqliteTable(
+  'booklet_links',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    seasonStartYear: integer('season_start_year').notNull(),
+    excerptId: integer('excerpt_id')
+      .notNull()
+      .references(() => bookletExcerpts.id, { onDelete: 'cascade' }),
+    locationType: text('location_type').notNull(),
+    locationName: text('location_name').notNull(),
+    animal: text('animal').notNull(),
+    weaponType: text('weapon_type').notNull(),
+    startDate: text('start_date'),
+    endDate: text('end_date'),
+    /** Line indexes in the excerpt (row indexes for a table), as JSON. */
+    linesJson: text('lines_json').notNull(),
+  },
+  (t) => [
+    index('booklet_links_name_idx').on(t.seasonStartYear, t.locationName),
+    index('booklet_links_excerpt_idx').on(t.excerptId),
+  ],
+);
+
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
   /** "land-shapes"; "hog-rule" keeps `HOG_RULE_VERSION` (the hog rows' rule) in `sha256`. */
