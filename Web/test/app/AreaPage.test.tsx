@@ -8,6 +8,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { meHandler } from '../msw/auth';
+import { bookletHandlers, LISTING } from '../msw/booklet';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
@@ -102,6 +103,7 @@ const harvestQueries: URLSearchParams[] = [];
 
 const server = setupServer(
   meHandler(),
+  ...bookletHandlers(),
   http.get('*/api/hunts/filters', () => HttpResponse.json(options)),
   http.get('*/api/public-lands/:id', ({ params }) =>
     params.id === '1'
@@ -410,6 +412,19 @@ describe('AreaPage (phone layout)', () => {
     expect(screen.getByText(/booklet pages 37–38/)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Seasons' }));
     expect(await screen.findByRole('region', { name: 'Coming up' })).toBeInTheDocument();
+  });
+
+  it("shows the booklet's own listings when the year has them", async () => {
+    server.use(...bookletHandlers({}, { 1: { season: 2026, file: 'booklet.pdf', excerpts: [LISTING] } }));
+    renderAt('/area/1?tab=notes');
+    expect(await screen.findByText('ALLATOONA WMA')).toBeInTheDocument();
+    expect(
+      screen.getByText(/As printed in the 2026–2027 booklet of hunting regulations, pages 30–31/),
+    ).toBeInTheDocument();
+    // Directions show in place on the area page, and the notes list gives way to the listing.
+    expect(screen.getByText(/From Cartersville/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Directions' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Bucks must have 4 points on one side.')).not.toBeInTheDocument();
   });
 
   it('opens the latest hunt year for a year without a booklet', async () => {

@@ -19,6 +19,7 @@ import { hogRuleLine, hogSeasonLines } from '../../hogs/hogs';
 import { isPlainCardClick } from './cardClick';
 import { averageHint, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
+import { HuntBooklet } from '../booklet/BookletExcerpt';
 
 const NO_DATES: DateWindow = {};
 
@@ -26,7 +27,8 @@ const NO_DATES: DateWindow = {};
 const CARD_DATA_LINES = 2;
 
 /**
- * One hunt, compact; tap "Details" for counties, notes and the booklet source.
+ * One hunt, compact; tap "Details" for counties, notes and the booklet's own listing ("From the booklet",
+ * loaded when Details opens; today's one line for hunts without one).
  * `areaLink` (default on) links to the hunt's area page; the area page itself turns it off.
  * Signed in, the user's mark (Interested, Going) shows at the bottom right and changes from there.
  * Deer hunts at a land with rut data get a rut line for `searchDates` (absent = the whole hunt), or
@@ -172,7 +174,7 @@ export function HuntCard({
             {hunt.hog_rule ? (
               <Detail label="Seasons it follows" value={hogSeasonLines(hunt.hog_rule).join('; ')} />
             ) : (
-              <Detail label={`Booklet (PDF page ${String(hunt.source_page)})`} value={hunt.source_text} />
+              <HuntBooklet hunt={hunt} enabled={opened} />
             )}
           </Stack>
         </Collapse>

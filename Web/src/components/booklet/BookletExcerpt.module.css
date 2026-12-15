@@ -1,0 +1,18 @@
+/* The booklet's lines: plain text, no bullets of our own (the booklet's are left out). */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The hunt's own line: the accent's light background, with a bar for those who can't tell colours apart. */
+.current {
+  background: var(--mantine-primary-color-light);
+  border-inline-start: 3px solid var(--mantine-primary-color-filled);
+  border-radius: var(--mantine-radius-sm);
+  padding-inline: 6px;
+}
+
+.notes {
+  white-space: pre-line;
+}

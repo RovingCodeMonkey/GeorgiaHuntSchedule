@@ -135,7 +135,7 @@ Each booklet covers July 1 to June 30.
 
    `--only` matches part of the file name. The hunt year is read from the booklet itself. The command:
    - writes `data/<name>-output.xlsx` (every hunt, for review) and `data/<name>-output-report.md` (checks and warnings);
-   - **imports into the database only if every verification check passes**;
+   - **imports into the database only if every verification check passes**, together with the booklet's own text for each hunt (the area listings and statewide table rows hunters see under "From the booklet");
    - deletes the outputs of a failed booklet, so only verified results remain.
 
    If it fails, read the report. A new booklet layout usually needs a parser or profile fix (`API/src/config/profiles/georgia.ts`), not a hand edit of the output. After any parser change, re-run all booklets (`npm run verify-booklets`), because fixes for one year have broken others.
@@ -145,11 +145,13 @@ Each booklet covers July 1 to June 30.
 5. **Update the seed and commit:**
 
    ```sh
-   npm run db:seed -- --export --season=2027    # writes API/seed/hunts-2027.json
-   git add API/seed/hunts-2027.json
+   npm run db:seed -- --export --season=2027    # writes API/seed/hunts-2027.json and booklet-2027.json
+   git add API/seed/hunts-2027.json API/seed/booklet-2027.json
    ```
 
    Everyone else gets the new year the next time their server starts.
+
+   **Booklet text for a year imported before** (the hunts are in, but `booklet-YYYY.json` is missing or stale): `npm run extract-booklet -- "data/2027-2028 Hunting and Fishing Regulations.pdf"` (in `API/`) reads it from the same PDF without the AI or touching hunts, prints how many hunts it covers, and writes the seed file to commit. It refuses a PDF that isn't the one the year's hunts came from.
 
    **Feral hog hunts need no step:** the import rebuilds them from the new year's seasons at every land known to have hogs (staff's marks, else the booklet saying so), and other databases rebuild them when they load the seed. They are never written to the seed file. Staff mark lands on the admin land page (Feral hogs); after marking lands in production, `npm run db:seed -- --export` also writes `API/seed/feral-hogs.json`: commit it so new databases start with the same marks.
 

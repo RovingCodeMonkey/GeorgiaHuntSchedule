@@ -2,12 +2,27 @@
 
 <!-- plan
 index: Booklet listing in hunt details
-status: Todo
-next: Answer the open question in its section 8, then build as `feat/booklet-excerpt`
+status: In progress
+next: Section 9, the staff page picture, as `feat/booklet-page-picture`
 mockups: no
 -->
 
-Status: **Todo** (Dec 8, 2026). Branch: `feat/booklet-excerpt`.
+Status: **In progress** (Dec 15, 2026). Sections 1–8 are built (`feat/booklet-excerpt`); section 9, the staff page
+picture, is next as its own PR `feat/booklet-page-picture`.
+
+**As built (Dec 15, 2026), where it differs from section 5:**
+
+- **No `hunt_excerpts` table and no relink.** `booklet_links` keeps each link's hunt identity (location type and name,
+  animal, weapon, dates) beside its excerpt and lines, and a hunt is matched when it is read: an import row by its
+  own values, a staff row by `imported_json` (`staff_edited`). Nothing is keyed by hunt id, so imports, staff edits
+  and `absorbHunts` need no step, and nothing can fall out of step.
+- **`booklet_sources`** (not `booklet_seeds`): one row per hunt year with the PDF's file and SHA-256 (from the import
+  or the seed) and the seed file's hash. Migration `0034`.
+- **Seed rule:** a seed file loads only for a hunt year the database holds, and is refused when its `source.sha256`
+  isn't the year's latest import's.
+- **Seed sizes** are about 0.8 MB a year (1.4 MB for 2026), not 0.4 MB: every line keeps its page box for section 9.
+- **Web:** a cluster card gives each species a "Booklet text" link (a dialog) instead of the listing inline, so a
+  shared listing isn't repeated.
 
 A hunt's **Details** show the whole entry the booklet prints for it (the area's listing, or the statewide table row),
 not just the one line the hunt came from, with that line marked. The badges and data lines on cards stay as they are.
