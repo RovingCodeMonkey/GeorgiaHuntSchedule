@@ -112,7 +112,9 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
       .map((l) => l.name)
       .sort((a, b) => a.localeCompare(b));
     const unknown = [
-      ...new Set([...features, ...input.areas.features].map((f) => f.properties.land).filter((n) => !landKeys.has(areaKey(n)))),
+      ...new Set(
+        [...features, ...input.areas.features].map((f) => f.properties.land).filter((n) => !landKeys.has(areaKey(n))),
+      ),
     ].sort((a, b) => a.localeCompare(b));
     const held = await heldBack(deps, diff.changes);
 
