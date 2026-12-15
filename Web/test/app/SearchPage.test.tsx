@@ -19,7 +19,6 @@ const options = (season: number | null): FilterOptions => ({
   seasons: [2024, 2025, 2026],
   locationTypes: ['WMA'],
   locationNames: ['Allatoona WMA', 'Paulding Forest WMA'],
-  locationGroups: [{ locationType: 'WMA', names: ['Allatoona WMA', 'Paulding Forest WMA'] }],
   animals: season === 2024 ? ['Deer'] : ['Bear', 'Deer'],
   weaponTypes: ['Archery', 'Firearms'],
   specifications: ['Bonus', 'Dog Hunting', 'Quota', 'Youth'],

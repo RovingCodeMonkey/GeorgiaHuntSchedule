@@ -34,12 +34,6 @@ export const ShowMarksSchema = z
   .refine((v) => new Set(v).size === v.length, { error: 'Each kind once' })
   .transform(sortShowMarks);
 
-/** The retired search parameter `marked`, still read so a tab open across a release keeps working. */
-export const LEGACY_MARKED = ['interested', 'going', 'both'] as const;
-export function legacyMarked(old: (typeof LEGACY_MARKED)[number]): MarkView[] {
-  return old === 'both' ? ['interested', 'going'] : [old];
-}
-
 /** Marks one user may keep: far more than anyone plans, small enough to list in one response. */
 export const MAX_MARKS_PER_USER = 5000;
 

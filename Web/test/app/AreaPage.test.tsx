@@ -85,7 +85,6 @@ const options: FilterOptions = {
   seasons: [2025, 2026],
   locationTypes: ['WMA'],
   locationNames: ['Cedar Creek WMA'],
-  locationGroups: [{ locationType: 'WMA', names: ['Cedar Creek WMA'] }],
   animals: ['Deer'],
   weaponTypes: ['Archery', 'Firearms'],
   specifications: ['Buck Only'],

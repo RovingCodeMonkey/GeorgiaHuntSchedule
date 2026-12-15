@@ -8,7 +8,6 @@ const options2024: FilterOptions = {
   seasons: [2023, 2024, 2025, 2026],
   locationTypes: ['WMA', 'VPA'],
   locationNames: ['Allatoona WMA', 'Camp Thunder VPA'],
-  locationGroups: [],
   animals: ['Deer', 'Bear'],
   weaponTypes: ['Archery'],
   specifications: ['Quota'],

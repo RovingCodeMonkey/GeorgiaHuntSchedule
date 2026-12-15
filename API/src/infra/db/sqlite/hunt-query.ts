@@ -523,16 +523,6 @@ export function filterOptions(
     .where(scope)
     .get();
 
-  const groups = new Map<string, string[]>();
-  for (const row of db
-    .selectDistinct({ type: hunts.locationType, name: hunts.locationName })
-    .from(hunts)
-    .where(scope)
-    .orderBy(asc(hunts.locationType), asc(hunts.locationName))
-    .all()) {
-    groups.set(row.type, [...(groups.get(row.type) ?? []), row.name]);
-  }
-
   const lands = db
     .selectDistinct({ id: publicLands.id, name: publicLands.name })
     .from(hunts)
@@ -545,7 +535,6 @@ export function filterOptions(
     seasons: seasons(db),
     locationTypes: distinctText(hunts.locationType),
     locationNames: distinctText(hunts.locationName),
-    locationGroups: [...groups].map(([locationType, names]) => ({ locationType, names })),
     animals: animalNames,
     weaponTypes: weaponNames,
     specifications: specNames,

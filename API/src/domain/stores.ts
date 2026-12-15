@@ -382,8 +382,6 @@ export interface StoredFilterOptions {
   readonly seasons: readonly number[];
   readonly locationTypes: readonly string[];
   readonly locationNames: readonly string[];
-  /** The same names grouped by location type (for grouped pickers). */
-  readonly locationGroups: readonly { readonly locationType: string; readonly names: readonly string[] }[];
   readonly animals: readonly string[];
   readonly weaponTypes: readonly string[];
   readonly specifications: readonly string[];

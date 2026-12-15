@@ -24,7 +24,6 @@ describe('/api/me marks with sign-in off', () => {
     expect((await app.request('/api/me/marks')).status).toBe(404);
     expect((await app.request('/api/me/settings', { method: 'PUT' })).status).toBe(404);
     expect((await app.request('/api/hunts?marks=going')).status).toBe(401);
-    expect((await app.request('/api/hunts?marked=going')).status).toBe(401);
   });
 });
 
@@ -127,11 +126,11 @@ describe('/api/me marks', () => {
       await ctx.request('/api/hunts/search', { json: { ...body, marks: ['interested', 'going'] }, cookie: ann })
     ).json()) as HuntSearchResponse;
     expect(both.total).toBe(3);
-    // The retired `marked` still reads.
-    const legacy = (await (
+    // The retired `marked` is ignored: a body with it alone gets every hunt, as signed out.
+    const retired = (await (
       await ctx.request('/api/hunts/search', { json: { season: 2026, marked: 'both' }, cookie: ann })
     ).json()) as HuntSearchResponse;
-    expect(legacy.total).toBe(3);
+    expect(retired.total).toBeGreaterThan(3);
 
     const get = (await (
       await ctx.request('/api/hunts?season=2026&marks=going', { cookie: bob })

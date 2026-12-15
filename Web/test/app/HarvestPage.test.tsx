@@ -55,7 +55,6 @@ const options: FilterOptions = {
   seasons: [2024, 2025, 2026],
   locationTypes: ['WMA'],
   locationNames: ['Allatoona WMA'],
-  locationGroups: [{ locationType: 'WMA', names: ['Allatoona WMA'] }],
   animals: ['Bear', 'Deer'],
   weaponTypes: ['Archery', 'Firearms'],
   specifications: ['Quota'],

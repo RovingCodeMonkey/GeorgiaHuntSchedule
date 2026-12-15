@@ -34,7 +34,6 @@ const OPTIONS: FilterOptions = {
   seasons: [2025, 2026],
   locationTypes: ['WMA'],
   locationNames: ['Allatoona WMA', 'Paulding Forest WMA'],
-  locationGroups: [{ locationType: 'WMA', names: ['Allatoona WMA', 'Paulding Forest WMA'] }],
   animals: ['Bear', 'Deer'],
   weaponTypes: ['Archery'],
   specifications: [],

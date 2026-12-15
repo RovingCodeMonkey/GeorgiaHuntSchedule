@@ -114,7 +114,6 @@ export function adminReadHandlers() {
         seasons: [2025, 2026],
         locationTypes: ['WMA'],
         locationNames: ['Allatoona WMA'],
-        locationGroups: [],
         animals: ['Deer'],
         weaponTypes: ['Archery'],
         specifications: ['Quota'],
