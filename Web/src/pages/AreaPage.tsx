@@ -19,7 +19,14 @@ import { IconArrowLeft, IconDirections, IconList } from '@tabler/icons-react';
 import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useMemo, type JSX } from 'react';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
-import { useAreaHarvest, useAreaLand, useHarvestStats, useHuntSearch, useSeasons } from '../api/queries';
+import {
+  useAreaHarvest,
+  useAreaLand,
+  useHarvestStats,
+  useHuntSearch,
+  useLandBooklet,
+  useSeasons,
+} from '../api/queries';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { outlineNote } from '../area/outline';
 import {
@@ -36,6 +43,7 @@ import { AreaZonesLegend } from '../components/area/AreaZonesLegend';
 import { AreaFeralHogs } from '../components/area/AreaFeralHogs';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
+import { AreaBooklet } from '../components/area/AreaBooklet';
 import { AreaRut } from '../components/area/AreaRut';
 import { AreaAcorns } from '../components/mast/Acorns';
 import { showsMast } from '../mast/mast';
@@ -113,6 +121,8 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   // Harvest only loads when its tab is open: every season DNR published, then this land's rows.
   const harvestSeasons = useHarvestStats(undefined, tab === 'harvest');
   const harvest = useAreaHarvest(id, tab === 'harvest' ? harvestSeasons.data?.seasons : undefined);
+  // The booklet's own listings for the Notes tab; years without them keep the notes list.
+  const booklet = useLandBooklet(id, season ?? undefined, tab === 'notes');
   const today = todayIso();
   const update = (patch: Partial<AreaSearch>): void => {
     void navigate({ search: (prev) => ({ ...prev, ...patch }), replace: true });
@@ -271,7 +281,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           )}
         </Tabs.Panel>
         <Tabs.Panel value="notes" pt="md">
-          {huntData ? <AreaNotes hunts={huntList} /> : <Skeleton h={120} />}
+          {booklet.data && booklet.data.excerpts.length > 0 ? (
+            <AreaBooklet booklet={booklet.data} />
+          ) : booklet.isLoading || !huntData ? (
+            <Skeleton h={120} />
+          ) : (
+            <AreaNotes hunts={huntList} />
+          )}
         </Tabs.Panel>
       </Tabs>
     </Stack>

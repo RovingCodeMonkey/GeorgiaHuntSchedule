@@ -22,8 +22,8 @@ The questions it answers:
 - Hunters, mostly on phones, often outdoors with a weak signal (there is an offline notice).
 - Desktop users planning a season, who compare many rows in a table and on a map, then export to CSV/Excel.
 
-**Tone:** practical, outdoors, trustworthy. The official booklet is the authority. Each hunt shows the booklet page and
-text it came from.
+**Tone:** practical, outdoors, trustworthy. The official booklet is the authority. Each hunt shows the booklet's own
+entry it came from (the area's listing or the statewide table row), with its page.
 
 ## Screens and layouts
 
@@ -66,7 +66,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - Small game picked at one WMA, its hunts clustered: `animal-groups-phone.png`, `animal-groups-desktop.png`;
 - the Specialty and Hunt specifics chips in the phone filters: `specialty-filters-phone.png`;
 - Migratory birds picked from the quick filters in mid-December (no Turkey button): `quick-filters-phone.png`,
-  `quick-filters-desktop.png`.
+  `quick-filters-desktop.png`;
+- a hunt card's Details open on a phone, "From the booklet" with the hunt's line highlighted: `booklet-excerpt-phone.png`.
 
 ### Header
 
@@ -244,7 +245,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   (40 miles costs 40%; 60% for deer hunts under 35 hunters) and the hunts the user marked. Its menu line says
   what it weighs, plus "Add your location to include distance" without a location. Elsewhere the default stays
   Nearest with a location, else Soonest. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
-- **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications, Distance (with a search point), Rut (Public land: each part's stage on the
+- **Desktop table** columns: Location (with the "CWD area" badge under the type and counties), Animal, Weapon, Start, End, Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
   card's bear line without its lead-in, sortable by the highest county level, most bears first; **Gobblers nearby**
   with Turkey, **Harvest nearby** with both), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
@@ -294,7 +295,19 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     hunts (refuges, Ossabaw) show as any hunt. Details lists **Seasons it follows** with their dates instead of the
     booklet text, and the bag limit "No limit. No hunting at night or over bait on public land." The desktop table
     shows the same line, dimmed, under the tags. It leads the card's data lines;
-  - expandable **Details**: counties, specifications, notes, and the booklet page and its original text;
+  - expandable **Details**: counties, specifications, notes, then **From the booklet** ("2025–2026 booklet, page
+    30"): the booklet's whole entry for the hunt, loaded when Details opens (a short skeleton). A listing shows the
+    area's name as printed, its icons as small outlined badges with their legend names ("Youth Hunt", "Quota Hunt
+    (60)"), acres and phone, each box heading (DEER & BEAR) and weapon label (FIREARMS) in bold, the season lines as a
+    list, then AREA NOTES as paragraphs. **The hunt's own line is highlighted** (accent background and bar,
+    "This hunt" for screen readers; one printed line that makes several of our hunts is highlighted on each).
+    **Directions** fold behind a "Directions" link. A listing that says "same season dates and regulations as X"
+    shows its own lines, then "From the listing it refers to, page 47:" and X's lines. A statewide or zone hunt shows
+    the table's title, the hunt's row with each column heading beside its cell, and the table's notes. A hunt staff
+    corrected reads "Staff corrected this hunt; the booklet printed:" above the entry. Hunts without a stored entry
+    (staff-added, a row the AI read, a hog hunt the rule made) keep the one line "Booklet (PDF page N): …". In a
+    cluster card each species gets a **Booklet text** link that opens the entry in a dialog, so a shared listing
+    isn't repeated. Screenshot: `booklet-excerpt-phone.png`;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
   - **Show on map** link, only in the desktop Both view on the Public land side, when the hunt's area is on the map.
@@ -544,7 +557,11 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   Screenshot: `area-bear-desktop.png`. **Turkey**, where turkey is hunted and DNR has Game Check figures, shows only
   the **"Turkey harvest around this area"** panel (Game Check on the WMA each spring, its counties, the brood survey):
   DNR publishes no turkey check-ins. Screenshot: `area-turkey-desktop.png`.
-- **Notes tab:** the booklet pages for this land, then its notes, each once, with the hunts it applies to.
+- **Notes tab:** the booklet's listings for this land's hunts that year, whole and in booklet order (a sub-area
+  listed under another name shows its own), each in a bordered panel with its pages, directions shown in place,
+  under "As printed in the 2025–2026 booklet of hunting regulations, pages 30–31." A year without stored listings
+  shows the booklet pages, then the hunts' notes, each once, with the hunts it applies to.
+- **Season rows** carry the same small **Booklet** button as the desktop table.
 - **Booklet page** is text: the DNR booklet PDF isn't hosted anywhere we can link to.
 - **Unknown area:** "We don't know this area", with a way back to the search.
 
@@ -752,7 +769,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    The one exception is personal: hunt marks and the **My marks** choice belong to the account, not the link, so a
    shared search never carries someone's marks.
 5. **The booklet is the authority.**
-   - Keep the path from any hunt to its booklet page and source text.
+   - Keep the path from any hunt to its booklet page and the booklet's own words for it (its listing or table row,
+     the hunt's line marked). A staff-corrected hunt still shows what the booklet printed, and says staff corrected
+     it.
    - Show undated hunts honestly ("Dates not published"); don't hide them.
 6. **Phones first:** large tap targets, readable outdoors, and usable one-handed. Dark mode must work at night.
 7. **Accessible:** labelled controls, keyboard operable, and colour never the only signal (badges have text).

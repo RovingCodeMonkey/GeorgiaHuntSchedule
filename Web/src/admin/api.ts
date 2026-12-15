@@ -283,6 +283,7 @@ export async function refreshAfterWrite(queryClient: QueryClient): Promise<void>
       'county-notices',
       'marks',
       'friend-marks',
+      'hunt-booklet',
     ].map((key) => queryClient.invalidateQueries({ queryKey: [key] })),
   );
 }

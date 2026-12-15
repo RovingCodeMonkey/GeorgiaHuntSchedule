@@ -10,6 +10,7 @@ import { clusterTitle, sharedValue } from '../../search/clusters';
 import { dateRangeLabel, milesLabel } from '../../search/format';
 import type { DateWindow } from '../../search/when';
 import { AnchorLink } from '../AnchorLink';
+import { BookletButton } from '../booklet/BookletButton';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
 import { MarkButton } from '../marks/MarkButton';
@@ -160,7 +161,11 @@ export function ClusterCard({
                     {hunt.acorns && <AcornsLine acorns={hunt.acorns} />}
                     {hunt.specifications_text && <Detail label="Specifications" value={hunt.specifications_text} />}
                     {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}
-                    <Detail label={`Booklet (PDF page ${String(hunt.source_page)})`} value={hunt.source_text} />
+                    {hunt.has_excerpt ? (
+                      <BookletButton hunt={hunt} variant="link" />
+                    ) : (
+                      <Detail label={`Booklet (PDF page ${String(hunt.source_page)})`} value={hunt.source_text} />
+                    )}
                   </Stack>
                 </Fragment>
               );

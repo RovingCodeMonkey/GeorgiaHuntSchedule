@@ -23,6 +23,8 @@ import type { Logger } from './lib/logger.js';
 import { seedCountyAreas } from './services/area-harvest.js';
 import { syncHuntLandLinks } from './services/hunt-land-links.js';
 import { seedPublicLands } from './services/public-lands.js';
+import { seedBooklets } from './services/booklet.js';
+import { bookletSeedFiles } from './infra/data/booklet-files.js';
 import { seedLandEcoregions } from './services/mast.js';
 import { syncFeralHogs } from './services/feral-hogs.js';
 import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
@@ -108,6 +110,8 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       logger,
     );
     const { seeded } = await seedMissingSeasons(stores, seedFiles(config.seedDir), logger);
+    // The booklet's listings for each hunt year, when the committed file changed.
+    await seedBooklets(stores, bookletSeedFiles(config.seedDir), logger);
     // Stored booklet rows follow a changed link rule once (seeds only load missing hunt years).
     const relinked = await syncHuntLandLinks(stores, profile, logger);
     await seedMissingZoneMaps(

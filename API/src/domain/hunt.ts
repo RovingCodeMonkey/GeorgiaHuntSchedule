@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { ExcerptRef } from './booklet.js';
 import { LOCATION_TYPES, SPECIFICATION_TAGS } from './vocabulary.js';
 
 /**
@@ -157,6 +158,8 @@ export interface DraftHunt {
   readonly quota_slots: number | null;
   readonly bag_limit_notes: string;
   readonly source_text: string;
+  /** The booklet entry (listing or table) and its lines this draft was read from; parser drafts only. */
+  readonly excerpt?: ExcerptRef;
 }
 
 // ---------------------------------------------------------------------------

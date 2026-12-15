@@ -18,6 +18,7 @@ import type {
   HistoryCandidateHunt,
   HuntHarvestHistory,
 } from './harvest.js';
+import type { BookletExcerpt, BookletExtraction } from './booklet.js';
 import type { HuntRecord, LocationType } from './hunt.js';
 import type {
   AreaBearHarvest,
@@ -1178,6 +1179,68 @@ export interface MastStore {
  * the seed file they came from. A land shows its outline unless staff hid it or uploaded a shape of
  * their own (`PublicLandStore.setGeometries` keeps that rule).
  */
+/** Where a hunt year's booklet excerpts were read from. */
+export interface BookletSource {
+  readonly file: string;
+  /** The booklet PDF's SHA-256: the one the year's hunts came from. */
+  readonly sha256: string;
+  /** `seed/booklet-YYYY.json`'s hash when the excerpts were loaded from it; null after an import. */
+  readonly seedSha256: string | null;
+}
+
+/** One stored listing or table. */
+export interface StoredBookletExcerpt {
+  readonly id: number;
+  readonly seasonStartYear: number;
+  readonly key: string;
+  readonly pageFrom: number;
+  readonly pageTo: number;
+  readonly body: BookletExcerpt;
+}
+
+/** A hunt's lines in its excerpt. */
+export interface HuntExcerptLink {
+  readonly excerptId: number;
+  readonly lines: readonly number[];
+  /** A staff row, matched by the booklet values it was edited from. */
+  readonly staffEdited: boolean;
+}
+
+/** Hunts of one year with and without an excerpt, by location type and origin. */
+export interface BookletCoverageRow {
+  readonly locationType: string;
+  readonly origin: string;
+  readonly hunts: number;
+  readonly linked: number;
+}
+
+/**
+ * The booklet's listings and tables per hunt year (`booklet_excerpts`), and the hunts' lines in them
+ * (`booklet_links`, by identity). A hunt finds its excerpt when it is read: a booklet row by its own
+ * values, a staff row by the booklet values it was edited from (`imported_json`); hog-rule and staff-added
+ * hunts have none. Nothing is keyed by hunt id, so imports, edits and merges need no relinking.
+ */
+export interface BookletStore {
+  /** Replaces one hunt year's excerpts and links and records their source, in one transaction. */
+  replaceSeason(
+    seasonStartYear: number,
+    booklet: BookletExtraction,
+    source: { readonly file: string; readonly sha256: string },
+    seedSha256: string | null,
+  ): Promise<{ readonly excerpts: number; readonly links: number }>;
+  /** Where a hunt year's excerpts came from, or null without any. */
+  source(seasonStartYear: number): Promise<BookletSource | null>;
+  /** Each hunt's excerpt and lines (hunts without one are left out). */
+  huntLinks(huntIds: readonly number[]): Promise<Map<number, HuntExcerptLink>>;
+  excerpts(ids: readonly number[]): Promise<Map<number, StoredBookletExcerpt>>;
+  /** The excerpts a land's hunts of one year point at, in booklet order. */
+  landExcerpts(landId: number, seasonStartYear: number): Promise<StoredBookletExcerpt[]>;
+  /** One year's hunts with and without an excerpt. */
+  coverage(seasonStartYear: number): Promise<BookletCoverageRow[]>;
+  /** A year's stored excerpts and links as a seed file holds them. */
+  exportSeason(seasonStartYear: number): Promise<BookletExtraction | null>;
+}
+
 export interface LandOutlineStore {
   /** The hash of a seed file when last loaded, or null. */
   seedHash(key: string): Promise<string | null>;
@@ -1370,6 +1433,7 @@ export interface Stores {
   readonly hunts: HuntStore;
   readonly feralHogs: FeralHogStore;
   readonly outlines: LandOutlineStore;
+  readonly booklet: BookletStore;
   readonly dnrInfo: DnrInfoStore;
   readonly mast: MastStore;
   readonly limits: LimitStore;

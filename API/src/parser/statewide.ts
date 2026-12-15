@@ -1,4 +1,5 @@
 import type { BookletProfile, SeasonLabelRule } from '../config/profile.js';
+import type { ExcerptBox, ExcerptRef, StoredExcerpt, TableExcerptRow } from '../domain/booklet.js';
 import type { DraftHunt, LocationType, RawDateRange, SpecificationTag } from '../domain/hunt.js';
 import type { PageText } from '../domain/text.js';
 import { parseDateList } from './dates.js';
@@ -10,6 +11,8 @@ export interface StatewideParseResult {
   readonly hunts: readonly DraftHunt[];
   readonly issues: readonly ParseIssue[];
   readonly tables: number;
+  /** Each table as printed, for the booklet excerpt (key `table:<page>:<n>`). */
+  readonly excerpts: readonly StoredExcerpt[];
 }
 
 /** Whole season year (July 1 – June 30) for "No closed season" rows. */
@@ -22,24 +25,26 @@ const YEAR_ROUND: RawDateRange = { start: { month: 7, day: 1 }, end: { month: 6,
 export function parseStatewide(pages: readonly PageText[], profile: BookletProfile): StatewideParseResult {
   const hunts: DraftHunt[] = [];
   const issues: ParseIssue[] = [];
+  const excerpts: StoredExcerpt[] = [];
   let tableCount = 0;
 
   for (const page of pages) {
-    for (const table of extractTables(page, profile.statewide.tables)) {
+    for (const [n, table] of extractTables(page, profile.statewide.tables).entries()) {
       tableCount++;
+      const key = `table:${String(page.page)}:${String(n)}`;
       const before = hunts.length;
       switch (table.spec.name) {
         case 'zone':
         case 'zone-counties':
-          hunts.push(...zoneRows(table, profile));
+          hunts.push(...zoneRows(table, profile, key));
           break;
         case 'dog-deer':
-          hunts.push(...dogDeerRows(table));
+          hunts.push(...dogDeerRows(table, key));
           break;
         case 'summary':
         case 'species-limit':
         case 'migratory':
-          hunts.push(...speciesRows(table, profile));
+          hunts.push(...speciesRows(table, profile, key));
           break;
         default:
           issues.push({ page: page.page, area: null, message: `unknown table kind ${table.spec.name}`, text: '' });
@@ -51,22 +56,62 @@ export function parseStatewide(pages: readonly PageText[], profile: BookletProfi
           message: 'table produced no seasons',
           text: table.title ?? table.spec.name,
         });
-      }
+      } else excerpts.push(tableExcerpt(table, key));
     }
   }
-  return { hunts, issues, tables: tableCount };
+  return { hunts, issues, tables: tableCount, excerpts };
 }
+
+/** A table as printed: its title, headings, every row's cells (merged cells on each row they cover), notes. */
+function tableExcerpt(table: ParsedTable, key: string): StoredExcerpt {
+  const { spec } = table;
+  const rows = table.rows.map((row, k): TableExcerptRow => {
+    const cells = table.headings.map((heading) => {
+      if (heading === spec.anchor) return row.anchor;
+      const values = row.values[heading];
+      if (values) return values.join(' ');
+      return row.labels[heading] ?? row.paragraphs[heading] ?? '';
+    });
+    return { cells: cells.map((c) => c.replace(/\s+/g, ' ').trim()), page: table.page, box: rowBox(table, k) };
+  });
+  return {
+    key,
+    page_from: table.page,
+    page_to: table.page,
+    body: {
+      kind: 'table',
+      title: table.title,
+      headings: [...table.headings],
+      rows,
+      notes: cleanNote(table.notes),
+    },
+  };
+}
+
+/** A row's band: halfway to the rows above and below (a row's own cells may wrap over several lines). */
+function rowBox(table: ParsedTable, k: number): ExcerptBox | null {
+  const row = table.rows[k];
+  if (!row) return null;
+  const above = table.rows[k - 1]?.y;
+  const below = table.rows[k + 1]?.y;
+  const top = above === undefined ? row.y + 8 : (row.y + above) / 2;
+  const bottom = below === undefined ? row.y - 8 : (row.y + below) / 2;
+  const round1 = (n: number): number => Math.round(n * 10) / 10;
+  return [round1(table.left), round1(bottom), round1(table.right - table.left), round1(top - bottom)];
+}
+
+const rowRef = (key: string, row: number): ExcerptRef => ({ key, lines: [row] });
 
 // ---------------------------------------------------------------------------
 // Row interpreters
 // ---------------------------------------------------------------------------
 
-function zoneRows(table: ParsedTable, profile: BookletProfile): DraftHunt[] {
+function zoneRows(table: ParsedTable, profile: BookletProfile, key: string): DraftHunt[] {
   const isCounties = table.spec.name === 'zone-counties';
   const title = cleanTitle(table.title);
   const location = isCounties ? 'Extended Archery Counties' : `Zone ${toTitleCase(title, [])}`;
 
-  return table.rows.flatMap((row) => {
+  return table.rows.flatMap((row, k) => {
     const ending = row.values.ENDING?.join(' ') ?? '';
     const { ranges } = parseDateList(`${row.anchor} - ${ending}`);
     if (ranges.length === 0) return [];
@@ -85,13 +130,14 @@ function zoneRows(table: ParsedTable, profile: BookletProfile): DraftHunt[] {
         tags: [...rules.tags, ...opportunityTags(row.values.OPPORTUNITY?.join(' ') ?? '', profile)],
         notes: table.notes,
         source: `${title}: ${equipment} ${row.anchor} - ${ending} ${row.values.OPPORTUNITY?.join(' ') ?? ''}`,
+        excerpt: rowRef(key, k),
       }),
     ];
   });
 }
 
-function dogDeerRows(table: ParsedTable): DraftHunt[] {
-  return table.rows.flatMap((row) => {
+function dogDeerRows(table: ParsedTable, key: string): DraftHunt[] {
+  return table.rows.flatMap((row, k) => {
     const { ranges } = parseDateList(row.anchor);
     if (ranges.length === 0) return [];
     const countyText = row.paragraphs.COUNTY ?? '';
@@ -107,16 +153,17 @@ function dogDeerRows(table: ParsedTable): DraftHunt[] {
         tags: ['Dog Hunting', 'Either-Sex'],
         notes: `Permit required. ${countyText}`,
         source: `${countyText} | ${row.anchor}`,
+        excerpt: rowRef(key, k),
       }),
     ];
   });
 }
 
-function speciesRows(table: ParsedTable, profile: BookletProfile): DraftHunt[] {
+function speciesRows(table: ParsedTable, profile: BookletProfile, key: string): DraftHunt[] {
   const sw = profile.statewide;
   const out: DraftHunt[] = [];
 
-  for (const row of table.rows) {
+  for (const [k, row] of table.rows.entries()) {
     const season = row.anchor.replace(/\*/g, '').trim();
     const rules = matchingRules(season, profile);
     if (rules.skip) continue;
@@ -161,6 +208,7 @@ function speciesRows(table: ParsedTable, profile: BookletProfile): DraftHunt[] {
           tags: [...rules.tags, ...(segmentRules?.tags ?? [])],
           notes: [yearRound ? 'No closed season' : '', parenNotes, limits].filter(Boolean).join('; '),
           source: `${speciesText} | ${season} | ${segment.label ? `${segment.label}: ` : ''}${segment.text}`,
+          excerpt: rowRef(key, k),
         }),
       );
     }
@@ -272,6 +320,7 @@ interface DraftInput {
   readonly tags: readonly SpecificationTag[];
   readonly notes: string;
   readonly source: string;
+  readonly excerpt: ExcerptRef;
 }
 
 function draft(input: DraftInput): DraftHunt {
@@ -292,6 +341,7 @@ function draft(input: DraftInput): DraftHunt {
     quota_slots: null,
     bag_limit_notes: cleanNote(input.notes),
     source_text: input.source.replace(/\s+/g, ' ').trim(),
+    excerpt: input.excerpt,
   };
 }
 

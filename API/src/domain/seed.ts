@@ -1,3 +1,4 @@
+import type { BookletSeed } from './booklet.js';
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { MultiPolygon, Polygon } from 'geojson';
@@ -117,6 +118,16 @@ export interface LandShapesSeedFiles {
   write(seed: LandOutlinesSeed): Promise<string>;
   /** The file's name and text as committed (a load's seed file download). */
   text(seed: LandOutlinesSeed): { readonly name: string; readonly text: string };
+}
+
+/** The committed booklet excerpts, one hunt year per file (`booklet-YYYY.json`). */
+export interface BookletSeedFiles {
+  /** Hunt years with a file, oldest first. */
+  seasons(): Promise<number[]>;
+  /** One year's file with its SHA-256 (of the bytes read), or null when there is none. */
+  read(seasonStartYear: number): Promise<{ readonly seed: BookletSeed; readonly sha256: string } | null>;
+  /** Writes the file, one excerpt and one link per line; returns its path. */
+  write(seed: BookletSeed): Promise<string>;
 }
 
 /** The committed designated areas (`land-areas.geojson`, written with the land outlines). */
