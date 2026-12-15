@@ -1,13 +1,22 @@
 # Plan: drop the legacy `marked` search field
 
-<!-- plan
-index: Drop the legacy `marked` search field
-status: Todo
-next: A few days after PR #92 is live, build as `chore/drop-legacy-marked`
-mockups: no
--->
+> **Historical record** (December 2026). It predates any later change to the search's mark filter; the current rule
+> is `marks` under "Search API semantics" in [API/CLAUDE.md](../../API/CLAUDE.md).
 
-Status: **todo** (Dec 9, 2026). Left from [the Ignored mark](../history/2026-12-ignore-hunts.md) (PR #92).
+Status: **Done** (PR #TBD, Dec 2026). Left from [the Ignored mark](2026-12-ignore-hunts.md) (PR #92). Built on Dec 15,
+2026, together with [dropping `locationGroups`](2026-12-drop-location-groups.md), as `chore/drop-legacy-fields`.
+
+## How the build differed from the plan
+
+- Built as planned: `marked` is gone from `PublicSearchFields` (the calendar's schema extends it, so it went too),
+  `markViews` reads only `marks`, and `LEGACY_MARKED` / `legacyMarked` and the API/CLAUDE.md sentence are removed.
+- The plan missed two places:
+  - `API/test/http/me-marks.test.ts` also checked that `?marked=going` without a session is a 401. Once the field is
+    stripped that request would get a 200, so the check was removed (the `marks=going` one beside it stays).
+  - Two comments still named `marked`: `quickFilterCounts` (`API/src/services/hunt-search.ts`) and `useQuickFilters`
+    (`Web/src/api/queries.ts`). Both now say `marks`.
+- The test that read the retired field now checks the opposite: a body with only `marked` gets every hunt, as the
+  plan's step 4 said it would.
 
 ## Context
 

@@ -1,14 +1,18 @@
 # Plan: drop `locationGroups` from the filter options
 
-<!-- plan
-index: Drop `locationGroups` from the filter options
-status: Todo
-next: After `feat/location-alphabetical` is deployed, build as `chore/drop-location-groups`
-mockups: no
--->
+> **Historical record** (December 2026). It predates any later change to the filter options; the current shape is
+> `FilterOptionsResponse` in `API/src/http/rpc.ts`.
 
-Status: **todo** (Dec 8, 2026). Left over from `feat/location-alphabetical`, which made the search's Location filter
-one alphabetical list. Branch: `chore/drop-location-groups`.
+Status: **Done** (PR #TBD, Dec 2026). Left over from `feat/location-alphabetical` (PR #90, merged Dec 9), which made
+the search's Location filter one alphabetical list. Built on Dec 15, 2026, together with
+[dropping `marked`](2026-12-drop-legacy-marked.md), as `chore/drop-legacy-fields`.
+
+## How the build differed from the plan
+
+- Built as planned. The store's test now checks that `locationNames` is distinct and sorted across location types,
+  and that the options carry no `locationGroups`.
+- PR #90 had merged six days earlier, so the compatibility note below (an old bundle shows an empty Location
+  picker until reloaded) was accepted as is.
 
 ## Why
 
