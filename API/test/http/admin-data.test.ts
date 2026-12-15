@@ -89,6 +89,13 @@ describe('data sources over HTTP', () => {
       }),
       expect.objectContaining({ key: 'wma-info', ways: [], seasonal: false, seasons: [], staged: 0 }),
       expect.objectContaining({
+        key: 'land-outlines',
+        ways: [],
+        seasonal: false,
+        seedFiles: ['Outlines', 'Marked areas'],
+        staged: 0,
+      }),
+      expect.objectContaining({
         key: 'rut',
         ways: ['upload', 'form'],
         uploadExtensions: ['json', 'csv'],

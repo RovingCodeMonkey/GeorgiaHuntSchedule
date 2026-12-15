@@ -19,7 +19,14 @@ import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { adapterOf } from './registry.js';
-import type { AnySourceAdapter, DataSourceDeps, Fetched, UploadedFile } from './types.js';
+import type {
+  AnySourceAdapter,
+  DataSourceDeps,
+  Fetched,
+  SeedFiles,
+  SeedFileText,
+  UploadedFile,
+} from './types.js';
 
 /** Who start-up's seed loads are recorded as. */
 export const SEED_LOAD_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
@@ -65,6 +72,7 @@ export async function listSources(deps: DataSourceDeps, now: Date = new Date()):
         ...(checked ? (['check'] as const) : []),
       ],
       uploadExtensions: adapter.upload?.extensions ?? [],
+      seedFiles: adapter.seedFileLabels ?? ['Seed file'],
       seasonal: adapter.seasonal,
       seasonUnit: adapter.seasonUnit ?? 'hunt-year',
       seasons: await adapter.storedSeasons(deps),
@@ -278,15 +286,30 @@ export async function refreshPreview(id: number, deps: DataSourceDeps): Promise<
   return deps.stores.dataLoads.updatePreview(id, preview, current?.id ?? null);
 }
 
-/** A load's seed file (what `API/seed/` would hold for it). */
-export async function seedFileOf(id: number, deps: DataSourceDeps): Promise<{ name: string; text: string }> {
+/**
+ * A load's seed file (what `API/seed/` would hold for it): the `part`th, for a source with several
+ * (`seedFileLabels`). NotFoundError past the last.
+ */
+export async function seedFileOf(id: number, deps: DataSourceDeps, part = 0): Promise<{ name: string; text: string }> {
+  const file = (await seedFilesOf(id, deps))[part];
+  if (!file) throw new NotFoundError('No such seed file');
+  return file;
+}
+
+/** Every seed file of a load, in its source's `seedFileLabels` order. */
+export async function seedFilesOf(id: number, deps: DataSourceDeps): Promise<readonly SeedFileText[]> {
   const load = await loadById(id, deps);
-  return adapterOf(load.sourceKey).seedFile(
+  const files = await adapterOf(load.sourceKey).seedFile(
     load.input,
     load.seasonStartYear,
     { sourceUrl: load.sourceUrl, createdAt: load.createdAt },
     deps,
   );
+  return isSeedFileList(files) ? files : [files];
+}
+
+function isSeedFileList(files: SeedFiles): files is readonly SeedFileText[] {
+  return Array.isArray(files);
 }
 
 export interface SeedSyncResult {

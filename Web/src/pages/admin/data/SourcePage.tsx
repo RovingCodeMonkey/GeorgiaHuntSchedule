@@ -161,9 +161,11 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
                             {canApply && (load.status === 'applied' || load.status === 'superseded') && (
                               <RestoreButton loadId={load.id} />
                             )}
-                            <Anchor href={seedFileUrl(load.id)} size="sm">
-                              Seed file
-                            </Anchor>
+                            {source.seedFiles.map((label, part) => (
+                              <Anchor key={label} href={seedFileUrl(load.id, part)} size="sm">
+                                {source.seedFiles.length > 1 ? `Seed file: ${label}` : label}
+                              </Anchor>
+                            ))}
                           </Group>
                         </Table.Td>
                       </Table.Tr>

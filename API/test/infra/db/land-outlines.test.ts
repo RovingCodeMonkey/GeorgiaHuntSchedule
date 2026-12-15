@@ -8,13 +8,11 @@ import {
 } from '../../../src/domain/land-outlines.js';
 import { LAND_AREAS_FORMAT, areaKindOf, type LandAreasSeed } from '../../../src/domain/land-areas.js';
 import { PUBLIC_LANDS_FORMAT, type PublicLandsSeed } from '../../../src/domain/public-lands-seed.js';
-import type { LandAreasSeedFiles, LandShapesSeedFiles, PublicLandsSeedFiles } from '../../../src/domain/seed.js';
+import type { PublicLandsSeedFiles } from '../../../src/domain/seed.js';
 import type { AuditActor, LandGeometry, Stores } from '../../../src/domain/stores.js';
-import { landAreasText } from '../../../src/infra/data/land-area-files.js';
-import { landShapesText } from '../../../src/infra/data/land-shape-files.js';
 import { publicLandsText } from '../../../src/infra/data/public-land-files.js';
 import { createLogger } from '../../../src/lib/logger.js';
-import { seedLandAreas, seedLandOutlines } from '../../../src/services/land-outlines.js';
+import { storeLandOutlines } from '../../../src/services/land-outlines.js';
 import { seedLandEcoregions } from '../../../src/services/mast.js';
 import { areaLand, landOutlines, seedPublicLands } from '../../../src/services/public-lands.js';
 import { memoryStores } from '../../helpers/stores.js';
@@ -65,21 +63,19 @@ const seedOf = (...features: LandOutlineFeature[]): LandOutlinesSeed => ({
   features,
 });
 
-/** A seed file port over one in-memory seed; its hash changes with its text, as the file's does. */
-function filesOf(seed: () => LandOutlinesSeed | null): LandShapesSeedFiles {
-  return {
-    read: () => {
-      const s = seed();
-      return Promise.resolve(s ? { seed: s, sha256: landShapesText(s) } : null);
-    },
-    write: () => Promise.resolve('unused'),
-  };
-}
+const noAreas = (seed: LandOutlinesSeed): LandAreasSeed => ({
+  type: 'FeatureCollection',
+  format: LAND_AREAS_FORMAT,
+  sources: seed.sources,
+  features: [],
+});
+
+/** Stores a load's outlines (and areas) as applying a `land-outlines` load does. */
+const store = (stores: Stores, outlines: LandOutlinesSeed, areas: LandAreasSeed = noAreas(outlines)) =>
+  storeLandOutlines(stores, { outlines, areas }, { outlines: 'outlines-hash', areas: 'areas-hash' }, logger);
 
 describe('land outlines', () => {
   let stores: Stores;
-  let current: LandOutlinesSeed | null;
-  const files = filesOf(() => current);
   const idOf = async (name: string): Promise<number> =>
     (await stores.publicLands.listDetailed()).find((l) => l.name === name)?.id ?? 0;
   const sources = async (name: string): Promise<string[]> =>
@@ -94,13 +90,16 @@ describe('land outlines', () => {
       { name: 'Beta WMA', locationType: 'WMA', zones: [], counties: [], position: null },
       { name: 'Gamma Tract', locationType: 'WMA', zones: [], counties: [], position: null },
     ]);
-    current = seedOf(
-      feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
-      feature('Beta WMA', outline(-83.1, 32, -83, 32.1)),
-      feature('Gamma Tract', outline(-83.1, 32, -83, 32.1), 'parent'),
-      feature('Nowhere WMA', outline(-82, 31, -81.9, 31.1)),
+    const stored = await store(
+      stores,
+      seedOf(
+        feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+        feature('Beta WMA', outline(-83.1, 32, -83, 32.1)),
+        feature('Gamma Tract', outline(-83.1, 32, -83, 32.1), 'parent'),
+        feature('Nowhere WMA', outline(-82, 31, -81.9, 31.1)),
+      ),
     );
-    expect(await seedLandOutlines(stores, files, logger)).toBe(true);
+    expect(stored.unknownLands).toEqual(['Nowhere WMA']);
   });
   afterEach(async () => {
     await stores.close();
@@ -135,11 +134,10 @@ describe('land outlines', () => {
     await stores.publicLands.upsertLands([
       { name: 'Faraway WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 34, lon: -85 } },
     ]);
-    current = seedOf(
-      feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
-      feature('Faraway WMA', outline(-83.1, 33, -83, 33.1)),
+    await store(
+      stores,
+      seedOf(feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)), feature('Faraway WMA', outline(-83.1, 33, -83, 33.1))),
     );
-    await seedLandOutlines(stores, files, logger);
     const id = await idOf('Faraway WMA');
 
     expect((await stores.publicLands.points([id])).get(id)).toMatchObject({ lat: 33.05, lon: -83.05 });
@@ -156,15 +154,12 @@ describe('land outlines', () => {
     expect((await landPage(stores, await idOf('Alpha WMA')))?.access).toEqual({ lat: 33.05, lon: -84.05 });
   });
 
-  it('reloads only when the file changes, and drops outlines the file no longer has', async () => {
-    expect(await seedLandOutlines(stores, files, logger)).toBe(false);
-    current = seedOf(feature('Alpha WMA', outline(-84.2, 33, -84, 33.1)));
-    expect(await seedLandOutlines(stores, files, logger)).toBe(true);
+  it('replaces every outline, and drops those a load no longer has', async () => {
+    await store(stores, seedOf(feature('Alpha WMA', outline(-84.2, 33, -84, 33.1))));
     expect((await landPage(stores, await idOf('Alpha WMA')))?.outline).toEqual([outline(-84.2, 33, -84, 33.1)]);
     expect(await sources('Beta WMA')).toEqual([]);
     expect((await stores.publicLands.get(await idOf('Beta WMA')))?.outline).toBeNull();
-    current = null;
-    expect(await seedLandOutlines(stores, files, logger)).toBe(false);
+    expect(await stores.outlines.seedHash('land-shapes')).toBe('outlines-hash');
   });
 
   it('lets a staff shape win, and brings the outline back when staff remove theirs', async () => {
@@ -174,9 +169,8 @@ describe('land outlines', () => {
     expect(await sources('Alpha WMA')).toEqual(['csv', 'survey.geojson']);
     expect((await landPage(stores, id))?.outlineSource).toBeNull();
 
-    // A new seed file doesn't override the staff shape.
-    current = seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1)));
-    await seedLandOutlines(stores, files, logger);
+    // A new load doesn't override the staff shape.
+    await store(stores, seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1))));
     expect(await sources('Alpha WMA')).toEqual(['csv', 'survey.geojson']);
 
     await stores.publicLands.setGeometries(id, 'survey.geojson', [], uploaded.version, actor);
@@ -190,8 +184,7 @@ describe('land outlines', () => {
     expect(hidden.outline).toMatchObject({ hiddenByStaff: true, shown: false });
     expect(await sources('Alpha WMA')).toEqual(['csv']);
 
-    current = seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1)));
-    await seedLandOutlines(stores, files, logger);
+    await store(stores, seedOf(feature('Alpha WMA', outline(-84.3, 33, -84, 33.1))));
     expect(await sources('Alpha WMA')).toEqual(['csv']);
 
     await expect(stores.outlines.restore(id, hidden.version - 1, actor)).rejects.toMatchObject({ code: 'CONFLICT' });
@@ -285,11 +278,10 @@ describe('land outlines', () => {
 
 describe('land areas', () => {
   let stores: Stores;
-  let current: LandAreasSeed;
-  const files: LandAreasSeedFiles = {
-    read: () => Promise.resolve({ seed: current, sha256: landAreasText(current) }),
-    write: () => Promise.resolve('unused'),
-  };
+  const outlines = seedOf(
+    feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+    feature('Gamma Tract', outline(-84.1, 33, -84, 33.1), 'parent'),
+  );
   const area = (land: string, name: string | null, designation: string, geometry: OutlineGeometry) => ({
     type: 'Feature' as const,
     properties: { land, name, designation },
@@ -310,23 +302,17 @@ describe('land areas', () => {
       { name: 'Alpha WMA', locationType: 'WMA', zones: [], counties: [], position: null },
       { name: 'Gamma Tract', locationType: 'WMA', zones: [], counties: [], position: null },
     ]);
-    await seedLandOutlines(
+    const stored = await store(
       stores,
-      filesOf(() =>
-        seedOf(
-          feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
-          feature('Gamma Tract', outline(-84.1, 33, -84, 33.1), 'parent'),
-        ),
+      outlines,
+      areasOf(
+        area('Alpha WMA', null, 'Archery Deer', outline(-84.09, 33.01, -84.08, 33.02)),
+        area('Alpha WMA', 'Lake', 'No Hunting Zone', outline(-84.09, 33.01, -84.05, 33.05)),
+        area('Gamma Tract', 'Field', 'Dog Training', outline(-84.09, 33.01, -84.08, 33.02)),
+        area('Nowhere WMA', null, 'Archery', outline(-82, 31, -81.9, 31.1)),
       ),
-      logger,
     );
-    current = areasOf(
-      area('Alpha WMA', null, 'Archery Deer', outline(-84.09, 33.01, -84.08, 33.02)),
-      area('Alpha WMA', 'Lake', 'No Hunting Zone', outline(-84.09, 33.01, -84.05, 33.05)),
-      area('Gamma Tract', 'Field', 'Dog Training', outline(-84.09, 33.01, -84.08, 33.02)),
-      area('Nowhere WMA', null, 'Archery', outline(-82, 31, -81.9, 31.1)),
-    );
-    expect(await seedLandAreas(stores, files, logger)).toBe(true);
+    expect(stored.areas).toBe(3);
   });
   afterEach(async () => {
     await stores.close();
@@ -348,10 +334,12 @@ describe('land areas', () => {
     expect((await landPage(stores, await idOf('Gamma Tract')))?.areas).toEqual([]);
   });
 
-  it('loads the file once per hash, and replaces every area when it changes', async () => {
-    expect(await seedLandAreas(stores, files, logger)).toBe(false);
-    current = areasOf(area('Alpha WMA', null, 'Restricted Area', outline(-84.09, 33.01, -84.08, 33.02)));
-    expect(await seedLandAreas(stores, files, logger)).toBe(true);
+  it('replaces every area when a load changes them', async () => {
+    await store(
+      stores,
+      outlines,
+      areasOf(area('Alpha WMA', null, 'Restricted Area', outline(-84.09, 33.01, -84.08, 33.02))),
+    );
     expect((await landPage(stores, await idOf('Alpha WMA')))?.areas.map((a) => a.kind)).toEqual(['restricted']);
   });
 

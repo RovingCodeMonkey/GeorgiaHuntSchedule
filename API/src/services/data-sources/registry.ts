@@ -1,6 +1,7 @@
 import type { SourceKey } from '../../domain/data-sources.js';
 import { bear } from './bear.js';
 import { cwd } from './cwd.js';
+import { landOutlines } from './land-outlines.js';
 import { mast, mastRoutes } from './mast.js';
 import { rut } from './rut.js';
 import { turkey } from './turkey.js';
@@ -14,6 +15,7 @@ export const DATA_SOURCES: Readonly<Record<SourceKey, AnySourceAdapter>> = {
   turkey,
   bear,
   'wma-info': wmaInfo,
+  'land-outlines': landOutlines,
   rut,
   'mast-routes': mastRoutes,
   mast,

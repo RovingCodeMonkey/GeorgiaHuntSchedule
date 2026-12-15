@@ -643,7 +643,7 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
+    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
     when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
     too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
@@ -656,7 +656,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       summed up; for turkey a **Spring**, defaulting to the last finished one, with its hunt year underneath; it says
       the source is asked slowly; a spring still running previews with an error and can't be applied), then every load, newest first: when, season, how, changes
       (`+3 · ~2 · −1 · 40 same`), status (Waiting for review, Applied, Replaced, Discarded), with Review/Preview,
-      Restore (applied and replaced loads) and Seed file. A source staff keep by hand (the CWD counties) has "Edit the
+      Restore (applied and replaced loads) and Seed file (a load that writes two files, land outlines, has one link each:
+      "Seed file: Outlines", "Seed file: Marked areas"). Land outlines are fetched whole, with no season: the load page
+      has a row per land (source, outline kind, what it shows, area in square miles, marked areas) and warns about
+      lands left without an outline and lands where staff's shape keeps the change from showing. A source staff keep by hand (the CWD counties) has "Edit the
       list" instead of a fetch. The deer rut map has "Fix a county" and **Upload a file**: the committed JSON or a
       CSV (`county,peak_start,low_sample`, the format spelled out above the picker); a CSV also asks for the map's name,
       key ("A new key keeps the old map stored, to restore") and DNR link, filled in from the map in use. "Upload and

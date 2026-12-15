@@ -241,9 +241,13 @@ export function useAliases(): UseQueryResult<readonly PlaceAlias[]> {
   return useQuery({ queryKey: ['admin', 'data', 'aliases'], queryFn: () => unwrap(api.admin.data.aliases.$get()) });
 }
 
-/** Where a load's seed file downloads from (same origin, so the staff cookie goes along). */
-export function seedFileUrl(loadId: number): string {
-  return `/api/admin/data/loads/${String(loadId)}/seed`;
+/**
+ * Where a load's seed file downloads from (same origin, so the staff cookie goes along): the `part`th
+ * of a source with several (`DataSourceSummary.seedFiles`).
+ */
+export function seedFileUrl(loadId: number, part = 0): string {
+  const base = `/api/admin/data/loads/${String(loadId)}/seed`;
+  return part === 0 ? base : `${base}?part=${String(part)}`;
 }
 
 /** Where a load's archived source file `n` (from 1) downloads from. */

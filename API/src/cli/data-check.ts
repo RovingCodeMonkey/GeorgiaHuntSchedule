@@ -19,6 +19,7 @@ import {
   createArcgisClient,
   createHarvestSource,
   createTurkeySource,
+  createLandOutlineSource,
   createWmaInfoSource,
 } from '../infra/harvest/index.js';
 import { createLogger } from '../lib/logger.js';
@@ -49,6 +50,7 @@ async function main(): Promise<void> {
       harvestSource: createHarvestSource(config, logger, arcgis),
       turkeySource: createTurkeySource(config, logger, arcgis),
       wmaInfoSource: createWmaInfoSource(config, logger, arcgis),
+      landOutlineSource: createLandOutlineSource(config, logger, arcgis),
       archive: folderSourceArchive(config.sourceArchiveDir),
       probes: new HttpSourceProbes({ arcgis, webRpm: config.dataChecks.webRpm, logger }),
     });

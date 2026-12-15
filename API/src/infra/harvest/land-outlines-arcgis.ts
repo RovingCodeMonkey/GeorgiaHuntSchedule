@@ -9,7 +9,7 @@ import type { MultiPolygon, Polygon } from 'geojson';
 import { DNR_HUNTING_MAP_URL, DNR_LANDS_URL, PADUS_URL } from '../../config/defaults.js';
 import { UpstreamError } from '../../domain/errors.js';
 import type { PublishedArea } from '../../domain/land-areas.js';
-import type { PublishedOutlines, PublishedPolygon } from '../../domain/land-outlines.js';
+import type { LandOutlineSource, PublishedLandShapes, PublishedPolygon } from '../../domain/land-outlines.js';
 import { ArcgisClient, type ArcgisClientOptions, type ArcgisFeature } from './arcgis-client.js';
 
 /** About 5 m: the importer simplifies further. */
@@ -23,22 +23,20 @@ export interface LandOutlineSourceOptions extends ArcgisClientOptions {
   readonly huntingMapUrl?: string;
   readonly dnrUrl?: string;
   readonly padusUrl?: string;
+  /** The shared client (one pace with every other ArcGIS request); a new one otherwise. */
+  readonly client?: ArcgisClient;
 }
 
-/** Every outline source, most trusted first, and DNR's designated areas. */
-export interface PublishedLandShapes {
-  readonly outlines: PublishedOutlines[];
-  readonly areas: PublishedArea[];
-}
+export type { PublishedLandShapes };
 
-export class ArcgisLandOutlineSource {
+export class ArcgisLandOutlineSource implements LandOutlineSource {
   private readonly client: ArcgisClient;
   private readonly huntingMapUrl: string;
   private readonly dnrUrl: string;
   private readonly padusUrl: string;
 
   constructor(opts: LandOutlineSourceOptions) {
-    this.client = new ArcgisClient(opts);
+    this.client = opts.client ?? new ArcgisClient(opts);
     this.huntingMapUrl = opts.huntingMapUrl ?? DNR_HUNTING_MAP_URL;
     this.dnrUrl = opts.dnrUrl ?? DNR_LANDS_URL;
     this.padusUrl = opts.padusUrl ?? PADUS_URL;

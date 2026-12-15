@@ -1,13 +1,22 @@
 /**
- * Loading the committed land outlines (`seed/land-shapes.geojson`, domain/land-outlines.ts) at start-up.
- * Building the file is `land-outline-build.ts` (`npm run import-land-shapes`).
+ * Land outlines and DNR's designated areas, stored from a `land-outlines` load (services/data-sources/
+ * land-outlines.ts): the committed files at start-up through the seed rule, a fetch staff applied, or
+ * `npm run import-land-shapes`. Building them from the published layers is `land-outline-build.ts`.
  */
-import { LAND_SHAPES_SEED_KEY, type LandOutlinesSeed, type SeedLandOutline } from '../domain/land-outlines.js';
+import type { BookletProfile } from '../config/profile.js';
 import { LAND_AREAS_SEED_KEY, type SeedLandArea } from '../domain/land-areas.js';
-import type { LandAreasSeedFiles, LandShapesSeedFiles } from '../domain/seed.js';
+import type { LandOutlinesLoad } from '../domain/land-outline-load.js';
+import {
+  LAND_SHAPES_SEED_KEY,
+  type LandOutlinesSeed,
+  type PublishedLandShapes,
+  type SeedLandOutline,
+  type SeedOutlinesResult,
+} from '../domain/land-outlines.js';
 import type { Stores } from '../domain/stores.js';
 import type { Logger } from '../lib/logger.js';
 import { areaKey } from '../parser/text.js';
+import { buildLandOutlines, type OutlineBuild } from './land-outline-build.js';
 
 /** The file's outlines on our lands (by exact name key), and the names no land has. */
 export async function seedOutlinesForLands(
@@ -35,40 +44,54 @@ export async function seedOutlinesForLands(
   return { outlines, unknown };
 }
 
-/**
- * Loads the committed outlines when the file changed since the last load (its hash). Lands where staff
- * uploaded a shape or hid the outline keep it held back. Run after public lands are seeded and before
- * anything reads land points or shapes (the acorn survey's ecoregions). Returns whether it loaded.
- */
-export async function seedLandOutlines(stores: Stores, files: LandShapesSeedFiles, logger: Logger): Promise<boolean> {
-  const read = await files.read();
-  if (!read) return false;
-  if ((await stores.outlines.seedHash(LAND_SHAPES_SEED_KEY)) === read.sha256) return false;
-  const { outlines, unknown } = await seedOutlinesForLands(stores, read.seed);
-  const result = await stores.outlines.replaceSeed(outlines, LAND_SHAPES_SEED_KEY, read.sha256);
-  logger.info('seeded land outlines', { ...result, unknownLands: unknown.length });
-  if (unknown.length > 0) logger.warn('land outlines name lands we lack', { lands: unknown });
-  return true;
+/** The published layers matched to our lands as they are now. */
+export async function outlineBuildOf(
+  stores: Stores,
+  profile: BookletProfile,
+  published: PublishedLandShapes,
+): Promise<OutlineBuild> {
+  return buildLandOutlines({
+    lands: await stores.publicLands.listDetailed(),
+    huntPlaces: await stores.harvestStats.historyCandidates(),
+    profile,
+    published: published.outlines,
+    areas: published.areas,
+  });
+}
+
+/** What storing a load did. */
+export interface StoredOutlines {
+  readonly outlines: SeedOutlinesResult;
+  readonly areas: number;
+  /** Lands the load names that we don't hold (renamed or deleted since it was built). */
+  readonly unknownLands: readonly string[];
 }
 
 /**
- * Loads the committed designated areas (`seed/land-areas.geojson`) when the file changed since the
- * last load, after the outlines (by exact land name, as they are). Returns whether it loaded.
+ * Stores a load's outlines and designated areas, by exact land name, in place of every land's earlier
+ * ones (lands left out lose theirs). Lands where staff uploaded a shape or hid the outline keep it held
+ * back. `hashes` are what `seed_files` records for each file (the committed file's, for start-up's
+ * adoption check). Run after public lands are seeded and before anything reads land points or shapes.
  */
-export async function seedLandAreas(stores: Stores, files: LandAreasSeedFiles, logger: Logger): Promise<boolean> {
-  const read = await files.read();
-  if (!read) return false;
-  if ((await stores.outlines.seedHash(LAND_AREAS_SEED_KEY)) === read.sha256) return false;
+export async function storeLandOutlines(
+  stores: Stores,
+  input: LandOutlinesLoad,
+  hashes: { readonly outlines: string; readonly areas: string },
+  logger: Logger,
+): Promise<StoredOutlines> {
+  const { outlines, unknown } = await seedOutlinesForLands(stores, input.outlines);
+  const result = await stores.outlines.replaceSeed(outlines, LAND_SHAPES_SEED_KEY, hashes.outlines);
   const byKey = new Map((await stores.publicLands.listDetailed()).map((l) => [l.nameKey, l.id]));
   const areas: SeedLandArea[] = [];
-  const unknown = new Set<string>();
-  for (const f of read.seed.features) {
+  const unknownAreaLands = new Set<string>();
+  for (const f of input.areas.features) {
     const landId = byKey.get(areaKey(f.properties.land));
-    if (landId === undefined) unknown.add(f.properties.land);
+    if (landId === undefined) unknownAreaLands.add(f.properties.land);
     else areas.push({ landId, name: f.properties.name, designation: f.properties.designation, geometry: f.geometry });
   }
-  const stored = await stores.outlines.replaceAreas(areas, LAND_AREAS_SEED_KEY, read.sha256);
-  logger.info('seeded land areas', { stored, unknownLands: unknown.size });
-  if (unknown.size > 0) logger.warn('land areas name lands we lack', { lands: [...unknown] });
-  return true;
+  const stored = await stores.outlines.replaceAreas(areas, LAND_AREAS_SEED_KEY, hashes.areas);
+  const unknownLands = [...new Set([...unknown, ...unknownAreaLands])].sort((a, b) => a.localeCompare(b));
+  logger.info('stored land outlines', { ...result, areas: stored, unknownLands: unknownLands.length });
+  if (unknownLands.length > 0) logger.warn('land outlines name lands we lack', { lands: unknownLands });
+  return { outlines: result, areas: stored, unknownLands };
 }

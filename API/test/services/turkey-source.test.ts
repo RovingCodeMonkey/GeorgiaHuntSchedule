@@ -117,6 +117,9 @@ describe('turkey harvest as a data source', () => {
       },
       wmaInfoSource: null,
       wmaInfoSeeds: null,
+      landOutlineSource: null,
+      landShapeSeeds: null,
+      landAreaSeeds: null,
       rutSeeds: null,
       turkeySeeds: {
         springs: () => Promise.resolve(seeds.map((s) => s.spring)),

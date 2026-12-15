@@ -1,5 +1,6 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context } from 'hono';
+import { z } from 'zod';
 import { VersionQuerySchema } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
 import {
@@ -26,6 +27,8 @@ import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
 import { bearHarvestSeedFiles } from '../../../infra/data/bear-harvest-files.js';
 import { mastSeedFiles } from '../../../infra/data/mast-files.js';
 import { rutSeedFiles } from '../../../infra/data/rut-files.js';
+import { landAreasSeedFiles } from '../../../infra/data/land-area-files.js';
+import { landShapesSeedFiles } from '../../../infra/data/land-shape-files.js';
 import { wmaInfoSeedFiles } from '../../../infra/data/wma-info-files.js';
 import { readCountyNames, readCountyShapes } from '../../../infra/data/zone-map-files.js';
 import {
@@ -60,6 +63,9 @@ export const DATA_UPLOAD_LIMIT = { name: 'data-upload', max: 20, windowMs: 60 * 
 /** "Check now" asks the source too: metered like the daily run, and a few an hour per user. */
 export const DATA_CHECK_LIMIT = { name: 'data-check', max: 10, windowMs: 60 * 60_000 } as const;
 
+/** Which of a load's seed files, for a source with several (`DataSourceSummary.seedFiles`). */
+const SeedPartQuerySchema = z.object({ part: z.coerce.number().int().min(0).max(10).default(0) });
+
 /** A load's raw file, by its position in the load's archive keys. */
 const FileParamSchema = IdParamSchema.extend({ n: IdParamSchema.shape.id.max(100) });
 
@@ -76,6 +82,9 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     turkeySeeds: turkeySeedFiles(deps.config.seedDir),
     wmaInfoSource: deps.wmaInfoSource ?? null,
     wmaInfoSeeds: wmaInfoSeedFiles(deps.config.seedDir),
+    landOutlineSource: deps.landOutlineSource ?? null,
+    landShapeSeeds: landShapesSeedFiles(deps.config.seedDir),
+    landAreaSeeds: landAreasSeedFiles(deps.config.seedDir),
     rutSeeds: rutSeedFiles(deps.config.seedDir),
     mastSeeds: mastSeedFiles(deps.config.seedDir),
     bearSeeds: bearHarvestSeedFiles(deps.config.seedDir),
@@ -233,13 +242,19 @@ export const adminDataRoutes = new Hono<AppEnv>()
       return c.json(shown, 201);
     },
   )
-  .get('/loads/:id/seed', allow({ data: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
-    const { name, text } = await seedFileOf(c.req.valid('param').id, sourceDeps(c));
-    return c.body(text, 200, {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Content-Disposition': `attachment; filename="${name}"`,
-    });
-  })
+  .get(
+    '/loads/:id/seed',
+    allow({ data: ['read'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('query', SeedPartQuerySchema, rejectInvalid),
+    async (c) => {
+      const { name, text } = await seedFileOf(c.req.valid('param').id, sourceDeps(c), c.req.valid('query').part);
+      return c.body(text, 200, {
+        'Content-Type': 'application/json; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${name}"`,
+      });
+    },
+  )
   .get(
     '/loads/:id/files/:n',
     allow({ data: ['read'] }),

@@ -18,6 +18,7 @@ export const SOURCE_KEYS = [
   'turkey',
   'bear',
   'wma-info',
+  'land-outlines',
   'rut',
   'mast-routes',
   'mast',
@@ -146,6 +147,8 @@ export interface DataSourceSummary {
   readonly ways: readonly ('fetch' | 'upload' | 'form' | 'check')[];
   /** File extensions an upload takes, lower case without the dot (empty without `upload`). */
   readonly uploadExtensions: readonly string[];
+  /** What each of a load's seed files is (`GET /loads/:id/seed?part=n`); one "Seed file" for most sources. */
+  readonly seedFiles: readonly string[];
   readonly seasonal: boolean;
   readonly seasonUnit: SeasonUnit;
   /** Seasons the database holds, ascending (empty for a source without seasons). */
