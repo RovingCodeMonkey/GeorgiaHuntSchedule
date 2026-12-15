@@ -800,7 +800,7 @@ const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
  * constants as the pure functions.
  * - Quality: Deer from its history (average ÷ typical, clamped; 1 without); Bear and Turkey from the
  *   harvest around their land (computed in TS per land, bound as one JSON object each); others 1.
- * - Closeness: 1 / (1 + miles / scale), the small-hunt scale for Deer hunts under 30 hunters last
+ * - Closeness: 1 / (1 + miles / scale), the small-hunt scale for Deer hunts under 35 hunters last
  *   season; 1 without a search point. Unmeasured rows are put last by the caller.
  * - Boost: the viewer's mark on the hunt, else 1.25 when they marked another hunt at its land
  *   Interested or Going; none for an Ignored hunt.

@@ -216,8 +216,9 @@ LAND_CHANGE_FADE = [1, 0.5]          (age 0 full, age 1 half, age ≥ 2 → fres
 | New      |  1.30 |  1.15 |   1.00 |
 | Expanded |  1.20 |  1.10 |   1.00 |
 
-- **As trade-offs** (closeness `1 / (1 + miles / 120)`): a New land this year is worth about **36 miles** (a hunt 36 miles
-  away ties one on the doorstep); last season's New, about 18; Expanded, about 24 and then 12. For a deer hunt it is the same as a record 30%
+- **As trade-offs** (closeness `1 / (1 + miles / 60)`, the owner's curve since Dec 14): a New land this year is worth
+  about **18 miles** (a hunt 18 miles away ties one on the doorstep); last season's New, about 9; Expanded, about 12
+  and then 6. For a deer hunt it is the same as a record 30%
   (or 15%) better than its weapon's typical rate.
 - **Why New is larger:** a new land has no check-in history, so deer quality is 1 ("typical"), and nobody has had
   a season to learn it. An expanded land has history, from the smaller area.
