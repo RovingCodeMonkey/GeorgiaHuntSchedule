@@ -11,10 +11,11 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
   // Deer · Archery opens at its areas on the same day: one bar, not one per area (quota hunts
-  // stay hidden). Archery-only areas' state seasons count among them. Two areas whose archery closes on Sunday,
-  // Sep 13, get a bar of their own.
+  // stay hidden). Archery-only areas' state seasons count among them, and so do the Corps lakes whose rules
+  // follow Georgia's archery season (Allatoona, Hartwell, Russell, W.F. George). Two areas whose archery closes
+  // on Sunday, Sep 13, get a bar of their own.
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('link', { name: /^Deer · Archery at 137 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('link', { name: /^Deer · Archery at 141 areas, opens Saturday, Sep 12/ });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png`, fullPage: true });
@@ -22,11 +23,11 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   // Under the bar, its areas one per line: the first five, then the rest on demand.
   const areas = deer.getByRole('list', { name: 'Deer · Archery areas' }).first();
   await expect(areas.getByRole('link')).toHaveCount(5);
-  const more = deer.getByRole('button', { name: '132 more areas' });
+  const more = deer.getByRole('button', { name: '136 more areas' });
   await expect(more).toHaveAttribute('aria-expanded', 'false');
   await more.click();
   await expect(deer.getByRole('button', { name: 'Fewer areas' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(areas.getByRole('link')).toHaveCount(137);
+  await expect(areas.getByRole('link')).toHaveCount(141);
   await deer.getByRole('button', { name: 'Fewer areas' }).click();
 
   // Next week, the same hunts keep going from Monday; then back.

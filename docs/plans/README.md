@@ -11,7 +11,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                   | Status      | Next step                                                                                                   | Mockups |
 | -------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------- | ------- |
-| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | In progress | Build `feat/corps-lands` (step 3)                                                                           | No      |
+| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | In progress | Build `feat/federal-outlines` (step 4); Corps hunting areas (section 5.5)                                   | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                          | In progress | Section 9, the staff page picture, as `feat/booklet-page-picture`                                           | No      |
 | [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md)                     | Todo        | Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login` | No      |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)                           | Todo        | Build as `feat/area-ics`                                                                                    | No      |

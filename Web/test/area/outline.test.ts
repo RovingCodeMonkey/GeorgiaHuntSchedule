@@ -21,6 +21,9 @@ describe('outlineNote', () => {
         parent: 'Chattahoochee National Forest',
       }),
     ).toBe('Approximate boundary: part of the Chattahoochee National Forest outline (USGS PAD-US).');
+    expect(outlineNote({ source: 'pad-us', source_label: 'USGS PAD-US', basis: 'corps', parent: null })).toBe(
+      'Corps land around the lake, worked out from federal maps (USGS PAD-US). Only the project’s designated hunting areas are open: see its hunting map.',
+    );
   });
 });
 
@@ -46,6 +49,8 @@ describe('admin outline states', () => {
         outline: { ...outline, basis: 'parent', parent: 'Clarks Hill WMA' },
       }),
     ).toBe('guessed');
+    expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'corps' } })).toBe('derived');
+    expect(guessCaption({ ...outline, basis: 'corps' })).toMatch(/^It is the Corps land around the lake/);
     expect(outlineState({ ...LAND, outline: { ...outline, hiddenByStaff: true, shown: false } })).toBe('none');
     expect(
       outlineState({

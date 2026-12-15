@@ -6,6 +6,7 @@
  * No I/O here. See docs/history/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
+import type { CorpsLandsSeed } from './corps.js';
 import type { BearLoad } from './county-harvest.js';
 import type { SourceBadge } from './data-checks.js';
 import type { CountyNoticeSet } from './notices.js';
@@ -19,6 +20,7 @@ export const SOURCE_KEYS = [
   'bear',
   'wma-info',
   'land-outlines',
+  'corps-lands',
   'rut',
   'mast-routes',
   'mast',
@@ -228,10 +230,10 @@ export const FetchLoadBodySchema = z.object({
 export const SourceKeyParamSchema = z.object({ key: z.enum(SOURCE_KEYS) });
 
 /**
- * What a source's form edits: the CWD county list, the rut map, an acorn survey and the acorn route table. Widened (a union) as more sources get
+ * What a source's form edits: the CWD county list, the rut map, an acorn survey, the acorn route table, the bear summary and the Corps lakes. Widened (a union) as more sources get
  * forms; the adapter's own schema checks the body.
  */
-export type SourceFormInput = CountyNoticeSet | RutSeed | MastSurvey | MastRoutesInput | BearLoad;
+export type SourceFormInput = CountyNoticeSet | RutSeed | MastSurvey | MastRoutesInput | BearLoad | CorpsLandsSeed;
 
 /** `POST /sources/:key/form`: rows typed in the admin area, staged like any load. */
 export const FormLoadBodySchema = z.object({

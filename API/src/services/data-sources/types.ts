@@ -13,6 +13,7 @@ import type { HarvestSource } from '../../domain/harvest.js';
 import type { LandOutlineSource } from '../../domain/land-outlines.js';
 import type {
   BearHarvestSeedFiles,
+  CorpsLandsSeedFiles,
   CountyNoticeSeedFiles,
   HarvestSeedFiles,
   LandAreasSeedFiles,
@@ -54,6 +55,8 @@ export interface DataSourceDeps {
   readonly bearSeeds: BearHarvestSeedFiles | null;
   /** The committed county notices (CWD); null: no seed files (unit tests). */
   readonly noticeSeeds: CountyNoticeSeedFiles | null;
+  /** The committed Corps of Engineers projects; absent or null: no seed files (unit tests). */
+  readonly corpsSeeds?: CorpsLandsSeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
   countyNames(): Promise<readonly string[]>;
   /** Georgia's county outlines (which counties border which); null when unknown (unit tests). */

@@ -14,6 +14,7 @@ const route = getRouteApi('/signed-in/admin/public-lands');
 const OUTLINE_COLORS: Readonly<Record<OutlineState, string>> = {
   published: 'teal',
   guessed: 'orange',
+  derived: 'cyan',
   staff: 'blue',
   none: 'gray',
 };

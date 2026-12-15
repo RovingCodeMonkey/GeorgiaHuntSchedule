@@ -7,6 +7,7 @@ import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
 import { TagBadges } from './TagBadges';
 import { BookletButton } from '../booklet/BookletButton';
+import { corpsLine } from '../../corps/corps';
 import { hogRuleLine } from '../../hogs/hogs';
 import { percentLabel } from '../../harvest/labels';
 import { useMarkLookup } from '../../marks/useMarks';
@@ -241,6 +242,11 @@ function HuntRow({
         {h.hog_rule && (
           <Text size="xs" c="dimmed">
             {hogRuleLine(h.hog_rule)}
+          </Text>
+        )}
+        {h.corps && (
+          <Text size="xs" c="dimmed">
+            {corpsLine(h.corps)}
           </Text>
         )}
       </Table.Td>

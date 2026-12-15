@@ -185,6 +185,65 @@ describe('buildLandOutlines with DNR’s hunting map', () => {
   });
 });
 
+describe('Corps lakes', () => {
+  // The project's land: a 0.2° square; the lake fills its middle, a park its south-west corner, a WMA its east.
+  const corpsBuild = (withCuts: boolean) =>
+    buildLandOutlines({
+      lands: [
+        { id: 1, name: 'West Point Lake (USACE)' },
+        { id: 2, name: 'West Point WMA' },
+      ],
+      huntPlaces: [],
+      profile: georgiaProfile,
+      published: [
+        {
+          source: source('ga-dnr-wma'),
+          polygons: [{ name: 'WEST POINT WMA', geometry: box(-85.05, 33.0, -85.0, 33.2) }],
+        },
+        {
+          source: source('pad-us'),
+          polygons: [{ name: 'West Point Recreation Area', geometry: box(-85.2, 33.0, -85.0, 33.2) }],
+        },
+      ],
+      corps: withCuts
+        ? {
+            source: source('usace'),
+            reservoirs: [{ name: 'West Point Lake', geometry: box(-85.15, 33.05, -85.1, 33.15) }],
+            recreation: [{ name: 'WEST POINT LAKE', geometry: box(-85.2, 33.0, -85.18, 33.02) }],
+          }
+        : null,
+    });
+
+  it('outlines the project’s land minus the lake, its parks and the WMAs on it', () => {
+    const build = corpsBuild(true);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toEqual({
+      land: 'West Point Lake (USACE)',
+      source: 'pad-us',
+      source_name: 'West Point Recreation Area',
+      basis: 'corps',
+      parent: null,
+    });
+    const points = corps?.geometry.coordinates.flat(2) ?? [];
+    // Nothing east of the WMA's edge, and the lake is a hole (or cut away).
+    expect(Math.max(...points.map((p) => p[0]))).toBeLessThanOrEqual(-85.05);
+    expect(corps?.geometry.coordinates.some((poly) => poly.length > 1)).toBe(true);
+    // The park's corner is gone.
+    expect(points).not.toContainEqual([-85.2, 33.0]);
+    expect(build.seed.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'pad-us', 'usace']);
+    // The WMA keeps its own.
+    expect(build.seed.features.find((f) => f.properties.land === 'West Point WMA')?.properties.basis).toBe('own');
+  });
+
+  it('still cuts the WMAs out without USACE’s layers, and credits only what it used', () => {
+    const build = corpsBuild(false);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties.basis).toBe('corps');
+    expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0]))).toBeLessThanOrEqual(-85.05);
+    expect(build.seed.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'pad-us']);
+  });
+});
+
 describe('tidy', () => {
   it('rounds to 5 decimals, drops repeated positions and collapsed polygons', () => {
     const tiny = box(-84, 33, -83.999999, 33.000001).coordinates;

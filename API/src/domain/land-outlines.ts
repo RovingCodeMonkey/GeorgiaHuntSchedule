@@ -27,12 +27,17 @@ export const OUTLINE_SOURCES = {
   'ga-dnr-wma': 'Georgia DNR',
   'ga-dnr': 'Georgia DNR',
   'pad-us': 'USGS PAD-US',
+  usace: 'US Army Corps of Engineers',
 } as const;
 export type OutlineSource = keyof typeof OUTLINE_SOURCES;
 const OUTLINE_SOURCE_KEYS = Object.keys(OUTLINE_SOURCES) as [OutlineSource, ...OutlineSource[]];
 
-/** The land's own published outline, its parent WMA's (a guess), or a published outline clipped (a guess). */
-export const OUTLINE_BASES = ['own', 'parent', 'split'] as const;
+/**
+ * The land's own published outline, its parent WMA's (a guess), a published outline clipped (a guess), or
+ * a Corps lake's land worked out from federal maps (the project's land minus the lake, its parks and DNR's
+ * WMAs: only the project's designated hunting areas are open).
+ */
+export const OUTLINE_BASES = ['own', 'parent', 'split', 'corps'] as const;
 export type OutlineBasis = (typeof OUTLINE_BASES)[number];
 
 const MultiPolygon = MultiPolygonGeometrySchema;
@@ -81,10 +86,21 @@ export interface PublishedOutlines {
   readonly polygons: readonly PublishedPolygon[];
 }
 
+/** The Corps of Engineers' shapes a Corps land's outline is cut by: its lakes and recreation areas. */
+export interface CorpsCuts {
+  readonly source: LandOutlineSourceInfo;
+  /** USACE reservoirs, under their `NAME`. */
+  readonly reservoirs: readonly PublishedPolygon[];
+  /** USACE recreation areas, under their project's `RECPROJECTSITENAME`. */
+  readonly recreation: readonly PublishedPolygon[];
+}
+
 /** Every outline source, most trusted first, and DNR's designated areas: what one fetch reads. */
 export interface PublishedLandShapes {
   readonly outlines: readonly PublishedOutlines[];
   readonly areas: readonly PublishedArea[];
+  /** Null when not fetched (tests, an older cache file). */
+  readonly corps?: CorpsCuts | null;
 }
 
 /** Fetches every published outline and area (`infra/harvest/land-outlines-arcgis.ts`). */
@@ -106,7 +122,8 @@ export const LandOutlinesSeedSchema = z
         ctx.addIssue({ code: 'custom', path: ['features', i], message: `${f.properties.land} has two outlines` });
       }
       seen.add(f.properties.land);
-      if ((f.properties.basis === 'own') !== (f.properties.parent === null)) {
+      const guess = f.properties.basis === 'parent' || f.properties.basis === 'split';
+      if (guess === (f.properties.parent === null)) {
         ctx.addIssue({
           code: 'custom',
           path: ['features', i],

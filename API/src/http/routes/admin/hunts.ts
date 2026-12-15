@@ -11,6 +11,7 @@ import {
 import { IdParamSchema } from '../../../domain/api.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import type { HuntChange, HuntOrigin, PendingImport, Stores, StoredHunt } from '../../../domain/stores.js';
+import { rebuildCorpsHunts } from '../../../services/corps.js';
 import { rebuildHogHunts } from '../../../services/feral-hogs.js';
 import { relinkHarvestStats } from '../../../services/harvest-stats.js';
 import { searchHunts } from '../../../services/hunt-search.js';
@@ -169,6 +170,7 @@ export const adminHuntRoutes = new Hono<AppEnv>()
       if (before?.publicLandId != null) {
         await rebuildHogHunts(stores, profile.feralHogs, before.seasonStartYear, [before.publicLandId]);
       }
+      if (before) await rebuildCorpsHunts(stores, profile.corps, before.seasonStartYear);
       return c.json({ deleted: id });
     },
   )
@@ -214,7 +216,8 @@ export const adminHuntRoutes = new Hono<AppEnv>()
 
 /**
  * A written hunt's place, weapon or dates may have changed: link its season's statistics again and
- * recompute history, rebuild the feral hog rows at its land (and the land it had before), then read
+ * recompute history, rebuild the feral hog rows at its land (and the land it had before) and the
+ * season's Corps rows, then read
  * it back with the new figures. (A deleted hunt's rows cascade.)
  */
 async function afterHuntWrite(
@@ -228,5 +231,7 @@ async function afterHuntWrite(
     (id): id is number => id !== null,
   );
   if (lands.length > 0) await rebuildHogHunts(stores, profile.feralHogs, hunt.seasonStartYear, lands);
+  // Corps hunts follow the statewide seasons and step aside for the booklet's own listings.
+  await rebuildCorpsHunts(stores, profile.corps, hunt.seasonStartYear);
   return (await stores.hunts.getHunt(hunt.id)) ?? hunt;
 }

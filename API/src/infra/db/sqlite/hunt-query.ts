@@ -44,6 +44,7 @@ import {
   turkeyQuality,
 } from '../../../domain/recommend.js';
 import {
+  HUNT_ORIGINS,
   type CalendarSpans,
   type CalendarWindow,
   type CountyList,
@@ -59,6 +60,7 @@ import {
   type SeasonStats,
   type StoredFilterOptions,
   type StoredHunt,
+  type HuntOrigin,
 } from '../../../domain/stores.js';
 import { ValidationError } from '../../../domain/errors.js';
 import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
@@ -310,7 +312,7 @@ function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
     source_page: r.sourcePage,
     source_text: r.sourceText,
     distanceMiles: r.distance,
-    origin: r.origin === 'manual' || r.origin === 'hog-rule' ? r.origin : 'import',
+    origin: originOf(r.origin),
     version: r.version,
     editedAt: r.editedAt,
     editedBy: r.editedBy,
@@ -920,4 +922,9 @@ function namesByHunt(
     for (const { huntId, name } of rows) out.set(huntId, [...(out.get(huntId) ?? []), name]);
   }
   return out;
+}
+
+/** A stored origin as one of `HUNT_ORIGINS` (anything else reads as a booklet row). */
+function originOf(value: string): HuntOrigin {
+  return (HUNT_ORIGINS as readonly string[]).includes(value) ? (value as HuntOrigin) : 'import';
 }

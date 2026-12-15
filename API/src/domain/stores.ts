@@ -61,16 +61,21 @@ import type {
 } from './data-sources.js';
 import type { SourceCheck } from './data-checks.js';
 import type { HogMark, HogMarkStatus, HogRow, HogSourceHunt } from './feral-hogs.js';
+import type { CorpsProject } from './corps.js';
 
 // ---------------------------------------------------------------------------
 // Hunts
 // ---------------------------------------------------------------------------
 
 /**
- * Where a hunt row came from: a booklet import, staff (added or edited by hand), or the feral hog
- * rule (a hog hunt made from the land's other seasons, `domain/feral-hogs.ts`; never exported).
+ * Where a hunt row came from: a booklet import, staff (added or edited by hand), the feral hog rule
+ * (a hog hunt made from the land's other seasons, `domain/feral-hogs.ts`) or a Corps of Engineers
+ * project's rules (a hunt made from Georgia's seasons, `domain/corps.ts`). Rule-made rows are never
+ * exported or edited by hand.
  */
-export const HUNT_ORIGINS = ['import', 'manual', 'hog-rule'] as const;
+export const HUNT_ORIGINS = ['import', 'manual', 'hog-rule', 'corps-rule'] as const;
+/** Origins of hunts the site makes itself from a rule. */
+export const RULE_ORIGINS = ['hog-rule', 'corps-rule'] as const satisfies readonly HuntOrigin[];
 export type HuntOrigin = (typeof HUNT_ORIGINS)[number];
 
 /** One exported row plus the public land it was matched to (by `LocationInfo.key`). */
@@ -1217,7 +1222,7 @@ export interface BookletCoverageRow {
 /**
  * The booklet's listings and tables per hunt year (`booklet_excerpts`), and the hunts' lines in them
  * (`booklet_links`, by identity). A hunt finds its excerpt when it is read: a booklet row by its own
- * values, a staff row by the booklet values it was edited from (`imported_json`); hog-rule and staff-added
+ * values, a staff row by the booklet values it was edited from (`imported_json`); rule-made and staff-added
  * hunts have none. Nothing is keyed by hunt id, so imports, edits and merges need no relinking.
  */
 export interface BookletStore {
@@ -1426,8 +1431,45 @@ export interface FeralHogStore {
   setRuleVersion(version: string): Promise<void>;
 }
 
+/** A stored Corps of Engineers project and the public land it is on (null: no land has its name). */
+export interface StoredCorpsProject {
+  readonly publicLandId: number | null;
+  readonly project: CorpsProject;
+}
+
+/** Corps of Engineers projects (`domain/corps.ts`) and the hunts made from their rules (`corps-rule`). */
+export interface CorpsStore {
+  /** The stored projects, in the file's order (empty: none stored). */
+  projects(): Promise<StoredCorpsProject[]>;
+  /**
+   * Replaces every project, each on the public land named in it (by name, ignoring case). Returns the
+   * names no land has; those projects are kept without a land.
+   */
+  replace(projects: readonly CorpsProject[]): Promise<{ readonly unknownLands: string[] }>;
+  /**
+   * A season's statewide-side rows (`STATEWIDE_LOCATION_TYPES`) from the booklet or staff, with their
+   * tags: the seasons Corps hunts follow.
+   */
+  sourceHunts(seasonStartYear: number): Promise<HogSourceHunt[]>;
+  /** The animals booklet or staff rows list at these lands in a season, by land. */
+  listedAnimals(seasonStartYear: number, landIds: readonly number[]): Promise<Map<number, Set<string>>>;
+  /**
+   * Replaces a season's `corps-rule` rows at these lands (every land when null), keeping ids as
+   * `FeralHogStore.replaceHogHunts` does (matched by place, animal, weapon and dates).
+   */
+  replaceCorpsHunts(
+    seasonStartYear: number,
+    landIds: readonly number[] | null,
+    rows: readonly HogRow[],
+  ): Promise<HogReplaceSummary>;
+  /** The rule version the stored rows were made with (null: never built). */
+  ruleVersion(): Promise<string | null>;
+  setRuleVersion(version: string): Promise<void>;
+}
+
 export interface Stores {
   readonly dataLoads: DataLoadStore;
+  readonly corps: CorpsStore;
   readonly sourceChecks: SourceCheckStore;
   readonly aliases: PlaceAliasStore;
   readonly hunts: HuntStore;

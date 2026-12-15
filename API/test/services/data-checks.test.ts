@@ -268,6 +268,7 @@ describe('the daily check', () => {
       ['upload', 'form'],
       [],
       [],
+      ['form'],
       ['upload', 'form'],
       ['form'],
       ['form'],

@@ -3,13 +3,13 @@
 <!-- plan
 index: Area maps for every place, and Corps lands
 status: In progress
-next: Build `feat/corps-lands` (step 3)
+next: Build `feat/federal-outlines` (step 4); Corps hunting areas (section 5.5)
 mockups: no
 -->
 
 Status: **In progress** (Dec 15, 2026). Branches, in the owner's order: `fix/hunt-land-links` (step 1, merged),
-`feat/dnr-boundary-outlines` (step 2, merged), `feat/land-outlines-source` (step 2b, in review), `feat/corps-lands`,
-`feat/federal-outlines` (section 8). The owner answered section 10
+`feat/dnr-boundary-outlines` (step 2, merged), `feat/land-outlines-source` (step 2b, in review), `feat/corps-lands`
+(step 3, in review, stacked on 2b), `feat/federal-outlines` (section 8). The owner answered section 10
 on Dec 9, 2026.
 
 The owner asked two things:
@@ -289,6 +289,38 @@ they are GeoPDFs happens on the owner's workstation.
 - The zone and county of each project's land come from its outline (counties it overlaps), so rut, CWD, bear and
   turkey "nearby" figures work unchanged.
 - DESIGN.md gains the Corps permit line and the derived-outline note.
+
+### 5.5 As built (step 3, `feat/corps-lands`, Dec 15, 2026)
+
+- **Lands and outlines** (first commit): ten Corps lands (`origin` `corps`, "<Lake> (USACE)") from PAD-US units named in
+  the profile's `outlines.corps`; outline `basis` `corps`, built before the lands' own outlines are cut out:
+  PAD-US units minus `usace_rez`, `usace_recreation_areas` and every other land's own outline, pieces under 10 acres
+  dropped. Acres: Allatoona 19,037, G.W. Andrews 642, Hartwell 6,770, Thurmond 26,786, Seminole 4,870, Lanier 11,200,
+  Russell 7,686, W.F. George 3,535, West Point 120 (DNR's West Point WMA covers the rest), Carters none (Carters Lake
+  WMA covers it).
+- **Rules**: `seed/corps-lands.json` is the `corps-lands` data source (a staff form), stored in `corps_projects`
+  (migration `0035`, not `0030`: other plans landed first). Only what a project's published rules say: Allatoona
+  (permit $25, deer archery only; hogs and coyotes archery during deer; turkey and small game shotgun only) and W.F.
+  George (permit $20, deer with state weapons) from recreation.gov; Hartwell (deer and turkey archery in designated
+  areas) and Russell (deer, turkey, squirrel, rabbit with state weapons) from DNR's federal pages; the other six have
+  contacts and rules but no hunts (their rules don't name animals and weapons). The USACE district sites answered 403
+  to automated requests.
+- **Hunts**: `origin` `corps-rule`, made by `corpsRows` from the statewide-side seasons for the lake's counties.
+  Changed from section 5.2 while building: where a lake spans deer zones (Allatoona reaches Cobb, in the Gray zone),
+  **only days every zone is open count**, so no day shows open where part of the lake is closed; and an animal the
+  booklet lists at the land that year gets no rule-made hunt (Lanier's quota deer). 20 hunts in 2026–27. The DTO is
+  `HuntDto.corps` (`rule_made` marks the rule-made ones; booklet rows at a Corps lake get the permit line too) and
+  `PublicLandDto.corps`. The id-keeping replace is shared with the hog rule (`replaceRuleHuntsTx`, now matched by
+  animal too).
+- **Web**: the permit line on cards and table rows, Details with the rules and links, the area page's Corps panel,
+  "Corps rule" origin badge and filter (read-only), "Worked out" outline state, and the `CorpsForm`.
+- **Left for later** (this plan stays open for them):
+  - **Corps hunting areas**: Allatoona's 11 and W.F. George's 8 designated areas, and Hartwell's named areas, come
+    with the permit or from the projects' maps. Staff upload them as shapes on each land (staff shape wins); this
+    needs the maps from the owner's workstation (section 6).
+  - **A freshness check for the Corps rules**: the projects' pages refused automated requests, so the daily check
+    doesn't watch them; README asks staff to review the list each fall. Revisit if recreation.gov's permit pages
+    can be read politely (`DNR_WEB_RPM`, conditional GET).
 
 ## 6. Where each step runs
 

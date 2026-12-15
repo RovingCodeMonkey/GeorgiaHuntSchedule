@@ -171,7 +171,7 @@ const adminHuntsRoute = createRoute({
   validateSearch: z.object({
     season: z.coerce.number().int().optional().catch(undefined),
     q: z.string().max(200).optional().catch(undefined),
-    origin: z.enum(['import', 'manual', 'hog-rule']).optional().catch(undefined),
+    origin: z.enum(['import', 'manual', 'hog-rule', 'corps-rule']).optional().catch(undefined),
     /** Only staff rows with newer booklet data waiting for a decision. */
     pending: z.boolean().optional().catch(undefined),
     page,

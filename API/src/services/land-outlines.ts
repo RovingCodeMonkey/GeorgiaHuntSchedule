@@ -56,6 +56,7 @@ export async function outlineBuildOf(
     profile,
     published: published.outlines,
     areas: published.areas,
+    corps: published.corps ?? null,
   });
 }
 

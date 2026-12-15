@@ -131,6 +131,40 @@ describe('buildPublicLandsSeed', () => {
   });
 });
 
+describe('Corps lakes', () => {
+  const build = (corpsUnits?: { name: string; geometry: Polygon }[]) =>
+    buildPublicLandsSeed({
+      profile: georgiaProfile,
+      owner: [owner('Cohutta WMA')],
+      previous: null,
+      listings: [],
+      maps: [],
+      counties,
+      deerZones,
+      ...(corpsUnits ? { corpsUnits } : {}),
+    });
+
+  it('adds each project the profile lists, with the counties its PAD-US units cover', () => {
+    const catalog = build([{ name: 'West Point Recreation Area', geometry: box(-83.9, 33.2, -82.5, 33.4) }]);
+    expect(catalog.seed.lands.find((l) => l.name === 'West Point Lake (USACE)')).toEqual({
+      name: 'West Point Lake (USACE)',
+      type: 'Federal Land',
+      origin: 'corps',
+      counties: ['Ada', 'Bly'],
+      zones: ['A', 'B'],
+      point: null,
+    });
+    // The other projects' units weren't given: reported, not added.
+    expect(catalog.unplaced).toContainEqual({ locationType: 'Federal Land', name: 'Carters Lake (USACE)' });
+  });
+
+  it('adds none when the units weren’t fetched', () => {
+    const catalog = build();
+    expect(catalog.seed.lands.map((l) => l.name)).toEqual(['Cohutta WMA']);
+    expect(catalog.unplaced).toEqual([]);
+  });
+});
+
 describe('countiesCovered', () => {
   it('counts a county the outline covers, not a sliver along its border', () => {
     expect(countiesCovered([box(-83.5, 33.2, -83.2, 33.4)], counties)).toEqual(['Ada']);

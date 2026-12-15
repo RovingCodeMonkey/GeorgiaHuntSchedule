@@ -1,4 +1,5 @@
 import type { BookletSeed } from './booklet.js';
+import type { CorpsLandsSeed } from './corps.js';
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { MultiPolygon, Polygon } from 'geojson';
@@ -77,6 +78,14 @@ export interface RutSeedFiles {
  * The committed county notices (`county-notices.json`). Implemented by
  * `infra/data/notice-files.ts`.
  */
+/** The committed Corps of Engineers projects (`corps-lands.json`). Implemented by `infra/data/corps-files.ts`. */
+export interface CorpsLandsSeedFiles {
+  /** The committed projects, or null when there are none. */
+  read(): Promise<CorpsLandsSeed | null>;
+  /** The file's name and text for these projects, formatted as committed. */
+  text(seed: CorpsLandsSeed): { readonly name: string; readonly text: string };
+}
+
 export interface CountyNoticeSeedFiles {
   /** The committed notices, or null when there are none. */
   read(): Promise<CountyNoticeSeed | null>;

@@ -57,6 +57,8 @@ export interface LandCatalogInput {
   readonly counties: readonly { readonly name: string; readonly geometry: Polygon | MultiPolygon }[];
   /** The latest deer zone map: each zone's counties. */
   readonly deerZones: readonly { readonly name: string; readonly counties: readonly string[] }[];
+  /** PAD-US shapes by `Unit_Nm`: the Corps lakes' land (`profile.outlines.corps`); absent: Corps lands not added. */
+  readonly corpsUnits?: readonly PublishedPolygon[];
 }
 
 export interface LandCatalog {
@@ -148,6 +150,33 @@ export function buildPublicLandsSeed(input: LandCatalogInput): LandCatalog {
     added.push({
       land: { name: c.name, type: c.locationType, origin: hit.origin, counties, zones: zonesOf(counties), point: null },
       sourceNames: [...hit.names].sort(),
+    });
+  }
+
+  // Each Corps lake (`profile.outlines.corps`) the file lacks: its counties from the project's PAD-US units.
+  const held = new Set([...base, ...added.map((a) => a.land)].map((l) => areaKey(l.name)));
+  for (const corps of input.corpsUnits ? profile.outlines.corps : []) {
+    if (held.has(areaKey(corps.land))) continue;
+    const units = corps.padusUnits.map(areaKey);
+    const shapes = (input.corpsUnits ?? []).filter((u) => units.includes(areaKey(u.name)));
+    if (shapes.length === 0) {
+      unplaced.push({ locationType: landTypeOf(corps.land, profile) ?? 'Federal Land', name: corps.land });
+      continue;
+    }
+    const counties = countiesCovered(
+      shapes.map((u) => u.geometry),
+      input.counties,
+    );
+    added.push({
+      land: {
+        name: corps.land,
+        type: landTypeOf(corps.land, profile),
+        origin: 'corps',
+        counties,
+        zones: zonesOf(counties),
+        point: null,
+      },
+      sourceNames: [...new Set(shapes.map((u) => u.name))].sort(),
     });
   }
 

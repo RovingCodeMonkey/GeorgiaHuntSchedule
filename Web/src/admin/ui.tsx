@@ -70,11 +70,12 @@ const ORIGIN_LABELS = {
   import: { label: 'Booklet', color: 'gray' },
   manual: { label: 'Staff edit', color: 'orange' },
   'hog-rule': { label: 'Hog rule', color: 'grape' },
+  'corps-rule': { label: 'Corps rule', color: 'teal' },
 } as const;
 
 /**
- * Where a hunt came from; staff rows are protected from re-imports, and hog-rule rows are made from
- * the land's other seasons (read-only).
+ * Where a hunt came from; staff rows are protected from re-imports, hog-rule rows are made from the
+ * land's other seasons and corps-rule rows from a Corps project's rules (both read-only).
  */
 export function OriginBadge({ origin }: { readonly origin: keyof typeof ORIGIN_LABELS }): JSX.Element {
   const { label, color } = ORIGIN_LABELS[origin];

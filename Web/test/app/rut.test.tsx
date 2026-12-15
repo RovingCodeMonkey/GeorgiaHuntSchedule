@@ -57,6 +57,7 @@ const seminole: HuntDto = {
   acorns: null,
   hog_rule: null,
   has_excerpt: false,
+  corps: null,
   rut: {
     parts: [
       { peak_start: '12-22', counties: ['Seminole'], low_sample: false },

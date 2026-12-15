@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, or, type SQL } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, notInArray, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import { HuntRecordSchema, LocationTypeSchema, SpecificationTagSchema } from '../../../domain/hunt.js';
@@ -28,6 +28,7 @@ import type {
   StoredFilterOptions,
   StoredHunt,
 } from '../../../domain/stores.js';
+import { RULE_ORIGINS } from '../../../domain/stores.js';
 import { recordAuditTx } from './audit-store.js';
 import { moveInvites } from './hunt-invite-store.js';
 import { moveMarks } from './hunt-mark-store.js';
@@ -371,6 +372,11 @@ function currentVersion(tx: SqliteTx, id: number, expectedVersion: number): Stor
       "This feral hog hunt is made from the land's other seasons; change those seasons or the land's hog mark instead",
     );
   }
+  if (hunt.origin === 'corps-rule') {
+    throw new ConflictError(
+      "This hunt is made from the Corps project's rules and Georgia's seasons; change the project's rules or those seasons instead",
+    );
+  }
   if (hunt.version !== expectedVersion) {
     throw new ConflictError('Someone else changed this hunt since you opened it; reload it and try again');
   }
@@ -537,7 +543,7 @@ function exportSeason(db: SqliteDb, seasonStartYear: number): SeasonImport {
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .leftJoin(publicLands, eq(publicLands.id, hunts.publicLandId))
     // Feral hog rows are rebuilt from the seasons and marks, so seed files keep only the booklet's.
-    .where(and(eq(hunts.seasonStartYear, seasonStartYear), ne(hunts.origin, 'hog-rule')))
+    .where(and(eq(hunts.seasonStartYear, seasonStartYear), notInArray(hunts.origin, [...RULE_ORIGINS])))
     .orderBy(asc(hunts.id))
     .all();
 

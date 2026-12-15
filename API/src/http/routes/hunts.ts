@@ -24,6 +24,8 @@ import { huntNearbyHarvest } from '../../services/area-harvest.js';
 import { huntAcorns } from '../../services/mast.js';
 import type { HuntAcornsDto } from '../../domain/mast.js';
 import type { HogRuleDto } from '../../domain/feral-hogs.js';
+import type { HuntCorpsDto } from '../../domain/corps.js';
+import { huntCorps } from '../../services/corps.js';
 import { huntHogRules } from '../../services/feral-hogs.js';
 import { huntBooklet, huntsWithExcerpt } from '../../services/booklet.js';
 import { IdParamSchema } from '../../domain/api.js';
@@ -116,6 +118,12 @@ export interface HuntDto {
    * returns it. False for staff-added and rule-made hunts and years without excerpts.
    */
   readonly has_excerpt: boolean;
+  /**
+   * The Corps of Engineers project whose lake the hunt is at (`domain/corps.ts`): permit, rules in
+   * brief, contact; `rule_made` when the site made the hunt from the project's rules and Georgia's
+   * seasons (`origin` `corps-rule`). Null at every other place.
+   */
+  readonly corps: HuntCorpsDto | null;
 }
 
 /**
@@ -425,7 +433,7 @@ async function searchResponse(
   const result = clustered ?? (await searchHunts(stores, input, input, viewer));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
-  const [ruts, notices, nearby, acorns, hogRules, excerpts] = await Promise.all([
+  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
     huntNearbyHarvest(stores, result.hunts),
@@ -435,6 +443,7 @@ async function searchResponse(
       stores,
       result.hunts.map((h) => h.id),
     ),
+    huntCorps(stores, result.hunts),
   ]);
   return {
     total: result.total,
@@ -454,6 +463,7 @@ async function searchResponse(
         acorns.get(h.id) ?? null,
         hogRules.get(h.id) ?? null,
         excerpts.has(h.id),
+        corps.get(h.id) ?? null,
       ),
     ),
   };
@@ -487,6 +497,7 @@ export function toDto(
   acorns: HuntAcornsDto | null = null,
   hogRule: HogRuleDto | null = null,
   hasExcerpt = false,
+  corps: HuntCorpsDto | null = null,
 ): HuntDto {
   return {
     id: h.id,
@@ -519,5 +530,6 @@ export function toDto(
     acorns,
     hog_rule: hogRule,
     has_excerpt: hasExcerpt,
+    corps,
   };
 }

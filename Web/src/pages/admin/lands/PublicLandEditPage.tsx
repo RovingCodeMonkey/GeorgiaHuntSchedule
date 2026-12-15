@@ -354,8 +354,8 @@ function ShapesSection({
                       <Group gap="xs">
                         <Text size="sm">{seedSourceLabel(outline)}</Text>
                         {guess && (
-                          <Badge size="sm" color="orange" variant="light">
-                            Guessed: please check
+                          <Badge size="sm" color={outline?.basis === 'corps' ? 'cyan' : 'orange'} variant="light">
+                            {outline?.basis === 'corps' ? 'Worked out from federal maps' : 'Guessed: please check'}
                           </Badge>
                         )}
                       </Group>

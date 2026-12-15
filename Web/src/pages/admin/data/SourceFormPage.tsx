@@ -39,6 +39,8 @@ import {
 } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { BearForm } from './BearForm';
+import { CorpsForm } from './CorpsForm';
+import { isCorpsList } from '../../../admin/corps';
 import { MastForm, MastRoutesView } from './MastForms';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { todayIso } from '../../../search/when';
@@ -73,6 +75,7 @@ const STARTS_FROM: Partial<Record<DataSourceSummary['key'], string>> = {
   mast: 'Starts from the survey held for that year; a new year starts from the route table’s routes.',
   bear: 'Starts from the season held, or a PDF read staged with rows to type; a new season starts from the latest one’s counties and WMAs.',
   'mast-routes': 'Starts from the route table in use.',
+  'corps-lands': 'Starts from the projects in use.',
 };
 
 function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Element {
@@ -110,6 +113,9 @@ function CurrentForm({ source }: { readonly source: DataSourceSummary }): JSX.El
         const input = c.input;
         if (source.key === 'cwd' && (input === null || isCwdList(input))) {
           return <CwdForm source={source} start={input} key={JSON.stringify(input)} />;
+        }
+        if (source.key === 'corps-lands' && (input === null || isCorpsList(input))) {
+          return <CorpsForm source={source} start={input} key={JSON.stringify(input)} />;
         }
         if (source.key === 'rut' && input !== null && isRutMap(input)) {
           return <RutForm source={source} start={input} key={JSON.stringify(input)} />;

@@ -1,6 +1,8 @@
 import type { MultiPolygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
+import type { LandCorpsDto } from '../domain/corps.js';
 import type { FeralHogRule, LandFeralHogsDto } from '../domain/feral-hogs.js';
+import { landCorps } from './corps.js';
 import { landHogs } from './feral-hogs.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
@@ -72,6 +74,8 @@ export interface AreaLand {
   readonly mast: LandMastDto | null;
   /** Whether the land has feral hogs (staff's mark, else the booklet's evidence). */
   readonly feralHogs: LandFeralHogsDto;
+  /** The Corps of Engineers project on this land (permit, rules, the hunts its rules allow); null elsewhere. */
+  readonly corps: LandCorpsDto | null;
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -85,7 +89,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
   const land = await store.get(id);
   if (!land) return null;
   const outlineSource = toLandOutlineDto(land.outline);
-  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas] = await Promise.all([
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas, corps] = await Promise.all([
     store.points([id]),
     store.geometries(id),
     landRuts(stores, [id]),
@@ -96,6 +100,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
     landMast(stores, id),
     landHogs(stores, hogRule, id),
     outlineSource?.basis === 'own' ? stores.outlines.areas(id) : [],
+    landCorps(stores, id),
   ]);
   const point = points.get(id);
   const outline = shapes.map((s) => s.geometry).filter(isOutline);
@@ -121,6 +126,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
     dnrInfo: dnrInfo.get(id) ?? null,
     mast,
     feralHogs,
+    corps,
   };
 }
 
