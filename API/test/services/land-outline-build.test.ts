@@ -226,7 +226,7 @@ describe('Corps lakes', () => {
     });
     const points = corps?.geometry.coordinates.flat(2) ?? [];
     // Nothing east of the WMA's edge, and the lake is a hole (or cut away).
-    expect(Math.max(...points.map((p) => p[0] ?? 0))).toBeLessThanOrEqual(-85.05);
+    expect(Math.max(...points.map((p) => p[0]))).toBeLessThanOrEqual(-85.05);
     expect(corps?.geometry.coordinates.some((poly) => poly.length > 1)).toBe(true);
     // The park's corner is gone.
     expect(points).not.toContainEqual([-85.2, 33.0]);
@@ -239,7 +239,7 @@ describe('Corps lakes', () => {
     const build = corpsBuild(false);
     const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
     expect(corps?.properties.basis).toBe('corps');
-    expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0] ?? 0))).toBeLessThanOrEqual(-85.05);
+    expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0]))).toBeLessThanOrEqual(-85.05);
     expect(build.seed.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'pad-us']);
   });
 });

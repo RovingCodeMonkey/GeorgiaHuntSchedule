@@ -95,6 +95,7 @@ describe('data sources over HTTP', () => {
         seedFiles: ['Outlines', 'Marked areas'],
         staged: 0,
       }),
+      expect.objectContaining({ key: 'corps-lands', ways: ['form'], seasonal: false, staged: 0 }),
       expect.objectContaining({
         key: 'rut',
         ways: ['upload', 'form'],

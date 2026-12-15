@@ -20,6 +20,7 @@ import {
   rebuildAllHogHunts,
   type LandHogDetail,
 } from '../../../services/feral-hogs.js';
+import { afterCorpsLandChange, rebuildAllCorpsHunts } from '../../../services/corps.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
@@ -88,12 +89,15 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
     zValidator('json', PublicLandUpdateSchema, rejectInvalid),
     async (c) => {
       const body = c.req.valid('json');
-      const land = await c.var.deps.stores.publicLands.update(
+      const { stores, profile } = c.var.deps;
+      const land = await stores.publicLands.update(
         c.req.valid('param').id,
         toPublicLandInput(body),
         body.version,
         actorOf(c),
       );
+      // A Corps project's hunts carry the land's name and follow its counties' seasons.
+      await afterCorpsLandChange(stores, profile.corps, land.id);
       return c.json(land);
     },
   )
@@ -108,6 +112,7 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       const result = await stores.publicLands.remove(id, c.req.valid('query').version, actorOf(c));
       // Its hog rows lost their land: the rebuild drops them.
       await rebuildAllHogHunts(stores, profile.feralHogs);
+      await rebuildAllCorpsHunts(stores, profile.corps);
       return c.json({ deleted: id, huntsUnlinked: result.huntsUnlinked });
     },
   )

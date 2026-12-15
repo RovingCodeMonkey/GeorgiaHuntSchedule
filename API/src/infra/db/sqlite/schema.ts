@@ -166,8 +166,9 @@ export const hunts = sqliteTable(
     sourcePage: integer('source_page').notNull(),
     sourceText: text('source_text').notNull(),
     /**
-     * "import" (from a booklet), "manual" (added or edited by staff; re-imports keep it) or
-     * "hog-rule" (a feral hog hunt made from the land's other seasons, `domain/feral-hogs.ts`).
+     * "import" (from a booklet), "manual" (added or edited by staff; re-imports keep it),
+     * "hog-rule" (a feral hog hunt made from the land's other seasons, `domain/feral-hogs.ts`) or
+     * "corps-rule" (a Corps of Engineers lake's hunt made from Georgia's seasons, `domain/corps.ts`).
      */
     origin: text('origin').notNull().default('import'),
     /** Optimistic concurrency: every change adds one; staff edits must name the version they read. */
@@ -256,6 +257,24 @@ export const landFeralHogs = sqliteTable(
     updatedBy: text('updated_by'),
   },
   (t) => [primaryKey({ columns: [t.publicLandId, t.locationName] })],
+);
+
+/**
+ * Corps of Engineers projects (`domain/corps.ts`, the `corps-lands` data source): each project's
+ * permit, rules and allowed hunts as JSON, on the public land named in it (null when no land has
+ * that name, or the land was deleted).
+ */
+export const corpsProjects = sqliteTable(
+  'corps_projects',
+  {
+    key: text('key').primaryKey(),
+    publicLandId: integer('public_land_id').references(() => publicLands.id, { onDelete: 'set null' }),
+    /** The project as stored in `seed/corps-lands.json` (`CorpsProjectSchema`). */
+    projectJson: text('project_json').notNull(),
+    /** The project's place in the file. */
+    position: integer('position').notNull(),
+  },
+  (t) => [index('corps_projects_land_idx').on(t.publicLandId)],
 );
 
 // ----- zone maps (the Statewide county map) ---------------------------------

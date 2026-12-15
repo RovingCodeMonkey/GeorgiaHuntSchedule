@@ -1,0 +1,325 @@
+{
+  "format": "ga-hunts/corps-lands/v1",
+  "projects": [
+    {
+      "key": "allatoona",
+      "land": "Allatoona Lake (USACE)",
+      "name": "Allatoona Lake",
+      "phone": "678-721-6700",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "permit": {
+        "needed": "yes",
+        "text": "$25 a season on recreation.gov; about 500 a year, first come, first served; no cancellations or transfers",
+        "url": "https://www.recreation.gov/permits/5161616"
+      },
+      "rules": [
+        "Only the shaded areas on the project's hunting maps are open; Allatoona WMA is DNR's and needs no Corps permit",
+        "Deer: archery only, in Georgia's deer seasons",
+        "Feral hogs and coyotes: archery during deer season, no limit",
+        "Small game and spring turkey: shotgun with #4 shot or smaller, only in the Bartow Beach Road, Macedonia and Webster Overlook areas",
+        "No firearms within 600 feet of any developed area",
+        "No night hunting, trapping or target practice",
+        "No permanent tree stands or unattended portable stands",
+        "Small game dogs (squirrel and bird) in sight and under voice control; no trailing dogs for rabbit, raccoon, hog or coyote",
+        "500 square inches of hunter orange above the waist in firearms deer season"
+      ],
+      "hunts": [
+        {
+          "animal": "Deer",
+          "weapon": "Archery",
+          "during": null,
+          "note": null
+        },
+        {
+          "animal": "Feral Hog",
+          "weapon": "Archery",
+          "during": "Deer",
+          "note": "During deer season; no limit"
+        },
+        {
+          "animal": "Coyote",
+          "weapon": "Archery",
+          "during": "Deer",
+          "note": "During deer season; no limit"
+        },
+        {
+          "animal": "Turkey",
+          "weapon": "Shotgun Only",
+          "during": null,
+          "note": "Only in the Bartow Beach Road, Macedonia and Webster Overlook areas; #4 shot or smaller"
+        },
+        {
+          "animal": "Squirrel",
+          "weapon": "Shotgun Only",
+          "during": null,
+          "note": "Only in the Bartow Beach Road, Macedonia and Webster Overlook areas; #4 shot or smaller"
+        },
+        {
+          "animal": "Rabbit",
+          "weapon": "Shotgun Only",
+          "during": null,
+          "note": "Only in the Bartow Beach Road, Macedonia and Webster Overlook areas; #4 shot or smaller"
+        },
+        {
+          "animal": "Raccoon",
+          "weapon": "Shotgun Only",
+          "during": null,
+          "note": "Only in the Bartow Beach Road, Macedonia and Webster Overlook areas; #4 shot or smaller"
+        }
+      ],
+      "sources": [
+        "https://www.recreation.gov/permits/5161616",
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "carters",
+      "land": "Carters Lake (USACE)",
+      "name": "Carters Lake",
+      "phone": "706-334-2640",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "permit": {
+        "needed": "unknown",
+        "text": null,
+        "url": null
+      },
+      "rules": [
+        "Most of the Corps land here is Carters Lake WMA, DNR's, with its own seasons",
+        "Contact the project for its hunting areas and any permit"
+      ],
+      "hunts": [],
+      "sources": [
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "george-w-andrews",
+      "land": "George W. Andrews Lake (USACE)",
+      "name": "George W. Andrews Lake",
+      "phone": null,
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "permit": {
+        "needed": "unknown",
+        "text": null,
+        "url": null
+      },
+      "rules": [
+        "Contact the Corps for its hunting areas and any permit"
+      ],
+      "hunts": [],
+      "sources": [
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "hartwell",
+      "land": "Hartwell Lake (USACE)",
+      "name": "Hartwell Lake",
+      "phone": "888-893-0678",
+      "url": "https://www.sas.usace.army.mil/About/Divisions-and-Offices/Operations-Division/Hartwell-Dam-and-Lake/Plan-A-Visit/Hunting/",
+      "permit": {
+        "needed": "some",
+        "text": "A free permit for Hartwell Dam Quarry, from the Hartwell Lake Visitor Center",
+        "url": null
+      },
+      "rules": [
+        "Seasons follow Georgia DNR's",
+        "Deer and turkey: archery only, in designated areas such as Hartwell Dam Quarry, New Prospect Park and Jenkins Ferry Park",
+        "Small game outside deer and turkey seasons, with a shotgun and #4 shot or smaller",
+        "Walk in or boat in only; no motor vehicles in gated areas",
+        "Portable stands and blinds only, removed after the season"
+      ],
+      "hunts": [
+        {
+          "animal": "Deer",
+          "weapon": "Archery",
+          "during": null,
+          "note": "Only in the project's designated areas"
+        },
+        {
+          "animal": "Turkey",
+          "weapon": "Archery",
+          "during": null,
+          "note": "Only in the project's designated areas"
+        }
+      ],
+      "sources": [
+        "https://georgiawildlife.com/specialfederalregulations",
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "thurmond",
+      "land": "J. Strom Thurmond Lake (USACE)",
+      "name": "J. Strom Thurmond Lake (Clarks Hill)",
+      "phone": "800-533-3478",
+      "url": null,
+      "permit": {
+        "needed": "unknown",
+        "text": null,
+        "url": null
+      },
+      "rules": [
+        "Clarks Hill WMA's East and West tracts are DNR's, with their own seasons",
+        "Contact the project for its hunting areas and any permit"
+      ],
+      "hunts": [],
+      "sources": [
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "seminole",
+      "land": "Lake Seminole (USACE)",
+      "name": "Lake Seminole",
+      "phone": "229-662-2001",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Lake-Seminole/Hunting/",
+      "permit": {
+        "needed": "unknown",
+        "text": null,
+        "url": null
+      },
+      "rules": [
+        "Hunting is allowed on Corps land and water not expressly closed",
+        "Lake Seminole WMA's tracts are DNR's, with their own seasons",
+        "Some Corps properties need a special permit for some animals: check with the project before the season"
+      ],
+      "hunts": [],
+      "sources": [
+        "https://georgiawildlife.com/specialfederalregulations",
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "lanier",
+      "land": "Lake Sidney Lanier (USACE)",
+      "name": "Lake Sidney Lanier",
+      "phone": null,
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Lake-Sidney-Lanier/Hunting/",
+      "permit": {
+        "needed": "yes",
+        "text": "Quota hunts: apply on recreation.gov",
+        "url": "https://www.recreation.gov/permits/5212121"
+      },
+      "rules": [
+        "Archery-only deer quota hunts: the Islands Unit (about 1,100 acres in nine zones) and the Buford Dam Unit (611 acres)"
+      ],
+      "hunts": [],
+      "sources": [
+        "https://georgiawildlife.com/specialfederalregulations",
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "russell",
+      "land": "Richard B. Russell Lake (USACE)",
+      "name": "Richard B. Russell Lake",
+      "phone": "800-944-7207",
+      "url": "https://www.sas.usace.army.mil/About/Divisions-and-Offices/Operations-Division/Richard-B-Russell-Dam-and-Lake/Plan-a-Visit/Hunting/",
+      "permit": {
+        "needed": "unknown",
+        "text": null,
+        "url": null
+      },
+      "rules": [
+        "A rim of Corps land at least 300 feet from the shore is open for deer, turkey and small game",
+        "The Corps boundary is painted orange or redwood"
+      ],
+      "hunts": [
+        {
+          "animal": "Deer",
+          "weapon": null,
+          "during": null,
+          "note": null
+        },
+        {
+          "animal": "Turkey",
+          "weapon": null,
+          "during": null,
+          "note": null
+        },
+        {
+          "animal": "Squirrel",
+          "weapon": null,
+          "during": null,
+          "note": null
+        },
+        {
+          "animal": "Rabbit",
+          "weapon": null,
+          "during": null,
+          "note": null
+        }
+      ],
+      "sources": [
+        "https://georgiawildlife.com/specialfederalregulations",
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "walter-f-george",
+      "land": "Walter F. George Lake (USACE)",
+      "name": "Walter F. George Lake",
+      "phone": "229-768-2516",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "permit": {
+        "needed": "yes",
+        "text": "$20 a season on recreation.gov; about 500 a year, first come, first served; no cancellations or transfers",
+        "url": "https://www.recreation.gov/permits/5232323"
+      },
+      "rules": [
+        "Hunting only in the project's designated hunting areas",
+        "Waterfowl only from a boat; state-authorized alligator hunting allowed",
+        "No dogs, except to retrieve waterfowl",
+        "No baiting",
+        "No hunting or shooting within 300 feet of a dock, home, business, church, school, recreation area, dam, powerhouse, trail or public road",
+        "Climbing, ladder or other temporary stands only, removed when not in use",
+        "No night hunting, except state-authorized alligator hunting",
+        "No off-road driving or ATVs",
+        "Hunter orange in each state's deer seasons, archery included"
+      ],
+      "hunts": [
+        {
+          "animal": "Deer",
+          "weapon": null,
+          "during": null,
+          "note": "Only in the project's designated hunting areas"
+        }
+      ],
+      "sources": [
+        "https://www.recreation.gov/permits/5232323",
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    },
+    {
+      "key": "west-point",
+      "land": "West Point Lake (USACE)",
+      "name": "West Point Lake",
+      "phone": "706-645-2937",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "permit": {
+        "needed": "unknown",
+        "text": null,
+        "url": null
+      },
+      "rules": [
+        "Most of the Corps land here is West Point WMA, DNR's, with its own seasons",
+        "Contact the project for its hunting areas and any permit"
+      ],
+      "hunts": [],
+      "sources": [
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+      ],
+      "as_of": "2026-12-15"
+    }
+  ]
+}

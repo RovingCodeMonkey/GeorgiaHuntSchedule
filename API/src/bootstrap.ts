@@ -5,6 +5,7 @@ import type { Stores } from './domain/stores.js';
 import { harvestSeedFiles } from './infra/data/harvest-seed-files.js';
 import { readLocationsFile } from './infra/data/locations-file.js';
 import { bearHarvestSeedFiles } from './infra/data/bear-harvest-files.js';
+import { corpsLandsSeedFiles } from './infra/data/corps-files.js';
 import { countyNoticeSeedFiles } from './infra/data/notice-files.js';
 import { rutSeedFiles } from './infra/data/rut-files.js';
 import { feralHogSeedFiles } from './infra/data/feral-hog-files.js';
@@ -26,6 +27,7 @@ import { seedPublicLands } from './services/public-lands.js';
 import { seedBooklets } from './services/booklet.js';
 import { bookletSeedFiles } from './infra/data/booklet-files.js';
 import { seedLandEcoregions } from './services/mast.js';
+import { syncCorps } from './services/corps.js';
 import { syncFeralHogs } from './services/feral-hogs.js';
 import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
@@ -73,6 +75,7 @@ export function dataSourceDeps(parts: {
     mastSeeds: mastSeedFiles(parts.config.seedDir),
     bearSeeds: bearHarvestSeedFiles(parts.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
+    corpsSeeds: corpsLandsSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     countyOutlines: () => readCountyShapes(parts.config.seedDir),
     archive: parts.archive,
@@ -85,7 +88,7 @@ export function dataSourceDeps(parts: {
  * then loads any committed hunt year and zone map (SEED_DIR) the database doesn't have yet, and the
  * data sources' seed files through the seed rule (harvest seasons, turkey springs, the rut map, the
  * county notices, the acorn surveys and DNR's bear summaries; see `syncSeedLoads`), and feral hog
- * marks with the hog rows they make (`syncFeralHogs`).
+ * marks with the hog rows they make (`syncFeralHogs`), then the Corps lakes' rule-made hunts (`syncCorps`).
  */
 export async function openStores(config: AppConfig, profile: BookletProfile, logger: Logger): Promise<Stores> {
   return (await openServices(config, profile, logger)).stores;
@@ -132,6 +135,9 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     await syncFeralHogs(stores, profile.feralHogs, feralHogSeedFiles(config.seedDir), logger, [
       ...new Set([...seeded, ...relinked]),
     ]);
+    // Corps hunts follow the statewide seasons: rebuilt when the rule changed or hunt years were
+    // loaded or relinked (applying the project list rebuilds them too).
+    await syncCorps(stores, profile.corps, logger, [...new Set([...seeded, ...relinked])]);
     const auth =
       config.auth &&
       createAuthService({
