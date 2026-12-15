@@ -28,6 +28,7 @@ import {
 } from '../../domain/land-outlines.js';
 import { areaKey } from '../../parser/text.js';
 import { outlineBuildOf, storeLandOutlines } from '../land-outlines.js';
+import { seedLandEcoregions } from '../mast.js';
 import { defineSource, diffRows, sha256, type DataSourceDeps, type Fetched } from './types.js';
 
 /** The hunting map's layers the check watches: Boundary, Designated_Areas, Dove_Fields. */
@@ -147,6 +148,9 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
 
   async apply(input, _season, deps) {
     await storeLandOutlines(deps.stores, input, hashesOf(input, deps), deps.logger);
+    // A land's survey ecoregion is read inside its outline: work them out again now, not at the next start.
+    const ecoregions = (await deps.mastSeeds?.ecoregions()) ?? null;
+    await seedLandEcoregions(deps.stores, ecoregions, await deps.countyOutlines(), deps.logger);
   },
 
   storedSeasons: () => Promise.resolve([]),

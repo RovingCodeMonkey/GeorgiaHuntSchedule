@@ -192,8 +192,8 @@ too. The preview's rows are lands (Source, Source name, Outline, Shows, Area, Ma
 under 5 % read as unchanged; it warns about lands left without an outline, more than 10 outlines lost, and lands
 where staff's shape or a hidden outline keeps the change from showing; no land outlined at all is an error. One load
 writes two seed files, so a source may now name several (`seedFileLabels`; the seed route takes `?part=`).
-`import-land-shapes` stages and applies a load the same way. Land ecoregions are still worked out at start-up only,
-so they follow a staff apply at the next restart.
+`import-land-shapes` stages and applies a load the same way. Applying also works out the land ecoregions again
+(they are read inside the outlines), so the acorn survey's region follows at once.
 
 ### 4.4 Federal lands
 
