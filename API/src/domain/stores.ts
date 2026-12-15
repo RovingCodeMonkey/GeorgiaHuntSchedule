@@ -62,6 +62,7 @@ import type {
 import type { SourceCheck } from './data-checks.js';
 import type { HogMark, HogMarkStatus, HogRow, HogSourceHunt } from './feral-hogs.js';
 import type { CorpsProject } from './corps.js';
+import type { DetectedLandChange, LandChangeFacts, LandChangeKind, LandChangeOrigin } from './land-changes.js';
 
 // ---------------------------------------------------------------------------
 // Hunts
@@ -225,6 +226,11 @@ export interface HuntFilter {
    * carry one of `except` (any of).
    */
   readonly specialty?: { readonly except: readonly string[] };
+  /**
+   * New and expanded land (public search, any of): hunts whose land has a flag of one of these kinds,
+   * not removed by staff, from this hunt year or the one before (`domain/land-changes.ts`).
+   */
+  readonly landChange?: readonly LandChangeKind[];
   /**
    * Animal groups picked as a whole (public search, already expanded into `animals`): results are
    * clustered per group, place, dates and weapon (`searchClusters`), and calendar events are grouped
@@ -1467,7 +1473,96 @@ export interface CorpsStore {
   setRuleVersion(version: string): Promise<void>;
 }
 
+// ---------------------------------------------------------------------------
+// New and expanded land (domain/land-changes.ts)
+// ---------------------------------------------------------------------------
+
+/** One flag, as staff see it. */
+export interface StoredLandChange extends LandChangeFacts {
+  readonly id: number;
+  readonly publicLandId: number;
+  readonly landName: string;
+  readonly origin: LandChangeOrigin;
+  readonly dismissedBy: string | null;
+  /** ISO timestamp: staff looked at an import flag (kept or removed it). */
+  readonly reviewedAt: string | null;
+  readonly createdAt: string;
+  readonly version: number;
+}
+
+/** A flag staff add by hand. */
+export interface LandChangeWrite {
+  readonly publicLandId: number;
+  readonly season: number;
+  readonly kind: LandChangeKind;
+  readonly acresBefore: number | null;
+  readonly acresAfter: number | null;
+  readonly note: string | null;
+  readonly sourceUrl: string | null;
+}
+
+/** What the rule reads from the database. */
+export interface LandChangeRuleInputs {
+  /** Every booklet or staff hunt's place, once per hunt year (rule-made hunts left out). */
+  readonly places: readonly {
+    readonly season: number;
+    readonly locationType: string;
+    readonly locationName: string;
+    readonly landId: number | null;
+    /** The land's `areaKey` name. */
+    readonly landKey: string | null;
+  }[];
+  /** Every booklet listing's name and info line ("6,870 acres • 229.426.5267"), per hunt year. */
+  readonly listings: readonly { readonly season: number; readonly name: string; readonly info: string | null }[];
+}
+
+/** Staff's part of the flags, by land name key: what `seed/land-changes.json` keeps. */
+export interface LandChangeStaffState {
+  readonly added: readonly (Omit<LandChangeWrite, 'publicLandId'> & {
+    readonly landKey: string;
+    readonly landName: string;
+    readonly dismissed: boolean;
+  })[];
+  readonly dismissed: readonly {
+    readonly landKey: string;
+    readonly landName: string;
+    readonly season: number;
+    readonly kind: LandChangeKind;
+  }[];
+}
+
+export interface LandChangeStore {
+  ruleInputs(): Promise<LandChangeRuleInputs>;
+  /**
+   * Makes the import flags these: adds the new ones, updates acres on kept ones, deletes the rest
+   * unless staff removed them (a removal stays, so the next run doesn't flag the land again). Staff
+   * rows are never touched; a found flag a staff row already holds is skipped.
+   */
+  replaceFound(found: readonly DetectedLandChange[]): Promise<{ readonly added: number; readonly removed: number }>;
+  /** Every flag, newest hunt year first, then land name. */
+  list(): Promise<StoredLandChange[]>;
+  get(id: number): Promise<StoredLandChange | null>;
+  /** The flags of these lands (removed ones too), newest first. */
+  forLands(landIds: readonly number[]): Promise<Map<number, StoredLandChange[]>>;
+  /** The kinds with a flag in reach of this hunt year on a land with hunts that year. */
+  kindsInSeason(season: number): Promise<LandChangeKind[]>;
+  /** Import flags of this hunt year nobody has looked at yet. */
+  unreviewed(season: number): Promise<number>;
+  /** ConflictError when the land already has that flag for that year; NotFoundError for an unknown land. */
+  add(input: LandChangeWrite, actor: AuditActor): Promise<StoredLandChange>;
+  dismiss(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredLandChange>;
+  restore(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredLandChange>;
+  /** Marks an import flag looked at and kept. */
+  review(id: number, expectedVersion: number, actor: AuditActor): Promise<StoredLandChange>;
+  staffState(): Promise<LandChangeStaffState>;
+  /** Whether staff have added or removed any flag (start-up then leaves the seed file alone). */
+  hasStaffState(): Promise<boolean>;
+  /** Puts a seed's staff part in (lands by name key; unknown names are returned). */
+  applyStaffState(state: LandChangeStaffState): Promise<{ readonly unknownLands: string[] }>;
+}
+
 export interface Stores {
+  readonly landChanges: LandChangeStore;
   readonly dataLoads: DataLoadStore;
   readonly corps: CorpsStore;
   readonly sourceChecks: SourceCheckStore;

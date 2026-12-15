@@ -9,6 +9,7 @@ import type { Logger } from '../lib/logger.js';
 import { storeBooklet } from './booklet.js';
 import { rebuildCorpsHunts } from './corps.js';
 import { rebuildHogHunts } from './feral-hogs.js';
+import { findLandChanges } from './land-changes.js';
 import { relinkHarvestStats } from './harvest-stats.js';
 import { landKeyOf } from './hunt-land-links.js';
 import { buildLocationIndex } from './locations.js';
@@ -52,7 +53,8 @@ export async function extractForImport(
  * Stores an extraction's records for its season (re-import rule in `HuntStore.importSeason`),
  * after a backup of the database: an import replaces many rows at once. The booklet's listings and
  * tables are stored with them (the hunt year's excerpts), the season's harvest statistics linked to the
- * new hunt rows, and its feral hog and Corps rows rebuilt from them.
+ * new hunt rows, its feral hog and Corps rows rebuilt from them, and the New and Expanded land flags found
+ * again.
  */
 export async function persistExtraction(
   extraction: ExtractionForImport,
@@ -76,6 +78,8 @@ export async function persistExtraction(
   await relinkHarvestStats(stores, result.seasonStartYear);
   await rebuildHogHunts(stores, rules.feralHogs, result.seasonStartYear);
   await rebuildCorpsHunts(stores, rules.corps, result.seasonStartYear);
+  // New and expanded land: the new year's lands and acres against the years before it.
+  await findLandChanges(stores);
   return summary;
 }
 

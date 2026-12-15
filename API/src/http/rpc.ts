@@ -95,6 +95,9 @@ export type {
   LandCorpsDto,
   PermitNeed,
 } from '../domain/corps.js';
+export type { AdminLandChangeDto, LandChangeDto, LandChangeRowDto } from '../services/land-changes.js';
+export type { LandChangeKind, LandChangeOrigin } from '../domain/land-changes.js';
+export type { AdminLandChangesResponse } from './routes/admin/land-changes.js';
 export type { HuntLocationFeature, HuntLocationProperties, HuntLocations } from '../services/hunt-search.js';
 export type { FilterOptions, HuntSortKey, NearbyLand } from '../domain/stores.js';
 export type { LocationType, SpecificationTag } from '../domain/hunt.js';

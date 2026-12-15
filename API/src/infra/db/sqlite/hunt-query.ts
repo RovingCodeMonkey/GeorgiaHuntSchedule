@@ -30,6 +30,7 @@ import { groupOfAnimal } from '../../../domain/animal-groups.js';
 import type { HarvestHistory } from '../../../domain/harvest.js';
 import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
+import { LAND_CHANGE_YEARS } from '../../../domain/land-changes.js';
 import { HUNT_MARKS, type HuntMark } from '../../../domain/marks.js';
 import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { SPECIALTY_TAGS, STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
@@ -68,6 +69,7 @@ import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
 import { activeRutSourceId } from './rut-store.js';
 import { bearAreasIn, turkeyAreasIn } from './area-harvest-store.js';
+import { landFreshnessIn } from './land-change-store.js';
 import {
   animals,
   counties,
@@ -77,6 +79,7 @@ import {
   huntMarks,
   hunts,
   huntSpecifications,
+  publicLandChanges,
   publicLandCounties,
   publicLands,
   rutSources,
@@ -645,6 +648,15 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
 
   if (filter.markedBy) out.push(markedWhere(db, filter.markedBy));
 
+  // New and expanded land (any of): a flag staff haven't removed, from this hunt year or the one before.
+  if (filter.landChange?.length) {
+    out.push(sql`EXISTS (SELECT 1 FROM ${publicLandChanges} c
+      WHERE c.public_land_id = ${hunts.publicLandId}
+        AND c.dismissed_at IS NULL
+        AND c.kind IN (SELECT value FROM json_each(${JSON.stringify(filter.landChange)}))
+        AND ${hunts.seasonStartYear} - c.season_start_year BETWEEN 0 AND ${LAND_CHANGE_YEARS - 1})`);
+  }
+
   if (filter.origins?.length) out.push(inArray(hunts.origin, [...filter.origins]));
   // Generated feral hog rows only when the search asks for hogs (`withProfileGroups`).
   if (filter.hideHogRule) out.push(ne(hunts.origin, 'hog-rule'));
@@ -787,7 +799,7 @@ const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
   sql`(SELECT value FROM json_each(${JSON.stringify(object)}) WHERE key = ${key})`;
 
 /**
- * The Recommended score (`domain/recommend.ts`): quality × closeness × boost, with the same
+ * The Recommended score (`domain/recommend.ts`): quality × closeness × boost × freshness, with the same
  * constants as the pure functions.
  * - Quality: Deer from its history (average ÷ typical, clamped; 1 without); Bear and Turkey from the
  *   harvest around their land (computed in TS per land, bound as one JSON object each); others 1.
@@ -795,6 +807,8 @@ const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
  *   season; 1 without a search point. Unmeasured rows are put last by the caller.
  * - Boost: the viewer's mark on the hunt, else 1.25 when they marked another hunt at its land
  *   Interested or Going; none for an Ignored hunt.
+ * - Freshness: the land's New or Expanded flag (`domain/land-changes.ts`), computed in TS per land and
+ *   hunt year and bound as one JSON object; 1 without one.
  */
 function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): SQL {
   const animal = sql`lower(${animals.name})`;
@@ -837,7 +851,11 @@ function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): S
       CASE WHEN ${hunts.publicLandId} IN (SELECT value FROM json_each(${JSON.stringify([...lands])}))
         THEN ${landBoost} ELSE 1 END)`;
   }
-  return sql`(${quality} * ${closeness} * ${boost})`;
+  // New and expanded land (`freshness`): 1.30 / 1.20 the year it applies to, half the bump the next.
+  const fresh = landFreshnessIn(db);
+  const landYear = sql`CAST(${hunts.publicLandId} AS TEXT) || ':' || CAST(${hunts.seasonStartYear} AS TEXT)`;
+  const freshness = Object.keys(fresh).length > 0 ? sql`COALESCE(${jsonLookup(fresh, landYear)}, 1)` : sql`1`;
+  return sql`(${quality} * ${closeness} * ${boost} * ${freshness})`;
 }
 
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */

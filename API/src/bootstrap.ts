@@ -9,6 +9,7 @@ import { corpsLandsSeedFiles } from './infra/data/corps-files.js';
 import { countyNoticeSeedFiles } from './infra/data/notice-files.js';
 import { rutSeedFiles } from './infra/data/rut-files.js';
 import { feralHogSeedFiles } from './infra/data/feral-hog-files.js';
+import { landChangeSeedFiles } from './infra/data/land-change-files.js';
 import { seedFiles } from './infra/data/seed-files.js';
 import { turkeySeedFiles } from './infra/data/turkey-files.js';
 import { wmaInfoSeedFiles } from './infra/data/wma-info-files.js';
@@ -29,6 +30,7 @@ import { bookletSeedFiles } from './infra/data/booklet-files.js';
 import { seedLandEcoregions } from './services/mast.js';
 import { syncCorps } from './services/corps.js';
 import { syncFeralHogs } from './services/feral-hogs.js';
+import { syncLandChanges } from './services/land-changes.js';
 import { seedMissingSeasons, seedMissingZoneMaps } from './services/seed.js';
 import { zoneMapKinds } from './services/zone-map.js';
 import type { SourceProbes } from './domain/data-checks.js';
@@ -88,7 +90,8 @@ export function dataSourceDeps(parts: {
  * then loads any committed hunt year and zone map (SEED_DIR) the database doesn't have yet, and the
  * data sources' seed files through the seed rule (harvest seasons, turkey springs, the rut map, the
  * county notices, the acorn surveys and DNR's bear summaries; see `syncSeedLoads`), and feral hog
- * marks with the hog rows they make (`syncFeralHogs`), then the Corps lakes' rule-made hunts (`syncCorps`).
+ * marks with the hog rows they make (`syncFeralHogs`), the Corps lakes' rule-made hunts (`syncCorps`), and the
+ * New and Expanded land flags (`syncLandChanges`).
  */
 export async function openStores(config: AppConfig, profile: BookletProfile, logger: Logger): Promise<Stores> {
   return (await openServices(config, profile, logger)).stores;
@@ -138,6 +141,8 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     // Corps hunts follow the statewide seasons: rebuilt when the rule changed or hunt years were
     // loaded or relinked (applying the project list rebuilds them too).
     await syncCorps(stores, profile.corps, logger, [...new Set([...seeded, ...relinked])]);
+    // New and expanded land: staff's part from the seed file on a fresh database, then the rule.
+    await syncLandChanges(stores, landChangeSeedFiles(config.seedDir), logger);
     const auth =
       config.auth &&
       createAuthService({

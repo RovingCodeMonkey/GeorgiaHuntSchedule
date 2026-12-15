@@ -9,6 +9,7 @@ import { rejectInvalid } from '../../validation.js';
 import { adminDataRoutes } from './data.js';
 import { adminHuntRoutes } from './hunts.js';
 import { adminImportRoutes, type ImportRunSummary } from './imports.js';
+import { adminLandChangeRoutes } from './land-changes.js';
 import { adminLookupRoutes } from './lookups.js';
 import { adminPublicLandRoutes } from './public-lands.js';
 import { adminUserRoutes } from './users.js';
@@ -72,6 +73,7 @@ export const adminRoutes = new Hono<AppEnv>()
   .route('/hunts', adminHuntRoutes)
   .route('/lookups', adminLookupRoutes)
   .route('/public-lands', adminPublicLandRoutes)
+  .route('/land-changes', adminLandChangeRoutes)
   .route('/imports', adminImportRoutes)
   .route('/data', adminDataRoutes)
   .route('/users', adminUserRoutes);

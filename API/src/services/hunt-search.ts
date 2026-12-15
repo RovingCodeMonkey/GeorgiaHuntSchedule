@@ -14,6 +14,7 @@ import type {
   Stores,
 } from '../domain/stores.js';
 import { landRuts } from './rut.js';
+import { huntLandChanges, type LandChangeDto } from './land-changes.js';
 
 /**
  * Runs a hunt search. A distance search first asks the public-land store how far each land is
@@ -139,6 +140,8 @@ export interface HuntLocationProperties {
   readonly distance_miles: number | null;
   /** The land's deer rut when it has matching Deer hunts (null otherwise, or without rut data). */
   readonly rut: LandRut | null;
+  /** The land's New or Expanded flag in the hunt year searched (one year only; null otherwise). */
+  readonly land_change: LandChangeDto | null;
 }
 
 export interface HuntLocationFeature {
@@ -174,6 +177,15 @@ export async function locationsForSearch(
     deerLands.map((l) => l.publicLandId),
   );
 
+  const season = filter.seasonStartYears?.length === 1 ? filter.seasonStartYears[0] : undefined;
+  const changes =
+    season === undefined
+      ? new Map<number, LandChangeDto>()
+      : await huntLandChanges(
+          stores,
+          summary.lands.map((l) => ({ id: l.publicLandId, publicLandId: l.publicLandId, seasonStartYear: season })),
+        );
+
   let unmapped = summary.unmapped;
   const features: HuntLocationFeature[] = [];
   for (const land of summary.lands) {
@@ -194,6 +206,7 @@ export async function locationsForSearch(
         animals: land.animals,
         distance_miles: filter.landDistances?.get(point.id) ?? null,
         rut: ruts.get(point.id) ?? null,
+        land_change: changes.get(point.id) ?? null,
       },
     });
   }

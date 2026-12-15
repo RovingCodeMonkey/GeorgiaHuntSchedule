@@ -2,3 +2,7 @@ dist/
 coverage/
 data/
 *.pdf
+# Written by our own exporters and drizzle-kit, one record per line: never reformat.
+seed/
+drizzle/
+test/fixtures/
