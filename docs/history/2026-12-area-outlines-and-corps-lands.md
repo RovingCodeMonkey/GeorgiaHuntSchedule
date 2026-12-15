@@ -1,16 +1,26 @@
 # Plan: an area map for every place, and Corps of Engineers lands
 
-<!-- plan
-index: Area maps for every place, and Corps lands
-status: In progress
-next: Build `feat/federal-outlines` (step 4); Corps hunting areas (section 5.5)
-mockups: no
--->
+> **Historical record** (December 2026). The current rules are in `API/CLAUDE.md` ("Land links", "Public lands",
+> "Land outlines", "Corps of Engineers lakes"), the root `CLAUDE.md` and `DESIGN.md`.
 
-Status: **In progress** (Dec 15, 2026). Branches, in the owner's order: `fix/hunt-land-links` (step 1, merged),
-`feat/dnr-boundary-outlines` (step 2, merged), `feat/land-outlines-source` (step 2b, in review), `feat/corps-lands`
-(step 3, in review, stacked on 2b), `feat/federal-outlines` (section 8). The owner answered section 10
-on Dec 9, 2026.
+Status: **Done** (Dec 15, 2026). Built in the owner's order: `fix/hunt-land-links` (step 1, PR #97),
+`feat/dnr-boundary-outlines` (step 2, PR #98), `feat/land-outlines-source` (step 2b, PR #104), `feat/corps-lands`
+(step 3, PR #105) and `feat/federal-outlines` (step 4). Step 5 (the GeoPDF reader) was not needed: after step 2 one
+land lacked an outline, under the owner's threshold of 5 (question 3). The owner answered section 10 on Dec 9, 2026.
+
+What is left needs maps or data from the owner's workstation or staff, so it moved to its own plans:
+[Corps hunting areas and rule checks](../plans/2026-12-corps-hunting-areas.md) (section 5.5's "Left for later") and
+[places still without a map of their own](../plans/2026-12-places-without-maps.md).
+
+## How the build differed from the plan
+
+- **Step 1:** the word-prefix match went entirely (section 4.1, "As built").
+- **Step 2:** DNR's hunting map gave 164 lands their own outline; the 2018 layer stays a fallback (section 4.3).
+- **Step 2b:** the `land-outlines` source stores the built files, not the raw layers (section 4.3).
+- **Step 3:** Corps hunts count only days every zone of a lake is open, and migration `0035` (section 5.5).
+- **Step 4:** refuges come from the Fish and Wildlife Service's own realty tracts, not PAD-US, and army posts from
+  DoD's MIRTA, which PAD-US lacks; national forests "Outside of WMAs" got a basis of their own (section 4.4, "As
+  built").
 
 The owner asked two things:
 
@@ -205,6 +215,35 @@ writes two seed files, so a source may now name several (`seedFileLabels`; the s
   Chattahoochee National Forest's two halves and its unsplit listing. Today the halves include the WMAs.
 - **Cumberland Island NS** (NPS), **Fort Eisenhower**, **Fort Stewart & Hunter AAF** (DoD): PAD-US. The army posts
   only open training areas through iSportsman; the outline is the whole post with a note saying so.
+
+**As built (step 4, `feat/federal-outlines`, Dec 15):** all 15 federal booklet places got a land and an outline.
+
+- **Sources:** two more, between DNR's layers and PAD-US.
+  - The Fish and Wildlife Service's National Realty Tracts (simplified; source `fws`). Only the refuge's own interest
+    types count: owned, managed on another agency's land, and agreements. Easements and reserved rights are private
+    land.
+  - The Defense Department's MIRTA installations (source `dod`). PAD-US's Fee layer has no army post in Georgia.
+  - PAD-US now also reads NPS land (Cumberland Island).
+- **Refuges:** Eufaula NWR is not in PAD-US (Corps land the refuge manages). FWS has it, 11,042 acres, and the Walter
+  F. George Corps land loses that part (3,535 → 2,218 acres). Bond Swamp NWR moved from PAD-US's 15,438 acres to
+  the refuge's own 9,050.
+- **Okefenokee:** the three hunt units take the refuge's outline as a `parent` guess (FWS draws no units). The
+  search map leaves them out, as other guesses.
+- **National forests:** a new basis, `outside`: the forest minus every other land's own outline
+  (`outlines.outside`).
+  - The Chattahoochee comes to 474,299 of its 751,615 acres; its I-75 halves are clipped from that shape (430,135 and
+    44,164 acres, down from 688,459 and 64,871).
+  - The Oconee comes to 42,020 of 116,196 acres.
+- **Army posts and renames:**
+  - The area page says only the training areas a post opens are huntable (iSportsman).
+  - Fort Stewart and Hunter Army Airfield are two MIRTA sites joined by `outlines.aliases`.
+  - "Fort Gordon" (2023) links to Fort Eisenhower (`landLinks.aliases`), so the land isn't flagged New for 2024.
+- **Links:** `LAND_LINK_VERSION` 2026-12-15.2; 472 booklet rows over four hunt years moved from no land to these
+  lands.
+- **Feral hogs:** the owner's hog list gained the unsplit Chattahoochee forest land (both of its halves were on it).
+- **Still unplaced:** the two combined Corps listings stay unlinked on purpose. Four DNR places no published map
+  draws (Appling County Dove Field VPA, Charles B. Hensen VPA, Wayne State Farm VPA, Indian Ford Farm Dove Fields)
+  went to [their own plan](../plans/2026-12-places-without-maps.md).
 
 ### 4.5 DNR's map PDFs (the "use the PDFs" part)
 
