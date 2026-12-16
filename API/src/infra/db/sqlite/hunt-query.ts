@@ -36,6 +36,12 @@ import { rutStages, type RutStageKey } from '../../../domain/rut.js';
 import { SPECIALTY_TAGS, STATEWIDE_LOCATION_TYPES, type SearchScope } from '../../../domain/vocabulary.js';
 import { calendarSpans, type CalendarHuntGroup } from '../../../domain/calendar.js';
 import {
+  calendarDays,
+  calendarMonths,
+  type CalendarMonth,
+  type DatedHuntGroup,
+} from '../../../domain/calendar-month.js';
+import {
   bearQuality,
   CLOSENESS_SCALE,
   LIFT_RANGE,
@@ -46,6 +52,7 @@ import {
 } from '../../../domain/recommend.js';
 import {
   HUNT_ORIGINS,
+  type CalendarDays,
   type CalendarSpans,
   type CalendarWindow,
   type CountyList,
@@ -464,6 +471,68 @@ export function calendarSpanRows(db: SqliteDb, filter: HuntFilter, window: Calen
   return { spans, undated: undated?.n ?? 0, nextOpen: next?.day ?? null };
 }
 
+/**
+ * Dated matching hunts grouped by their dates, optionally only those open on some day between `from`
+ * and `to` (a hunt without an end date is one day). The filter's own date window is not applied.
+ */
+function datedGroups(db: SqliteDb, where: (SQL | undefined)[], window?: CalendarWindow): DatedHuntGroup[] {
+  const n = count();
+  const rows = db
+    .select({ startDate: hunts.startDate, endDate: hunts.endDate, hunts: n })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(
+      and(
+        ...where,
+        isNotNull(hunts.startDate),
+        window ? lte(hunts.startDate, window.to) : undefined,
+        window ? gte(sql`coalesce(${hunts.endDate}, ${hunts.startDate})`, window.from) : undefined,
+      ),
+    )
+    .groupBy(hunts.startDate, hunts.endDate)
+    .all();
+  return rows.flatMap((r): DatedHuntGroup[] => (r.startDate === null ? [] : [{ ...r, startDate: r.startDate }]));
+}
+
+/** The filter's conditions without its own date window (the calendar's replaces it). */
+function calendarWhere(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
+  const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
+  return conditions(db, rest);
+}
+
+/** Matching hunts counted per day of the window: the month grid. */
+export function calendarDayRows(db: SqliteDb, filter: HuntFilter, window: CalendarWindow): CalendarDays {
+  if (noLandsInRadius(filter)) return { days: calendarDays([], window.from, window.to), undated: 0, nextOpen: null };
+  const where = calendarWhere(db, filter);
+  const days = calendarDays(datedGroups(db, where, window), window.from, window.to);
+  const undated = db
+    .select({ n: count() })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(...where, isNull(hunts.startDate)))
+    .get();
+  const next = db
+    .select({ day: min(hunts.startDate) })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(...where, gt(hunts.startDate, window.to)))
+    .get();
+  return { days, undated: undated?.n ?? 0, nextOpen: next?.day ?? null };
+}
+
+/** Matching hunts counted per month (`YYYY-MM`): the month rail. */
+export function calendarMonthRows(db: SqliteDb, filter: HuntFilter, months: readonly string[]): CalendarMonth[] {
+  const first = months.reduce<string | null>((a, m) => (a === null || m < a ? m : a), null);
+  const last = months.reduce<string | null>((a, m) => (a === null || m > a ? m : a), null);
+  if (noLandsInRadius(filter) || first === null || last === null) return calendarMonths([], months);
+  // Only hunts open somewhere in the rail's months can count; `calendarMonths` splits them by month.
+  const window = { from: `${first}-01`, to: `${last}-31` };
+  return calendarMonths(datedGroups(db, calendarWhere(db, filter), window), months);
+}
+
 export function countyLists(db: SqliteDb, seasonStartYear: number): CountyList[] {
   const rows = db
     .selectDistinct({ locationName: hunts.locationName, county: counties.name })
@@ -871,7 +940,9 @@ function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsF
             THEN ${landBoost} ELSE 1 END`
         : sql`1`;
     boost =
-      Object.keys(own).length > 0 ? sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)}, ${landExpr})` : landExpr;
+      Object.keys(own).length > 0
+        ? sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)}, ${landExpr})`
+        : landExpr;
   }
   // New and expanded land (`freshness`): 1.30 / 1.20 the year it applies to, half the bump the next.
   const fresh = landFreshnessIn(db);

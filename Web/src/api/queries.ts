@@ -4,6 +4,10 @@ import {
   api,
   unwrap,
   unwrapBlob,
+  type CalendarMonthResponse,
+  type CalendarMonthSearchBody,
+  type CalendarMonthsResponse,
+  type CalendarMonthsSearchBody,
   type CalendarResponse,
   type CalendarSearchBody,
   type FilterOptions,
@@ -121,6 +125,36 @@ export function useCalendarSpans(body: CalendarSearchBody | null): UseQueryResul
   return useQuery({
     queryKey: ['hunts', 'calendar', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.calendar.search.$post({ json: body ?? { from: '', to: '' } })),
+    enabled: body !== null && viewer.ready,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * The month grid: matching hunts counted per day of up to six weeks (open, opening, closing). Keyed
+ * under 'hunts' like the week's bars, so staff edits refresh it, a body with `marks` drops with the
+ * user's other personal queries, and only anonymous ones persist offline. Keeps the previous month
+ * while ‹ › loads.
+ */
+export function useCalendarMonth(body: CalendarMonthSearchBody | null): UseQueryResult<CalendarMonthResponse> {
+  const viewer = useViewerScope();
+  return useQuery({
+    queryKey: ['hunts', 'calendar-month', viewer.scope, body],
+    queryFn: () => unwrap(api.hunts.calendar.month.search.$post({ json: body ?? { from: '', to: '' } })),
+    enabled: body !== null && viewer.ready,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * The month rail: matching hunts counted per month, August to May of one hunt year (`season`, one
+ * value). Same keying and offline rules as `useCalendarMonth`.
+ */
+export function useCalendarMonths(body: CalendarMonthsSearchBody | null): UseQueryResult<CalendarMonthsResponse> {
+  const viewer = useViewerScope();
+  return useQuery({
+    queryKey: ['hunts', 'calendar-months', viewer.scope, body],
+    queryFn: () => unwrap(api.hunts.calendar.months.search.$post({ json: body ?? { season: [] } })),
     enabled: body !== null && viewer.ready,
     placeholderData: keepPreviousData,
   });

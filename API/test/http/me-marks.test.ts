@@ -157,6 +157,22 @@ describe('/api/me marks', () => {
     ).json()) as { spans: { animal: string }[] };
     expect([...new Set(calendar.spans.map((s) => s.animal))]).toEqual(['Bear']);
 
+    // The month grid and rail count only the user's own marked hunts, and are never cached.
+    const grid = await ctx.request('/api/hunts/calendar/month/search', {
+      json: { ...body, from: '2026-08-31', to: '2026-10-11' },
+      cookie: bob,
+    });
+    expect(grid.headers.get('cache-control')).toBe('private, no-store');
+    const days = ((await grid.json()) as { days: { date: string; open: number }[] }).days;
+    expect(days.filter((d) => d.open > 0).map((d) => d.open)).toEqual(Array.from({ length: 30 }, () => 1));
+    const rail = await ctx.request('/api/hunts/calendar/months/search', { json: body, cookie: ann });
+    expect(rail.headers.get('cache-control')).toBe('private, no-store');
+    const months = ((await rail.json()) as { months: { month: string; open: number; opens: number }[] }).months;
+    expect(months.filter((m) => m.open > 0)).toEqual([
+      { month: '2026-09', open: 1, opens: 1 },
+      { month: '2026-10', open: 2, opens: 1 },
+    ]);
+
     const csv = await ctx.request('/api/hunts/export?season=2026&marks=going&format=csv', { cookie: ann });
     expect(csv.headers.get('x-total-count')).toBe('2');
   });

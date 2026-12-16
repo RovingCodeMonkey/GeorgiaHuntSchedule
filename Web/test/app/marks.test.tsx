@@ -10,6 +10,7 @@ import { createAppRouter } from '../../src/app/router';
 import type { MeUser } from '../../src/auth/session';
 import { markVisible, type HuntMarkDto, type MarkView } from '../../src/marks/marks';
 import {
+  friendMark,
   friendMarksHandler,
   huntMark,
   INVITE_CONFIG,
@@ -430,9 +431,9 @@ describe('hunt marks', () => {
           { id: 'f3', name: 'Cy Crossbow', image: null },
         ],
         marks: [
-          { hunt_id: 1, user_id: 'f2', status: 'going', days: null },
-          { hunt_id: 1, user_id: 'f1', status: 'going', days: [{ from: '2026-10-03', to: '2026-10-06' }] },
-          { hunt_id: 1, user_id: 'f3', status: 'interested', days: null },
+          friendMark({ user_id: 'f2' }),
+          friendMark({ user_id: 'f1', days: [{ from: '2026-10-03', to: '2026-10-06' }] }),
+          friendMark({ user_id: 'f3', status: 'interested' }),
         ],
       }),
     );

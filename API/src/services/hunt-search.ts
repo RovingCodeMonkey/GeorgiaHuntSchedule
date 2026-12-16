@@ -1,11 +1,13 @@
 import { withAnimalGroups, type AnimalGroup } from '../domain/animal-groups.js';
 import { UnauthorizedError } from '../domain/errors.js';
-import type { CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
+import type { CalendarMonth } from '../domain/calendar-month.js';
+import type { CalendarMonthsSearchInput, CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
 import { quickFilterSelection, type QuickFilter } from '../domain/quick-filters.js';
 import type { LandRut } from '../domain/rut.js';
 import { orderSpans } from '../domain/calendar.js';
 import type {
+  CalendarDays,
   CalendarSpans,
   HuntClusterResult,
   HuntFilter,
@@ -258,4 +260,22 @@ export async function calendarForSearch(
 ): Promise<CalendarSpans> {
   const result = await stores.hunts.calendarSpans(await resolveFilter(stores, input, viewer), input.window);
   return { ...result, spans: orderSpans(result.spans, weaponOrder) };
+}
+
+/** Matching hunts counted per day of the month grid's window (open, opening, closing). */
+export async function calendarDaysForSearch(
+  stores: Stores,
+  input: CalendarSearchInput,
+  viewer: string | null = null,
+): Promise<CalendarDays> {
+  return stores.hunts.calendarDays(await resolveFilter(stores, input, viewer), input.window);
+}
+
+/** Matching hunts counted per month of the hunt year asked for (the month rail). */
+export async function calendarMonthsForSearch(
+  stores: Stores,
+  input: CalendarMonthsSearchInput,
+  viewer: string | null = null,
+): Promise<CalendarMonth[]> {
+  return stores.hunts.calendarMonths(await resolveFilter(stores, input, viewer), input.months);
 }
