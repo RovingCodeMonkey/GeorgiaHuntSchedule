@@ -24,7 +24,7 @@ import type { LandRut } from '../domain/rut.js';
 import type { DnrInfo } from '../domain/wma-info.js';
 import type { LandMastDto } from '../domain/mast.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
-import { distanceMiles } from '../lib/geo.js';
+import { distanceMiles, fitZoom, labelPoint } from '../lib/geo.js';
 import type { Logger } from '../lib/logger.js';
 import { areaKey, normalizeHeader, toTitleCase } from '../parser/text.js';
 import { landsBearHarvest, landsTurkeyHarvest } from './area-harvest.js';
@@ -241,7 +241,14 @@ export interface LandMapFeature {
   readonly type: 'Feature';
   readonly id: number;
   readonly geometry: MultiPolygon;
-  readonly properties: { readonly public_land_id: number; readonly location_type: LocationType | null };
+  readonly properties: {
+    readonly public_land_id: number;
+    readonly location_type: LocationType | null;
+    /** Where the land's name goes, [lon, lat]: inside its largest part (`labelPoint`); null without one. */
+    readonly label: readonly [number, number] | null;
+    /** The zoom at which its largest part spans `FIT_PIXELS` across (`fitZoom`): its name has faded by then. */
+    readonly fit_zoom: number | null;
+  };
 }
 
 /** Every drawn outline for the search map (`GET /api/public-lands/outlines`). */
@@ -280,7 +287,12 @@ export async function cachedLandOutlinesPayload(stores: Stores): Promise<CachedL
       type: 'Feature',
       id: o.id,
       geometry: o.geometry,
-      properties: { public_land_id: o.id, location_type: o.locationType },
+      properties: {
+        public_land_id: o.id,
+        location_type: o.locationType,
+        label: labelPoint(o.geometry),
+        fit_zoom: fitZoom(o.geometry),
+      },
     })),
     sources: [...new Set(OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]))],
   };
