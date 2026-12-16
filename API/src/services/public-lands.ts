@@ -297,7 +297,8 @@ export async function cachedLandOutlinesPayload(stores: Stores): Promise<CachedL
     sources: [...new Set(OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]))],
   };
   const json = JSON.stringify(body);
-  const etag = `"${createHash('sha1').update(json).digest('hex')}"`;
+  // Weak: `compress()` serves gzip and identity bodies under the same tag.
+  const etag = `W/"${createHash('sha1').update(json).digest('hex')}"`;
   const entry: CachedLandOutlinesPayload = { outlinesRef: outlines, body, json, etag };
   outlinesCache.set(stores, entry);
   return entry;

@@ -1,12 +1,18 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono } from 'hono';
+import { Hono, type TypedResponse } from 'hono';
 import { compress } from 'hono/compress';
 import { etag } from 'hono/etag';
+import { createMiddleware } from 'hono/factory';
 import { IdParamSchema, NearQuerySchema } from '../../domain/api.js';
 import { LandBookletQuerySchema, type LandBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
 import { landBooklet } from '../../services/booklet.js';
-import { cachedLandOutlinesPayload, areaLand, type AreaLand } from '../../services/public-lands.js';
+import {
+  cachedLandOutlinesPayload,
+  areaLand,
+  type AreaLand,
+  type LandOutlinesResponse,
+} from '../../services/public-lands.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -23,12 +29,24 @@ function ifNoneMatchMatches(header: string | undefined, currentEtag: string): bo
 }
 
 /**
+ * Sets the outlines' weak ETag and answers a matching `If-None-Match` with 304. A middleware (like
+ * `etag()` on the other routes), so the route's RPC type is its 200 body alone.
+ */
+const revalidateOutlines = createMiddleware<AppEnv>(async (c, next) => {
+  const payload = await cachedLandOutlinesPayload(c.var.deps.stores);
+  c.header('ETag', payload.etag);
+  c.header('Cache-Control', 'no-cache');
+  if (ifNoneMatchMatches(c.req.header('If-None-Match'), payload.etag)) return c.body(null, 304);
+  await next();
+});
+
+/**
  * GET /api/public-lands/near?lat=&lon=&radius_miles=&animal=&limit=
  *   Public lands within the radius, closest first (distance to the nearest of each land's shapes).
  * GET /api/public-lands/outlines
  *   Every drawn outline for the search map (`landOutlines`: published or staff's shapes, no `parent`
  *   guesses), one MultiPolygon per land. The same for everyone (the Web keeps the results' lands);
- *   gzipped (about 1 MB raw) and ETag-revalidated, since only staff and seed loads change it.
+ *   gzipped (about 2.5 MB raw) and revalidated by a weak ETag, since only staff and seed loads change it.
  * GET /api/public-lands/:id
  *   One land for its area page: name, type, counties, zones, map point and outline. ETag-revalidated:
  *   lands change only with staff edits and imports.
@@ -37,14 +55,12 @@ function ifNoneMatchMatches(header: string | undefined, currentEtag: string): bo
  *   none for a year without excerpts). ETag-revalidated: excerpts change only with a booklet.
  */
 export const publicLandRoutes = new Hono<AppEnv>()
-  .get('/outlines', compress(), async (c) => {
+  .get('/outlines', compress(), revalidateOutlines, async (c) => {
+    // The JSON is serialized once (`cachedLandOutlinesPayload`); typed as `c.json` would type it, so
+    // the RPC client knows the body.
     const payload = await cachedLandOutlinesPayload(c.var.deps.stores);
-    c.header('ETag', payload.etag);
-    c.header('Cache-Control', 'no-cache');
-    if (ifNoneMatchMatches(c.req.header('If-None-Match'), payload.etag)) {
-      return c.body(null, 304);
-    }
-    return c.body(payload.json, 200, { 'Content-Type': 'application/json; charset=UTF-8' });
+    const response = c.body(payload.json, 200, { 'Content-Type': 'application/json; charset=UTF-8' });
+    return response as unknown as Response & TypedResponse<LandOutlinesResponse, 200, 'json'>;
   })
   .get('/near', zValidator('query', NearQuerySchema, rejectInvalid), async (c) => {
     const q = c.req.valid('query');

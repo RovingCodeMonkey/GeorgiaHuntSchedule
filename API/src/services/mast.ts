@@ -2,6 +2,7 @@
  * DNR's north Georgia acorn survey (see domain/mast.ts): loading the committed surveys with their
  * routes matched to public lands, and what a land or a Bear hunt shows.
  */
+import { createHash } from 'node:crypto';
 import bbox from '@turf/bbox';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import type { MultiPolygon, Polygon } from 'geojson';
@@ -22,6 +23,7 @@ import {
 } from '../domain/mast.js';
 import type { EcoregionShapes } from '../domain/seed.js';
 import type { PublicLandDetail, StoredHunt, Stores } from '../domain/stores.js';
+import { compiledContains, compileGeometry } from '../lib/geo.js';
 import type { Logger } from '../lib/logger.js';
 import { matchWmaNames, type CountyOutline } from './area-harvest.js';
 
@@ -89,7 +91,8 @@ const COUNTY_GRID = 8;
 
 /**
  * Places every public land in its EPA ecoregion, replacing the stored ones. Runs at every start, after
- * public lands are seeded, so moved points and new lands are picked up. Returns how many lands got one.
+ * public lands are seeded, so moved points and new lands are picked up; when nothing it reads changed
+ * (`ecoregionsFingerprint`) the stored ones stand. Returns how many lands have one.
  *
  * A land's map point (the locations point, else its first shape's centre) is used when it lies in one of
  * the land's own counties (or the land lists none, or there are no county outlines): some points in the
@@ -104,8 +107,21 @@ export async function seedLandEcoregions(
   logger: Logger,
 ): Promise<number> {
   if (!shapes) return 0;
+  const lands = await stores.publicLands.listDetailed();
+  const points = await stores.publicLands.points(lands.map((l) => l.id));
+  const landOutlines = new Map<number, LandOutlineRows>();
+  for (const land of lands) landOutlines.set(land.id, await landOutline(stores, land));
+  const fingerprint = ecoregionsFingerprint(shapes, counties, lands, points, landOutlines);
+  if (fingerprint === (await stores.mast.landEcoregionsFingerprint())) {
+    const kept = (await stores.mast.landEcoregions(lands.map((l) => l.id))).size;
+    logger.debug('public lands’ ecoregions unchanged', { lands: kept });
+    return kept;
+  }
+
+  // Compiled once: each part's box is checked before its rings, so most of the 96 are skipped at once.
+  const ecoregions = shapes.features.map((f) => ({ properties: f.properties, compiled: compileGeometry(f.geometry) }));
   const ecoAt = (lon: number, lat: number): LandEcoregion | null =>
-    shapes.features.find((f) => booleanPointInPolygon([lon, lat], f.geometry))?.properties ?? null;
+    ecoregions.find((e) => compiledContains(e.compiled, lon, lat))?.properties ?? null;
   const outlines = new Map((counties?.features ?? []).map((f) => [countyKey(f.properties.name), f.geometry]));
   const countyEco = new Map<string, LandEcoregion | null>();
   const ecoOfCounty = (name: string): LandEcoregion | null => {
@@ -118,14 +134,12 @@ export async function seedLandEcoregions(
     return eco;
   };
 
-  const lands = await stores.publicLands.listDetailed();
-  const points = await stores.publicLands.points(lands.map((l) => l.id));
   const found = new Map<number, LandEcoregion>();
   let byCounty = 0;
   let byOutline = 0;
   for (const land of lands) {
     // An outline (published or staff's) says best where the land is.
-    const outline = await landOutline(stores, land);
+    const outline = landOutlines.get(land.id)?.outline ?? null;
     const outlineEco = outline ? commonestEcoregion(outline, ecoAt) : null;
     if (outlineEco) {
       found.set(land.id, outlineEco);
@@ -149,18 +163,53 @@ export async function seedLandEcoregions(
       byCounty++;
     }
   }
-  await stores.mast.replaceLandEcoregions(found);
+  await stores.mast.replaceLandEcoregions(found, fingerprint);
   logger.debug('placed public lands in ecoregions', { lands: found.size, byOutline, byCounty });
   return found.size;
 }
 
-/** A land's shown polygons as one MultiPolygon, or null when it has none. */
-async function landOutline(stores: Stores, land: PublicLandDetail): Promise<MultiPolygon | null> {
-  if (!land.geometries.some((g) => g.kind === 'Polygon' || g.kind === 'MultiPolygon')) return null;
-  const coordinates = (await stores.publicLands.geometries(land.id)).flatMap(({ geometry: g }) =>
+/** Bump when `seedLandEcoregions` places lands differently, so every database places them again. */
+const ECOREGIONS_RULE = 'land-ecoregions-1';
+
+/**
+ * A hash of everything `seedLandEcoregions` reads: the rule, the ecoregion and county outlines, and
+ * each land's counties, map point and outline (by its rows' ids: a changed shape is a new row, and
+ * ids are never reused). Equal to the stored one, the stored ecoregions stand.
+ */
+function ecoregionsFingerprint(
+  shapes: EcoregionShapes,
+  counties: { readonly features: readonly CountyOutline[] } | null,
+  lands: readonly PublicLandDetail[],
+  points: ReadonlyMap<number, { readonly lat: number; readonly lon: number }>,
+  outlines: ReadonlyMap<number, LandOutlineRows>,
+): string {
+  const hash = createHash('sha256').update(ECOREGIONS_RULE);
+  for (const f of shapes.features) hash.update(JSON.stringify([f.properties, f.geometry]));
+  for (const f of counties?.features ?? []) hash.update(JSON.stringify([f.properties.name, f.geometry]));
+  for (const land of lands) {
+    const p = points.get(land.id);
+    hash.update(JSON.stringify([land.id, land.counties, p ? [p.lat, p.lon] : null, outlines.get(land.id)?.ids ?? []]));
+  }
+  return hash.digest('hex');
+}
+
+/** A land's shown polygons as one MultiPolygon (null when it has none), and the rows they came from. */
+interface LandOutlineRows {
+  readonly ids: readonly number[];
+  readonly outline: MultiPolygon | null;
+}
+
+async function landOutline(stores: Stores, land: PublicLandDetail): Promise<LandOutlineRows> {
+  if (!land.geometries.some((g) => g.kind === 'Polygon' || g.kind === 'MultiPolygon'))
+    return { ids: [], outline: null };
+  const rows = await stores.publicLands.geometries(land.id);
+  const coordinates = rows.flatMap(({ geometry: g }) =>
     g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [],
   );
-  return coordinates.length === 0 ? null : { type: 'MultiPolygon', coordinates };
+  return {
+    ids: rows.map((r) => r.id),
+    outline: coordinates.length === 0 ? null : { type: 'MultiPolygon', coordinates },
+  };
 }
 
 /** The Level IV ecoregion under most of a grid of samples inside an outline, or null when none is. */
@@ -169,12 +218,13 @@ function commonestEcoregion(
   ecoAt: (lon: number, lat: number) => LandEcoregion | null,
 ): LandEcoregion | null {
   const [west, south, east, north] = bbox(geometry);
+  const compiled = compileGeometry(geometry);
   const counts = new Map<string, { eco: LandEcoregion; n: number }>();
   for (let i = 0; i < COUNTY_GRID; i++) {
     for (let j = 0; j < COUNTY_GRID; j++) {
       const lon = west + ((i + 0.5) / COUNTY_GRID) * (east - west);
       const lat = south + ((j + 0.5) / COUNTY_GRID) * (north - south);
-      if (!booleanPointInPolygon([lon, lat], geometry)) continue;
+      if (!compiledContains(compiled, lon, lat)) continue;
       const eco = ecoAt(lon, lat);
       if (!eco) continue;
       const entry = counts.get(eco.l4) ?? { eco, n: 0 };

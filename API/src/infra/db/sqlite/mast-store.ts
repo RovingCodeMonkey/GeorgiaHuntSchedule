@@ -22,7 +22,10 @@ import {
 import type { MastStore } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle } from './lookups.js';
-import { harvestSources, landEcoregions, mastRatings, mastRouteLands } from './schema.js';
+import { harvestSources, landEcoregions, mastRatings, mastRouteLands, seedFiles } from './schema.js';
+
+/** `seed_files` key of the fingerprint the lands' ecoregions were placed from. */
+const LAND_ECOREGIONS_KEY = 'land-ecoregions';
 
 type RatingRow = typeof mastRatings.$inferSelect;
 
@@ -248,17 +251,30 @@ export class SqliteMastStore implements MastStore {
     });
   }
 
-  replaceLandEcoregions(ecoregions: ReadonlyMap<number, LandEcoregion>): Promise<void> {
+  replaceLandEcoregions(ecoregions: ReadonlyMap<number, LandEcoregion>, fingerprint: string): Promise<void> {
     return settle(() => {
       const rows = [...ecoregions].map(([publicLandId, e]) => ({ publicLandId, l3Code: e.l3, l4Code: e.l4 }));
+      const loadedAt = new Date().toISOString();
       this.db.transaction((tx) => {
         tx.delete(landEcoregions).run();
         for (let i = 0; i < rows.length; i += 300)
           tx.insert(landEcoregions)
             .values(rows.slice(i, i + 300))
             .run();
+        tx.insert(seedFiles)
+          .values({ key: LAND_ECOREGIONS_KEY, sha256: fingerprint, loadedAt })
+          .onConflictDoUpdate({ target: seedFiles.key, set: { sha256: fingerprint, loadedAt } })
+          .run();
       });
     });
+  }
+
+  landEcoregionsFingerprint(): Promise<string | null> {
+    return settle(
+      () =>
+        this.db.select({ sha256: seedFiles.sha256 }).from(seedFiles).where(eq(seedFiles.key, LAND_ECOREGIONS_KEY)).get()
+          ?.sha256 ?? null,
+    );
   }
 
   landEcoregions(landIds: readonly number[]): Promise<Map<number, LandEcoregion>> {

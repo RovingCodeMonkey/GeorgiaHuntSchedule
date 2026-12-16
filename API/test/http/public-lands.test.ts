@@ -95,9 +95,15 @@ describe('GET /api/public-lands/outlines', () => {
     expect(labelLat).toBeCloseTo(34.3, 3);
     expect(body.sources).toEqual([]);
 
+    // Weak: the gzip and identity bodies share it.
     const etag = res.headers.get('ETag') ?? '';
+    expect(etag).toMatch(/^W\/"[0-9a-f]{40}"$/);
     const again = await app.request('/api/public-lands/outlines', { headers: { 'If-None-Match': etag } });
     expect(again.status).toBe(304);
+    const strong = etag.slice(2);
+    expect((await app.request('/api/public-lands/outlines', { headers: { 'If-None-Match': strong } })).status).toBe(
+      304,
+    );
 
     // Mutating shapes invalidates the cached outline payload and ETag.
     await stores.publicLands.replaceGeometries('PINNED WMA', 'shapes.geojson', [

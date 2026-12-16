@@ -105,6 +105,16 @@ describe('land outlines', () => {
     await stores.close();
   });
 
+  it('measures distance to a newly loaded outline, not a cached one', async () => {
+    const alpha = await idOf('Alpha WMA');
+    const at = { lat: 33.05, lon: -83.5, radiusMiles: 100 };
+    const before = (await stores.publicLands.landDistances(at)).get(alpha) ?? 0;
+    expect(before).toBeGreaterThan(25);
+    await store(stores, seedOf(feature('Alpha WMA', outline(-83.6, 33, -83.4, 33.1))));
+    expect((await stores.publicLands.landDistances(at)).get(alpha)).toBe(0);
+    expect((await stores.publicLands.landDistances({ lat: 33.05, lon: -83.5 })).get(alpha)).toBe(0);
+  });
+
   it('loads each land’s outline as its "seed" shape, credited on the area page', async () => {
     expect(await sources('Alpha WMA')).toEqual(['csv', 'seed']);
     const alpha = await landPage(stores, await idOf('Alpha WMA'));
