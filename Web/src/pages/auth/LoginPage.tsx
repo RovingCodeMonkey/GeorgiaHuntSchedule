@@ -21,6 +21,7 @@ import { authErrorMessage, oauthErrorMessage } from '../../auth/messages';
 import { safeRedirect } from '../../auth/redirect';
 import { useMe, useRefreshMe } from '../../auth/session';
 import { SocialButtons } from '../../components/auth/SocialButtons';
+import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthLayout } from './AuthLayout';
 
 const route = getRouteApi('/login');
@@ -126,8 +127,21 @@ export function LoginPage(): JSX.Element {
       </AuthLayout>
     );
   }
-  const config = me.data?.config;
-  if (!config?.enabled) {
+  if (me.error) {
+    return (
+      <AuthLayout title="Sign in">
+        <QueryErrorAlert
+          title="Could not check sign-in status"
+          error={me.error}
+          onRetry={() => {
+            void me.refetch();
+          }}
+        />
+      </AuthLayout>
+    );
+  }
+  const config = me.data.config;
+  if (!config.enabled) {
     return (
       <AuthLayout title="Sign in">
         <Text>Signing in isn’t available on this site.</Text>

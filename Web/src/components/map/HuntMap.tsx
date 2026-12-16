@@ -39,6 +39,7 @@ import {
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
+import { QueryErrorAlert } from '../QueryErrorAlert';
 import { RutLine } from '../rut/RutTags';
 import { landChangeSentence } from '../../lands/changes';
 import { searchRutWindow } from '../../rut/rut';
@@ -49,6 +50,8 @@ import classes from './HuntMap.module.css';
 export interface HuntMapProps {
   readonly locations: HuntLocations | undefined;
   readonly loading: boolean;
+  readonly error?: Error | null | undefined;
+  readonly onRetry?: (() => void) | undefined;
   /** Where distances are measured from (user or shared location). */
   readonly searchPoint: LatLon | null;
   /** Radius ring to draw around the search point (undefined = any distance). */
@@ -72,6 +75,8 @@ export interface HuntMapHandle {
 export default function HuntMap({
   locations,
   loading,
+  error,
+  onRetry,
   searchPoint,
   radiusMiles,
   onShowHunts,
@@ -99,7 +104,13 @@ export default function HuntMap({
   const [overFeature, setOverFeature] = useState(false);
   /** The land a card asked to see ("Show on map"), until the map is clicked elsewhere. */
   const [highlighted, setHighlighted] = useState<number | null>(null);
-  const outlines = useLandOutlines().data;
+  const outlinesQuery = useLandOutlines();
+  const outlines = outlinesQuery.data;
+  const mapError = error ?? outlinesQuery.error;
+  const retryMap = (): void => {
+    if (error && onRetry) onRetry();
+    if (outlinesQuery.error) void outlinesQuery.refetch();
+  };
 
   const features = useMemo(() => locations?.features ?? [], [locations]);
   const byId = useMemo(() => new Map(features.map((f) => [f.id, f])), [features]);
@@ -368,7 +379,11 @@ export default function HuntMap({
         {loading && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 
-      {picking ? (
+      {mapError ? (
+        <Box className={classes.banner}>
+          <QueryErrorAlert title="Could not load map data" error={mapError} onRetry={retryMap} />
+        </Box>
+      ) : picking ? (
         <Paper className={classes.banner} shadow="md" p="xs" withBorder>
           <Group gap="xs" wrap="nowrap">
             <IconCurrentLocation size={18} />

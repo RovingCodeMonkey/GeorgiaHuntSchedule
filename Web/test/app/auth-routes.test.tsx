@@ -197,3 +197,21 @@ describe('forgot password', () => {
     expect(await screen.findByText(/If there is an account for nobody@example.org/)).toBeInTheDocument();
   });
 });
+
+describe('login error state', () => {
+  it('shows a retry alert when /api/me fails instead of claiming sign-in is disabled', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/me', () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Boom' } }, { status: 500 }), {
+        once: true,
+      }),
+    );
+    renderAt('/login');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not check sign-in status');
+    expect(screen.queryByText(/Signing in isn’t available/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText(/^Email/)).toBeInTheDocument();
+  });
+});

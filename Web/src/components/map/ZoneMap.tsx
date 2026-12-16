@@ -61,6 +61,7 @@ import {
 import { cwdCounties, cwdLayer, showsCwdOn } from '../../map/notices';
 import { CWD_RULES_URL } from '../../notices/notices';
 import { countLabel } from '../../search/format';
+import { QueryErrorAlert } from '../QueryErrorAlert';
 import { RutCountyPopup } from './RutCountyPopup';
 import classes2 from './ZoneMap.module.css';
 import type { ApiSearchBody } from '../../search/request';
@@ -71,6 +72,8 @@ import classes from './HuntMap.module.css';
 export interface ZoneMapProps {
   readonly zoneMap: ZoneMapResponse | undefined;
   readonly loading: boolean;
+  readonly error?: Error | null | undefined;
+  readonly onRetry?: (() => void) | undefined;
   /** Hunts matching the search (without its Location and County filters) per location name, lower-cased. */
   readonly counts: ReadonlyMap<string, number>;
   /** That search, for counting one county's hunts of a county-list layer. */
@@ -101,7 +104,7 @@ interface Picked {
  * layers and the rut) and clicking a county offers its hunts.
  */
 export default function ZoneMap(props: ZoneMapProps): JSX.Element {
-  const { zoneMap, loading, counts, countsBody, locationNames, counties, season, onShowHunts } = props;
+  const { zoneMap, loading, error, onRetry, counts, countsBody, locationNames, counties, season, onShowHunts } = props;
   const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
@@ -293,12 +296,30 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         {(loading || harvest.isFetching) && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 
-      {zoneMap && layers.length === 0 && !showsRut && !harvestAnimal && (
-        <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
-          <Text size="xs" c="dimmed">
-            No zone map for this hunt year
-          </Text>
-        </Paper>
+      {(error ?? rut.error ?? harvest.error ?? notices.error) ? (
+        <Box className={classes.banner}>
+          <QueryErrorAlert
+            title="Could not load map layer"
+            error={error ?? rut.error ?? harvest.error ?? notices.error ?? new Error('Unknown error')}
+            onRetry={() => {
+              if (error && onRetry) onRetry();
+              if (rut.error) void rut.refetch();
+              if (harvest.error) void harvest.refetch();
+              if (notices.error) void notices.refetch();
+            }}
+          />
+        </Box>
+      ) : (
+        zoneMap &&
+        layers.length === 0 &&
+        !showsRut &&
+        !harvestAnimal && (
+          <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
+            <Text size="xs" c="dimmed">
+              No zone map for this hunt year
+            </Text>
+          </Paper>
+        )
       )}
 
       {choices.length > 0 && (
@@ -443,8 +464,20 @@ function CountyPopup({ layer, county, area, counts, countsBody, onShowHunts }: C
       </Group>
       <Text size="xs" c="dimmed">
         {county} County
-        {count !== null && ` · ${count === undefined ? 'counting…' : countLabel(count, 'hunt')}`}
+        {count !== null &&
+          ` · ${countyNames.error ? 'could not count hunts' : count === undefined ? 'counting…' : countLabel(count, 'hunt')}`}
       </Text>
+      {byCounty && countyNames.error && (
+        <Button
+          size="compact-xs"
+          variant="subtle"
+          onClick={() => {
+            void countyNames.refetch();
+          }}
+        >
+          Retry count
+        </Button>
+      )}
       {area && count !== null && count !== undefined && count > 0 && (
         <Button
           size="compact-xs"

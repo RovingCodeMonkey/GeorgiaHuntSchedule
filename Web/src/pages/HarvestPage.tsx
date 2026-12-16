@@ -222,6 +222,16 @@ export function HarvestPage(): JSX.Element {
 
           <HarvestChips state={state} options={options} update={update} onClearAll={reset} />
 
+          {compareStats.error && (
+            <QueryErrorAlert
+              title="Could not load comparison season"
+              error={compareStats.error}
+              onRetry={() => {
+                void compareStats.refetch();
+              }}
+            />
+          )}
+
           {!animalHasRows ? (
             <EmptyState
               icon={<IconFilterOff size={32} opacity={0.5} />}

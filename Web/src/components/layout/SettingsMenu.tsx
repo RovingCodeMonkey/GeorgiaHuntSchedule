@@ -15,7 +15,7 @@ import {
 import { useClipboard } from '@mantine/hooks';
 import { IconCheck, IconDeviceDesktop, IconDotsVertical, IconMoon, IconShare, IconSun } from '@tabler/icons-react';
 import type { JSX } from 'react';
-import { ACCENT_IDS, ACCENTS, accentSwatch } from '../../app/themes';
+import { ACCENT_IDS, ACCENTS, accentSwatch, PAGE_BACKGROUND } from '../../app/themes';
 import { shareableUrl } from '../../search/share';
 import { useUiStore } from '../../state/ui';
 
@@ -98,7 +98,9 @@ export function SettingsMenu(): JSX.Element {
                     style={{ borderRadius: '50%' }}
                   >
                     <ColorSwatch color={accentSwatch(id, computed)} size={28}>
-                      {accent === id && <IconCheck size={16} color="white" stroke={3} />}
+                      {accent === id && (
+                        <IconCheck size={16} color={computed === 'dark' ? PAGE_BACKGROUND.dark : 'white'} stroke={3} />
+                      )}
                     </ColorSwatch>
                   </UnstyledButton>
                 </Tooltip>

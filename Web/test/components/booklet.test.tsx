@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -86,7 +86,9 @@ describe('HuntCard "From the booklet"', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
     expect(screen.getByRole('button', { name: 'Hide directions' })).toHaveAttribute('aria-expanded', 'true');
-    expect(screen.getByText(/From Cartersville/)).toBeVisible();
+    await waitFor(() => {
+      expect(screen.getByText(/From Cartersville/)).toBeVisible();
+    });
   });
 
   it('says when staff corrected the hunt', async () => {

@@ -13,6 +13,7 @@ import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import type { HuntMapHandle } from '../components/map/HuntMap';
+import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { ResultsPane } from '../components/results/ResultsPane';
 import { harvestFromSearch } from '../harvest/links';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
@@ -125,13 +126,20 @@ export function SearchPage(): JSX.Element {
   }, [options.data, search, update, setRemoved]);
 
   const latest = resolved.seasons.at(-1) ?? null;
+  const optionsError = resolved.seasonsError ?? options.error;
+  const retryOptions = (): void => {
+    if (resolved.seasonsError) resolved.refetchSeasons();
+    if (options.error) void options.refetch();
+  };
   const panel = (
     <FilterPanel
       search={search}
       update={update}
       onReset={reset}
       options={options.data}
-      optionsLoading={options.isLoading || resolved.season === null}
+      optionsLoading={(options.isLoading || resolved.season === null) && !optionsError}
+      optionsError={optionsError}
+      onRetryOptions={retryOptions}
       locationSource={resolved.locationSource}
       geoStatus={geo.status}
       onLocate={geo.locate}
@@ -151,7 +159,13 @@ export function SearchPage(): JSX.Element {
     />
   );
 
-  const results = (
+  const results = resolved.seasonsError ? (
+    <QueryErrorAlert
+      title="Could not load hunt years"
+      error={resolved.seasonsError}
+      onRetry={resolved.refetchSeasons}
+    />
+  ) : (
     <ResultsPane
       result={hunts}
       body={resolved.pageBody}
@@ -186,6 +200,12 @@ export function SearchPage(): JSX.Element {
         <ZoneMap
           zoneMap={zoneMap.data}
           loading={zoneMap.isFetching || names.isFetching}
+          error={resolved.seasonsError ?? zoneMap.error ?? names.error}
+          onRetry={() => {
+            if (resolved.seasonsError) resolved.refetchSeasons();
+            if (zoneMap.error) void zoneMap.refetch();
+            if (names.error) void names.refetch();
+          }}
           counts={nameCounts}
           countsBody={namesBody}
           locationNames={search.location_name}
@@ -204,6 +224,11 @@ export function SearchPage(): JSX.Element {
           ref={huntMapRef}
           locations={locations.data}
           loading={locations.isFetching}
+          error={resolved.seasonsError ?? locations.error}
+          onRetry={() => {
+            if (resolved.seasonsError) resolved.refetchSeasons();
+            if (locations.error) void locations.refetch();
+          }}
           searchPoint={resolved.location}
           radiusMiles={hasLocation ? search.radius_miles : undefined}
           season={search.season}
@@ -282,18 +307,26 @@ export function SearchPage(): JSX.Element {
       )}
       {calendar && (
         <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
-          <CalendarPane
-            search={search}
-            update={update}
-            onReset={reset}
-            body={resolved.allBody}
-            today={resolved.today}
-            wide={isDesktop}
-            weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
-            hasLocation={hasLocation}
-            landNames={landNames}
-            season={resolved.season}
-          />
+          {resolved.seasonsError ? (
+            <QueryErrorAlert
+              title="Could not load hunt years"
+              error={resolved.seasonsError}
+              onRetry={resolved.refetchSeasons}
+            />
+          ) : (
+            <CalendarPane
+              search={search}
+              update={update}
+              onReset={reset}
+              body={resolved.allBody}
+              today={resolved.today}
+              wide={isDesktop}
+              weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
+              hasLocation={hasLocation}
+              landNames={landNames}
+              season={resolved.season}
+            />
+          )}
         </Container>
       )}
       {view === 'map' && (

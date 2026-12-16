@@ -59,7 +59,10 @@ export function AreaSeasons({
   return (
     <Stack gap="sm">
       {current && (
-        <Section title={`Open now · ${weekdayLabel(today)}`} color="green.8">
+        <Section
+          title={`Open now · ${weekdayLabel(today)}`}
+          color="light-dark(var(--mantine-color-green-8), var(--mantine-color-green-4))"
+        >
           {open.length === 0 ? (
             <Text size="sm" c="dimmed">
               Nothing is open here today.
@@ -101,7 +104,7 @@ export function AreaSeasons({
 
 function Section({
   title,
-  color = 'dimmed',
+  color,
   children,
 }: {
   readonly title: string;
@@ -111,7 +114,14 @@ function Section({
   const headingId = useId();
   return (
     <Stack gap={6} component="section" aria-labelledby={headingId}>
-      <Text id={headingId} size="xs" fw={700} c={color} tt="uppercase" style={{ letterSpacing: '0.04em' }}>
+      <Text
+        id={headingId}
+        size="xs"
+        fw={700}
+        c={color ? undefined : 'dimmed'}
+        tt="uppercase"
+        style={{ letterSpacing: '0.04em', ...(color ? { color } : {}) }}
+      >
         {title}
       </Text>
       {children}

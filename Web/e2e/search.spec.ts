@@ -263,10 +263,7 @@ test('the statewide side is separate, with a county map of zones and county-list
   if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();
 
   // The zone map draws every county; its legend counts each zone's hunts.
-  await page
-    .locator('label')
-    .filter({ has: page.getByLabel('Map', { exact: true }) })
-    .click();
+  await page.getByRole('radiogroup', { name: 'View' }).locator('label').filter({ hasText: 'Map' }).click();
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
   await expect(page.getByLabel('Deer zones').getByText(/^Cyan · \d+ hunts?$/)).toBeVisible();
   await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 20_000 });

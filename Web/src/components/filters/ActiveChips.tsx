@@ -117,7 +117,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
           size="md"
           withRemoveButton
           onRemove={chip.remove}
-          removeButtonProps={{ 'aria-label': `Remove ${chip.label}` }}
+          removeButtonProps={{ 'aria-label': `Remove ${chip.label}`, 'aria-hidden': false, tabIndex: 0 }}
         >
           {chip.label}
         </Pill>
