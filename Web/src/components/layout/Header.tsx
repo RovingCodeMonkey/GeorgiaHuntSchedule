@@ -1,4 +1,4 @@
-import { Burger, Group, Indicator, SegmentedControl, Text, Title } from '@mantine/core';
+import { Box, Burger, Group, Indicator, SegmentedControl, Text, Title, VisuallyHidden } from '@mantine/core';
 import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import type { View } from '../../search/schema';
@@ -26,10 +26,10 @@ export interface HeaderProps {
 }
 
 const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> = {
-  list: { label: 'List', icon: <IconList size={16} /> },
-  map: { label: 'Map', icon: <IconMap size={16} /> },
-  split: { label: 'Both', icon: <IconLayoutColumns size={16} /> },
-  calendar: { label: 'Calendar', icon: <IconCalendarEvent size={16} /> },
+  list: { label: 'List', icon: <IconList size={16} aria-hidden /> },
+  map: { label: 'Map', icon: <IconMap size={16} aria-hidden /> },
+  split: { label: 'Both', icon: <IconLayoutColumns size={16} aria-hidden /> },
+  calendar: { label: 'Calendar', icon: <IconCalendarEvent size={16} aria-hidden /> },
 };
 
 /**
@@ -47,11 +47,13 @@ export function Header(props: HeaderProps): JSX.Element {
             <Burger opened={props.filtersOpen} onClick={props.onToggleFilters} size="sm" aria-label="Filters" />
           </Indicator>
         )}
-        <Title order={1} size="h4" visibleFrom="sm" style={{ whiteSpace: 'nowrap' }}>
-          Georgia Hunting Seasons
-        </Title>
-        <Title order={1} size="h5" hiddenFrom="sm">
-          GA Hunts
+        <Title order={1} size="h4" style={{ whiteSpace: 'nowrap' }}>
+          <Box component="span" visibleFrom="sm">
+            Georgia Hunting Seasons
+          </Box>
+          <Box component="span" hiddenFrom="sm">
+            GA Hunts
+          </Box>
         </Title>
       </Group>
 
@@ -62,6 +64,7 @@ export function Header(props: HeaderProps): JSX.Element {
         {view && onViewChange && views.length > 1 && (
           <SegmentedControl
             size="sm"
+            aria-label="View"
             value={view}
             onChange={(value) => {
               onViewChange(value);
@@ -69,11 +72,12 @@ export function Header(props: HeaderProps): JSX.Element {
             data={views.map((v) => ({
               value: v,
               label: (
-                <Group gap={4} wrap="nowrap" aria-label={VIEW_LABELS[v].label}>
+                <Group gap={4} wrap="nowrap">
                   {VIEW_LABELS[v].icon}
-                  <Text size="sm" visibleFrom="md">
+                  <Text component="span" size="sm" visibleFrom="md">
                     {VIEW_LABELS[v].label}
                   </Text>
+                  <VisuallyHidden hiddenFrom="md">{VIEW_LABELS[v].label}</VisuallyHidden>
                 </Group>
               ),
             }))}

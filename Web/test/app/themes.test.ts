@@ -19,6 +19,7 @@ function contrast(a: string, b: string): number {
 const theme = mergeMantineTheme(DEFAULT_THEME, buildTheme('forest'));
 const gray = theme.colors.gray;
 const dark = theme.colors.dark;
+const green = theme.colors.green;
 
 describe('Warm paper palette', () => {
   it('keeps text and muted text readable (WCAG AA) on the light page, panels and cards', () => {
@@ -39,6 +40,21 @@ describe('Warm paper palette', () => {
     for (const id of ACCENT_IDS.filter((a) => a !== 'blaze')) {
       expect(contrast('#ffffff', accentSwatch(id, 'light'))).toBeGreaterThanOrEqual(4.5);
       expect(contrast(accentSwatch(id, 'light'), PAGE_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the Open now heading readable in both light and dark modes', () => {
+    for (const surface of [PAGE_BACKGROUND.light, '#ffffff', gray[1]]) {
+      expect(contrast(green[8], surface)).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const surface of [PAGE_BACKGROUND.dark, dark[7], dark[6]]) {
+      expect(contrast(green[4], surface)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps the dark-mode accent swatch check mark readable against every swatch', () => {
+    for (const id of ACCENT_IDS) {
+      expect(contrast(PAGE_BACKGROUND.dark, accentSwatch(id, 'dark'))).toBeGreaterThanOrEqual(4.5);
     }
   });
 });

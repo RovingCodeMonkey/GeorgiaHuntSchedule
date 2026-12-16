@@ -105,6 +105,8 @@ export interface ResolvedSearch {
   /** The hunt year in effect: the URL's, else the latest available (null while loading). */
   readonly season: number | null;
   readonly seasons: readonly number[];
+  readonly seasonsError: Error | null;
+  readonly refetchSeasons: () => void;
   /** Search point: a shared link's `near`, else the user's own location. */
   readonly location: LatLon | null;
   readonly locationSource: LocationSource | null;
@@ -171,5 +173,20 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
       season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marks, recommend }, false),
     [search, season, location, today, isLatestSeason, marks, recommend],
   );
-  return { season, seasons, location, locationSource, when, dates, today, recommend, pageBody, allBody };
+  return {
+    season,
+    seasons,
+    seasonsError: seasonsQuery.error,
+    refetchSeasons: () => {
+      void seasonsQuery.refetch();
+    },
+    location,
+    locationSource,
+    when,
+    dates,
+    today,
+    recommend,
+    pageBody,
+    allBody,
+  };
 }

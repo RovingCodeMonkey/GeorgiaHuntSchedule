@@ -9,3 +9,27 @@
 .scopeBar {
   border-top: 1px solid var(--mantine-color-default-border);
 }
+
+/* Visually hidden until focused; sits above the fixed AppShell.Header. */
+.skipLink {
+  position: fixed;
+  left: -9999px;
+  top: 8px;
+  z-index: 300;
+  padding: 8px 14px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  border: 2px solid var(--mantine-primary-color-filled);
+  font-weight: 600;
+  font-size: var(--mantine-font-size-sm);
+  text-decoration: none;
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.skipLink:focus,
+.skipLink:focus-visible {
+  left: 8px;
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+}

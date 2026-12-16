@@ -556,4 +556,38 @@ describe('AreaPage (phone layout)', () => {
       expect(screen.getAllByText("We don't know this area")).toHaveLength(2);
     });
   });
+
+  it('surfaces booklet and feral hog query errors with Try again', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/public-lands/:id', () =>
+        HttpResponse.json({
+          ...LAND,
+          feralHogs: { status: 'yes', animal: 'Feral Hog', sections_without: [] },
+        } satisfies PublicLandDto),
+      ),
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const sent = (await request.json()) as Record<string, unknown>;
+        if ('animal' in sent) {
+          return HttpResponse.json({ error: { code: 'INTERNAL', message: 'Hog fetch failed' } }, { status: 500 });
+        }
+        return HttpResponse.json(huntPage(HUNTS, { limit: 1000 }));
+      }),
+      http.get(
+        '*/api/public-lands/:id/booklet',
+        () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Booklet fetch failed' } }, { status: 500 }),
+        { once: true },
+      ),
+    );
+    renderAt('/area/1');
+    const hogAlert = await screen.findByRole('alert');
+    expect(within(hogAlert).getByText('Could not load feral hog seasons')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'Notes' }));
+    const bookletAlert = await screen.findByRole('alert');
+    expect(within(bookletAlert).getByText('Could not load booklet excerpt')).toBeInTheDocument();
+    await user.click(within(bookletAlert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Bucks must have 4 points on one side.')).toBeInTheDocument();
+    expect(screen.queryByText('Could not load booklet excerpt')).not.toBeInTheDocument();
+  });
 });

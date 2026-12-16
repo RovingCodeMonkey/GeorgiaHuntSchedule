@@ -286,4 +286,32 @@ describe('HarvestPage (desktop layout)', () => {
     });
     expect(within(screen.getByRole('table')).getByRole('columnheader', { name: 'Bears' })).toBeInTheDocument();
   });
+
+  it('surfaces compareStats errors with Try again while keeping the primary season visible', async () => {
+    const user = userEvent.setup();
+    let failCompare = true;
+    server.use(
+      http.get('*/api/harvest-stats', ({ request }) => {
+        const season = new URL(request.url).searchParams.get('season');
+        if (season === '2024' && failCompare) {
+          failCompare = false;
+          return HttpResponse.json({ error: { code: 'INTERNAL', message: 'Compare failed' } }, { status: 500 });
+        }
+        const num = season === '2024' ? 2024 : 2025;
+        return HttpResponse.json({
+          season: num,
+          seasons: [2024, 2025],
+          stats: ROWS.filter((r) => r.seasonStartYear === num),
+        });
+      }),
+    );
+    renderAt('/harvest?compare=2024');
+    const alert = await screen.findByRole('alert');
+    expect(within(alert).getByText('Could not load comparison season')).toBeInTheDocument();
+    expect(screen.getByRole('table')).toBeInTheDocument();
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+  });
 });

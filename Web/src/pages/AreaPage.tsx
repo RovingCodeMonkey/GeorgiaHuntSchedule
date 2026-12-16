@@ -62,6 +62,7 @@ import layout from '../components/layout/layout.module.css';
 import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { SettingsMenu } from '../components/layout/SettingsMenu';
 import { HEADER_HEIGHT } from '../components/layout/sizes';
+import { MAIN_CONTENT_ID, SkipLink } from '../components/layout/SkipLink';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../components/marks/ShowMarks';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
@@ -151,6 +152,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
     );
   }
   const harvestError = harvestSeasons.error ?? harvest.error;
+  const seasonsOrHuntsError = seasons.error ?? hunts.error;
   const expandedNote = land.data ? expandedHarvestNote(land.data.changes) : null;
 
   const fetched = huntData?.hunts ?? [];
@@ -236,12 +238,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           ))}
         </Tabs.List>
         <Tabs.Panel value="seasons" pt="md">
-          {hunts.error ? (
+          {seasonsOrHuntsError ? (
             <QueryErrorAlert
               title="Could not load the seasons"
-              error={hunts.error}
+              error={seasonsOrHuntsError}
               onRetry={() => {
-                void hunts.refetch();
+                if (seasons.error) void seasons.refetch();
+                if (hunts.error) void hunts.refetch();
               }}
             />
           ) : !huntData || !land.data || season === null ? (
@@ -253,7 +256,17 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
               )}
               {showsMast(land.data.mast, season) && <AreaAcorns mast={land.data.mast} />}
               <AreaSeasons landId={id} landName={land.data.name} season={season} hunts={huntList} today={today} />
-              {hogList && <AreaFeralHogs land={land.data} season={season} hunts={hogList} />}
+              {hogHunts.error ? (
+                <QueryErrorAlert
+                  title="Could not load feral hog seasons"
+                  error={hogHunts.error}
+                  onRetry={() => {
+                    void hogHunts.refetch();
+                  }}
+                />
+              ) : (
+                hogList && <AreaFeralHogs land={land.data} season={season} hunts={hogList} />
+              )}
             </Stack>
           )}
         </Tabs.Panel>
@@ -290,8 +303,28 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           )}
         </Tabs.Panel>
         <Tabs.Panel value="notes" pt="md">
-          {booklet.data && booklet.data.excerpts.length > 0 ? (
+          {booklet.error ? (
+            <Stack gap="sm">
+              <QueryErrorAlert
+                title="Could not load booklet excerpt"
+                error={booklet.error}
+                onRetry={() => {
+                  void booklet.refetch();
+                }}
+              />
+              {huntData && <AreaNotes hunts={huntList} />}
+            </Stack>
+          ) : booklet.data && booklet.data.excerpts.length > 0 ? (
             <AreaBooklet booklet={booklet.data} />
+          ) : seasonsOrHuntsError ? (
+            <QueryErrorAlert
+              title="Could not load area notes"
+              error={seasonsOrHuntsError}
+              onRetry={() => {
+                if (seasons.error) void seasons.refetch();
+                if (hunts.error) void hunts.refetch();
+              }}
+            />
           ) : booklet.isLoading || !huntData ? (
             <Skeleton h={120} />
           ) : (
@@ -426,6 +459,7 @@ function AreaShell({
   const canGoBack = useCanGoBack();
   return (
     <AppShell header={{ height: HEADER_HEIGHT }} padding={0}>
+      <SkipLink />
       <AppShell.Header>
         <Group h="100%" px="sm" gap="xs" justify="space-between" wrap="nowrap">
           <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
@@ -453,7 +487,9 @@ function AreaShell({
           </Group>
         </Group>
       </AppShell.Header>
-      <AppShell.Main>{body}</AppShell.Main>
+      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        {body}
+      </AppShell.Main>
     </AppShell>
   );
 }

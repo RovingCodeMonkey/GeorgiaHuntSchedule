@@ -1,9 +1,10 @@
-import { AppShell, Group, Title } from '@mantine/core';
+import { AppShell, Group, Text } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import { AnchorLink } from '../AnchorLink';
 import { AccountMenu } from './AccountMenu';
 import { SettingsMenu } from './SettingsMenu';
 import { HEADER_HEIGHT } from './sizes';
+import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 
 /** Header (title back to search, account and settings menus) around a signed-in page. */
 export function PageShell({
@@ -27,17 +28,18 @@ export function PageShell({
       })}
       padding="md"
     >
+      <SkipLink />
       <AppShell.Header>
         <Group h="100%" px="sm" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             {burger}
             <AnchorLink to="/" underline="never" c="inherit">
-              <Title order={1} size="h4" visibleFrom="sm" style={{ whiteSpace: 'nowrap' }}>
+              <Text component="span" fw={700} size="lg" visibleFrom="sm" style={{ whiteSpace: 'nowrap' }}>
                 Georgia Hunting Seasons
-              </Title>
-              <Title order={1} size="h5" hiddenFrom="sm">
+              </Text>
+              <Text component="span" fw={700} size="md" hiddenFrom="sm" style={{ whiteSpace: 'nowrap' }}>
                 GA Hunts
-              </Title>
+              </Text>
             </AnchorLink>
           </Group>
           <Group gap="xs" wrap="nowrap">
@@ -47,7 +49,9 @@ export function PageShell({
         </Group>
       </AppShell.Header>
       {navbar !== undefined && <AppShell.Navbar p="sm">{navbar}</AppShell.Navbar>}
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        {children}
+      </AppShell.Main>
     </AppShell>
   );
 }

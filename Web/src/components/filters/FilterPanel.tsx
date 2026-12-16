@@ -9,6 +9,7 @@ import type { DateWindow } from '../../search/when';
 import { locationPickerNames } from '../../search/options';
 import { useMe } from '../../auth/session';
 import { ShowMarksControl } from '../marks/ShowMarks';
+import { QueryErrorAlert } from '../QueryErrorAlert';
 import { AnimalPicker } from './AnimalPicker';
 import { DateFilter } from './DateFilter';
 import { DistanceFilter } from './DistanceFilter';
@@ -28,6 +29,8 @@ export interface FilterPanelProps {
   readonly onReset: () => void;
   readonly options: FilterOptions | undefined;
   readonly optionsLoading: boolean;
+  readonly optionsError?: Error | null | undefined;
+  readonly onRetryOptions?: (() => void) | undefined;
   readonly locationSource: LocationSource | null;
   readonly geoStatus: GeoStatus;
   readonly onLocate: () => void;
@@ -53,6 +56,9 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
 
   return (
     <Stack gap="md">
+      {props.optionsError && (
+        <QueryErrorAlert title="Could not load filters" error={props.optionsError} onRetry={props.onRetryOptions} />
+      )}
       <MultiFilter
         label="Location type"
         data={[...(options?.locationTypes ?? [])]}

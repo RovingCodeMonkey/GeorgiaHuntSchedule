@@ -2,6 +2,7 @@ import { AppShell, Box, Button, Drawer, Group, ScrollArea } from '@mantine/core'
 import type { JSX, ReactNode } from 'react';
 import classes from './layout.module.css';
 import { HEADER_HEIGHT, NAVBAR_WIDTH, QUICK_BAR_HEIGHT, SCOPE_BAR_HEIGHT } from './sizes';
+import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 import { useBreakpoints } from './useBreakpoints';
 
 export interface FilteredPageShellProps {
@@ -42,6 +43,7 @@ export function FilteredPageShell({
       navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: filters === null } }}
       padding={0}
     >
+      <SkipLink />
       <AppShell.Header>
         <Box h={HEADER_HEIGHT}>{header}</Box>
         <Group h={SCOPE_BAR_HEIGHT} px="sm" className={classes.scopeBar}>
@@ -62,7 +64,9 @@ export function FilteredPageShell({
         </AppShell.Navbar>
       )}
 
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        {children}
+      </AppShell.Main>
 
       {!isDesktop && (
         <Drawer
