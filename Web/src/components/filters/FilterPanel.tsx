@@ -1,6 +1,6 @@
-import { Button, Divider, Stack, Text } from '@mantine/core';
-import { IconRestore } from '@tabler/icons-react';
-import type { JSX } from 'react';
+import { Badge, Box, Button, Collapse, Divider, Group, Stack, Text, UnstyledButton } from '@mantine/core';
+import { IconChevronDown, IconRestore } from '@tabler/icons-react';
+import { useState, type JSX, type ReactNode } from 'react';
 import type { FilterOptions } from '../../api/client';
 import type { GeoStatus } from '../../hooks/useGeolocation';
 import type { SearchState, When } from '../../search/schema';
@@ -53,30 +53,19 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
   const tags = options?.specifications ?? [];
   const otherAnimals = (selectedAnimals(search, animalGroups) ?? []).some((a) => a.toLowerCase() !== 'deer');
   const signedIn = Boolean(useMe().data?.user);
+  const specialtyChips = visibleSpecialty(tags);
+  const specificsChips = visibleSpecifics(tags, deerSpecificsAvailable(search, animalGroups) !== false);
+  const landChips = scopeOf(search) === 'public' ? landChangeChips(options?.landChanges ?? []) : [];
+  const locationTypeActive = search.location_type?.length ?? 0;
+  const specialtyActive = search.specialty?.length ?? 0;
+  const specificsActive =
+    (search.specification?.length ?? 0) + (scopeOf(search) === 'public' ? (search.land_change?.length ?? 0) : 0);
 
   return (
     <Stack gap="md">
       {props.optionsError && (
         <QueryErrorAlert title="Could not load filters" error={props.optionsError} onRetry={props.onRetryOptions} />
       )}
-      <MultiFilter
-        label="Location type"
-        data={[...(options?.locationTypes ?? [])]}
-        value={search.location_type}
-        onChange={(location_type) => {
-          update({ location_type });
-        }}
-        loading={optionsLoading}
-      />
-      <MultiFilter
-        label="Location"
-        data={locations}
-        value={search.location_name}
-        onChange={(location_name) => {
-          update({ location_name });
-        }}
-        loading={optionsLoading}
-      />
       <AnimalPicker
         value={{ animal: search.animal, animal_group: search.animal_group }}
         onChange={({ animal, animal_group }) => {
@@ -95,35 +84,6 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
           otherAnimals={otherAnimals}
         />
       )}
-      <MultiFilter
-        label="Weapon"
-        data={[...(options?.weaponTypes ?? [])]}
-        value={search.weapon}
-        onChange={(weapon) => {
-          update({ weapon });
-        }}
-        loading={optionsLoading}
-      />
-      <SpecialtyFilter
-        chips={visibleSpecialty(tags)}
-        value={search.specialty}
-        onChange={(specialty) => {
-          update({ specialty });
-        }}
-      />
-      <HuntSpecificsFilter
-        chips={visibleSpecifics(tags, deerSpecificsAvailable(search, animalGroups) !== false)}
-        value={search.specification}
-        onChange={(specification) => {
-          update({ specification });
-        }}
-        otherAnimals={otherAnimals}
-        landChips={scopeOf(search) === 'public' ? landChangeChips(options?.landChanges ?? []) : []}
-        landValue={search.land_change}
-        onLandChange={(kinds) => {
-          update({ land_change: kinds.length > 0 ? kinds : undefined });
-        }}
-      />
       {props.showDates !== false && (
         <DateFilter
           when={props.when}
@@ -165,6 +125,64 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
           />
         </>
       )}
+      <MultiFilter
+        label="Weapon"
+        data={[...(options?.weaponTypes ?? [])]}
+        value={search.weapon}
+        onChange={(weapon) => {
+          update({ weapon });
+        }}
+        loading={optionsLoading}
+      />
+      <MultiFilter
+        label="Location"
+        data={locations}
+        value={search.location_name}
+        onChange={(location_name) => {
+          update({ location_name });
+        }}
+        loading={optionsLoading}
+      />
+      <Divider />
+      <CollapsibleFilter label="Location type" activeCount={locationTypeActive}>
+        <MultiFilter
+          label="Location type"
+          data={[...(options?.locationTypes ?? [])]}
+          value={search.location_type}
+          onChange={(location_type) => {
+            update({ location_type });
+          }}
+          loading={optionsLoading}
+        />
+      </CollapsibleFilter>
+      {specialtyChips.length > 0 && (
+        <CollapsibleFilter label="Specialty" activeCount={specialtyActive}>
+          <SpecialtyFilter
+            chips={specialtyChips}
+            value={search.specialty}
+            onChange={(specialty) => {
+              update({ specialty });
+            }}
+          />
+        </CollapsibleFilter>
+      )}
+      {(specificsChips.length > 0 || landChips.length > 0) && (
+        <CollapsibleFilter label="Hunt specifics" activeCount={specificsActive}>
+          <HuntSpecificsFilter
+            chips={specificsChips}
+            value={search.specification}
+            onChange={(specification) => {
+              update({ specification });
+            }}
+            otherAnimals={otherAnimals}
+            landChips={landChips}
+            landValue={search.land_change}
+            onLandChange={(kinds) => {
+              update({ land_change: kinds.length > 0 ? kinds : undefined });
+            }}
+          />
+        </CollapsibleFilter>
+      )}
       {signedIn && (
         <>
           <Divider />
@@ -181,5 +199,50 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
         official Georgia DNR regulations.
       </Text>
     </Stack>
+  );
+}
+
+function CollapsibleFilter({
+  label,
+  activeCount,
+  children,
+}: {
+  readonly label: string;
+  readonly activeCount: number;
+  readonly children: ReactNode;
+}): JSX.Element {
+  const [opened, setOpened] = useState(activeCount > 0);
+  return (
+    <Box>
+      <UnstyledButton
+        w="100%"
+        py={4}
+        aria-expanded={opened}
+        onClick={() => {
+          setOpened((v) => !v);
+        }}
+      >
+        <Group justify="space-between" wrap="nowrap">
+          <Group gap={6}>
+            <Text size="sm" fw={500}>
+              {label}
+            </Text>
+            {!opened && activeCount > 0 && (
+              <Badge size="xs" variant="light">
+                {activeCount}
+              </Badge>
+            )}
+          </Group>
+          <IconChevronDown
+            size={16}
+            aria-hidden
+            style={{ transform: opened ? 'rotate(180deg)' : undefined, transition: 'transform 150ms ease' }}
+          />
+        </Group>
+      </UnstyledButton>
+      <Collapse expanded={opened} pt={6}>
+        {children}
+      </Collapse>
+    </Box>
   );
 }

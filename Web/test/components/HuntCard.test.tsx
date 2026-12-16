@@ -51,7 +51,10 @@ describe('HuntCard "Show on map" (Both view)', () => {
       </InRouter>,
     );
 
-    await user.click(await screen.findByText('Berry College WMA'));
+    const areaTitleLink = await screen.findByRole('link', { name: 'Berry College WMA' });
+    expect(areaTitleLink).toHaveAttribute('href', '/area/7?season=2026');
+
+    await user.click(screen.getByText('Deer · Firearms'));
     expect(onShowOnMap).toHaveBeenCalledTimes(1);
 
     await user.click(screen.getByRole('button', { name: 'Show on map' }));

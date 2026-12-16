@@ -210,7 +210,8 @@ describe('SearchPage (phone layout)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
-    const specialty = within(drawer).getByRole('group', { name: 'Specialty' });
+    await user.click(within(drawer).getByRole('button', { name: /Specialty/ }));
+    const specialty = await within(drawer).findByRole('group', { name: 'Specialty' });
     await user.click(within(specialty).getByRole('checkbox', { name: 'Quota' }));
 
     await waitFor(() => {
@@ -246,7 +247,8 @@ describe('SearchPage (phone layout)', () => {
     await screen.findByText('1 hunt');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
-    const specifics = within(drawer).getByRole('group', { name: 'Hunt specifics' });
+    await user.click(within(drawer).getByRole('button', { name: /Hunt specifics/ }));
+    const specifics = await within(drawer).findByRole('group', { name: 'Hunt specifics' });
     expect(within(specifics).queryByRole('checkbox', { name: 'Bonus' })).not.toBeInTheDocument();
     expect(within(specifics).getByRole('checkbox', { name: 'Dog hunting' })).toBeInTheDocument();
   });

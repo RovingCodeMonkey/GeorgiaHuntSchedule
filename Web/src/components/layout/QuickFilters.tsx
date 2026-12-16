@@ -1,4 +1,4 @@
-import { Button, Group, ScrollArea, Text, Tooltip } from '@mantine/core';
+import { Box, Button, Group, ScrollArea, Text, Tooltip } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, type JSX } from 'react';
@@ -6,6 +6,7 @@ import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
 import { useMarksParam } from '../../marks/useMarks';
 import {
   activeQuickFilter,
+  clearQuickFilterSearch,
   quickFilterBody,
   quickFilterSearch,
   shownQuickFilters,
@@ -16,6 +17,7 @@ import { SOON_DAYS, todayIso } from '../../search/when';
 import { clearCalendarReturn } from '../../state/calendarReturn';
 import { AnchorLink } from '../AnchorLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
+import styles from './QuickFilters.module.css';
 import { QUICK_BAR_HEIGHT } from './sizes';
 
 export interface QuickFiltersProps {
@@ -69,7 +71,10 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         style={{ flexShrink: 0 }}
         onClick={() => {
           clearCalendarReturn();
-          void navigate({ to: '/', search: quickFilterSearch(entry, current ?? {}) });
+          void navigate({
+            to: '/',
+            search: pressed ? clearQuickFilterSearch(current ?? {}) : quickFilterSearch(entry, current ?? {}),
+          });
         }}
       >
         {iconOnly ? <Icon size={18} /> : entry.label}
@@ -93,18 +98,20 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   }
 
   return (
-    <ScrollArea h={QUICK_BAR_HEIGHT} scrollbars="x" type="never">
-      <Group h={QUICK_BAR_HEIGHT} px="sm" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
-        {buttons}
-        {countList !== undefined && shown.length === 0 && (
-          <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-            Nothing open in the next {String(SOON_DAYS / 7)} weeks.{' '}
-            <AnchorLink to="/" search={{ view: 'calendar' }} size="sm">
-              Season calendar
-            </AnchorLink>
-          </Text>
-        )}
-      </Group>
-    </ScrollArea>
+    <Box className={styles.rowWrap}>
+      <ScrollArea h={QUICK_BAR_HEIGHT} scrollbars="x" type="never">
+        <Group h={QUICK_BAR_HEIGHT} px="sm" pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
+          {buttons}
+          {countList !== undefined && shown.length === 0 && (
+            <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
+              Nothing open in the next {String(SOON_DAYS / 7)} weeks.{' '}
+              <AnchorLink to="/" search={{ view: 'calendar' }} size="sm">
+                Season calendar
+              </AnchorLink>
+            </Text>
+          )}
+        </Group>
+      </ScrollArea>
+    </Box>
   );
 }

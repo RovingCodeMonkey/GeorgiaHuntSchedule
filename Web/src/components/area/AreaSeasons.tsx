@@ -1,5 +1,5 @@
-import { Badge, Group, SimpleGrid, Stack, Text } from '@mantine/core';
-import { useId, type JSX } from 'react';
+import { Button, Group, SimpleGrid, Stack, Text } from '@mantine/core';
+import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
 import { areaSearchLink, seasonSections } from '../../area/seasons';
 import { HUNT_MARKS, MARK_LABELS } from '../../marks/marks';
@@ -10,6 +10,7 @@ import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
 import { BookletButton } from '../booklet/BookletButton';
 import { HuntCard } from '../results/HuntCard';
+import { TagBadges } from '../results/TagBadges';
 
 /** How many coming seasons to list before pointing to the full list in the search. */
 const COMING_UP = 6;
@@ -32,6 +33,7 @@ export function AreaSeasons({
   readonly today: string;
 }): JSX.Element {
   const { open, upcoming, past, undated } = seasonSections(hunts, today);
+  const [showAllUpcoming, setShowAllUpcoming] = useState(false);
   const show = useShowMarks();
   // Only marked hunts show: say which.
   const marked = show.includes('none')
@@ -78,9 +80,23 @@ export function AreaSeasons({
       )}
       {current && upcoming.length > 0 && (
         <Section title="Coming up">
-          {upcoming.slice(0, COMING_UP).map((h) => (
+          {(showAllUpcoming ? upcoming : upcoming.slice(0, COMING_UP)).map((h) => (
             <SeasonRow key={h.id} hunt={h} landName={landName} />
           ))}
+          {upcoming.length > COMING_UP && (
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              style={{ alignSelf: 'flex-start' }}
+              onClick={() => {
+                setShowAllUpcoming((v) => !v);
+              }}
+            >
+              {showAllUpcoming
+                ? 'Show fewer upcoming seasons'
+                : `Show all ${String(upcoming.length)} upcoming seasons`}
+            </Button>
+          )}
         </Section>
       )}
       {!current && (
@@ -109,7 +125,7 @@ function Section({
 }: {
   readonly title: string;
   readonly color?: string;
-  readonly children: JSX.Element | JSX.Element[];
+  readonly children: ReactNode;
 }): JSX.Element {
   const headingId = useId();
   return (
@@ -145,15 +161,7 @@ function SeasonRow({ hunt, landName }: { readonly hunt: HuntDto; readonly landNa
             </Text>
           )}
         </Text>
-        {hunt.specifications.length > 0 && (
-          <Group gap={4}>
-            {hunt.specifications.map((s) => (
-              <Badge key={s} size="xs" variant="outline" color="gray">
-                {s}
-              </Badge>
-            ))}
-          </Group>
-        )}
+        <TagBadges tags={hunt.specifications} />
       </Stack>
       <Group gap="xs" wrap="nowrap" align="center">
         <Text size="sm" c="dimmed" fs={dates ? undefined : 'italic'} style={{ whiteSpace: 'nowrap' }}>

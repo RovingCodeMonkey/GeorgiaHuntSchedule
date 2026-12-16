@@ -15,11 +15,12 @@
 
 .banner {
   position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: calc(36px + env(safe-area-inset-bottom));
+  top: 54px;
+  left: 10px;
+  right: 56px;
   z-index: 2;
-  max-width: calc(100% - 24px);
+  width: fit-content;
+  max-width: calc(100% - 66px);
 }
 
 .legend {
@@ -34,6 +35,12 @@
  * when the map loads: there the legend sits under the zoom buttons instead, so it never hides
  * the attribution or its toggle. (62em matches the maps' `isWide`.)
  */
+@media (max-width: 48em) {
+  .banner {
+    top: 90px;
+  }
+}
+
 @media (max-width: 62em) {
   .legend {
     top: 90px;

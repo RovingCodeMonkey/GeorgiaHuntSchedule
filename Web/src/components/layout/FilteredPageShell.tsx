@@ -1,7 +1,7 @@
 import { AppShell, Box, Button, Drawer, Group, ScrollArea } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import classes from './layout.module.css';
-import { HEADER_HEIGHT, NAVBAR_WIDTH, QUICK_BAR_HEIGHT, SCOPE_BAR_HEIGHT } from './sizes';
+import { HEADER_HEIGHT, NAVBAR_WIDTH, SCOPE_BAR_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 import { useBreakpoints } from './useBreakpoints';
 
@@ -39,7 +39,7 @@ export function FilteredPageShell({
   const { isDesktop, isTablet } = useBreakpoints();
   return (
     <AppShell
-      header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT + (quickFilters ? QUICK_BAR_HEIGHT : 0) }}
+      header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT }}
       navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: filters === null } }}
       padding={0}
     >
@@ -49,11 +49,6 @@ export function FilteredPageShell({
         <Group h={SCOPE_BAR_HEIGHT} px="sm" className={classes.scopeBar}>
           {scopeSwitch}
         </Group>
-        {quickFilters && (
-          <Box h={QUICK_BAR_HEIGHT} className={classes.scopeBar}>
-            {quickFilters}
-          </Box>
-        )}
       </AppShell.Header>
 
       {isDesktop && filters !== null && (
@@ -65,6 +60,7 @@ export function FilteredPageShell({
       )}
 
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        {quickFilters && <Box className={classes.quickRow}>{quickFilters}</Box>}
         {children}
       </AppShell.Main>
 
@@ -78,9 +74,11 @@ export function FilteredPageShell({
           scrollAreaComponent={ScrollArea.Autosize}
         >
           {filters}
-          <Button fullWidth mt="lg" onClick={onCloseDrawer} className={classes.safeBottom}>
-            {drawerButtonLabel}
-          </Button>
+          <Box className={classes.drawerCta}>
+            <Button fullWidth onClick={onCloseDrawer}>
+              {drawerButtonLabel}
+            </Button>
+          </Box>
         </Drawer>
       )}
     </AppShell>

@@ -56,6 +56,7 @@ test('specialty hunts are hidden unless picked', async ({ page }) => {
   // Eight dove days, one of them a quota hunt.
   await expect(page.getByText('7 hunts in 2026–2027')).toBeVisible();
   await openFilters(page);
+  await page.getByRole('button', { name: /Specialty/ }).click();
   const specialty = page.getByRole('group', { name: 'Specialty' });
   await expect(specialty).toBeVisible();
   if (isPhone(page)) await page.screenshot({ path: `test-results/specialty-filters-${test.info().project.name}.png` });
@@ -79,6 +80,7 @@ test('"New area" finds a land first open this hunt year, with its badge', async 
   await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
   const total = await page.getByText(/^\d+ hunts in 2026–2027$/).innerText();
   await openFilters(page);
+  await page.getByRole('button', { name: /Hunt specifics/ }).click();
   await page.getByRole('group', { name: 'Hunt specifics' }).getByText('New area', { exact: true }).click();
   await expect(page).toHaveURL(/land_change=%5B%22new%22%5D/);
   await closeFilters(page);
@@ -99,6 +101,7 @@ test('deer-only hunt specifics narrow deer hunts, and go when Deer does', async 
   await page.goto(`${ALAPAHA}&animal=${list('Deer')}`);
   await expect(page.getByText('5 hunts in 2026–2027')).toBeVisible();
   await openFilters(page);
+  await page.getByRole('button', { name: /Hunt specifics/ }).click();
   await page.getByRole('group', { name: 'Hunt specifics' }).getByText('Bonus', { exact: true }).click();
   await expect(page).toHaveURL(/specification=%5B%22Bonus%22%5D/);
   await closeFilters(page);

@@ -592,4 +592,30 @@ describe('AreaPage (phone layout)', () => {
     expect(await screen.findByText('Bucks must have 4 points on one side.')).toBeInTheDocument();
     expect(screen.queryByText('Could not load booklet excerpt')).not.toBeInTheDocument();
   });
+
+  it('toggles all upcoming seasons beyond the first six and renders the full area name in summary', async () => {
+    const user = userEvent.setup();
+    const longName = 'Redlands WMA— Oconee National Forest Extended Tract';
+    const manyUpcoming = Array.from({ length: 8 }, (_, idx) =>
+      huntDto({
+        id: 100 + idx,
+        location_name: longName,
+        animal: `Species ${String(idx + 1)}`,
+        start_date: '2026-12-20',
+        end_date: '2026-12-28',
+      }),
+    );
+    server.use(
+      http.get('*/api/public-lands/:id', () => HttpResponse.json({ ...LAND, name: longName } satisfies PublicLandDto)),
+      http.post('*/api/hunts/search', () => HttpResponse.json(huntPage(manyUpcoming, { limit: 1000 }))),
+    );
+    renderAt('/area/1');
+    expect(await screen.findByRole('heading', { level: 2, name: longName })).toBeInTheDocument();
+    const toggle = await screen.findByRole('button', { name: 'Show all 8 upcoming seasons' });
+    const coming = screen.getByRole('region', { name: 'Coming up' });
+    expect(within(coming).queryByText(/^Species 8/)).not.toBeInTheDocument();
+    await user.click(toggle);
+    expect(await within(coming).findByText(/^Species 8/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Show fewer upcoming seasons' })).toBeInTheDocument();
+  });
 });

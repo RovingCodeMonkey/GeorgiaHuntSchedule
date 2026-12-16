@@ -34,8 +34,10 @@ test('other animals’ hunts at the same area carry no CWD notice', async ({ pag
 });
 
 test('the Statewide county map outlines the CWD Management Area on deer layers only', async ({ page }) => {
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
   await page.goto('/?scope=statewide&view=map&when=any');
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
+  if (phone) await page.getByRole('button', { name: 'Legend' }).click();
   await expect(page.getByText('CWD Management Area')).toBeVisible();
   await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Bear zones' });
   await expect(page.getByText('CWD Management Area')).toBeHidden();

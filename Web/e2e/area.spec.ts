@@ -133,6 +133,7 @@ test('opens an area from the map popup, drawn as its outline', async ({ page, re
   const map = page.locator('[data-rendered-outlines]');
   await expect(map).toHaveAttribute('data-rendered-outlines', '1');
   await expect(map).toHaveAttribute('data-rendered-points', '0');
+  if (isPhone(page)) await page.getByRole('button', { name: 'Legend' }).click();
   await expect(page.getByLabel('Map legend')).toContainText('Area boundary');
   await expect(async () => {
     const box = await canvas.boundingBox();

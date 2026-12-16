@@ -10,6 +10,23 @@
   border-top: 1px solid var(--mantine-color-default-border);
 }
 
+/* Mobile quick filters row inside scrolling main content. */
+.quickRow {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  background: var(--mantine-color-body);
+}
+
+/* Sticky bottom CTA inside the mobile/tablet filter drawer. */
+.drawerCta {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--mantine-color-body);
+  border-top: 1px solid var(--mantine-color-default-border);
+  padding: var(--mantine-spacing-sm) 0 calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  margin-top: var(--mantine-spacing-md);
+}
+
 /* Visually hidden until focused; sits above the fixed AppShell.Header. */
 .skipLink {
   position: fixed;

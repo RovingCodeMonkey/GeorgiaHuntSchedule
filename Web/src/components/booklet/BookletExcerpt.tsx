@@ -1,6 +1,6 @@
 import { Anchor, Badge, Box, Collapse, Group, Skeleton, Stack, Table, Text, VisuallyHidden } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { useId, type JSX } from 'react';
+import { useId, type JSX, type ReactNode } from 'react';
 import type { BookletExcerptDto, HuntDto, ListingExcerpt, TableExcerpt } from '../../api/client';
 import { useHuntBooklet } from '../../api/queries';
 import {
@@ -106,6 +106,29 @@ function currentProps(item: ShownLine): { className?: string; 'aria-current'?: '
   return item.current ? { className: classes.current, 'aria-current': 'true' } : {};
 }
 
+const PHONE_PATTERN = /(?<!\d)(?:\+?1[-.\s]?)?(?:\(\d{3}\)|\d{3})[-.\s]?\d{3}[-.\s]?\d{4}(?!\d)/g;
+
+/** Links US phone numbers inside booklet text as clickable `tel:` anchors. */
+function renderWithPhoneLinks(text: string, size: Size): ReactNode {
+  const parts: ReactNode[] = [];
+  let lastIndex = 0;
+  for (const match of text.matchAll(PHONE_PATTERN)) {
+    const start = match.index;
+    const raw = match[0];
+    if (start > lastIndex) parts.push(text.slice(lastIndex, start));
+    const tel = raw.replace(/[^\d+]/g, '');
+    parts.push(
+      <Anchor key={`${String(start)}-${tel}`} href={`tel:${tel}`} size={size}>
+        {raw}
+      </Anchor>,
+    );
+    lastIndex = start + raw.length;
+  }
+  if (parts.length === 0) return text;
+  if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+  return parts;
+}
+
 /** One line's words in its kind's style, then its icons as outlined badges named from the legend. */
 function LineText({ item, size }: { readonly item: ShownLine; readonly size: Size }): JSX.Element {
   const { line } = item;
@@ -117,7 +140,7 @@ function LineText({ item, size }: { readonly item: ShownLine; readonly size: Siz
       {item.current && <VisuallyHidden>This hunt: </VisuallyHidden>}
       {text && (
         <Text size={line.kind === 'title' && size === 'xs' ? 'sm' : size} {...style}>
-          {text}
+          {renderWithPhoneLinks(text, size)}
         </Text>
       )}
       {icons.map((name) => (
@@ -166,7 +189,7 @@ function BookletTable({
                 <Table.Th scope="row" w="40%">
                   {heading}
                 </Table.Th>
-                <Table.Td>{row.cells[column] ?? ''}</Table.Td>
+                <Table.Td>{renderWithPhoneLinks(row.cells[column] ?? '', size)}</Table.Td>
               </Table.Tr>
             ))}
           </Table.Tbody>
@@ -174,7 +197,7 @@ function BookletTable({
       ))}
       {view.notes && (
         <Text size={size} className={classes.notes}>
-          {view.notes}
+          {renderWithPhoneLinks(view.notes, size)}
         </Text>
       )}
     </Stack>

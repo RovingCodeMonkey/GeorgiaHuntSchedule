@@ -41,8 +41,8 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 | Tablet (36–75em) | Drawer                                               | List / Map / Calendar                      | Cards (two columns from 48em); the calendar's labels sit above their bars             |
 | Desktop (≥ 75em) | Fixed 340px sidebar                                  | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
 
-The search and harvest pages also have **quick filters** (see Header): in the header bar on desktop, and in a third
-header row (48 px, scrolls sideways) under the side switch on phones and tablets.
+The search and harvest pages also have **quick filters** (see Header): in the header bar on desktop, and in a
+scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top of the main content on phones and tablets.
 
 The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
 
@@ -74,8 +74,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - Title.
 - **Quick filters** (search and harvest pages): Deer, Bear, Feral hog, Turkey, Migratory birds, Small game (the API's
   profile lists them), each a pill with its animal icon and name. On desktop they sit between the title and the year picker
-  (icon only, with a tooltip, from 75 to 90em, so the header fits at 1200 px); on phones and tablets they are a third
-  header row, scrolling sideways, buttons 40 px tall. What one does is under Filters.
+  (icon only, with a tooltip, from 75 to 90em, so the header fits at 1200 px); on phones and tablets they sit in a
+  scrolling row above the results, buttons 40 px tall. Tapping an already-active quick filter toggles it off. What one does is under Filters.
   - A button shows only when its search finds at least one hunt; the pressed one always shows. Nothing shows until
     the counts arrive, so buttons never appear and then vanish. If the counts fail, every button shows.
   - Feral hog rarely hides: its search includes the hunts made by the hog rule, open during most other seasons.
@@ -94,7 +94,7 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 
 All filters are in the URL, so any search can be bookmarked or shared.
 
-Order: Location type, Location, Animal, Deer rut, Weapon, Specialty, Hunt specifics, When, Distance.
+Order: Animal, Deer rut (conditional), When, Distance from me, Weapon, Location, then collapsible sections for Location type, Specialty, and Hunt specifics (showing active counts when collapsed).
 
 A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week and choices), then
 sets its animal (Deer, Bear, Feral hog, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
@@ -349,8 +349,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 ### Map
 
 - **Base maps:** Streets / Topo / Satellite switch.
-- Areas drawn as their outlines (a light fill and an edge, coloured by location type), with a legend that adds
-  "Area boundary" when any is drawn. Zoomed out, clustered points sit on top of the outlines; past the cluster zoom, an
+- Areas drawn as their outlines (a light fill and an edge, coloured by location type), with a collapsible legend (collapsed by default on phones, expanded on desktop) that adds
+  "Area boundary" when any is drawn. Maps also provide **"Locate me"** and **"Fit results"** controls. Zoomed out, clustered points sit on top of the outlines; past the cluster zoom, an
   area with an outline shows only its outline. Areas without a published outline stay points, and so do sub-area tracts
   whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its
   edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, US Fish and
@@ -398,7 +398,7 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - On a zone layer it sets Location to the zone: its hunts cover every county in it.
   - On a county-list layer it sets Location and **County** ("Jefferson County" chip), because each of those hunts lists its own counties and dates. The popup counts that county's hunts.
   - A county outside every area of the layer says so ("Not in the bear zones") and offers no button.
-- Legend: the "Map shows" select, then each area's colour and hunt count. County names appear from zoom 7.
+- Legend: the "Map shows" select, then a collapsible swatch legend (collapsed by default on phones) showing each area's colour and hunt count. County names appear from zoom 7.
 - **Keyboard and screen readers:** the counties themselves can't take focus (a MapLibre canvas). Every choice the map offers is also in the filters: the **Location** filter lists each zone and county-list hunt, and the "Map shows" select is a native select. Keep it that way: never add something that only the map can do. (Every county's peak rut week is also in "About the rut map", and each area's stage dates are on its area page; a
   public land's county harvest levels are in its hunts' bear and turkey details and on its area page.)
 - A year with no layers shows grey counties and "No zone map for this hunt year".
@@ -522,8 +522,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Header:** Back (to the previous page, or the search when the page was opened directly), the area's name, the
   **Hunt year** picker, account and ⋮ menus.
 - **Layout:** desktop has the map on the left (360–520px) beside the content; phones and tablets have a 200px map on
-  top.
-- **Map:** the area's outline when it has one, otherwise its point; the Streets / Topo / Satellite switch. "No map
+  top with a full-screen expand toggle.
+- **Map:** the area's outline when it has one (plus the hand-collected `access` pin when present), otherwise its point; the Streets / Topo / Satellite switch. "No map
   position for this area yet" when it has neither. Outlines come from published GIS data (Georgia DNR, then USGS
   PAD-US), or from shapes staff uploaded instead. Screenshot: `area-outline-phone.png`.
 - **Marked areas** on the map, only over the land's own published outline: DNR's designated areas inside it, a light
@@ -576,6 +576,7 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   search filtered to this land, any dates).
 - **CWD area** banner under the summary (a yellow alert with the rule's sentence and DNR's link), on every tab, when
   the land has a county in the CWD Management Area and deer hunts in the hunt year shown.
+- **Summary:** renders the full untruncated area name (even when long tract names truncate in the top bar), type/feral-hog badges, counties, season count, DNR facilities, Corps info, and Directions/Search actions.
 - **Seasons tab:**
   - a **timeline** (from 48em): one row per animal · weapon, bars from August to May (wider when a hunt falls
     outside), today as an orange line. Each bar has a tooltip and a text label for screen readers;
@@ -596,7 +597,7 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
     DNR's wording, no rule. Screenshot: `area-acorns-phone.png`. An area without a route gets the caption "No DNR
     survey route on this area: DNR's rating for its ecoregion." and only the region rows, the first column headed
     **Region**. Screenshot: `area-acorns-region-phone.png`;
-  - **Open now** (hunt cards), **Coming up** (the next six), **Dates not published**. A past hunt year, with nothing open or
+  - **Open now** (hunt cards), **Coming up** (first six by default with a **"Show all N upcoming seasons"** toggle), **Dates not published**. A past hunt year, with nothing open or
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;
   - "All N seasons in 2026–27 in the search";

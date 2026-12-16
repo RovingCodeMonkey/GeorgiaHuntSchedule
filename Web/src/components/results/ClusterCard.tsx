@@ -1,4 +1,4 @@
-import { Anchor, Badge, Card, Collapse, Divider, Group, Stack, Text } from '@mantine/core';
+import { Badge, Button, Card, Collapse, Divider, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
 import { Fragment, type JSX } from 'react';
@@ -10,6 +10,7 @@ import { clusterTitle, sharedValue } from '../../search/clusters';
 import { dateRangeLabel, milesLabel } from '../../search/format';
 import type { DateWindow } from '../../search/when';
 import { AnchorLink } from '../AnchorLink';
+import { ButtonLink } from '../ButtonLink';
 import { BookletButton } from '../booklet/BookletButton';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
@@ -67,9 +68,22 @@ export function ClusterCard({
     >
       <Stack gap={6}>
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-          <Text fw={600} size="sm" lh={1.3}>
-            {first.location_name}
-          </Text>
+          {first.public_land_id !== null ? (
+            <AnchorLink
+              to="/area/$publicLandId"
+              params={{ publicLandId: String(first.public_land_id) }}
+              search={{ season: first.season_start_year }}
+              fw={600}
+              size="sm"
+              lh={1.3}
+            >
+              {first.location_name}
+            </AnchorLink>
+          ) : (
+            <Text fw={600} size="sm" lh={1.3}>
+              {first.location_name}
+            </Text>
+          )}
           <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
             <LandChangeBadge change={first.land_change} />
             <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
@@ -107,24 +121,25 @@ export function ClusterCard({
           </Group>
         )}
         <TagBadges tags={first.specifications} />
-        <Group gap="md" wrap="nowrap">
-          <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
+        <Group gap="xs" wrap="wrap">
+          <Button variant="subtle" size="compact-sm" onClick={toggle} aria-expanded={opened}>
             {opened ? 'Hide details' : 'Details'}
-          </Anchor>
+          </Button>
           {first.public_land_id !== null && (
-            <AnchorLink
+            <ButtonLink
               to="/area/$publicLandId"
               params={{ publicLandId: String(first.public_land_id) }}
               search={{ season: first.season_start_year }}
-              size="xs"
+              variant="subtle"
+              size="compact-sm"
             >
               Area page
-            </AnchorLink>
+            </ButtonLink>
           )}
           {onShowOnMap && (
-            <Anchor component="button" type="button" size="xs" onClick={onShowOnMap}>
+            <Button variant="subtle" size="compact-sm" onClick={onShowOnMap}>
               Show on map
-            </Anchor>
+            </Button>
           )}
           {marks.canMark && (
             <Group ml="auto" gap="xs" wrap="nowrap">

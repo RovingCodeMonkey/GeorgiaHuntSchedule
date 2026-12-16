@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { IconArrowLeft, IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
 import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
-import { lazy, Suspense, useMemo, type JSX } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type JSX } from 'react';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
 import {
   useAreaHarvest,
@@ -87,7 +87,7 @@ const route = getRouteApi('/area/$publicLandId');
 export function AreaPage(): JSX.Element {
   const { publicLandId } = route.useParams();
   const id = parseLandId(publicLandId);
-  return id === null ? <NotFoundPage /> : <AreaView id={id} />;
+  return id === null ? <NotFoundPage /> : <AreaView key={id} id={id} />;
 }
 
 function AreaView({ id }: { readonly id: number }): JSX.Element {
@@ -95,6 +95,18 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const navigate = route.useNavigate();
   const { isDesktop, isTablet } = useBreakpoints();
   const tab = search.tab ?? 'seasons';
+  const [expandedMap, setExpandedMap] = useState(false);
+
+  useEffect(() => {
+    if (!expandedMap) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') setExpandedMap(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [expandedMap]);
 
   const land = useAreaLand(id);
   useDocumentTitle(land.data?.name ?? null);
@@ -179,7 +191,18 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
         </Center>
       }
     >
-      <AreaMap land={land.data} />
+      <AreaMap
+        key={land.data.id}
+        land={land.data}
+        expanded={!isDesktop && expandedMap}
+        onToggleExpand={
+          isDesktop
+            ? undefined
+            : () => {
+                setExpandedMap((v) => !v);
+              }
+        }
+      />
     </Suspense>
   ) : (
     <Skeleton h="100%" radius={0} />
@@ -221,7 +244,6 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           <ShowIgnoredButton force />
         </Group>
       )}
-      {isTablet && season !== null && huntData && <SeasonTimeline season={season} hunts={huntList} today={today} />}
       <Tabs
         value={tab}
         onChange={(value) => {
@@ -251,6 +273,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
             <Skeleton h={160} />
           ) : (
             <Stack gap="md">
+              {isTablet && <SeasonTimeline season={season} hunts={huntList} today={today} />}
               {showsRut(land.data.rut, huntList) && (
                 <AreaRut rut={land.data.rut} season={season} hunts={huntList} today={today} />
               )}
@@ -349,7 +372,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           </Box>
         ) : (
           <>
-            <Box className={classes.stackedMap}>{map}</Box>
+            <Box className={expandedMap ? classes.expandedMap : classes.stackedMap}>{map}</Box>
             {content}
           </>
         )
@@ -378,6 +401,9 @@ function Summary({
   const directionsTo = land.access ?? land.point;
   return (
     <Stack gap="xs">
+      <Title order={2} size="h3" style={{ overflowWrap: 'anywhere' }}>
+        {land.name}
+      </Title>
       <Group gap="xs" wrap="wrap">
         {land.locationType && (
           <Badge color={colorFor(land.locationType)} variant="light">

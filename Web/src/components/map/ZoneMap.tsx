@@ -105,7 +105,9 @@ interface Picked {
  */
 export default function ZoneMap(props: ZoneMapProps): JSX.Element {
   const { zoneMap, loading, error, onRetry, counts, countsBody, locationNames, counties, season, onShowHunts } = props;
-  const isWide = useMediaQuery('(min-width: 62em)');
+  const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
+  const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
+  const legendOpen = legendOverride ?? isWide;
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
   const mapRef = useRef<MapRef>(null);
@@ -324,39 +326,55 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
 
       {choices.length > 0 && (
         <Paper className={classes.legend} shadow="sm" p={6} withBorder aria-label={legendLabel ?? 'Map shows'}>
-          <Stack gap={4}>
-            <NativeSelect
-              size="xs"
-              aria-label="Map shows"
-              value={legendValue}
-              onChange={(event) => {
-                setChosen(event.currentTarget.value);
-                setPicked(null);
-              }}
-              data={choices}
-            />
-            {showsRut && <RutLegend counties={rutCounties} season={season} />}
-            {harvestData && <HarvestLegend response={harvestData} />}
-            {!showsRut &&
-              !harvestAnimal &&
-              layer?.areas.map((area) => (
-                <Group key={area.name} gap={6} wrap="nowrap">
-                  <ColorSwatch color={area.color} size={12} />
-                  <Text size="xs">
-                    {area.name} · {countLabel(areaCount(counts, area), 'hunt')}
-                  </Text>
-                </Group>
-              ))}
-            {showsCwd && (
-              <Group gap={6} wrap="nowrap">
-                <span className={classes2.cwd} aria-hidden />
-                <Text size="xs">
-                  CWD Management Area ·{' '}
-                  <Anchor href={CWD_RULES_URL} target="_blank" rel="noopener noreferrer" size="xs">
-                    DNR rules ↗
-                  </Anchor>
-                </Text>
-              </Group>
+          <Stack gap={legendOpen ? 4 : 0}>
+            <Group gap={4} wrap="nowrap">
+              <NativeSelect
+                size="xs"
+                aria-label="Map shows"
+                value={legendValue}
+                onChange={(event) => {
+                  setChosen(event.currentTarget.value);
+                  setPicked(null);
+                }}
+                data={choices}
+              />
+              <Button
+                variant="subtle"
+                size="compact-xs"
+                aria-expanded={legendOpen}
+                onClick={() => {
+                  setLegendOverride(!legendOpen);
+                }}
+              >
+                {legendOpen ? 'Hide legend' : 'Legend'}
+              </Button>
+            </Group>
+            {legendOpen && (
+              <>
+                {showsRut && <RutLegend counties={rutCounties} season={season} />}
+                {harvestData && <HarvestLegend response={harvestData} />}
+                {!showsRut &&
+                  !harvestAnimal &&
+                  layer?.areas.map((area) => (
+                    <Group key={area.name} gap={6} wrap="nowrap">
+                      <ColorSwatch color={area.color} size={12} />
+                      <Text size="xs">
+                        {area.name} · {countLabel(areaCount(counts, area), 'hunt')}
+                      </Text>
+                    </Group>
+                  ))}
+                {showsCwd && (
+                  <Group gap={6} wrap="nowrap">
+                    <span className={classes2.cwd} aria-hidden />
+                    <Text size="xs">
+                      CWD Management Area ·{' '}
+                      <Anchor href={CWD_RULES_URL} target="_blank" rel="noopener noreferrer" size="xs">
+                        DNR rules ↗
+                      </Anchor>
+                    </Text>
+                  </Group>
+                )}
+              </>
             )}
           </Stack>
         </Paper>
