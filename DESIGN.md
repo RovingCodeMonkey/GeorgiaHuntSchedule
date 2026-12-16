@@ -879,27 +879,17 @@ Planned:
 - **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
   shouldn't hard-code "Georgia" in more places than the title.
 
-Every plan, with its status, is listed in [docs/plans](docs/plans/README.md); finished ones are in
-[docs/history](docs/history/README.md). Next up:
-
-- **"Add to my calendar"** (.ics) on the area page: that area's openings as calendar events
-  ([plan](docs/plans/2026-12-area-ics.md)).
-- **Raw source files in S3**, with each applied load's seed file reaching git through a weekly pull request (no screen
-  changes; [plan](docs/plans/2026-12-source-archive-s3.md)).
-- **Deployment** on AWS Lightsail with continuous database replication to S3
-  ([plan](docs/plans/2026-12-aws-deployment.md)).
-
-The order across plans is in [docs/plans](docs/plans/README.md#build-order-across-plans).
-
-Parked, in [docs/plans/2026-12-harvest-map-export](docs/plans/2026-12-harvest-map-export/README.md): a harvest
-results map coloured by success, and CSV/Excel export of harvest rows.
+Every planned item, its status, and build order live in [docs/plans](docs/plans/README.md); finished plans live in
+[docs/history](docs/history/README.md).
 
 Open questions for design:
 
-- A visual identity: name, logo, app icon (there is a placeholder SVG favicon, no PWA manifest or app icons yet), and an "Add to Home Screen" install experience.
+- **Brand & visual identity:** a custom logo and illustration system (the site now has a PWA manifest, app icons, and
+  offline field support, using starter icon art).
 - A link to the booklet PDF page from the area page and hunt details, if DNR or we host the booklet somewhere stable.
-- **Saved searches.** Favourite hunts are covered by hunt marks (Interested / Going, signed in). Still open: saving a
-  whole search, and notifications when a marked hunt or a saved search's season opens.
+- **Saved searches.** Favourite hunts are covered by hunt marks (`Interested` / `Going` / `Ignored`, signed in).
+  Remembering the last search is planned in [2026-12-saved-search.md](docs/plans/2026-12-saved-search.md); notifications
+  when a marked hunt or saved search's season opens remain open.
 - Better onboarding of the "When" and distance concepts for first-time visitors.
 
 ## Where things live (for implementation)

@@ -34,7 +34,7 @@ Nothing watches them, because the projects' pages answered 403 to automated requ
   (`layer`). The outline build makes a land's `outline` areas its outline (`basis: 'corps-areas'`, or `'corps-approx'`
   when any was fitted by hand, which the area page calls approximate) and every area one of its marked areas. A land
   whose map marks only exceptions (Russell) keeps its worked-out outline, adds the areas its map opens, and names the
-  rest. See API `CLAUDE.md`, "Corps hunting areas".
+  rest. See [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md) ("Corps hunting areas").
 - **Allatoona**: 9 of its 11 areas (Webster's Overlook, Mill Creek, South Bethany, Vineyard Mountain, Big Oaks,
   Bartow Beach Rd, Clark Creek, Kellogg Creek, Etowah River).
 - **West Point**: the print map fitted to the Corps' reservoir outline (owner: "close enough is good enough"), its

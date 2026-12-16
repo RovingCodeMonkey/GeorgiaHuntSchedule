@@ -1,14 +1,11 @@
 # Plan: the booklet's full listing in a hunt's details
 
-<!-- plan
-index: Booklet listing in hunt details
-status: In progress
-next: Section 9, the staff page picture, as `feat/booklet-page-picture`
-mockups: no
--->
+> **Historical record** (December 2026). The current rules are in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md),
+> [API/CLAUDE.md](../../API/CLAUDE.md), [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md), and
+> [docs/architecture/web-features.md](../architecture/web-features.md).
 
-Status: **In progress** (Dec 15, 2026). Sections 1–8 are built (`feat/booklet-excerpt`); section 9, the staff page
-picture, is next as its own PR `feat/booklet-page-picture`.
+Status: **Done** (Dec 15, 2026). Sections 1–8 merged in PR #103 (`feat/booklet-excerpt`). Section 9 (the staff page
+picture) moved to [Staff page picture for booklet hunts](../plans/2026-12-booklet-page-picture.md).
 
 **As built (Dec 15, 2026), where it differs from section 5:**
 
@@ -77,8 +74,8 @@ Seasons held: 2023 (2,272 hunts, 217 places), 2024 (2,092, 218), 2025 (2,182, 20
 **Recommendation: text.** It reuses what the parser already reads, costs no native dependency, works on phones, at
 night and with screen readers, and can mark the hunt's own line. The one thing a picture does better, the icons,
 the text keeps by naming each icon from the booklet's own legend ("Q" → "Quota", shown as a small badge), which is
-clearer than the glyph. Staff also get a picture of the printed page (section 9), where it helps check
-the parser.
+clearer than the glyph. Staff also get a picture of the printed page (split into
+[2026-12-booklet-page-picture.md](../plans/2026-12-booklet-page-picture.md)), where it helps check the parser.
 
 ## 3. What the hunter sees
 
@@ -112,7 +109,7 @@ the parser.
    `icons`, `info`, `box`, `label`, `hunt`, `heading` (AREA NOTES, DIRECTIONS…), `body`. Icons are
    `{ glyph, name }` from the legend. The Web decides the look; nothing from the PDF is rendered as markup, so no
    escaping risk. `box` is the line's rectangle on the page in PDF points (`[x, y, width, height]`, from the layout
-   items), used only by the staff page picture (section 9). Statewide tables are
+   items), used only by the staff page picture (`2026-12-booklet-page-picture.md`). Statewide tables are
    `{ kind: 'table', title, headings, rows, notes }`, each row with its `box`.
 3. **Kept beside the hunts, linked by the hunt's identity, not its id.** Hunt ids differ between databases, so the
    seed links an excerpt line to `(location_type, location_name, animal, weapon_type, start_date, end_date)`, the
@@ -141,17 +138,13 @@ the parser.
 3. **Domain** (`domain/booklet.ts`): `BookletExcerptSchema` (listing or table), `BookletSeedSchema`
    (`{ format, seasonStartYear, source: { file, sha256 }, excerpts: [{ key, page_from, page_to, body }],
 links: [{ identity, excerpt, lines }] }`), port `BookletStore` in `stores.ts`.
-4. **Storage** (migration `0028_booklet_excerpts.sql`, `npm run db:generate`):
+4. **Storage** (planned as `0028`, implemented as `0034_booklet_excerpts.sql`):
    - `booklet_excerpts`: `id`, `season_start_year`, `key` (area key or `table:<page>:<n>`), `location_type`,
      `title`, `page_from`, `page_to`, `body_json`; unique `(season_start_year, key)`.
-   - `hunt_excerpts`: `hunt_id` (primary key, cascade on delete), `excerpt_id` (cascade), `lines_json` (line indexes).
-   - `booklet_seeds`: `season_start_year` (primary key), `file`, `sha256`, `seed_sha256`, `loaded_at`.
-   - `absorbHunts` moves `hunt_excerpts` too (the re-import rule: every table keyed by hunt id).
+   - `hunt_excerpts` (implemented as `booklet_links` keyed by identity; see "As built" above).
+   - `booklet_sources`: `season_start_year` (primary key), `file`, `sha256`, `seed_sha256`, `loaded_at`.
 5. **Service** (`services/booklet.ts`): `storeBooklet(season, seed)` replaces that year's excerpts in one
-   transaction, then `relinkBooklet(stores, season)` matches each link's identity to hunt ids (exact match first;
-   staff rows by `imported_json`); it reports links that found no hunt and hunts left without an excerpt.
-   `relinkBooklet` also runs after every booklet import, seed load, and staff create/update/revert/accept (as
-   `relinkHarvestStats` does).
+   transaction.
 6. **Seed files** (`infra/data/booklet-files.ts`): read and write `seed/booklet-YYYY.json` (one excerpt per line, as
    the other seeds). Start-up (`bootstrap.ts`) loads each file whose hash changed (`seedBooklets`).
    `db:seed -- --export` writes them back with the hunts.
@@ -160,8 +153,7 @@ links: [{ identity, excerpt, lines }] }`), port `BookletStore` in `stores.ts`.
    excerpt line.
 8. **Command** `npm run extract-booklet -- <pdf> [--no-save]` (`cli/extract-booklet.ts`, like `extract-zones`):
    loads the PDF, checks its `sha256` against that year's `hunts-YYYY.json`, runs triage and both parsers, stores the
-   excerpts (after a backup), relinks, prints coverage (hunts with an excerpt by location type and origin, links that
-   matched nothing, the 10 longest listings), and writes `seed/booklet-YYYY.json`.
+   excerpts (after a backup), prints coverage, and writes `seed/booklet-YYYY.json`.
 9. **HTTP:** `GET /api/hunts/:id/booklet` (public, declared after the named routes; `IdParamSchema`) returns
    `HuntBookletDto` = `{ season, file, excerpt, lines, staff_edited }` or 404 when none; ETag with
    `Cache-Control: no-cache`. `GET /api/public-lands/:id/booklet?season=` returns the land's excerpts in booklet
@@ -169,8 +161,8 @@ links: [{ identity, excerpt, lines }] }`), port `BookletStore` in `stores.ts`.
    export keeps `source_text` as it is.
 10. **Tests:** parser tests over the 2023–2025 fixtures (Allatoona 2025: lines in order, the firearms hunt's line
     marked, icons named, a listing that continues on the next column and page, a cross-reference, a skipped dog
-    training box); table excerpts; the seed rule (loads when changed, refuses another booklet's sha); relink (exact,
-    staff by `imported_json`, absorbed rows move); the routes (404, ETag, DTO shape).
+    training box); table excerpts; the seed rule (loads when changed, refuses another booklet's sha); matching (exact,
+    staff by `imported_json`); the routes (404, ETag, DTO shape).
 
 ### Web
 
@@ -212,11 +204,6 @@ git add seed/booklet-2023.json seed/booklet-2024.json seed/booklet-2025.json see
   may not, and show today's line.
 - Spot-check a few listings in the app against the PDF: one that spans two columns, one across a page, a VPA, a zone
   table.
-- The cloud can build and test everything except the 2026 file, since 2023–2025 page fixtures are committed. If the
-  owner prefers, the 2026 pages can be dumped with `npm run dump-text` and committed as fixtures too.
-
-Order: the build PR ships the code with the four seed files (generated locally); without them, everything falls back
-to today's line.
 
 ## 7. Steps
 
@@ -224,8 +211,8 @@ to today's line.
 2. Storage, seed files, relink, command, import (API 3–8). Run section 6 locally and commit the four seed files.
 3. Endpoints and `has_excerpt` (API 9).
 4. Web: card Details, table and season-row button, Notes tab (Web 11–15).
-5. Docs (16). One PR, `feat/booklet-excerpt`, or two (API with seeds, then Web) if the first grows large.
-6. Staff page picture (section 9), its own PR `feat/booklet-page-picture` after the first.
+5. Docs (16). One PR, `feat/booklet-excerpt` (merged as PR #103).
+6. Staff page picture: split to [2026-12-booklet-page-picture.md](../plans/2026-12-booklet-page-picture.md).
 
 ## 8. Decisions and open questions
 
@@ -233,72 +220,5 @@ Decided by the owner (Dec 7, 2026):
 
 1. **Directions** are folded behind "Directions" on the hunt card (section 3).
 2. **Searching the listing text** is not wanted; no later filter.
-
-3. **Page picture for staff** is wanted, drawn and stored during the import (Dec 7, 2026): see section 9.
-
-## 9. Staff page picture
-
-Staff need a way to check the parser's text against the print without opening the PDF and paging to it. The admin
-hunt edit page shows the printed page beside our hunt and its excerpt, with the hunt's line boxed. Hunters never see
-it. **The pictures are drawn once, during the booklet import, and stored** (owner's decision, Dec 7, 2026); serving
-one is reading a file.
-
-### What staff see
-
-- **Admin hunt edit page** (`pages/admin/hunts/`): a **Booklet** panel beside the form, with two tabs: **Our text**
-  (the same `BookletExcerpt` hunters see) and **Printed page** (the stored picture, lazy). The hunt's line has an
-  accent rectangle drawn over it; a listing over several pages has a page switch ("Page 30 · 31"). Zoom in and out,
-  and "Open full size" in a new tab.
-- A staff-edited hunt shows the booklet's line (what it was edited from), so the edit and the print sit side by side.
-- **No pictures on this server** for that year: "This server has no page pictures for the 2025–2026 booklet. Attach
-  its PDF on Booklet imports." with a link.
-- **Booklet imports** (`/admin/imports`): each hunt year shows its page pictures ("84 pages"), with **Attach PDF** for
-  a year without them.
-
-### How it works
-
-1. **Draw the pages during the import.** After a booklet passes verification, the import renders every page of the
-   PDF with pdf.js and `@napi-rs/canvas` at 2× (about 1150 × 1500 px for the 576 × 756 pt page), encodes each as
-   WebP (quality 80, about 150–250 KB) and stores it. This runs in `persistExtraction` (`services/import-booklet.ts`),
-   so the admin upload (`POST /api/admin/imports`), `verify-booklets` and `extract-booklet` all do it. Pages are drawn
-   one at a time to keep memory flat; a page that fails to draw is a report warning, not a failed import. A booklet
-   whose pictures are already stored (same `sha256`) is skipped.
-2. **Where they're stored.** Files in the source archive (`SourceArchive.put`), key
-   `booklet/<sha256>/page-NNN.webp`, beside the PDF itself (`raw/booklet/<sha256>.pdf`): the folder
-   `API/data/source-archive/` today (git-ignored), S3 once the [source archive plan](2026-12-source-archive-s3.md)
-   lands. Not in SQLite: about 15 MB a booklet would bloat the database and its Litestream backups. Not in git: they
-   would add about 15 MB every year. A table `booklet_pages` (`season_start_year`, `page`, `sha256`, `width`,
-   `height`, `bytes`; primary key `(season_start_year, page)`) records what is stored, and is replaced with the
-   year's next import.
-3. **Years imported before** (every year today): `extract-booklet` draws and stores them on the workstation along with
-   the excerpts. The production server gets its own with **Attach PDF**: `POST /api/admin/booklets/:season/pdf`
-   (multipart; permission `import: ['run']`, the same as booklet uploads; audited `booklet.attach`; counts toward the
-   10-an-hour upload limit) stores the PDF and draws the pages, without touching hunts or excerpts. It is refused
-   unless its `sha256` is the one the year's hunts came from (`imports.file_sha256` / the seed's `source.sha256`), so
-   the picture always matches our text.
-4. **Serve a page.** `GET /api/admin/booklets/:season/pages/:page` (permission `hunt: ['read']`, under `requireStaff`
-   like every admin route) streams the stored WebP. `Cache-Control: private, max-age=86400` and an ETag of `sha256` +
-   page. Unknown page or none stored: 404.
-5. **Box the hunt's line.** `AdminHuntDetailDto` gains `booklet` (the excerpt with each line's `box` and the hunt's
-   line indexes) and `booklet_pages` (`{ count, width, height }` or null). The Web scales the PDF-point box to the
-   picture and draws it as an absolutely placed outline over the `<img>`, so the stored picture stays clean and one
-   page serves every hunt on it.
-6. **Dependency:** declare `@napi-rs/canvas` as a direct dependency of `API` (it is already installed as pdf.js's
-   optional one, with prebuilt binaries for Windows, Linux and the Docker image, and no install script to approve).
-   Check `npm approve-scripts --allow-scripts-pending` shows nothing new.
-7. **Web:** `useBookletPages()` and `adminWrites.attachBookletPdf` in `src/admin/api.ts` (keys under `'admin'`);
-   `BookletPagePicture` (`pages/admin/hunts/`, lazy) and `src/admin/booklet.ts` (pure: scale a box, the page list of a
-   listing).
-8. **Tests:** draw a small PDF built with pdf-lib (as `test/helpers/bear-pdf.ts` does) through the import and check
-   that each page is stored, is WebP of the expected size and isn't blank; a second import of the same file draws
-   nothing; Attach refuses another booklet's sha and over-limit uploads; 404 with none stored; the admin route walk
-   covers the new routes on its own; a component test for the box placement; e2e checks the "no pictures" state and
-   the Our text tab (the committed fixtures are text, not PDFs).
-9. **Docs:** DESIGN.md (admin hunt page, Booklet imports), API/CLAUDE.md (archive keys, table, routes, drawing in the
-   import), README (attach each year's PDF on the production server once).
-
-### Workstation and server steps
-
-- Section 6's `extract-booklet` runs also draw and store each year's pages locally (a few minutes a booklet).
-- On the production server, attach the four PDFs once on Booklet imports. Later years need nothing extra: their
-  admin upload draws the pages.
+3. **Page picture for staff** is wanted, drawn and stored during the import (Dec 7, 2026): tracked in
+   [2026-12-booklet-page-picture.md](../plans/2026-12-booklet-page-picture.md).

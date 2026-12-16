@@ -12,8 +12,7 @@ Status: **Todo** (Dec 9, 2026). Branch: `feat/area-labels`.
 On the search map, each area's outline carries its name ("Cohutta WMA") inside the shape. The name shows while the
 area is small on screen, where it helps find and tell areas apart, and fades away as the hunter zooms in on it, so it
 never sits over the trails, roads and contours they came to look at. It works for every area with a drawn outline,
-whatever its type, so the outlines and Corps of Engineers lands that the "Fill in missing area maps" work adds get
-labels with no extra step.
+whatever its type, automatically covering newly added outlines and Corps hunting areas with no extra step.
 
 ## 1. What exists today
 
@@ -33,10 +32,11 @@ labels with no extra step.
     (`locationLayers(outlined)`), lands without an outline keep theirs (`hunt-points-bare`).
   - The search's map points (`HuntLocationFeature`) carry each land's `name`; the outlines don't.
 - **The area page map** (`AreaMap`) draws one land, and the page's heading already names it.
-- **Data today** (`API/seed/land-shapes.geojson`): 135 outlines, every one a MultiPolygon; 72 have more than one part
-  (up to 160 parts). The longest name is 66 characters ("Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake
-  Tracts"). The zoom at which a land spans about 400 px ranges from 8.3 (the national forest east of I-75) to 15.4
-  (Albany Nursery WMA), median 12.2.
+- **Data today** (`API/seed/land-shapes.geojson`): **196 outlines** total (**188** non-`parent` outlines shown on the
+  search map; 8 `parent` omitted), every one a MultiPolygon; **98** have more than one part (**90** among the 188 map
+  outlines, up to **229 parts** at Lake Seminole WMA). The longest name is 66 characters ("Altamaha WMA— Buffalo Swamp,
+  Lewis Island, and McGowan Lake Tracts"). The zoom at which a land spans about 400 px ranges from 8.3 (the national
+  forest east of I-75) to 15.4 (Albany Nursery WMA), median 12.2.
 - **Nothing labels the areas now.** The street base map labels some parks and forests from OpenStreetMap, under their
   own names and not always the WMA's.
 
@@ -61,14 +61,15 @@ labels with no extra step.
 ### 3.1 One label point per land, worked out by the API
 
 MapLibre can label a polygon layer directly, but it places a label in every part of a MultiPolygon, and again in every
-tile a part crosses. With 72 multi-part lands that means scattered, repeated names. Instead, each outline gets one
+tile a part crosses. With 90+ multi-part map lands that means scattered, repeated names. Instead, each outline gets one
 anchor: the "pole of inaccessibility" (the point deepest inside the shape, via the `polylabel` package) of its
 largest part by area. That point is always inside the shape, unlike a centroid, which falls outside a crescent or a
 river-corridor WMA.
 
-The API works it out once per outline in `landOutlines()`, so every client gets the same point and the Web needs no
-geometry code. 135 shapes take a few milliseconds; if a profile ever shows it matters, cache the result with the
-outlines' ETag.
+The API works it out once per outline in `cachedLandOutlinesPayload(stores)` (`API/src/services/public-lands.ts`), which
+already caches the GeoJSON payload, serialized JSON, and ETag in a `WeakMap` keyed by `stores.publicLands.mapOutlines()`
+reference equality (invalidated automatically on geometry or outline changes). So every client gets the same point, the
+Web needs no geometry code, and 196 shapes add zero per-request cost after cache warm-up.
 
 ### 3.2 A fade window tied to each land's size
 
@@ -93,10 +94,10 @@ A land with `F` under 10.5 (the national forest east of I-75) gets `F = 10.5`, s
 
 `text-opacity` only hides a label: a label at opacity 0 still blocks its neighbours' names. So the label layer is
 split into buckets of half a zoom step by `fit_zoom` (about 12 layers today), each with `maxzoom = F` for its bucket.
-Past its window a land's label isn't drawn at all, and freed space goes to the next name. The fade itself is one
-expression shared by every bucket:
-`['interpolate', ['linear'], ['zoom'], …stops]`, where each stop's output reads `['get', 'fit_zoom']` (MapLibre
-allows data-driven outputs under a zoom `interpolate`), so the fade follows each land's own `F`, not its bucket's.
+Past its window a land's label isn't drawn at all, and freed space goes to the next name. Because MapLibre zoom
+`interpolate` expressions require literal numeric stops (data-driven `['get', 'fit_zoom']` outputs are not valid inside
+a `['zoom']` interpolation step), each bucket layer carries its own fade expression with **per-bucket literal zoom
+stops** (fading in from `9.5` to `10`, solid through `F - 1`, and fading out cleanly to `F`).
 
 ### 3.4 Look
 
@@ -145,8 +146,9 @@ API. Recommended, but it adds names where there is no shape to read them against
   response grows by about 5 KB raw.
 - New dependencies: `polylabel` (Mapbox, ISC, no install scripts) and `@turf/area` (same family as the turf packages
   already used).
-- No database change and no migration: the points come from the outlines on each request, so staff shape edits,
-  seed loads and the parallel plan's new outlines get labels at once.
+- No database change and no migration: the points are computed once into the cached response returned by
+  `cachedLandOutlinesPayload(stores)`, so staff shape edits and seed loads automatically invalidate the cache and pick up
+  new label points.
 
 ## 5. Web changes
 
@@ -156,23 +158,24 @@ API. Recommended, but it adds names where there is no shape to read them against
     `label` and `fit_zoom` for outlined lands, the search point with `fit_zoom` 13 and `bare: true` for the others,
     each with `public_land_id`, `name` (`labelName`) and `location_type`.
   - `labelOpacity(zoom, fitZoom)`: the TS twin of the fade, for tests and `data-visible-labels`.
-  - `labelLayers({ fitZooms, emphasised, scheme, basemap })`: the bucketed `symbol` layers (section 3.3), with the
-    opacity expression built from `LABEL_FADE`.
+  - `labelLayers({ fitZooms, emphasised, scheme, basemap })`: the bucketed `symbol` layers (section 3.3), each with a
+    per-bucket literal zoom-stop opacity expression built from `LABEL_FADE` and that bucket's fade-out `F`.
   - `labelName(name)`, `labelColor(type, scheme, basemap)`.
 - `HuntMap`: a `Source id={LABELS_SOURCE}` with the label layers, added after the outline layers and before the
   location layers, so clusters and dots stay on top. `interactiveLayerIds` unchanged (labels take no clicks).
   `countRendered` also sets `data-visible-labels` (lands whose label is drawn with `labelOpacity > 0` at the current
   zoom) for e2e tests.
-- `layers.ts`: nothing moves; `colorFor` and `LOCATION_TYPE_COLORS` are reused, so a new location type from the
-  parallel plan gets its colour in one place.
+- `layers.ts`: nothing moves; `colorFor` and `LOCATION_TYPE_COLORS` are reused, so any location type gets its colour in
+  one place.
 
 ## 6. Docs
 
-- `DESIGN.md` Map section: the labels, the fade, collisions, the dot labels; screenshots `map-labels-desktop.png`
+- [DESIGN.md](../../DESIGN.md) Map section: the labels, the fade, collisions, the dot labels; screenshots `map-labels-desktop.png`
   (zoom 10 over north Georgia, several names) and `map-labels-phone.png` (one WMA, zoomed until its name has gone).
-- `CLAUDE.md` Web architecture, Map: `labels.ts`, the outlines' `label` and `fit_zoom`, the bucketed layers and why,
-  `data-visible-labels`.
-- `API/CLAUDE.md`: the outlines response's two new properties and where they come from.
+- [docs/architecture/web-features.md](../architecture/web-features.md) (and [CLAUDE.md](../../CLAUDE.md)): `labels.ts`, the
+  outlines' `label` and `fit_zoom`, the bucketed layers and why, `data-visible-labels`.
+- [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md): the outlines response's two new
+  properties and where they are cached.
 
 ## 7. Tests
 
@@ -180,17 +183,17 @@ API. Recommended, but it adds names where there is no shape to read them against
   loop over `land-shapes.geojson`), including a crescent-shaped fixture where the centroid falls outside;
   `fitZoom` for a known box; `landOutlines()` returns both properties.
 - **Web unit:** `labelOpacity` at the window's edges; `labelLayers` gives each bucket the right `maxzoom`, and its
-  opacity expression, evaluated with `@maplibre/maplibre-gl-style-spec`'s `createExpression` at a range of zooms,
-  matches `labelOpacity`; `labelFeatures` (outlined, bare, not in the results); `labelName`; `labelColor` contrast for
-  every type, scheme and base map.
+  per-bucket opacity expression, evaluated with `@maplibre/maplibre-gl-style-spec`'s `createExpression` at a range of
+  zooms, matches the bucket `LABEL_FADE` curve; `labelFeatures` (outlined, bare, not in the results); `labelName`;
+  `labelColor` contrast for every type, scheme and base map.
 - **e2e (phone and desktop):** at zoom 10 over a known WMA, `data-visible-labels` includes it; zoomed in past its
   `fit_zoom`, it doesn't; a click on the name opens the popup. Screenshots for DESIGN.md.
 
 ## 8. Build order
 
 One PR, `feat/area-labels`: API properties and tests first, then `labels.ts`, then `HuntMap`, then docs and
-screenshots. It needs nothing from other plans. If "Fill in missing area maps" lands first, its new outlines simply
-get labels; if it lands after, the same.
+screenshots. It needs nothing from other plans; all outlines already committed (DNR, federal, and Corps lakes) receive
+labels automatically.
 
 ## 9. Open questions for Anthony
 
