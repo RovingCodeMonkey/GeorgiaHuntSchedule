@@ -65,7 +65,6 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import { RutCountyPopup } from './RutCountyPopup';
 import classes2 from './ZoneMap.module.css';
 import type { ApiSearchBody } from '../../search/request';
-import { useUiStore } from '../../state/ui';
 import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
 
@@ -109,9 +108,8 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
   const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
   const legendOpen = legendOverride ?? isWide;
   const scheme = useComputedColorScheme('light');
-  const basemap = useUiStore((s) => s.basemap);
   const mapRef = useRef<MapRef>(null);
-  const onError = useBasemapFallback(mapRef);
+  const { basemap, onError } = useBasemapFallback(mapRef);
   const [hovered, setHovered] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);

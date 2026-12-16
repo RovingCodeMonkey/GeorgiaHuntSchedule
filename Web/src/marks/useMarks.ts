@@ -99,7 +99,7 @@ function refreshMarkedSearches(queryClient: QueryClient): Promise<unknown> {
 }
 
 /** Queries fetched for one user: their marks and every search sent with `marks`. */
-function hasMarkedBody(query: Query): boolean {
+export function hasMarkedBody(query: Query): boolean {
   return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marks' in part);
 }
 
@@ -108,7 +108,7 @@ function hasMarkedBody(query: Query): boolean {
  * theirs. Not re-read after a mark write (a card jumping away under the thumb is worse than an order
  * a few minutes behind), only dropped when the user changes.
  */
-function hasRecommendedBody(query: Query): boolean {
+export function hasRecommendedBody(query: Query): boolean {
   return query.queryKey.some(
     (part) =>
       typeof part === 'object' &&

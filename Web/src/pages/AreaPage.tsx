@@ -59,6 +59,7 @@ import { ButtonLink } from '../components/ButtonLink';
 import { EmptyState } from '../components/EmptyState';
 import { AccountMenu } from '../components/layout/AccountMenu';
 import layout from '../components/layout/layout.module.css';
+import { OfflineBanner } from '../components/layout/OfflineBanner';
 import { SeasonSelect } from '../components/layout/SeasonSelect';
 import { SettingsMenu } from '../components/layout/SettingsMenu';
 import { HEADER_HEIGHT } from '../components/layout/sizes';
@@ -514,6 +515,7 @@ function AreaShell({
         </Group>
       </AppShell.Header>
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        <OfflineBanner />
         {body}
       </AppShell.Main>
     </AppShell>

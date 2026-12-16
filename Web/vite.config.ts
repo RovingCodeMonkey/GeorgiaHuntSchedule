@@ -1,6 +1,7 @@
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { accentSwatch, DEFAULT_ACCENT } from './src/app/themes';
 
 /** The API (npm run dev -w API). Requests to /api are proxied so the browser sees one origin. */
@@ -68,8 +69,34 @@ function themeColorMeta(): Plugin {
 export default defineConfig(({ mode }) => {
   const lan = mode === 'lan';
   const proxy = { '/api': { target: API_TARGET, changeOrigin: false } };
+  const buildId = process.env.VITE_BUILD_ID ?? new Date().toISOString();
   return {
-    plugins: [react(), themeColorMeta(), stopWithLauncher(), ...(lan ? [basicSsl()] : [])],
+    define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
+    plugins: [
+      react(),
+      themeColorMeta(),
+      stopWithLauncher(),
+      VitePWA({
+        registerType: 'autoUpdate',
+        manifest: false,
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/api\//],
+          runtimeCaching: [
+            {
+              urlPattern: ({ url }) =>
+                url.pathname.startsWith('/api/auth/') ||
+                url.pathname.startsWith('/api/me/') ||
+                url.pathname.startsWith('/api/admin/'),
+              handler: 'NetworkOnly',
+            },
+          ],
+        },
+      }),
+      ...(lan ? [basicSsl()] : []),
+    ],
     server: { host: lan ? true : '127.0.0.1', port: WEB_PORT, strictPort: true, proxy },
     preview: { port: WEB_PREVIEW_PORT, strictPort: true, proxy },
     // Pre-bundle the lazily loaded map's dependencies at startup; otherwise Vite discovers

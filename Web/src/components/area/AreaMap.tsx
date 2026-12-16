@@ -18,7 +18,6 @@ import { AREA_KIND_COLORS, areaLabel } from '../../area/areas';
 import { mapStyleFor } from '../../map/basemaps';
 import { colorFor, geometryBounds } from '../../map/layers';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
-import { useUiStore } from '../../state/ui';
 import { BasemapSwitch } from '../map/BasemapSwitch';
 import classes from './AreaMap.module.css';
 
@@ -54,8 +53,7 @@ export default function AreaMap({
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
-  const basemap = useUiStore((s) => s.basemap);
-  const onError = useBasemapFallback(mapRef);
+  const { basemap, onError } = useBasemapFallback(mapRef);
   /** Set once the map has drawn (exposed for end-to-end tests). */
   const [idle, setIdle] = useState(false);
 

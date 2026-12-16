@@ -92,15 +92,20 @@ describe('serving the built Web app', () => {
       join(root, 'index.html'),
       `<!doctype html><script>${inline}</script><script type="module" src="/assets/app-1a2b3c.js"></script>`,
     );
+    writeFileSync(join(root, 'sw.js'), '// sw');
+    writeFileSync(join(root, 'manifest.webmanifest'), '{"name":"GA Hunts"}');
     const { app } = appWith({ WEB_DIST: root });
     const csp = (await app.request('/some/client/route')).headers.get('content-security-policy') ?? '';
     const hash = createHash('sha256').update(inline).digest('base64');
     expect(csp).toContain(`script-src 'self' 'sha256-${hash}'`);
+    expect(csp).toContain("manifest-src 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain('connect-src');
     // Google sign-in photos (avatars) are URLs on its image host.
     expect(csp).toMatch(/img-src [^;]*https:\/\/\*\.googleusercontent\.com/);
     expect((await app.request('/')).headers.get('content-security-policy')).toBe(csp);
+    expect((await app.request('/sw.js')).headers.get('cache-control')).toBe('no-cache');
+    expect((await app.request('/manifest.webmanifest')).headers.get('cache-control')).toBe('no-cache');
     // Not on scripts; API responses get their own, stricter policy.
     expect((await app.request('/assets/app-1a2b3c.js')).headers.get('content-security-policy')).toBeNull();
     expect((await app.request('/api/hunts/filters')).headers.get('content-security-policy')).toBe(

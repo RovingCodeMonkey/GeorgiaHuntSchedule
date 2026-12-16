@@ -1,16 +1,19 @@
 import { MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { PersistQueryClientProvider, type Persister } from '@tanstack/react-query-persist-client';
 import { RouterProvider } from '@tanstack/react-router';
 import { useMemo, type JSX } from 'react';
 import { useThemeColorMeta } from '../hooks/useThemeColorMeta';
 import { useUiStore } from '../state/ui';
+import { PERSIST_BUSTER, PERSIST_MAX_AGE, shouldDehydratePublicQuery } from './queryPersist';
 import type { createAppRouter } from './router';
 import { buildTheme, cssVariablesResolver } from './themes';
 
 export interface AppProps {
   readonly router: ReturnType<typeof createAppRouter>;
   readonly queryClient: QueryClient;
+  readonly persister?: Persister | undefined;
 }
 
 /**
@@ -18,16 +21,29 @@ export interface AppProps {
  * `mantine-color-scheme-value`, and applied before first paint by the script in index.html.
  * The accent colour comes from the UI store; the warm page and panel colours come from `cssVariablesResolver`.
  */
-export function App({ router, queryClient }: AppProps): JSX.Element {
+export function App({ router, queryClient, persister }: AppProps): JSX.Element {
   const accent = useUiStore((s) => s.accent);
   const theme = useMemo(() => buildTheme(accent), [accent]);
+  const content = <RouterProvider router={router} context={{ queryClient }} />;
   return (
     <MantineProvider theme={theme} defaultColorScheme="auto" cssVariablesResolver={cssVariablesResolver}>
       <ThemeColorMeta />
       <Notifications position="top-center" />
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} context={{ queryClient }} />
-      </QueryClientProvider>
+      {persister ? (
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{
+            persister,
+            maxAge: PERSIST_MAX_AGE,
+            buster: PERSIST_BUSTER,
+            dehydrateOptions: { shouldDehydrateQuery: shouldDehydratePublicQuery },
+          }}
+        >
+          {content}
+        </PersistQueryClientProvider>
+      ) : (
+        <QueryClientProvider client={queryClient}>{content}</QueryClientProvider>
+      )}
     </MantineProvider>
   );
 }

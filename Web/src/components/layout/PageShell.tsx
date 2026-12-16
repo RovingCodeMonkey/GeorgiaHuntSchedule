@@ -2,6 +2,7 @@ import { AppShell, Group, Text } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import { AnchorLink } from '../AnchorLink';
 import { AccountMenu } from './AccountMenu';
+import { OfflineBanner } from './OfflineBanner';
 import { SettingsMenu } from './SettingsMenu';
 import { HEADER_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
@@ -50,6 +51,7 @@ export function PageShell({
       </AppShell.Header>
       {navbar !== undefined && <AppShell.Navbar p="sm">{navbar}</AppShell.Navbar>}
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        <OfflineBanner />
         {children}
       </AppShell.Main>
     </AppShell>
