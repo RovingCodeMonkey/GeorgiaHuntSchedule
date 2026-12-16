@@ -1,6 +1,6 @@
 # Plan: name labels on the map's area shapes
 
-Status: **Done** (Dec 16, 2026), as PR #PR_NUMBER (`feat/area-labels`).
+Status: **Done** (Dec 16, 2026), as PR #117 (`feat/area-labels`).
 
 > Historical record, kept for why the search map's area names fade as they do. The current rules are in
 > [DESIGN.md](../../DESIGN.md) ("Map", "Area names on the map"),
