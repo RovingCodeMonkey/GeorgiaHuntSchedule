@@ -1,13 +1,35 @@
 # Plan: name labels on the map's area shapes
 
-<!-- plan
-index: Name labels on the map's area shapes
-status: Todo
-next: Answer the open questions in its section 9, then build as `feat/area-labels`
-mockups: no
--->
+Status: **Done** (Dec 16, 2026), as PR #117 (`feat/area-labels`).
 
-Status: **Todo** (Dec 9, 2026). Branch: `feat/area-labels`.
+> Historical record, kept for why the search map's area names fade as they do. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Map", "Area names on the map"),
+> [docs/architecture/web-features.md](../architecture/web-features.md) ("Area name labels") and
+> [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md) (`GET /api/public-lands/outlines`);
+> read those, not this, before changing them.
+>
+> **Answers to section 9 (owner, Dec 16):** 1. start with the 200–400 px fade and tune on screenshots; 2. keep the type
+> word; 3. label dot-only areas beside the dot; 4. the hovered or focused area keeps its name one step longer; 5. leave
+> the street map's own park names. Question 6 (neighbouring areas on the area page's map) was not taken up.
+>
+> **How the build differed from this plan:**
+>
+> - **A fixed set of label layers.** The plan made one layer per bucket the results used. react-map-gl adds a newly
+>   mounted layer on top of the others, so buckets coming and going with the results would have reshuffled which names
+>   win collisions. Every bucket from 10.5 to 16 (12 layers), the dots' layer and two emphasis layers (outlined and
+>   dot) are always mounted, each with `beforeId` the cluster layer, smallest lands first. `labelLayers` takes no
+>   `fitZooms`.
+> - **Buckets round to the nearest half step** (`fadeBucket`), so a name fades within a quarter step of its own
+>   `fit_zoom`. The biggest lands' window (bucket 10.5) is short: fading in meets fading out at 9.83 (opacity 0.67; 0.5 at zoom 10),
+>   and `fadeStops` adds that corner.
+> - **`labelPoint` scales longitudes** by the cosine of the part's latitude before polylabel, so "deepest inside" is
+>   measured on the ground. `fit_zoom` uses the box's larger side (width or Mercator height): 8.9 to 15.5 over the 196
+>   committed outlines, median 12.1 (the plan's 8.3–15.4 used the width alone). All 196 labels lie inside their
+>   outlines; working them out takes about 60 ms, once per cached payload.
+> - **`data-map-zoom`** joined `data-visible-labels` on the map, so the e2e test steps the zoom without reading
+>   MapLibre's state.
+> - `labelFeatures(outlines, results)` needs no `outlined` list: a result land without an outline is a dot.
+> - The phone screenshot shows the name (`map-labels-phone.png`); the faded state stays in `test-results/` only.
 
 On the search map, each area's outline carries its name ("Cohutta WMA") inside the shape. The name shows while the
 area is small on screen, where it helps find and tell areas apart, and fades away as the hunter zooms in on it, so it

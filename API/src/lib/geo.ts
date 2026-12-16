@@ -2,11 +2,14 @@
  * Small geometry helpers for distance search (pure, no database).
  * Coordinates follow GeoJSON: [longitude, latitude], WGS84 degrees.
  */
+import turfArea from '@turf/area';
 import turfBbox from '@turf/bbox';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
 import turfDistance from '@turf/distance';
 import { point } from '@turf/helpers';
 import { pointToPolygonDistance } from '@turf/point-to-polygon-distance';
+import type { MultiPolygon, Position } from 'geojson';
+import polylabel from 'polylabel';
 import type { LandGeometry } from '../domain/stores.js';
 
 /** Statute miles per degree of latitude (and of longitude at the equator). */
@@ -99,4 +102,64 @@ export function interiorPoint(polygons: readonly (readonly Ring[])[]): { lat: nu
   if (best) return { lat: best.lat, lon: best.lon };
   const [lon = cx, lat = cy] = outer[0] ?? [];
   return { lat, lon };
+}
+
+/** A MultiPolygon's part with the largest area (`@turf/area`, square metres), or null without parts. */
+function largestPart(shape: MultiPolygon): Position[][] | null {
+  let largest: Position[][] | null = null;
+  let largestArea = -1;
+  for (const part of shape.coordinates) {
+    const area = turfArea({ type: 'Polygon', coordinates: part });
+    if (area > largestArea) [largest, largestArea] = [part, area];
+  }
+  return largest;
+}
+
+/** Degrees of `polylabel` precision: about 50 m, finer than a label's width at any zoom it shows. */
+const LABEL_PRECISION = 0.0005;
+
+/**
+ * Where a land's name goes on the map: the point deepest inside its largest part (polylabel's pole of
+ * inaccessibility), always inside the shape, unlike a centroid. Longitudes are scaled by the cosine of
+ * the part's middle latitude first, so "deepest" is measured on the ground, not in degrees. [lon, lat],
+ * rounded to 5 decimals (about 1 m); null without parts.
+ */
+export function labelPoint(shape: MultiPolygon): [number, number] | null {
+  const part = largestPart(shape);
+  const outer = part?.[0];
+  if (!part || !outer || outer.length === 0) return null;
+  const lats = outer.map(([, y = 0]) => y);
+  const cos = Math.cos((((Math.min(...lats) + Math.max(...lats)) / 2) * Math.PI) / 180);
+  const rings = part.map((ring) => ring.map(([x = 0, y = 0]): [number, number] => [x * cos, y]));
+  const [x, y] = polylabel(rings, LABEL_PRECISION);
+  return [round5(x / cos), round5(y)];
+}
+
+function round5(value: number): number {
+  return Math.round(value * 1e5) / 1e5;
+}
+
+/** A map's world width in pixels at zoom 0 (MapLibre's 512 px tiles). */
+const WORLD_PIXELS = 512;
+/** How wide (or tall) a land's largest part is on screen when its name has faded away. */
+export const FIT_PIXELS = 400;
+
+/** Web Mercator y of a latitude, in fractions of the world's height (0 at the equator). */
+function mercatorY(lat: number): number {
+  const phi = (lat * Math.PI) / 180;
+  return Math.log(Math.tan(Math.PI / 4 + phi / 2)) / (2 * Math.PI);
+}
+
+/**
+ * The zoom at which a land's largest part spans `FIT_PIXELS` across (its box's larger side, in Web
+ * Mercator), to one decimal: the Web fades the land's name out as the zoom reaches it. Null without
+ * parts.
+ */
+export function fitZoom(shape: MultiPolygon): number | null {
+  const part = largestPart(shape);
+  if (!part) return null;
+  const [west = 0, south = 0, east = 0, north = 0] = turfBbox({ type: 'Polygon', coordinates: part });
+  const span = Math.max((east - west) / 360, mercatorY(north) - mercatorY(south));
+  if (!(span > 0)) return null;
+  return Math.round(Math.log2(FIT_PIXELS / (span * WORLD_PIXELS)) * 10) / 10;
 }

@@ -356,6 +356,19 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, US Fish and
   Wildlife Service, US Department of Defense, USGS PAD-US). Screenshot:
   `map-outline-phone.png`.
+- **Area names on the map:** past the cluster zoom, each area in the results is named inside its outline ("Rich
+  Mountain WMA"), in its type colour darkened for contrast with a white halo (white text on a halo of that colour in
+  dark mode and on satellite imagery; 4.5:1 either way). The type word stays: colour alone isn't enough for everyone.
+  A trailing note in brackets is dropped ("(Outside of WMAS)"), and long names wrap.
+  - **Fades as the area fills the map:** a name fades in between zoom 9.5 and 10 and fades out as its area grows from
+    about 200 to 400 px across, so it names small areas and is gone by the time a hunter has zoomed in to read the
+    ground. A big WMA keeps its name further out than a small one; zooming back out brings names back.
+  - **Never crowded:** where names would overlap, the bigger area's name wins; a faded name gives its room to the next.
+  - The hovered area, or the one a card focused in the Both view, keeps its name one zoom step longer.
+  - Areas drawn as a dot (no outline) get their name beside the dot, fading out between zoom 12 and 13.
+  - Names take no clicks (a click reaches the shape below) and sit under the dots, clusters and popup. They repeat
+    what the list and popup say, so nothing is only on the map. The street map's own park names stay.
+  - Screenshots: `map-labels-desktop.png` (WMAs around Ellijay at zoom 10), `map-labels-phone.png` (one WMA).
 - Popup per area, with its land flag as a line ("✦ New: First open to hunting in 2026–27.", when the search covers
   one hunt year), its rut line (deer areas: the dates searched when both ends are set, else each part's peak
   week), "Show these hunts", which filters the list to that public land and its sub-areas, and

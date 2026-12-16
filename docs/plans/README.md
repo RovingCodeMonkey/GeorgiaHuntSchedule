@@ -13,7 +13,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | ---------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- | ------- |
 | [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md)                       | Todo   | Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login` | No      |
 | ["Add to my calendar" on the area page](2026-12-area-ics.md)                             | Todo   | Build as `feat/area-ics`                                                                                    | No      |
-| [Name labels on the map's area shapes](2026-12-area-labels.md)                           | Todo   | Answer the open questions in its section 9, then build as `feat/area-labels`                                | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                              | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                  | Todo   | Build as `feat/booklet-page-picture`                                                                        | No      |
 | [Fast polygon distance and spatial caching](2026-12-fast-polygon-distance.md)            | Todo   | Build as `perf/fast-polygon-distance` (no migration)                                                        | No      |
@@ -46,7 +45,6 @@ remaining open plans:
    - [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md) (`feat/booklet-page-picture`; adds
      `booklet_pages`, taking the next free migration number `0038` or next available).
    - ["Add to my calendar" on the area page](2026-12-area-ics.md) (`feat/area-ics`, client-only `.ics` export).
-   - [Name labels on the map's area shapes](2026-12-area-labels.md) (`feat/area-labels`, uses cached outlines payload).
    - [Hide the search filters](2026-12-hide-filters.md) (`feat/hide-filters`; guard `showFilterButton={!myHunts}`).
    - [Remember the search for signed-in users](2026-12-saved-search.md) (`feat/saved-search`; adds `user_settings`
      column via migration `0038` or next free number).

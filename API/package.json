@@ -52,6 +52,7 @@
     "@google/genai": "^3.6.1",
     "@hono/node-server": "^2.1.11",
     "@hono/zod-validator": "^0.9.1",
+    "@turf/area": "^7.5.1",
     "@turf/bbox": "^7.4.0",
     "@turf/boolean-point-in-polygon": "^7.4.0",
     "@turf/difference": "^7.5.1",
@@ -69,6 +70,7 @@
     "nodemailer": "^10.6.2",
     "pdf-lib": "^1.17.1",
     "pdfjs-dist": "^6.5.438",
+    "polylabel": "^2.1.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -77,6 +79,7 @@
     "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.11",
     "@types/nodemailer": "^8.0.2",
+    "@types/polylabel": "^2.0.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.1.9",

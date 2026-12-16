@@ -1,5 +1,110 @@
+import { readFileSync } from 'node:fs';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import type { MultiPolygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
-import { distanceMiles, geometryBounds, interiorPoint, searchBox } from '../../src/lib/geo.js';
+import {
+  distanceMiles,
+  FIT_PIXELS,
+  fitZoom,
+  geometryBounds,
+  interiorPoint,
+  labelPoint,
+  searchBox,
+} from '../../src/lib/geo.js';
+
+describe('labelPoint', () => {
+  it('puts every committed outline’s name inside its shape', () => {
+    const shapes = JSON.parse(readFileSync(new URL('../../seed/land-shapes.geojson', import.meta.url), 'utf8')) as {
+      features: { geometry: MultiPolygon; properties: { land: string } }[];
+    };
+    expect(shapes.features.length).toBeGreaterThan(100);
+    const outside = shapes.features.filter((f) => {
+      const point = labelPoint(f.geometry);
+      return !point || !booleanPointInPolygon(point, f.geometry);
+    });
+    expect(outside.map((f) => f.properties.land)).toEqual([]);
+  });
+
+  it('stays inside a crescent whose centroid falls outside it', () => {
+    // A thick C opening east: the box centre and the centroid lie in the open middle.
+    const crescent: MultiPolygon = {
+      type: 'MultiPolygon',
+      coordinates: [
+        [
+          [
+            [-84.0, 33.0],
+            [-83.6, 33.0],
+            [-83.6, 33.1],
+            [-83.9, 33.1],
+            [-83.9, 33.3],
+            [-83.6, 33.3],
+            [-83.6, 33.4],
+            [-84.0, 33.4],
+            [-84.0, 33.0],
+          ],
+        ],
+      ],
+    };
+    const centre: [number, number] = [-83.8, 33.2];
+    expect(booleanPointInPolygon(centre, crescent)).toBe(false);
+    const point = labelPoint(crescent);
+    expect(point && booleanPointInPolygon(point, crescent)).toBe(true);
+  });
+
+  it('labels the largest part, and nothing without parts', () => {
+    const square = (w: number, s: number, size: number): [number, number][][] => [
+      [
+        [w, s],
+        [w + size, s],
+        [w + size, s + size],
+        [w, s + size],
+        [w, s],
+      ],
+    ];
+    const point = labelPoint({ type: 'MultiPolygon', coordinates: [square(-84, 33, 0.01), square(-83, 34, 0.2)] });
+    expect(point?.[0]).toBeCloseTo(-82.9, 3);
+    expect(point?.[1]).toBeCloseTo(34.1, 3);
+    expect(labelPoint({ type: 'MultiPolygon', coordinates: [] })).toBeNull();
+  });
+});
+
+describe('fitZoom', () => {
+  it('is the zoom at which the largest part’s wider side spans FIT_PIXELS', () => {
+    // 1° of longitude by a sliver of latitude, on the equator: 512 · 2^z / 360 px a degree.
+    const wide: MultiPolygon = {
+      type: 'MultiPolygon',
+      coordinates: [
+        [
+          [
+            [0, 0],
+            [1, 0],
+            [1, 0.001],
+            [0, 0.001],
+            [0, 0],
+          ],
+        ],
+      ],
+    };
+    expect(fitZoom(wide)).toBe(Math.round(Math.log2((FIT_PIXELS * 360) / 512) * 10) / 10);
+    // Twice as wide: one zoom step sooner.
+    const wider: MultiPolygon = {
+      type: 'MultiPolygon',
+      coordinates: [
+        [
+          [
+            [0, 0],
+            [2, 0],
+            [2, 0.001],
+            [0, 0.001],
+            [0, 0],
+          ],
+        ],
+      ],
+    };
+    expect((fitZoom(wide) ?? 0) - (fitZoom(wider) ?? 0)).toBeCloseTo(1, 1);
+    expect(fitZoom({ type: 'MultiPolygon', coordinates: [] })).toBeNull();
+  });
+});
 
 describe('interiorPoint', () => {
   const square = (w: number, s: number, e: number, n: number): number[][][] => [
