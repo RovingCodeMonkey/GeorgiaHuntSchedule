@@ -388,8 +388,10 @@ describe('AreaPage (phone layout)', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await user.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    expect(within(section).getByText('During deer archery season')).toBeVisible();
-    expect(within(section).getByText('Not in Cedar Creek WMA (Sub-area).')).toBeVisible();
+    await waitFor(() => {
+      expect(within(section).getByText('During deer archery season')).toBeVisible();
+      expect(within(section).getByText('Not in Cedar Creek WMA (Sub-area).')).toBeVisible();
+    });
     expect(within(section).getByRole('link', { name: 'Feral hog hunts here in the search' })).toHaveAttribute(
       'href',
       expect.stringContaining('animal=%5B%22Feral+Hog%22%5D'),
