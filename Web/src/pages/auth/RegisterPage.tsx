@@ -10,6 +10,7 @@ import { useMe } from '../../auth/session';
 import { newPasswordSchema } from '../../auth/password';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
+import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthLayout } from './AuthLayout';
 
 /**
@@ -58,6 +59,19 @@ export function RegisterPage(): JSX.Element {
           We’ve sent a link to {sentTo}. Open it to confirm your email.
           {approval && ' An administrator will then approve your account; we’ll let you know.'}
         </Alert>
+      </AuthLayout>
+    );
+  }
+  if (me.error) {
+    return (
+      <AuthLayout title="Create an account">
+        <QueryErrorAlert
+          title="Could not check sign-in status"
+          error={me.error}
+          onRetry={() => {
+            void me.refetch();
+          }}
+        />
       </AuthLayout>
     );
   }

@@ -15,7 +15,7 @@ createRoot(root).render(
   <StrictMode>
     <App
       router={createAppRouter()}
-      queryClient={createQueryClient({ gcTime: PERSIST_MAX_AGE })}
+      queryClient={createQueryClient({ publicGcTime: PERSIST_MAX_AGE })}
       persister={createIdbPersister()}
     />
   </StrictMode>,

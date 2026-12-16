@@ -3,7 +3,7 @@
  * be taken during the other seasons there, with those seasons' weapons. Pure wording.
  */
 import type { HogRuleDto } from '@ga-hunts/api/rpc';
-import { dateRangeLabel } from '../search/format';
+import { dateRangeLabel, huntTitle } from '../search/format';
 
 type HogSeason = HogRuleDto['seasons'][number];
 
@@ -34,10 +34,10 @@ export function hogRuleLine(rule: HogRuleDto | null): string | null {
   return `During ${listed(names)} ${names.length === 1 ? 'season' : 'seasons'}`;
 }
 
-/** Each season in Details: "Deer · Archery: Sep 12 – Oct 9, 2026". */
+/** Each season in Details: "Deer · Archery: Sep 12 – Oct 9, 2026" (omits "Not Specified"). */
 export function hogSeasonLines(rule: HogRuleDto | null): string[] {
   if (!rule) return [];
   return rule.seasons.map(
-    (s) => `${s.animal} · ${s.weapon_type}: ${dateRangeLabel(s.start_date, s.end_date) ?? 'dates not published'}`,
+    (s) => `${huntTitle(s)}: ${dateRangeLabel(s.start_date, s.end_date) ?? 'dates not published'}`,
   );
 }

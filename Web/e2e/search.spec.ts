@@ -58,6 +58,12 @@ test('map shows the matching locations', async ({ page }) => {
   await expect(page.getByLabel('Map legend')).toContainText('WMA');
   // The map reports how many markers/clusters it drew once idle: the points really render.
   await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0');
+  if (isPhone(page)) {
+    const scaleBox = await page.locator('.maplibregl-ctrl-scale').boundingBox();
+    const viewportHeight = await page.evaluate(() => window.innerHeight);
+    expect(scaleBox).not.toBeNull();
+    expect((scaleBox?.y ?? 0) + (scaleBox?.height ?? 0)).toBeLessThanOrEqual(viewportHeight);
+  }
   await page.screenshot({ path: `test-results/map-${test.info().project.name}.png` });
 });
 
@@ -386,4 +392,45 @@ test('desktop users can hide and show the filters sidebar and keep the choice ac
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await expect(sidebar).toBeVisible();
   await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveAttribute('aria-expanded', 'true');
+});
+
+function overlaps(
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+): boolean {
+  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+}
+
+test('map controls and overlays do not overlap on phone statewide or 1200 px desktop split', async ({ page }) => {
+  if (isPhone(page)) {
+    await page.goto('/?scope=statewide&view=map&when=any');
+    await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 20_000 });
+    const basemap = await page.getByRole('radiogroup', { name: 'Base map' }).boundingBox();
+    const mapShows = await page.getByRole('combobox', { name: 'Map shows' }).boundingBox();
+    expect(basemap).not.toBeNull();
+    expect(mapShows).not.toBeNull();
+    if (basemap && mapShows) expect(overlaps(basemap, mapShows)).toBe(false);
+    return;
+  }
+
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await page.goto('/?view=split&when=any&animal=%5B%22Bear%22%5D');
+  await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0', {
+    timeout: 30_000,
+  });
+  const basemap = await page.getByRole('radiogroup', { name: 'Base map' }).boundingBox();
+  const fit = await page.getByRole('button', { name: 'Fit results' }).boundingBox();
+  const locate = await page.getByRole('button', { name: 'Locate me' }).boundingBox();
+  const legend = await page.getByLabel('Map legend').boundingBox();
+  expect(basemap).not.toBeNull();
+  expect(fit).not.toBeNull();
+  expect(locate).not.toBeNull();
+  expect(legend).not.toBeNull();
+  if (basemap && fit && locate && legend) {
+    expect(overlaps(basemap, fit)).toBe(false);
+    expect(overlaps(fit, locate)).toBe(false);
+    expect(overlaps(basemap, legend)).toBe(false);
+    expect(overlaps(locate, legend)).toBe(false);
+  }
 });

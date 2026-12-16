@@ -33,6 +33,7 @@ export function clearQuickFilterSearch(prev: SearchState): SearchState {
     animal: undefined,
     animal_group: undefined,
     when: prev.when === 'soon' ? undefined : prev.when,
+    page: undefined,
   });
 }
 

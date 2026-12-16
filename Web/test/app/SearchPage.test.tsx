@@ -1,3 +1,4 @@
+import { onlineManager, type QueryClient } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -104,9 +105,9 @@ afterAll(() => {
   server.close();
 });
 
-function renderAt(url: string) {
+function renderAt(url: string, queryClient: QueryClient = createQueryClient({ retry: false })) {
   const router = createAppRouter(url);
-  render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
+  render(<App router={router} queryClient={queryClient} />);
   return router;
 }
 
@@ -776,5 +777,85 @@ describe('SearchPage (desktop hide filters)', () => {
     expect(await screen.findByText('No Going or Interested hunts in this hunt year')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Filters' })).not.toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Filters' })).not.toBeInTheDocument();
+  });
+});
+
+describe('SearchPage (P1 regressions)', () => {
+  afterEach(() => {
+    onlineManager.setOnline(true);
+  });
+
+  it('renders only one visible heading per CollapsibleFilter section while preserving accessible names', async () => {
+    const user = userEvent.setup();
+    renderAt('/?animal=%5B%22Deer%22%5D');
+    await screen.findByText('1 hunt');
+
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+
+    await user.click(within(drawer).getByRole('button', { name: /Location type/ }));
+    expect(within(drawer).getAllByText('Location type')).toHaveLength(1);
+    expect(await within(drawer).findByRole('combobox', { name: 'Location type' })).toBeInTheDocument();
+
+    await user.click(within(drawer).getByRole('button', { name: /Specialty/ }));
+    expect(within(drawer).getAllByText('Specialty')).toHaveLength(1);
+    expect(await within(drawer).findByRole('group', { name: 'Specialty' })).toBeInTheDocument();
+
+    await user.click(within(drawer).getByRole('button', { name: /Hunt specifics/ }));
+    expect(within(drawer).getAllByText('Hunt specifics')).toHaveLength(1);
+    expect(await within(drawer).findByRole('group', { name: 'Hunt specifics' })).toBeInTheDocument();
+  });
+
+  it('evicts cached location-bearing queries when user location is cleared', async () => {
+    const user = userEvent.setup();
+    const queryClient = createQueryClient({ retry: false });
+    useUiStore.setState({ userLocation: { lat: 33.749, lon: -84.388, source: 'gps' } });
+    queryClient.setQueryData(['hunts', 'anon', { season: ['2026'], lat: 33.749, lon: -84.388 }], { total: 1 });
+    queryClient.setQueryData(['locations', 'anon', { season: ['2026'], lat: 33.749, lon: -84.388 }], { features: [] });
+    queryClient.setQueryData(['hunts', 'anon', { season: ['2026'] }], { total: 2 });
+
+    renderAt('/?when=any', queryClient);
+    await screen.findByRole('button', { name: 'Filters' });
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    await user.click(within(drawer).getByRole('button', { name: 'Clear' }));
+
+    await waitFor(() => {
+      expect(
+        queryClient.getQueryData(['hunts', 'anon', { season: ['2026'], lat: 33.749, lon: -84.388 }]),
+      ).toBeUndefined();
+      expect(
+        queryClient.getQueryData(['locations', 'anon', { season: ['2026'], lat: 33.749, lon: -84.388 }]),
+      ).toBeUndefined();
+    });
+    expect(queryClient.getQueryData(['hunts', 'anon', { season: ['2026'] }])).toEqual({ total: 2 });
+  });
+
+  it('shows a retry alert in MyHuntsPane when /api/me fails instead of claiming signed out', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/me', () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 }), {
+        once: true,
+      }),
+    );
+    renderAt('/?view=calendar&cal=mine');
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not check sign-in status');
+    expect(screen.queryByText('Sign in to plan your hunts')).not.toBeInTheDocument();
+
+    await user.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText('Sign in to plan your hunts')).toBeInTheDocument();
+  });
+
+  it('shows OfflineUnavailableState when offline without cached search results', async () => {
+    onlineManager.setOnline(false);
+    try {
+      renderAt('/?when=any&animal=%5B%22Bear%22%5D');
+      expect(await screen.findByText('Not saved offline')).toBeInTheDocument();
+      expect(screen.getByText("You're offline and this view wasn't saved yet.")).toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 });

@@ -5,6 +5,7 @@ import { useState, type JSX } from 'react';
 import { authClient } from '../../auth/client';
 import { useMe, type MeUser } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
+import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthenticatorSection } from './AuthenticatorSection';
 import { ConfirmMfaSection } from './ConfirmMfaSection';
 import { FriendSettingsSection } from './FriendSettingsSection';
@@ -25,7 +26,24 @@ export function AccountPage(): JSX.Element {
   const navigate = useNavigate();
   const user = me.data?.user;
   const config = me.data?.config;
+  const loadError = me.error ?? accounts.error;
 
+  if (loadError) {
+    return (
+      <PageShell>
+        <Container size="sm" px={0}>
+          <QueryErrorAlert
+            title="Could not load your account"
+            error={loadError}
+            onRetry={() => {
+              if (me.error) void me.refetch();
+              if (accounts.error) void accounts.refetch();
+            }}
+          />
+        </Container>
+      </PageShell>
+    );
+  }
   if (!user || !config || accounts.isPending) {
     return (
       <PageShell>

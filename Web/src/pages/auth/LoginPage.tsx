@@ -20,7 +20,9 @@ import { authClient } from '../../auth/client';
 import { authErrorMessage, oauthErrorMessage } from '../../auth/messages';
 import { safeRedirect } from '../../auth/redirect';
 import { useMe, useRefreshMe } from '../../auth/session';
+import { isPausedWithoutData } from '../../api/queryState';
 import { SocialButtons } from '../../components/auth/SocialButtons';
+import { OfflineUnavailableState } from '../../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthLayout } from './AuthLayout';
 
@@ -118,6 +120,17 @@ export function LoginPage(): JSX.Element {
       await finish();
     });
 
+  if (isPausedWithoutData(me)) {
+    return (
+      <AuthLayout title="Sign in">
+        <OfflineUnavailableState
+          onRetry={() => {
+            void me.refetch();
+          }}
+        />
+      </AuthLayout>
+    );
+  }
   if (me.isPending) {
     return (
       <AuthLayout title="Sign in">

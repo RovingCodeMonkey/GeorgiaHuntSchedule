@@ -20,10 +20,11 @@ export function HarvestRowCells({
   /** Mark a statistic that matched none of our booklet's hunts. */
   readonly notInBooklet?: boolean;
 }): JSX.Element {
+  const label = huntLabel(row);
   return (
     <>
       <Table.Td>
-        <Text size="sm">{huntLabel(row)}</Text>
+        {label && <Text size="sm">{label}</Text>}
         <Text size="xs" c="dimmed">
           DNR: {row.sourceHunt}
         </Text>

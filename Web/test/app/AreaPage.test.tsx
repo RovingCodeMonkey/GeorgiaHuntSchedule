@@ -12,8 +12,19 @@ import { bookletHandlers, LISTING } from '../msw/booklet';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
-// MapLibre needs WebGL, which jsdom lacks; the map itself is covered by e2e.
-vi.mock('../../src/components/area/AreaMap', () => ({ default: () => <div>Area map</div> }));
+// MapLibre needs WebGL, which jsdom lacks; the map itself is covered by e2e. Expose expand toggle for dialog/scroll-lock tests.
+vi.mock('../../src/components/area/AreaMap', () => ({
+  default: ({ expanded, onToggleExpand }: { readonly expanded?: boolean; readonly onToggleExpand?: () => void }) => (
+    <div>
+      Area map
+      {onToggleExpand && (
+        <button type="button" onClick={onToggleExpand}>
+          {expanded ? 'Exit full-screen map' : 'Expand map'}
+        </button>
+      )}
+    </div>
+  ),
+}));
 
 const LAND: PublicLandDto = {
   id: 1,
@@ -617,5 +628,23 @@ describe('AreaPage (phone layout)', () => {
     await user.click(toggle);
     expect(await within(coming).findByText(/^Species 8/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Show fewer upcoming seasons' })).toBeInTheDocument();
+  });
+
+  it('locks body scroll and sets dialog accessibility attributes while expanded on mobile', async () => {
+    const user = userEvent.setup();
+    renderAt('/area/1');
+    const expandBtn = await screen.findByRole('button', { name: 'Expand map' });
+    expect(document.body.style.overflow).toBe('');
+
+    await user.click(expandBtn);
+    const dialog = screen.getByRole('dialog', { name: 'Cedar Creek WMA map' });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(document.body.style.overflow).toBe('hidden');
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Cedar Creek WMA map' })).not.toBeInTheDocument();
+    });
+    expect(document.body.style.overflow).toBe('');
   });
 });

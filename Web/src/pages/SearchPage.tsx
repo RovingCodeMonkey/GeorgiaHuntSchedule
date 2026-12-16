@@ -1,7 +1,9 @@
 import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
+import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
 import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
@@ -13,6 +15,7 @@ import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { useFilterPanel } from '../components/layout/useFilterPanel';
 import type { HuntMapHandle } from '../components/map/HuntMap';
+import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { ResultsPane } from '../components/results/ResultsPane';
 import { harvestFromSearch } from '../harvest/links';
@@ -47,6 +50,7 @@ const NO_WEAPON_ORDER: readonly string[] = [];
 
 export function SearchPage(): JSX.Element {
   const { search, update, reset } = useSearchController();
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const resolved = useResolvedSearch(search);
   const scope = scopeOf(search);
@@ -137,7 +141,7 @@ export function SearchPage(): JSX.Element {
       update={update}
       onReset={reset}
       options={options.data}
-      optionsLoading={(options.isLoading || resolved.season === null) && !optionsError}
+      optionsLoading={(options.isLoading || (resolved.season === null && !resolved.seasonsPaused)) && !optionsError}
       optionsError={optionsError}
       onRetryOptions={retryOptions}
       locationSource={resolved.locationSource}
@@ -150,6 +154,9 @@ export function SearchPage(): JSX.Element {
       }}
       onClearLocation={() => {
         clearUserLocation();
+        queryClient.removeQueries({
+          predicate: (q) => (q.queryKey[0] === 'hunts' || q.queryKey[0] === 'locations') && hasLocationBody(q),
+        });
         update({ near: undefined, radius_miles: undefined });
       }}
       when={resolved.when}
@@ -165,6 +172,8 @@ export function SearchPage(): JSX.Element {
       error={resolved.seasonsError}
       onRetry={resolved.refetchSeasons}
     />
+  ) : resolved.seasonsPaused ? (
+    <OfflineUnavailableState onRetry={resolved.refetchSeasons} />
   ) : (
     <ResultsPane
       result={hunts}
@@ -208,6 +217,7 @@ export function SearchPage(): JSX.Element {
           }}
           counts={nameCounts}
           countsBody={namesBody}
+          topLeftExtra={view === 'map' ? <BackToCalendar /> : undefined}
           locationNames={search.location_name}
           counties={search.county}
           season={resolved.season}
@@ -236,6 +246,7 @@ export function SearchPage(): JSX.Element {
           dates={resolved.dates}
           onLocate={geo.locate}
           geoStatus={geo.status}
+          topLeftExtra={view === 'map' ? <BackToCalendar /> : undefined}
           onShowHunts={(publicLandId) => {
             update({ public_land: [publicLandId], view: isDesktop ? 'split' : 'list' });
           }}
@@ -293,6 +304,7 @@ export function SearchPage(): JSX.Element {
       }
       filters={myHunts ? null : panel}
       sidebarHidden={filterPanel.sidebarHidden}
+      fillViewport={showMap}
       drawerOpen={filterPanel.drawerOpen}
       onCloseDrawer={filterPanel.closeDrawer}
       drawerButtonLabel={
@@ -316,6 +328,8 @@ export function SearchPage(): JSX.Element {
               error={resolved.seasonsError}
               onRetry={resolved.refetchSeasons}
             />
+          ) : resolved.seasonsPaused ? (
+            <OfflineUnavailableState onRetry={resolved.refetchSeasons} />
           ) : (
             <CalendarPane
               search={search}
@@ -332,14 +346,7 @@ export function SearchPage(): JSX.Element {
           )}
         </Container>
       )}
-      {view === 'map' && (
-        <Box className={classes.fullMap}>
-          {map}
-          <div className={classes.mapBack}>
-            <BackToCalendar />
-          </div>
-        </Box>
-      )}
+      {view === 'map' && <Box className={classes.fullMap}>{map}</Box>}
       {view === 'split' && (
         <Box className={classes.split}>
           <ScrollArea className={classes.splitList} p="md" type="auto" viewportProps={{ id: RESULTS_LIST_ID }}>

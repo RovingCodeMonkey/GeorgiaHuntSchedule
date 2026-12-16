@@ -3,6 +3,7 @@ import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 import type { AnimalGroup, FilterOptions, SearchScope } from '../api/client';
 import { useAllFilterOptions, useSeasons } from '../api/queries';
+import { isPausedWithoutData } from '../api/queryState';
 import { useMarksParam } from '../marks/useMarks';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore, type LocationSource } from '../state/ui';
@@ -106,6 +107,7 @@ export interface ResolvedSearch {
   readonly season: number | null;
   readonly seasons: readonly number[];
   readonly seasonsError: Error | null;
+  readonly seasonsPaused: boolean;
   readonly refetchSeasons: () => void;
   /** Search point: a shared link's `near`, else the user's own location. */
   readonly location: LatLon | null;
@@ -177,6 +179,7 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
     season,
     seasons,
     seasonsError: seasonsQuery.error,
+    seasonsPaused: isPausedWithoutData(seasonsQuery),
     refetchSeasons: () => {
       void seasonsQuery.refetch();
     },

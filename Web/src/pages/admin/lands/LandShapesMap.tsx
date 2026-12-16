@@ -17,10 +17,10 @@ const POINTS: FilterSpecification = ['in', ['geometry-type'], ['literal', ['Poin
 
 /** A land's stored point and shapes on a small map, zoomed to fit them, with the shared base-map switch. */
 export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes }): JSX.Element {
-  const isWide = useMediaQuery('(min-width: 62em)');
+  const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
   const scheme = useComputedColorScheme('light');
   const mapRef = useRef<MapRef>(null);
-  const { basemap, onError } = useBasemapFallback(mapRef);
+  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
   /** Set once the map has drawn (exposed for end-to-end tests). */
   const [idle, setIdle] = useState(false);
   const bounds = useMemo(() => geometryBounds(shapes.features.map((f) => f.geometry)), [shapes]);
@@ -76,7 +76,7 @@ export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes 
         </Source>
       </MapGL>
       <Box pos="absolute" top={10} left={10} right={56} style={{ zIndex: 2 }}>
-        <BasemapSwitch />
+        <BasemapSwitch value={basemap} onSelect={resetFallback} />
       </Box>
     </Box>
   );

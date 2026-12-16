@@ -50,8 +50,7 @@ export function AccountMenu(): JSX.Element | null {
     const { authClient } = await import('../../auth/client');
     await authClient.signOut();
     await refreshMe(queryClient);
-    // Drop anything fetched with the old session (admin data, marks, friends, searches of marked hunts).
-    queryClient.removeQueries({ predicate: (q) => q.queryKey[0] === 'admin' || q.queryKey[0] === 'account' });
+    // Drop anything fetched with the old session (admin data, account settings, marks, friends, personal searches).
     dropPersonalQueries(queryClient);
     await navigate({ to: '/login', search: { notice: 'signed-out' } });
   };

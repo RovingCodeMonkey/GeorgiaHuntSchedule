@@ -40,7 +40,17 @@ describe('hog rule wording', () => {
   it('gives each season with its dates', () => {
     expect(hogSeasonLines(null)).toEqual([]);
     expect(
-      hogSeasonLines({ seasons: [season('Deer', 'Archery', '2026-09-12', '2026-10-09'), season('Turkey', 'Shotgun')] }),
-    ).toEqual(['Deer · Archery: Sep 12 – Oct 9, 2026', 'Turkey · Shotgun: dates not published']);
+      hogSeasonLines({
+        seasons: [
+          season('Deer', 'Archery', '2026-09-12', '2026-10-09'),
+          season('Turkey', 'Shotgun'),
+          season('Dove', 'Not Specified', '2026-09-05', '2026-09-20'),
+        ],
+      }),
+    ).toEqual([
+      'Deer · Archery: Sep 12 – Oct 9, 2026',
+      'Turkey · Shotgun: dates not published',
+      'Dove: Sep 5 – Sep 20, 2026',
+    ]);
   });
 });

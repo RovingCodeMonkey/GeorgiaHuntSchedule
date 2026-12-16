@@ -25,6 +25,8 @@ export interface FilteredPageShellProps {
   readonly onCloseDrawer: () => void;
   /** The drawer's closing button, e.g. "Show 12 hunts". */
   readonly drawerButtonLabel: string;
+  /** Lock AppShell.Main to 100dvh flex column so full-height map and split panels never overflow the viewport. */
+  readonly fillViewport?: boolean;
   readonly children: ReactNode;
 }
 
@@ -41,6 +43,7 @@ export function FilteredPageShell({
   drawerOpen,
   onCloseDrawer,
   drawerButtonLabel,
+  fillViewport = false,
   children,
 }: FilteredPageShellProps): JSX.Element {
   const { isDesktop, isTablet } = useBreakpoints();
@@ -67,7 +70,7 @@ export function FilteredPageShell({
         </AppShell.Navbar>
       )}
 
-      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1} className={fillViewport ? classes.mainFill : undefined}>
         <OfflineBanner />
         {quickFilters && <Box className={classes.quickRow}>{quickFilters}</Box>}
         {children}

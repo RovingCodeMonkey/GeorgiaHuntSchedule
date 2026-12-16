@@ -64,4 +64,35 @@ describe('useBasemapFallback', () => {
     });
     expect(result.current.basemap).toBe('satellite');
   });
+
+  it('clears fallback on explicit resetFallback call and when saved preference changes', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    useUiStore.setState({ basemap: 'streets' });
+    const { result } = renderHook(() => useBasemapFallback(mapRef(false)));
+
+    act(() => {
+      result.current.onError({ error: new Error('style unreachable') });
+    });
+    expect(result.current.basemap).toBe('topo');
+
+    act(() => {
+      result.current.resetFallback();
+    });
+    expect(result.current.basemap).toBe('streets');
+
+    act(() => {
+      result.current.onError({ error: new Error('style unreachable') });
+    });
+    expect(result.current.basemap).toBe('topo');
+
+    act(() => {
+      useUiStore.getState().setBasemap('satellite');
+    });
+    expect(result.current.basemap).toBe('satellite');
+
+    act(() => {
+      useUiStore.getState().setBasemap('streets');
+    });
+    expect(result.current.basemap).toBe('streets');
+  });
 });

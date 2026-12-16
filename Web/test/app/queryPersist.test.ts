@@ -1,6 +1,7 @@
-import type { Query } from '@tanstack/react-query';
-import { describe, expect, it } from 'vitest';
-import { shouldDehydratePublicQuery } from '../../src/app/queryPersist';
+import { onlineManager, type Query } from '@tanstack/react-query';
+import { describe, expect, it, vi } from 'vitest';
+import { createQueryClient } from '../../src/app/providers';
+import { PERSIST_MAX_AGE, shouldDehydratePublicQuery } from '../../src/app/queryPersist';
 
 function fakeQuery(queryKey: readonly unknown[], status: 'success' | 'error' | 'pending' = 'success'): Query {
   return {
@@ -37,11 +38,50 @@ describe('shouldDehydratePublicQuery', () => {
     expect(shouldDehydratePublicQuery(fakeQuery(['filters', 'all'], 'error'))).toBe(false);
   });
 
-  it('excludes viewer-personalized searches (marks body or recommended sort)', () => {
+  it('excludes viewer-personalized searches (signed-in scope, marks body, or unscoped/signed-in recommended sort)', () => {
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'anon', { season: [2026], sort: ['-recommended'] }]))).toBe(
+      true,
+    );
+    expect(shouldDehydratePublicQuery(fakeQuery(['locations', 'anon', { season: [2026], sort: ['recommended'] }]))).toBe(
+      true,
+    );
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'quick-filters', 'anon', { season: [2026] }]))).toBe(true);
+    expect(
+      shouldDehydratePublicQuery(fakeQuery(['hunts', 'signed-in', { season: [2026], sort: ['start_date'] }])),
+    ).toBe(false);
+    expect(
+      shouldDehydratePublicQuery(fakeQuery(['hunts', 'signed-in', { season: [2026], sort: ['-recommended'] }])),
+    ).toBe(false);
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'quick-filters', 'signed-in', { season: [2026] }]))).toBe(
+      false,
+    );
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'anon', { season: [2026], marks: ['going'] }]))).toBe(false);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', { season: [2026], marks: ['going'] }]))).toBe(false);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', { season: [2026], sort: ['-recommended'] }]))).toBe(false);
     expect(shouldDehydratePublicQuery(fakeQuery(['locations', { season: [2026], sort: ['recommended'] }]))).toBe(
       false,
     );
+  });
+
+  it('scopes 7-day gcTime defaults to public and anonymous queries, leaving admin and account short-lived', () => {
+    const client = createQueryClient({ publicGcTime: PERSIST_MAX_AGE });
+    expect(client.getQueryDefaults(['filters', 'all']).gcTime).toBe(PERSIST_MAX_AGE);
+    expect(client.getQueryDefaults(['hunts', 'anon', { season: [2026] }]).gcTime).toBe(PERSIST_MAX_AGE);
+    expect(client.getQueryDefaults(['locations', 'anon', { season: [2026] }]).gcTime).toBe(PERSIST_MAX_AGE);
+    expect(client.getQueryDefaults(['hunts', 'signed-in', { season: [2026] }]).gcTime).toBeUndefined();
+    expect(client.getQueryDefaults(['admin', 'users']).gcTime).toBeUndefined();
+    expect(client.getQueryDefaults(['account', 'sessions']).gcTime).toBeUndefined();
+  });
+
+  it('syncs onlineManager to offline when createQueryClient boots with navigator.onLine false', () => {
+    const spy = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    try {
+      onlineManager.setOnline(true);
+      createQueryClient();
+      expect(onlineManager.isOnline()).toBe(false);
+    } finally {
+      spy.mockRestore();
+      onlineManager.setOnline(true);
+    }
   });
 });

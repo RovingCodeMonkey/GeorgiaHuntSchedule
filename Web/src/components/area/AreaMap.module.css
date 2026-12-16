@@ -4,6 +4,11 @@
   height: 100%;
 }
 
+/* Popups render above map overlays (topLeftStack, legend, zoom controls) so close buttons are never covered. */
+.root :global(.maplibregl-popup) {
+  z-index: 5;
+}
+
 .topLeft {
   position: absolute;
   top: 10px;

@@ -9,6 +9,7 @@ import { useMe } from '../../auth/session';
 import { newPasswordSchema, type NewPasswordValues } from '../../auth/password';
 import { NewPasswordFields } from '../../components/auth/NewPasswordFields';
 import { SocialButtons } from '../../components/auth/SocialButtons';
+import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthLayout } from './AuthLayout';
 
 const resetRoute = getRouteApi('/reset-password');
@@ -60,6 +61,19 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
       </AuthLayout>
     );
   }
+  if (me.error) {
+    return (
+      <AuthLayout title={title}>
+        <QueryErrorAlert
+          title="Could not check sign-in status"
+          error={me.error}
+          onRetry={() => {
+            void me.refetch();
+          }}
+        />
+      </AuthLayout>
+    );
+  }
 
   const submit = async ({ password }: NewPasswordValues): Promise<void> => {
     setBusy(true);
@@ -101,7 +115,6 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
         </Stack>
       </form>
       {invite &&
-        me.data &&
         (me.data.config.providers.includes('google') || me.data.config.providers.includes('microsoft')) && (
           <>
             <Divider label="or" labelPosition="center" />
