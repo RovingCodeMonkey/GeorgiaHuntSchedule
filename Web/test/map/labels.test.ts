@@ -1,0 +1,196 @@
+import { createExpression, type StylePropertySpecification } from '@maplibre/maplibre-gl-style-spec';
+import type { LayerProps } from 'react-map-gl/maplibre';
+import { describe, expect, it } from 'vitest';
+import type { HuntLocationFeature, LandMapFeature } from '../../src/api/client';
+import {
+  BARE_LABEL_LAYER,
+  bucketLayerId,
+  contrastRatio,
+  EMPHASIS_BARE_LABEL_LAYER,
+  EMPHASIS_LABEL_LAYER,
+  emphasisOf,
+  FADE_BUCKETS,
+  fadeBucket,
+  LABEL_CONTRAST,
+  LABEL_FADE,
+  LABEL_LAYER_IDS,
+  labelColor,
+  labelFeatures,
+  labelLayers,
+  labelName,
+  labelOpacity,
+  visibleLabels,
+} from '../../src/map/labels';
+import { LOCATION_TYPE_COLORS } from '../../src/map/layers';
+
+const point = (id: number, name = `Land ${String(id)}`, type = 'WMA'): HuntLocationFeature => ({
+  type: 'Feature',
+  id,
+  geometry: { type: 'Point', coordinates: [-84 + id / 10, 33] },
+  properties: {
+    public_land_id: id,
+    name,
+    location_type: type as HuntLocationFeature['properties']['location_type'],
+    hunt_count: 3,
+    animals: ['Deer'],
+    distance_miles: null,
+    rut: null,
+    land_change: null,
+  },
+});
+
+const outline = (id: number, label: [number, number], fitZoom: number): LandMapFeature => ({
+  type: 'Feature',
+  id,
+  geometry: { type: 'MultiPolygon', coordinates: [] },
+  properties: { public_land_id: id, location_type: 'WMA', label, fit_zoom: fitZoom },
+});
+
+/** A layer's `text-opacity`, evaluated by MapLibre's own expression engine at `zoom`. */
+const OPACITY_SPEC = {
+  type: 'number',
+  'property-type': 'data-constant',
+  expression: { interpolated: true, parameters: ['zoom'] },
+} as unknown as StylePropertySpecification;
+function evaluateOpacity(layer: LayerProps, zoom: number): number {
+  const paint = (layer as { paint: Record<string, unknown> }).paint;
+  const compiled = createExpression(paint['text-opacity'], 'text-opacity', OPACITY_SPEC);
+  if (compiled.result !== 'success') throw new Error(JSON.stringify(compiled.value));
+  return compiled.value.evaluate({ zoom }) as number;
+}
+
+type ZoomedLayer = LayerProps & { readonly minzoom?: number; readonly maxzoom?: number };
+const layerById = (layers: LayerProps[], id: string): ZoomedLayer => {
+  const layer = layers.find((l) => l.id === id);
+  if (!layer) throw new Error(`no layer ${id}`);
+  return layer;
+};
+
+describe('labelName', () => {
+  it('drops a trailing note in brackets and keeps the type word', () => {
+    expect(labelName('Lake Seminole WMA (Outside of WMAS)')).toBe('Lake Seminole WMA');
+    expect(labelName('Cohutta WMA')).toBe('Cohutta WMA');
+    expect(labelName('Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake Tracts')).toBe(
+      'Altamaha WMA— Buffalo Swamp, Lewis Island, and McGowan Lake Tracts',
+    );
+    expect(labelName('(Unnamed)')).toBe('(Unnamed)');
+  });
+});
+
+describe('the fade', () => {
+  it('fades in after the clusters, holds, then fades out by the land’s fit zoom', () => {
+    expect(labelOpacity(9, 13)).toBe(0);
+    expect(labelOpacity(9.75, 13)).toBeCloseTo(0.5);
+    expect(labelOpacity(10, 13)).toBe(1);
+    expect(labelOpacity(12, 13)).toBe(1);
+    expect(labelOpacity(12.5, 13)).toBeCloseTo(0.5);
+    expect(labelOpacity(13, 13)).toBe(0);
+    expect(labelOpacity(14, 13)).toBe(0);
+  });
+
+  it('buckets fit zooms by half a step, never before the biggest land’s floor', () => {
+    expect(fadeBucket(12.3)).toBe(12.5);
+    expect(fadeBucket(12.2)).toBe(12);
+    expect(fadeBucket(8.9)).toBe(LABEL_FADE.minFit);
+    expect(fadeBucket(17)).toBe(LABEL_FADE.maxFit);
+    expect(FADE_BUCKETS[0]).toBe(LABEL_FADE.maxFit);
+    expect(FADE_BUCKETS.at(-1)).toBe(LABEL_FADE.minFit);
+  });
+
+  it('gives every bucket layer its own maxzoom and a zoom curve that matches labelOpacity', () => {
+    const layers = labelLayers({ emphasised: null, scheme: 'light', basemap: 'streets' });
+    for (const bucket of FADE_BUCKETS) {
+      const layer = layerById(layers, bucketLayerId(bucket));
+      expect(layer.maxzoom).toBe(bucket);
+      expect(layer.minzoom).toBe(LABEL_FADE.inStart);
+      for (let z = LABEL_FADE.inStart; z <= bucket; z += 0.125) {
+        expect(evaluateOpacity(layer, z)).toBeCloseTo(labelOpacity(z, bucket), 2);
+      }
+    }
+    // The biggest lands' short window: fading in meets fading out.
+    expect(evaluateOpacity(layerById(layers, bucketLayerId(LABEL_FADE.minFit)), 10)).toBeCloseTo(0.5, 2);
+  });
+
+  it('orders the layers so the biggest lands, then the emphasised one, are placed first', () => {
+    const ids = labelLayers({ emphasised: null, scheme: 'light', basemap: 'streets' }).map((l) => l.id);
+    expect(ids).toEqual(LABEL_LAYER_IDS);
+    expect(ids.indexOf(bucketLayerId(16))).toBeLessThan(ids.indexOf(bucketLayerId(10.5)));
+    expect(ids.slice(-2)).toEqual([EMPHASIS_LABEL_LAYER, EMPHASIS_BARE_LABEL_LAYER]);
+  });
+
+  it('keeps the emphasised land’s name one step longer, in a layer of its own', () => {
+    const layers = labelLayers({
+      emphasised: { id: 7, fadeZoom: 12, bare: false },
+      scheme: 'light',
+      basemap: 'streets',
+    });
+    const emphasis = layerById(layers, EMPHASIS_LABEL_LAYER);
+    expect(emphasis.maxzoom).toBe(13);
+    expect(evaluateOpacity(emphasis, 12)).toBe(1);
+    expect(JSON.stringify((emphasis as { filter: unknown }).filter)).toContain('["==",["get","public_land_id"],7]');
+    const bucket = layerById(layers, bucketLayerId(12));
+    expect(JSON.stringify((bucket as { filter: unknown }).filter)).toContain('["!=",["get","public_land_id"],7]');
+  });
+});
+
+describe('labelFeatures', () => {
+  it('names outlined lands at their label point and the others beside their dot', () => {
+    const labels = labelFeatures(
+      [outline(1, [-83.5, 34.5], 12.3), outline(9, [-80, 30], 11)],
+      [point(1, 'Cohutta WMA (North)'), point(2)],
+    );
+    expect(labels.features).toHaveLength(2);
+    expect(labels.features[0]).toMatchObject({
+      geometry: { coordinates: [-83.5, 34.5] },
+      properties: { public_land_id: 1, name: 'Cohutta WMA', fade_zoom: 12.5, sort: 12.3, bare: false },
+    });
+    expect(labels.features[1]).toMatchObject({
+      geometry: { coordinates: [-83.8, 33] },
+      properties: { public_land_id: 2, fade_zoom: LABEL_FADE.bareFit, bare: true },
+    });
+    expect(emphasisOf(labels, 2)).toEqual({ id: 2, fadeZoom: LABEL_FADE.bareFit, bare: true });
+    expect(emphasisOf(labels, 9)).toBeNull();
+    expect(emphasisOf(labels, null)).toBeNull();
+  });
+
+  it('puts the dots’ names to the right of the dot', () => {
+    const layers = labelLayers({ emphasised: null, scheme: 'light', basemap: 'streets' });
+    const bare = layerById(layers, BARE_LABEL_LAYER) as { layout: Record<string, unknown> };
+    expect(bare.layout['text-anchor']).toBe('left');
+    expect(layerById(layers, BARE_LABEL_LAYER).maxzoom).toBe(LABEL_FADE.bareFit);
+  });
+});
+
+describe('visibleLabels', () => {
+  it('lists the drawn names that still show at this zoom, the emphasised one a step longer', () => {
+    const rendered = [
+      { properties: { public_land_id: 3, fade_zoom: 12 } },
+      { properties: { public_land_id: 1, fade_zoom: 14 } },
+      { properties: { public_land_id: 1, fade_zoom: 14 } },
+    ];
+    expect(visibleLabels(rendered, 11, null)).toEqual([1, 3]);
+    expect(visibleLabels(rendered, 12.5, null)).toEqual([1]);
+    expect(visibleLabels(rendered, 12.5, { id: 3, fadeZoom: 12, bare: false })).toEqual([1, 3]);
+  });
+});
+
+describe('labelColor', () => {
+  it('reaches 4.5:1 against its halo for every type, scheme and base map', () => {
+    for (const type of [...Object.keys(LOCATION_TYPE_COLORS), null]) {
+      for (const scheme of ['light', 'dark'] as const) {
+        for (const basemap of ['streets', 'topo', 'satellite'] as const) {
+          const { text, halo } = labelColor(type, scheme, basemap);
+          expect(contrastRatio(text, halo), `${String(type)} ${scheme} ${basemap}`).toBeGreaterThanOrEqual(
+            LABEL_CONTRAST,
+          );
+        }
+      }
+    }
+  });
+
+  it('uses dark text on light maps and white text on dark mode and imagery', () => {
+    expect(labelColor('WMA', 'light', 'streets').halo).toBe('#ffffff');
+    expect(labelColor('WMA', 'dark', 'streets').text).toBe('#ffffff');
+    expect(labelColor('WMA', 'light', 'satellite').text).toBe('#ffffff');
+  });
+});

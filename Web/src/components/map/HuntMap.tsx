@@ -37,6 +37,14 @@ import {
   radiusRing,
   toFeatureCollection,
 } from '../../map/layers';
+import {
+  emphasisOf,
+  LABEL_LAYER_IDS,
+  labelFeatures,
+  labelLayers,
+  LABELS_SOURCE,
+  visibleLabels,
+} from '../../map/labels';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
@@ -106,6 +114,9 @@ export default function HuntMap({
   const [renderedPoints, setRenderedPoints] = useState(0);
   /** Lands whose outline is drawn once the map is idle (exposed for end-to-end tests). */
   const [renderedOutlines, setRenderedOutlines] = useState(0);
+  /** Lands whose name label shows once the map is idle, by id, and the zoom (exposed for end-to-end tests). */
+  const [shownLabels, setShownLabels] = useState('');
+  const [idleZoom, setIdleZoom] = useState('');
   /** The outlined land under the pointer, and whether anything clickable is. */
   const [hovered, setHovered] = useState<number | null>(null);
   const [overFeature, setOverFeature] = useState(false);
@@ -132,6 +143,10 @@ export default function HuntMap({
   const edged = hovered ?? focusedId;
   const shapeLayers = useMemo(() => outlineLayers(outlined, edged), [outlined, edged]);
   const focusedOutlined = focusedId !== null && outlined.includes(focusedId);
+  // One name per land in the results: inside its outline, else beside its dot.
+  const labels = useMemo(() => labelFeatures(outlines?.features ?? [], features), [outlines, features]);
+  const emphasised = useMemo(() => emphasisOf(labels, edged), [labels, edged]);
+  const nameLayers = useMemo(() => labelLayers({ emphasised, scheme, basemap }), [emphasised, scheme, basemap]);
   const outlineSource = useMemo(
     () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
     [outlines],
@@ -187,6 +202,11 @@ export default function HuntMap({
     const shapes = map.getLayer(OUTLINE_FILL_LAYER) ? map.queryRenderedFeatures({ layers: [OUTLINE_FILL_LAYER] }) : [];
     // A land's outline comes back once per tile it crosses: count lands, not pieces.
     setRenderedOutlines(new Set(shapes.map((f) => Number(f.properties.public_land_id))).size);
+    // Only labels placed (not crowded out) come back.
+    const labelLayerIds = LABEL_LAYER_IDS.filter((id) => map.getLayer(id));
+    const names = labelLayerIds.length > 0 ? map.queryRenderedFeatures({ layers: labelLayerIds }) : [];
+    setShownLabels(visibleLabels(names, map.getZoom(), emphasised).join(','));
+    setIdleZoom(map.getZoom().toFixed(2));
   };
 
   const handleMouseMove = (event: MapLayerMouseEvent): void => {
@@ -231,6 +251,8 @@ export default function HuntMap({
       className={classes.root}
       data-rendered-points={renderedPoints}
       data-rendered-outlines={renderedOutlines}
+      data-visible-labels={shownLabels}
+      data-map-zoom={idleZoom}
       data-focused-land={focusedId ?? ''}
     >
       <MapGL
@@ -253,7 +275,8 @@ export default function HuntMap({
         }}
         onSourceData={(event) => {
           // New results finished loading into the clustering worker: count again once drawn.
-          if ((event.sourceId === LOCATIONS_SOURCE || event.sourceId === OUTLINES_SOURCE) && event.isSourceLoaded) {
+          const counted = [LOCATIONS_SOURCE, OUTLINES_SOURCE, LABELS_SOURCE];
+          if (counted.includes(event.sourceId) && event.isSourceLoaded) {
             mapRef.current?.getMap().once('idle', countRendered);
           }
         }}
@@ -297,6 +320,14 @@ export default function HuntMap({
         >
           {pointLayers.map((layer) => (
             <Layer key={layer.id} {...layer} />
+          ))}
+        </Source>
+
+        {/* Names after the points in the tree, so the clusters exist to slide them under: they never take
+            clicks (a click on a name reaches the shape below) and stay under the dots and clusters. */}
+        <Source id={LABELS_SOURCE} type="geojson" data={labels}>
+          {nameLayers.map((layer) => (
+            <Layer key={layer.id} {...layer} beforeId={CLUSTER_LAYER} />
           ))}
         </Source>
 
@@ -348,7 +379,8 @@ export default function HuntMap({
                 <Group gap={4} wrap="nowrap" align="flex-start">
                   <IconSparkles size={14} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
                   <Text size="xs">
-                    <b>{selected.properties.land_change.label}:</b> {landChangeSentence(selected.properties.land_change)}
+                    <b>{selected.properties.land_change.label}:</b>{' '}
+                    {landChangeSentence(selected.properties.land_change)}
                   </Text>
                 </Group>
               )}
