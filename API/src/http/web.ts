@@ -55,12 +55,19 @@ function inlineScripts(html: string): string[] {
   return out;
 }
 
-const NO_CACHE_STATIC: ReadonlySet<string> = new Set(['/sw.js', '/registerSW.js', '/manifest.webmanifest']);
+/** Files browsers must revalidate on every load: the app shell, service worker and manifest. */
+const NO_CACHE_STATIC: ReadonlySet<string> = new Set([
+  '/',
+  '/index.html',
+  '/sw.js',
+  '/registerSW.js',
+  '/manifest.webmanifest',
+]);
 
 /**
  * Serves the built front end from the same origin as the API (no CORS needed):
- * hashed assets with long caching, other files as-is (with `no-cache` on the service worker and
- * web manifest), and index.html for any other non-API path so client-side routes and shared links
+ * hashed assets with long caching, other files as-is (with `no-cache` on the app shell, service
+ * worker and web manifest), and index.html for any other non-API path so client-side routes and shared links
  * work. Pages carry `documentCsp`. Returns false (and mounts nothing) when there is no build.
  */
 export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {

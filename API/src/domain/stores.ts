@@ -631,7 +631,7 @@ export interface PublicLandStore {
    * MultiPolygon, by land id. Lands showing a `parent` guess (a tract with its WMA's whole shape) are
    * left out: they stay pins.
    */
-  mapOutlines(): Promise<LandMapOutline[]>;
+  mapOutlines(): Promise<readonly LandMapOutline[]>;
 
   // ----- staff edits: each writes its audit entry in the same transaction -----
 
@@ -1181,8 +1181,13 @@ export interface MastStore {
   survey(season: number): Promise<StoredMastSurvey | null>;
   /** Each land's routes, own first, then by name (lands without any are left out). */
   routeLinks(landIds: readonly number[]): Promise<Map<number, MastRouteLink[]>>;
-  /** Replaces every land's EPA ecoregion (lands left out get none). */
-  replaceLandEcoregions(ecoregions: ReadonlyMap<number, LandEcoregion>): Promise<void>;
+  /**
+   * Replaces every land's EPA ecoregion (lands left out get none) and stores the fingerprint of what
+   * they were worked out from (`seedLandEcoregions`), in one transaction.
+   */
+  replaceLandEcoregions(ecoregions: ReadonlyMap<number, LandEcoregion>, fingerprint: string): Promise<void>;
+  /** The fingerprint stored with the lands' ecoregions, or null before they were first placed. */
+  landEcoregionsFingerprint(): Promise<string | null>;
   /** Each land's EPA ecoregion (lands without one are left out). */
   landEcoregions(landIds: readonly number[]): Promise<Map<number, LandEcoregion>>;
 }

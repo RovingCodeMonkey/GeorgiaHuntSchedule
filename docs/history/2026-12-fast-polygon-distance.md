@@ -1,13 +1,32 @@
 # Plan: Fast polygon distance and spatial caching
 
-<!-- plan
-index: Fast polygon distance and spatial caching
-status: Todo
-next: Build as `perf/fast-polygon-distance` (no migration)
-mockups: no
--->
+Status: **Done** (Dec 16, 2026), as PR #120 (`perf/fast-polygon-distance`).
 
-Status: **Todo** (Dec 16, 2026). Branch: `perf/fast-polygon-distance`.
+> Historical record, kept for why distance search uses its own compiled engine rather than Turf or SQLite `geopoly`.
+> The current rules are in [docs/architecture/api-search-and-ranking.md](../architecture/api-search-and-ranking.md)
+> ("Spatial search"), [docs/architecture/api-data-sources.md](../architecture/api-data-sources.md) ("Ecoregions") and
+> [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md)
+> (`GET /api/public-lands/outlines`); read those, not this, before changing them.
+
+## How the build differed
+
+- **Near ties are measured exactly.** Taking only the flat nearest point and measuring it was off by up to 0.03 mi
+  against Turf for points 200–250 miles away: flat degrees rank near-tied edges of a far part wrongly. Every segment
+  within 1% of the flat nearest (plus about 0.07 mi) is now measured by haversine; the largest difference over every
+  committed outline is 0.0013 mi.
+- **Timings on the build machine (a slow laptop):** all 196 outlines in 3–6 ms (Turf about 600–900 ms; the plan's
+  0.78 ms was the flat-only engine on a faster machine), within 50 miles of Atlanta about 0.6 ms, the cache built in
+  about 8–13 ms on the first search.
+- **The cache serves more than searches.** `geometries(id)` (the area page, staff's shapes, ecoregion seeding) reads it
+  too: per-land GeoJSON parsing was 246 ms of each boot's ecoregion step.
+- **Ecoregions use the compiled shapes.** The bounding-box filter alone took the step from about 580 to 400 ms; the
+  remaining time was the cache miss above and Turf's point-in-polygon on big outlines. With `compiledContains` the
+  step takes about 100 ms when anything changed. The fingerprint hashes outline row ids rather than coordinates (rows
+  are `AUTOINCREMENT` and every rewrite inserts new ones), so an unchanged boot takes about 30 ms.
+- **The outlines route's 304 moved into a middleware** (`revalidateOutlines`): a 304 returned by the handler itself
+  made the RPC client's body type `unknown`, even with the 200 typed.
+- `@turf/distance` and `@turf/point-to-polygon-distance` moved to devDependencies (only the tests use them);
+  `@turf/helpers` was dropped.
 
 After PRs #108 and #109 expanded `API/seed/land-shapes.geojson` to **2.61 MB** (196 public lands, 1,742 polygon parts, up to 229 parts per feature, **396 interior holes** across 33 lands, and **123,190 vertices**), empirical benchmarks against `origin/main` (`fd8493b`) show that distance search is now the single largest hot-path CPU bottleneck in the API:
 

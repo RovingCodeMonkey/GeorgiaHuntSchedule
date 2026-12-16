@@ -3,12 +3,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { hc } from 'hono/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { ApiRoutes } from '../../src/http/rpc.js';
 import { createLogger } from '../../src/lib/logger.js';
+import type { LandOutlinesResponse } from '../../src/services/public-lands.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -41,6 +42,13 @@ describe('typed RPC client (what the Web workspace uses)', () => {
 
     const filters = await (await api.hunts.filters.$get({ query: { season: '2025' } })).json();
     expect(filters.animals).toEqual(['Deer']);
+
+    // The outlines body is sent pre-serialized, yet typed for the client like `c.json`.
+    const outlines = await api['public-lands'].outlines.$get();
+    expect(outlines.status).toBe(200);
+    const outlinesBody = await outlines.json();
+    expectTypeOf(outlinesBody).toEqualTypeOf<LandOutlinesResponse>();
+    expect(outlinesBody.type).toBe('FeatureCollection');
   });
 });
 
@@ -65,6 +73,9 @@ describe('serving the built Web app', () => {
     const home = await app.request('/');
     expect(home.status).toBe(200);
     expect(await home.text()).toContain('<title>Hunts</title>');
+    // The app shell is always revalidated, served at / or by name, so a deploy shows at once.
+    expect(home.headers.get('cache-control')).toBe('no-cache');
+    expect((await app.request('/index.html')).headers.get('cache-control')).toBe('no-cache');
 
     const deepLink = await app.request('/?animal=Bear&season=2026');
     expect(await deepLink.text()).toContain('<div id="root">');

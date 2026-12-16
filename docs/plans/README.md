@@ -16,7 +16,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [AWS deployment](2026-12-aws-deployment.md)                                                  | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                       | No      |
 | [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                      | Todo   | Build as `feat/booklet-page-picture`                                                                         | No      |
 | [Redesign calendar, hunt marking, and friend planning](2026-12-calendar-planner-redesign.md) | Todo   | Build in 3 PRs (`feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2`; no migration) | No      |
-| [Fast polygon distance and spatial caching](2026-12-fast-polygon-distance.md)                | Todo   | Build as `perf/fast-polygon-distance` (no migration)                                                         | No      |
 | [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                          | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                           | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)     | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news`           | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                    | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points                        | No      |
@@ -37,8 +36,6 @@ remaining open plans:
 1. **Get into the admin area ([MFA set-up](2026-12-admin-mfa-login.md))**, first before testing any new admin work:
    lets the owner sign in and test locally without adding a migration.
 2. **Independent feature & bugfix plans (any order, no conflicts with one another):**
-   - [Fast polygon distance and spatial caching](2026-12-fast-polygon-distance.md) (`perf/fast-polygon-distance`, no
-     migration).
    - [Fix P1 web, map overlay, and offline mode regressions](2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`,
      no migration).
    - [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md) (`fix/friends-e2e-timeout`, test stability only).

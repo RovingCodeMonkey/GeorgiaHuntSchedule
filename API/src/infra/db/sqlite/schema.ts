@@ -122,7 +122,10 @@ export const publicLandCounties = sqliteTable(
       .notNull()
       .references(() => counties.id),
   },
-  (t) => [primaryKey({ columns: [t.publicLandId, t.countyId] }), index('public_land_counties_county_idx').on(t.countyId)],
+  (t) => [
+    primaryKey({ columns: [t.publicLandId, t.countyId] }),
+    index('public_land_counties_county_idx').on(t.countyId),
+  ],
 );
 
 /** Animals generally available at a public land (union of imported hunts). */
@@ -209,7 +212,10 @@ export const huntCounties = sqliteTable(
       .notNull()
       .references(() => counties.id),
   },
-  (t) => [primaryKey({ columns: [t.huntId, t.countyId] }), index('hunt_counties_county_hunt_idx').on(t.countyId, t.huntId)],
+  (t) => [
+    primaryKey({ columns: [t.huntId, t.countyId] }),
+    index('hunt_counties_county_hunt_idx').on(t.countyId, t.huntId),
+  ],
 );
 
 export const huntSpecifications = sqliteTable(
@@ -711,7 +717,7 @@ export const bookletLinks = sqliteTable(
 
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
-  /** Hash/version key: "land-shapes", "land-areas", "public-lands", "hog-rule", "corps-rule", or "hunt-land-links". */
+  /** Hash/version key: "land-shapes", "land-areas", "public-lands", "hog-rule", "corps-rule", "hunt-land-links", or "land-ecoregions". */
   key: text('key').primaryKey(),
   sha256: text('sha256').notNull(),
   /** ISO timestamp. */

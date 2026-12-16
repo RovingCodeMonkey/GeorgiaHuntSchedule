@@ -1,8 +1,12 @@
 import { readFileSync } from 'node:fs';
 import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import turfDistance from '@turf/distance';
+import { pointToPolygonDistance } from '@turf/point-to-polygon-distance';
 import type { MultiPolygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import {
+  compiledDistanceMiles,
+  compileGeometry,
   distanceMiles,
   FIT_PIXELS,
   fitZoom,
@@ -194,5 +198,89 @@ describe('geo helpers', () => {
       maxLon: -83,
       maxLat: 34,
     });
+  });
+});
+
+describe('compiledDistanceMiles', () => {
+  const shapes = JSON.parse(readFileSync(new URL('../../seed/land-shapes.geojson', import.meta.url), 'utf8')) as {
+    features: { geometry: MultiPolygon; properties: { land: string } }[];
+  };
+
+  /** A repeatable stream of numbers in [0, 1) (a small linear congruential generator). */
+  function random(seed: number): () => number {
+    let state = seed;
+    return () => {
+      state = (state * 1664525 + 1013904223) % 4294967296;
+      return state / 4294967296;
+    };
+  }
+
+  /** A point inside a hole of the shape (and outside its other parts), when one is wide enough to find. */
+  function pointInHole(shape: MultiPolygon): [number, number] | null {
+    for (const part of shape.coordinates) {
+      for (const hole of part.slice(1)) {
+        const point = labelPoint({ type: 'MultiPolygon', coordinates: [[hole]] });
+        if (point && !booleanPointInPolygon(point, shape)) return point;
+      }
+    }
+    return null;
+  }
+
+  it('matches Turf on every committed outline: inside, in holes, near edges and up to 250 miles away', () => {
+    const next = random(7);
+    let worst = 0;
+    let holes = 0;
+    for (const { geometry, properties } of shapes.features) {
+      const compiled = compileGeometry(geometry);
+      const turfMiles = (lon: number, lat: number): number =>
+        Math.max(0, pointToPolygonDistance([lon, lat], geometry, { units: 'miles' }));
+      const inside = labelPoint(geometry);
+      if (inside) expect(compiledDistanceMiles(inside[1], inside[0], compiled), properties.land).toBe(0);
+      const hole = pointInHole(geometry);
+      if (hole) {
+        holes++;
+        expect(compiledDistanceMiles(hole[1], hole[0], compiled), properties.land).toBeGreaterThan(0);
+      }
+      const [lon0 = 0, lat0 = 0] = geometry.coordinates[0]?.[0]?.[0] ?? [];
+      const samples: [number, number][] = [
+        ...(hole ? [hole] : []),
+        [lon0 + 0.001, lat0 + 0.001],
+        [lon0 - 0.01, lat0],
+        ...Array.from({ length: 3 }, (): [number, number] => {
+          const miles = next() * 250;
+          const angle = next() * 2 * Math.PI;
+          const lat = lat0 + (miles / 69) * Math.sin(angle);
+          return [lon0 + ((miles / 69) * Math.cos(angle)) / Math.cos((lat0 * Math.PI) / 180), lat];
+        }),
+      ];
+      for (const [lon, lat] of samples) {
+        worst = Math.max(worst, Math.abs(compiledDistanceMiles(lat, lon, compiled) - turfMiles(lon, lat)));
+      }
+    }
+    expect(holes).toBeGreaterThan(5);
+    expect(worst).toBeLessThan(0.005);
+  }, 60_000);
+
+  it('gives the same miles within a limit, and skips a shape wholly beyond it', () => {
+    const [first] = shapes.features;
+    if (!first) throw new Error('no committed outlines');
+    const compiled = compileGeometry(first.geometry);
+    const [lon0 = 0, lat0 = 0] = first.geometry.coordinates[0]?.[0]?.[0] ?? [];
+    const miles = compiledDistanceMiles(lat0 + 0.5, lon0, compiled);
+    expect(miles).toBeGreaterThan(0);
+    expect(compiledDistanceMiles(lat0 + 0.5, lon0, compiled, miles)).toBe(miles);
+    expect(compiledDistanceMiles(lat0 + 0.5, lon0, compiled, miles / 2)).toBeGreaterThan(miles / 2);
+  });
+
+  it('measures points and multipoints', () => {
+    const compiled = compileGeometry({
+      type: 'MultiPoint',
+      coordinates: [
+        [-83.6324, 32.8407],
+        [-84.0, 30.0],
+      ],
+    });
+    const miles = compiledDistanceMiles(33.749, -84.388, compiled);
+    expect(miles).toBeCloseTo(turfDistance([-84.388, 33.749], [-83.6324, 32.8407], { units: 'miles' }), 5);
   });
 });

@@ -136,6 +136,25 @@ describe('SqlitePublicLandStore', () => {
       expect(await stores.publicLands.findNear({ lat: 30.0, lon: -82.0, radiusMiles: 5 })).toHaveLength(1);
     });
 
+    it('measures the same with and without a radius, from shapes cached until they change', async () => {
+      await stores.publicLands.replaceGeometries('NO POSITION VPA', 'shapes.geojson', [square(33.0, -84.0, 0.05)]);
+      const at = { lat: 33.2, lon: -84.0 };
+      const near = await stores.publicLands.landDistances({ ...at, radiusMiles: 50 });
+      const any = await stores.publicLands.landDistances(at);
+      expect(near.size).toBeGreaterThan(0);
+      for (const [id, miles] of near) expect(any.get(id)).toBe(miles);
+      expect(any.size).toBeGreaterThanOrEqual(near.size);
+      const before = [...near.values()].sort((a, b) => a - b)[0] ?? 0;
+      expect(before).toBeGreaterThan(10);
+      expect(before).toBeLessThan(11.5);
+
+      // A new shape under the point: the cached shapes are dropped and the land is 0 miles away.
+      await stores.publicLands.replaceGeometries('NO POSITION VPA', 'shapes.geojson', [square(33.2, -84.0, 0.05)]);
+      const [id] = [...near.keys()];
+      expect((await stores.publicLands.landDistances({ ...at, radiusMiles: 50 })).get(id ?? 0)).toBe(0);
+      expect((await stores.publicLands.landDistances(at)).get(id ?? 0)).toBe(0);
+    });
+
     it('reports unknown lands when replacing shapes', async () => {
       expect(await stores.publicLands.replaceGeometries('NOPE', 'x', [square(30, -82, 0.1)])).toBe(false);
     });
