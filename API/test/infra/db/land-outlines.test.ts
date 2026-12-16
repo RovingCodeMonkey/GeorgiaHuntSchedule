@@ -356,6 +356,8 @@ describe('land areas', () => {
   it('colours a Corps hunting area, and a Corps map’s archery note as archery', () => {
     expect(areaKindOf('Hunting area')).toBe('hunting');
     expect(areaKindOf('Archery only: deer, Dec 1–31')).toBe('archery');
+    expect(areaKindOf('Hunting area: shotguns, primitive weapons and rimfire rifles')).toBe('hunting');
+    expect(areaKindOf('No hunting')).toBe('no-hunting');
   });
 });
 

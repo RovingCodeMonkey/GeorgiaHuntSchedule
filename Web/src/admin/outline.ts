@@ -39,9 +39,12 @@ export function outlineState(land: PublicLandDetail): OutlineState {
   return isWorkedOut(land.outline) ? 'derived' : 'guessed';
 }
 
-/** An outline worked out from federal maps (not a guess): a Corps lake's land, a forest outside its WMAs. */
+/**
+ * An outline worked out (not a guess): a Corps lake's land from federal maps, its hunting areas fitted
+ * by hand to its maps, a forest outside its WMAs.
+ */
 export function isWorkedOut(outline: Pick<StoredLandOutline, 'basis'> | null): boolean {
-  return outline?.basis === 'corps' || outline?.basis === 'outside';
+  return outline?.basis === 'corps' || outline?.basis === 'corps-approx' || outline?.basis === 'outside';
 }
 
 /** The `seed` row's name on the edit page: "Published outline (Georgia DNR)". */
@@ -54,6 +57,9 @@ export function guessCaption(outline: StoredLandOutline | null): string | null {
   if (!outline || outline.basis === 'own' || outline.basis === 'corps-areas') return null;
   if (outline.basis === 'corps') {
     return 'It is the Corps land around the lake, worked out from federal maps: the project’s land minus the water, its recreation areas and other public lands. Upload the project’s hunting areas if you have them.';
+  }
+  if (outline.basis === 'corps-approx') {
+    return 'It is the project’s hunting areas, fitted by hand to Corps maps without coordinates: close, not exact. Upload the areas if you have better ones.';
   }
   if (outline.basis === 'outside') {
     return 'It is the national forest minus every other public land inside it (the WMAs, with their own rules), worked out from federal maps.';

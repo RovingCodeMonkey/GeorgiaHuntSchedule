@@ -8,7 +8,13 @@ import { landChangeRows, type LandChangeRowDto } from './land-changes.js';
 import type { NearbyBearHarvest, NearbyTurkeyHarvest } from '../domain/county-harvest.js';
 import type { LocationType } from '../domain/hunt.js';
 import { areaKindOf, type LandAreaDto } from '../domain/land-areas.js';
-import { OUTLINE_SOURCES, toLandOutlineDto, type LandOutlineDto, type OutlineSource } from '../domain/land-outlines.js';
+import {
+  OUTLINE_SOURCES,
+  toLandOutlineDto,
+  type LandOutlineDto,
+  type OutlineBasis,
+  type OutlineSource,
+} from '../domain/land-outlines.js';
 import type { PublicLandsSeedFiles } from '../domain/seed.js';
 import type { LocationInfo } from '../domain/location.js';
 import { PUBLIC_LANDS_SEED_KEY, type PublicLandsSeed } from '../domain/public-lands-seed.js';
@@ -89,6 +95,14 @@ const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' ||
 /** A locations-file point this close to (or inside) the outline is still trusted as the way in: 1 km. */
 export const ACCESS_MILES = 0.62;
 
+/**
+ * Whether the land's marked areas go with the outline shown: they were put on its own outline (DNR's,
+ * a Corps project's areas or its worked-out land), never on a parent's or a split guess.
+ */
+function showsAreas(basis: OutlineBasis | undefined): boolean {
+  return basis !== undefined && basis !== 'parent' && basis !== 'split';
+}
+
 /** One land for its area page, or null when there is no land with that id. */
 export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule): Promise<AreaLand | null> {
   const store = stores.publicLands;
@@ -106,7 +120,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
       stores.dnrInfo.forLands([id]),
       landMast(stores, id),
       landHogs(stores, hogRule, id),
-      outlineSource?.basis === 'own' || outlineSource?.basis === 'corps-areas' ? stores.outlines.areas(id) : [],
+      showsAreas(outlineSource?.basis) ? stores.outlines.areas(id) : [],
       landCorps(stores, id),
       landChangeRows(stores, id),
     ]);

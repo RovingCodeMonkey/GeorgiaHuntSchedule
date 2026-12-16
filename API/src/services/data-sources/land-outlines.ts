@@ -47,6 +47,7 @@ const BASIS_LABELS: Record<OutlineBasis, string> = {
   corps: 'Corps land, worked out',
   outside: 'Outside the lands in it, worked out',
   'corps-areas': 'Corps hunting areas, from its maps',
+  'corps-approx': 'Corps hunting areas, fitted to its maps (approximate)',
 };
 
 export const landOutlines = defineSource<LandOutlinesLoad>({
@@ -140,7 +141,9 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
     const guessed = features.filter((f) => f.properties.basis === 'parent' || f.properties.basis === 'split').length;
     const corps = features.filter((f) => f.properties.basis === 'corps').length;
     const outside = features.filter((f) => f.properties.basis === 'outside').length;
-    const corpsAreas = features.filter((f) => f.properties.basis === 'corps-areas').length;
+    const corpsAreas = features.filter(
+      (f) => f.properties.basis === 'corps-areas' || f.properties.basis === 'corps-approx',
+    ).length;
     return {
       ...diff,
       facts: [

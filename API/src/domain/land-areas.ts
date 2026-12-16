@@ -35,13 +35,23 @@ const KIND_OF: Readonly<Record<string, AreaKind>> = {
   'hunting area': 'hunting',
 };
 
+/** A Corps map's designations with its own words after them ("Hunting area: bows, …"). */
+const PREFIX_KINDS: readonly (readonly [string, AreaKind])[] = [
+  ['archery only', 'archery'],
+  ['hunting area', 'hunting'],
+  ['no hunting', 'no-hunting'],
+];
+
 /**
- * A designation's colour group; "Archery only: …" (a Corps map's note) is archery; designations DNR
- * adds later are `other`.
+ * A designation's colour group; a Corps map's "Archery only…", "Hunting area…" and "No hunting…" go
+ * by their first words; designations DNR adds later are `other`.
  */
 export function areaKindOf(designation: string): AreaKind {
   const key = designation.trim().toLowerCase();
-  return KIND_OF[key] ?? (key.startsWith('archery only') ? 'archery' : 'other');
+  const known = KIND_OF[key];
+  if (known) return known;
+  const prefix = PREFIX_KINDS.find(([p]) => key.startsWith(p));
+  return prefix?.[1] ?? 'other';
 }
 
 /** At most this many areas per land (Altamaha has 15): a guard against a misread layer. */

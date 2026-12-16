@@ -3,19 +3,20 @@
 <!-- plan
 index: Corps hunting areas and rule checks
 status: Parked
-next: Owner gets Allatoona's other 3 maps, W.F. George's and Hartwell's; decides on West Point's print map
+next: Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check
 mockups: no
 -->
 
-Status: **Parked** (Dec 15, 2026): Allatoona's eight maps are in; the rest waits on maps only the owner can get, and
-on the owner's choice for West Point. Split off the area maps and Corps lands plan when its last step merged
+Status: **Parked** (Dec 15, 2026): the maps the owner found are in (Allatoona 9 of 11, West Point, Hartwell's Quarry,
+Thurmond and Russell from ArcGIS, W.F. George's three Georgia areas); the rest waits on maps only the owner can get.
+Split off the area maps and Corps lands plan when its last step merged
 ([history](../history/2026-12-area-outlines-and-corps-lands.md), sections 5.3 and 5.5).
 
 ## Why
 
 A Corps lake's outline is worked out from federal maps when we lack its hunting maps: the project's land minus the
-lake, its recreation areas and DNR's WMAs (`basis: 'corps'`). The area page says so, and that only the project's
-designated hunting areas are open. Where a permit covers only those areas, hunters need the areas themselves:
+lake, its recreation areas and DNR's WMAs (`basis: 'corps'`). Where a permit covers only the project's designated
+areas, hunters need the areas themselves:
 
 - **Allatoona Lake**: 11 designated areas, mailed with the $25 permit (recreation.gov).
 - **Walter F. George Lake**: 8 designated areas, with the $20 permit (recreation.gov).
@@ -27,37 +28,42 @@ Nothing watches them, because the projects' pages answered 403 to automated requ
 
 ## Done (Dec 15)
 
-- `npm run import-corps-maps` traces a project's hunting areas off its GeoPDF maps into
-  `seed/corps-hunting-areas.geojson`; the outline build makes them the land's outline (`basis: 'corps-areas'`) and
-  its marked areas (kind `hunting`, or `archery`). See API `CLAUDE.md`, "Corps hunting areas".
-- **Allatoona**: 8 of its 11 areas, from the maps on the project's Hunting page (Webster's Overlook, Mill Creek, South
-  Bethany, Vineyard Mountain, Big Oaks, Bartow Beach Rd, Clark Creek, Kellogg Creek). Each lies 94–100 % inside the
-  Corps land worked out from federal maps, which checks the georeferencing.
-- **West Point**: its permit ($25, the Project Management Office) and rules, from the map's regulations, are in
-  `corps-lands.json`. Its areas are not: the map is a print raster without coordinates.
+- `npm run import-corps-maps -- --maps <folder>` reads every source in `seed/corps-map-sources.json` into
+  `seed/corps-hunting-areas.geojson`, Georgia's pieces only: GeoPDFs (`geopdf`), maps without coordinates fitted by
+  hand (`fit`: control points, then fill colours or an outline's colour) and the Savannah District's ArcGIS layers
+  (`layer`). The outline build makes a land's `outline` areas its outline (`basis: 'corps-areas'`, or `'corps-approx'`
+  when any was fitted by hand, which the area page calls approximate) and every area one of its marked areas. A land
+  whose map marks only exceptions (Russell) keeps its worked-out outline, adds the areas its map opens, and names the
+  rest. See API `CLAUDE.md`, "Corps hunting areas".
+- **Allatoona**: 9 of its 11 areas (Webster's Overlook, Mill Creek, South Bethany, Vineyard Mountain, Big Oaks,
+  Bartow Beach Rd, Clark Creek, Kellogg Creek, Etowah River).
+- **West Point**: the print map fitted to the Corps' reservoir outline (owner: "close enough is good enough"), its
+  four weapon classes as four areas, Georgia's pieces only.
+- **Hartwell**: the Quarry (410 acres, archery deer and turkey), from the scanned photo map; the district's layer of
+  designated areas adds 8 acres on the Georgia side (the rest is South Carolina).
+- **J. Strom Thurmond**: 26 Georgia areas and the archery-only areas from the district's ArcGIS layers (the owner's
+  link); its rules now say only the designated areas are open.
+- **Richard B. Russell**: its whole rim is open; the district's hunting map adds the no-hunting places and Beaverly
+  Park (archery only).
+- **Walter F. George**: Hannahatchee South, Hannahatchee Creek and Gravel Point, from the photo maps (their printed
+  acres and centre coordinates); the other four are in Alabama.
 
 ## What to do
 
-1. **Allatoona's other three areas.** The permit lists 11; the rules name "Macedonia", which has no map on the
-   project's page. Get the missing maps (the permit's PDF) and run `import-corps-maps` with all of them.
-2. **W.F. George and Hartwell.** Get each project's hunting maps. A GeoPDF (`/VP` and `/Measure` in the page
-   dictionary) goes through `import-corps-maps`, which may need a new legend label or title pattern
-   (`services/corps-maps.ts`). Hartwell lies across Georgia and South Carolina: keep the Georgia side.
-3. **West Point: owner's choice.** Its map has no georeferencing and about 50 m pixels. Either
-   - trace it by hand-picked control points (the dam, county lines, the lake's shore in our outline): about 100 m
-     accuracy, which must be said on the area page; or
-   - ask the project for a GeoPDF or shapefile; or
-   - leave the worked-out outline, which already says only the project's areas are open.
-
-   Its areas carry weapon classes (shotguns, primitive weapons and rimfire; bows, primitive weapons and shotguns;
-   bows only with shotguns outside deer season; bows only), which would need designations per class.
-4. **A rule check**, only if recreation.gov's permit pages can be read politely: a conditional GET at `DNR_WEB_RPM`
+1. **Allatoona's last two areas.** The permit lists 11; the rules name "Macedonia", which has no map on the
+   project's page. Get the missing maps (the permit's PDF), add a `geopdf` source each, and run `import-corps-maps`.
+2. **W.F. George's eighth area**, if it is in Georgia: the owner's maps cover seven. A photo map with printed acres
+   and coordinates gets a `fit` source like the others (scale from the acres, the printed coordinates at the area's
+   centre).
+3. **A rule check**, only if recreation.gov's permit pages can be read politely: a conditional GET at `DNR_WEB_RPM`
    with a generic User-Agent. It would be a probe on the `corps-lands` source's daily check that leaves a note when a
-   page changes, as the rut and bear checks do. Nothing is staged automatically.
+   page changes, as the rut and bear checks do. Nothing is staged automatically. The ArcGIS layers could be watched
+   the same way (`dataLastEdit`), leaving a note to run `import-corps-maps`.
 
 ## Tests
 
-- Items 1–3 are data: run `import-corps-maps --dry-run` and check the acres against the project's figures, then each
-  land's area page by eye (`GET /api/public-lands/:id` gives `outlineSource.basis: 'corps-areas'` and the areas).
-- A new map layout gets a case in `test/infra/pdf/geo-raster.test.ts` (built by `test/helpers/geo-pdf.ts`).
-- Item 4 follows `test/services/data-checks.test.ts` (fake probes: unchanged page, changed page, 403 back-off).
+- Items 1–2 are data: run `import-corps-maps --dry-run` and check the acres against the project's figures, then each
+  land's area page by eye (`GET /api/public-lands/:id` gives `outlineSource.basis` and the areas).
+- A new map layout gets a case in `test/infra/pdf/geo-raster.test.ts` (built by `test/helpers/geo-pdf.ts`) or
+  `test/services/corps-maps.test.ts`.
+- Item 3 follows `test/services/data-checks.test.ts` (fake probes: unchanged page, changed page, 403 back-off).

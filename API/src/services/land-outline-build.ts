@@ -16,7 +16,7 @@ import intersect from '@turf/intersect';
 import simplify from '@turf/simplify';
 import type { Feature, MultiPolygon, Polygon, Position } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
-import type { CorpsAreasSeed } from '../domain/corps-areas.js';
+import { corpsOutlineBasis, type CorpsAreaFeature, type CorpsAreasSeed } from '../domain/corps-areas.js';
 import {
   LAND_OUTLINES_FORMAT,
   LandOutlinesSeedSchema,
@@ -33,6 +33,7 @@ import type { WmaMatchMethod } from '../domain/harvest.js';
 import {
   LAND_AREAS_FORMAT,
   LandAreasSeedSchema,
+  areaKindOf,
   type LandAreaFeature,
   type LandAreasSeed,
   type PublishedArea,
@@ -248,20 +249,22 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
       continue;
     }
 
-    // A Corps lake whose hunting maps were read: its designated hunting areas, each named.
-    const huntingAreas = (input.corpsAreas?.features ?? []).filter(
+    // A Corps lake whose hunting maps were read: where hunting is allowed only in its designated areas,
+    // they are its outline; every area is one of its named areas.
+    const corpsMapped = (input.corpsAreas?.features ?? []).filter(
       (f) => areaKey(f.properties.land) === areaKey(land.name),
     );
-    if (huntingAreas.length > 0) {
-      const names = huntingAreas.map((f) => f.properties.name).sort();
+    const corpsBasis = corpsOutlineBasis(corpsMapped);
+    if (corpsBasis) {
+      const outlined = corpsMapped.filter((f) => f.properties.outline);
       add(
         'usace',
-        names,
-        'corps-areas',
+        outlined.map((f) => f.properties.name).sort(),
+        corpsBasis,
         null,
-        huntingAreas.flatMap((f) => f.geometry.coordinates),
+        joined(outlined.map((f) => f.geometry.coordinates)),
       );
-      for (const f of huntingAreas) {
+      for (const f of corpsMapped) {
         const geometry = tidy(f.geometry.coordinates);
         if (!geometry) continue;
         const { name, designation } = f.properties;
@@ -289,7 +292,13 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
         [...cuts, ...others],
       ).filter((poly) => areaSqMi({ type: 'Polygon', coordinates: poly }) >= MIN_PIECE_SQ_MI);
       if (input.corps && cuts.length > 0) corpsUsed = true;
-      add('pad-us', base.map((b) => b.name).sort(), 'corps', null, left);
+      // Its hunting map's exceptions: an area it opens (archery only) is land too, even where a
+      // recreation area was cut; the others (no hunting) are named only where they lie on the land.
+      const opened = corpsMapped.filter((f) => areaKindOf(f.properties.designation) !== 'no-hunting');
+      const open = opened.length > 0 ? joined([left, ...opened.map((f) => f.geometry.coordinates)]) : left;
+      add('pad-us', base.map((b) => b.name).sort(), 'corps', null, open);
+      const outline = tidy(open);
+      if (outline) corpsAreaFeatures.push(...markedAreas(land.name, outline, corpsMapped));
       continue;
     }
 
@@ -407,6 +416,24 @@ export function landAreas(
   return out;
 }
 
+/**
+ * A Corps land's marked areas (from a map that marks only the exceptions on land open around the lake)
+ * clipped to its worked-out outline, kept as `landAreas` keeps DNR's.
+ */
+function markedAreas(land: string, outline: OutlineGeometry, features: readonly CorpsAreaFeature[]): LandAreaFeature[] {
+  const out: LandAreaFeature[] = [];
+  for (const f of features) {
+    const pieces = clip(f.geometry.coordinates, outline);
+    const inside = pieces.length === 0 ? 0 : areaSqMi({ type: 'MultiPolygon', coordinates: pieces });
+    if (inside < MIN_AREA_SQ_MI || inside < AREA_INSIDE_SHARE * areaSqMi(f.geometry)) continue;
+    const geometry = tidy(pieces);
+    if (!geometry) continue;
+    const { name, designation } = f.properties;
+    out.push({ type: 'Feature', properties: { land, name, designation }, geometry });
+  }
+  return out;
+}
+
 /** "Townsend WMA— Buck Island Tract" → "Townsend WMA"; null without a dash between words. */
 export function dashParent(name: string): string | null {
   const m = /^(.+?)\s*(?:[—–]|\s-\s)\s*\S/.exec(name);
@@ -472,6 +499,13 @@ function clip(input: Position[][][], by: Polygon | MultiPolygon): Position[][][]
     features: [shape, { type: 'Feature', properties: {}, geometry: by }],
   });
   return cut ? polygonsOf(cut.geometry) : [];
+}
+
+/** Areas together without overlaps (an archery-only block inside a hunting area counts once). */
+function joined(areas: readonly Position[][][][]): Position[][][] {
+  let out: Position[][][] = [];
+  for (const area of areas) out = [...subtract(out, area), ...area];
+  return out;
 }
 
 /** The polygons with every cutter that overlaps them taken out. */

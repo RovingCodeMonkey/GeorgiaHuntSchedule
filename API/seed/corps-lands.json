@@ -167,11 +167,13 @@
       },
       "rules": [
         "Clarks Hill WMA's East and West tracts are DNR's, with their own seasons",
-        "Contact the project for its hunting areas and any permit"
+        "Only the designated hunting areas on the project's hunting map are open; some are archery only",
+        "Contact the project for any permit"
       ],
       "hunts": [],
       "sources": [
-        "https://www.eregulations.com/georgia/hunting/federal-area-regulations"
+        "https://www.eregulations.com/georgia/hunting/federal-area-regulations",
+        "https://www.arcgis.com/apps/webappviewer/index.html?id=5609ef57062a4a7399a37b106c9c2d3d"
       ],
       "as_of": "2026-12-15"
     },
@@ -232,6 +234,7 @@
       },
       "rules": [
         "A rim of Corps land at least 300 feet from the shore is open for deer, turkey and small game",
+        "The project's hunting map marks the places closed to hunting (parks, piers, ramps, the office); Beaverly Park is archery only",
         "The Corps boundary is painted orange or redwood"
       ],
       "hunts": [

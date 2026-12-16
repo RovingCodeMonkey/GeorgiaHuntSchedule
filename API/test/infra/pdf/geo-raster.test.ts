@@ -1,6 +1,7 @@
+import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { PdfError } from '../../../src/domain/errors.js';
-import { readGeoMap } from '../../../src/infra/pdf/geo-raster.js';
+import { readGeoMap, readMapImage } from '../../../src/infra/pdf/geo-raster.js';
 import { filledPolygons, legendColor, mapAreaName, mapNote } from '../../../src/services/corps-maps.js';
 import { CORNERS, FRAME, IMAGE, geoPdf, plainPdf } from '../../helpers/geo-pdf.js';
 
@@ -24,6 +25,66 @@ describe('readGeoMap', () => {
     await expect(readGeoMap(await plainPdf())).rejects.toBeInstanceOf(PdfError);
   });
 });
+
+describe('readMapImage', () => {
+  it('reads a PDF page’s image as pixels, without coordinates', async () => {
+    const image = await readMapImage(await geoPdf());
+    expect([image.width, image.height]).toEqual([IMAGE.width, IMAGE.height]);
+    const k = (5 * IMAGE.width + 10) * 3;
+    expect([...image.rgb.slice(k, k + 3)]).toEqual([0xfc, 0xed, 0xcc]);
+  });
+
+  it('reads a PNG file as it is', async () => {
+    // 3 × 2: red, green, blue / white, black, grey.
+    const pixels = [
+      [255, 0, 0, 0, 255, 0, 0, 0, 255],
+      [255, 255, 255, 0, 0, 0, 128, 128, 128],
+    ];
+    const image = await readMapImage(png(3, pixels));
+    expect([image.width, image.height]).toEqual([3, 2]);
+    expect([...image.rgb]).toEqual(pixels.flat());
+  });
+
+  it('refuses a file that is no map', async () => {
+    await expect(readMapImage(new TextEncoder().encode('hello'))).rejects.toBeInstanceOf(PdfError);
+  });
+});
+
+/** A minimal RGB PNG. */
+function png(width: number, rows: readonly (readonly number[])[]): Uint8Array {
+  const crcTable = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    return c >>> 0;
+  });
+  const crc = (bytes: Buffer): number => {
+    let c = 0xffffffff;
+    for (const b of bytes) c = (crcTable[(c ^ b) & 0xff] ?? 0) ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const length = Buffer.alloc(4);
+    length.writeUInt32BE(data.length);
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const sum = Buffer.alloc(4);
+    sum.writeUInt32BE(crc(body));
+    return Buffer.concat([length, body, sum]);
+  };
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(rows.length, 4);
+  header[8] = 8; // bit depth
+  header[9] = 2; // RGB
+  const raw = Buffer.concat(rows.map((row) => Buffer.from([0, ...row])));
+  return new Uint8Array(
+    Buffer.concat([
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+      chunk('IHDR', header),
+      chunk('IDAT', deflateSync(raw)),
+      chunk('IEND', Buffer.alloc(0)),
+    ]),
+  );
+}
 
 describe('a Corps hunting map', () => {
   it('names the area from the title and finds the legend’s colour', async () => {

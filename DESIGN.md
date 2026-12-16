@@ -531,10 +531,14 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   names one ("Lake · No Hunting Zone"). Under the boundary line, a small legend, "Marked areas on the map": a swatch
   per kind with DNR's own designations beside it, then "Areas as marked on Georgia DNR's hunting map. The booklet's
   rules for this area apply; check them before you go." Colour never stands alone: the legend names each kind. Screenshot:
-  `area-marked-phone.png`. A Corps lake whose hunting maps we have (Allatoona) draws each of its hunting areas the
-  same way, green ("Hunting area"; an archery-only one violet, "Archery only: deer, Dec 1–31"), a tap naming it
-  ("Mill Creek · Hunting area"), and the legend's note reads "Areas as marked on the Corps of Engineers' hunting
-  maps. Hunting is allowed only inside them, with the project's permit and rules; check them before you go."
+  `area-marked-phone.png`. A Corps lake whose hunting maps we have (Allatoona, West Point, Hartwell, Thurmond,
+  W.F. George) draws each of its hunting areas the same way, green ("Hunting area", or the map's own words: "Hunting
+  area: shotguns, primitive weapons and rimfire rifles"; an archery-only one violet, "Archery only: deer, Dec 1–31"),
+  a tap naming it ("Mill Creek · Hunting area"), and the legend's note reads "Areas as marked on the Corps of
+  Engineers' hunting maps. Hunting is allowed only inside them, with the project's permit and rules; check them before
+  you go." A lake whose map marks only the exceptions on land open around it (Russell) draws those (no hunting red,
+  archery only violet), with "Areas as marked on the Corps of Engineers' hunting map: the exceptions on the project's
+  land. Its permit and rules apply; check them before you go."
 - **New or expanded** (under the season line, when the land is flagged for the hunt year shown or the one before):
   a sparkle, "New for 2026–27" or "Expanded for 2026–27" in bold, then the badge's sentence, staff's note and DNR's
   link. On the **Harvest tab** of an Expanded land, a dimmed line above the figures: "Expanded in 2026–27: earlier
@@ -544,10 +548,13 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
   Forest outline (USGS PAD-US)." (the national forest cut at I-75). A Corps lake's outline is worked out (the
   project's federal land minus the lake, its recreation areas and DNR's WMAs): "Corps land around the lake, worked
-  out from federal maps (USGS PAD-US). Only the project's designated hunting areas are open: see its hunting map."
-  Where we have the project's hunting maps, the outline is those areas instead: "Boundary: the project's hunting
-  areas, from the Corps of Engineers' hunting maps (US Army Corps of Engineers). Hunting is allowed only inside them;
-  the project's permit and rules apply." A
+  out from federal maps (USGS PAD-US). Where you may hunt on it is the project's to say: check its rules and hunting
+  map." Where we have the project's hunting maps and hunting is allowed only in its areas, the outline is those areas
+  instead: "Boundary: the project's hunting areas, from the Corps of Engineers' hunting maps (US Army Corps of
+  Engineers). Hunting is allowed only inside them; the project's permit and rules apply." When some of them were
+  fitted by hand to a map without coordinates (a print map, an aerial photo), it says so: "Approximate boundary: the
+  project's hunting areas, fitted to the Corps of Engineers' hunting maps (US Army Corps of Engineers). Close, not
+  exact: hunting is allowed only inside the areas the project marks, and its permit and rules apply." A
   national forest listed "Outside of WMAs" is worked out too (the forest minus the WMAs on it): "The forest's land
   outside the WMAs in it, worked out from federal maps (USGS PAD-US). The WMAs have their own pages and rules." An army
   post's outline is the whole post: "Boundary: the whole post (US Department of Defense). Only the training areas the

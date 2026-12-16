@@ -7,7 +7,7 @@
  */
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber } from 'pdf-lib';
 import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import type { GeoMapPage, GeoRaster } from '../../domain/corps-areas.js';
+import type { GeoMapPage, GeoRaster, MapImage } from '../../domain/corps-areas.js';
 import { PdfError } from '../../domain/errors.js';
 import { fitAffine, type Pair } from '../../lib/affine.js';
 import { readPageShapes } from './page-shapes.js';
@@ -69,6 +69,47 @@ export async function readGeoMap(bytes: Uint8Array): Promise<GeoMapPage> {
   } finally {
     await task.destroy();
   }
+}
+
+/**
+ * A map without georeferencing as pixels: a PDF page's images over their joint frame, or a JPEG or PNG
+ * file as it is (wrapped in a one-page PDF, so pdf.js decodes it as it decodes the maps). Pixel
+ * corners are what a fit's control points name (`lib/affine.ts`).
+ */
+export async function readMapImage(bytes: Uint8Array): Promise<MapImage> {
+  const pdfBytes = isPdf(bytes) ? bytes : await wrapImage(bytes);
+  const task = getDocument({ data: pdfBytes.slice(), disableFontFace: true, verbosity: 0 });
+  try {
+    const pdf = await task.promise;
+    const page = await pdf.getPage(1);
+    const images = await placedImages(page);
+    if (images.length === 0) throw new PdfError('The map holds no image');
+    const xs = images.flatMap(({ ctm }) => [ctm[4], ctm[4] + ctm[0]]);
+    const ys = images.flatMap(({ ctm }) => [ctm[5], ctm[5] + ctm[3]]);
+    const frame = { left: Math.min(...xs), right: Math.max(...xs), bottom: Math.min(...ys), top: Math.max(...ys) };
+    const { width, height, rgb } = sample(images, frame, () => [0, 0]);
+    return { width, height, rgb };
+  } catch (err) {
+    if (err instanceof PdfError) throw err;
+    throw new PdfError('Failed to read the map image', { cause: err });
+  } finally {
+    await task.destroy();
+  }
+}
+
+function isPdf(bytes: Uint8Array): boolean {
+  return new TextDecoder().decode(bytes.subarray(0, 5)) === '%PDF-';
+}
+
+/** A JPEG or PNG on a page its own size: one point per pixel. */
+async function wrapImage(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8;
+  const png = bytes[0] === 0x89 && bytes[1] === 0x50;
+  if (!jpeg && !png) throw new PdfError('Not a PDF, JPEG or PNG file');
+  const image = jpeg ? await doc.embedJpg(bytes) : await doc.embedPng(bytes);
+  doc.addPage([image.width, image.height]).drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+  return doc.save();
 }
 
 async function readViewport(bytes: Uint8Array): Promise<Viewport> {

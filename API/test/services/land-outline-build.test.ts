@@ -244,20 +244,27 @@ describe('Corps lakes', () => {
     expect(build.seed.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'pad-us']);
   });
 
-  it('takes a project’s hunting areas read off its maps as its outline and named areas', () => {
-    const maps = { ...source('usace'), name: 'Corps hunting maps' };
-    const area = (name: string, designation: string, geometry: Polygon): CorpsAreaFeature => ({
-      type: 'Feature',
-      properties: {
-        land: 'West Point Lake (USACE)',
-        name,
-        designation,
-        source_url: 'https://example.test/hunting',
-        map_sha256: 'a'.repeat(64),
-      },
-      geometry: { type: 'MultiPolygon', coordinates: [geometry.coordinates as [number, number][][]] },
-    });
-    const build = buildLandOutlines({
+  const maps = { ...source('usace'), name: 'Corps hunting maps' };
+  const area = (
+    name: string,
+    designation: string,
+    geometry: Polygon,
+    flags: { outline?: boolean; approximate?: boolean } = {},
+  ): CorpsAreaFeature => ({
+    type: 'Feature',
+    properties: {
+      land: 'West Point Lake (USACE)',
+      name,
+      designation,
+      source_url: 'https://example.test/hunting',
+      map_sha256: 'a'.repeat(64),
+      outline: flags.outline ?? true,
+      approximate: flags.approximate ?? false,
+    },
+    geometry: { type: 'MultiPolygon', coordinates: [geometry.coordinates as [number, number][][]] },
+  });
+  const mappedBuild = (features: CorpsAreaFeature[]) =>
+    buildLandOutlines({
       lands: [
         { id: 1, name: 'West Point Lake (USACE)' },
         { id: 2, name: 'West Point WMA' },
@@ -274,16 +281,14 @@ describe('Corps lakes', () => {
           polygons: [{ name: 'West Point Recreation Area', geometry: box(-85.2, 33.0, -85.0, 33.2) }],
         },
       ],
-      corpsAreas: {
-        type: 'FeatureCollection',
-        format: CORPS_AREAS_FORMAT,
-        source: maps,
-        features: [
-          area('North Point', 'Hunting area', box(-85.19, 33.15, -85.17, 33.17)),
-          area('South Point', 'Archery only: deer, Dec 1–31', box(-85.19, 33.03, -85.17, 33.05)),
-        ],
-      },
+      corpsAreas: { type: 'FeatureCollection', format: CORPS_AREAS_FORMAT, source: maps, features },
     });
+
+  it('takes a project’s hunting areas read off its maps as its outline and named areas', () => {
+    const build = mappedBuild([
+      area('North Point', 'Hunting area', box(-85.19, 33.15, -85.17, 33.17)),
+      area('South Point', 'Archery only: deer, Dec 1–31', box(-85.19, 33.03, -85.17, 33.05)),
+    ]);
     const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
     expect(corps?.properties).toEqual({
       land: 'West Point Lake (USACE)',
@@ -301,6 +306,41 @@ describe('Corps lakes', () => {
     expect(build.seed.sources.map((s) => s.name)).toContain('Corps hunting maps');
     expect(build.areas.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'usace']);
     expect(build.seed.features.find((f) => f.properties.land === 'West Point WMA')?.properties.basis).toBe('own');
+  });
+
+  it('says so when an area of the outline was fitted by hand, and names marked areas there too', () => {
+    const build = mappedBuild([
+      area('North Point', 'Hunting area', box(-85.19, 33.15, -85.17, 33.17), { approximate: true }),
+      area('Ramp', 'No hunting', box(-85.185, 33.155, -85.18, 33.16), { outline: false }),
+    ]);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toMatchObject({ basis: 'corps-approx', source_name: 'North Point' });
+    expect(corps?.geometry.coordinates).toHaveLength(1);
+    expect(build.areas.features.map((f) => f.properties.name)).toEqual(['North Point', 'Ramp']);
+  });
+
+  it('keeps the worked-out land where the map marks only exceptions, adding the areas it opens', () => {
+    const build = mappedBuild([
+      // No hunting: on the land (named); half in the WMA (clipped); wholly in the WMA (dropped).
+      area('Pier', 'No hunting', box(-85.19, 33.15, -85.17, 33.17), { outline: false }),
+      area('Ramp', 'No hunting', box(-85.07, 33.04, -85.03, 33.06), { outline: false }),
+      area('Marina', 'No hunting', box(-85.04, 33.15, -85.01, 33.17), { outline: false }),
+      // Archery only, half in the WMA: open, so it is land, whole.
+      area('Park', 'Archery only', box(-85.07, 33.1, -85.03, 33.12), { outline: false }),
+    ]);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toMatchObject({ basis: 'corps', source: 'pad-us' });
+    const east = (name: string): number =>
+      Math.max(
+        ...(build.areas.features.find((f) => f.properties.name === name)?.geometry.coordinates.flat(2) ?? []).map(
+          (p) => p[0],
+        ),
+      );
+    expect(build.areas.features.map((f) => f.properties.name)).toEqual(['Pier', 'Ramp', 'Park']);
+    expect(east('Ramp')).toBeLessThanOrEqual(-85.05);
+    expect(east('Park')).toBeCloseTo(-85.03, 4);
+    expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0]))).toBeCloseTo(-85.03, 4);
+    expect(build.areas.sources.map((s) => s.key)).toContain('usace');
   });
 });
 

@@ -1,11 +1,13 @@
 /**
  * The committed Corps hunting areas: `corps-hunting-areas.geojson` in the seed folder, written by
- * `npm run import-corps-maps`. One feature per line, so a new map shows up in git area by area.
+ * `npm run import-corps-maps` from the sources in `corps-map-sources.json`. One feature per line, so a
+ * new map shows up in git area by area.
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { CorpsAreasSeedSchema, type CorpsAreasSeed } from '../../domain/corps-areas.js';
+import { CorpsMapSourcesSchema, type CorpsMapSources } from '../../domain/corps-map-sources.js';
 import type { CorpsAreasSeedFiles } from '../../domain/seed.js';
 
 export const CORPS_AREAS_FILE = 'corps-hunting-areas.geojson';
@@ -16,6 +18,16 @@ export async function readCorpsAreas(seedDir: string): Promise<CorpsAreasSeed | 
   const text = await readFile(path, 'utf8').catch(() => null);
   if (text === null) return null;
   const parsed = CorpsAreasSeedSchema.safeParse(JSON.parse(text));
+  if (!parsed.success) throw new Error(`Invalid seed file ${path}:\n${z.prettifyError(parsed.error)}`);
+  return parsed.data;
+}
+
+export const CORPS_MAP_SOURCES_FILE = 'corps-map-sources.json';
+
+/** Where each project's areas come from (`domain/corps-map-sources.ts`). */
+export async function readCorpsMapSources(seedDir: string): Promise<CorpsMapSources> {
+  const path = join(seedDir, CORPS_MAP_SOURCES_FILE);
+  const parsed = CorpsMapSourcesSchema.safeParse(JSON.parse(await readFile(path, 'utf8')));
   if (!parsed.success) throw new Error(`Invalid seed file ${path}:\n${z.prettifyError(parsed.error)}`);
   return parsed.data;
 }

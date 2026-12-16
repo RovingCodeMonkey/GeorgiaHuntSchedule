@@ -37,9 +37,21 @@ export const AREAS_NOTE =
 export const CORPS_AREAS_NOTE =
   'Areas as marked on the Corps of Engineers’ hunting maps. Hunting is allowed only inside them, with the project’s permit and rules; check them before you go.';
 
+/** Under the legend of a Corps lake whose map marks only the exceptions on land open around it. */
+export const CORPS_MARKED_NOTE =
+  'Areas as marked on the Corps of Engineers’ hunting map: the exceptions on the project’s land. Its permit and rules apply; check them before you go.';
+
 /** The note under the legend, by who marked the areas. */
 export function areasNote(outline: Pick<LandOutlineDto, 'basis'> | null): string {
-  return outline?.basis === 'corps-areas' ? CORPS_AREAS_NOTE : AREAS_NOTE;
+  switch (outline?.basis) {
+    case 'corps-areas':
+    case 'corps-approx':
+      return CORPS_AREAS_NOTE;
+    case 'corps':
+      return CORPS_MARKED_NOTE;
+    default:
+      return AREAS_NOTE;
+  }
 }
 
 export interface AreaLegendEntry {

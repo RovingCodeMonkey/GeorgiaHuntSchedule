@@ -41,9 +41,11 @@ const OUTLINE_SOURCE_KEYS = Object.keys(OUTLINE_SOURCES) as [OutlineSource, ...O
  * WMAs: only the project's designated hunting areas are open), or a national forest outside the lands
  * inside it (`outside`: the forest's published outline minus every other land's own, the WMAs with
  * their own rules; `outlines.outside`), or a Corps project's designated hunting areas read off its
- * hunting maps (`corps-areas`, `domain/corps-areas.ts`: hunting is allowed only inside them).
+ * hunting maps or map layers (`corps-areas`, `domain/corps-areas.ts`: hunting is allowed only inside
+ * them), or the same with some fitted by hand to a map without coordinates (`corps-approx`: close, not
+ * exact).
  */
-export const OUTLINE_BASES = ['own', 'parent', 'split', 'corps', 'outside', 'corps-areas'] as const;
+export const OUTLINE_BASES = ['own', 'parent', 'split', 'corps', 'outside', 'corps-areas', 'corps-approx'] as const;
 export type OutlineBasis = (typeof OUTLINE_BASES)[number];
 
 const MultiPolygon = MultiPolygonGeometrySchema;
