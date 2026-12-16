@@ -77,7 +77,7 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
   - Mantine inputs have role `combobox`; dropdown/menu options are hidden in jsdom (query with `{ hidden: true }`). Required labels include `*` (match with regex `/^Password/`). Place `Tooltip` _outside_ `Menu.Target` so `aria-expanded` stays on the trigger.
   - `userEvent.setup()` stubs `navigator.clipboard` (read back via `navigator.clipboard.readText()`). MSW v3 uses `onUnhandledFrame` (put route overrides before default handlers).
   - Router components need `InRouter` (`test/router.tsx`, pre-seeded signed-out `['me']` unless passed) and `findBy…` queries. Mock lazy MapLibre components in jsdom (no WebGL). Feature-specific MSW/E2E helpers are listed in [`docs/architecture/web-features.md`](docs/architecture/web-features.md#feature-test-setup-msw--e2e-flows).
-- **Playwright E2E (`Web/e2e/`):** runs against the production build (`workers: 1`, `127.0.0.1` IPv4 binding on Windows, plain `tsx` server — never `tsx watch` over stdin). Use `when=any` or `page.clock.setFixedTime`, wait on `data-rendered-points` / `data-map-idle="true"` before assertions or screenshots, and document screenshot files in `DESIGN.md` under `docs/design/screenshots/`.
+- **Playwright E2E (`Web/e2e/`):** runs against the production build (`workers: 1`, `127.0.0.1` IPv4 binding on Windows, plain `tsx` server — never `tsx watch` over stdin). Use `when=any` or `page.clock.setFixedTime`, wait on `data-rendered-points` / `data-map-idle="true"` (area names: `data-visible-labels`, `data-map-zoom`) before assertions or screenshots, and document screenshot files in `DESIGN.md` under `docs/design/screenshots/`.
 
 ## Shared rules
 
