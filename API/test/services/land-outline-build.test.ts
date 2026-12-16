@@ -1,6 +1,7 @@
 import type { MultiPolygon, Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import { CORPS_AREAS_FORMAT, type CorpsAreaFeature } from '../../src/domain/corps-areas.js';
 import type { LandOutlineSourceInfo, PublishedOutlines } from '../../src/domain/land-outlines.js';
 import { buildLandOutlines, dashParent, tidy } from '../../src/services/land-outline-build.js';
 
@@ -241,6 +242,220 @@ describe('Corps lakes', () => {
     expect(corps?.properties.basis).toBe('corps');
     expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0]))).toBeLessThanOrEqual(-85.05);
     expect(build.seed.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'pad-us']);
+  });
+
+  const maps = { ...source('usace'), name: 'Corps hunting maps' };
+  const area = (
+    name: string,
+    designation: string,
+    geometry: Polygon,
+    flags: { outline?: boolean; approximate?: boolean } = {},
+  ): CorpsAreaFeature => ({
+    type: 'Feature',
+    properties: {
+      land: 'West Point Lake (USACE)',
+      name,
+      designation,
+      source_url: 'https://example.test/hunting',
+      map_sha256: 'a'.repeat(64),
+      outline: flags.outline ?? true,
+      approximate: flags.approximate ?? false,
+    },
+    geometry: { type: 'MultiPolygon', coordinates: [geometry.coordinates as [number, number][][]] },
+  });
+  const mappedBuild = (features: CorpsAreaFeature[]) =>
+    buildLandOutlines({
+      lands: [
+        { id: 1, name: 'West Point Lake (USACE)' },
+        { id: 2, name: 'West Point WMA' },
+      ],
+      huntPlaces: [],
+      profile: georgiaProfile,
+      published: [
+        {
+          source: source('ga-dnr-wma'),
+          polygons: [{ name: 'WEST POINT WMA', geometry: box(-85.05, 33.0, -85.0, 33.2) }],
+        },
+        {
+          source: source('pad-us'),
+          polygons: [{ name: 'West Point Recreation Area', geometry: box(-85.2, 33.0, -85.0, 33.2) }],
+        },
+      ],
+      corpsAreas: { type: 'FeatureCollection', format: CORPS_AREAS_FORMAT, source: maps, features },
+    });
+
+  it('takes a project’s hunting areas read off its maps as its outline and named areas', () => {
+    const build = mappedBuild([
+      area('North Point', 'Hunting area', box(-85.19, 33.15, -85.17, 33.17)),
+      area('South Point', 'Archery only: deer, Dec 1–31', box(-85.19, 33.03, -85.17, 33.05)),
+    ]);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toEqual({
+      land: 'West Point Lake (USACE)',
+      source: 'usace',
+      source_name: 'North Point; South Point',
+      basis: 'corps-areas',
+      parent: null,
+    });
+    expect(corps?.geometry.coordinates).toHaveLength(2);
+    // Each area is named on the land, beside DNR's areas of the WMA (none here).
+    expect(build.areas.features.map((f) => [f.properties.land, f.properties.name, f.properties.designation])).toEqual([
+      ['West Point Lake (USACE)', 'North Point', 'Hunting area'],
+      ['West Point Lake (USACE)', 'South Point', 'Archery only: deer, Dec 1–31'],
+    ]);
+    expect(build.seed.sources.map((s) => s.name)).toContain('Corps hunting maps');
+    expect(build.areas.sources.map((s) => s.key)).toEqual(['ga-dnr-wma', 'usace']);
+    expect(build.seed.features.find((f) => f.properties.land === 'West Point WMA')?.properties.basis).toBe('own');
+  });
+
+  it('says so when an area of the outline was fitted by hand, and names marked areas there too', () => {
+    const build = mappedBuild([
+      area('North Point', 'Hunting area', box(-85.19, 33.15, -85.17, 33.17), { approximate: true }),
+      area('Ramp', 'No hunting', box(-85.185, 33.155, -85.18, 33.16), { outline: false }),
+    ]);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toMatchObject({ basis: 'corps-approx', source_name: 'North Point' });
+    expect(corps?.geometry.coordinates).toHaveLength(1);
+    expect(build.areas.features.map((f) => f.properties.name)).toEqual(['North Point', 'Ramp']);
+  });
+
+  it('keeps the worked-out land where the map marks only exceptions, adding the areas it opens', () => {
+    const build = mappedBuild([
+      // No hunting: on the land (named); half in the WMA (clipped); wholly in the WMA (dropped).
+      area('Pier', 'No hunting', box(-85.19, 33.15, -85.17, 33.17), { outline: false }),
+      area('Ramp', 'No hunting', box(-85.07, 33.04, -85.03, 33.06), { outline: false }),
+      area('Marina', 'No hunting', box(-85.04, 33.15, -85.01, 33.17), { outline: false }),
+      // Archery only, half in the WMA: open, so it is land, whole.
+      area('Park', 'Archery only', box(-85.07, 33.1, -85.03, 33.12), { outline: false }),
+    ]);
+    const corps = build.seed.features.find((f) => f.properties.land === 'West Point Lake (USACE)');
+    expect(corps?.properties).toMatchObject({ basis: 'corps', source: 'pad-us' });
+    const east = (name: string): number =>
+      Math.max(
+        ...(build.areas.features.find((f) => f.properties.name === name)?.geometry.coordinates.flat(2) ?? []).map(
+          (p) => p[0],
+        ),
+      );
+    expect(build.areas.features.map((f) => f.properties.name)).toEqual(['Pier', 'Ramp', 'Park']);
+    expect(east('Ramp')).toBeLessThanOrEqual(-85.05);
+    expect(east('Park')).toBeCloseTo(-85.03, 4);
+    expect(Math.max(...(corps?.geometry.coordinates.flat(2) ?? []).map((p) => p[0]))).toBeCloseTo(-85.03, 4);
+    expect(build.areas.sources.map((s) => s.key)).toContain('usace');
+  });
+});
+
+describe('federal lands', () => {
+  const STEWART = 'Fort Stewart & Hunter Army Airfield';
+  const fedLands = [
+    'Piedmont NWR',
+    'Okefenokee - Cowhouse Unit',
+    STEWART,
+    'Cumberland Island NS',
+    'Oconee National Forest',
+    'Oconee WMA',
+    'Chattahoochee National Forest',
+    FOREST_EAST,
+    FOREST_WEST,
+    'Cohutta WMA',
+    'Johns Mountain WMA',
+  ].map((name, i) => ({ id: i + 1, name }));
+  // A line drawn as a ring (all on one line): turf refuses it, so it is left out.
+  const flat: Polygon = {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-83.5, 33.3],
+        [-83.45, 33.3],
+        [-83.4, 33.3],
+        [-83.5, 33.3],
+      ],
+    ],
+  };
+  const build = buildLandOutlines({
+    lands: fedLands,
+    huntPlaces: [],
+    profile: georgiaProfile,
+    published: [
+      {
+        source: source('ga-dnr-wma'),
+        polygons: [
+          { name: 'OCONEE WMA', geometry: box(-83.4, 33.2, -83.3, 33.3) },
+          { name: 'OCONEE WMA', geometry: flat },
+          // East of I-75, and west of it: both on forest land.
+          { name: 'COHUTTA WMA', geometry: box(-84.7, 34.8, -84.6, 34.9) },
+          { name: 'JOHNS MOUNTAIN WMA', geometry: box(-85.1, 34.6, -85.05, 34.65) },
+        ],
+      },
+      {
+        source: source('fws'),
+        polygons: [
+          { name: 'PIEDMONT NATIONAL WILDLIFE REFUGE', geometry: box(-83.7, 33.0, -83.6, 33.1) },
+          { name: 'OKEFENOKEE NATIONAL WILDLIFE REFUGE', geometry: box(-82.4, 30.6, -82.1, 30.9) },
+        ],
+      },
+      {
+        source: source('dod'),
+        polygons: [
+          { name: 'Fort Stewart', geometry: box(-81.8, 31.8, -81.5, 32.1) },
+          { name: 'Hunter Army Airfield', geometry: box(-81.16, 32.0, -81.13, 32.03) },
+        ],
+      },
+      {
+        source: source('pad-us'),
+        polygons: [
+          // FWS has the refuge: PAD-US's larger boundary is not used.
+          { name: 'Piedmont National Wildlife Refuge', geometry: box(-83.8, 33.0, -83.6, 33.2) },
+          { name: 'Cumberland Island National Seashore', geometry: box(-81.5, 30.7, -81.4, 30.9) },
+          { name: 'Oconee National Forest', geometry: box(-83.5, 33.1, -83.2, 33.4) },
+          { name: 'Chattahoochee National Forest', geometry: box(-85.2, 34.5, -84.5, 35.0) },
+        ],
+      },
+    ],
+  });
+  const feature = (land: string) => build.seed.features.find((f) => f.properties.land === land);
+  const holeCount = (land: string) => (feature(land)?.geometry.coordinates ?? []).reduce((n, p) => n + p.length - 1, 0);
+  const lons = (land: string) =>
+    (feature(land)?.geometry.coordinates ?? []).flatMap((p) => p.flatMap((ring) => ring.map(([lon]) => lon)));
+
+  it('outlines refuges from the Fish and Wildlife Service, before PAD-US', () => {
+    expect(feature('Piedmont NWR')?.properties).toMatchObject({ source: 'fws', basis: 'own' });
+    expect(Math.min(...lons('Piedmont NWR'))).toBeCloseTo(-83.7);
+    // A hunt unit the refuge's map doesn't draw: the refuge, as a guess.
+    expect(feature('Okefenokee - Cowhouse Unit')?.properties).toMatchObject({
+      source: 'fws',
+      basis: 'parent',
+      parent: 'Okefenokee NWR',
+    });
+  });
+
+  it('outlines an army post and its airfield together, and the national seashore from PAD-US', () => {
+    expect(feature(STEWART)?.properties).toMatchObject({
+      source: 'dod',
+      basis: 'own',
+      source_name: 'Fort Stewart; Hunter Army Airfield',
+    });
+    expect(feature(STEWART)?.geometry.coordinates).toHaveLength(2);
+    expect(feature('Cumberland Island NS')?.properties).toMatchObject({ source: 'pad-us', basis: 'own' });
+  });
+
+  it('takes the WMAs out of a national forest outside them, and out of its halves', () => {
+    expect(feature('Oconee National Forest')?.properties).toMatchObject({
+      source: 'pad-us',
+      basis: 'outside',
+      parent: null,
+    });
+    // Oconee WMA lies inside the forest: a hole (its flat ring is left out).
+    expect(holeCount('Oconee National Forest')).toBe(1);
+    expect(Math.max(...lons('Oconee National Forest'))).toBeCloseTo(-83.2);
+    expect(feature('Oconee WMA')?.properties.basis).toBe('own');
+    // Cohutta lies east of I-75 and Johns Mountain west of it: a hole each in the forest and in its half.
+    expect(feature('Chattahoochee National Forest')?.properties.basis).toBe('outside');
+    expect(holeCount('Chattahoochee National Forest')).toBe(2);
+    expect(holeCount(FOREST_EAST)).toBe(1);
+    expect(holeCount(FOREST_WEST)).toBe(1);
+    expect(feature(FOREST_EAST)?.properties).toMatchObject({ basis: 'split', parent: 'Chattahoochee National Forest' });
+    expect(Math.min(...lons(FOREST_WEST))).toBeCloseTo(-85.2);
+    expect(build.missing).toEqual([]);
   });
 });
 

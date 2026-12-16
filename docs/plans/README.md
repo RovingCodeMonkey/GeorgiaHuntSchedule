@@ -11,7 +11,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                   | Status      | Next step                                                                                                   | Mockups |
 | ------------------------------------------------------------------------------------------------------ | ----------- | ----------------------------------------------------------------------------------------------------------- | ------- |
-| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md)                 | In progress | Build `feat/federal-outlines` (step 4); Corps hunting areas (section 5.5)                                   | No      |
 | [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                                          | In progress | Section 9, the staff page picture, as `feat/booklet-page-picture`                                           | No      |
 | [P0 and P1 audit fixes (security, a11y, performance, UX, offline, docs)](2026-12-p0-p1-remediation.md) | In progress | Finish PRs 1–5; hold PR 6 until federal-outlines and corps-hunting-areas merge                              | No      |
 | [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md)                                     | Todo        | Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login` | No      |
@@ -21,8 +20,10 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                                    | Todo        | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
 | [Hide the search filters](2026-12-hide-filters.md)                                                     | Todo        | Answer the open questions in its section 8, then build as `feat/hide-filters`                               | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)               | Todo        | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news`          | No      |
+| [Places still without a map of their own](2026-12-places-without-maps.md)                              | Todo        | Staff add the four unplaced DNR places as lands; owner checks the eight access points                       | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                                     | Todo        | Answer the open questions in its section 9, then build as `feat/saved-search`                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`           | No      |
+| [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                  | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                               | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                         | Parked      | Only if users ask for them                                                                                  | No      |
 
 <!-- plans-index:end -->
@@ -69,9 +70,10 @@ Decided Dec 5, 2026. Each plan keeps its own steps; this is the order between th
     migration `0030` (day ranges). The saved-search plan's key table includes its URL keys `cal`, `period` and `mine`.
 18. **Get into the admin area (MFA set-up)**, first: every admin-area plan needs the owner to be able to sign in and
     test. It needs nothing from the others and adds no migration.
-19. **Area maps for every place, and Corps lands**: its link fix (step 1) any time, ideally before the new and
-    expanded land build, so that plan's first-year detection sees the corrected links. The Corps step's migration
-    takes the next free number.
+19. **Area maps for every place, and Corps lands**: built ([history](../history/2026-12-area-outlines-and-corps-lands.md)),
+    with migration `0035` (Corps lakes); the federal lands added no migration. What it left is in two plans:
+    [Corps hunting areas](2026-12-corps-hunting-areas.md) (parked until the owner has the projects' maps) and
+    [places still without a map](2026-12-places-without-maps.md).
 20. **Name labels on the map's area shapes**, any time: it needs nothing from the others. Outlines that the "fill in
     missing area maps" work adds get labels whichever lands first.
 21. **Weapon colours for colour-blind hunters**, any time, best before the planner's PR C: My hunts' outlined

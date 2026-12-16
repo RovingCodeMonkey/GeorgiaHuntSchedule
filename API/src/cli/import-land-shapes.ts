@@ -19,6 +19,7 @@ import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import type { PublishedLandShapes } from '../domain/land-outlines.js';
 import type { AuditActor } from '../domain/stores.js';
+import { readCorpsAreas } from '../infra/data/corps-area-files.js';
 import { folderSourceArchive } from '../infra/data/source-archive.js';
 import { createLandOutlineSource } from '../infra/harvest/index.js';
 import { distanceMiles } from '../lib/geo.js';
@@ -48,7 +49,7 @@ async function main(): Promise<void> {
     const fetched = cached === null ? await source.fetch() : (JSON.parse(cached) as PublishedLandShapes);
     if (cache !== undefined && cached === null) await writeFile(cache, JSON.stringify(fetched), 'utf8');
     const lands = await stores.publicLands.listDetailed();
-    const build = await outlineBuildOf(stores, georgiaProfile, fetched);
+    const build = await outlineBuildOf(stores, georgiaProfile, fetched, await readCorpsAreas(config.seedDir));
 
     const counts = new Map<string, number>();
     for (const m of build.matches)

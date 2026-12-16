@@ -40,6 +40,8 @@ function harness(responses: (() => Response)[]) {
     huntingMapUrl: 'https://example.test/WMA/FeatureServer',
     dnrUrl: 'https://example.test/DNR/FeatureServer/0',
     padusUrl: 'https://example.test/PADUS/MapServer/0',
+    fwsUrl: 'https://example.test/FWS/FeatureServer/0',
+    mirtaUrl: 'https://example.test/MIRTA/FeatureServer/0',
     logger: createLogger('error'),
     now: () => now,
     sleep: (ms) => {
@@ -58,7 +60,7 @@ function harness(responses: (() => Response)[]) {
 }
 
 describe('ArcgisLandOutlineSource', () => {
-  it('reads the hunting map, then DNR 2018, then PAD-US, page by page', async () => {
+  it('reads the hunting map, then DNR 2018, the refuges, the installations, then PAD-US, page by page', async () => {
     const { source, urls } = harness([
       () =>
         page(
@@ -78,6 +80,12 @@ describe('ArcgisLandOutlineSource', () => {
           },
         ]),
       () => page([{ properties: { NAME: 'BERRY COLLEGE WMA' }, geometry: square(-85.2) }]),
+      () =>
+        page([
+          { properties: { ORGNAME: 'PIEDMONT NATIONAL WILDLIFE REFUGE' }, geometry: square(-83.7) },
+          { properties: { ORGNAME: 'PIEDMONT NATIONAL WILDLIFE REFUGE' }, geometry: square(-83.6) },
+        ]),
+      () => page([{ properties: { SITENAME: 'Fort Stewart' }, geometry: square(-81.6) }]),
       () =>
         page(
           [
@@ -100,6 +108,8 @@ describe('ArcgisLandOutlineSource', () => {
       ['/WMA/FeatureServer/17/query', '0'],
       ['/WMA/FeatureServer/16/query', '0'],
       ['/DNR/FeatureServer/0/query', '0'],
+      ['/FWS/FeatureServer/0/query', '0'],
+      ['/MIRTA/FeatureServer/0/query', '0'],
       ['/PADUS/MapServer/0/query', '0'],
       ['/PADUS/MapServer/0/query', expect.any(String)],
     ]);
@@ -111,9 +121,25 @@ describe('ArcgisLandOutlineSource', () => {
       expect(u.searchParams.get('maxAllowableOffset')).toBe('0.00005');
     }
     expect(urls[0]?.searchParams.get('where')).toBe("Public_Map IS NULL OR Public_Map <> 'No'");
-    expect(urls[5]?.searchParams.get('where')).toBe("State_Nm='GA' AND Mang_Name IN ('SDNR','USACE','USFS','FWS')");
+    // The refuge layer has no state field: a box around Georgia, and only the refuge's own land.
+    expect(urls[5]?.searchParams.get('where')).toBe("RSL_TYPE='NWR' AND INTTYPE1 IN ('O','S','A')");
+    expect(urls[5]?.searchParams.get('geometry')).toBe('-85.61,30.35,-80.75,35');
+    expect(urls[5]?.searchParams.get('geometryType')).toBe('esriGeometryEnvelope');
+    expect(urls[5]?.searchParams.get('inSR')).toBe('4326');
+    expect(urls[6]?.searchParams.get('where')).toBe("STATENAMECODE='GA'");
+    expect(urls[6]?.searchParams.get('geometry')).toBeNull();
+    expect(urls[7]?.searchParams.get('where')).toBe(
+      "State_Nm='GA' AND Mang_Name IN ('SDNR','USACE','USFS','FWS','NPS')",
+    );
 
-    const [map, dnr, padus] = outlines;
+    const [map, dnr, refuges, posts, padus] = outlines;
+    expect(refuges?.source).toMatchObject({ key: 'fws', citation: null });
+    expect(refuges?.polygons.map((p) => p.name)).toEqual([
+      'PIEDMONT NATIONAL WILDLIFE REFUGE',
+      'PIEDMONT NATIONAL WILDLIFE REFUGE',
+    ]);
+    expect(posts?.source).toMatchObject({ key: 'dod', citation: null });
+    expect(posts?.polygons.map((p) => p.name)).toEqual(['Fort Stewart']);
     expect(map?.source).toMatchObject({ key: 'ga-dnr-wma', citation: null });
     expect(map?.polygons.map((p) => p.name)).toEqual([
       'COHUTTA WMA',

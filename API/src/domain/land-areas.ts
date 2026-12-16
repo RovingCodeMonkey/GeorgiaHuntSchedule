@@ -1,10 +1,11 @@
 /**
  * Areas inside a public land as Georgia DNR's hunting map draws them (`WRD_WMA_Public`'s
- * Designated_Areas: archery-only blocks, no-hunting zones, out areas, dog training areas…),
- * committed as `seed/land-areas.geojson` by `npm run import-land-shapes` and drawn on the area page.
+ * Designated_Areas: archery-only blocks, no-hunting zones, out areas, dog training areas…), and a
+ * Corps project's hunting areas as its maps draw them (`domain/corps-areas.ts`), committed as
+ * `seed/land-areas.geojson` by `npm run import-land-shapes` and drawn on the area page.
  *
- * They are DNR's map, not our rules: each keeps DNR's own designation, and the Web says the
- * booklet's rules apply. `kind` only picks the colour.
+ * They are the publisher's map, not our rules: each keeps its own designation, and the Web says the
+ * booklet's (or the project's) rules apply. `kind` only picks the colour.
  */
 import type { MultiPolygon, Polygon } from 'geojson';
 import { z } from 'zod';
@@ -16,8 +17,8 @@ export const LAND_AREAS_FORMAT = 'ga-hunts/land-areas/v1';
 /** `seed_files.key` of `seed/land-areas.geojson`. */
 export const LAND_AREAS_SEED_KEY = 'land-areas';
 
-/** How the area page colours a designation. */
-export const AREA_KINDS = ['no-hunting', 'restricted', 'archery', 'other'] as const;
+/** How the area page colours a designation (`hunting`: a Corps project's designated hunting area). */
+export const AREA_KINDS = ['no-hunting', 'restricted', 'archery', 'hunting', 'other'] as const;
 export type AreaKind = (typeof AREA_KINDS)[number];
 
 const KIND_OF: Readonly<Record<string, AreaKind>> = {
@@ -31,11 +32,26 @@ const KIND_OF: Readonly<Record<string, AreaKind>> = {
   archery: 'archery',
   'archery deer': 'archery',
   'archery small game': 'archery',
+  'hunting area': 'hunting',
 };
 
-/** A designation's colour group; designations DNR adds later are `other`. */
+/** A Corps map's designations with its own words after them ("Hunting area: bows, …"). */
+const PREFIX_KINDS: readonly (readonly [string, AreaKind])[] = [
+  ['archery only', 'archery'],
+  ['hunting area', 'hunting'],
+  ['no hunting', 'no-hunting'],
+];
+
+/**
+ * A designation's colour group; a Corps map's "Archery only…", "Hunting area…" and "No hunting…" go
+ * by their first words; designations DNR adds later are `other`.
+ */
 export function areaKindOf(designation: string): AreaKind {
-  return KIND_OF[designation.trim().toLowerCase()] ?? 'other';
+  const key = designation.trim().toLowerCase();
+  const known = KIND_OF[key];
+  if (known) return known;
+  const prefix = PREFIX_KINDS.find(([p]) => key.startsWith(p));
+  return prefix?.[1] ?? 'other';
 }
 
 /** At most this many areas per land (Altamaha has 15): a guard against a misread layer. */

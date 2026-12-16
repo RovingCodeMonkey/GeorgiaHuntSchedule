@@ -165,6 +165,72 @@ describe('Corps lakes', () => {
   });
 });
 
+describe('federal places', () => {
+  const fed = (name: string, year = 2026) => listing(name, year, 'Federal Land');
+  const catalog = buildPublicLandsSeed({
+    profile: georgiaProfile,
+    owner: [owner('Cohutta WMA')],
+    previous: null,
+    listings: [
+      fed('Piedmont NWR'),
+      fed('Fort Gordon', 2023),
+      fed('Fort Eisenhower', 2025),
+      fed('Fort Stewart & Hunter Army Airfield'),
+      fed('Okefenokee - Cowhouse Unit'),
+      fed('Oconee National Forest (Outside of WMAS) (Archery & Primitive)', 2023),
+      fed('Oconee National Forest (Outside of WMAS)'),
+    ],
+    maps: [
+      { origin: 'dnr', polygons: [{ name: 'COHUTTA WMA', geometry: box(-83.9, 33.5, -83.8, 33.6) }] },
+      {
+        origin: 'fws',
+        polygons: [
+          { name: 'PIEDMONT NATIONAL WILDLIFE REFUGE', geometry: box(-83.5, 33.2, -83.2, 33.4) },
+          { name: 'OKEFENOKEE NATIONAL WILDLIFE REFUGE', geometry: box(-82.9, 33.2, -82.5, 33.4) },
+        ],
+      },
+      {
+        origin: 'dod',
+        polygons: [
+          { name: 'Fort Eisenhower', geometry: box(-82.9, 33.6, -82.5, 33.8) },
+          { name: 'Fort Stewart', geometry: box(-83.9, 33.1, -83.5, 33.2) },
+          { name: 'Hunter Army Airfield', geometry: box(-82.9, 33.1, -82.8, 33.2) },
+        ],
+      },
+      {
+        origin: 'pad-us',
+        polygons: [
+          // FWS named it first.
+          { name: 'Piedmont National Wildlife Refuge', geometry: box(-82.9, 33.0, -82.5, 33.1) },
+          { name: 'Oconee National Forest', geometry: box(-83.9, 33.7, -83.1, 33.9) },
+        ],
+      },
+    ],
+    counties,
+    deerZones,
+  });
+  const land = (name: string) => catalog.seed.lands.find((l) => l.name === name);
+
+  it('adds refuges, posts and forests from the federal maps, the first map that names one winning', () => {
+    expect(land('Piedmont NWR')).toMatchObject({ type: 'Federal Land', origin: 'fws', counties: ['Ada'] });
+    expect(land('Fort Stewart & Hunter Army Airfield')).toMatchObject({ origin: 'dod', counties: ['Ada', 'Bly'] });
+    expect(land('Oconee National Forest')).toMatchObject({ origin: 'pad-us', counties: ['Ada'] });
+  });
+
+  it('adds a renamed place once, under the name its alias gives', () => {
+    expect(land('Fort Eisenhower')).toMatchObject({ origin: 'dod', counties: ['Bly'] });
+    expect(land('Fort Gordon')).toBeUndefined();
+  });
+
+  it('adds a refuge’s hunt unit with the refuge’s counties', () => {
+    expect(land('Okefenokee - Cowhouse Unit')).toMatchObject({ origin: 'fws', counties: ['Bly'] });
+    expect(catalog.added.find((a) => a.land.name === 'Okefenokee - Cowhouse Unit')?.sourceNames).toEqual([
+      'OKEFENOKEE NATIONAL WILDLIFE REFUGE',
+    ]);
+    expect(catalog.unplaced).toEqual([]);
+  });
+});
+
 describe('countiesCovered', () => {
   it('counts a county the outline covers, not a sliver along its border', () => {
     expect(countiesCovered([box(-83.5, 33.2, -83.2, 33.4)], counties)).toEqual(['Ada']);

@@ -2,9 +2,13 @@
  * Builds the committed land outlines (`seed/land-shapes.geojson`) from published shapes, for
  * `npm run import-land-shapes`. Pure: the sources' shapes, our lands and hunt places in, the seed out.
  *
- * Order, per land: its own name in the first source that has it (Georgia DNR, then PAD-US); a profile
- * split (the national forest clipped at I-75); else, for a sub-area ("Townsend WMA— Buck Island
- * Tract"), its parent's outline. The last two are guesses, marked for staff.
+ * Order, per land: its own name in the first source that has it (Georgia DNR, the refuges, the army
+ * posts, then PAD-US), minus every other land's own outline for a national forest outside its WMAs
+ * (`outlines.outside`); a profile split (the national forest clipped at I-75); else, for a sub-area
+ * ("Townsend WMA— Buck Island Tract"), its parent's outline. The last two are guesses, marked for staff.
+ * A Corps land with hunting areas traced from its maps (`seed/corps-hunting-areas.geojson`) takes their
+ * union first (`corps-areas`), and each area becomes one of its marked areas; else it is worked out from
+ * federal maps (`corps`).
  */
 import bbox from '@turf/bbox';
 import difference from '@turf/difference';
@@ -12,6 +16,7 @@ import intersect from '@turf/intersect';
 import simplify from '@turf/simplify';
 import type { Feature, MultiPolygon, Polygon, Position } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
+import { corpsOutlineBasis, type CorpsAreaFeature, type CorpsAreasSeed } from '../domain/corps-areas.js';
 import {
   LAND_OUTLINES_FORMAT,
   LandOutlinesSeedSchema,
@@ -28,6 +33,7 @@ import type { WmaMatchMethod } from '../domain/harvest.js';
 import {
   LAND_AREAS_FORMAT,
   LandAreasSeedSchema,
+  areaKindOf,
   type LandAreaFeature,
   type LandAreasSeed,
   type PublishedArea,
@@ -50,8 +56,11 @@ const AREAS_SOURCE: OutlineSource = 'ga-dnr-wma';
 const AREA_INSIDE_SHARE = 0.1;
 /** Smaller clipped pieces are dropped (about 1.3 acres). */
 const MIN_AREA_SQ_MI = 0.002;
-/** Smaller pieces of a Corps land are dropped (10 acres): slivers left along a WMA's or a lake's edge. */
-const CORPS_MIN_PIECE_SQ_MI = 10 / 640;
+/**
+ * Smaller pieces of a worked-out outline (a Corps land, a forest outside its WMAs) are dropped (10
+ * acres): slivers left along a WMA's or a lake's edge.
+ */
+const MIN_PIECE_SQ_MI = 10 / 640;
 /** How far past Georgia the split half-planes reach. */
 const HALF_PLANE = { south: 30, north: 37, west: -86.5, east: -80 };
 
@@ -65,6 +74,8 @@ export interface OutlineBuildInput {
   readonly areas?: readonly PublishedArea[];
   /** The Corps' lakes and recreation areas, cut out of a Corps land (`profile.outlines.corps`). */
   readonly corps?: CorpsCuts | null;
+  /** A Corps project's hunting areas read off its maps: the land's outline and named areas when given. */
+  readonly corpsAreas?: CorpsAreasSeed | null;
 }
 
 /** How a land got its outline, for the importer's report. */
@@ -102,13 +113,17 @@ interface NamedShapes {
   readonly polygons: Position[][][];
 }
 
+/** A source's name in our words (`outlines.nameWords`: "National Wildlife Refuge" → "NWR"). */
+export function sourceName(profile: BookletProfile, name: string): string {
+  return profile.outlines.nameWords
+    .reduce((n, w) => n.replace(w.pattern, w.replacement), name)
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
   const { profile } = input;
-  const rename = (name: string): string =>
-    profile.outlines.nameWords
-      .reduce((n, w) => n.replace(w.pattern, w.replacement), name)
-      .replace(/\s+/g, ' ')
-      .trim();
+  const rename = (name: string): string => sourceName(profile, name);
   const areaResolver = createAreaResolver({
     huntPlaces: input.huntPlaces,
     lands: input.lands,
@@ -178,8 +193,27 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
   const corpsLands = new Map(profile.outlines.corps.map((c) => [areaKey(c.land), c]));
   const corpsIds = new Set(input.lands.filter((l) => corpsLands.has(areaKey(l.name))).map((l) => l.id));
   let corpsUsed = false;
+  // A national forest outside its WMAs: the published outline minus every other land's own (worked out once).
+  const outsideNames = new Set(profile.outlines.outside.map((n) => areaKey(rename(n))));
+  const isOutside = (parts: Parts): boolean => [...parts.names].some((n) => outsideNames.has(areaKey(n)));
+  const outsideShapes = new Map<string, Position[][][]>();
+  const outsideOf = (shapes: NamedShapes): Position[][][] => {
+    const key = areaKey(shapes.name);
+    const done = outsideShapes.get(key);
+    if (done) return done;
+    const others = [...own.entries()]
+      .filter(([id, p]) => !corpsIds.has(id) && !isOutside(p))
+      .flatMap(([, p]) => p.polygons);
+    const left = subtract(shapes.polygons, others).filter(
+      (poly) => areaSqMi({ type: 'Polygon', coordinates: poly }) >= MIN_PIECE_SQ_MI,
+    );
+    outsideShapes.set(key, left);
+    return left;
+  };
   /** Lands outlined by DNR's hunting map: where its designated areas go. */
   const mapped: { land: string; names: readonly string[]; geometry: OutlineGeometry }[] = [];
+  /** Corps hunting areas, already on their lands. */
+  const corpsAreaFeatures: LandAreaFeature[] = [];
 
   for (const land of [...input.lands].sort((a, b) => a.name.localeCompare(b.name))) {
     const add = (
@@ -204,13 +238,38 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
       if (basis === 'own' && source === AREAS_SOURCE) mapped.push({ land: land.name, names: sourceNames, geometry });
     };
 
-    // 2. A split: a named outline clipped on one side of the line.
+    // 2. A split: a named outline (outside its WMAs, for a forest) clipped on one side of the line.
     const split = splits.get(land.name);
     if (split) {
       const shapes = shapesNamed(split.sourceName);
-      const clipped = shapes ? clip(shapes.polygons, halfPlane(profile.outlines.splitLine, split.side)) : [];
+      const base = shapes && outsideNames.has(areaKey(shapes.name)) ? outsideOf(shapes) : shapes?.polygons;
+      const clipped = base ? clip(base, halfPlane(profile.outlines.splitLine, split.side)) : [];
       if (shapes && clipped.length > 0) add(shapes.source, [shapes.name], 'split', split.sourceName, clipped);
       else missing.push(land.name);
+      continue;
+    }
+
+    // A Corps lake whose hunting maps were read: where hunting is allowed only in its designated areas,
+    // they are its outline; every area is one of its named areas.
+    const corpsMapped = (input.corpsAreas?.features ?? []).filter(
+      (f) => areaKey(f.properties.land) === areaKey(land.name),
+    );
+    const corpsBasis = corpsOutlineBasis(corpsMapped);
+    if (corpsBasis) {
+      const outlined = corpsMapped.filter((f) => f.properties.outline);
+      add(
+        'usace',
+        outlined.map((f) => f.properties.name).sort(),
+        corpsBasis,
+        null,
+        joined(outlined.map((f) => f.geometry.coordinates)),
+      );
+      for (const f of corpsMapped) {
+        const geometry = tidy(f.geometry.coordinates);
+        if (!geometry) continue;
+        const { name, designation } = f.properties;
+        corpsAreaFeatures.push({ type: 'Feature', properties: { land: land.name, name, designation }, geometry });
+      }
       continue;
     }
 
@@ -231,13 +290,25 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
       const left = subtract(
         base.flatMap((b) => b.polygons),
         [...cuts, ...others],
-      ).filter((poly) => areaSqMi({ type: 'Polygon', coordinates: poly }) >= CORPS_MIN_PIECE_SQ_MI);
+      ).filter((poly) => areaSqMi({ type: 'Polygon', coordinates: poly }) >= MIN_PIECE_SQ_MI);
       if (input.corps && cuts.length > 0) corpsUsed = true;
-      add('pad-us', base.map((b) => b.name).sort(), 'corps', null, left);
+      // Its hunting map's exceptions: an area it opens (archery only) is land too, even where a
+      // recreation area was cut; the others (no hunting) are named only where they lie on the land.
+      const opened = corpsMapped.filter((f) => areaKindOf(f.properties.designation) !== 'no-hunting');
+      const open = opened.length > 0 ? joined([left, ...opened.map((f) => f.geometry.coordinates)]) : left;
+      add('pad-us', base.map((b) => b.name).sort(), 'corps', null, open);
+      const outline = tidy(open);
+      if (outline) corpsAreaFeatures.push(...markedAreas(land.name, outline, corpsMapped));
       continue;
     }
 
     const parts = own.get(land.id);
+    if (parts && isOutside(parts)) {
+      const names = [...parts.names].sort();
+      const left = outsideOf({ source: parts.source, name: names[0] ?? land.name, polygons: parts.polygons });
+      add(parts.source, names, 'outside', null, left, [...parts.methods]);
+      continue;
+    }
     if (parts) {
       add(parts.source, [...parts.names].sort(), 'own', null, parts.polygons, [...parts.methods]);
       continue;
@@ -283,19 +354,24 @@ export function buildLandOutlines(input: OutlineBuildInput): OutlineBuild {
     missing.push(land.name);
   }
 
-  const sources = [...input.published.map((p) => p.source), ...(corpsUsed && input.corps ? [input.corps.source] : [])];
+  const corpsMaps = corpsAreaFeatures.length > 0 && input.corpsAreas ? [input.corpsAreas.source] : [];
+  const sources = [
+    ...input.published.map((p) => p.source),
+    ...(corpsUsed && input.corps ? [input.corps.source] : []),
+    ...corpsMaps,
+  ];
   const seed = LandOutlinesSeedSchema.parse({
     type: 'FeatureCollection',
     format: LAND_OUTLINES_FORMAT,
     sources,
     features,
   });
-  const areaSources = sources.filter((s) => s.key === AREAS_SOURCE);
+  const areaSources = [...sources.filter((s) => s.key === AREAS_SOURCE), ...corpsMaps];
   const areas = LandAreasSeedSchema.parse({
     type: 'FeatureCollection',
     format: LAND_AREAS_FORMAT,
     sources: areaSources.length > 0 ? areaSources : sources,
-    features: landAreas(mapped, input.areas ?? []),
+    features: [...landAreas(mapped, input.areas ?? []), ...corpsAreaFeatures],
   });
   return { seed, areas, matches, missing };
 }
@@ -340,6 +416,24 @@ export function landAreas(
   return out;
 }
 
+/**
+ * A Corps land's marked areas (from a map that marks only the exceptions on land open around the lake)
+ * clipped to its worked-out outline, kept as `landAreas` keeps DNR's.
+ */
+function markedAreas(land: string, outline: OutlineGeometry, features: readonly CorpsAreaFeature[]): LandAreaFeature[] {
+  const out: LandAreaFeature[] = [];
+  for (const f of features) {
+    const pieces = clip(f.geometry.coordinates, outline);
+    const inside = pieces.length === 0 ? 0 : areaSqMi({ type: 'MultiPolygon', coordinates: pieces });
+    if (inside < MIN_AREA_SQ_MI || inside < AREA_INSIDE_SHARE * areaSqMi(f.geometry)) continue;
+    const geometry = tidy(pieces);
+    if (!geometry) continue;
+    const { name, designation } = f.properties;
+    out.push({ type: 'Feature', properties: { land, name, designation }, geometry });
+  }
+  return out;
+}
+
 /** "Townsend WMA— Buck Island Tract" → "Townsend WMA"; null without a dash between words. */
 export function dashParent(name: string): string | null {
   const m = /^(.+?)\s*(?:[—–]|\s-\s)\s*\S/.exec(name);
@@ -368,8 +462,33 @@ function halfPlane(line: readonly (readonly [number, number])[], side: 'east' | 
   return { type: 'Polygon', coordinates: [ring] };
 }
 
+/**
+ * Polygons without rings too short or too flat to be one (a few sources draw them, and a cut can leave
+ * one): turf refuses them.
+ */
+function rings(polygons: Position[][][]): Position[][][] {
+  return polygons.flatMap((poly) => {
+    const [outer, ...holes] = poly;
+    return outer && isRing(outer) ? [[outer, ...holes.filter(isRing)]] : [];
+  });
+}
+
+/** At least 4 positions enclosing some area (all on one line is not a ring). */
+function isRing(ring: readonly Position[]): boolean {
+  if (ring.length < 4) return false;
+  let twiceArea = 0;
+  for (let i = 0; i + 1 < ring.length; i++) {
+    const [x1 = 0, y1 = 0] = ring[i] ?? [];
+    const [x2 = 0, y2 = 0] = ring[i + 1] ?? [];
+    twiceArea += x1 * y2 - x2 * y1;
+  }
+  return Math.abs(twiceArea) > 1e-12;
+}
+
 /** The parts of the polygons inside a clip polygon. */
-function clip(polygons: Position[][][], by: Polygon | MultiPolygon): Position[][][] {
+function clip(input: Position[][][], by: Polygon | MultiPolygon): Position[][][] {
+  const polygons = rings(input);
+  if (polygons.length === 0) return [];
   const shape: Feature<MultiPolygon> = {
     type: 'Feature',
     properties: {},
@@ -382,8 +501,18 @@ function clip(polygons: Position[][][], by: Polygon | MultiPolygon): Position[][
   return cut ? polygonsOf(cut.geometry) : [];
 }
 
+/** Areas together without overlaps (an archery-only block inside a hunting area counts once). */
+function joined(areas: readonly Position[][][][]): Position[][][] {
+  let out: Position[][][] = [];
+  for (const area of areas) out = [...subtract(out, area), ...area];
+  return out;
+}
+
 /** The polygons with every cutter that overlaps them taken out. */
-function subtract(polygons: Position[][][], cutters: Position[][][]): Position[][][] {
+function subtract(input: Position[][][], cutting: Position[][][]): Position[][][] {
+  const polygons = rings(input);
+  const cutters = rings(cutting);
+  if (polygons.length === 0) return [];
   const shape: Feature<MultiPolygon> = {
     type: 'Feature',
     properties: {},
@@ -412,11 +541,9 @@ function subtract(polygons: Position[][][], cutters: Position[][][]): Position[]
 /** Simplified (about 10 m), rounded (5 decimals), with collapsed rings and polygons dropped; null when none is left. */
 export function tidy(input: Position[][][]): OutlineGeometry | null {
   // Rings with fewer than 4 distinct-in-a-row positions (DNR's map has a few) break simplification.
-  const polygons = input.flatMap((poly) => {
-    const rings = poly.map((ring) => dedupe(ring.map(([lon = 0, lat = 0]): [number, number] => [lon, lat])));
-    const [outer, ...holes] = rings;
-    return outer && outer.length >= 4 ? [[outer, ...holes.filter((h) => h.length >= 4)]] : [];
-  });
+  const polygons = rings(
+    input.map((poly) => poly.map((ring) => dedupe(ring.map(([lon = 0, lat = 0]): [number, number] => [lon, lat])))),
+  );
   if (polygons.length === 0) return null;
   const simplified = simplify(
     { type: 'Feature', properties: {}, geometry: { type: 'MultiPolygon', coordinates: polygons } },

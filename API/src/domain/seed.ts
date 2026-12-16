@@ -1,5 +1,6 @@
 import type { BookletSeed } from './booklet.js';
 import type { CorpsLandsSeed } from './corps.js';
+import type { CorpsAreasSeed } from './corps-areas.js';
 import type { HarvestSourceRow } from './harvest.js';
 import type { BearHarvestSeed, TurkeySpring } from './county-harvest.js';
 import type { MultiPolygon, Polygon } from 'geojson';
@@ -85,6 +86,15 @@ export interface CorpsLandsSeedFiles {
   read(): Promise<CorpsLandsSeed | null>;
   /** The file's name and text for these projects, formatted as committed. */
   text(seed: CorpsLandsSeed): { readonly name: string; readonly text: string };
+}
+
+/**
+ * The Corps projects' hunting areas read off their maps (`corps-hunting-areas.geojson`), an input of the
+ * land outline build. Implemented by `infra/data/corps-area-files.ts`.
+ */
+export interface CorpsAreasSeedFiles {
+  /** The committed areas, or null when there are none. */
+  read(): Promise<CorpsAreasSeed | null>;
 }
 
 export interface CountyNoticeSeedFiles {

@@ -63,6 +63,21 @@ export const DNR_LANDS_URL =
 /** USGS PAD-US 4.1, fee layer (public domain): outlines DNR's layer lacks (federal land, newer WMAs). */
 export const PADUS_URL = 'https://edits.nationalmap.gov/arcgis/rest/services/PAD-US/PAD_US_4_1/MapServer/0';
 
+/**
+ * The US Fish and Wildlife Service's National Realty Tracts, simplified (FWS Division of Realty): each
+ * refuge's land by interest type. Outlines of the national wildlife refuges, better than PAD-US where a
+ * refuge sits on another agency's land (Eufaula on the Corps' Walter F. George Lake).
+ */
+export const FWS_REALTY_URL =
+  'https://services.arcgis.com/QVENGdaPbd4LUkLV/arcgis/rest/services/FWSInterest_Simplified_Authoritative/FeatureServer/0';
+
+/**
+ * The Department of Defense's Military Installations, Ranges, and Training Areas (MIRTA, public domain;
+ * Esri's federal data copy): army posts, whose land PAD-US leaves out.
+ */
+export const MIRTA_URL =
+  'https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/MIRTA_Polygons_A_view/FeatureServer/0';
+
 /** USACE's reservoirs (`usace_rez`, conservation pools): the lake taken out of a Corps land's outline. */
 export const USACE_RESERVOIRS_URL =
   'https://services7.arcgis.com/n1YM8pTrFmm7L4hs/arcgis/rest/services/usace_rez/FeatureServer/0';

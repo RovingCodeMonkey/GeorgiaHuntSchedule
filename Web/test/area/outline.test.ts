@@ -22,7 +22,29 @@ describe('outlineNote', () => {
       }),
     ).toBe('Approximate boundary: part of the Chattahoochee National Forest outline (USGS PAD-US).');
     expect(outlineNote({ source: 'pad-us', source_label: 'USGS PAD-US', basis: 'corps', parent: null })).toBe(
-      'Corps land around the lake, worked out from federal maps (USGS PAD-US). Only the project’s designated hunting areas are open: see its hunting map.',
+      'Corps land around the lake, worked out from federal maps (USGS PAD-US). Where you may hunt on it is the project’s to say: check its rules and hunting map.',
+    );
+    expect(
+      outlineNote({ source: 'usace', source_label: 'US Army Corps of Engineers', basis: 'corps-approx', parent: null }),
+    ).toBe(
+      'Approximate boundary: the project’s hunting areas, fitted to the Corps of Engineers’ hunting maps (US Army Corps of Engineers). Close, not exact: hunting is allowed only inside the areas the project marks, and its permit and rules apply.',
+    );
+    expect(
+      outlineNote({ source: 'usace', source_label: 'US Army Corps of Engineers', basis: 'corps-areas', parent: null }),
+    ).toBe(
+      'Boundary: the project’s hunting areas, from the Corps of Engineers’ hunting maps (US Army Corps of Engineers). Hunting is allowed only inside them; the project’s permit and rules apply.',
+    );
+    expect(outlineNote({ source: 'pad-us', source_label: 'USGS PAD-US', basis: 'outside', parent: null })).toBe(
+      'The forest’s land outside the WMAs in it, worked out from federal maps (USGS PAD-US). The WMAs have their own pages and rules.',
+    );
+  });
+
+  it('credits a refuge’s outline plainly, and says only an army post’s opened areas are huntable', () => {
+    expect(
+      outlineNote({ source: 'fws', source_label: 'US Fish and Wildlife Service', basis: 'own', parent: null }),
+    ).toBe('Boundary: US Fish and Wildlife Service');
+    expect(outlineNote({ source: 'dod', source_label: 'US Department of Defense', basis: 'own', parent: null })).toBe(
+      'Boundary: the whole post (US Department of Defense). Only the training areas the post opens for hunting are huntable: check them in iSportsman.',
     );
   });
 });
@@ -51,6 +73,17 @@ describe('admin outline states', () => {
     ).toBe('guessed');
     expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'corps' } })).toBe('derived');
     expect(guessCaption({ ...outline, basis: 'corps' })).toMatch(/^It is the Corps land around the lake/);
+    expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'outside' } })).toBe('derived');
+    expect(guessCaption({ ...outline, basis: 'outside' })).toMatch(/^It is the national forest minus/);
+    expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'corps-areas' } })).toBe(
+      'published',
+    );
+    expect(guessCaption({ ...outline, basis: 'corps-areas' })).toBeNull();
+    expect(outlineState({ ...LAND, geometries: [seed], outline: { ...outline, basis: 'corps-approx' } })).toBe(
+      'derived',
+    );
+    expect(guessCaption({ ...outline, basis: 'corps-approx' })).toMatch(/fitted by hand/);
+    expect(seedSourceLabel({ ...outline, source: 'dod' })).toBe('Published outline (Department of Defense (MIRTA))');
     expect(outlineState({ ...LAND, outline: { ...outline, hiddenByStaff: true, shown: false } })).toBe('none');
     expect(
       outlineState({

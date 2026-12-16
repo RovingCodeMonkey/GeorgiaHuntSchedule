@@ -32,7 +32,13 @@ import {
   type PublicLandDetail,
 } from '../../../admin/api';
 import { saved } from '../../../admin/format';
-import { guessCaption, OUTLINE_SOURCE_LABELS, SEED_SOURCE, seedSourceLabel } from '../../../admin/outline';
+import {
+  guessCaption,
+  isWorkedOut,
+  OUTLINE_SOURCE_LABELS,
+  SEED_SOURCE,
+  seedSourceLabel,
+} from '../../../admin/outline';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
@@ -356,8 +362,8 @@ function ShapesSection({
                       <Group gap="xs">
                         <Text size="sm">{seedSourceLabel(outline)}</Text>
                         {guess && (
-                          <Badge size="sm" color={outline?.basis === 'corps' ? 'cyan' : 'orange'} variant="light">
-                            {outline?.basis === 'corps' ? 'Worked out from federal maps' : 'Guessed: please check'}
+                          <Badge size="sm" color={isWorkedOut(outline) ? 'cyan' : 'orange'} variant="light">
+                            {isWorkedOut(outline) ? 'Worked out from federal maps' : 'Guessed: please check'}
                           </Badge>
                         )}
                       </Group>

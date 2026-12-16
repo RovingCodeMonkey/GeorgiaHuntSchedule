@@ -1,6 +1,7 @@
 /**
  * Every public land's outline and DNR's designated areas (`land-outlines`), one load for all lands (no
- * season). A fetch reads Georgia DNR's hunting map, DNR's 2018 layer and USGS PAD-US (five slow
+ * season). A fetch reads Georgia DNR's hunting map, DNR's 2018 layer, the Fish and Wildlife Service's
+ * refuges, the Defense Department's installations, USGS PAD-US and the Corps' lakes and parks (nine slow
  * requests), matches them to our lands as they are now (`buildLandOutlines`) and archives the raw
  * layers; the load's input is what the two committed files hold (`seed/land-shapes.geojson`,
  * `seed/land-areas.geojson`), so the seed rule applies those at start-up. The daily check asks the
@@ -33,22 +34,28 @@ import { defineSource, diffRows, sha256, type DataSourceDeps, type Fetched } fro
 
 /** The hunting map's layers the check watches: Boundary, Designated_Areas, Dove_Fields. */
 const WATCHED_LAYERS = { boundary: 14, areas: 16, dove: 17 } as const;
-/** Requests one fetch makes (three hunting map layers, DNR's 2018 layer, PAD-US, USACE's lakes and parks). */
-const FETCH_REQUESTS = 7;
+/**
+ * Requests one fetch makes (three hunting map layers, DNR's 2018 layer, the refuges, the installations,
+ * PAD-US, USACE's lakes and parks).
+ */
+const FETCH_REQUESTS = 9;
 
 const BASIS_LABELS: Record<OutlineBasis, string> = {
   own: 'Its own',
   parent: 'Its parent’s (a guess)',
   split: 'Part of a larger outline (a guess)',
   corps: 'Corps land, worked out',
+  outside: 'Outside the lands in it, worked out',
+  'corps-areas': 'Corps hunting areas, from its maps',
+  'corps-approx': 'Corps hunting areas, fitted to its maps (approximate)',
 };
 
 export const landOutlines = defineSource<LandOutlinesLoad>({
   key: 'land-outlines',
-  name: 'Land outlines (DNR, PAD-US)',
+  name: 'Land outlines (DNR, federal maps)',
   description:
-    'Each public land’s outline and DNR’s marked areas (no-hunting zones, archery areas…), from Georgia DNR’s hunting map, its 2018 layer and USGS PAD-US.',
-  publisher: 'Georgia DNR, USGS',
+    'Each public land’s outline and DNR’s marked areas (no-hunting zones, archery areas…), from Georgia DNR’s hunting map, its 2018 layer, the Fish and Wildlife Service’s refuges, the Defense Department’s installations and USGS PAD-US.',
+  publisher: 'Georgia DNR, USFWS, DoD, USGS',
   seasonal: false,
   seedFileLabels: ['Outlines', 'Marked areas'],
   inputSchema: LandOutlinesLoadSchema,
@@ -133,13 +140,19 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
 
     const guessed = features.filter((f) => f.properties.basis === 'parent' || f.properties.basis === 'split').length;
     const corps = features.filter((f) => f.properties.basis === 'corps').length;
+    const outside = features.filter((f) => f.properties.basis === 'outside').length;
+    const corpsAreas = features.filter(
+      (f) => f.properties.basis === 'corps-areas' || f.properties.basis === 'corps-approx',
+    ).length;
     return {
       ...diff,
       facts: [
         { label: 'Public lands', value: lands.length },
-        { label: 'With an outline of their own', value: features.length - guessed - corps },
+        { label: 'With an outline of their own', value: features.length - guessed - corps - outside - corpsAreas },
         { label: 'With a guessed outline', value: guessed },
         { label: 'Corps land, worked out from federal maps', value: corps },
+        { label: 'Corps hunting areas, from the project’s maps', value: corpsAreas },
+        { label: 'National forest outside its WMAs, worked out', value: outside },
         { label: 'Without an outline', value: withoutOutline.length },
         { label: 'Marked areas', value: input.areas.features.length },
         { label: 'Sources', value: input.outlines.sources.map((s) => s.name).join('; ') },
@@ -200,7 +213,8 @@ export const landOutlines = defineSource<LandOutlinesLoad>({
 
 /** The layers matched to our lands, with the raw layers to archive. */
 async function fetchedOf(published: PublishedLandShapes, deps: DataSourceDeps): Promise<Fetched<LandOutlinesLoad>> {
-  const build = await outlineBuildOf(deps.stores, deps.profile, published);
+  const corpsAreas = (await deps.corpsAreaSeeds?.read()) ?? null;
+  const build = await outlineBuildOf(deps.stores, deps.profile, published, corpsAreas);
   return {
     input: { outlines: build.seed, areas: build.areas },
     sourceUrl: DNR_HUNTING_MAP_URL,

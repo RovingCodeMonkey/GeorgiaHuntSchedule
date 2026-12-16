@@ -1,15 +1,20 @@
-import type { AreaKind, LandAreaDto } from '../api/client';
+import type { AreaKind, LandAreaDto, LandOutlineDto } from '../api/client';
 
 /**
- * DNR's designated areas inside a land (no-hunting zones, archery-only areas, refuges), as the area
- * page draws them. Pure. The colour carries the kind; the legend always names DNR's own designations.
+ * Designated areas inside a land, as the area page draws them: DNR's (no-hunting zones, archery-only
+ * areas, refuges) or a Corps lake's hunting areas read off the project's maps. Pure. The colour carries
+ * the kind; the legend always names the publisher's own designations.
  */
 
-/** Fill and edge colour per kind: red stays out, orange is restricted, violet archery, grey the rest. */
+/**
+ * Fill and edge colour per kind: red stays out, orange is restricted, violet archery, green a Corps
+ * hunting area, grey the rest.
+ */
 export const AREA_KIND_COLORS: Readonly<Record<AreaKind, string>> = {
   'no-hunting': '#d6336c',
   restricted: '#f08c00',
   archery: '#7048e8',
+  hunting: '#2f9e44',
   other: '#868e96',
 };
 
@@ -18,14 +23,36 @@ export const AREA_KIND_LABELS: Readonly<Record<AreaKind, string>> = {
   'no-hunting': 'No hunting',
   restricted: 'Restricted',
   archery: 'Archery only',
+  hunting: 'Hunting area',
   other: 'Other areas',
 };
 
-const KIND_ORDER: readonly AreaKind[] = ['no-hunting', 'restricted', 'archery', 'other'];
+const KIND_ORDER: readonly AreaKind[] = ['no-hunting', 'restricted', 'archery', 'hunting', 'other'];
 
 /** Under the legend: DNR's map marks the areas, the booklet sets the rules. */
 export const AREAS_NOTE =
   'Areas as marked on Georgia DNR’s hunting map. The booklet’s rules for this area apply; check them before you go.';
+
+/** Under the legend of a Corps lake's hunting areas: the project's maps mark them, its rules apply. */
+export const CORPS_AREAS_NOTE =
+  'Areas as marked on the Corps of Engineers’ hunting maps. Hunting is allowed only inside them, with the project’s permit and rules; check them before you go.';
+
+/** Under the legend of a Corps lake whose map marks only the exceptions on land open around it. */
+export const CORPS_MARKED_NOTE =
+  'Areas as marked on the Corps of Engineers’ hunting map: the exceptions on the project’s land. Its permit and rules apply; check them before you go.';
+
+/** The note under the legend, by who marked the areas. */
+export function areasNote(outline: Pick<LandOutlineDto, 'basis'> | null): string {
+  switch (outline?.basis) {
+    case 'corps-areas':
+    case 'corps-approx':
+      return CORPS_AREAS_NOTE;
+    case 'corps':
+      return CORPS_MARKED_NOTE;
+    default:
+      return AREAS_NOTE;
+  }
+}
 
 export interface AreaLegendEntry {
   readonly kind: AreaKind;
