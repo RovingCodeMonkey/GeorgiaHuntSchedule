@@ -40,6 +40,7 @@ test('the Statewide county map shows each county’s peak rut week, with its sta
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
   await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Peak rut week' });
   const legend = page.getByLabel('Peak rut week');
+  if (isPhone(page)) await legend.getByRole('button', { name: 'Legend' }).click();
   await expect(legend.getByText('R3 · Nov 3–9 · 53 counties')).toBeVisible();
   await expect(legend.getByText('R6 · Dec 1–28 · 6 counties')).toBeVisible();
   await expect(legend.getByText('Less certain (few records)')).toBeVisible();

@@ -11,7 +11,7 @@ import { corpsLine } from '../../corps/corps';
 import { hogRuleLine } from '../../hogs/hogs';
 import { percentLabel } from '../../harvest/labels';
 import { useMarkLookup } from '../../marks/useMarks';
-import { dateLabel, milesLabel } from '../../search/format';
+import { dateLabel, milesLabel, weaponLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
@@ -232,7 +232,7 @@ function HuntRow({
         </LocationCell>
       )}
       <Table.Td pl={nested ? 'xl' : undefined}>{h.animal}</Table.Td>
-      <Table.Td>{h.weapon_type}</Table.Td>
+      <Table.Td>{weaponLabel(h.weapon_type)}</Table.Td>
       <DateCells hunt={h} />
       <Table.Td>
         <Group gap={4} wrap="nowrap" justify="space-between" align="flex-start">
@@ -307,7 +307,7 @@ function ClusterRows({
             </Group>
           </UnstyledButton>
         </Table.Td>
-        <Table.Td>{first.weapon_type}</Table.Td>
+        <Table.Td>{weaponLabel(first.weapon_type)}</Table.Td>
         <DateCells hunt={first} />
         <Table.Td>
           <TagBadges tags={first.specifications} />

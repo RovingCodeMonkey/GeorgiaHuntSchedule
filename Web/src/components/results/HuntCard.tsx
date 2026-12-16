@@ -1,4 +1,4 @@
-import { Anchor, Badge, Card, Collapse, Group, Stack, Text } from '@mantine/core';
+import { Badge, Button, Card, Collapse, Group, Stack, Text } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
@@ -12,6 +12,7 @@ import { LandChangeBadge } from './LandChangeBadge';
 import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
+import { ButtonLink } from '../ButtonLink';
 import type { DateWindow } from '../../search/when';
 import { HuntRutLine } from '../rut/RutTags';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
@@ -111,9 +112,22 @@ export function HuntCard({
     >
       <Stack gap={6}>
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
-          <Text fw={600} size="sm" lh={1.3}>
-            {hunt.location_name}
-          </Text>
+          {areaLink && hunt.public_land_id !== null ? (
+            <AnchorLink
+              to="/area/$publicLandId"
+              params={{ publicLandId: String(hunt.public_land_id) }}
+              search={{ season: hunt.season_start_year }}
+              fw={600}
+              size="sm"
+              lh={1.3}
+            >
+              {hunt.location_name}
+            </AnchorLink>
+          ) : (
+            <Text fw={600} size="sm" lh={1.3}>
+              {hunt.location_name}
+            </Text>
+          )}
           <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
             <LandChangeBadge change={hunt.land_change} />
             <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
@@ -144,24 +158,25 @@ export function HuntCard({
         </Group>
         {shown}
         <TagBadges tags={hunt.specifications} />
-        <Group gap="md" wrap="nowrap">
-          <Anchor component="button" type="button" size="xs" onClick={toggle} aria-expanded={opened} ta="left">
+        <Group gap="xs" wrap="wrap">
+          <Button variant="subtle" size="compact-sm" onClick={toggle} aria-expanded={opened}>
             {opened ? 'Hide details' : 'Details'}
-          </Anchor>
+          </Button>
           {areaLink && hunt.public_land_id !== null && (
-            <AnchorLink
+            <ButtonLink
               to="/area/$publicLandId"
               params={{ publicLandId: String(hunt.public_land_id) }}
               search={{ season: hunt.season_start_year }}
-              size="xs"
+              variant="subtle"
+              size="compact-sm"
             >
               Area page
-            </AnchorLink>
+            </ButtonLink>
           )}
           {onShowOnMap && (
-            <Anchor component="button" type="button" size="xs" onClick={onShowOnMap}>
+            <Button variant="subtle" size="compact-sm" onClick={onShowOnMap}>
               Show on map
-            </Anchor>
+            </Button>
           )}
           {marks.canMark && (
             <Group ml="auto" gap="xs" wrap="nowrap">

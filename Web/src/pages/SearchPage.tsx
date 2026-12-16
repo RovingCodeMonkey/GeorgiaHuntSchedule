@@ -234,6 +234,8 @@ export function SearchPage(): JSX.Element {
           season={search.season}
           huntYear={resolved.season}
           dates={resolved.dates}
+          onLocate={geo.locate}
+          geoStatus={geo.status}
           onShowHunts={(publicLandId) => {
             update({ public_land: [publicLandId], view: isDesktop ? 'split' : 'list' });
           }}

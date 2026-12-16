@@ -25,6 +25,12 @@ describe('clustered results', () => {
     expect(clusterTitle('Small game', [hunt(1, 'Squirrel'), hunt(2, 'Raccoon'), hunt(3, 'Squirrel')])).toBe(
       'Small game: Squirrel, Raccoon · Small Game Weapons',
     );
+    expect(
+      clusterTitle('Migratory birds', [
+        hunt(1, 'Dove', { weapon_type: 'Not Specified' }),
+        hunt(2, 'Snipe', { weapon_type: 'Not Specified' }),
+      ]),
+    ).toBe('Migratory birds: Dove, Snipe');
     expect(resultsCountLabel({ total: 12, hunt_total: 31, clusters: [] })).toBe('12 results · 31 hunts');
     expect(resultsCountLabel({ total: 1, hunt_total: 1, clusters: null })).toBe('1 hunt');
   });

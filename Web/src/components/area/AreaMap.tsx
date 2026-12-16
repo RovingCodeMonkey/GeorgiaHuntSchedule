@@ -1,8 +1,8 @@
 import '../../map/setup';
-import { Box, Center, Text, useComputedColorScheme } from '@mantine/core';
+import { ActionIcon, Box, Center, Group, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconMapPinFilled } from '@tabler/icons-react';
-import { useMemo, useRef, useState, type JSX } from 'react';
+import { IconMapPinFilled, IconMaximize, IconMinimize } from '@tabler/icons-react';
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import MapGL, {
   Layer,
   Marker,
@@ -42,7 +42,15 @@ interface AreaPick {
  * point, with DNR's designated areas inside it (a tap names one), the base-map switch and visible
  * attributions. Lazy-loaded: MapLibre is large.
  */
-export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX.Element {
+export default function AreaMap({
+  land,
+  expanded = false,
+  onToggleExpand,
+}: {
+  readonly land: PublicLandDto;
+  readonly expanded?: boolean;
+  readonly onToggleExpand?: (() => void) | undefined;
+}): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
@@ -50,6 +58,10 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
   const onError = useBasemapFallback(mapRef);
   /** Set once the map has drawn (exposed for end-to-end tests). */
   const [idle, setIdle] = useState(false);
+
+  useEffect(() => {
+    mapRef.current?.resize();
+  }, [expanded]);
   const color = colorFor(land.locationType);
   const bounds = useMemo(() => geometryBounds(land.outline), [land.outline]);
   const outline = useMemo(
@@ -76,7 +88,7 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
     setPicked(typeof label === 'string' ? { lon: e.lngLat.lng, lat: e.lngLat.lat, label } : null);
   };
 
-  if (!land.point && !bounds) {
+  if (!land.point && !land.access && !bounds) {
     return (
       // Nothing to draw, so already "idle": tests waiting on the map don't hang.
       <Center className={classes.empty} p="md" data-map-idle="true">
@@ -141,15 +153,30 @@ export default function AreaMap({ land }: { readonly land: PublicLandDto }): JSX
             <Text size="sm">{picked.label}</Text>
           </Popup>
         )}
+        {bounds && land.access && (
+          <Marker longitude={land.access.lon} latitude={land.access.lat} anchor="bottom">
+            <IconMapPinFilled size={30} color={color} aria-label={`${land.name} access point`} />
+          </Marker>
+        )}
         {!bounds && land.point && (
           <Marker longitude={land.point.lon} latitude={land.point.lat} anchor="bottom">
             <IconMapPinFilled size={34} color={color} aria-label={land.name} />
           </Marker>
         )}
       </MapGL>
-      <Box className={classes.topLeft}>
+      <Group className={classes.topLeft} gap={6} align="center">
         <BasemapSwitch />
-      </Box>
+        {onToggleExpand && (
+          <ActionIcon
+            variant="default"
+            size="md"
+            aria-label={expanded ? 'Exit full-screen map' : 'Expand map'}
+            onClick={onToggleExpand}
+          >
+            {expanded ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+          </ActionIcon>
+        )}
+      </Group>
     </Box>
   );
 }

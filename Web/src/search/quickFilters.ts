@@ -26,6 +26,16 @@ export function quickFilterSearch(entry: QuickFilterEntry, prev: SearchState): S
   });
 }
 
+/** Toggles off a pressed quick filter while preserving the view and other search state. */
+export function clearQuickFilterSearch(prev: SearchState): SearchState {
+  return compactSearch<SearchState>({
+    ...prev,
+    animal: undefined,
+    animal_group: undefined,
+    when: prev.when === 'soon' ? undefined : prev.when,
+  });
+}
+
 /** Every quick filter's search before its animal: Open soon, the view kept, nothing else. */
 function freshSearch(prev: SearchState): SearchState {
   const calendar = prev.view === 'calendar';

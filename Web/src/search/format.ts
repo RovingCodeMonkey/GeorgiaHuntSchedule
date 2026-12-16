@@ -39,9 +39,19 @@ export function weekdayLabel(iso: string): string {
   return dayjs(iso).format('ddd MMM D');
 }
 
-/** "Deer · Archery". */
+/** True when the booklet listed no specific weapon ("Not Specified"). */
+export function isUnspecifiedWeapon(weapon: string): boolean {
+  return weapon.trim().toLowerCase() === 'not specified';
+}
+
+/** Weapon label for table cells: `'—'` when `"Not Specified"`. */
+export function weaponLabel(weapon: string): string {
+  return isUnspecifiedWeapon(weapon) ? '—' : weapon;
+}
+
+/** "Deer · Archery", omitting the weapon when it is `"Not Specified"`. */
 export function huntTitle(hunt: { readonly animal: string; readonly weapon_type: string }): string {
-  return `${hunt.animal} · ${hunt.weapon_type}`;
+  return isUnspecifiedWeapon(hunt.weapon_type) ? hunt.animal : `${hunt.animal} · ${hunt.weapon_type}`;
 }
 
 /** "Jasper County" / "Jasper and Jones counties" / "Jasper, Jones and Putnam counties"; null for none. */

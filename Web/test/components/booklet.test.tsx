@@ -130,6 +130,12 @@ describe('BookletButton', () => {
     expect(await within(dialog).findByText('ALLATOONA WMA')).toBeInTheDocument();
   });
 
+  it('links phone numbers inside booklet excerpts as tel: links', async () => {
+    await openDetails(hunt());
+    const phoneLink = await screen.findByRole('link', { name: '706.295.6041' });
+    expect(phoneLink).toHaveAttribute('href', 'tel:7062956041');
+  });
+
   it('shows nothing for a hunt without an excerpt', async () => {
     render(
       <InRouter>

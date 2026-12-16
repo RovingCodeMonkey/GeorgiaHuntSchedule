@@ -1,7 +1,7 @@
 import '../../map/setup';
 import { Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconCurrentLocation, IconMapPin, IconSparkles } from '@tabler/icons-react';
+import { IconArrowsMaximize, IconCurrentLocation, IconMapPin, IconSparkles } from '@tabler/icons-react';
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type JSX, type Ref } from 'react';
 import MapGL, {
   Layer,
@@ -16,6 +16,7 @@ import MapGL, {
 import type { GeoJSONSource } from 'maplibre-gl';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
 import { useLandOutlines } from '../../api/queries';
+import type { GeoStatus } from '../../hooks/useGeolocation';
 import { countLabel, milesLabel } from '../../search/format';
 import type { LatLon } from '../../search/schema';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
@@ -65,6 +66,9 @@ export interface HuntMapProps {
   readonly dates: DateWindow;
   /** For the Both view's cards: `showLand` brings a land into view. */
   readonly ref?: Ref<HuntMapHandle>;
+  /** Request device location from the map overlay. */
+  readonly onLocate?: (() => void) | undefined;
+  readonly geoStatus?: GeoStatus | undefined;
 }
 
 export interface HuntMapHandle {
@@ -84,9 +88,13 @@ export default function HuntMap({
   huntYear,
   dates,
   ref,
+  onLocate,
+  geoStatus,
 }: HuntMapProps): JSX.Element {
   const mapRef = useRef<MapRef>(null);
-  const isWide = useMediaQuery('(min-width: 62em)');
+  const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
+  const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
+  const legendOpen = legendOverride ?? isWide;
   // Dark streets and a dimmed topo map in dark mode.
   const scheme = useComputedColorScheme('light');
   const basemap = useUiStore((s) => s.basemap);
@@ -374,8 +382,30 @@ export default function HuntMap({
       </MapGL>
 
       {/* Overlays */}
-      <Group className={classes.topLeft} gap={8} align="flex-start">
+      <Group className={classes.topLeft} gap={6} align="center" wrap="wrap">
         <BasemapSwitch />
+        <Button
+          size="xs"
+          variant="default"
+          leftSection={<IconArrowsMaximize size={14} />}
+          disabled={features.length === 0 && !searchPoint}
+          onClick={() => {
+            fitToResults(500);
+          }}
+        >
+          Fit results
+        </Button>
+        {onLocate && (
+          <Button
+            size="xs"
+            variant="default"
+            leftSection={<IconCurrentLocation size={14} />}
+            loading={geoStatus === 'locating'}
+            onClick={onLocate}
+          >
+            Locate me
+          </Button>
+        )}
         {loading && <Loader size="sm" aria-label="Loading map results" />}
       </Group>
 
@@ -415,18 +445,39 @@ export default function HuntMap({
 
       {typesShown.length > 0 && (
         <Paper className={classes.legend} shadow="sm" p={6} withBorder aria-label="Map legend">
-          <Stack gap={2}>
-            {typesShown.map((type) => (
-              <Group key={type} gap={6} wrap="nowrap">
-                <IconMapPin size={14} color={LOCATION_TYPE_COLORS[type] ?? colorFor(null)} />
-                <Text size="xs">{type}</Text>
-              </Group>
-            ))}
-            {outlined.length > 0 && (
-              <Group gap={6} wrap="nowrap">
-                <span className={classes.boundary} aria-hidden />
-                <Text size="xs">Area boundary</Text>
-              </Group>
+          <Stack gap={legendOpen ? 4 : 0}>
+            <Group justify="space-between" gap={8} wrap="nowrap">
+              {legendOpen && (
+                <Text size="xs" fw={600}>
+                  Legend
+                </Text>
+              )}
+              <Button
+                variant="subtle"
+                size="compact-xs"
+                aria-expanded={legendOpen}
+                onClick={() => {
+                  setLegendOverride(!legendOpen);
+                }}
+              >
+                {legendOpen ? 'Hide legend' : 'Legend'}
+              </Button>
+            </Group>
+            {legendOpen && (
+              <Stack gap={2}>
+                {typesShown.map((type) => (
+                  <Group key={type} gap={6} wrap="nowrap">
+                    <IconMapPin size={14} color={LOCATION_TYPE_COLORS[type] ?? colorFor(null)} />
+                    <Text size="xs">{type}</Text>
+                  </Group>
+                ))}
+                {outlined.length > 0 && (
+                  <Group gap={6} wrap="nowrap">
+                    <span className={classes.boundary} aria-hidden />
+                    <Text size="xs">Area boundary</Text>
+                  </Group>
+                )}
+              </Stack>
             )}
           </Stack>
         </Paper>

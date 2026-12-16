@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QuickFilterDto } from '../../src/api/client';
 import {
   activeQuickFilter,
+  clearQuickFilterSearch,
   quickFilterBody,
   quickFilterSearch,
   shownQuickFilters,
@@ -71,6 +72,14 @@ describe('quickFilterSearch', () => {
       animal: ['Deer'],
       when: 'soon',
     });
+  });
+
+  it('clears an active quick filter while preserving view and non-quick fields', () => {
+    expect(clearQuickFilterSearch({ view: 'list', animal: ['Deer'], when: 'soon', radius_miles: 25 })).toEqual({
+      view: 'list',
+      radius_miles: 25,
+    });
+    expect(clearQuickFilterSearch({ animal_group: ['small-game'], when: 'soon' })).toEqual({});
   });
 });
 

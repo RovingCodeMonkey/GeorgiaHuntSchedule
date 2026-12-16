@@ -5,7 +5,7 @@
  */
 import type { HuntClusterDto, HuntDto, HuntSearchResponse } from '../api/client';
 import type { HuntMark } from '../marks/marks';
-import { countLabel } from './format';
+import { countLabel, isUnspecifiedWeapon } from './format';
 
 /** One result: a hunt on its own, or a cluster of hunts shown together. */
 export type ResultEntry =
@@ -52,12 +52,13 @@ export function clusterAnimals(hunts: readonly Pick<HuntDto, 'animal'>[]): strin
   return [...new Set(hunts.map((h) => h.animal))].join(', ');
 }
 
-/** "Small game: Squirrel, Raccoon, Opossum · Small Game Weapons". */
+/** "Small game: Squirrel, Raccoon, Opossum · Small Game Weapons" (omits `"Not Specified"`). */
 export function clusterTitle(
   label: string,
   hunts: readonly [Pick<HuntDto, 'animal' | 'weapon_type'>, ...Pick<HuntDto, 'animal' | 'weapon_type'>[]],
 ): string {
-  return `${label}: ${clusterAnimals(hunts)} · ${hunts[0].weapon_type}`;
+  const base = `${label}: ${clusterAnimals(hunts)}`;
+  return isUnspecifiedWeapon(hunts[0].weapon_type) ? base : `${base} · ${hunts[0].weapon_type}`;
 }
 
 /** "12 results · 31 hunts" when clustered, else "31 hunts". */

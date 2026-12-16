@@ -54,6 +54,7 @@ test('map shows the matching locations', async ({ page }) => {
   await page.goto('/?view=map&when=any&animal=%5B%22Bear%22%5D');
   const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible({ timeout: 30_000 }); // lazy map chunk + WebGL start-up
+  if (isPhone(page)) await page.getByRole('button', { name: 'Legend' }).click();
   await expect(page.getByLabel('Map legend')).toContainText('WMA');
   // The map reports how many markers/clusters it drew once idle: the points really render.
   await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0');
@@ -256,6 +257,7 @@ test('the statewide side is separate, with a county map of zones and county-list
 
   // Only the statewide location types are offered.
   await openFilters(page);
+  await page.getByRole('button', { name: /Location type/ }).click();
   await page.getByRole('combobox', { name: 'Location type' }).click();
   await expect(page.getByRole('option', { name: 'County Zone' })).toBeVisible();
   await expect(page.getByRole('option', { name: 'WMA' })).toHaveCount(0);
@@ -265,6 +267,7 @@ test('the statewide side is separate, with a county map of zones and county-list
   // The zone map draws every county; its legend counts each zone's hunts.
   await page.getByRole('radiogroup', { name: 'View' }).locator('label').filter({ hasText: 'Map' }).click();
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
+  if (isPhone(page)) await page.getByRole('button', { name: 'Legend' }).click();
   await expect(page.getByLabel('Deer zones').getByText(/^Cyan · \d+ hunts?$/)).toBeVisible();
   await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: `test-results/zones-${test.info().project.name}.png` });
@@ -315,6 +318,13 @@ test('a quick filter starts a fresh search for its animals, open soon, on public
   // Back undoes the quick filter.
   await page.goBack();
   await expect(page).toHaveURL(/scope=statewide/);
+
+  // Clicking an active quick filter toggles it off.
+  await bar.getByRole('button', { name: 'Migratory birds' }).click();
+  await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveAttribute('aria-pressed', 'true');
+  await bar.getByRole('button', { name: 'Migratory birds' }).click();
+  await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(page).not.toHaveURL(/animal_group=/);
 });
 
 test('the Feral hog quick filter lists hog hunts, those made by the hog rule included', async ({ page }) => {
