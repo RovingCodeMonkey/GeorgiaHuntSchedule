@@ -353,7 +353,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   "Area boundary" when any is drawn. Zoomed out, clustered points sit on top of the outlines; past the cluster zoom, an
   area with an outline shows only its outline. Areas without a published outline stay points, and so do sub-area tracts
   whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its
-  edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, USGS PAD-US). Screenshot:
+  edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, US Fish and
+  Wildlife Service, US Department of Defense, USGS PAD-US). Screenshot:
   `map-outline-phone.png`.
 - Popup per area, with its land flag as a line ("✦ New: First open to hunting in 2026–27.", when the search covers
   one hunt year), its rut line (deer areas: the dates searched when both ends are set, else each part's peak
@@ -540,8 +541,12 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National
   Forest outline (USGS PAD-US)." (the national forest cut at I-75). A Corps lake's outline is worked out (the
   project's federal land minus the lake, its recreation areas and DNR's WMAs): "Corps land around the lake, worked
-  out from federal maps (USGS PAD-US). Only the project's designated hunting areas are open: see its hunting map." No
-  line for staff shapes.
+  out from federal maps (USGS PAD-US). Only the project's designated hunting areas are open: see its hunting map." A
+  national forest listed "Outside of WMAs" is worked out too (the forest minus the WMAs on it): "The forest's land
+  outside the WMAs in it, worked out from federal maps (USGS PAD-US). The WMAs have their own pages and rules." An army
+  post's outline is the whole post: "Boundary: the whole post (US Department of Defense). Only the training areas the
+  post opens for hunting are huntable: check them in iSportsman." Refuges read "Boundary: US Fish and Wildlife
+  Service". No line for staff shapes.
 - **Corps of Engineers panel** (a bordered section under the DNR row, at a Corps lake only), titled "Allatoona Lake: US
   Army Corps of Engineers": the permit sentence ("You need the project's hunting permit. $25 a season…"), **Hunting the
   project allows** ("Deer: archery only", "Feral Hog: archery only, during deer season", each with its note, then "The

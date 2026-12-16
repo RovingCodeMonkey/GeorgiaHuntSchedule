@@ -1,6 +1,8 @@
 /**
  * Builds `seed/public-lands.json` (commit it): the owner's locations file plus a land for every
- * booklet place a published map outlines that the file lacks (one slow request to DNR's hunting map, one to PAD-US for the Corps lakes).
+ * booklet place a published map outlines that the file lacks (one slow request each to DNR's hunting
+ * map, the Fish and Wildlife Service's refuges, the Defense Department's installations and PAD-US, and
+ * one to PAD-US for the Corps lakes).
  * Prints the lands added, with the map names they were matched to, and the booklet places still
  * without a land. Then run `npm run import-land-shapes` and `npm run relink-lands`.
  *   npm run import-lands [-- --dry-run]
@@ -45,14 +47,23 @@ async function main(): Promise<void> {
   }
 
   const source = new ArcgisLandOutlineSource({ rpm: config.harvestStats.rpm, logger });
+  const fetchedAt = new Date().toISOString();
   const boundaries = await source.boundaries();
+  const refuges = await source.refuges(fetchedAt);
+  const installations = await source.installations(fetchedAt);
+  const padus = await source.padus(fetchedAt);
   const corpsUnits = await source.padusUnits(georgiaProfile.outlines.corps.flatMap((c) => c.padusUnits));
   const catalog = buildPublicLandsSeed({
     profile: georgiaProfile,
     owner,
     previous,
     listings,
-    maps: [{ origin: 'dnr', polygons: huntingMapPolygons(boundaries, []) }],
+    maps: [
+      { origin: 'dnr', polygons: huntingMapPolygons(boundaries, []) },
+      { origin: 'fws', polygons: refuges.polygons },
+      { origin: 'dod', polygons: installations.polygons },
+      { origin: 'pad-us', polygons: padus.polygons },
+    ],
     counties: counties.features.map((f) => ({ name: f.properties.name, geometry: f.geometry })),
     deerZones: latestDeer?.zones.map((z) => ({ name: z.name, counties: z.counties })) ?? [],
     corpsUnits,

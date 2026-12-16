@@ -64,7 +64,7 @@ export const publicLands = sqliteTable('public_lands', {
   locationType: text('location_type'),
   /** Optimistic concurrency: every change adds one; staff edits must name the version they read. */
   version: integer('version').notNull().default(1),
-  /** Where the land came from (`LAND_ORIGINS`): "owner", "dnr", "pad-us", "corps" or "staff". */
+  /** Where the land came from (`LAND_ORIGINS`): "owner", "dnr", "fws", "dod", "pad-us", "corps" or "staff". */
   origin: text('origin').notNull().default('owner'),
 });
 

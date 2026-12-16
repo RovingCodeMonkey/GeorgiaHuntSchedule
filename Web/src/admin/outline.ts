@@ -5,6 +5,8 @@ import type { PublicLandDetail } from './api';
 export const OUTLINE_SOURCE_LABELS: Readonly<Record<OutlineSource, string>> = {
   'ga-dnr-wma': 'Georgia DNR hunting map',
   'ga-dnr': 'Georgia DNR (2018)',
+  fws: 'US Fish and Wildlife Service',
+  dod: 'Department of Defense (MIRTA)',
   'pad-us': 'USGS PAD-US',
   usace: 'US Army Corps of Engineers',
 };
@@ -15,8 +17,8 @@ const SYSTEM_SOURCES: ReadonlySet<string> = new Set(['csv', SEED_SOURCE]);
 
 /**
  * A land's boundary as the lands list shows it: its own published outline, a guessed one (its parent
- * WMA's or a clipped outline), one worked out from federal maps (a Corps lake's land), staff's shapes,
- * or none (a pin only, also when staff hid the outline).
+ * WMA's or a clipped outline), one worked out from federal maps (a Corps lake's land, a national forest
+ * outside its WMAs), staff's shapes, or none (a pin only, also when staff hid the outline).
  */
 export const OUTLINE_STATES = ['published', 'guessed', 'derived', 'staff', 'none'] as const;
 export type OutlineState = (typeof OUTLINE_STATES)[number];
@@ -33,7 +35,12 @@ export function outlineState(land: PublicLandDetail): OutlineState {
   if (land.geometries.some((g) => !SYSTEM_SOURCES.has(g.source))) return 'staff';
   if (!land.outline?.shown) return 'none';
   if (land.outline.basis === 'own') return 'published';
-  return land.outline.basis === 'corps' ? 'derived' : 'guessed';
+  return isWorkedOut(land.outline) ? 'derived' : 'guessed';
+}
+
+/** An outline worked out from federal maps (not a guess): a Corps lake's land, a forest outside its WMAs. */
+export function isWorkedOut(outline: Pick<StoredLandOutline, 'basis'> | null): boolean {
+  return outline?.basis === 'corps' || outline?.basis === 'outside';
 }
 
 /** The `seed` row's name on the edit page: "Published outline (Georgia DNR)". */
@@ -46,6 +53,9 @@ export function guessCaption(outline: StoredLandOutline | null): string | null {
   if (!outline || outline.basis === 'own') return null;
   if (outline.basis === 'corps') {
     return 'It is the Corps land around the lake, worked out from federal maps: the project’s land minus the water, its recreation areas and other public lands. Upload the project’s hunting areas if you have them.';
+  }
+  if (outline.basis === 'outside') {
+    return 'It is the national forest minus every other public land inside it (the WMAs, with their own rules), worked out from federal maps.';
   }
   const of = outline.parent ?? 'a larger area';
   return outline.basis === 'parent'

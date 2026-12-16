@@ -68,6 +68,8 @@ export interface ArcgisFeatureQuery extends ArcgisQuery {
   readonly maxAllowableOffset?: number;
   /** Decimal places the server keeps (`geometryPrecision`). */
   readonly precision?: number;
+  /** Only features touching this box, [west, south, east, north] in WGS84 (for a layer with no state field). */
+  readonly envelope?: readonly [number, number, number, number];
 }
 
 export interface ArcgisClientOptions {
@@ -128,6 +130,12 @@ export class ArcgisClient {
       const params: Record<string, string> = { returnGeometry: 'true', outSR: '4326', f: 'geojson' };
       if (q.maxAllowableOffset !== undefined) params.maxAllowableOffset = String(q.maxAllowableOffset);
       if (q.precision !== undefined) params.geometryPrecision = String(q.precision);
+      if (q.envelope) {
+        params.geometry = q.envelope.join(',');
+        params.geometryType = 'esriGeometryEnvelope';
+        params.inSR = '4326';
+        params.spatialRel = 'esriSpatialRelIntersects';
+      }
       const raw = await this.serial(() => this.request(q, page * PAGE_SIZE, params));
       const parsed = GeoJsonPageSchema.safeParse(raw);
       if (!parsed.success) throw new UpstreamError(`${q.label}: the map service sent an unexpected response`);

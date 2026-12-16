@@ -8,12 +8,16 @@ export function outlineNote(source: LandOutlineDto | null): string | null {
   if (!source) return null;
   switch (source.basis) {
     case 'own':
-      return `Boundary: ${source.source_label}`;
+      return source.source === 'dod'
+        ? `Boundary: the whole post (${source.source_label}). Only the training areas the post opens for hunting are huntable: check them in iSportsman.`
+        : `Boundary: ${source.source_label}`;
     case 'parent':
       return `The outline shows all of ${source.parent ?? 'the larger area'} (${source.source_label}); this area's own boundary isn't published.`;
     case 'split':
       return `Approximate boundary: part of the ${source.parent ?? 'larger'} outline (${source.source_label}).`;
     case 'corps':
       return `Corps land around the lake, worked out from federal maps (${source.source_label}). Only the project’s designated hunting areas are open: see its hunting map.`;
+    case 'outside':
+      return `The forest’s land outside the WMAs in it, worked out from federal maps (${source.source_label}). The WMAs have their own pages and rules.`;
   }
 }

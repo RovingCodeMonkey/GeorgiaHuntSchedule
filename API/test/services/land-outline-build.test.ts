@@ -244,6 +244,121 @@ describe('Corps lakes', () => {
   });
 });
 
+describe('federal lands', () => {
+  const STEWART = 'Fort Stewart & Hunter Army Airfield';
+  const fedLands = [
+    'Piedmont NWR',
+    'Okefenokee - Cowhouse Unit',
+    STEWART,
+    'Cumberland Island NS',
+    'Oconee National Forest',
+    'Oconee WMA',
+    'Chattahoochee National Forest',
+    FOREST_EAST,
+    FOREST_WEST,
+    'Cohutta WMA',
+    'Johns Mountain WMA',
+  ].map((name, i) => ({ id: i + 1, name }));
+  // A line drawn as a ring (all on one line): turf refuses it, so it is left out.
+  const flat: Polygon = {
+    type: 'Polygon',
+    coordinates: [
+      [
+        [-83.5, 33.3],
+        [-83.45, 33.3],
+        [-83.4, 33.3],
+        [-83.5, 33.3],
+      ],
+    ],
+  };
+  const build = buildLandOutlines({
+    lands: fedLands,
+    huntPlaces: [],
+    profile: georgiaProfile,
+    published: [
+      {
+        source: source('ga-dnr-wma'),
+        polygons: [
+          { name: 'OCONEE WMA', geometry: box(-83.4, 33.2, -83.3, 33.3) },
+          { name: 'OCONEE WMA', geometry: flat },
+          // East of I-75, and west of it: both on forest land.
+          { name: 'COHUTTA WMA', geometry: box(-84.7, 34.8, -84.6, 34.9) },
+          { name: 'JOHNS MOUNTAIN WMA', geometry: box(-85.1, 34.6, -85.05, 34.65) },
+        ],
+      },
+      {
+        source: source('fws'),
+        polygons: [
+          { name: 'PIEDMONT NATIONAL WILDLIFE REFUGE', geometry: box(-83.7, 33.0, -83.6, 33.1) },
+          { name: 'OKEFENOKEE NATIONAL WILDLIFE REFUGE', geometry: box(-82.4, 30.6, -82.1, 30.9) },
+        ],
+      },
+      {
+        source: source('dod'),
+        polygons: [
+          { name: 'Fort Stewart', geometry: box(-81.8, 31.8, -81.5, 32.1) },
+          { name: 'Hunter Army Airfield', geometry: box(-81.16, 32.0, -81.13, 32.03) },
+        ],
+      },
+      {
+        source: source('pad-us'),
+        polygons: [
+          // FWS has the refuge: PAD-US's larger boundary is not used.
+          { name: 'Piedmont National Wildlife Refuge', geometry: box(-83.8, 33.0, -83.6, 33.2) },
+          { name: 'Cumberland Island National Seashore', geometry: box(-81.5, 30.7, -81.4, 30.9) },
+          { name: 'Oconee National Forest', geometry: box(-83.5, 33.1, -83.2, 33.4) },
+          { name: 'Chattahoochee National Forest', geometry: box(-85.2, 34.5, -84.5, 35.0) },
+        ],
+      },
+    ],
+  });
+  const feature = (land: string) => build.seed.features.find((f) => f.properties.land === land);
+  const holeCount = (land: string) => (feature(land)?.geometry.coordinates ?? []).reduce((n, p) => n + p.length - 1, 0);
+  const lons = (land: string) =>
+    (feature(land)?.geometry.coordinates ?? []).flatMap((p) => p.flatMap((ring) => ring.map(([lon]) => lon)));
+
+  it('outlines refuges from the Fish and Wildlife Service, before PAD-US', () => {
+    expect(feature('Piedmont NWR')?.properties).toMatchObject({ source: 'fws', basis: 'own' });
+    expect(Math.min(...lons('Piedmont NWR'))).toBeCloseTo(-83.7);
+    // A hunt unit the refuge's map doesn't draw: the refuge, as a guess.
+    expect(feature('Okefenokee - Cowhouse Unit')?.properties).toMatchObject({
+      source: 'fws',
+      basis: 'parent',
+      parent: 'Okefenokee NWR',
+    });
+  });
+
+  it('outlines an army post and its airfield together, and the national seashore from PAD-US', () => {
+    expect(feature(STEWART)?.properties).toMatchObject({
+      source: 'dod',
+      basis: 'own',
+      source_name: 'Fort Stewart; Hunter Army Airfield',
+    });
+    expect(feature(STEWART)?.geometry.coordinates).toHaveLength(2);
+    expect(feature('Cumberland Island NS')?.properties).toMatchObject({ source: 'pad-us', basis: 'own' });
+  });
+
+  it('takes the WMAs out of a national forest outside them, and out of its halves', () => {
+    expect(feature('Oconee National Forest')?.properties).toMatchObject({
+      source: 'pad-us',
+      basis: 'outside',
+      parent: null,
+    });
+    // Oconee WMA lies inside the forest: a hole (its flat ring is left out).
+    expect(holeCount('Oconee National Forest')).toBe(1);
+    expect(Math.max(...lons('Oconee National Forest'))).toBeCloseTo(-83.2);
+    expect(feature('Oconee WMA')?.properties.basis).toBe('own');
+    // Cohutta lies east of I-75 and Johns Mountain west of it: a hole each in the forest and in its half.
+    expect(feature('Chattahoochee National Forest')?.properties.basis).toBe('outside');
+    expect(holeCount('Chattahoochee National Forest')).toBe(2);
+    expect(holeCount(FOREST_EAST)).toBe(1);
+    expect(holeCount(FOREST_WEST)).toBe(1);
+    expect(feature(FOREST_EAST)?.properties).toMatchObject({ basis: 'split', parent: 'Chattahoochee National Forest' });
+    expect(Math.min(...lons(FOREST_WEST))).toBeCloseTo(-85.2);
+    expect(build.missing).toEqual([]);
+  });
+});
+
 describe('tidy', () => {
   it('rounds to 5 decimals, drops repeated positions and collapsed polygons', () => {
     const tiny = box(-84, 33, -83.999999, 33.000001).coordinates;
