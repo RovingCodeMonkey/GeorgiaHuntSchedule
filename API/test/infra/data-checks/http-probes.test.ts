@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_PROBE } from '../../../src/domain/data-checks.js';
-import { HttpSourceProbes } from '../../../src/infra/data-checks/http-probes.js';
+import { HttpSourceProbes, isBlockedIp } from '../../../src/infra/data-checks/http-probes.js';
 import { ArcgisClient } from '../../../src/infra/harvest/arcgis-client.js';
 import { createLogger } from '../../../src/lib/logger.js';
 
@@ -12,7 +12,11 @@ const json = (body: unknown): Response =>
   new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 
 /** A fake clock: `sleep` only moves time on. */
-function harness(responses: (() => Response)[], webRpm = 2) {
+function harness(
+  responses: (() => Response)[],
+  webRpm = 2,
+  lookup: (hostname: string) => Promise<readonly string[]> = () => Promise.resolve(['93.184.216.34']),
+) {
   let now = 0;
   const calls: { at: number; url: string; method: string; headers: Headers }[] = [];
   const clock = {
@@ -22,6 +26,7 @@ function harness(responses: (() => Response)[], webRpm = 2) {
       return Promise.resolve();
     },
     random: () => 0,
+    lookup,
     fetchFn: (input: string | URL | Request, init?: RequestInit) => {
       const url = input instanceof Request ? input.url : input.toString();
       calls.push({ at: now, url, method: init?.method ?? 'GET', headers: new Headers(init?.headers) });
@@ -138,5 +143,60 @@ describe('HttpSourceProbes', () => {
   it('refuses ArcGIS probes when ArcGIS sources are off', async () => {
     const probes = new HttpSourceProbes({ arcgis: null, webRpm: 2, logger: createLogger('error') });
     await expect(probes.layerEdited(LAYER)).rejects.toThrow(/turned off/);
+  });
+
+  it('rejects non-HTTPS, credentials, and private or internal addresses (SSRF)', async () => {
+    const { probes, calls } = harness([]);
+    await expect(probes.page('http://example.test/CWD', EMPTY_PROBE)).rejects.toThrow(/Only HTTPS/);
+    await expect(probes.page('https://user:pass@example.test/CWD', EMPTY_PROBE)).rejects.toThrow(/credentials/);
+    for (const ip of ['127.0.0.1', '169.254.169.254', '10.0.0.1', '172.16.5.1', '192.168.1.1', '[::1]', '[fe80::1]']) {
+      await expect(probes.page(`https://${ip}/CWD`, EMPTY_PROBE)).rejects.toThrow(/disallowed address/);
+    }
+    expect(isBlockedIp('::ffff:127.0.0.1')).toBe(true);
+    expect(isBlockedIp('fc00::1')).toBe(true);
+    expect(isBlockedIp('93.184.216.34')).toBe(false);
+    expect(calls).toHaveLength(0);
+
+    const dnsPrivate = harness([], 2, () => Promise.resolve(['169.254.169.254']));
+    await expect(dnsPrivate.probes.page(PAGE, EMPTY_PROBE)).rejects.toThrow(/disallowed address/);
+    expect(dnsPrivate.calls).toHaveLength(0);
+  });
+
+  it('validates redirects manually and blocks redirects to internal hosts or redirect loops', async () => {
+    const ssrfRedirect = harness(
+      [() => new Response(null, { status: 302, headers: { Location: 'https://internal.local/secret' } })],
+      2,
+      (host) => Promise.resolve(host === 'internal.local' ? ['127.0.0.1'] : ['93.184.216.34']),
+    );
+    await expect(ssrfRedirect.probes.page(PAGE, EMPTY_PROBE)).rejects.toThrow(/disallowed address/);
+    expect(ssrfRedirect.calls).toHaveLength(1);
+
+    const okRedirect = harness([
+      () => new Response(null, { status: 302, headers: { Location: 'https://example.test/CWD2' } }),
+      () => new Response('<p>Moved</p>', { status: 200 }),
+    ]);
+    const res = await okRedirect.probes.page(PAGE, EMPTY_PROBE);
+    expect(res).toMatchObject({ notModified: false, body: '<p>Moved</p>' });
+    expect(okRedirect.calls).toHaveLength(2);
+
+    const loop = harness([
+      () => new Response(null, { status: 302, headers: { Location: 'https://example.test/1' } }),
+      () => new Response(null, { status: 302, headers: { Location: 'https://example.test/2' } }),
+      () => new Response(null, { status: 302, headers: { Location: 'https://example.test/3' } }),
+      () => new Response(null, { status: 302, headers: { Location: 'https://example.test/4' } }),
+    ]);
+    await expect(loop.probes.page(PAGE, EMPTY_PROBE)).rejects.toThrow(/redirected too many times/);
+  });
+
+  it('caps streaming response size even without Content-Length', async () => {
+    const bigChunk = new Uint8Array(2_000_001).fill(65);
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bigChunk);
+        controller.close();
+      },
+    });
+    const { probes } = harness([() => new Response(stream, { status: 200 })]);
+    await expect(probes.page(PAGE, EMPTY_PROBE)).rejects.toThrow(/too large to check/);
   });
 });

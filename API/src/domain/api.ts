@@ -36,6 +36,8 @@ export const ExtractFormSchema = z.object({
   legend_page: z.coerce.number().int().min(1).optional(),
   /** Set "false" to run the deterministic parser only (no LLM gap filling). */
   use_llm: booleanString.optional(),
+  /** Set "true" to persist a booklet even when verification checks fail. */
+  force: booleanString.optional(),
 });
 export type ExtractForm = z.infer<typeof ExtractFormSchema>;
 

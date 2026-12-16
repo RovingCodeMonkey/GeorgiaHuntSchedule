@@ -15,6 +15,7 @@ import type {
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
+  ErrorBody,
   FeralHogsDto,
   FeralHogSectionDto,
   ImportRun,
@@ -33,11 +34,12 @@ import type {
   SourceKey,
   StaffAmenities,
   UserListResponse,
+  VerificationReport,
 } from '@ga-hunts/api/rpc';
 import type { RoleName } from '@ga-hunts/api/permissions';
 import { keepPreviousData, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { InferRequestType, InferResponseType } from 'hono/client';
-import { api, unwrap } from '../api/client';
+import { ApiError, api, unwrap } from '../api/client';
 
 export type {
   AdminHuntDetailDto,
@@ -50,6 +52,7 @@ export type {
   DataLoad,
   DataLoadSummary,
   DataSourceSummary,
+  ErrorBody,
   FeralHogsDto,
   FeralHogSectionDto,
   LandAmenities,
@@ -79,10 +82,23 @@ export type AuditQuery = InferRequestType<typeof api.admin.audit.$get>['query'];
 /** A land's stored shapes, as GET /public-lands/:id/geometries returns them (a GeoJSON FeatureCollection). */
 export type LandShapes = InferResponseType<(typeof api.admin)['public-lands'][':id']['geometries']['$get'], 200>;
 
-/** POST /api/admin/imports?format=json: what was stored, plus the parser's warnings. */
+/** POST /api/admin/imports?format=json: what was stored, plus verification and parser warnings. */
 export interface BookletImportResult {
   readonly import: ImportSummary;
+  readonly verification?: VerificationReport;
   readonly warnings: readonly unknown[];
+}
+
+/** 422 from POST /api/admin/imports when verification failed and force was not ticked. */
+export class BookletVerificationError extends ApiError {
+  constructor(
+    message: string,
+    requestId: string | null,
+    readonly verification: VerificationReport,
+  ) {
+    super(message, 422, 'VERIFICATION_FAILED', requestId);
+    this.name = 'BookletVerificationError';
+  }
 }
 
 const id = (n: number): { id: string } => ({ id: String(n) });
@@ -348,20 +364,43 @@ export const adminWrites = {
   /** Can take minutes: the server reads the whole booklet. */
   importBooklet: async (
     file: File,
-    options: { useLlm: boolean; season: number | null },
+    options: { useLlm: boolean; season: number | null; force?: boolean },
   ): Promise<BookletImportResult> => {
     // The route also serves CSV/XLSX files, so its typed response is a union; format=json is JSON.
-    const body: unknown = await unwrap(
-      api.admin.imports.$post({
+    let response: Response;
+    try {
+      response = await api.admin.imports.$post({
         query: { format: 'json' },
         form: {
           file,
           use_llm: options.useLlm ? 'true' : 'false',
+          ...(options.force ? { force: 'true' } : {}),
           ...(options.season === null ? {} : { season_start_year: String(options.season) }),
         },
-      }),
+      });
+    } catch {
+      throw new ApiError('Could not reach the server. Check your connection and try again.', 0, 'NETWORK', null);
+    }
+    if (response.ok) return (await response.json()) as BookletImportResult;
+    let body: (Partial<ErrorBody> & { verification?: VerificationReport }) | null = null;
+    try {
+      body = (await response.json()) as Partial<ErrorBody> & { verification?: VerificationReport };
+    } catch {
+      // Non-JSON error: fall back to status.
+    }
+    if (response.status === 422 && body?.verification) {
+      throw new BookletVerificationError(
+        body.error?.message ?? 'Booklet verification failed.',
+        body.error?.requestId ?? null,
+        body.verification,
+      );
+    }
+    throw new ApiError(
+      body?.error?.message ?? `Request failed (${String(response.status)})`,
+      response.status,
+      body?.error?.code ?? 'HTTP_ERROR',
+      body?.error?.requestId ?? null,
     );
-    return body as BookletImportResult;
   },
   inviteUser: (json: { email: string; name: string; role: RoleName }) => unwrap(api.admin.users.invite.$post({ json })),
   resendInvite: (userId: string) => unwrap(api.admin.users[':id']['resend-invite'].$post({ param: { id: userId } })),

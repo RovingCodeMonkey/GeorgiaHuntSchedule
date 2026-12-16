@@ -132,6 +132,7 @@ export type {
   PendingImportDto,
 } from './routes/admin/hunts.js';
 export type { ImportRunSummary } from './routes/admin/imports.js';
+export type { AreaSummary, VerificationCheck, VerificationReport } from '../services/verify.js';
 export type { FeralHogsDto, FeralHogSectionDto } from './routes/admin/public-lands.js';
 export type { LandHogListStatus } from '../services/feral-hogs.js';
 export type { HogMarkStatus, HogStatusSource } from '../domain/feral-hogs.js';

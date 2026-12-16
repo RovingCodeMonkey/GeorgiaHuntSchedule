@@ -47,17 +47,20 @@ describe('every /api/admin route', () => {
   it.each(ADMIN_ROUTES)('$method $path needs a session (401)', async ({ method, path }) => {
     const res = await ctx.request(path, { method, json: method === 'GET' ? undefined : {} });
     expect(res.status).toBe(401);
+    expect(res.headers.get('cache-control')).toBe('no-store');
   });
 
   it.each(ADMIN_ROUTES)('$method $path refuses a role without admin access (403)', async ({ method, path }) => {
     const res = await ctx.request(path, { method, cookie: userCookie, json: method === 'GET' ? undefined : {} });
     expect(res.status).toBe(403);
+    expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await errorCode(res)).toBe('FORBIDDEN');
   });
 
   it.each(ADMIN_ROUTES)('$method $path requires MFA', async ({ method, path }) => {
     const res = await ctx.request(path, { method, cookie: adminWithoutMfa, json: method === 'GET' ? undefined : {} });
     expect(res.status).toBe(403);
+    expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await errorCode(res)).toBe('MFA_REQUIRED');
   });
 });
@@ -282,6 +285,7 @@ describe('editing through the staff API', () => {
     expect(await cleared.json()).toMatchObject({ version: far.version + 3, staff: null });
 
     const overview = await call('/overview');
+    expect(overview.headers.get('cache-control')).toBe('no-store');
     expect(await overview.json()).toMatchObject({ publicLands: { total: 3, withoutLocation: 1 } });
   });
 });

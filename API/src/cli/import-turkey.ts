@@ -50,7 +50,10 @@ async function main(): Promise<void> {
     stores,
     harvestSource: null,
     turkeySource: source,
+    wmaInfoSource: null,
+    landOutlineSource: null,
     archive: folderSourceArchive(config.sourceArchiveDir),
+    probes: null,
   });
   try {
     for (const spring of springs) {

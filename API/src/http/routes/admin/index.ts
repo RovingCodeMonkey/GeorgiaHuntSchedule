@@ -36,6 +36,10 @@ export const ADMIN_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
  * A test walks every route here to prove both.
  */
 export const adminRoutes = new Hono<AppEnv>()
+  .use('*', async (c, next) => {
+    await next();
+    c.header('Cache-Control', 'no-store');
+  })
   .use('*', requireStaff)
   .use('*', rateLimit({ ...ADMIN_WRITE_LIMIT, skip: isRead }))
   .get('/overview', allow({ hunt: ['read'] }), async (c) => {

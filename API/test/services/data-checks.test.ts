@@ -1,4 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { dataSourceDeps } from '../../src/bootstrap.js';
+import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { GroupFigures, PageProbe, SourceProbes } from '../../src/domain/data-checks.js';
 import type { SourceKey } from '../../src/domain/data-sources.js';
@@ -7,6 +9,7 @@ import type { HarvestSourceRow } from '../../src/domain/harvest.js';
 import type { Stores } from '../../src/domain/stores.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { runChecks } from '../../src/services/data-sources/check.js';
+import { landOutlines } from '../../src/services/data-sources/land-outlines.js';
 import { applyLoad, listSources, stageFetch, stageForm } from '../../src/services/data-sources/loads.js';
 import type { DataSourceDeps } from '../../src/services/data-sources/types.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
@@ -275,5 +278,23 @@ describe('the daily check', () => {
       ['form'],
     ]);
     await expect(runChecks(off, { maxRequests: 40 })).rejects.toThrow(/doesn’t check sources/);
+  });
+
+  it('forwards landOutlineSource from dataSourceDeps so scheduled outline checks run', () => {
+    const config = loadConfig({ LLM_PROVIDER: 'none' });
+    const built = dataSourceDeps({
+      config,
+      profile: georgiaProfile,
+      logger: createLogger('error'),
+      stores,
+      harvestSource: null,
+      turkeySource: null,
+      wmaInfoSource: null,
+      landOutlineSource: { fetch: () => Promise.reject(new Error('unused')) },
+      archive: null,
+      probes: fake.probes,
+    });
+    expect(built.landOutlineSource).not.toBeNull();
+    expect(landOutlines.check?.canCheck(built)).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
@@ -201,6 +201,20 @@ describe('/api/me friends', () => {
     expect(ids((await lists('gus')).incoming)).toContain(who('eve').userId);
 
     expect((await invite('eve@example.org')).status).toBe(400);
+  });
+
+  it('still succeeds and creates the pending friendship when SMTP delivery fails', async () => {
+    const spy = vi.spyOn(who('eve').ctx.mailer, 'send').mockRejectedValue(new Error('SMTP connection refused'));
+    try {
+      const res = await as('eve', '/api/me/friends/invite', {
+        json: { email: 'offline-smtp@example.org', name: 'Offline Test' },
+      });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ status: 'sent' });
+      expect((await lists('eve')).outgoing.map((l) => l.user.name)).toContain('Offline Test');
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('limits site invites to 5 a day', async () => {

@@ -2,12 +2,12 @@
 
 <!-- plan
 index: P0 and P1 audit fixes (security, a11y, performance, UX, offline, docs)
-status: Todo
-next: Build PR 1 (`fix/api-security-and-daily-checks`), PR 2 (`fix/web-a11y-and-error-states`), and PR 6 (`docs/plans-sync-and-claude-split`) in parallel
+status: In progress
+next: Finish PRs 1–5; hold PR 6 until federal-outlines and corps-hunting-areas merge
 mockups: no
 -->
 
-Status: **Todo** (Dec 15, 2026).
+Status: **In progress** (Dec 15, 2026).
 
 A codebase, documentation, and UI/UX audit against `main` (`2f9986e`, PR #106) identified concrete P0 correctness/security/accessibility defects and high-impact P1 performance, mobile field usability, and documentation improvements. This plan groups all P0 and P1 work into **6 small, independent pull requests**.
 

@@ -17,7 +17,7 @@ import {
   stageUpload,
   syncSeedLoads,
 } from '../../src/services/data-sources/loads.js';
-import { rutFromCsv } from '../../src/services/data-sources/rut.js';
+import { isAllowedRutPdfUrl, rutFromCsv } from '../../src/services/data-sources/rut.js';
 import type { DataSourceDeps } from '../../src/services/data-sources/types.js';
 import { memoryStores } from '../helpers/stores.js';
 
@@ -267,6 +267,25 @@ describe('the deer rut map as a data source', () => {
       const { pdf: _pdf, ...source } = committed.source;
       await stores.rut.replace({ ...committed, source: { ...source, key: 'no-pdf' } });
       expect((await check())[0]?.message).toBe('The map in use names no PDF to watch');
+      expect(heads).toEqual([]);
+    });
+
+    it('rejects rut PDF URLs outside Georgia DNR and UGA domains without calling probes', async () => {
+      expect(isAllowedRutPdfUrl('https://georgiawildlife.com/rut.pdf')).toBe(true);
+      expect(isAllowedRutPdfUrl('https://sub.uga.edu/rut.pdf')).toBe(true);
+      expect(isAllowedRutPdfUrl('https://gadnr.org/rut.pdf')).toBe(true);
+      expect(isAllowedRutPdfUrl('https://gadnrle.org/sites/default/files/wrd/pdf/research/Georgia-Rut-Map.pdf')).toBe(
+        true,
+      );
+      expect(isAllowedRutPdfUrl('http://georgiawildlife.com/rut.pdf')).toBe(false);
+      expect(isAllowedRutPdfUrl('https://evil.example/rut.pdf')).toBe(false);
+
+      await stores.rut.replace({
+        ...committed,
+        source: { ...committed.source, key: 'evil-pdf', pdf: 'https://evil.example/rut.pdf' },
+      });
+      const report = (await check())[0];
+      expect(report?.outcome).toBe('failed');
       expect(heads).toEqual([]);
     });
   });

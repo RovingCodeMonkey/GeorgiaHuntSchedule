@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { IdParamSchema } from '../../../domain/api.js';
@@ -6,9 +7,10 @@ import { NotFoundError } from '../../../domain/errors.js';
 import type { ImportRun, ImportSummary } from '../../../domain/stores.js';
 import { PdfSource } from '../../../infra/pdf/pdf-source.js';
 import { toCsv, toXlsx } from '../../../services/export.js';
-import { importBooklet } from '../../../services/import-booklet.js';
+import { extractForImport, persistExtraction } from '../../../services/import-booklet.js';
 import type { ExtractionResult } from '../../../services/pipeline.js';
-import { allow } from '../../middleware/auth.js';
+import { verifyExtraction, type VerificationReport } from '../../../services/verify.js';
+import { actorOf, allow } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
@@ -57,9 +59,8 @@ export const adminImportRoutes = new Hono<AppEnv>()
       const bytes = new Uint8Array(await form.file.arrayBuffer());
       const doc = await PdfSource.load(bytes);
       const llm = form.use_llm === false ? null : deps.llm;
-      const { result, summary } = await importBooklet(
+      const extraction = await extractForImport(
         doc,
-        { name: form.file.name, bytes },
         { profile: deps.profile, llm, stores: deps.stores, logger: log },
         {
           triageMode: deps.config.triageMode,
@@ -71,13 +72,55 @@ export const adminImportRoutes = new Hono<AppEnv>()
           seasonStartYear: form.season_start_year,
         },
       );
+      const { result } = extraction;
+      const verification = verifyExtraction(result);
+      if (!verification.passed && form.force !== true) {
+        return c.json(
+          {
+            error: {
+              code: 'VERIFICATION_FAILED',
+              message: 'Booklet verification failed. Review the failed checks or force the import to override.',
+              requestId: c.get('requestId'),
+            },
+            verification,
+          },
+          422,
+        );
+      }
+
+      const fileSha256 = createHash('sha256').update(bytes).digest('hex');
+      const summary = await persistExtraction(
+        extraction,
+        { name: form.file.name, bytes },
+        deps.stores,
+        deps.profile,
+      );
+      log.info('import stored', { ...summary });
+      await deps.stores.audit.record({
+        actor: actorOf(c),
+        action: 'import.booklet',
+        entity: 'import',
+        entityId: String(summary.importId),
+        after: {
+          seasonStartYear: result.seasonStartYear,
+          sourceFile: form.file.name,
+          fileSha256,
+          rowsInserted: summary.rowsInserted,
+          rowsUpdated: summary.rowsUpdated,
+          rowsReplaced: summary.rowsReplaced,
+          rowsKept: summary.rowsKept,
+          warnings: result.warnings.length,
+          verificationPassed: verification.passed,
+          forced: !verification.passed && form.force === true,
+        },
+      });
 
       c.header('X-Import-Id', String(summary.importId));
       c.header('X-Rows-Inserted', String(summary.rowsInserted));
       c.header('X-Rows-Updated', String(summary.rowsUpdated));
       c.header('X-Rows-Replaced', String(summary.rowsReplaced));
       c.header('X-Rows-Kept', String(summary.rowsKept));
-      if (format === 'json') return c.json(toJsonBody(result, summary));
+      if (format === 'json') return c.json(toJsonBody(result, summary, verification));
 
       const body = format === 'csv' ? await toCsv(result.records) : await toXlsx(result.records);
       const filename = `${outputBaseName(form.file.name)}-output.${format}`;
@@ -93,9 +136,11 @@ export const adminImportRoutes = new Hono<AppEnv>()
 function toJsonBody(
   result: ExtractionResult,
   summary: ImportSummary,
+  verification: VerificationReport,
 ): {
   seasonStartYear: number;
   import: ImportSummary;
+  verification: VerificationReport;
   records: ExtractionResult['records'];
   warnings: ExtractionResult['warnings'];
   stats: ExtractionResult['stats'];
@@ -103,6 +148,7 @@ function toJsonBody(
   return {
     seasonStartYear: result.seasonStartYear,
     import: summary,
+    verification,
     records: result.records,
     warnings: result.warnings,
     stats: result.stats,

@@ -16,6 +16,7 @@ import {
 } from '../../domain/friends.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { PlanMark } from '../../domain/marks.js';
+import { DEFAULT_ROLE } from '../../domain/permissions.js';
 import type { FriendLink, FriendLists, FriendUser } from '../../domain/stores.js';
 import { actorOf, allow, authOrNotFound, requireSession } from '../middleware/auth.js';
 import { onceADay } from '../once-a-day.js';
@@ -219,12 +220,19 @@ export const friendRoutes = new Hono<AppEnv>()
       if (!existing) {
         // Better Auth needs a name; the address's local part stands in until they set their own.
         const display = name !== undefined && name !== '' ? name : (address.split('@')[0] ?? address);
-        const { userId } = await auth.inviteFriend({ email: address, name: display }, by);
-        await onceADay(c.var.deps.stores, `invite:${userId}`);
-        await friends.request(me.id, userId);
+        await auth.inviteFriend(
+          { email: address, name: display },
+          {
+            ...by,
+            beforeSend: async (createdId) => {
+              await friends.request(me.id, createdId);
+              await onceADay(c.var.deps.stores, `invite:${createdId}`);
+            },
+          },
+        );
       } else if (!existing.blocked) {
         const outcome = await friends.request(me.id, existing.id);
-        if (existing.invited) {
+        if (existing.invited && existing.role === DEFAULT_ROLE && outcome !== 'suppressed') {
           // Never signed in: a fresh link, at most once a day per address.
           if (await onceADay(c.var.deps.stores, `invite:${existing.id}`)) {
             await auth.inviteFriend({ email: address, name: existing.name, userId: existing.id }, by);

@@ -48,6 +48,7 @@ export class SqliteFriendStore implements FriendStore {
       const found = this.db
         .select({
           ...USER_FIELDS,
+          role: user.role,
           blocked: sql<number>`not (${usable()})`,
           invited: sql<number>`not exists (select 1 from ${account} where ${account.userId} = ${user.id})`,
         })

@@ -50,14 +50,14 @@ export function dataSourceDeps(parts: {
   readonly stores: Stores;
   readonly harvestSource: HarvestSource | null;
   /** DNR's turkey layers (null: fetches off, or start-up, which only reads seed files). */
-  readonly turkeySource?: TurkeySource | null;
+  readonly turkeySource: TurkeySource | null;
   /** DNR's property layer (null: fetches off, or start-up). */
-  readonly wmaInfoSource?: WmaInfoSource | null;
+  readonly wmaInfoSource: WmaInfoSource | null;
   /** DNR's hunting map, its 2018 layer and PAD-US (null: fetches off, or start-up). */
-  readonly landOutlineSource?: LandOutlineSource | null;
+  readonly landOutlineSource: LandOutlineSource | null;
   readonly archive: SourceArchive | null;
   /** The daily check's requests (null: off). */
-  readonly probes?: SourceProbes | null;
+  readonly probes: SourceProbes | null;
 }): DataSourceDeps {
   return {
     stores: parts.stores,
@@ -66,11 +66,11 @@ export function dataSourceDeps(parts: {
     harvestSource: parts.harvestSource,
     harvestSourceUrl: parts.config.harvestStats?.url ?? null,
     harvestSeeds: harvestSeedFiles(parts.config.seedDir),
-    turkeySource: parts.turkeySource ?? null,
+    turkeySource: parts.turkeySource,
     turkeySeeds: turkeySeedFiles(parts.config.seedDir),
-    wmaInfoSource: parts.wmaInfoSource ?? null,
+    wmaInfoSource: parts.wmaInfoSource,
     wmaInfoSeeds: wmaInfoSeedFiles(parts.config.seedDir),
-    landOutlineSource: parts.landOutlineSource ?? null,
+    landOutlineSource: parts.landOutlineSource,
     landShapeSeeds: landShapesSeedFiles(parts.config.seedDir),
     landAreaSeeds: landAreasSeedFiles(parts.config.seedDir),
     rutSeeds: rutSeedFiles(parts.config.seedDir),
@@ -81,7 +81,7 @@ export function dataSourceDeps(parts: {
     countyNames: () => readCountyNames(parts.config.seedDir),
     countyOutlines: () => readCountyShapes(parts.config.seedDir),
     archive: parts.archive,
-    probes: parts.probes ?? null,
+    probes: parts.probes,
   };
 }
 
@@ -127,7 +127,18 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
       logger,
     );
     // Data sources on the admin framework: committed seed files become loads (services/data-sources).
-    const sourceDeps = dataSourceDeps({ config, profile, logger, stores, harvestSource: null, archive: null });
+    const sourceDeps = dataSourceDeps({
+      config,
+      profile,
+      logger,
+      stores,
+      harvestSource: null,
+      turkeySource: null,
+      wmaInfoSource: null,
+      landOutlineSource: null,
+      archive: null,
+      probes: null,
+    });
     await syncSeedLoads(sourceDeps);
     await pruneLoads(sourceDeps);
     const countyShapes = await readCountyShapes(config.seedDir);
