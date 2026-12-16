@@ -204,7 +204,7 @@ compare. The amenities pattern (versioned land, audited, immediate) fits it. See
 - **Cards and table:** a hog row reads like any hunt (Feral Hog · Archery · dates) plus one line "During deer archery
   season" (two or more: "During deer archery and small game seasons"), from `hogRuleLine(hog_rule)` in
   `src/hogs/hogs.ts` (pure). Details lists each season with its dates and adds DNR's limits: "No limit. No night
-  hunting or baiting on public land." The [booklet listing](../plans/2026-12-booklet-excerpt.md) for a hog row is its
+  hunting or baiting on public land." The [booklet listing](2026-12-booklet-excerpt.md) for a hog row is its
   seasons' listings.
 - **Area page:** the summary shows a "Feral hogs" chip when `feral_hogs.status` is `yes`, and the Seasons tab lists
   hog rows only while the area page's animal is Feral Hog (`AREA_ANIMALS` gains it).

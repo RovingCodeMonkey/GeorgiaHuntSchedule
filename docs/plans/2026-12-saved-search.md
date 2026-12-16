@@ -66,8 +66,10 @@ visitors and every link with filters in it work exactly as today.
 2. **Server-side on the account, not localStorage.** The user asked for it when logged in, and the account already
    holds the My marks choice "so it follows the user to other devices". It also keeps a shared computer from
    carrying one person's search to the next.
-3. **Delivered in `GET /api/me`.** Every page already waits for it; a separate request would add a round trip
-   before the search could start. The body is small (capped at 4 KB, section 4.2).
+3. **Delivered in `GET /api/me` without blocking initial load.** Signed-in visitors fetch `/api/me`, and the
+   body is small (capped at 4 KB, section 4.2). Bare `/` must **not** block anonymous or offline visitors waiting on
+   `GET /api/me`: restore asynchronously once `useMe()` resolves (or only gate when a signed-in session state is
+   known).
 4. **One saved search per page key.** The table is keyed by `(user_id, page)`, with only `search` used now, so the
    harvest page (open question 3) or named saved searches later need no new migration.
 5. **Automatic, not a "Save" button.** "Persist" reads as "it remembers"; a button is a different feature (named
@@ -75,7 +77,7 @@ visitors and every link with filters in it work exactly as today.
 
 ## 4. API changes
 
-### 4.1 Database (`API/src/infra/db/sqlite/schema.ts`, new migration `0028_saved_searches.sql` via `npm run db:generate`)
+### 4.1 Database (`API/src/infra/db/sqlite/schema.ts`, new migration `0038_saved_searches.sql` via `npm run db:generate`)
 
 ```ts
 /** The last search a user made on a page, as that page's URL search params (JSON). Personal, not audited. */
@@ -104,18 +106,19 @@ Deleting the user deletes the rows (cascade), like marks.
 - `SAVED_SEARCH_PAGES = ['search'] as const`.
 - `SavedSearchSchema`: a Zod object of the search page's **savable** keys, each loose but bounded, so the API never
   stores junk and never has to know the filter vocabulary:
-  - lists (`location_type`, `location_name`, `county`, `animal`, `weapon`, `specification`, `specialty`, `rut`):
+  - lists (`location_type`, `location_name`, `county`, `animal`, `animal_group`, `weapon`, `specification`,
+    `specialty`, `rut`, `land_change`):
     `z.array(z.string().min(1).max(200)).max(200)`;
   - `public_land`: positive integers, max 200;
-  - `scope`, `when`, `view`, `events`, and the calendar's `cal`, `period`, `mine` (My hunts, PR C of the calendar
-    planner): short strings; `start_date`/`end_date`: ISO dates; `include_undated`:
-    boolean; `radius_miles`, `page_size`: numbers; `sort`: up to 5 strings;
+  - `scope`, `when`, `view`, `events`, and the calendar's `cal`, `period`, `mine` (My hunts): short strings;
+    `start_date`/`end_date`: ISO dates; `include_undated`: boolean; `radius_miles`, `page_size`: numbers; `sort`: up to 5
+    strings;
   - `.strict()`: an unknown key (for example `near`, `season`, `page`, `on`) is a 400, so a Web bug that tries to send
     the location is caught in tests rather than stored. Whole body capped at 4 KB (checked on the serialised JSON).
   - The Web stays the authority on what each value means (section 5.2 re-validates on restore).
 - `SavedSearchStore` in `API/src/domain/stores.ts`: `get(userId, page)`, `set(userId, page, search)`,
   `clear(userId, page)`, plus `getRemember(userId)` / `setRemember(userId, on)` (on `user_settings`, like
-  `getFilter`). `set` is a no-op while `remember_search` is off; `setRemember(false)` also deletes the rows.
+  `getShowMarks`). `set` is a no-op while `remember_search` is off; `setRemember(false)` also deletes the rows.
   SQLite implementation `API/src/infra/db/sqlite/saved-search-store.ts`, wired where the other stores are.
 
 ### 4.3 Routes
@@ -142,14 +145,14 @@ Deleting the user deletes the rows (cascade), like marks.
   restores, any filter does not).
 - `sameSearch(a, b)`: compares by sorted-key JSON, to skip a save that changes nothing.
 
-### 5.2 Restoring (`Web/src/app/router.tsx`)
+### 5.2 Restoring (`Web/src/app/router.tsx` / search mount)
 
-The `/` route gets a `beforeLoad`:
+Without blocking anonymous or offline first paint on `/api/me`:
 
-- If `hasFilterParams(search)` is false, `await context.queryClient.query(meQuery)` (and prefetch the seasons list in
-  parallel, so the first search isn't one round trip later than today). If `me.user?.saved_search` is set, `throw
-redirect({ to: '/', search: fromSaved(saved, todayIso()), replace: true })`. `replace` keeps Back from bouncing to
-  the bare URL.
+- When `hasFilterParams(search)` is false and the visitor is signed in with `me.user?.saved_search` (once `useMe()`
+  resolves, or in `beforeLoad` when `['me']` is already cached in `queryClient`), navigate with `replace: true`
+  (`to: '/', search: fromSaved(saved, todayIso())`). `replace` keeps Back from bouncing to the bare URL; anonymous
+  and offline visitors render the default public search immediately without waiting on `/api/me`.
 - Only on the first load of `/` in a visit: a module-level flag (`restoreChecked`) is set the first time this
   `beforeLoad` runs, so the title link later in the visit opens the default search as it does today. (Open question 1
   asks whether it should reapply instead.)
@@ -159,7 +162,7 @@ redirect({ to: '/', search: fromSaved(saved, todayIso()), replace: true })`. `re
 
 - `useSaveSearch()` returns `save(search)`, used by `useSearchController`: `update` and `reset` call it with the
   search they navigate to, **except** `replace: true` corrections (reconcile, stale rut, stale specifics), which
-  aren't the user's change. Quick filters (`quickFilterSearch` in the animal quick filters plan) and `ScopeSwitch`
+  aren't the user's change. Quick filters (`quickFilterSearch`) and `ScopeSwitch`
   call it too. A shared link opened and left alone is never saved.
 - Only when signed in and `me.user.remember_search`; debounced 1 s (a user ticking five animals saves once); skipped
   when `sameSearch` with the last saved value; the last saved value is written into the `['me']` cache so a later
@@ -172,29 +175,31 @@ redirect({ to: '/', search: fromSaved(saved, todayIso()), replace: true })`. `re
 ### 5.4 Account page
 
 `SearchSettingsSection` (`Web/src/pages/account/`, in a `Section` titled "Search"): the **Remember my last search**
-`Switch` (optimistic on `['me']`, like `useSetHuntFilter`) and **Forget my saved search** (`DELETE`, toast "Saved
+`Switch` (optimistic on `['me']`, like `useSetShowMarks`) and **Forget my saved search** (`DELETE`, toast "Saved
 search forgotten.", disabled when there is none).
 
-### 5.5 How it fits the planned filter changes
+### 5.5 How it fits existing filter features
 
-- **Specialty and Hunt specifics** ([plan](../history/2026-12-animal-and-specialty-filters.md)): `specialty` and the narrowed
+- **Specialty and Hunt specifics** ([history](../history/2026-12-animal-and-specialty-filters.md)): `specialty` and the narrowed
   `specification` are ordinary list keys, saved as they are. A search saved before that change holds
   `specification=Quota`; restoring goes through `validateSearch`, so `migrateSpecifications` moves it to `specialty`
   exactly as for an old link. Deer-only specifics without Deer are dropped by `withoutStaleSpecifics`. Hidden
-  specialty hunts stay hidden on a restored search with no `specialty`, which is that plan's default.
-- **Animal quick filters** ([plan](../history/2026-12-animal-quick-filters.md)): a quick filter is a user change, so it is
+  specialty hunts stay hidden on a restored search with no `specialty`, which is the current default.
+- **Animal quick filters** ([history](../history/2026-12-animal-quick-filters.md)): a quick filter is a user change, so it is
   saved, and a restored search that equals a quick filter shows that button pressed (`activeQuickFilter` reads the
   URL). The quick filter's "start fresh" does not change the year or view rules here.
 - **My marks** stays its own account setting, unchanged.
-- **Build order:** this plan needs nothing from either; if it lands first, they only add keys to `SAVED_KEYS`
-  (the typed table makes that a compile error until done).
+- **Typed key coverage:** any future key added to `searchSchema` must be classified in `SAVED_KEYS` (a compile error
+  until done).
 
 ## 6. Docs
 
-- `DESIGN.md`: Filters ("A signed-in user's last search is remembered…"), Accounts (the Search section), rule 4's
-  personal exception (the remembered search is the account's, restored only on a bare address, so links still win).
-- Root `CLAUDE.md` Web architecture: `src/search/saved.ts`, `useSaveSearch`, the `/` route's `beforeLoad`,
-  `me.user.saved_search`. `API/CLAUDE.md`: `saved_searches`, the routes, `SavedSearchSchema` refusing `near`.
+- [DESIGN.md](../../DESIGN.md): Filters ("A signed-in user's last search is remembered…"), Accounts (the Search section),
+  rule 4's personal exception (the remembered search is the account's, restored only on a bare address, so links still win).
+- [docs/architecture/web-features.md](../architecture/web-features.md) (and [CLAUDE.md](../../CLAUDE.md)):
+  `src/search/saved.ts`, `useSaveSearch`, restoring bare `/`, `me.user.saved_search`.
+  [docs/architecture/api-auth-and-social.md](../architecture/api-auth-and-social.md) (and
+  [API/CLAUDE.md](../../API/CLAUDE.md)): `saved_searches`, the routes, `SavedSearchSchema` refusing `near`.
 - Move this plan to `docs/history/` when the PR merges.
 
 ## 7. Tests

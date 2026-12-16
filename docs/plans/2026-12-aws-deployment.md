@@ -21,17 +21,17 @@ These facts shape every choice below. Each was read from `main`, not assumed.
 | Question                     | Answer in the repo                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Database                     | **SQLite** through better-sqlite3 and Drizzle ORM, WAL mode, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=ON` (`API/src/infra/db/sqlite/client.ts`). No Postgres anywhere.                                                                                                                                                                                                                                                                                               |
-| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (0000 to 0013 on `main` as of Dec 5, with 0014 `limit_hits` and 0015 `session_mfa` in open PRs #30 and #31, plus `meta/_journal.json`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                                                                                                                                                                      |
+| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (`0000_init.sql` through `0037_search_indexes.sql`, plus `meta/_journal.json`; next free number `0038`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                                                                                                                                                                      |
 | When migrations run          | **Every time any process opens the database**: `openSqlite()` calls Drizzle's `migrate()`. That covers the server and every CLI. `npm run db:migrate` only opens and closes the database.                                                                                                                                                                                                                                                                                            |
 | Database path                | `DATABASE_URL`, default `sqlite:data/hunts.db`, **relative to the working directory** (`API/`). Backups go to `BACKUP_DIR` (default `backups/` beside the database), newest `BACKUP_KEEP` (20) kept.                                                                                                                                                                                                                                                                                 |
-| Other files read at start-up | `seed/` (`SEED_DIR`) and `data/ga-locations-2026.csv` (`LOCATIONS_CSV`), both relative to `API/` and both committed.                                                                                                                                                                                                                                                                                                                                                                 |
-| Start-up writes              | Opening the server seeds public lands if empty, then loads every committed hunt year, zone map and harvest season the database lacks, then may recompute harvest history (`src/bootstrap.ts`). A missing database file is created and seeded.                                                                                                                                                                                                                                        |
+| Other files read at start-up | `seed/` (`SEED_DIR`, 43 committed files: `public-lands.json`, `hunts-2023..2026`, `booklet-2023..2026`, `deer-zones`/`bear-zones-2023..2026`, `harvest-2019..2025`, `turkey-spring-2022..2026`, `land-shapes`/`land-areas`/`corps-hunting-areas`/`corps-map-sources`, `corps-lands`, `feral-hogs`, `land-changes`, `bear-harvest-ga`, `county-notices`, `mast-ga`, `rut-ga`, `wma-info`, `ga-counties`/`ga-ecoregions`) and fallback `data/ga-locations-2026.csv` (`LOCATIONS_CSV`), both relative to `API/`. |
+| Start-up writes              | Opening the server seeds `public-lands.json` (CSV fallback), loads missing hunt years and booklet excerpts, links hunt lands, seeds zone maps and all 10 data sources via `syncSeedLoads`, seeds counties/ecoregions, builds feral hog and Corps rule hunts, detects land changes, and recomputes harvest history (`src/bootstrap.ts`). A missing database file is created and seeded. |
 | Web app                      | **Served by the API itself** from `WEB_DIST` (default `../Web/dist`), same origin, SPA fallback, immutable caching on `/assets`, CSP with the inline-script hash computed once at start-up (`src/http/web.ts`). There is no separate web server.                                                                                                                                                                                                                                     |
 | Builds                       | `npm run build` at the root: Vite builds `Web/dist`, then `tsc -p tsconfig.build.json` builds `API/dist` (CLIs included, as `dist/cli/*.js`). `npm start` runs `node dist/index.js` on :3000. Node 24 (`.nvmrc`).                                                                                                                                                                                                                                                                    |
 | Health                       | `GET /health` exists, outside `/api` and its rate limit. It returns `status`, uptime and the LLM name. It does not touch the database or say which release is running.                                                                                                                                                                                                                                                                                                               |
 | CI                           | `.github/workflows/check.yml`: `npm ci`, `npm run check`, `npm run build` on PRs and pushes to `main`. No Dockerfile, no images, no deploy.                                                                                                                                                                                                                                                                                                                                          |
 | Proxy rules                  | `TRUSTED_PROXIES` takes **exact IP addresses** (no CIDR). Only those peers may set `CLIENT_IP_HEADER` (`x-forwarded-for`), which every rate limit keys on.                                                                                                                                                                                                                                                                                                                           |
-| Production config            | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits under an hour are in memory, per process; daily and monthly ones (friend search and invites, hunt invites, import caps, notice emails, staff code step-up) are in the database (`limit_hits`, PR #30), so a deploy doesn't reset them. With one app process that split is fine; a second process would need the short ones moved too. |
+| Production config            | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits under an hour are in memory, per process; daily and monthly ones (friend search and invites, hunt invites, import caps, notice emails, staff code step-up) are in the database (`limit_hits`), so a deploy doesn't reset them. With one app process that split is fine; a second process would need the short ones moved too. |
 | Repository                   | Public, so GitHub-hosted runners and GHCR are free for it.                                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 ## 2. Corrections to the proposal
@@ -41,10 +41,10 @@ The proposal from the chat was mostly right. These are the places where the repo
 1. **One app container, not "API plus web app".** The API serves the built Web app from the same origin and computes
    the page CSP from the built `index.html`. Ship both in one image and let Caddy only terminate TLS and proxy. A
    separate web container would need CORS changes and a second CSP.
-2. **Don't mount the volume over `API/data/`.** That folder holds the committed `ga-locations-2026.csv`, which a
-   volume would hide, and public lands would silently never seed. Put the database at `/data/hunts.db`
-   (`DATABASE_URL=sqlite:/data/hunts.db`, `BACKUP_DIR=/data/backups`) and keep the image's working directory at
-   `/app/API` so `seed/` and the CSV resolve.
+2. **Don't mount the volume over `API/data/`.** That folder holds committed `ga-locations-2026.csv`, which a
+   volume would hide. Put the database and persistent archive under `/data/`
+   (`DATABASE_URL=sqlite:/data/hunts.db`, `BACKUP_DIR=/data/backups`, `SOURCE_ARCHIVE_DIR=/data/source-archive`) and keep
+   the image's working directory at `/app/API` so `seed/` and the CSV resolve.
 3. **The restore must finish before the app first starts.** The server creates and seeds a fresh database when the
    file is missing. If it starts first on a new box, it writes an empty database (no accounts, no staff edits) that
    Litestream then starts replicating. Compose runs a one-shot `restore` service that the app waits on, and the app
@@ -87,7 +87,7 @@ The proposal from the chat was mostly right. These are the places where the repo
   │  litestream           replicates /data/hunts.db → S3, same uid as app        │
   │  restore (one-shot)   litestream restore -if-db-not-exists -if-replica-exists│
   │                                                                              │
-  │  volumes: data (/data: hunts.db, backups/), caddy_data (certificates)        │
+  │  volumes: data (/data: hunts.db, backups/, source-archive/), caddy_data (TLS) │
   └──────────────────────────────────────────────────────────────────────────────┘
                  │ WAL frames, every second                       ▲ images
                  ▼                                                │
@@ -112,8 +112,8 @@ The proposal from the chat was mostly right. These are the places where the repo
 
 Pick **Lightsail**. The one cost is that Litestream needs an access key, because Lightsail instances can't take an
 IAM role. Scope that key's IAM user to the one bucket. The app gets a **second key** of its own, scoped to the
-`ga-hunts-sources` bucket (read and write, no delete; versioning keeps every file), for the admin data-sources plan's
-archive of raw DNR files (its step 3). Keeping it separate means a leaked app key can't touch the database replica. The 1 GB plan ($7) is too tight: a staff booklet import runs
+`ga-hunts-sources` bucket (read and write, no delete; versioning keeps every file), for the
+[source archive plan](2026-12-source-archive-s3.md)'s archive of raw DNR files. Keeping it separate means a leaked app key can't touch the database replica. The 1 GB plan ($7) is too tight: a staff booklet import runs
 pdf.js over a 60 MB PDF in the same process. Add 2 GB of swap in the bootstrap as a safety net. Check current
 prices on the [Lightsail pricing page](https://aws.amazon.com/lightsail/pricing) before applying.
 
@@ -140,9 +140,9 @@ Two stacks, so a rebuild never touches the data or the address:
 
 - **`infra/terraform/base`** (applied by hand, rarely): the state bucket (S3 backend with `use_lockfile`), the
   replica bucket (versioning on, public access blocked, SSE-S3, lifecycle: non-current versions expire after 30
-  days, `snapshots/` after 90), the Litestream IAM user and key, the GitHub OIDC provider and two roles (deploy:
-  Lightsail and state; restore test: read-only on the bucket), the Lightsail static IP, and the DNS record if it
-  lives in Route 53.
+  days, `snapshots/` after 90), the Litestream IAM user and key, the GitHub OIDC provider and three roles (deploy:
+  Lightsail and state; restore test: read-only on `ga-hunts-db`; `seed-sync.yml`: read-only on `ga-hunts-sources`
+  `seeds/*`), the Lightsail static IP, and the DNS record if it lives in Route 53.
 - **`infra/terraform/box`** (applied by the rebuild workflow): the Lightsail instance, its key pair, the static-IP
   attachment, the firewall (22, 80, 443) and `user_data` that installs Docker, the Compose plugin and the AWS CLI,
   turns on `unattended-upgrades` (security updates), adds swap and creates `/opt/ga-hunts`.
@@ -165,7 +165,8 @@ project needs.
   app's final WAL checkpoint is replicated. Healthcheck: `node -e "fetch('http://127.0.0.1:3000/health')…"` (the
   slim image has no curl). Environment from `/opt/ga-hunts/.env` (mode 600), plus fixed settings in the Compose file:
   `NODE_ENV=production`, `DATABASE_URL=sqlite:/data/hunts.db`, `BACKUP_DIR=/data/backups`, `BACKUP_KEEP=10`,
-  `REQUIRE_EXISTING_DB=true`, `TRUSTED_PROXIES=172.30.0.10`, `HARVEST_STATS_URL` left at its default.
+  `SOURCE_ARCHIVE_DIR=/data/source-archive`, `DATA_CHECKS=on`, `REQUIRE_EXISTING_DB=true`, `TRUSTED_PROXIES=172.30.0.10`,
+  `HARVEST_STATS_URL` left at its default.
 - `caddy`: fixed address `172.30.0.10`, `caddy_data` volume (so a restart doesn't re-issue certificates; a rebuilt box
   re-issues, which is well inside Let's Encrypt's limits).
 - Every service: `logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }`. Docker's default log
@@ -192,7 +193,7 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - App: `BETTER_AUTH_SECRET`, `APP_URL`, `SMTP_URL` (SES SMTP credentials; leave the SES sandbox first), `MAIL_FROM`,
   optional `GEMINI_API_KEY` and the Google/Microsoft OAuth pairs.
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
-- App S3 (sources archive, once the admin data-sources plan's step 3 is built): `SOURCES_BUCKET`,
+- App S3 ([source archive plan](2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
   `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`.
 - Deploy: SSH private key and host key (pin it in `known_hosts`, don't use `StrictHostKeyChecking=no`), `SITE_HOST`.
 - AWS for Terraform and the restore test: none stored, both use OIDC roles.
@@ -221,7 +222,7 @@ Multi-stage, `node:24-bookworm-slim`:
    `ENV WEB_DIST=/app/Web/dist APP_VERSION=…`, `USER node`, `CMD ["node", "dist/index.js"]`.
 
 `.dockerignore`: `node_modules`, `**/dist`, `.env*`, `API/data/*.db*`, `API/data/*.pdf`, `API/data/backups`,
-`Web/test-results`, `.claude`, `.git`.
+`API/data/source-archive`, `Web/test-results`, `.claude`, `.git`.
 
 ## 4. Deploys, rollback and schema changes
 
@@ -371,8 +372,9 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    a broken Dockerfile fails the PR.
 9. **`deploy/`**: `compose.yaml`, `Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only).
 10. **`infra/terraform/base` and `infra/terraform/box`** (section 3.3), with a short README for the first, manual
-    apply. `base` also creates the `ga-hunts-sources` bucket and the app's IAM user scoped to it (the admin
-    data-sources plan, step 3), and the SES domain identity with DKIM records.
+    apply. `base` also creates the `ga-hunts-sources` bucket (with versioning ON), the app's IAM user scoped to it,
+    the `seed-sync.yml` read-only OIDC role (see [2026-12-source-archive-s3.md](2026-12-source-archive-s3.md)), and the
+    SES domain identity with DKIM records.
 11. **Optional:** CIDR ranges in `TRUSTED_PROXIES` (`http/client-address.ts`), only needed if a CDN or load
     balancer ever sits in front of Caddy.
 12. **Workflows**: `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
@@ -404,5 +406,3 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
   usually answered in a day) as soon as the domain is chosen.
 - Photo uploads for avatars are not planned yet (only Google and Microsoft sign-in photos show). If they come, they
   need storage: the sources bucket's key pattern (a separate bucket and key) fits, with images served through the app.
-- Staff who are signed in when PR #31 deploys enter one authenticator code on their account page (their sessions have
-  no `mfa_verified_at`); nobody else notices.

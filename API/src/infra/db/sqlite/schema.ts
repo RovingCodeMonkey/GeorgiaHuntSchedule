@@ -89,7 +89,7 @@ export const publicLandGeometries = sqliteTable(
     kind: text('kind').notNull(),
     /** GeoJSON geometry (WGS84). */
     geojson: text('geojson').notNull(),
-    /** Where it came from: "csv" for the locations file, else the imported file name. */
+    /** Where it came from: "csv" for the locations file, "seed" for published outlines, else the imported file name. */
     source: text('source').notNull(),
     minLat: real('min_lat').notNull(),
     maxLat: real('max_lat').notNull(),
@@ -367,7 +367,7 @@ export const countyRut = sqliteTable(
 
 // ----- harvest around an area (domain/county-harvest.ts) -------------------
 
-/** A published harvest source (today DNR's north Georgia bear summaries), loaded from its seed file. */
+/** A published harvest/dataset source (bear PDFs, turkey Game Check, WMA info, acorn survey), stored as seed JSON. */
 export const harvestSources = sqliteTable('harvest_sources', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   /** "ga-bear-pdf". */
@@ -450,7 +450,7 @@ export const turkeyBroods = sqliteTable(
   (t) => [primaryKey({ columns: [t.sourceId, t.region, t.surveyYear] })],
 );
 
-/** One public land's legal harvest of one animal in one hunt year from a non-check-in source (DNR's bear WMA table). */
+/** One public land's legal harvest of one animal in one hunt year from a non-check-in source (bear WMA table or Game Check turkey). */
 export const landHarvest = sqliteTable(
   'land_harvest',
   {
@@ -615,11 +615,11 @@ export const publicLandOutlines = sqliteTable('public_land_outlines', {
   publicLandId: integer('public_land_id')
     .primaryKey()
     .references(() => publicLands.id, { onDelete: 'cascade' }),
-  /** "ga-dnr" or "pad-us". */
+  /** "ga-dnr-wma", "ga-dnr", "fws", "dod", "pad-us", or "usace". */
   source: text('source').notNull(),
   /** The source's own name(s) for the shapes. */
   sourceName: text('source_name').notNull(),
-  /** "own", "parent" or "split". */
+  /** "own", "parent", "split", "corps", "outside", "corps-areas", or "corps-approx". */
   basis: text('basis').notNull(),
   /** For `parent` and `split`: what the outline really shows. */
   parent: text('parent'),
@@ -631,7 +631,7 @@ export const publicLandOutlines = sqliteTable('public_land_outlines', {
   hiddenAt: text('hidden_at'),
 });
 
-/** DNR's designated areas inside a land (`seed/land-areas.geojson`), drawn on the area page. */
+/** DNR's designated areas and USACE Corps hunting areas inside a land (`seed/land-areas.geojson`), drawn on the area page. */
 export const publicLandAreas = sqliteTable(
   'public_land_areas',
   {
@@ -639,9 +639,9 @@ export const publicLandAreas = sqliteTable(
     publicLandId: integer('public_land_id')
       .notNull()
       .references(() => publicLands.id, { onDelete: 'cascade' }),
-    /** DNR's name for the area, when it has one. */
+    /** Published name for the area, when it has one. */
     name: text('name'),
-    /** DNR's designation ("No Hunting Zone"). */
+    /** Published designation ("No Hunting Zone", "Hunting area", etc.). */
     designation: text('designation').notNull(),
     /** GeoJSON MultiPolygon (WGS84). */
     geojson: text('geojson').notNull(),
@@ -711,7 +711,7 @@ export const bookletLinks = sqliteTable(
 
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
-  /** "land-shapes"; "hog-rule" keeps `HOG_RULE_VERSION` (the hog rows' rule) in `sha256`. */
+  /** Hash/version key: "land-shapes", "land-areas", "public-lands", "hog-rule", "corps-rule", or "hunt-land-links". */
   key: text('key').primaryKey(),
   sha256: text('sha256').notNull(),
   /** ISO timestamp. */
@@ -921,7 +921,7 @@ export const huntHarvestHistory = sqliteTable(
 );
 
 /**
- * A user's own marks on hunts ("interested" or "going"; one per hunt). Personal data, not audited.
+ * A user's own marks on hunts ("interested", "going", or "ignored"; one per hunt). Personal data, not audited.
  * Keyed by hunt id, which re-imports keep; a re-import that merges hunts moves marks first
  * (`absorbHunts`). Deleting the user or the hunt deletes the mark.
  */

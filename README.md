@@ -10,7 +10,8 @@ distance, on a phone, tablet or PC.
   shows Georgia DNR's check-in results season by season.
 
 The design brief for visual work is [DESIGN.md](DESIGN.md). Working notes for Claude Code are in
-[CLAUDE.md](CLAUDE.md) and [API/CLAUDE.md](API/CLAUDE.md). Planned work and its status is in
+[CLAUDE.md](CLAUDE.md) and [API/CLAUDE.md](API/CLAUDE.md), with detailed feature references under
+[`docs/architecture/`](docs/architecture/web-features.md). Planned work and its status is in
 [docs/plans](docs/plans/README.md); finished plans and decision logs are in [docs/history](docs/history/README.md).
 
 ## Getting started
@@ -27,7 +28,8 @@ so several checkouts can run at once. `npm run stop` stops what this checkout st
 
 **No setup is needed for data.** The hunt data is committed in [`API/seed/`](API/seed), one file per hunt year
 (`hunts-2026.json` is the 2026–2027 season). On start-up the API creates `API/data/hunts.db` and loads any seeded year
-the database doesn't have yet. Public lands come from the committed `API/data/ga-locations-2026.csv`.
+the database doesn't have yet. Public lands come from the committed `API/seed/public-lands.json` (falling back to
+`API/data/ga-locations-2026.csv` if absent).
 
 To seed without starting the server, or to see which years the database holds:
 
@@ -178,7 +180,11 @@ Either way the season is fetched, previewed and then applied. The preview shows 
 
 **Daily check for new data** (`DATA_CHECKS=on`, production only): once a day at a random minute between 2 and 5 AM Georgia time, the API asks each source whether it changed (the WMA summaries layer's last edit and per-season figures; the turkey layers' last edits and per-spring figures; the DNR property layer's last edit; the CWD page, conditionally; the rut map PDF's headers, monthly, DNR's bear page for a new acorn survey PDF, and DNR's Harvest Summaries page for a new bear summary PDF, all three of which only leave a note) and downloads only what moved. What differs from the applied data is **staged** for review (nothing is applied on its own), and the Data sources page badges it. Requests are paced (`HARVEST_STATS_RPM`, `DNR_WEB_RPM`) and capped per run (`DATA_CHECK_MAX_REQUESTS`); a failing source waits 1, 2, 4, then 7 days. Run it by hand from `API/` with `npm run data:check [-- --source=cwd] [--force]`, or with "Check now" on a source's page.
 
-**Other DNR figures** shown around an area (details in `API/CLAUDE.md`). Start each year's round on the admin **Data sources** page: each source's badge says what is waiting for review, what is due ("Expected") and what the daily check noticed. Each source is also a committed seed file under `API/seed/` that other databases load at their next start; after applying a load, download its seed file and commit it.
+**Other DNR figures** shown around an area (details in
+[docs/architecture/api-data-sources.md](docs/architecture/api-data-sources.md) and [API/CLAUDE.md](API/CLAUDE.md)). Start
+each year's round on the admin **Data sources** page: each source's badge says what is waiting for review, what is due
+("Expected") and what the daily check noticed. Each source is also a committed seed file under `API/seed/` that other
+databases load at their next start; after applying a load, download its seed file and commit it.
 
 - **CWD Management Area counties**, whenever DNR's [CWD page](https://georgiawildlife.com/CWD) changes (with the daily check on, a changed page's county list is staged for review on its own): edit the list in the admin area (Data sources → CWD Management Area → Edit the list), check the preview (the public lands and deer hunts that gain or lose the notice) and apply it. Download the load's seed file into `county-notices.json` and commit it, so new databases start with it.
 - **Deer rut map**, when DNR and UGA publish a new one (about once a decade; with the daily check on, a replaced PDF leaves a note on the source): transcribe it into a CSV (`county,peak_start,low_sample`, one row per county) and upload it in the admin area (Data sources → Deer rut map → Upload a file), with a new map key so the old map stays stored and can be restored. To fix one county's week, use Fix a county. Check the preview, apply it, then download the load's seed file into `rut-ga.json` and commit it.
@@ -188,10 +194,8 @@ Either way the season is fetched, previewed and then applied. The preview shows 
 - **DNR facilities** (camping, ADA, boat ramp, DNR page): in the admin area, Data sources → WMA amenities (DNR), fetch and check the preview (the lands whose values change, names that matched none of our places), then apply; or run `npm run import-wma-info` in `API/`, which does the same and rewrites `wma-info.json`. With the daily check on, a changed layer is staged on its own. When DNR is wrong about a land, set its amenities on the land's admin page (Amenities → Set by staff…): DNR's later changes never overwrite them.
 - **Corps of Engineers lakes**, before each fall (the projects' pages change their permits and rules; nothing checks them automatically, since the Corps sites refuse automated requests): in the admin area, Data sources → Corps of Engineers lakes → Edit the list, update each project's permit, rules, contact and the hunts its published rules allow (an animal, the only weapon allowed or Georgia's, the animal whose seasons it follows) and "Rules as of". Type only what the rules say. Check the preview (the Corps hunts the latest hunt year gains or loses), apply it, then download the load's seed file into `corps-lands.json` and commit it. The hunts themselves need no step: the site makes them from Georgia's seasons for each lake's counties, and rebuilds them after every booklet import and zone map extraction.
 - **Corps of Engineers hunting maps**, when a project publishes new ones (the Corps sites refuse automated requests, so save the maps by hand from the project's Hunting page into one folder): `npm run import-corps-maps -- --maps <folder> [--dry-run]` (in `API/`). It reads every source in `API/seed/corps-map-sources.json`, finding each map file by its SHA-256 (a source whose file isn't in the folder keeps its areas), fetches the Savannah District's ArcGIS layers (Thurmond, Hartwell, Russell; `--no-fetch` keeps what the file holds), keeps the pieces in Georgia, prints each area's acres (check them against the map's figures) and rewrites `seed/corps-hunting-areas.geojson`. A new GeoPDF (ArcMap's export, with georeferencing) needs only a `geopdf` entry with its SHA-256: the area's name comes from its title ("… Hunting Area") and its shape from the legend's "Hunting Area" colour; put real restrictions it prints in the entry's `designation` and in the project's rules. A map without coordinates (a print map, a photo) needs a `fit` entry: control points ([x, y, longitude, latitude]) fitted by hand, and each area's fill colours or outline colour; the entry's `note` says how the last one was fitted. Then run `npm run import-land-shapes`. Commit the seeds.
-- **New public lands**: `npm run import-lands` (in `API/`) rewrites `public-lands.json`: the owner's locations file plus every booklet place that links to none of its lands but a published map outlines (DNR's hunting map, the Fish and Wildlife Service's refuges, the Defense Department's posts, PAD-US). Run it after importing a new booklet, then `npm run relink-lands` and `npm run import-land-shapes`, and commit the seeds. It prints the places still without a land; a real one gets a row in the locations file or an alias in the profile's `landLinks`. Start-up adds the new lands only; lands staff deleted or renamed never come back.
+- **New public lands**: `npm run import-lands` (in `API/`) rewrites `public-lands.json`: the owner's locations file plus every booklet place that links to none of its lands but a published map outlines (DNR's hunting map, the Fish and Wildlife Service's refuges, the Defense Department's posts, PAD-US). Run it after importing a new booklet, then `npm run relink-lands` and `npm run import-land-shapes`, and commit the seeds. It prints the places still without a land; if the booklet adds real areas that `import-lands` can't place, add them to `API/data/ga-locations-2026.csv` (or an alias in `landLinks`) and run `npm run import-lands` again. Map points and distance search come from the outlines, else from the file's points. Start-up adds the new lands only; lands staff deleted or renamed never come back.
 - **Public land outlines**: `npm run import-land-shapes` (in `API/`) rewrites `land-shapes.geojson` and `land-areas.geojson` (the no-hunting, archery-only and other areas marked inside each land) from Georgia DNR's hunting map, DNR's older managed lands layer, the Fish and Wildlife Service's refuges, the Defense Department's posts and USGS PAD-US. Run it when DNR or USGS publish a new version, or when new public lands appear. It prints the lands left without an outline, the guessed ones (tracts given their WMA's outline, Okefenokee's hunt units given the refuge's, the national forest cut at I-75) and the locations-file points that lie outside their outline; fix those points in the admin area. A new source spelling may need an entry in the profile's `outlines` section. The command applies them as a load of the `land-outlines` data source; staff can also fetch a new version from the admin area's Data sources page, where the monthly check stages one when DNR edits the map. Start-up applies the committed files through the seed rule (a changed file is only staged for review where staff applied a load); staff uploads and hidden outlines are kept.
-
-**New public lands:** if the booklet adds areas that `import-lands` can't place, add them to `API/data/ga-locations-2026.csv` and run `npm run import-lands` again. Map points and distance search come from the outlines, else from the file's points.
 
 ## Commands
 
@@ -233,18 +237,6 @@ API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed
 - Harvest statistics, when imported, come from the DNR's public ArcGIS layer behind its "WMA Hunt Summaries" dashboard.
 - The user's location stays in the browser. It is never put in a URL, unless the user chooses to share it with a link, and then it is rounded to about 1 km.
 - Base maps are free and need no API keys: OpenFreeMap, plus USGS Topo and Imagery. Their attributions must stay visible.
-
-## Known dependency advisories
-
-`npm audit` reports moderate advisories that don't affect this app (checked December 2026):
-
-- **esbuild ≤ 0.24.2** (GHSA-67mh-4wv8-2f99), via `drizzle-kit`, a development tool for writing migrations. The
-  advisory is about esbuild's own dev server, which nothing here runs.
-- **uuid < 11.1.1** (GHSA-w5hq-g745-h8pq), via `exceljs`. The bug is in `v3`/`v5`/`v6` when given a buffer; exceljs
-  calls only `v4()`. Forcing a newer uuid with npm `overrides` would rewrite the lockfile, so it waits for an exceljs
-  release.
-
-Re-check these when upgrading either package.
 
 ## Licence
 

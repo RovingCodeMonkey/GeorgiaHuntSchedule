@@ -1,16 +1,18 @@
 # History
 
 Finished plans and decision logs, kept for the reasoning behind choices and how each build differed from its plan.
-They are **not** the current rules: those are in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md) and
-[API/CLAUDE.md](../../API/CLAUDE.md). Files here aren't kept up to date; each starts with a "Historical record"
-banner saying what it predates.
+They are **not** the current rules: those are in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md),
+[API/CLAUDE.md](../../API/CLAUDE.md), and [`docs/architecture/`](../architecture/web-features.md). Files here aren't kept
+up to date; each starts with a "Historical record" banner saying what it predates.
 
 Plans still to do are in [`docs/plans/`](../plans/README.md).
 
 | Record                                                                                 | What                                                                                                                                                                                                      | Merged                                                   |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | The links fix, DNR hunting map outlines and designated areas, the land-outlines source, Corps lakes, federal lands (refuges, army posts, national forests outside their WMAs), and how the build differed | PRs #97, #98, #104, #105 and federal outlines (Dec 2026) |
-| [New and expanded public land](2026-12-new-expanded-areas.md)                          | New and Expanded flags found from the booklet's acres, their badge, Hunt specifics chips, Recommended lift and staff review page, and how the build differed                                              | PR (Dec 2026)                                            |
+| [P0 and P1 audit fixes (security, a11y, performance, UX, offline, docs)](2026-12-p0-p1-remediation.md) | Security & SSRF hardening, Web a11y/contrast/error alerts, SQLite indexes/geometry cache/Gemini TTL, mobile/area UX polish, offline PWA field mode, and docs/architecture split | PRs #110–#114 and docs cleanup (Dec 2026)                |
+| [Area maps for every place, and Corps lands](2026-12-area-outlines-and-corps-lands.md) | The links fix, DNR hunting map outlines and designated areas, the land-outlines source, Corps lakes, federal lands (refuges, army posts, national forests outside their WMAs), and how the build differed | PRs #97, #98, #104, #105, #108, #109 (Dec 2026)          |
+| [New and expanded public land](2026-12-new-expanded-areas.md)                          | New and Expanded flags found from the booklet's acres, their badge, Hunt specifics chips, Recommended lift and staff review page, and how the build differed                                              | PR #106 (Dec 2026)                                       |
+| [Booklet listing in hunt details](2026-12-booklet-excerpt.md)                          | Full typed booklet excerpts (`booklet_links`, `booklet_sources`), `BookletExcerpt` on hunt cards, desktop modals, and Area Notes tab (sections 1–8; section 9 split to todo)                              | PR #103 (Dec 2026)                                       |
 | [Drop the legacy `marked` search field](2026-12-drop-legacy-marked.md)                 | The API stops reading `marked`, which `marks` replaced in PR #92, and how the build differed                                                                                                              | PR #102 (Dec 2026)                                       |
 | [Drop `locationGroups` from the filter options](2026-12-drop-location-groups.md)       | The filter options stop sending location names grouped by type, which nothing read after the alphabetical Location list (PR #90)                                                                          | PR #102 (Dec 2026)                                       |
 | [Weapon colours for colour-blind hunters](2026-12-weapon-colours.md)                   | Primitive Weapons violet instead of brown, other weapons a darker or lighter grey, and the test that keeps every pair apart under colour-blind simulation                                                 | PR #100 (Dec 2026)                                       |

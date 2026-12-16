@@ -1,15 +1,18 @@
 # Plan: P0 and P1 audit fixes (security, a11y, performance, UX, offline, docs)
 
-<!-- plan
-index: P0 and P1 audit fixes (security, a11y, performance, UX, offline, docs)
-status: In progress
-next: Finish PRs 1–5; hold PR 6 until federal-outlines and corps-hunting-areas merge
-mockups: no
--->
+> **Historical record** (December 2026). The current rules are in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md),
+> [API/CLAUDE.md](../../API/CLAUDE.md), and [docs/architecture/](../architecture/api-domain-features.md).
 
-Status: **In progress** (Dec 15, 2026).
+Status: **Done** (Dec 16, 2026). Built as PRs #110–#114 and `docs/plans-sync-and-claude-split` (Dec 2026).
 
-A codebase, documentation, and UI/UX audit against `main` (`2f9986e`, PR #106) identified concrete P0 correctness/security/accessibility defects and high-impact P1 performance, mobile field usability, and documentation improvements. This plan groups all P0 and P1 work into **6 small, independent pull requests**.
+A codebase, documentation, and UI/UX audit against `main` (`2f9986e`, PR #106) identified concrete P0 correctness/security/accessibility defects and high-impact P1 performance, mobile field usability, and documentation improvements. This plan grouped all P0 and P1 work into **6 small, independent pull requests**.
+
+## How the build differed from the plan
+
+- [2026-12-area-outlines-and-corps-lands.md](2026-12-area-outlines-and-corps-lands.md) was already archived during PRs #108 and #109 (`feat/federal-outlines` and `feat/corps-hunting-areas`) before PR 6 ran, bringing `land-shapes.geojson` to 196 outlines (188 non-`parent` map outlines).
+- PRs #111 and #112 also stabilized pre-existing `<Collapse>` visibility timing flakes in `Web/test/app/AreaPage.test.tsx` and `Web/test/components/booklet.test.tsx` using `await waitFor(...)`.
+- PR #114 tied `PERSIST_BUSTER` in `Web/src/app/queryPersist.ts` to build-time `import.meta.env.VITE_BUILD_ID` (`Web/src/vite-env.d.ts`, `Web/vite.config.ts`) and added `Cache-Control: no-cache` headers for `/sw.js`, `/registerSW.js`, and `/manifest.webmanifest` in `API/src/http/web.ts`.
+- In PR 6 (`docs/plans-sync-and-claude-split`), this plan itself moved to `docs/history/` alongside updating the other docs and architecture specs.
 
 ## Decisions settled (Dec 15, 2026)
 
@@ -27,7 +30,7 @@ A codebase, documentation, and UI/UX audit against `main` (`2f9986e`, PR #106) i
 
 ---
 
-## 1. PR 1 — `fix/api-security-and-daily-checks` (P0 Backend Correctness & Security)
+## 1. PR 1 — `fix/api-security-and-daily-checks` (PR #110, P0 Backend Correctness & Security)
 
 Closes P0 backend security, auditability, and production-correctness bugs.
 
@@ -60,14 +63,9 @@ Closes P0 backend security, auditability, and production-correctness bugs.
 - In `API/src/infra/auth/index.ts` and `API/src/http/routes/friends.ts`: create the pending friendship before/independent of mail delivery and catch/log SMTP errors so `POST /api/me/friends/invite` never leaks account existence via a 500 response.
 - In `API/src/infra/data/source-archive.ts`: write to a unique temp filename (`${path}.${process.pid}.${randomUUID()}.partial`) and remove it on error to eliminate concurrent write races.
 
-### Verification
-
-- Unit & HTTP tests for: `/api/admin/*` `no-store` header; SSRF guard (HTTP scheme, loopback, `169.254.169.254`, private IP redirect, non-DNR/UGA host on `rut`); `POST /api/admin/imports` verification gate (`422` vs. `force=true`) and audit entry; `landOutlineSource` presence in `dataSourceDeps`; `inviteFriend` SMTP error handling.
-- `npm run check`.
-
 ---
 
-## 2. PR 2 — `fix/web-a11y-and-error-states` (P0 Frontend A11y, Contrast & Error States)
+## 2. PR 2 — `fix/web-a11y-and-error-states` (PR #111, P0 Frontend A11y, Contrast & Error States)
 
 Fixes P0 accessibility barriers, dark-mode WCAG AA contrast failures, phone header wrapping, and silent/misleading API failures on poor rural connections.
 
@@ -96,14 +94,9 @@ Fixes P0 accessibility barriers, dark-mode WCAG AA contrast failures, phone head
 - `Web/src/pages/HarvestPage.tsx`: surface `compareStats.error`.
 - `Web/src/pages/auth/LoginPage.tsx`: check `me.error` before `!config?.enabled` so offline visitors see a network retry alert rather than _"Signing in isn't available on this site"_.
 
-### Verification
-
-- Component tests in `Web/test/` for chip remove button keyboard focus/a11y, dark-mode contrast checks, `Header` view option accessible names, skip link focus target, and error/retry rendering across `LoginPage`, `FilterPanel`, `HuntMap`, `AreaPage`, and `HarvestPage`.
-- `npm run check` and `npm run test:e2e`.
-
 ---
 
-## 3. PR 3 — `perf/api-search-indexes-and-cache` (P1 Backend Performance & Reliability)
+## 3. PR 3 — `perf/api-search-indexes-and-cache` (PR #112, P1 Backend Performance & Reliability)
 
 Eliminates hot-path SQLite table scans, per-request GeoJSON parsing, and permanent Gemini model exhaustion.
 
@@ -135,21 +128,15 @@ Eliminates hot-path SQLite table scans, per-request GeoJSON parsing, and permane
   - Add an `AbortSignal.timeout` on `generateContent` and fix the short-429 retry-loop edge case so it rotates cleanly instead of exiting silently.
   - Add unit tests in `API/test/infra/llm/gemini.test.ts`.
 
-### Verification
-
-- Confirm `API/test/http/recommended.test.ts` (SQL score matches pure TS `domain/recommend.ts`) passes unchanged.
-- Verify `EXPLAIN QUERY PLAN` uses the new indexes on default Deer `-recommended` and `hide_specialty` queries.
-- `npm run check`.
-
 ---
 
-## 4. PR 4 — `feat/web-ux-layout-and-area-fixes` (P1 Core Visual Polish & Mobile/Area UX)
+## 4. PR 4 — `feat/web-ux-layout-and-area-fixes` (PR #113, P1 Core Visual Polish & Mobile/Area UX)
 
 Fixes visual defects seen in rendered screenshots and improves mobile and Area page usability.
 
 ### 4.1 Fix visual defects
 
-- **Map unmapped banner vs. attribution overlap:** In `Web/src/components/map/HuntMap.module.css`, move `.banner` clear of bottom-right MapLibre attribution (e.g., `top: 52px; left: 10px; transform: none;` or centered above 2-line attribution) so DESIGN.md Rule 3 holds in Split view.
+- **Map unmapped banner vs. attribution overlap:** In `Web/src/components/map/HuntMap.module.css`, move `.banner` clear of bottom-right MapLibre attribution so DESIGN.md Rule 3 holds in Split view.
 - **Suppress raw `"Not Specified"`:** Update `huntTitle()` in `Web/src/search/format.ts` to omit `· weapon_type` when `weapon_type === 'Not Specified'` (matching Calendar), and display `—` in `Web/src/components/results/HuntsTable.tsx` for `'Not Specified'`.
 
 ### 4.2 Fix `AreaPage` layout and usability
@@ -174,16 +161,11 @@ Fixes visual defects seen in rendered screenshots and improves mobile and Area p
 ### 4.4 Docs & screenshots
 
 - Update `DESIGN.md` to reflect the new filter order, scrolling mobile quick filters, collapsible map legend, and Area page improvements.
-- Re-capture and refresh stale screenshots in `docs/design/screenshots/` (`home-desktop.png`, `home-phone.png`, `area-desktop.png`, `quick-filters-desktop.png`, `quick-filters-phone.png`, `area-outline-phone.png`).
-
-### Verification
-
-- Update unit tests (`Web/test/search/format.test.ts`, `HuntCard.test.tsx`, `AreaPage.test.tsx`, `SearchPage.test.tsx`).
-- `npm run check` and `npm run test:e2e`.
+- Re-capture and refresh stale screenshots in `docs/design/screenshots/`.
 
 ---
 
-## 5. PR 5 — `feat/web-offline-field-mode` (P1 Offline & Rural Field Resilience)
+## 5. PR 5 — `feat/web-offline-field-mode` (PR #114, P1 Offline & Rural Field Resilience)
 
 Makes the site reliable for hunters outdoors in weak-signal or dead-zone WMAs.
 
@@ -193,51 +175,36 @@ Makes the site reliable for hunters outdoors in weak-signal or dead-zone WMAs.
 
 ### 5.2 Global offline banner
 
-- Extract `OfflineBanner` from `Web/src/components/results/ResultsPane.tsx` into a shared component rendered by `FilteredPageShell`, `AreaShell`, and `PageShell` (using an `online`/`offline` hook) so Map, Calendar, Area, and Harvest views all reflect offline status.
+- Extract `OfflineBanner` into a shared component rendered by `FilteredPageShell`, `AreaShell`, and `PageShell` (using an `online`/`offline` hook) so Map, Calendar, Area, and Harvest views all reflect offline status.
 
 ### 5.3 PWA manifest, icons & Service Worker
 
 - Add `Web/public/manifest.webmanifest` and PNG app icons (`icon-192.png`, `icon-512.png`, `apple-touch-icon.png`) linked in `Web/index.html`.
 - Configure `vite-plugin-pwa` (`registerType: 'autoUpdate'`) in `Web/vite.config.ts` to precache the app shell and hashed assets while keeping `/api/auth/*`, `/api/me/*`, and `/api/admin/*` strictly `NetworkOnly`.
-- Update `API/src/http/web.ts` CSP (`manifest-src 'self'`) and verify in `API/test/http/web.test.ts`.
+- Update `API/src/http/web.ts` CSP (`manifest-src 'self'`) and add `Cache-Control: no-cache` for `/sw.js`, `/registerSW.js`, and `/manifest.webmanifest`.
 
 ### 5.4 Persisted public TanStack Query cache
 
-- Configure `@tanstack/react-query-persist-client` + `idb-keyval` in `Web/src/app/providers.ts` with a 7-day `maxAge` and build-tied `buster`.
-- Restrict `shouldDehydrateQuery` strictly to public, non-personal query keys (`filters`, `hunts` without `marks` or viewer-personalized `recommended`, `public-land`, `hunt-booklet`, `harvest-stats`, `zone-map`, `rut`, `county-notices`, `county-harvest`), explicitly excluding `me`, `marks`, `friends`, `friend-marks`, `hunt-invites`, and `admin`.
-
-### Verification
-
-- Unit tests for `useBasemapFallback` (transient only, skipped offline), `shouldDehydrateQuery` (proving personal/admin queries never persist), and `API/test/http/web.test.ts` (CSP + manifest).
-- Playwright offline test: load Search + an Area page + booklet excerpt, toggle `context.setOffline(true)`, reload, and verify cached content renders with the offline banner.
-- `npm run check` and `npm run test:e2e`.
+- Configure `@tanstack/react-query-persist-client` + `idb-keyval` in `Web/src/app/App.tsx` / `Web/src/app/queryPersist.ts` with a 7-day `maxAge` and build-tied `VITE_BUILD_ID` buster.
+- Restrict `shouldDehydratePublicQuery` strictly to public, non-personal query keys (`filters`, `hunts`, `locations`, `names` without `marks` or viewer-personalized `recommended`, `public-land`, `hunt-booklet`, `harvest-stats`, `zone-map`, `rut`, `county-notices`, `county-harvest`), explicitly excluding `me`, `marks`, `friends`, `friend-marks`, `hunt-invites`, and `admin`.
 
 ---
 
 ## 6. PR 6 — `docs/plans-sync-and-claude-split` (P1 Docs Hygiene & Plan Alignment)
 
-Eliminates stale docs, archives merged plan sections, reconciles plan contradictions, and cuts auto-loaded `CLAUDE.md` context size by ~80%.
+Eliminates stale docs, archives merged plan sections, reconciles plan contradictions, and cuts auto-loaded `CLAUDE.md` context size.
 
 ### 6.1 Archive merged plan sections and refresh plan indices
 
-- Split `docs/plans/2026-12-area-outlines-and-corps-lands.md`: archive merged Steps 1–3 (PRs #97, #98, #104, #105) to `docs/history/2026-12-area-outlines-and-corps-lands.md` and keep Step 4 + Corps sub-area follow-ups in `docs/plans/2026-12-federal-outlines.md`.
 - Split `docs/plans/2026-12-booklet-excerpt.md`: archive merged §1–8 (PR #103) to `docs/history/2026-12-booklet-excerpt.md` and keep §9 in `docs/plans/2026-12-booklet-page-picture.md`.
-- Fix `docs/history/README.md` (`PR #106` on the New and expanded land row), prune/rewrite the stale "Build order across plans" section in `docs/plans/README.md` (with current migration number `0037` / `0038`), and run `npm run plans`.
+- Archive this plan to `docs/history/2026-12-p0-p1-remediation.md`.
+- Fix `docs/history/README.md`, prune/rewrite the stale "Build order across plans" section in `docs/plans/README.md` (with current migration number `0037` / next free `0038`), and run `npm run plans`.
 
 ### 6.2 Fix stale or conflicting specs in remaining Todo plans
 
-- `docs/plans/2026-12-saved-search.md`: add `animal_group` and `land_change` to `SavedSearchSchema`, update migration number and `useSetShowMarks`, and note non-blocking anonymous `/` load.
-- `docs/plans/2026-12-area-ics.md`: update for `HuntMarkDto.days: DayRange[] | null` multi-range `VEVENT`s, deterministic `UID`/`SEQUENCE`, and clarify feral hog / Ignored inclusion.
-- `docs/plans/2026-12-hide-filters.md`: remove dead `.patch` reference and guard `!myHunts`.
-- `docs/plans/2026-12-aws-deployment.md` & `docs/plans/2026-12-source-archive-s3.md`: reconcile on S3 versioning ON, `SOURCE_ARCHIVE_BUCKET`, OIDC for `seed-sync.yml`, multi-file `seedFilesOf`, persisting `SOURCE_ARCHIVE_DIR=/data/source-archive`, `DATA_CHECKS=on`, and current migration/seed inventory.
-- `docs/plans/2026-12-area-labels.md`: update outline count (181) and flag the MapLibre zoom-fade expression to use per-bucket literal zoom stops + server-side caching.
+- Update `docs/plans/2026-12-saved-search.md`, `2026-12-area-ics.md`, `2026-12-hide-filters.md`, `2026-12-aws-deployment.md`, `2026-12-source-archive-s3.md`, `2026-12-area-labels.md`, and `2026-12-corps-hunting-areas.md`.
 
 ### 6.3 Slim `CLAUDE.md` and `API/CLAUDE.md` and fix stale docs
 
-- Extract encyclopedic per-feature reference specs out of `CLAUDE.md` (68.5 KB → ~12–15 KB) and `API/CLAUDE.md` (111.9 KB → ~15–20 KB) into focused files under `docs/architecture/` (`api-search-and-ranking.md`, `api-data-sources.md`, `api-auth-and-social.md`, `api-domain-features.md`, `web-features.md`), keeping durable rules, commands, git workflow, testing notes, and links in the two `CLAUDE.md` files.
-- Fix stale notes in `README.md` (dependency overrides already in `package.json`, `public-lands.json` seeding, duplicate "New public lands" heading), `DESIGN.md` (link "Where it's going" directly to `docs/plans/README.md`), and `API/src/infra/db/sqlite/schema.ts` comments (`ga-dnr-wma`, `corps`, `ignored`).
-
-### Verification
-
-- `npm run plans -- --check` and `npm run check`.
-- Confirm all relative markdown links across `README.md`, `CLAUDE.md`, `API/CLAUDE.md`, `DESIGN.md`, `docs/architecture/`, `docs/plans/`, and `docs/history/` resolve cleanly.
+- Extract encyclopedic per-feature reference specs out of `CLAUDE.md` and `API/CLAUDE.md` into focused files under `docs/architecture/` (`api-search-and-ranking.md`, `api-data-sources.md`, `api-auth-and-social.md`, `api-domain-features.md`, `web-features.md`), keeping durable rules, commands, git workflow, testing notes, and links in the two `CLAUDE.md` files.
+- Fix stale notes in `README.md`, `DESIGN.md`, and `API/src/infra/db/sqlite/schema.ts` comments.

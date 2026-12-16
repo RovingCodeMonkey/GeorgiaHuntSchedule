@@ -19,8 +19,9 @@ the device.
   pages. On desktop (≥ 75em) the filters are a fixed 340 px `AppShell.Navbar` (`NAVBAR_WIDTH`) that can't be closed;
   on phones and tablets they are a `Drawer` that starts closed.
 - **Filters button:** `Header` (`Web/src/components/layout/Header.tsx`) shows a `Burger` named "Filters", inside an
-  `Indicator` with the active-filter count, only when `showFilterButton` is true. Both pages pass `!isDesktop`, and
-  each page holds the drawer's state itself (`useDisclosure` in `SearchPage.tsx` and `HarvestPage.tsx`).
+  `Indicator` with the active-filter count, only when `showFilterButton` is true. `HarvestPage` passes `!isDesktop`, and
+  `SearchPage` passes `!isDesktop && !myHunts` (because Calendar "My hunts" sets `filters={null}` and hides the sidebar
+  already). Each page holds the drawer's state (`useDisclosure` in `SearchPage.tsx` and `HarvestPage.tsx`).
 - **Count:** `activeFilterCount` (`Web/src/search/useSearchState.ts`) on the search page; the harvest page adds its
   list lengths inline.
 - **Summary already on screen:** `ActiveChips` sits above the results (`ResultsPane`) and the calendar
@@ -55,8 +56,8 @@ the device.
    filters (built) reshaped the panel without touching it.
 4. **Reuse the existing button and count.** One Filters button on every screen size is easier to learn than a second
    "collapse" control inside the sidebar, and the count badge already exists.
-5. **Hide fully, no narrow rail.** A rail of icons would need an icon per filter, which the filter-groups plan is
-   still settling. The header button is the way back.
+5. **Hide fully, no narrow rail.** A rail of icons would add visual clutter without clear icons per filter. The header
+   button is the way back.
 
 ## 4. Web changes
 
@@ -66,28 +67,25 @@ the device.
    `useDisclosure` and reads the store; returns `opened` (sidebar shown on desktop, drawer open elsewhere), `toggle`,
    `sidebarHidden`, `drawerOpen`, `closeDrawer`. Both pages replace their `useDisclosure` with it (the search page's
    "Set on map" calls `closeDrawer`).
-3. **Shell** (`FilteredPageShell.tsx`): new optional `sidebarHidden` prop. When true, `navbar.collapsed.desktop` is
-   true and the `AppShell.Navbar` isn't rendered. The navbar gets `id="filters-panel"` (exported constant) and
+3. **Shell** (`FilteredPageShell.tsx`): new optional `sidebarHidden` prop. Keep `navbar.collapsed.desktop` as
+   `filters === null || Boolean(sidebarHidden)` so My hunts (`filters={null}`) always keeps the sidebar hidden, and omit
+   the `AppShell.Navbar` when `sidebarHidden` is true. The navbar gets `id="filters-panel"` (exported constant) and
    `aria-label="Filters"`.
-4. **Header** (`Header.tsx`): both pages pass `showFilterButton` on every size and `filtersOpen={panel.opened}`. The
+4. **Header** (`Header.tsx`): `HarvestPage` passes `showFilterButton` on every size; `SearchPage` guards
+   `showFilterButton={!myHunts}` so My hunts hides it. Both pass `filtersOpen={panel.opened}`. The
    `Burger` gets `aria-expanded` and `aria-controls`, and a `Tooltip` around the `Indicator`.
 5. **Fit checks:** the split view's grid (`SearchPage.module.css`) and the maps resize with their container
    (MapLibre watches it), so nothing else should need changing; check the sticky table header and the calendar's
    month grid at full width.
-6. **Header width:** the button adds about 40 px on desktop. The
-   [animal quick filters plan](../history/2026-12-animal-quick-filters.md) puts its buttons in the desktop header and tests it
-   at 1200 px; whichever builds second re-checks that width with both in place.
-
-A working prototype of steps 1 to 4 (with the test below) was written before this plan and is kept as
-`filters-toggle/hide-filters-implementation.patch` in the project files; it applies cleanly to `main` at the time
-of writing.
+6. **Header width:** the button adds about 40 px on desktop; re-check 1200 px width with the desktop quick filters
+   (`Web/src/components/filters/QuickFilters.tsx`) in place.
 
 ## 5. Docs
 
-- `DESIGN.md`: the screen-size table's Desktop row ("Fixed 340px sidebar" becomes "340px sidebar, hideable from the
+- [DESIGN.md](../../DESIGN.md): the screen-size table's Desktop row ("Fixed 340px sidebar" becomes "340px sidebar, hideable from the
   ☰ Filters button; remembered on the device") and the Header section (the Filters button on every size).
-- `CLAUDE.md` (Web architecture): `useFilterPanel`, `filtersHidden` in the zustand list, `FilteredPageShell`'s
-  `sidebarHidden`.
+- [docs/architecture/web-features.md](../architecture/web-features.md) (and [CLAUDE.md](../../CLAUDE.md)):
+  `useFilterPanel`, `filtersHidden` in the zustand list, `FilteredPageShell`'s `sidebarHidden`.
 
 ## 6. Tests
 
