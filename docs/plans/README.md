@@ -17,7 +17,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                  | Todo   | Build as `feat/booklet-page-picture`                                                                        | No      |
 | [Fast polygon distance and spatial caching](2026-12-fast-polygon-distance.md)            | Todo   | Build as `perf/fast-polygon-distance` (no migration)                                                        | No      |
 | [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                      | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
-| [Hide the search filters](2026-12-hide-filters.md)                                       | Todo   | Answer the open questions in its section 8, then build as `feat/hide-filters`                               | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md) | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news`          | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points                       | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                       | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                               | No      |
@@ -45,7 +44,6 @@ remaining open plans:
    - [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md) (`feat/booklet-page-picture`; adds
      `booklet_pages`, taking the next free migration number `0038` or next available).
    - ["Add to my calendar" on the area page](2026-12-area-ics.md) (`feat/area-ics`, client-only `.ics` export).
-   - [Hide the search filters](2026-12-hide-filters.md) (`feat/hide-filters`; guard `showFilterButton={!myHunts}`).
    - [Remember the search for signed-in users](2026-12-saved-search.md) (`feat/saved-search`; adds `user_settings`
      column via migration `0038` or next free number).
    - [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md) (`feat/land-change-news`;

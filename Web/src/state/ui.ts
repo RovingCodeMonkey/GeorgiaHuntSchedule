@@ -26,8 +26,10 @@ interface UiState {
   accent: AccentId;
   /** Next map click sets the user's location. */
   pickingLocation: boolean;
-  /** Include the (rounded) location when sharing a link. */
+  /** Share the (rounded) location in a link. */
   shareWithLocation: boolean;
+  /** Desktop: hide the filters sidebar (remembered on this device). */
+  filtersHidden: boolean;
   /** Filter values dropped after switching hunt years (shown once). */
   removedOnSeasonChange: readonly string[];
   setUserLocation: (location: UserLocation) => void;
@@ -36,6 +38,7 @@ interface UiState {
   setAccent: (accent: AccentId) => void;
   setPickingLocation: (picking: boolean) => void;
   setShareWithLocation: (share: boolean) => void;
+  setFiltersHidden: (hidden: boolean) => void;
   setRemovedOnSeasonChange: (values: readonly string[]) => void;
 }
 
@@ -47,6 +50,7 @@ export const useUiStore = create<UiState>()(
       accent: DEFAULT_ACCENT,
       pickingLocation: false,
       shareWithLocation: false,
+      filtersHidden: false,
       removedOnSeasonChange: [],
       setUserLocation: (userLocation) => {
         set({ userLocation, pickingLocation: false });
@@ -66,6 +70,9 @@ export const useUiStore = create<UiState>()(
       setShareWithLocation: (shareWithLocation) => {
         set({ shareWithLocation });
       },
+      setFiltersHidden: (filtersHidden) => {
+        set({ filtersHidden });
+      },
       setRemovedOnSeasonChange: (removedOnSeasonChange) => {
         set({ removedOnSeasonChange });
       },
@@ -79,6 +86,7 @@ export const useUiStore = create<UiState>()(
         basemap: s.basemap,
         accent: s.accent,
         shareWithLocation: s.shareWithLocation,
+        filtersHidden: s.filtersHidden,
       }),
       // Ignore an unknown saved accent (e.g. one removed in a later version).
       merge: (persisted, current) => {

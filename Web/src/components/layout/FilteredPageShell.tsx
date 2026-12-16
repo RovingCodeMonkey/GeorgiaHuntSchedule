@@ -6,6 +6,9 @@ import { HEADER_HEIGHT, NAVBAR_WIDTH, SCOPE_BAR_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 import { useBreakpoints } from './useBreakpoints';
 
+/** DOM id of the filters sidebar/drawer, referenced by the header toggle's `aria-controls`. */
+export const FILTERS_PANEL_ID = 'filters-panel';
+
 export interface FilteredPageShellProps {
   /** The header row (usually `Header`). */
   readonly header: ReactNode;
@@ -15,6 +18,8 @@ export interface FilteredPageShellProps {
   readonly quickFilters?: ReactNode;
   /** The filter panel: a fixed sidebar on desktop, a drawer elsewhere; null when filters don't apply (no sidebar). */
   readonly filters: ReactNode;
+  /** Desktop: collapse and unmount the filters sidebar while keeping the header toggle visible. */
+  readonly sidebarHidden?: boolean;
   /** The phone and tablet drawer; the page owns its state (the header's filter button toggles it). */
   readonly drawerOpen: boolean;
   readonly onCloseDrawer: () => void;
@@ -32,16 +37,18 @@ export function FilteredPageShell({
   scopeSwitch,
   quickFilters,
   filters,
+  sidebarHidden = false,
   drawerOpen,
   onCloseDrawer,
   drawerButtonLabel,
   children,
 }: FilteredPageShellProps): JSX.Element {
   const { isDesktop, isTablet } = useBreakpoints();
+  const hideSidebar = filters === null || sidebarHidden;
   return (
     <AppShell
       header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT }}
-      navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: filters === null } }}
+      navbar={{ width: NAVBAR_WIDTH, breakpoint: 'lg', collapsed: { mobile: true, desktop: hideSidebar } }}
       padding={0}
     >
       <SkipLink />
@@ -52,8 +59,8 @@ export function FilteredPageShell({
         </Group>
       </AppShell.Header>
 
-      {isDesktop && filters !== null && (
-        <AppShell.Navbar>
+      {isDesktop && !hideSidebar && (
+        <AppShell.Navbar id={FILTERS_PANEL_ID} aria-label="Filters">
           <ScrollArea p="md" type="auto">
             {filters}
           </ScrollArea>
@@ -68,6 +75,7 @@ export function FilteredPageShell({
 
       {!isDesktop && (
         <Drawer
+          id={FILTERS_PANEL_ID}
           opened={drawerOpen}
           onClose={onCloseDrawer}
           title="Filters"

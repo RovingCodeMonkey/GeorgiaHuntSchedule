@@ -61,7 +61,7 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
 
 - **State & Privacy:**
   - Filters live in the URL via TanStack Router search params (`Web/src/search/schema.ts`, Zod). Invalid values fall back to unset so old/edited links never break.
-  - zustand (`Web/src/state/ui.ts`, persisted) holds only UI preferences/state (user location, basemap, accent, share preference, transient modes). **Never put the user's location in the URL**; "Share" opts in via rounded `near=lat,lon`.
+  - zustand (`Web/src/state/ui.ts`, persisted) holds only UI preferences/state (user location, basemap, accent, share preference, desktop sidebar visibility, transient modes). **Never put the user's location in the URL**; "Share" opts in via rounded `near=lat,lon`.
 - **Server data & RPC:**
   - TanStack Query (`Web/src/api/queries.ts`) consumes Hono RPC `hc<ApiRoutes>` (`Web/src/api/client.ts`). Import DTO/vocabulary types from `@ga-hunts/api/*` (`API/src/http/rpc.ts`); never hand-write API response types in `Web/`.
   - Searches and exports POST JSON (`POST /api/hunts/search`, `POST /api/hunts/export` + `saveBlob`) so location names with commas and user coordinates never enter URLs or server logs.

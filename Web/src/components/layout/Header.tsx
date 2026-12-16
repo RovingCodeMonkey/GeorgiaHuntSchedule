@@ -1,8 +1,9 @@
-import { Box, Burger, Group, Indicator, SegmentedControl, Text, Title, VisuallyHidden } from '@mantine/core';
+import { Box, Burger, Group, Indicator, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from '@mantine/core';
 import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import type { View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
+import { FILTERS_PANEL_ID } from './FilteredPageShell';
 import { SeasonSelect } from './SeasonSelect';
 import { SettingsMenu } from './SettingsMenu';
 
@@ -16,7 +17,7 @@ export interface HeaderProps {
   readonly view?: View;
   readonly views?: readonly View[];
   readonly onViewChange?: (view: View) => void;
-  /** Phone/tablet: open the filters drawer. */
+  /** Phone/tablet drawer toggle, and desktop sidebar hide/show toggle (absent when filters don't apply, e.g. My hunts). */
   readonly showFilterButton: boolean;
   readonly filtersOpen: boolean;
   readonly activeFilters: number;
@@ -43,9 +44,18 @@ export function Header(props: HeaderProps): JSX.Element {
     <Group h="100%" px="sm" gap="sm" justify="space-between" wrap="nowrap">
       <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
         {props.showFilterButton && (
-          <Indicator label={props.activeFilters} size={16} disabled={props.activeFilters === 0} offset={4}>
-            <Burger opened={props.filtersOpen} onClick={props.onToggleFilters} size="sm" aria-label="Filters" />
-          </Indicator>
+          <Tooltip label={props.filtersOpen ? 'Hide filters' : 'Show filters'} withArrow>
+            <Indicator label={props.activeFilters} size={16} disabled={props.activeFilters === 0} offset={4}>
+              <Burger
+                opened={props.filtersOpen}
+                onClick={props.onToggleFilters}
+                size="sm"
+                aria-label="Filters"
+                aria-expanded={props.filtersOpen}
+                aria-controls={FILTERS_PANEL_ID}
+              />
+            </Indicator>
+          </Tooltip>
         )}
         <Title order={1} size="h4" style={{ whiteSpace: 'nowrap' }}>
           <Box component="span" visibleFrom="sm">

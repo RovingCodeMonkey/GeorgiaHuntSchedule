@@ -97,7 +97,8 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   searches.length = 0;
-  useUiStore.setState({ userLocation: null, removedOnSeasonChange: [] });
+  useUiStore.setState({ userLocation: null, removedOnSeasonChange: [], filtersHidden: false });
+  localStorage.removeItem('ga-hunts-ui');
 });
 afterAll(() => {
   server.close();
@@ -720,5 +721,60 @@ describe('SearchPage My hunts', () => {
     renderAt('/?view=calendar&cal=mine');
     expect(await screen.findByText('No Going or Interested hunts in this hunt year')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Find hunts to mark' })).toBeInTheDocument();
+  });
+});
+
+describe('SearchPage (desktop hide filters)', () => {
+  const phone = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+  beforeEach(() => {
+    Object.defineProperty(window, 'matchMedia', {
+      writable: true,
+      configurable: true,
+      value: vi.fn((query: string) => ({
+        matches: query.includes('min-width'),
+        media: query,
+        onchange: null,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+  });
+  afterEach(() => {
+    if (phone) Object.defineProperty(window, 'matchMedia', phone);
+  });
+
+  it('hides and restores the desktop filters sidebar and remembers it', async () => {
+    const user = userEvent.setup();
+    renderAt('/?when=any&animal=%5B%22Bear%22%5D');
+
+    const sidebar = await screen.findByRole('navigation', { name: 'Filters' });
+    expect(sidebar).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Filters' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveAttribute('aria-controls', 'filters-panel');
+
+    await user.click(toggle);
+    await waitFor(() => {
+      expect(screen.queryByRole('navigation', { name: 'Filters' })).not.toBeInTheDocument();
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('group', { name: 'Active filters' })).toHaveTextContent('Bear');
+    expect(useUiStore.getState().filtersHidden).toBe(true);
+    expect(localStorage.getItem('ga-hunts-ui')).toContain('"filtersHidden":true');
+
+    await user.click(toggle);
+    expect(await screen.findByRole('navigation', { name: 'Filters' })).toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(useUiStore.getState().filtersHidden).toBe(false);
+  });
+
+  it('does not show the desktop Filters button on My hunts', async () => {
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(...marksHandlers([]).handlers);
+    renderAt('/?view=calendar&cal=mine');
+    expect(await screen.findByText('No Going or Interested hunts in this hunt year')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Filters' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Filters' })).not.toBeInTheDocument();
   });
 });
