@@ -8,6 +8,7 @@ export interface MultiFilterProps {
   readonly onChange: (values: string[]) => void;
   readonly description?: ReactNode;
   readonly loading?: boolean;
+  readonly hideLabel?: boolean;
 }
 
 /** A searchable multi-select where "nothing selected" means all. */
@@ -18,10 +19,12 @@ export function MultiFilter({
   onChange,
   description,
   loading = false,
+  hideLabel = false,
 }: MultiFilterProps): JSX.Element {
   return (
     <MultiSelect
-      label={label}
+      label={hideLabel ? undefined : label}
+      aria-label={hideLabel ? label : undefined}
       description={description}
       data={data}
       value={[...(value ?? [])]}

@@ -20,9 +20,11 @@ describe('harvest labels', () => {
     expect(percentLabel(null)).toBeNull();
   });
 
-  it('names the hunt by weapon and tags', () => {
+  it('names the hunt by weapon and tags, omitting Not Specified weapons', () => {
     expect(huntLabel({ weaponType: 'Archery', tags: [] })).toBe('Archery');
     expect(huntLabel({ weaponType: 'Archery', tags: ['Youth', 'Bonus'] })).toBe('Archery · Youth · Bonus');
+    expect(huntLabel({ weaponType: 'Not Specified', tags: ['Youth', 'Bonus'] })).toBe('Youth · Bonus');
+    expect(huntLabel({ weaponType: 'Not Specified', tags: [] })).toBe('');
   });
 
   it('gives dates, or the whole season when DNR reports it as one', () => {

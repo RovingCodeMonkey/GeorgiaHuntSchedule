@@ -8,7 +8,7 @@ export function OfflineBanner(): JSX.Element | null {
   const { online } = useNetwork();
   if (online) return null;
   return (
-    <Alert color="gray" icon={<IconWifiOff size={18} />} p="xs" radius={0} role="status">
+    <Alert color="gray" icon={<IconWifiOff size={18} />} p="xs" radius={0} role="status" style={{ flexShrink: 0 }}>
       You&apos;re offline. Showing saved information; maps, personal marks, and sign-in need a connection.
     </Alert>
   );

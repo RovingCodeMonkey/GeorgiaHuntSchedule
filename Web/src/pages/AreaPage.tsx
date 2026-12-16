@@ -27,6 +27,7 @@ import {
   useLandBooklet,
   useSeasons,
 } from '../api/queries';
+import { isPausedWithoutData } from '../api/queryState';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
 import { outlineNote } from '../area/outline';
 import { expandedHarvestNote, landChangeForSeason, landChangeTitle } from '../lands/changes';
@@ -57,6 +58,7 @@ import { showsRut } from '../area/rut';
 import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
 import { EmptyState } from '../components/EmptyState';
+import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { AccountMenu } from '../components/layout/AccountMenu';
 import layout from '../components/layout/layout.module.css';
 import { OfflineBanner } from '../components/layout/OfflineBanner';
@@ -97,17 +99,21 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const { isDesktop, isTablet } = useBreakpoints();
   const tab = search.tab ?? 'seasons';
   const [expandedMap, setExpandedMap] = useState(false);
+  const isMapExpanded = !isDesktop && expandedMap;
 
   useEffect(() => {
-    if (!expandedMap) return;
+    if (!isMapExpanded) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') setExpandedMap(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener('keydown', onKey);
     };
-  }, [expandedMap]);
+  }, [isMapExpanded]);
 
   const land = useAreaLand(id);
   useDocumentTitle(land.data?.name ?? null);
@@ -164,8 +170,26 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
       />
     );
   }
+  if (isPausedWithoutData(land)) {
+    return (
+      <AreaShell
+        title="Area"
+        body={
+          <Container size="sm" py="xl">
+            <OfflineUnavailableState
+              onRetry={() => {
+                void land.refetch();
+              }}
+            />
+          </Container>
+        }
+      />
+    );
+  }
   const harvestError = harvestSeasons.error ?? harvest.error;
+  const harvestPaused = isPausedWithoutData(harvestSeasons) || isPausedWithoutData(harvest);
   const seasonsOrHuntsError = seasons.error ?? hunts.error;
+  const seasonsOrHuntsPaused = isPausedWithoutData(seasons) || isPausedWithoutData(hunts);
   const expandedNote = land.data ? expandedHarvestNote(land.data.changes) : null;
 
   const fetched = huntData?.hunts ?? [];
@@ -195,7 +219,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
       <AreaMap
         key={land.data.id}
         land={land.data}
-        expanded={!isDesktop && expandedMap}
+        expanded={isMapExpanded}
         onToggleExpand={
           isDesktop
             ? undefined
@@ -270,6 +294,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
                 if (hunts.error) void hunts.refetch();
               }}
             />
+          ) : seasonsOrHuntsPaused ? (
+            <OfflineUnavailableState
+              onRetry={() => {
+                if (isPausedWithoutData(seasons)) void seasons.refetch();
+                if (isPausedWithoutData(hunts)) void hunts.refetch();
+              }}
+            />
           ) : !huntData || !land.data || season === null ? (
             <Skeleton h={160} />
           ) : (
@@ -306,6 +337,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
               error={harvestError}
               onRetry={() => {
                 if (harvestSeasons.error) void harvestSeasons.refetch();
+                else void harvest.refetch();
+              }}
+            />
+          ) : harvestPaused ? (
+            <OfflineUnavailableState
+              onRetry={() => {
+                if (isPausedWithoutData(harvestSeasons)) void harvestSeasons.refetch();
                 else void harvest.refetch();
               }}
             />
@@ -349,6 +387,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
                 if (hunts.error) void hunts.refetch();
               }}
             />
+          ) : seasonsOrHuntsPaused ? (
+            <OfflineUnavailableState
+              onRetry={() => {
+                if (isPausedWithoutData(seasons)) void seasons.refetch();
+                if (isPausedWithoutData(hunts)) void hunts.refetch();
+              }}
+            />
           ) : booklet.isLoading || !huntData ? (
             <Skeleton h={120} />
           ) : (
@@ -363,6 +408,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
     <AreaShell
       title={land.data?.name ?? ''}
       yearPicker={yearPicker}
+      fillViewport={isDesktop}
       body={
         isDesktop ? (
           <Box className={classes.split}>
@@ -373,7 +419,14 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           </Box>
         ) : (
           <>
-            <Box className={expandedMap ? classes.expandedMap : classes.stackedMap}>{map}</Box>
+            <Box
+              className={isMapExpanded ? classes.expandedMap : classes.stackedMap}
+              role={isMapExpanded ? 'dialog' : undefined}
+              aria-modal={isMapExpanded ? true : undefined}
+              aria-label={isMapExpanded ? (land.data ? `${land.data.name} map` : 'Area map') : undefined}
+            >
+              {map}
+            </Box>
             {content}
           </>
         )
@@ -476,10 +529,12 @@ function Summary({
 function AreaShell({
   title,
   yearPicker,
+  fillViewport = false,
   body,
 }: {
   readonly title: string;
   readonly yearPicker?: JSX.Element;
+  readonly fillViewport?: boolean;
   readonly body: JSX.Element;
 }): JSX.Element {
   const router = useRouter();
@@ -514,7 +569,7 @@ function AreaShell({
           </Group>
         </Group>
       </AppShell.Header>
-      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1} className={fillViewport ? layout.mainFill : undefined}>
         <OfflineBanner />
         {body}
       </AppShell.Main>

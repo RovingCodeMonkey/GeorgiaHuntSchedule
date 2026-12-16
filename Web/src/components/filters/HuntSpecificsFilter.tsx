@@ -15,6 +15,7 @@ export interface HuntSpecificsFilterProps {
   readonly landChips?: readonly LandChangeChip[];
   readonly landValue?: readonly string[] | undefined;
   readonly onLandChange?: (kinds: LandChangeKind[]) => void;
+  readonly hideLabel?: boolean;
 }
 
 /** Land flags share the chip group with the booklet tags; their values are told apart by this prefix. */
@@ -32,6 +33,7 @@ export function HuntSpecificsFilter({
   landChips = [],
   landValue,
   onLandChange,
+  hideLabel = false,
 }: HuntSpecificsFilterProps): JSX.Element | null {
   const labelId = useId();
   if (chips.length === 0 && landChips.length === 0) return null;
@@ -39,10 +41,17 @@ export function HuntSpecificsFilter({
   const landPicked = landValue ?? [];
   const deerPicked = chips.some((c) => c.deerOnly && picked.includes(c.tag));
   return (
-    <Stack gap={6} role="group" aria-labelledby={labelId}>
-      <Text id={labelId} size="sm" fw={500}>
-        Hunt specifics
-      </Text>
+    <Stack
+      gap={6}
+      role="group"
+      aria-labelledby={hideLabel ? undefined : labelId}
+      aria-label={hideLabel ? 'Hunt specifics' : undefined}
+    >
+      {!hideLabel && (
+        <Text id={labelId} size="sm" fw={500}>
+          Hunt specifics
+        </Text>
+      )}
       <Chip.Group
         multiple
         value={[...picked, ...landPicked.map((k) => LAND + k)]}

@@ -1,3 +1,6 @@
+import { MantineProvider } from '@mantine/core';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryHistory, createRootRoute, createRouter, RouterProvider } from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -15,6 +18,7 @@ beforeAll(() => {
 });
 afterEach(() => {
   server.resetHandlers();
+  onlineManager.setOnline(true);
 });
 afterAll(() => {
   server.close();
@@ -210,6 +214,92 @@ describe('login error state', () => {
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Could not check sign-in status');
     expect(screen.queryByText(/Signing in isn’t available/)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText(/^Email/)).toBeInTheDocument();
+  });
+
+  it('shows OfflineUnavailableState on LoginPage when offline without cached /api/me', async () => {
+    onlineManager.setOnline(false);
+    try {
+      renderAt('/login');
+      expect(await screen.findByText('Not saved offline')).toBeInTheDocument();
+      expect(screen.getByText("You're offline and this view wasn't saved yet.")).toBeInTheDocument();
+    } finally {
+      onlineManager.setOnline(true);
+    }
+  });
+});
+
+describe('additional auth and account query error states', () => {
+  it('shows a retry alert on AccountPage when /api/auth/list-accounts fails', async () => {
+    const user = userEvent.setup();
+    const signedIn = meUser({ role: 'user', staff: false });
+    let failAccounts = true;
+    server.use(
+      meHandler({ config: INVITE_CONFIG, user: signedIn }),
+      http.get('*/api/auth/list-accounts', () => {
+        if (failAccounts) {
+          failAccounts = false;
+          return HttpResponse.json({ error: { code: 'INTERNAL', message: 'Accounts failed' } }, { status: 500 });
+        }
+        return HttpResponse.json([{ id: 'a1', accountId: signedIn.id, providerId: 'credential', userId: signedIn.id }]);
+      }),
+      ...accountHandlers(signedIn),
+    );
+
+    renderAt('/account');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not load your account');
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Account and security' })).toBeInTheDocument();
+  });
+
+  it('shows a retry alert on SetPasswordPage when /api/me fails', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/me', () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 }), {
+        once: true,
+      }),
+    );
+
+    renderAt('/accept-invite?token=abc123');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not check sign-in status');
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText(/^Password/)).toBeInTheDocument();
+  });
+
+  it('shows a retry alert on RegisterPage when /api/me fails', async () => {
+    const { RegisterPage } = await import('../../src/pages/auth/RegisterPage');
+    const user = userEvent.setup();
+    let failMe = true;
+    server.use(
+      http.get('*/api/me', () => {
+        if (failMe) {
+          failMe = false;
+          return HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 });
+        }
+        return HttpResponse.json({ config: { ...INVITE_CONFIG, signupMode: 'open' }, user: null });
+      }),
+    );
+
+    const router = createRouter({
+      routeTree: createRootRoute({ component: RegisterPage }),
+      history: createMemoryHistory({ initialEntries: ['/'] }),
+    });
+    render(
+      <QueryClientProvider client={createQueryClient({ retry: false })}>
+        <MantineProvider>
+          <RouterProvider router={router} />
+        </MantineProvider>
+      </QueryClientProvider>,
+    );
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Could not check sign-in status');
 
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByLabelText(/^Email/)).toBeInTheDocument();

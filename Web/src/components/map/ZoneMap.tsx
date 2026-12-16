@@ -13,7 +13,7 @@ import {
   useComputedColorScheme,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { useMemo, useRef, useState, type JSX } from 'react';
+import { useMemo, useRef, useState, type JSX, type ReactNode } from 'react';
 import MapGL, {
   Layer,
   NavigationControl,
@@ -87,6 +87,8 @@ export interface ZoneMapProps {
    * county-list layer the county whose hunts to show (null for a zone: its hunts cover every county).
    */
   readonly onShowHunts: (locationName: string, county: string | null) => void;
+  /** Optional control (e.g. Back to calendar) stacked below the basemap switch in the top-left overlay. */
+  readonly topLeftExtra?: ReactNode | undefined;
 }
 
 interface Picked {
@@ -103,13 +105,25 @@ interface Picked {
  * layers and the rut) and clicking a county offers its hunts.
  */
 export default function ZoneMap(props: ZoneMapProps): JSX.Element {
-  const { zoneMap, loading, error, onRetry, counts, countsBody, locationNames, counties, season, onShowHunts } = props;
+  const {
+    zoneMap,
+    loading,
+    error,
+    onRetry,
+    counts,
+    countsBody,
+    locationNames,
+    counties,
+    season,
+    onShowHunts,
+    topLeftExtra,
+  } = props;
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
   const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
   const legendOpen = legendOverride ?? isWide;
   const scheme = useComputedColorScheme('light');
   const mapRef = useRef<MapRef>(null);
-  const { basemap, onError } = useBasemapFallback(mapRef);
+  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
   const [hovered, setHovered] = useState<string | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
@@ -291,36 +305,40 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         )}
       </MapGL>
 
-      <Group className={classes.topLeft} gap={8} align="flex-start">
-        <BasemapSwitch />
-        {(loading || harvest.isFetching) && <Loader size="sm" aria-label="Loading map results" />}
-      </Group>
+      <Box className={classes.topLeftStack}>
+        <Group className={classes.topLeftRow} gap={8} align="flex-start" wrap="wrap">
+          <BasemapSwitch value={basemap} onSelect={resetFallback} />
+          {(loading || harvest.isFetching) && <Loader size="sm" aria-label="Loading map results" />}
+        </Group>
 
-      {(error ?? rut.error ?? harvest.error ?? notices.error) ? (
-        <Box className={classes.banner}>
-          <QueryErrorAlert
-            title="Could not load map layer"
-            error={error ?? rut.error ?? harvest.error ?? notices.error ?? new Error('Unknown error')}
-            onRetry={() => {
-              if (error && onRetry) onRetry();
-              if (rut.error) void rut.refetch();
-              if (harvest.error) void harvest.refetch();
-              if (notices.error) void notices.refetch();
-            }}
-          />
-        </Box>
-      ) : (
-        zoneMap &&
-        layers.length === 0 &&
-        !showsRut &&
-        !harvestAnimal && (
-          <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
-            <Text size="xs" c="dimmed">
-              No zone map for this hunt year
-            </Text>
-          </Paper>
-        )
-      )}
+        {topLeftExtra}
+
+        {(error ?? rut.error ?? harvest.error ?? notices.error) ? (
+          <Box className={classes.banner}>
+            <QueryErrorAlert
+              title="Could not load map layer"
+              error={error ?? rut.error ?? harvest.error ?? notices.error ?? new Error('Unknown error')}
+              onRetry={() => {
+                if (error && onRetry) onRetry();
+                if (rut.error) void rut.refetch();
+                if (harvest.error) void harvest.refetch();
+                if (notices.error) void notices.refetch();
+              }}
+            />
+          </Box>
+        ) : (
+          zoneMap &&
+          layers.length === 0 &&
+          !showsRut &&
+          !harvestAnimal && (
+            <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
+              <Text size="xs" c="dimmed">
+                No zone map for this hunt year
+              </Text>
+            </Paper>
+          )
+        )}
+      </Box>
 
       {choices.length > 0 && (
         <Paper className={classes.legend} shadow="sm" p={6} withBorder aria-label={legendLabel ?? 'Map shows'}>
@@ -451,6 +469,8 @@ interface CountyPopupProps {
   readonly counts: ReadonlyMap<string, number>;
   readonly countsBody: ApiSearchBody | null;
   readonly onShowHunts: (locationName: string, county: string | null) => void;
+  /** Optional control (e.g. Back to calendar) stacked below the basemap switch in the top-left overlay. */
+  readonly topLeftExtra?: ReactNode | undefined;
 }
 
 /** A clicked county: its area in the layer shown, how many hunts match there, and a way to list them. */

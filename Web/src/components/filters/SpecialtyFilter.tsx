@@ -8,20 +8,28 @@ export interface SpecialtyFilterProps {
   readonly chips: readonly SpecialtyChip[];
   readonly value: readonly string[] | undefined;
   readonly onChange: (tags: string[]) => void;
+  readonly hideLabel?: boolean;
 }
 
 /**
  * "Specialty": quota, youth, specialty, mobility-impaired, veteran and Hunt & Learn hunts are left
  * out of the search unless picked here; each pick adds its hunts (any of them) to the regular ones.
  */
-export function SpecialtyFilter({ chips, value, onChange }: SpecialtyFilterProps): JSX.Element | null {
+export function SpecialtyFilter({ chips, value, onChange, hideLabel = false }: SpecialtyFilterProps): JSX.Element | null {
   const labelId = useId();
   if (chips.length === 0) return null;
   return (
-    <Stack gap={6} role="group" aria-labelledby={labelId}>
-      <Text id={labelId} size="sm" fw={500}>
-        Specialty
-      </Text>
+    <Stack
+      gap={6}
+      role="group"
+      aria-labelledby={hideLabel ? undefined : labelId}
+      aria-label={hideLabel ? 'Specialty' : undefined}
+    >
+      {!hideLabel && (
+        <Text id={labelId} size="sm" fw={500}>
+          Specialty
+        </Text>
+      )}
       <Chip.Group
         multiple
         value={[...(value ?? [])]}

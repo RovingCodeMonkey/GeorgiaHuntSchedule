@@ -147,6 +147,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
       <CollapsibleFilter label="Location type" activeCount={locationTypeActive}>
         <MultiFilter
           label="Location type"
+          hideLabel
           data={[...(options?.locationTypes ?? [])]}
           value={search.location_type}
           onChange={(location_type) => {
@@ -158,6 +159,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
       {specialtyChips.length > 0 && (
         <CollapsibleFilter label="Specialty" activeCount={specialtyActive}>
           <SpecialtyFilter
+            hideLabel
             chips={specialtyChips}
             value={search.specialty}
             onChange={(specialty) => {
@@ -169,6 +171,7 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
       {(specificsChips.length > 0 || landChips.length > 0) && (
         <CollapsibleFilter label="Hunt specifics" activeCount={specificsActive}>
           <HuntSpecificsFilter
+            hideLabel
             chips={specificsChips}
             value={search.specification}
             onChange={(specification) => {

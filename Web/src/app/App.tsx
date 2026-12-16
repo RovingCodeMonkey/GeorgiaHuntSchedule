@@ -37,6 +37,7 @@ export function App({ router, queryClient, persister }: AppProps): JSX.Element {
             maxAge: PERSIST_MAX_AGE,
             buster: PERSIST_BUSTER,
             dehydrateOptions: { shouldDehydrateQuery: shouldDehydratePublicQuery },
+            hydrateOptions: { defaultOptions: { queries: { gcTime: PERSIST_MAX_AGE } } },
           }}
         >
           {content}

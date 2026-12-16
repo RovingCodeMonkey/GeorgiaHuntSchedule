@@ -21,6 +21,7 @@ export function HarvestCard({
   readonly hasBooklet: boolean;
 }): JSX.Element {
   const split = animal === 'Deer' ? bucksDoesLabel(row.harvestedMale, row.harvestedFemale) : null;
+  const label = huntLabel(row);
   const figures = `${row.harvestedTotal.toLocaleString()} ${gameNoun(animal, row.harvestedTotal)}${split ? ` (${split})` : ''}`;
 
   return (
@@ -39,7 +40,7 @@ export function HarvestCard({
         <Group gap={4} wrap="nowrap" align="flex-start">
           <IconTarget size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
           <div>
-            <Text size="sm">{huntLabel(row)}</Text>
+            {label && <Text size="sm">{label}</Text>}
             <Text size="xs" c="dimmed">
               DNR: {row.sourceHunt}
             </Text>

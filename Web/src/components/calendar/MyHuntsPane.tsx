@@ -93,6 +93,17 @@ export function MyHuntsPane({ search, update, today, wide, weaponOrder, season }
   const unit = month ? 'month' : 'week';
 
   if (me.isLoading) return <Skeleton height={360} radius="md" aria-busy />;
+  if (me.error && !me.data) {
+    return (
+      <QueryErrorAlert
+        title="Could not check sign-in status"
+        error={me.error}
+        onRetry={() => {
+          void me.refetch();
+        }}
+      />
+    );
+  }
   if (!signedIn) {
     return (
       <EmptyState

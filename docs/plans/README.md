@@ -21,7 +21,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Places still without a map of their own](2026-12-places-without-maps.md)                    | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points                        | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                           | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                                | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                       | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
-| [Fix P1 web, map overlay, and offline mode regressions](2026-12-web-p1-regressions.md)       | Todo   | Build as `fix/web-p1-regressions` (no migration)                                                             | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                        | Parked | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                               | Parked | Only if users ask for them                                                                                   | No      |
 
@@ -36,8 +35,6 @@ remaining open plans:
 1. **Get into the admin area ([MFA set-up](2026-12-admin-mfa-login.md))**, first before testing any new admin work:
    lets the owner sign in and test locally without adding a migration.
 2. **Independent feature & bugfix plans (any order, no conflicts with one another):**
-   - [Fix P1 web, map overlay, and offline mode regressions](2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`,
-     no migration).
    - [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md) (`fix/friends-e2e-timeout`, test stability only).
    - [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md) (`feat/booklet-page-picture`; adds
      `booklet_pages`, taking the next free migration number `0038` or next available).

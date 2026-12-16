@@ -2,6 +2,7 @@ import { ActionIcon, Button, Group, SegmentedControl, Skeleton, Stack, Text, Tit
 import { IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
 import { useEffect, useMemo, type JSX } from 'react';
 import { useCalendarSpans } from '../../api/queries';
+import { isPausedWithoutData } from '../../api/queryState';
 import { spansByAnimal, toCalendarBody } from '../../calendar/spans';
 import { legendWeapons } from '../../calendar/weapons';
 import { dayTitle, holdsDay, rangeTitle, step, weekOf } from '../../calendar/window';
@@ -12,6 +13,7 @@ import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
 import { useCalendarReturn } from '../../state/calendarReturn';
 import { EmptyState } from '../EmptyState';
+import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
@@ -83,7 +85,8 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
     [sections, weaponOrder],
   );
   const markedOnly = markedOnlySentence(useShowMarks());
-  const empty = data !== undefined && !result.isPlaceholderData && sections.length === 0;
+  const paused = isPausedWithoutData(result);
+  const empty = !paused && data !== undefined && !result.isPlaceholderData && sections.length === 0;
   // Back on the calendar: the List's "Back to calendar" has done its job.
   const clearReturn = useCalendarReturn((s) => s.clear);
   useEffect(() => {
@@ -196,7 +199,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
         />
       )}
 
-      {data && data.undated > 0 && (
+      {!paused && data && data.undated > 0 && (
         <Text size="xs" c="dimmed">
           {countLabel(data.undated, 'matching hunt')} without published dates {data.undated === 1 ? 'is' : 'are'} not on
           the calendar.
@@ -205,7 +208,13 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
 
       {!data && result.isLoading && <Skeleton height={360} radius="md" aria-busy />}
 
-      {empty ? (
+      {paused ? (
+        <OfflineUnavailableState
+          onRetry={() => {
+            void result.refetch();
+          }}
+        />
+      ) : empty ? (
         <EmptyState
           icon={<IconCalendarOff size={32} opacity={0.5} />}
           title={EMPTY_TITLES[search.events ?? 'all']}

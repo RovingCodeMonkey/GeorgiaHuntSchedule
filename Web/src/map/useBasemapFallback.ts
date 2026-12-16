@@ -11,19 +11,30 @@ import { FALLBACK_BASEMAP } from './basemaps';
 export function useBasemapFallback(mapRef: RefObject<MapRef | null>): {
   readonly basemap: Basemap;
   readonly onError: (event: { readonly error: Error }) => void;
+  readonly resetFallback: () => void;
 } {
   const preferred = useUiStore((s) => s.basemap);
   const [fallback, setFallback] = useState(false);
 
-  useEffect(() => {
-    const reset = (): void => {
-      setFallback(false);
-    };
-    window.addEventListener('online', reset);
-    return () => {
-      window.removeEventListener('online', reset);
-    };
+  const resetFallback = useCallback(() => {
+    setFallback(false);
   }, []);
+
+  // Switching saved basemap preference clears any earlier transient fallback.
+  useEffect(
+    () =>
+      useUiStore.subscribe((state, prev) => {
+        if (state.basemap !== prev.basemap) setFallback(false);
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    window.addEventListener('online', resetFallback);
+    return () => {
+      window.removeEventListener('online', resetFallback);
+    };
+  }, [resetFallback]);
 
   const basemap: Basemap = fallback && preferred === 'streets' ? FALLBACK_BASEMAP : preferred;
 
@@ -37,5 +48,5 @@ export function useBasemapFallback(mapRef: RefObject<MapRef | null>): {
     [preferred, mapRef],
   );
 
-  return { basemap, onError };
+  return { basemap, onError, resetFallback };
 }

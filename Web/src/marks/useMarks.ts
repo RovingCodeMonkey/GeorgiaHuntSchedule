@@ -24,6 +24,21 @@ import {
 
 export const MARKS_KEY = ['marks'] as const;
 
+export type ViewerScope = 'anon' | 'signed-in';
+
+/**
+ * Separates signed-out ('anon') from signed-in ('signed-in') search caches, preventing
+ * personalized responses from persisting to IndexedDB while `/api/me` resolves or after sign-in.
+ */
+export function useViewerScope(): { readonly scope: ViewerScope; readonly ready: boolean } {
+  const me = useMe();
+  if (me.data?.user) return { scope: 'signed-in', ready: true };
+  if (me.data !== undefined || me.fetchStatus === 'paused' || me.isError) {
+    return { scope: 'anon', ready: true };
+  }
+  return { scope: 'anon', ready: false };
+}
+
 const NO_MARKS: readonly HuntMarkDto[] = [];
 
 /** The user's marks (empty while signed out or loading). */
@@ -119,10 +134,34 @@ export function hasRecommendedBody(query: Query): boolean {
   );
 }
 
-/** Drops the user's marks, marked and recommended searches, and friends (sign-out, or another user signing in). */
+/** Search cache entries explicitly scoped to anonymous viewers (safe for offline persistence). */
+export function hasAnonScope(query: Query): boolean {
+  return query.queryKey.includes('anon');
+}
+
+/** Search cache entries explicitly scoped to signed-in viewers (never persisted offline). */
+export function hasSignedInScope(query: Query): boolean {
+  return query.queryKey.includes('signed-in');
+}
+
+/** Search/location cache entries carrying device or shared `lat`/`lon` coordinates. */
+export function hasLocationBody(query: Query): boolean {
+  return query.queryKey.some(
+    (part) =>
+      typeof part === 'object' &&
+      part !== null &&
+      (('lat' in part && part.lat !== undefined) || ('lon' in part && part.lon !== undefined)),
+  );
+}
+
+/** Drops the user's marks, admin/account caches, personal searches, and friends on sign-out or user switch. */
 export function dropPersonalQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: MARKS_KEY });
-  queryClient.removeQueries({ predicate: (q) => hasMarkedBody(q) || hasRecommendedBody(q) });
+  queryClient.removeQueries({ queryKey: ['admin'] });
+  queryClient.removeQueries({ queryKey: ['account'] });
+  queryClient.removeQueries({
+    predicate: (q) => hasMarkedBody(q) || hasSignedInScope(q) || (hasRecommendedBody(q) && !hasAnonScope(q)),
+  });
   dropFriendQueries(queryClient);
 }
 

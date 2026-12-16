@@ -9,6 +9,9 @@ import { adminClient, twoFactorClient } from 'better-auth/client/plugins';
 export const authClient = createAuthClient({
   basePath: '/api/auth',
   plugins: [adminClient(), twoFactorClient()],
+  fetchOptions: {
+    customFetchImpl: (input, init) => globalThis.fetch(input, init),
+  },
 });
 
 export type AuthClient = typeof authClient;

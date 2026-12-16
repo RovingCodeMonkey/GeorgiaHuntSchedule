@@ -1,6 +1,6 @@
 /** Wording for DNR check-in results: harvest results, the area page and the hunts' history. Pure. */
 import type { HarvestStatDto } from '../api/client';
-import { dateRangeLabel } from '../search/format';
+import { dateRangeLabel, isUnspecifiedWeapon } from '../search/format';
 
 /** Under the harvest results and the area page's harvest: where the figures come from and how to read them. */
 export const HARVEST_SOURCE_NOTE =
@@ -15,9 +15,10 @@ export function percentLabel(rate: number | null): string | null {
   return `${String(Math.round(rate * 100))}%`;
 }
 
-/** "Archery · Youth · Bonus": the weapon and the label's tags. */
+/** "Archery · Youth · Bonus": the weapon (unless unspecified) and the label's tags. */
 export function huntLabel(row: Pick<HarvestStatDto, 'weaponType' | 'tags'>): string {
-  return [row.weaponType, ...row.tags].join(' · ');
+  const parts = isUnspecifiedWeapon(row.weaponType) ? row.tags : [row.weaponType, ...row.tags];
+  return parts.join(' · ');
 }
 
 /** The statistic's dates, or "Whole season" when DNR reports the weapon's season as one. */

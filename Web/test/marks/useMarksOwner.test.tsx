@@ -20,12 +20,20 @@ afterAll(() => {
   server.close();
 });
 
-const markedKey = ['hunts', 'search', { season: ['2026'], marks: ['going'] }];
+const markedKey = ['hunts', 'signed-in', { season: ['2026'], marks: ['going'] }];
+const signedInRecKey = ['hunts', 'signed-in', { season: ['2026'], sort: ['-recommended'] }];
+const anonRecKey = ['hunts', 'anon', { season: ['2026'], sort: ['-recommended'] }];
+const adminKey = ['admin', 'users'];
+const accountKey = ['account', 'sessions'];
 
 function setup() {
   const queryClient = createQueryClient({ retry: false });
   queryClient.setQueryData(['marks'], []);
   queryClient.setQueryData(markedKey, { total: 1 });
+  queryClient.setQueryData(signedInRecKey, { total: 2 });
+  queryClient.setQueryData(anonRecKey, { total: 3 });
+  queryClient.setQueryData(adminKey, [{ id: 'a1' }]);
+  queryClient.setQueryData(accountKey, [{ id: 's1' }]);
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
   );
@@ -69,5 +77,9 @@ describe('useMarksOwner', () => {
       expect(queryClient.getQueryData(markedKey)).toBeUndefined();
     });
     expect(queryClient.getQueryData(['marks'])).toBeUndefined();
+    expect(queryClient.getQueryData(signedInRecKey)).toBeUndefined();
+    expect(queryClient.getQueryData(adminKey)).toBeUndefined();
+    expect(queryClient.getQueryData(accountKey)).toBeUndefined();
+    expect(queryClient.getQueryData(anonRecKey)).toEqual({ total: 3 });
   });
 });

@@ -87,8 +87,10 @@ export default defineConfig(({ mode }) => {
           runtimeCaching: [
             {
               urlPattern: ({ url }) =>
-                url.pathname.startsWith('/api/auth/') ||
+                url.pathname === '/api/me' ||
                 url.pathname.startsWith('/api/me/') ||
+                url.pathname === '/api/auth-config' ||
+                url.pathname.startsWith('/api/auth/') ||
                 url.pathname.startsWith('/api/admin/'),
               handler: 'NetworkOnly',
             },

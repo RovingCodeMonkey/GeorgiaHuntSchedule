@@ -26,7 +26,11 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
     )
     .toBe(true);
 
-  // 2. Open an area page and its Notes (booklet excerpt) tab so both are cached.
+  // 2. Also cache a default Deer search (Recommended sort, anonymous viewer) and an area booklet excerpt.
+  await page.goto('/?view=list&when=any&animal=%5B%22Deer%22%5D');
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+  await expect(page.getByRole('main').getByText(/\bDeer\b/).first()).toBeVisible();
+
   await page.goto(`/area/${String(id)}?season=2026`);
   await expect(page.getByRole('heading', { level: 1, name: 'Allatoona WMA' })).toBeVisible();
   await expect(page.getByText(/^\d+ seasons? in 2026–2027/)).toBeVisible();
@@ -56,7 +60,7 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
               };
               getReq.onsuccess = () => {
                 const raw = JSON.stringify(getReq.result ?? '');
-                resolve(raw.includes('"public-land"') && raw.includes('"booklet"'));
+                resolve(raw.includes('"public-land"') && raw.includes('"booklet"') && raw.includes('"-recommended"'));
               };
             };
           }),
@@ -71,10 +75,19 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
   await expect(page.getByRole('heading', { level: 1, name: 'Allatoona WMA' })).toBeVisible();
   await expect(page.getByText('ALLATOONA WMA', { exact: true })).toBeVisible();
 
-  // Cached public search also loads while offline.
+  // Cached public search and persisted anonymous Recommended Deer search both load offline.
   await page.goto('/?view=list&when=any');
   await expect(page.getByRole('status')).toHaveText(/You're offline\./);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+
+  await page.goto('/?view=list&when=any&animal=%5B%22Deer%22%5D');
+  await expect(page.getByRole('main').getByText(/\bDeer\b/).first()).toBeVisible();
+  await expect(page.getByText('Not saved offline')).toHaveCount(0);
+
+  // Uncached views opened offline show a clear offline-unavailable message instead of a blank screen.
+  await page.goto('/?view=list&when=any&animal=%5B%22Rabbit%22%5D');
+  await expect(page.getByText('Not saved offline')).toBeVisible();
+  await expect(page.getByText("You're offline and this view wasn't saved yet.")).toBeVisible();
 
   await context.setOffline(false);
 });

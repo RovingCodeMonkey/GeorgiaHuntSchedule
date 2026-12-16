@@ -3,7 +3,9 @@ import { IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo, type JSX } from 'react';
 import { useHarvestStats, useSeasons } from '../api/queries';
+import { isPausedWithoutData } from '../api/queryState';
 import { EmptyState } from '../components/EmptyState';
+import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
 import { HarvestCard } from '../components/harvest/HarvestCard';
 import { HarvestChips } from '../components/harvest/HarvestChips';
 import { HarvestFilters } from '../components/harvest/HarvestFilters';
@@ -142,6 +144,14 @@ export function HarvestPage(): JSX.Element {
         <QueryErrorAlert
           title="Could not load harvest results"
           error={stats.error}
+          onRetry={() => {
+            void stats.refetch();
+          }}
+        />
+      )}
+
+      {isPausedWithoutData(stats) && (
+        <OfflineUnavailableState
           onRetry={() => {
             void stats.refetch();
           }}

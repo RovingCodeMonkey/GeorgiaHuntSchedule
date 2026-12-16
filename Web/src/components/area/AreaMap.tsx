@@ -51,9 +51,9 @@ export default function AreaMap({
   readonly onToggleExpand?: (() => void) | undefined;
 }): JSX.Element {
   const mapRef = useRef<MapRef>(null);
-  const isWide = useMediaQuery('(min-width: 62em)');
+  const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
   const scheme = useComputedColorScheme('light');
-  const { basemap, onError } = useBasemapFallback(mapRef);
+  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
   /** Set once the map has drawn (exposed for end-to-end tests). */
   const [idle, setIdle] = useState(false);
 
@@ -97,6 +97,8 @@ export default function AreaMap({
     );
   }
 
+  const center = land.point ?? land.access;
+
   return (
     <Box
       className={classes.root}
@@ -109,7 +111,7 @@ export default function AreaMap({
         initialViewState={
           bounds
             ? { bounds, fitBoundsOptions: { padding: 32 } }
-            : { longitude: land.point?.lon ?? 0, latitude: land.point?.lat ?? 0, zoom: 11 }
+            : { longitude: center?.lon ?? 0, latitude: center?.lat ?? 0, zoom: 11 }
         }
         mapStyle={mapStyleFor(basemap, scheme)}
         style={{ width: '100%', height: '100%' }}
@@ -156,14 +158,18 @@ export default function AreaMap({
             <IconMapPinFilled size={30} color={color} aria-label={`${land.name} access point`} />
           </Marker>
         )}
-        {!bounds && land.point && (
-          <Marker longitude={land.point.lon} latitude={land.point.lat} anchor="bottom">
-            <IconMapPinFilled size={34} color={color} aria-label={land.name} />
+        {!bounds && center && (
+          <Marker longitude={center.lon} latitude={center.lat} anchor="bottom">
+            <IconMapPinFilled
+              size={34}
+              color={color}
+              aria-label={land.point ? land.name : `${land.name} access point`}
+            />
           </Marker>
         )}
       </MapGL>
       <Group className={classes.topLeft} gap={6} align="center">
-        <BasemapSwitch />
+        <BasemapSwitch value={basemap} onSelect={resetFallback} />
         {onToggleExpand && (
           <ActionIcon
             variant="default"

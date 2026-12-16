@@ -23,6 +23,7 @@ import {
   type ZoneMapResponse,
 } from './client';
 import { saveBlob } from './download';
+import { useViewerScope } from '../marks/useMarks';
 
 /**
  * The unscoped options of every hunt year: the years, the animal groups over every year's animals and
@@ -62,20 +63,22 @@ export function useFilterOptions(season: number | null, scope?: SearchScope): Us
  * contain commas) never hit URL length limits. Keeps showing the previous page while loading.
  */
 export function useHuntSearch(body: ApiSearchBody | null): UseQueryResult<HuntSearchResponse> {
+  const viewer = useViewerScope();
   return useQuery({
-    queryKey: ['hunts', body],
+    queryKey: ['hunts', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.search.$post({ json: body ?? { season: [] } })),
-    enabled: body !== null,
+    enabled: body !== null && viewer.ready,
     placeholderData: keepPreviousData,
   });
 }
 
 /** Every matching public land as GeoJSON points (not paged), for the map. */
 export function useHuntLocations(body: ApiSearchBody | null, enabled = true): UseQueryResult<HuntLocations> {
+  const viewer = useViewerScope();
   return useQuery({
-    queryKey: ['locations', body],
+    queryKey: ['locations', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.locations.search.$post({ json: body ?? { season: [] } })),
-    enabled: enabled && body !== null,
+    enabled: enabled && body !== null && viewer.ready,
     placeholderData: keepPreviousData,
   });
 }
@@ -85,10 +88,11 @@ export function useHuntNames(
   body: ApiSearchBody | null,
   enabled = true,
 ): UseQueryResult<{ names: { location_name: string; hunt_count: number }[] }> {
+  const viewer = useViewerScope();
   return useQuery({
-    queryKey: ['names', body],
+    queryKey: ['names', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.names.search.$post({ json: body ?? { season: [] } })),
-    enabled: enabled && body !== null,
+    enabled: enabled && body !== null && viewer.ready,
     placeholderData: keepPreviousData,
   });
 }
@@ -99,10 +103,11 @@ export function useHuntNames(
  * body holds today's dates, so the key changes at local midnight.
  */
 export function useQuickFilters(body: ApiSearchBody | null): UseQueryResult<QuickFiltersResponse> {
+  const viewer = useViewerScope();
   return useQuery({
-    queryKey: ['hunts', 'quick-filters', body],
+    queryKey: ['hunts', 'quick-filters', viewer.scope, body],
     queryFn: () => unwrap(api.hunts['quick-filters'].search.$post({ json: body ?? { season: [] } })),
-    enabled: body !== null,
+    enabled: body !== null && viewer.ready,
     staleTime: 10 * 60 * 1000,
   });
 }
@@ -112,10 +117,11 @@ export function useQuickFilters(body: ApiSearchBody | null): UseQueryResult<Quic
  * Keyed under 'hunts', so staff edits refresh it too. Keeps the previous week while ‹ › loads.
  */
 export function useCalendarSpans(body: CalendarSearchBody | null): UseQueryResult<CalendarResponse> {
+  const viewer = useViewerScope();
   return useQuery({
-    queryKey: ['hunts', 'calendar', body],
+    queryKey: ['hunts', 'calendar', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.calendar.search.$post({ json: body ?? { from: '', to: '' } })),
-    enabled: body !== null,
+    enabled: body !== null && viewer.ready,
     placeholderData: keepPreviousData,
   });
 }

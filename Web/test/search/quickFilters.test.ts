@@ -75,7 +75,7 @@ describe('quickFilterSearch', () => {
   });
 
   it('clears an active quick filter while preserving view and non-quick fields', () => {
-    expect(clearQuickFilterSearch({ view: 'list', animal: ['Deer'], when: 'soon', radius_miles: 25 })).toEqual({
+    expect(clearQuickFilterSearch({ view: 'list', animal: ['Deer'], when: 'soon', radius_miles: 25, page: 3 })).toEqual({
       view: 'list',
       radius_miles: 25,
     });

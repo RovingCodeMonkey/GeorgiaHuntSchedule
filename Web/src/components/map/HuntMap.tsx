@@ -1,8 +1,18 @@
 import '../../map/setup';
-import { Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
+import { Alert, Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconArrowsMaximize, IconCurrentLocation, IconMapPin, IconSparkles } from '@tabler/icons-react';
-import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type JSX, type Ref } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type JSX,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import MapGL, {
   Layer,
   Marker,
@@ -16,7 +26,7 @@ import MapGL, {
 import type { GeoJSONSource } from 'maplibre-gl';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
 import { useLandOutlines } from '../../api/queries';
-import type { GeoStatus } from '../../hooks/useGeolocation';
+import { GEO_MESSAGES, type GeoStatus } from '../../hooks/useGeolocation';
 import { countLabel, milesLabel } from '../../search/format';
 import type { LatLon } from '../../search/schema';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
@@ -77,6 +87,8 @@ export interface HuntMapProps {
   /** Request device location from the map overlay. */
   readonly onLocate?: (() => void) | undefined;
   readonly geoStatus?: GeoStatus | undefined;
+  /** Optional control (e.g. Back to calendar) stacked neatly below the toolbar row in the top-left overlay. */
+  readonly topLeftExtra?: ReactNode | undefined;
 }
 
 export interface HuntMapHandle {
@@ -98,6 +110,7 @@ export default function HuntMap({
   ref,
   onLocate,
   geoStatus,
+  topLeftExtra,
 }: HuntMapProps): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
@@ -105,7 +118,9 @@ export default function HuntMap({
   const legendOpen = legendOverride ?? isWide;
   // Dark streets and a dimmed topo map in dark mode.
   const scheme = useComputedColorScheme('light');
-  const { basemap, onError } = useBasemapFallback(mapRef);
+  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
+  const [dismissedFor, setDismissedFor] = useState<GeoStatus | null>(null);
+  const geoMessage = geoStatus && geoStatus !== 'locating' && dismissedFor !== geoStatus ? GEO_MESSAGES[geoStatus] : null;
   const picking = useUiStore((s) => s.pickingLocation);
   const setPicking = useUiStore((s) => s.setPickingLocation);
   const setUserLocation = useUiStore((s) => s.setUserLocation);
@@ -413,66 +428,91 @@ export default function HuntMap({
       </MapGL>
 
       {/* Overlays */}
-      <Group className={classes.topLeft} gap={6} align="center" wrap="wrap">
-        <BasemapSwitch />
-        <Button
-          size="xs"
-          variant="default"
-          leftSection={<IconArrowsMaximize size={14} />}
-          disabled={features.length === 0 && !searchPoint}
-          onClick={() => {
-            fitToResults(500);
-          }}
-        >
-          Fit results
-        </Button>
-        {onLocate && (
+      <Box className={classes.topLeftStack}>
+        <Group className={classes.topLeftRow} gap={6} align="center" wrap="wrap">
+          <BasemapSwitch value={basemap} onSelect={resetFallback} />
           <Button
             size="xs"
             variant="default"
-            leftSection={<IconCurrentLocation size={14} />}
-            loading={geoStatus === 'locating'}
-            onClick={onLocate}
+            leftSection={<IconArrowsMaximize size={14} />}
+            disabled={features.length === 0 && !searchPoint}
+            onClick={() => {
+              fitToResults(500);
+            }}
           >
-            Locate me
+            Fit results
           </Button>
-        )}
-        {loading && <Loader size="sm" aria-label="Loading map results" />}
-      </Group>
-
-      {mapError ? (
-        <Box className={classes.banner}>
-          <QueryErrorAlert title="Could not load map data" error={mapError} onRetry={retryMap} />
-        </Box>
-      ) : picking ? (
-        <Paper className={classes.banner} shadow="md" p="xs" withBorder>
-          <Group gap="xs" wrap="nowrap">
-            <IconCurrentLocation size={18} />
-            <Text size="sm">Tap the map to set your location</Text>
+          {onLocate && (
             <Button
-              size="compact-xs"
-              variant="subtle"
+              size="xs"
+              variant="default"
+              leftSection={<IconCurrentLocation size={14} />}
+              loading={geoStatus === 'locating'}
+              disabled={geoStatus === 'unsupported'}
               onClick={() => {
-                setPicking(false);
+                setDismissedFor(null);
+                onLocate();
               }}
             >
-              Cancel
+              Locate me
             </Button>
-          </Group>
-        </Paper>
-      ) : (
-        locations &&
-        locations.unmapped > 0 && (
-          <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
-            <Text size="xs" c="dimmed">
-              {/* Since the Public land / Statewide split these are public-land hunts whose area has
-                  no map position yet, not statewide ones: they are in the list, just not drawn. */}
-              {countLabel(locations.unmapped, 'hunt')} without a map position {locations.unmapped === 1 ? 'is' : 'are'}{' '}
-              in the list only
-            </Text>
+          )}
+          {loading && <Loader size="sm" aria-label="Loading map results" />}
+        </Group>
+
+        {topLeftExtra}
+
+        {onLocate && geoMessage && !picking && (
+          <Paper className={classes.banner} shadow="sm" withBorder>
+            <Alert
+              color="yellow"
+              variant="light"
+              p="xs"
+              withCloseButton
+              closeButtonLabel="Dismiss location message"
+              onClose={() => {
+                if (geoStatus) setDismissedFor(geoStatus);
+              }}
+            >
+              <Text size="xs">{geoMessage}</Text>
+            </Alert>
           </Paper>
-        )
-      )}
+        )}
+
+        {mapError ? (
+          <Box className={classes.banner}>
+            <QueryErrorAlert title="Could not load map data" error={mapError} onRetry={retryMap} />
+          </Box>
+        ) : picking ? (
+          <Paper className={classes.banner} shadow="md" p="xs" withBorder>
+            <Group gap="xs" wrap="wrap">
+              <IconCurrentLocation size={18} />
+              <Text size="sm">Tap the map to set your location</Text>
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                onClick={() => {
+                  setPicking(false);
+                }}
+              >
+                Cancel
+              </Button>
+            </Group>
+          </Paper>
+        ) : (
+          locations &&
+          locations.unmapped > 0 && (
+            <Paper className={classes.banner} shadow="sm" p={6} px="xs" withBorder>
+              <Text size="xs" c="dimmed">
+                {/* Since the Public land / Statewide split these are public-land hunts whose area has
+                    no map position yet, not statewide ones: they are in the list, just not drawn. */}
+                {countLabel(locations.unmapped, 'hunt')} without a map position{' '}
+                {locations.unmapped === 1 ? 'is' : 'are'} in the list only
+              </Text>
+            </Paper>
+          )
+        )}
+      </Box>
 
       {typesShown.length > 0 && (
         <Paper className={classes.legend} shadow="sm" p={6} withBorder aria-label="Map legend">

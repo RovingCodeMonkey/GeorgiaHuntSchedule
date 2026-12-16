@@ -5,6 +5,7 @@ import { useMutation, type UseQueryResult } from '@tanstack/react-query';
 import { useMemo, type JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
 import { downloadExport } from '../../api/queries';
+import { isPausedWithoutData } from '../../api/queryState';
 import { useShowMarks } from '../../marks/useMarks';
 import { countLabel, seasonLabel } from '../../search/format';
 import { pageSize, type ApiSearchBody } from '../../search/request';
@@ -22,6 +23,7 @@ import { CLEAR_DATES, whenChipLabel, type DateWindow } from '../../search/when';
 import { useUiStore } from '../../state/ui';
 import { BackToCalendar } from '../calendar/BackToCalendar';
 import { EmptyState } from '../EmptyState';
+import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { markedOnlySentence } from '../../marks/marks';
@@ -85,6 +87,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const removed = useUiStore((s) => s.removedOnSeasonChange);
   const clearRemoved = useUiStore((s) => s.setRemovedOnSeasonChange);
   const data = result.data;
+  const paused = isPausedWithoutData(result);
   const entries = useMemo(() => (data ? resultEntries(data) : []), [data]);
   const size = pageSize(search);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
@@ -133,7 +136,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
 
       <Group justify="space-between" gap="xs">
         <Text fw={600} aria-live="polite">
-          {data ? resultsCountLabel(data) : result.isLoading ? 'Searching…' : ''}
+          {!paused && data ? resultsCountLabel(data) : result.isLoading ? 'Searching…' : ''}
           {season !== null && (
             <Text span c="dimmed" fw={400}>
               {' '}
@@ -156,7 +159,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     variant="default"
                     size={36}
                     aria-label="Export"
-                    disabled={!data || data.total === 0}
+                    disabled={paused || !data || data.total === 0}
                     loading={download.isPending}
                   >
                     <IconDownload size={18} />
@@ -165,7 +168,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                   <Button
                     variant="default"
                     leftSection={<IconDownload size={16} />}
-                    disabled={!data || data.total === 0}
+                    disabled={paused || !data || data.total === 0}
                     loading={download.isPending}
                   >
                     Export
@@ -221,7 +224,15 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         </SimpleGrid>
       )}
 
-      {data?.total === 0 && (
+      {paused && (
+        <OfflineUnavailableState
+          onRetry={() => {
+            void result.refetch();
+          }}
+        />
+      )}
+
+      {!paused && data?.total === 0 && (
         <EmptyState
           icon={<IconFilterOff size={32} opacity={0.5} />}
           title="No hunts match these filters"
@@ -263,7 +274,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         </EmptyState>
       )}
 
-      {data && data.total > 0 && (
+      {!paused && data && data.total > 0 && (
         <div style={{ opacity: result.isPlaceholderData ? 0.6 : 1, transition: 'opacity 120ms' }}>
           {layout === 'table' ? (
             <HuntsTable
@@ -302,7 +313,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         </div>
       )}
 
-      {data && data.total > size && (
+      {!paused && data && data.total > size && (
         <PagerRow
           pages={pages}
           page={search.page ?? 1}

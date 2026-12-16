@@ -12,8 +12,17 @@
 
 /* Mobile quick filters row inside scrolling main content. */
 .quickRow {
+  flex-shrink: 0;
   border-bottom: 1px solid var(--mantine-color-default-border);
   background: var(--mantine-color-body);
+}
+
+/* Viewport-locked views (full map, desktop split): keep OfflineBanner, quickRow and map inside 100dvh. */
+.mainFill {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 /* Sticky bottom CTA inside the mobile/tablet filter drawer. */
@@ -23,8 +32,11 @@
   z-index: 2;
   background: var(--mantine-color-body);
   border-top: 1px solid var(--mantine-color-default-border);
-  padding: var(--mantine-spacing-sm) 0 calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
+  padding: var(--mantine-spacing-sm) var(--mb-padding, var(--mantine-spacing-md))
+    calc(var(--mantine-spacing-sm) + env(safe-area-inset-bottom));
   margin-top: var(--mantine-spacing-md);
+  margin-inline: calc(var(--mb-padding, var(--mantine-spacing-md)) * -1);
+  margin-bottom: calc(var(--mb-padding, var(--mantine-spacing-md)) * -1);
 }
 
 /* Visually hidden until focused; sits above the fixed AppShell.Header. */
