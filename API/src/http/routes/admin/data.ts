@@ -22,6 +22,7 @@ import {
 import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
+import { corpsAreasSeedFiles } from '../../../infra/data/corps-area-files.js';
 import { corpsLandsSeedFiles } from '../../../infra/data/corps-files.js';
 import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
 import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
@@ -91,6 +92,7 @@ function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
     bearSeeds: bearHarvestSeedFiles(deps.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
     corpsSeeds: corpsLandsSeedFiles(deps.config.seedDir),
+    corpsAreaSeeds: corpsAreasSeedFiles(deps.config.seedDir),
     countyNames: () => readCountyNames(deps.config.seedDir),
     countyOutlines: () => readCountyShapes(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,

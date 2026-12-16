@@ -5,6 +5,7 @@ import type { Stores } from './domain/stores.js';
 import { harvestSeedFiles } from './infra/data/harvest-seed-files.js';
 import { readLocationsFile } from './infra/data/locations-file.js';
 import { bearHarvestSeedFiles } from './infra/data/bear-harvest-files.js';
+import { corpsAreasSeedFiles } from './infra/data/corps-area-files.js';
 import { corpsLandsSeedFiles } from './infra/data/corps-files.js';
 import { countyNoticeSeedFiles } from './infra/data/notice-files.js';
 import { rutSeedFiles } from './infra/data/rut-files.js';
@@ -78,6 +79,7 @@ export function dataSourceDeps(parts: {
     bearSeeds: bearHarvestSeedFiles(parts.config.seedDir),
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     corpsSeeds: corpsLandsSeedFiles(parts.config.seedDir),
+    corpsAreaSeeds: corpsAreasSeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     countyOutlines: () => readCountyShapes(parts.config.seedDir),
     archive: parts.archive,

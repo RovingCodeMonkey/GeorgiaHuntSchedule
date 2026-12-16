@@ -136,7 +136,10 @@ describe('land outlines', () => {
     ]);
     await store(
       stores,
-      seedOf(feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)), feature('Faraway WMA', outline(-83.1, 33, -83, 33.1))),
+      seedOf(
+        feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+        feature('Faraway WMA', outline(-83.1, 33, -83, 33.1)),
+      ),
     );
     const id = await idOf('Faraway WMA');
 
@@ -348,6 +351,13 @@ describe('land areas', () => {
     expect(areaKindOf(' waterfowl refuge ')).toBe('restricted');
     expect(areaKindOf('Archery')).toBe('archery');
     expect(areaKindOf('Goose Grazing Area')).toBe('other');
+  });
+
+  it('colours a Corps hunting area, and a Corps map’s archery note as archery', () => {
+    expect(areaKindOf('Hunting area')).toBe('hunting');
+    expect(areaKindOf('Archery only: deer, Dec 1–31')).toBe('archery');
+    expect(areaKindOf('Hunting area: shotguns, primitive weapons and rimfire rifles')).toBe('hunting');
+    expect(areaKindOf('No hunting')).toBe('no-hunting');
   });
 });
 

@@ -1,0 +1,266 @@
+{
+  "format": "ga-hunts/corps-map-sources/v1",
+  "sources": [
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Bartow Beach Rd Hunting Map.pdf",
+      "sha256": "6a704d49c67dca8a81f9d35f3523602e75c5df14d82124cad5d109a4b09ccb0f"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Big Oaks Hunting Map.pdf",
+      "sha256": "4c32b09b3c3b18de149ae1419518b5c6bf82008e16cc0badcc97d6baab088bd0"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Clark Creek Hunting Map.pdf",
+      "sha256": "25693c714db094a856cc169bc415c9923f20293bdc0ca5bd23526aea7252fc86"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Etowah River Hunting Map.pdf",
+      "sha256": "6988dc9041ce29770bd980bb681b36d27593d479e475fce6171fdf53f332af0f"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Kellogg Creek Hunting Map.pdf",
+      "sha256": "cda20a96b45efd023c136889926bf4650e6fc9ac43652e33a6f7bd7052278644"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Mill Creek Hunting Map.pdf",
+      "sha256": "9add755589c071c462b9681d57a8ac9ccd7fc744e5ff8f1500278f4d1065e8a9"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "South Bethany Hunting Map.pdf",
+      "sha256": "bdec726088d087b5e96d94d838e35188df0b3124425091dbfa698833b624d073"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Vineyard Mountain Hunting Map.pdf",
+      "sha256": "cc0fa8d1554a8a72b0873af92d4fc1cc2d6506bc0a2e8262a796b531e0023916",
+      "designation": "Archery only: deer, Dec 1–31"
+    },
+    {
+      "kind": "geopdf",
+      "land": "Allatoona Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Allatoona-Lake/Hunting/",
+      "file": "Webster's Overlook Hunting Map.pdf",
+      "sha256": "5b42ee190bba9b8fc254ff962449d87310edce91d3011d200ff873776fe49df3"
+    },
+    {
+      "kind": "fit",
+      "land": "West Point Lake (USACE)",
+      "url": "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/West-Point-Lake/Hunting/",
+      "file": "GPO-35410-Maps.p1.pdf",
+      "sha256": "c36d6dfe36c1a95dd99695fabc4d49788fdc38d0b121fa05c2eda743e0a15192",
+      "control_points": [
+        [211, 163, -85.264976, 33.272643],
+        [1027, 163, -85.012104, 33.274772],
+        [1027, 1561, -85.006736, 32.911989],
+        [211, 1561, -85.259607, 32.909859]
+      ],
+      "crop": [211, 163, 1027, 1561],
+      "note": "A print map without coordinates (about 29 m a pixel). Fitted by maximising the overlap of its lake with the Corps' West Point Lake reservoir outline (an affine fit, IoU 0.60); the shoreline then agrees within a pixel or two.",
+      "areas": [
+        {
+          "name": "Shotgun and rimfire areas",
+          "designation": "Hunting area: shotguns, primitive weapons and rimfire rifles",
+          "outline": true,
+          "fill": ["#78c870"]
+        },
+        {
+          "name": "Bow and small-shot areas",
+          "designation": "Hunting area: bows, primitive weapons and shotguns with #4 lead shot or smaller",
+          "outline": true,
+          "fill": ["#fff080", "#ffe848"]
+        },
+        {
+          "name": "Bow areas, shotguns outside deer season",
+          "designation": "Archery only, except shotguns outside deer season",
+          "outline": true,
+          "fill": ["#fdbedb"]
+        },
+        {
+          "name": "Bow-only areas",
+          "designation": "Archery only: no firearms",
+          "outline": true,
+          "fill": ["#ff6028"]
+        }
+      ]
+    },
+    {
+      "kind": "fit",
+      "land": "Hartwell Lake (USACE)",
+      "url": "https://www.sas.usace.army.mil/About/Divisions-and-Offices/Operations-Division/Hartwell-Dam-and-Lake/Plan-A-Visit/Hunting/",
+      "file": "Quarry.pdf",
+      "sha256": "f52fa4d19494a9f2c0d8c33349e65cc2f6ce38f9b108d594abd9d289146bad5c",
+      "control_points": [
+        [13, 13, -82.833443, 34.352744],
+        [1519, 13, -82.806014, 34.352744],
+        [1519, 949, -82.806014, 34.338707],
+        [13, 949, -82.833443, 34.338707]
+      ],
+      "crop": [0, 0, 1542, 1460],
+      "note": "A scanned aerial photo with the area outlined in orange, north up. Its scale comes from the area's printed 410 acres; it was placed by maximising the overlap of the river in the photo with the Corps' Hartwell Lake reservoir outline (IoU 0.88).",
+      "areas": [
+        {
+          "name": "Quarry",
+          "designation": "Archery only: deer and turkey",
+          "outline": true,
+          "line": "#f06838",
+          "tolerance": 40,
+          "close_radius": 4,
+          "bridges": [
+            [1056, 280, 1150, 366],
+            [1324, 456, 1380, 524],
+            [1056, 904, 1130, 1020],
+            [1130, 1020, 1228, 970],
+            [430, 810, 400, 856],
+            [400, 856, 340, 924],
+            [1519, 665, 1519, 710]
+          ],
+          "bridge_width": 5
+        }
+      ]
+    },
+    {
+      "kind": "layer",
+      "land": "Hartwell Lake (USACE)",
+      "url": "https://www.sas.usace.army.mil/About/Divisions-and-Offices/Operations-Division/Hartwell-Dam-and-Lake/Plan-A-Visit/Hunting/",
+      "layer": "https://services.arcgis.com/uj05BKeH0fZwqTNZ/arcgis/rest/services/Designated_Hunting_Area/FeatureServer/0",
+      "id_field": "OBJECTID_12",
+      "name": "Designated hunting areas",
+      "designation": "Hunting area",
+      "outline": true
+    },
+    {
+      "kind": "layer",
+      "land": "J. Strom Thurmond Lake (USACE)",
+      "url": "https://www.arcgis.com/apps/webappviewer/index.html?id=5609ef57062a4a7399a37b106c9c2d3d",
+      "layer": "https://services.arcgis.com/uj05BKeH0fZwqTNZ/arcgis/rest/services/USACE_Designated_Hunting_Area/FeatureServer/9",
+      "id_field": "OBJECTID",
+      "name_field": "AREA_NAME",
+      "designation": "Hunting area",
+      "outline": true
+    },
+    {
+      "kind": "layer",
+      "land": "J. Strom Thurmond Lake (USACE)",
+      "url": "https://www.arcgis.com/apps/webappviewer/index.html?id=5609ef57062a4a7399a37b106c9c2d3d",
+      "layer": "https://services.arcgis.com/uj05BKeH0fZwqTNZ/arcgis/rest/services/USCOE_Archery_Only_Areas/FeatureServer/0",
+      "id_field": "OBJECTID",
+      "name": "Archery-only areas",
+      "designation": "Archery only",
+      "outline": true
+    },
+    {
+      "kind": "layer",
+      "land": "Richard B. Russell Lake (USACE)",
+      "url": "https://www.sas.usace.army.mil/About/Divisions-and-Offices/Operations-Division/Richard-B-Russell-Dam-and-Lake/Plan-a-Visit/Hunting/",
+      "layer": "https://services.arcgis.com/uj05BKeH0fZwqTNZ/arcgis/rest/services/Russell_Hunting_Map_WFL1/FeatureServer/1",
+      "id_field": "FID",
+      "name_field": "NAME",
+      "designation_field": "LEGEND",
+      "designations": {
+        "No Hunting Permitted": "No hunting",
+        "Archery only": "Archery only",
+        "WMA - State DNR Permit Required": null,
+        "Hunting Permitted": null
+      },
+      "outline": false
+    },
+    {
+      "kind": "fit",
+      "land": "Walter F. George Lake (USACE)",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "file": "Hannahatchee South hunting area map (photo)",
+      "sha256": "3a3cc07ac17157f3517160fe95044bdfaed093f8bd2a2d1d02f2989c8a7dc90b",
+      "control_points": [
+        [88, 88, -85.045357, 32.164608],
+        [726, 88, -85.023945, 32.164608],
+        [726, 968, -85.023945, 32.139483],
+        [88, 968, -85.045357, 32.139483]
+      ],
+      "crop": [88, 88, 727, 968],
+      "note": "An aerial photo with the area outlined in red, north up. Its scale comes from the area's printed 85 acres, and the area's centre is the map's printed coordinates (N32°9'14.004\" W85°2'1.275\"); the Corps' land outline then follows the drawn area.",
+      "areas": [
+        {
+          "name": "Hannahatchee South",
+          "designation": "Hunting area",
+          "outline": true,
+          "line": "#e81010",
+          "tolerance": 90,
+          "close_radius": 2
+        }
+      ]
+    },
+    {
+      "kind": "fit",
+      "land": "Walter F. George Lake (USACE)",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "file": "Gravel Point hunting area map (photo)",
+      "sha256": "d442b365bfc039ba816cf46c51a32a9634794a9a1b21da26a49b7dd75853e934",
+      "control_points": [
+        [88, 88, -85.056643, 31.653783],
+        [726, 88, -85.045632, 31.653783],
+        [726, 968, -85.045632, 31.640791],
+        [88, 968, -85.056643, 31.640791]
+      ],
+      "crop": [88, 88, 727, 968],
+      "note": "An aerial photo with the area outlined in red, north up. Its scale comes from the area's printed 100 acres (its scale bar agrees within 1%), and the area's centre is the map's printed coordinates (N31°38'49.578\" W85°3'2.729\").",
+      "areas": [
+        {
+          "name": "Gravel Point",
+          "designation": "Hunting area",
+          "outline": true,
+          "line": "#e81010",
+          "tolerance": 90,
+          "close_radius": 2
+        }
+      ]
+    },
+    {
+      "kind": "fit",
+      "land": "Walter F. George Lake (USACE)",
+      "url": "http://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/Hunting.aspx",
+      "file": "Hannahatchee Creek hunting area map (photo)",
+      "sha256": "4f1416441cd7ce7dbfd27e0b47484583560bf37320db15147862beba6367e710",
+      "control_points": [
+        [88, 88, -85.030823, 32.167046],
+        [726, 88, -85.008916, 32.167046],
+        [726, 968, -85.008916, 32.141342],
+        [88, 968, -85.030823, 32.141342]
+      ],
+      "crop": [88, 88, 727, 968],
+      "note": "An aerial photo with the area outlined in red, north up. Its scale comes from the area's printed 265 acres, and the area's centre is the map's printed coordinates (N32°9'28.504\" W85°1'13.346\").",
+      "areas": [
+        {
+          "name": "Hannahatchee Creek",
+          "designation": "Hunting area",
+          "outline": true,
+          "line": "#e81010",
+          "tolerance": 90,
+          "close_radius": 2
+        }
+      ]
+    }
+  ]
+}

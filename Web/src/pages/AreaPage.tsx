@@ -384,7 +384,7 @@ function Summary({
           {boundary}
         </Text>
       )}
-      <AreaZonesLegend areas={land.areas} />
+      <AreaZonesLegend areas={land.areas} outline={land.outlineSource} />
       <AreaDnrInfo info={land.dnrInfo} />
       {land.corps && <AreaCorps corps={land.corps} />}
       <Group gap="xs" grow={false}>
