@@ -1,13 +1,14 @@
 # Plan: hide the search filters
 
-<!-- plan
-index: Hide the search filters
-status: Todo
-next: Answer the open questions in its section 8, then build as `feat/hide-filters`
-mockups: no
--->
+> **Historical record** (December 2026). The current rules are in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md),
+> and [docs/architecture/web-features.md](../architecture/web-features.md).
 
-Status: **Todo** (Dec 8, 2026). Branch: `feat/hide-filters`.
+Status: **Done** (Dec 16, 2026). Built as `feat/hide-filters`.
+
+## How the build differed from the plan
+
+- Implemented all four open-question defaults from section 8: phone/tablet drawer unchanged, one shared `filtersHidden` preference across Search and Harvest, Filters toggle left of the title in `Header`, and remembered per device in `useUiStore` (`ga-hunts-ui`).
+- Guarded `SearchPage`'s `Header` prop with `showFilterButton={!myHunts}` (since Calendar "My hunts" passes `filters={null}`), and set `id={FILTERS_PANEL_ID}` on both the desktop `AppShell.Navbar` and mobile `Drawer` (mutually exclusive at `isDesktop`).
 
 Desktop users can hide the filters sidebar to give the results, table or map the full width, and bring it back with
 one click. The active-filter count and the filter chips stay visible while it is hidden. The choice is remembered on
@@ -49,10 +50,10 @@ the device.
 1. **Device preference, not URL.** DESIGN.md rule 4 puts filters and view state in the URL so searches can be shared.
    Panel visibility is a layout preference of the person at the screen, like the base map and accent, and sending it
    to someone else would hide their filters without asking. So it goes in the zustand store, like `basemap`.
-2. **Not on the account.** The [saved-search plan](2026-12-saved-search.md) keeps the search itself on the account.
+2. **Not on the account.** The [saved-search plan](../plans/2026-12-saved-search.md) keeps the search itself on the account.
    A sidebar that suits a wide monitor may not suit a laptop, so this stays per device. The two don't interact.
 3. **Independent of the panel's contents.** The toggle lives in the shell and the header and knows nothing about
-   which filters the panel holds, so the [animal groups, Specialty and Hunt specifics](../history/2026-12-animal-and-specialty-filters.md)
+   which filters the panel holds, so the [animal groups, Specialty and Hunt specifics](2026-12-animal-and-specialty-filters.md)
    filters (built) reshaped the panel without touching it.
 4. **Reuse the existing button and count.** One Filters button on every screen size is easier to learn than a second
    "collapse" control inside the sidebar, and the count badge already exists.
@@ -78,38 +79,29 @@ the device.
    (MapLibre watches it), so nothing else should need changing; check the sticky table header and the calendar's
    month grid at full width.
 6. **Header width:** the button adds about 40 px on desktop; re-check 1200 px width with the desktop quick filters
-   (`Web/src/components/filters/QuickFilters.tsx`) in place.
+   (`Web/src/components/layout/QuickFilters.tsx`) in place.
 
 ## 5. Docs
 
-- [DESIGN.md](../../DESIGN.md): the screen-size table's Desktop row ("Fixed 340px sidebar" becomes "340px sidebar, hideable from the
-  ☰ Filters button; remembered on the device") and the Header section (the Filters button on every size).
-- [docs/architecture/web-features.md](../architecture/web-features.md) (and [CLAUDE.md](../../CLAUDE.md)):
-  `useFilterPanel`, `filtersHidden` in the zustand list, `FilteredPageShell`'s `sidebarHidden`.
+- [DESIGN.md](../../DESIGN.md): the screen-size table's Desktop row and the Header section.
+- [docs/architecture/web-features.md](../architecture/web-features.md): `useFilterPanel`, `filtersHidden`, and
+  `FilteredPageShell`'s `sidebarHidden`.
 
 ## 6. Tests
 
-- **Unit/component** (`Web/test/app/SearchPage.test.tsx`, desktop block): the sidebar (`navigation` "Filters") shows,
-  the button is `aria-expanded="true"`; a click removes it, keeps the count badge, sets `filtersHidden` and writes it
-  to `ga-hunts-ui`; a second click brings it back. Reset `filtersHidden` in `afterEach`. One similar check on the
-  harvest page's desktop block.
-- **E2E** (`Web/e2e/search.spec.ts`, desktop project): hide the filters in the List view, check the table widens, reload
-  and check they stay hidden, show them again. The phone project keeps using the button for the drawer
-  (`openFilters`), unchanged.
-- **Screenshot:** `filters-hidden-desktop.png` (desktop table with the sidebar hidden and a few chips), named in
-  DESIGN.md and copied to `docs/design/screenshots/`.
+- **Unit/component** (`Web/test/app/SearchPage.test.tsx`, `Web/test/app/HarvestPage.test.tsx`): desktop sidebar toggle,
+  `aria-expanded`/`aria-controls`, count badge & active chips preserved, `filtersHidden` persisted in `ga-hunts-ui`,
+  and `!myHunts` guard.
+- **E2E** (`Web/e2e/search.spec.ts`, desktop project): hide filters in List view, verify table widens, save
+  `filters-hidden-desktop.png`, reload to confirm persistence, and show again.
 
 ## 7. Build order
 
-One PR, `feat/hide-filters`: store and hook, shell and header, both pages, tests, docs and the screenshot. It needs
-nothing from the other plans and can go before or after them.
+One PR, `feat/hide-filters`: store and hook, shell and header, both pages, tests, docs, and the screenshot.
 
-## 8. Open questions for Anthony
+## 8. Decisions settled (Dec 16, 2026)
 
-1. **Phones and tablets.** Nothing changes there, since the drawer already starts closed. Recommended: leave as is.
-2. **One choice for both pages.** Hiding on the search page also hides on the harvest page. Recommended: yes, one
-   preference, since it is about screen space rather than the page.
-3. **Where the button sits.** Left of the title, as on phones (recommended), or a small "«" handle on the sidebar's
-   edge plus "Filters (3)" in the header when hidden.
-4. **Remember per device or per account.** Recommended: per device (section 3.2). Per account would ride on the
-   saved-search plan's settings.
+1. **Phones and tablets:** unchanged (drawer starts closed).
+2. **One choice for both pages:** shared `filtersHidden` preference across Search and Harvest pages.
+3. **Where the button sits:** left of the title in `Header` across all screen sizes (except My hunts).
+4. **Remember per device:** stored in `useUiStore` (`ga-hunts-ui`), not on the account.

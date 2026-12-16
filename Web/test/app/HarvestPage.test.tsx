@@ -7,6 +7,7 @@ import type { FilterOptions, HuntSearchResponse } from '../../src/api/client';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
+import { useUiStore } from '../../src/state/ui';
 import { meHandler } from '../msw/auth';
 import { quickFiltersHandler } from '../msw/quickFilters';
 import { harvestStat, harvestStatsHandler } from '../msw/harvest';
@@ -86,6 +87,8 @@ beforeAll(() => {
 afterEach(() => {
   server.resetHandlers();
   asked.length = 0;
+  useUiStore.setState({ filtersHidden: false });
+  localStorage.removeItem('ga-hunts-ui');
 });
 afterAll(() => {
   server.close();
@@ -313,5 +316,27 @@ describe('HarvestPage (desktop layout)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
+  });
+
+  it('hides and restores the desktop filters sidebar and remembers it', async () => {
+    const user = userEvent.setup();
+    renderAt('/harvest');
+
+    expect(await screen.findByRole('navigation', { name: 'Filters' })).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Filters' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle).toHaveAttribute('aria-controls', 'filters-panel');
+
+    await user.click(toggle);
+    await waitFor(() => {
+      expect(screen.queryByRole('navigation', { name: 'Filters' })).not.toBeInTheDocument();
+    });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(useUiStore.getState().filtersHidden).toBe(true);
+    expect(localStorage.getItem('ga-hunts-ui')).toContain('"filtersHidden":true');
+
+    await user.click(toggle);
+    expect(await screen.findByRole('navigation', { name: 'Filters' })).toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
   });
 });

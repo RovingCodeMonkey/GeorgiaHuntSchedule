@@ -1,5 +1,4 @@
 import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
@@ -12,6 +11,7 @@ import { QuickFilters } from '../components/layout/QuickFilters';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
+import { useFilterPanel } from '../components/layout/useFilterPanel';
 import type { HuntMapHandle } from '../components/map/HuntMap';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { ResultsPane } from '../components/results/ResultsPane';
@@ -52,7 +52,7 @@ export function SearchPage(): JSX.Element {
   const scope = scopeOf(search);
   const options = useFilterOptions(resolved.season, scope);
   const { isDesktop, isTablet } = useBreakpoints();
-  const [drawerOpen, drawer] = useDisclosure(false);
+  const filterPanel = useFilterPanel(isDesktop);
   const geo = useGeolocation();
   useAutoLocate(geo.locate);
   const setPicking = useUiStore((s) => s.setPickingLocation);
@@ -145,7 +145,7 @@ export function SearchPage(): JSX.Element {
       onLocate={geo.locate}
       onPickOnMap={() => {
         setPicking(true);
-        drawer.close();
+        filterPanel.closeDrawer();
         if (!showMap) update({ view: 'map' }, { replace: false });
       }}
       onClearLocation={() => {
@@ -259,10 +259,10 @@ export function SearchPage(): JSX.Element {
           onViewChange={(next) => {
             update({ view: next }, { replace: true });
           }}
-          showFilterButton={!isDesktop && !myHunts}
-          filtersOpen={drawerOpen}
+          showFilterButton={!myHunts}
+          filtersOpen={filterPanel.opened}
           activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation, groups)}
-          onToggleFilters={drawer.toggle}
+          onToggleFilters={filterPanel.toggle}
           quickFilters={isDesktop && !myHunts ? <QuickFilters current={search} placement="header" /> : undefined}
         />
       }
@@ -292,8 +292,9 @@ export function SearchPage(): JSX.Element {
         />
       }
       filters={myHunts ? null : panel}
-      drawerOpen={drawerOpen}
-      onCloseDrawer={drawer.close}
+      sidebarHidden={filterPanel.sidebarHidden}
+      drawerOpen={filterPanel.drawerOpen}
+      onCloseDrawer={filterPanel.closeDrawer}
       drawerButtonLabel={
         calendar
           ? 'Show calendar'

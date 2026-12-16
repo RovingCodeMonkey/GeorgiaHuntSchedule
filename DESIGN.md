@@ -39,7 +39,7 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 | ---------------- | ---------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
 | Phone (< 36em)   | Drawer (☰ button with an active-filter count badge) | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar's labels sit above their bars      |
 | Tablet (36–75em) | Drawer                                               | List / Map / Calendar                      | Cards (two columns from 48em); the calendar's labels sit above their bars             |
-| Desktop (≥ 75em) | Fixed 340px sidebar                                  | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
+| Desktop (≥ 75em) | 340px sidebar, hideable from the ☰ Filters button (remembered on the device) | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
 
 The search and harvest pages also have **quick filters** (see Header): in the header bar on desktop, and in a
 scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top of the main content on phones and tablets.
@@ -49,6 +49,7 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - phone list: `home-phone.png`;
 - Statewide county map (deer zones) on a phone and on a desktop: `zones-phone.png`, `zones-desktop.png`;
 - desktop list: `home-desktop.png`;
+- desktop list with the filters sidebar hidden: `filters-hidden-desktop.png`;
 - desktop map: `map-desktop.png`;
 - the Blaze orange accent on a desktop: `light-blaze-desktop.png`;
 - desktop table with Start/End columns: `dates-table-desktop.png`;
@@ -71,6 +72,9 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 
 ### Header
 
+- **Filters button** (☰ with an active-filter count badge, "Hide filters" / "Show filters" tooltip; left of the title
+  on every screen size, except hidden on My hunts where filters don't apply): opens the filters drawer on phones and
+  tablets, and hides/shows the 340px sidebar on desktop (remembered on this device).
 - Title.
 - **Quick filters** (search and harvest pages): Deer, Bear, Feral hog, Turkey, Migratory birds, Small game (the API's
   profile lists them), each a pill with its animal icon and name. On desktop they sit between the title and the year picker

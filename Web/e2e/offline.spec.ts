@@ -8,6 +8,8 @@ async function landId(request: APIRequestContext, name = 'Allatoona WMA'): Promi
   return land.id;
 }
 
+test.use({ serviceWorkers: 'allow' });
+
 test('works offline after visiting Search and an Area booklet excerpt', async ({ page, context, request }) => {
   const id = await landId(request);
 

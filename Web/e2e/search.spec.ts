@@ -346,3 +346,44 @@ test('the Feral hog quick filter lists hog hunts, those made by the hog rule inc
   // The seed's lands with hogs make rule hunts during their deer seasons.
   await expect(page.getByText(/^During .+ seasons?$/).first()).toBeVisible();
 });
+
+test('desktop users can hide and show the filters sidebar and keep the choice across reloads', async ({ page }) => {
+  test.skip(isPhone(page), 'hiding the desktop sidebar is the desktop layout');
+  await page.goto('/?view=list&when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
+
+  const table = page.getByRole('table');
+  const sidebar = page.getByRole('navigation', { name: 'Filters' });
+  const toggle = page.getByRole('button', { name: 'Filters', exact: true });
+  await expect(table).toBeVisible();
+  await expect(sidebar).toBeVisible();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+  const beforeBox = await table.boundingBox();
+  expect(beforeBox).not.toBeNull();
+
+  await toggle.click();
+  await expect(sidebar).toHaveCount(0);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  const chips = page.getByRole('group', { name: 'Active filters' });
+  await expect(chips.getByText('Bear')).toBeVisible();
+  await expect(chips.getByText('Archery')).toBeVisible();
+  const afterBox = await table.boundingBox();
+  expect(afterBox).not.toBeNull();
+  expect(afterBox?.width ?? 0).toBeGreaterThan(beforeBox?.width ?? 0);
+
+  await toggle.evaluate((el) => {
+    if (el instanceof HTMLElement) el.blur();
+  });
+  await page.mouse.move(720, 450);
+  await expect(page.getByText('Show filters')).toHaveCount(0);
+
+  await page.screenshot({ path: 'test-results/filters-hidden-desktop.png', fullPage: false });
+
+  await page.reload();
+  await expect(sidebar).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveAttribute('aria-expanded', 'false');
+
+  await page.getByRole('button', { name: 'Filters', exact: true }).click();
+  await expect(sidebar).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveAttribute('aria-expanded', 'true');
+});

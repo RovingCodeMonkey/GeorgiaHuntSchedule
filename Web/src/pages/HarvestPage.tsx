@@ -1,5 +1,4 @@
 import { Button, Container, Group, SegmentedControl, Select, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo, type JSX } from 'react';
@@ -17,6 +16,7 @@ import { QuickFilters } from '../components/layout/QuickFilters';
 import layout from '../components/layout/layout.module.css';
 import { ScopeSwitch } from '../components/layout/ScopeSwitch';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
+import { useFilterPanel } from '../components/layout/useFilterPanel';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { PagerRow } from '../components/results/PagerRow';
 import { HARVEST_SOURCE_NOTE } from '../harvest/labels';
@@ -52,7 +52,7 @@ export function HarvestPage(): JSX.Element {
   const navigateHere = route.useNavigate();
   const navigate = useNavigate();
   const { isDesktop, isTablet } = useBreakpoints();
-  const [drawerOpen, drawer] = useDisclosure(false);
+  const filterPanel = useFilterPanel(isDesktop);
   useDocumentTitle('Harvest results');
 
   const update = useCallback(
@@ -310,15 +310,15 @@ export function HarvestPage(): JSX.Element {
               compare: state.compare === next ? undefined : state.compare,
             });
           }}
-          showFilterButton={!isDesktop}
-          filtersOpen={drawerOpen}
+          showFilterButton
+          filtersOpen={filterPanel.opened}
           activeFilters={
             (state.weapon?.length ?? 0) +
             (state.public_land?.length ?? 0) +
             (state.location_name?.length ?? 0) +
             (state.hunt_type?.length ?? 0)
           }
-          onToggleFilters={drawer.toggle}
+          onToggleFilters={filterPanel.toggle}
           quickFilters={isDesktop ? <QuickFilters current={null} placement="header" /> : undefined}
         />
       }
@@ -333,8 +333,9 @@ export function HarvestPage(): JSX.Element {
         />
       }
       filters={panel}
-      drawerOpen={drawerOpen}
-      onCloseDrawer={drawer.close}
+      sidebarHidden={filterPanel.sidebarHidden}
+      drawerOpen={filterPanel.drawerOpen}
+      onCloseDrawer={filterPanel.closeDrawer}
       drawerButtonLabel={data ? `Show ${countLabel(rows.length, 'result')}` : 'Show results'}
     >
       <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
