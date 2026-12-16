@@ -1,18 +1,13 @@
 import type { ButtonProps } from '@mantine/core';
-import { IconBookmark, IconCircleCheck, IconEyeOff, IconStar, IconStars } from '@tabler/icons-react';
+import { IconCalendarPlus, IconCircleCheck, IconEyeOff, IconStar, IconStars } from '@tabler/icons-react';
 import type { JSX } from 'react';
-import { MARK_LABELS, type HuntMark } from '../../marks/marks';
+import { markLabel, MARK_LABELS, type HuntMark, type HuntMarkDto } from '../../marks/marks';
 
-/** The mark menu's choices, in order (a hunt card's and a cluster card's). */
-export const MARK_CHOICES: readonly { readonly value: HuntMark | null; readonly label: string }[] = [
-  { value: 'interested', label: MARK_LABELS.interested },
-  { value: 'going', label: MARK_LABELS.going },
-  { value: 'ignored', label: 'Ignore' },
-  { value: null, label: 'Not marked' },
-];
+/** A hunt's mark as a button shows it (`mixed`: a cluster's hunts marked differently). */
+export type MarkStatus = HuntMark | null | 'mixed';
 
-/** The button's icon for a mark (`mixed`: a cluster's hunts marked differently). */
-export function markIcon(status: HuntMark | null | 'mixed'): JSX.Element {
+/** The plan button's icon for a mark. */
+export function markIcon(status: MarkStatus): JSX.Element {
   switch (status) {
     case 'going':
       return <IconCircleCheck size={14} />;
@@ -23,12 +18,12 @@ export function markIcon(status: HuntMark | null | 'mixed'): JSX.Element {
     case 'mixed':
       return <IconStars size={14} />;
     case null:
-      return <IconBookmark size={14} />;
+      return <IconCalendarPlus size={14} />;
   }
 }
 
 /** Going stands out (filled green), Interested is the accent, Ignored and Mixed stay quiet (gray). */
-export function markButtonLook(status: HuntMark | null | 'mixed'): Pick<ButtonProps, 'variant' | 'color'> {
+export function markButtonLook(status: MarkStatus): Pick<ButtonProps, 'variant' | 'color'> {
   switch (status) {
     case 'going':
       return { variant: 'filled', color: 'green' };
@@ -40,4 +35,15 @@ export function markButtonLook(status: HuntMark | null | 'mixed'): Pick<ButtonPr
     case null:
       return { variant: 'subtle', color: 'gray' };
   }
+}
+
+/**
+ * The plan button's text: "Plan" for no mark (or Interested for the whole hunt, which its star
+ * already shows), else the mark ("Going · Oct 3–6", "Interested · 9 days", "Ignored", "Mixed").
+ */
+export function planLabel(status: MarkStatus, mark: Pick<HuntMarkDto, 'status' | 'days'> | null): string {
+  if (status === 'mixed') return 'Mixed';
+  if (status === null) return 'Plan';
+  const label = markLabel(mark ?? { status, days: null });
+  return label === MARK_LABELS.interested ? 'Plan' : label;
 }

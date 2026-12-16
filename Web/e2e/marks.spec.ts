@@ -42,14 +42,17 @@ async function toggle(box: Locator, checked: boolean): Promise<void> {
   await expect(box).toBeChecked({ checked });
 }
 
-/** Opens one hunt's mark menu (the first matching button) and picks a choice. */
+/** Opens one hunt's plan sheet (the first matching button), picks a mark and saves. */
 async function mark(
   page: Page,
   button: RegExp,
   choice: 'Interested' | 'Going' | 'Ignore' | 'Not marked',
 ): Promise<void> {
   await page.getByRole('button', { name: button }).first().click();
-  await page.getByRole('menuitem', { name: choice }).click();
+  const sheet = page.getByRole('dialog', { name: /^Plan: / });
+  await sheet.getByText(choice, { exact: true }).click();
+  await sheet.getByRole('button', { name: /^Save/ }).click();
+  await expect(sheet).toBeHidden();
 }
 
 test('a user marks hunts, shows only Going ones everywhere, keeps the choice and goes back to all', async ({
@@ -78,11 +81,15 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
 
   await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, all.length);
-  // Sorted soonest first: the first two "Mark" buttons are the first two hunts.
-  await mark(page, /^Mark /, 'Going');
+  // Sorted soonest first: the first "Plan" button is the first hunt's; then the first star left
+  // unpressed is the second hunt's (a Going hunt has no star).
+  await mark(page, /^Plan /, 'Going');
   await expect(page.getByRole('button', { name: /^Going: / })).toHaveCount(1);
-  await mark(page, /^Mark /, 'Interested');
-  await expect(page.getByRole('button', { name: /^Interested: / })).toHaveCount(1);
+  await page
+    .getByRole('button', { name: /^Interested: /, pressed: false })
+    .first()
+    .click();
+  await expect(page.getByRole('button', { name: /^Interested: /, pressed: true })).toHaveCount(1);
 
   // The badges show before the saves finish: wait for the server to have both.
   let marks: { hunt_id: number; status: string }[] = [];
@@ -144,7 +151,7 @@ test('a cluster card marks every hunt in it, and reads Mixed once one differs', 
   await page.goto(`/?view=list&when=any&location_name=${list('Alapaha River WMA')}&animal_group=${list('small-game')}`);
   await expect(page.getByText('4 results · 8 hunts in 2026–2027')).toBeVisible();
   const cluster = /Alapaha River WMA, Small game: Squirrel, Raccoon, Opossum/;
-  await mark(page, new RegExp(`^Mark all of ${cluster.source}`), 'Going');
+  await mark(page, new RegExp(`^Plan all of ${cluster.source}`), 'Going');
   await expect(page.getByRole('button', { name: new RegExp(`^Going: ${cluster.source}`) })).toBeVisible();
   await expect
     .poll(async () => {
@@ -189,7 +196,7 @@ test('an ignored hunt leaves every search until Ignored is ticked in My marks', 
 
   await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, total);
-  await mark(page, /^Mark /, 'Ignore');
+  await mark(page, /^Plan /, 'Ignore');
   await countText(page, total - 1);
   await expect(page.getByText(/^Hunt ignored/)).toBeVisible();
 
@@ -239,10 +246,9 @@ test('a user marks Going days in several batches: the first days, then every wee
 
   await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await page.getByRole('button', { name: /^Going: / }).click();
-  await page.getByRole('menuitem', { name: 'Set my days…' }).click();
-  const dialog = page.getByRole('dialog', { name: /^Your days: / });
+  const dialog = page.getByRole('dialog', { name: /^Plan: / });
   await dialog.getByRole('button', { name: 'First 5 days' }).click();
-  await dialog.getByRole('button', { name: 'Weekends' }).click();
+  await dialog.getByRole('button', { name: 'All weekends' }).click();
 
   // What the picks should be: the first five days plus every Saturday and Sunday of the hunt.
   const expected = new Set<string>();
@@ -251,7 +257,7 @@ test('a user marks Going days in several batches: the first days, then every wee
   }
   await expect(dialog.getByText(new RegExp(`^Picked: ${String(expected.size)} days · `))).toBeVisible();
   if (project === 'phone') await page.screenshot({ path: 'test-results/mark-days-phone.png' });
-  await dialog.getByRole('button', { name: 'Save days' }).click();
+  await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(
     page.getByRole('button', { name: new RegExp(`^Going · ${String(expected.size)} days: `) }),
   ).toBeVisible();

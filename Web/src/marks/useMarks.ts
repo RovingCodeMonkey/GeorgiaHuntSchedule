@@ -168,21 +168,23 @@ export function dropPersonalQueries(queryClient: QueryClient): void {
 /**
  * Marks a hunt (or clears it with null), at once on screen; a failure puts it back and says so.
  * `days` sets the days the mark covers (null: the whole hunt); left out, the mark keeps its days.
+ * Resolves to whether it saved.
  */
-export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: MarkDays | null) => Promise<void> {
+export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: MarkDays | null) => Promise<boolean> {
   const setMarks = useSetMarks();
   return useCallback((hunt, status, days) => setMarks([hunt], status, days), [setMarks]);
 }
 
 /**
  * Marks several hunts alike (a cluster card's Mark button), at once on screen. The requests go side
- * by side; any failure re-reads the marks (some may have saved) and shows one message.
+ * by side; any failure re-reads the marks (some may have saved) and shows one message. Resolves to
+ * whether every write saved.
  */
 export function useSetMarks(): (
   hunts: readonly HuntDto[],
   status: HuntMark | null,
   days?: MarkDays | null,
-) => Promise<void> {
+) => Promise<boolean> {
   const queryClient = useQueryClient();
   const show = useShowMarks();
   return useCallback(
@@ -207,14 +209,14 @@ interface MarkWrite {
 /**
  * Writes marks optimistically, side by side. Searches are read again when a hunt moves in or out of
  * the "My marks" choice; ignoring hunts that the choice then hides offers Undo (`undoable`), which
- * writes the earlier marks back.
+ * writes the earlier marks back. Resolves to whether every write saved.
  */
 async function writeMarks(
   queryClient: QueryClient,
   show: readonly MarkView[],
   writes: readonly MarkWrite[],
   undoable: boolean,
-): Promise<void> {
+): Promise<boolean> {
   await queryClient.cancelQueries({ queryKey: MARKS_KEY });
   const before = queryClient.getQueryData<readonly HuntMarkDto[]>(MARKS_KEY);
   const ids = new Set(writes.map((w) => w.hunt.id));
@@ -274,10 +276,12 @@ async function writeMarks(
         void writeMarks(queryClient, show, back, false);
       });
     }
+    return true;
   } catch (err) {
     queryClient.setQueryData(MARKS_KEY, before);
     if (writes.length > 1) void queryClient.invalidateQueries({ queryKey: MARKS_KEY });
     notifications.show({ color: 'red', message: errorText(err, 'Could not save your mark. Try again.') });
+    return false;
   }
 }
 
