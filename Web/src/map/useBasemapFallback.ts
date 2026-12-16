@@ -1,19 +1,41 @@
-import type { RefObject } from 'react';
+import { useCallback, useEffect, useState, type RefObject } from 'react';
 import type { MapRef } from 'react-map-gl/maplibre';
-import { useUiStore } from '../state/ui';
+import { useUiStore, type Basemap } from '../state/ui';
 import { FALLBACK_BASEMAP } from './basemaps';
 
 /**
- * The map's `onError`: when the vector street style can't load (the style service is down), switch
- * to the USGS raster map. Errors after the style has loaded (a missing tile, a bad source) leave
- * the chosen base map alone.
+ * Transient map fallback: when the vector street style fails to load online, switch this map
+ * session to USGS Topo without overwriting the user's saved `basemap` preference. Errors while
+ * offline or after the style has loaded are left alone, and reconnecting restores the saved choice.
  */
-export function useBasemapFallback(mapRef: RefObject<MapRef | null>): (event: { readonly error: Error }) => void {
-  const basemap = useUiStore((s) => s.basemap);
-  const setBasemap = useUiStore((s) => s.setBasemap);
-  return (event) => {
-    if (basemap !== 'streets' || mapRef.current?.isStyleLoaded()) return;
-    console.error('Base map failed to load; using USGS Topo instead', event.error);
-    setBasemap(FALLBACK_BASEMAP);
-  };
+export function useBasemapFallback(mapRef: RefObject<MapRef | null>): {
+  readonly basemap: Basemap;
+  readonly onError: (event: { readonly error: Error }) => void;
+} {
+  const preferred = useUiStore((s) => s.basemap);
+  const [fallback, setFallback] = useState(false);
+
+  useEffect(() => {
+    const reset = (): void => {
+      setFallback(false);
+    };
+    window.addEventListener('online', reset);
+    return () => {
+      window.removeEventListener('online', reset);
+    };
+  }, []);
+
+  const basemap: Basemap = fallback && preferred === 'streets' ? FALLBACK_BASEMAP : preferred;
+
+  const onError = useCallback(
+    (event: { readonly error: Error }) => {
+      if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+      if (preferred !== 'streets' || mapRef.current?.isStyleLoaded()) return;
+      console.error('Base map failed to load; using USGS Topo instead', event.error);
+      setFallback(true);
+    },
+    [preferred, mapRef],
+  );
+
+  return { basemap, onError };
 }

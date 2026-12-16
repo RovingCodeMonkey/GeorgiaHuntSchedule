@@ -37,6 +37,7 @@ export function documentCsp(indexHtml: string): string {
     `connect-src 'self' ${MAP_HOSTS.join(' ')}`,
     "font-src 'self' data:",
     "worker-src 'self' blob:",
+    "manifest-src 'self'",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -54,11 +55,13 @@ function inlineScripts(html: string): string[] {
   return out;
 }
 
+const NO_CACHE_STATIC: ReadonlySet<string> = new Set(['/sw.js', '/registerSW.js', '/manifest.webmanifest']);
+
 /**
  * Serves the built front end from the same origin as the API (no CORS needed):
- * hashed assets with long caching, other files as-is, and index.html for any other
- * non-API path so client-side routes and shared links work. Pages carry `documentCsp`.
- * Returns false (and mounts nothing) when there is no build.
+ * hashed assets with long caching, other files as-is (with `no-cache` on the service worker and
+ * web manifest), and index.html for any other non-API path so client-side routes and shared links
+ * work. Pages carry `documentCsp`. Returns false (and mounts nothing) when there is no build.
  */
 export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
   const root = resolve(distPath);
@@ -70,6 +73,7 @@ export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
   app.use('*', async (c, next) => {
     await next();
     if (c.res.headers.get('Content-Type')?.startsWith('text/html')) c.header('Content-Security-Policy', csp);
+    if (NO_CACHE_STATIC.has(c.req.path) && c.res.status === 200) c.header('Cache-Control', 'no-cache');
   });
   app.use(
     '/assets/*',

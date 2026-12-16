@@ -97,8 +97,7 @@ export default function HuntMap({
   const legendOpen = legendOverride ?? isWide;
   // Dark streets and a dimmed topo map in dark mode.
   const scheme = useComputedColorScheme('light');
-  const basemap = useUiStore((s) => s.basemap);
-  const onError = useBasemapFallback(mapRef);
+  const { basemap, onError } = useBasemapFallback(mapRef);
   const picking = useUiStore((s) => s.pickingLocation);
   const setPicking = useUiStore((s) => s.setPickingLocation);
   const setUserLocation = useUiStore((s) => s.setUserLocation);

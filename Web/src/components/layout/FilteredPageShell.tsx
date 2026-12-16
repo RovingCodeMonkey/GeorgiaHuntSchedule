@@ -1,6 +1,7 @@
 import { AppShell, Box, Button, Drawer, Group, ScrollArea } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
 import classes from './layout.module.css';
+import { OfflineBanner } from './OfflineBanner';
 import { HEADER_HEIGHT, NAVBAR_WIDTH, SCOPE_BAR_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 import { useBreakpoints } from './useBreakpoints';
@@ -60,6 +61,7 @@ export function FilteredPageShell({
       )}
 
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1}>
+        <OfflineBanner />
         {quickFilters && <Box className={classes.quickRow}>{quickFilters}</Box>}
         {children}
       </AppShell.Main>

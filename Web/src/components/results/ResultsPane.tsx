@@ -1,6 +1,6 @@
 import { ActionIcon, Alert, Button, Group, Menu, SimpleGrid, Skeleton, Stack, Text } from '@mantine/core';
-import { useMediaQuery, useNetwork } from '@mantine/hooks';
-import { IconDownload, IconFilterOff, IconWifiOff } from '@tabler/icons-react';
+import { useMediaQuery } from '@mantine/hooks';
+import { IconDownload, IconFilterOff } from '@tabler/icons-react';
 import { useMutation, type UseQueryResult } from '@tanstack/react-query';
 import { useMemo, type JSX } from 'react';
 import type { HuntSearchResponse } from '../../api/client';
@@ -81,7 +81,6 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const groups = options?.animalGroups;
   const rutFiltered = rutFilterAvailable(search, groups) && (search.rut?.length ?? 0) > 0;
   const markedOnly = markedOnlySentence(useShowMarks());
-  const network = useNetwork();
   const isPhone = useMediaQuery('(max-width: 36em)');
   const removed = useUiStore((s) => s.removedOnSeasonChange);
   const clearRemoved = useUiStore((s) => s.setRemovedOnSeasonChange);
@@ -109,11 +108,6 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   return (
     <Stack gap="sm">
       <BackToCalendar />
-      {!network.online && (
-        <Alert color="gray" icon={<IconWifiOff size={18} />} p="xs">
-          You're offline. Results shown may be out of date.
-        </Alert>
-      )}
       {removed.length > 0 && season !== null && (
         <Alert
           color="yellow"

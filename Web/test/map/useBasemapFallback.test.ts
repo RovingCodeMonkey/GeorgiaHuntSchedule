@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import type { MapRef } from 'react-map-gl/maplibre';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useBasemapFallback } from '../../src/map/useBasemapFallback';
@@ -9,33 +9,59 @@ const mapRef = (styleLoaded: boolean): { current: MapRef } => ({
   current: { isStyleLoaded: () => styleLoaded } as unknown as MapRef,
 });
 
-const fail = (ref: { current: MapRef }): void => {
-  const { result } = renderHook(() => useBasemapFallback(ref));
-  result.current({ error: new Error('style unreachable') });
-};
-
 describe('useBasemapFallback', () => {
   afterEach(() => {
     useUiStore.setState({ basemap: 'streets' });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: true });
     vi.restoreAllMocks();
   });
 
-  it('switches to USGS Topo when the street style fails to load', () => {
+  it('switches the active basemap to USGS Topo transiently without overwriting saved preference', () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     useUiStore.setState({ basemap: 'streets' });
-    fail(mapRef(false));
-    expect(useUiStore.getState().basemap).toBe('topo');
+    const { result } = renderHook(() => useBasemapFallback(mapRef(false)));
+    expect(result.current.basemap).toBe('streets');
+
+    act(() => {
+      result.current.onError({ error: new Error('style unreachable') });
+    });
+    expect(result.current.basemap).toBe('topo');
+    expect(useUiStore.getState().basemap).toBe('streets');
+
+    act(() => {
+      window.dispatchEvent(new Event('online'));
+    });
+    expect(result.current.basemap).toBe('streets');
+  });
+
+  it('skips fallback when offline', () => {
+    useUiStore.setState({ basemap: 'streets' });
+    Object.defineProperty(navigator, 'onLine', { configurable: true, value: false });
+    const { result } = renderHook(() => useBasemapFallback(mapRef(false)));
+
+    act(() => {
+      result.current.onError({ error: new Error('offline') });
+    });
+    expect(result.current.basemap).toBe('streets');
   });
 
   it('keeps the base map for errors after the style has loaded (a missing tile)', () => {
     useUiStore.setState({ basemap: 'streets' });
-    fail(mapRef(true));
-    expect(useUiStore.getState().basemap).toBe('streets');
+    const { result } = renderHook(() => useBasemapFallback(mapRef(true)));
+
+    act(() => {
+      result.current.onError({ error: new Error('tile error') });
+    });
+    expect(result.current.basemap).toBe('streets');
   });
 
   it('leaves a raster base map alone', () => {
     useUiStore.setState({ basemap: 'satellite' });
-    fail(mapRef(false));
-    expect(useUiStore.getState().basemap).toBe('satellite');
+    const { result } = renderHook(() => useBasemapFallback(mapRef(false)));
+
+    act(() => {
+      result.current.onError({ error: new Error('style unreachable') });
+    });
+    expect(result.current.basemap).toBe('satellite');
   });
 });

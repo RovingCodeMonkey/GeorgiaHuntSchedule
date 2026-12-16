@@ -9,7 +9,6 @@ import { BasemapSwitch } from '../../../components/map/BasemapSwitch';
 import { GEORGIA_VIEW, mapStyleFor } from '../../../map/basemaps';
 import { geometryBounds } from '../../../map/layers';
 import { useBasemapFallback } from '../../../map/useBasemapFallback';
-import { useUiStore } from '../../../state/ui';
 
 const SHAPE_COLOR = '#2f9e44';
 // Multi* shapes too: published outlines are MultiPolygons.
@@ -20,9 +19,8 @@ const POINTS: FilterSpecification = ['in', ['geometry-type'], ['literal', ['Poin
 export default function LandShapesMap({ shapes }: { readonly shapes: LandShapes }): JSX.Element {
   const isWide = useMediaQuery('(min-width: 62em)');
   const scheme = useComputedColorScheme('light');
-  const basemap = useUiStore((s) => s.basemap);
   const mapRef = useRef<MapRef>(null);
-  const onError = useBasemapFallback(mapRef);
+  const { basemap, onError } = useBasemapFallback(mapRef);
   /** Set once the map has drawn (exposed for end-to-end tests). */
   const [idle, setIdle] = useState(false);
   const bounds = useMemo(() => geometryBounds(shapes.features.map((f) => f.geometry)), [shapes]);
