@@ -8,6 +8,8 @@ import { RateLimiter } from '../rate-limiter.js';
 import type { ContentPart, LlmProvider, StructuredRequest, StructuredResult } from './types.js';
 
 const TRANSIENT_STATUS: ReadonlySet<number> = new Set([408, 500, 502, 503, 504]);
+const DEFAULT_EXHAUSTION_SECONDS = 24 * 60 * 60;
+const DEFAULT_REQUEST_TIMEOUT_MS = 120_000;
 
 export interface GeminiProviderOptions {
   readonly apiKey: string;
@@ -15,23 +17,45 @@ export interface GeminiProviderOptions {
   readonly models: readonly string[];
   readonly rpm: Readonly<Record<string, number>>;
   readonly logger: Logger;
+  /** Per-request timeout in milliseconds (defaults to 120 s). */
+  readonly requestTimeoutMs?: number;
+  /** Clock source in epoch milliseconds (defaults to `Date.now`). */
+  readonly now?: () => number;
+  /** Sleep implementation (overridable in tests). */
+  readonly sleep?: (ms: number) => Promise<void>;
 }
 
 /**
  * Gemini (AI Studio API key) provider with model rotation:
- * - daily-quota 429s mark a model exhausted for the life of the process (never retried);
- * - short 429s wait the server-suggested delay;
- * - transient 5xx errors retry a bounded number of times, then rotate.
+ * - daily-quota 429s mark a model exhausted until its retry window (or 24 h) expires;
+ * - short 429s wait the server-suggested delay, rotating once retries are spent;
+ * - transient 5xx/output/timeout errors retry a bounded number of times, then rotate.
  */
 export class GeminiProvider implements LlmProvider {
   readonly name = 'gemini';
   private readonly client: GoogleGenAI;
   private readonly limiter: RateLimiter;
-  private readonly exhausted = new Map<string, number | null>();
+  private readonly exhaustedUntil = new Map<string, { until: number; retryAfter: number | null }>();
+  private readonly requestTimeoutMs: number;
+  private readonly now: () => number;
+  private readonly wait: (ms: number) => Promise<void>;
 
   constructor(private readonly opts: GeminiProviderOptions) {
     this.client = new GoogleGenAI({ apiKey: opts.apiKey });
     this.limiter = new RateLimiter(opts.rpm);
+    this.requestTimeoutMs = opts.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    this.now = opts.now ?? (() => Date.now());
+    this.wait = opts.sleep ?? sleep;
+  }
+
+  private activeExhaustion(model: string): { until: number; retryAfter: number | null } | null {
+    const entry = this.exhaustedUntil.get(model);
+    if (!entry) return null;
+    if (entry.until <= this.now()) {
+      this.exhaustedUntil.delete(model);
+      return null;
+    }
+    return entry;
   }
 
   async generateStructured<S extends z.ZodType>(req: StructuredRequest<S>): Promise<StructuredResult<z.infer<S>>> {
@@ -40,7 +64,7 @@ export class GeminiProvider implements LlmProvider {
     let lastError: unknown;
 
     for (const model of this.opts.models) {
-      if (this.exhausted.has(model)) continue;
+      if (this.activeExhaustion(model)) continue;
       const log = this.opts.logger.child({ model });
 
       for (let attempt = 0; attempt <= MAX_TRANSIENT_RETRIES; attempt++) {
@@ -54,6 +78,7 @@ export class GeminiProvider implements LlmProvider {
               responseMimeType: 'application/json',
               responseJsonSchema,
               temperature: 0,
+              abortSignal: AbortSignal.timeout(this.requestTimeoutMs),
             },
           });
           if (response.candidates?.[0]?.finishReason === FinishReason.MAX_TOKENS) {
@@ -67,17 +92,24 @@ export class GeminiProvider implements LlmProvider {
           if (err instanceof ApiError && err.status === 429) {
             const retryAfter = parseRetryDelaySeconds(err);
             if (retryAfter === null || retryAfter > QUOTA_EXHAUSTED_THRESHOLD_SECONDS) {
-              this.exhausted.set(model, retryAfter);
+              const ttlSeconds = retryAfter ?? DEFAULT_EXHAUSTION_SECONDS;
+              this.exhaustedUntil.set(model, { until: this.now() + ttlSeconds * 1000, retryAfter });
               log.warn('model quota exhausted; rotating', { retryAfterSeconds: retryAfter });
               break;
             }
+            if (attempt === MAX_TRANSIENT_RETRIES) {
+              log.warn('rate limit retries exhausted; rotating', { retryAfterSeconds: retryAfter });
+              break;
+            }
             log.warn('rate limited; waiting', { retryAfterSeconds: retryAfter });
-            await sleep(retryAfter * 1000);
+            await this.wait(retryAfter * 1000);
             continue;
           }
 
           const transient =
-            (err instanceof ApiError && TRANSIENT_STATUS.has(err.status)) || err instanceof LlmOutputError;
+            (err instanceof ApiError && TRANSIENT_STATUS.has(err.status)) ||
+            err instanceof LlmOutputError ||
+            isTimeoutError(err);
           if (!transient) throw err;
           if (attempt === MAX_TRANSIENT_RETRIES) {
             log.warn('transient failures exhausted retries; rotating', { error: describe(err) });
@@ -89,13 +121,18 @@ export class GeminiProvider implements LlmProvider {
             delayMs: Math.round(delayMs),
             error: describe(err),
           });
-          await sleep(delayMs);
+          await this.wait(delayMs);
         }
       }
     }
 
-    if (this.opts.models.every((m) => this.exhausted.has(m))) {
-      const waits = [...this.exhausted.values()].filter((s): s is number => s !== null);
+    const active = this.opts.models
+      .map((m) => this.activeExhaustion(m))
+      .filter((e): e is { until: number; retryAfter: number | null } => e !== null);
+    if (active.length === this.opts.models.length && active.length > 0) {
+      const waits = active
+        .filter((e) => e.retryAfter !== null)
+        .map((e) => Math.max(1, Math.ceil((e.until - this.now()) / 1000)));
       const retryAfter = waits.length > 0 ? Math.min(...waits) : null;
       throw new LlmQuotaError(
         `Quota exhausted for all Gemini models (${this.opts.models.join(', ')})` +
@@ -107,6 +144,13 @@ export class GeminiProvider implements LlmProvider {
     if (lastError instanceof LlmOutputError) throw lastError;
     throw new LlmUnavailableError(`All Gemini models failed: ${describe(lastError)}`, { cause: lastError });
   }
+}
+
+function isTimeoutError(err: unknown): boolean {
+  return (
+    (err instanceof Error || (typeof DOMException !== 'undefined' && err instanceof DOMException)) &&
+    (err.name === 'TimeoutError' || err.name === 'AbortError')
+  );
 }
 
 function toGeminiPart(part: ContentPart): Part {

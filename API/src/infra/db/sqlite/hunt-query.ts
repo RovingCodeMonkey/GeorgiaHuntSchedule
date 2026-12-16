@@ -163,8 +163,9 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .leftJoin(huntHarvestHistory, eq(huntHarvestHistory.huntId, hunts.id))
     .where(where)
-    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null }))
+    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null, animals: filter.animals }))
     .limit(page.limit ?? DEFAULT_PAGE_SIZE)
     .offset(page.offset ?? 0)
     .all();
@@ -204,8 +205,9 @@ export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage)
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .leftJoin(huntHarvestHistory, eq(huntHarvestHistory.huntId, hunts.id))
     .where(where)
-    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null }))
+    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null, animals: filter.animals }))
     .all();
 
   const groups = filter.clusterGroups ?? [];
@@ -752,11 +754,10 @@ const countiesText = sql`(SELECT group_concat(${counties.name}, ', ') FROM ${hun
   INNER JOIN ${counties} ON ${counties.id} = ${huntCounties.countyId}
   WHERE ${huntCounties.huntId} = ${hunts.id})`;
 
-/** A column of the hunt's harvest history (null when it has none). */
-const historyColumn = (column: AnyColumn): SQL =>
-  sql`(SELECT ${column} FROM ${huntHarvestHistory} WHERE ${huntHarvestHistory.huntId} = ${hunts.id})`;
-
-const nullsLastOn = (value: SQL): { value: SQL; nullsLast: SQL } => ({ value, nullsLast: sql`(${value} IS NULL)` });
+const nullsLastOn = (value: SQL | AnyColumn): { value: SQL; nullsLast: SQL } => ({
+  value: sql`${value}`,
+  nullsLast: sql`(${value} IS NULL)`,
+});
 
 /**
  * A Deer hunt's earliest peak rut week among its land's counties, in the rut map in use (null for
@@ -777,26 +778,41 @@ const rutPeakSort = sql`(SELECT MIN(CASE WHEN ${countyRut.peakStart} < '07' THEN
  * without figures. Levels need county areas and averages, so every land's value is computed in TS
  * and bound as one JSON object per animal.
  */
-function nearbyHarvestSort(db: Queryable): SQL {
+const includesAnimal = (animalsFilter: readonly string[] | undefined, target: string): boolean =>
+  !animalsFilter || animalsFilter.length === 0 || animalsFilter.some((a) => a.trim().toLowerCase() === target);
+
+/**
+ * A Bear or Turkey hunt's land by harvest around it (`bearSortValue`, `turkeySortValue`: the highest
+ * county level, then bears or gobblers taken on the land itself); null for other animals and lands
+ * without figures. Levels need county areas and averages, so every land's value is computed in TS
+ * and bound as one JSON object per animal.
+ */
+function nearbyHarvestSort(db: Queryable, animalsFilter?: readonly string[]): SQL {
   const bear: Record<string, number> = {};
-  for (const [landId, area] of bearAreasIn(db)) bear[String(landId)] = bearSortValue(area);
+  if (includesAnimal(animalsFilter, 'bear')) {
+    for (const [landId, area] of bearAreasIn(db)) bear[String(landId)] = bearSortValue(area);
+  }
   const turkey: Record<string, number> = {};
-  for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeySortValue(area);
+  if (includesAnimal(animalsFilter, 'turkey')) {
+    for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeySortValue(area);
+  }
+  if (Object.keys(bear).length === 0 && Object.keys(turkey).length === 0) return sql`NULL`;
   const land = sql`CAST(${hunts.publicLandId} AS TEXT)`;
   return sql`(CASE lower(${animals.name})
-    WHEN 'bear' THEN (SELECT value FROM json_each(${JSON.stringify(bear)}) WHERE key = ${land})
-    WHEN 'turkey' THEN (SELECT value FROM json_each(${JSON.stringify(turkey)}) WHERE key = ${land}) END)`;
+    WHEN 'bear' THEN ${jsonLookup(bear, land)}
+    WHEN 'turkey' THEN ${jsonLookup(turkey, land)} END)`;
 }
 
-/** What some sort keys need besides the row: the search point's distances and the signed-in viewer. */
+/** What some sort keys need besides the row: the search point's distances, viewer, and filtered animals. */
 interface SortContext {
   readonly distance: SQL | null;
   readonly viewerId: string | null;
+  readonly animals?: readonly string[];
 }
 
-/** A JSON object read as a lookup: `(SELECT value FROM json_each(?) WHERE key = <key>)`. */
+/** A JSON object read as a lookup via `json_extract` (NULL when empty). */
 const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
-  sql`(SELECT value FROM json_each(${JSON.stringify(object)}) WHERE key = ${key})`;
+  Object.keys(object).length === 0 ? sql`NULL` : sql`json_extract(${JSON.stringify(object)}, '$."' || ${key} || '"')`;
 
 /**
  * The Recommended score (`domain/recommend.ts`): quality × closeness × boost × freshness, with the same
@@ -810,24 +826,26 @@ const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
  * - Freshness: the land's New or Expanded flag (`domain/land-changes.ts`), computed in TS per land and
  *   hunt year and bound as one JSON object; 1 without one.
  */
-function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): SQL {
+function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsFilter }: SortContext): SQL {
   const animal = sql`lower(${animals.name})`;
   const land = sql`CAST(${hunts.publicLandId} AS TEXT)`;
-  const avg = historyColumn(huntHarvestHistory.avgSuccess);
-  const typical = historyColumn(huntHarvestHistory.typicalSuccess);
-  const deer = sql`COALESCE(CASE WHEN ${typical} > 0 THEN
-    max(${LIFT_RANGE.min}, min(${LIFT_RANGE.max}, ${avg} * 1.0 / ${typical})) END, 1)`;
+  const deer = sql`COALESCE(CASE WHEN ${huntHarvestHistory.typicalSuccess} > 0 THEN
+    max(${LIFT_RANGE.min}, min(${LIFT_RANGE.max}, ${huntHarvestHistory.avgSuccess} * 1.0 / ${huntHarvestHistory.typicalSuccess})) END, 1)`;
   const bear: Record<string, number> = {};
-  for (const [landId, area] of bearAreasIn(db)) bear[String(landId)] = bearQuality(area);
+  if (includesAnimal(animalsFilter, 'bear')) {
+    for (const [landId, area] of bearAreasIn(db)) bear[String(landId)] = bearQuality(area);
+  }
   const turkey: Record<string, number> = {};
-  for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeyQuality(area);
+  if (includesAnimal(animalsFilter, 'turkey')) {
+    for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeyQuality(area);
+  }
   const quality = sql`(CASE ${animal}
     WHEN 'deer' THEN ${deer}
     WHEN 'bear' THEN COALESCE(${jsonLookup(bear, land)}, 1)
     WHEN 'turkey' THEN COALESCE(${jsonLookup(turkey, land)}, 1)
     ELSE 1 END)`;
 
-  const small = sql`(${animal} = 'deer' AND ${historyColumn(huntHarvestHistory.lastHunters)} < ${SMALL_HUNT_HUNTERS})`;
+  const small = sql`(${animal} = 'deer' AND ${huntHarvestHistory.lastHunters} < ${SMALL_HUNT_HUNTERS})`;
   const closeness = distance
     ? sql`(1.0 / (1 + ${distance} / (CASE WHEN ${small} THEN ${SMALL_HUNT_SCALE} ELSE ${CLOSENESS_SCALE} END)))`
     : sql`1`;
@@ -847,9 +865,13 @@ function recommendedScore(db: Queryable, { distance, viewerId }: SortContext): S
       if (m.landId !== null && m.status !== 'ignored') lands.add(m.landId);
     }
     const landBoost = markBoost(null, true);
-    boost = sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)},
-      CASE WHEN ${hunts.publicLandId} IN (SELECT value FROM json_each(${JSON.stringify([...lands])}))
-        THEN ${landBoost} ELSE 1 END)`;
+    const landExpr =
+      lands.size > 0
+        ? sql`CASE WHEN ${hunts.publicLandId} IN (SELECT value FROM json_each(${JSON.stringify([...lands])}))
+            THEN ${landBoost} ELSE 1 END`
+        : sql`1`;
+    boost =
+      Object.keys(own).length > 0 ? sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)}, ${landExpr})` : landExpr;
   }
   // New and expanded land (`freshness`): 1.30 / 1.20 the year it applies to, half the bump the next.
   const fresh = landFreshnessIn(db);
@@ -884,17 +906,17 @@ function sortExpressions(db: Queryable, key: HuntSortKey, context: SortContext):
     case 'counties':
       return { value: sql`lower(${countiesText})` };
     case 'last_hunters':
-      return nullsLastOn(historyColumn(huntHarvestHistory.lastHunters));
+      return nullsLastOn(huntHarvestHistory.lastHunters);
     case 'last_harvest':
-      return nullsLastOn(historyColumn(huntHarvestHistory.lastHarvest));
+      return nullsLastOn(huntHarvestHistory.lastHarvest);
     case 'last_success':
-      return nullsLastOn(historyColumn(huntHarvestHistory.lastSuccess));
+      return nullsLastOn(huntHarvestHistory.lastSuccess);
     case 'avg_success':
-      return nullsLastOn(historyColumn(huntHarvestHistory.avgSuccess));
+      return nullsLastOn(huntHarvestHistory.avgSuccess);
     case 'rut':
       return nullsLastOn(rutPeakSort);
     case 'nearby_harvest':
-      return nullsLastOn(nearbyHarvestSort(db));
+      return nullsLastOn(nearbyHarvestSort(db, context.animals));
     case 'recommended':
       // With a search point, hunts at no measured land go last (as for `distance`).
       return { value: recommendedScore(db, context), ...(distance ? { nullsLast: sql`(${distance} IS NULL)` } : {}) };

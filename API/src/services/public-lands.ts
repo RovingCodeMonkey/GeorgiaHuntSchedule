@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import type { MultiPolygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
 import type { LandCorpsDto } from '../domain/corps.js';
@@ -254,14 +255,26 @@ export interface LandOutlinesResponse {
 /** Credit order: Georgia DNR first, as outlines are matched. */
 const OUTLINE_SOURCE_KEYS = Object.keys(OUTLINE_SOURCES) as OutlineSource[];
 
+export interface CachedLandOutlinesPayload {
+  readonly outlinesRef: readonly Awaited<ReturnType<Stores['publicLands']['mapOutlines']>>[number][];
+  readonly body: LandOutlinesResponse;
+  readonly json: string;
+  readonly etag: string;
+}
+
+const outlinesCache = new WeakMap<Stores, CachedLandOutlinesPayload>();
+
 /**
- * The search map's outlines: every land's shown polygons (published or staff's), without the
- * `parent` guesses (a tract showing its WMA's whole shape stays a pin).
+ * Builds and caches the search map's outline GeoJSON payload + serialized JSON + ETag per store,
+ * keyed by reference equality on `stores.publicLands.mapOutlines()`.
  */
-export async function landOutlines(stores: Stores): Promise<LandOutlinesResponse> {
+export async function cachedLandOutlinesPayload(stores: Stores): Promise<CachedLandOutlinesPayload> {
   const outlines = await stores.publicLands.mapOutlines();
+  const cached = outlinesCache.get(stores);
+  if (cached?.outlinesRef === outlines) return cached;
+
   const sources = new Set(outlines.flatMap((o) => (o.source ? [o.source] : [])));
-  return {
+  const body: LandOutlinesResponse = {
     type: 'FeatureCollection',
     features: outlines.map((o) => ({
       type: 'Feature',
@@ -271,4 +284,17 @@ export async function landOutlines(stores: Stores): Promise<LandOutlinesResponse
     })),
     sources: [...new Set(OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]))],
   };
+  const json = JSON.stringify(body);
+  const etag = `"${createHash('sha1').update(json).digest('hex')}"`;
+  const entry: CachedLandOutlinesPayload = { outlinesRef: outlines, body, json, etag };
+  outlinesCache.set(stores, entry);
+  return entry;
+}
+
+/**
+ * The search map's outlines: every land's shown polygons (published or staff's), without the
+ * `parent` guesses (a tract showing its WMA's whole shape stays a pin).
+ */
+export async function landOutlines(stores: Stores): Promise<LandOutlinesResponse> {
+  return (await cachedLandOutlinesPayload(stores)).body;
 }

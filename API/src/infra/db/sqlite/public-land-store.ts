@@ -54,15 +54,46 @@ const PIN_CACHE_SIZE = 2000;
 export class SqlitePublicLandStore implements PublicLandStore {
   /** Pins inside outlines by geometry row ids (`interiorOf`). */
   private readonly pins = new Map<string, { lat: number; lon: number } | null>();
+  /** Parsed GeoJSON geometries keyed by `public_land_geometries.id`. */
+  private readonly parsedGeometries = new Map<number, LandGeometry>();
+  /** Lands with polygons (`landsWithOutline`). */
+  private outlineLandIds: Set<number> | null = null;
+  /** Built `mapOutlinesSync` payload until geometries or outlines change. */
+  private cachedMapOutlines: LandMapOutline[] | null = null;
 
   constructor(private readonly db: SqliteDb) {}
 
+  /** Drops in-memory geometry and outline caches after any geometry/outline mutation. */
+  invalidateGeometryCache(): void {
+    this.pins.clear();
+    this.parsedGeometries.clear();
+    this.outlineLandIds = null;
+    this.cachedMapOutlines = null;
+  }
+
+  private parseGeometryCached(id: number, geojson: string): LandGeometry {
+    let cached = this.parsedGeometries.get(id);
+    if (!cached) {
+      cached = parseGeometry(geojson);
+      this.parsedGeometries.set(id, cached);
+    }
+    return cached;
+  }
+
   upsertLands(lands: readonly PublicLandInput[]): Promise<{ inserted: number; updated: number }> {
-    return settle(() => this.db.transaction((tx) => upsertLandsTx(tx, lands)));
+    return settle(() => {
+      const result = this.db.transaction((tx) => upsertLandsTx(tx, lands));
+      this.invalidateGeometryCache();
+      return result;
+    });
   }
 
   addSeedLands(lands: readonly SeedLandInput[], hash: string): Promise<{ added: string[] }> {
-    return settle(() => this.db.transaction((tx) => addSeedLandsTx(tx, lands, hash)));
+    return settle(() => {
+      const result = this.db.transaction((tx) => addSeedLandsTx(tx, lands, hash));
+      this.invalidateGeometryCache();
+      return result;
+    });
   }
 
   count(): Promise<number> {
@@ -74,16 +105,18 @@ export class SqlitePublicLandStore implements PublicLandStore {
   }
 
   replaceGeometries(nameKey: string, source: string, geometries: readonly LandGeometry[]): Promise<boolean> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const updated = this.db.transaction((tx) => {
         const land = tx.select({ id: publicLands.id }).from(publicLands).where(eq(publicLands.nameKey, nameKey)).get();
         if (!land) return false;
         assertStaffSource(source);
         writeGeometries(tx, land.id, source, geometries);
         syncSeedTx(tx, land.id);
         return true;
-      }),
-    );
+      });
+      if (updated) this.invalidateGeometryCache();
+      return updated;
+    });
   }
 
   findNear(query: NearQuery): Promise<NearbyLand[]> {
@@ -128,8 +161,8 @@ export class SqlitePublicLandStore implements PublicLandStore {
   }
 
   create(input: PublicLandInput, actor: AuditActor): Promise<PublicLandDetail> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const after = this.db.transaction((tx) => {
         const nameKey = areaKey(input.name);
         assertKeyFree(tx, nameKey, null);
         const id = tx
@@ -138,16 +171,18 @@ export class SqlitePublicLandStore implements PublicLandStore {
           .returning({ id: publicLands.id })
           .get().id;
         writeLandLinks(tx, id, input);
-        const after = mustDetail(tx, id);
-        recordAuditTx(tx, { actor, action: 'publicLand.create', entity: 'publicLand', entityId: String(id), after });
-        return after;
-      }),
-    );
+        const detail = mustDetail(tx, id);
+        recordAuditTx(tx, { actor, action: 'publicLand.create', entity: 'publicLand', entityId: String(id), after: detail });
+        return detail;
+      });
+      this.invalidateGeometryCache();
+      return after;
+    });
   }
 
   update(id: number, input: PublicLandInput, expectedVersion: number, actor: AuditActor): Promise<PublicLandDetail> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const after = this.db.transaction((tx) => {
         const before = currentLand(tx, id, expectedVersion);
         const nameKey = areaKey(input.name);
         assertKeyFree(tx, nameKey, id);
@@ -156,23 +191,25 @@ export class SqlitePublicLandStore implements PublicLandStore {
           .where(eq(publicLands.id, id))
           .run();
         writeLandLinks(tx, id, input);
-        const after = mustDetail(tx, id);
+        const detail = mustDetail(tx, id);
         recordAuditTx(tx, {
           actor,
           action: 'publicLand.update',
           entity: 'publicLand',
           entityId: String(id),
           before,
-          after,
+          after: detail,
         });
-        return after;
-      }),
-    );
+        return detail;
+      });
+      this.invalidateGeometryCache();
+      return after;
+    });
   }
 
   remove(id: number, expectedVersion: number, actor: AuditActor): Promise<{ huntsUnlinked: number }> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const result = this.db.transaction((tx) => {
         const before = currentLand(tx, id, expectedVersion);
         // Hunts keep their booklet names; the foreign key sets their land to null.
         tx.update(hunts)
@@ -182,8 +219,10 @@ export class SqlitePublicLandStore implements PublicLandStore {
         tx.delete(publicLands).where(eq(publicLands.id, id)).run();
         recordAuditTx(tx, { actor, action: 'publicLand.delete', entity: 'publicLand', entityId: String(id), before });
         return { huntsUnlinked: before.hunts };
-      }),
-    );
+      });
+      this.invalidateGeometryCache();
+      return result;
+    });
   }
 
   setGeometries(
@@ -193,8 +232,8 @@ export class SqlitePublicLandStore implements PublicLandStore {
     expectedVersion: number,
     actor: AuditActor,
   ): Promise<PublicLandDetail> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const after = this.db.transaction((tx) => {
         // Removing the published outline hides it (reloads keep it hidden); nothing else writes "seed".
         const hideSeed = source === SEED_GEOMETRY_SOURCE && geometries.length === 0;
         if (!hideSeed) assertStaffSource(source);
@@ -212,7 +251,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
           .set({ version: before.version + 1 })
           .where(eq(publicLands.id, id))
           .run();
-        const after = mustDetail(tx, id);
+        const detail = mustDetail(tx, id);
         // Shapes can be megabytes: the audit keeps a summary, not the coordinates.
         recordAuditTx(tx, {
           actor,
@@ -220,11 +259,13 @@ export class SqlitePublicLandStore implements PublicLandStore {
           entity: 'publicLand',
           entityId: String(id),
           before: before.geometries,
-          after: { source, shapes: geometries.length, geometries: after.geometries },
+          after: { source, shapes: geometries.length, geometries: detail.geometries },
         });
-        return after;
-      }),
-    );
+        return detail;
+      });
+      this.invalidateGeometryCache();
+      return after;
+    });
   }
 
   private listSync(): LocationInfo[] {
@@ -309,9 +350,11 @@ export class SqlitePublicLandStore implements PublicLandStore {
 
   /** The shown polygon rows of every land, one MultiPolygon each, without `parent` guesses. */
   private mapOutlinesSync(): LandMapOutline[] {
+    if (this.cachedMapOutlines !== null) return this.cachedMapOutlines;
     const rows = this.db
       .select({
         id: publicLands.id,
+        geometryId: publicLandGeometries.id,
         locationType: publicLands.locationType,
         source: publicLandGeometries.source,
         geojson: publicLandGeometries.geojson,
@@ -328,7 +371,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
     for (const r of rows) {
       const seed = r.source === SEED_GEOMETRY_SOURCE;
       if (seed && r.basis === 'parent') continue;
-      const g = parseGeometry(r.geojson);
+      const g = this.parseGeometryCached(r.geometryId, r.geojson);
       const polygons = g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
       const entry = out.get(r.id);
       if (entry) {
@@ -346,7 +389,8 @@ export class SqlitePublicLandStore implements PublicLandStore {
         },
       });
     }
-    return [...out.values()].map((e) => e.outline);
+    this.cachedMapOutlines = [...out.values()].map((e) => e.outline);
+    return this.cachedMapOutlines;
   }
 
   /** A point inside these polygon rows, cached by row ids (rewritten shapes get new ids). */
@@ -355,12 +399,12 @@ export class SqlitePublicLandStore implements PublicLandStore {
     const cached = this.pins.get(key);
     if (cached !== undefined) return cached;
     const polygons = this.db
-      .select({ geojson: publicLandGeometries.geojson })
+      .select({ id: publicLandGeometries.id, geojson: publicLandGeometries.geojson })
       .from(publicLandGeometries)
       .where(inArray(publicLandGeometries.id, [...geometryIds]))
       .all()
       .flatMap((r) => {
-        const g = parseGeometry(r.geojson);
+        const g = this.parseGeometryCached(r.id, r.geojson);
         return g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : [];
       });
     const pin = interiorPoint(polygons);
@@ -422,14 +466,15 @@ export class SqlitePublicLandStore implements PublicLandStore {
     // With a radius the R*Tree picks candidates; without one every shape is measured.
     const box = Number.isFinite(radius) ? searchBox(query.lat, query.lon, radius) : null;
     const candidates = box
-      ? this.db.all<{ landId: number; source: string; kind: string; geojson: string }>(sql`
-          SELECT g.public_land_id AS landId, g.source AS source, g.kind AS kind, g.geojson AS geojson
+      ? this.db.all<{ id: number; landId: number; source: string; kind: string; geojson: string }>(sql`
+          SELECT g.id AS id, g.public_land_id AS landId, g.source AS source, g.kind AS kind, g.geojson AS geojson
           FROM public_land_geometry_rtree r
           JOIN public_land_geometries g ON g.id = r.id
           WHERE r.max_lon >= ${box.minLon} AND r.min_lon <= ${box.maxLon}
             AND r.max_lat >= ${box.minLat} AND r.min_lat <= ${box.maxLat}`)
       : this.db
           .select({
+            id: publicLandGeometries.id,
             landId: publicLandGeometries.publicLandId,
             source: publicLandGeometries.source,
             kind: publicLandGeometries.kind,
@@ -444,7 +489,7 @@ export class SqlitePublicLandStore implements PublicLandStore {
     for (const c of candidates) {
       if (allowed && !allowed.has(c.landId)) continue;
       if (c.source === CSV_SOURCE && outlined.has(c.landId)) continue;
-      const geometry = parseGeometry(c.geojson);
+      const geometry = this.parseGeometryCached(c.id, c.geojson);
       const distance = distanceMiles(query.lat, query.lon, geometry);
       const current = best.get(c.landId);
       if (distance <= radius && (!current || distance < current.distance)) {
@@ -456,12 +501,14 @@ export class SqlitePublicLandStore implements PublicLandStore {
 
   /** Lands with polygons (a published outline or staff's shapes). */
   private landsWithOutline(): Set<number> {
+    if (this.outlineLandIds !== null) return this.outlineLandIds;
     const rows = this.db
       .selectDistinct({ landId: publicLandGeometries.publicLandId })
       .from(publicLandGeometries)
       .where(inArray(publicLandGeometries.kind, [...POLYGON_KINDS]))
       .all();
-    return new Set(rows.map((r) => r.landId));
+    this.outlineLandIds = new Set(rows.map((r) => r.landId));
+    return this.outlineLandIds;
   }
 
   private landsWithAnimal(animal: string): Set<number> {

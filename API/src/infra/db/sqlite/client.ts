@@ -35,8 +35,20 @@ export function openSqlite(path: string): SqliteConnection {
   sqlite.pragma('foreign_keys = ON');
   sqlite.pragma(`busy_timeout = ${String(BUSY_TIMEOUT_MS)}`);
   sqlite.pragma('synchronous = NORMAL');
+  sqlite.pragma('temp_store = MEMORY');
 
   const db = drizzle(sqlite, { schema });
   migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
-  return { db, sqlite, close: () => sqlite.close() };
+  return {
+    db,
+    sqlite,
+    close: () => {
+      try {
+        sqlite.pragma('optimize');
+      } catch {
+        /* already closed */
+      }
+      sqlite.close();
+    },
+  };
 }

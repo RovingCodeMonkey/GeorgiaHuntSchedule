@@ -122,7 +122,7 @@ export const publicLandCounties = sqliteTable(
       .notNull()
       .references(() => counties.id),
   },
-  (t) => [primaryKey({ columns: [t.publicLandId, t.countyId] })],
+  (t) => [primaryKey({ columns: [t.publicLandId, t.countyId] }), index('public_land_counties_county_idx').on(t.countyId)],
 );
 
 /** Animals generally available at a public land (union of imported hunts). */
@@ -194,6 +194,8 @@ export const hunts = sqliteTable(
     // Search: date-window overlap and location-name filters.
     index('hunts_dates_idx').on(t.startDate, t.endDate),
     index('hunts_location_name_idx').on(t.locationName),
+    index('hunts_season_animal_origin_idx').on(t.seasonStartYear, t.animalId, t.origin),
+    index('hunts_import_idx').on(t.importId),
   ],
 );
 
@@ -207,7 +209,7 @@ export const huntCounties = sqliteTable(
       .notNull()
       .references(() => counties.id),
   },
-  (t) => [primaryKey({ columns: [t.huntId, t.countyId] })],
+  (t) => [primaryKey({ columns: [t.huntId, t.countyId] }), index('hunt_counties_county_hunt_idx').on(t.countyId, t.huntId)],
 );
 
 export const huntSpecifications = sqliteTable(
@@ -220,7 +222,10 @@ export const huntSpecifications = sqliteTable(
       .notNull()
       .references(() => specifications.id),
   },
-  (t) => [primaryKey({ columns: [t.huntId, t.specificationId] })],
+  (t) => [
+    primaryKey({ columns: [t.huntId, t.specificationId] }),
+    index('hunt_specifications_spec_hunt_idx').on(t.specificationId, t.huntId),
+  ],
 );
 
 /** The seasons a generated hog row (`hunts.origin = 'hog-rule'`) was made from. */
@@ -1001,7 +1006,11 @@ export const friendships = sqliteTable(
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },
-  (t) => [primaryKey({ columns: [t.userA, t.userB] }), index('friendships_user_b_idx').on(t.userB)],
+  (t) => [
+    primaryKey({ columns: [t.userA, t.userB] }),
+    index('friendships_user_b_idx').on(t.userB),
+    index('friendships_requested_status_idx').on(t.requestedBy, t.status),
+  ],
 );
 
 /**
