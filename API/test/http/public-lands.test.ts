@@ -94,6 +94,19 @@ describe('GET /api/public-lands/outlines', () => {
     const etag = res.headers.get('ETag') ?? '';
     const again = await app.request('/api/public-lands/outlines', { headers: { 'If-None-Match': etag } });
     expect(again.status).toBe(304);
+
+    // Mutating shapes invalidates the cached outline payload and ETag.
+    await stores.publicLands.replaceGeometries('PINNED WMA', 'shapes.geojson', [
+      { type: 'Polygon', coordinates: [ring] },
+    ]);
+    const staleReval = await app.request('/api/public-lands/outlines', { headers: { 'If-None-Match': etag } });
+    expect(staleReval.status).toBe(200);
+    const updatedBody = (await staleReval.json()) as LandOutlinesResponse;
+    expect(updatedBody.features).toHaveLength(2);
+    const nextEtag = staleReval.headers.get('ETag') ?? '';
+    expect(nextEtag).not.toBe(etag);
+    const freshReval = await app.request('/api/public-lands/outlines', { headers: { 'If-None-Match': nextEtag } });
+    expect(freshReval.status).toBe(304);
   });
 });
 

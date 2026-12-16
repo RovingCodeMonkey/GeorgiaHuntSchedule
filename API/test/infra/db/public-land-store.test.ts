@@ -139,5 +139,17 @@ describe('SqlitePublicLandStore', () => {
     it('reports unknown lands when replacing shapes', async () => {
       expect(await stores.publicLands.replaceGeometries('NOPE', 'x', [square(30, -82, 0.1)])).toBe(false);
     });
+
+    it('caches mapOutlines until shapes or published outlines change', async () => {
+      await stores.publicLands.replaceGeometries('NO POSITION VPA', 'shapes.geojson', [square(33.0, -84.0, 0.05)]);
+      const first = await stores.publicLands.mapOutlines();
+      const second = await stores.publicLands.mapOutlines();
+      expect(second).toBe(first);
+
+      await stores.publicLands.replaceGeometries('NO POSITION VPA', 'shapes.geojson', [square(31.0, -83.0, 0.05)]);
+      const third = await stores.publicLands.mapOutlines();
+      expect(third).not.toBe(first);
+      expect(third).toHaveLength(1);
+    });
   });
 });

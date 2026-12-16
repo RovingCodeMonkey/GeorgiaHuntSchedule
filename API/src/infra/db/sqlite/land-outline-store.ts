@@ -12,7 +12,10 @@ import { currentLand, landOutlines, mustDetail, syncSeedTx } from './public-land
 import { publicLandAreas, publicLandOutlines, publicLands, seedFiles } from './schema.js';
 
 export class SqliteLandOutlineStore implements LandOutlineStore {
-  constructor(private readonly db: SqliteDb) {}
+  constructor(
+    private readonly db: SqliteDb,
+    private readonly onGeometryChange?: () => void,
+  ) {}
 
   seedHash(key: string): Promise<string | null> {
     return settle(
@@ -23,8 +26,8 @@ export class SqliteLandOutlineStore implements LandOutlineStore {
   }
 
   replaceSeed(outlines: readonly SeedLandOutline[], key: string, hash: string): Promise<SeedOutlinesResult> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const result = this.db.transaction((tx) => {
         const keep = new Set(outlines.map((o) => o.landId));
         const stored = tx.select({ landId: publicLandOutlines.publicLandId }).from(publicLandOutlines).all();
         const dropped = stored.filter((r) => !keep.has(r.landId)).map((r) => r.landId);
@@ -58,8 +61,10 @@ export class SqliteLandOutlineStore implements LandOutlineStore {
         const now = landOutlines(tx, [...keep]);
         const shown = [...now.values()].filter((o) => o.shown).length;
         return { shown, held: now.size - shown, dropped: dropped.length };
-      }),
-    );
+      });
+      this.onGeometryChange?.();
+      return result;
+    });
   }
 
   replaceAreas(areas: readonly SeedLandArea[], key: string, hash: string): Promise<number> {
@@ -109,8 +114,8 @@ export class SqliteLandOutlineStore implements LandOutlineStore {
   }
 
   restore(id: number, expectedVersion: number, actor: AuditActor): Promise<PublicLandDetail> {
-    return settle(() =>
-      this.db.transaction((tx) => {
+    return settle(() => {
+      const after = this.db.transaction((tx) => {
         const before = currentLand(tx, id, expectedVersion);
         if (!before.outline) throw new NotFoundError(`${before.name} has no published outline`);
         tx.update(publicLandOutlines)
@@ -122,17 +127,19 @@ export class SqliteLandOutlineStore implements LandOutlineStore {
           .set({ version: before.version + 1 })
           .where(eq(publicLands.id, id))
           .run();
-        const after = mustDetail(tx, id);
+        const detail = mustDetail(tx, id);
         recordAuditTx(tx, {
           actor,
           action: 'geometry.restore',
           entity: 'publicLand',
           entityId: String(id),
           before: before.geometries,
-          after: { source: 'seed', geometries: after.geometries },
+          after: { source: 'seed', geometries: detail.geometries },
         });
-        return after;
-      }),
-    );
+        return detail;
+      });
+      this.onGeometryChange?.();
+      return after;
+    });
   }
 }

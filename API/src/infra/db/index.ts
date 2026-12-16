@@ -52,6 +52,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
   }
   const databasePath = match[1];
   const connection = openSqlite(databasePath);
+  const publicLands = new SqlitePublicLandStore(connection.db);
   return {
     stores: {
       dataLoads: new SqliteDataLoadStore(connection.db),
@@ -63,7 +64,9 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
       feralHogs: new SqliteFeralHogStore(connection.db),
       corps: new SqliteCorpsStore(connection.db),
       mast: new SqliteMastStore(connection.db),
-      outlines: new SqliteLandOutlineStore(connection.db),
+      outlines: new SqliteLandOutlineStore(connection.db, () => {
+        publicLands.invalidateGeometryCache();
+      }),
       booklet: new SqliteBookletStore(connection.db),
       limits: new SqliteLimitStore(connection.db),
       marks: new SqliteHuntMarkStore(connection.db),
@@ -74,7 +77,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
       notices: new SqliteCountyNoticeStore(connection.db),
       areaHarvest: new SqliteAreaHarvestStore(connection.db),
       harvestStats: new SqliteHarvestStatStore(connection.db),
-      publicLands: new SqlitePublicLandStore(connection.db),
+      publicLands,
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),

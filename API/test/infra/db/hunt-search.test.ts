@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { HuntFilter, HuntPage, Stores } from '../../../src/domain/stores.js';
+import { openSqlite } from '../../../src/infra/db/sqlite/client.js';
 import { seedHunts } from '../../helpers/hunt-fixture.js';
 import { memoryStores } from '../../helpers/stores.js';
 
@@ -255,5 +256,56 @@ describe('hunt search', () => {
     const publicSide = await stores.hunts.filterOptions([], 'public');
     expect(publicSide.locationTypes).toEqual(['WMA']);
     expect(publicSide.animals).not.toContain('Squirrel');
+  });
+
+  it('uses search indexes for season/animal/origin and hide_specialty queries', () => {
+    const conn = openSqlite(':memory:');
+    try {
+      conn.sqlite.exec(`
+        INSERT INTO imports (season_start_year, source_file, file_sha256, imported_at) VALUES (2026, 'b.pdf', 'h', '2026-01-01');
+        INSERT INTO animals (name) VALUES ('Deer');
+        INSERT INTO weapon_types (name) VALUES ('Archery');
+        INSERT INTO specifications (name) VALUES ('Quota'), ('Youth'), ('Bonus'), ('Disabled'), ('Adult/Child');
+      `);
+      const insertHunt = conn.sqlite.prepare(
+        `INSERT INTO hunts (import_id, season_start_year, location_type, location_name, animal_id, weapon_type_id, specifications_text, bag_limit_notes, source_page, source_text)
+         VALUES (1, 2026, 'WMA', 'Test WMA', 1, 1, '', '', 1, '')`,
+      );
+      const insertSpec = conn.sqlite.prepare(
+        `INSERT INTO hunt_specifications (hunt_id, specification_id) VALUES (?, ?)`,
+      );
+      for (let i = 1; i <= 200; i++) {
+        insertHunt.run();
+        insertSpec.run(i, ((i - 1) % 5) + 1);
+      }
+      conn.sqlite.exec('ANALYZE');
+
+      const plan = conn.sqlite
+        .prepare(
+          `EXPLAIN QUERY PLAN
+           SELECT h.id FROM hunts h
+           LEFT JOIN hunt_harvest_history hh ON hh.hunt_id = h.id
+           WHERE h.season_start_year = 2026 AND h.animal_id = 1 AND h.origin != 'hog-rule'
+             AND NOT (h.id IN (
+               SELECT hs.hunt_id FROM hunt_specifications hs
+               INNER JOIN specifications s ON s.id = hs.specification_id
+               WHERE lower(s.name) IN ('youth')
+             ))`,
+        )
+        .all() as { detail: string }[];
+      const details = plan.map((r) => r.detail).join('\n');
+      expect(details).toContain('hunts_season_animal_origin_idx');
+      expect(details).toContain('hunt_specifications_spec_hunt_idx');
+
+      const indexNames = (table: string): string[] =>
+        (conn.sqlite.prepare(`PRAGMA index_list('${table}')`).all() as { name: string }[]).map((r) => r.name);
+      expect(indexNames('hunt_counties')).toContain('hunt_counties_county_hunt_idx');
+      expect(indexNames('public_land_counties')).toContain('public_land_counties_county_idx');
+      expect(indexNames('hunts')).toContain('hunts_import_idx');
+      expect(indexNames('friendships')).toContain('friendships_requested_status_idx');
+      expect(indexNames('audit_log')).toContain('audit_log_actor_idx');
+    } finally {
+      conn.close();
+    }
   });
 });

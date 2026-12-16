@@ -6,12 +6,21 @@ import { IdParamSchema, NearQuerySchema } from '../../domain/api.js';
 import { LandBookletQuerySchema, type LandBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
 import { landBooklet } from '../../services/booklet.js';
-import { areaLand, landOutlines, type AreaLand, type LandOutlinesResponse } from '../../services/public-lands.js';
+import { cachedLandOutlinesPayload, areaLand, type AreaLand } from '../../services/public-lands.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
 /** One public land as the area page shows it (built by `areaLand`). */
 export type PublicLandDto = AreaLand;
+
+function ifNoneMatchMatches(header: string | undefined, currentEtag: string): boolean {
+  if (!header) return false;
+  const trimmed = header.trim();
+  if (trimmed === '*') return true;
+  const stripWeak = (tag: string): string => tag.trim().replace(/^W\//i, '');
+  const expected = stripWeak(currentEtag);
+  return trimmed.split(',').some((part) => stripWeak(part) === expected);
+}
 
 /**
  * GET /api/public-lands/near?lat=&lon=&radius_miles=&animal=&limit=
@@ -28,10 +37,14 @@ export type PublicLandDto = AreaLand;
  *   none for a year without excerpts). ETag-revalidated: excerpts change only with a booklet.
  */
 export const publicLandRoutes = new Hono<AppEnv>()
-  .get('/outlines', compress(), etag(), async (c) => {
-    const body: LandOutlinesResponse = await landOutlines(c.var.deps.stores);
+  .get('/outlines', compress(), async (c) => {
+    const payload = await cachedLandOutlinesPayload(c.var.deps.stores);
+    c.header('ETag', payload.etag);
     c.header('Cache-Control', 'no-cache');
-    return c.json(body);
+    if (ifNoneMatchMatches(c.req.header('If-None-Match'), payload.etag)) {
+      return c.body(null, 304);
+    }
+    return c.body(payload.json, 200, { 'Content-Type': 'application/json; charset=UTF-8' });
   })
   .get('/near', zValidator('query', NearQuerySchema, rejectInvalid), async (c) => {
     const q = c.req.valid('query');
