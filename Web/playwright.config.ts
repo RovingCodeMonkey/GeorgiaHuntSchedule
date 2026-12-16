@@ -25,6 +25,8 @@ export default defineConfig({
   reporter: [['list']],
   use: {
     baseURL: PUBLIC_E2E_URL,
+    // Avoid every fresh test context precaching the full dist/ bundle over HTTP/1.1; offline.spec.ts opts back in.
+    serviceWorkers: 'block',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     geolocation: { latitude: 33.749, longitude: -84.388 },
