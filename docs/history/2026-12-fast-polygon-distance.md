@@ -1,6 +1,6 @@
 # Plan: Fast polygon distance and spatial caching
 
-Status: **Done** (Dec 16, 2026), as PR #PR_NUMBER (`perf/fast-polygon-distance`).
+Status: **Done** (Dec 16, 2026), as PR #120 (`perf/fast-polygon-distance`).
 
 > Historical record, kept for why distance search uses its own compiled engine rather than Turf or SQLite `geopoly`.
 > The current rules are in [docs/architecture/api-search-and-ranking.md](../architecture/api-search-and-ranking.md)
