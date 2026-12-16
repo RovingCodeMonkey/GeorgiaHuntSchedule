@@ -73,6 +73,7 @@ async function main(): Promise<void> {
         harvestSource,
         turkeySource,
         wmaInfoSource,
+        landOutlineSource,
         archive: sourceArchive,
         probes: sourceProbes,
       }),

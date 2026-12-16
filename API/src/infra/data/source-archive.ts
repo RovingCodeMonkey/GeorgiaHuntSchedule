@@ -2,15 +2,18 @@
  * The raw source archive in a folder (`SOURCE_ARCHIVE_DIR`, git-ignored under `data/`): developers,
  * tests and e2e. Production will use S3 behind the same port (admin data-sources plan, step 3).
  */
-import { createHash } from 'node:crypto';
-import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
-import { dirname, join } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readFile, rename, stat, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve, sep } from 'node:path';
 import { ARCHIVE_KEY_PATTERN, archiveKey, type SourceArchive } from '../../domain/data-sources.js';
 
 export function folderSourceArchive(dir: string): SourceArchive {
+  const root = resolve(dir);
   const pathOf = (key: string): string => {
     if (!ARCHIVE_KEY_PATTERN.test(key)) throw new Error(`Not an archive key: ${key}`);
-    return join(dir, ...key.split('/'));
+    const target = resolve(join(root, ...key.split('/')));
+    if (!target.startsWith(`${root}${sep}`)) throw new Error(`Archive path escapes root: ${key}`);
+    return target;
   };
   return {
     async put(sourceKey, bytes, ext) {
@@ -23,9 +26,24 @@ export function folderSourceArchive(dir: string): SourceArchive {
         if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
       }
       await mkdir(dirname(path), { recursive: true });
-      const partial = `${path}.partial`;
-      await writeFile(partial, bytes);
-      await rename(partial, path);
+      const partial = `${path}.${String(process.pid)}.${randomUUID()}.partial`;
+      try {
+        await writeFile(partial, bytes);
+        try {
+          await rename(partial, path);
+        } catch (err) {
+          const code = (err as NodeJS.ErrnoException).code;
+          if (code === 'EEXIST' || code === 'EPERM' || code === 'EACCES') {
+            await stat(path); // Another concurrent writer placed the same content-addressed file.
+            await unlink(partial).catch(() => undefined);
+            return key;
+          }
+          throw err;
+        }
+      } catch (err) {
+        await unlink(partial).catch(() => undefined);
+        throw err;
+      }
       return key;
     },
 

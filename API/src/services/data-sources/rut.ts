@@ -14,6 +14,20 @@ import { RUT_FORMAT, RutSeedSchema, type RutCounty, type RutSeed, type RutSource
 import { defineSource, diffRows, sha256, type CheckResult, type DataSourceDeps, type UploadedFile } from './types.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+const ALLOWED_RUT_PDF_HOSTS = ['georgiawildlife.com', 'uga.edu', 'gadnr.org', 'gadnrle.org'] as const;
+
+/** True when `url` is HTTPS on a Georgia DNR or UGA domain. */
+export function isAllowedRutPdfUrl(url: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' || parsed.username !== '' || parsed.password !== '') return false;
+  const host = parsed.hostname.toLowerCase();
+  return ALLOWED_RUT_PDF_HOSTS.some((allowed) => host === allowed || host.endsWith(`.${allowed}`));
+}
 
 /** "11-03" → "Nov 3". */
 export function peakLabel(peakStart: string): string {
@@ -59,6 +73,9 @@ export const rut = defineSource<RutSeed>({
       const pdf = (await ctx.deps.stores.rut.active())?.source.pdf;
       if (!pdf) {
         return { probes: {}, changed: false, found: [], note: null, message: 'The map in use names no PDF to watch' };
+      }
+      if (!isAllowedRutPdfUrl(pdf)) {
+        throw new ValidationError('Rut PDF URL must use HTTPS on a Georgia DNR or UGA domain');
       }
       const previous = ctx.previous.pdf ?? EMPTY_PROBE;
       const head = await ctx.probes.file(pdf, previous);

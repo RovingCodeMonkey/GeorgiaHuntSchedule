@@ -62,7 +62,10 @@ function form(file: Blob, name: string, fields: Record<string, string> = {}): Fo
 
 describe('POST /api/admin/imports authorization', () => {
   const body = async () =>
-    form(new Blob([await miniBooklet()], { type: 'application/pdf' }), 'regs.pdf', { use_llm: 'false' });
+    form(new Blob([await miniBooklet()], { type: 'application/pdf' }), 'regs.pdf', {
+      use_llm: 'false',
+      force: 'true',
+    });
 
   it('is disabled (404) when sign-in is off', async () => {
     const app = createApp({
@@ -132,13 +135,46 @@ describe('POST /api/admin/imports', () => {
     expect(res.status).toBe(413);
   });
 
+  it('blocks an unverified booklet with 422 unless force=true, and audits accepted imports', async () => {
+    const app = await testApp();
+    const pdf = await miniBooklet();
+    const blocked = await app.request('/api/admin/imports?format=json', {
+      method: 'POST',
+      body: form(new Blob([pdf], { type: 'application/pdf' }), 'regs.pdf', { use_llm: 'false' }),
+    });
+    expect(blocked.status).toBe(422);
+    const blockedBody = (await blocked.json()) as {
+      error: { code: string };
+      verification: { passed: boolean; checks: { name: string; passed: boolean }[] };
+    };
+    expect(blockedBody.error.code).toBe('VERIFICATION_FAILED');
+    expect(blockedBody.verification.passed).toBe(false);
+    expect(blockedBody.verification.checks.some((c) => !c.passed)).toBe(true);
+    expect(await listAll(app.stores, { seasonStartYears: [2026] })).toHaveLength(0);
+
+    const forced = await app.request('/api/admin/imports?format=json', {
+      method: 'POST',
+      body: form(new Blob([pdf], { type: 'application/pdf' }), 'regs.pdf', { use_llm: 'false', force: 'true' }),
+    });
+    expect(forced.status).toBe(200);
+    const audit = await app.stores.audit.list({ entity: 'import' });
+    expect(audit.total).toBe(1);
+    expect(audit.entries[0]?.action).toBe('import.booklet');
+    expect(audit.entries[0]?.after).toMatchObject({
+      seasonStartYear: 2026,
+      sourceFile: 'regs.pdf',
+      verificationPassed: false,
+      forced: true,
+    });
+  });
+
   it('extracts hunts from a booklet as JSON (parser only)', async () => {
     const pdf = await miniBooklet();
     const res = await (
       await testApp()
     ).request('/api/admin/imports?format=json', {
       method: 'POST',
-      body: form(new Blob([pdf], { type: 'application/pdf' }), 'regs.pdf', { use_llm: 'false' }),
+      body: form(new Blob([pdf], { type: 'application/pdf' }), 'regs.pdf', { use_llm: 'false', force: 'true' }),
     });
     expect(res.status).toBe(200);
     const body = (await res.json()) as { seasonStartYear: number; records: HuntRecord[] };
@@ -159,7 +195,10 @@ describe('POST /api/admin/imports', () => {
     const upload = async (): Promise<Response> =>
       app.request('/api/admin/imports?format=json', {
         method: 'POST',
-        body: form(new Blob([await miniBooklet()], { type: 'application/pdf' }), 'regs.pdf', { use_llm: 'false' }),
+        body: form(new Blob([await miniBooklet()], { type: 'application/pdf' }), 'regs.pdf', {
+          use_llm: 'false',
+          force: 'true',
+        }),
       });
 
     const first = await upload();
@@ -190,7 +229,7 @@ describe('POST /api/admin/imports', () => {
       await testApp()
     ).request('/api/admin/imports?format=xlsx', {
       method: 'POST',
-      body: form(new Blob([pdf], { type: 'application/pdf' }), 'My Regs.pdf', { use_llm: 'false' }),
+      body: form(new Blob([pdf], { type: 'application/pdf' }), 'My Regs.pdf', { use_llm: 'false', force: 'true' }),
     });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-disposition')).toBe('attachment; filename="My Regs-output.xlsx"');

@@ -92,8 +92,11 @@ async function main(): Promise<void> {
       logger,
       stores,
       harvestSource: null,
+      turkeySource: null,
+      wmaInfoSource: null,
       landOutlineSource: { fetch: () => Promise.resolve(fetched) },
       archive: folderSourceArchive(config.sourceArchiveDir),
+      probes: null,
     });
     const staged = await stageFetch('land-outlines', null, deps, CLI_ACTOR);
     const title = 'Land outlines';

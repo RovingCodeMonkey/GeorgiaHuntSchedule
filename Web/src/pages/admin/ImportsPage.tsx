@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  Checkbox,
   FileInput,
   Group,
   List,
@@ -17,7 +18,14 @@ import {
 import { IconFileTypePdf, IconUpload } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useState, type JSX, type SubmitEvent } from 'react';
-import { adminWrites, refreshAfterWrite, useImport, useImports, type BookletImportResult } from '../../admin/api';
+import {
+  adminWrites,
+  BookletVerificationError,
+  refreshAfterWrite,
+  useImport,
+  useImports,
+  type BookletImportResult,
+} from '../../admin/api';
 import { saved, whenLabel } from '../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
 import { can, useMe } from '../../auth/session';
@@ -135,6 +143,7 @@ function UploadBooklet(): JSX.Element {
   const [file, setFile] = useState<File | null>(null);
   const [season, setSeason] = useState<number | string>('');
   const [useLlm, setUseLlm] = useState(false);
+  const [force, setForce] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
@@ -146,7 +155,13 @@ function UploadBooklet(): JSX.Element {
     setError(null);
     setResult(null);
     try {
-      setResult(await adminWrites.importBooklet(file, { useLlm, season: typeof season === 'number' ? season : null }));
+      setResult(
+        await adminWrites.importBooklet(file, {
+          useLlm,
+          season: typeof season === 'number' ? season : null,
+          force,
+        }),
+      );
       await refreshAfterWrite(queryClient);
       saved('Booklet imported');
     } catch (err) {
@@ -194,7 +209,43 @@ function UploadBooklet(): JSX.Element {
               setUseLlm(e.currentTarget.checked);
             }}
           />
-          <ErrorAlert error={error} />
+          <Checkbox
+            label="Import even if verification fails (partial/test PDF)"
+            checked={force}
+            onChange={(e) => {
+              setForce(e.currentTarget.checked);
+            }}
+          />
+          {error instanceof BookletVerificationError ? (
+            <Alert color="red" title="Verification failed — booklet was not imported" role="alert">
+              <Stack gap="xs">
+                <Text size="sm">{error.message}</Text>
+                <List size="sm" spacing={4}>
+                  {error.verification.checks
+                    .filter((c) => !c.passed)
+                    .map((c) => (
+                      <List.Item key={c.name}>
+                        <Text component="span" fw={600} size="sm">
+                          {c.name}:
+                        </Text>{' '}
+                        {c.detail}
+                      </List.Item>
+                    ))}
+                </List>
+                {error.verification.areas.some((a) => a.status === 'MISSING') && (
+                  <Text size="xs" c="dimmed">
+                    Missing areas:{' '}
+                    {error.verification.areas
+                      .filter((a) => a.status === 'MISSING')
+                      .map((a) => a.name)
+                      .join(', ')}
+                  </Text>
+                )}
+              </Stack>
+            </Alert>
+          ) : (
+            <ErrorAlert error={error} />
+          )}
           {busy && (
             <Text size="sm" c="dimmed">
               Reading the booklet. This can take a few minutes; keep this page open.

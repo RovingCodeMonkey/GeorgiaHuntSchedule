@@ -19,20 +19,9 @@ import {
   type SourceCurrent,
   type SourceFormInput,
 } from '../../../domain/data-sources.js';
+import { dataSourceDeps } from '../../../bootstrap.js';
 import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
-import { harvestSeedFiles } from '../../../infra/data/harvest-seed-files.js';
-import { corpsAreasSeedFiles } from '../../../infra/data/corps-area-files.js';
-import { corpsLandsSeedFiles } from '../../../infra/data/corps-files.js';
-import { countyNoticeSeedFiles } from '../../../infra/data/notice-files.js';
-import { turkeySeedFiles } from '../../../infra/data/turkey-files.js';
-import { bearHarvestSeedFiles } from '../../../infra/data/bear-harvest-files.js';
-import { mastSeedFiles } from '../../../infra/data/mast-files.js';
-import { rutSeedFiles } from '../../../infra/data/rut-files.js';
-import { landAreasSeedFiles } from '../../../infra/data/land-area-files.js';
-import { landShapesSeedFiles } from '../../../infra/data/land-shape-files.js';
-import { wmaInfoSeedFiles } from '../../../infra/data/wma-info-files.js';
-import { readCountyNames, readCountyShapes } from '../../../infra/data/zone-map-files.js';
 import {
   applyLoad,
   checksSource,
@@ -73,31 +62,18 @@ const FileParamSchema = IdParamSchema.extend({ n: IdParamSchema.shape.id.max(100
 
 function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
   const { deps, log } = c.var;
-  return {
-    stores: deps.stores,
+  return dataSourceDeps({
+    config: deps.config,
     profile: deps.profile,
     logger: log,
+    stores: deps.stores,
     harvestSource: deps.harvestSource ?? null,
-    harvestSourceUrl: deps.config.harvestStats?.url ?? null,
-    harvestSeeds: harvestSeedFiles(deps.config.seedDir),
     turkeySource: deps.turkeySource ?? null,
-    turkeySeeds: turkeySeedFiles(deps.config.seedDir),
     wmaInfoSource: deps.wmaInfoSource ?? null,
-    wmaInfoSeeds: wmaInfoSeedFiles(deps.config.seedDir),
     landOutlineSource: deps.landOutlineSource ?? null,
-    landShapeSeeds: landShapesSeedFiles(deps.config.seedDir),
-    landAreaSeeds: landAreasSeedFiles(deps.config.seedDir),
-    rutSeeds: rutSeedFiles(deps.config.seedDir),
-    mastSeeds: mastSeedFiles(deps.config.seedDir),
-    bearSeeds: bearHarvestSeedFiles(deps.config.seedDir),
-    noticeSeeds: countyNoticeSeedFiles(deps.config.seedDir),
-    corpsSeeds: corpsLandsSeedFiles(deps.config.seedDir),
-    corpsAreaSeeds: corpsAreasSeedFiles(deps.config.seedDir),
-    countyNames: () => readCountyNames(deps.config.seedDir),
-    countyOutlines: () => readCountyShapes(deps.config.seedDir),
     archive: deps.sourceArchive ?? null,
     probes: deps.sourceProbes ?? null,
-  };
+  });
 }
 
 /**

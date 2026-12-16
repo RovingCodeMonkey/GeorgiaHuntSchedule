@@ -145,7 +145,7 @@ describe('HuntCard at a Corps lake', () => {
     await user.click(screen.getByRole('button', { name: /Details/ }));
     expect(screen.getByText(/isn’t in DNR’s booklet/)).toBeInTheDocument();
     expect(screen.getByText(/You need the project’s hunting permit\. \$25 a season\./)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Get the permit' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Get the permit' })).toHaveAttribute(
       'href',
       'https://www.recreation.gov/permits/5161616',
     );

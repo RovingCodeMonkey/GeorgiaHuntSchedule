@@ -20,6 +20,7 @@ export function adminErrorMessage(error: unknown): string {
       return 'Too many changes in a short time. Wait a minute and try again.';
     case 'CONFLICT':
     case 'VALIDATION_FAILED':
+    case 'VERIFICATION_FAILED':
     case 'NOT_FOUND':
     case 'NETWORK':
       return error.message;

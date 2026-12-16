@@ -51,7 +51,7 @@ export interface AuthService {
    */
   inviteFriend(
     input: { email: string; name: string; userId?: string },
-    by: { actor: AuditActor; inviterName: string },
+    by: { actor: AuditActor; inviterName: string; beforeSend?: (userId: string) => Promise<void> },
   ): Promise<{ userId: string }>;
   /** Emails a friend request notice (links to the Friends page). A delivery failure is logged, never thrown. */
   sendFriendRequestNotice(to: string, fromName: string): Promise<void>;
@@ -170,7 +170,7 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         userId = user.id;
       }
       const url = await issuePasswordLink(userId);
-      await deps.mailer.send(friendInviteEmail(email, url, INVITE_EXPIRES_HOURS, by.inviterName));
+      if (by.beforeSend) await by.beforeSend(userId);
       await deps.audit.record({
         actor: by.actor,
         action: input.userId ? 'user.resend-invite' : 'user.invite',
@@ -178,6 +178,11 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         entityId: userId,
         after: { email, by: 'friend' },
       });
+      try {
+        await deps.mailer.send(friendInviteEmail(email, url, INVITE_EXPIRES_HOURS, by.inviterName));
+      } catch (error) {
+        deps.logger.error('friend invite email failed', { error, userId });
+      }
       return { userId };
     },
 

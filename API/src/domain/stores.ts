@@ -958,6 +958,8 @@ export interface AccountByEmail extends FriendUser {
   readonly blocked: boolean;
   /** Invited but never signed in (no password and no linked Google/Microsoft account). */
   readonly invited: boolean;
+  /** Account role (e.g. 'user', 'admin'). */
+  readonly role: string | null;
 }
 
 /** A friend or a pending request, with when it began (ISO timestamp). */

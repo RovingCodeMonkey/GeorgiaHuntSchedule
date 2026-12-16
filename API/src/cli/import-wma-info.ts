@@ -42,8 +42,11 @@ async function main(): Promise<void> {
     logger,
     stores,
     harvestSource: null,
+    turkeySource: null,
     wmaInfoSource: source,
+    landOutlineSource: null,
     archive: folderSourceArchive(config.sourceArchiveDir),
+    probes: null,
   });
   try {
     const staged = await stageFetch('wma-info', null, deps, CLI_ACTOR);

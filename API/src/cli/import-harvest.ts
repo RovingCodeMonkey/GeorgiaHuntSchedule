@@ -47,7 +47,11 @@ async function main(): Promise<void> {
     logger,
     stores,
     harvestSource: source,
+    turkeySource: null,
+    wmaInfoSource: null,
+    landOutlineSource: null,
     archive: folderSourceArchive(config.sourceArchiveDir),
+    probes: null,
   });
   try {
     for (const year of years) {
