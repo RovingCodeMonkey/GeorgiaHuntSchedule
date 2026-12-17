@@ -183,29 +183,34 @@ interface Columns extends DataColumns {
   readonly dates: DateWindow;
 }
 
+/** Long names and county lists wrap at this width, so the columns to their right keep room. */
+const WIDE_CELL = 230;
+
 function LocationCell({ hunt, children }: { readonly hunt: HuntDto; readonly children?: ReactNode }): JSX.Element {
   return (
     <Table.Td>
-      {hunt.public_land_id === null ? (
-        <Text size="sm" fw={500}>
-          {hunt.location_name}
+      <Box maw={WIDE_CELL}>
+        {hunt.public_land_id === null ? (
+          <Text size="sm" fw={500}>
+            {hunt.location_name}
+          </Text>
+        ) : (
+          <AnchorLink
+            to="/area/$publicLandId"
+            params={{ publicLandId: String(hunt.public_land_id) }}
+            search={{ season: hunt.season_start_year }}
+            size="sm"
+            fw={500}
+          >
+            {hunt.location_name}
+          </AnchorLink>
+        )}
+        <Text size="xs" c="dimmed">
+          {hunt.location_type}
+          {hunt.counties.length > 0 && ` · ${hunt.counties.join(', ')}`}
         </Text>
-      ) : (
-        <AnchorLink
-          to="/area/$publicLandId"
-          params={{ publicLandId: String(hunt.public_land_id) }}
-          search={{ season: hunt.season_start_year }}
-          size="sm"
-          fw={500}
-        >
-          {hunt.location_name}
-        </AnchorLink>
-      )}
-      <Text size="xs" c="dimmed">
-        {hunt.location_type}
-        {hunt.counties.length > 0 && ` · ${hunt.counties.join(', ')}`}
-      </Text>
-      {children}
+        {children}
+      </Box>
     </Table.Td>
   );
 }
@@ -307,22 +312,24 @@ function HuntRow({
       <Table.Td>{weaponLabel(h.weapon_type)}</Table.Td>
       <DateCell hunt={h} />
       <Table.Td>
-        <Group gap={4} wrap="nowrap" justify="space-between" align="flex-start">
-          <Box flex={1}>
-            <TagBadges tags={h.specifications} />
-          </Box>
-          <BookletButton hunt={h} />
-        </Group>
-        {h.hog_rule && (
-          <Text size="xs" c="dimmed">
-            {hogRuleLine(h.hog_rule)}
-          </Text>
-        )}
-        {h.corps && (
-          <Text size="xs" c="dimmed">
-            {corpsLine(h.corps)}
-          </Text>
-        )}
+        <Box maw={WIDE_CELL}>
+          <Group gap={4} wrap="nowrap" justify="space-between" align="flex-start">
+            <Box flex={1}>
+              <TagBadges tags={h.specifications} />
+            </Box>
+            <BookletButton hunt={h} />
+          </Group>
+          {h.hog_rule && (
+            <Text size="xs" c="dimmed">
+              {hogRuleLine(h.hog_rule)}
+            </Text>
+          )}
+          {h.corps && (
+            <Text size="xs" c="dimmed">
+              {corpsLine(h.corps)}
+            </Text>
+          )}
+        </Box>
       </Table.Td>
       {columns.showDistance && <Table.Td style={{ whiteSpace: 'nowrap' }}>{milesLabel(h.distance_miles)}</Table.Td>}
       <DataCells hunt={h} columns={columns} />
