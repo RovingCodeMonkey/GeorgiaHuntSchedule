@@ -29,7 +29,10 @@ DNR's link).
 
 ## Compatibility
 
-No schema change beyond the check's stored state (`source_checks`); flags keep `origin = staff`.
+No schema change is needed beyond the check's stored state (`source_checks.note`); flags keep `origin = staff`.
+
+- If the optional per-item **"Add as a flag"** workflow needs structured queue state (individual item dismiss/applied flags), storing a single `source_checks.note` string (`API/src/infra/db/sqlite/schema.ts`) will not track per-item lifecycle cleanly without structured JSON or a dedicated table.
+- `HttpSourceProbes` (`API/src/infra/data-checks/http-probes.ts`) only retries `408`/`429`/`5xx` and treats HTTP `403` (for example a WAF challenge on Georgia DNR pages) as an immediate `UpstreamError` with multi-day backoff, so confirm DNR's chosen news page or feed answers HTTP `200` to `ga-hunts-data-check/1.0` before finalizing the adapter.
 
 ## How to test
 

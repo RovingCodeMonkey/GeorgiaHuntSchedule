@@ -2,12 +2,12 @@
 
 <!-- plan
 index: Redesign calendar, hunt marking, and friend planning
-status: Todo
-next: Build in 3 PRs (`feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2`; no migration)
+status: In progress
+next: Merge open PR #122 (`feat/plan-hunt-sheet`) & PR #123 (`feat/calendar-month-api`), then build PR 3 (`feat/calendar-planner-v2`)
 mockups: no
 -->
 
-Status: **Todo** (Dec 16, 2026). Branches: `feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2` (no database migration).
+Status: **In progress** (Dec 16, 2026). Open PRs: `feat/plan-hunt-sheet` (#122), `feat/calendar-month-api` (#123); remaining: `feat/calendar-planner-v2` (no database migration).
 
 ## Problem & Goals
 
@@ -76,7 +76,7 @@ No schema or SQLite migration is required. All additions reuse existing `hunts`,
 ### 2.4 Client React Query Hooks & Offline Hygiene
 
 - Add `useCalendarMonth` and `useCalendarMonths` in `Web/src/api/queries.ts` keyed under `['hunts', 'calendar-month', body]` and `['hunts', 'calendar-months', body]`.
-- Honor viewer-scope and offline persistence rules from [`2026-12-web-p1-regressions.md`](2026-12-web-p1-regressions.md): persist anonymous calendar metadata via `shouldDehydratePublicQuery`, exclude any request carrying `marks`, and handle `fetchStatus === 'paused'` cleanly with `OfflineUnavailableState`.
+- Honor viewer-scope and offline persistence rules from [`docs/history/2026-12-web-p1-regressions.md`](../history/2026-12-web-p1-regressions.md): persist anonymous calendar metadata via `shouldDehydratePublicQuery`, exclude any request carrying `marks`, and handle `fetchStatus === 'paused'` cleanly with `OfflineUnavailableState`.
 
 ---
 
@@ -154,18 +154,18 @@ Files: `Web/src/components/calendar/CalendarPane.tsx`, `MyHuntsPane.tsx`, `WeekG
 
 ## 5. Phased Rollout & Compatibility
 
-1. **PR 1 (`feat/plan-hunt-sheet`):**
+1. **PR 1 (`feat/plan-hunt-sheet` — open PR #122):**
    - `Web/src/calendar/conflicts.ts` + unified `MarkButton` / `ClusterMarkButton` split control + lazy `PlanHuntModal` bottom sheet/modal with presets, conflict markers, and friend invites across List cards, Tables, and `AreaSeasons`.
-2. **PR 2 (`feat/calendar-month-api`):**
+2. **PR 2 (`feat/calendar-month-api` — open PR #123):**
    - Enrich `GET /api/me/friends/marks` with hunt metadata (`API/src/infra/db/sqlite/friend-store.ts`, `API/src/http/routes/friends.ts`).
    - Add `POST /api/hunts/calendar/month/search` and `POST /api/hunts/calendar/months/search` (`API/src/domain/`, `API/src/infra/db/sqlite/hunt-query.ts`, `API/src/http/routes/hunts.ts`) + React Query hooks (`Web/src/api/queries.ts`).
-3. **PR 3 (`feat/calendar-planner-v2`):**
-   - Two-mode `CalendarPane` (`All hunts` Week-first, `My hunts` Month-first), `MonthJumpRail`, `Web/src/calendar/highlights.ts`, collapsible Week species accordions (dropping `AREA_LINES = 5` link stacks), `MonthGrid`, `CalendarDayDrawer`, `MySeasonPanel`, friends overlay filter, and `.ics` calendar export integration.
+3. **PR 3 (`feat/calendar-planner-v2` — remaining):**
+   - Two-mode `CalendarPane` (`All hunts` Week-first, `My hunts` Month-first), `MonthJumpRail`, `Web/src/calendar/highlights.ts`, collapsible Week species accordions (dropping `AREA_LINES = 5` link stacks), `MonthGrid`, `CalendarDayDrawer`, `MySeasonPanel`, friends overlay filter, `.ics` calendar export integration, and omitting `weapon` in `spanSearch` (`Web/src/calendar/spans.ts`) / `myBarLink` (`Web/src/calendar/mine.ts:165`) when `weapon_type` is `Not Specified` instead of emitting `weapon=["Not Specified"]` List URLs.
 
 ### Coordination with Existing Open Plans
 
 - **[`2026-12-area-ics.md`](2026-12-area-ics.md) (`feat/area-ics`):** PR 3's **Export `.ics`** action reuses the pure RFC 5545 builder in `Web/src/area/ics.ts` (`multi-range DayRange` events, deterministic `UID`/`SEQUENCE`, booklet notes, local Blob generation) rather than duplicating `.ics` serialization.
-- **[`2026-12-web-p1-regressions.md`](2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`):** New `useCalendarMonth` / `useCalendarMonths` hooks adopt the same viewer-scoped query keys and `OfflineUnavailableState` handling for uncached offline states.
+- **[`docs/history/2026-12-web-p1-regressions.md`](../history/2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`, PR #121):** New `useCalendarMonth` / `useCalendarMonths` hooks adopt the shipped viewer-scoped query keys and `OfflineUnavailableState` handling for uncached offline states.
 
 ---
 
