@@ -165,9 +165,9 @@ export function RutCell({ hunt, dates }: { readonly hunt: HuntDto; readonly date
   return (
     <Stack gap={2}>
       {rows.slice(0, CELL_PARTS).map((row) => (
-        <Group key={row.counties.join(',')} gap={6} wrap="nowrap">
+        <Group key={row.counties.join(',')} gap={6}>
           <Tooltip label={partLabel(row)} withArrow events={{ hover: true, focus: true, touch: true }}>
-            <span tabIndex={0} style={{ whiteSpace: 'nowrap' }}>
+            <span tabIndex={0}>
               {window ? (
                 <RutStages stages={row.stages} />
               ) : (

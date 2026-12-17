@@ -70,7 +70,54 @@ describe('HuntsTable headers', () => {
     );
     const header = await screen.findByRole('columnheader', { name: 'Avg success' });
     expect(header).toHaveAttribute('aria-sort', 'descending');
-    expect(screen.getByRole('columnheader', { name: 'Start' })).not.toHaveAttribute('aria-sort');
+    expect(screen.getByRole('columnheader', { name: 'Dates' })).not.toHaveAttribute('aria-sort');
+    expect(screen.queryByRole('columnheader', { name: 'Start' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('columnheader', { name: 'End' })).not.toBeInTheDocument();
+  });
+
+  it('shows the dates in one cell, and leaves out columns that tell no hunt on the page apart', async () => {
+    const quiet = hunt({
+      ...NO_HISTORY,
+      animal: 'Squirrel',
+      rut: null,
+      start_date: '2026-08-15',
+      end_date: '2027-02-28',
+    });
+    const { rerender } = render(
+      <InRouter>
+        <HuntsTable
+          hunts={[quiet]}
+          sort={[{ key: 'start_date', descending: false }]}
+          showDistance={false}
+          showRut
+          nearby={null}
+          dates={{}}
+          onSort={() => undefined}
+        />
+      </InRouter>,
+    );
+    expect(await screen.findByRole('cell', { name: 'Aug 15, 2026 – Feb 28, 2027' })).toBeInTheDocument();
+    for (const name of ['Animal', 'Rut', 'Hunters', 'Harvest', 'Success', 'Avg success']) {
+      expect(screen.queryByRole('columnheader', { name })).not.toBeInTheDocument();
+    }
+
+    // A column the table is sorted by stays, even empty; one hunt with figures (and another animal) brings the others back.
+    rerender(
+      <InRouter>
+        <HuntsTable
+          hunts={[quiet, hunt()]}
+          sort={[{ key: 'rut', descending: false }]}
+          showDistance={false}
+          showRut
+          nearby={null}
+          dates={{}}
+          onSort={() => undefined}
+        />
+      </InRouter>,
+    );
+    for (const name of ['Animal', 'Rut', 'Hunters', 'Harvest', 'Success', 'Avg success']) {
+      expect(await screen.findByRole('columnheader', { name })).toBeInTheDocument();
+    }
   });
 });
 

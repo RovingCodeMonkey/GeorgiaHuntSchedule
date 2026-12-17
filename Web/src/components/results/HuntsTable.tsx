@@ -1,7 +1,7 @@
 import { Box, Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconChevronRight } from '@tabler/icons-react';
-import type { JSX, ReactNode } from 'react';
+import { useEffect, useRef, useState, type JSX, type ReactNode, type RefObject } from 'react';
 import type { HuntDto } from '../../api/client';
 import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../../search/clusters';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
@@ -11,7 +11,7 @@ import { corpsLine } from '../../corps/corps';
 import { hogRuleLine } from '../../hogs/hogs';
 import { percentLabel } from '../../harvest/labels';
 import { useMarkLookup } from '../../marks/useMarks';
-import { dateLabel, milesLabel, weaponLabel } from '../../search/format';
+import { dateRangeLabel, milesLabel, weaponLabel } from '../../search/format';
 import type { SortKey } from '../../search/schema';
 import type { SortRule } from '../../search/sort';
 import { AnchorLink } from '../AnchorLink';
@@ -27,6 +27,7 @@ import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
 import { SortableTh } from './SortableTh';
+import { dataColumns, type DataColumns } from './tableColumns';
 
 export interface HuntsTableProps {
   readonly hunts: readonly HuntDto[];
@@ -42,14 +43,20 @@ export interface HuntsTableProps {
   readonly dates: DateWindow;
   /** Header click: sort by that column (toggling direction if it's already first). */
   readonly onSort: (key: SortKey) => void;
+  /** How far below the top of the page the header row sticks: the app's fixed header. */
+  readonly stickyOffset?: number;
 }
 
 const NONE = '—';
 
 /**
- * Desktop results. Headers sort; the first sort key shows its direction. The last four columns are
- * the previous season's check-in results and a weighted average success rate (`harvest.ts`).
- * Signed in, a first column shows and changes the user's mark on each hunt.
+ * Desktop results. Headers sort; the first sort key shows its direction. One Dates column (sorting
+ * by start). The Rut and the last four columns, the previous season's check-in results and a
+ * weighted average success rate (`harvest.ts`), show only when a hunt on the page has a value for
+ * them (or the table is sorted by one), so a small-game page isn't a wall of dashes. Signed in, a
+ * first column shows and changes the user's mark on each hunt. The header row sticks under the app
+ * header while the page scrolls; only a table too wide for its space scrolls sideways (and then
+ * its header scrolls with it).
  */
 export function HuntsTable({
   hunts,
@@ -60,10 +67,22 @@ export function HuntsTable({
   nearby,
   dates,
   onSort,
+  stickyOffset = 0,
 }: HuntsTableProps): JSX.Element {
   const primary = sort[0];
   const marks = useMarkLookup();
-  const columns: Columns = { canMark: marks.canMark, showDistance, showRut, nearby: nearby !== null, dates };
+  const { wrapper, table, overflowing } = useTableOverflow();
+  const rows = entries ?? hunts.map((hunt): ResultEntry => ({ kind: 'hunt', key: `h${String(hunt.id)}`, hunt }));
+  const data = dataColumns(hunts, showRut, primary?.key);
+  const columns: Columns = {
+    canMark: marks.canMark,
+    showDistance,
+    nearby: nearby !== null,
+    dates,
+    ...data,
+    // A cluster row's Animal cell is its expand button.
+    animal: data.animal || rows.some((entry) => entry.kind === 'cluster'),
+  };
   const header = (key: SortKey, label: string, hint?: string): ReactNode => (
     <SortableTh
       label={label}
@@ -76,51 +95,90 @@ export function HuntsTable({
   );
 
   return (
-    <Table.ScrollContainer minWidth={1100}>
-      <Table striped highlightOnHover stickyHeader verticalSpacing="xs" fz="sm">
+    <Box
+      ref={wrapper}
+      data-overflowing={overflowing}
+      style={{ overflowX: overflowing ? 'auto' : 'visible', maxWidth: '100%' }}
+    >
+      <Table
+        ref={table}
+        striped
+        highlightOnHover
+        stickyHeader={!overflowing}
+        stickyHeaderOffset={stickyOffset}
+        verticalSpacing="xs"
+        horizontalSpacing={8}
+        fz="sm"
+      >
         <Table.Thead>
           <Table.Tr>
             {marks.canMark && <Table.Th w={1}>Mark</Table.Th>}
             {header('location_name', 'Location')}
-            {header('animal', 'Animal')}
+            {columns.animal && header('animal', 'Animal')}
             {header('weapon', 'Weapon')}
-            {header('start_date', 'Start')}
-            {header('end_date', 'End')}
+            {header('start_date', 'Dates', 'Sorts by the first day; "Ending soonest" in Sort sorts by the last')}
             {header('specifications', 'Specifications')}
             {showDistance && header('distance', 'Distance')}
-            {showRut &&
+            {columns.showRut &&
               header('rut', 'Rut', 'Deer rut stage in the area on your dates; sorts by the earliest peak week')}
             {nearby && header('nearby_harvest', nearby.label, nearby.hint)}
-            {header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
-            {header('last_harvest', 'Harvest', 'Animals taken last season')}
-            {header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
-            {header(
-              'avg_success',
-              'Avg success',
-              'Success over every earlier season, weighted toward recent ones; small hunts lean toward the typical rate',
-            )}
+            {columns.hunters &&
+              header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
+            {columns.harvest && header('last_harvest', 'Harvest', 'Animals taken last season')}
+            {columns.success && header('last_success', 'Success', 'Last season: harvest ÷ hunters')}
+            {columns.avg &&
+              header(
+                'avg_success',
+                'Avg success',
+                'Success over every earlier season, weighted toward recent ones; small hunts lean toward the typical rate',
+              )}
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {(entries ?? hunts.map((hunt): ResultEntry => ({ kind: 'hunt', key: `h${String(hunt.id)}`, hunt }))).map(
-            (entry) =>
-              entry.kind === 'hunt' ? (
-                <HuntRow key={entry.key} hunt={entry.hunt} columns={columns} />
-              ) : (
-                <ClusterRows key={entry.key} label={entry.cluster.label} hunts={entry.hunts} columns={columns} />
-              ),
+          {rows.map((entry) =>
+            entry.kind === 'hunt' ? (
+              <HuntRow key={entry.key} hunt={entry.hunt} columns={columns} />
+            ) : (
+              <ClusterRows key={entry.key} label={entry.cluster.label} hunts={entry.hunts} columns={columns} />
+            ),
           )}
         </Table.Tbody>
       </Table>
-    </Table.ScrollContainer>
+    </Box>
   );
 }
 
+/** Whether the table is wider than its space (then it scrolls sideways), kept up to date as either resizes. */
+function useTableOverflow(): {
+  readonly wrapper: RefObject<HTMLDivElement | null>;
+  readonly table: RefObject<HTMLTableElement | null>;
+  readonly overflowing: boolean;
+} {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const table = useRef<HTMLTableElement>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  useEffect(() => {
+    const outer = wrapper.current;
+    const inner = table.current;
+    if (!outer || !inner) return;
+    const check = (): void => {
+      setOverflowing(inner.offsetWidth > outer.clientWidth + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(outer);
+    observer.observe(inner);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  return { wrapper, table, overflowing };
+}
+
 /** Which optional columns the table shows. */
-interface Columns {
+interface Columns extends DataColumns {
   readonly canMark: boolean;
   readonly showDistance: boolean;
-  readonly showRut: boolean;
   readonly nearby: boolean;
   readonly dates: DateWindow;
 }
@@ -152,18 +210,28 @@ function LocationCell({ hunt, children }: { readonly hunt: HuntDto; readonly chi
   );
 }
 
-function DateCells({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
-  return hunt.start_date === null || hunt.end_date === null ? (
-    <Table.Td colSpan={2}>
-      <Text span size="sm" c="dimmed" fs="italic">
-        Dates not published
-      </Text>
+/** "Sep 12 – Oct 16, 2026", breaking only after the dash when the column is narrow; or "Dates not published". */
+function DateCell({ hunt }: { readonly hunt: HuntDto }): JSX.Element {
+  const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
+  const [from, to] = dates?.split(' – ') ?? [];
+  return (
+    <Table.Td>
+      {from === undefined ? (
+        <Text span size="sm" c="dimmed" fs="italic">
+          Dates not published
+        </Text>
+      ) : (
+        <>
+          <span style={{ whiteSpace: 'nowrap' }}>{to === undefined ? from : `${from} –`}</span>
+          {to !== undefined && (
+            <>
+              {' '}
+              <span style={{ whiteSpace: 'nowrap' }}>{to}</span>
+            </>
+          )}
+        </>
+      )}
     </Table.Td>
-  ) : (
-    <>
-      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateLabel(hunt.start_date)}</Table.Td>
-      <Table.Td style={{ whiteSpace: 'nowrap' }}>{dateLabel(hunt.end_date)}</Table.Td>
-    </>
   );
 }
 
@@ -179,27 +247,31 @@ function DataCells({ hunt: h, columns }: { readonly hunt: HuntDto; readonly colu
       {columns.nearby && (
         <Table.Td>{h.nearby_harvest ? <NearbyHarvestLine nearby={h.nearby_harvest} compact /> : NONE}</Table.Td>
       )}
-      <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>
-      <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>
-      <Table.Td ta="right">
-        {percentLabel(h.last_success) ?? NONE}
-        {lastSeasonIsOlder(h) && (
-          <Text size="xs" c="dimmed">
-            {h.last_season}
-          </Text>
-        )}
-      </Table.Td>
-      <Table.Td ta="right">
-        {h.avg_success === null ? (
-          NONE
-        ) : (
-          <Tooltip label={averageHint(h)} withArrow>
-            <Text span size="sm">
-              {percentLabel(h.avg_success)}
+      {columns.hunters && <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>}
+      {columns.harvest && <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>}
+      {columns.success && (
+        <Table.Td ta="right">
+          {percentLabel(h.last_success) ?? NONE}
+          {lastSeasonIsOlder(h) && (
+            <Text size="xs" c="dimmed">
+              {h.last_season}
             </Text>
-          </Tooltip>
-        )}
-      </Table.Td>
+          )}
+        </Table.Td>
+      )}
+      {columns.avg && (
+        <Table.Td ta="right">
+          {h.avg_success === null ? (
+            NONE
+          ) : (
+            <Tooltip label={averageHint(h)} withArrow>
+              <Text span size="sm">
+                {percentLabel(h.avg_success)}
+              </Text>
+            </Tooltip>
+          )}
+        </Table.Td>
+      )}
     </>
   );
 }
@@ -231,9 +303,9 @@ function HuntRow({
           {columns.canMark && <FriendBubbles hunt={h} />}
         </LocationCell>
       )}
-      <Table.Td pl={nested ? 'xl' : undefined}>{h.animal}</Table.Td>
+      {columns.animal && <Table.Td pl={nested ? 'xl' : undefined}>{h.animal}</Table.Td>}
       <Table.Td>{weaponLabel(h.weapon_type)}</Table.Td>
-      <DateCells hunt={h} />
+      <DateCell hunt={h} />
       <Table.Td>
         <Group gap={4} wrap="nowrap" justify="space-between" align="flex-start">
           <Box flex={1}>
@@ -308,7 +380,7 @@ function ClusterRows({
           </UnstyledButton>
         </Table.Td>
         <Table.Td>{weaponLabel(first.weapon_type)}</Table.Td>
-        <DateCells hunt={first} />
+        <DateCell hunt={first} />
         <Table.Td>
           <TagBadges tags={first.specifications} />
         </Table.Td>
@@ -317,10 +389,10 @@ function ClusterRows({
         )}
         {columns.showRut && <Table.Td>{NONE}</Table.Td>}
         {columns.nearby && <Table.Td>{NONE}</Table.Td>}
-        <Table.Td ta="right">{same((h) => h.last_hunters)?.toLocaleString() ?? NONE}</Table.Td>
-        <Table.Td ta="right">{same((h) => h.last_harvest)?.toLocaleString() ?? NONE}</Table.Td>
-        <Table.Td ta="right">{percentLabel(success) ?? NONE}</Table.Td>
-        <Table.Td ta="right">{percentLabel(avg) ?? NONE}</Table.Td>
+        {columns.hunters && <Table.Td ta="right">{same((h) => h.last_hunters)?.toLocaleString() ?? NONE}</Table.Td>}
+        {columns.harvest && <Table.Td ta="right">{same((h) => h.last_harvest)?.toLocaleString() ?? NONE}</Table.Td>}
+        {columns.success && <Table.Td ta="right">{percentLabel(success) ?? NONE}</Table.Td>}
+        {columns.avg && <Table.Td ta="right">{percentLabel(avg) ?? NONE}</Table.Td>}
       </Table.Tr>
       {opened && hunts.map((h) => <HuntRow key={h.id} hunt={h} columns={columns} nested />)}
     </>

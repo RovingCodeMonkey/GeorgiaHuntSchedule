@@ -26,7 +26,8 @@ export function SortableTh({
     <Table.Th aria-sort={sorted ?? undefined} ta={right ? 'right' : undefined}>
       <Tooltip label={hint} disabled={!hint} withArrow multiline maw={260}>
         <UnstyledButton className={classes.sortButton} onClick={onSort}>
-          <Group gap={4} wrap="nowrap" justify={right ? 'flex-end' : undefined}>
+          {/* The arrow drops under the label only when the column is squeezed. */}
+          <Group gap={4} style={{ rowGap: 0 }} justify={right ? 'flex-end' : undefined}>
             <Text fw={600} size="sm">
               {label}
             </Text>
