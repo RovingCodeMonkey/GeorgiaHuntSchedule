@@ -25,7 +25,7 @@ import {
 } from '../msw/auth';
 import { captureDownloads, icsEvents } from '../download';
 import { calendarHandler, calendarMonthHandler, calendarMonthsHandler, calendarSpan } from '../msw/calendar';
-import { animalGroupsOf, huntPage } from '../msw/hunts';
+import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 
 const options = (season: number | null): FilterOptions => ({
@@ -320,6 +320,29 @@ describe('SearchPage (phone layout)', () => {
     });
     expect(await screen.findByText(/Not among 2024–2025 public land hunts/)).toHaveTextContent('Bear');
     expect(searches.at(-1)).toMatchObject({ season: ['2024'], animal: ['Deer'] });
+  });
+
+  it('says when long small-game seasons fill the page, and leads to the Calendar', async () => {
+    const animals = ['Bear', 'Deer', 'Squirrel', 'Raccoon', 'Opossum'];
+    const page = ['Squirrel', 'Raccoon', 'Opossum', 'Squirrel', 'Raccoon', 'Deer'].map((animal) =>
+      huntDto({ animal, weapon_type: 'Small Game Weapons' }),
+    );
+    server.use(
+      http.get('*/api/hunts/filters', () =>
+        HttpResponse.json({ ...options(null), animals, animalGroups: animalGroupsOf(animals) }),
+      ),
+      http.post('*/api/hunts/search', () => HttpResponse.json(huntPage(page))),
+    );
+    const user = userEvent.setup();
+    const router = renderAt('/');
+    const note = await screen.findByText(
+      'Small game seasons fill most of this page. Pick an animal, or see what opens when in the Calendar.',
+    );
+    expect(note.closest('[role="note"]')).not.toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Open the Calendar' }));
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ view: 'calendar' });
+    });
   });
 
   it('shows the server message when the search fails', async () => {

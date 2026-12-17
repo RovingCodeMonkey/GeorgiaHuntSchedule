@@ -314,6 +314,7 @@ export function HarvestPage(): JSX.Element {
           seasons={seasons}
           season={missing ? null : season}
           yearLabel="Harvest season"
+          share="page"
           onSeasonChange={(next) => {
             update({
               season: next === latest ? undefined : next,

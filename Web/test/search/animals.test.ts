@@ -3,6 +3,7 @@ import type { AnimalGroup } from '../../src/api/client';
 import {
   animalPicked,
   coversAnimal,
+  crowdingGroup,
   groupLabel,
   groupPartly,
   pickAnimal,
@@ -18,6 +19,21 @@ const SMALL: AnimalGroup = { key: 'small-game', label: 'Small game', animals: ['
 const TRAP: AnimalGroup = { key: 'trapping', label: 'Trapping', animals: ['Beaver', 'Fox'] };
 const EMPTY: AnimalGroup = { key: 'migratory-birds', label: 'Migratory birds', animals: [] };
 const GROUPS = [BIG, SMALL, TRAP, EMPTY];
+
+describe('crowdingGroup', () => {
+  it('names the group whose seasons fill half the page or more when no animal is picked', () => {
+    expect(crowdingGroup({}, GROUPS, ['Squirrel', 'Rabbit', 'Fox', 'Deer', 'Bear', 'Beaver'])).toBe('Small game');
+    expect(crowdingGroup({}, GROUPS, ['Squirrel', 'Rabbit', 'Deer', 'Bear', 'Turkey', 'Deer'])).toBeNull();
+  });
+
+  it('says nothing once an animal or group is picked, on a short page, or before the groups load', () => {
+    const crowded = ['Squirrel', 'Rabbit', 'Fox', 'Squirrel', 'Rabbit', 'Deer'];
+    expect(crowdingGroup({ animal: ['Squirrel'] }, GROUPS, crowded)).toBeNull();
+    expect(crowdingGroup({ animal_group: ['small-game'] }, GROUPS, crowded)).toBeNull();
+    expect(crowdingGroup({}, GROUPS, crowded.slice(0, 5))).toBeNull();
+    expect(crowdingGroup({}, undefined, crowded)).toBeNull();
+  });
+});
 
 describe('selectedAnimals', () => {
   it('adds the picked groups’ animals to the single ones, once each', () => {

@@ -18,7 +18,7 @@ export function SeasonSelect({
   season,
   onChange,
   label,
-  w = { base: 112, sm: 150 },
+  w = { base: 96, sm: 150 },
 }: SeasonSelectProps): JSX.Element {
   const isNarrow = useMediaQuery('(max-width: 36em)');
   return (
@@ -34,6 +34,8 @@ export function SeasonSelect({
         if (value) onChange(Number(value));
       }}
       allowDeselect={false}
+      // Phones: slimmer padding and chevron, so "2026–27" fits the narrow box.
+      {...(isNarrow && { rightSectionWidth: 26, styles: { input: { paddingInlineStart: 8 } } })}
       placeholder={label}
       comboboxProps={{ shadow: 'md' }}
     />

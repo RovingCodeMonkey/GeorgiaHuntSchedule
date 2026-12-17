@@ -2,12 +2,25 @@
 
 <!-- plan
 index: Polish UI layout, tables, and map overlays
-status: Todo
-next: Build as `fix/ui-layout-and-map-polish` (no migration)
+status: In progress
+next: PR B `fix/hunts-table-columns` (item 2), then PR C `fix/map-overlays-and-area-page` (items 3–5)
 mockups: no
 -->
 
-Status: **Todo** (Dec 16, 2026). Branch: `fix/ui-layout-and-map-polish` (no database migration).
+Status: **In progress** (Dec 17, 2026). No database migration. Built as three stacked PRs (B on A, C on B), merged
+in that order:
+
+- **PR A, `fix/header-and-share-label`: items 1 and 6.** Built (Dec 17, 2026).
+  - The phone header fits 390px signed in or out: tighter phone padding and gaps, a 16px title, a 96px year picker
+    with a slimmer chevron, and a slimmer view switch. `e2e/header.spec.ts` checks it.
+  - The share item is "Share this search" on the search page and "Share this page" on harvest and area pages. Account,
+    friends, sign-in and admin pages leave it out, since invitation and reset links carry one-time tokens; the plan
+    had said "Share this page" there too.
+  - With no animal picked and another group filling half the page, a note points to the animal filters and the
+    Calendar (`crowdingGroup`); the sort is unchanged.
+- **PR B, `fix/hunts-table-columns`: item 2.** To do.
+- **PR C, `fix/map-overlays-and-area-page`: items 3, 4 and 5.** To do. The last PR to merge moves this plan to
+  `docs/history/`.
 
 ## Problem & Goals
 

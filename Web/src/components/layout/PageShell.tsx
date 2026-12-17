@@ -45,7 +45,7 @@ export function PageShell({
           </Group>
           <Group gap="xs" wrap="nowrap">
             <AccountMenu />
-            <SettingsMenu />
+            <SettingsMenu share={false} />
           </Group>
         </Group>
       </AppShell.Header>

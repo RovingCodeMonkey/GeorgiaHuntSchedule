@@ -31,7 +31,7 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
 import { nearbyColumn } from '../../nearby/nearby';
 import { rutFilterAvailable } from '../../rut/rut';
-import { selectedAnimals } from '../../search/animals';
+import { crowdingGroup, selectedAnimals } from '../../search/animals';
 import { resultEntries, resultsCountLabel } from '../../search/clusters';
 import { ALL_SPECIALTY, visibleSpecialty } from '../../search/specifics';
 import { ClusterCard } from './ClusterCard';
@@ -89,6 +89,18 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const data = result.data;
   const paused = isPausedWithoutData(result);
   const entries = useMemo(() => (data ? resultEntries(data) : []), [data]);
+  // Long small-game seasons can fill an unfiltered page: say so, and point to the animals and the Calendar.
+  const crowding = useMemo(
+    () =>
+      data
+        ? crowdingGroup(
+            search,
+            groups,
+            data.hunts.map((h) => h.animal),
+          )
+        : null,
+    [data, search, groups],
+  );
   const size = pageSize(search);
   const pages = data ? Math.max(1, Math.ceil(data.total / size)) : 1;
   const download = useMutation({
@@ -272,6 +284,23 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               ? `${countLabel(data.hidden_specialty, 'quota, youth or other specialty hunt')} would match. They're hidden unless picked under Specialty.`
               : 'Try removing a filter, widening the dates or distance, or switching the hunt year.')}
         </EmptyState>
+      )}
+
+      {!paused && data && data.total > 0 && crowding && (
+        <Group gap="xs" justify="space-between" wrap="wrap" role="note">
+          <Text size="sm" c="dimmed">
+            {crowding} seasons fill most of this page. Pick an animal, or see what opens when in the Calendar.
+          </Text>
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            onClick={() => {
+              update({ view: 'calendar' });
+            }}
+          >
+            Open the Calendar
+          </Button>
+        </Group>
       )}
 
       {!paused && data && data.total > 0 && (

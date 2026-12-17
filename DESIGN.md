@@ -94,7 +94,13 @@ The map attribution collapses below 62em; there the map legends sit at the top r
   calendar** (an `.ics`, see Hunt marks), Friends, Account and security, Admin area (staff only) and Sign out. A dot on the avatar means My marks isn't the default.
   - Signed out, the header shows a "Sign in" button only when registration is open. While accounts are invite-only,
     the public header has no sign-in entry; staff go to `/admin` or `/login`.
-- **⋮ menu**, containing "Share this search", Light/Dark/System, and accent colour swatches.
+- **⋮ menu**, containing the share item, Light/Dark/System, and accent colour swatches. The share item reads "Share
+  this search" on the search page and "Share this page" on the harvest results and area pages. Account, friends,
+  sign-in and admin pages leave it out, and the button is named "Settings" there: their links help no one else, and
+  invitation and reset links carry one-time tokens.
+- **Phones (below 36em):** "GA Hunts" in a 16px title, a 96px year picker ("2026–27"), the view switch's icons with
+  tight padding, and 4px gaps. Everything fits a 390px screen signed in or out, and the year picker never covers the
+  title (`e2e/header.spec.ts`).
 
 ### Filters
 
@@ -264,6 +270,10 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 ### Results
 
 - **Summary line:** "897 hunts in 2026–2027"; with a group picked, "12 results · 31 hunts in 2026–2027".
+- **Crowded page note:** with no animal or group picked, when one group other than big game (`crowdingGroup`) fills at
+  least half of a page of six or more hunts, a dimmed note above the results reads "Small game seasons fill most of
+  this page. Pick an animal, or see what opens when in the Calendar." with **Open the Calendar**. The order stays the
+  sort's (rule 9): the note only points elsewhere.
 - **Clusters** (a whole animal group picked): hunts of the group at one place, on the same dates, with the same
   weapon and tags, are **one result**. The card's title is "Small game: Squirrel, Raccoon, Opossum · Small Game
   Weapons"; a data line shows only when every species has the same one; **Details** lists each species with its own

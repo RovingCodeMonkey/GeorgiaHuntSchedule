@@ -29,6 +29,8 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
   - Driven by `filterOptions.quickFilters` and counts from `useQuickFilters(quickFilterBody(today, latest, marks))` (`['hunts', 'quick-filters', body]`, `POST /api/hunts/quick-filters/search`, following `marks` and midnight).
   - Tapping an already-pressed button toggles it off (`clearQuickFilterSearch`, resetting `page`). `shownQuickFilters` hides zero-count buttons unless active or on error.
   - Desktop places quick filters inside `Header` (`placement="header"`, icon-only below `90em`); phones/tablets render them inside scrolling `<AppShell.Main>` above results (`placement="row"`) with a right-edge horizontal scroll fade, preserving mobile viewport height.
+  - **Phone header (`Header.module.css`, `SeasonSelect`):** below `36em` the header tightens padding and gaps, shrinks the title to 16px and the view switch's label padding, and `SeasonSelect` is 96px wide with a 26px chevron and 8px left padding. `e2e/header.spec.ts` checks at 390px (signed out and in) that nothing overflows and the title stays clear of the controls.
+  - **Crowded page note (`crowdingGroup` in `src/search/animals.ts`, `ResultsPane`):** with no animal or group picked, the non-primary group filling at least half of a page of six or more hunts gets a `role="note"` line and an **Open the Calendar** button (`update({ view: 'calendar' })`); the sort is unchanged.
 
 ## Harvest results & Area pages
 
@@ -86,6 +88,7 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
   - `ZoneMap`: county layers + `"Peak rut week"` (`RUT_MAP_CHOICE` / `RUT_HATCH_IMAGE`), `"Bears taken by county"` / `"Gobblers by county"` (`useCountyHarvest`), CWD dashed overlay, collapsible legend on `< 62em`, and `QueryErrorAlert` with retry.
   - **Transient basemap fallback (`src/map/useBasemapFallback.ts`, `BasemapSwitch`):** switches to USGS Topo only when the vector Streets style fails to load online; skips fallback when `!navigator.onLine`, keeps fallback local to the component session (never overwrites persisted `useUiStore.basemap`), reflects the active fallback in `BasemapSwitch`, and resets on `'online'`, preference change, or explicit `BasemapSwitch` selection.
 - **Shared page pieces & navigation:** `Section`, `QueryErrorAlert`, `EmptyState`, `SortableTh`, `useDocumentTitle`, `SkipLink` (`#main-content`), `scrollToTopSelectors` (`#results-list`).
+- **Share item (`SettingsMenu` `share` prop, `ShareKind`):** `'search'` (default; `Header` on the search page) reads "Share this search", `'page'` (`HarvestPage` via `Header share="page"`, `AreaPage`) reads "Share this page", and `false` (`PageShell`: account, friends, sign-in, admin) leaves the item out and names the button "Settings".
 - **Themes (`src/components/layout/SettingsMenu.tsx`, `src/app/themes.ts`):** Mantine color scheme (`mantine-color-scheme-value` + pre-paint `index.html` script), zustand accent, Warm paper neutral palette + `--app-page`, prebuilt dark/dimmed map styles (`mapStyleFor`), dark-mode contrast checks (`Web/test/app/themes.test.ts` + dark checkmark color on light swatches), and `%DEFAULT_THEME_COLOR%` / `useThemeColorMeta`.
 
 ## Offline Field Mode & PWA

@@ -1,0 +1,46 @@
+/*
+ * The header row. Phones (below 36em) get tighter gaps, a smaller title and a slimmer view switch,
+ * so the title, hunt year, views, account and ⋮ menus all fit a 375–390px screen (e2e/header.spec.ts).
+ * Doubled classes win over Mantine's own Group and SegmentedControl rules.
+ */
+.bar.bar {
+  padding-inline: var(--mantine-spacing-sm);
+  gap: var(--mantine-spacing-sm);
+}
+
+.start.start {
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+
+.tools.tools {
+  gap: var(--mantine-spacing-xs);
+  flex-shrink: 0;
+}
+
+.title {
+  white-space: nowrap;
+}
+
+@media (max-width: 36em) {
+  .bar.bar {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+
+  .start.start {
+    gap: 6px;
+  }
+
+  .tools.tools {
+    gap: 4px;
+  }
+
+  .title {
+    font-size: var(--mantine-font-size-md);
+  }
+
+  .viewLabel.viewLabel {
+    padding-inline: 5px;
+  }
+}

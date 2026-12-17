@@ -25,8 +25,20 @@ const SCHEMES: readonly { value: MantineColorScheme; label: string; icon: JSX.El
   { value: 'auto', label: 'System', icon: <IconDeviceDesktop size={14} /> },
 ];
 
-/** Header ⋮ menu: share the current search, and appearance (light/dark/system, accent colour). */
-export function SettingsMenu(): JSX.Element {
+/**
+ * What the ⋮ menu's share item shares: the search ("Share this search"), another public page
+ * ("Share this page"), or nothing (`false`: account, friends, sign-in and admin pages, whose links
+ * help no one else and may carry a one-time token).
+ */
+export type ShareKind = 'search' | 'page' | false;
+
+const SHARE_LABELS: Readonly<Record<Exclude<ShareKind, false>, string>> = {
+  search: 'Share this search',
+  page: 'Share this page',
+};
+
+/** Header ⋮ menu: share the current search or page, and appearance (light/dark/system, accent colour). */
+export function SettingsMenu({ share: shareKind = 'search' }: { readonly share?: ShareKind }): JSX.Element {
   const clipboard = useClipboard({ timeout: 2000 });
   const { colorScheme, setColorScheme } = useMantineColorScheme();
   const computed = useComputedColorScheme('light');
@@ -34,6 +46,7 @@ export function SettingsMenu(): JSX.Element {
   const setAccent = useUiStore((s) => s.setAccent);
   const shareWithLocation = useUiStore((s) => s.shareWithLocation);
   const userLocation = useUiStore((s) => s.userLocation);
+  const name = shareKind ? 'Share and settings' : 'Settings';
 
   const share = (): void => {
     const href = shareableUrl(window.location.href, { location: userLocation, includeLocation: shareWithLocation });
@@ -47,23 +60,26 @@ export function SettingsMenu(): JSX.Element {
   return (
     <Menu position="bottom-end" shadow="md" width={260} closeOnItemClick={false} withinPortal>
       {/* Tooltip outside Menu.Target, so the menu's aria-expanded/aria-controls land on the button. */}
-      <Tooltip label={clipboard.copied ? 'Link copied' : 'Share and settings'}>
+      <Tooltip label={clipboard.copied ? 'Link copied' : name}>
         <Menu.Target>
-          <ActionIcon variant="default" size="lg" aria-label="Share and settings">
+          <ActionIcon variant="default" size="lg" aria-label={name}>
             {clipboard.copied ? <IconCheck size={18} /> : <IconDotsVertical size={18} />}
           </ActionIcon>
         </Menu.Target>
       </Tooltip>
       <Menu.Dropdown>
-        <Menu.Item
-          leftSection={clipboard.copied ? <IconCheck size={16} /> : <IconShare size={16} />}
-          onClick={share}
-          closeMenuOnClick
-        >
-          {clipboard.copied ? 'Link copied' : 'Share this search'}
-        </Menu.Item>
-
-        <Menu.Divider />
+        {shareKind && (
+          <>
+            <Menu.Item
+              leftSection={clipboard.copied ? <IconCheck size={16} /> : <IconShare size={16} />}
+              onClick={share}
+              closeMenuOnClick
+            >
+              {clipboard.copied ? 'Link copied' : SHARE_LABELS[shareKind]}
+            </Menu.Item>
+            <Menu.Divider />
+          </>
+        )}
         <Menu.Label>Appearance</Menu.Label>
         <Stack gap="sm" px="xs" pb="xs">
           <SegmentedControl
