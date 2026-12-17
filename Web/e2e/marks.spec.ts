@@ -126,7 +126,7 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   if (going.start_date) {
     await page.goto(`/?view=calendar&events=open&on=${going.start_date}`);
     const title = `${going.animal} · ${going.weapon_type}`;
-    await expect(page.getByRole('link', { name: new RegExp(`^${title} at .*, opens`) }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`^${title} at .*, opens`) }).first()).toBeVisible();
   }
 
   // The choice is saved on the account: a reload keeps it.
@@ -317,7 +317,8 @@ test('My hunts shows a Going hunt in two batches by month, and a bar leads to it
   const bar = (b: typeof first) =>
     page.getByRole('link', { name: new RegExp(`^${title} at ${LAND}, Going, .*your days ${said(b)}$`) });
 
-  await page.goto(`/?view=calendar&cal=mine&period=month&on=${iso(start)}`);
+  // My hunts opens on the month.
+  await page.goto(`/?view=calendar&cal=mine&on=${iso(start)}`);
   const month = page.getByRole('heading', { name: start.format('MMMM YYYY') });
   await expect(month).toBeVisible();
   await expect(bar(first).first()).toBeVisible();

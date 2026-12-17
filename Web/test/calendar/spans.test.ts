@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AREA_LINES,
+  LINK_NAMES,
+  sectionSummary,
   spanAccessibleName,
-  spanAreaLines,
-  spanAreaSearch,
+  spanHuntsBody,
   spanColumns,
   spanEnds,
   spanLabel,
   spansByAnimal,
   spanSearch,
   toCalendarBody,
+  toMonthsBody,
 } from '../../src/calendar/spans';
 import { weekOf } from '../../src/calendar/window';
 import { areaNames, calendarSpan } from '../msw/calendar';
@@ -106,26 +107,61 @@ describe('calendar spans', () => {
       weapon: ['Firearms'],
       location_name: ['A WMA', 'B WMA'],
     });
-    // Up to AREA_LINES names go in the link; past that the animal, weapon and days pick the hunts.
-    expect(spanSearch(calendarSpan({ areas: AREA_LINES }))).toHaveProperty('location_name', areaNames(AREA_LINES));
+    // Up to LINK_NAMES names go in the link; past that the animal, weapon and days pick the hunts.
+    expect(spanSearch(calendarSpan({ areas: LINK_NAMES }))).toHaveProperty('location_name', areaNames(LINK_NAMES));
     expect(spanSearch(running)).not.toHaveProperty('location_name');
+    // "Not Specified" is no weapon to filter by.
+    expect(spanSearch(calendarSpan({ animal: 'Dove', weapon_type: 'Not Specified' }))).toMatchObject({
+      animal: ['Dove'],
+      weapon: undefined,
+    });
   });
 
-  it("lists a bar's areas under it, and links each to its own hunts", () => {
-    expect(spanAreaLines(closing)).toEqual(['A WMA', 'B WMA']);
-    expect(spanAreaLines(running)).toHaveLength(17);
-    // The title already names a lone area.
-    expect(spanAreaLines(calendarSpan({ areas: 1, names: ['Dove Field WMA'] }))).toEqual([]);
-    expect(spanAreaSearch(running, 'Area 003 WMA')).toEqual({
-      view: 'list',
-      when: 'dates',
+  it("searches a bar's hunts for the drawer: every area, the bar's days, a page at a time", () => {
+    const body = spanHuntsBody(
+      {
+        season: ['2026'],
+        animal: ['Deer', 'Bear'],
+        weapon: ['Archery', 'Firearms'],
+        start_date: '2026-12-01',
+        include_undated: true,
+        sort: ['start_date'],
+        limit: 25,
+        offset: 50,
+      },
+      running,
+      10,
+    );
+    expect(body).toEqual({
+      season: ['2026'],
+      animal: ['Bear'],
+      weapon: ['Archery'],
       start_date: '2026-09-07',
       end_date: '2026-09-13',
-      animal: ['Bear'],
-      animal_group: undefined,
-      weapon: ['Archery'],
-      location_name: ['Area 003 WMA'],
+      location_name: areaNames(17),
+      sort: ['start_date'],
+      limit: 10,
+      offset: 0,
     });
+    const group = spanHuntsBody(
+      { season: ['2026'], animal: ['Deer'] },
+      calendarSpan({ animal: 'Small game', group: 'small-game', weapon_type: 'Not Specified' }),
+      20,
+    );
+    expect(group).toMatchObject({ animal_group: ['small-game'], limit: 20 });
+    expect(group).not.toHaveProperty('animal');
+    expect(group).not.toHaveProperty('weapon');
+  });
+
+  it('sends the month rail the search for the whole hunt year', () => {
+    expect(toMonthsBody({ season: ['2026'], animal: ['Deer'], end_date: '2027-01-01', limit: 25 })).toEqual({
+      season: ['2026'],
+      animal: ['Deer'],
+    });
+  });
+
+  it('sums a folded section', () => {
+    expect(sectionSummary([running, closing])).toBe('2 bars · 280 hunts · 19 areas');
   });
 
   it("names a group bar's animals and links it to the group's hunts", () => {

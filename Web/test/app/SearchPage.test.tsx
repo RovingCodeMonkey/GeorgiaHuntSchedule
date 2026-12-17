@@ -4,15 +4,26 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { FriendMarksResponse } from '@ga-hunts/api/rpc';
 import type { FilterOptions, HuntDto, HuntSearchResponse } from '../../src/api/client';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { dateWindow, todayIso } from '../../src/search/when';
+import { resetCalendarFriends } from '../../src/state/calendarFriends';
 import { useCalendarReturn } from '../../src/state/calendarReturn';
 import { useUiStore } from '../../src/state/ui';
-import { huntMark, INVITE_CONFIG, marksHandlers, meHandler, meUser } from '../msw/auth';
-import { calendarHandler, calendarSpan } from '../msw/calendar';
+import {
+  friendMark,
+  friendMarksHandler,
+  friendsHandler,
+  huntMark,
+  INVITE_CONFIG,
+  marksHandlers,
+  meHandler,
+  meUser,
+} from '../msw/auth';
+import { calendarHandler, calendarMonthHandler, calendarMonthsHandler, calendarSpan } from '../msw/calendar';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 
@@ -90,6 +101,8 @@ const server = setupServer(
   http.post('*/api/hunts/locations/search', () =>
     HttpResponse.json({ type: 'FeatureCollection', features: [], unmapped: 0 }),
   ),
+  // The calendar's month rail (no counts unless a test gives them).
+  calendarMonthsHandler([]),
 );
 
 beforeAll(() => {
@@ -435,8 +448,8 @@ describe('SearchPage calendar', () => {
       names: ['Allatoona WMA', 'Paulding Forest WMA'],
     }),
   ];
-  /** The bars' row links in a section (each area line is a link too). */
-  const barLinks = (section: HTMLElement) => within(section).getAllByRole('link', { name: / at .+, (open|close)/ });
+  /** The bars in a section (each a button opening the drawer). */
+  const barLinks = (section: HTMLElement) => within(section).getAllByRole('button', { name: / at .+, (open|close)/ });
   afterEach(() => {
     asked.length = 0;
     useCalendarReturn.getState().clear();
@@ -452,8 +465,13 @@ describe('SearchPage calendar', () => {
     expect(within(deer).getByRole('heading', { name: 'Deer' }).querySelector('svg')).not.toBeNull();
     expect(screen.getByRole('region', { name: 'Bear' })).toBeInTheDocument();
     expect(
-      within(deer).getByRole('link', { name: 'Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16' }),
+      within(deer).getByRole('button', { name: 'Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16' }),
     ).toBeInTheDocument();
+    // The bars no longer list their areas underneath: a bar opens them in the drawer.
+    expect(within(deer).queryByRole('list', { name: 'Deer · Archery areas' })).not.toBeInTheDocument();
+    // Signed out: no All hunts / My hunts switch, no Friends (DESIGN.md rule 8).
+    expect(screen.queryByRole('radio', { name: 'My hunts' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Friends' })).not.toBeInTheDocument();
     expect(within(deer).getByText('Firearms · 2 areas · Closes Wed · since Aug 15')).toBeInTheDocument();
     // The legend names only the weapons on screen.
     const legend = screen.getByRole('group', { name: 'Weapon colours' });
@@ -474,9 +492,25 @@ describe('SearchPage calendar', () => {
     await user.click(screen.getByRole('button', { name: 'Next week' }));
     expect(await screen.findByRole('heading', { name: 'Sep 14 – 20, 2026' })).toBeInTheDocument();
     expect(router.state.location.search).toMatchObject({ on: '2026-09-17' });
-    const continuing = await screen.findByRole('link', { name: /^Deer · Archery at 2 areas, open all week/ });
+    const continuing = await screen.findByRole('button', { name: /^Deer · Archery at 2 areas, open all week/ });
 
+    // A bar opens its hunts in the drawer, on the calendar.
     await user.click(continuing);
+    const drawer = await screen.findByRole('dialog', { name: 'Deer · Archery · Sep 14–20' });
+    expect(await within(drawer).findAllByText('Allatoona WMA')).not.toHaveLength(0);
+    expect(searches.at(-1)).toMatchObject({
+      animal: ['Deer'],
+      weapon: ['Archery'],
+      start_date: '2026-09-14',
+      end_date: '2026-09-20',
+      location_name: ['Allatoona WMA', 'Paulding Forest WMA'],
+      limit: 10,
+      offset: 0,
+    });
+    expect(router.state.location.search).toMatchObject({ view: 'calendar', on: '2026-09-17' });
+
+    // "Open all in List" leaves for the List on the bar's days.
+    await user.click(within(drawer).getByRole('link', { name: /^Open all in List/ }));
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         view: 'list',
@@ -490,45 +524,52 @@ describe('SearchPage calendar', () => {
     });
   });
 
-  it("lists a bar's areas, five then the rest on demand, each linking to that area's hunts", async () => {
+  it('pages a busy bar ten hunts at a time, with a filter box', async () => {
     server.use(calendarHandler(septemberSpans, {}, asked));
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        searches.push(body);
+        const limit = Number(body.limit);
+        const page = Array.from({ length: limit }, (_, i) => ({
+          ...hunt(i + 1, 'Deer'),
+          location_name: `Area ${String(i + 1).padStart(3, '0')} WMA`,
+        }));
+        return HttpResponse.json({ ...huntPage(page, { limit }), total: 140, hunt_total: 140 });
+      }),
+    );
     const user = userEvent.setup();
-    const router = renderAt('/?view=calendar&on=2026-09-10');
+    renderAt('/?view=calendar&on=2026-09-10');
     const deer = await screen.findByRole('region', { name: 'Deer' });
-    const archery = within(deer).getByRole('list', { name: 'Deer · Archery areas' });
-    expect(
-      within(archery)
-        .getAllByRole('link')
-        .map((a) => a.textContent),
-    ).toEqual(['Area 001 WMA', 'Area 002 WMA', 'Area 003 WMA', 'Area 004 WMA', 'Area 005 WMA']);
-    const more = within(deer).getByRole('button', { name: '133 more areas' });
-    expect(more).toHaveAttribute('aria-expanded', 'false');
-    await user.click(more);
-    expect(within(archery).getAllByRole('link')).toHaveLength(138);
-    expect(within(deer).getByRole('button', { name: 'Fewer areas' })).toHaveAttribute('aria-expanded', 'true');
-    // Two areas: both listed, no toggle.
-    const firearms = within(deer).getByRole('list', { name: 'Deer · Firearms areas' });
-    expect(within(firearms).getAllByRole('link')).toHaveLength(2);
+    await user.click(within(deer).getByRole('button', { name: /^Deer · Archery at 138 areas/ }));
+    const drawer = await screen.findByRole('dialog', { name: 'Deer · Archery · Sep 12' });
+    const list = await within(drawer).findByRole('region', { name: 'Deer · Archery hunts' });
+    expect(await within(list).findByText('Area 010 WMA')).toBeInTheDocument();
+    expect(within(list).queryByText('Area 011 WMA')).not.toBeInTheDocument();
+    expect(searches.at(-1)).toMatchObject({ limit: 10 });
+    expect((searches.at(-1)?.location_name as string[] | undefined)?.length).toBe(138);
 
-    await user.click(within(firearms).getByRole('link', { name: 'Paulding Forest WMA' }));
+    await user.click(within(list).getByRole('button', { name: 'Load 10 more' }));
+    expect(await within(list).findByText('Area 020 WMA')).toBeInTheDocument();
+    expect(searches.at(-1)).toMatchObject({ limit: 20 });
+
+    await user.type(within(list).getByRole('textbox', { name: 'Filter Deer · Archery hunts by area' }), '015');
     await waitFor(() => {
-      expect(router.state.location.search).toMatchObject({
-        view: 'list',
-        when: 'dates',
-        start_date: '2026-09-07',
-        end_date: '2026-09-09',
-        animal: ['Deer'],
-        weapon: ['Firearms'],
-        location_name: ['Paulding Forest WMA'],
-      });
+      expect(within(list).queryByText('Area 010 WMA')).not.toBeInTheDocument();
     });
+    expect(within(list).getByText('Area 015 WMA')).toBeInTheDocument();
   });
 
   it('brings the List back to the calendar week it came from, until Clear all', async () => {
     server.use(calendarHandler(septemberSpans, {}, asked));
     const user = userEvent.setup();
     const router = renderAt('/?view=calendar&on=2026-09-17&animal=%5B%22Deer%22%5D');
-    await user.click(await screen.findByRole('link', { name: /^Deer · Archery at 2 areas, open all week/ }));
+    const openList = async () => {
+      await user.click(await screen.findByRole('button', { name: /^Deer · Archery at 2 areas, open all week/ }));
+      const drawer = await screen.findByRole('dialog', { name: /^Deer · Archery/ });
+      await user.click(within(drawer).getByRole('link', { name: /^Open all in List/ }));
+    };
+    await openList();
     const back = await screen.findByRole('link', { name: 'Back to calendar · Sep 14 – 20, 2026' });
 
     await user.click(back);
@@ -539,7 +580,7 @@ describe('SearchPage calendar', () => {
     await screen.findByRole('region', { name: 'Deer' });
     expect(useCalendarReturn.getState().search).toBeNull();
 
-    await user.click(screen.getByRole('link', { name: /^Deer · Archery at 2 areas, open all week/ }));
+    await openList();
     expect(await screen.findByRole('link', { name: /^Back to calendar/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Clear all' }));
     await waitFor(() => {
@@ -561,6 +602,147 @@ describe('SearchPage calendar', () => {
     });
     expect(barLinks(screen.getByRole('region', { name: 'Deer' }))).toHaveLength(1);
     expect(router.state.location.search).toMatchObject({ on: '2026-09-12', events: 'open' });
+  });
+
+  it('folds all but big game in a busy week', async () => {
+    // 19 bars: 10 deer (big game) and 9 squirrel, each opening on its own day of the week.
+    const busy = [
+      ...Array.from({ length: 10 }, (_, i) =>
+        calendarSpan({ weapon_type: `Weapon ${String(i)}`, names: [`Deer ${String(i)} WMA`], areas: 1, hunts: 2 }),
+      ),
+      ...Array.from({ length: 9 }, (_, i) =>
+        calendarSpan({
+          animal: 'Squirrel',
+          icon: 'squirrel',
+          weapon_type: `Weapon ${String(i)}`,
+          names: [`Squirrel ${String(i)} WMA`],
+          areas: 1,
+          hunts: 3,
+        }),
+      ),
+    ];
+    server.use(calendarHandler(busy, {}, asked));
+    const user = userEvent.setup();
+    renderAt('/?view=calendar&on=2026-09-10');
+    // Once big game is known (the filter options), only the other sections fold.
+    await screen.findByRole('button', { name: /^Squirrel/, expanded: false });
+    const deer = screen.getByRole('region', { name: 'Deer' });
+    expect(within(deer).getByRole('button', { name: 'Deer' })).toHaveAttribute('aria-expanded', 'true');
+    const squirrel = screen.getByRole('region', { name: 'Squirrel' });
+    const fold = within(squirrel).getByRole('button', { name: /^Squirrel/ });
+    expect(fold).toHaveAttribute('aria-expanded', 'false');
+    expect(fold).toHaveTextContent('9 bars · 27 hunts · 9 areas');
+    expect(within(squirrel).queryByRole('button', { name: / at / })).not.toBeInTheDocument();
+    await user.click(fold);
+    expect(within(squirrel).getAllByRole('button', { name: / at / })).toHaveLength(9);
+  });
+
+  it('jumps to a month from the rail, which counts the hunts open in each', async () => {
+    const railAsked: Record<string, unknown>[] = [];
+    server.use(calendarHandler(septemberSpans, {}, asked));
+    server.use(
+      calendarMonthsHandler(
+        [
+          { month: '2026-09', open: 300, opens: 40 },
+          { month: '2026-10', open: 0, opens: 0 },
+        ],
+        railAsked,
+      ),
+    );
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&on=2026-09-10&animal=%5B%22Deer%22%5D');
+    const rail = await screen.findByRole('group', { name: 'Months' });
+    expect(await within(rail).findByRole('button', { name: 'September 2026, 300 hunts open' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(within(rail).getByRole('button', { name: 'October 2026, no hunts open' })).toBeInTheDocument();
+    // The whole hunt year's filters, without the week's days.
+    expect(railAsked.at(-1)).toMatchObject({ season: ['2026'], animal: ['Deer'] });
+    expect(railAsked.at(-1)).not.toHaveProperty('from');
+    // Week zoom: the month's first week.
+    await user.click(within(rail).getByRole('button', { name: /^November 2026/ }));
+    expect(await screen.findByRole('heading', { name: 'Oct 26 – Nov 1, 2026' })).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ on: '2026-11-01' });
+  });
+
+  it('shows a month of days, and opens a busy day by kind of hunt, a quiet one at once', async () => {
+    const monthAsked: Record<string, unknown>[] = [];
+    server.use(calendarMonthHandler({ '2026-09-12': 150, '2026-09-13': 3 }, {}, monthAsked));
+    // One day at a time (the drawer's): Sep 12 is busy, Sep 13 quiet.
+    server.use(
+      http.post('*/api/hunts/calendar/search', async ({ request }) => {
+        const body = (await request.json()) as { from: string };
+        const spans =
+          body.from === '2026-09-12'
+            ? [
+                calendarSpan({ animal: 'Dove', icon: 'paw', weapon_type: 'Not Specified', hunts: 10, areas: 10 }),
+                calendarSpan({ hunts: 140 }),
+              ]
+            : [calendarSpan({ from: '2026-09-13', to: '2026-09-13', opens: false, hunts: 3, areas: 3 })];
+        return HttpResponse.json({ spans, undated: 0, next_open: null });
+      }),
+    );
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&period=month&on=2026-09-10');
+    expect(await screen.findByRole('heading', { name: 'September 2026' })).toBeInTheDocument();
+    // The grid's six weeks at most, Monday first.
+    await waitFor(() => {
+      expect(monthAsked.at(-1)).toMatchObject({ from: '2026-08-31', to: '2026-10-04' });
+    });
+
+    await user.click(await screen.findByRole('button', { name: /^Saturday, Sep 12: 150 hunts open/ }));
+    let drawer = await screen.findByRole('dialog', { name: 'Sat, Sep 12' });
+    // Busy: kinds of hunt to open, big game first.
+    const kinds = await within(drawer).findByRole('region', { name: 'Hunts by kind' });
+    const rows = within(kinds).getAllByRole('button');
+    expect(rows.map((b) => b.textContent)).toEqual([
+      expect.stringMatching(/^Deer · Archery — 140 hunts/),
+      expect.stringMatching(/^Dove — 10 hunts/),
+    ]);
+    await user.click(rows[1] ?? kinds);
+    expect(await within(drawer).findByRole('region', { name: 'Dove hunts' })).toBeInTheDocument();
+    // "Not Specified" picks no weapon.
+    expect(searches.at(-1)).toMatchObject({ animal: ['Dove'], start_date: '2026-09-12', end_date: '2026-09-12' });
+    expect(searches.at(-1)).not.toHaveProperty('weapon');
+    await user.click(within(drawer).getByRole('button', { name: 'All of Sep 12' }));
+    expect(await within(drawer).findByRole('region', { name: 'Hunts by kind' })).toBeInTheDocument();
+
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: 'Sat, Sep 12' })).not.toBeInTheDocument();
+    });
+    // Quiet: the hunts at once.
+    await user.click(screen.getByRole('button', { name: /^Sunday, Sep 13: 3 hunts open/ }));
+    drawer = await screen.findByRole('dialog', { name: 'Sun, Sep 13' });
+    expect(await within(drawer).findByRole('region', { name: 'Deer · Archery hunts' })).toBeInTheDocument();
+    expect(within(drawer).queryByRole('region', { name: 'Hunts by kind' })).not.toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ view: 'calendar', period: 'month' });
+  });
+
+  it("rings a bar holding the user's Going hunt, and pins the week's plans", async () => {
+    server.use(calendarHandler(septemberSpans, {}, asked));
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(
+      ...marksHandlers([huntMark({ location_name: 'Area 003 WMA', days: [{ from: '2026-09-12', to: '2026-09-13' }] })])
+        .handlers,
+      friendsHandler([]),
+      friendMarksHandler(),
+    );
+    renderAt('/?view=calendar&on=2026-09-10');
+    const deer = await screen.findByRole('region', { name: 'Deer' });
+    expect(
+      await within(deer).findByRole('button', {
+        name: "Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16; you're going",
+      }),
+    ).toBeInTheDocument();
+    expect(within(deer).getByText('✓ Going')).toBeInTheDocument();
+    const pinned = screen.getByRole('region', { name: 'Your plans and friends this week' });
+    expect(
+      within(pinned).getByRole('button', { name: /Area 003 WMA · Deer · Archery · Sep 12–13/ }),
+    ).toBeInTheDocument();
+    // Signed in: the two modes.
+    expect(screen.getByRole('radio', { name: 'My hunts' })).toBeInTheDocument();
   });
 
   describe('desktop', () => {
@@ -630,12 +812,84 @@ describe('SearchPage My hunts', () => {
     }),
     huntMark({ hunt_id: 4, start_date: null, end_date: null }),
   ];
-  const signedIn = () => {
+  const sam = { id: 'u-sam', name: 'Sam', image: null };
+  const lee = { id: 'u-lee', name: 'Lee', image: null };
+  const signedIn = (friends: FriendMarksResponse = { friends: [], marks: [] }) => {
     server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
     server.use(...marksHandlers(marks).handlers);
+    server.use(friendsHandler(friends.friends), friendMarksHandler(friends));
   };
   afterEach(() => {
     useCalendarReturn.getState().clear();
+    resetCalendarFriends();
+  });
+
+  it('opens on the month, with My season beside it and friends to join', async () => {
+    // Lee goes on the user's Allatoona hunt on Sep 14–15; Sam goes to Piedmont NWR on Sep 15–17.
+    signedIn({
+      friends: [lee, sam],
+      marks: [
+        friendMark({ user_id: lee.id, hunt_id: 1, days: [{ from: '2026-09-14', to: '2026-09-15' }] }),
+        friendMark({
+          user_id: sam.id,
+          hunt_id: 5,
+          public_land_id: 11,
+          location_name: 'Piedmont NWR',
+          days: [{ from: '2026-09-15', to: '2026-09-17' }],
+        }),
+      ],
+    });
+    const user = userEvent.setup();
+    const router = renderAt('/?view=calendar&cal=mine&on=2026-09-15');
+    // My hunts opens on the month.
+    expect(await screen.findByRole('heading', { name: 'September 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Month' })).toBeChecked();
+    // The rail: August to May, the month shown pressed.
+    const rail = screen.getByRole('group', { name: 'Months' });
+    expect(within(rail).getAllByRole('button')).toHaveLength(10);
+    expect(
+      within(rail).getByRole('button', { name: 'September 2026, 1 going, 1 on your shortlist, 2 friends’ trips' }),
+    ).toHaveAttribute('aria-pressed', 'true');
+    // Lee goes along on the user's hunt; Sam's trip is there to join.
+    expect(
+      (await screen.findAllByRole('link', { name: /^Deer · Archery at Allatoona WMA, Going, .*with Lee/ })).length,
+    ).toBeGreaterThan(0);
+    const trips = screen.getAllByRole('region', { name: 'Friends’ trips' });
+    expect(
+      within(trips[0] ?? document.body).getByRole('button', {
+        name: /^Join Sam’s trip: Deer · Archery at Piedmont NWR/,
+      }),
+    ).toBeInTheDocument();
+
+    // My season: the season in numbers, the shortlist, and the trip to join.
+    // On phones My season is a tab of its own.
+    await user.click(screen.getByRole('radio', { name: 'My season' }));
+    const season = await screen.findByRole('complementary', { name: 'My season' });
+    expect(within(season).getByText('3 going · 84 days · 1 with friends · 1 shortlisted')).toBeInTheDocument();
+    expect(
+      within(season).getByRole('button', { name: 'Pick days and go: Cohutta WMA, Bear · Archery' }),
+    ).toBeInTheDocument();
+    await user.click(within(season).getByRole('button', { name: 'Join Sam at Piedmont NWR, Deer · Archery' }));
+    const sheet = await screen.findByRole('dialog', { name: /^Plan: / });
+    expect(within(sheet).getByRole('radio', { name: 'Going' })).toBeChecked();
+    expect(within(sheet).getByText('Piedmont NWR', { exact: false })).toBeInTheDocument();
+
+    // Friends: one friend, or none; never in the URL.
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /^Plan: / })).not.toBeInTheDocument();
+    });
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'My hunts view' })).getByRole('radio', { name: 'Calendar' }),
+    );
+    expect((await screen.findAllByRole('region', { name: 'Friends’ trips' })).length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('combobox', { name: 'Friends' }));
+    await user.click(await screen.findByRole('option', { name: '👥 Off', hidden: true }));
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Friends’ trips' })).not.toBeInTheDocument();
+    });
+    expect(JSON.stringify(router.state.location.search)).not.toContain('u-sam');
+    expect(router.state.location.search).not.toHaveProperty('friends');
   });
 
   it('asks a visitor to sign in', async () => {
@@ -650,7 +904,7 @@ describe('SearchPage My hunts', () => {
     signedIn();
     const user = userEvent.setup();
     // An Animal filter in the URL doesn't hide the bear hunt here; no calendar search runs.
-    const router = renderAt('/?view=calendar&cal=mine&on=2026-09-15&animal=%5B%22Deer%22%5D');
+    const router = renderAt('/?view=calendar&cal=mine&period=week&on=2026-09-15&animal=%5B%22Deer%22%5D');
     const deer = await screen.findByRole('region', { name: 'Deer' });
     expect(screen.getByRole('heading', { name: 'Sep 14 – 20, 2026' })).toBeInTheDocument();
     expect(
@@ -834,9 +1088,13 @@ describe('SearchPage (P1 regressions)', () => {
   it('shows a retry alert in MyHuntsPane when /api/me fails instead of claiming signed out', async () => {
     const user = userEvent.setup();
     server.use(
-      http.get('*/api/me', () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 }), {
-        once: true,
-      }),
+      http.get(
+        '*/api/me',
+        () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 }),
+        {
+          once: true,
+        },
+      ),
     );
     renderAt('/?view=calendar&cal=mine');
 

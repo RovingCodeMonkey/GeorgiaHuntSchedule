@@ -342,6 +342,7 @@ export function SearchPage(): JSX.Element {
               hasLocation={hasLocation}
               landNames={landNames}
               season={resolved.season}
+              animalGroups={groups}
             />
           )}
         </Container>

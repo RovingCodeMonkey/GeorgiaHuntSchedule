@@ -1,5 +1,7 @@
+import type { FriendDto } from '@ga-hunts/api/rpc';
 import type { JSX } from 'react';
 import { myBarAccessibleName, myBarLabel, myBarLink, type MyBar } from '../../calendar/mine';
+import { namesLabel } from '../../calendar/highlights';
 import { spanColumns } from '../../calendar/spans';
 import { weaponColor, weaponStyle } from '../../calendar/weapons';
 import type { CalendarRange } from '../../calendar/window';
@@ -17,15 +19,29 @@ export interface MyHuntBarProps {
   readonly wide: boolean;
   /** The calendar's search, remembered for the List's "Back to My hunts". */
   readonly search: SearchState;
+  /** Friends Going on the same hunt on some of the same days: "w/ Sam". */
+  readonly companions?: readonly FriendDto[];
+  /** A Going hunt sharing days with another Going hunt: "⚠ Overlap". */
+  readonly clash?: boolean;
 }
 
 /**
  * One of My hunts' bars: a hunt's days in the week, coloured by weapon, solid for Going and outlined
  * for Interested (the label says which too). Rounded where the range starts or ends this week, flat
- * with ‹ or › where it runs on. The row links to the hunt's area page, or to the List for a hunt
- * without a public land.
+ * with ‹ or › where it runs on. Its label ends with the friends going too ("w/ Sam") and starts with
+ * "⚠ Overlap" when it clashes with another Going hunt. The row links to the hunt's area page, or to
+ * the List for a hunt without a public land.
  */
-export function MyHuntBar({ bar, week, todayColumn, weaponOrder, wide, search }: MyHuntBarProps): JSX.Element {
+export function MyHuntBar({
+  bar,
+  week,
+  todayColumn,
+  weaponOrder,
+  wide,
+  search,
+  companions = [],
+  clash = false,
+}: MyHuntBarProps): JSX.Element {
   const remember = useCalendarReturn((s) => s.set);
   const { start, end } = spanColumns(bar, week);
   const offset = wide ? 1 : 0;
@@ -48,7 +64,9 @@ export function MyHuntBar({ bar, week, todayColumn, weaponOrder, wide, search }:
         />
       )}
       <span className={classes.label} aria-hidden>
+        {clash && <span className={`${classes.pill} ${classes.pillWarn}`}>⚠ Overlap</span>}
         {myBarLabel(bar)}
+        {companions.length > 0 && ` · w/ ${namesLabel(companions)}`}
       </span>
       <span
         className={barClass}
@@ -66,7 +84,11 @@ export function MyHuntBar({ bar, week, todayColumn, weaponOrder, wide, search }:
   const shared = {
     className: `${classes.track} ${classes.row}`,
     underline: 'never' as const,
-    'aria-label': myBarAccessibleName(bar),
+    'aria-label': [
+      myBarAccessibleName(bar),
+      ...(companions.length > 0 ? [`with ${namesLabel(companions, companions.length)}`] : []),
+      ...(clash ? ['overlaps another Going hunt'] : []),
+    ].join(', '),
     onClick: () => {
       remember(search);
     },

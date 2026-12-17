@@ -16,12 +16,11 @@ import { MAX_INVITE_NOTE, MAX_INVITE_RECIPIENTS } from '@ga-hunts/api/invites';
 import { IconAlertTriangle, IconCircleCheck, IconEyeOff, IconStar, IconX } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { useMemo, useState, type JSX, type ReactNode } from 'react';
-import type { HuntDto } from '../../api/client';
 import { goingDays, overlapHunt, overlaps, overlapText } from '../../calendar/conflicts';
 import { useFriends, useFriendsOnHunt } from '../../friends/useFriends';
 import { useInviteActions } from '../../friends/useInvites';
 import { daysOf, MAX_DAY_RANGES, rangesOf, wholeHunt, type DayRange } from '../../marks/days';
-import { markDays, type HuntMark, type HuntMarkDto } from '../../marks/marks';
+import { markDays, type HuntMark, type HuntMarkDto, type MarkableHunt } from '../../marks/marks';
 import { useMyMarks, useSetMarks } from '../../marks/useMarks';
 import { dateRangeLabel, huntTitle } from '../../search/format';
 import { AnchorLink } from '../AnchorLink';
@@ -30,15 +29,17 @@ import { DaysPicker } from './DaysPicker';
 
 export interface PlanHuntModalProps {
   /** The hunt (a cluster's first; they share their dates). */
-  readonly hunt: HuntDto;
+  readonly hunt: MarkableHunt;
   /** Every hunt the plan is for (a cluster card's); default just `hunt`. */
-  readonly hunts?: readonly HuntDto[];
+  readonly hunts?: readonly MarkableHunt[];
   /** The sheet's subject; default the hunt's animal and weapon. */
   readonly title?: string;
   /** The current mark (a cluster's shared one); null when unmarked or marked differently. */
   readonly mark: Pick<HuntMarkDto, 'status' | 'days'> | null;
   /** Days to start with instead of the mark's (joining a friend's trip). */
   readonly initialDays?: readonly DayRange[] | null;
+  /** The mark to start with instead of the current one ("Pick days & go" on a shortlisted hunt: Going). */
+  readonly initialStatus?: HuntMark;
   readonly onClose: () => void;
 }
 
@@ -65,13 +66,14 @@ export default function PlanHuntModal({
   title,
   mark,
   initialDays,
+  initialStatus,
   onClose,
 }: PlanHuntModalProps): JSX.Element {
   const phone = useMediaQuery('(max-width: 48em)');
   const list = useMemo(() => hunts ?? [hunt], [hunts, hunt]);
   const setMarks = useSetMarks();
   const { marks } = useMyMarks();
-  const [choice, setChoice] = useState<Choice>(mark?.status ?? 'going');
+  const [choice, setChoice] = useState<Choice>(initialStatus ?? mark?.status ?? 'going');
   const [picked, setPicked] = useState<readonly string[]>(() => daysOf(initialDays ?? markDays(mark) ?? []));
   const [invitees, setInvitees] = useState<readonly string[]>([]);
   const [note, setNote] = useState('');
@@ -248,7 +250,7 @@ function InviteFriends({
   note,
   onNote,
 }: {
-  readonly hunt: HuntDto;
+  readonly hunt: MarkableHunt;
   readonly picked: readonly string[];
   readonly onPick: (ids: readonly string[]) => void;
   readonly note: string;

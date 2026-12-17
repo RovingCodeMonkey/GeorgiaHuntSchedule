@@ -1,9 +1,11 @@
-import { ActionIcon, Button, Group, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core';
-import { IconCalendarOff, IconChevronLeft, IconChevronRight, IconLogin } from '@tabler/icons-react';
+import { Button, SegmentedControl, Skeleton, Stack, Text } from '@mantine/core';
+import { IconCalendarOff, IconLogin } from '@tabler/icons-react';
 import { useRouterState } from '@tanstack/react-router';
-import { useMemo, type JSX } from 'react';
+import { useMemo, useState, type JSX } from 'react';
 import { useMe } from '../../auth/session';
+import { companions, conflicted, conflicts } from '../../calendar/highlights';
 import {
+  friendBars,
   mineEmptyTitle,
   myBars,
   myBarsByAnimal,
@@ -11,31 +13,27 @@ import {
   nextPlanned,
   undatedCount,
   undatedNote,
+  type FriendBar,
   type MyBar,
 } from '../../calendar/mine';
 import { legendWeapons } from '../../calendar/weapons';
-import {
-  dayTitle,
-  holdsDay,
-  holdsMonth,
-  monthOf,
-  monthTitle,
-  rangeTitle,
-  step,
-  stepMonth,
-  weekOf,
-  type CalendarRange,
-} from '../../calendar/window';
+import { dayTitle, holdsMonth, monthOf, weekOf, type CalendarRange } from '../../calendar/window';
+import { huntOfMark } from '../../marks/marks';
 import { useMyMarks } from '../../marks/useMarks';
-import type { HuntMarkDto } from '../../marks/marks';
-import { CALENDAR_PERIODS, MINE_CHOICES, type MineChoice, type SearchState } from '../../search/schema';
+import { MINE_CHOICES, type CalendarPeriod, type MineChoice, type SearchState } from '../../search/schema';
 import { ButtonLink } from '../ButtonLink';
 import { EmptyState } from '../EmptyState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import classes from './Calendar.module.css';
+import type { DrawerTarget } from './CalendarDayDrawer';
+import { FriendTripBar } from './FriendTripBar';
 import { MyHuntBar } from './MyHuntBar';
+import { MySeasonPanel } from './MySeasonPanel';
+import { PeriodNav } from './PeriodNav';
+import type { CalendarPlans } from './useCalendarPlans';
+import type { PlanRequest } from './usePlanSheet';
 import { WeaponLegend } from './WeaponLegend';
-import { WeekGrid } from './WeekGrid';
+import { WeekGrid, type GridSection } from './WeekGrid';
 
 export interface MyHuntsPaneProps {
   readonly search: SearchState;
@@ -45,12 +43,14 @@ export interface MyHuntsPaneProps {
   readonly weaponOrder: readonly string[];
   /** The hunt year shown; null until known. */
   readonly season: number | null;
+  readonly on: string;
+  readonly period: CalendarPeriod;
+  readonly onGo: (on: string | undefined) => void;
+  readonly onPeriod: (period: CalendarPeriod) => void;
+  readonly plans: CalendarPlans;
+  readonly onOpen: (target: DrawerTarget) => void;
+  readonly onPlan: (request: PlanRequest) => void;
 }
-
-const PERIOD_CHOICES = [
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-];
 
 const SHOW_CHOICES = [
   { value: 'both', label: 'Both' },
@@ -58,39 +58,29 @@ const SHOW_CHOICES = [
   { value: 'interested', label: 'Interested' },
 ];
 
-const barKey = (bar: MyBar): string => `${String(bar.mark.hunt_id)}|${bar.range.from}`;
+/** A row in My hunts: one of the user's bars, or a friend's trip to join. */
+type Row = { readonly kind: 'mine'; readonly bar: MyBar } | { readonly kind: 'friend'; readonly bar: FriendBar };
+
+const rowKey = (row: Row): string =>
+  row.kind === 'mine'
+    ? `m${String(row.bar.mark.hunt_id)}|${row.bar.range.from}`
+    : `f${row.bar.trip.friend.id}|${String(row.bar.trip.mark.hunt_id)}|${row.bar.range.from}`;
 
 /**
- * My hunts: the user's Interested and Going hunts of the hunt year, by week or by month (the month's
- * weeks stacked). Only the hunt year and the Both / Going / Interested choice apply, never the
- * search's filters. The marks are the ones every page already reads (`['marks']`), so there is no
- * search here, and a mark changed anywhere shows at once.
+ * My hunts: the user's Interested and Going hunts of the hunt year, by month (the month's weeks
+ * stacked; the default) or by week, with the shown friends' Going trips under "Friends' trips" to
+ * join, and "My season" beside them (a tab of its own on phones). Only the hunt year and the Both /
+ * Going / Interested choice apply, never the search's filters. A day in the header opens that day's
+ * plans.
  */
-export function MyHuntsPane({ search, update, today, wide, weaponOrder, season }: MyHuntsPaneProps): JSX.Element {
+export function MyHuntsPane(props: MyHuntsPaneProps): JSX.Element {
+  const { search, update, today, wide, season, on, period, onGo, onPeriod, plans, onPlan } = props;
   const me = useMe();
   const signedIn = Boolean(me.data?.user);
   const marksQuery = useMyMarks();
-  const { marks } = marksQuery;
   const href = useRouterState({ select: (s) => s.location.href });
-  const month = search.period === 'month';
+  const [tab, setTab] = useState<'calendar' | 'season'>('calendar');
   const show = search.mine;
-  const on = search.on ?? today;
-  const weeks = useMemo(() => (month ? monthOf(on).weeks : [weekOf(on)]), [month, on]);
-  const shown = useMemo(() => (season === null ? [] : myMarks(marks, season, show)), [marks, season, show]);
-  const legend = useMemo(
-    () =>
-      legendWeapons(
-        shown.filter((m) => m.start_date !== null),
-        weaponOrder,
-      ),
-    [shown, weaponOrder],
-  );
-
-  const go = (next: string | undefined): void => {
-    update({ on: next }, { replace: true });
-  };
-  const current = month ? holdsMonth(on, today) : holdsDay(on, today);
-  const unit = month ? 'month' : 'week';
 
   if (me.isLoading) return <Skeleton height={360} radius="md" aria-busy />;
   if (me.error && !me.data) {
@@ -120,69 +110,23 @@ export function MyHuntsPane({ search, update, today, wide, weaponOrder, season }
     );
   }
 
-  return (
-    <Stack gap="sm">
-      <Group justify="space-between" gap="xs">
-        <Group gap={4} wrap="nowrap">
-          <ActionIcon
-            variant="default"
-            size={44}
-            aria-label={`Previous ${unit}`}
-            onClick={() => {
-              go(month ? stepMonth(on, -1) : step(on, -1));
-            }}
-          >
-            <IconChevronLeft size={20} />
-          </ActionIcon>
-          <ActionIcon
-            variant="default"
-            size={44}
-            aria-label={`Next ${unit}`}
-            onClick={() => {
-              go(month ? stepMonth(on, 1) : step(on, 1));
-            }}
-          >
-            <IconChevronRight size={20} />
-          </ActionIcon>
-          <Title order={2} size="h4" px="xs" aria-live="polite">
-            {month ? monthTitle(on) : rangeTitle(on)}
-          </Title>
-        </Group>
-        <Group gap="xs">
-          <Button
-            variant="default"
-            size="sm"
-            disabled={current}
-            onClick={() => {
-              go(undefined);
-            }}
-          >
-            {month ? 'This month' : 'This week'}
-          </Button>
-          <SegmentedControl
-            size="sm"
-            aria-label="Period"
-            value={search.period ?? 'week'}
-            onChange={(value) => {
-              const period = CALENDAR_PERIODS.find((p) => p === value);
-              update({ period: period === 'month' ? 'month' : undefined }, { replace: true });
-            }}
-            data={PERIOD_CHOICES}
-          />
-          <SegmentedControl
-            size="sm"
-            aria-label="Show"
-            value={show ?? 'both'}
-            onChange={(value) => {
-              update({ mine: MINE_CHOICES.find((c) => c === value) }, { replace: true });
-            }}
-            data={SHOW_CHOICES}
-          />
-        </Group>
-      </Group>
+  const panel = season !== null && (
+    <MySeasonPanel season={season} marks={plans.marks} trips={plans.trips} onPlan={onPlan} />
+  );
 
-      {legend.length > 0 && <WeaponLegend weapons={legend} />}
-
+  const calendar = (
+    <Stack gap="sm" style={{ minWidth: 0 }}>
+      <PeriodNav on={on} today={today} period={period} onGo={onGo} onPeriod={onPeriod}>
+        <SegmentedControl
+          size="sm"
+          aria-label="Show"
+          value={show ?? 'both'}
+          onChange={(value) => {
+            update({ mine: MINE_CHOICES.find((c) => c === value) }, { replace: true });
+          }}
+          data={SHOW_CHOICES}
+        />
+      </PeriodNav>
       {marksQuery.error && (
         <QueryErrorAlert
           title="Could not load your marks"
@@ -192,122 +136,182 @@ export function MyHuntsPane({ search, update, today, wide, weaponOrder, season }
           }}
         />
       )}
-
-      {season !== null && <UndatedNote marks={marks} season={season} show={show} />}
-
       {marksQuery.isLoading || season === null ? (
         <Skeleton height={360} radius="md" aria-busy />
-      ) : shown.length === 0 ? (
-        <EmptyState
-          icon={<IconCalendarOff size={32} opacity={0.5} />}
-          title={mineEmptyTitle(show)}
-          action={
-            <ButtonLink to="/" search={{ season, view: 'list' }} variant="light">
-              Find hunts to mark
-            </ButtonLink>
-          }
-        >
-          Mark hunts Interested or Going from the list, the map or an area page, and they show here.
-        </EmptyState>
       ) : (
-        <Weeks
-          weeks={weeks}
-          month={month ? on : null}
-          marks={marks}
-          season={season}
-          show={show}
-          today={today}
-          wide={wide}
-          weaponOrder={weaponOrder}
-          search={search}
-          onGo={go}
-        />
+        <Plans {...props} season={season} show={show} />
       )}
+    </Stack>
+  );
+
+  if (wide) {
+    return (
+      <div className={classes.mineLayout}>
+        {calendar}
+        {panel}
+      </div>
+    );
+  }
+  return (
+    <Stack gap="sm">
+      <SegmentedControl
+        fullWidth
+        aria-label="My hunts view"
+        value={tab}
+        onChange={(value) => {
+          setTab(value === 'season' ? 'season' : 'calendar');
+        }}
+        data={[
+          { value: 'calendar', label: 'Calendar' },
+          { value: 'season', label: 'My season' },
+        ]}
+      />
+      {tab === 'season' ? panel : calendar}
     </Stack>
   );
 }
 
-function UndatedNote(props: {
-  readonly marks: readonly HuntMarkDto[];
-  readonly season: number;
-  readonly show: MineChoice | undefined;
-}): JSX.Element | null {
-  const note = undatedNote(undatedCount(props.marks, props.season, props.show));
-  if (note === null) return null;
-  return (
-    <Text size="xs" c="dimmed">
-      {note}
-    </Text>
+function Plans({
+  season,
+  show,
+  on,
+  period,
+  today,
+  wide,
+  weaponOrder,
+  search,
+  plans,
+  onGo,
+  onOpen,
+  onPlan,
+}: MyHuntsPaneProps & { readonly season: number; readonly show: MineChoice | undefined }): JSX.Element {
+  const month = period === 'month';
+  const weeks = useMemo(() => (month ? monthOf(on).weeks : [weekOf(on)]), [month, on]);
+  const shown = useMemo(() => myMarks(plans.marks, season, show), [plans.marks, season, show]);
+  const legend = useMemo(
+    () =>
+      legendWeapons(
+        shown.filter((m) => m.start_date !== null),
+        weaponOrder,
+      ),
+    [shown, weaponOrder],
   );
-}
-
-interface WeeksProps {
-  readonly weeks: readonly CalendarRange[];
-  /** A day of the month shown (its weeks are stacked), or null for one week. */
-  readonly month: string | null;
-  readonly marks: readonly HuntMarkDto[];
-  readonly season: number;
-  readonly show: MineChoice | undefined;
-  readonly today: string;
-  readonly wide: boolean;
-  readonly weaponOrder: readonly string[];
-  readonly search: SearchState;
-  readonly onGo: (on: string) => void;
-}
-
-/**
- * One week, or a month's weeks stacked, each a strip with its own day header (days outside the month
- * dimmed). A week with nothing shows a thin "Nothing planned" row; a lone empty week offers the next
- * planned day.
- */
-function Weeks({ weeks, month, marks, season, show, today, wide, weaponOrder, search, onGo }: WeeksProps): JSX.Element {
-  const last = weeks.at(-1);
+  const clashing = useMemo(() => conflicted(conflicts(plans.marks)), [plans.marks]);
   const all = useMemo(
-    () => weeks.map((week) => myBarsByAnimal(myBars(marks, season, show, week))),
-    [weeks, marks, season, show],
+    () =>
+      weeks.map((week): GridSection<Row>[] => {
+        const mine = myBarsByAnimal(myBars(plans.marks, season, show, week)).map((s) => ({
+          animal: s.animal,
+          icon: s.icon,
+          items: s.bars.map((bar): Row => ({ kind: 'mine', bar })),
+        }));
+        const friends = friendBars(plans.trips, plans.marks, week);
+        return friends.length === 0
+          ? mine
+          : [
+              ...mine,
+              {
+                animal: 'Friends’ trips',
+                icon: 'friends' as const,
+                items: friends.map((bar): Row => ({ kind: 'friend', bar })),
+              },
+            ];
+      }),
+    [weeks, plans.marks, plans.trips, season, show],
   );
   const nothing = all.every((sections) => sections.length === 0);
-  const next = last && nothing ? nextPlanned(marks, season, show, last.to) : null;
+  const last = weeks.at(-1);
+  const next = last && nothing ? nextPlanned(plans.marks, season, show, last.to) : null;
+  const note = undatedNote(undatedCount(plans.marks, season, show));
+
+  if (shown.length === 0 && plans.trips.length === 0) {
+    return (
+      <EmptyState
+        icon={<IconCalendarOff size={32} opacity={0.5} />}
+        title={mineEmptyTitle(show)}
+        action={
+          <ButtonLink to="/" search={{ season, view: 'list' }} variant="light">
+            Find hunts to mark
+          </ButtonLink>
+        }
+      >
+        Mark hunts Interested or Going from the list, the map or an area page, and they show here.
+      </EmptyState>
+    );
+  }
+
+  const renderRow = (week: CalendarRange) => (row: Row, todayColumn: number | null) =>
+    row.kind === 'mine' ? (
+      <MyHuntBar
+        bar={row.bar}
+        week={week}
+        todayColumn={todayColumn}
+        weaponOrder={weaponOrder}
+        wide={wide}
+        search={search}
+        companions={companions(row.bar.mark, plans.trips)}
+        clash={clashing.has(row.bar.mark.hunt_id)}
+      />
+    ) : (
+      <FriendTripBar
+        bar={row.bar}
+        week={week}
+        todayColumn={todayColumn}
+        weaponOrder={weaponOrder}
+        wide={wide}
+        onJoin={(bar) => {
+          onPlan({
+            hunt: huntOfMark(bar.trip.mark, season),
+            mark: plans.marks.find((m) => m.hunt_id === bar.trip.mark.hunt_id) ?? null,
+            initialDays: bar.trip.mark.days,
+            initialStatus: 'going',
+          });
+        }}
+      />
+    );
+
   return (
-    <Stack gap={month === null ? 0 : 'lg'}>
-      {weeks.map((week, i) => (
-        <WeekGrid
-          key={week.from}
-          week={week}
-          sections={(all[i] ?? []).map((s) => ({ animal: s.animal, icon: s.icon, items: s.bars }))}
-          today={today}
-          wide={wide}
-          itemKey={barKey}
-          dimDay={month === null ? undefined : (day) => !holdsMonth(month, day)}
-          empty={
-            <Text size="sm" c="dimmed" className={classes.nothingPlanned}>
-              Nothing planned
-            </Text>
-          }
-          renderItem={(bar, todayColumn) => (
-            <MyHuntBar
-              bar={bar}
-              week={week}
-              todayColumn={todayColumn}
-              weaponOrder={weaponOrder}
-              wide={wide}
-              search={search}
-            />
-          )}
-        />
-      ))}
-      {next !== null && (
-        <Button
-          variant="light"
-          style={{ alignSelf: 'flex-start' }}
-          mt="sm"
-          onClick={() => {
-            onGo(next);
-          }}
-        >
-          Next planned: {dayTitle(next)}
-        </Button>
+    <>
+      {legend.length > 0 && <WeaponLegend weapons={legend} />}
+      {note !== null && (
+        <Text size="xs" c="dimmed">
+          {note}
+        </Text>
       )}
-    </Stack>
+      <Stack gap={month ? 'lg' : 0}>
+        {weeks.map((week, i) => (
+          <WeekGrid
+            key={week.from}
+            week={week}
+            sections={all[i] ?? []}
+            today={today}
+            wide={wide}
+            itemKey={rowKey}
+            dimDay={month ? (day) => !holdsMonth(on, day) : undefined}
+            onDay={(day) => {
+              onOpen({ kind: 'day', day });
+            }}
+            empty={
+              <Text size="sm" c="dimmed" className={classes.nothingPlanned}>
+                Nothing planned
+              </Text>
+            }
+            renderItem={renderRow(week)}
+          />
+        ))}
+        {next !== null && (
+          <Button
+            variant="light"
+            style={{ alignSelf: 'flex-start' }}
+            mt="sm"
+            onClick={() => {
+              onGo(next);
+            }}
+          >
+            Next planned: {dayTitle(next)}
+          </Button>
+        )}
+      </Stack>
+    </>
   );
 }

@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-09-10T12:00:00'));
 });
 
-test('shows a week of bars, steps through the season and follows a bar to its hunts', async ({ page }) => {
+test('shows a week of bars, steps through the season and opens a bar in the drawer', async ({ page }) => {
   await page.goto('/?view=calendar');
   // Every screen size shows a week, Monday first.
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
@@ -15,20 +15,19 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   // follow Georgia's archery season (Allatoona, Hartwell, Russell, W.F. George). Two areas whose archery closes
   // on Sunday, Sep 13, get a bar of their own.
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('link', { name: /^Deer · Archery at 141 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('button', { name: /^Deer · Archery at 141 areas, opens Saturday, Sep 12/ });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
+  // The hunt year's months, August to May, this one pressed.
+  const rail = page.getByRole('group', { name: 'Months' });
+  await expect(rail.getByRole('button')).toHaveCount(10);
+  await expect(rail.getByRole('button', { name: /^September 2026, [\d,]+ hunts open/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  // Signed out: no My hunts (DESIGN.md rule 8).
+  await expect(page.getByRole('radio', { name: 'My hunts' })).toHaveCount(0);
   await page.screenshot({ path: `test-results/calendar-${test.info().project.name}.png`, fullPage: true });
-
-  // Under the bar, its areas one per line: the first five, then the rest on demand.
-  const areas = deer.getByRole('list', { name: 'Deer · Archery areas' }).first();
-  await expect(areas.getByRole('link')).toHaveCount(5);
-  const more = deer.getByRole('button', { name: '136 more areas' });
-  await expect(more).toHaveAttribute('aria-expanded', 'false');
-  await more.click();
-  await expect(deer.getByRole('button', { name: 'Fewer areas' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(areas.getByRole('link')).toHaveCount(141);
-  await deer.getByRole('button', { name: 'Fewer areas' }).click();
 
   // Next week, the same hunts keep going from Monday; then back.
   await page.getByRole('button', { name: 'Next week' }).click();
@@ -36,15 +35,28 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(
     page
       .getByRole('region', { name: 'Deer' })
-      .getByRole('link', { name: /^Deer · Archery at \d+ areas, open all week, since Sep 12/ })
+      .getByRole('button', { name: /^Deer · Archery at \d+ areas, open all week, since Sep 12/ })
       .first(),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'This week' })).toBeEnabled();
   await page.getByRole('button', { name: 'Previous week' }).click();
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
-  // A bar opens those hunts in the List view, on its days.
+  // A bar opens its hunts in the drawer, ten at a time, without leaving the calendar.
   await opening.click();
+  const drawer = page.getByRole('dialog', { name: /^Deer · Archery · Sep 12/ });
+  const hunts = drawer.getByRole('region', { name: 'Deer · Archery hunts' });
+  await expect(hunts.getByRole('button', { name: /^Plan / })).toHaveCount(0); // signed out: no mark buttons
+  await expect(hunts.getByRole('button', { name: 'Details' })).toHaveCount(10);
+  await hunts.getByRole('button', { name: 'Load 10 more' }).click();
+  await expect(hunts.getByRole('button', { name: 'Details' })).toHaveCount(20);
+  await expect(page).toHaveURL(/view=calendar/);
+  if (test.info().project.name === 'phone') {
+    await page.screenshot({ path: 'test-results/calendar-drawer-phone.png' });
+  }
+
+  // "Open all in List" leaves for those hunts in the List view, on the bar's days (Saturday to the week's end).
+  await drawer.getByRole('link', { name: /^Open all in List/ }).click();
   await expect(page).toHaveURL(/view=list/);
   await expect(page).toHaveURL(/start_date=2026-09-12/);
   await expect(page).toHaveURL(/end_date=2026-09-13/);
@@ -56,23 +68,49 @@ test('shows a week of bars, steps through the season and follows a bar to its hu
   await expect(page).toHaveURL(/view=calendar/);
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Back to calendar/ })).toHaveCount(0);
-
-  // An area line opens that area's hunts alone.
-  const area = areas.getByRole('link').first();
-  const name = (await area.textContent()) ?? '';
-  await area.click();
-  await expect(page).toHaveURL(/view=list/);
-  await expect.poll(() => new URL(page.url()).searchParams.get('location_name')).toBe(JSON.stringify([name]));
-  await expect(page.getByRole('link', { name: /^Back to calendar/ })).toBeVisible();
 });
 
-test("folds a picked group's animals into its own bars and follows one to the group's hunts", async ({ page }) => {
+test('shows a month of days and opens a busy day by kind of hunt, in place', async ({ page }) => {
+  await page.goto('/?view=calendar&period=month');
+  await expect(page.getByRole('heading', { name: 'September 2026' })).toBeVisible();
+  // Each day says what opens and closes, never which areas.
+  const opening = page.getByRole('button', { name: /^Saturday, Sep 12: [\d,]+ hunts open, \d+ opening/ });
+  await expect(opening).toBeVisible();
+  await page.screenshot({ path: `test-results/calendar-month-${test.info().project.name}.png`, fullPage: true });
+
+  // Opening day is busy: the drawer lists kinds of hunt, big game first.
+  await opening.click();
+  const drawer = page.getByRole('dialog', { name: 'Sat, Sep 12' });
+  const kinds = drawer.getByRole('region', { name: 'Hunts by kind' });
+  await expect(kinds.getByRole('button').first()).toContainText(/^Deer · /);
+  await kinds.getByRole('button', { name: /^Deer · Archery — / }).click();
+  const hunts = drawer.getByRole('region', { name: 'Deer · Archery hunts' });
+  await expect(hunts.getByText(/WMA/).first()).toBeVisible();
+  await drawer.getByRole('button', { name: 'All of Sep 12' }).click();
+  await expect(kinds).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(page).toHaveURL(/view=calendar/);
+
+  // The rail jumps to another month.
+  await page
+    .getByRole('group', { name: 'Months' })
+    .getByRole('button', { name: /^November 2026/ })
+    .click();
+  await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
+});
+
+test("folds a picked group's animals into its own bars and opens one to the group's hunts", async ({ page }) => {
   await page.goto('/?view=calendar&animal_group=%5B%22small-game%22%5D');
   const group = page.getByRole('region', { name: 'Small game' });
-  const bar = group.getByRole('link', { name: /^Small game · / }).first();
+  const bar = group.getByRole('button', { name: /^Small game · / }).first();
   await expect(bar).toBeVisible();
   await expect(page.getByRole('region', { name: 'Squirrel' })).toHaveCount(0);
   await bar.click();
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: /^Open all in List/ })
+    .click();
   await expect(page).toHaveURL(/view=list/);
   await expect(page).toHaveURL(/animal_group=%5B%22small-game%22%5D/);
 });
@@ -80,8 +118,8 @@ test("folds a picked group's animals into its own bars and follows one to the gr
 test('shows only the bars that open, on the Statewide side', async ({ page }) => {
   await page.goto('/?view=calendar&events=open&scope=statewide&on=2026-09-01');
   await expect(page.getByRole('radio', { name: 'Opens' })).toBeChecked();
-  const links = page.getByRole('link', { name: / opens / });
-  await expect(links.first()).toBeVisible();
+  const bars = page.getByRole('button', { name: / opens / });
+  await expect(bars.first()).toBeVisible();
   // Nothing that was already open before the week.
-  await expect(page.getByRole('link', { name: /open all week|, since / })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /open all week|, since / })).toHaveCount(0);
 });

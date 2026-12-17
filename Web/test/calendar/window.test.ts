@@ -4,8 +4,10 @@ import {
   holdsDay,
   holdsMonth,
   monthOf,
+  monthRange,
   monthTitle,
   rangeTitle,
+  seasonMonths,
   step,
   stepMonth,
   weekOf,
@@ -64,5 +66,20 @@ describe('calendar window', () => {
     expect(holdsMonth('2026-09-20', '2026-09-01')).toBe(true);
     expect(holdsMonth('2026-09-20', '2026-08-31')).toBe(false);
     expect(holdsMonth('2026-12-20', '2027-12-20')).toBe(false);
+  });
+
+  it("spans a month's grid from the Monday of its first week to the Sunday of its last", () => {
+    const sept = monthRange('2026-09-20');
+    expect(sept).toMatchObject({ from: '2026-08-31', to: '2026-10-04' });
+    expect(sept.days).toHaveLength(35);
+    // A month over six weeks stays within the month grid's 42 days.
+    expect(monthRange('2026-08-15').days).toHaveLength(42);
+  });
+
+  it("lists a hunt year's months on the rail, August to May", () => {
+    const months = seasonMonths(2026);
+    expect(months).toHaveLength(10);
+    expect(months[0]).toBe('2026-08-01');
+    expect(months.at(-1)).toBe('2027-05-01');
   });
 });

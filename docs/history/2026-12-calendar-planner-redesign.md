@@ -1,13 +1,32 @@
 # Plan: Redesign calendar, hunt marking, and friend planning
 
-<!-- plan
-index: Redesign calendar, hunt marking, and friend planning
-status: In progress
-next: PR 2 `feat/calendar-month-api` (friends marks metadata, month and months calendar endpoints, hooks); then PR 3 `feat/calendar-planner-v2`
-mockups: no
--->
+Status: **Done** (Dec 17, 2026), as PR #122 (`feat/plan-hunt-sheet`), PR #123 (`feat/calendar-month-api`) and
+`feat/calendar-planner-v2` (no database migration).
 
-Status: **In progress** (Dec 16, 2026): PR 1 (`feat/plan-hunt-sheet`) built; PRs 2 and 3 to do. Branches: `feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2` (no database migration).
+> Historical record, kept for why the calendar works the way it does: two modes with their own zoom, a month rail
+> instead of a season Gantt, a drawer instead of area lists, and friends in memory only. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Season calendar"), [docs/architecture/web-features.md](../architecture/web-features.md)
+> ("Season calendar") and [docs/architecture/api-search-and-ranking.md](../architecture/api-search-and-ranking.md);
+> read those, not this, before changing them.
+
+## How the build differed
+
+- **Export `.ics` was not built here.** The plan reused `Web/src/area/ics.ts` from
+  [the area `.ics` plan](../plans/2026-12-area-ics.md), which isn't built yet. That plan now also covers My season's
+  "Export .ics" button, so the RFC 5545 builder is written once.
+- **My hunts keeps its stacked weeks of bars for Month.** The plan spoke of month "cells/bars"; bars show a hunt's
+  days and its friends better than cells, so My hunts' month is its weeks stacked (as before), each day in the header a
+  button opening that day's plans. All hunts' month is the grid of day cells.
+- **A friend's trip and the user's own plans never fetch a hunt.** The plan sheet takes a `MarkableHunt` (the fields
+  marking needs), rebuilt from a mark or a friend's mark, so "Join", "Fix" and "Pick days & go" open at once.
+- **The drawer's quiet day lists each kind's hunts at once** (one search per animal and weapon, at every area of the
+  bar), rather than one search for the whole day, so "Opens only" keeps only the hunts that open.
+- **Folding waits for big game.** A busy week (over 18 bars, several animals) folds every section but the profile's
+  first animal group (big game); until the filter options say which that is, nothing folds.
+- **The mode switch clears `period`**, so All hunts always opens on a week and My hunts on a month; a link with
+  `period` keeps it.
+- **Not built:** e2e for joining a friend's trip and fixing an overlap (component tests cover both; the friends e2e is
+  already the slowest test, see [its plan](../plans/2026-12-friends-e2e-timeout.md)).
 
 ## Problem & Goals
 
@@ -45,7 +64,7 @@ Files: `Web/src/search/schema.ts`, `Web/src/pages/SearchPage.tsx`, `Web/src/stat
   - Stored strictly in client UI state (`Web/src/state/`), never written into shareable URL search parameters (`DESIGN.md` rule 1; friend names/relationships remain personal data per `API/src/domain/friends.ts`).
 - **Filter integration (`Web/src/pages/SearchPage.tsx`):**
   - Preserve full `FilteredPageShell` (`FilterPanel` + `QuickFilters`) in `All hunts`.
-  - Preserve `filters={myHunts ? null : panel}` in `My hunts`, aligned with [`docs/history/2026-12-hide-filters.md`](../history/2026-12-hide-filters.md) so forgotten search filters never hide planned hunts.
+  - Preserve `filters={myHunts ? null : panel}` in `My hunts`, aligned with [`docs/history/2026-12-hide-filters.md`](2026-12-hide-filters.md) so forgotten search filters never hide planned hunts.
 
 ---
 
@@ -76,7 +95,7 @@ No schema or SQLite migration is required. All additions reuse existing `hunts`,
 ### 2.4 Client React Query Hooks & Offline Hygiene
 
 - Add `useCalendarMonth` and `useCalendarMonths` in `Web/src/api/queries.ts` keyed under `['hunts', 'calendar-month', body]` and `['hunts', 'calendar-months', body]`.
-- Honor viewer-scope and offline persistence rules from [`docs/history/2026-12-web-p1-regressions.md`](../history/2026-12-web-p1-regressions.md): persist anonymous calendar metadata via `shouldDehydratePublicQuery`, exclude any request carrying `marks`, and handle `fetchStatus === 'paused'` cleanly with `OfflineUnavailableState`.
+- Honor viewer-scope and offline persistence rules from [`docs/history/2026-12-web-p1-regressions.md`](2026-12-web-p1-regressions.md): persist anonymous calendar metadata via `shouldDehydratePublicQuery`, exclude any request carrying `marks`, and handle `fetchStatus === 'paused'` cleanly with `OfflineUnavailableState`.
 
 ---
 
@@ -133,7 +152,7 @@ Files: `Web/src/components/calendar/CalendarPane.tsx`, `MyHuntsPane.tsx`, `WeekG
 - **Right Side Panel (`MySeasonPanel.tsx` on desktop; `My Season` sub-tab on phone):**
   - Season summary counts (`booked`, `days`, `with friends`, `shortlisted`).
   - Live **Schedule Conflict** alert card with one-click `Fix` opening `PlanHuntModal` for the conflicting hunt.
-  - **Chosen Hunts (`Going`)**, **Shortlist (`Interested`)** with quick **`Pick days & go →`**, **Friends' Trips You Can Join**, and **`Export .ics`** (sharing the pure client-side RFC 5545 generator specified in [`2026-12-area-ics.md`](2026-12-area-ics.md)).
+  - **Chosen Hunts (`Going`)**, **Shortlist (`Interested`)** with quick **`Pick days & go →`**, **Friends' Trips You Can Join**, and **`Export .ics`** (sharing the pure client-side RFC 5545 generator specified in [`2026-12-area-ics.md`](../plans/2026-12-area-ics.md)).
 
 ### 4.5 Two-Level In-Place Drawer (`CalendarDayDrawer.tsx`)
 
@@ -161,13 +180,14 @@ Files: `Web/src/components/calendar/CalendarPane.tsx`, `MyHuntsPane.tsx`, `WeekG
    - **Built (Dec 16, 2026).** Day and month counts are hunts, not clusters. The rail takes exactly one `season` and always lists August to May. The views that use the hooks, and their `OfflineUnavailableState` handling, come in PR 3.
    - Enrich `GET /api/me/friends/marks` with hunt metadata (`API/src/infra/db/sqlite/friend-store.ts`, `API/src/http/routes/friends.ts`).
    - Add `POST /api/hunts/calendar/month/search` and `POST /api/hunts/calendar/months/search` (`API/src/domain/`, `API/src/infra/db/sqlite/hunt-query.ts`, `API/src/http/routes/hunts.ts`) + React Query hooks (`Web/src/api/queries.ts`).
-3. **PR 3 (`feat/calendar-planner-v2` — remaining):**
+3. **PR 3 (`feat/calendar-planner-v2`):**
+   - **Built (Dec 17, 2026).** See "How the build differed" above.
    - Two-mode `CalendarPane` (`All hunts` Week-first, `My hunts` Month-first), `MonthJumpRail`, `Web/src/calendar/highlights.ts`, collapsible Week species accordions (dropping `AREA_LINES = 5` link stacks), `MonthGrid`, `CalendarDayDrawer`, `MySeasonPanel`, friends overlay filter, `.ics` calendar export integration, and omitting `weapon` in `spanSearch` (`Web/src/calendar/spans.ts`) / `myBarLink` (`Web/src/calendar/mine.ts:165`) when `weapon_type` is `Not Specified` instead of emitting `weapon=["Not Specified"]` List URLs.
 
 ### Coordination with Existing Open Plans
 
-- **[`2026-12-area-ics.md`](2026-12-area-ics.md) (`feat/area-ics`):** PR 3's **Export `.ics`** action reuses the pure RFC 5545 builder in `Web/src/area/ics.ts` (`multi-range DayRange` events, deterministic `UID`/`SEQUENCE`, booklet notes, local Blob generation) rather than duplicating `.ics` serialization.
-- **[`docs/history/2026-12-web-p1-regressions.md`](../history/2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`, PR #121):** New `useCalendarMonth` / `useCalendarMonths` hooks adopt the shipped viewer-scoped query keys and `OfflineUnavailableState` handling for uncached offline states.
+- **[`2026-12-area-ics.md`](../plans/2026-12-area-ics.md) (`feat/area-ics`):** PR 3's **Export `.ics`** action reuses the pure RFC 5545 builder in `Web/src/area/ics.ts` (`multi-range DayRange` events, deterministic `UID`/`SEQUENCE`, booklet notes, local Blob generation) rather than duplicating `.ics` serialization.
+- **[`docs/history/2026-12-web-p1-regressions.md`](2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`, PR #121):** New `useCalendarMonth` / `useCalendarMonths` hooks adopt the shipped viewer-scoped query keys and `OfflineUnavailableState` handling for uncached offline states.
 
 ---
 

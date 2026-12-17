@@ -32,6 +32,13 @@ area's seasons are: a hunter who picks an area wants its openings next to everyt
   search with `marks=going`, no new endpoint). Re-downloading replaces the events because the `UID` is deterministic per
   hunt + range (e.g., hunt id + range index/start date so multi-range marks do not collide) and `SEQUENCE` is derived
   deterministically (for example from `updated_at`, since `.ics` is generated statelessly in the browser).
+- **"Export .ics" in My season** (added Dec 17, 2026, left out of the
+  [calendar redesign](../history/2026-12-calendar-planner-redesign.md) so the builder is written once): a button at
+  the foot of the calendar's My season panel (`Web/src/components/calendar/MySeasonPanel.tsx`), signed in only, that
+  downloads the same Going-hunts file as the account menu item. Its events come straight from the marks the panel
+  already has (`HuntMarkDto` carries place, animal, weapon and dates); only the booklet page needs the marked hunts'
+  search. Put the RFC 5545 builder in `Web/src/calendar/ics.ts` (shared by the area page, the account menu and My
+  season) rather than `Web/src/area/`.
 
 ## Rules to keep
 

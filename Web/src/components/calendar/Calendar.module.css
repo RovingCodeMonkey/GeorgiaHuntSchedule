@@ -53,13 +53,20 @@
   padding: 0;
 }
 
-/* One bar: the whole row is the link (at least 44 px tall). */
+/* One bar: the whole row is the link or button (at least 44 px tall). */
 .row {
   align-items: center;
+  width: 100%;
   min-height: 44px;
   color: inherit;
+  text-align: left;
   text-decoration: none;
   border-radius: var(--mantine-radius-sm);
+}
+
+/* A bar holding a hunt the user or a friend plans: ringed (its label's pills say why). */
+.highlighted {
+  box-shadow: inset 0 0 0 2px var(--mantine-primary-color-filled);
 }
 
 .row:hover {
@@ -136,43 +143,6 @@
   line-height: 1;
 }
 
-/*
- * A bar's areas, one per line, under its title: on desktop in the label column, on phones and
- * tablets indented under the bar, each line at least 44 px tall to tap.
- */
-.areas {
-  padding: 0 0 6px 12px;
-}
-
-.wide .areas {
-  width: 15rem;
-}
-
-.areaList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.areaLink {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  line-height: 1.3;
-}
-
-.wide .areaLink {
-  min-height: 26px;
-}
-
-.areaToggle {
-  margin-left: -8px;
-}
-
-.narrow .areaToggle {
-  height: 44px;
-}
-
 .swatch {
   display: inline-block;
   flex: none;
@@ -197,4 +167,233 @@
 /* A stacked month's week with nothing marked: one thin row. */
 .nothingPlanned {
   padding: 6px 0;
+}
+
+/* A friend's trip to join (My hunts): a dotted outline in its weapon colour. */
+.friendTrip {
+  background: transparent;
+  border: 2px dashed var(--bar-fill);
+  color: var(--mantine-color-text);
+}
+
+/* Plans in a label or a day cell: always words or symbols, never colour alone. */
+.pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 8px;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.pillGoing {
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+}
+
+.pillFriends {
+  background: light-dark(var(--mantine-color-grape-1), var(--mantine-color-dark-4));
+}
+
+.pillWarn {
+  background: light-dark(var(--mantine-color-yellow-2), var(--mantine-color-yellow-9));
+  color: light-dark(var(--mantine-color-yellow-9), var(--mantine-color-yellow-1));
+}
+
+/* A busy week's section heading: a button that folds it to a summary. */
+.foldButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.foldSummary {
+  font-weight: 400;
+  color: var(--mantine-color-dimmed);
+}
+
+/* My hunts: each day in the header opens that day's plans. */
+.dayButton {
+  color: inherit;
+  min-height: 44px;
+}
+
+.dayButton:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+/* The month rail: August to May in one row, scrolling sideways on phones. */
+.rail {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.railMonth {
+  flex: 1 0 auto;
+  min-width: 52px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  text-align: center;
+  color: inherit;
+}
+
+.railActive {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+  font-weight: 700;
+}
+
+.railName {
+  display: block;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.railMarks {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  min-height: 1.2em;
+  font-size: var(--mantine-font-size-xs);
+}
+
+.railDot {
+  color: var(--mantine-primary-color-filled);
+  font-weight: 700;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* All hunts by month: seven columns of day cells, Monday first. */
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+}
+
+.monthWeekday {
+  text-align: center;
+  font-size: var(--mantine-font-size-xs);
+  color: var(--mantine-color-dimmed);
+  padding: 2px 0;
+}
+
+.dayCell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  min-height: 64px;
+  padding: 4px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+  font-size: var(--mantine-font-size-xs);
+  overflow: hidden;
+}
+
+.dayCell:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.dayCell:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+@media (min-width: 48em) {
+  .dayCell {
+    min-height: 84px;
+  }
+}
+
+.dayNumber {
+  font-weight: 700;
+  font-size: var(--mantine-font-size-sm);
+}
+
+.dayPlans {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+.dayCounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.dayOpen {
+  color: var(--mantine-color-dimmed);
+}
+
+/* The drawer's groups of a busy day: a row per animal and weapon. */
+.groupRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+}
+
+.groupRow:hover {
+  background: light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+/* The week's plans pinned above the bars. */
+.planChip {
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: 18px;
+  font-size: var(--mantine-font-size-sm);
+  color: inherit;
+}
+
+.planChipFriend {
+  border-style: dashed;
+}
+
+/* A busy month's ways to narrow it. */
+.narrowBar {
+  padding: 6px 10px;
+  border-radius: var(--mantine-radius-md);
+  background: light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-6));
+}
+
+/* My hunts on desktop: the calendar, then My season beside it. */
+.mineLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: var(--mantine-spacing-md);
+  align-items: start;
 }
