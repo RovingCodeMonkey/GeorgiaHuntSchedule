@@ -73,18 +73,19 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   const list = `/?view=list&when=dates&start_date=${today}&public_land=%5B${String(landId)}%5D`;
   await page.goto(list);
   await page
-    .getByRole('button', { name: /^Mark / })
+    .getByRole('button', { name: /^Plan / })
     .first()
     .click();
-  await page.getByRole('menuitem', { name: 'Going' }).click();
-  await page.getByRole('button', { name: /^Going: / }).click();
-  await page.getByRole('menuitem', { name: 'Set my days…' }).click();
+  // The plan sheet starts on Going: saving with no days picked is the whole hunt.
+  const sheet = page.getByRole('dialog', { name: /^Plan: / });
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(sheet).toBeHidden();
   const hunt = await markedHunt(page, landId);
   const day = dayjs(hunt.start_date);
-  const dialog = page.getByRole('dialog', { name: /^Your days: / });
+  await page.getByRole('button', { name: /^Going: / }).click();
   // One day: a tap picks it.
-  await dialog.getByRole('button', { name: day.format('D MMMM YYYY'), exact: true }).click();
-  await dialog.getByRole('button', { name: 'Save days' }).click();
+  await sheet.getByRole('button', { name: day.format('D MMMM YYYY'), exact: true }).click();
+  await sheet.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('button', { name: new RegExp(`^Going · ${day.format('MMM D')}: `) })).toBeVisible();
 
   await bob.goto(list);
@@ -96,11 +97,9 @@ test('a hunter finds another by email, they become friends, and each sees the ot
 
   // Ann invites Bob to her day; Bob sees it on his avatar and accepts, and is then going too.
   await page.getByRole('button', { name: new RegExp(`^Going · ${day.format('MMM D')}: `) }).click();
-  await page.getByRole('menuitem', { name: 'Invite friends…' }).click();
-  const inviteDialog = page.getByRole('dialog', { name: /^Invite friends: / });
-  await inviteDialog.getByRole('checkbox', { name: new RegExp(`friends-bob-${project}`) }).check();
-  await inviteDialog.getByRole('textbox', { name: 'Note (optional)' }).fill('Meet at the check station');
-  await inviteDialog.getByRole('button', { name: 'Invite', exact: true }).click();
+  await sheet.getByRole('checkbox', { name: new RegExp(`friends-bob-${project}`) }).check();
+  await sheet.getByRole('textbox', { name: 'Note (optional)' }).fill('Meet at the check station');
+  await sheet.getByRole('button', { name: 'Save and invite' }).click();
   await expect(page.getByText('Invite sent')).toBeVisible();
 
   await bob.goto('/');

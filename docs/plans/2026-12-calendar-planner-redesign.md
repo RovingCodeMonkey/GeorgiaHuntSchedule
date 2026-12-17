@@ -2,12 +2,12 @@
 
 <!-- plan
 index: Redesign calendar, hunt marking, and friend planning
-status: Todo
-next: Build in 3 PRs (`feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2`; no migration)
+status: In progress
+next: PR 2 `feat/calendar-month-api` (friends marks metadata, month and months calendar endpoints, hooks); then PR 3 `feat/calendar-planner-v2`
 mockups: no
 -->
 
-Status: **Todo** (Dec 16, 2026). Branches: `feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2` (no database migration).
+Status: **In progress** (Dec 16, 2026): PR 1 (`feat/plan-hunt-sheet`) built; PRs 2 and 3 to do. Branches: `feat/plan-hunt-sheet`, `feat/calendar-month-api`, `feat/calendar-planner-v2` (no database migration).
 
 ## Problem & Goals
 
@@ -155,6 +155,7 @@ Files: `Web/src/components/calendar/CalendarPane.tsx`, `MyHuntsPane.tsx`, `WeekG
 ## 5. Phased Rollout & Compatibility
 
 1. **PR 1 (`feat/plan-hunt-sheet`):**
+   - **Built (Dec 16, 2026).** Invites in the sheet go out for the sender's own days (`days: null`), only after the mark saves; picking other days per invite was dropped. `PlanHuntModal` takes `initialDays` for PR 3's **Join** on a friend's trip, which PR 3 wires up.
    - `Web/src/calendar/conflicts.ts` + unified `MarkButton` / `ClusterMarkButton` split control + lazy `PlanHuntModal` bottom sheet/modal with presets, conflict markers, and friend invites across List cards, Tables, and `AreaSeasons`.
 2. **PR 2 (`feat/calendar-month-api`):**
    - Enrich `GET /api/me/friends/marks` with hunt metadata (`API/src/infra/db/sqlite/friend-store.ts`, `API/src/http/routes/friends.ts`).

@@ -63,10 +63,11 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
 
 ## Hunt Marks & Friends
 
-- **Hunt marks (`src/marks/`, `src/components/marks/`):** `useMyMarks` (`['marks']`), `useMarkLookup`, `MarkButton` (`markLook.tsx`), `useSetMark`/`useSetMarks` (optimistic with rollback toast, refreshes searches with `marks` on visibility change, Undo toast via `showIgnoredToast`).
-  - **Day ranges (`src/marks/days.ts`):** `MarkDaysModal` + shared `DaysPicker` (`@mantine/dates`, lazy; quick picks First N days, Weekends, Clear; uses `@ga-hunts/api/days`). Ignored marks never hold days or invites.
+- **Hunt marks (`src/marks/`, `src/components/marks/`):** `useMyMarks` (`['marks']`), `useMarkLookup`, `MarkButton` / `ClusterMarkButton` (star `ShortlistToggle` + `PlanButton` in `MarkControls.tsx`, looks and labels in `markLook.tsx`) opening the lazy `PlanHuntModal` (bottom `Drawer` under 48em, else `Modal`: mark choice, days, overlap warning, friend invites sent only after the mark saves), `useSetMark`/`useSetMarks` (optimistic with rollback toast, refreshes searches with `marks` on visibility change, Undo toast via `showIgnoredToast`).
+  - **Day ranges (`src/marks/days.ts`):** `DaysPicker` inside `PlanHuntModal` (`@mantine/dates`, lazy; quick picks Whole hunt, Opening weekend, Next weekend, All weekends, First N days, Clear via `wholeHunt`/`openingWeekend`/`nextWeekend`; uses `@ga-hunts/api/days`). Ignored marks never hold days or invites.
+  - **Conflicts (`src/calendar/conflicts.ts`):** `goingDays` (days booked by other Going marks, amber bar in `DaysPicker`), `overlaps` + `overlapText` ("Overlaps Sep 19–20 with …"). Only Going marks count; a mark without days covers its whole hunt; undated hunts never conflict.
   - **My marks choice:** `me.user.show_marks` (`useShowMarks`, `useSetShowMarks`, `useMarksParam`, `ShowMarksControl`, `MarkedChip`, `ShowAllHuntsButton`, `ShowIgnoredButton`). `useMarksOwner` (`src/app/Root.tsx`) invokes `dropPersonalQueries` when the signed-in user changes (`useMe()` loading stays `"unknown"`).
-- **Friends (`src/friends/`, `src/pages/FriendsPage.tsx` lazy under `/signed-in`):** `useFriends`, `useFriendProfile`, `useFriendSearch` (mutation only, never cached), `useFriendActions`, `useHuntInvites`, `useInviteActions` (`InviteFriendsModal`, lazy, `@ga-hunts/api/invites`), `useFriendMarks` (`friendsByHunt`, `FriendBubbles`), `UserAvatar`, `FriendSettingsSection`.
+- **Friends (`src/friends/`, `src/pages/FriendsPage.tsx` lazy under `/signed-in`):** `useFriends`, `useFriendProfile`, `useFriendSearch` (mutation only, never cached), `useFriendActions`, `useHuntInvites`, `useInviteActions` (sent from `PlanHuntModal`, `@ga-hunts/api/invites`), `useFriendMarks` (`friendsByHunt`, `FriendBubbles`), `UserAvatar`, `FriendSettingsSection`.
 
 ## Maps, Basemaps & Navigation Chrome
 
