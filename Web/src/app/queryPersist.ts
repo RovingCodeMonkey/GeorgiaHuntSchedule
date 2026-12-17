@@ -37,6 +37,8 @@ export const PUBLIC_GC_QUERY_KEYS: readonly (readonly string[])[] = [
   ['names', 'anon'],
   ['hunts', 'quick-filters', 'anon'],
   ['hunts', 'calendar', 'anon'],
+  ['hunts', 'calendar-month', 'anon'],
+  ['hunts', 'calendar-months', 'anon'],
 ];
 
 /**

@@ -42,10 +42,18 @@ describe('shouldDehydratePublicQuery', () => {
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'anon', { season: [2026], sort: ['-recommended'] }]))).toBe(
       true,
     );
-    expect(shouldDehydratePublicQuery(fakeQuery(['locations', 'anon', { season: [2026], sort: ['recommended'] }]))).toBe(
-      true,
-    );
+    expect(
+      shouldDehydratePublicQuery(fakeQuery(['locations', 'anon', { season: [2026], sort: ['recommended'] }])),
+    ).toBe(true);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'quick-filters', 'anon', { season: [2026] }]))).toBe(true);
+    // The month grid and rail follow the same rules as the week's bars.
+    const month = { season: [2026], from: '2026-08-31', to: '2026-10-11' };
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-month', 'anon', month]))).toBe(true);
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-months', 'anon', { season: [2026] }]))).toBe(true);
+    expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-month', 'signed-in', month]))).toBe(false);
+    expect(
+      shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-months', 'anon', { season: [2026], marks: ['going'] }])),
+    ).toBe(false);
     expect(
       shouldDehydratePublicQuery(fakeQuery(['hunts', 'signed-in', { season: [2026], sort: ['start_date'] }])),
     ).toBe(false);
@@ -58,9 +66,7 @@ describe('shouldDehydratePublicQuery', () => {
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'anon', { season: [2026], marks: ['going'] }]))).toBe(false);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', { season: [2026], marks: ['going'] }]))).toBe(false);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', { season: [2026], sort: ['-recommended'] }]))).toBe(false);
-    expect(shouldDehydratePublicQuery(fakeQuery(['locations', { season: [2026], sort: ['recommended'] }]))).toBe(
-      false,
-    );
+    expect(shouldDehydratePublicQuery(fakeQuery(['locations', { season: [2026], sort: ['recommended'] }]))).toBe(false);
   });
 
   it('scopes 7-day gcTime defaults to public and anonymous queries, leaving admin and account short-lived', () => {
@@ -68,6 +74,8 @@ describe('shouldDehydratePublicQuery', () => {
     expect(client.getQueryDefaults(['filters', 'all']).gcTime).toBe(PERSIST_MAX_AGE);
     expect(client.getQueryDefaults(['hunts', 'anon', { season: [2026] }]).gcTime).toBe(PERSIST_MAX_AGE);
     expect(client.getQueryDefaults(['locations', 'anon', { season: [2026] }]).gcTime).toBe(PERSIST_MAX_AGE);
+    expect(client.getQueryDefaults(['hunts', 'calendar-month', 'anon', {}]).gcTime).toBe(PERSIST_MAX_AGE);
+    expect(client.getQueryDefaults(['hunts', 'calendar-months', 'anon', {}]).gcTime).toBe(PERSIST_MAX_AGE);
     expect(client.getQueryDefaults(['hunts', 'signed-in', { season: [2026] }]).gcTime).toBeUndefined();
     expect(client.getQueryDefaults(['admin', 'users']).gcTime).toBeUndefined();
     expect(client.getQueryDefaults(['account', 'sessions']).gcTime).toBeUndefined();

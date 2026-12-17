@@ -32,6 +32,36 @@ export function weekendDays(start: string, end: string): string[] {
   });
 }
 
+/** Every day of the hunt. */
+export function wholeHunt(start: string, end: string): string[] {
+  return eachDay(start, end);
+}
+
+/**
+ * The first weekend of the hunt on or after `from`: its Saturday and Sunday, or just the Sunday when
+ * that comes first (a hunt opening on a Sunday), never past the hunt's end. Empty when no weekend day
+ * is left.
+ */
+export function weekendFrom(start: string, end: string, from: string): string[] {
+  const first = eachDay(from > start ? from : start, end).find((day) => {
+    const weekday = dayjs(day).day();
+    return weekday === 0 || weekday === 6;
+  });
+  if (!first) return [];
+  const sunday = nextDay(first);
+  return dayjs(first).day() === 6 && sunday <= end ? [first, sunday] : [first];
+}
+
+/** The hunt's opening weekend: its first Saturday and Sunday (or Sunday alone). */
+export function openingWeekend(start: string, end: string): string[] {
+  return weekendFrom(start, end, start);
+}
+
+/** The next weekend of the hunt from `today` (the opening one before the hunt starts); empty once it is over. */
+export function nextWeekend(start: string, end: string, today: string): string[] {
+  return weekendFrom(start, end, today);
+}
+
 /** Picked days (any order, repeats allowed) as merged ranges. */
 export function rangesOf(days: readonly string[]): DayRange[] {
   return normalizeDays(days.map((day) => ({ from: day, to: day })));

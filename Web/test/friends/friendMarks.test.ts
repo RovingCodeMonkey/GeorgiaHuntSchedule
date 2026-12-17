@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { friendDaysLabel, friendsByHunt, friendsOnHuntLabel } from '../../src/friends/friendMarks';
 import { markDays, markLabel } from '../../src/marks/marks';
 import { daysLabel } from '../../src/search/format';
-import { huntMark } from '../msw/auth';
+import { friendMark, huntMark } from '../msw/auth';
 
 const ann = { id: 'a', name: 'Ann Archer', image: null };
 const bob = { id: 'b', name: 'Bob Bow', image: 'https://example.org/bob.png' };
@@ -12,11 +12,11 @@ describe('friends on a hunt', () => {
     const byHunt = friendsByHunt({
       friends: [bob, ann],
       marks: [
-        { hunt_id: 1, user_id: 'b', status: 'going', days: null },
-        { hunt_id: 1, user_id: 'a', status: 'going', days: [{ from: '2026-10-03', to: '2026-10-06' }] },
-        { hunt_id: 2, user_id: 'a', status: 'interested', days: null },
+        friendMark({ hunt_id: 1, user_id: 'b' }),
+        friendMark({ hunt_id: 1, user_id: 'a', days: [{ from: '2026-10-03', to: '2026-10-06' }] }),
+        friendMark({ hunt_id: 2, user_id: 'a', status: 'interested' }),
         // A mark of someone not in `friends` is left out.
-        { hunt_id: 3, user_id: 'x', status: 'going', days: null },
+        friendMark({ hunt_id: 3, user_id: 'x' }),
       ],
     });
     expect(byHunt.get(1)?.going.map((e) => e.friend.name)).toEqual(['Ann Archer', 'Bob Bow']);

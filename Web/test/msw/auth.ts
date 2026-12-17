@@ -1,4 +1,5 @@
 import type {
+  FriendMarkDto,
   FriendMarksResponse,
   HuntInviteDto,
   HuntInvitesResponse,
@@ -80,6 +81,24 @@ export function huntMark(overrides: Partial<HuntMarkDto> = {}): HuntMarkDto {
     days: null,
     updated_at: '2026-12-01T10:00:00.000Z',
     season_start_year: 2026,
+    public_land_id: 7,
+    location_type: 'WMA',
+    location_name: 'Allatoona WMA',
+    animal: 'Deer',
+    icon: 'deer',
+    weapon_type: 'Archery',
+    start_date: '2026-09-12',
+    end_date: '2026-10-16',
+    ...overrides,
+  };
+}
+
+/** A friend's mark as /api/me/friends/marks lists it (Allatoona WMA deer archery, whole hunt, unless overridden). */
+export function friendMark(overrides: Partial<FriendMarkDto> & Pick<FriendMarkDto, 'user_id'>): FriendMarkDto {
+  return {
+    hunt_id: 1,
+    status: 'going',
+    days: null,
     public_land_id: 7,
     location_type: 'WMA',
     location_name: 'Allatoona WMA',

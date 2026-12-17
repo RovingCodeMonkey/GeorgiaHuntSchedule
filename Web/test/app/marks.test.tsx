@@ -10,6 +10,7 @@ import { createAppRouter } from '../../src/app/router';
 import type { MeUser } from '../../src/auth/session';
 import { markVisible, type HuntMarkDto, type MarkView } from '../../src/marks/marks';
 import {
+  friendMark,
   friendMarksHandler,
   huntMark,
   INVITE_CONFIG,
@@ -97,16 +98,19 @@ function signedIn(user: Partial<MeUser> = {}, marks = [huntMark({ hunt_id: 1, st
   return handlers.state;
 }
 
-/** Opens one hunt's mark menu (its own dropdown, by `aria-controls`) and picks a choice. */
-async function pick(user: ReturnType<typeof userEvent.setup>, button: RegExp, choice: string): Promise<void> {
-  const target = screen.getByRole('button', { name: button });
-  await user.click(target);
-  const menu = await waitFor(() => {
-    const found = document.getElementById(target.getAttribute('aria-controls') ?? '');
-    if (!found) throw new Error('menu not open');
-    return found;
-  });
-  await user.click(within(menu).getByRole('menuitem', { name: choice, hidden: true }));
+type User = ReturnType<typeof userEvent.setup>;
+
+/** Opens one hunt's plan sheet from its plan button. */
+async function openPlan(user: User, button: RegExp): Promise<HTMLElement> {
+  await user.click(screen.getByRole('button', { name: button }));
+  return screen.findByRole('dialog', { name: /^Plan: / });
+}
+
+/** Opens the plan sheet, picks a mark and saves (the sheet closes once saved). */
+async function plan(user: User, button: RegExp, choice: string): Promise<void> {
+  const sheet = await openPlan(user, button);
+  await user.click(within(sheet).getByRole('radio', { name: choice }));
+  await user.click(within(sheet).getByRole('button', { name: /^Save/ }));
 }
 
 function renderAt(url: string) {
@@ -118,23 +122,54 @@ describe('hunt marks', () => {
     server.use(meHandler());
     renderAt('/?when=any');
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /^Mark / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Plan / })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Interested: / })).not.toBeInTheDocument();
     expect(searches.every((b) => !('marks' in b))).toBe(true);
   });
 
-  it('marks a hunt from its card, replaces and clears the mark', async () => {
+  it('shortlists a hunt with one tap of its star, and takes it off again', async () => {
     const user = userEvent.setup();
     const state = signedIn();
     renderAt('/?when=any');
     // Hunt 1 is already Interested; hunt 2 isn't marked.
-    expect(await screen.findByRole('button', { name: /^Interested: Allatoona WMA, Deer · Archery/ })).toBeVisible();
-    await pick(user, /^Mark Paulding Forest WMA, Bear · Archery/, 'Going');
+    const allatoona = await screen.findByRole('button', { name: /^Interested: Allatoona WMA, Deer · Archery/ });
+    await waitFor(() => {
+      expect(allatoona).toHaveAttribute('aria-pressed', 'true');
+    });
+    const paulding = screen.getByRole('button', { name: /^Interested: Paulding Forest WMA/ });
+    expect(paulding).toHaveAttribute('aria-pressed', 'false');
+
+    await user.click(paulding);
+    await waitFor(() => {
+      expect(state.marks.map((m) => [m.hunt_id, m.status])).toContainEqual([2, 'interested']);
+    });
+    expect(screen.getByRole('button', { name: /^Interested: Paulding Forest WMA/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await user.click(screen.getByRole('button', { name: /^Interested: Allatoona WMA/ }));
+    await waitFor(() => {
+      expect(state.marks.map((m) => m.hunt_id)).toEqual([2]);
+    });
+  });
+
+  it('marks a hunt from its plan sheet, replaces and clears the mark', async () => {
+    const user = userEvent.setup();
+    const state = signedIn();
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Plan Paulding Forest WMA, Bear · Archery/ });
+    // The sheet starts on Going: "Plan" is for going.
+    const sheet = await openPlan(user, /^Plan Paulding Forest WMA, Bear · Archery/);
+    expect(within(sheet).getByRole('radio', { name: 'Going' })).toBeChecked();
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('button', { name: /^Going: Paulding Forest WMA/ })).toBeVisible();
     expect(state.marks.map((m) => [m.hunt_id, m.status])).toContainEqual([2, 'going']);
+    // Going needs no star: its mark is more than a shortlist.
+    expect(screen.queryByRole('button', { name: /^Interested: Paulding Forest WMA/ })).not.toBeInTheDocument();
 
-    await pick(user, /^Interested: Allatoona WMA/, 'Not marked');
-    expect(await screen.findByRole('button', { name: /^Mark Allatoona WMA/ })).toBeVisible();
-    expect(state.marks.map((m) => m.hunt_id)).toEqual([2]);
+    await plan(user, /^Going: Paulding Forest WMA/, 'Not marked');
+    expect(await screen.findByRole('button', { name: /^Plan Paulding Forest WMA/ })).toBeVisible();
+    expect(state.marks.map((m) => m.hunt_id)).toEqual([1]);
   });
 
   it('marks every hunt of a cluster card, which reads Mixed while they differ', async () => {
@@ -168,7 +203,7 @@ describe('hunt marks', () => {
     expect(
       await screen.findByRole('button', { name: /^Marked differently: Allatoona WMA, Small game/ }),
     ).toHaveTextContent('Mixed');
-    await pick(user, /^Marked differently: Allatoona WMA, Small game/, 'Going');
+    await plan(user, /^Marked differently: Allatoona WMA, Small game/, 'Going');
     expect(await screen.findByRole('button', { name: /^Going: Allatoona WMA, Small game/ })).toBeVisible();
     await waitFor(() => {
       expect(
@@ -185,10 +220,12 @@ describe('hunt marks', () => {
     signedIn();
     server.use(http.put('*/api/me/marks/:huntId', () => HttpResponse.json({ error: {} }, { status: 500 })));
     renderAt('/?when=any');
-    await screen.findByRole('button', { name: /^Mark Paulding Forest WMA/ });
-    await pick(user, /^Mark Paulding Forest WMA/, 'Going');
+    await screen.findByRole('button', { name: /^Plan Paulding Forest WMA/ });
+    await plan(user, /^Plan Paulding Forest WMA/, 'Going');
     expect(await screen.findByText('Could not save your mark. Try again.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /^Mark Paulding Forest WMA/ })).toBeInTheDocument();
+    // The sheet stays open to try again; the card shows no mark.
+    expect(screen.getByRole('dialog', { name: /^Plan: / })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Plan Paulding Forest WMA/, hidden: true })).toBeInTheDocument();
   });
 
   it('filters searches by the account’s choice, with a chip that goes back to the default', async () => {
@@ -237,7 +274,7 @@ describe('hunt marks', () => {
     const state = signedIn();
     renderAt('/?when=any');
     await screen.findByText('2 hunts');
-    await pick(user, /^Mark Paulding Forest WMA/, 'Ignore');
+    await plan(user, /^Plan Paulding Forest WMA/, 'Ignore');
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
     expect(state.marks.map((m) => [m.hunt_id, m.status])).toContainEqual([2, 'ignored']);
     expect(screen.getByText(/Hunt ignored/)).toBeInTheDocument();
@@ -245,7 +282,7 @@ describe('hunt marks', () => {
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     expect(await screen.findByText('2 hunts')).toBeInTheDocument();
     expect(state.marks.map((m) => m.hunt_id)).toEqual([1]);
-    expect(await screen.findByRole('button', { name: /^Mark Paulding Forest WMA/ })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /^Plan Paulding Forest WMA/ })).toBeVisible();
   });
 
   it('shows Ignored hunts again once Ignored is ticked', async () => {
@@ -263,7 +300,7 @@ describe('hunt marks', () => {
     expect(screen.getByRole('button', { name: /^Ignored: Allatoona WMA/ })).toBeVisible();
 
     // Un-ignoring moves nothing under this choice, but the default's cached search is now wrong.
-    await pick(user, /^Ignored: Allatoona WMA/, 'Not marked');
+    await plan(user, /^Ignored: Allatoona WMA/, 'Not marked');
     await waitFor(() => {
       expect(state.marks.map((m) => m.hunt_id)).toEqual([2]);
     });
@@ -360,15 +397,17 @@ describe('hunt marks', () => {
     const user = userEvent.setup();
     const state = signedIn();
     renderAt('/?when=any');
-    await screen.findByRole('button', { name: /^Interested: Allatoona WMA/ });
-    await pick(user, /^Interested: Allatoona WMA/, 'Set my days…');
-    const dialog = await screen.findByRole('dialog', { name: 'Your days: Deer · Archery' });
+    // Interested for the whole hunt: the star says so, and the plan button still reads "Plan".
+    await screen.findByRole('button', { name: /^Plan Allatoona WMA/ });
+    const dialog = await openPlan(user, /^Plan Allatoona WMA/);
+    expect(within(dialog).getByRole('radio', { name: 'Interested' })).toBeChecked();
+    expect(within(dialog).getByText('No days picked: the whole hunt.')).toBeInTheDocument();
     // The calendar opens on the hunt's first month (Sep 12 – Oct 16); each tap picks a day.
     await user.click(await within(dialog).findByRole('button', { name: '13 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '14 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
     expect(within(dialog).getByText('Picked: 3 days · Sep 13–15')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Save days' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('button', { name: /^Interested · Sep 13–15: Allatoona WMA/ })).toBeVisible();
     await waitFor(() => {
       expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({
@@ -376,10 +415,13 @@ describe('hunt marks', () => {
       });
     });
 
-    // A status change keeps the days; "Whole hunt" clears them.
-    await pick(user, /^Interested · Sep 13–15: Allatoona WMA/, 'Going');
+    // A status change keeps the days; "Whole hunt" picks every day, saved as the whole hunt.
+    await plan(user, /^Interested · Sep 13–15: Allatoona WMA/, 'Going');
     expect(await screen.findByRole('button', { name: /^Going · Sep 13–15: Allatoona WMA/ })).toBeVisible();
-    await pick(user, /^Going · Sep 13–15: Allatoona WMA/, 'Whole hunt');
+    const again = await openPlan(user, /^Going · Sep 13–15: Allatoona WMA/);
+    await user.click(within(again).getByRole('button', { name: 'Whole hunt' }));
+    expect(within(again).getByText('Picked: 35 days · Sep 12 – Oct 16')).toBeInTheDocument();
+    await user.click(within(again).getByRole('button', { name: 'Save' }));
     expect(await screen.findByRole('button', { name: /^Going: Allatoona WMA/ })).toBeVisible();
     await waitFor(() => {
       expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({ status: 'going', days: null });
@@ -391,16 +433,17 @@ describe('hunt marks', () => {
     const state = signedIn({}, [huntMark({ hunt_id: 1, status: 'going' })]);
     renderAt('/?when=any');
     await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
-    await pick(user, /^Going: Allatoona WMA/, 'Set my days…');
-    const dialog = await screen.findByRole('dialog', { name: 'Your days: Deer · Archery' });
-    // The hunt runs Sep 12 (a Saturday) to Oct 16: the first five days, then every weekend.
-    await user.click(await within(dialog).findByRole('button', { name: 'First 5 days' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Weekends' }));
+    const dialog = await openPlan(user, /^Going: Allatoona WMA/);
+    // The hunt runs Sep 12 (a Saturday) to Oct 16: the opening weekend, the first five days, every weekend.
+    await user.click(await within(dialog).findByRole('button', { name: 'Opening weekend' }));
+    expect(within(dialog).getByText('Picked: 2 days · Sep 12–13')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'First 5 days' }));
+    await user.click(within(dialog).getByRole('button', { name: 'All weekends' }));
     expect(within(dialog).getByText('Picked: 13 days · Sep 12–16, 19–20, 26–27, Oct 3–4, 10–11')).toBeInTheDocument();
     // A tap takes a day back out.
     await user.click(within(dialog).getByRole('button', { name: '27 September 2026' }));
     expect(within(dialog).getByText('Picked: 12 days · Sep 12–16, 19–20, 26, Oct 3–4, 10–11')).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Save days' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
 
     expect(await screen.findByRole('button', { name: /^Going · 12 days: Allatoona WMA/ })).toBeVisible();
     await waitFor(() => {
@@ -412,11 +455,32 @@ describe('hunt marks', () => {
         { from: '2026-10-10', to: '2026-10-11' },
       ]);
     });
-    // The menu names the days.
-    await user.click(screen.getByRole('button', { name: /^Going · 12 days: Allatoona WMA/ }));
+    // The sheet opens on the saved days.
+    const reopened = await openPlan(user, /^Going · 12 days: Allatoona WMA/);
+    expect(within(reopened).getByText('Picked: 12 days · Sep 12–16, 19–20, 26, Oct 3–4, 10–11')).toBeInTheDocument();
+  });
+
+  it('names a Going hunt the planned days overlap before saving', async () => {
+    const user = userEvent.setup();
+    signedIn({}, [huntMark({ hunt_id: 1, status: 'going', days: [{ from: '2026-09-19', to: '2026-09-20' }] })]);
+    renderAt('/?when=any');
+    await screen.findByRole('button', { name: /^Plan Paulding Forest WMA/ });
+    const sheet = await openPlan(user, /^Plan Paulding Forest WMA/);
+    // Going for the whole hunt shares Sep 19–20 with Allatoona.
     expect(
-      await screen.findByText('Your days: Sep 12–16, 19–20, 26, Oct 3–4, 10–11', undefined, { timeout: 5000 }),
+      await within(sheet).findByText('Overlaps Sep 19–20 with Allatoona WMA · Deer · Archery'),
     ).toBeInTheDocument();
+    // The booked days are marked on the calendar.
+    expect(within(sheet).getByRole('button', { name: '19 September 2026' })).toHaveAttribute(
+      'title',
+      'Going: Allatoona WMA · Deer · Archery',
+    );
+    await user.click(within(sheet).getByRole('button', { name: 'Opening weekend' }));
+    expect(within(sheet).queryByText(/^Overlaps/)).not.toBeInTheDocument();
+    // Interested books nothing, so it overlaps nothing.
+    await user.click(within(sheet).getByRole('button', { name: 'Clear' }));
+    await user.click(within(sheet).getByRole('radio', { name: 'Interested' }));
+    expect(within(sheet).queryByText(/^Overlaps/)).not.toBeInTheDocument();
   });
 
   it('shows friends going and interested on a hunt, with their days', async () => {
@@ -430,9 +494,9 @@ describe('hunt marks', () => {
           { id: 'f3', name: 'Cy Crossbow', image: null },
         ],
         marks: [
-          { hunt_id: 1, user_id: 'f2', status: 'going', days: null },
-          { hunt_id: 1, user_id: 'f1', status: 'going', days: [{ from: '2026-10-03', to: '2026-10-06' }] },
-          { hunt_id: 1, user_id: 'f3', status: 'interested', days: null },
+          friendMark({ user_id: 'f2' }),
+          friendMark({ user_id: 'f1', days: [{ from: '2026-10-03', to: '2026-10-06' }] }),
+          friendMark({ user_id: 'f3', status: 'interested' }),
         ],
       }),
     );
@@ -455,9 +519,9 @@ describe('hunt marks', () => {
     expect(screen.queryByRole('button', { name: /friends? (going|interested)/ })).not.toBeInTheDocument();
   });
 
-  it('invites friends to a Going hunt, for some of the days', async () => {
+  it('marks a hunt Going and invites friends for the same days in one step', async () => {
     const user = userEvent.setup();
-    signedIn({}, [huntMark({ hunt_id: 1, status: 'going' })]);
+    const state = signedIn({}, []);
     const invites = invitesHandlers();
     const since = '2026-12-01T10:00:00.000Z';
     server.use(
@@ -474,29 +538,29 @@ describe('hunt marks', () => {
       ),
     );
     renderAt('/?when=any');
-    await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
-    // Only a Going mark offers invites.
-    await user.click(screen.getByRole('button', { name: /^Mark Paulding Forest WMA/ }));
-    expect(screen.queryByRole('menuitem', { name: 'Invite friends…', hidden: true })).not.toBeInTheDocument();
-    await user.keyboard('{Escape}');
-
-    await pick(user, /^Going: Allatoona WMA/, 'Invite friends…');
-    const dialog = await screen.findByRole('dialog', { name: 'Invite friends: Deer · Archery' });
-    const invite = within(dialog).getByRole('button', { name: 'Invite' });
-    expect(invite).toBeDisabled();
+    await screen.findByRole('button', { name: /^Plan Allatoona WMA/ });
+    const dialog = await openPlan(user, /^Plan Allatoona WMA/);
     await user.click(await within(dialog).findByRole('checkbox', { name: 'Lee Woods' }));
-    expect(within(dialog).getByText('Inviting for all your days.')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: '13 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '14 September 2026' }));
     await user.click(within(dialog).getByRole('button', { name: '15 September 2026' }));
-    expect(within(dialog).getByText('Picked: 3 days · Sep 13–15')).toBeInTheDocument();
     await user.type(within(dialog).getByRole('textbox', { name: 'Note (optional)' }), 'See you at 5');
-    await user.click(invite);
+    // Only Going invites: Interested hides the friends.
+    await user.click(within(dialog).getByRole('radio', { name: 'Interested' }));
+    expect(within(dialog).queryByRole('checkbox', { name: 'Lee Woods' })).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('radio', { name: 'Going' }));
+    // Back on Going, the friends picked are still picked.
+    expect(await within(dialog).findByRole('checkbox', { name: 'Lee Woods' })).toBeChecked();
+    await user.click(within(dialog).getByRole('button', { name: 'Save and invite' }));
 
     expect(await screen.findByText('Invite sent')).toBeInTheDocument();
-    expect(invites.state.sent).toEqual([
-      { hunt_id: 1, user_ids: ['f1'], days: [{ from: '2026-09-13', to: '2026-09-15' }], note: 'See you at 5' },
-    ]);
+    // The mark saved first, then the invite, for the sender's days (null: theirs).
+    expect(state.marks.find((m) => m.hunt_id === 1)).toMatchObject({
+      status: 'going',
+      days: [{ from: '2026-09-13', to: '2026-09-15' }],
+    });
+    expect(invites.state.sent).toEqual([{ hunt_id: 1, user_ids: ['f1'], note: 'See you at 5' }]);
+    expect(screen.queryByRole('dialog', { name: /^Plan: / })).not.toBeInTheDocument();
   });
 
   it('stops at 20 friends per invite, and says so', async () => {
@@ -513,8 +577,7 @@ describe('hunt marks', () => {
     );
     renderAt('/?when=any');
     await screen.findByRole('button', { name: /^Going: Allatoona WMA/ });
-    await pick(user, /^Going: Allatoona WMA/, 'Invite friends…');
-    const dialog = await screen.findByRole('dialog', { name: 'Invite friends: Deer · Archery' });
+    const dialog = await openPlan(user, /^Going: Allatoona WMA/);
     await within(dialog).findByRole('checkbox', { name: 'Friend 00' });
     for (let i = 0; i < 20; i++) {
       await user.click(within(dialog).getByRole('checkbox', { name: `Friend ${String(i).padStart(2, '0')}` }));
@@ -522,6 +585,6 @@ describe('hunt marks', () => {
     expect(within(dialog).getByRole('checkbox', { name: 'Friend 20' })).toBeDisabled();
     expect(within(dialog).getByRole('checkbox', { name: 'Friend 19' })).toBeEnabled();
     expect(within(dialog).getByText('Up to 20 friends at a time')).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Invite 20 friends' })).toBeEnabled();
+    expect(within(dialog).getByRole('button', { name: 'Save and invite' })).toBeEnabled();
   }, 20_000);
 });

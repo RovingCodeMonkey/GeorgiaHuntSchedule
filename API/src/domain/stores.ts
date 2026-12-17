@@ -6,6 +6,7 @@
 import type { Geometry, MultiPolygon } from 'geojson';
 import type { AnimalGroup } from './animal-groups.js';
 import type { CalendarSpan } from './calendar.js';
+import type { CalendarDay, CalendarMonth } from './calendar-month.js';
 import type {
   HarvestCandidateHunt,
   HarvestHistory,
@@ -350,6 +351,14 @@ export interface CalendarSpans {
   readonly nextOpen: string | null;
 }
 
+export interface CalendarDays {
+  readonly days: readonly CalendarDay[];
+  /** Matching hunts without dates, which no calendar day can show. */
+  readonly undated: number;
+  /** The first day after the window on which a matching hunt opens, or null. */
+  readonly nextOpen: string | null;
+}
+
 /** A statewide hunt name whose hunts list their counties ("Dog-Deer Permit Counties"). */
 export interface CountyList {
   readonly locationName: string;
@@ -464,6 +473,13 @@ export interface HuntStore {
    * filter's own date window is not applied.
    */
   calendarSpans(filter: HuntFilter, window: CalendarWindow): Promise<CalendarSpans>;
+  /**
+   * Matching hunts counted per day of the window (open, opening, closing), every day listed: the
+   * month grid. The filter's own date window is not applied.
+   */
+  calendarDays(filter: HuntFilter, window: CalendarWindow): Promise<CalendarDays>;
+  /** Matching hunts counted per month (`YYYY-MM`, in the order given): the month rail. */
+  calendarMonths(filter: HuntFilter, months: readonly string[]): Promise<CalendarMonth[]>;
   /** Statewide-side hunt names whose hunts list counties, in a hunt year (the county map). */
   countyLists(seasonStartYear: number): Promise<CountyList[]>;
   /** Options across all data, or only the given seasons and side of the search. */
@@ -985,12 +1001,23 @@ export interface FriendProfile {
   readonly emailNotices: boolean;
 }
 
-/** A friend's mark on a hunt (days null = the whole hunt). Ignored marks are never shared. */
+/**
+ * A friend's mark on a hunt (days null = the whole hunt), with the hunt's place, animal, weapon and
+ * dates so a calendar can draw it without a search. Ignored marks are never shared.
+ */
 export interface FriendMark {
   readonly huntId: number;
   readonly userId: string;
   readonly status: PlanMark;
   readonly days: readonly DayRange[] | null;
+  readonly publicLandId: number | null;
+  readonly locationType: string;
+  readonly locationName: string;
+  readonly animal: string;
+  readonly weaponType: string;
+  /** The hunt's own dates (null when unpublished). */
+  readonly startDate: string | null;
+  readonly endDate: string | null;
 }
 
 /**

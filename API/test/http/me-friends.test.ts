@@ -301,6 +301,17 @@ describe('/api/me friends’ marks and dated marks', () => {
         [id('farBearArchery'), cal.userId, 'interested', 'null'],
       ].sort(),
     );
+    // Each mark carries its hunt's place, animal, weapon and dates, as the user's own marks do.
+    expect(seen.marks.find((m) => m.hunt_id === id('farBearArchery'))).toMatchObject({
+      public_land_id: expect.any(Number) as unknown,
+      location_type: 'WMA',
+      location_name: 'Far WMA',
+      animal: 'Bear',
+      icon: 'bear',
+      weapon_type: 'Archery',
+      start_date: '2026-09-01',
+      end_date: '2026-09-30',
+    });
     expect((await marksOf(ann, 2025)).marks.map((m) => m.hunt_id)).toEqual([id('nearDeerArchery2025')]);
     expect(JSON.stringify(seen)).not.toContain('example.org');
 

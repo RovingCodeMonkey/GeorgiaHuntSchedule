@@ -4,6 +4,7 @@
  * locations endpoints and file export. All normalise to one `HuntSearchInput`.
  */
 import { z } from 'zod';
+import { MAX_CALENDAR_MONTH_DAYS, seasonMonths } from './calendar-month.js';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
 import { MARK_VIEWS, sortShowMarks, type MarkView } from './marks.js';
 import { LAND_CHANGE_KINDS, type LandChangeKind } from './land-changes.js';
@@ -147,27 +148,64 @@ export interface CalendarSearchInput {
  * search's `start_date`, `end_date` and `include_undated` are ignored; sort and paging don't apply.
  */
 export const CalendarSearchSchema = PublicSearchFields.extend({ from: z.iso.date(), to: z.iso.date() }).transform(
-  (input, ctx): CalendarSearchInput => {
-    const { filter, near, marks, animalGroups } = toPublicSearchInput(input, ctx);
-    const days = (Date.parse(input.to) - Date.parse(input.from)) / 86_400_000 + 1;
-    if (days < 1) ctx.addIssue({ code: 'custom', path: ['to'], message: 'to must be on or after from' });
-    if (days > MAX_CALENDAR_DAYS) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['to'],
-        message: `A calendar shows at most ${String(MAX_CALENDAR_DAYS)} days`,
-      });
-    }
-    const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
-    return {
-      filter: rest,
-      near,
-      ...(marks ? { marks } : {}),
-      ...(animalGroups ? { animalGroups } : {}),
-      window: { from: input.from, to: input.to },
-    };
-  },
+  (input, ctx): CalendarSearchInput => calendarWindowInput(input, ctx, MAX_CALENDAR_DAYS),
 );
+
+/**
+ * The month grid: the calendar's filters plus up to `MAX_CALENDAR_MONTH_DAYS` days (a month shown as
+ * six weeks), answered as counts per day instead of bars.
+ */
+export const CalendarMonthSearchSchema = PublicSearchFields.extend({ from: z.iso.date(), to: z.iso.date() }).transform(
+  (input, ctx): CalendarSearchInput => calendarWindowInput(input, ctx, MAX_CALENDAR_MONTH_DAYS),
+);
+
+export interface CalendarMonthsSearchInput extends Omit<CalendarSearchInput, 'window'> {
+  /** The rail's months (`YYYY-MM`), August to May of the hunt year asked for. */
+  readonly months: readonly string[];
+}
+
+/**
+ * The month rail: the calendar's filters for one hunt year (`season`, exactly one), answered as counts
+ * per month from August to May. Dates, sort and paging are ignored, as on the calendar.
+ */
+export const CalendarMonthsSearchSchema = PublicSearchFields.transform((input, ctx): CalendarMonthsSearchInput => {
+  const seasons = [...new Set(input.season.map(Number))];
+  const season = seasons[0];
+  if (seasons.length !== 1 || season === undefined) {
+    ctx.addIssue({ code: 'custom', path: ['season'], message: 'The month rail shows one hunt year: give one season' });
+  }
+  const { window: _window, ...rest } = calendarWindowInput(input, ctx, Infinity);
+  return { ...rest, months: season === undefined ? [] : seasonMonths(season) };
+});
+
+/**
+ * The calendar's filters without the search's own date window, plus the window asked for (`from`,
+ * `to`, at most `maxDays` days; absent for the month rail).
+ */
+function calendarWindowInput(
+  input: z.output<typeof PublicSearchFields> & { readonly from?: string; readonly to?: string },
+  ctx: z.RefinementCtx,
+  maxDays: number,
+): CalendarSearchInput {
+  const { filter, near, marks, animalGroups } = toPublicSearchInput(input, ctx);
+  const from = input.from ?? '';
+  const to = input.to ?? '';
+  if (input.from !== undefined && input.to !== undefined) {
+    const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+    if (days < 1) ctx.addIssue({ code: 'custom', path: ['to'], message: 'to must be on or after from' });
+    if (days > maxDays) {
+      ctx.addIssue({ code: 'custom', path: ['to'], message: `A calendar shows at most ${String(maxDays)} days` });
+    }
+  }
+  const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
+  return {
+    filter: rest,
+    near,
+    ...(marks ? { marks } : {}),
+    ...(animalGroups ? { animalGroups } : {}),
+    window: { from, to },
+  };
+}
 
 /** `toSearchInput` plus the public-only filters (`marks`,`rut_stage`, `animal_group`, specialty, `land_change`). */
 function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.RefinementCtx): HuntSearchInput {

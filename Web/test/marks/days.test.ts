@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { dayCount, daysOf, daysSummary, firstDays, rangesOf, weekendDays } from '../../src/marks/days';
+import {
+  dayCount,
+  daysOf,
+  daysSummary,
+  firstDays,
+  nextWeekend,
+  openingWeekend,
+  rangesOf,
+  weekendDays,
+  wholeHunt,
+} from '../../src/marks/days';
 import { markDays, markDaysSummary, markLabel } from '../../src/marks/marks';
 
 const r = (from: string, to: string) => ({ from, to });
@@ -65,5 +75,21 @@ describe('mark days', () => {
     ]);
     expect(markDaysSummary({ days: weekends })).toBe('Sep 5, 12, 19, 26, Oct 5, 12 +2 more');
     expect(markDays({ days: [] })).toBeNull();
+  });
+
+  it('picks the opening and next weekends inside the hunt', () => {
+    // Sep 12, 2026 is a Saturday.
+    expect(openingWeekend('2026-09-12', '2026-10-16')).toEqual(['2026-09-12', '2026-09-13']);
+    // Opening on a Sunday: that Sunday alone.
+    expect(openingWeekend('2026-09-13', '2026-10-16')).toEqual(['2026-09-13']);
+    // Ending on the Saturday: no Sunday after the end.
+    expect(openingWeekend('2026-09-08', '2026-09-12')).toEqual(['2026-09-12']);
+    // A weekday-only hunt has none.
+    expect(openingWeekend('2026-09-14', '2026-09-18')).toEqual([]);
+
+    expect(nextWeekend('2026-09-12', '2026-10-16', '2026-08-01')).toEqual(['2026-09-12', '2026-09-13']);
+    expect(nextWeekend('2026-09-12', '2026-10-16', '2026-09-16')).toEqual(['2026-09-19', '2026-09-20']);
+    expect(nextWeekend('2026-09-12', '2026-10-16', '2026-10-17')).toEqual([]);
+    expect(wholeHunt('2026-09-12', '2026-09-14')).toEqual(['2026-09-12', '2026-09-13', '2026-09-14']);
   });
 });
