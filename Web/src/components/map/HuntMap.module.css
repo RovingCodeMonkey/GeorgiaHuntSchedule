@@ -41,28 +41,24 @@
   max-width: 100%;
 }
 
+/*
+ * The legend sits just above MapLibre's bottom-right corner (the scale over the attribution), at
+ * the height `useCornerInset` measures: narrow screens get the compact attribution, which opens
+ * expanded across the bottom over two or three lines. Its top stays below the zoom buttons.
+ */
 .legend {
   position: absolute;
   right: 10px;
-  bottom: calc(36px + env(safe-area-inset-bottom));
+  bottom: calc(var(--map-corner-inset, 60px) + 4px);
   z-index: 2;
+  max-height: calc(100% - var(--map-corner-inset, 60px) - 90px);
+  overflow-y: auto;
 }
 
-/*
- * Narrow screens get MapLibre's compact attribution, which opens expanded across the bottom
- * when the map loads: there the legend sits under the zoom buttons instead, so it never hides
- * the attribution or its toggle. (62em matches the maps' `isWide`.)
- */
+/* Narrow screens (62em matches the maps' `isWide`): banners clear the zoom buttons. */
 @media (max-width: 62em) {
   .banner {
     max-width: calc(100% - 40px);
-  }
-
-  .legend {
-    top: 90px;
-    bottom: auto;
-    max-height: calc(100% - 140px);
-    overflow-y: auto;
   }
 }
 

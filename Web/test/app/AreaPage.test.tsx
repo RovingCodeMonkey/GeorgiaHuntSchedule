@@ -201,8 +201,9 @@ describe('AreaPage (phone layout)', () => {
     expect(within(undated).getByText(/Squirrel · All Legal Weapons/)).toBeInTheDocument();
     expect(within(undated).getByText(/Cedar Creek WMA \(Sub-area\)/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'All 3 seasons in 2026–27 in the search' })).toBeInTheDocument();
-    // The timeline needs room: tablets and up.
-    expect(screen.queryByRole('heading', { name: /^Seasons, / })).not.toBeInTheDocument();
+    // The timeline shows on phones too, each row's name above its bar (few rows: none folded away).
+    expect(screen.getByRole('heading', { name: /^Seasons, / })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Show all \d+ rows$/ })).not.toBeInTheDocument();
   });
 
   it('shows the deer rut per part of the area, only for a land with rut data', async () => {
@@ -668,7 +669,7 @@ describe('AreaPage (phone layout)', () => {
     expect(screen.getByRole('button', { name: 'Show fewer upcoming seasons' })).toBeInTheDocument();
   });
 
-  it('locks body scroll and sets dialog accessibility attributes while expanded on mobile', async () => {
+  it('locks body scroll and sets dialog accessibility attributes while expanded', async () => {
     const user = userEvent.setup();
     renderAt('/area/1');
     const expandBtn = await screen.findByRole('button', { name: 'Expand map' });

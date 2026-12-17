@@ -6,6 +6,18 @@
   align-items: center;
 }
 
+/* Phones: each row's name above its bar, so the bars get the full width for the year's months. */
+@media (max-width: 48em) {
+  .stacked {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2px;
+  }
+
+  .stacked > .label:not(:first-of-type) {
+    margin-top: 4px;
+  }
+}
+
 .track {
   position: relative;
   height: 22px;

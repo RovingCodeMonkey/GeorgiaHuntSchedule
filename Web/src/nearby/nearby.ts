@@ -25,20 +25,20 @@ export const LEVEL_LABELS: Readonly<Record<HarvestLevel, string>> = {
   rare: 'Rare',
 };
 
-/** What a bear level means, in words (the levels are fixed bears per 100 sq mi a year). */
+/** What a bear level means, in words (the levels are fixed bears per 100 sq mi per year). */
 export const BEAR_LEVEL_MEANINGS: Readonly<Record<HarvestLevel, string>> = {
-  high: 'Among the most bears taken in Georgia (10 or more per 100 sq mi a year)',
-  moderate: 'Bears taken regularly (5 to 10 per 100 sq mi a year)',
-  low: 'A few bears taken most years (1 to 5 per 100 sq mi a year)',
-  rare: 'Bears seldom taken (under 1 per 100 sq mi a year)',
+  high: 'Among the most bears taken in Georgia (10 or more per 100 sq mi per year)',
+  moderate: 'Bears taken regularly (5 to 10 per 100 sq mi per year)',
+  low: 'A few bears taken most years (1 to 5 per 100 sq mi per year)',
+  rare: 'Bears seldom taken (under 1 per 100 sq mi per year)',
 };
 
-/** What a turkey level means, in words (the levels are fixed gobblers per sq mi a spring). */
+/** What a turkey level means, in words (the levels are fixed gobblers per sq mi per spring). */
 export const TURKEY_LEVEL_MEANINGS: Readonly<Record<HarvestLevel, string>> = {
-  high: 'Among the most gobblers reported in Georgia (0.30 or more per sq mi a spring)',
-  moderate: 'About as many gobblers as a typical Georgia county (0.17 to 0.30 per sq mi a spring)',
-  low: 'Fewer gobblers than most counties (0.08 to 0.17 per sq mi a spring)',
-  rare: 'Few gobblers reported (under 0.08 per sq mi a spring)',
+  high: 'Among the most gobblers reported in Georgia (0.30 or more per sq mi per spring)',
+  moderate: 'About as many gobblers as a typical Georgia county (0.17 to 0.30 per sq mi per spring)',
+  low: 'Fewer gobblers than most counties (0.08 to 0.17 per sq mi per spring)',
+  rare: 'Few gobblers reported (under 0.08 per sq mi per spring)',
 };
 
 /** A level's dot colour, always beside its name (light rust to dark rust). */
@@ -171,14 +171,14 @@ export const SCOPE_LABELS: Readonly<Record<NearbyLine['scope'], string | null>> 
   zone: 'Zone-wide',
 };
 
-/** "20.1 bears per 100 sq mi a year" for one county. */
+/** "20.1 bears per 100 sq mi per year" for one county. */
 export function per100Label(perHundred: number): string {
-  return `${perHundred.toFixed(1)} bears per 100 sq mi a year`;
+  return `${perHundred.toFixed(1)} bears per 100 sq mi per year`;
 }
 
-/** "0.40 gobblers per sq mi a spring" for one county or WMA. */
+/** "0.40 gobblers per sq mi per spring" for one county or WMA. */
 export function perSqMiLabel(perSqMi: number): string {
-  return `${perSqMi.toFixed(2)} gobblers per sq mi a spring`;
+  return `${perSqMi.toFixed(2)} gobblers per sq mi per spring`;
 }
 
 /** "2025: 25 · 2024: 22", newest first. */

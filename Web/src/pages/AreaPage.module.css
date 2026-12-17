@@ -18,12 +18,13 @@
   min-height: 0;
 }
 
-/* Phones and tablets: a small map above the content, expandable to full screen. */
+/* Phones and tablets: a small map above the content. */
 .stackedMap {
   height: 200px;
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
+/* Any screen: the map expanded to fill the window. */
 .expandedMap {
   position: fixed;
   inset: 0;

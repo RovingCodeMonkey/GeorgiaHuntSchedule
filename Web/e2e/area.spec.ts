@@ -25,7 +25,15 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   await expect(page.getByText(/^\d+ seasons? in 2026–2027 · Booklet page/)).toBeVisible();
   await expect(page.getByRole('tab', { name: 'Seasons', selected: true })).toBeVisible();
   await expect(page.getByRole('region', { name: /^Open now · Fri Dec 4$/ })).toBeVisible();
-  if (!isPhone(page)) await expect(page.getByRole('heading', { name: /^Seasons, Aug 2026 to / })).toBeVisible();
+  // The season timeline, on phones too (each row's name above its bar).
+  const timeline = page.getByRole('region', { name: /^Seasons, Aug 2026 to / });
+  await expect(timeline).toBeVisible();
+  await expect(timeline.getByRole('img').first()).toBeVisible();
+  if (isPhone(page)) {
+    // A phone shows the first six rows until Show all.
+    await timeline.getByRole('button', { name: /^Show all \d+ rows$/ }).click();
+    await timeline.screenshot({ path: 'test-results/area-timeline-phone.png' });
+  }
   // DNR's property layer (seed/wma-info.json): facilities and links.
   const dnr = page.getByRole('group', { name: 'Georgia DNR lists:' });
   await expect(dnr.getByText('Camping', { exact: true })).toBeVisible();
@@ -180,6 +188,30 @@ test('opens an area from the map popup, drawn as its outline', async ({ page, re
   await page.getByRole('link', { name: 'Area page' }).click();
   await expect(page).toHaveURL(new RegExp(`/area/${String(id)}$`));
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
+});
+
+test('the area map expands to fill the window on any screen, and Escape shrinks it back', async ({ page, request }) => {
+  const id = await landId(request);
+  await page.goto(`/area/${String(id)}?season=2026`);
+  await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 });
+  await page.getByRole('button', { name: 'Expand map' }).click();
+  const dialog = page.getByRole('dialog', { name: `${LAND} map` });
+  await expect(dialog).toBeVisible();
+  const viewport = page.viewportSize();
+  await expect
+    .poll(async () => {
+      const box = await dialog.boundingBox();
+      return box && viewport ? [Math.round(box.width), Math.round(box.height)] : null;
+    })
+    .toEqual([viewport?.width, viewport?.height]);
+  // The map itself resizes to the window, and draws there.
+  const canvas = page.locator('canvas.maplibregl-canvas');
+  await expect.poll(async () => Math.round((await canvas.boundingBox())?.width ?? 0)).toBe(viewport?.width);
+  await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 }); // drawn at the new size
+  if (!isPhone(page)) await page.screenshot({ path: 'test-results/area-map-expanded-desktop.png' });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Expand map' })).toBeVisible();
 });
 
 test('marks a land with feral hogs and lists its hog hunts, kept out of the search until Feral Hog is picked', async ({

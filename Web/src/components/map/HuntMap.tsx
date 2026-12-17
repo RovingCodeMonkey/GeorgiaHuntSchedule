@@ -65,6 +65,7 @@ import { searchRutWindow } from '../../rut/rut';
 import type { DateWindow } from '../../search/when';
 import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
+import { useCornerInset } from './useCornerInset';
 
 export interface HuntMapProps {
   readonly locations: HuntLocations | undefined;
@@ -114,13 +115,15 @@ export default function HuntMap({
 }: HuntMapProps): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
+  const { root: cornerRoot, track: trackCorner } = useCornerInset();
   const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
   const legendOpen = legendOverride ?? isWide;
   // Dark streets and a dimmed topo map in dark mode.
   const scheme = useComputedColorScheme('light');
   const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
   const [dismissedFor, setDismissedFor] = useState<GeoStatus | null>(null);
-  const geoMessage = geoStatus && geoStatus !== 'locating' && dismissedFor !== geoStatus ? GEO_MESSAGES[geoStatus] : null;
+  const geoMessage =
+    geoStatus && geoStatus !== 'locating' && dismissedFor !== geoStatus ? GEO_MESSAGES[geoStatus] : null;
   const picking = useUiStore((s) => s.pickingLocation);
   const setPicking = useUiStore((s) => s.setPickingLocation);
   const setUserLocation = useUiStore((s) => s.setUserLocation);
@@ -263,6 +266,7 @@ export default function HuntMap({
 
   return (
     <Box
+      ref={cornerRoot}
       className={classes.root}
       data-rendered-points={renderedPoints}
       data-rendered-outlines={renderedOutlines}
@@ -285,7 +289,8 @@ export default function HuntMap({
         cursor={picking ? 'crosshair' : overFeature ? 'pointer' : undefined}
         attributionControl={{ compact: !isWide }}
         onIdle={countRendered}
-        onLoad={() => {
+        onLoad={(event) => {
+          trackCorner(event.target.getContainer());
           fitToResults(0);
         }}
         onSourceData={(event) => {
@@ -298,7 +303,8 @@ export default function HuntMap({
         onError={onError}
       >
         <NavigationControl position="top-right" showCompass={false} />
-        <ScaleControl position="bottom-left" unit="imperial" />
+        {/* Above the attribution in its corner, so the two never overlap; the legend sits above both. */}
+        <ScaleControl position="bottom-right" unit="imperial" />
 
         {ring && (
           <Source id="search-radius" type="geojson" data={ring}>
@@ -367,7 +373,6 @@ export default function HuntMap({
           <Popup
             longitude={selected.geometry.coordinates[0]}
             latitude={selected.geometry.coordinates[1]}
-            anchor="bottom"
             offset={12}
             onClose={() => {
               setSelected(null);
