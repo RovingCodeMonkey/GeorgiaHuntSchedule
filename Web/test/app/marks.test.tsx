@@ -19,6 +19,7 @@ import {
   meHandler,
   meUser,
 } from '../msw/auth';
+import { captureDownloads, icsEvents } from '../download';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { quickFiltersHandler } from '../msw/quickFilters';
@@ -54,6 +55,28 @@ const HUNTS = [
   huntDto({ id: 1 }),
   huntDto({ id: 2, public_land_id: 2, location_name: 'Paulding Forest WMA', animal: 'Bear' }),
 ];
+
+/** Allatoona WMA's area page. */
+const AREA_LAND: PublicLandDto = {
+  id: 1,
+  name: 'Allatoona WMA',
+  locationType: 'WMA',
+  counties: ['Bartow'],
+  zones: [],
+  point: null,
+  outline: [],
+  rut: null,
+  notices: [],
+  nearbyHarvest: { bear: null, turkey: null },
+  dnrInfo: null,
+  mast: null,
+  feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
+  corps: null,
+  outlineSource: null,
+  areas: [],
+  changes: [],
+  access: null,
+};
 
 /** Search request bodies the page sent, newest last. */
 const searches: Record<string, unknown>[] = [];
@@ -269,6 +292,65 @@ describe('hunt marks', () => {
     expect(within(show).getByRole('checkbox', { name: 'Interested', hidden: true })).toBeDisabled();
   });
 
+  it('adds every Going hunt to a calendar file from the account menu: one event per range of days', async () => {
+    const saved = captureDownloads();
+    const user = userEvent.setup();
+    signedIn({}, [
+      huntMark({ hunt_id: 1, status: 'going', days: null }),
+      huntMark({
+        hunt_id: 2,
+        status: 'going',
+        location_name: 'Paulding Forest WMA',
+        animal: 'Bear',
+        days: [
+          { from: '2026-09-19', to: '2026-09-20' },
+          { from: '2026-10-03', to: '2026-10-03' },
+        ],
+      }),
+      huntMark({ hunt_id: 3, status: 'interested', location_name: 'Dawson Forest WMA' }),
+    ]);
+    renderAt('/?when=any');
+    await screen.findByText('2 hunts');
+    await user.click(screen.getByRole('button', { name: 'Account menu' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Add my Going hunts to my calendar', hidden: true }));
+
+    await waitFor(() => {
+      expect(saved.map((f) => f.name)).toEqual(['my-going-hunts.ics']);
+    });
+    // Only the booklet pages need the hunts: one search for the Going ones.
+    expect(searches).toContainEqual({ season: ['2026'], marks: ['going'], limit: 1000, offset: 0 });
+    const events = icsEvents(await (saved[0]?.text() ?? Promise.resolve('')));
+    expect(events.map((e) => [e.SUMMARY, e['DTSTART;VALUE=DATE'], e['DTEND;VALUE=DATE'], e.UID])).toEqual([
+      ['Going: Deer · Archery at Allatoona WMA', '20260912', '20261017', 'going-1-0@calendar.ga-hunts'],
+      ['Going: Bear · Archery at Paulding Forest WMA', '20260919', '20260921', 'going-2-0@calendar.ga-hunts'],
+      ['Going: Bear · Archery at Paulding Forest WMA', '20261003', '20261004', 'going-2-1@calendar.ga-hunts'],
+    ]);
+    expect(events[0]?.DESCRIPTION).toContain('PDF page 34');
+    expect(events[1]?.DESCRIPTION).toContain('Your days: Sep 19 – Sep 20\\, 2026.');
+    vi.restoreAllMocks();
+  });
+
+  it('leaves ignored hunts out of the area page’s calendar file until they are shown', async () => {
+    const saved = captureDownloads();
+    const user = userEvent.setup();
+    signedIn({}, [huntMark({ hunt_id: 1, status: 'ignored' })]);
+    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(AREA_LAND)));
+    renderAt('/area/1');
+    expect(await screen.findByText('1 ignored hunt hidden')).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Add to my calendar' }));
+    let events = icsEvents(await (saved[0]?.text() ?? Promise.resolve('')));
+    expect(events.map((e) => e.UID)).toEqual(['hunt-2-opens@calendar.ga-hunts']);
+
+    await user.click(screen.getByRole('button', { name: 'Show ignored' }));
+    await waitFor(() => {
+      expect(screen.queryByText('1 ignored hunt hidden')).not.toBeInTheDocument();
+    });
+    await user.click(screen.getByRole('button', { name: 'Add to my calendar' }));
+    events = icsEvents(await (saved[1]?.text() ?? Promise.resolve('')));
+    expect(events.map((e) => e.UID)).toEqual(['hunt-1-opens@calendar.ga-hunts', 'hunt-2-opens@calendar.ga-hunts']);
+    vi.restoreAllMocks();
+  });
+
   it('ignores a hunt: it leaves the results, and Undo brings it back', async () => {
     const user = userEvent.setup();
     const state = signedIn();
@@ -347,30 +429,9 @@ describe('hunt marks', () => {
     expect(screen.getByText('Only interested & going')).toBeInTheDocument();
   });
 
-  const LAND: PublicLandDto = {
-    id: 1,
-    name: 'Allatoona WMA',
-    locationType: 'WMA',
-    counties: ['Bartow'],
-    zones: [],
-    point: null,
-    outline: [],
-    rut: null,
-    notices: [],
-    nearbyHarvest: { bear: null, turkey: null },
-    dnrInfo: null,
-    mast: null,
-    feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },
-    corps: null,
-    outlineSource: null,
-    areas: [],
-    changes: [],
-    access: null,
-  };
-
   it('filters the area page’s seasons and says so', async () => {
     signedIn({ show_marks: ['going'] });
-    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(LAND)));
+    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(AREA_LAND)));
     renderAt('/area/1');
     expect(await screen.findByText('Only your going hunts are shown.')).toBeInTheDocument();
     // Ignored hunts are fetched too, so the page can count what it hides.
@@ -383,7 +444,7 @@ describe('hunt marks', () => {
   it('says how many ignored hunts the area page hides, and shows them on request', async () => {
     const user = userEvent.setup();
     const state = signedIn({}, [huntMark({ hunt_id: 1, status: 'ignored' })]);
-    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(LAND)));
+    server.use(http.get('*/api/public-lands/:id', () => HttpResponse.json(AREA_LAND)));
     renderAt('/area/1');
     expect(await screen.findByText('1 ignored hunt hidden')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Show ignored' }));

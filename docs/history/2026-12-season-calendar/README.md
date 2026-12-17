@@ -17,7 +17,8 @@ after checking it against the 2026 data.
 > - The API also returns `next_open`, for the empty state's "Next opening" button.
 > - A group whose booklet weapon is "Not Specified" (dove, alligator, waterfowl) is titled by its animal alone.
 > - A month cell shows four groups, or three and "+N more", so a cell is never taller than four lines.
-> - "Add to my calendar" (.ics) on the area page is still to do: [docs/plans/2026-12-area-ics.md](../../plans/2026-12-area-ics.md).
+> - "Add to my calendar" (.ics) on the area page was left for later; it was built on Dec 17, 2026:
+>   [docs/history/2026-12-area-ics.md](../2026-12-area-ics.md).
 
 What opens and closes, week by week on a phone and month by month on a desktop. It answers "what's starting this
 weekend, anywhere I could go?", which the search can't: the search's dates match hunts that are _open_ on a day, not

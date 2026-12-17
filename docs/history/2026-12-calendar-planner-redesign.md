@@ -1,7 +1,7 @@
 # Plan: Redesign calendar, hunt marking, and friend planning
 
 Status: **Done** (Dec 17, 2026), as PR #122 (`feat/plan-hunt-sheet`), PR #123 (`feat/calendar-month-api`) and
-`feat/calendar-planner-v2` (no database migration).
+PR #125 (`feat/calendar-planner-v2`) (no database migration).
 
 > Historical record, kept for why the calendar works the way it does: two modes with their own zoom, a month rail
 > instead of a season Gantt, a drawer instead of area lists, and friends in memory only. The current rules are in
@@ -12,7 +12,7 @@ Status: **Done** (Dec 17, 2026), as PR #122 (`feat/plan-hunt-sheet`), PR #123 (`
 ## How the build differed
 
 - **Export `.ics` was not built here.** The plan reused `Web/src/area/ics.ts` from
-  [the area `.ics` plan](../plans/2026-12-area-ics.md), which isn't built yet. That plan now also covers My season's
+  [the area `.ics` plan](2026-12-area-ics.md), which wasn't built yet (it was next, in `Web/src/calendar/ics.ts`). That plan now also covers My season's
   "Export .ics" button, so the RFC 5545 builder is written once.
 - **My hunts keeps its stacked weeks of bars for Month.** The plan spoke of month "cells/bars"; bars show a hunt's
   days and its friends better than cells, so My hunts' month is its weeks stacked (as before), each day in the header a
@@ -152,7 +152,7 @@ Files: `Web/src/components/calendar/CalendarPane.tsx`, `MyHuntsPane.tsx`, `WeekG
 - **Right Side Panel (`MySeasonPanel.tsx` on desktop; `My Season` sub-tab on phone):**
   - Season summary counts (`booked`, `days`, `with friends`, `shortlisted`).
   - Live **Schedule Conflict** alert card with one-click `Fix` opening `PlanHuntModal` for the conflicting hunt.
-  - **Chosen Hunts (`Going`)**, **Shortlist (`Interested`)** with quick **`Pick days & go →`**, **Friends' Trips You Can Join**, and **`Export .ics`** (sharing the pure client-side RFC 5545 generator specified in [`2026-12-area-ics.md`](../plans/2026-12-area-ics.md)).
+  - **Chosen Hunts (`Going`)**, **Shortlist (`Interested`)** with quick **`Pick days & go →`**, **Friends' Trips You Can Join**, and **`Export .ics`** (sharing the pure client-side RFC 5545 generator specified in [`2026-12-area-ics.md`](2026-12-area-ics.md)).
 
 ### 4.5 Two-Level In-Place Drawer (`CalendarDayDrawer.tsx`)
 
@@ -186,7 +186,7 @@ Files: `Web/src/components/calendar/CalendarPane.tsx`, `MyHuntsPane.tsx`, `WeekG
 
 ### Coordination with Existing Open Plans
 
-- **[`2026-12-area-ics.md`](../plans/2026-12-area-ics.md) (`feat/area-ics`):** PR 3's **Export `.ics`** action reuses the pure RFC 5545 builder in `Web/src/area/ics.ts` (`multi-range DayRange` events, deterministic `UID`/`SEQUENCE`, booklet notes, local Blob generation) rather than duplicating `.ics` serialization.
+- **[`2026-12-area-ics.md`](2026-12-area-ics.md) (`feat/area-ics`):** PR 3's **Export `.ics`** action reuses the pure RFC 5545 builder in `Web/src/area/ics.ts` (`multi-range DayRange` events, deterministic `UID`/`SEQUENCE`, booklet notes, local Blob generation) rather than duplicating `.ics` serialization.
 - **[`docs/history/2026-12-web-p1-regressions.md`](2026-12-web-p1-regressions.md) (`fix/web-p1-regressions`, PR #121):** New `useCalendarMonth` / `useCalendarMonths` hooks adopt the shipped viewer-scoped query keys and `OfflineUnavailableState` handling for uncached offline states.
 
 ---

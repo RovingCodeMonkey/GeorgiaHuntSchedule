@@ -1,10 +1,11 @@
 import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
-import { IconLogout, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
+import { IconCalendarPlus, IconLogout, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
 import { refreshMe, useMe } from '../../auth/session';
 import { showMarksLabel } from '../../marks/marks';
+import { useGoingCalendar } from '../../marks/useGoingCalendar';
 import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
 import { ShowMarksControl } from '../marks/ShowMarks';
 import { UserAvatar } from '../UserAvatar';
@@ -20,7 +21,8 @@ function menuLabel(requests: number, invites: number, markedOnly: string | null)
 }
 
 /**
- * Signed in: avatar menu ("My marks" choice, friends, account, admin area for staff, sign out).
+ * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, friends, account, admin area
+ * for staff, sign out).
  * The avatar shows the number of friend requests and hunt invites waiting, else a dot while "My
  * marks" isn't the default.
  * Signed out: a "Sign in" button only when the site allows registration; while accounts are
@@ -33,6 +35,7 @@ export function AccountMenu(): JSX.Element | null {
   const user = me.data?.user;
   const config = me.data?.config;
   const markedOnly = showMarksLabel(useShowMarks());
+  const goingCalendar = useGoingCalendar();
 
   if (!user) {
     if (!config?.enabled || config.signupMode === 'invite') return null;
@@ -85,6 +88,13 @@ export function AccountMenu(): JSX.Element | null {
         <Box px="sm" py={6}>
           <ShowMarksControl />
         </Box>
+        <Menu.Item
+          leftSection={<IconCalendarPlus size={16} />}
+          disabled={goingCalendar.going === 0 || goingCalendar.busy}
+          onClick={() => void goingCalendar.download()}
+        >
+          Add my Going hunts to my calendar
+        </Menu.Item>
         <Menu.Divider />
         <Menu.Item
           component={Link}

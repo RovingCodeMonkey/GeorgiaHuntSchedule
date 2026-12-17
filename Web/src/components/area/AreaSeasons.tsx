@@ -6,6 +6,7 @@ import { HUNT_MARKS, MARK_LABELS } from '../../marks/marks';
 import { useMarkLookup, useShowMarks } from '../../marks/useMarks';
 import { countLabel, dateRangeLabel, huntTitle, seasonLabelShort, weekdayLabel } from '../../search/format';
 import { AnchorLink } from '../AnchorLink';
+import { AreaCalendarButton } from './AreaCalendarButton';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { MarkButton } from '../marks/MarkButton';
 import { BookletButton } from '../booklet/BookletButton';
@@ -17,7 +18,8 @@ const COMING_UP = 6;
 
 /**
  * The year's seasons at one land: open today (as cards, with their harvest history), coming up,
- * then the undated ones; a past year lists every season. The full list opens in the search.
+ * then the undated ones; a past year lists every season. The full list opens in the search, and
+ * "Add to my calendar" saves the openings as an `.ics`.
  */
 export function AreaSeasons({
   landId,
@@ -92,9 +94,7 @@ export function AreaSeasons({
                 setShowAllUpcoming((v) => !v);
               }}
             >
-              {showAllUpcoming
-                ? 'Show fewer upcoming seasons'
-                : `Show all ${String(upcoming.length)} upcoming seasons`}
+              {showAllUpcoming ? 'Show fewer upcoming seasons' : `Show all ${String(upcoming.length)} upcoming seasons`}
             </Button>
           )}
         </Section>
@@ -114,6 +114,7 @@ export function AreaSeasons({
         </Section>
       )}
       {all}
+      <AreaCalendarButton hunts={hunts} landName={landName} season={season} />
     </Stack>
   );
 }

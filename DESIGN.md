@@ -90,8 +90,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
   - The pressed button is filled (`aria-pressed`), the others light.
 - **Hunt year** picker: the latest season is the default.
 - View toggle.
-- **Account avatar** (signed-in users only): menu with the **My marks** choice (below), Account and security, Admin
-  area (staff only) and Sign out. A dot on the avatar means My marks isn't the default.
+- **Account avatar** (signed-in users only): menu with the **My marks** choice (below), **Add my Going hunts to my
+  calendar** (an `.ics`, see Hunt marks), Friends, Account and security, Admin area (staff only) and Sign out. A dot on the avatar means My marks isn't the default.
   - Signed out, the header shows a "Sign in" button only when registration is open. While accounts are invite-only,
     the public header has no sign-in entry; staff go to `/admin` or `/login`.
 - **⋮ menu**, containing "Share this search", Light/Dark/System, and accent colour swatches.
@@ -210,6 +210,12 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
   - empty states say "Only your going hunts are shown." (or what is hidden) and offer **Show all hunts**; with ignored
     hunts hidden they also offer **Show ignored**. The area page shows the same sentence and button above its tabs.
 - The area page counts the ignored hunts it hides: "2 ignored hunts hidden" with **Show ignored**.
+- **Add my Going hunts to my calendar** (account menu; the same file as **Export .ics** in the calendar's My season)
+  saves `my-going-hunts.ics`, made in the browser: one all-day event per range of days of each Going hunt, or one for
+  the whole hunt when the mark has no days, titled "Going: Deer · Archery at Allatoona WMA". Each event gives the
+  user's days, the season's dates and the booklet page, and says to confirm dates with the official regulations. Going
+  hunts without published dates are left out. Each event's id is fixed per hunt and range, so importing a newer file
+  updates the events (where the calendar app supports it) instead of adding copies. Disabled without Going hunts.
 - Signing out, or another user signing in, drops the previous user's marks from the page.
 
 ### Friends (signed-in users)
@@ -554,7 +560,8 @@ The user's own plan: only their Interested and Going hunts (never Ignored ones),
   - **Going**, each with **Plan** and "w/ Lee" when friends go too;
   - **Shortlist**, each with **Pick days & go →** (the plan sheet set to Going);
   - **Friends' trips you can join**, each with **Join**.
-  - "Export .ics" is not there yet: it comes with ["Add to my calendar"](docs/plans/2026-12-area-ics.md).
+  - at the foot, **Export .ics** ("Your Going hunts, as a file for your phone's calendar"): the account menu's **Add
+    my Going hunts to my calendar** file (see Hunt marks), every hunt year's Going hunts. Disabled without any.
 - **No search:** the bars come from the user's marks (`['marks']`) and friends' marks (`['friend-marks', season]`),
   so a mark changed anywhere shows at once. A note counts marked hunts without published dates.
 - **Empty:** "No Going or Interested hunts in this hunt year" (or only the choice) with **Find hunts to mark**; a week
@@ -684,6 +691,12 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
     coming up, lists **Seasons in YY** instead. A
     sub-area's name shows when a hunt is listed under it;
   - "All N seasons in 2026–27 in the search";
+  - **Add to my calendar** (when any season is dated) with "12 openings · 1 season without published dates left out":
+    saves `allatoona-wma-2026-27.ics`, made in the browser from the seasons the page shows (so Ignored hunts stay out
+    unless shown, and the rule-made feral hog hunts below are never in it). One all-day event on each hunt's opening
+    day, titled "Deer · Archery opens: Allatoona WMA" (the animal alone when the booklet names no weapon), giving the
+    season's dates, specifics, notes and booklet page, and "Always confirm dates with the official Georgia DNR hunting
+    regulations." Each event's id is fixed per hunt, so a newer file updates it instead of adding a copy;
   - a bordered **Feral hogs · N hunts** section, collapsed, at a land with hogs or any hog hunt this year: opened, it
     says "Feral hogs may be taken here during the area's other seasons, with those seasons' weapons." (when the rule
     made some), names sections staff marked without hogs ("Not in …"), then the hog hunts as cards (markable) and

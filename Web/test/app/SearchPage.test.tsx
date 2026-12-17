@@ -23,6 +23,7 @@ import {
   meHandler,
   meUser,
 } from '../msw/auth';
+import { captureDownloads, icsEvents } from '../download';
 import { calendarHandler, calendarMonthHandler, calendarMonthsHandler, calendarSpan } from '../msw/calendar';
 import { animalGroupsOf, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
@@ -866,6 +867,21 @@ describe('SearchPage My hunts', () => {
     await user.click(screen.getByRole('radio', { name: 'My season' }));
     const season = await screen.findByRole('complementary', { name: 'My season' });
     expect(within(season).getByText('3 going · 84 days · 1 with friends · 1 shortlisted')).toBeInTheDocument();
+    // Its foot saves the Going hunts as a calendar file (the account menu's file).
+    const saved = captureDownloads();
+    await user.click(within(season).getByRole('button', { name: 'Export .ics: add my Going hunts to my calendar' }));
+    await waitFor(() => {
+      expect(saved.map((f) => f.name)).toEqual(['my-going-hunts.ics']);
+    });
+    // Allatoona's two ranges and the Northern Zone's whole hunt; the undated Going hunt has no event.
+    const going = icsEvents(await (saved[0]?.text() ?? Promise.resolve('')));
+    expect(going.map((e) => e.UID)).toEqual([
+      'going-1-0@calendar.ga-hunts',
+      'going-1-1@calendar.ga-hunts',
+      'going-3-0@calendar.ga-hunts',
+    ]);
+    expect(going.every((e) => e.SUMMARY?.startsWith('Going: '))).toBe(true);
+    vi.restoreAllMocks();
     expect(
       within(season).getByRole('button', { name: 'Pick days and go: Cohutta WMA, Bear · Archery' }),
     ).toBeInTheDocument();
