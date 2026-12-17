@@ -47,7 +47,7 @@ Files: `Web/src/components/layout/Header.tsx`, `Web/src/components/layout/Settin
 ## Compatibility & coordination
 
 - Client-only layout and copy updates; zero API schema or SQLite changes.
-- Coordinate CSS changes in `HuntsTable.tsx`, `Header.tsx`, and `HuntMap.tsx` with `docs/plans/2026-12-calendar-planner-redesign.md` (PR 3 `feat/calendar-planner-v2`) so header breakpoints and results container styling remain compatible.
+- Coordinate CSS changes in `HuntsTable.tsx`, `Header.tsx`, and `HuntMap.tsx` with the calendar redesign (shipped; `Web/src/components/calendar/Calendar.module.css`, see `docs/history/2026-12-calendar-planner-redesign.md`) so header breakpoints and results container styling remain compatible.
 - Preserve dark-mode contrast fixes from `docs/history/2026-12-web-p1-regressions.md` (PR #121) and accessible control names (`DESIGN.md` rule 7).
 
 ## Verification & docs

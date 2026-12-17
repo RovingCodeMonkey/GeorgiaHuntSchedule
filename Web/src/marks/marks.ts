@@ -11,6 +11,43 @@ import { dayCount, daysSummary, SUMMARY_RUNS, type DayRange } from './days';
 export type { HuntMark, HuntMarkDto, MarkView };
 export { DEFAULT_SHOW_MARKS, HUNT_MARKS, MARK_VIEWS, sortShowMarks };
 
+/**
+ * What marking a hunt needs to know about it: a search's hunt, or one rebuilt from a mark or a
+ * friend's mark (the calendar has no search's hunt to hand).
+ */
+export type MarkableHunt = Pick<
+  HuntDto,
+  'id' | 'season_start_year' | 'public_land_id' | 'location_name' | 'animal' | 'weapon_type' | 'start_date' | 'end_date'
+> & { readonly location_type: string };
+
+/** The hunt a mark (the user's or a friend's) is on, enough to mark it or plan it. */
+export function huntOfMark(
+  mark: Pick<
+    HuntMarkDto,
+    | 'hunt_id'
+    | 'public_land_id'
+    | 'location_type'
+    | 'location_name'
+    | 'animal'
+    | 'weapon_type'
+    | 'start_date'
+    | 'end_date'
+  >,
+  season: number,
+): MarkableHunt {
+  return {
+    id: mark.hunt_id,
+    season_start_year: season,
+    public_land_id: mark.public_land_id,
+    location_type: mark.location_type,
+    location_name: mark.location_name,
+    animal: mark.animal,
+    weapon_type: mark.weapon_type,
+    start_date: mark.start_date,
+    end_date: mark.end_date,
+  };
+}
+
 export const MARK_LABELS: Readonly<Record<HuntMark, string>> = {
   interested: 'Interested',
   going: 'Going',

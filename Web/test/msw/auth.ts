@@ -1,6 +1,8 @@
 import type {
+  FriendDto,
   FriendMarkDto,
   FriendMarksResponse,
+  FriendsResponse,
   HuntInviteDto,
   HuntInvitesResponse,
   HuntMark,
@@ -171,6 +173,16 @@ export function invitesHandlers(initial: Partial<HuntInvitesResponse> = {}) {
 /** GET /api/me/friends/marks: friends' marks (none unless given), whatever the season. */
 export function friendMarksHandler(response: FriendMarksResponse = { friends: [], marks: [] }) {
   return http.get('*/api/me/friends/marks', () => HttpResponse.json(response));
+}
+
+/** GET /api/me/friends: these friends (none unless given), no requests. */
+export function friendsHandler(friends: readonly FriendDto[] = []) {
+  const response: FriendsResponse = {
+    friends: friends.map((user) => ({ user, since: '2026-12-01T10:00:00.000Z' })),
+    incoming: [],
+    outgoing: [],
+  };
+  return http.get('*/api/me/friends', () => HttpResponse.json(response));
 }
 
 /**

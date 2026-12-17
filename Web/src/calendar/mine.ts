@@ -8,9 +8,10 @@ import dayjs from 'dayjs';
 import type { AnimalIconKey } from '../api/client';
 import { daysSummary, type DayRange } from '../marks/days';
 import { MARK_LABELS, type HuntMarkDto } from '../marks/marks';
-import { countLabel } from '../search/format';
+import { countLabel, isUnspecifiedWeapon } from '../search/format';
 import type { MineChoice, SearchState } from '../search/schema';
 import { compactSearch } from '../search/url';
+import type { FriendTrip } from './highlights';
 import { spanTitle } from './spans';
 import type { CalendarRange } from './window';
 
@@ -39,7 +40,7 @@ export function myMarks(marks: readonly HuntMarkDto[], season: number, show: Min
 }
 
 /** The ranges a mark puts on the calendar: its days, else the whole hunt; none while the hunt has no dates. */
-function rangesOf(mark: HuntMarkDto): readonly DayRange[] {
+function rangesOf(mark: Pick<HuntMarkDto, 'days' | 'start_date' | 'end_date'>): readonly DayRange[] {
   if (mark.days !== null) return mark.days;
   if (mark.start_date === null) return [];
   return [{ from: mark.start_date, to: mark.end_date ?? mark.start_date }];
@@ -79,6 +80,67 @@ export function myBars(
       a.mark.hunt_id - b.mark.hunt_id ||
       a.range.from.localeCompare(b.range.from),
   );
+}
+
+/** A friend's Going trip on a hunt the user hasn't planned, inside the days shown. */
+export interface FriendBar {
+  readonly trip: FriendTrip;
+  readonly from: string;
+  readonly to: string;
+  readonly opens: boolean;
+  readonly closes: boolean;
+  /** The friend's whole range: one of their ranges, or the hunt's dates. */
+  readonly range: DayRange;
+}
+
+/**
+ * Friends' Going trips in the days shown, on hunts the user has no Going or Interested mark on (those
+ * show on the user's own bar as "w/ Sam"), sorted by first day, then friend and place.
+ */
+export function friendBars(
+  trips: readonly FriendTrip[],
+  marks: readonly HuntMarkDto[],
+  range: Pick<CalendarRange, 'from' | 'to'>,
+): FriendBar[] {
+  const planned = new Set(marks.filter((m) => m.status !== 'ignored').map((m) => m.hunt_id));
+  const bars: FriendBar[] = [];
+  for (const trip of trips) {
+    if (trip.mark.status !== 'going' || planned.has(trip.mark.hunt_id)) continue;
+    for (const r of rangesOf(trip.mark)) {
+      if (r.to < range.from || r.from > range.to) continue;
+      bars.push({
+        trip,
+        from: r.from < range.from ? range.from : r.from,
+        to: r.to > range.to ? range.to : r.to,
+        opens: r.from >= range.from,
+        closes: r.to <= range.to,
+        range: r,
+      });
+    }
+  }
+  return bars.sort(
+    (a, b) =>
+      a.from.localeCompare(b.from) ||
+      a.trip.friend.name.localeCompare(b.trip.friend.name) ||
+      a.trip.mark.location_name.localeCompare(b.trip.mark.location_name) ||
+      a.trip.mark.hunt_id - b.trip.mark.hunt_id,
+  );
+}
+
+/** A friend's bar label: "Cy · Archery · Piedmont NWR · their days Nov 7–9". */
+export function friendBarLabel(bar: FriendBar): string {
+  const { mark, friend } = bar.trip;
+  const weapon = spanTitle(mark) === mark.animal ? [] : [mark.weapon_type];
+  const days = mark.days === null ? [] : [`their days ${daysSummary([bar.range])}`];
+  return [friend.name, ...weapon, mark.location_name, ...days].join(' · ');
+}
+
+/** For screen readers: "Join Cy's trip: Deer · Archery at Piedmont NWR, Saturday, Nov 7 to Monday, Nov 9". */
+export function friendBarAccessibleName(bar: FriendBar): string {
+  const day = (d: string): string => dayjs(d).format('dddd, MMM D');
+  const { mark, friend } = bar.trip;
+  const days = bar.from === bar.to ? day(bar.from) : `${day(bar.from)} to ${day(bar.to)}`;
+  return `Join ${friend.name}’s trip: ${spanTitle(mark)} at ${mark.location_name}, ${days}`;
 }
 
 /** The first day after `after` that a marked hunt (or one of its ranges) starts on; null when none. */
@@ -178,7 +240,7 @@ export function myBarLink(bar: MyBar): MyBarLink {
       start_date: bar.range.from,
       end_date: bar.range.to,
       animal: [mark.animal],
-      weapon: [mark.weapon_type],
+      weapon: isUnspecifiedWeapon(mark.weapon_type) ? undefined : [mark.weapon_type],
       location_name: [mark.location_name],
     }),
   };

@@ -5,9 +5,10 @@
 import { notifications } from '@mantine/notifications';
 import { useQuery, useQueryClient, type Query, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { api, ApiError, unwrap, type AnimalIconKey, type HuntDto } from '../api/client';
+import { api, ApiError, unwrap, type AnimalIconKey } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
+import { resetCalendarFriends } from '../state/calendarFriends';
 import { showIgnoredToast } from './ignoredToast';
 import {
   DEFAULT_SHOW_MARKS,
@@ -18,6 +19,7 @@ import {
   visibilityChanged,
   type HuntMark,
   type HuntMarkDto,
+  type MarkableHunt,
   type MarkDays,
   type MarkView,
 } from './marks';
@@ -163,6 +165,7 @@ export function dropPersonalQueries(queryClient: QueryClient): void {
     predicate: (q) => hasMarkedBody(q) || hasSignedInScope(q) || (hasRecommendedBody(q) && !hasAnonScope(q)),
   });
   dropFriendQueries(queryClient);
+  resetCalendarFriends();
 }
 
 /**
@@ -170,7 +173,11 @@ export function dropPersonalQueries(queryClient: QueryClient): void {
  * `days` sets the days the mark covers (null: the whole hunt); left out, the mark keeps its days.
  * Resolves to whether it saved.
  */
-export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: MarkDays | null) => Promise<boolean> {
+export function useSetMark(): (
+  hunt: MarkableHunt,
+  status: HuntMark | null,
+  days?: MarkDays | null,
+) => Promise<boolean> {
   const setMarks = useSetMarks();
   return useCallback((hunt, status, days) => setMarks([hunt], status, days), [setMarks]);
 }
@@ -181,7 +188,7 @@ export function useSetMark(): (hunt: HuntDto, status: HuntMark | null, days?: Ma
  * whether every write saved.
  */
 export function useSetMarks(): (
-  hunts: readonly HuntDto[],
+  hunts: readonly MarkableHunt[],
   status: HuntMark | null,
   days?: MarkDays | null,
 ) => Promise<boolean> {
@@ -201,7 +208,7 @@ export function useSetMarks(): (
 
 /** One hunt's new mark: `days` undefined keeps the mark's days, null means the whole hunt. */
 interface MarkWrite {
-  readonly hunt: HuntDto;
+  readonly hunt: MarkableHunt;
   readonly status: HuntMark | null;
   readonly days?: MarkDays | null | undefined;
 }
@@ -323,7 +330,7 @@ export function useMarksOwner(): void {
 
 /** The mark as the server will return it; a new mark's icon is the default until the reply (milliseconds later). */
 function optimisticMark(
-  hunt: HuntDto,
+  hunt: MarkableHunt,
   status: HuntMark,
   days: MarkDays | null,
   icon: AnimalIconKey = 'paw',

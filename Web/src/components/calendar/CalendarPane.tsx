@@ -1,26 +1,27 @@
-import { ActionIcon, Button, Group, SegmentedControl, Skeleton, Stack, Text, Title } from '@mantine/core';
-import { IconCalendarOff, IconChevronLeft, IconChevronRight } from '@tabler/icons-react';
-import { useEffect, useMemo, type JSX } from 'react';
-import { useCalendarSpans } from '../../api/queries';
-import { isPausedWithoutData } from '../../api/queryState';
-import { spansByAnimal, toCalendarBody } from '../../calendar/spans';
-import { legendWeapons } from '../../calendar/weapons';
-import { dayTitle, holdsDay, rangeTitle, step, weekOf } from '../../calendar/window';
-import { useShowMarks } from '../../marks/useMarks';
-import { markedOnlySentence } from '../../marks/marks';
-import { countLabel } from '../../search/format';
+import { Group, SegmentedControl, Stack } from '@mantine/core';
+import { useEffect, useMemo, useState, type JSX } from 'react';
+import { useCalendarMonths } from '../../api/queries';
+import { firstPlannedDay, monthPlans } from '../../calendar/highlights';
+import { toMonthsBody } from '../../calendar/spans';
+import { seasonMonths } from '../../calendar/window';
 import type { ApiSearchBody } from '../../search/request';
-import { CALENDAR_EVENTS, type SearchState } from '../../search/schema';
+import type { CalendarPeriod, SearchState } from '../../search/schema';
 import { useCalendarReturn } from '../../state/calendarReturn';
-import { EmptyState } from '../EmptyState';
-import { OfflineUnavailableState } from '../OfflineUnavailableState';
-import { ActiveChips } from '../filters/ActiveChips';
-import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
-import { QueryErrorAlert } from '../QueryErrorAlert';
+import { AllHuntsPane } from './AllHuntsPane';
+import { CalendarDayDrawer, type DrawerTarget } from './CalendarDayDrawer';
+import { FriendsFilter } from './FriendsFilter';
+import { MonthJumpRail } from './MonthJumpRail';
 import { MyHuntsPane } from './MyHuntsPane';
-import { SpanBar } from './SpanBar';
-import { WeaponLegend } from './WeaponLegend';
-import { WeekGrid } from './WeekGrid';
+import { PlanSheet } from './PlanSheet';
+import { useCalendarPlans } from './useCalendarPlans';
+import { usePlanSheet } from './usePlanSheet';
+
+/** One of the profile's animal groups (the filter options'): the first is big game. */
+interface AnimalGroupOption {
+  readonly key: string;
+  readonly label: string;
+  readonly animals: readonly string[];
+}
 
 export interface CalendarPaneProps {
   readonly search: SearchState;
@@ -37,6 +38,8 @@ export interface CalendarPaneProps {
   readonly landNames: ReadonlyMap<number, string>;
   /** The hunt year shown (My hunts keeps that year's marks); null until known. */
   readonly season: number | null;
+  /** The profile's animal groups; the first (big game) stays open in a busy week and leads the drawer. */
+  readonly animalGroups?: readonly AnimalGroupOption[] | undefined;
 }
 
 const MODE_CHOICES = [
@@ -44,49 +47,30 @@ const MODE_CHOICES = [
   { value: 'mine', label: 'My hunts' },
 ];
 
-const SHOW_CHOICES = [
-  { value: 'all', label: 'All' },
-  { value: 'open', label: 'Opens' },
-  { value: 'close', label: 'Closes' },
-];
-
-const EMPTY_TITLES = {
-  all: 'Nothing open this week',
-  open: 'Nothing opens this week',
-  close: 'Nothing closes this week',
-} as const;
+const NO_GROUPS: readonly AnimalGroupOption[] = [];
 
 /**
- * The season calendar. All hunts: a week, Monday first, with a bar per group of hunts from the day
- * they open (or the week's first day) to the day they close (or its last), under a heading per
- * animal; the search's filters apply, its dates replaced by the week shown. My hunts: the user's own
- * marked hunts by week or month (`MyHuntsPane`).
+ * The season calendar, in two modes (signed in; signed out there is only All hunts). All hunts
+ * (`cal` absent) opens on a week of bars; My hunts (`cal=mine`) on a month of the user's plans. Both
+ * zoom Week / Month (`period`, absent = the mode's own), share the hunt year's month rail (August to
+ * May) and the Friends choice (in memory only, never the URL), and open days and bars in a drawer
+ * and hunts in the plan sheet without leaving the calendar.
  */
 export function CalendarPane(props: CalendarPaneProps): JSX.Element {
-  const { search, update, today, wide, weaponOrder } = props;
+  const { search, update, today, wide, season } = props;
+  const plans = useCalendarPlans(season);
+  const planSheet = usePlanSheet();
+  const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
   const mine = search.cal === 'mine';
+  const ownPeriod: CalendarPeriod = mine ? 'month' : 'week';
+  const period = search.period ?? ownPeriod;
   const on = search.on ?? today;
-  const week = useMemo(() => weekOf(on), [on]);
-  // My hunts reads the user's marks: no calendar search then.
-  const body = useMemo(() => (props.body && !mine ? toCalendarBody(props.body, week) : null), [props.body, week, mine]);
-  const result = useCalendarSpans(body);
-  const data = result.data;
-  const sections = useMemo(() => spansByAnimal(data?.spans ?? [], search.events), [data, search.events]);
-  const gridSections = useMemo(
-    () => sections.map((s) => ({ animal: s.animal, icon: s.icon, items: s.spans })),
-    [sections],
-  );
-  const legend = useMemo(
-    () =>
-      legendWeapons(
-        sections.flatMap((s) => s.spans),
-        weaponOrder,
-      ),
-    [sections, weaponOrder],
-  );
-  const markedOnly = markedOnlySentence(useShowMarks());
-  const paused = isPausedWithoutData(result);
-  const empty = !paused && data !== undefined && !result.isPlaceholderData && sections.length === 0;
+  const groups = props.animalGroups ?? NO_GROUPS;
+  const primary = useMemo(() => {
+    const [first] = groups;
+    return new Set(first ? [first.label, ...first.animals] : []);
+  }, [groups]);
+
   // Back on the calendar: the List's "Back to calendar" has done its job.
   const clearReturn = useCalendarReturn((s) => s.clear);
   useEffect(() => {
@@ -96,172 +80,100 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
   const go = (next: string | undefined): void => {
     update({ on: next }, { replace: true });
   };
+  const setPeriod = (next: CalendarPeriod): void => {
+    update({ period: next === ownPeriod ? undefined : next }, { replace: true });
+  };
 
-  const modeSwitch = (
-    <SegmentedControl
-      size="sm"
-      aria-label="Calendar"
-      value={mine ? 'mine' : 'all'}
-      onChange={(value) => {
-        update({ cal: value === 'mine' ? 'mine' : undefined }, { replace: true });
-      }}
-      data={MODE_CHOICES}
-      style={{ alignSelf: 'flex-start' }}
-    />
+  // The rail: All hunts counts the search's hunts per month; My hunts reads only the user's plans.
+  const months = useMemo(() => (season === null ? [] : seasonMonths(season)), [season]);
+  const monthsBody = useMemo(() => (props.body && !mine ? toMonthsBody(props.body) : null), [props.body, mine]);
+  const monthsResult = useCalendarMonths(monthsBody);
+  const railCounts = useMemo(
+    () => (mine || !monthsResult.data ? undefined : new Map(monthsResult.data.months.map((m) => [m.month, m]))),
+    [mine, monthsResult.data],
+  );
+  const railPlans = useMemo(
+    () =>
+      plans.signedIn
+        ? new Map(months.map((first) => [first.slice(0, 7), monthPlans(first.slice(0, 7), plans.marks, plans.trips)]))
+        : undefined,
+    [plans.signedIn, plans.marks, plans.trips, months],
+  );
+  const pickMonth = (first: string): void => {
+    go(period === 'month' ? first : (firstPlannedDay(first.slice(0, 7), plans.marks) ?? first));
+  };
+
+  const header = plans.signedIn && (
+    <Group gap="xs" justify="space-between">
+      <SegmentedControl
+        size="sm"
+        aria-label="Calendar"
+        value={mine ? 'mine' : 'all'}
+        onChange={(value) => {
+          // Each mode opens on its own zoom: All hunts a week, My hunts a month.
+          update({ cal: value === 'mine' ? 'mine' : undefined, period: undefined }, { replace: true });
+        }}
+        data={MODE_CHOICES}
+      />
+      <FriendsFilter friends={plans.friends} shown={plans.shown} onChange={plans.setShown} />
+    </Group>
   );
 
-  if (mine) {
-    return (
-      <Stack gap="sm">
-        {modeSwitch}
+  const shared = { on, period, onGo: go, onPeriod: setPeriod, plans, onOpen: setDrawer, onPlan: planSheet.open };
+
+  return (
+    <Stack gap="sm">
+      {header}
+      {months.length > 0 && (!mine || plans.signedIn) && (
+        <MonthJumpRail months={months} on={on} counts={railCounts} plans={railPlans} onPick={pickMonth} />
+      )}
+      {mine ? (
         <MyHuntsPane
           search={search}
           update={update}
           today={today}
           wide={wide}
-          weaponOrder={weaponOrder}
-          season={props.season}
+          weaponOrder={props.weaponOrder}
+          season={season}
+          {...shared}
         />
-      </Stack>
-    );
-  }
-
-  return (
-    <Stack gap="sm">
-      {modeSwitch}
-      <Group justify="space-between" gap="xs">
-        <Group gap={4} wrap="nowrap">
-          <ActionIcon
-            variant="default"
-            size={44}
-            aria-label="Previous week"
-            onClick={() => {
-              go(step(on, -1));
-            }}
-          >
-            <IconChevronLeft size={20} />
-          </ActionIcon>
-          <ActionIcon
-            variant="default"
-            size={44}
-            aria-label="Next week"
-            onClick={() => {
-              go(step(on, 1));
-            }}
-          >
-            <IconChevronRight size={20} />
-          </ActionIcon>
-          <Title order={2} size="h4" px="xs" aria-live="polite">
-            {rangeTitle(on)}
-          </Title>
-        </Group>
-        <Group gap="xs" wrap="nowrap">
-          <Button
-            variant="default"
-            size="sm"
-            disabled={holdsDay(on, today)}
-            onClick={() => {
-              go(undefined);
-            }}
-          >
-            This week
-          </Button>
-          <SegmentedControl
-            size="sm"
-            aria-label="Show"
-            value={search.events ?? 'all'}
-            onChange={(value) => {
-              update({ events: CALENDAR_EVENTS.find((k) => k === value) }, { replace: true });
-            }}
-            data={SHOW_CHOICES}
-          />
-        </Group>
-      </Group>
-
-      {legend.length > 0 && <WeaponLegend weapons={legend} />}
-
-      <ActiveChips
-        search={search}
-        datesLabel={null}
-        hasLocation={props.hasLocation}
-        landNames={props.landNames}
-        update={update}
-        onClearAll={props.onReset}
-      />
-
-      {result.error && (
-        <QueryErrorAlert
-          title="Could not load the calendar"
-          error={result.error}
-          onRetry={() => {
-            void result.refetch();
-          }}
-        />
-      )}
-
-      {!paused && data && data.undated > 0 && (
-        <Text size="xs" c="dimmed">
-          {countLabel(data.undated, 'matching hunt')} without published dates {data.undated === 1 ? 'is' : 'are'} not on
-          the calendar.
-        </Text>
-      )}
-
-      {!data && result.isLoading && <Skeleton height={360} radius="md" aria-busy />}
-
-      {paused ? (
-        <OfflineUnavailableState
-          onRetry={() => {
-            void result.refetch();
-          }}
-        />
-      ) : empty ? (
-        <EmptyState
-          icon={<IconCalendarOff size={32} opacity={0.5} />}
-          title={EMPTY_TITLES[search.events ?? 'all']}
-          action={
-            <Group gap="xs" justify="center">
-              {data.next_open !== null && search.events !== 'close' && (
-                <Button
-                  variant="light"
-                  onClick={() => {
-                    go(data.next_open ?? undefined);
-                  }}
-                >
-                  Next opening: {dayTitle(data.next_open)}
-                </Button>
-              )}
-              <ShowAllHuntsButton />
-              <ShowIgnoredButton />
-            </Group>
-          }
-        >
-          {markedOnly ?? undefined}
-        </EmptyState>
       ) : (
-        data && (
-          <div style={{ opacity: result.isPlaceholderData ? 0.6 : 1, transition: 'opacity 120ms' }}>
-            <WeekGrid
-              week={week}
-              sections={gridSections}
-              today={today}
-              wide={wide}
-              itemKey={(span) =>
-                [span.weapon_type, span.from, span.to, String(span.opens), String(span.closes)].join('|')
-              }
-              renderItem={(span, todayColumn) => (
-                <SpanBar
-                  span={span}
-                  week={week}
-                  todayColumn={todayColumn}
-                  weaponOrder={weaponOrder}
-                  wide={wide}
-                  search={search}
-                />
-              )}
-            />
-          </div>
-        )
+        <AllHuntsPane
+          search={search}
+          update={update}
+          onReset={props.onReset}
+          body={props.body}
+          today={today}
+          wide={wide}
+          weaponOrder={props.weaponOrder}
+          hasLocation={props.hasLocation}
+          landNames={props.landNames}
+          primary={primary}
+          season={season}
+          {...shared}
+        />
       )}
+      <CalendarDayDrawer
+        target={drawer}
+        onClose={() => {
+          setDrawer(null);
+        }}
+        mode={mine ? 'mine' : 'all'}
+        body={props.body}
+        events={search.events}
+        marks={plans.marks}
+        trips={plans.trips}
+        season={season}
+        primary={primary}
+        wide={wide}
+        search={search}
+        onPlan={planSheet.open}
+        onBrowseDay={(day) => {
+          setDrawer(null);
+          update({ cal: undefined, period: undefined, on: day }, { replace: true });
+        }}
+      />
+      <PlanSheet request={planSheet.request} onClose={planSheet.close} />
     </Stack>
   );
 }

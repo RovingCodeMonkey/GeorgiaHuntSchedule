@@ -1,8 +1,8 @@
 import dayjs from 'dayjs';
-import type { AnimalIconKey, CalendarSearchBody, CalendarSpanDto } from '../api/client';
+import type { AnimalIconKey, CalendarMonthsSearchBody, CalendarSearchBody, CalendarSpanDto } from '../api/client';
 import type { ApiSearchBody } from '../search/request';
 import type { CalendarEventFilter, SearchState } from '../search/schema';
-import { countLabel } from '../search/format';
+import { countLabel, isUnspecifiedWeapon } from '../search/format';
 import type { CalendarRange } from './window';
 
 /**
@@ -10,6 +10,14 @@ import type { CalendarRange } from './window';
  * shown. The search's own dates, sort and paging don't apply; the API ignores them anyway.
  */
 export function toCalendarBody(body: ApiSearchBody, range: Pick<CalendarRange, 'from' | 'to'>): CalendarSearchBody {
+  return { ...toMonthsBody(body), from: range.from, to: range.to };
+}
+
+/**
+ * The month rail's request: the search's filters for the whole hunt year (the API counts August to
+ * May). The month grid's request is `toCalendarBody` with the grid's days (up to six weeks).
+ */
+export function toMonthsBody(body: ApiSearchBody): CalendarMonthsSearchBody {
   const {
     start_date: _start,
     end_date: _end,
@@ -19,7 +27,7 @@ export function toCalendarBody(body: ApiSearchBody, range: Pick<CalendarRange, '
     offset: _offset,
     ...filters
   } = body;
-  return { ...filters, from: range.from, to: range.to };
+  return filters;
 }
 
 /** One animal's bars, under its heading. */
@@ -58,33 +66,25 @@ export function spanColumns(
   return { start: start === -1 ? 1 : start + 1, end: end === -1 ? week.days.length : end + 1 };
 }
 
-/** The booklet's weapon for hunts that name none (dove, alligator, waterfowl…). */
-const NO_WEAPON = 'not specified';
-
-const namesWeapon = (span: Pick<CalendarSpanDto, 'weapon_type'>): boolean =>
-  span.weapon_type.toLowerCase() !== NO_WEAPON;
+/** Whether the booklet names the bar's weapon (dove, alligator, waterfowl… say "Not Specified"). */
+const namesWeapon = (span: Pick<CalendarSpanDto, 'weapon_type'>): boolean => !isUnspecifiedWeapon(span.weapon_type);
 
 /** "Deer · Archery"; just "Dove" when the booklet names no weapon. */
 export function spanTitle(span: Pick<CalendarSpanDto, 'animal' | 'weapon_type'>): string {
   return namesWeapon(span) ? `${span.animal} · ${span.weapon_type}` : span.animal;
 }
 
-/** How many of a bar's areas are listed, one per line, before "▸ N more areas". */
-export const AREA_LINES = 5;
+/** How many of a bar's area names its List link carries; past that the animal, weapon and days pick the hunts. */
+export const LINK_NAMES = 5;
 
 /**
  * Where, in the bar's title: the area's name when it has one ("Allatoona WMA"), else "138 areas"
- * (the names are listed under the bar). A picked group's bar ("Small game") first says which
+ * (the bar's drawer lists them). A picked group's bar ("Small game") first says which
  * animals: "Rabbit, Squirrel · 3 areas".
  */
 export function spanPlace(span: Pick<CalendarSpanDto, 'areas' | 'names' | 'group' | 'animals'>): string {
   const where = span.areas === 1 && span.names[0] !== undefined ? span.names[0] : countLabel(span.areas, 'area');
   return span.group === null ? where : `${span.animals.join(', ')} · ${where}`;
-}
-
-/** The area names listed under a bar: none when its title names its one area. */
-export function spanAreaLines(span: Pick<CalendarSpanDto, 'areas' | 'names'>): readonly string[] {
-  return span.areas === 1 ? [] : span.names;
 }
 
 const shortDate = (day: string): string => dayjs(day).format('MMM D');
@@ -146,31 +146,79 @@ export function spanAccessibleName(span: CalendarSpanDto, week: Pick<CalendarRan
   return [`${spanTitle(span)} at ${spanPlace(span)}`, days, ...spanEnds(span)].join(', ');
 }
 
+type SpanHunts = Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>;
+
+/** What picks a bar's hunts: its animal (or its picked group), and its weapon when the booklet names one. */
+function spanWhat(
+  span: Pick<CalendarSpanDto, 'animal' | 'group' | 'weapon_type'>,
+): Pick<SearchState, 'animal' | 'animal_group' | 'weapon'> {
+  return {
+    ...(span.group === null
+      ? { animal: [span.animal], animal_group: undefined }
+      : { animal: undefined, animal_group: [span.group] }),
+    // "Not Specified" is no weapon to filter by: the animal and days pick those hunts.
+    weapon: namesWeapon(span) ? [span.weapon_type] : undefined,
+  };
+}
+
 /**
  * The List view of a bar's hunts: hunts open on its days, of its animal (or its picked group, when
- * the calendar grouped them: `group`) and weapon, and at its areas when there are `AREA_LINES` or
+ * the calendar grouped them: `group`) and weapon, and at its areas when there are `LINK_NAMES` or
  * fewer (more would make a long URL; the animal, weapon and days already pick them). Other filters stay.
  */
-export function spanSearch(
-  span: Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>,
-): Partial<SearchState> {
+export function spanSearch(span: SpanHunts): Partial<SearchState> {
   return {
     view: 'list',
     when: 'dates',
     start_date: span.from,
     end_date: span.to,
-    ...(span.group === null
-      ? { animal: [span.animal], animal_group: undefined }
-      : { animal: undefined, animal_group: [span.group] }),
-    weapon: [span.weapon_type],
-    ...(span.names.length > 0 && span.names.length <= AREA_LINES ? { location_name: [...span.names] } : {}),
+    ...spanWhat(span),
+    ...(span.names.length > 0 && span.names.length <= LINK_NAMES ? { location_name: [...span.names] } : {}),
   };
 }
 
-/** One area line's List view: the bar's hunts at that area alone. */
-export function spanAreaSearch(
-  span: Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>,
-  name: string,
-): Partial<SearchState> {
-  return { ...spanSearch(span), location_name: [name] };
+/**
+ * The search for a bar's hunts in the calendar's drawer: the calendar's filters with the bar's days,
+ * animal (or group), weapon and every one of its areas (a POST body: no URL to keep short), the
+ * first `limit`.
+ */
+export function spanHuntsBody(body: ApiSearchBody, span: SpanHunts, limit: number): ApiSearchBody {
+  const {
+    include_undated: _undated,
+    offset: _offset,
+    animal: _animal,
+    animal_group: _group,
+    weapon: _weapon,
+    location_name: _names,
+    ...rest
+  } = body;
+  const what = spanWhat(span);
+  return {
+    ...rest,
+    ...(what.animal ? { animal: [...what.animal] } : {}),
+    ...(what.animal_group ? { animal_group: [...what.animal_group] } : {}),
+    ...(what.weapon ? { weapon: [...what.weapon] } : {}),
+    start_date: span.from,
+    end_date: span.to,
+    location_name: [...span.names],
+    limit,
+    offset: 0,
+  };
+}
+
+/** How many hunts some bars hold, and at how many areas. */
+export function spanCounts(spans: readonly Pick<CalendarSpanDto, 'hunts' | 'names'>[]): {
+  readonly hunts: number;
+  readonly areas: number;
+} {
+  return {
+    hunts: spans.reduce((n, s) => n + s.hunts, 0),
+    areas: new Set(spans.flatMap((s) => s.names)).size,
+  };
+}
+
+/** A section's summary when folded: "12 bars · 340 hunts · 88 areas". */
+export function sectionSummary(spans: readonly Pick<CalendarSpanDto, 'hunts' | 'names'>[]): string {
+  const { hunts, areas } = spanCounts(spans);
+  return [countLabel(spans.length, 'bar'), countLabel(hunts, 'hunt'), countLabel(areas, 'area')].join(' · ');
 }

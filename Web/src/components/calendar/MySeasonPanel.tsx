@@ -1,0 +1,212 @@
+import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { IconAlertTriangle } from '@tabler/icons-react';
+import { useMemo, type JSX, type ReactNode } from 'react';
+import { markSpan } from '../../calendar/conflicts';
+import {
+  companions,
+  conflicts,
+  joinableTrips,
+  namesLabel,
+  seasonSummary,
+  type FriendTrip,
+} from '../../calendar/highlights';
+import { daysSummary } from '../../marks/days';
+import { huntOfMark, type HuntMarkDto } from '../../marks/marks';
+import { countLabel, huntTitle } from '../../search/format';
+import type { PlanRequest } from './usePlanSheet';
+
+export interface MySeasonPanelProps {
+  readonly season: number;
+  /** The user's Going and Interested marks in the hunt year. */
+  readonly marks: readonly HuntMarkDto[];
+  /** The shown friends' marks in the hunt year. */
+  readonly trips: readonly FriendTrip[];
+  readonly onPlan: (request: PlanRequest) => void;
+}
+
+const byStart = (a: HuntMarkDto, b: HuntMarkDto): number =>
+  (markSpan(a)?.[0]?.from ?? '9999').localeCompare(markSpan(b)?.[0]?.from ?? '9999') ||
+  a.location_name.localeCompare(b.location_name);
+
+const daysText = (mark: Pick<HuntMarkDto, 'days' | 'start_date' | 'end_date'>): string => {
+  const span = markSpan(mark);
+  return span ? daysSummary(span, 2) : 'no dates yet';
+};
+
+function Block({ title, children }: { readonly title: string; readonly children: ReactNode }): JSX.Element {
+  return (
+    <section aria-label={title}>
+      <Title order={3} size="h6" mb={6}>
+        {title}
+      </Title>
+      <Stack gap={6}>{children}</Stack>
+    </section>
+  );
+}
+
+function Row({ text, action }: { readonly text: ReactNode; readonly action: ReactNode }): JSX.Element {
+  return (
+    <Group justify="space-between" wrap="nowrap" gap="xs" mih={44}>
+      <Text size="sm" style={{ minWidth: 0 }}>
+        {text}
+      </Text>
+      {action}
+    </Group>
+  );
+}
+
+/**
+ * My season, beside My hunts (a tab of its own on phones): the season in numbers, any Going hunts
+ * that clash (with "Fix" to change one), the Going hunts, the shortlist ("Pick days & go"), and
+ * friends' Going trips the user can join in one step.
+ */
+export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelProps): JSX.Element {
+  const summary = useMemo(() => seasonSummary(marks, trips), [marks, trips]);
+  const clashes = useMemo(() => conflicts(marks), [marks]);
+  const going = useMemo(() => marks.filter((m) => m.status === 'going').sort(byStart), [marks]);
+  const shortlist = useMemo(() => marks.filter((m) => m.status === 'interested').sort(byStart), [marks]);
+  const joinable = useMemo(() => joinableTrips(trips, marks), [trips, marks]);
+  const plan = (mark: HuntMarkDto, extra: Partial<PlanRequest> = {}): void => {
+    onPlan({ hunt: huntOfMark(mark, season), mark, ...extra });
+  };
+  return (
+    <Paper withBorder radius="md" p="md" component="aside" aria-label="My season">
+      <Stack gap="md">
+        <Title order={2} size="h5">
+          My season
+        </Title>
+        <Text size="sm">
+          {[
+            `${String(summary.going)} going`,
+            countLabel(summary.days, 'day'),
+            `${String(summary.withFriends)} with friends`,
+            `${String(summary.shortlisted)} shortlisted`,
+          ].join(' · ')}
+        </Text>
+
+        {clashes.map((c) => (
+          <Alert
+            key={`${String(c.first.hunt_id)}|${String(c.second.hunt_id)}`}
+            color="yellow"
+            variant="light"
+            icon={<IconAlertTriangle size={18} />}
+            title={`⚠ Overlap ${daysSummary(c.days, 2)}`}
+          >
+            <Stack gap={6}>
+              <Text size="sm">
+                {c.first.location_name} · {huntTitle(c.first)} and {c.second.location_name} · {huntTitle(c.second)}
+              </Text>
+              <Button
+                size="compact-sm"
+                variant="default"
+                style={{ alignSelf: 'flex-start' }}
+                aria-label={`Fix: change ${c.second.location_name}, ${huntTitle(c.second)}`}
+                onClick={() => {
+                  plan(c.second);
+                }}
+              >
+                Fix
+              </Button>
+            </Stack>
+          </Alert>
+        ))}
+
+        <Block title="Going">
+          {going.length === 0 && (
+            <Text size="sm" c="dimmed">
+              No Going hunts yet.
+            </Text>
+          )}
+          {going.map((m) => {
+            const withFriends = companions(m, trips);
+            return (
+              <Row
+                key={m.hunt_id}
+                text={
+                  <>
+                    ✓ {m.location_name} · {huntTitle(m)} · {daysText(m)}
+                    {withFriends.length > 0 ? ` · w/ ${namesLabel(withFriends)}` : ''}
+                  </>
+                }
+                action={
+                  <Button
+                    size="compact-sm"
+                    variant="default"
+                    aria-label={`Plan ${m.location_name}, ${huntTitle(m)}`}
+                    onClick={() => {
+                      plan(m);
+                    }}
+                  >
+                    Plan
+                  </Button>
+                }
+              />
+            );
+          })}
+        </Block>
+
+        <Block title="Shortlist">
+          {shortlist.length === 0 && (
+            <Text size="sm" c="dimmed">
+              Star hunts to shortlist them.
+            </Text>
+          )}
+          {shortlist.map((m) => (
+            <Row
+              key={m.hunt_id}
+              text={
+                <>
+                  ★ {m.location_name} · {huntTitle(m)} · {daysText(m)}
+                </>
+              }
+              action={
+                <Button
+                  size="compact-sm"
+                  variant="light"
+                  aria-label={`Pick days and go: ${m.location_name}, ${huntTitle(m)}`}
+                  onClick={() => {
+                    plan(m, { initialStatus: 'going' });
+                  }}
+                >
+                  Pick days &amp; go →
+                </Button>
+              }
+            />
+          ))}
+        </Block>
+
+        {joinable.length > 0 && (
+          <Block title="Friends’ trips you can join">
+            {joinable.map((t) => (
+              <Row
+                key={`${t.friend.id}|${String(t.mark.hunt_id)}`}
+                text={
+                  <>
+                    👥 {t.friend.name} · {t.mark.location_name} · {huntTitle(t.mark)} · {daysText(t.mark)}
+                  </>
+                }
+                action={
+                  <Button
+                    size="compact-sm"
+                    variant="light"
+                    aria-label={`Join ${t.friend.name} at ${t.mark.location_name}, ${huntTitle(t.mark)}`}
+                    onClick={() => {
+                      onPlan({
+                        hunt: huntOfMark(t.mark, season),
+                        mark: marks.find((m) => m.hunt_id === t.mark.hunt_id) ?? null,
+                        initialDays: t.mark.days,
+                        initialStatus: 'going',
+                      });
+                    }}
+                  >
+                    Join
+                  </Button>
+                }
+              />
+            ))}
+          </Block>
+        )}
+      </Stack>
+    </Paper>
+  );
+}

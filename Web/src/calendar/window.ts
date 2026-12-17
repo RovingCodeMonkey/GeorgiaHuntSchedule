@@ -73,6 +73,18 @@ export function monthTitle(on: string): string {
   return dayjs(on).format('MMMM YYYY');
 }
 
+/** The days a month's grid shows: Monday of its first week to Sunday of its last (28 to 42 days). */
+export function monthRange(on: string): CalendarRange {
+  const { weeks } = monthOf(on);
+  return { from: weeks[0]?.from ?? on, to: weeks.at(-1)?.to ?? on, days: weeks.flatMap((w) => w.days) };
+}
+
+/** The hunt year's months on the rail, August to May: their first days ("2026-08-01" … "2027-05-01"). */
+export function seasonMonths(season: number): string[] {
+  const august = dayjs(`${String(season)}-08-01`);
+  return Array.from({ length: 10 }, (_, i) => iso(august.add(i, 'month')));
+}
+
 /** Whether `day` (e.g. today, or a day of a stacked week) is in the month holding `on`. */
 export function holdsMonth(on: string, day: string): boolean {
   return on.slice(0, 7) === day.slice(0, 7);

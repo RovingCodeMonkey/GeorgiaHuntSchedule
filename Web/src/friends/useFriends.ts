@@ -38,13 +38,13 @@ export function useFriends(): UseQueryResult<FriendsResponse> {
   });
 }
 
-/** Friends' marks on a hunt year's hunts (only while signed in). */
-export function useFriendMarks(season: number): UseQueryResult<FriendMarksResponse> {
+/** Friends' marks on a hunt year's hunts (only while signed in, and once the hunt year is known). */
+export function useFriendMarks(season: number | null): UseQueryResult<FriendMarksResponse> {
   const signedIn = Boolean(useMe().data?.user);
   return useQuery({
     queryKey: [...FRIEND_MARKS_KEY, season],
     queryFn: () => unwrap(api.me.friends.marks.$get({ query: { season: String(season) } })),
-    enabled: signedIn,
+    enabled: signedIn && season !== null,
     staleTime: 60_000,
   });
 }
@@ -66,7 +66,7 @@ export function useFriendsOnHunt(hunt: {
 export function useFriendsOnHunts(
   hunts: readonly { readonly id: number; readonly season_start_year: number }[],
 ): FriendsOnHunt | null {
-  const { data } = useFriendMarks(hunts[0]?.season_start_year ?? 0);
+  const { data } = useFriendMarks(hunts[0]?.season_start_year ?? null);
   if (!data || data.marks.length === 0) return null;
   let index = indexes.get(data);
   if (!index) {

@@ -1,14 +1,20 @@
-import { useId, type JSX, type ReactNode } from 'react';
+import { UnstyledButton } from '@mantine/core';
+import { IconChevronDown, IconChevronRight, IconUsers } from '@tabler/icons-react';
+import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { AnimalIconKey } from '../../api/client';
-import { dayHeading, type CalendarRange } from '../../calendar/window';
+import { dayHeading, dayTitle, type CalendarRange } from '../../calendar/window';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import classes from './Calendar.module.css';
 
-/** One animal's rows, under its heading: the season calendar's bars, or My hunts' bars. */
+/** One heading's rows: an animal's bars, or friends' trips (`icon: 'friends'`). */
 export interface GridSection<T> {
   readonly animal: string;
-  readonly icon: AnimalIconKey;
+  readonly icon: AnimalIconKey | 'friends';
   readonly items: readonly T[];
+  /** Starts folded to its heading and `summary` (a busy week's background seasons). */
+  readonly folded?: boolean;
+  /** What a folded heading says after its name: "12 bars · 340 hunts". */
+  readonly summary?: string;
 }
 
 export interface WeekGridProps<T> {
@@ -24,11 +30,14 @@ export interface WeekGridProps<T> {
   readonly dimDay?: (day: string) => boolean;
   /** Shown under the header when there are no sections (a stacked month's empty week). */
   readonly empty?: ReactNode;
+  /** Makes each day in the header a button that opens that day (My hunts' day drawer). */
+  readonly onDay?: (day: string) => void;
 }
 
 /**
  * Seven day columns, Monday first, today tinted; then a section per animal (its icon and name) with
- * a row per bar. The day header is hidden from screen readers: every bar's name says its days.
+ * a row per bar. A section can start folded to a heading button with a summary. The day header is
+ * hidden from screen readers unless its days open something (`onDay`): every bar's name says its days.
  */
 export function WeekGrid<T>({
   week,
@@ -39,18 +48,32 @@ export function WeekGrid<T>({
   renderItem,
   dimDay,
   empty,
+  onDay,
 }: WeekGridProps<T>): JSX.Element {
   const todayIndex = week.days.indexOf(today);
   const todayColumn = todayIndex === -1 ? null : todayIndex + 1;
   return (
     <div className={wide ? classes.wide : classes.narrow}>
-      <div className={`${classes.track} ${classes.header}`} aria-hidden>
+      <div className={`${classes.track} ${classes.header}`} aria-hidden={onDay ? undefined : true}>
         {wide && <span />}
         {week.days.map((day) => {
           const { weekday, date } = dayHeading(day);
           const names = [classes.weekday, day === today ? classes.today : '', dimDay?.(day) ? classes.outside : ''];
-          return (
-            <span key={day} className={names.filter(Boolean).join(' ')}>
+          const className = names.filter(Boolean).join(' ');
+          return onDay ? (
+            <UnstyledButton
+              key={day}
+              className={`${className} ${classes.dayButton}`}
+              aria-label={`${dayTitle(day)}: plans that day`}
+              onClick={() => {
+                onDay(day);
+              }}
+            >
+              {weekday}
+              <strong>{date}</strong>
+            </UnstyledButton>
+          ) : (
+            <span key={day} className={className}>
               {weekday}
               <strong>{date}</strong>
             </span>
@@ -60,7 +83,8 @@ export function WeekGrid<T>({
       {sections.length === 0 && empty}
       {sections.map((section) => (
         <AnimalRows
-          key={section.animal}
+          // A new week (or big game becoming known) starts each section afresh, folded or not.
+          key={`${week.from}|${section.animal}|${String(section.folded ?? false)}`}
           section={section}
           itemKey={itemKey}
           renderItem={(item) => renderItem(item, todayColumn)}
@@ -79,20 +103,41 @@ function AnimalRows<T>({
   readonly itemKey: (item: T) => string;
   readonly renderItem: (item: T) => ReactNode;
 }): JSX.Element {
-  const headingId = useId();
-  const Icon = ANIMAL_ICONS[section.icon];
+  const listId = useId();
+  const [open, setOpen] = useState(!section.folded);
+  const Icon = section.icon === 'friends' ? IconUsers : ANIMAL_ICONS[section.icon];
+  const icon = (
+    <span aria-hidden style={{ display: 'inline-flex' }}>
+      <Icon size={18} stroke={1.75} />
+    </span>
+  );
+  const foldable = section.summary !== undefined;
   return (
-    <section className={classes.section} aria-labelledby={headingId}>
-      <h3 id={headingId} className={classes.sectionTitle}>
-        <span aria-hidden style={{ display: 'inline-flex' }}>
-          <Icon size={18} stroke={1.75} />
-        </span>
-        {section.animal}
+    <section className={classes.section} aria-label={section.animal}>
+      <h3 className={classes.sectionTitle}>
+        {foldable ? (
+          <UnstyledButton
+            className={classes.foldButton}
+            aria-expanded={open}
+            aria-controls={listId}
+            onClick={() => {
+              setOpen((o) => !o);
+            }}
+          >
+            {open ? <IconChevronDown size={16} aria-hidden /> : <IconChevronRight size={16} aria-hidden />}
+            {icon}
+            {section.animal}
+            {!open && <span className={classes.foldSummary}>{section.summary}</span>}
+          </UnstyledButton>
+        ) : (
+          <>
+            {icon}
+            {section.animal}
+          </>
+        )}
       </h3>
-      <ul className={classes.list}>
-        {section.items.map((item) => (
-          <li key={itemKey(item)}>{renderItem(item)}</li>
-        ))}
+      <ul id={listId} className={classes.list} hidden={!open}>
+        {open && section.items.map((item) => <li key={itemKey(item)}>{renderItem(item)}</li>)}
       </ul>
     </section>
   );

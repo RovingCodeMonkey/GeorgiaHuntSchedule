@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  friendBarAccessibleName,
+  friendBarLabel,
+  friendBars,
   mineEmptyTitle,
   myBarAccessibleName,
   myBarLabel,
@@ -11,7 +14,7 @@ import {
   undatedNote,
 } from '../../src/calendar/mine';
 import { weekOf } from '../../src/calendar/window';
-import { huntMark } from '../msw/auth';
+import { friendMark, huntMark } from '../msw/auth';
 
 // Allatoona WMA deer archery, Sep 12 – Oct 16, 2026 (Saturday to Friday).
 const whole = huntMark({ hunt_id: 1 });
@@ -138,5 +141,42 @@ describe('My hunts bars', () => {
   it('says what is missing when nothing is marked', () => {
     expect(mineEmptyTitle(undefined)).toBe('No Going or Interested hunts in this hunt year');
     expect(mineEmptyTitle('going')).toBe('No Going hunts in this hunt year');
+  });
+
+  it("draws friends' Going trips on hunts the user hasn't planned, to join", () => {
+    const sam = { id: 'u-sam', name: 'Sam', image: null };
+    const trip = {
+      friend: sam,
+      mark: friendMark({
+        user_id: sam.id,
+        hunt_id: 5,
+        location_name: 'Piedmont NWR',
+        days: [{ from: '2026-09-11', to: '2026-09-13' }],
+      }),
+    };
+    const onMine = { friend: sam, mark: friendMark({ user_id: sam.id, hunt_id: 1 }) };
+    const interested = { friend: sam, mark: friendMark({ user_id: sam.id, hunt_id: 6, status: 'interested' }) };
+    const bars = friendBars([trip, onMine, interested], [whole], weekOf('2026-09-10'));
+    expect(bars).toHaveLength(1);
+    const [bar] = bars;
+    expect(bar).toMatchObject({ from: '2026-09-11', to: '2026-09-13', opens: true, closes: true });
+    if (!bar) throw new Error('no bar');
+    expect(friendBarLabel(bar)).toBe('Sam · Archery · Piedmont NWR · their days Sep 11–13');
+    expect(friendBarAccessibleName(bar)).toBe(
+      'Join Sam’s trip: Deer · Archery at Piedmont NWR, Friday, Sep 11 to Sunday, Sep 13',
+    );
+  });
+
+  it("leaves 'Not Specified' out of a bar's List link", () => {
+    const dove = huntMark({
+      public_land_id: null,
+      animal: 'Dove',
+      weapon_type: 'Not Specified',
+      location_name: 'Zone A',
+    });
+    const [bar] = myBars([dove], 2026, undefined, weekOf('2026-09-14'));
+    if (!bar) throw new Error('no bar');
+    const link = myBarLink(bar);
+    expect(link.kind === 'list' ? link.search : null).not.toHaveProperty('weapon');
   });
 });
