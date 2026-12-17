@@ -14,6 +14,7 @@ import {
   type FriendQuery,
   type FriendRelation,
 } from '../../domain/friends.js';
+import { animalIcon, type AnimalIconKey } from '../../domain/calendar.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { PlanMark } from '../../domain/marks.js';
 import { DEFAULT_ROLE } from '../../domain/permissions.js';
@@ -58,13 +59,24 @@ export interface FriendRequestResponse {
   readonly outcome: 'sent' | 'accepted' | 'unchanged';
 }
 
-/** A friend's mark on a hunt. */
+/** A friend's mark on a hunt, with the hunt fields `HuntMarkDto` carries so a calendar can draw it. */
 export interface FriendMarkDto {
   readonly hunt_id: number;
   readonly user_id: string;
   readonly status: PlanMark;
   /** The ranges of days it covers (ISO, inclusive, merged); null = the whole hunt. */
   readonly days: readonly DayRange[] | null;
+  readonly public_land_id: number | null;
+  /** The hunt's location type: which side of the search it is on (`STATEWIDE_LOCATION_TYPES`). */
+  readonly location_type: string;
+  readonly location_name: string;
+  readonly animal: string;
+  /** The animal's icon (the profile's `animalIcons`, default `paw`). */
+  readonly icon: AnimalIconKey;
+  readonly weapon_type: string;
+  /** The hunt's own dates (null when unpublished). */
+  readonly start_date: string | null;
+  readonly end_date: string | null;
 }
 
 export interface FriendMarksResponse {
@@ -155,7 +167,20 @@ export const friendRoutes = new Hono<AppEnv>()
     );
     const body: FriendMarksResponse = {
       friends: users.map(toDto),
-      marks: marks.map((m) => ({ hunt_id: m.huntId, user_id: m.userId, status: m.status, days: m.days })),
+      marks: marks.map((m): FriendMarkDto => ({
+        hunt_id: m.huntId,
+        user_id: m.userId,
+        status: m.status,
+        days: m.days,
+        public_land_id: m.publicLandId,
+        location_type: m.locationType,
+        location_name: m.locationName,
+        animal: m.animal,
+        icon: animalIcon(m.animal, c.var.deps.profile.animalIcons),
+        weapon_type: m.weaponType,
+        start_date: m.startDate,
+        end_date: m.endDate,
+      })),
     };
     return c.json(body);
   })

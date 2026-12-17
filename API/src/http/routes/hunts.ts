@@ -1,6 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context } from 'hono';
 import {
+  CalendarMonthSearchSchema,
+  CalendarMonthsSearchSchema,
   CalendarSearchSchema,
   FilterOptionsQuerySchema,
   HuntExportSchema,
@@ -37,7 +39,9 @@ import { etag } from 'hono/etag';
 import { huntNotices } from '../../services/notices.js';
 import { huntRuts } from '../../services/rut.js';
 import {
+  calendarDaysForSearch,
   calendarForSearch,
+  calendarMonthsForSearch,
   hiddenSpecialtyCount,
   locationsForSearch,
   namesForSearch,
@@ -199,6 +203,36 @@ export interface CalendarResponse {
   readonly next_open: string | null;
 }
 
+/** One day of the month grid: matching hunts open that day, and those opening and closing on it. */
+export interface CalendarDayDto {
+  readonly date: string;
+  readonly open: number;
+  readonly opens: number;
+  readonly closes: number;
+}
+
+export interface CalendarMonthResponse {
+  /** Every day of the window asked for, in order (0s included). */
+  readonly days: readonly CalendarDayDto[];
+  /** Matching hunts without published dates. */
+  readonly undated: number;
+  /** The first day after the window on which a matching hunt opens, or null. */
+  readonly next_open: string | null;
+}
+
+/** One month of the month rail: matching hunts open on some day of it, and those opening in it. */
+export interface CalendarMonthDto {
+  /** `YYYY-MM`. */
+  readonly month: string;
+  readonly open: number;
+  readonly opens: number;
+}
+
+export interface CalendarMonthsResponse {
+  /** August to May of the hunt year asked for, in order (0s included). */
+  readonly months: readonly CalendarMonthDto[];
+}
+
 /** Hunts of one picked animal group at one place, on the same dates, with the same weapon and tags. */
 export interface HuntClusterDto {
   /** The group's key and label; null for a hunt matched as a lone animal (a cluster of one). */
@@ -248,6 +282,10 @@ export interface HuntSearchResponse {
  * POST /api/hunts/locations/search   the same with a JSON body
  * POST /api/hunts/names/search       matching hunts per location name (the zone map)
  * POST /api/hunts/calendar/search    hunts open in a week (from, to; ≤ 7 days) as bars by animal, weapon and days
+ * POST /api/hunts/calendar/month/search   hunts counted per day (from, to; ≤ 42 days: a month grid): open,
+ *                                    opening and closing that day, plus undated and next_open
+ * POST /api/hunts/calendar/months/search  hunts counted per month, August to May of one hunt year (one
+ *                                    `season`): open in the month and opening in it (the month rail)
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
  * GET  /api/hunts/filters            distinct values present, for building search forms
@@ -294,6 +332,24 @@ export const huntRoutes = new Hono<AppEnv>()
       spans: result.spans.map((s) => toSpanDto(s, profile.animalIcons)),
       undated: result.undated,
       next_open: result.nextOpen,
+    };
+    return c.json(body);
+  })
+  .post('/calendar/month/search', zValidator('json', CalendarMonthSearchSchema, rejectInvalid), async (c) => {
+    const input = grouped(c, c.req.valid('json'));
+    const result = await calendarDaysForSearch(c.var.deps.stores, input, await viewerFor(c, input));
+    const body: CalendarMonthResponse = {
+      days: result.days.map((d) => ({ date: d.date, open: d.open, opens: d.opens, closes: d.closes })),
+      undated: result.undated,
+      next_open: result.nextOpen,
+    };
+    return c.json(body);
+  })
+  .post('/calendar/months/search', zValidator('json', CalendarMonthsSearchSchema, rejectInvalid), async (c) => {
+    const input = grouped(c, c.req.valid('json'));
+    const months = await calendarMonthsForSearch(c.var.deps.stores, input, await viewerFor(c, input));
+    const body: CalendarMonthsResponse = {
+      months: months.map((m) => ({ month: m.month, open: m.open, opens: m.opens })),
     };
     return c.json(body);
   })

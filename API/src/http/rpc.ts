@@ -11,6 +11,10 @@ import type { apiRoutes } from './api.js';
 export type ApiRoutes = typeof apiRoutes;
 
 export type {
+  CalendarDayDto,
+  CalendarMonthDto,
+  CalendarMonthResponse,
+  CalendarMonthsResponse,
   CalendarResponse,
   CalendarSpanDto,
   FilterOptionsResponse,

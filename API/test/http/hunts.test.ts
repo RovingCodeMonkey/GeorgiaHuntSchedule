@@ -269,6 +269,113 @@ describe('/api/hunts', () => {
     });
   });
 
+  describe('calendar month grid and month rail', () => {
+    interface DayJson {
+      readonly date: string;
+      readonly open: number;
+      readonly opens: number;
+      readonly closes: number;
+    }
+    interface MonthGridJson {
+      readonly days: DayJson[];
+      readonly undated: number;
+      readonly next_open: string | null;
+    }
+    interface MonthRailJson {
+      readonly months: { month: string; open: number; opens: number }[];
+    }
+    const post = async (path: string, body: object): Promise<Response> =>
+      app.request(`/api/hunts/calendar/${path}/search`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    const grid = async (body: object): Promise<MonthGridJson> => {
+      const res = await post('month', body);
+      expect(res.status).toBe(200);
+      return (await res.json()) as MonthGridJson;
+    };
+    const rail = async (body: object): Promise<MonthRailJson> => {
+      const res = await post('months', body);
+      expect(res.status).toBe(200);
+      return (await res.json()) as MonthRailJson;
+    };
+    /** September 2026 as a six-week grid, Monday Aug 31 to Sunday Oct 11. */
+    const september = { from: '2026-08-31', to: '2026-10-11' };
+
+    it('counts every day of the window as the search counts that day', async () => {
+      const body = await grid({ ...september, season: 2026 });
+      expect(body.days).toHaveLength(42);
+      expect(body.days[0]?.date).toBe('2026-08-31');
+      expect(body.days.at(-1)?.date).toBe('2026-10-11');
+      for (const day of body.days) {
+        const search = await get(`season=2026&start_date=${day.date}&end_date=${day.date}&limit=1`);
+        expect([day.date, day.open]).toEqual([day.date, search.total]);
+      }
+    });
+
+    it('says which hunts open and close on a day', async () => {
+      const deer = await grid({ ...september, animal: ['Bear', 'Deer'] });
+      const on = (date: string): DayJson | undefined => deer.days.find((d) => d.date === date);
+      expect(on('2026-09-01')).toMatchObject({ opens: 1, closes: 0 });
+      // Two deer hunts open on Sep 12, at two places.
+      expect(on('2026-09-12')).toMatchObject({ open: 3, opens: 2, closes: 0 });
+      expect(on('2026-09-30')).toMatchObject({ open: 3, opens: 0, closes: 1 });
+      expect(on('2026-10-01')).toMatchObject({ open: 2, opens: 0, closes: 0 });
+    });
+
+    it("applies the search's filters and side, but not its dates", async () => {
+      const deer = await grid({ ...september, animal: 'Deer', start_date: '2026-12-01', when: 'now' });
+      expect(deer.days.find((d) => d.date === '2026-09-12')?.open).toBe(2);
+      expect(deer.next_open).toBe('2026-10-17');
+      const statewide = await grid({ from: '2026-08-01', to: '2026-08-31', scope: 'statewide' });
+      expect(statewide.days.filter((d) => d.opens > 0).map((d) => d.date)).toEqual(['2026-08-15']);
+      expect(statewide.next_open).toBeNull();
+    });
+
+    it('refuses a window over six weeks, or one ending before it starts', async () => {
+      expect((await post('month', { from: '2026-08-31', to: '2026-10-11' })).status).toBe(200);
+      expect((await post('month', { from: '2026-08-31', to: '2026-10-12' })).status).toBe(400);
+      expect((await post('month', { from: '2026-09-02', to: '2026-09-01' })).status).toBe(400);
+      expect((await post('month', { from: '2026-09-01' })).status).toBe(400);
+    });
+
+    it('counts each month of the hunt year, August to May', async () => {
+      const body = await rail({ season: 2026, animal: ['Deer', 'Turkey'] });
+      expect(body.months.map((m) => m.month)).toEqual([
+        '2026-08',
+        '2026-09',
+        '2026-10',
+        '2026-11',
+        '2026-12',
+        '2027-01',
+        '2027-02',
+        '2027-03',
+        '2027-04',
+        '2027-05',
+      ]);
+      const of = (month: string) => body.months.find((m) => m.month === month);
+      expect(of('2026-08')).toMatchObject({ open: 0, opens: 0 });
+      expect(of('2026-09')).toMatchObject({ open: 2, opens: 2 });
+      // Both archery hunts run on from September while Firearms opens.
+      expect(of('2026-10')).toMatchObject({ open: 3, opens: 1 });
+      expect(of('2027-04')).toMatchObject({ open: 1, opens: 1 });
+      expect(of('2027-05')).toMatchObject({ open: 1, opens: 0 });
+      // The search's dates don't narrow the rail.
+      expect(await rail({ season: 2026, animal: ['Deer', 'Turkey'], start_date: '2027-04-01' })).toEqual(body);
+    });
+
+    it('takes exactly one hunt year', async () => {
+      expect((await post('months', {})).status).toBe(400);
+      expect((await post('months', { season: [2025, 2026] })).status).toBe(400);
+    });
+
+    it('needs a sign-in to count by marks', async () => {
+      expect((await post('month', { ...september, marks: 'going' })).status).toBe(401);
+      expect((await post('months', { season: 2026, marks: 'going' })).status).toBe(401);
+    });
+  });
+
   it('counts matching hunts per location name, for the zone map', async () => {
     const names = async (body: object) => {
       const res = await app.request('/api/hunts/names/search', {

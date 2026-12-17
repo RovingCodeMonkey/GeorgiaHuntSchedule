@@ -1,5 +1,10 @@
 import { http, HttpResponse } from 'msw';
-import type { CalendarResponse, CalendarSpanDto } from '../../src/api/client';
+import type {
+  CalendarMonthResponse,
+  CalendarMonthsResponse,
+  CalendarResponse,
+  CalendarSpanDto,
+} from '../../src/api/client';
 
 /** `count` made-up area names, sorted as the API sends them: "Area 001 WMA", "Area 002 WMA", … */
 export function areaNames(count: number): string[] {
@@ -48,6 +53,41 @@ export function calendarHandler(
       undated: rest.undated ?? 0,
       next_open: rest.next_open ?? null,
     };
+    return HttpResponse.json(response);
+  });
+}
+
+/**
+ * POST /api/hunts/calendar/month/search: every day of the body's window, with `open` from `openOn`
+ * (0 when absent). Records each request body in `asked`.
+ */
+export function calendarMonthHandler(
+  openOn: Readonly<Record<string, number>> = {},
+  rest: Partial<Omit<CalendarMonthResponse, 'days'>> = {},
+  asked: Record<string, unknown>[] = [],
+) {
+  return http.post('*/api/hunts/calendar/month/search', async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown> & { from: string; to: string };
+    asked.push(body);
+    const days: CalendarMonthResponse['days'][number][] = [];
+    for (
+      let d = new Date(`${body.from}T00:00:00Z`);
+      d <= new Date(`${body.to}T00:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + 1)
+    ) {
+      const date = d.toISOString().slice(0, 10);
+      days.push({ date, open: openOn[date] ?? 0, opens: 0, closes: 0 });
+    }
+    const response: CalendarMonthResponse = { days, undated: rest.undated ?? 0, next_open: rest.next_open ?? null };
+    return HttpResponse.json(response);
+  });
+}
+
+/** POST /api/hunts/calendar/months/search over fixed months. Records each request body in `asked`. */
+export function calendarMonthsHandler(months: CalendarMonthsResponse['months'], asked: Record<string, unknown>[] = []) {
+  return http.post('*/api/hunts/calendar/months/search', async ({ request }) => {
+    asked.push((await request.json()) as Record<string, unknown>);
+    const response: CalendarMonthsResponse = { months };
     return HttpResponse.json(response);
   });
 }

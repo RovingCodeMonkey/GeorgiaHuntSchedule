@@ -36,6 +36,9 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   page,
   browser,
 }, testInfo) => {
+  // Two hunters, each signing up and in, then requests, marks, an invite and its answer: on desktop
+  // this runs close to the default 60 s, so it gets double.
+  test.setTimeout(120_000);
   const project = testInfo.project.name;
   const annEmail = `friends-ann-${project}@example.org`;
   const bobEmail = `friends-bob-${project}@example.org`;

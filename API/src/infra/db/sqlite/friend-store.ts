@@ -22,7 +22,18 @@ import { settle, type SqliteTx } from './lookups.js';
 import { PLAN_MARKS, type PlanMark } from '../../../domain/marks.js';
 import { fitDays } from '../../../domain/mark-days.js';
 import { markDayRows, markKey } from './hunt-mark-store.js';
-import { account, friendships, huntInvites, huntMarkDays, huntMarks, hunts, user, userSettings } from './schema.js';
+import {
+  account,
+  animals,
+  friendships,
+  huntInvites,
+  huntMarkDays,
+  huntMarks,
+  hunts,
+  user,
+  userSettings,
+  weaponTypes,
+} from './schema.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -258,12 +269,19 @@ export class SqliteFriendStore implements FriendStore {
           status: huntMarks.status,
           start: hunts.startDate,
           end: hunts.endDate,
+          publicLandId: hunts.publicLandId,
+          locationType: hunts.locationType,
+          locationName: hunts.locationName,
+          animal: animals.name,
+          weaponType: weaponTypes.name,
         })
         .from(friendships)
         .innerJoin(user, eq(user.id, otherSide(userId)))
         .leftJoin(userSettings, eq(userSettings.userId, user.id))
         .innerJoin(huntMarks, eq(huntMarks.userId, user.id))
         .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
+        .innerJoin(animals, eq(animals.id, hunts.animalId))
+        .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
         .where(
           and(
             or(eq(friendships.userA, userId), eq(friendships.userB, userId)),
@@ -294,6 +312,13 @@ export class SqliteFriendStore implements FriendStore {
           // The query keeps plan marks only.
           status: r.status as PlanMark,
           days: fitDays(days.get(markKey(r.user.id, r.huntId)) ?? [], r.start, r.end),
+          publicLandId: r.publicLandId,
+          locationType: r.locationType,
+          locationName: r.locationName,
+          animal: r.animal,
+          weaponType: r.weaponType,
+          startDate: r.start,
+          endDate: r.end,
         })),
       };
     });
