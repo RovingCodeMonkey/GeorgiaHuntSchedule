@@ -13,7 +13,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | --------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- | ------- |
 | [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md)                                                    | Todo   | Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login` | No      |
 | [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md) | Todo   | Build as `fix/api-hardening-and-observability` (no migration)                                               | No      |
-| ["Add to my calendar" on the area page](2026-12-area-ics.md)                                                          | Todo   | Build as `feat/area-ics`                                                                                    | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                           | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                                               | Todo   | Build as `feat/booklet-page-picture`                                                                        | No      |
 | [Improve CI E2E coverage, workspace scripts, and docs hygiene](2026-12-ci-scripts-and-repo-hygiene.md)                | Todo   | Build as `chore/ci-scripts-and-repo-hygiene` (no migration)                                                 | No      |
@@ -35,10 +34,7 @@ All migrations through `0037_search_indexes.sql` are merged on `main`; the **nex
 Historical feature plans that have already shipped live in [`docs/history/`](../history/README.md). Order across the
 remaining open plans:
 
-1. **Wave 1 — `.ics` work (highest user impact, zero migration):**
-   - ["Add to my calendar" on the area page](2026-12-area-ics.md) (`feat/area-ics`): the area page's `.ics` and My
-     season's "Export .ics" on the calendar (the calendar redesign shipped without it; see
-     [its record](../history/2026-12-calendar-planner-redesign.md)).
+1. **Wave 1 — `.ics` work:** done ([its record](../history/2026-12-area-ics.md)).
 2. **Wave 2 — Live UI/UX layout & map polish (zero migration):**
    - [Polish UI layout, tables, and map overlays](2026-12-ui-layout-and-map-polish.md) (`fix/ui-layout-and-map-polish`):
      phone header spacing, `HuntsTable` responsive columns/sticky header, `HuntMap` auto-anchor popup, split/mobile

@@ -78,6 +78,40 @@ test("shows the booklet's listing, and opens the area's hunts in the search", as
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 });
 
+test('adds the area’s season openings to a calendar file made in the browser', async ({ page, request }) => {
+  await page.clock.setFixedTime(new Date('2026-12-04T10:00:00'));
+  await page.goto(`/area/${String(await landId(request))}?season=2026`);
+  await expect(page.getByRole('heading', { level: 1, name: LAND })).toBeVisible();
+  const button = page.getByRole('button', { name: 'Add to my calendar' });
+  await expect(button).toBeVisible();
+  await expect(page.getByText(/^\d+ openings?/)).toBeVisible();
+
+  const saving = page.waitForEvent('download');
+  await button.click();
+  const download = await saving;
+  expect(download.suggestedFilename()).toBe('allatoona-wma-2026-27.ics');
+  const file = await download.createReadStream().then(
+    (stream) =>
+      new Promise<string>((resolve, reject) => {
+        const chunks: Buffer[] = [];
+        stream.on('data', (chunk: Buffer) => chunks.push(chunk));
+        stream.on('end', () => {
+          resolve(Buffer.concat(chunks).toString('utf8'));
+        });
+        stream.on('error', reject);
+      }),
+  );
+  // RFC 5545: CRLF lines, one all-day event per opening, each naming its booklet page.
+  expect(file.startsWith('BEGIN:VCALENDAR\r\nVERSION:2.0\r\n')).toBe(true);
+  expect(file.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/);
+  expect(file).toMatch(/SUMMARY:Deer · Archery opens: Allatoona WMA\r\n/);
+  expect(file).toMatch(/DTSTART;VALUE=DATE:2026\d{4}\r\n/);
+  const unfolded = file.replace(/\r\n /g, '');
+  const events = unfolded.split('BEGIN:VEVENT').length - 1;
+  expect(events).toBeGreaterThan(0);
+  expect(unfolded.split('PDF page').length - 1).toBe(events);
+});
+
 test('draws the published boundary, and says when it is the parent WMA’s', async ({ page, request }) => {
   // seed/land-shapes.geojson: Allatoona's own outline from DNR's hunting map; DNR doesn't outline
   // Redlands' Watsons Springs Area, so it borrows Redlands WMA's.

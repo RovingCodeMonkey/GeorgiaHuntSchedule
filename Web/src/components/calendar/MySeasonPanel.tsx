@@ -1,5 +1,5 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
-import { IconAlertTriangle } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCalendarPlus } from '@tabler/icons-react';
 import { useMemo, type JSX, type ReactNode } from 'react';
 import { markSpan } from '../../calendar/conflicts';
 import {
@@ -12,6 +12,7 @@ import {
 } from '../../calendar/highlights';
 import { daysSummary } from '../../marks/days';
 import { huntOfMark, type HuntMarkDto } from '../../marks/marks';
+import { useGoingCalendar } from '../../marks/useGoingCalendar';
 import { countLabel, huntTitle } from '../../search/format';
 import type { PlanRequest } from './usePlanSheet';
 
@@ -58,7 +59,8 @@ function Row({ text, action }: { readonly text: ReactNode; readonly action: Reac
 /**
  * My season, beside My hunts (a tab of its own on phones): the season in numbers, any Going hunts
  * that clash (with "Fix" to change one), the Going hunts, the shortlist ("Pick days & go"), and
- * friends' Going trips the user can join in one step.
+ * friends' Going trips the user can join in one step. "Export .ics" at the foot saves every Going
+ * hunt as a calendar file (the account menu's file).
  */
 export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelProps): JSX.Element {
   const summary = useMemo(() => seasonSummary(marks, trips), [marks, trips]);
@@ -66,6 +68,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
   const going = useMemo(() => marks.filter((m) => m.status === 'going').sort(byStart), [marks]);
   const shortlist = useMemo(() => marks.filter((m) => m.status === 'interested').sort(byStart), [marks]);
   const joinable = useMemo(() => joinableTrips(trips, marks), [trips, marks]);
+  const goingCalendar = useGoingCalendar();
   const plan = (mark: HuntMarkDto, extra: Partial<PlanRequest> = {}): void => {
     onPlan({ hunt: huntOfMark(mark, season), mark, ...extra });
   };
@@ -206,6 +209,23 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
             ))}
           </Block>
         )}
+
+        <Group gap="xs" wrap="wrap">
+          <Button
+            size="compact-sm"
+            variant="default"
+            leftSection={<IconCalendarPlus size={16} aria-hidden />}
+            aria-label="Export .ics: add my Going hunts to my calendar"
+            disabled={goingCalendar.going === 0}
+            loading={goingCalendar.busy}
+            onClick={() => void goingCalendar.download()}
+          >
+            Export .ics
+          </Button>
+          <Text size="xs" c="dimmed">
+            Your Going hunts, as a file for your phone’s calendar
+          </Text>
+        </Group>
       </Stack>
     </Paper>
   );

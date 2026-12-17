@@ -7,6 +7,7 @@ import type { FilterOptions, HarvestStatsResponse, HuntSearchResponse, PublicLan
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
+import { captureDownloads, icsEvents } from '../download';
 import { meHandler } from '../msw/auth';
 import { bookletHandlers, LISTING } from '../msw/booklet';
 import { harvestStat } from '../msw/harvest';
@@ -407,6 +408,43 @@ describe('AreaPage (phone layout)', () => {
       'href',
       expect.stringContaining('animal=%5B%22Feral+Hog%22%5D'),
     );
+  });
+
+  it('adds the seasons’ openings to a calendar file, leaving out undated seasons and rule-made hog hunts', async () => {
+    const saved = captureDownloads();
+    const hog = huntDto({
+      id: 40,
+      location_name: 'Cedar Creek WMA',
+      animal: 'Feral Hog',
+      start_date: '2026-09-12',
+      end_date: '2026-10-09',
+      hog_rule: {
+        seasons: [{ animal: 'Deer', weapon_type: 'Archery', start_date: '2026-09-12', end_date: '2026-10-09' }],
+      },
+    });
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const sent = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(huntPage('animal' in sent ? [hog] : HUNTS, { limit: 1000 }));
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/area/1');
+    const button = await screen.findByRole('button', { name: 'Add to my calendar' });
+    expect(screen.getByText('2 openings · 1 season without published dates left out')).toBeInTheDocument();
+    await user.click(button);
+
+    expect(saved.map((f) => [f.name, f.type])).toEqual([
+      ['cedar-creek-wma-2026-27.ics', 'text/calendar;charset=utf-8'],
+    ]);
+    const events = icsEvents(await (saved[0]?.text() ?? Promise.resolve('')));
+    expect(events.map((e) => [e.SUMMARY, e['DTSTART;VALUE=DATE'], e['DTEND;VALUE=DATE'], e.UID])).toEqual([
+      ['Deer · Firearms opens: Cedar Creek WMA', '20261130', '20261201', 'hunt-1-opens@calendar.ga-hunts'],
+      ['Deer · Archery opens: Cedar Creek WMA', '20261214', '20261215', 'hunt-2-opens@calendar.ga-hunts'],
+    ]);
+    expect(events[0]?.DESCRIPTION).toContain('Bucks must have 4 points on one side.');
+    expect(events[0]?.DESCRIPTION).toContain('Georgia DNR regulations booklet\\, PDF page 37');
+    vi.restoreAllMocks();
   });
 
   it('has no feral hog section at a land without hogs or hog hunts', async () => {
