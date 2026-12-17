@@ -1,7 +1,7 @@
 # Plan: Polish UI layout, tables, and map overlays
 
 Status: **Done** (Dec 17, 2026), as three stacked PRs (B on A, C on B), merged in that order: #127
-(`fix/header-and-share-label`), #128 (`fix/hunts-table-columns`) and `fix/map-overlays-and-area-page`. No database
+(`fix/header-and-share-label`), #128 (`fix/hunts-table-columns`) and #129 (`fix/map-overlays-and-area-page`). No database
 migration.
 
 > Historical record, kept for why the header, results table, map corners and area page work the way they do. The
