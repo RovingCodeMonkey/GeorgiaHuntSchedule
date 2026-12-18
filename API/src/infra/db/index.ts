@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { SqliteDataLoadStore } from './sqlite/data-load-store.js';
 import { SqliteSourceCheckStore } from './sqlite/source-check-store.js';
 import { SqlitePlaceAliasStore } from './sqlite/place-alias-store.js';
@@ -48,12 +49,29 @@ export interface Database {
  */
 const DEFAULT_BACKUP: BackupConfig = { dir: null, keep: 20 };
 
-export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT_BACKUP): Database {
+export interface OpenDatabaseOptions {
+  /**
+   * Refuse a database file that doesn't exist yet rather than create an empty one (`REQUIRE_EXISTING_DB`): a
+   * server whose restore failed must not serve an empty site.
+   */
+  readonly requireExisting?: boolean;
+}
+
+export function openDatabase(
+  databaseUrl: string,
+  backup: BackupConfig = DEFAULT_BACKUP,
+  options: OpenDatabaseOptions = {},
+): Database {
   const match = /^sqlite:(.+)$/.exec(databaseUrl);
   if (!match?.[1]) {
     throw new ConfigError(`Unsupported DATABASE_URL "${databaseUrl}" (expected sqlite:<path>)`);
   }
   const databasePath = match[1];
+  if (options.requireExisting === true && databasePath !== ':memory:' && !existsSync(databasePath)) {
+    throw new ConfigError(
+      `No database at ${databasePath}, and REQUIRE_EXISTING_DB is on: restore it first (an empty one is never created)`,
+    );
+  }
   const connection = openSqlite(databasePath);
   const publicLands = new SqlitePublicLandStore(connection.db);
   return {
@@ -98,6 +116,6 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
 }
 
 /** The stores alone (CLIs and tests that don't need sign-in). */
-export function createStores(databaseUrl: string, backup?: BackupConfig): Stores {
-  return openDatabase(databaseUrl, backup).stores;
+export function createStores(databaseUrl: string, backup?: BackupConfig, options?: OpenDatabaseOptions): Stores {
+  return openDatabase(databaseUrl, backup, options).stores;
 }

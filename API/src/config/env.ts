@@ -81,6 +81,8 @@ const EnvSchema = z.object({
   SOURCE_ARCHIVE_DIR: z.string().min(1).default(DEFAULT_SOURCE_ARCHIVE_DIR),
   /** "sqlite:<path>" (or "sqlite::memory:"). Other dialects would add schemes here. */
   DATABASE_URL: z.string().startsWith('sqlite:', 'Expected sqlite:<path>').default(DEFAULT_DATABASE_URL),
+  /** "true" in production: refuse to start on a missing database file (a failed restore) rather than create one. */
+  REQUIRE_EXISTING_DB: z.enum(['true', 'false']).default('false'),
   /** Database copies (automatic before imports and merges, and `npm run db:backup`). Default: `backups/` beside the database. */
   BACKUP_DIR: z.string().min(1).optional(),
   /** How many copies to keep; older ones are deleted. */
@@ -220,6 +222,8 @@ export interface AppConfig {
   readonly seedDir: string;
   readonly sourceArchiveDir: string;
   readonly databaseUrl: string;
+  /** Refuse a missing database file instead of creating an empty one (`REQUIRE_EXISTING_DB`). */
+  readonly requireExistingDb: boolean;
   readonly backup: BackupConfig;
   readonly nodeEnv: 'development' | 'test' | 'production';
   /** null: sign-in and the admin area are off (their endpoints return 404). */
@@ -277,6 +281,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     seedDir: env.SEED_DIR,
     sourceArchiveDir: env.SOURCE_ARCHIVE_DIR,
     databaseUrl: env.DATABASE_URL,
+    requireExistingDb: env.REQUIRE_EXISTING_DB === 'true',
     backup: { dir: env.BACKUP_DIR ?? null, keep: env.BACKUP_KEEP },
     nodeEnv: env.NODE_ENV,
     auth: authConfig(env),

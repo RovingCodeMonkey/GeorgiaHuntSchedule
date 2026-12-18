@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   const locations = await readLocationsFile(path, logger);
   if (locations.length === 0) throw new Error(`No locations read from ${path}`);
 
-  const stores = createStores(config.databaseUrl, config.backup);
+  const stores = createStores(config.databaseUrl, config.backup, { requireExisting: config.requireExistingDb });
   try {
     const { inserted, updated } = await stores.publicLands.upsertLands(toPublicLandInputs(locations, georgiaProfile));
     const withPosition = locations.filter((l) => l.position !== null).length;

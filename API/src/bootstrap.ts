@@ -107,7 +107,9 @@ export interface Services {
 
 /** The stores (seeded as in `openStores`) plus sign-in over the same database connection. */
 export async function openServices(config: AppConfig, profile: BookletProfile, logger: Logger): Promise<Services> {
-  const { stores, authDatabase } = openDatabase(config.databaseUrl, config.backup);
+  const { stores, authDatabase } = openDatabase(config.databaseUrl, config.backup, {
+    requireExisting: config.requireExistingDb,
+  });
   try {
     // The committed lands a database has never had (the locations file fills an empty one without it).
     await seedPublicLands(
