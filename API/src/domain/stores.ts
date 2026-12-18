@@ -720,11 +720,31 @@ export interface AuditActor {
   readonly requestId: string | null;
 }
 
+/**
+ * What an audit entry is about. Typed so a new writer can't invent a spelling the admin audit
+ * page's filter and links don't know (land changes once wrote 'public_land').
+ */
+export const AUDIT_ENTITIES = [
+  'hunt',
+  'publicLand',
+  'user',
+  'import',
+  'booklet',
+  'data_load',
+  'place_alias',
+  'harvest',
+  ...LOOKUP_KINDS,
+] as const;
+export type AuditEntity = (typeof AUDIT_ENTITIES)[number];
+
+/** Spellings older databases hold, read as today's (no migration rewrites the append-only log). */
+export const LEGACY_AUDIT_ENTITIES: Readonly<Record<string, AuditEntity>> = { public_land: 'publicLand' };
+
 export interface AuditEntryInput {
   readonly actor: AuditActor;
   /** "<entity>.<verb>", e.g. "user.invite", "hunt.update". */
   readonly action: string;
-  readonly entity: string;
+  readonly entity: AuditEntity;
   readonly entityId: string | null;
   /** JSON-serialisable snapshots; secrets must never be included. */
   readonly before?: unknown;
@@ -1648,5 +1668,15 @@ export interface Stores {
    * `reason` becomes part of the file name, e.g. "before-import".
    */
   backup(reason: string): Promise<string | null>;
+  /**
+   * Proves the database answers (for GET /health); rejects when it doesn't. Returns the newest
+   * applied migration's time, so a deploy can tell its migrations ran.
+   */
+  health(): Promise<DatabaseHealth>;
   close(): Promise<void>;
+}
+
+export interface DatabaseHealth {
+  /** ISO time of the newest applied migration (its journal time), or null when none is recorded. */
+  readonly latestMigrationAt: string | null;
 }

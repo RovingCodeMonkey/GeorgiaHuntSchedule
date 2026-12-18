@@ -38,13 +38,18 @@ function toRow<T extends HuntRecord>(record: T, extras: readonly ExtraColumn<T>[
   ];
 }
 
+/** A formula trigger, possibly after whitespace or control characters a spreadsheet skips. */
+// eslint-disable-next-line no-control-regex -- control characters are exactly what it looks for
+const FORMULA_START = /^[\s\x00-\x1f]*[=+\-@\t\r]/;
+
 /**
- * Text a spreadsheet would run as a formula (=, +, -, @, tab, carriage return first) gets a leading
+ * Text a spreadsheet would run as a formula (=, +, -, @, tab, carriage return first, even after
+ * leading spaces or other control characters, which some spreadsheets skip) gets a leading
  * apostrophe, as OWASP advises for CSV: staff-edited text reaches public exports. XLSX needs no
  * guard, since its cells are typed text.
  */
 export function csvSafe(value: Cell): Cell {
-  return typeof value === 'string' && /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return typeof value === 'string' && FORMULA_START.test(value) ? `'${value}` : value;
 }
 
 /** CSV with a header row; list fields joined with "; ". */
