@@ -232,7 +232,7 @@ describe('AreaPage (phone layout)', () => {
         .map((c) => c.textContent),
     ).toEqual(['Peak breeding', 'Oct 27 – Nov 9', 'Nov 3–16']);
     // Each band says its part, stage and dates.
-    expect(within(panel).getByRole('img', { name: 'Jones Co., Post-rut: Nov 17–30' })).toBeInTheDocument();
+    expect(within(panel).getByRole('button', { name: 'Jones Co., Post-rut: Nov 17–30' })).toBeInTheDocument();
     expect(within(panel).getByText(/Peak breeding starts between Oct 27 and Nov 3\./)).toBeInTheDocument();
   });
 

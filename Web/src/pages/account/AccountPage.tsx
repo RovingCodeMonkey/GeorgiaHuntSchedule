@@ -5,6 +5,7 @@ import { useRef, useState, type JSX } from 'react';
 import { authClient } from '../../auth/client';
 import { useMe, type MeUser } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { AuthenticatorSection } from './AuthenticatorSection';
 import { ConfirmMfaSection } from './ConfirmMfaSection';
@@ -30,6 +31,7 @@ export function AccountPage(): JSX.Element {
   // Once the authenticator step is shown first, it stays there for this visit: moving it when set-up
   // finishes would remount it and lose the backup codes it is about to show.
   const [authenticatorFirst, setAuthenticatorFirst] = useState(false);
+  useDocumentTitle('Account and security');
 
   if (loadError) {
     return (

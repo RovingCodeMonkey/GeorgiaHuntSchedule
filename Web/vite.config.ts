@@ -110,9 +110,13 @@ export default defineConfig(({ mode }) => {
         output: {
           // Libraries that change rarely get their own chunks, so a release that changes only app
           // code doesn't make returning visitors download them again. Only modules the main
-          // bundle already loads are named here; lazy ones (map, date pickers, auth) stay lazy.
+          // bundle already loads are named here; lazy ones (date pickers, auth) stay lazy. MapLibre
+          // (about 1 MB) is the one lazy library with a group of its own, so map UI changes don't make
+          // visitors fetch it again; only the lazy map components import it, so it stays off the
+          // first load.
           codeSplitting: {
             groups: [
+              { name: 'maplibre', test: /node_modules[\\/]maplibre-gl[\\/]/ },
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'mantine', test: /node_modules[\\/]@mantine[\\/](core|hooks)[\\/]/ },
               { name: 'tanstack', test: /node_modules[\\/]@tanstack[\\/]/ },

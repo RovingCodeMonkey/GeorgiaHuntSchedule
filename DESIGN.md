@@ -686,11 +686,13 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Summary:** renders the full untruncated area name (even when long tract names truncate in the top bar), type/feral-hog badges, counties, season count, DNR facilities, Corps info, and Directions/Search actions.
 - **Seasons tab:**
   - a **timeline**: one row per animal · weapon, bars from August to May (wider when a hunt falls
-    outside), today as an orange line. Each bar has a tooltip and a text label for screen readers. Below 48em each
+    outside), today as an orange line. Each bar is a button whose dates show in a tooltip on hover, keyboard focus
+    or a tap (Escape or a tap elsewhere closes it), and the same text is its accessible name. Below 48em each
     row's name sits above its bar and only the first six rows show until "Show all N rows": `area-timeline-phone.png`;
   - a **Deer rut** panel, at areas with rut data and deer hunts this year: "Estimates from DNR's county rut map ·
     About the rut map", the five stage swatches, a strip of stage bands per part of the area (its counties; one strip
-    "Whole area" when every county shares a week) with the today line, then a **Stage dates** table (a column per
+    "Whole area" when every county shares a week; each band opens its dates like a timeline bar) with the today line,
+    then a **Stage dates** table (a column per
     part, "Less certain" in a low-sample part's header) and "Peak breeding starts between Oct 27 and Nov 3". From 48em
     the strip uses the season timeline's axis so the two line up; phones show only the rut's own months. Screenshot:
     `area-rut-phone.png`;
@@ -744,6 +746,13 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Error:** "Search failed" alert.
 - **Offline:** "You're offline. Results shown may be out of date."
 - Location prompts: "Tap the map to set your location".
+- **Page still loading** (a page's code or the sign-in check taking over a second): a centred loader.
+- **Unknown address** (an old link or a typo, anywhere including `/admin/…`): "Page not found" with **Search hunts**,
+  **Season calendar** and **Harvest results**.
+- **Browser tab:** every page names the tab ("Sign in · Georgia Hunting Seasons", "Account and security · …", "Hunts ·
+  Admin · …" for the admin section); the search list keeps the site's name alone.
+- **Reduced motion** (the system setting): no smooth scrolling, transitions or animations; the map jumps instead of
+  flying.
 
 ### Accounts and the admin area
 

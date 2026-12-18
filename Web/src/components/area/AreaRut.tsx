@@ -1,4 +1,4 @@
-import { Anchor, Group, Paper, Stack, Table, Text, Title, Tooltip } from '@mantine/core';
+import { Anchor, Group, Paper, Stack, Table, Text, Title } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import dayjs from 'dayjs';
 import { useId, type JSX, type ReactNode } from 'react';
@@ -10,6 +10,7 @@ import { partLabel, RUT_COLORS, RUT_STAGES } from '../../rut/rut';
 import { daysLabel, weekdayLabel } from '../../search/format';
 import { AboutRutModal } from '../rut/AboutRutModal';
 import { LessCertainTag, RutSwatch } from '../rut/RutTags';
+import { BarTip } from './BarTip';
 import timeline from './SeasonTimeline.module.css';
 import classes from './AreaRut.module.css';
 
@@ -78,15 +79,12 @@ export function AreaRut({
                 {bands.map(({ stage, left, width }) => {
                   const name = `${label}, ${stage.label}: ${daysLabel(stage.from, stage.to)}`;
                   return (
-                    <Tooltip key={stage.key} label={name} withArrow>
-                      <span
-                        className={classes.band}
-                        style={{ left: pct(left), width: pct(width), backgroundColor: RUT_COLORS[stage.key] }}
-                        role="img"
-                        aria-label={name}
-                        tabIndex={0}
-                      />
-                    </Tooltip>
+                    <BarTip
+                      key={stage.key}
+                      label={name}
+                      className={classes.band}
+                      style={{ left: pct(left), width: pct(width), backgroundColor: RUT_COLORS[stage.key] }}
+                    />
                   );
                 })}
                 {axis.today !== null && (
