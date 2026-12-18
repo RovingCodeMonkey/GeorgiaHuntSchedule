@@ -36,6 +36,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
   - `npm run import-turkey`, `npm run import-wma-info`, `npm run import-harvest`: fetch and apply DNR Game Check turkey, WMA info, or WMA harvest summaries ([Data sources](../docs/architecture/api-data-sources.md)).
   - `npm run data:check [-- --source=cwd] [--force]`: run due daily source checks now (stages changes only).
   - `npm run db:generate` / `npm run db:migrate` / `npm run db:backup [-- --to <file.db>]`: Drizzle migrations and online SQLite backups.
+  - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> [--name <n>] [--email …] [--role admin]` (several `--email`s invite several people in one run; `--name` defaults to the part before `@`).
   - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> --name <n> [--role admin]`.
   - `npm run user:dev-admin [-- --email <e>]` / `npm run user:totp [-- --email <e>]`: a local admin with the authenticator app on, and its current code (refused on production sites). `npm run user:reset-mfa -- --email <e>`: remove an account's app after a lost phone or a changed `BETTER_AUTH_SECRET` (works in production; see [MFA recovery](../docs/architecture/api-auth-and-social.md#auth-and-permissions)).
 

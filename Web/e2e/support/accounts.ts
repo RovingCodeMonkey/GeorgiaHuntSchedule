@@ -8,24 +8,31 @@ export const PASSWORD = 'correct horse battery staple e2e';
 
 /** Invites through the API's command line (as the first admin is invited) and returns the link. */
 export function invite(email: string, role: 'admin' | 'user'): string {
+  const [link] = inviteAll([email], role);
+  if (!link) throw new Error(`no invitation link for ${email}`);
+  return link;
+}
+
+/**
+ * Invites several people in one command run (each run starts a process and opens the database,
+ * about 5 s on a loaded machine), named by their email's part before the `@`. Links in order.
+ */
+export function inviteAll(emails: readonly string[], role: 'admin' | 'user'): string[] {
   const out = execFileSync(
     process.execPath,
     [
       '--import',
       'tsx',
       join('src', 'cli', 'invite.ts'),
-      '--email',
-      email,
-      '--name',
-      email.split('@')[0] ?? email,
+      ...emails.flatMap((email) => ['--email', email]),
       '--role',
       role,
     ],
     { cwd: API_DIR, env: { ...process.env, ...ADMIN_E2E_ENV }, encoding: 'utf8' },
   );
-  const link = /https?:\/\/\S+\/accept-invite\?token=\S+/.exec(out)?.[0];
-  if (!link) throw new Error(`no invitation link in:\n${out}`);
-  return link;
+  const links = [...out.matchAll(/https?:\/\/\S+\/accept-invite\?token=\S+/g)].map((m) => m[0]);
+  if (links.length !== emails.length) throw new Error(`expected ${String(emails.length)} invitation links in:\n${out}`);
+  return links;
 }
 
 /** Opens the invitation, chooses a password, and signs in (landing on the account page). */
