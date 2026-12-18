@@ -3,7 +3,7 @@
 <!-- plan
 index: API auth tests sometimes reject the right password
 status: Todo
-next: Reproduce under load and log the stored hash, then build as `fix/api-auth-test-flake`
+next: Rule out the machine (CI, memory test), then reproduce under load
 mockups: no
 -->
 
@@ -31,13 +31,23 @@ with e2e running at the same time. It is on `main` (`3112174`), so it was not ad
 - The 200 from `/reset-password` means the token was accepted. The password then stored doesn't match, or the sign-in
   reads another account row.
 
+- **The machine may be at fault.** The same machine, on the same day, showed:
+  - a one-bit flip in a freshly installed file (`node_modules/rollup/dist/shared/rollup.js` read `Entity@athTracker`
+    for `EntityPathTracker`; `npm ci` fixed it);
+  - a `tsc` access violation (`0xC0000005`);
+  - a V8 fatal error inside Node while it built a source map.
+
+  A flipped bit in a password hash would give exactly this failure.
+
 ## What to do
 
-1. Reproduce. Run the API suite in a loop with CPU load (for example `npm test` twice in parallel), or run
+1. Rule out the machine first. Run the suite on CI (the `e2e` and `check` jobs) or on another machine, and run a memory
+   test (Windows Memory Diagnostic) on this one. If the failure never shows elsewhere, close this plan.
+2. Reproduce. Run the API suite in a loop with CPU load (for example `npm test` twice in parallel), or run
    `test/http/auth.test.ts` with `--repeat` under load.
-2. When it fails, log the user's `account` rows: is there a `credential` row, and does its hash verify `PASSWORD`?
+3. When it fails, log the user's `account` rows: is there a `credential` row, and does its hash verify `PASSWORD`?
    Also log what `/reset-password` wrote and whether `revokeSessionsOnPasswordReset` or a hook ran in between.
-3. Fix the cause in the helper or the auth set-up. Don't paper over it with retries in `signedInUser`.
+4. Fix the cause in the helper or the auth set-up. Don't paper over it with retries in `signedInUser`.
 
 ## Testing
 
