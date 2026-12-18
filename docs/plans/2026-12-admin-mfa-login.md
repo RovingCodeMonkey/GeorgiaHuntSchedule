@@ -2,12 +2,13 @@
 
 <!-- plan
 index: Get into the admin area (MFA set-up)
-status: Todo
-next: Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login`
+status: In progress
+next: PR 2 `feat/admin-dev-login` (sections 4 and 5)
 mockups: no
 -->
 
-Status: **Todo** (Dec 9, 2026). Branch: `fix/admin-mfa-setup`.
+Status: **In progress** (Dec 17, 2026). PR 1, `fix/admin-mfa-setup` (section 3), is built; PR 2, `feat/admin-dev-login`
+(sections 4 and 5), is stacked on it. Section 2 (getting in today) is still for the owner to do on their machine.
 
 A new admin signs in with their password, is sent to the account page to set up an authenticator app, and finds the
 **Set up an authenticator app** button greyed out. Nothing on the page says why, so the admin area can't be reached

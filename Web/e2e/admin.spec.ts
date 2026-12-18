@@ -37,7 +37,12 @@ async function staffSignIn(page: Page, context: BrowserContext, email: string, r
   await expect(page).toHaveURL(/\/account/);
   await expect(page.getByText('One more step')).toBeVisible();
   const authenticator = page.getByRole('region', { name: 'Authenticator app' });
-  await authenticator.getByLabel('Your password').fill(PASSWORD);
+  // The path a person takes: press the button first, read why nothing happened, then type the password.
+  const box = authenticator.getByLabel('Your password (to turn the app on)');
+  await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
+  await expect(authenticator.getByText('Enter your password first')).toBeVisible();
+  await expect(box).toBeFocused();
+  await box.fill(PASSWORD);
   await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
   const secret = (
     await page
