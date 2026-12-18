@@ -294,7 +294,7 @@ export class SqliteLandChangeStore implements LandChangeStore {
         recordAuditTx(tx, {
           actor,
           action: 'land-change.add',
-          entity: 'public_land',
+          entity: 'publicLand',
           entityId: String(input.publicLandId),
           after: input,
         });
@@ -339,7 +339,7 @@ export class SqliteLandChangeStore implements LandChangeStore {
         recordAuditTx(tx, {
           actor,
           action,
-          entity: 'public_land',
+          entity: 'publicLand',
           entityId: String(before.publicLandId),
           before: { flag: id, kind: before.kind, season: before.season, dismissed: before.dismissedAt !== null },
         });

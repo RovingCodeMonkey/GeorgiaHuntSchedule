@@ -139,11 +139,15 @@ describe('new and expanded land', () => {
     expect((await post(`/${String(other.id)}/review`, { version: other.version })).status).toBe(200);
     expect((await adminList()).unreviewed).toBe(0);
 
-    const audit = await ctx.request('/api/admin/audit?entity=public_land&limit=200', { cookie: staff });
-    const actions = ((await audit.json()) as { entries: { action: string }[] }).entries.map((e) => e.action);
-    expect(actions).toEqual(
+    const audit = await ctx.request('/api/admin/audit?entity=publicLand&limit=200', { cookie: staff });
+    const entries = ((await audit.json()) as { entries: { action: string; entity: string }[] }).entries;
+    expect(entries.map((e) => e.action)).toEqual(
       expect.arrayContaining(['land-change.dismiss', 'land-change.restore', 'land-change.review']),
     );
+    // One spelling for land everywhere in the audit log, and the old one still finds the same entries.
+    expect(new Set(entries.map((e) => e.entity))).toEqual(new Set(['publicLand']));
+    const legacy = await ctx.request('/api/admin/audit?entity=public_land&limit=200', { cookie: staff });
+    expect(((await legacy.json()) as { entries: unknown[] }).entries).toHaveLength(entries.length);
   });
 
   it('lets staff add a flag the booklet can’t show, once per land, year and kind', async () => {

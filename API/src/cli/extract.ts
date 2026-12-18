@@ -1,6 +1,8 @@
 /**
  * Imports a booklet into the database and writes the rows to a file, without the HTTP server.
- *   npm run extract -- <pdf> [--format=xlsx|csv|json] [--out=file] [--no-llm] [--triage=heuristic|llm|auto]
+ * Like every import, only a booklet that passes verification is stored; `--force` overrides that
+ * (the rows are written to the file either way, for review). A refused import exits with code 1.
+ *   npm run extract -- <pdf> [--format=xlsx|csv|json] [--out=file] [--no-llm] [--triage=heuristic|llm|auto] [--force]
  */
 import 'dotenv/config';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -28,10 +30,12 @@ async function main(): Promise<void> {
       out: { type: 'string' },
       'no-llm': { type: 'boolean', default: false },
       triage: { type: 'string' },
+      force: { type: 'boolean', default: false },
     },
   });
   const path = positionals[0];
-  if (!path) throw new Error('Usage: npm run extract -- <pdf> [--format=xlsx|csv|json] [--out=file] [--no-llm]');
+  if (!path)
+    throw new Error('Usage: npm run extract -- <pdf> [--format=xlsx|csv|json] [--out=file] [--no-llm] [--force]');
 
   const format = ExportFormatSchema.parse(values.format);
   const config = loadConfig();
@@ -41,7 +45,7 @@ async function main(): Promise<void> {
 
   try {
     const bytes = new Uint8Array(await readFile(path));
-    const { result, summary } = await importBooklet(
+    const { result, verification, summary } = await importBooklet(
       await PdfSource.load(bytes),
       { name: basename(path), bytes },
       {
@@ -57,6 +61,7 @@ async function main(): Promise<void> {
         pagesPerChunk: config.pagesPerChunk,
         concurrency: config.extractionConcurrency,
       },
+      values.force,
     );
 
     const out = values.out ?? `${basename(path, extname(path))}-hunts.${format}`;
@@ -71,16 +76,31 @@ async function main(): Promise<void> {
     const { stats } = result;
     console.log(`Wrote ${result.records.length} records to ${out}`);
     console.log(
-      `Stored import #${summary.importId}: ${summary.rowsUpdated} rows updated, ${summary.rowsInserted} inserted, ` +
-        `${summary.rowsReplaced} merged away, ${summary.rowsKept} covered by staff-edited rows`,
-    );
-    console.log(
       `Season ${result.seasonStartYear}-${result.seasonStartYear + 1} | areas ${stats.parsedAreas} | ` +
         `coverage ${stats.coverage.coveredAreas}/${stats.coverage.expectedAreas} | parser issues ${stats.parserIssues} | ` +
         `LLM calls ${stats.llmCalls} | ${stats.durationMs} ms`,
     );
     if (result.warnings.length > 0)
       console.log(`Warnings (${result.warnings.length}):\n  ${result.warnings.join('\n  ')}`);
+
+    const failed = verification.checks.filter((c) => !c.passed);
+    if (failed.length > 0) {
+      console.log(
+        `Verification failed (${String(failed.length)}):\n  ${failed.map((c) => `${c.name}: ${c.detail}`).join('\n  ')}`,
+      );
+    }
+    if (summary === null) {
+      console.error(
+        'Not imported: verification failed. Review the checks above, or re-run with --force to import anyway.',
+      );
+      process.exitCode = 1;
+      return;
+    }
+    console.log(
+      `Stored import #${String(summary.importId)}${failed.length > 0 ? ' (forced past verification)' : ''}: ` +
+        `${String(summary.rowsUpdated)} rows updated, ${String(summary.rowsInserted)} inserted, ` +
+        `${String(summary.rowsReplaced)} merged away, ${String(summary.rowsKept)} covered by staff-edited rows`,
+    );
   } finally {
     await stores.close();
   }

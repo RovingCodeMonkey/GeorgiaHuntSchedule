@@ -29,6 +29,8 @@ import { SqliteBookletStore } from './sqlite/booklet-store.js';
 import { SqliteCountyNoticeStore } from './sqlite/notice-store.js';
 import { SqliteRutStore } from './sqlite/rut-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
+import { databaseHealth } from './sqlite/health.js';
+import { settle } from './sqlite/lookups.js';
 
 /** Better Auth's database adapter, bound to the same connection as the stores. */
 export type AuthDatabase = ReturnType<typeof drizzleAdapter>;
@@ -83,6 +85,7 @@ export function openDatabase(databaseUrl: string, backup: BackupConfig = DEFAULT
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
+      health: () => settle(() => databaseHealth(connection.sqlite)),
       close: () => {
         connection.close();
         return Promise.resolve();

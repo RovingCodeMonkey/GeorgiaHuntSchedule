@@ -1,13 +1,11 @@
 # Plan: Harden API health, audit integrity, logging, CSV export, and CLI parity
 
-<!-- plan
-index: Harden API health, audit integrity, logging, CSV export, and CLI parity
-status: Todo
-next: Build as `fix/api-hardening-and-observability` (no migration)
-mockups: no
--->
+Status: **Done** (Dec 18, 2026), as `fix/api-hardening-and-observability` (no database migration).
 
-Status: **Todo** (Dec 16, 2026). Branch: `fix/api-hardening-and-observability` (no database migration).
+> Historical record, kept for why these five fixes were made and how the build differed from the plan. The current
+> rules are in [API/CLAUDE.md](../../API/CLAUDE.md), [api-auth-and-social.md](../architecture/api-auth-and-social.md)
+> (audit log, logging, booklet uploads) and [api-search-and-ranking.md](../architecture/api-search-and-ranking.md)
+> (`GET /health`).
 
 ## Problem & Goals
 
@@ -53,3 +51,30 @@ Files: `API/src/domain/stores.ts`, `API/src/infra/db/sqlite/land-change-store.ts
   - `cli/extract.test.ts`: test verification summary output and `--force` behavior.
 - Run `npm run check` and `npm run build`.
 - Update `docs/architecture/` (`api-data-sources.md` / `api-domain-features.md` if CLI flags change), move this plan to `docs/history/`, and run `npm run plans`.
+
+## What was built
+
+How the build differed from the plan, item by item:
+
+1. **Audit entity:** `AUDIT_ENTITIES` and `AuditEntity` in `domain/stores.ts` cover the entities the stores really
+   write (`hunt`, `publicLand`, `user`, `import`, `booklet`, `data_load`, `place_alias`, `harvest` and the lookup kinds).
+   `AuditEntryInput.entity` uses it; `AuditEntry.entity` stays `string`, because old rows can hold anything. Land-change
+   flags now write `publicLand`. The old rows are never rewritten, since the log is append-only. The audit store
+   reports `public_land` as `publicLand` (`LEGACY_AUDIT_ENTITIES`), and a query by either name finds both spellings.
+   So the Web needed no change.
+2. **`/health`:** done as the AWS plan's section 5 item 1 describes, so that item is done too. `Stores.health()` runs
+   `SELECT 1` and reads the newest `__drizzle_migrations.created_at` in `infra/db/sqlite/health.ts`. The route adds
+   `version` (`APP_VERSION`, `"dev"` when unset) and `db`, and answers `503` `{ status: 'error', version, db: { ok:
+false } }` when the store rejects. It logs the cause and never sends it.
+3. **Logger:** `logLine` (exported for tests) replaces the bare `JSON.stringify`. The cycle guard tracks the objects
+   on the path from the root, not a `WeakSet` of everything seen. A `WeakSet` would also mark an object that is
+   merely logged twice side by side as circular. Errors keep `code` as well as the `cause` chain (cut after 5
+   links). If writing still fails, for example because a `toJSON` throws, the line falls back to time, level,
+   message and the reason.
+4. **`csvSafe`:** exactly the planned pattern. A value that only starts with a space and has no formula character
+   after it stays as it is.
+5. **`extract` CLI:** the gate went into `importBooklet` (`services/import-booklet.ts`), its only caller, rather than
+   the CLI alone. So any later caller gets the same rule. It returns the verification report, and `summary: null` when
+   it refused. The CLI prints the failed checks, still writes the output file for review, stores nothing and exits 1
+   unless given `--force`. The tests are at the service level (`test/services/import-booklet.test.ts`, using the
+   2025 fixture booklet with one statewide page blanked), because the CLI runs on import.

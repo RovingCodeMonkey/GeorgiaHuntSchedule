@@ -349,7 +349,7 @@ needs the loader to accept the old format for one release.
 
 Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8 onwards is infrastructure.
 
-1. **Health check** (`API/src/http/routes/health.ts`): add `version` (from `APP_VERSION`, `"dev"` when unset) and a
+1. **Health check** (done in `fix/api-hardening-and-observability`, see [its record](../history/2026-12-api-hardening-and-observability.md)) (`API/src/http/routes/health.ts`): add `version` (from `APP_VERSION`, `"dev"` when unset) and a
    database check (`SELECT 1` plus the latest `__drizzle_migrations` timestamp through a new small store method, so the
    SQL stays in `infra/db/sqlite`). Answer `503` when the database check fails. Keep it outside `/api` (no rate limit)
    and leave the response free of secrets. Add `APP_VERSION` to `config/env.ts` and `.env.example`.

@@ -11,7 +11,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                                                   | Status | Next step                                                                                         | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------- | ------- |
-| [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md)                  | Todo   | Build as `fix/api-hardening-and-observability` (no migration)                                     | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each            | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo   | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points         | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml` | No      |
@@ -51,9 +50,10 @@ remaining open plans:
      or feed answers the check (Dec 18), so the owner picks another source first.
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
-   - [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md)
-     (`fix/api-hardening-and-observability`): land before or coordinated with `aws-deployment` item 1 (`/health`).
-   - [AWS deployment](2026-12-aws-deployment.md) (answer section 6 questions, build section 5 app changes 1–7, then
+   - Harden API health, audit integrity, logging, CSV export, and CLI parity: done, as
+     `fix/api-hardening-and-observability`, which also did `aws-deployment` item 1 (`/health`)
+     ([its record](../history/2026-12-api-hardening-and-observability.md)).
+   - [AWS deployment](2026-12-aws-deployment.md) (answer section 6 questions, build section 5 app changes 2–7, then
      Dockerfile/Terraform/Lightsail).
    - [Raw source files in S3](2026-12-source-archive-s3.md) (after `ga-hunts-sources` bucket exists in Terraform).
 6. **Wave 6 — Parked plans (pick up only if requested or new maps arrive):**
