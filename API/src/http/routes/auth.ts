@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import type { AuthPublicConfig } from '../../domain/auth.js';
 import type { MarkView } from '../../domain/marks.js';
+import type { SavedSearch } from '../../domain/saved-search.js';
 import { ADMIN_AREA, hasPermission } from '../../domain/permissions.js';
 import { STAFF_SESSION_MAX_AGE_MS } from '../../infra/auth/auth.js';
 import type { AppEnv } from '../types.js';
@@ -29,6 +30,13 @@ export interface MeUser {
   readonly staffSessionExpired: boolean;
   /** The "My marks" choice (saved on the account): which hunts every page shows, by the user's mark. */
   readonly show_marks: readonly MarkView[];
+  /** Whether the user's last search is remembered ("Remember my last search", on by default). */
+  readonly remember_search: boolean;
+  /**
+   * The search page's last search (its URL params), restored on a bare `/`; null when there is none
+   * or remembering is off.
+   */
+  readonly saved_search: SavedSearch | null;
   /** A sign-in provider's photo URL, or null (the Web shows initials). */
   readonly image: string | null;
   /** What is waiting for the user (the dot on their avatar). */
@@ -77,6 +85,8 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
       show_marks: await c.var.deps.stores.marks.getShowMarks(user.id),
+      remember_search: await c.var.deps.stores.savedSearches.getRemember(user.id),
+      saved_search: await c.var.deps.stores.savedSearches.get(user.id, 'search'),
       notices: {
         friend_requests: await c.var.deps.stores.friends.incomingCount(user.id),
         hunt_invites: await c.var.deps.stores.invites.incomingCount(user.id, georgiaToday()),

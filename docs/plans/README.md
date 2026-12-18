@@ -15,7 +15,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each             | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                                               | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news` | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points              | No      |
-| [Remember the search for signed-in users](2026-12-saved-search.md)                                                                     | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                      | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`  | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                      | No      |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked | Owner picks one to turn into its own plan                                                          | No      |
@@ -25,7 +24,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 ## Build order across plans
 
-All migrations through `0038_booklet_pages.sql` are merged on `main`; the **next free migration number is `0039`**.
+All migrations through `0039_saved_searches.sql` are merged on `main`; the **next free migration number is `0040`**.
 Historical feature plans that have already shipped live in [`docs/history/`](../history/README.md). Order across the
 remaining open plans:
 
@@ -46,8 +45,8 @@ remaining open plans:
      ([its record](../history/2026-12-web-a11y-routing-and-bundles.md)).
    - Staff page picture for booklet hunts: done, as `feat/booklet-page-picture` with `0038`
      ([its record](../history/2026-12-booklet-page-picture.md)).
-   - [Remember the search for signed-in users](2026-12-saved-search.md) (`feat/saved-search`; answer section 9 questions,
-     claims `0039`).
+   - Remember the search for signed-in users: done, as `feat/saved-search` with `0039`
+     ([its record](../history/2026-12-saved-search.md)).
    - [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md) (`feat/land-change-news`;
      after choosing feed/HTML endpoint and verifying HTTP 200).
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).

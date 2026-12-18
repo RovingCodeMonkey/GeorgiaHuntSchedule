@@ -29,6 +29,7 @@ import { rutFilterAvailable } from '../rut/rut';
 import { reconcileWithOptions } from '../search/season';
 import { withoutStaleSpecifics } from '../search/specifics';
 import { huntCountsByName, withoutLocationNames } from '../map/zones';
+import { useRememberedSearch } from '../search/useSavedSearch';
 import { activeFilterCount, useResolvedSearch, useSearchController } from '../search/useSearchState';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore } from '../state/ui';
@@ -50,6 +51,7 @@ const NO_WEAPON_ORDER: readonly string[] = [];
 
 export function SearchPage(): JSX.Element {
   const { search, update, reset } = useSearchController();
+  useRememberedSearch(search);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const resolved = useResolvedSearch(search);

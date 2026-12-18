@@ -13,6 +13,7 @@ import { compactSearch, withPatch } from './url';
 import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
 import { withoutStaleSpecifics } from './specifics';
+import { noteUserSearchChange } from './useSavedSearch';
 import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
 
 const route = getRouteApi('/');
@@ -33,6 +34,8 @@ export function useSearchController(): SearchController {
 
   const update = useCallback(
     (patch: Partial<SearchState>, options: { replace?: boolean } = {}) => {
+      // `replace` is the page's own correction (year reconcile, stale rut), not the user's choice.
+      if (!options.replace) noteUserSearchChange();
       void navigate({
         // Removing Deer or switching side drops a rut filter and deer-only hunt specifics that no
         // longer apply. The groups come from the cached filter options of the year and side.
@@ -49,6 +52,7 @@ export function useSearchController(): SearchController {
   const reset = useCallback(() => {
     // A fresh search: the List no longer came from the calendar.
     clearCalendarReturn();
+    noteUserSearchChange();
     void navigate({
       search: (prev) => {
         const current: SearchState = prev;

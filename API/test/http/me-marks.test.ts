@@ -102,7 +102,7 @@ describe('/api/me marks', () => {
     const put = (json: unknown) => ctx.request('/api/me/settings', { method: 'PUT', json, cookie: bob });
     expect((await me(bob))?.show_marks).toEqual(['none', 'interested', 'going']);
     const res = await put({ show_marks: ['ignored', 'going'] });
-    expect(await res.json()).toEqual({ show_marks: ['going', 'ignored'] });
+    expect(await res.json()).toEqual({ show_marks: ['going', 'ignored'], remember_search: true });
     expect((await me(bob))?.show_marks).toEqual(['going', 'ignored']);
     expect((await me(ann))?.show_marks).toEqual(['none', 'interested', 'going']);
     expect((await put({ show_marks: ['some'] })).status).toBe(400);
