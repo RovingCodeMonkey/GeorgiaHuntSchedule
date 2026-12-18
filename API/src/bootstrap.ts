@@ -166,9 +166,28 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
         limits: stores.limits,
         logger,
       });
+    if (auth) await warnUnreadableMfa(auth, logger);
     return { stores, auth };
   } catch (err) {
     await stores.close();
     throw err;
+  }
+}
+
+/**
+ * Logs each account whose authenticator key this server's secrets can't decrypt (BETTER_AUTH_SECRET
+ * changed after set-up): every code it enters would fail. Never stops the server.
+ */
+export async function warnUnreadableMfa(auth: AuthService, logger: Logger): Promise<void> {
+  try {
+    for (const email of await auth.unreadableMfa()) {
+      logger.warn(
+        'authenticator app unreadable: BETTER_AUTH_SECRET changed after it was set up. Put the old secret ' +
+          'back, keep it and add the new one as BETTER_AUTH_SECRETS, or run npm run user:reset-mfa -- --email <email>',
+        { email },
+      );
+    }
+  } catch (error) {
+    logger.warn('could not check authenticator apps', { error });
   }
 }

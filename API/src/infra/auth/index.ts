@@ -1,4 +1,4 @@
-import { generateRandomString } from 'better-auth/crypto';
+import { generateRandomString, symmetricDecrypt } from 'better-auth/crypto';
 import type { AuthConfig } from '../../config/env.js';
 import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } from '../../domain/auth.js';
 import { ConflictError, ValidationError } from '../../domain/errors.js';
@@ -6,6 +6,7 @@ import type { Mailer } from '../../domain/mail.js';
 import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
 import type { AuditActor, AuditStore, LimitStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
+import { keyFromStoredSecret } from '../../lib/totp.js';
 import type { AuthDatabase } from '../db/index.js';
 import {
   friendInviteEmail,
@@ -21,6 +22,9 @@ export type { ActingAdmin, UserAdmin } from './users.js';
 
 /** Invitation links stay valid this long (single use). */
 export const INVITE_EXPIRES_HOURS = 72;
+
+/** Better Auth keeps each trusted device as a `verification` row with this identifier prefix (value: user id). */
+const TRUST_DEVICE_PREFIX = 'trust-device-';
 
 export interface InviteInput {
   readonly email: string;
@@ -57,6 +61,18 @@ export interface AuthService {
   sendFriendRequestNotice(to: string, fromName: string): Promise<void>;
   /** Emails a hunt invite notice (links to the Friends page). A delivery failure is logged, never thrown. */
   sendHuntInviteNotice(to: string, invite: HuntInviteNotice): Promise<void>;
+  /**
+   * The way back in after a lost phone or a changed secret: removes the user's authenticator app
+   * (and backup codes), signs out every session and forgets trusted devices, so the next sign-in
+   * sets the app up again. Audited as `user.reset-mfa`. Returns the user id, or null when no account has the email.
+   */
+  resetMfa(email: string, by: { actor: AuditActor }): Promise<string | null>;
+  /** Emails of accounts whose stored authenticator key this server's secrets can't decrypt. */
+  unreadableMfa(): Promise<string[]>;
+  /** The decrypted authenticator key (to print a code on a local site), or null without one. */
+  totpKey(email: string): Promise<Uint8Array | null>;
+  /** Sets (or replaces) a user's password and signs out their sessions. Returns false for an unknown user. */
+  setPassword(userId: string, password: string): Promise<boolean>;
   /** User management for the admin area (`/api/admin/users`). */
   readonly users: UserAdmin;
   /** Better Auth's server API (user management endpoints). */
@@ -184,6 +200,77 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         deps.logger.error('friend invite email failed', { error, userId });
       }
       return { userId };
+    },
+
+    async resetMfa(email, by) {
+      const context = await auth.$context;
+      const found = await context.internalAdapter.findUserByEmail(email.trim().toLowerCase());
+      if (!found) return null;
+      const userId = found.user.id;
+      await context.adapter.deleteMany({ model: 'twoFactor', where: [{ field: 'userId', value: userId }] });
+      await context.internalAdapter.updateUser(userId, { twoFactorEnabled: false });
+      await context.internalAdapter.deleteUserSessions(userId);
+      await context.adapter.deleteMany({
+        model: 'verification',
+        where: [
+          { field: 'value', value: userId },
+          { field: 'identifier', operator: 'starts_with', value: TRUST_DEVICE_PREFIX },
+        ],
+      });
+      await deps.audit.record({
+        actor: by.actor,
+        action: 'user.reset-mfa',
+        entity: 'user',
+        entityId: userId,
+        after: { email: found.user.email, twoFactorEnabled: false },
+      });
+      return userId;
+    },
+
+    async unreadableMfa() {
+      const context = await auth.$context;
+      const rows = await context.adapter.findMany<{ userId: string; secret: string }>({ model: 'twoFactor' });
+      const unreadable: string[] = [];
+      for (const row of rows) {
+        try {
+          await symmetricDecrypt({ key: context.secretConfig, data: row.secret });
+        } catch {
+          const user = await context.internalAdapter.findUserById(row.userId);
+          unreadable.push(user?.email ?? row.userId);
+        }
+      }
+      return unreadable;
+    },
+
+    async totpKey(email) {
+      const context = await auth.$context;
+      const found = await context.internalAdapter.findUserByEmail(email.trim().toLowerCase());
+      if (!found) return null;
+      const row = await context.adapter.findOne<{ secret: string }>({
+        model: 'twoFactor',
+        where: [{ field: 'userId', value: found.user.id }],
+      });
+      if (!row) return null;
+      return keyFromStoredSecret(await symmetricDecrypt({ key: context.secretConfig, data: row.secret }));
+    },
+
+    async setPassword(userId, password) {
+      const context = await auth.$context;
+      const user = await context.internalAdapter.findUserById(userId);
+      if (!user) return false;
+      const hash = await context.password.hash(password);
+      if (await context.internalAdapter.findCredentialAccount(userId)) {
+        await context.internalAdapter.updatePassword(userId, hash);
+      } else {
+        await context.internalAdapter.createAccount({
+          userId,
+          providerId: 'credential',
+          accountId: userId,
+          password: hash,
+        });
+      }
+      await context.internalAdapter.deleteUserSessions(userId);
+      return true;
     },
 
     async sendFriendRequestNotice(to, fromName) {
