@@ -715,6 +715,28 @@ export const bookletLinks = sqliteTable(
   ],
 );
 
+/**
+ * The booklet page pictures stored for a hunt year (`domain/booklet-pages.ts`): the WebP files live in the
+ * source archive under the PDF's hash (`booklet/<sha256>/page-NNN.webp`); these rows say which. Not tied to
+ * `booklet_sources`: the excerpts reload from their seed while the pictures stay.
+ */
+export const bookletPages = sqliteTable(
+  'booklet_pages',
+  {
+    seasonStartYear: integer('season_start_year').notNull(),
+    /** PDF page number, from 1. */
+    page: integer('page').notNull(),
+    /** The PDF the picture was drawn from. */
+    sha256: text('sha256').notNull(),
+    /** Picture size in pixels. */
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    /** The WebP file's size. */
+    bytes: integer('bytes').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.seasonStartYear, t.page] })],
+);
+
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
   /** Hash/version key: "land-shapes", "land-areas", "public-lands", "hog-rule", "corps-rule", "hunt-land-links", or "land-ecoregions". */

@@ -7,6 +7,7 @@ import type { HuntInput, ImportSummary, Stores } from '../domain/stores.js';
 import type { LlmProvider } from '../infra/llm/types.js';
 import type { Logger } from '../lib/logger.js';
 import { storeBooklet } from './booklet.js';
+import { drawBookletPagesQuietly, type BookletPageDeps } from './booklet-pages.js';
 import { rebuildCorpsHunts } from './corps.js';
 import { rebuildHogHunts } from './feral-hogs.js';
 import { findLandChanges } from './land-changes.js';
@@ -20,6 +21,8 @@ export interface ImportDeps {
   readonly llm: LlmProvider | null;
   readonly stores: Stores;
   readonly logger: Logger;
+  /** Where to keep the PDF and its page pictures; absent: none drawn. */
+  readonly pages?: BookletPageDeps | null;
 }
 
 /** The uploaded file, for the import audit record. */
@@ -54,13 +57,14 @@ export async function extractForImport(
  * after a backup of the database: an import replaces many rows at once. The booklet's listings and
  * tables are stored with them (the hunt year's excerpts), the season's harvest statistics linked to the
  * new hunt rows, its feral hog and Corps rows rebuilt from them, and the New and Expanded land flags found
- * again.
+ * again. With `pages`, the PDF is archived and its pages drawn for staff (`services/booklet-pages.ts`).
  */
 export async function persistExtraction(
   extraction: ExtractionForImport,
   file: SourceFile,
   stores: Stores,
   rules: Pick<BookletProfile, 'feralHogs' | 'corps'>,
+  pages: BookletPageDeps | null = null,
 ): Promise<ImportSummary> {
   const { result, locations } = extraction;
   await stores.backup(`before-import-${String(result.seasonStartYear)}`);
@@ -80,6 +84,8 @@ export async function persistExtraction(
   await rebuildCorpsHunts(stores, rules.corps, result.seasonStartYear);
   // New and expanded land: the new year's lands and acres against the years before it.
   await findLandChanges(stores);
+  // Staff's printed page pictures (skipped when this booklet's are already stored; never fails the import).
+  if (pages) await drawBookletPagesQuietly(pages, result.seasonStartYear, file.bytes);
   return summary;
 }
 
@@ -91,7 +97,7 @@ export async function importBooklet(
   opts: ExtractionOptions,
 ): Promise<{ result: ExtractionResult; summary: ImportSummary }> {
   const extraction = await extractForImport(doc, deps, opts);
-  const summary = await persistExtraction(extraction, file, deps.stores, deps.profile);
+  const summary = await persistExtraction(extraction, file, deps.stores, deps.profile, deps.pages ?? null);
   deps.logger.info('import stored', { ...summary });
   return { result: extraction.result, summary };
 }

@@ -20,6 +20,7 @@ import type {
   HuntHarvestHistory,
 } from './harvest.js';
 import type { BookletExcerpt, BookletExtraction } from './booklet.js';
+import type { BookletPageSet } from './booklet-pages.js';
 import type { HuntRecord, LocationType } from './hunt.js';
 import type {
   AreaBearHarvest,
@@ -1284,6 +1285,12 @@ export interface BookletStore {
   coverage(seasonStartYear: number): Promise<BookletCoverageRow[]>;
   /** A year's stored excerpts and links as a seed file holds them. */
   exportSeason(seasonStartYear: number): Promise<BookletExtraction | null>;
+  /** The page pictures stored for a hunt year (`domain/booklet-pages.ts`), or null without any. */
+  pages(seasonStartYear: number): Promise<BookletPageSet | null>;
+  /** Every hunt year with stored page pictures, and how many. */
+  pageCounts(): Promise<Map<number, number>>;
+  /** Replaces a hunt year's page pictures (drawn from another booklet, or the first time), in one transaction. */
+  replacePages(set: BookletPageSet): Promise<void>;
 }
 
 export interface LandOutlineStore {

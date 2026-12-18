@@ -16,6 +16,8 @@ import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import type { ImportSummary } from '../domain/stores.js';
 import { requireLlmProvider } from '../infra/llm/index.js';
+import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { pdfPageRenderer } from '../infra/pdf/page-pictures.js';
 import { PdfSource } from '../infra/pdf/pdf-source.js';
 import { createLogger } from '../lib/logger.js';
 import { toXlsx } from '../services/export.js';
@@ -67,7 +69,12 @@ async function main(): Promise<void> {
 
       let summary: ImportSummary | null = null;
       if (report.passed) {
-        summary = await persistExtraction(extraction, { name: file, bytes }, stores, georgiaProfile);
+        summary = await persistExtraction(extraction, { name: file, bytes }, stores, georgiaProfile, {
+          stores,
+          archive: folderSourceArchive(config.sourceArchiveDir),
+          renderer: pdfPageRenderer(),
+          logger,
+        });
         const xlsx = await toXlsx(result.records, 'Hunting Seasons', reviewSheets(result, report));
         await writeReviewFile(`${stem}.xlsx`, xlsx);
       } else {

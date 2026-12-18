@@ -7,6 +7,7 @@ import { ConfigError } from './domain/errors.js';
 import { dataSourceDeps, openServices } from './bootstrap.js';
 import { HttpSourceProbes } from './infra/data-checks/http-probes.js';
 import { folderSourceArchive } from './infra/data/source-archive.js';
+import { pdfPageRenderer } from './infra/pdf/page-pictures.js';
 import {
   createArcgisClient,
   createHarvestSource,
@@ -60,6 +61,7 @@ async function main(): Promise<void> {
     wmaInfoSource,
     landOutlineSource,
     sourceArchive,
+    pageRenderer: pdfPageRenderer(),
     sourceProbes,
   });
   const checkTimer =

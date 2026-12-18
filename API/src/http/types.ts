@@ -3,6 +3,7 @@ import type { SignedInSession } from '../domain/auth.js';
 import type { AuthService } from '../infra/auth/index.js';
 import type { BookletProfile } from '../config/profile.js';
 import type { SourceProbes } from '../domain/data-checks.js';
+import type { PageRenderer } from '../domain/booklet-pages.js';
 import type { SourceArchive } from '../domain/data-sources.js';
 import type { TurkeySource } from '../domain/county-harvest.js';
 import type { LandOutlineSource } from '../domain/land-outlines.js';
@@ -30,8 +31,10 @@ export interface AppDeps {
   readonly wmaInfoSource?: WmaInfoSource | null;
   /** DNR's hunting map, its 2018 layer and PAD-US (land outlines); absent or null when fetches are off. */
   readonly landOutlineSource?: LandOutlineSource | null;
-  /** Raw files behind data loads; absent or null: not kept (tests). */
+  /** Raw files behind data loads, and booklet PDFs with their page pictures; absent or null: not kept (tests). */
   readonly sourceArchive?: SourceArchive | null;
+  /** Draws booklet page pictures (with `sourceArchive`); absent or null: none drawn (tests). */
+  readonly pageRenderer?: PageRenderer | null;
   /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */
   readonly sourceProbes?: SourceProbes | null;
 }

@@ -9,8 +9,12 @@ import {
   VersionQuerySchema,
 } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
+import type { HuntBookletDto } from '../../../domain/booklet.js';
+import { BOOKLET_PAGE_SCALE, type BookletPagesDto } from '../../../domain/booklet-pages.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import type { HuntChange, HuntOrigin, PendingImport, Stores, StoredHunt } from '../../../domain/stores.js';
+import { huntBooklet } from '../../../services/booklet.js';
+import { excerptPages } from '../../../services/booklet-pages.js';
 import { rebuildCorpsHunts } from '../../../services/corps.js';
 import { rebuildHogHunts } from '../../../services/feral-hogs.js';
 import { relinkHarvestStats } from '../../../services/harvest-stats.js';
@@ -59,6 +63,10 @@ export interface PendingImportDto {
 /** One hunt for its edit page: the list fields plus the booklet version waiting on it. */
 export interface AdminHuntDetailDto extends AdminHuntDto {
   readonly pending_import: PendingImportDto | null;
+  /** The booklet's own listing or table for this hunt (what a staff row was edited from); null without one. */
+  readonly booklet: HuntBookletDto | null;
+  /** The printed pages of that excerpt stored as pictures; null when the hunt year has none on this server. */
+  readonly booklet_pages: BookletPagesDto | null;
 }
 
 export interface AdminHuntSearchResponse {
@@ -103,8 +111,16 @@ function toPendingDto(p: PendingImport): PendingImportDto {
 
 /** The hunt with the booklet version waiting on it, for its edit page. */
 async function toDetailDto(stores: Stores, h: StoredHunt): Promise<AdminHuntDetailDto> {
-  const pending = h.hasPendingImport ? await stores.hunts.pendingImport(h.id) : null;
-  return { ...toAdminDto(h), pending_import: pending === null ? null : toPendingDto(pending) };
+  const [pending, booklet] = await Promise.all([
+    h.hasPendingImport ? stores.hunts.pendingImport(h.id) : null,
+    huntBooklet(stores, h.id),
+  ]);
+  return {
+    ...toAdminDto(h),
+    pending_import: pending === null ? null : toPendingDto(pending),
+    booklet,
+    booklet_pages: await excerptPages(stores, h.seasonStartYear, booklet?.excerpt.body ?? null, BOOKLET_PAGE_SCALE),
+  };
 }
 
 /**

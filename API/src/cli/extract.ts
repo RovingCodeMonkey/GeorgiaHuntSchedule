@@ -11,6 +11,8 @@ import { loadConfig, type TriageMode } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import { ExportFormatSchema } from '../domain/api.js';
 import { requireLlmProvider } from '../infra/llm/index.js';
+import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { pdfPageRenderer } from '../infra/pdf/page-pictures.js';
 import { PdfSource } from '../infra/pdf/pdf-source.js';
 import { createLogger } from '../lib/logger.js';
 import { toCsv, toXlsx } from '../services/export.js';
@@ -42,7 +44,13 @@ async function main(): Promise<void> {
     const { result, summary } = await importBooklet(
       await PdfSource.load(bytes),
       { name: basename(path), bytes },
-      { profile: georgiaProfile, llm, stores, logger },
+      {
+        profile: georgiaProfile,
+        llm,
+        stores,
+        logger,
+        pages: { stores, archive: folderSourceArchive(config.sourceArchiveDir), renderer: pdfPageRenderer(), logger },
+      },
       {
         triageMode: TRIAGE_MODES.find((m) => m === values.triage) ?? config.triageMode,
         useLlm: llm !== null,

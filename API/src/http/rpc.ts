@@ -136,6 +136,8 @@ export type {
   PendingImportDto,
 } from './routes/admin/hunts.js';
 export type { ImportRunSummary } from './routes/admin/imports.js';
+export type { AttachBookletResult } from './routes/admin/booklets.js';
+export type { BookletPagesDto, BookletPagesYearDto } from '../domain/booklet-pages.js';
 export type { AreaSummary, VerificationCheck, VerificationReport } from '../services/verify.js';
 export type { FeralHogsDto, FeralHogSectionDto } from './routes/admin/public-lands.js';
 export type { LandHogListStatus } from '../services/feral-hogs.js';

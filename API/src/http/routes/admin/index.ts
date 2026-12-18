@@ -6,6 +6,7 @@ import { allow, requireStaff } from '../../middleware/auth.js';
 import { isRead, rateLimit } from '../../middleware/rate-limit.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
+import { adminBookletRoutes, BOOKLET_PAGE_CACHE } from './booklets.js';
 import { adminDataRoutes } from './data.js';
 import { adminHuntRoutes } from './hunts.js';
 import { adminImportRoutes, type ImportRunSummary } from './imports.js';
@@ -38,7 +39,8 @@ export const ADMIN_WRITE_LIMIT = { max: 120, windowMs: 60_000 } as const;
 export const adminRoutes = new Hono<AppEnv>()
   .use('*', async (c, next) => {
     await next();
-    c.header('Cache-Control', 'no-store');
+    // Booklet page pictures keep their own private day-long cache; every other answer is never stored.
+    if (c.res.headers.get('Cache-Control') !== BOOKLET_PAGE_CACHE) c.header('Cache-Control', 'no-store');
   })
   .use('*', requireStaff)
   .use('*', rateLimit({ ...ADMIN_WRITE_LIMIT, skip: isRead }))
@@ -79,5 +81,6 @@ export const adminRoutes = new Hono<AppEnv>()
   .route('/public-lands', adminPublicLandRoutes)
   .route('/land-changes', adminLandChangeRoutes)
   .route('/imports', adminImportRoutes)
+  .route('/booklets', adminBookletRoutes)
   .route('/data', adminDataRoutes)
   .route('/users', adminUserRoutes);

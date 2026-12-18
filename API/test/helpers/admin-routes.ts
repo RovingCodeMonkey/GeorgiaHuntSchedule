@@ -9,6 +9,8 @@ export const ADMIN_ROUTES: readonly { method: string; path: string }[] = [
         const path = `/api/admin${r.path}`
           .replace(':kind', 'animal')
           .replace(':key', 'wma-summaries')
+          .replace(':season', '2026')
+          .replace(':page', '1')
           .replace(/:id|:n\b/g, '1')
           .replace(/\/$/, '');
         return [`${r.method} ${path}`, { method: r.method, path }] as const;
