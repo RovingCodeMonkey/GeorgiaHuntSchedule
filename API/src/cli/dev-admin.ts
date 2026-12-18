@@ -20,7 +20,7 @@ async function main(): Promise<void> {
   const { values } = parseArgs({ options: { email: { type: 'string', default: DEV_ADMIN_EMAIL } } });
   const config = loadConfig();
   if (!config.auth) throw new Error('Sign-in is off: set BETTER_AUTH_SECRET (32+ characters) first');
-  const site = { nodeEnv: config.nodeEnv, appUrl: config.auth.appUrl };
+  const site = { nodeEnv: config.nodeEnv, appUrl: config.auth.appUrl, clientIpHeader: config.auth.clientIpHeader };
   assertLocalSite(site);
 
   const { stores, auth } = await openServices(config, georgiaProfile, createLogger('warn'));

@@ -24,7 +24,13 @@ async function main(): Promise<void> {
   const { stores, auth } = await openServices(config, georgiaProfile, createLogger('warn'));
   try {
     if (!auth) throw new Error('Sign-in is off');
-    const key = await auth.totpKey(values.email);
+    const key = await auth.totpKey(values.email).catch((err: unknown) => {
+      throw new Error(
+        `The stored app key can't be read with this BETTER_AUTH_SECRET (it changed after set-up). ` +
+          `Run npm run user:dev-admin again, or npm run user:reset-mfa -- --email ${values.email}`,
+        { cause: err },
+      );
+    });
     if (!key) throw new Error(`${values.email} has no authenticator app (or no account)`);
     const secondsLeft = 30 - (Math.floor(Date.now() / 1000) % 30);
     console.log(`${totp(key)}  (${values.email}, changes in ${String(secondsLeft)} s)`);

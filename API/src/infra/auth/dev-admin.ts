@@ -39,7 +39,7 @@ export function assertLocalSite(site: { nodeEnv: string; appUrl: string }): void
 /** Creates the account, or resets its password and authenticator app when it exists. */
 export async function makeDevAdmin(
   auth: AuthService,
-  site: { nodeEnv: string; appUrl: string },
+  site: { nodeEnv: string; appUrl: string; clientIpHeader?: string },
   opts: { email?: string; actor: AuditActor },
 ): Promise<DevAdmin> {
   assertLocalSite(site);
@@ -58,6 +58,8 @@ export async function makeDevAdmin(
   const call = async (path: string, body: unknown, cookie?: string): Promise<Response> => {
     const headers: Record<string, string> = { Origin: site.appUrl, 'Content-Type': 'application/json' };
     if (cookie) headers.Cookie = cookie;
+    // These requests come from this machine: say so, so Better Auth's rate limits have an address.
+    if (site.clientIpHeader) headers[site.clientIpHeader] = '127.0.0.1';
     const res = await auth.handler(
       new Request(`${site.appUrl}/api/auth${path}`, { method: 'POST', headers, body: JSON.stringify(body) }),
     );
