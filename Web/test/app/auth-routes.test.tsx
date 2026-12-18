@@ -59,6 +59,72 @@ describe('route guards', () => {
     expect(screen.getByRole('button', { name: 'Set up an authenticator app' })).toBeInTheDocument();
   });
 
+  it('puts the authenticator step first for staff, and says what is missing instead of a grey button', async () => {
+    const user = meUser({ mfaEnrolled: false, twoFactorEnabled: false });
+    let enrolled = false;
+    const sent: string[] = [];
+    server.use(
+      http.get('*/api/me', () =>
+        HttpResponse.json({
+          config: INVITE_CONFIG,
+          user: enrolled ? meUser({ mfaEnrolled: true, twoFactorEnabled: true, mfaVerified: true }) : user,
+        }),
+      ),
+      http.post('*/api/auth/two-factor/verify-totp', () => {
+        enrolled = true;
+        return HttpResponse.json({ token: 't' });
+      }),
+      ...accountHandlers(user),
+      http.post('*/api/auth/two-factor/enable', async ({ request }) => {
+        sent.push(JSON.stringify(await request.json()));
+        return HttpResponse.json({
+          method: 'totp',
+          totpURI: 'otpauth://totp/Georgia%20Hunts:staff@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Georgia%20Hunts',
+          backupCodes: ['aaaa-bbbb', 'cccc-dddd'],
+        });
+      }),
+      http.post('*/api/auth/delete-user', () => {
+        sent.push('delete');
+        return HttpResponse.json({ success: true });
+      }),
+    );
+    const clicker = userEvent.setup();
+    renderAt('/account?mfa=required');
+    expect(await screen.findByText(/Enter your password below, then set up an authenticator app/)).toBeInTheDocument();
+    // Right under the banner, before Profile and Friends; its password box has the focus.
+    const regions = await screen.findAllByRole('region');
+    expect(regions[0]).toHaveAccessibleName('Authenticator app');
+    const box = screen.getByLabelText('Your password (to turn the app on)');
+    await waitFor(() => {
+      expect(box).toHaveFocus();
+    });
+
+    // Pressed with the box empty: a message, the focus back in the box, and nothing sent.
+    box.blur();
+    await clicker.click(screen.getByRole('button', { name: 'Set up an authenticator app' }));
+    expect(screen.getAllByText('Enter your password first')).toHaveLength(1);
+    expect(box).toHaveFocus();
+    expect(sent).toEqual([]);
+
+    await clicker.type(box, 'correct horse');
+    expect(screen.queryByText('Enter your password first')).not.toBeInTheDocument();
+    await clicker.click(screen.getByRole('button', { name: 'Set up an authenticator app' }));
+    expect(await screen.findByRole('img', { name: 'QR code for your authenticator app' })).toBeInTheDocument();
+    expect(sent).toEqual([JSON.stringify({ password: 'correct horse' })]);
+
+    // Delete my account follows the same rule.
+    await clicker.click(screen.getByRole('button', { name: 'Delete my account' }));
+    expect(screen.getByText('Enter your password first')).toBeInTheDocument();
+    expect(sent).toHaveLength(1);
+
+    // Turning it on keeps the section in place (no remount), so the backup codes still show.
+    await clicker.type(screen.getByRole('textbox', { name: '2. Enter the 6-digit code it shows' }), '123456');
+    await clicker.click(screen.getByRole('button', { name: 'Turn on' }));
+    expect(await screen.findByRole('link', { name: /Go to the admin area/ })).toBeInTheDocument();
+    expect(screen.getByText('aaaa-bbbb')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'I’ve saved them' })).toBeInTheDocument();
+  });
+
   it('asks staff who signed in without their authenticator app for a code, then opens the admin area', async () => {
     const user = userEvent.setup();
     let verified = false;
@@ -259,9 +325,13 @@ describe('additional auth and account query error states', () => {
   it('shows a retry alert on SetPasswordPage when /api/me fails', async () => {
     const user = userEvent.setup();
     server.use(
-      http.get('*/api/me', () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 }), {
-        once: true,
-      }),
+      http.get(
+        '*/api/me',
+        () => HttpResponse.json({ error: { code: 'INTERNAL', message: 'Me failed' } }, { status: 500 }),
+        {
+          once: true,
+        },
+      ),
     );
 
     renderAt('/accept-invite?token=abc123');

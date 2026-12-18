@@ -19,6 +19,12 @@ const MESSAGES: Readonly<Record<string, string>> = {
   MFA_REQUIRED: 'Set up an authenticator app first.',
   MFA_STEP_UP: 'Enter a code from your authenticator app to continue.',
   TOO_MANY_CODES: 'Too many codes tried. Wait an hour and try again.',
+  MFA_UNREADABLE:
+    'Your authenticator app can’t be checked on this server (its settings changed). Ask an administrator to reset your app.',
+  ACCOUNT_TEMPORARILY_LOCKED: 'Too many wrong codes. This account is locked for a while; try again later.',
+  TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE: 'Too many wrong codes. Sign in again to get a new try.',
+  TOTP_NOT_ENABLED: 'This account has no authenticator app yet. Set one up from your account page.',
+  TOTP_ALREADY_ENABLED: 'An authenticator app is already set up. Use the one you have, or turn it off first.',
   USER_ALREADY_EXISTS: 'An account with this email already exists.',
   USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL: 'An account with this email already exists.',
   // OAuth callback errors (?error= on the login page)
@@ -42,7 +48,10 @@ export interface AuthErrorLike {
 
 export function authErrorMessage(error: AuthErrorLike | null | undefined): string {
   if (!error) return FALLBACK;
-  if (error.code === 'TOO_MANY_CODES') return MESSAGES.TOO_MANY_CODES ?? RATE_LIMITED;
+  // 429s whose own message says more than "wait a minute".
+  if (error.code === 'TOO_MANY_CODES' || error.code === 'ACCOUNT_TEMPORARILY_LOCKED') {
+    return MESSAGES[error.code] ?? RATE_LIMITED;
+  }
   if (error.status === 429) return RATE_LIMITED;
   if (error.code && MESSAGES[error.code]) return MESSAGES[error.code] ?? FALLBACK;
   return error.message && error.message.length < 200 ? error.message : FALLBACK;
