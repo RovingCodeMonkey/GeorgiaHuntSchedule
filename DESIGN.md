@@ -52,7 +52,8 @@ The map attribution collapses below 62em; there the map legends sit at the top r
 - desktop list with the filters sidebar hidden: `filters-hidden-desktop.png`;
 - desktop map: `map-desktop.png`;
 - the Blaze orange accent on a desktop: `light-blaze-desktop.png`;
-- desktop table with Start/End columns: `dates-table-desktop.png`;
+- desktop table with its one Dates column: `dates-table-desktop.png`;
+- the desktop table at 1280px with every Deer column, scrolled, its header row stuck under the app header: `table-desktop.png`;
 - desktop map in dark mode: `dark-map-desktop.png`;
 - phone filters in dark mode: `dark-filters-phone.png`;
 - nearest-first on a phone: `nearest-phone.png`;
@@ -290,10 +291,12 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   (+30%) and expanded (+20%) land, halved the next hunt year. Its menu line says
   what it weighs, plus "Add your location to include distance" without a location. Elsewhere the default stays
   Nearest with a location, else Soonest. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
-- **Desktop table** columns: Location (with the land flag and "CWD area" badges under the type and counties), Animal, Weapon, Start, End, Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
+- **Desktop table** columns: Location (with the land flag and "CWD area" badges under the type and counties), Animal, Weapon, **Dates** (one cell, "Sep 12 – Oct 16, 2026", breaking only after the dash; its header sorts by the first day, and "Ending soonest" in Sort sorts by the last), Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
   card's bear line without its lead-in, sortable by the highest county level, most bears first; **Gobblers nearby**
   with Turkey, **Harvest nearby** with both), then the harvest history: **Hunters**, **Harvest**, **Success** (last season) and **Avg success**. Headers explain them in a tooltip; "—" means no history. When the latest figures are older than last season, that season shows dimmed under Success. Avg success has a tooltip naming the seasons it covers.
+  - Columns that tell no hunt on the page apart are left out: Animal when every hunt is the same animal, and Rut and each harvest column when no hunt on the page has a value (a small-game page is not a wall of dashes). The column the table is sorted by always stays.
+  - The header row sticks under the app header as the page scrolls. The table fits a 1280px screen with the filters sidebar open: cells wrap and a header's sort arrow drops under its label when space is short. Only a table still too wide for its space scrolls sideways, and then its header scrolls with it.
 - **Export** menu: CSV and Excel.
 - **Active filter chips**, each removable, plus "Clear all".
 - **Hunt card:**

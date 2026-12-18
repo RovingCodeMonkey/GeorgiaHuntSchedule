@@ -190,9 +190,10 @@ test('quick date choices, a start date on its own, and separate start/end sortin
   if (!isPhone(page)) {
     await page.goto('/?view=list&when=any&animal=%5B%22Bear%22%5D'); // the table is the desktop List view
     const table = page.getByRole('table');
-    await expect(table.getByRole('columnheader', { name: 'Start' })).toBeVisible();
-    await table.getByRole('columnheader', { name: 'End' }).getByRole('button').click();
-    await expect(page).toHaveURL(/sort=.*end_date/);
+    // One Dates column, sorting by the first day.
+    await expect(table.getByRole('columnheader', { name: 'Start' })).toHaveCount(0);
+    await table.getByRole('columnheader', { name: 'Dates' }).getByRole('button').click();
+    await expect(page).toHaveURL(/sort=.*start_date/);
     await page.screenshot({ path: `test-results/dates-table-${test.info().project.name}.png` });
   } else {
     await page.screenshot({ path: `test-results/dates-${test.info().project.name}.png` });
@@ -351,6 +352,33 @@ test('the Feral hog quick filter lists hog hunts, those made by the hog rule inc
   expect(new URL(page.url()).searchParams.get('animal')).toBe('["Feral Hog"]');
   // The seed's lands with hogs make rule hunts during their deer seasons.
   await expect(page.getByText(/^During .+ seasons?$/).first()).toBeVisible();
+});
+
+test('the desktop table fits a 1280px screen, and its header row stays in view as the page scrolls', async ({
+  page,
+}) => {
+  test.skip(isPhone(page), 'the table is the desktop List view');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // Deer fills every data column: rut, hunters, harvest, success and average.
+  await page.goto('/?view=list&when=any&animal=%5B%22Deer%22%5D');
+  const table = page.getByRole('table');
+  for (const name of [/^Rut/, /^Hunters/, /^Avg success/]) {
+    await expect(table.getByRole('columnheader', { name })).toBeVisible();
+  }
+  await expect(page.locator('[data-overflowing]')).toHaveAttribute('data-overflowing', 'false');
+  const rightmost = await table
+    .getByRole('columnheader')
+    .evaluateAll((cells) => Math.max(...cells.map((c) => c.getBoundingClientRect().right)));
+  expect(rightmost).toBeLessThanOrEqual(1280);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1280);
+
+  // Scrolled down, the header row sits under the app's header (60px title row + 48px switch).
+  await page.mouse.wheel(0, 1500);
+  await expect
+    .poll(() => table.locator('thead').evaluate((el) => Math.round(el.getBoundingClientRect().top)))
+    .toBe(108);
+  await expect(table.getByRole('columnheader', { name: /^Location/ })).toBeInViewport();
+  await page.screenshot({ path: 'test-results/table-desktop.png' });
 });
 
 test('desktop users can hide and show the filters sidebar and keep the choice across reloads', async ({ page }) => {

@@ -29,6 +29,7 @@ import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
 import { markedOnlySentence } from '../../marks/marks';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { SortControl } from '../filters/SortControl';
+import { HEADER_HEIGHT, SCOPE_BAR_HEIGHT } from '../layout/sizes';
 import { nearbyColumn } from '../../nearby/nearby';
 import { rutFilterAvailable } from '../../rut/rut';
 import { crowdingGroup, selectedAnimals } from '../../search/animals';
@@ -315,6 +316,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               nearby={nearbyColumn(selectedAnimals(search, groups) ?? search.animal, scopeOf(search) === 'public')}
               dates={dates}
               onSort={sortByColumn}
+              stickyOffset={HEADER_HEIGHT + SCOPE_BAR_HEIGHT}
             />
           ) : (
             <SimpleGrid cols={{ base: 1, sm: cardColumns }} spacing="sm">

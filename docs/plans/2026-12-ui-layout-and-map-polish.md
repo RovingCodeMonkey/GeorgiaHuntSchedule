@@ -3,7 +3,7 @@
 <!-- plan
 index: Polish UI layout, tables, and map overlays
 status: In progress
-next: PR B `fix/hunts-table-columns` (item 2), then PR C `fix/map-overlays-and-area-page` (items 3–5)
+next: PR C `fix/map-overlays-and-area-page` (items 3–5)
 mockups: no
 -->
 
@@ -18,7 +18,15 @@ in that order:
     had said "Share this page" there too.
   - With no animal picked and another group filling half the page, a note points to the animal filters and the
     Calendar (`crowdingGroup`); the sort is unchanged.
-- **PR B, `fix/hunts-table-columns`: item 2.** To do.
+- **PR B, `fix/hunts-table-columns`: item 2.** Built (Dec 17, 2026).
+  - One Dates column replaces Start and End; its header sorts by the first day.
+  - Rut and the four harvest columns show only when a hunt on the page has a value, or the table is sorted by them.
+    Animal also hides when every hunt on the page is the same animal, which the plan did not list: with Deer picked
+    it was the column that kept the table from fitting 1280px.
+  - `Table.ScrollContainer minWidth={1100}` is gone. The header row sticks under the app header; the table only
+    scrolls sideways when it is still too wide (a `ResizeObserver` checks), and then its header scrolls with it.
+  - To fit 1280px with the sidebar open, cells use 8px side padding, dates break after the dash, the rut text wraps,
+    and a header's sort arrow drops under its label when space is short. `e2e/search.spec.ts` checks it.
 - **PR C, `fix/map-overlays-and-area-page`: items 3, 4 and 5.** To do. The last PR to merge moves this plan to
   `docs/history/`.
 
