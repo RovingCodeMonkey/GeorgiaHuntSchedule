@@ -96,10 +96,9 @@ export function AreaPage(): JSX.Element {
 function AreaView({ id }: { readonly id: number }): JSX.Element {
   const search = route.useSearch();
   const navigate = route.useNavigate();
-  const { isDesktop, isTablet } = useBreakpoints();
+  const { isDesktop } = useBreakpoints();
   const tab = search.tab ?? 'seasons';
-  const [expandedMap, setExpandedMap] = useState(false);
-  const isMapExpanded = !isDesktop && expandedMap;
+  const [isMapExpanded, setExpandedMap] = useState(false);
 
   useEffect(() => {
     if (!isMapExpanded) return;
@@ -220,13 +219,9 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
         key={land.data.id}
         land={land.data}
         expanded={isMapExpanded}
-        onToggleExpand={
-          isDesktop
-            ? undefined
-            : () => {
-                setExpandedMap((v) => !v);
-              }
-        }
+        onToggleExpand={() => {
+          setExpandedMap((v) => !v);
+        }}
       />
     </Suspense>
   ) : (
@@ -305,7 +300,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
             <Skeleton h={160} />
           ) : (
             <Stack gap="md">
-              {isTablet && <SeasonTimeline season={season} hunts={huntList} today={today} />}
+              <SeasonTimeline season={season} hunts={huntList} today={today} />
               {showsRut(land.data.rut, huntList) && (
                 <AreaRut rut={land.data.rut} season={season} hunts={huntList} today={today} />
               )}
@@ -404,6 +399,11 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
     </Stack>
   );
 
+  // Expanded (any screen size), the map fills the window as a dialog; Escape or its button shrinks it back.
+  const expandedProps = isMapExpanded
+    ? { role: 'dialog', 'aria-modal': true, 'aria-label': land.data ? `${land.data.name} map` : 'Area map' }
+    : {};
+
   return (
     <AreaShell
       title={land.data?.name ?? ''}
@@ -412,19 +412,16 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
       body={
         isDesktop ? (
           <Box className={classes.split}>
-            <Box className={classes.splitMap}>{map}</Box>
+            <Box className={isMapExpanded ? classes.expandedMap : classes.splitMap} {...expandedProps}>
+              {map}
+            </Box>
             <ScrollArea className={classes.splitContent} type="auto">
               {content}
             </ScrollArea>
           </Box>
         ) : (
           <>
-            <Box
-              className={isMapExpanded ? classes.expandedMap : classes.stackedMap}
-              role={isMapExpanded ? 'dialog' : undefined}
-              aria-modal={isMapExpanded ? true : undefined}
-              aria-label={isMapExpanded ? (land.data ? `${land.data.name} map` : 'Area map') : undefined}
-            >
+            <Box className={isMapExpanded ? classes.expandedMap : classes.stackedMap} {...expandedProps}>
               {map}
             </Box>
             {content}

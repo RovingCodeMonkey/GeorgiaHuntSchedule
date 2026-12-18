@@ -44,7 +44,10 @@ The search page has two separate sides, chosen by a **Public land | Statewide | 
 The search and harvest pages also have **quick filters** (see Header): in the header bar on desktop, and in a
 scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top of the main content on phones and tablets.
 
-The map attribution collapses below 62em; there the map legends sit at the top right under the zoom buttons, because MapLibre opens the compact attribution expanded across the bottom. Screenshots:
+The map attribution collapses below 62em, and MapLibre opens it expanded across the bottom. The scale sits in the bottom-right corner above the attribution, and the legend sits just above both (its height is measured, so it moves down when the attribution shrinks), keeping North Georgia, at the top of the map, clear. Map popups open on whichever side of the point has room, so one near the top edge opens downward. Screenshots:
+
+- the phone map corners, legend open above the scale and attribution: `map-corners-phone.png`;
+- a county popup near the top edge of the phone map, opening downward: `map-popup-top-phone.png`;
 
 - phone list: `home-phone.png`;
 - Statewide county map (deer zones) on a phone and on a desktop: `zones-phone.png`, `zones-desktop.png`;
@@ -434,10 +437,10 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     "Show these hunts" (the rut filter is Public land only). Screenshot: `rut-map-desktop.png`.
   - **Bears taken by county** and **Gobblers by county** (after the rut, from `GET /api/county-harvest?animal=`):
     counties by DNR harvest level, the same dots as the bear and turkey lines (Rare cream to High dark rust). The legend
-    names the unit ("Bears per 100 sq mi a year, five-season average"), then each level with its range and county count
+    names the unit ("Bears per 100 sq mi per year, five-season average"), then each level with its range and county count
     ("High · 10 or more · 5 counties"), grey "Reported only as zone totals" for bear (DNR reports bears outside north
     Georgia only by zone), and "County-wide, private land included; never a chance of success. Source ↗". A county's
-    popup gives its level, "about 24 bears a year · 20.1 bears per 100 sq mi a year", each season or spring, and the
+    popup gives its level, "about 24 bears a year · 20.1 bears per 100 sq mi per year", each season or spring, and the
     county-wide note; no "Show these hunts". Nothing is faded and the CWD outline isn't drawn (it isn't a hunt
     layer). Screenshots: `bear-map-desktop.png`, `turkey-map-phone.png`.
   - These colours are fixed because they carry meaning, like the location-type colours.
@@ -625,7 +628,8 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Header:** Back (to the previous page, or the search when the page was opened directly), the area's name, the
   **Hunt year** picker, account and ⋮ menus.
 - **Layout:** desktop has the map on the left (360–520px) beside the content; phones and tablets have a 200px map on
-  top with a full-screen expand toggle.
+  top. On every screen size an expand toggle fills the window with the map (a dialog; Escape or the toggle shrinks it):
+  `area-map-expanded-desktop.png`.
 - **Map:** the area's outline when it has one (plus the hand-collected `access` pin when present), otherwise its point; the Streets / Topo / Satellite switch. "No map
   position for this area yet" when it has neither. Outlines come from published GIS data (Georgia DNR, then USGS
   PAD-US), or from shapes staff uploaded instead. Screenshot: `area-outline-phone.png`.
@@ -681,8 +685,9 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   the land has a county in the CWD Management Area and deer hunts in the hunt year shown.
 - **Summary:** renders the full untruncated area name (even when long tract names truncate in the top bar), type/feral-hog badges, counties, season count, DNR facilities, Corps info, and Directions/Search actions.
 - **Seasons tab:**
-  - a **timeline** (from 48em): one row per animal · weapon, bars from August to May (wider when a hunt falls
-    outside), today as an orange line. Each bar has a tooltip and a text label for screen readers;
+  - a **timeline**: one row per animal · weapon, bars from August to May (wider when a hunt falls
+    outside), today as an orange line. Each bar has a tooltip and a text label for screen readers. Below 48em each
+    row's name sits above its bar and only the first six rows show until "Show all N rows": `area-timeline-phone.png`;
   - a **Deer rut** panel, at areas with rut data and deer hunts this year: "Estimates from DNR's county rut map ·
     About the rut map", the five stage swatches, a strip of stage bands per part of the area (its counties; one strip
     "Whole area" when every county shares a week) with the today line, then a **Stage dates** table (a column per

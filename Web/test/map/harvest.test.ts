@@ -66,9 +66,9 @@ describe('county map harvest layers', () => {
       'Low · 0.08–0.17',
       'Rare · under 0.08',
     ]);
-    expect(unitCaption('gobblers_per_sq_mi')).toBe('Gobblers per sq mi a spring');
-    expect(rateLabel('bears_per_100_sq_mi', 20)).toBe('20.0 bears per 100 sq mi a year');
-    expect(rateLabel('gobblers_per_sq_mi', 0.4)).toBe('0.40 gobblers per sq mi a spring');
+    expect(unitCaption('gobblers_per_sq_mi')).toBe('Gobblers per sq mi per spring');
+    expect(rateLabel('bears_per_100_sq_mi', 20)).toBe('20.0 bears per 100 sq mi per year');
+    expect(rateLabel('gobblers_per_sq_mi', 0.4)).toBe('0.40 gobblers per sq mi per spring');
   });
 
   it('fills counties by level, grey without figures, keeping the zone fill layer id', () => {

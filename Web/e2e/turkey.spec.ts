@@ -47,6 +47,6 @@ test('the area page’s Harvest tab offers Turkey', async ({ page }) => {
   await expect(page).toHaveURL(/animal=Turkey/);
   const panel = page.getByRole('region', { name: 'Turkey harvest around this area' });
   await expect(panel).toBeVisible();
-  await expect(panel.getByText(/gobblers per sq mi a spring · 2026: \d+/).first()).toBeVisible();
+  await expect(panel.getByText(/gobblers per sq mi per spring · 2026: \d+/).first()).toBeVisible();
   await panel.screenshot({ path: `test-results/area-turkey-${test.info().project.name}.png` });
 });

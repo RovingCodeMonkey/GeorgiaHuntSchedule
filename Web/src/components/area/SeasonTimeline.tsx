@@ -1,14 +1,19 @@
-import { Box, Group, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
 import dayjs from 'dayjs';
-import { useId, type JSX, type ReactNode } from 'react';
+import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
 import { buildTimeline } from '../../area/timeline';
 import { dateRangeLabel, weekdayLabel } from '../../search/format';
+import { useBreakpoints } from '../layout/useBreakpoints';
 import classes from './SeasonTimeline.module.css';
+
+/** Rows a phone shows before "Show all": the stacked rows are twice as tall. */
+const PHONE_ROWS = 6;
 
 /**
  * The year's seasons as bars, one row per animal · weapon, with a "today" line. Every bar has a
- * tooltip and an accessible name with its dates; the same hunts are listed under Seasons.
+ * tooltip and an accessible name with its dates; the same hunts are listed under Seasons. On phones
+ * each row's name sits above its bar, and only the first rows show until "Show all".
  */
 export function SeasonTimeline({
   season,
@@ -23,6 +28,10 @@ export function SeasonTimeline({
   const { window } = timeline;
   const pct = (x: number): string => `${(x * 100).toFixed(3)}%`;
   const headingId = useId();
+  const { isTablet } = useBreakpoints();
+  const [showAll, setShowAll] = useState(false);
+  const folded = !isTablet && !showAll && timeline.rows.length > PHONE_ROWS + 1;
+  const rows = folded ? timeline.rows.slice(0, PHONE_ROWS) : timeline.rows;
 
   return (
     <Paper withBorder radius="md" p="md" component="section" aria-labelledby={headingId}>
@@ -41,7 +50,7 @@ export function SeasonTimeline({
           </Text>
         ) : (
           <Box pos="relative">
-            <div className={classes.grid}>
+            <div className={`${classes.grid} ${classes.stacked}`}>
               <span />
               <div className={classes.months} aria-hidden>
                 {timeline.months.map((m) => (
@@ -50,7 +59,7 @@ export function SeasonTimeline({
                   </span>
                 ))}
               </div>
-              {timeline.rows.map((row) => (
+              {rows.map((row) => (
                 <Row key={row.label} label={row.label}>
                   {row.bars.map(({ hunt, left, width }) => {
                     const label = `${row.label}: ${dateRangeLabel(hunt.start_date, hunt.end_date) ?? ''}${
@@ -76,6 +85,18 @@ export function SeasonTimeline({
             </div>
           </Box>
         )}
+        {folded && (
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            style={{ alignSelf: 'flex-start' }}
+            onClick={() => {
+              setShowAll(true);
+            }}
+          >
+            Show all {timeline.rows.length} rows
+          </Button>
+        )}
         <Text size="xs" c="dimmed">
           {timeline.today !== null && (
             <>
@@ -97,7 +118,7 @@ export function SeasonTimeline({
 function Row({ label, children }: { readonly label: string; readonly children: ReactNode }): JSX.Element {
   return (
     <>
-      <Text size="sm" truncate title={label}>
+      <Text size="sm" truncate title={label} className={classes.label}>
         {label}
       </Text>
       <div className={classes.track}>{children}</div>

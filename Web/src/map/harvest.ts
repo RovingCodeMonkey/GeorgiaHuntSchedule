@@ -32,7 +32,7 @@ export function harvestChoiceAnimal(choice: string | null): CountyHarvestAnimal 
 
 export type CountyHarvestInfo = CountyHarvestResponse['counties'][number];
 
-/** "20.1 bears per 100 sq mi a year" or "0.40 gobblers per sq mi a spring". */
+/** "20.1 bears per 100 sq mi per year" or "0.40 gobblers per sq mi per spring". */
 export function rateLabel(unit: CountyHarvestResponse['unit'], rate: number): string {
   return unit === 'bears_per_100_sq_mi' ? per100Label(rate) : perSqMiLabel(rate);
 }
@@ -63,9 +63,9 @@ export function harvestLegend(response: CountyHarvestResponse): HarvestLegendRow
   });
 }
 
-/** The unit as the legend's caption: "Bears per 100 sq mi a year". */
+/** The unit as the legend's caption: "Bears per 100 sq mi per year". */
 export function unitCaption(unit: CountyHarvestResponse['unit']): string {
-  return unit === 'bears_per_100_sq_mi' ? 'Bears per 100 sq mi a year' : 'Gobblers per sq mi a spring';
+  return unit === 'bears_per_100_sq_mi' ? 'Bears per 100 sq mi per year' : 'Gobblers per sq mi per spring';
 }
 
 /**

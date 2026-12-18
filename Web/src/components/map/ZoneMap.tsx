@@ -67,6 +67,7 @@ import classes2 from './ZoneMap.module.css';
 import type { ApiSearchBody } from '../../search/request';
 import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
+import { useCornerInset } from './useCornerInset';
 
 export interface ZoneMapProps {
   readonly zoneMap: ZoneMapResponse | undefined;
@@ -119,6 +120,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
     topLeftExtra,
   } = props;
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
+  const { root: cornerRoot, track: trackCorner } = useCornerInset();
   const [legendOverride, setLegendOverride] = useState<boolean | null>(null);
   const legendOpen = legendOverride ?? isWide;
   const scheme = useComputedColorScheme('light');
@@ -189,6 +191,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
 
   return (
     <Box
+      ref={cornerRoot}
       className={classes.root}
       data-zone-counties={zoneMap?.counties.features.length ?? 0}
       data-map-idle={idle && zoneMap ? 'true' : 'false'}
@@ -204,6 +207,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         onLoad={(event) => {
           // The hatch over low-sample rut counties; added again whenever a new base map drops it.
           const map = event.target;
+          trackCorner(map.getContainer());
           map.addImage(RUT_HATCH_IMAGE, hatchImage());
           map.on('styleimagemissing', (missing: { id: string }) => {
             if (missing.id === RUT_HATCH_IMAGE && !map.hasImage(RUT_HATCH_IMAGE)) {
@@ -227,7 +231,8 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
         onError={onError}
       >
         <NavigationControl position="top-right" showCompass={false} />
-        <ScaleControl position="bottom-left" unit="imperial" />
+        {/* Above the attribution in its corner, so the two never overlap; the legend sits above both. */}
+        <ScaleControl position="bottom-right" unit="imperial" />
 
         {zoneMap && (
           <Source
@@ -246,7 +251,6 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
           <Popup
             longitude={picked.lon}
             latitude={picked.lat}
-            anchor="bottom"
             offset={8}
             onClose={() => {
               setPicked(null);
@@ -262,7 +266,6 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
           <Popup
             longitude={picked.lon}
             latitude={picked.lat}
-            anchor="bottom"
             offset={8}
             onClose={() => {
               setPicked(null);
@@ -282,7 +285,6 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
           <Popup
             longitude={picked.lon}
             latitude={picked.lat}
-            anchor="bottom"
             offset={8}
             onClose={() => {
               setPicked(null);

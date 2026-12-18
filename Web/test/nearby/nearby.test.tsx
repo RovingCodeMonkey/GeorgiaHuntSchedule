@@ -108,7 +108,7 @@ describe('bear line on cards and the table', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'County-wide: bear harvest details' }));
     const dialog = await screen.findByRole('dialog', { hidden: true });
     expect(within(dialog).getByText('Lumpkin County')).toBeInTheDocument();
-    expect(within(dialog).getByText(/17\.5 bears per 100 sq mi a year · 2025: 17\.5/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/17\.5 bears per 100 sq mi per year · 2025: 17\.5/)).toBeInTheDocument();
     expect(within(dialog).getByText(/private land included/)).toBeInTheDocument();
     expect(within(dialog).getByRole('link', { name: /North Georgia Black Bear/, hidden: true })).toHaveAttribute(
       'href',
@@ -266,8 +266,8 @@ describe('turkey line and panel', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'More: turkey harvest details' }));
     const dialog = await screen.findByRole('dialog', { hidden: true });
     expect(within(dialog).getByText('On this WMA: about 19 gobblers a spring')).toBeInTheDocument();
-    expect(within(dialog).getByText(/0\.13 gobblers per sq mi a spring · 2026: 19/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/0\.19 gobblers per sq mi a spring · 2026: 80/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/0\.13 gobblers per sq mi per spring · 2026: 19/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/0\.19 gobblers per sq mi per spring · 2026: 80/)).toBeInTheDocument();
     expect(within(dialog).getByText('Region-wide')).toBeInTheDocument();
     expect(within(dialog).getByText(/Blue Ridge, 2026: 1\.7 poults per hen/)).toBeInTheDocument();
   });
@@ -283,7 +283,7 @@ describe('turkey line and panel', () => {
     const dialog = await screen.findByRole('dialog', { hidden: true });
     expect(within(dialog).getByText('On this WMA: a few gobblers a spring')).toBeInTheDocument();
     // Too few birds for a rate per sq mi.
-    expect(within(dialog).queryByText(/gobblers per sq mi a spring · 2026: 2\b/)).not.toBeInTheDocument();
+    expect(within(dialog).queryByText(/gobblers per sq mi per spring · 2026: 2\b/)).not.toBeInTheDocument();
   });
 
   it('offers Turkey on the area page’s Harvest tab, with no check-in tables', async () => {

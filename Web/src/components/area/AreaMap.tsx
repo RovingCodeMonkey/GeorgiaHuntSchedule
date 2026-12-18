@@ -119,12 +119,17 @@ export default function AreaMap({
         onIdle={() => {
           setIdle(true);
         }}
+        onResize={() => {
+          // Expanded or shrunk: not idle again until the new size is drawn.
+          setIdle(false);
+        }}
         onError={onError}
         interactiveLayerIds={land.areas.length > 0 ? [AREA_FILL] : []}
         onClick={onClick}
       >
         <NavigationControl position="top-right" showCompass={false} />
-        <ScaleControl position="bottom-left" unit="imperial" />
+        {/* Above the attribution in its corner, so the expanded compact attribution never covers it. */}
+        <ScaleControl position="bottom-right" unit="imperial" />
         {bounds && (
           <Source id="area-outline" type="geojson" data={outline}>
             <Layer id="area-outline-fill" type="fill" paint={{ 'fill-color': color, 'fill-opacity': 0.15 }} />

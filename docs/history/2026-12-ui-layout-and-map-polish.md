@@ -1,14 +1,14 @@
 # Plan: Polish UI layout, tables, and map overlays
 
-<!-- plan
-index: Polish UI layout, tables, and map overlays
-status: In progress
-next: PR C `fix/map-overlays-and-area-page` (items 3–5)
-mockups: no
--->
+Status: **Done** (Dec 17, 2026), as three stacked PRs (B on A, C on B), merged in that order: #127
+(`fix/header-and-share-label`), #128 (`fix/hunts-table-columns`) and #129 (`fix/map-overlays-and-area-page`). No database
+migration.
 
-Status: **In progress** (Dec 17, 2026). No database migration. Built as three stacked PRs (B on A, C on B), merged
-in that order:
+> Historical record, kept for why the header, results table, map corners and area page work the way they do. The
+> current rules are in [DESIGN.md](../../DESIGN.md) ("Phones", "Results", "Map", "County map", "Area page") and
+> [docs/architecture/web-features.md](../architecture/web-features.md); read those, not this, before changing them.
+
+## How the build differed
 
 - **PR A, `fix/header-and-share-label`: items 1 and 6.** Built (Dec 17, 2026).
   - The phone header fits 390px signed in or out: tighter phone padding and gaps, a 16px title, a 96px year picker
@@ -27,8 +27,22 @@ in that order:
     scrolls sideways when it is still too wide (a `ResizeObserver` checks), and then its header scrolls with it.
   - To fit 1280px with the sidebar open, cells use 8px side padding, dates break after the dash, the rut text wraps,
     and a header's sort arrow drops under its label when space is short. `e2e/search.spec.ts` checks it.
-- **PR C, `fix/map-overlays-and-area-page`: items 3, 4 and 5.** To do. The last PR to merge moves this plan to
-  `docs/history/`.
+  - The cells for Location and Specifications are capped at 230px, so that at 1440px Dates and Rut stay on one line.
+- **PR C, `fix/map-overlays-and-area-page`: items 3, 4 and 5.** Built (Dec 17, 2026).
+  - Popups on the hunt map and the county map no longer set `anchor`, so MapLibre opens them on the side with room.
+    MapLibre's popup has no padding option. Auto-anchoring alone keeps a popup near the top edge inside the map
+    (`e2e/map-overlays.spec.ts`), so no padding was added.
+  - The scale moved to the bottom-right corner on all three maps (the area map too, which the plan didn't name).
+    MapLibre stacks it above the attribution, so the two can't overlap. The legend sits just above that corner at a
+    measured height (`useCornerInset`), not under the zoom buttons; it follows the compact attribution down when it
+    collapses. This replaces both the fixed 36px offset on wide screens and the top placement on narrow ones.
+  - The harvest legend reads "Bears per 100 sq mi per year" and "Gobblers per sq mi per spring". The same change
+    went into the rate lines on popups and the nearby-harvest panel ("0.40 gobblers per sq mi per spring"), which
+    the plan didn't list. Counts keep "a year" ("about 147 bears a year"), which reads fine.
+  - The area map's expand toggle works on desktop too. It fills the window as the phone one does, rather than
+    widening the split.
+  - The season timeline shows on phones. Each row's name sits above its bar, and the first six rows show until
+    "Show all N rows", because a stacked timeline of 20 rows ran past a full phone screen.
 
 ## Problem & Goals
 

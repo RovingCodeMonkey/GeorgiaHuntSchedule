@@ -8,7 +8,7 @@ test('the Statewide county map shows bears taken by county, with a county’s fi
   await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Bears taken by county' });
   const legend = page.getByLabel('Bears taken by county');
   if (isPhone(page)) await legend.getByRole('button', { name: 'Legend' }).click();
-  await expect(legend.getByText('Bears per 100 sq mi a year, five-season average')).toBeVisible();
+  await expect(legend.getByText('Bears per 100 sq mi per year, five-season average')).toBeVisible();
   await expect(legend.getByText(/^High · 10 or more · \d+ count(y|ies)$/)).toBeVisible();
   await expect(legend.getByText('Reported only as zone totals')).toBeVisible();
   await expect(legend.getByText(/County-wide, private land included/)).toBeVisible();
@@ -37,6 +37,6 @@ test('the Statewide county map shows gobblers by county, every county with a lev
   const box = await page.locator('canvas.maplibregl-canvas').boundingBox();
   if (!box) throw new Error('The map has no size');
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page.getByText(/^about \d+ gobblers a spring · [\d.]+ gobblers per sq mi a spring$/)).toBeVisible();
+  await expect(page.getByText(/^about \d+ gobblers a spring · [\d.]+ gobblers per sq mi per spring$/)).toBeVisible();
   await expect(page.getByText(/^Springs: 2026: \d+/)).toBeVisible();
 });
