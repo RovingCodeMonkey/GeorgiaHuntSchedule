@@ -50,7 +50,7 @@ export const HuntMarkBodySchema = z
 
 /** `PUT /api/me/settings`: every field optional, at least one given. */
 export const MySettingsBodySchema = z
-  .object({ show_marks: ShowMarksSchema.optional() })
+  .object({ show_marks: ShowMarksSchema.optional(), remember_search: z.boolean().optional() })
   .refine((b) => (Object.values(b) as unknown[]).some((v) => v !== undefined), { error: 'Nothing to change' });
 
 export const HuntIdParamSchema = z.object({ huntId: z.coerce.number().int().positive() });

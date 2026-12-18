@@ -33,6 +33,8 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     staff: true,
     staffSessionExpired: false,
     show_marks: ['none', 'interested', 'going'],
+    remember_search: true,
+    saved_search: null,
     image: null,
     notices: { friend_requests: 0, hunt_invites: 0 },
     ...overrides,

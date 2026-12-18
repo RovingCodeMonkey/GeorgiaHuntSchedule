@@ -15,6 +15,7 @@ import {
 import type { SearchState } from '../../search/schema';
 import { SOON_DAYS, todayIso } from '../../search/when';
 import { clearCalendarReturn } from '../../state/calendarReturn';
+import { noteUserSearchChange } from '../../search/useSavedSearch';
 import { AnchorLink } from '../AnchorLink';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import styles from './QuickFilters.module.css';
@@ -71,6 +72,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         style={{ flexShrink: 0 }}
         onClick={() => {
           clearCalendarReturn();
+          noteUserSearchChange();
           void navigate({
             to: '/',
             search: pressed ? clearQuickFilterSearch(current ?? {}) : quickFilterSearch(entry, current ?? {}),
