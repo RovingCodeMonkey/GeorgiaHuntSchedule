@@ -1,0 +1,86 @@
+# Plan: staff imports as background jobs
+
+<!-- plan
+index: Staff imports as background jobs
+status: Todo
+next: Build as `feat/staff-jobs` with migration `0040` (after the export worker, which adds the worker set-up)
+mockups: no
+-->
+
+Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
+priority **medium**: only staff can start this work, but it slows the public site while it runs, and a timed-out
+import keeps running unseen.
+
+## The problem
+
+These staff actions do minutes of CPU work inside one HTTP request, on the server's only JavaScript thread:
+
+- `POST /api/admin/imports` (`API/src/http/routes/admin/imports.ts`): reads a booklet PDF of up to 60 MB with pdf.js,
+  extracts every page, verifies the result, stores it, and draws page pictures (`API/src/infra/pdf/page-pictures.ts`).
+- `POST /api/admin/booklets/:season/pdf` attaches a PDF and draws that year's page pictures.
+- A `land-outlines` load (`API/src/services/data-sources/land-outlines.ts`, which calls `buildLandOutlines` in
+  `API/src/services/land-outline-build.ts`) simplifies and merges every outline with turf.
+
+pdf.js runs in Node with its "fake worker", which is the main thread. There is no `worker_threads` code anywhere in
+`API/src`. So while an import runs, public searches wait, as exports do today (see
+[hunt exports off the request thread](2026-12-export-off-main-thread.md)).
+
+The request is also the job's only handle:
+
+- The admin routes allow 15 minutes (`REQUEST_TIMEOUT_MS`). When Hono's `timeout` answers `504`, the handler keeps
+  running: the import may still finish, and staff aren't told.
+- Nothing stops a second click from starting a second import of the same year while the first one runs. The limit is
+  10 an hour.
+- Caddy or a phone that drops the connection loses the result, even though the work finishes.
+
+## What to change
+
+1. **A `jobs` table (migration `0040`):**
+   - Columns: `id`, `kind` (`booklet-import`, `booklet-pictures`, `land-outlines`), `key` (for example the season),
+     `status` (`queued`, `running`, `done`, `failed`), `progress` (JSON: step and pages done), `result` (JSON),
+     `error`, `created_by`, `created_at`, `started_at` and `finished_at`.
+   - A unique partial index on `(kind, key)` where `status IN ('queued','running')` makes "one at a time per year"
+     a rule the database enforces.
+2. **A job runner** (`API/src/services/jobs.ts`):
+   - Runs one job at a time in a worker thread, reusing the worker set-up from the export plan. The worker opens its own
+     SQLite connection; WAL lets readers carry on. Writes still go one at a time.
+   - The worker posts progress messages, and the runner writes them to the job row.
+   - On start-up, jobs left `running` by a crash become `failed` ("server restarted"), so nothing looks stuck forever.
+3. **Routes:**
+   - `POST /api/admin/imports` stores the upload, creates the job and returns `202` with the job id. When a job for that
+     year is already queued or running, it returns `409` naming that job.
+   - `GET /api/admin/jobs/:id` returns status and progress.
+   - Audit stays as it is: the job records the same `import.booklet` entry when it finishes, with the starting user as
+     actor.
+   - The old in-request path stays behind no flag: one way only.
+   - The `xlsx` / `csv` download of an import's rows becomes a link from the finished job, not the upload's response.
+4. **Web (`Web/src/pages/admin/ImportsPage.tsx`, booklet and data-source pages):**
+   - After upload, show progress ("Reading page 40 of 112") by polling the job every 2 s, then the same summary as
+     today.
+   - Leaving the page doesn't stop the job; the imports list shows running jobs.
+5. **Request timeout:** with uploads no longer waiting for the work, `REQUEST_TIMEOUT_MS` can drop to a few minutes,
+   enough for a 60 MB upload on a slow line.
+
+## Compatibility
+
+- The CLIs (`extract-booklet`, `import-booklet`) keep calling the services directly. No job table is involved, so
+  nothing changes for local runs.
+- Verification failures (`422` today) become a `failed` job with `result.verification`, and the page shows the same
+  failed checks. "Force" starts a new job with `force: true`.
+- e2e admin tests that upload a booklet must wait for the job; add a helper that polls until `done`.
+
+## Tests
+
+- **Store:** a second job of the same kind and year is refused while one is running. A `running` job is marked failed
+  at start-up.
+- **Runner:** progress and the result reach the job row. An exception inside the worker gives `failed` with the
+  message, and the server keeps running.
+- **Responsiveness:** while a booklet import runs, `GET /health` answers in under 100 ms.
+- **e2e:** import, watch the progress, then see the summary.
+- **Docs:** `docs/architecture/api-auth-and-social.md` (booklet upload flow), API/CLAUDE.md (the worker rule) and
+  README (the import steps).
+
+## Open question for the owner
+
+Should a finished import email the staff member who started it? Not needed for a page they're watching, but useful for
+a 10-minute import. The default is no email.
