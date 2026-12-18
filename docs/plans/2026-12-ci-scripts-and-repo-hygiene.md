@@ -42,7 +42,7 @@ Files: `.github/workflows/check.yml`, `package.json`, `scripts/proc.mjs`, `scrip
 ## Compatibility & coordination
 
 - Zero runtime application, SQLite, or API changes.
-- Coordinate `.github/workflows/check.yml` changes with [`2026-12-aws-deployment.md`](2026-12-aws-deployment.md) (which calls `check.yml` as a reusable workflow in `release.yml`), and coordinate [`2026-12-friends-e2e-timeout.md`](2026-12-friends-e2e-timeout.md) BEFORE making `test:e2e` blocking in CI so known flaky tests do not block PRs!
+- Coordinate `.github/workflows/check.yml` changes with [`2026-12-aws-deployment.md`](2026-12-aws-deployment.md) (which calls `check.yml` as a reusable workflow in `release.yml`), and coordinate [`2026-12-friends-e2e-timeout.md`](../history/2026-12-friends-e2e-timeout.md) (done) BEFORE making `test:e2e` blocking in CI so known flaky tests do not block PRs!
 
 ## Verification & docs
 

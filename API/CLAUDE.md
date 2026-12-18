@@ -36,7 +36,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
   - `npm run import-turkey`, `npm run import-wma-info`, `npm run import-harvest`: fetch and apply DNR Game Check turkey, WMA info, or WMA harvest summaries ([Data sources](../docs/architecture/api-data-sources.md)).
   - `npm run data:check [-- --source=cwd] [--force]`: run due daily source checks now (stages changes only).
   - `npm run db:generate` / `npm run db:migrate` / `npm run db:backup [-- --to <file.db>]`: Drizzle migrations and online SQLite backups.
-  - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> --name <n> [--role admin]`.
+  - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> [--name <n>] [--email …] [--role admin]` (several `--email`s invite several people in one run; `--name` defaults to the part before `@`).
 
 ## Architecture (dependencies point down only)
 

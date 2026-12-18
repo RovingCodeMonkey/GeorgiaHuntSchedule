@@ -12,11 +12,11 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                  | Status | Next step                                                                                                   | Mockups |
 | --------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- | ------- |
 | [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md)                                                    | Todo   | Do its section 2 on your machine, then build `fix/admin-mfa-setup` (section 3), then `feat/admin-dev-login` | No      |
+| [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md)                                  | Todo   | Reproduce under load and log the stored hash, then build as `fix/api-auth-test-flake`                       | No      |
 | [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md) | Todo   | Build as `fix/api-hardening-and-observability` (no migration)                                               | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                           | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                                               | Todo   | Build as `feat/booklet-page-picture`                                                                        | No      |
 | [Improve CI E2E coverage, workspace scripts, and docs hygiene](2026-12-ci-scripts-and-repo-hygiene.md)                | Todo   | Build as `chore/ci-scripts-and-repo-hygiene` (no migration)                                                 | No      |
-| [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md)                                                   | Todo   | Read a failed run's trace, then build as `fix/friends-e2e-timeout`                                          | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                              | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news`          | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                             | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points                       | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                                                    | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                               | No      |
@@ -39,8 +39,9 @@ remaining open plans:
 3. **Wave 3 — Developer access, E2E stability & CI/repo hygiene (zero migration):**
    - [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md): owner runs section 2 locally first so admin
      testing works smoothly (`fix/admin-mfa-setup`, then `feat/admin-dev-login`).
-   - [Friends e2e test runs out of time](2026-12-friends-e2e-timeout.md) (`fix/friends-e2e-timeout`): stabilize timing
-     before wiring blocking E2E into CI.
+   - Friends e2e test runs out of time: done ([its record](../history/2026-12-friends-e2e-timeout.md)).
+   - [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md) (`fix/api-auth-test-flake`):
+     found meanwhile; fix before CI makes the checks blocking on a busy runner.
    - [Improve CI E2E coverage, workspace scripts, and docs hygiene](2026-12-ci-scripts-and-repo-hygiene.md)
      (`chore/ci-scripts-and-repo-hygiene`): add CI Playwright E2E gate after stabilization, root `prettier`,
      `scripts/proc.mjs`/`stop.mjs`/`sync-main.mjs` fixes, screenshot pruning, and `DESIGN.md` roadmap cleanup.
