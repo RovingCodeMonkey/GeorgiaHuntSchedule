@@ -985,26 +985,16 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     the text says they are estimates from Georgia DNR's county rut map and offers "About the rut map". Stages are our
     two-week estimate around each county's own peak week, never an average across an area's counties; low-sample
     counties carry "Less certain" (or a hatch on the map), so colour is never the only signal.
+11. **Other states stay possible.** Everything Georgia-specific lives in one profile
+    (`API/src/config/profiles/georgia.ts`), and the Web takes its vocabulary from the API. Don't name Georgia in more
+    places than the title.
 
 ## Where it's going
 
-Planned:
-
-- **More states.** All Georgia-specific parsing is in one profile, so other states' booklets could follow. The design
-  shouldn't hard-code "Georgia" in more places than the title.
-
-Every planned item, its status, and build order live in [docs/plans](docs/plans/README.md); finished plans live in
+This file describes what has shipped. Planned work, its status and build order are in
+[docs/plans](docs/plans/README.md), and the open design questions (brand, booklet links, season alerts, onboarding,
+more states) are in [one plan there](docs/plans/2026-12-design-open-questions.md). Finished plans are in
 [docs/history](docs/history/README.md).
-
-Open questions for design:
-
-- **Brand & visual identity:** a custom logo and illustration system (the site now has a PWA manifest, app icons, and
-  offline field support, using starter icon art).
-- A link to the booklet PDF page from the area page and hunt details, if DNR or we host the booklet somewhere stable.
-- **Saved searches.** Favourite hunts are covered by hunt marks (`Interested` / `Going` / `Ignored`, signed in).
-  Remembering the last search is planned in [2026-12-saved-search.md](docs/plans/2026-12-saved-search.md); notifications
-  when a marked hunt or saved search's season opens remain open.
-- Better onboarding of the "When" and distance concepts for first-time visitors.
 
 ## Where things live (for implementation)
 

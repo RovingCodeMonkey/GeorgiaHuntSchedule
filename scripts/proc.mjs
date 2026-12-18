@@ -175,8 +175,8 @@ export function allCommandLines() {
 
 /**
  * Whether a command line is one of the servers the root scripts start (or their launchers):
- * with-ports.mjs, concurrently, the API under tsx (dev or an e2e server), Vite (not a build),
- * and Playwright's test runner.
+ * with-ports.mjs, concurrently, the API under tsx (dev or an e2e server), the built API
+ * (`npm start`), Vite (not a build), and Playwright's test runner.
  */
 export function isServerCommand(commandLine, platform = process.platform) {
   const line = normalizePath(commandLine, platform).toLowerCase();
@@ -184,7 +184,26 @@ export function isServerCommand(commandLine, platform = process.platform) {
   if (line.includes('/node_modules/concurrently/')) return true;
   if (/\/node_modules\/tsx\/.*(src\/index\.ts|e2e\/support\/(public|admin)-server\.ts)/.test(line)) return true;
   if (/\/node_modules\/vite\/bin\/vite\.js/.test(line) && !/vite\.js"?\s+build\b/.test(line)) return true;
+  if (isBuiltApi(line)) return true;
   return /\/node_modules\/(@playwright\/test|playwright)\/cli\.js/.test(line);
+}
+
+/**
+ * The built API as `npm start` runs it: `node dist/index.js` (from API/, so the path is relative)
+ * or `node <…>/API/dist/index.js`. Never a package's own `node_modules/<pkg>/dist/index.js`.
+ */
+function isBuiltApi(line) {
+  const match = /(?:^|[\s"/])node(?:\.exe)?"?\s+(?:-\S+\s+)*"?((?:[^\s"]*\/)?)dist\/index\.js(?=["\s]|$)/i.exec(line);
+  if (!match) return false;
+  const folder = match[1] ?? '';
+  return folder === '' || (/(^|\/)api\/$/i.test(folder) && !folder.includes('/node_modules/'));
+}
+
+/** A server command whose script path is relative (`node dist/index.js`): it can't name its checkout. */
+export function isRelativeServerCommand(commandLine, platform = process.platform) {
+  if (!commandLine || !isServerCommand(commandLine, platform)) return false;
+  const line = normalizePath(commandLine, platform);
+  return isBuiltApi(line) && !/(?:^|[\s"])(?:[a-z]:)?\/[^\s"]*dist\/index\.js/i.test(line);
 }
 
 /** Waits up to `ms` for every one of these processes to be gone. True if they all went. */

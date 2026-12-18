@@ -164,22 +164,12 @@ interface DataSourceAdapter<I> {
   canFetch(deps): boolean; // e.g. HARVEST_STATS_URL=off
   fetch?(season: number | null, deps): Promise<Fetched<I>>; // input + raw files to archive
   preview(input: I, season: number | null, deps): Promise<LoadPreview>; // writes nothing
-  apply(
-    input: I,
-    season: number | null,
-    deps,
-    actor: AuditActor,
-  ): Promise<void>; // and what depends on it
+  apply(input: I, season: number | null, deps, actor: AuditActor): Promise<void>; // and what depends on it
   storedSeasons(deps): Promise<number[]>;
   hasData(season: number | null, deps): Promise<boolean>; // data loaded before loads were recorded
   seeds(deps): Promise<SeedEntry<I>[]>; // the committed seed files
   afterSeeds?(applied: boolean, deps): Promise<void>;
-  seedFile(
-    input: I,
-    season: number | null,
-    meta,
-    deps,
-  ): { name: string; text: string };
+  seedFile(input: I, season: number | null, meta, deps): { name: string; text: string };
 }
 ```
 

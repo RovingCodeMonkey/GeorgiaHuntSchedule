@@ -16,13 +16,13 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md) | Todo   | Build as `fix/api-hardening-and-observability` (no migration)                                               | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                           | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each                      | No      |
 | [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                                               | Todo   | Build as `feat/booklet-page-picture`                                                                        | No      |
-| [Improve CI E2E coverage, workspace scripts, and docs hygiene](2026-12-ci-scripts-and-repo-hygiene.md)                | Todo   | Build as `chore/ci-scripts-and-repo-hygiene` (no migration)                                                 | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                              | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news`          | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                             | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points                       | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                                                    | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`           | No      |
 | [Improve web accessibility, routing, and MapLibre splitting](2026-12-web-a11y-routing-and-bundles.md)                 | Todo   | Build as `fix/web-a11y-routing-and-bundles` (no migration)                                                  | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                 | Parked | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                               | No      |
+| [Open design questions (brand, booklet links, alerts, onboarding, more states)](2026-12-design-open-questions.md)     | Parked | Owner picks one to turn into its own plan                                                                   | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                                        | Parked | Only if users ask for them                                                                                  | No      |
 
 <!-- plans-index:end -->
@@ -42,9 +42,9 @@ remaining open plans:
    - Friends e2e test runs out of time: done ([its record](../history/2026-12-friends-e2e-timeout.md)).
    - [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md) (`fix/api-auth-test-flake`):
      found meanwhile; fix before CI makes the checks blocking on a busy runner.
-   - [Improve CI E2E coverage, workspace scripts, and docs hygiene](2026-12-ci-scripts-and-repo-hygiene.md)
-     (`chore/ci-scripts-and-repo-hygiene`): add CI Playwright E2E gate after stabilization, root `prettier`,
-     `scripts/proc.mjs`/`stop.mjs`/`sync-main.mjs` fixes, screenshot pruning, and `DESIGN.md` roadmap cleanup.
+   - CI e2e job, workspace scripts and docs hygiene: done ([its record](../history/2026-12-ci-scripts-and-repo-hygiene.md)).
+   - [Open design questions](2026-12-design-open-questions.md): parked, moved out of DESIGN.md; the owner picks one to
+     plan.
 4. **Wave 4 — Accessibility/bundle polish & remaining features (claims `0038`–`0039`):**
    - [Improve web accessibility, routing, and MapLibre splitting](2026-12-web-a11y-routing-and-bundles.md)
      (`fix/web-a11y-routing-and-bundles`): touch timeline/rut popovers, `prefers-reduced-motion`, route titles, router

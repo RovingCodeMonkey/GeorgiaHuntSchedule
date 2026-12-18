@@ -22,7 +22,8 @@ export default defineConfig({
   // One browser at a time: software WebGL (SwiftShader) is CPU-heavy and two maps at once starve each other.
   workers: 1,
   retries: 0,
-  reporter: [['list']],
+  // CI also writes the HTML report, uploaded with the traces when a run fails (.github/workflows/check.yml).
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
   use: {
     baseURL: PUBLIC_E2E_URL,
     // Avoid every fresh test context precaching the full dist/ bundle over HTTP/1.1; offline.spec.ts opts back in.

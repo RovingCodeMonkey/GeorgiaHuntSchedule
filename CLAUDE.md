@@ -32,7 +32,7 @@ Every change goes through a pull request; the owner reviews and merges.
 - **Sync with main before every push** (several worktrees run PRs at once): commit, then `npm run sync` (`scripts/sync-main.mjs`).
   - Fetches, pulls any remote branch updates, rebases an unpushed branch onto `origin/main` or merges `origin/main` into a pushed one (pushes are never forced). Conflicts inside the plans table auto-regenerate via `npm run plans`.
   - On any other conflict, resolve keeping **both** sides' intent, `git add`, `git rebase --continue` / `git commit --no-edit`, then re-run `npm run sync` until up to date. Run checks after syncing.
-- **Before pushing:** run `npm run check`. Also run `npm run test:e2e` when UI, map, or API behaviour changes.
+- **Before pushing:** run `npm run check`. Also run `npm run test:e2e` when UI, map, or API behaviour changes; CI runs it on every PR too (the `e2e` job in `.github/workflows/check.yml`, report and traces uploaded on failure).
 - **Open the PR:** `git push -u origin <branch>` and `gh pr create` (summary, reason, verification, follow-up links).
   - **Right after `gh pr create`**, re-run `npm run sync` (main may have moved while checks ran). Don't trust GitHub's `mergeable` flag; it lags.
   - Whenever picking up an open PR later, run `npm run sync` first.
@@ -50,7 +50,7 @@ Every change goes through a pull request; the owner reviews and merges.
 - `npm run dev`: API + Web on this checkout's ports (Vite proxies `/api`).
 - `npm run ports` / `npm run stop`: inspect slots / stop this checkout's servers.
 - `npm run sync`: sync branch with `origin/main`. `npm run plans` rebuilds the plans table (`-- --check` verifies).
-- `npm run check`: `scripts/` tests + typecheck + lint + unit tests for **both** workspaces.
+- `npm run check`: `scripts/` tests (including the screenshot guard) + root Prettier check (`npm run format:check`: root `*.md`, `docs/`, `scripts/`, `.github/`) + typecheck + lint + unit tests for **both** workspaces.
 - `npm run build` then `npm start`: production build where the API serves `Web/dist` on the same origin.
 - `npm run test:e2e`: builds Web and runs Playwright (`phone` + `desktop`) against throwaway public and staff APIs on isolated e2e ports and temp DBs (never touches dev DBs). First time only: `npx playwright install chromium` in `Web/`.
 - Web only (`cd Web`): `npm run dev:lan` (HTTPS on `:5173` for phone geolocation); `npm test -- test/search/request.test.ts` (single test file).
@@ -85,6 +85,6 @@ Same standards in both workspaces:
 
 - strict TypeScript ~6.0 (`typescript-eslint` does not support TS 7);
 - ESLint `strictTypeChecked` plus React hooks rules (avoid `!`, use `String(n)` in templates);
-- Prettier (`singleQuote: true`, width 120).
+- Prettier (`singleQuote: true`, width 120; the root `.prettierrc.json` matches the workspaces'). Design screenshots in `docs/design/screenshots/` must each be named in DESIGN.md and stay under 1.25 MB (`scripts/screenshots.test.mjs`): git keeps every committed picture for good.
 
 Edit code containing regexes or backslashes with the Edit/Write tools, never with shell heredocs or `sed`; they silently corrupt escapes on Windows.

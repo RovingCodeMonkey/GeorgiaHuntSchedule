@@ -98,10 +98,30 @@ async function merge(ref) {
 /** `git rebase` onto `ref`, fixing plans-table conflicts commit by commit; false when a person must take over. */
 async function rebase(ref) {
   if (tryGit('rebase', ref)) return true;
-  for (let step = 0; step < 200; step += 1) {
-    if (!(await resolveConflicts('`git rebase --continue`'))) return false;
-    if (tryGit('rebase', '--continue')) return true;
+  return continueRebase({
+    resolve: () => resolveConflicts('`git rebase --continue`'),
+    proceed: () => tryGit('rebase', '--continue'),
+  });
+}
+
+/** Commits one rebase may stop on before sync gives up (a guard against looping forever). */
+export const MAX_REBASE_STEPS = 200;
+
+/**
+ * Steps a stopped rebase through its conflicts: `resolve` fixes what it can (false: a person must
+ * take over, and has been told), `proceed` runs `git rebase --continue` (true: done). Gives up,
+ * saying so on stderr, after `maxSteps` stops.
+ */
+export async function continueRebase({ resolve, proceed, maxSteps = MAX_REBASE_STEPS, warn = console.error }) {
+  for (let step = 0; step < maxSteps; step += 1) {
+    if (!(await resolve())) return false;
+    if (proceed()) return true;
   }
+  warn(
+    `\nsync: the rebase still stopped after ${String(maxSteps)} steps, so sync gave up. ` +
+      `It is still in progress: see \`git status\`, then finish it by hand (\`git rebase --continue\`) ` +
+      `or undo it (\`git rebase --abort\`), and run \`npm run sync\` again.`,
+  );
   return false;
 }
 
