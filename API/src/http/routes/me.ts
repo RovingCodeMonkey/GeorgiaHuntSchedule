@@ -8,6 +8,7 @@ import {
   type MarkView,
 } from '../../domain/marks.js';
 import { FriendProfileBodySchema } from '../../domain/friends.js';
+import { SavedSearchBodySchema, SavedSearchPageParamSchema } from '../../domain/saved-search.js';
 import { animalIcon, type AnimalIconKey } from '../../domain/calendar.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { FriendProfile, StoredHuntMark } from '../../domain/stores.js';
@@ -44,6 +45,13 @@ export interface MyMarksResponse {
 export interface MySettingsResponse {
   /** The "My marks" choice, in `MARK_VIEWS` order. */
   readonly show_marks: readonly MarkView[];
+  /** "Remember my last search". */
+  readonly remember_search: boolean;
+}
+
+export interface SavedSearchResponse {
+  /** False while remembering is off: nothing was stored. */
+  readonly saved: boolean;
 }
 
 /** The account's friend settings. Only the user themself ever sees `phone`. */
@@ -92,7 +100,10 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  *                                  days: [{ from, to }] ranges it covers, null for the whole hunt, absent to keep them;
  *                                  none with "ignored", which always covers the whole hunt)
  * DELETE /api/me/marks/:huntId
- * PUT    /api/me/settings         { show_marks?: ("none" | "interested" | "going" | "ignored")[] } (1–4, distinct)
+ * PUT    /api/me/settings         { show_marks?: ("none" | "interested" | "going" | "ignored")[] (1–4, distinct),
+ *                                  remember_search?: boolean (off also forgets saved searches) }
+ * PUT    /api/me/searches/:page   { search } the page's last search (its URL params; `SavedSearchSchema`)
+ * DELETE /api/me/searches/:page   forgets it
  * GET    /api/me/profile          the account's friend settings
  * PUT    /api/me/profile          { phone (US, or null), findable_by_name, share_marks, email_notices }
  */
@@ -141,8 +152,41 @@ export const myDataRoutes = new Hono<AppEnv>()
   .put('/settings', requireSession, limit, zValidator('json', MySettingsBodySchema, rejectInvalid), async (c) => {
     c.header('Cache-Control', 'no-store');
     const userId = c.var.session.user.id;
-    const { show_marks } = c.req.valid('json');
+    const { show_marks, remember_search } = c.req.valid('json');
     if (show_marks) await c.var.deps.stores.marks.setShowMarks(userId, show_marks);
-    const body: MySettingsResponse = { show_marks: await c.var.deps.stores.marks.getShowMarks(userId) };
+    if (remember_search !== undefined) await c.var.deps.stores.savedSearches.setRemember(userId, remember_search);
+    const body: MySettingsResponse = {
+      show_marks: await c.var.deps.stores.marks.getShowMarks(userId),
+      remember_search: await c.var.deps.stores.savedSearches.getRemember(userId),
+    };
     return c.json(body);
-  });
+  })
+  .put(
+    '/searches/:page',
+    requireSession,
+    limit,
+    zValidator('param', SavedSearchPageParamSchema, rejectInvalid),
+    zValidator('json', SavedSearchBodySchema, rejectInvalid),
+    async (c) => {
+      c.header('Cache-Control', 'no-store');
+      const userId = c.var.session.user.id;
+      const { page } = c.req.valid('param');
+      const stores = c.var.deps.stores.savedSearches;
+      const saved = await stores.getRemember(userId);
+      if (saved) await stores.set(userId, page, c.req.valid('json').search);
+      const body: SavedSearchResponse = { saved };
+      return c.json(body);
+    },
+  )
+  .delete(
+    '/searches/:page',
+    requireSession,
+    limit,
+    zValidator('param', SavedSearchPageParamSchema, rejectInvalid),
+    async (c) => {
+      c.header('Cache-Control', 'no-store');
+      const { page } = c.req.valid('param');
+      await c.var.deps.stores.savedSearches.clear(c.var.session.user.id, page);
+      return c.json({ cleared: page });
+    },
+  );

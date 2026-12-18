@@ -14,7 +14,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 
 - **[Search, Spatial Lookup & Ranking](../docs/architecture/api-search-and-ranking.md):** R\*Tree + compiled distance engine (`lib/geo.ts`) spatial search & geometry caching, search API semantics (a strict contract with `Web/`), Quick filters, `-recommended` score, calendar spans, month grid and month rail counts, SQLite search indexes (`0037`), and harvest history (`hunt_harvest_history`).
 - **[Data Sources & DNR Datasets](../docs/architecture/api-data-sources.md):** `stage → preview → apply` framework, seed rule (`syncSeedLoads`), source archive, place aliases, daily checks & SSRF IP validation, Deer rut, CWD notices, WMA harvest stats, Bear & Turkey harvest, WMA amenities, and Acorn survey / EPA ecoregions.
-- **[Auth, Permissions, Accounts & Social](../docs/architecture/api-auth-and-social.md):** Better Auth RBAC (`allow`), per-session TOTP MFA (`session.mfa_verified_at`), booklet upload verification (`422` + `force` + audit), `AuditActor`, persistent rate limits (`limit_hits`), Hunt marks & `DayRange` clamping, Friends, and Hunt invites.
+- **[Auth, Permissions, Accounts & Social](../docs/architecture/api-auth-and-social.md):** Better Auth RBAC (`allow`), per-session TOTP MFA (`session.mfa_verified_at`), booklet upload verification (`422` + `force` + audit), `AuditActor`, persistent rate limits (`limit_hits`), Hunt marks & `DayRange` clamping, saved searches (`saved_searches`, `SavedSearchSchema` refuses `near`), Friends, and Hunt invites.
 - **[Domain Features](../docs/architecture/api-domain-features.md):** booklet-to-land links, `public-lands.json`, single-land DTOs, DNR/FWS/DoD/PAD-US/USACE land outlines & `WeakMap` ETag/304 cache, Feral hogs (`hog-rule`), Corps lakes & hunting areas (`corps-rule`, `geopdf`/`fit`/`layer`), New/Expanded detection, Booklet excerpts, and Zone maps.
 
 ## Commands
@@ -58,7 +58,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - **One row per animal and per date range:** deer-only tags stay on deer rows; `"State Season"` expands statewide/zone dates; Archery-only area deer hunts without printed weapons default to **Archery** (never overriding printed weapons), and state-season deer listings there become one Archery span per zone (`resolveStateSeasons`).
 - **Database portability & SQLite rules:**
   - Services use async `stores.ts` interfaces only; dialect SQL (PRAGMAs, R\*Tree, `group_concat`, `json_extract`) stays strictly inside `src/infra/db/sqlite/`. Dates are ISO `YYYY-MM-DD` text. `PRAGMA temp_store = MEMORY` runs on open and `PRAGMA optimize` on close.
-  - Commit migrations in `drizzle/sqlite/` and **never edit an applied migration** (next free migration number after `0038_booklet_pages.sql` is `0039`).
+  - Commit migrations in `drizzle/sqlite/` and **never edit an applied migration** (next free migration number after `0039_saved_searches.sql` is `0040`).
   - Backups (`Stores.backup(reason)`) copy via SQLite's online backup API before every import or lookup merge into git-ignored `data/backups/`.
   - CSV exports sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR).
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.

@@ -64,6 +64,7 @@ import type {
 import type { SourceCheck } from './data-checks.js';
 import type { HogMark, HogMarkStatus, HogRow, HogSourceHunt } from './feral-hogs.js';
 import type { CorpsProject } from './corps.js';
+import type { SavedSearch, SavedSearchPage } from './saved-search.js';
 import type { DetectedLandChange, LandChangeFacts, LandChangeKind, LandChangeOrigin } from './land-changes.js';
 
 // ---------------------------------------------------------------------------
@@ -957,6 +958,20 @@ export interface HuntMarkStore {
   setShowMarks(userId: string, show: readonly MarkView[]): Promise<void>;
 }
 
+/** A user's last search on a page (personal, never audited). */
+export interface SavedSearchStore {
+  /** The saved search, or null when there is none, it no longer reads, or remembering is off. */
+  get(userId: string, page: SavedSearchPage): Promise<SavedSearch | null>;
+  /** Saves it (replacing the last one); does nothing while remembering is off. */
+  set(userId: string, page: SavedSearchPage, search: SavedSearch): Promise<void>;
+  /** Forgets it (nothing when there is none). */
+  clear(userId: string, page: SavedSearchPage): Promise<void>;
+  /** Whether the user's searches are remembered (on until they turn it off). */
+  getRemember(userId: string): Promise<boolean>;
+  /** Turning it off also forgets every saved search of the user. */
+  setRemember(userId: string, on: boolean): Promise<void>;
+}
+
 // ---------------------------------------------------------------------------
 // Friends (personal data: not audited)
 // ---------------------------------------------------------------------------
@@ -1616,6 +1631,7 @@ export interface Stores {
   readonly mast: MastStore;
   readonly limits: LimitStore;
   readonly marks: HuntMarkStore;
+  readonly savedSearches: SavedSearchStore;
   readonly friends: FriendStore;
   readonly invites: HuntInviteStore;
   readonly zoneMaps: ZoneMapStore;

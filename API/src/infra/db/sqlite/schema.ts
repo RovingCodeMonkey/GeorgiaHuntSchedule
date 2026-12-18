@@ -1010,8 +1010,30 @@ export const userSettings = sqliteTable(
     shareMarks: integer('share_marks', { mode: 'boolean' }).notNull().default(true),
     /** Email about friend requests and hunt invites. */
     emailNotices: integer('email_notices', { mode: 'boolean' }).notNull().default(true),
+    /** Remember the user's last search (`saved_searches`); off also forgets it. */
+    rememberSearch: integer('remember_search', { mode: 'boolean' }).notNull().default(true),
   },
   (t) => [index('user_settings_phone_idx').on(t.phone)],
+);
+
+/**
+ * The last search a user made on a page, as that page's URL search params (JSON, `SavedSearchSchema`).
+ * Personal, not audited; deleting the user deletes the rows.
+ */
+export const savedSearches = sqliteTable(
+  'saved_searches',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** Which page (`SAVED_SEARCH_PAGES`): only 'search' for now. */
+    page: text('page', { enum: ['search'] }).notNull(),
+    /** JSON object of the page's URL search params. */
+    search: text('search').notNull(),
+    /** ISO timestamp. */
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.page] })],
 );
 
 /**

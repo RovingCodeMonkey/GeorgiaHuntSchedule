@@ -111,7 +111,14 @@ export type { ErrorBody } from './middleware/error-handler.js';
 export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, UserStatus } from '../domain/auth.js';
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
 export type { MeNotices, MeResponse, MeUser } from './routes/auth.js';
-export type { HuntMarkDto, MyMarksResponse, MyProfileResponse, MySettingsResponse } from './routes/me.js';
+export type {
+  HuntMarkDto,
+  MyMarksResponse,
+  MyProfileResponse,
+  MySettingsResponse,
+  SavedSearchResponse,
+} from './routes/me.js';
+export type { SavedSearch, SavedSearchPage } from '../domain/saved-search.js';
 export type {
   FriendCandidateDto,
   FriendDto,

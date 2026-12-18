@@ -1,13 +1,10 @@
 # Plan: remember the search for signed-in users
 
-<!-- plan
-index: Remember the search for signed-in users
-status: Todo
-next: Answer the open questions in its section 9, then build as `feat/saved-search`
-mockups: no
--->
+Status: **Done** (Dec 18, 2026), as `feat/saved-search` (migration `0039_saved_searches.sql`).
 
-Status: **Todo** (Dec 8, 2026). Branch: `feat/saved-search`.
+> Historical record, kept for why the remembered search works the way it does. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Filters", "Account and security", rule 4) and
+> [docs/architecture/api-auth-and-social.md](../architecture/api-auth-and-social.md) (Saved search).
 
 When a signed-in user comes back to the search page, it opens on the filters they last used, on any device. Signed-out
 visitors and every link with filters in it work exactly as today.
@@ -229,7 +226,7 @@ One PR (`feat/saved-search`), in these commits:
 Later, only if asked: the harvest page (`page: 'harvest'`), and named saved searches ("Deer near home", a list in
 the account menu), which would add a `name` to the key.
 
-## 9. Open questions for Anthony
+## 9. Open questions (answered Dec 18, 2026: the recommended answer to each)
 
 1. **Header title link.** This plan restores the saved search once per visit, so tapping the title later opens the
    default search. The alternative is that a bare `/` always restores it (the title then means "my search").
@@ -240,3 +237,20 @@ the account menu), which would add a `name` to the key.
 4. **Signed-out visitors.** They could get the same on their own device (localStorage) with no account. You asked for
    signed-in users only, and it would change what a bare `/` means for everyone. Recommended: no, for now.
 5. **Default on.** The switch starts on for every account. Recommended: on, since that is the point of the feature.
+
+## How the build differed
+
+- **Migration `0039`, not `0038`:** the booklet page pictures took `0038` first.
+- **Restored in the search page, not the router.** `useRememberedSearch` in `SearchPage` waits for `useMe()` and then
+  navigates with `replace`. A `beforeLoad` would only have helped when `['me']` was already cached, which it never is
+  on the first load of a visit; the hook covers both cases with one path, and the first paint never waits.
+- **Saving reads the URL the change produced.** Instead of passing each new search to `save()`, `update` (without
+  `replace`), `reset` and the quick filters call `noteUserSearchChange()`, and the page saves the search it then
+  shows. The side switch goes through `update`, so it needs nothing of its own. The page's own corrections use
+  `replace` and are never saved.
+- **Leaving the page flushes too:** a waiting save is sent (with `keepalive`) when the tab hides and when the search
+  page unmounts (opening an area page within the second).
+- **`PUT /api/me/searches/:page` answers `{ saved: false }`** while remembering is off, so the store and the route
+  agree on what happened.
+- **Not saved:** switching from Harvest back to the search page (a page switch carrying filters, not a choice made on
+  the search page).

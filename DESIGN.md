@@ -110,6 +110,14 @@ The map attribution collapses below 62em, and MapLibre opens it expanded across 
 
 All filters are in the URL, so any search can be bookmarked or shared.
 
+**A signed-in user's last search is remembered** on their account ("Remember my last search", on by default). Opening
+the site's bare address (`/`, or `/?view=map`) on any device shows it once the account has loaded: the default search
+paints first and is replaced in place (Back doesn't return to the bare address). It is restored once a visit, so the
+header title later opens the default search. A link with any filter of its own always opens as written and is never
+replaced. What is saved is what the user changed (filters, Clear all, the side switch, a quick filter), a second
+after the last change; a link only opened is never saved. The hunt year, the page, the calendar's day and a shared
+location are never saved; picked dates that have fully passed come back as the default "Open now".
+
 Order: Animal, Deer rut (conditional), When, Distance from me, Weapon, Location, then collapsible sections for Location type, Specialty, and Hunt specifics (showing active counts when collapsed).
 
 A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week and choices), then
@@ -768,8 +776,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - Notices at the top of the card: password saved, email verified, signed out, admin session expired.
   - Forgot password gives the same answer whether or not the account exists.
   - `/register` redirects to sign-in while accounts are invite-only.
-- **Account and security** (`/account`): stacked sections for profile, friends (see Friends), authenticator app (QR code, then backup
+- **Account and security** (`/account`): stacked sections for profile, friends (see Friends), search, authenticator app (QR code, then backup
   codes), password, linked Google/Microsoft accounts, signed-in devices, and delete account.
+  - **Search:** a **Remember my last search** switch (turning it off also forgets the saved search) and **Forget my
+    saved search** (disabled when there is none; toast "Saved search forgotten.").
   - MFA is required only for staff (anyone with admin-area access); for everyone else the authenticator app is
     optional. Staff without one see a "One more step" banner here ("Enter your password below, then set up an
     authenticator app"), with the Authenticator app section moved right under it; arriving from `/admin`
@@ -984,8 +994,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    calendar never shows location-type colours, so the two palettes don't meet.
 3. **Map attributions stay visible:** OpenFreeMap / OpenMapTiles / OpenStreetMap, and USGS. Base maps must stay free and keyless.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
-   The one exception is personal: hunt marks and the **My marks** choice belong to the account, not the link, so a
-   shared search never carries someone's marks.
+   The one exception is personal: hunt marks, the **My marks** choice and the remembered last search belong to the
+   account, not the link, so a shared search never carries someone's marks. The remembered search is restored only on
+   the bare address, so a link always wins.
 5. **The booklet is the authority.**
    - Keep the path from any hunt to its booklet page and the booklet's own words for it (its listing or table row,
      the hunt's line marked). A staff-corrected hunt still shows what the booklet printed, and says staff corrected
