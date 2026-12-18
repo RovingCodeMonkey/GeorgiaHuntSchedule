@@ -12,12 +12,17 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                   | Status      | Next step                                                                                                    | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen | No      |
-| [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo   | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points         | No      |
-| [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo   | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml` | No      |
-| [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                     | No      |
-| [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked | Owner picks one to turn into its own plan                                                         | No      |
-| [Harvest map and export](2026-12-harvest-map-export/README.md)                                                                         | Parked | Only if users ask for them                                                                        | No      |
-| [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                                               | Parked | Owner finds a DNR news source the check can read (none answers today; see "Sources checked")      | No      |
+| [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                 | No      |
+| [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                  | No      |
+| [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                    | No      |
+| [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                            | No      |
+| [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
+| [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with migration `0040` (after the export worker, which adds the worker set-up)     | No      |
+| [Faster first load on phones](2026-12-web-first-load.md)                                                                               | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                | No      |
+| [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                | No      |
+| [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked      | Owner picks one to turn into its own plan                                                                    | No      |
+| [Harvest map and export](2026-12-harvest-map-export/README.md)                                                                         | Parked      | Only if users ask for them                                                                                   | No      |
+| [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                                               | Parked      | Owner finds a DNR news source the check can read (none answers today; see "Sources checked")                 | No      |
 
 <!-- plans-index:end -->
 
@@ -50,13 +55,24 @@ remaining open plans:
      or feed answers the check (Dec 18), so the owner picks another source first.
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
-  - [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
-     app changes 2–7 in `feat/deploy-app-readiness`; next the Dockerfile, `deploy/`, Terraform and workflows.
-   - Harden API health, audit integrity, logging, CSV export, and CLI parity: done, as
-     `fix/api-hardening-and-observability`, which also did `aws-deployment` item 1 (`/health`)
-     ([its record](../history/2026-12-api-hardening-and-observability.md)).
-   - [Raw source files in S3](2026-12-source-archive-s3.md) (after `ga-hunts-sources` bucket exists in Terraform).
-6. **Wave 6 — Parked plans (pick up only if requested or new maps arrive):**
+
+- [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
+  app changes 2–7 in `feat/deploy-app-readiness`; next the Dockerfile, `deploy/`, Terraform and workflows.
+- Harden API health, audit integrity, logging, CSV export, and CLI parity: done, as
+  `fix/api-hardening-and-observability`, which also did `aws-deployment` item 1 (`/health`)
+  ([its record](../history/2026-12-api-hardening-and-observability.md)).
+- [Raw source files in S3](2026-12-source-archive-s3.md) (after `ga-hunts-sources` bucket exists in Terraform).
+
+6. **Wave 6 — Architecture review fixes** ([the review](../history/2026-12-architecture-review.md), Dec 18; in this
+   order, and only the jobs plan claims a migration):
+   - [Hunt exports off the request thread](2026-12-export-off-main-thread.md) (high: any visitor can stall the
+     site today).
+   - [Faster first load on phones](2026-12-web-first-load.md) (high: 343 kB gzipped JavaScript before anything shows).
+   - [Security and housekeeping follow-ups](2026-12-security-hygiene.md) (low to medium; item 6 needs the owner).
+   - [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md) (medium).
+   - [Staff imports as background jobs](2026-12-staff-background-jobs.md) (medium; claims `0040`, and reuses the
+     export plan's worker set-up).
+7. **Wave 7 — Parked plans (pick up only if requested or new maps arrive):**
    - [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md) (remaining 2 Allatoona maps, W.F. George's
      8th map, and the Corps rule sanity check).
    - [Harvest map and export](2026-12-harvest-map-export/README.md).

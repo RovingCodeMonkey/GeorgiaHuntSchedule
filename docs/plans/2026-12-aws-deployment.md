@@ -205,6 +205,10 @@ Keeping them out of the public image and away from pull requests:
 - **Restrict the `production` environment to the `main` branch** (deployment branch rule), so a workflow run from a PR
   branch can never read its secrets. Scope the OIDC roles' trust policies the same way
   (`repo:RovingCodeMonkey/GeorgiaHuntSchedule:environment:production`, and `ref:refs/heads/main` for the restore test).
+- **Pin third-party actions to commit SHAs** in `release.yml`, `rebuild.yml` and `restore-test.yml` (with the tag in a
+  comment). These workflows hold the deploy key and the OIDC roles, so a moved tag must not be able to run new code
+  there. Dependabot's `github-actions` updates keep the pins current
+  ([security and housekeeping follow-ups](2026-12-security-hygiene.md), item 3; architecture review, Dec 18, 2026).
 - **Never pass a secret as a Docker build argument** or `ENV`: both stay readable in the published image's history.
   `APP_VERSION` is the only build argument. Use BuildKit `--secret` if a build ever needs one.
 - `.dockerignore` excludes `.env*` and every database file, so a careless `COPY . .` can't leak them.
