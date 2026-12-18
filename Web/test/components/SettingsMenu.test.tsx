@@ -70,4 +70,27 @@ describe('SettingsMenu', () => {
     });
     expect(await navigator.clipboard.readText()).toBe(window.location.href);
   });
+
+  it('shares "this page" away from the search, and nothing on account pages', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <MantineProvider>
+        <SettingsMenu share="page" />
+      </MantineProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Share and settings' }));
+    const page = within(await screen.findByRole('menu', { hidden: true }));
+    expect(page.getByRole('menuitem', { name: 'Share this page', ...hidden })).toBeInTheDocument();
+    unmount();
+
+    render(
+      <MantineProvider>
+        <SettingsMenu share={false} />
+      </MantineProvider>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Settings' }));
+    const account = within(await screen.findByRole('menu', { hidden: true }));
+    expect(account.queryByRole('menuitem', { name: /^Share/, ...hidden })).not.toBeInTheDocument();
+    expect(account.getByRole('radiogroup', { name: 'Colour scheme', ...hidden })).toBeInTheDocument();
+  });
 });

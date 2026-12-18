@@ -3,9 +3,10 @@ import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler
 import type { JSX, ReactNode } from 'react';
 import type { View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
+import classes from './Header.module.css';
 import { FILTERS_PANEL_ID } from './FilteredPageShell';
 import { SeasonSelect } from './SeasonSelect';
-import { SettingsMenu } from './SettingsMenu';
+import { SettingsMenu, type ShareKind } from './SettingsMenu';
 
 export interface HeaderProps {
   readonly seasons: readonly number[];
@@ -24,6 +25,8 @@ export interface HeaderProps {
   readonly onToggleFilters: () => void;
   /** Desktop: the quick filters, between the title and the year picker. */
   readonly quickFilters?: ReactNode;
+  /** What the ⋮ menu shares: "Share this search" (default) or "Share this page". */
+  readonly share?: ShareKind;
 }
 
 const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> = {
@@ -41,8 +44,8 @@ export function Header(props: HeaderProps): JSX.Element {
   const { seasons, season, onSeasonChange, view, views = [], onViewChange, yearLabel = 'Hunt year' } = props;
 
   return (
-    <Group h="100%" px="sm" gap="sm" justify="space-between" wrap="nowrap">
-      <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+    <Group h="100%" justify="space-between" wrap="nowrap" className={classes.bar}>
+      <Group wrap="nowrap" className={classes.start}>
         {props.showFilterButton && (
           <Tooltip label={props.filtersOpen ? 'Hide filters' : 'Show filters'} withArrow>
             <Indicator label={props.activeFilters} size={16} disabled={props.activeFilters === 0} offset={4}>
@@ -57,7 +60,7 @@ export function Header(props: HeaderProps): JSX.Element {
             </Indicator>
           </Tooltip>
         )}
-        <Title order={1} size="h4" style={{ whiteSpace: 'nowrap' }}>
+        <Title order={1} size="h4" className={classes.title}>
           <Box component="span" visibleFrom="sm">
             Georgia Hunting Seasons
           </Box>
@@ -69,12 +72,13 @@ export function Header(props: HeaderProps): JSX.Element {
 
       {props.quickFilters}
 
-      <Group gap="xs" wrap="nowrap">
+      <Group wrap="nowrap" className={classes.tools}>
         <SeasonSelect seasons={seasons} season={season} onChange={onSeasonChange} label={yearLabel} />
         {view && onViewChange && views.length > 1 && (
           <SegmentedControl
             size="sm"
             aria-label="View"
+            classNames={{ label: classes.viewLabel }}
             value={view}
             onChange={(value) => {
               onViewChange(value);
@@ -94,7 +98,7 @@ export function Header(props: HeaderProps): JSX.Element {
           />
         )}
         <AccountMenu />
-        <SettingsMenu />
+        <SettingsMenu share={props.share ?? 'search'} />
       </Group>
     </Group>
   );

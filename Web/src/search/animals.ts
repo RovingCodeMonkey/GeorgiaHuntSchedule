@@ -125,6 +125,30 @@ export function pickerSections(
   return sections;
 }
 
+/** A results page needs this many hunts before `crowdingGroup` speaks. */
+const CROWDED_PAGE = 6;
+
+/**
+ * With no animal picked, the group (other than the first, big game) whose long seasons fill at least
+ * half of the page's hunts ("Small game"), so the page can point to the animal filters and the
+ * Calendar; null otherwise. The sort is never changed for it.
+ */
+export function crowdingGroup(
+  search: AnimalSelection,
+  groups: readonly AnimalGroup[] | undefined,
+  animals: readonly string[],
+): string | null {
+  const [primary, ...others] = groups ?? [];
+  if (!primary || animals.length < CROWDED_PAGE) return null;
+  if ((search.animal?.length ?? 0) > 0 || (search.animal_group?.length ?? 0) > 0) return null;
+  let best: { label: string; count: number } | null = null;
+  for (const group of others) {
+    const count = animals.filter((a) => has(group.animals, a) && !has(primary.animals, a)).length;
+    if (!best || count > best.count) best = { label: group.label, count };
+  }
+  return best && best.count * 2 >= animals.length ? best.label : null;
+}
+
 /** A picked group's label, for chips ("Small game"); the key itself when the group is unknown. */
 export function groupLabel(key: string, groups: readonly AnimalGroup[] | undefined): string {
   return groups?.find((g) => lower(g.key) === lower(key))?.label ?? key;

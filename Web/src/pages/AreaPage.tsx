@@ -565,7 +565,7 @@ function AreaShell({
           <Group gap="xs" wrap="nowrap">
             {yearPicker}
             <AccountMenu />
-            <SettingsMenu />
+            <SettingsMenu share="page" />
           </Group>
         </Group>
       </AppShell.Header>
