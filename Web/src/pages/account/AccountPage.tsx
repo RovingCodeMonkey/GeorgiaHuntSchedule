@@ -1,7 +1,7 @@
 import { Alert, Button, Container, Group, Loader, PasswordInput, Stack, Text, Title } from '@mantine/core';
 import { IconShieldLock } from '@tabler/icons-react';
 import { getRouteApi, Link, useNavigate } from '@tanstack/react-router';
-import { useState, type JSX } from 'react';
+import { useRef, useState, type JSX } from 'react';
 import { authClient } from '../../auth/client';
 import { useMe, type MeUser } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
@@ -67,7 +67,8 @@ export function AccountPage(): JSX.Element {
               icon={<IconShieldLock size={18} />}
               title="One more step"
             >
-              The admin area needs a second way to prove it’s you. Set up an authenticator app below.
+              The admin area needs a second way to prove it’s you. Enter your password below, then set up an
+              authenticator app.
             </Alert>
           )}
           {user.staff && user.mfaEnrolled && !user.mfaVerified && (
@@ -85,9 +86,13 @@ export function AccountPage(): JSX.Element {
               </Button>
             </Group>
           )}
+          {/* Staff without an app set it up first, right under the banner; everyone else's order is unchanged. */}
+          {needsMfa && (
+            <AuthenticatorSection user={user} hasPassword={hasPassword} focusPassword={mfa === 'required'} />
+          )}
           <ProfileSection user={user} />
           <FriendSettingsSection />
-          <AuthenticatorSection user={user} hasPassword={hasPassword} />
+          {!needsMfa && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
           <LinkedAccountsSection config={config} />
           <SessionsSection />
@@ -109,8 +114,16 @@ function DeleteAccountSection({
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   const request = async (): Promise<void> => {
+    if (hasPassword && password === '') {
+      // Never a silent grey button: say what's missing.
+      setPasswordError('Enter your password first');
+      passwordRef.current?.focus();
+      return;
+    }
     setBusy(true);
     const message = await runAction(() =>
       authClient.deleteUser({ ...(hasPassword && { password }), callbackURL: '/login?notice=signed-out' }),
@@ -133,22 +146,19 @@ function DeleteAccountSection({
         <Group align="flex-end" gap="sm">
           {hasPassword && (
             <PasswordInput
+              ref={passwordRef}
               label="Your password"
               autoComplete="current-password"
               value={password}
+              error={passwordError}
               onChange={(e) => {
                 setPassword(e.currentTarget.value);
+                setPasswordError(null);
               }}
               style={{ flex: 1, minWidth: 200 }}
             />
           )}
-          <Button
-            color="red"
-            variant="outline"
-            loading={busy}
-            disabled={hasPassword && password === ''}
-            onClick={() => void request()}
-          >
+          <Button color="red" variant="outline" loading={busy} onClick={() => void request()}>
             Delete my account
           </Button>
         </Group>
