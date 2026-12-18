@@ -252,7 +252,7 @@ On push to `main`:
 3. `IMAGE_TAG=<sha> docker compose up -d --no-deps app`. Caddy holds requests during the swap (`lb_try_duration`).
    `--no-deps` leaves `restore` and `litestream` alone (without it Compose re-runs the one-shot `restore`).
 4. Poll `/health` (through Caddy, on the real host name) for up to 60 s until it answers `200` with
-   `"version": "<sha>"` and `"db": "ok"`.
+   `"version": "<sha>"` and `"db": { "ok": true }`.
 5. Healthy: write `<sha>` to `.release`, prune old images (keep the last three). Unhealthy:
    `IMAGE_TAG=$PREVIOUS docker compose up -d --no-deps app`, check health again, and fail the job loudly either way.
 
