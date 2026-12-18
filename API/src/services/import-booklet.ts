@@ -15,6 +15,7 @@ import { relinkHarvestStats } from './harvest-stats.js';
 import { landKeyOf } from './hunt-land-links.js';
 import { buildLocationIndex } from './locations.js';
 import { runExtraction, type ExtractionOptions, type ExtractionResult } from './pipeline.js';
+import { verifyExtraction, type VerificationReport } from './verify.js';
 
 export interface ImportDeps {
   readonly profile: BookletProfile;
@@ -89,17 +90,33 @@ export async function persistExtraction(
   return summary;
 }
 
-/** Extract, then persist. */
+export interface BookletImport {
+  readonly result: ExtractionResult;
+  readonly verification: VerificationReport;
+  /** Absent when verification failed and the import wasn't forced: nothing was stored. */
+  readonly summary: ImportSummary | null;
+}
+
+/**
+ * Extract, verify, then persist only a booklet that passes `verifyExtraction` (or when `force`
+ * overrides it, as staff can over HTTP): verification gates the database.
+ */
 export async function importBooklet(
   doc: DocumentSource,
   file: SourceFile,
   deps: ImportDeps,
   opts: ExtractionOptions,
-): Promise<{ result: ExtractionResult; summary: ImportSummary }> {
+  force = false,
+): Promise<BookletImport> {
   const extraction = await extractForImport(doc, deps, opts);
+  const verification = verifyExtraction(extraction.result);
+  if (!verification.passed && !force) {
+    deps.logger.warn('import refused: verification failed', { seasonStartYear: extraction.result.seasonStartYear });
+    return { result: extraction.result, verification, summary: null };
+  }
   const summary = await persistExtraction(extraction, file, deps.stores, deps.profile, deps.pages ?? null);
-  deps.logger.info('import stored', { ...summary });
-  return { result: extraction.result, summary };
+  deps.logger.info('import stored', { ...summary, forced: !verification.passed });
+  return { result: extraction.result, verification, summary };
 }
 
 function withPublicLand(record: HuntRecord, locations: LocationIndex): HuntInput {

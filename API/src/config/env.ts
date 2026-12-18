@@ -54,6 +54,8 @@ const EnvSchema = z.object({
    */
   GA_PARENT_PID: z.coerce.number().int().positive().optional(),
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  /** The build's version (a git SHA or tag) that /health reports; "dev" when unset. */
+  APP_VERSION: z.string().trim().min(1).optional(),
 
   /** "none" runs the deterministic parser only (no gap filling). */
   LLM_PROVIDER: z.enum(['gemini', 'none']).default('gemini'),
@@ -196,6 +198,8 @@ export interface AppConfig {
   /** The launcher to watch (GA_PARENT_PID): the server stops when it is gone. Always null in production. */
   readonly parentPid: number | null;
   readonly logLevel: LogLevel;
+  /** Reported by /health: the deployed build (git SHA or tag), or "dev". */
+  readonly appVersion: string;
   /**
    * The LLM used to fill parser gaps during extraction. Serving search never needs one, so a
    * missing GEMINI_API_KEY only disables it (`missingKey`); extraction commands refuse to run
@@ -266,6 +270,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     port: env.PORT,
     parentPid: env.NODE_ENV === 'production' ? null : (env.GA_PARENT_PID ?? null),
     logLevel: env.LOG_LEVEL,
+    appVersion: env.APP_VERSION ?? 'dev',
     llm,
     triageMode: env.TRIAGE_MODE,
     maxUploadBytes: Math.round(env.MAX_UPLOAD_MB * 1024 * 1024),

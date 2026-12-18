@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import type { DocumentSource } from '../../src/domain/document.js';
+import { createLogger } from '../../src/lib/logger.js';
+import { importBooklet } from '../../src/services/import-booklet.js';
+import { loadPages, range } from '../helpers/fixtures.js';
+import { memoryStores } from '../helpers/stores.js';
+
+/**
+ * The first 20 pages of the 2025 booklet with page 19 left blank: it extracts, but the migratory
+ * bird seasons are missing, so verification fails.
+ */
+const fixturePages = loadPages(range(1, 20), '2025').map((page) => (page.page === 19 ? { ...page, items: [] } : page));
+const partialBooklet: DocumentSource = {
+  pageCount: fixturePages.length,
+  pages: () => Promise.resolve(fixturePages),
+  subset: () => Promise.resolve(new Uint8Array()),
+};
+
+const file = { name: 'partial.pdf', bytes: new Uint8Array([1, 2, 3]) };
+const opts = {
+  triageMode: 'heuristic',
+  useLlm: false,
+  pagesPerChunk: 5,
+  concurrency: 1,
+} as const;
+
+function deps() {
+  return { profile: georgiaProfile, llm: null, stores: memoryStores(), logger: createLogger('error') };
+}
+
+describe('importBooklet', () => {
+  it('stores nothing from a booklet that fails verification', async () => {
+    const d = deps();
+    const { verification, summary } = await importBooklet(partialBooklet, file, d, opts);
+    expect(verification.passed).toBe(false);
+    expect(verification.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual(['Statewide seasons found']);
+    expect(summary).toBeNull();
+    expect(await d.stores.hunts.listImports()).toEqual([]);
+  });
+
+  it('stores it anyway when forced', async () => {
+    const d = deps();
+    const { verification, summary } = await importBooklet(partialBooklet, file, d, opts, true);
+    expect(verification.passed).toBe(false);
+    expect(summary).not.toBeNull();
+    expect((await d.stores.hunts.listImports()).map((i) => i.seasonStartYear)).toEqual([2025]);
+  });
+});

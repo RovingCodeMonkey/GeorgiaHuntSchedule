@@ -19,7 +19,10 @@ const record: HuntRecord = {
 describe('CSV export', () => {
   it('neutralises text a spreadsheet would run as a formula', () => {
     for (const risky of ['=1+1', '+1', '-1', '@A1', '\t=1', '\r=1']) expect(csvSafe(risky)).toBe(`'${risky}`);
-    for (const plain of ['Deer', '2026-09-12', '', 'a=b']) expect(csvSafe(plain)).toBe(plain);
+    for (const hidden of [' =1+1', '  @A1', '\n=1', '\u0000+1', ' \u001f-1']) {
+      expect(csvSafe(hidden)).toBe(`'${hidden}`);
+    }
+    for (const plain of ['Deer', '2026-09-12', '', 'a=b', ' Deer', ' 1-2']) expect(csvSafe(plain)).toBe(plain);
     expect(csvSafe(-3)).toBe(-3);
     expect(csvSafe(null)).toBeNull();
   });

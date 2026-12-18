@@ -25,7 +25,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - `npm run verify-booklets -- [--only=2025] [--no-llm] [--verbose]`: extract, verify, write `data/<name>-output.{xlsx,md}`, and **import only verified seasons**.
 - `npm run db:seed` / `npm run db:seed -- --export [--season=2026]`: load missing seeded hunt years or export booklet/excerpt/rut/feral-hog/land-change seeds (rule-made hunts `hog-rule`/`corps-rule` never export). Full yearly workflow is in `../README.md`.
 - **Additional data & maintenance CLIs:**
-  - `npm run extract -- <pdf>`: one-off extraction writing an output file.
+  - `npm run extract -- <pdf> [--force]`: one-off import writing an output file; stores only a booklet that passes verification (`--force` overrides, exit 1 when refused).
   - `npm run extract-booklet -- <pdf> [--no-save]`: build booklet excerpts from PDF into `seed/booklet-YYYY.json` ([Booklet excerpts](../docs/architecture/api-domain-features.md#booklet-excerpts)); saving also draws the staff page pictures into the source archive ([Booklet page pictures](../docs/architecture/api-domain-features.md#booklet-page-pictures-staff)).
   - `npm run import-locations [csv]` / `npm run import-lands [-- --dry-run]`: import owner locations CSV or rebuild `seed/public-lands.json` ([Public lands](../docs/architecture/api-domain-features.md#public-lands)).
   - `npm run relink-lands [-- --dry-run]`: re-link committed hunt seeds after `LAND_LINK_VERSION` changes ([Land links](../docs/architecture/api-domain-features.md#land-links)).
@@ -53,7 +53,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - **Parser first, LLM only for gaps:**
   - Rotate Gemini models (`GEMINI_MODELS`, fallback `GEMINI_MODEL`). `infra/llm/gemini.ts` applies a `120s` request timeout (`AbortSignal.timeout`) and TTL exhaustion (`exhaustedUntil`, 24h default or `RetryInfo`) rather than permanent process-lifetime exhaustion; short-429 loops rotate cleanly. Never retry daily-quota 429s; use flash-lite in dev.
   - LLM gap filling is additive: parser rows stay, and only new `(area, animal, weapon, first_date)` identities are added.
-- **Verification gates the DB:** only booklets passing `services/verify.ts` import (both `verify-booklets` and HTTP `POST /api/admin/imports`, unless staff explicitly pass `force`). Never hand-edit outputs; diff parser output across all four booklet years after every parser change. Missing dates notice as `"Dates Not Published"`; typos go to LLM.
+- **Verification gates the DB:** only booklets passing `services/verify.ts` import (`verify-booklets`, `extract`, and HTTP `POST /api/admin/imports`, unless staff explicitly pass `force`). Never hand-edit outputs; diff parser output across all four booklet years after every parser change. Missing dates notice as `"Dates Not Published"`; typos go to LLM.
 - **One row per animal and per date range:** deer-only tags stay on deer rows; `"State Season"` expands statewide/zone dates; Archery-only area deer hunts without printed weapons default to **Archery** (never overriding printed weapons), and state-season deer listings there become one Archery span per zone (`resolveStateSeasons`).
 - **Database portability & SQLite rules:**
   - Services use async `stores.ts` interfaces only; dialect SQL (PRAGMAs, R\*Tree, `group_concat`, `json_extract`) stays strictly inside `src/infra/db/sqlite/`. Dates are ISO `YYYY-MM-DD` text. `PRAGMA temp_store = MEMORY` runs on open and `PRAGMA optimize` on close.
@@ -62,7 +62,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
   - Journal `when` values must strictly increase (`test/infra/db/migrations.test.ts`): after rebasing onto a `main` that gained a migration, delete the branch's migration and generate it again. Schema changes are expand/contract: the previous release must keep working on the new schema (no `RENAME COLUMN`/`RENAME TABLE`; add nullable or defaulted columns; drop in a later release).
   - Start-up seeding must stay idempotent (`test/bootstrap.test.ts`: a second start changes nothing), which is what makes a rollback safe. `REQUIRE_EXISTING_DB=true` (production) refuses a missing database file instead of creating one.
   - Backups (`Stores.backup(reason)`) copy via SQLite's online backup API before every import or lookup merge into git-ignored `data/backups/`.
-  - CSV exports sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR).
+  - CSV exports sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR, also after leading whitespace or control characters).
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.
   - Matches earlier booklet rows on same type, name, animal, and overlapping weapon/dates (with `"Not Specified"` → named weapon and archery-only state-season exceptions); updates best match (`version` bumps only on change), replaces county/spec links, and absorbs leftover matches via `absorbHunts` (moving marks and invites before deletion).
   - Staff rows (`origin = 'manual'`) are never overwritten by imports (`pending_import_json` surfaces changes for staff accept/dismiss); `imported_json` stays the original booklet version; rule-made hunts (`hog-rule`, `corps-rule`) are excluded from import matching and seed export.
@@ -70,6 +70,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - **Security, CSP & Web serving:**
   - `/api/admin/*` runs `requireStaff` (12h session + per-session TOTP MFA + explicit `allow()` permission check before validators) and sets `Cache-Control: no-store`. Check permissions, never role names.
   - Never add a setting that skips staff MFA (local sign-in uses `user:dev-admin` + `user:totp`). `BETTER_AUTH_SECRET` also encrypts stored TOTP keys: change it only by adding `BETTER_AUTH_SECRETS`, or reset accounts with `user:reset-mfa`.
+  - `GET /health` runs a query (`Stores.health()`), answers `503` without detail when the database doesn't, and reports `APP_VERSION` ("dev" when unset) and the newest applied migration.
   - Public rate/body limits: `PUBLIC_MAX_BODY_BYTES` (64 KB), `PUBLIC_TIMEOUT_MS` (30 s), `MAX_FILTER_VALUES` (500), `PUBLIC_REQUESTS_PER_MINUTE` (300), `EXPORTS_PER_MINUTE` (10), keying on `clientAddress()` (`TRUSTED_PROXIES` right-most hop).
   - API responses emit `default-src 'none'; frame-ancestors 'none'`. HTML pages via `http/web.ts` (`WEB_DIST`) emit `documentCsp` (`index.html` script hashes + `MAP_HOSTS` + `AVATAR_HOSTS` + `manifest-src 'self'`) and set `Cache-Control: no-cache` on `/`, `/index.html`, `/sw.js`, `/registerSW.js`, `/manifest.webmanifest`, and SPA fallback HTML. Unknown `/api/*` paths return JSON 404.
 - **Toolchain, Config & Secrets:**
