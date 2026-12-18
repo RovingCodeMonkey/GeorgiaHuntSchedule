@@ -46,6 +46,17 @@
   min-width: 3px;
   border-radius: var(--mantine-radius-sm);
   background: var(--mantine-primary-color-filled);
+  /* A button (BarTip): no browser padding or border. */
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Taps anywhere in the track's height reach the bar, not only its 16 px. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: -3px 0;
 }
 
 .bar:focus-visible {

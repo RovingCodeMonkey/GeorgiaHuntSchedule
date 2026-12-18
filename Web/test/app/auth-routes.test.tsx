@@ -30,6 +30,30 @@ function renderAt(url: string) {
   return router;
 }
 
+describe('page titles and unknown addresses', () => {
+  it('shows a way back for an address with no page, and names the tab after it', async () => {
+    renderAt('/no-such-page');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    expect(document.title).toBe('Page not found · Georgia Hunting Seasons');
+    expect(screen.getByRole('link', { name: 'Search hunts' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'Season calendar' })).toHaveAttribute('href', '/?view=calendar');
+  });
+
+  it('names the tab on the sign-in page', async () => {
+    renderAt('/login');
+    await screen.findByRole('heading', { name: 'Sign in' });
+    expect(document.title).toBe('Sign in · Georgia Hunting Seasons');
+  });
+
+  it('names the tab on the account page', async () => {
+    const user = meUser({ role: 'user', staff: false });
+    server.use(meHandler({ config: INVITE_CONFIG, user }), ...accountHandlers(user));
+    renderAt('/account');
+    await screen.findByRole('heading', { name: 'Account and security' });
+    expect(document.title).toBe('Account and security · Georgia Hunting Seasons');
+  });
+});
+
 describe('route guards', () => {
   it('sends signed-out visitors of /account to sign in, remembering where they were going', async () => {
     const router = renderAt('/account');

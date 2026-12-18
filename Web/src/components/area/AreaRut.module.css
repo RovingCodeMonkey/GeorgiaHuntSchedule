@@ -5,6 +5,17 @@
   height: 16px;
   min-width: 3px;
   border: 1px solid light-dark(rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.45));
+  /* A button (BarTip): no browser padding or rounding. */
+  padding: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+/* Taps anywhere in the track's height reach the band, not only its 16 px. */
+.band::before {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
 }
 
 .band:focus-visible {

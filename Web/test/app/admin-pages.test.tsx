@@ -53,6 +53,19 @@ describe('admin navigation', () => {
     }
     expect(await screen.findByText('2 without a map location')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '1' })).toHaveAttribute('href', '/admin/hunts?season=2026&pending=true');
+    expect(document.title).toBe('Admin · Georgia Hunting Seasons');
+  });
+
+  it('names the browser tab after the section', async () => {
+    server.use(http.get('*/api/admin/hunts/7', () => HttpResponse.json(adminHunt())));
+    renderAt('/admin/hunts/7');
+    await screen.findByLabelText('Bag limits and notes');
+    expect(document.title).toBe('Hunts · Admin · Georgia Hunting Seasons');
+  });
+
+  it('shows the not-found page for an unknown admin address', async () => {
+    renderAt('/admin/no-such-section');
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
   });
 });
 

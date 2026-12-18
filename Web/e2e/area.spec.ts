@@ -28,7 +28,15 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   // The season timeline, on phones too (each row's name above its bar).
   const timeline = page.getByRole('region', { name: /^Seasons, Aug 2026 to / });
   await expect(timeline).toBeVisible();
-  await expect(timeline.getByRole('img').first()).toBeVisible();
+  // Every bar is a button whose dates show in a tooltip: on a tap on phones, on keyboard focus on PCs.
+  const bar = timeline.getByRole('button', { name: /: / }).first();
+  await expect(bar).toBeVisible();
+  const barName = (await bar.getAttribute('aria-label')) ?? '';
+  if (isPhone(page)) await bar.tap();
+  else await bar.focus();
+  await expect(page.getByRole('tooltip')).toHaveText(barName);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('tooltip')).toBeHidden();
   if (isPhone(page)) {
     // A phone shows the first six rows until Show all.
     await timeline.getByRole('button', { name: /^Show all \d+ rows$/ }).click();
@@ -54,7 +62,7 @@ test('opens an area from a hunt: seasons, map, harvest and back to the search', 
   const rut = page.getByRole('region', { name: 'Deer rut' });
   await expect(rut.getByRole('row', { name: /Peak breeding/ })).toContainText('Nov 3–16');
   await expect(rut.getByRole('row', { name: /Peak breeding/ })).toContainText('Nov 10–23');
-  await expect(rut.getByRole('img', { name: 'Cherokee Co., Post-rut: Nov 24 – Dec 7' })).toBeVisible();
+  await expect(rut.getByRole('button', { name: 'Cherokee Co., Post-rut: Nov 24 – Dec 7' })).toBeVisible();
   await rut.screenshot({ path: `test-results/area-rut-${test.info().project.name}.png` });
   await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 30_000 }); // lazy map + WebGL
   await page.screenshot({ path: `test-results/area-${test.info().project.name}.png` });

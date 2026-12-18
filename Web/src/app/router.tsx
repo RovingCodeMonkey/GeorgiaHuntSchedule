@@ -18,6 +18,7 @@ import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
 import { searchSchema } from '../search/schema';
 import { ErrorScreen } from './ErrorScreen';
 import { Root } from './Root';
+import { NotFoundScreen, PendingScreen } from './RouteFallbacks';
 
 /** Given to every route's `beforeLoad` (set by `App` on the RouterProvider). */
 export interface RouterContext {
@@ -325,6 +326,10 @@ export function createAppRouter(initialUrl?: string): ReturnType<typeof createRo
     context: { queryClient: undefined as unknown as QueryClient },
     ...(initialUrl ? { history: createMemoryHistory({ initialEntries: [initialUrl] }) } : {}),
     scrollRestoration: true,
+    // A lazy page (or a sign-in check) taking over a second shows a loader instead of the old page.
+    defaultPendingComponent: PendingScreen,
+    // Unknown addresses anywhere in the tree, including under /admin.
+    defaultNotFoundComponent: NotFoundScreen,
     // New results start at the top, in the window and in the split view's own list.
     scrollToTopSelectors: [`#${RESULTS_LIST_ID}`],
   });
