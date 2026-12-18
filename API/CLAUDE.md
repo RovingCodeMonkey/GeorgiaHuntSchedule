@@ -26,7 +26,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - `npm run db:seed` / `npm run db:seed -- --export [--season=2026]`: load missing seeded hunt years or export booklet/excerpt/rut/feral-hog/land-change seeds (rule-made hunts `hog-rule`/`corps-rule` never export). Full yearly workflow is in `../README.md`.
 - **Additional data & maintenance CLIs:**
   - `npm run extract -- <pdf>`: one-off extraction writing an output file.
-  - `npm run extract-booklet -- <pdf> [--no-save]`: build booklet excerpts from PDF into `seed/booklet-YYYY.json` ([Booklet excerpts](../docs/architecture/api-domain-features.md#booklet-excerpts)).
+  - `npm run extract-booklet -- <pdf> [--no-save]`: build booklet excerpts from PDF into `seed/booklet-YYYY.json` ([Booklet excerpts](../docs/architecture/api-domain-features.md#booklet-excerpts)); saving also draws the staff page pictures into the source archive ([Booklet page pictures](../docs/architecture/api-domain-features.md#booklet-page-pictures-staff)).
   - `npm run import-locations [csv]` / `npm run import-lands [-- --dry-run]`: import owner locations CSV or rebuild `seed/public-lands.json` ([Public lands](../docs/architecture/api-domain-features.md#public-lands)).
   - `npm run relink-lands [-- --dry-run]`: re-link committed hunt seeds after `LAND_LINK_VERSION` changes ([Land links](../docs/architecture/api-domain-features.md#land-links)).
   - `npm run import-geometries -- <file.geojson>`: upload staff area polygons.
@@ -58,7 +58,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - **One row per animal and per date range:** deer-only tags stay on deer rows; `"State Season"` expands statewide/zone dates; Archery-only area deer hunts without printed weapons default to **Archery** (never overriding printed weapons), and state-season deer listings there become one Archery span per zone (`resolveStateSeasons`).
 - **Database portability & SQLite rules:**
   - Services use async `stores.ts` interfaces only; dialect SQL (PRAGMAs, R\*Tree, `group_concat`, `json_extract`) stays strictly inside `src/infra/db/sqlite/`. Dates are ISO `YYYY-MM-DD` text. `PRAGMA temp_store = MEMORY` runs on open and `PRAGMA optimize` on close.
-  - Commit migrations in `drizzle/sqlite/` and **never edit an applied migration** (next free migration number after `0037_search_indexes.sql` is `0038`).
+  - Commit migrations in `drizzle/sqlite/` and **never edit an applied migration** (next free migration number after `0038_booklet_pages.sql` is `0039`).
   - Backups (`Stores.backup(reason)`) copy via SQLite's online backup API before every import or lookup merge into git-ignored `data/backups/`.
   - CSV exports sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR).
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.

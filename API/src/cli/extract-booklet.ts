@@ -8,7 +8,8 @@
  * The PDF must be the one the year's hunts came from (same SHA-256 as its latest import or seed load);
  * a re-downloaded booklet may differ, and then the hunts need `verify-booklets` first. Prints coverage:
  * the year's hunts with and without an excerpt, links that matched no hunt, and the longest listings.
- * `--no-save` prints the same without storing or writing anything.
+ * `--no-save` prints the same without storing or writing anything. Saving also draws the booklet's page
+ * pictures for staff into the source archive (`services/booklet-pages.ts`), unless they are there already.
  */
 import 'dotenv/config';
 import { createHash } from 'node:crypto';
@@ -20,9 +21,12 @@ import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import { BOOKLET_SEED_FORMAT, identityKey, type BookletSeed } from '../domain/booklet.js';
 import { bookletSeedFiles } from '../infra/data/booklet-files.js';
+import { folderSourceArchive } from '../infra/data/source-archive.js';
+import { pdfPageRenderer } from '../infra/pdf/page-pictures.js';
 import { PdfSource } from '../infra/pdf/pdf-source.js';
 import { createLogger } from '../lib/logger.js';
 import { storeBooklet } from '../services/booklet.js';
+import { drawBookletPages } from '../services/booklet-pages.js';
 import { extractForImport } from '../services/import-booklet.js';
 
 async function main(): Promise<void> {
@@ -125,6 +129,18 @@ async function main(): Promise<void> {
       );
     }
     console.log(`  Wrote ${written}`);
+    // Staff's printed page pictures, kept in the source archive (skipped when this booklet's are stored).
+    const pictures = await drawBookletPages(
+      { stores, archive: folderSourceArchive(config.sourceArchiveDir), renderer: pdfPageRenderer(), logger },
+      season,
+      bytes,
+    );
+    console.log(
+      pictures.skipped
+        ? '  Page pictures: already stored for this booklet'
+        : `  Page pictures: ${String(pictures.drawn)} drawn into ${config.sourceArchiveDir}` +
+            (pictures.failed.length > 0 ? `, pages ${pictures.failed.join(', ')} failed` : ''),
+    );
   } finally {
     await stores.close();
   }

@@ -6,6 +6,7 @@
  * No I/O here. See docs/history/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
+import { BOOKLET_PAGE_KEY_PATTERN } from './booklet-pages.js';
 import type { CorpsLandsSeed } from './corps.js';
 import type { BearLoad } from './county-harvest.js';
 import type { SourceBadge } from './data-checks.js';
@@ -171,6 +172,11 @@ export interface DataSourceSummary {
 export interface SourceArchive {
   /** Stores the bytes (unless already there) and returns their key. */
   put(sourceKey: SourceKey, bytes: Uint8Array, ext: string): Promise<string>;
+  /**
+   * Stores the bytes under a key the caller names (unless a file is already there): a booklet PDF
+   * (`bookletPdfKey`) or a page picture drawn from it (`bookletPageKey`). Throws for any other key.
+   */
+  putAt(key: string, bytes: Uint8Array): Promise<void>;
   /** The bytes, or null when the key isn't there. */
   get(key: string): Promise<Uint8Array<ArrayBuffer> | null>;
 }
@@ -180,8 +186,13 @@ export function archiveKey(sourceKey: SourceKey, sha256: string, ext: string): s
   return `raw/${sourceKey}/${sha256}.${ext}`;
 }
 
-/** Keys this archive ever hands out (anything else is refused before touching storage). */
+/** Raw source file keys this archive ever hands out (anything else is refused before touching storage). */
 export const ARCHIVE_KEY_PATTERN = /^raw\/[a-z0-9-]+\/[0-9a-f]{64}\.[a-z0-9.]{1,12}$/;
+
+/** Any key the archive stores: a raw source file, or a booklet page picture. */
+export function isArchiveKey(key: string): boolean {
+  return ARCHIVE_KEY_PATTERN.test(key) || BOOKLET_PAGE_KEY_PATTERN.test(key);
+}
 
 /** A staff-kept spelling: how a source names a place, and which of ours it is. */
 export interface PlaceAlias {

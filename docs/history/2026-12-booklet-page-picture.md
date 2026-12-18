@@ -1,14 +1,11 @@
 # Plan: staff page picture for booklet hunts
 
-<!-- plan
-index: Staff page picture for booklet hunts
-status: Todo
-next: Build as `feat/booklet-page-picture`
-mockups: no
--->
+Status: **Done** (Dec 18, 2026), as `feat/booklet-page-picture` (migration `0038_booklet_pages.sql`). Split from
+[Booklet listing in hunt details](2026-12-booklet-excerpt.md) (PR #103, sections 1–8).
 
-Status: **Todo** (Dec 16, 2026). Split from [Booklet listing in hunt details](../history/2026-12-booklet-excerpt.md)
-(PR #103, sections 1–8).
+> Historical record, kept for why the page pictures work the way they do. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Hunt edit", "Booklet imports") and
+> [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md#booklet-page-pictures-staff).
 
 Staff need a way to check the parser's text against the print without opening the PDF and paging to it. The admin
 hunt edit page shows the printed page beside our hunt and its excerpt, with the hunt's line boxed. Hunters never see
@@ -37,7 +34,7 @@ one is reading a file.
    whose pictures are already stored (same `sha256`) is skipped.
 2. **Where they're stored.** Files in the source archive (`SourceArchive.put`), key
    `booklet/<sha256>/page-NNN.webp`, beside the PDF itself (`raw/booklet/<sha256>.pdf`): the folder
-   `API/data/source-archive/` today (git-ignored), S3 once the [source archive plan](2026-12-source-archive-s3.md)
+   `API/data/source-archive/` today (git-ignored), S3 once the [source archive plan](../plans/2026-12-source-archive-s3.md)
    lands. Not in SQLite: about 15 MB a booklet would bloat the database and its Litestream backups. Not in git: they
    would add about 15 MB every year. A new table `booklet_pages` (migration `0038_booklet_pages.sql`, or the next free
    number if another migration lands first; columns `season_start_year`, `page`, `sha256`, `width`, `height`, `bytes`;
@@ -77,3 +74,25 @@ one is reading a file.
   already-extracted excerpts (`API/data/source-archive/booklet/<sha256>/page-NNN.webp`).
 - On the production server, attach the four PDFs once on Booklet imports (`/admin/imports`). Later years need nothing
   extra: their admin upload draws the pages.
+
+## How the build differed
+
+- **No new store.** The page rows sit behind the existing `BookletStore` (`pages`, `pageCounts`, `replacePages`), since
+  they belong to the same booklet year as the excerpts.
+- **`SourceArchive.putAt(key, bytes)`.** The archive took only `raw/<source>/<sha256>.<ext>` keys, named by their own
+  hash. Pages are named by their booklet's hash, so the archive gained `putAt` with a key check (`isArchiveKey`) that
+  accepts the raw keys and `booklet/<sha256>/page-NNN.webp`, and nothing else. The PDF itself is archived at
+  `raw/booklet/<sha256>.pdf`.
+- **Bigger pictures than planned.** At 2× a 576 × 756 pt page is 1152 × 1512 px and about 280 KB as WebP at quality 80
+  (the plan guessed 15 MB a booklet; the 2026 booklet's 92 pages are about 25 MB). Smaller scales blurred the
+  print's 7 pt text at zoom, so 2× stayed. Drawing takes about 0.75 s a page.
+- **The box rule.** A line's `box` is `[x, last line's baseline, width, height]`, where the height spans every wrapped
+  line. Padding it evenly overlapped the line above, and a descent of a quarter of the height clipped the first line of
+  wrapped entries. The outline that matched the 2026 print (checked by eye on page 40) runs from 1 pt below the box's
+  top to 2 pt under the baseline, with 2 pt each side (`boxOnPicture` in `Web/src/admin/booklet.ts`).
+- **`GET /api/admin/booklets`** lists each hunt year's picture count and whether this server can draw at all
+  (`drawing`), so Booklet imports hides Attach PDF on a server without a source archive.
+- **Cache header.** The admin router sets `Cache-Control: no-store` on every response; it now leaves the page route's
+  `private, max-age=86400` (`BOOKLET_PAGE_CACHE`) in place, and only that value.
+- **e2e.** The committed fixtures are text, so the e2e servers have no pictures; the component tests cover the
+  "no pictures" state, the Our text tab, the page switch and the box placement instead of a new e2e check.

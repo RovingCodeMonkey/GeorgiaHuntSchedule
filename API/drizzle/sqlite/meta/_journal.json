@@ -267,6 +267,13 @@
       "when": 1797391217314,
       "tag": "0037_search_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1797569698842,
+      "tag": "0038_booklet_pages",
+      "breakpoints": true
     }
   ]
 }

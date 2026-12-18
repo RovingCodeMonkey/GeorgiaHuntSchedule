@@ -1,4 +1,5 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, eq, inArray } from 'drizzle-orm';
+import type { BookletPageSet } from '../../../domain/booklet-pages.js';
 import {
   BookletExcerptSchema,
   identityKey,
@@ -18,7 +19,7 @@ import type {
 } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, settle } from './lookups.js';
-import { animals, bookletExcerpts, bookletLinks, bookletSources, hunts, weaponTypes } from './schema.js';
+import { animals, bookletExcerpts, bookletLinks, bookletPages, bookletSources, hunts, weaponTypes } from './schema.js';
 
 export class SqliteBookletStore implements BookletStore {
   constructor(private readonly db: SqliteDb) {}
@@ -137,6 +138,51 @@ export class SqliteBookletStore implements BookletStore {
       return [...counts.values()].sort(
         (a, b) => a.locationType.localeCompare(b.locationType) || a.origin.localeCompare(b.origin),
       );
+    });
+  }
+
+  pages(seasonStartYear: number): Promise<BookletPageSet | null> {
+    return settle(() => {
+      const rows = this.db
+        .select()
+        .from(bookletPages)
+        .where(eq(bookletPages.seasonStartYear, seasonStartYear))
+        .orderBy(asc(bookletPages.page))
+        .all();
+      const first = rows[0];
+      if (!first) return null;
+      return {
+        seasonStartYear,
+        sha256: first.sha256,
+        pages: rows.map((r) => ({ page: r.page, width: r.width, height: r.height, bytes: r.bytes })),
+      };
+    });
+  }
+
+  pageCounts(): Promise<Map<number, number>> {
+    return settle(
+      () =>
+        new Map(
+          this.db
+            .select({ season: bookletPages.seasonStartYear, pages: count() })
+            .from(bookletPages)
+            .groupBy(bookletPages.seasonStartYear)
+            .all()
+            .map((r) => [r.season, r.pages]),
+        ),
+    );
+  }
+
+  replacePages(set: BookletPageSet): Promise<void> {
+    return settle(() => {
+      this.db.transaction((tx) => {
+        tx.delete(bookletPages).where(eq(bookletPages.seasonStartYear, set.seasonStartYear)).run();
+        for (const part of chunks(set.pages, 200)) {
+          tx.insert(bookletPages)
+            .values(part.map((p) => ({ seasonStartYear: set.seasonStartYear, sha256: set.sha256, ...p })))
+            .run();
+        }
+      });
     });
   }
 

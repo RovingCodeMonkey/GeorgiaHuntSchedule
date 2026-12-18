@@ -238,6 +238,112 @@ describe('booklet imports', () => {
     await user.click(screen.getByRole('button', { name: '1 warnings' }));
     expect(await screen.findByText(/Kept staff-edited hunt #7/)).toBeInTheDocument();
   });
+
+  it("attaches a year's booklet PDF to draw its page pictures", async () => {
+    const user = userEvent.setup();
+    let pages = 0;
+    let sentSeason: string | undefined;
+    server.use(
+      http.get('*/api/admin/booklets', () =>
+        HttpResponse.json({ years: [{ season: 2026, pages, file: '2026-2027 Regulations.pdf' }], drawing: true }),
+      ),
+      http.post('*/api/admin/booklets/:season/pdf', ({ params }) => {
+        sentSeason = String(params.season);
+        pages = 84;
+        return HttpResponse.json({ season: 2026, drawn: 84, failed: [], skipped: false });
+      }),
+    );
+    renderAt('/admin/imports');
+    const table = await screen.findByRole('table', { name: 'Page pictures' });
+    expect(within(table).getByText('None')).toBeInTheDocument();
+    const attach = within(table).getByRole('button', { name: 'Attach PDF for the 2026–2027 booklet' });
+    // FileButton keeps its input beside the button.
+    const input = attach.parentElement?.querySelector<HTMLInputElement>('input[type="file"]');
+    if (!input) throw new Error('no file input');
+    await user.upload(input, new File(['%PDF-1.7'], '2026-2027 Regulations.pdf', { type: 'application/pdf' }));
+    expect(await screen.findByText('84 pages stored')).toBeInTheDocument();
+    expect(sentSeason).toBe('2026');
+    expect(await within(table).findByText('84 pages')).toBeInTheDocument();
+  });
+});
+
+describe('the booklet beside a hunt', () => {
+  const booklet = {
+    season: 2026,
+    file: '2026-2027 Regulations.pdf',
+    excerpt: {
+      key: 'allatoona',
+      page_from: 34,
+      page_to: 34,
+      body: {
+        kind: 'listing' as const,
+        name: 'ALLATOONA WMA',
+        location_type: 'WMA' as const,
+        lines: [
+          {
+            kind: 'title' as const,
+            text: 'ALLATOONA WMA',
+            page: 34,
+            box: [300, 700, 120, 10] as [number, number, number, number],
+          },
+          {
+            kind: 'label' as const,
+            text: 'ARCHERY',
+            page: 34,
+            box: [300, 680, 50, 8] as [number, number, number, number],
+          },
+          {
+            kind: 'hunt' as const,
+            text: 'Sept. 12-Oct. 16',
+            page: 34,
+            box: [306, 670, 80, 8] as [number, number, number, number],
+          },
+        ],
+      },
+    },
+    lines: [2],
+    staff_edited: false,
+  };
+
+  it('shows our text, and the printed page with the hunt’s line outlined', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get('*/api/admin/hunts/7', () =>
+        HttpResponse.json(
+          adminHunt({
+            booklet,
+            booklet_pages: { count: 84, scale: 2, pages: [{ page: 34, width: 1152, height: 1512 }] },
+          }),
+        ),
+      ),
+    );
+    renderAt('/admin/hunts/7');
+    const panel = await screen.findByRole('region', { name: 'Booklet' });
+    expect(within(panel).getByText('Sept. 12-Oct. 16')).toBeInTheDocument();
+    await user.click(within(panel).getByRole('tab', { name: 'Printed page' }));
+    const picture = await within(panel).findByRole('img', { name: 'Page 34 of the 2026–2027 booklet' });
+    expect(picture).toHaveAttribute('src', '/api/admin/booklets/2026/pages/34');
+    const outline = panel.querySelector<HTMLElement>('[data-hunt-line]');
+    // x 306 − 2 of 576 pt; the line's top (670 + 8 − 1 pt) is 79 pt below the 756 pt page's top.
+    expect(outline?.style.left).toMatch(/^52\.7/);
+    expect(outline?.style.top).toMatch(/^10\.4/);
+    expect(within(panel).getByRole('link', { name: /Open full size/ })).toHaveAttribute(
+      'href',
+      '/api/admin/booklets/2026/pages/34',
+    );
+  });
+
+  it('says how to get the pictures when this server has none', async () => {
+    const user = userEvent.setup();
+    server.use(http.get('*/api/admin/hunts/7', () => HttpResponse.json(adminHunt({ booklet, booklet_pages: null }))));
+    renderAt('/admin/hunts/7');
+    const panel = await screen.findByRole('region', { name: 'Booklet' });
+    await user.click(within(panel).getByRole('tab', { name: 'Printed page' }));
+    expect(
+      await within(panel).findByText(/This server has no page pictures for the 2026–2027 booklet/),
+    ).toBeInTheDocument();
+    expect(within(panel).getByRole('link', { name: 'Booklet imports' })).toHaveAttribute('href', '/admin/imports');
+  });
 });
 
 describe('users', () => {

@@ -14,6 +14,7 @@ import { actorOf, allow } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
+import { pageDepsOf } from '../../page-deps.js';
 
 const CONTENT_TYPES: Readonly<Record<Exclude<ExportFormat, 'json'>, string>> = {
   csv: 'text/csv; charset=utf-8',
@@ -94,6 +95,7 @@ export const adminImportRoutes = new Hono<AppEnv>()
         { name: form.file.name, bytes },
         deps.stores,
         deps.profile,
+        pageDepsOf(deps, log),
       );
       log.info('import stored', { ...summary });
       await deps.stores.audit.record({

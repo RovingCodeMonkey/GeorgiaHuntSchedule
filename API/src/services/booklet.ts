@@ -64,7 +64,10 @@ export async function storeBooklet(
 }
 
 /** The booklet whose hunts a year holds now: its latest import's (or seed load's) file and hash. */
-async function heldBooklet(stores: Stores, seasonStartYear: number): Promise<{ file: string; sha256: string } | null> {
+export async function heldBooklet(
+  stores: Stores,
+  seasonStartYear: number,
+): Promise<{ file: string; sha256: string } | null> {
   const runs = (await stores.hunts.listImports()).filter((r) => r.seasonStartYear === seasonStartYear);
   const latest = runs.reduce<(typeof runs)[number] | null>((a, b) => (a === null || b.id > a.id ? b : a), null);
   return latest ? { file: latest.sourceFile, sha256: latest.fileSha256 } : null;

@@ -14,7 +14,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md)                                                   | Todo   | Rule out the machine (CI, memory test), then reproduce under load                                  | No      |
 | [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md)                  | Todo   | Build as `fix/api-hardening-and-observability` (no migration)                                      | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each             | No      |
-| [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md)                                                                | Todo   | Build as `feat/booklet-page-picture`                                                               | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                                               | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news` | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo   | Staff add the four unplaced DNR places as lands; owner checks the eight access points              | No      |
 | [Remember the search for signed-in users](2026-12-saved-search.md)                                                                     | Todo   | Answer the open questions in its section 9, then build as `feat/saved-search`                      | No      |
@@ -27,7 +26,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 ## Build order across plans
 
-All migrations through `0037_search_indexes.sql` are merged on `main`; the **next free migration number is `0038`**.
+All migrations through `0038_booklet_pages.sql` are merged on `main`; the **next free migration number is `0039`**.
 Historical feature plans that have already shipped live in [`docs/history/`](../history/README.md). Order across the
 remaining open plans:
 
@@ -46,10 +45,10 @@ remaining open plans:
 4. **Wave 4 — Accessibility/bundle polish & remaining features (claims `0038`–`0039`):**
    - Improve web accessibility, routing, and MapLibre splitting: done
      ([its record](../history/2026-12-web-a11y-routing-and-bundles.md)).
-   - [Staff page picture for booklet hunts](2026-12-booklet-page-picture.md) (`feat/booklet-page-picture`; claims `0038`
-     or next free).
+   - Staff page picture for booklet hunts: done, as `feat/booklet-page-picture` with `0038`
+     ([its record](../history/2026-12-booklet-page-picture.md)).
    - [Remember the search for signed-in users](2026-12-saved-search.md) (`feat/saved-search`; answer section 9 questions,
-     claims `0038`/`0039` after the booklet-page migration).
+     claims `0039`).
    - [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md) (`feat/land-change-news`;
      after choosing feed/HTML endpoint and verifying HTTP 200).
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).

@@ -29,6 +29,7 @@ import {
 import { saved, whenLabel } from '../../admin/format';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../admin/ui';
 import { can, useMe } from '../../auth/session';
+import { BookletPictures } from './BookletPictures';
 
 /** Booklet imports: upload a new booklet, and every past import with its warnings. */
 export function ImportsPage(): JSX.Element {
@@ -43,6 +44,7 @@ export function ImportsPage(): JSX.Element {
         description="An import replaces matching booklet rows and keeps every staff edit; kept edits are listed as warnings."
       />
       {can(user, { import: ['run'] }) && <UploadBooklet />}
+      <BookletPictures canAttach={can(user, { import: ['run'] })} />
       <Stack gap="xs">
         <Title order={2} size="h4">
           History

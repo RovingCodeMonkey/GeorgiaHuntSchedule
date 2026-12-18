@@ -189,6 +189,21 @@ export function useImports(): UseQueryResult<readonly ImportRunSummary[]> {
   });
 }
 
+/** Each hunt year with its stored booklet page pictures, and whether this server draws them. */
+export function useBookletPages(): UseQueryResult<BookletPagesResponse> {
+  return useQuery({
+    queryKey: ['admin', 'booklets'],
+    queryFn: async () => unwrap(api.admin.booklets.$get()),
+  });
+}
+
+export type BookletPagesResponse = InferResponseType<typeof api.admin.booklets.$get, 200>;
+
+/** Where a stored booklet page picture loads from (same origin, so the staff cookie goes along). */
+export function bookletPageUrl(season: number, page: number): string {
+  return `/api/admin/booklets/${String(season)}/pages/${String(page)}`;
+}
+
 export function useImport(importId: number | null): UseQueryResult<ImportRun> {
   return useQuery({
     queryKey: ['admin', 'imports', importId],
@@ -361,6 +376,9 @@ export const adminWrites = {
         json: { version, source, geojson: geojson as never },
       }),
     ),
+  /** Draws a hunt year's page pictures from its own booklet PDF (refused for any other file); about a minute. */
+  attachBookletPdf: (season: number, file: File) =>
+    unwrap(api.admin.booklets[':season'].pdf.$post({ param: { season: String(season) }, form: { file } })),
   /** Can take minutes: the server reads the whole booklet. */
   importBooklet: async (
     file: File,

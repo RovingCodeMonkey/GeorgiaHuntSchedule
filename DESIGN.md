@@ -796,6 +796,13 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     booklet page and text). Saving makes the row a "Staff edit", which booklet re-imports keep. Revert to booklet
     and Delete ask for confirmation. If someone else saved first, an alert says so and offers Reload. A history
     timeline below the form lists past changes.
+    - **Booklet** panel (beside the form from 75em, under it on smaller screens; hunts with a booklet listing only):
+      **Our text** is the same listing hunters see, the hunt's lines marked; **Printed page** is a picture of the
+      booklet's page with each of the hunt's lines outlined in the accent colour, a page switch ("Page 30 · Page 31")
+      when the listing runs over several, Zoom in / Zoom out and "Open full size" (a new tab). A staff-edited hunt
+      shows the booklet's line, "Staff corrected this hunt; the booklet printed:". Without pictures on this server:
+      "This server has no page pictures for the 2025–2026 booklet. Attach its PDF on Booklet imports." Hunters never
+      see the pictures.
     - **Newer booklet data:** when a later import printed this staff-edited hunt differently, an alert above the form
       names the import ("Import #12 (date) has newer booklet data for this hunt") and shows a table: field, this hunt,
       the import. Changed fields come first, the import's value highlighted; "Show all fields" adds the rest. "Use the
@@ -844,6 +851,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - **Booklet imports** (`/admin/imports`): upload a PDF (the AI gap-filling switch is off by default) and the history,
     with each import's warnings, including the staff edits it kept. The table counts rows updated (same hunt, same id),
     added and merged away.
+    - **Page pictures:** each hunt year's booklet with its stored pictures ("92 pages", or "None"). A year without
+      them has **Attach PDF** (staff who may import): it takes only the very booklet that year's hunts came from,
+      draws its pages in about a minute, and says "92 pages stored". An import draws them by itself.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
     summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the Corps of Engineers lakes, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
