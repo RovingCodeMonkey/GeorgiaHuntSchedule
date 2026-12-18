@@ -127,6 +127,8 @@ export function createBetterAuth(deps: AuthDeps) {
     baseURL: config.appUrl,
     basePath: '/api/auth',
     secret: config.secret,
+    // Versioned secrets (newest first) when set; `secret` then only decrypts older set-ups.
+    ...(config.secrets.length > 0 && { secrets: config.secrets.map((s) => ({ ...s })) }),
     database: deps.database,
     trustedOrigins: [...config.trustedOrigins],
     telemetry: { enabled: false },

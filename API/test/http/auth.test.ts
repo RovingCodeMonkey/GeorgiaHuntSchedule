@@ -1,12 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../src/app.js';
+import { warnUnreadableMfa } from '../../src/bootstrap.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { MeResponse } from '../../src/http/rpc.js';
-import { createLogger } from '../../src/lib/logger.js';
+import { assertLocalSite, DEV_ADMIN_EMAIL, makeDevAdmin } from '../../src/infra/auth/dev-admin.js';
+import { createLogger, type Logger } from '../../src/lib/logger.js';
+import { base32Decode, base32Encode } from '../../src/lib/totp.js';
 import {
   APP_URL,
   authApp,
+  type AuthApp,
   cookiesFrom,
   enableTotp,
   inviteVia,
@@ -147,7 +151,10 @@ describe('staff endpoints', () => {
     const wrong = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: '000000' }, cookie: other });
     expect(wrong.ok).toBe(false);
     expect((await staffPost(ctx, other)).status).toBe(403);
-    const stepUp = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie: other });
+    const stepUp = await ctx.request('/api/auth/two-factor/verify-totp', {
+      json: { code: totp(secret) },
+      cookie: other,
+    });
     expect(stepUp.status).toBe(200);
     expect((await staffPost(ctx, other)).status).toBe(400);
     const after = (await (await ctx.request('/api/me', { cookie: other })).json()) as MeResponse;
@@ -155,7 +162,10 @@ describe('staff endpoints', () => {
 
     // Codes to confirm a session are limited per user (10 an hour).
     for (let i = 0; i < 10; i++) await ctx.stores.limits.hit(`mfa-step-up:${userId}`, 10, 60 * 60_000);
-    const limited = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie: enrolled });
+    const limited = await ctx.request('/api/auth/two-factor/verify-totp', {
+      json: { code: totp(secret) },
+      cookie: enrolled,
+    });
     expect(limited.status).toBe(429);
     expect(await limited.json()).toMatchObject({ code: 'TOO_MANY_CODES' });
   });
@@ -311,5 +321,131 @@ describe('GET /api/me', () => {
     const { cookie: plain } = await signedInUser(ctx, { email: 'plain@example.org', role: 'user', totp: true });
     const after = (await (await ctx.request('/api/me', { cookie: plain })).json()) as { user: Record<string, unknown> };
     expect(after.user).toMatchObject({ staff: false, mfaEnrolled: true, twoFactorEnabled: true });
+  });
+});
+
+const CLI = { actor: { userId: null, label: 'command line', requestId: null } };
+const OLD_SECRET = 'test-secret-0123456789-0123456789-abcdef';
+const NEW_SECRET = 'rotated-secret-9876543210-9876543210-xyz';
+
+/** Password, then the authenticator code: the session cookie of a full staff sign-in. */
+async function signInWithCode(ctx: AuthApp, email: string, password: string, key: Uint8Array) {
+  const first = await ctx.request('/api/auth/sign-in/email', { json: { email, password } });
+  expect(await first.json()).toMatchObject({ twoFactorRedirect: true });
+  const second = await ctx.request('/api/auth/two-factor/verify-totp', {
+    json: { code: totp(key) },
+    cookie: cookiesFrom(first),
+  });
+  return { status: second.status, body: (await second.json()) as { code?: string }, cookie: cookiesFrom(second) };
+}
+
+describe('locked out of the admin area', () => {
+  it('user:reset-mfa removes the app, signs out everywhere, and the next sign-in sets it up again', async () => {
+    const ctx = authApp();
+    const { userId, email, cookie } = await signedInUser(ctx, { totp: true });
+    expect((await staffPost(ctx, cookie)).status).toBe(400);
+
+    expect(await ctx.auth.resetMfa('STAFF@example.org', CLI)).toBe(userId);
+    expect(await ctx.auth.resetMfa('nobody@example.org', CLI)).toBeNull();
+    expect((await staffPost(ctx, cookie)).status).toBe(401); // signed out
+    expect(await ctx.auth.totpKey(email)).toBeNull();
+
+    const again = cookiesFrom(await ctx.request('/api/auth/sign-in/email', { json: { email, password: PASSWORD } }));
+    const me = (await (await ctx.request('/api/me', { cookie: again })).json()) as { user: Record<string, unknown> };
+    expect(me.user).toMatchObject({ mfaEnrolled: false, twoFactorEnabled: false });
+    const refused = await staffPost(ctx, again);
+    expect((await errorCode(refused)).error?.code).toBe('MFA_REQUIRED');
+    const { cookie: enrolled } = await enableTotp(ctx, again);
+    expect((await staffPost(ctx, enrolled)).status).toBe(400);
+
+    const { entries } = await ctx.stores.audit.list({ entity: 'user', entityId: userId });
+    expect(entries.map((e) => e.action)).toContain('user.reset-mfa');
+  });
+
+  it('a changed secret: start-up names the account and codes get 409 MFA_UNREADABLE, not a 500', async () => {
+    const ctx = authApp();
+    const { email, totpSecret } = await signedInUser(ctx, { totp: true });
+    const key = totpSecret ?? new Uint8Array();
+    expect(await ctx.auth.unreadableMfa()).toEqual([]);
+
+    const changed = authApp({ BETTER_AUTH_SECRET: NEW_SECRET }, {}, ctx.database);
+    expect(await changed.auth.unreadableMfa()).toEqual([email]);
+    const warn = vi.fn();
+    await warnUnreadableMfa(changed.auth, { warn } as unknown as Logger);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('user:reset-mfa'), { email });
+
+    const code = await signInWithCode(changed, email, PASSWORD, key);
+    expect(code.status).toBe(409);
+    expect(code.body.code).toBe('MFA_UNREADABLE');
+  });
+
+  it('BETTER_AUTH_SECRETS adds a new secret and keeps set-ups made with the old one working', async () => {
+    const ctx = authApp();
+    const { email, totpSecret } = await signedInUser(ctx, { totp: true });
+    const rotated = authApp(
+      { BETTER_AUTH_SECRET: OLD_SECRET, BETTER_AUTH_SECRETS: `2:${NEW_SECRET}` },
+      {},
+      ctx.database,
+    );
+    expect(await rotated.auth.unreadableMfa()).toEqual([]);
+    const code = await signInWithCode(rotated, email, PASSWORD, totpSecret ?? new Uint8Array());
+    expect(code.status).toBe(200);
+    expect((await staffPost(rotated, code.cookie)).status).toBe(400);
+
+    // A set-up made after the change is readable with the versioned secret alone.
+    await signedInUser(rotated, { email: 'later@example.org', totp: true });
+    const newOnly = authApp(
+      { BETTER_AUTH_SECRET: NEW_SECRET, BETTER_AUTH_SECRETS: `2:${NEW_SECRET}` },
+      {},
+      ctx.database,
+    );
+    expect(await newOnly.auth.unreadableMfa()).toEqual([email]);
+  });
+
+  it('refuses a malformed BETTER_AUTH_SECRETS', () => {
+    expect(() => authApp({ BETTER_AUTH_SECRETS: 'short' })).toThrow();
+    expect(() => authApp({ BETTER_AUTH_SECRETS: `1:${NEW_SECRET},1:${OLD_SECRET}` })).toThrow();
+  });
+});
+
+describe('user:dev-admin', () => {
+  const LOCAL = { nodeEnv: 'development', appUrl: APP_URL };
+
+  it('makes a working local admin with the app on, and resets it when run again', { timeout: 30_000 }, async () => {
+    const ctx = authApp();
+    const admin = await makeDevAdmin(ctx.auth, LOCAL, CLI);
+    expect(admin).toMatchObject({ email: DEV_ADMIN_EMAIL, created: true });
+    expect(admin.password.length).toBeGreaterThanOrEqual(15);
+    expect(admin.totpURI.startsWith('otpauth://totp/')).toBe(true);
+    expect(await ctx.auth.totpKey(DEV_ADMIN_EMAIL)).toEqual(admin.key);
+    expect(base32Decode(base32Encode(admin.key))).toEqual(admin.key);
+
+    const signedIn = await signInWithCode(ctx, admin.email, admin.password, admin.key);
+    expect(signedIn.status).toBe(200);
+    expect((await staffPost(ctx, signedIn.cookie)).status).toBe(400); // in the admin area
+
+    const again = await makeDevAdmin(ctx.auth, LOCAL, CLI);
+    expect(again.created).toBe(false);
+    expect(again.password).not.toBe(admin.password);
+    expect((await staffPost(ctx, signedIn.cookie)).status).toBe(401); // signed out
+    const old = await ctx.request('/api/auth/sign-in/email', {
+      json: { email: admin.email, password: admin.password },
+    });
+    expect(old.status).toBe(401);
+    expect((await signInWithCode(ctx, again.email, again.password, again.key)).status).toBe(200);
+  });
+
+  it('is refused on a production site', async () => {
+    const ctx = authApp();
+    for (const site of [
+      { nodeEnv: 'production', appUrl: APP_URL },
+      { nodeEnv: 'development', appUrl: 'https://hunts.example.org' },
+    ]) {
+      expect(() => {
+        assertLocalSite(site);
+      }).toThrow(/production/);
+      await expect(makeDevAdmin(ctx.auth, site, CLI)).rejects.toThrow(/production/);
+    }
+    expect(await ctx.auth.totpKey(DEV_ADMIN_EMAIL)).toBeNull();
   });
 });

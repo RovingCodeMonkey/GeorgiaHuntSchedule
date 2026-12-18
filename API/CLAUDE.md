@@ -37,6 +37,8 @@ Encyclopedic feature specs live in `../docs/architecture/`:
   - `npm run data:check [-- --source=cwd] [--force]`: run due daily source checks now (stages changes only).
   - `npm run db:generate` / `npm run db:migrate` / `npm run db:backup [-- --to <file.db>]`: Drizzle migrations and online SQLite backups.
   - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> [--name <n>] [--email …] [--role admin]` (several `--email`s invite several people in one run; `--name` defaults to the part before `@`).
+  - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> --name <n> [--role admin]`.
+  - `npm run user:dev-admin [-- --email <e>]` / `npm run user:totp [-- --email <e>]`: a local admin with the authenticator app on, and its current code (refused on production sites). `npm run user:reset-mfa -- --email <e>`: remove an account's app after a lost phone or a changed `BETTER_AUTH_SECRET` (works in production; see [MFA recovery](../docs/architecture/api-auth-and-social.md#auth-and-permissions)).
 
 ## Architecture (dependencies point down only)
 
@@ -65,6 +67,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - **Hono RPC contract:** `src/http/rpc.ts` exports `ApiRoutes` and DTOs consumed type-only by `../Web/`. Keep route chains intact and return `c.json(typedValue)`; run root `npm run check` after route/DTO edits. Search endpoints return JSON; exports support `POST /api/hunts/export` so coordinates never enter URLs.
 - **Security, CSP & Web serving:**
   - `/api/admin/*` runs `requireStaff` (12h session + per-session TOTP MFA + explicit `allow()` permission check before validators) and sets `Cache-Control: no-store`. Check permissions, never role names.
+  - Never add a setting that skips staff MFA (local sign-in uses `user:dev-admin` + `user:totp`). `BETTER_AUTH_SECRET` also encrypts stored TOTP keys: change it only by adding `BETTER_AUTH_SECRETS`, or reset accounts with `user:reset-mfa`.
   - Public rate/body limits: `PUBLIC_MAX_BODY_BYTES` (64 KB), `PUBLIC_TIMEOUT_MS` (30 s), `MAX_FILTER_VALUES` (500), `PUBLIC_REQUESTS_PER_MINUTE` (300), `EXPORTS_PER_MINUTE` (10), keying on `clientAddress()` (`TRUSTED_PROXIES` right-most hop).
   - API responses emit `default-src 'none'; frame-ancestors 'none'`. HTML pages via `http/web.ts` (`WEB_DIST`) emit `documentCsp` (`index.html` script hashes + `MAP_HOSTS` + `AVATAR_HOSTS` + `manifest-src 'self'`) and set `Cache-Control: no-cache` on `/`, `/index.html`, `/sw.js`, `/registerSW.js`, `/manifest.webmanifest`, and SPA fallback HTML. Unknown `/api/*` paths return JSON 404.
 - **Toolchain, Config & Secrets:**

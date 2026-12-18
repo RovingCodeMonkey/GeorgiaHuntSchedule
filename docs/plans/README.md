@@ -36,15 +36,16 @@ remaining open plans:
 1. **Wave 1 — `.ics` work:** done ([its record](../history/2026-12-area-ics.md)).
 2. **Wave 2 — Live UI/UX layout & map polish:** done, as three stacked PRs
    ([its record](../history/2026-12-ui-layout-and-map-polish.md)).
-3. **Wave 3 — Developer access, E2E stability & CI/repo hygiene (zero migration):**
-   - [Get into the admin area (MFA set-up)](2026-12-admin-mfa-login.md): owner runs section 2 locally first so admin
-     testing works smoothly (`fix/admin-mfa-setup`, then `feat/admin-dev-login`).
+3. **Wave 3 — Developer access, E2E stability & CI/repo hygiene (zero migration):**   
    - Friends e2e test runs out of time: done ([its record](../history/2026-12-friends-e2e-timeout.md)).
    - [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md) (`fix/api-auth-test-flake`):
      found meanwhile; fix before CI makes the checks blocking on a busy runner.
-   - CI e2e job, workspace scripts and docs hygiene: done ([its record](../history/2026-12-ci-scripts-and-repo-hygiene.md)).
    - [Open design questions](2026-12-design-open-questions.md): parked, moved out of DESIGN.md; the owner picks one to
      plan.
+   - Get into the admin area (MFA set-up): done, as two stacked PRs ([its record](../history/2026-12-admin-mfa-login.md)).
+   - [Improve CI E2E coverage, workspace scripts, and docs hygiene](2026-12-ci-scripts-and-repo-hygiene.md)
+     (`chore/ci-scripts-and-repo-hygiene`): add CI Playwright E2E gate after stabilization, root `prettier`,
+     `scripts/proc.mjs`/`stop.mjs`/`sync-main.mjs` fixes, screenshot pruning, and `DESIGN.md` roadmap cleanup.
 4. **Wave 4 — Accessibility/bundle polish & remaining features (claims `0038`–`0039`):**
    - [Improve web accessibility, routing, and MapLibre splitting](2026-12-web-a11y-routing-and-bundles.md)
      (`fix/web-a11y-routing-and-bundles`): touch timeline/rut popovers, `prefers-reduced-motion`, route titles, router

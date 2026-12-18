@@ -107,6 +107,26 @@ const EnvSchema = z.object({
   // --- Sign-in and admin area (all off unless BETTER_AUTH_SECRET is set) ---
   /** Signs session cookies and tokens. Unset = no sign-in; every admin endpoint is disabled (404). */
   BETTER_AUTH_SECRET: z.string().min(32, 'Use at least 32 characters (e.g. openssl rand -base64 32)').optional(),
+  /**
+   * Versioned secrets, newest first (`2:<secret>,1:<secret>`), so the secret can change without
+   * breaking authenticator apps already set up: new ones use the newest, older versions still
+   * decrypt. Set-ups made before any version decrypt with BETTER_AUTH_SECRET, so keep it at the
+   * old value when adding the first version.
+   */
+  BETTER_AUTH_SECRETS: csvList
+    .pipe(
+      z.array(
+        z
+          .string()
+          .regex(/^\d+:.{32,}$/, 'Each entry is <version>:<secret>, the secret 32+ characters')
+          .transform((entry) => {
+            const at = entry.indexOf(':');
+            return { version: Number(entry.slice(0, at)), value: entry.slice(at + 1) };
+          }),
+      ),
+    )
+    .refine((list) => new Set(list.map((s) => s.version)).size === list.length, 'Each version appears once')
+    .optional(),
   /** The origin people open in the browser (OAuth callbacks, email links). */
   APP_URL: z.url({ protocol: /^https?$/ }).optional(),
   /** Extra browser origins allowed to call the API (e.g. the LAN dev server). */
@@ -150,6 +170,8 @@ export interface OAuthClientConfig {
 /** Sign-in settings; present only when BETTER_AUTH_SECRET is set. */
 export interface AuthConfig {
   readonly secret: string;
+  /** BETTER_AUTH_SECRETS, newest first; empty when unset. */
+  readonly secrets: readonly { readonly version: number; readonly value: string }[];
   /** Browser-visible origin, without a trailing slash. */
   readonly appUrl: string;
   readonly trustedOrigins: readonly string[];
@@ -292,6 +314,7 @@ function authConfig(env: Env): AuthConfig | null {
     : [devAppUrl, `http://127.0.0.1:${String(env.WEB_PORT)}`, `http://localhost:${String(env.PORT)}`];
   return {
     secret: env.BETTER_AUTH_SECRET,
+    secrets: env.BETTER_AUTH_SECRETS ?? [],
     appUrl,
     trustedOrigins: [...new Set([appUrl, ...devOrigins, ...(env.TRUSTED_ORIGINS ?? []).map((o) => new URL(o).origin)])],
     signupMode: env.SIGNUP_MODE,
