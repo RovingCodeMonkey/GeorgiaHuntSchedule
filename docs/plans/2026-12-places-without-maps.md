@@ -3,7 +3,7 @@
 <!-- plan
 index: Places still without a map of their own
 status: Todo
-next: Staff add the four unplaced DNR places as lands; owner checks the eight access points
+next: Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points
 mockups: no
 -->
 
@@ -15,12 +15,22 @@ what is left are places no published map draws. They need staff or the owner, no
 
 | Place                                                                                                                  | Today                                                                                               | What fixes it                                                                                                                               |
 | ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Appling County Dove Field VPA, Charles B. Hensen VPA, Wayne State Farm VPA, Indian Ford Farm Dove Fields               | No land: no area page, pin or distance                                                              | Staff create each land in the admin area with its type, counties and an access point. Then `relink-lands`, or a `landLinks` alias if needed |
+| Charles B. Hensen VPA, Wayne State Farm VPA                                                                            | No land: no area page, pin or distance                                                              | Staff create each land in the admin area with its type, counties and an access point. Then `relink-lands`, or a `landLinks` alias if needed |
 | Sparks Cut Off VPA                                                                                                     | A pin only: DNR keeps it off its public map (`Public_Map = No`)                                     | Staff upload a boundary if DNR shares one                                                                                                   |
 | Okefenokee's Cowhouse, Pocket and Suwannee Canal units                                                                 | The whole refuge's outline, as a guess (left off the search map)                                    | Trace each unit from the refuge's hunt map and upload it as a staff shape                                                                   |
 | Altamaha's Waterfowl Management Area, Oconee's Dan Denton and Rock Hawk, Redlands' Watsons Springs, Blackjack Crossing | Their WMA's (or a tract's) outline, as a guess                                                      | Trace from DNR's per-WMA map PDF, or wait for DNR's hunting map to draw them (the monthly check stages it)                                  |
 | Carters Lake (USACE)                                                                                                   | No outline: Carters Lake WMA covers the Corps land                                                  | Nothing, unless the owner wants the WMA's outline shown there too                                                                           |
 | Eight access points outside their outline                                                                              | Gum Swamp Creek 11.4 mi, Buffalo Swamp tract 11.2 mi, Ohoopee Dunes South 5.5 mi, five under 2.1 mi | The owner checks each point in the admin area. The outline already wins for pins and distance; Directions use a point only within 1 km      |
+
+## Done since (Dec 18, 2026)
+
+- **Appling County Dove Field VPA and Indian Ford Farm Dove Fields have lands.** DNR's own hunting points layer
+  (`WRD_Hunting_Points`, the "Appling County Dove Field" and "Indian Ford Farms Dove Field" points) gives each an
+  official access point. Both were added to the locations file (Appling and Toombs counties, Green zone, from the
+  committed county and deer-zone seeds), then `npm run import-lands` and `npm run relink-lands` gave them lands and
+  linked their 2023–2026 hunts. Neither has a published outline, so each shows as a pin.
+- **Hensen and Wayne State Farm are in no DNR layer** (not in the hunting points, managed lands or conservation lands
+  layers), so they still need staff. Hensen was last listed in 2023, Wayne State Farm in 2024.
 
 ## Notes
 
