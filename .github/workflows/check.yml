@@ -57,6 +57,23 @@ jobs:
         if: steps.browsers.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
         working-directory: Web
+      # The layout tests measure text. Ubuntu's system-ui is DejaVu Sans, far wider than any phone's font, so the
+      # browser gets Roboto (Android's) for system-ui and sans-serif, as the app's font stack would on a phone.
+      - name: Phone fonts (Roboto)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-roboto
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
+            <alias><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+          </fontconfig>
+          EOF
+          fc-cache -f
+          fc-match system-ui
       # Builds Web, then runs every spec against two throwaway servers seeded from the committed data.
       - run: npm run test:e2e
       - name: Upload the report and traces

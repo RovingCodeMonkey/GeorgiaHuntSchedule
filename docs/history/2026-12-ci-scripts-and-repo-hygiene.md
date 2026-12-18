@@ -30,6 +30,11 @@ database migration).
 - **The e2e job** caches `~/.cache/ms-playwright` by Playwright version. On a cache hit it only installs Chromium's
   system libraries. It has a 45-minute timeout and uploads `Web/playwright-report/` (written only on CI) and
   `Web/test-results/` when it fails. Whether the job blocks merging is a GitHub ruleset setting, not part of the repo.
+- **Fonts on the runner.** The first CI run failed three layout tests: the phone header with the account menu, on
+  both projects, and the desktop table at 1280px. Ubuntu resolves the app's `system-ui` to DejaVu Sans, which is far
+  wider than any phone's font. The job now installs Roboto (Android's font) and makes fontconfig prefer it for
+  `system-ui` and `sans-serif`, so the layout tests measure the text a phone shows. Everything else passed on the
+  first run (150 tests, 13 minutes), including the friends test in 12 s.
 - **DESIGN.md's "Where it's going"** now only points to `docs/plans`. Its open questions moved to
   [the open design questions plan](../plans/2026-12-design-open-questions.md), which is Parked. The "don't name
   Georgia" rule became rule 11 under "Rules a design must keep".
