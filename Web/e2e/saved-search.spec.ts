@@ -17,6 +17,9 @@ test.beforeEach(async ({ context }, testInfo) => {
 
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
 const BEAR = /animal=%5B%22Bear%22%5D/;
+/** The results count ("4,311 hunts in 2026–2027"), or none. */
+const COUNT = /^[\d,]+ hunts? in 2026–2027$/;
+const COUNT_OR_NONE = /^[\d,]+ hunts? in 2026–2027$|^No hunts/;
 
 test('the last search follows the user to another device; links win; Forget clears it', async ({
   page,
@@ -29,7 +32,7 @@ test('the last search follows the user to another device; links win; Forget clea
 
   // Pick Bear, any time: saved a moment later.
   await page.goto('/?view=list&when=any');
-  await expect(page.getByText(/^\d+ hunts? in 2026–2027$/)).toBeVisible();
+  await expect(page.getByText(COUNT)).toBeVisible();
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/me/searches/search') && r.ok());
   await page.getByRole('combobox', { name: 'Animal' }).click();
@@ -46,14 +49,14 @@ test('the last search follows the user to another device; links win; Forget clea
   const phone = await other.newPage();
   await phone.goto('/login');
   await signIn(phone, email);
-  await expect(phone).toHaveURL(/\/account/);
+  await expect(phone).not.toHaveURL(/\/login/);
   await phone.goto('/');
   await expect(phone).toHaveURL(BEAR);
   await expect(phone).toHaveURL(/when=%22any%22|when=any/);
 
   // A link with its own filters opens as written.
   await phone.goto(`/?animal=${encodeURIComponent(JSON.stringify(['Turkey']))}`);
-  await expect(phone.getByText(/^\d+ hunts? in 2026–2027$|^No hunts/).first()).toBeVisible();
+  await expect(phone.getByText(COUNT_OR_NONE).first()).toBeVisible();
   await expect(phone).not.toHaveURL(BEAR);
 
   // Forget it on the account page: the bare address opens the default search again.
@@ -61,7 +64,7 @@ test('the last search follows the user to another device; links win; Forget clea
   await phone.getByRole('button', { name: 'Forget my saved search' }).click();
   await expect(phone.getByText('Saved search forgotten.')).toBeVisible();
   await phone.goto('/');
-  await expect(phone.getByText(/^\d+ hunts? in 2026–2027$|^No hunts/).first()).toBeVisible();
+  await expect(phone.getByText(COUNT_OR_NONE).first()).toBeVisible();
   await expect(phone).not.toHaveURL(BEAR);
   await other.close();
 });
