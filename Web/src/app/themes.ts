@@ -112,6 +112,8 @@ export function buildTheme(accent: AccentId): MantineThemeOverride {
     // Picks black or white text on filled components so every accent stays readable.
     autoContrast: true,
     defaultRadius: 'md',
+    // Mantine's own transitions (menus, modals, tooltips) end at once with the system's reduced motion.
+    respectReducedMotion: true,
     fontFamily: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   });
 }

@@ -59,3 +59,23 @@ body {
   color: var(--mantine-color-dark-0);
   border-color: var(--mantine-color-dark-0);
 }
+
+/*
+ * Reduced motion (the system setting): no smooth scrolling and no decorative transitions or
+ * animations. Mantine's own transitions follow `respectReducedMotion` in the theme, and MapLibre
+ * already jumps instead of flying the camera.
+ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

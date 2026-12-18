@@ -1,10 +1,11 @@
-import { Box, Button, Group, Paper, Stack, Text, Title, Tooltip } from '@mantine/core';
+import { Box, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import dayjs from 'dayjs';
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { HuntDto } from '../../api/client';
 import { buildTimeline } from '../../area/timeline';
 import { dateRangeLabel, weekdayLabel } from '../../search/format';
 import { useBreakpoints } from '../layout/useBreakpoints';
+import { BarTip } from './BarTip';
 import classes from './SeasonTimeline.module.css';
 
 /** Rows a phone shows before "Show all": the stacked rows are twice as tall. */
@@ -66,15 +67,12 @@ export function SeasonTimeline({
                       hunt.specifications.length > 0 ? ` (${hunt.specifications.join(', ')})` : ''
                     }`;
                     return (
-                      <Tooltip key={hunt.id} label={label} withArrow>
-                        <span
-                          className={classes.bar}
-                          style={{ left: pct(left), width: pct(width) }}
-                          role="img"
-                          aria-label={label}
-                          tabIndex={0}
-                        />
-                      </Tooltip>
+                      <BarTip
+                        key={hunt.id}
+                        label={label}
+                        className={classes.bar}
+                        style={{ left: pct(left), width: pct(width) }}
+                      />
                     );
                   })}
                   {timeline.today !== null && (

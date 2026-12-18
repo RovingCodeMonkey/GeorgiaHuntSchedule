@@ -18,6 +18,7 @@ import { useDataSources, useLandChanges } from '../../admin/api';
 import { sourcesToReview } from '../../admin/data';
 import { can, useMe } from '../../auth/session';
 import { PageShell } from '../../components/layout/PageShell';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 interface NavItem {
   readonly to: string;
@@ -67,13 +68,18 @@ export function AdminLayout(): JSX.Element {
   // The latest booklet's New and Expanded flags nobody has kept or removed yet.
   const flags = useLandChanges(can(me.data?.user, { publicLand: ['read'] }));
   const toReview = flags.data?.unreviewed ?? 0;
-  const countOf = (to: string): number => (to === '/admin/data' ? waiting : to === '/admin/public-lands/changes' ? toReview : 0);
+  const countOf = (to: string): number =>
+    to === '/admin/data' ? waiting : to === '/admin/public-lands/changes' ? toReview : 0;
   const activeOf = (to: string): boolean => {
     if (to === '/admin') return pathname === '/admin' || pathname === '/admin/';
     // The lands list doesn't light up on the flags page under it.
     if (to === '/admin/public-lands' && pathname.startsWith('/admin/public-lands/changes')) return false;
     return pathname.startsWith(to);
   };
+  // "Hunts · Admin": the section lit up in the navigation (from the whole list, so the tab is named
+  // even before the user's permissions load).
+  const section = ADMIN_NAV.find((item) => item.to !== '/admin' && activeOf(item.to));
+  useDocumentTitle(section ? `${section.label} · Admin` : 'Admin');
 
   return (
     <PageShell
