@@ -27,3 +27,61 @@ jobs:
       # API then Web: a Web typecheck failure after an API change means the API contract broke.
       - run: npm run check
       - run: npm run build
+
+  e2e:
+    name: Browser tests (Playwright, phone and desktop)
+    runs-on: ubuntu-latest
+    # The suite takes about 20 minutes on a desktop machine; a hung server must not hold a runner for hours.
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium
+        if: steps.browsers.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+        working-directory: Web
+      - name: Install Chromium's system libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+        working-directory: Web
+      # The layout tests measure text. Ubuntu's system-ui is DejaVu Sans, far wider than any phone's font, so the
+      # browser gets Roboto (Android's) for system-ui and sans-serif, as the app's font stack would on a phone.
+      - name: Phone fonts (Roboto)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-roboto
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
+            <alias><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+          </fontconfig>
+          EOF
+          fc-cache -f
+          fc-match system-ui
+      # Builds Web, then runs every spec against two throwaway servers seeded from the committed data.
+      - run: npm run test:e2e
+      - name: Upload the report and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            Web/playwright-report/
+            Web/test-results/
+          retention-days: 14

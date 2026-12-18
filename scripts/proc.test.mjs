@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import { quoteArg, parseArgs } from './with-ports.mjs';
 import {
   commandInCheckout,
+  isRelativeServerCommand,
   isServerCommand,
   normalizePath,
   parseCommandLines,
@@ -107,6 +108,25 @@ test('server commands: launchers, the API under tsx, Vite, Playwright; not build
   assert.equal(isServerCommand('node D:\\r\\node_modules\\tsx\\dist\\cli.mjs src/cli/seed.ts', win), false);
   assert.equal(isServerCommand('node D:\\r\\node_modules\\typescript\\lib\\tsserver.js', win), false);
   assert.equal(isServerCommand('node D:\\r\\node_modules\\vitest\\vitest.mjs run', win), false);
+});
+
+test('the built API (npm start) is a server; a package’s own dist/index.js is not', () => {
+  const win = 'win32';
+  assert.equal(isServerCommand('node dist/index.js', win), true);
+  assert.equal(isServerCommand('"C:\\nvm4w\\nodejs\\node.exe" dist/index.js', win), true);
+  assert.equal(isServerCommand('node --enable-source-maps dist\\index.js', win), true);
+  assert.equal(isServerCommand('node D:\\r\\API\\dist\\index.js', win), true);
+  assert.equal(isServerCommand('node /home/r/API/dist/index.js', 'linux'), true);
+  assert.equal(isServerCommand('node D:\\r\\node_modules\\some-tool\\dist\\index.js', win), false);
+  assert.equal(isServerCommand('node /home/r/node_modules/api/dist/index.js', 'linux'), false);
+  assert.equal(isServerCommand('node D:\\r\\Web\\dist\\index.js', win), false);
+  assert.equal(isServerCommand('node dist/index.json', win), false);
+
+  assert.equal(isRelativeServerCommand('node dist/index.js', win), true);
+  assert.equal(isRelativeServerCommand('node D:\\r\\API\\dist\\index.js', win), false);
+  assert.equal(isRelativeServerCommand('node /home/r/API/dist/index.js', 'linux'), false);
+  assert.equal(isRelativeServerCommand(API_IN_WORKTREE, win), false);
+  assert.equal(isRelativeServerCommand(undefined, win), false);
 });
 
 test('launcher arguments: --ports names, then the command', () => {

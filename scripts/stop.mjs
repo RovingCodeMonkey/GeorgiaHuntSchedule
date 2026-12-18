@@ -10,8 +10,9 @@
  *
  * First the launchers in the run files (with-ports.mjs, each with its whole tree), then any server
  * process whose command line runs files inside the checkout (isServerCommand), then whatever still
- * listens on the checkout's ports, if its command line is inside the checkout. A port held by
- * anything else is reported, never stopped.
+ * listens on the checkout's ports, if its command line is inside the checkout (or is a server run
+ * with a relative path, as `npm start` runs `node dist/index.js`, which can't name its checkout but
+ * holds one of this checkout's own ports). A port held by anything else is reported, never stopped.
  */
 import { existsSync, readdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -21,6 +22,7 @@ import {
   commandInCheckout,
   isAlive,
   isMain,
+  isRelativeServerCommand,
   isServerCommand,
   killTree,
   listeners,
@@ -69,7 +71,7 @@ function snapshot() {
 }
 
 /** The ports of these slots, plus any a run file recorded (explicit overrides). */
-function portsOf(slots, runs) {
+export function portsOf(slots, runs) {
   const ports = new Set(slots.flatMap((slot) => (slot === null ? [] : Object.values(portsFor(slot)))));
   for (const run of runs)
     for (const port of Object.values(run.ports ?? {})) if (Number.isInteger(port)) ports.add(port);
@@ -117,9 +119,8 @@ function stopScope(scope) {
   }
 
   // 2. Servers left without a launcher (started before the launcher existed, or orphaned).
-  for (const [pid, line] of snap.lines) {
-    if (pid === process.pid || !isServerCommand(line)) continue;
-    if (!commandInCheckout(line, scope.dir, { main: scope.main }) || !isAlive(pid)) continue;
+  for (const { pid, line } of orphanServers(snap.lines, scope, process.pid)) {
+    if (!isAlive(pid)) continue;
     say(`stopping pid ${pid}: ${line}`);
     killTree(pid);
     stopped += 1;
@@ -127,20 +128,48 @@ function stopScope(scope) {
 
   // 3. Whatever still listens on the scope's ports.
   if (stopped > 0) snap = snapshot();
-  for (const { port, pid } of snap.listening) {
-    if (!scope.ports.has(port)) continue;
-    const line = snap.lines.get(pid);
-    if (commandInCheckout(line, scope.dir, { main: scope.main })) {
-      say(`stopping pid ${pid} on port ${port}: ${line}`);
-      killTree(pid);
-      stopped += 1;
-    } else {
-      say(
-        `port ${port} is held by pid ${pid}, which isn't ${scope.whose}; left alone: ${line ?? '(command line not readable)'}`,
-      );
-    }
+  const holders = portHolders(snap.listening, snap.lines, scope);
+  for (const { port, pid, line } of holders.stop) {
+    say(`stopping pid ${pid} on port ${port}: ${line}`);
+    killTree(pid);
+    stopped += 1;
+  }
+  for (const { port, pid, line } of holders.leave) {
+    say(
+      `port ${port} is held by pid ${pid}, which isn't ${scope.whose}; left alone: ${line ?? '(command line not readable)'}`,
+    );
   }
   if (stopped === 0) say(`Nothing of ${scope.whose} was running.`);
+}
+
+/** Server processes (pid → command line) that run files inside the scope's folder; never this process. */
+export function orphanServers(lines, scope, selfPid, platform = process.platform) {
+  return [...lines]
+    .filter(
+      ([pid, line]) =>
+        pid !== selfPid &&
+        isServerCommand(line, platform) &&
+        commandInCheckout(line, scope.dir, { main: scope.main, platform }),
+    )
+    .map(([pid, line]) => ({ pid, line }));
+}
+
+/**
+ * Who listens on the scope's ports: to stop when the command line runs files inside the scope's
+ * folder, or is a server with a relative path (`node dist/index.js` from `npm start`, which can't
+ * name its folder) on one of the scope's own ports; anything else is left alone and reported.
+ */
+export function portHolders(listening, lines, scope, platform = process.platform) {
+  const stop = [];
+  const leave = [];
+  for (const { port, pid } of listening) {
+    if (!scope.ports.has(port)) continue;
+    const line = lines.get(pid);
+    const ours =
+      commandInCheckout(line, scope.dir, { main: scope.main, platform }) || isRelativeServerCommand(line, platform);
+    (ours ? stop : leave).push({ port, pid, line });
+  }
+  return { stop, leave };
 }
 
 /** What each checkout has running: launchers, servers without one, and who holds its ports. */
@@ -163,11 +192,8 @@ function list(state, here) {
     );
     const own = runs.filter((run) => run.checkout && sameDir(run.checkout, checkout.dir));
     for (const run of own) say(`  running: ${run.command} (pid ${run.pid}, since ${run.started})`);
-    const servers = [...snap.lines].filter(
-      ([pid, line]) =>
-        pid !== process.pid && isServerCommand(line) && commandInCheckout(line, checkout.dir, { main: checkout.main }),
-    );
-    if (servers.length > 0) say(`  server processes: ${servers.map(([pid]) => pid).join(', ')}`);
+    const servers = orphanServers(snap.lines, checkout, process.pid);
+    if (servers.length > 0) say(`  server processes: ${servers.map(({ pid }) => pid).join(', ')}`);
     const ports = portsOf([checkout.slot], own);
     for (const { port, pid } of [...snap.listening].sort((a, b) => a.port - b.port)) {
       if (!ports.has(port)) continue;

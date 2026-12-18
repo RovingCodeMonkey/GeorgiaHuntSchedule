@@ -272,58 +272,58 @@ section 4).
 
 ```ts
 /** A published harvest source (bear PDF, Game Check deer, Game Check turkey…). */
-export const harvestSources = sqliteTable("harvest_sources", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  key: text("key").notNull().unique(), // "ga-bear-pdf", "ga-gamecheck-deer", "ga-gamecheck-turkey"
-  name: text("name").notNull(),
-  url: text("url").notNull(),
-  importedAt: text("imported_at").notNull(),
+export const harvestSources = sqliteTable('harvest_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  key: text('key').notNull().unique(), // "ga-bear-pdf", "ga-gamecheck-deer", "ga-gamecheck-turkey"
+  name: text('name').notNull(),
+  url: text('url').notNull(),
+  importedAt: text('imported_at').notNull(),
 });
 
 /** One county's harvest of one animal in one hunt year, as a source reports it. */
 export const countyHarvest = sqliteTable(
-  "county_harvest",
+  'county_harvest',
   {
-    sourceId: integer("source_id")
+    sourceId: integer('source_id')
       .notNull()
-      .references(() => harvestSources.id, { onDelete: "cascade" }),
-    countyId: integer("county_id")
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    countyId: integer('county_id')
       .notNull()
       .references(() => counties.id), // no cascade, as county_rut
-    seasonStartYear: integer("season_start_year").notNull(),
-    animal: text("animal").notNull(), // "Bear", "Deer", "Turkey"
-    harvested: integer("harvested").notNull(),
-    male: integer("male"),
-    female: integer("female"),
+    seasonStartYear: integer('season_start_year').notNull(),
+    animal: text('animal').notNull(), // "Bear", "Deer", "Turkey"
+    harvested: integer('harvested').notNull(),
+    male: integer('male'),
+    female: integer('female'),
     /** Compliance-adjusted total where the source gives one (deer). */
-    adjusted: real("adjusted"),
+    adjusted: real('adjusted'),
     /** Harvested on public land, where the source splits it (deer records). */
-    publicLand: integer("public_land"),
+    publicLand: integer('public_land'),
   },
   (t) => [
     primaryKey({
       columns: [t.sourceId, t.countyId, t.seasonStartYear, t.animal],
     }),
-    index("county_harvest_county_idx").on(t.countyId),
+    index('county_harvest_county_idx').on(t.countyId),
   ],
 );
 
 /** One public land's harvest of one animal in one hunt year from a non-check-in source (bear PDF WMA table, Game Check). */
 export const landHarvest = sqliteTable(
-  "land_harvest",
+  'land_harvest',
   {
-    sourceId: integer("source_id")
+    sourceId: integer('source_id')
       .notNull()
-      .references(() => harvestSources.id, { onDelete: "cascade" }),
-    publicLandId: integer("public_land_id")
+      .references(() => harvestSources.id, { onDelete: 'cascade' }),
+    publicLandId: integer('public_land_id')
       .notNull()
-      .references(() => publicLands.id, { onDelete: "cascade" }),
-    seasonStartYear: integer("season_start_year").notNull(),
-    animal: text("animal").notNull(),
-    harvested: integer("harvested").notNull(),
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    seasonStartYear: integer('season_start_year').notNull(),
+    animal: text('animal').notNull(),
+    harvested: integer('harvested').notNull(),
     /** Square miles DNR used, for "per sq mi" (Game Check layers give it). */
-    areaSqMi: real("area_sq_mi"),
-    sourceName: text("source_name").notNull(), // the WMA as the source spells it
+    areaSqMi: real('area_sq_mi'),
+    sourceName: text('source_name').notNull(), // the WMA as the source spells it
   },
   (t) => [
     primaryKey({

@@ -82,17 +82,17 @@ visitors and every link with filters in it work exactly as today.
 ```ts
 /** The last search a user made on a page, as that page's URL search params (JSON). Personal, not audited. */
 export const savedSearches = sqliteTable(
-  "saved_searches",
+  'saved_searches',
   {
-    userId: text("user_id")
+    userId: text('user_id')
       .notNull()
-      .references(() => user.id, { onDelete: "cascade" }),
+      .references(() => user.id, { onDelete: 'cascade' }),
     /** Which page: only 'search' for now. */
-    page: text("page", { enum: ["search"] }).notNull(),
+    page: text('page', { enum: ['search'] }).notNull(),
     /** JSON object of URL search params. */
-    search: text("search").notNull(),
+    search: text('search').notNull(),
     /** ISO timestamp. */
-    updatedAt: text("updated_at").notNull(),
+    updatedAt: text('updated_at').notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.page] })],
 );
