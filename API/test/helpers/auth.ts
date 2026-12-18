@@ -1,3 +1,4 @@
+import { verifyPassword } from 'better-auth/crypto';
 import { createApp } from '../../src/app.js';
 import type { AppDeps } from '../../src/http/types.js';
 import { loadConfig } from '../../src/config/env.js';
@@ -89,11 +90,44 @@ export async function signedInUser(ctx: AuthApp, opts: { email?: string; role?: 
   if (!reset.ok) throw new Error(`accept invite failed: ${String(reset.status)} ${await reset.text()}`);
 
   const signIn = await ctx.request('/api/auth/sign-in/email', { json: { email, password: PASSWORD } });
-  if (!signIn.ok) throw new Error(`sign-in failed: ${String(signIn.status)} ${await signIn.text()}`);
+  if (!signIn.ok) {
+    const answer = `${String(signIn.status)} ${await signIn.text()}`;
+    throw new Error(`sign-in failed: ${answer}; ${await credentialReport(ctx, userId, email)}`);
+  }
   let cookie = cookiesFrom(signIn);
   let totpSecret: Uint8Array | null = null;
-  if (opts.totp) ({ secret: totpSecret, cookie } = await enableTotp(ctx, cookie));
+  if (opts.totp) ({ secret: totpSecret, cookie } = await enableTotp(ctx, cookie, userId));
   return { userId, email, cookie, totpSecret };
+}
+
+/**
+ * What the database holds for a user who was just refused the right password: the users with
+ * this email, and each account row with whether its stored hash verifies `PASSWORD`. Added for a
+ * failure seen only on one loaded machine (docs/history/2026-12-api-auth-test-flake.md), so that
+ * if it shows again the message tells a missing row from a hash that no longer matches.
+ */
+export async function credentialReport(ctx: AuthApp, userId: string, email?: string): Promise<string> {
+  try {
+    const adapter = ctx.database.authDatabase({});
+    const accounts = await adapter.findMany<{ providerId: string; password?: string | null }>({
+      model: 'account',
+      where: [{ field: 'userId', value: userId }],
+    });
+    const rows = await Promise.all(
+      accounts.map(async (a) => {
+        if (!a.password) return `${a.providerId} (no hash)`;
+        const verifies = await verifyPassword({ hash: a.password, password: PASSWORD });
+        return `${a.providerId} (hash ${verifies ? 'verifies' : 'does NOT verify'})`;
+      }),
+    );
+    const users = email
+      ? await adapter.findMany<{ id: string }>({ model: 'user', where: [{ field: 'email', value: email }] })
+      : null;
+    const who = users ? `users with this email: ${users.map((u) => u.id).join(', ') || 'none'}; ` : '';
+    return `${who}accounts of ${userId}: ${rows.join(', ') || 'none'}`;
+  } catch (error) {
+    return `credential report failed: ${String(error)}`;
+  }
 }
 
 export function inviteVia(auth: AuthService, email: string, role: RoleName) {
@@ -107,9 +141,17 @@ export function inviteVia(auth: AuthService, email: string, role: RoleName) {
  * Turns on authenticator-app MFA the way the account page does. Returns the TOTP secret and the
  * session cookie, which Better Auth reissues on enrolment.
  */
-export async function enableTotp(ctx: AuthApp, cookie: string): Promise<{ secret: Uint8Array; cookie: string }> {
+export async function enableTotp(
+  ctx: AuthApp,
+  cookie: string,
+  userId?: string,
+): Promise<{ secret: Uint8Array; cookie: string }> {
   const enable = await ctx.request('/api/auth/two-factor/enable', { json: { password: PASSWORD }, cookie });
-  if (!enable.ok) throw new Error(`2FA enable failed: ${String(enable.status)} ${await enable.text()}`);
+  if (!enable.ok) {
+    const answer = `${String(enable.status)} ${await enable.text()}`;
+    const report = userId ? `; ${await credentialReport(ctx, userId)}` : '';
+    throw new Error(`2FA enable failed: ${answer}${report}`);
+  }
   const { totpURI } = (await enable.json()) as { totpURI: string };
   const secret = keyFromTotpUri(totpURI);
   const verify = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie });

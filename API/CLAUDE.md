@@ -21,7 +21,7 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 
 - `npm run dev`: start API (`tsx watch`) on `PORT` (default 3000; worktree root scripts set slot ports via `scripts/with-ports.mjs` and watch `GA_PARENT_PID`).
 - `npm run check`: typecheck + lint + unit/HTTP tests. **Run before calling work done.**
-- `npm test -- test/infra/db/hunt-search.test.ts`: single test file (always runs via `scripts/vitest.mjs` for Windows drive-letter casing; never call `vitest` directly).
+- `npm test -- test/infra/db/hunt-search.test.ts`: single test file (always runs via `scripts/vitest.mjs` for Windows drive-letter casing; never call `vitest` directly). Tests time out at 15 s (`vitest.config.ts`: signed-in set-up runs scrypt). A test sign-in refused the right password prints `credentialReport` (`test/helpers/auth.ts`): never add a retry there.
 - `npm run verify-booklets -- [--only=2025] [--no-llm] [--verbose]`: extract, verify, write `data/<name>-output.{xlsx,md}`, and **import only verified seasons**.
 - `npm run db:seed` / `npm run db:seed -- --export [--season=2026]`: load missing seeded hunt years or export booklet/excerpt/rut/feral-hog/land-change seeds (rule-made hunts `hog-rule`/`corps-rule` never export). Full yearly workflow is in `../README.md`.
 - **Additional data & maintenance CLIs:**
