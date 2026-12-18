@@ -8,7 +8,10 @@ const LABEL = 'Deer · Archery: Sep 12 – Oct 9';
 
 function renderBar() {
   render(
-    <MantineProvider>
+    // `env="test"`: jsdom gives every element a zero-size box, so floating-ui reports the bar as
+    // detached and Mantine hides the tooltip (`display: none`) once its position is worked out.
+    // Without it, finding the tooltip raced that update and failed about one run in three.
+    <MantineProvider env="test">
       <BarTip label={LABEL} className="bar" style={{ left: '10%', width: '20%' }} />
       <p>Elsewhere</p>
     </MantineProvider>,

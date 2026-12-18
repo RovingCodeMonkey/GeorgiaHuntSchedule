@@ -11,7 +11,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                                                   | Status | Next step                                                                                          | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------- | ------- |
-| [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md)                                                   | Todo   | Rule out the machine (CI, memory test), then reproduce under load                                  | No      |
 | [Harden API health, audit integrity, logging, CSV export, and CLI parity](2026-12-api-hardening-and-observability.md)                  | Todo   | Build as `fix/api-hardening-and-observability` (no migration)                                      | No      |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | Todo   | Answer the open questions in its section 6, then the changes in section 5, one PR each             | No      |
 | [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md)                                               | Todo   | Pick where DNR announces land purchases (news page or feed), then build as `feat/land-change-news` | No      |
@@ -35,8 +34,8 @@ remaining open plans:
    ([its record](../history/2026-12-ui-layout-and-map-polish.md)).
 3. **Wave 3 — Developer access, E2E stability & CI/repo hygiene (zero migration):**
    - Friends e2e test runs out of time: done ([its record](../history/2026-12-friends-e2e-timeout.md)).
-   - [API auth tests sometimes reject the right password](2026-12-api-auth-test-flake.md) (`fix/api-auth-test-flake`):
-     found meanwhile; fix before CI makes the checks blocking on a busy runner.
+   - API auth tests sometimes reject the right password: closed, never seen off the one machine; failures now report
+     the stored credential ([its record](../history/2026-12-api-auth-test-flake.md)).
    - [Open design questions](2026-12-design-open-questions.md): parked, moved out of DESIGN.md; the owner picks one to
      plan.
    - Get into the admin area (MFA set-up): done, as two stacked PRs ([its record](../history/2026-12-admin-mfa-login.md)).
