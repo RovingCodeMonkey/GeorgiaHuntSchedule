@@ -122,6 +122,22 @@ npm start          # one server on :3000: API plus the built Web app
 - **Content-Security-Policy:** pages are sent with a strict policy that allows the inline dark-mode script in
   `index.html` by its hash. The hash is computed when the server starts, so **restart the server after rebuilding Web**.
 - **Backups:** keep `BACKUP_DIR` on the persistent disk too, and copy it off the machine regularly (next section).
+- **A missing database is an error in production:** set `REQUIRE_EXISTING_DB=true`, so a server whose database
+  restore failed refuses to start rather than create an empty database and serve an empty site. Leave it unset for the
+  very first start, which builds the database from `API/seed/`.
+- **Migrations** run whenever any process opens the database, with foreign keys off while they run and checked
+  afterwards. `node dist/cli/migrate.js --check` lists pending migrations without applying them (exit code 10 when
+  there are some, 0 when none), so a deploy can back up first.
+- **Commands on the server** run from the build, not through `npm run` (the image has no dev dependencies). In the
+  planned Docker set-up they look like `docker compose exec app node dist/cli/<name>.js`:
+
+  | Task                      | Command                                                           |
+  | ------------------------- | ----------------------------------------------------------------- |
+  | Invite someone            | `node dist/cli/invite.js --email <e> [--name <n>] [--role admin]` |
+  | Back up now               | `node dist/cli/backup.js [--to <file.db>]` (never migrates)       |
+  | Pending migrations        | `node dist/cli/migrate.js --check`                                |
+  | Apply migrations          | `node dist/cli/migrate.js`                                        |
+  | Load missing seeded years | `node dist/cli/seed.js`                                           |
 
 ### Backups
 

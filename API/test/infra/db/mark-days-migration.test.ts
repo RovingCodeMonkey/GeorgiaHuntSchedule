@@ -36,8 +36,19 @@ describe('migration 0030 (mark day ranges)', () => {
     const path = join(dir, 'hunts.db');
     const old = new Database(path);
     migrate(drizzle(old), { migrationsFolder: migrationsUpTo(dir, 29) });
-    // Only the rows the migration copies; the tables they point at don't matter here.
-    old.pragma('foreign_keys = OFF');
+    // The rows the migration copies, and the users and hunt they point at (opening checks foreign keys after
+    // migrating).
+    old.exec(`
+      INSERT INTO user (id, name, email) VALUES ('ann', 'Ann', 'ann@example.org'), ('bob', 'Bob', 'bob@example.org'),
+        ('cal', 'Cal', 'cal@example.org');
+      INSERT INTO imports (id, season_start_year, source_file, file_sha256, imported_at)
+        VALUES (1, 2026, 'b.pdf', 'x', '2026-12-01T00:00:00Z');
+      INSERT INTO animals (id, name) VALUES (1, 'Deer');
+      INSERT INTO weapon_types (id, name) VALUES (1, 'Archery');
+      INSERT INTO hunts (id, import_id, season_start_year, location_type, location_name, animal_id, weapon_type_id,
+        specifications_text, bag_limit_notes, source_page, source_text)
+        VALUES (1, 1, 2026, 'WMA', 'Test WMA', 1, 1, '', '', 1, '');
+    `);
     const mark = old.prepare(
       'INSERT INTO hunt_marks (user_id, hunt_id, status, from_date, to_date, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
     );

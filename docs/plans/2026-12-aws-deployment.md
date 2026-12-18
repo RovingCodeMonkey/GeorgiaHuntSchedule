@@ -2,13 +2,15 @@
 
 <!-- plan
 index: AWS deployment
-status: Todo
-next: Answer the open questions in its section 6, then the changes in section 5, one PR each
+status: In progress
+next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen
 mockups: no
 -->
 
-Status: **todo** (Dec 4, 2026; a proposal, with open questions in section 6). Nothing here is built yet. Anthony builds it on the workstation; each
-numbered change in section 5 can be its own PR.
+Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
+`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. Section 6 is answered except
+for the domain name. The infrastructure (items 8 onwards) comes next; each numbered change in section 5 can be its own
+PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
 whole environment can be rebuilt from nothing, pages are quick in the eastern US, and the monthly bill stays as low
@@ -353,20 +355,20 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    database check (`SELECT 1` plus the latest `__drizzle_migrations` timestamp through a new small store method, so the
    SQL stays in `infra/db/sqlite`). Answer `503` when the database check fails. Keep it outside `/api` (no rate limit)
    and leave the response free of secrets. Add `APP_VERSION` to `config/env.ts` and `.env.example`.
-2. **Foreign-key-safe migrations** (`API/src/infra/db/sqlite/client.ts`): set `foreign_keys = OFF` before
+2. **Foreign-key-safe migrations** (done in `feat/deploy-app-readiness`) (`API/src/infra/db/sqlite/client.ts`): set `foreign_keys = OFF` before
    `migrate()`, run `PRAGMA foreign_key_check` after it and throw if it returns rows, then set `foreign_keys = ON`.
    Test: a migration that rebuilds a parent table keeps its children's rows.
-3. **`migrate --check`** (`API/src/cli/migrate.ts`): print pending migrations and exit 10 when there are some, 0
+3. **`migrate --check`** (done in `feat/deploy-app-readiness`) (`API/src/cli/migrate.ts`): print pending migrations and exit 10 when there are some, 0
    when none, without applying them (read the journal and `__drizzle_migrations`, compare as Drizzle does). Needs
    a way to open without migrating: add a `{ migrate: false }` option to `openSqlite`. `cli/backup.ts` uses it too
    (section 2 item 10). Test: backing up a database with a pending migration leaves it unapplied in both files.
-4. **`REQUIRE_EXISTING_DB`** (`config/env.ts`, `infra/db/index.ts`): when `true`, refuse to open a database file that
+4. **`REQUIRE_EXISTING_DB`** (done in `feat/deploy-app-readiness`) (`config/env.ts`, `infra/db/index.ts`): when `true`, refuse to open a database file that
    doesn't exist (a `ConfigError` naming the path), so a box whose restore failed never serves an empty site.
-5. **Backup CLI exit and docs**: `dist/cli/backup.js --to` already works; document the production commands
+5. **Backup CLI exit and docs** (done in `feat/deploy-app-readiness`): `dist/cli/backup.js --to` already works; document the production commands
    (`docker compose exec app node dist/cli/<name>.js`) for `invite`, `backup`, `migrate` and `seed`.
-6. **Seed and start-up**: nothing to change, but add a test that opening a database twice changes nothing the second
+6. **Seed and start-up** (done in `feat/deploy-app-readiness`): nothing to change, but add a test that opening a database twice changes nothing the second
    time (start-up idempotence is what makes rollback safe).
-7. **Migration journal test** (`API/test/infra/db/migrations.test.ts`): journal `when` values strictly increase with
+7. **Migration journal test** (done in `feat/deploy-app-readiness`) (`API/test/infra/db/migrations.test.ts`): journal `when` values strictly increase with
    `idx`, every journal tag has its `.sql` file and every `.sql` file is in the journal.
 8. **`Dockerfile`, `.dockerignore`** at the root (section 3.6). CI: build the image in `check.yml` on PRs (no push) so
    a broken Dockerfile fails the PR.
@@ -391,14 +393,19 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 1. Apply `base` by hand; note the static IP; point DNS at it.
 2. Fill the `production` environment's secrets; make the GHCR package public after the first image push.
 3. Run "Rebuild environment": the bucket is empty, so `restore` does nothing and the app seeds a fresh database.
+   This one start runs with `REQUIRE_EXISTING_DB` unset (it would refuse the missing file); every later start sets
+   it to `true`.
    Then set the repository variable `DEPLOY_ENABLED=true`, so merges deploy from now on.
 4. `docker compose exec app node dist/cli/invite.js --email … --name … --role admin` for the first admin.
 5. Run the restore test by hand once and check it passes.
 
 ## 6. Open questions for Anthony
 
-- Domain name, and whether DNS moves to Route 53 ($0.50/month) or stays where it is.
-- SES for email (needs sandbox exit and a verified domain), or another SMTP provider already in use.
+- ~~Domain name, and whether DNS moves to Route 53.~~ **Route 53** (Dec 18): Terraform `base` creates the hosted zone
+  and the records. The domain itself is still to be named; Terraform takes it as a variable (`domain_name`), so the
+  infrastructure can be written before it is chosen.
+- ~~SES for email, or another SMTP provider.~~ **SES** (Dec 18): `base` creates the domain identity with DKIM records
+  in the Route 53 zone. Request production access as soon as the domain is set (next point).
 - ~~Whether sign-in is turned on in production from day one.~~ **Effectively yes** (Dec 5): hunt marks, friends and
   hunt invites all need accounts, and accounts arrive by emailed invitation. So `SMTP_URL` and `BETTER_AUTH_SECRET`
   are needed on day one, and **leaving the SES sandbox is a blocker for the first deploy**: in the sandbox SES only

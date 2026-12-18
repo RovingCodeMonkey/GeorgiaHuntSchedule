@@ -6,8 +6,10 @@
  * Imports and lookup merges back up automatically. Schedule this on the host for daily copies.
  * To restore: stop the server, replace the database file with a copy, and delete the old
  * `-wal`/`-shm` files beside it. Copies hold account data: keep them private.
+ * A backup never migrates: the copy is the database as it was, pending migrations and all.
  */
 import 'dotenv/config';
+import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { loadConfig } from '../config/env.js';
 import { ConfigError } from '../domain/errors.js';
@@ -21,7 +23,8 @@ async function main(): Promise<void> {
   if (!databasePath || databasePath === ':memory:') {
     throw new ConfigError(`Nothing to back up for DATABASE_URL "${config.databaseUrl}"`);
   }
-  const connection = openSqlite(databasePath);
+  if (!existsSync(databasePath)) throw new ConfigError(`No database at ${databasePath} to back up`);
+  const connection = openSqlite(databasePath, { migrate: false });
   try {
     const file = values.to
       ? await backupSqliteTo(connection.sqlite, values.to)

@@ -35,9 +35,8 @@ Encyclopedic feature specs live in `../docs/architecture/`:
   - `npm run extract-zones -- <pdf> [--page N] [--force]`: store deer/bear zone maps into `seed/{deer,bear}-zones-YYYY.json` and rebuild Corps hunts ([Zone maps](../docs/architecture/api-domain-features.md#zone-maps)).
   - `npm run import-turkey`, `npm run import-wma-info`, `npm run import-harvest`: fetch and apply DNR Game Check turkey, WMA info, or WMA harvest summaries ([Data sources](../docs/architecture/api-data-sources.md)).
   - `npm run data:check [-- --source=cwd] [--force]`: run due daily source checks now (stages changes only).
-  - `npm run db:generate` / `npm run db:migrate` / `npm run db:backup [-- --to <file.db>]`: Drizzle migrations and online SQLite backups.
+  - `npm run db:generate` / `npm run db:migrate [-- --check]` / `npm run db:backup [-- --to <file.db>]`: Drizzle migrations (`--check` lists pending ones without applying them, exit 10 when there are some) and online SQLite backups (never migrate: `openSqlite(path, { migrate: false })`). In production these run as `node dist/cli/<name>.js` (README "Deploying").
   - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> [--name <n>] [--email …] [--role admin]` (several `--email`s invite several people in one run; `--name` defaults to the part before `@`).
-  - `npm run dump-text`, `npm run plan -- <pdf>`, `npm run recommend -- --lat=… --lon=… --animal=Deer`, `npm run user:invite -- --email <e> --name <n> [--role admin]`.
   - `npm run user:dev-admin [-- --email <e>]` / `npm run user:totp [-- --email <e>]`: a local admin with the authenticator app on, and its current code (refused on production sites). `npm run user:reset-mfa -- --email <e>`: remove an account's app after a lost phone or a changed `BETTER_AUTH_SECRET` (works in production; see [MFA recovery](../docs/architecture/api-auth-and-social.md#auth-and-permissions)).
 
 ## Architecture (dependencies point down only)
@@ -59,6 +58,9 @@ Encyclopedic feature specs live in `../docs/architecture/`:
 - **Database portability & SQLite rules:**
   - Services use async `stores.ts` interfaces only; dialect SQL (PRAGMAs, R\*Tree, `group_concat`, `json_extract`) stays strictly inside `src/infra/db/sqlite/`. Dates are ISO `YYYY-MM-DD` text. `PRAGMA temp_store = MEMORY` runs on open and `PRAGMA optimize` on close.
   - Commit migrations in `drizzle/sqlite/` and **never edit an applied migration** (next free migration number after `0039_saved_searches.sql` is `0040`).
+  - Migrations run with `foreign_keys = OFF` (so a Drizzle Kit table rebuild doesn't cascade its `DROP` into child tables) and `PRAGMA foreign_key_check` must then find no reference a migration broke, or opening fails (checked only when migrations were applied; rows broken before don't count). A rebuild still drops the table's triggers (recreate the R\*Tree triggers of `0001_spatial_rtree.sql` if `public_land_geometries` is rebuilt).
+  - Journal `when` values must strictly increase (`test/infra/db/migrations.test.ts`): after rebasing onto a `main` that gained a migration, delete the branch's migration and generate it again. Schema changes are expand/contract: the previous release must keep working on the new schema (no `RENAME COLUMN`/`RENAME TABLE`; add nullable or defaulted columns; drop in a later release).
+  - Start-up seeding must stay idempotent (`test/bootstrap.test.ts`: a second start changes nothing), which is what makes a rollback safe. `REQUIRE_EXISTING_DB=true` (production) refuses a missing database file instead of creating one.
   - Backups (`Stores.backup(reason)`) copy via SQLite's online backup API before every import or lookup merge into git-ignored `data/backups/`.
   - CSV exports sanitize formulas via `csvSafe` (leading `'` on `= + - @`, tab, CR).
 - **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.
