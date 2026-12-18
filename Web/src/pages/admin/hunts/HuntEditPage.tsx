@@ -1,4 +1,4 @@
-import { Alert, Button, Group, Paper, Stack, Text, Timeline, Title } from '@mantine/core';
+import { Alert, Button, Grid, Group, Paper, Stack, Text, Timeline, Title } from '@mantine/core';
 import { IconArrowLeft, IconRefresh } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
@@ -10,6 +10,7 @@ import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, OriginBadge, QueryView } from '../../../admin/ui';
 import { useSeasons } from '../../../api/queries';
 import { can, useMe } from '../../../auth/session';
+import { BookletPanel } from './BookletPanel';
 import { HuntForm } from './HuntForm';
 import { PendingImportPanel } from './PendingImportPanel';
 import { emptyHuntValues, huntBody, huntValues } from './hunt-form';
@@ -115,63 +116,72 @@ function HuntEditor({ hunt }: { readonly hunt: AdminHuntDetailDto }): JSX.Elemen
           afterWrite(await adminWrites.dismissPendingImport(hunt.id, hunt.version), "Kept this hunt's values")
         }
       />
-      <Paper withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
-        <HuntForm
-          initialValues={huntValues(hunt)}
-          submitLabel="Save changes"
-          readOnly={ruleMade || !can(user, { hunt: ['update'] })}
-          busy={busy}
-          error={isConflict(error) ? null : error}
-          onSubmit={async (values) => {
-            setBusy(true);
-            setError(null);
-            try {
-              await afterWrite(
-                await adminWrites.updateHunt(hunt.id, { ...huntBody(values), version: hunt.version }),
-                'Hunt saved',
-              );
-            } catch (err) {
-              setError(err);
-            } finally {
-              setBusy(false);
-            }
-          }}
-          actions={
-            <>
-              {hunt.revertible && can(user, { hunt: ['revert'] }) && (
-                <ConfirmButton
-                  label="Revert to booklet"
-                  color="orange"
-                  title="Go back to the booklet's version?"
-                  message="Your edits to this hunt are replaced by the booklet's values, and the next import may update it again."
-                  confirmLabel="Revert"
-                  onConfirm={async () =>
-                    afterWrite(await adminWrites.revertHunt(hunt.id, hunt.version), 'Hunt reverted')
-                  }
-                />
-              )}
-              {!ruleMade && can(user, { hunt: ['delete'] }) && (
-                <ConfirmButton
-                  label="Delete"
-                  title="Delete this hunt?"
-                  message={
-                    hunt.origin === 'import'
-                      ? 'It disappears from search now. If the same booklet is imported again, the row comes back.'
-                      : 'It disappears from search now.'
-                  }
-                  confirmLabel="Delete hunt"
-                  onConfirm={async () => {
-                    await adminWrites.deleteHunt(hunt.id, hunt.version);
-                    await refreshAfterWrite(queryClient);
-                    saved('Hunt deleted');
-                    await navigate({ to: '/admin/hunts' });
-                  }}
-                />
-              )}
-            </>
-          }
-        />
-      </Paper>
+      <Grid gap="lg" align="flex-start">
+        <Grid.Col span={{ base: 12, lg: hunt.booklet ? 7 : 12 }}>
+          <Paper withBorder radius="md" p={{ base: 'md', sm: 'lg' }}>
+            <HuntForm
+              initialValues={huntValues(hunt)}
+              submitLabel="Save changes"
+              readOnly={ruleMade || !can(user, { hunt: ['update'] })}
+              busy={busy}
+              error={isConflict(error) ? null : error}
+              onSubmit={async (values) => {
+                setBusy(true);
+                setError(null);
+                try {
+                  await afterWrite(
+                    await adminWrites.updateHunt(hunt.id, { ...huntBody(values), version: hunt.version }),
+                    'Hunt saved',
+                  );
+                } catch (err) {
+                  setError(err);
+                } finally {
+                  setBusy(false);
+                }
+              }}
+              actions={
+                <>
+                  {hunt.revertible && can(user, { hunt: ['revert'] }) && (
+                    <ConfirmButton
+                      label="Revert to booklet"
+                      color="orange"
+                      title="Go back to the booklet's version?"
+                      message="Your edits to this hunt are replaced by the booklet's values, and the next import may update it again."
+                      confirmLabel="Revert"
+                      onConfirm={async () =>
+                        afterWrite(await adminWrites.revertHunt(hunt.id, hunt.version), 'Hunt reverted')
+                      }
+                    />
+                  )}
+                  {!ruleMade && can(user, { hunt: ['delete'] }) && (
+                    <ConfirmButton
+                      label="Delete"
+                      title="Delete this hunt?"
+                      message={
+                        hunt.origin === 'import'
+                          ? 'It disappears from search now. If the same booklet is imported again, the row comes back.'
+                          : 'It disappears from search now.'
+                      }
+                      confirmLabel="Delete hunt"
+                      onConfirm={async () => {
+                        await adminWrites.deleteHunt(hunt.id, hunt.version);
+                        await refreshAfterWrite(queryClient);
+                        saved('Hunt deleted');
+                        await navigate({ to: '/admin/hunts' });
+                      }}
+                    />
+                  )}
+                </>
+              }
+            />
+          </Paper>
+        </Grid.Col>
+        {hunt.booklet && (
+          <Grid.Col span={{ base: 12, lg: 5 }}>
+            <BookletPanel hunt={hunt} />
+          </Grid.Col>
+        )}
+      </Grid>
       {can(user, { audit: ['read'] }) && <HuntHistory huntId={hunt.id} />}
     </Stack>
   );

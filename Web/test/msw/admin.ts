@@ -50,6 +50,8 @@ export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHun
     revertible: false,
     has_pending_import: false,
     pending_import: null,
+    booklet: null,
+    booklet_pages: null,
     ...overrides,
   };
 }
@@ -132,6 +134,9 @@ export function adminReadHandlers() {
     http.get('*/api/admin/public-lands/:id/amenities', () => HttpResponse.json({ version: 1, dnr: null, staff: null })),
     http.get('*/api/admin/audit', () => HttpResponse.json({ total: 0, limit: 20, offset: 0, entries: [] })),
     http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
+    http.get('*/api/admin/booklets', () =>
+      HttpResponse.json({ years: [{ season: 2026, pages: 0, file: '2026-2027 Regulations.pdf' }], drawing: true }),
+    ),
     // The admin menu counts sources waiting for review.
     http.get('*/api/admin/data/sources', () => HttpResponse.json([])),
     // The admin menu counts the latest booklet's land flags nobody has looked at.
