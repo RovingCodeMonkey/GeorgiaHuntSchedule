@@ -27,6 +27,9 @@ export function AccountPage(): JSX.Element {
   const user = me.data?.user;
   const config = me.data?.config;
   const loadError = me.error ?? accounts.error;
+  // Once the authenticator step is shown first, it stays there for this visit: moving it when set-up
+  // finishes would remount it and lose the backup codes it is about to show.
+  const [authenticatorFirst, setAuthenticatorFirst] = useState(false);
 
   if (loadError) {
     return (
@@ -53,6 +56,7 @@ export function AccountPage(): JSX.Element {
   }
   const hasPassword = accounts.data?.some((a) => a.providerId === 'credential') ?? false;
   const needsMfa = user.staff && !user.mfaEnrolled;
+  if (needsMfa && !authenticatorFirst) setAuthenticatorFirst(true);
 
   return (
     <PageShell>
@@ -87,12 +91,12 @@ export function AccountPage(): JSX.Element {
             </Group>
           )}
           {/* Staff without an app set it up first, right under the banner; everyone else's order is unchanged. */}
-          {needsMfa && (
+          {(needsMfa || authenticatorFirst) && (
             <AuthenticatorSection user={user} hasPassword={hasPassword} focusPassword={mfa === 'required'} />
           )}
           <ProfileSection user={user} />
           <FriendSettingsSection />
-          {!needsMfa && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
+          {!(needsMfa || authenticatorFirst) && <AuthenticatorSection user={user} hasPassword={hasPassword} />}
           <PasswordSection hasPassword={hasPassword} minLength={config.minPasswordLength} />
           <LinkedAccountsSection config={config} />
           <SessionsSection />

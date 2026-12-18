@@ -61,9 +61,19 @@ describe('route guards', () => {
 
   it('puts the authenticator step first for staff, and says what is missing instead of a grey button', async () => {
     const user = meUser({ mfaEnrolled: false, twoFactorEnabled: false });
+    let enrolled = false;
     const sent: string[] = [];
     server.use(
-      meHandler({ config: INVITE_CONFIG, user }),
+      http.get('*/api/me', () =>
+        HttpResponse.json({
+          config: INVITE_CONFIG,
+          user: enrolled ? meUser({ mfaEnrolled: true, twoFactorEnabled: true, mfaVerified: true }) : user,
+        }),
+      ),
+      http.post('*/api/auth/two-factor/verify-totp', () => {
+        enrolled = true;
+        return HttpResponse.json({ token: 't' });
+      }),
       ...accountHandlers(user),
       http.post('*/api/auth/two-factor/enable', async ({ request }) => {
         sent.push(JSON.stringify(await request.json()));
@@ -106,6 +116,13 @@ describe('route guards', () => {
     await clicker.click(screen.getByRole('button', { name: 'Delete my account' }));
     expect(screen.getByText('Enter your password first')).toBeInTheDocument();
     expect(sent).toHaveLength(1);
+
+    // Turning it on keeps the section in place (no remount), so the backup codes still show.
+    await clicker.type(screen.getByRole('textbox', { name: '2. Enter the 6-digit code it shows' }), '123456');
+    await clicker.click(screen.getByRole('button', { name: 'Turn on' }));
+    expect(await screen.findByRole('link', { name: /Go to the admin area/ })).toBeInTheDocument();
+    expect(screen.getByText('aaaa-bbbb')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'I’ve saved them' })).toBeInTheDocument();
   });
 
   it('asks staff who signed in without their authenticator app for a code, then opens the admin area', async () => {
