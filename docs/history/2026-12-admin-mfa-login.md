@@ -1,7 +1,7 @@
 # Plan: get into the admin area (MFA set-up)
 
-Status: **Done** (Dec 17, 2026), as PR #130 (`fix/admin-mfa-setup`, section 3) and `feat/admin-dev-login` (sections 4
-and 5, stacked on it). Section 2 was for the owner to do on their machine.
+Status: **Done** (Dec 17, 2026), as PR #130 (`fix/admin-mfa-setup`, section 3) and PR #131 (`feat/admin-dev-login`,
+sections 4 and 5, stacked on it). Section 2 was for the owner to do on their machine.
 
 > Historical record, kept for why getting into the admin area works the way it does. The current rules are in
 > [DESIGN.md](../../DESIGN.md) ("Account and security"), [README.md](../../README.md) ("A local admin for development
