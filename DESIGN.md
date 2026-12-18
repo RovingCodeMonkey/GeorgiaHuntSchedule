@@ -772,6 +772,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - MFA counts per sign-in, not per account: staff who signed in with Google or Microsoft (which skip the code step)
     see "Confirm it’s you" here, with a field for a 6-digit code or a backup code. Once confirmed, the admin area
     opens; `/admin` sends them here until then.
+  - Code errors say what to do, never "Something went wrong". This covers a wrong code, too many tries (locked for a
+    while, or sign in again), and an app the server can no longer read because its secret changed ("Ask an
+    administrator to reset your app"). An administrator resets it with `user:reset-mfa`.
 - **Admin area** (`/admin`): header plus a side navigation filtered by the user's permissions (a drawer on phones).
   Admin sign-ins last 12 hours, then staff sign in again. Every page has a title and a one-line description; lists are
   plain tables that scroll sideways on phones.

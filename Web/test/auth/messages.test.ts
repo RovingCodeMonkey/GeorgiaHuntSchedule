@@ -15,6 +15,14 @@ describe('auth messages', () => {
     expect(authErrorMessage({ status: 429, code: 'TOO_MANY_CODES' })).toMatch(/Wait an hour/);
   });
 
+  it('explains authenticator app problems', () => {
+    expect(authErrorMessage({ status: 409, code: 'MFA_UNREADABLE' })).toMatch(/administrator to reset/);
+    expect(authErrorMessage({ status: 429, code: 'ACCOUNT_TEMPORARILY_LOCKED' })).toMatch(/locked/);
+    expect(authErrorMessage({ code: 'TOO_MANY_ATTEMPTS_REQUEST_NEW_CODE' })).toMatch(/Sign in again/);
+    expect(authErrorMessage({ code: 'TOTP_NOT_ENABLED' })).toMatch(/no authenticator app/);
+    expect(authErrorMessage({ code: 'TOTP_ALREADY_ENABLED' })).toMatch(/already set up/);
+  });
+
   it('falls back to a short server message, else a generic one', () => {
     expect(authErrorMessage({ message: 'Invalid origin' })).toBe('Invalid origin');
     expect(authErrorMessage({ message: 'x'.repeat(500) })).toBe('Something went wrong. Try again.');

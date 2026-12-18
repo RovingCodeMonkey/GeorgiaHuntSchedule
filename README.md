@@ -64,6 +64,32 @@ run the built app with `npm start`, set `APP_URL=http://localhost:3000` in `API/
 2. Set up an authenticator app from your account page. The admin area stays closed until you do.
 3. Invite everyone else from the admin area.
 
+#### A local admin for development and testing
+
+On your own machine you don't need an invite or a phone:
+
+```sh
+cd API
+npm run user:dev-admin   # prints the email (admin@localhost.test), a password and the app key
+npm run user:totp        # prints the current 6-digit code
+```
+
+Sign in with the email and password, then paste the code. Run `user:dev-admin` again to reset the password and the app
+(`--email` picks another account; both commands take it). Both are refused on a production site (`NODE_ENV=production`
+or an `https` `APP_URL`). There is no setting to skip MFA.
+
+#### Locked out of the admin area
+
+- **Lost the phone with the authenticator app:** on the server, run
+  `npm run user:reset-mfa -- --email you@example.org` (in `API/`). It removes the app and backup codes, signs the
+  account out everywhere and is written to the audit log. The next sign-in sets up the app again. It works in
+  production, because whoever can run commands on the server already holds the database and the secret.
+- **Changed `BETTER_AUTH_SECRET`:** stored authenticator keys are encrypted with it, so codes stop working. The API
+  names each affected account in its start-up log, and the code page says to ask an administrator. Either put the old
+  secret back, or reset each account's app with `user:reset-mfa`. To change the secret without breaking anyone's
+  app, keep `BETTER_AUTH_SECRET` at the old value and add the new one as `BETTER_AUTH_SECRETS=2:<new secret>` (newest
+  first, comma-separated). Changing the cookie-signing secret this way may sign everyone out once.
+
 Optional settings, all in `API/.env.example`:
 
 - **Google / Microsoft sign-in:** `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_ID` and

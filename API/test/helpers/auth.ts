@@ -1,21 +1,27 @@
-import { createHmac } from 'node:crypto';
 import { createApp } from '../../src/app.js';
 import type { AppDeps } from '../../src/http/types.js';
 import { loadConfig } from '../../src/config/env.js';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
 import type { RoleName } from '../../src/domain/permissions.js';
 import { createAuthService, type AuthService } from '../../src/infra/auth/index.js';
-import { openDatabase } from '../../src/infra/db/index.js';
+import { openDatabase, type Database } from '../../src/infra/db/index.js';
 import { memoryMailer } from '../../src/infra/mail/index.js';
 import { createLogger } from '../../src/lib/logger.js';
+import { keyFromTotpUri, totp } from '../../src/lib/totp.js';
+
+export { totp };
 
 export const APP_URL = 'http://localhost:5173';
 export const PASSWORD = 'correct horse battery staple';
 
-/** An app with sign-in enabled over a fresh in-memory database; emails are kept in `mailer.sent`. */
+/**
+ * An app with sign-in enabled over a fresh in-memory database (or `database`, to run a second
+ * server with other settings over the same one); emails are kept in `mailer.sent`.
+ */
 export function authApp(
   env: Record<string, string> = {},
   extra: Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'sourceProbes'> = {},
+  database: Database = openDatabase('sqlite::memory:'),
 ) {
   const config = loadConfig({
     LLM_PROVIDER: 'none',
@@ -25,7 +31,7 @@ export function authApp(
     ...env,
   });
   if (!config.auth) throw new Error('auth config missing');
-  const { stores, authDatabase } = openDatabase('sqlite::memory:');
+  const { stores, authDatabase } = database;
   const mailer = memoryMailer();
   const logger = createLogger('error');
   const auth = createAuthService({
@@ -61,7 +67,7 @@ export function authApp(
     );
   };
 
-  return { app, stores, auth, mailer, request };
+  return { app, stores, auth, mailer, request, database, config };
 }
 
 export type AuthApp = ReturnType<typeof authApp>;
@@ -105,33 +111,10 @@ export async function enableTotp(ctx: AuthApp, cookie: string): Promise<{ secret
   const enable = await ctx.request('/api/auth/two-factor/enable', { json: { password: PASSWORD }, cookie });
   if (!enable.ok) throw new Error(`2FA enable failed: ${String(enable.status)} ${await enable.text()}`);
   const { totpURI } = (await enable.json()) as { totpURI: string };
-  const secret = base32Decode(new URL(totpURI).searchParams.get('secret') ?? '');
+  const secret = keyFromTotpUri(totpURI);
   const verify = await ctx.request('/api/auth/two-factor/verify-totp', { json: { code: totp(secret) }, cookie });
   if (!verify.ok) throw new Error(`2FA verify failed: ${String(verify.status)} ${await verify.text()}`);
   return { secret, cookie: mergeCookies(cookie, cookiesFrom(verify)) };
-}
-
-/** RFC 6238 TOTP (SHA-1, 6 digits, 30 s), as authenticator apps compute it. */
-export function totp(secret: Uint8Array, at = Date.now()): string {
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
-  const mac = createHmac('sha1', secret).update(counter).digest();
-  const offset = (mac[mac.length - 1] ?? 0) & 0xf;
-  const code = (mac.readUInt32BE(offset) & 0x7fffffff) % 1_000_000;
-  return String(code).padStart(6, '0');
-}
-
-function base32Decode(text: string): Uint8Array {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  let bits = '';
-  for (const ch of text.replace(/=+$/, '').toUpperCase()) {
-    const v = alphabet.indexOf(ch);
-    if (v < 0) throw new Error(`bad base32 "${ch}"`);
-    bits += v.toString(2).padStart(5, '0');
-  }
-  const bytes: number[] = [];
-  for (let i = 0; i + 8 <= bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
-  return Uint8Array.from(bytes);
 }
 
 /** Later cookies replace earlier ones with the same name. */

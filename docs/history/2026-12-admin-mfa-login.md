@@ -1,14 +1,34 @@
 # Plan: get into the admin area (MFA set-up)
 
-<!-- plan
-index: Get into the admin area (MFA set-up)
-status: In progress
-next: PR 2 `feat/admin-dev-login` (sections 4 and 5)
-mockups: no
--->
+Status: **Done** (Dec 17, 2026), as PR #130 (`fix/admin-mfa-setup`, section 3) and PR #131 (`feat/admin-dev-login`,
+sections 4 and 5, stacked on it). Section 2 was for the owner to do on their machine.
 
-Status: **In progress** (Dec 17, 2026). PR 1, `fix/admin-mfa-setup` (section 3), is built; PR 2, `feat/admin-dev-login`
-(sections 4 and 5), is stacked on it. Section 2 (getting in today) is still for the owner to do on their machine.
+> Historical record, kept for why getting into the admin area works the way it does. The current rules are in
+> [DESIGN.md](../../DESIGN.md) ("Account and security"), [README.md](../../README.md) ("A local admin for development
+> and testing", "Locked out of the admin area") and
+> [docs/architecture/api-auth-and-social.md](../architecture/api-auth-and-social.md); read those, not this, before
+> changing them.
+
+## How the build differed
+
+- **The section stays first for the visit.** The first admin e2e run caught a bug in section 3 as planned: once the
+  code was confirmed, the account no longer needed MFA, so the section moved back below Friends. React remounted it
+  there and the backup codes were lost. `AccountPage` now keeps it first until the visit ends, and a unit test confirms
+  the codes still show.
+- **Open questions took the plan's defaults:** `admin@localhost.test` with a printed password (24 random letters and
+  digits), and `user:reset-mfa` works in production.
+- **`makeDevAdmin` lives in `API/src/infra/auth/dev-admin.ts`,** not in the command, so the tests run it against the
+  same app as the HTTP tests. It refuses before touching anything. An existing account gets `resetMfa`, a new password
+  (`AuthService.setPassword`, which also signs it out) and a fresh app. If that account isn't an admin, it is refused
+  after the reset, since there is no lookup without one. That is acceptable for local accounts.
+- **`AuthService` gained four methods** where the plan named one: `resetMfa` (returns the user id or null),
+  `unreadableMfa` (the start-up check), `totpKey` (for `user:totp`) and `setPassword`.
+- **TOTP code moved to `API/src/lib/totp.ts`** (`totp`, `base32Encode`/`Decode`, `keyFromTotpUri`,
+  `keyFromStoredSecret`), shared by the commands and `test/helpers/auth.ts`, which used to keep its own copy.
+- **`ACCOUNT_TEMPORARILY_LOCKED` comes as a 429,** so `authErrorMessage` checks it before the generic "wait a minute"
+  text, as it already did for `TOO_MANY_CODES`.
+- **Tests share one database across two servers:** `authApp` takes an optional `Database`. With it, a server with a
+  changed secret, or with `BETTER_AUTH_SECRETS`, can read what the first one wrote.
 
 A new admin signs in with their password, is sent to the account page to set up an authenticator app, and finds the
 **Set up an authenticator app** button greyed out. Nothing on the page says why, so the admin area can't be reached
