@@ -20,6 +20,7 @@ import { AcornsLine } from '../mast/Acorns';
 import { hogRuleLine, hogSeasonLines } from '../../hogs/hogs';
 import { CorpsDetails, CorpsLine } from '../corps/CorpsProject';
 import { isPlainCardClick } from './cardClick';
+import { useMapPreview } from './useMapPreview';
 import { averageHint, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
 import { HuntBooklet } from '../booklet/BookletExcerpt';
@@ -41,7 +42,8 @@ const CARD_DATA_LINES = 2;
  * A feral hog hunt made by DNR's rule says which seasons it follows ("During deer archery season")
  * and lists them in Details.
  * With `onShowOnMap` (Both view, a land on the map beside the list), a click on the card or its
- * "Show on map" link brings the land into view there.
+ * "Show on map" link brings the land into view there, and `onPreviewOnMap` marks the land there while
+ * a mouse rests on the card (`useMapPreview`).
  */
 export function HuntCard({
   hunt,
@@ -49,14 +51,17 @@ export function HuntCard({
   searchDates = NO_DATES,
   rutFiltered = false,
   onShowOnMap,
+  onPreviewOnMap,
 }: {
   readonly hunt: HuntDto;
   readonly areaLink?: boolean;
   readonly searchDates?: DateWindow;
   readonly rutFiltered?: boolean;
   readonly onShowOnMap?: (() => void) | undefined;
+  readonly onPreviewOnMap?: ((on: boolean) => void) | undefined;
 }): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
+  const preview = useMapPreview(onPreviewOnMap);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
   const history = historyLine(hunt);
@@ -103,6 +108,7 @@ export function HuntCard({
       padding="sm"
       radius="md"
       style={onShowOnMap ? { cursor: 'pointer' } : undefined}
+      {...preview}
       onClick={
         onShowOnMap &&
         ((event) => {

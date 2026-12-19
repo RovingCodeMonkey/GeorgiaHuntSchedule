@@ -67,16 +67,24 @@ export interface ResultsPaneProps {
    */
   readonly mappedLands?: ReadonlySet<number> | undefined;
   readonly onShowOnMap?: (publicLandId: number) => void;
+  /** A mapped land's card under the mouse marks it on the map (its id), and leaving clears it (null). */
+  readonly onPreviewOnMap?: (publicLandId: number | null) => void;
 }
 
 export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
-  const { landNames, mappedLands, onShowOnMap, recommend } = props;
+  const { landNames, mappedLands, onShowOnMap, onPreviewOnMap, recommend } = props;
   const recommendOk = recommendAvailable(search, recommend);
   const showOnMap = (landId: number | null): (() => void) | undefined =>
     landId !== null && onShowOnMap && mappedLands?.has(landId)
       ? () => {
           onShowOnMap(landId);
+        }
+      : undefined;
+  const previewOnMap = (landId: number | null): ((on: boolean) => void) | undefined =>
+    landId !== null && onPreviewOnMap && mappedLands?.has(landId)
+      ? (on) => {
+          onPreviewOnMap(on ? landId : null);
         }
       : undefined;
   const datesLabel = whenChipLabel(when, dates);
@@ -328,6 +336,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     searchDates={dates}
                     rutFiltered={rutFiltered}
                     onShowOnMap={showOnMap(entry.hunt.public_land_id)}
+                    onPreviewOnMap={previewOnMap(entry.hunt.public_land_id)}
                   />
                 ) : (
                   <ClusterCard
@@ -336,6 +345,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     hunts={entry.hunts}
                     searchDates={dates}
                     onShowOnMap={showOnMap(entry.hunts[0].public_land_id)}
+                    onPreviewOnMap={previewOnMap(entry.hunts[0].public_land_id)}
                   />
                 ),
               )}

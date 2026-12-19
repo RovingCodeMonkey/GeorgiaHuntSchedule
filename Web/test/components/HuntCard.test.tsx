@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { HuntDto } from '../../src/api/client';
@@ -204,5 +204,32 @@ describe('HuntCard tags', () => {
     expect(await screen.findByText('Archery only area')).toBeInTheDocument();
     expect(screen.queryByText('Archery Only Area')).not.toBeInTheDocument();
     expect(screen.getByText('Sign-in Required')).toBeInTheDocument();
+  });
+});
+
+describe('HuntCard map preview (Both view)', () => {
+  it('marks the land on the map while a mouse rests on the card, not for a touch', async () => {
+    const onPreviewOnMap = vi.fn();
+    const { unmount } = render(
+      <InRouter>
+        <HuntCard hunt={hunt()} onPreviewOnMap={onPreviewOnMap} />
+      </InRouter>,
+    );
+    const card = (await screen.findByText('Deer · Firearms')).closest('.mantine-Card-root');
+    if (!card) throw new Error('no card');
+
+    fireEvent.pointerEnter(card, { pointerType: 'touch' });
+    expect(onPreviewOnMap).not.toHaveBeenCalled();
+
+    fireEvent.pointerEnter(card, { pointerType: 'mouse' });
+    expect(onPreviewOnMap).toHaveBeenLastCalledWith(true);
+    fireEvent.pointerLeave(card, { pointerType: 'mouse' });
+    expect(onPreviewOnMap).toHaveBeenLastCalledWith(false);
+
+    // A card that goes away under the mouse (a new page of results) clears its preview.
+    fireEvent.pointerEnter(card, { pointerType: 'mouse' });
+    unmount();
+    expect(onPreviewOnMap).toHaveBeenCalledTimes(4);
+    expect(onPreviewOnMap).toHaveBeenLastCalledWith(false);
   });
 });

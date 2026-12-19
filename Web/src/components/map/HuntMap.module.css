@@ -83,6 +83,16 @@
   pointer-events: none;
 }
 
+/* A land whose card is under the mouse: lighter than the focus ring, as it only says where. */
+.preview {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 85%);
+  pointer-events: none;
+}
+
 /* The user's / search location */
 .me {
   width: 18px;
