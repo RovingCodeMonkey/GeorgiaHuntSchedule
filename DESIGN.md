@@ -427,7 +427,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   - Areas drawn as a dot (no outline) get their name beside the dot, fading out between zoom 14 and 15.
   - Names take no clicks (a click reaches the shape below) and sit under the dots, clusters and popup. They repeat
     what the list and popup say, so nothing is only on the map. The street map's own park names stay.
-  - Screenshots: `map-labels-desktop.png` (WMAs around Ellijay at zoom 10), `map-labels-phone.png` (one WMA).
+  - Screenshots: `map-labels-desktop.png` (WMAs around Ellijay at zoom 10), `map-labels-phone.png` (one WMA),
+    `map-piece-popup-phone.png` (Allatoona Lake's pieces each named, and the popup opened on a piece far from its pin).
 - Popup per area, with its land flag as a line ("✦ New: First open to hunting in 2026–27.", when the search covers
   one hunt year), its rut line (deer areas: the dates searched when both ends are set, else each part's peak
   week), "Show these hunts", which filters the list to that public land and its sub-areas, and
