@@ -42,6 +42,7 @@ import {
   locationLayers,
   LOCATIONS_SOURCE,
   OUTLINE_FILL_LAYER,
+  OUTLINE_ZOOM,
   outlineLayers,
   OUTLINES_SOURCE,
   POINT_HIT_LAYER,
@@ -98,6 +99,11 @@ export interface HuntMapProps {
 export interface HuntMapHandle {
   /** Fly to a land in the results (its outline, else its dot) and highlight it; no popup. */
   readonly showLand: (publicLandId: number) => void;
+  /**
+   * Mark a land in the results where it already is, without moving the map (a card under the mouse):
+   * its outline's thick edge and its names, or a light ring round its dot. Null clears it.
+   */
+  readonly previewLand: (publicLandId: number | null) => void;
 }
 
 export default function HuntMap({
@@ -147,6 +153,8 @@ export default function HuntMap({
   const [overFeature, setOverFeature] = useState(false);
   /** The land a card asked to see ("Show on map"), until the map is clicked elsewhere. */
   const [highlighted, setHighlighted] = useState<number | null>(null);
+  /** The land whose card is under the mouse (`previewLand`). */
+  const [previewed, setPreviewed] = useState<number | null>(null);
   const outlinesQuery = useLandOutlines();
   const outlines = outlinesQuery.data;
   const mapError = error ?? outlinesQuery.error;
@@ -160,14 +168,20 @@ export default function HuntMap({
   // New results without that land drop the highlight.
   const focusedId = highlighted !== null && byId.has(highlighted) ? highlighted : null;
   const focused = focusedId !== null ? (byId.get(focusedId) ?? null) : null;
+  const previewId = previewed !== null && byId.has(previewed) ? previewed : null;
+  const previewedLand = previewId !== null && previewId !== focusedId ? (byId.get(previewId) ?? null) : null;
   const geojson = useMemo(() => toFeatureCollection(features), [features]);
   // The results' lands that have an outline: drawn as shapes, and without a dot once zoomed in.
   const resultOutlines = useMemo(() => (outlines?.features ?? []).filter((o) => byId.has(o.id)), [outlines, byId]);
   const outlined = useMemo(() => resultOutlines.map((o) => o.id), [resultOutlines]);
   const pointLayers = useMemo(() => locationLayers(outlined), [outlined]);
-  const edged = hovered ?? focusedId;
+  // The map's own hover wins, then a card under the mouse, then the card that asked to be shown.
+  const edged = hovered ?? previewId ?? focusedId;
   const shapeLayers = useMemo(() => outlineLayers(outlined, edged), [outlined, edged]);
   const focusedOutlined = focusedId !== null && outlined.includes(focusedId);
+  // A previewed land's dot gets a ring while its dot shows: always without an outline, else zoomed out.
+  const previewRing =
+    previewedLand !== null && (!outlined.includes(previewedLand.id) || Number(idleZoom || '0') < OUTLINE_ZOOM);
   // One name per land in the results: inside its outline, else beside its dot.
   const labels = useMemo(() => labelFeatures(outlines?.features ?? [], features), [outlines, features]);
   const emphasised = useMemo(() => emphasisOf(labels, edged), [labels, edged]);
@@ -208,6 +222,7 @@ export default function HuntMap({
         if (!land || !map) return;
         setSelection(null);
         setHighlighted(publicLandId);
+        setPreviewed(null);
         const outline = resultOutlines.find((o) => o.id === publicLandId);
         const target = focusTarget(land, outline?.geometry ?? null);
         if ('bounds' in target) {
@@ -216,6 +231,7 @@ export default function HuntMap({
           map.easeTo({ center: target.center, zoom: Math.max(map.getZoom(), target.zoom), duration: 600 });
         }
       },
+      previewLand: setPreviewed,
     }),
     [byId, resultOutlines],
   );
@@ -291,6 +307,7 @@ export default function HuntMap({
       data-map-zoom={idleZoom}
       data-map-center={idleCenter}
       data-focused-land={focusedId ?? ''}
+      data-previewed-land={previewId ?? ''}
     >
       <MapGL
         ref={mapRef}
@@ -385,6 +402,17 @@ export default function HuntMap({
             anchor="center"
           >
             <div className={classes.focus} title={focused.properties.name} />
+          </Marker>
+        )}
+
+        {/* A card under the mouse: a light ring round its land's dot, the map left where it is. */}
+        {previewedLand && previewRing && (
+          <Marker
+            longitude={previewedLand.geometry.coordinates[0]}
+            latitude={previewedLand.geometry.coordinates[1]}
+            anchor="center"
+          >
+            <div className={classes.preview} />
           </Marker>
         )}
 

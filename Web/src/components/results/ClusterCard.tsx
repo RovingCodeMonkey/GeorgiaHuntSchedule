@@ -21,6 +21,7 @@ import { NoticeBadges } from '../notices/NoticeBadges';
 import { LandChangeBadge } from './LandChangeBadge';
 import { HuntRutLine } from '../rut/RutTags';
 import { isPlainCardClick } from './cardClick';
+import { useMapPreview } from './useMapPreview';
 import { averageHint, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
 
@@ -30,21 +31,24 @@ const NO_DATES: DateWindow = {};
  * Hunts of one picked animal group at one place, on the same dates, with the same weapon and tags:
  * one card titled "Small game: Squirrel, Raccoon, Opossum · Small Game Weapons". Data lines show on
  * the card only when every species has the same one; Details lists each species with its own lines,
- * booklet text and Mark button. The card's Mark button marks them all. `onShowOnMap` works as on
- * `HuntCard` (the species share one place).
+ * booklet text and Mark button. The card's Mark button marks them all. `onShowOnMap` and
+ * `onPreviewOnMap` work as on `HuntCard` (the species share one place).
  */
 export function ClusterCard({
   label,
   hunts,
   searchDates = NO_DATES,
   onShowOnMap,
+  onPreviewOnMap,
 }: {
   readonly label: string;
   readonly hunts: readonly [HuntDto, ...HuntDto[]];
   readonly searchDates?: DateWindow;
   readonly onShowOnMap?: (() => void) | undefined;
+  readonly onPreviewOnMap?: ((on: boolean) => void) | undefined;
 }): JSX.Element {
   const [opened, { toggle }] = useDisclosure(false);
+  const preview = useMapPreview(onPreviewOnMap);
   const marks = useMarkLookup();
   const first = hunts[0];
   const title = clusterTitle(label, hunts);
@@ -59,6 +63,7 @@ export function ClusterCard({
       padding="sm"
       radius="md"
       style={onShowOnMap ? { cursor: 'pointer' } : undefined}
+      {...preview}
       onClick={
         onShowOnMap &&
         ((event) => {

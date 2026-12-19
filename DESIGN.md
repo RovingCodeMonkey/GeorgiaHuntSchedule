@@ -439,6 +439,10 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 - **Both view:** clicking a card (or its "Show on map") flies the map to that area: it fits the area's outline and
   thickens its edge, or, for an area without one, zooms past clustering to its dot and rings it. No popup opens, and
   nothing goes in the URL. A click elsewhere on the map, or results without that area, clear the highlight.
+  - **Hovering a card** (mouse only; a tap is a click) marks its area where it already is, without moving the map:
+    its outline's edge thickens and its name lasts as when hovered on the map, and its dot gets a light ring while it
+    shows (zoomed out, or an area without an outline). Leaving the card clears it. Screenshot:
+    `map-card-preview-desktop.png` (Rich Mountain WMA's card under the mouse).
 - Search-point marker and a radius ring.
 - A note counting the hunts whose area has no map position (not linked to a mapped public land), so aren't drawn: "N hunts without a map position are in the list only".
 
