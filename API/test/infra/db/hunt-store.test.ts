@@ -191,6 +191,22 @@ describe('SqliteHuntStore.importSeason', () => {
     ]);
   });
 
+  it('lets an archery-only area’s Archery record update a small game row of the default weapon', async () => {
+    const rabbit = (weapon: string, specifications: string[] = []): HuntInput =>
+      hunt({ animal: 'Rabbit', weapon_type: weapon, specifications });
+    await stores.hunts.importSeason(season([rabbit('Small Game Weapons')]));
+    const [old] = await listAll(stores);
+    const summary = await stores.hunts.importSeason(season([rabbit('Archery', ['Archery Only Area'])]));
+
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsInserted: 0, rowsReplaced: 0 });
+    expect((await listAll(stores)).map((h) => [h.id, h.weapon_type])).toEqual([[old?.id, 'Archery']]);
+    // Outside an archery-only area the default weapon is still another weapon.
+    const squirrel = (weapon: string): HuntInput => hunt({ animal: 'Squirrel', weapon_type: weapon });
+    await stores.hunts.importSeason(season([squirrel('Small Game Weapons')]));
+    const again = await stores.hunts.importSeason(season([squirrel('Archery')]));
+    expect(again).toMatchObject({ rowsUpdated: 0, rowsInserted: 1 });
+  });
+
   it('keeps a "Not Specified" row for a record that is still Not Specified, before a named weapon takes it', async () => {
     await stores.hunts.importSeason(season([hunt({ weapon_type: 'Not Specified' }), hunt({ weapon_type: 'Archery' })]));
     const before = await listAll(stores);

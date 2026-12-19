@@ -220,9 +220,15 @@ export const georgiaProfile: BookletProfile = {
     },
 
     smallGameAnimals: SMALL_GAME_ANIMALS,
-    // Deer only for now: several areas' notes allow firearms for turkey and small game, and some say the rule
+    // Deer by default: several areas' notes allow firearms for turkey and small game, and some say the rule
     // "applies only to deer" (docs/history/2026-12-archery-only-areas.md).
     archeryOnlyAnimals: ['Deer'],
+    // Every animal only where the notes say so plainly (owner's choice, Dec 18): "No firearms hunting (is) allowed",
+    // "Archery only for all species" (never "the archery-only area is archery only for all species": a part of the
+    // area), "Archery Only, No firearms" (Morgan Lake 2023).
+    archeryAllText:
+      /\bno firearms hunting (?:is )?allowed\b|(?<!\bis\s)\barchery only for all species\b|\barchery only,\s*no firearms\b/i,
+    firearmWeapons: ['Firearms', 'Primitive Weapons', 'Shotgun Only', 'Shotgun (Buckshot Only)'],
     signInRequiredAnimals: ['Deer', 'Bear', 'Turkey'],
 
     acronyms: ['WMA', 'WMAS', 'PFA', 'VPA', 'NWR', 'NS', 'USACE', 'GA', 'HWY', 'US', 'II', 'III', 'SP', 'MARSH'],
