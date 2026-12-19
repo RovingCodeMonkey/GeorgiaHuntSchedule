@@ -42,7 +42,8 @@ Every change goes through a pull request; the owner reviews and merges.
 - **Ports:** each checkout owns a slot (`main` uses `:3000`, `:5173`, `:3200`, `:3100`; worktrees get slots 1–99 on ports `4000 + 10 × slot` to `+4`). `npm run ports` inspects them.
   - Start servers only via root scripts (`npm run dev`, `npm start`, `npm run test:e2e`), which use `scripts/with-ports.mjs` and stop trees automatically (`GA_PARENT_PID`, `GA_SLOT=n` to pin).
   - Run `npm run stop` when done (`SessionEnd` hook runs it automatically for worktrees; `--all` stops all checkouts, `--list` inspects).
-  - Slot registry lives beside `.git` (`.git/ga-hunts/`), never in a checkout. On Windows under Claude Code, `npm run dev` stalls `tsx watch` over piped stdin; `npm start` and `npm run test:e2e` work normally.
+  - Slot registry lives beside `.git` (`.git/ga-hunts/`), never in a checkout. On Windows under Claude Code, `npm run dev`'s API (`tsx watch`) never starts listening; `npm start` and `npm run test:e2e` work normally.
+  - On Windows `with-ports.mjs` gives the servers no console input (`childStdio`), so Ctrl+C leaves no `Terminate batch job (Y/N)?` prompt from `npm.cmd`/`tsx.cmd`/`vite.cmd` reading the user's console after the shell takes it back. Vite's keyboard shortcuts are off there for the same reason.
 - **After merge:** remove the worktree (`git worktree remove <path>`, then `git branch -d <branch>`).
 
 ## Commands (from the root)
