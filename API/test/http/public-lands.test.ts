@@ -87,10 +87,10 @@ describe('GET /api/public-lands/outlines', () => {
     expect(body.features).toHaveLength(1);
     expect(body.features[0]).toMatchObject({
       geometry: { type: 'MultiPolygon', coordinates: [[ring]] },
-      properties: { location_type: 'WMA', fit_zoom: 11.2 },
+      properties: { location_type: 'WMA', labels: [{ fit_zoom: 11.8 }] },
     });
-    // The name goes in the middle of the square.
-    const [labelLon = 0, labelLat = 0] = body.features[0]?.properties.label ?? [];
+    // One piece: its name goes in the middle of the square.
+    const [labelLon = 0, labelLat = 0] = body.features[0]?.properties.labels[0]?.point ?? [];
     expect(labelLon).toBeCloseTo(-85.2, 3);
     expect(labelLat).toBeCloseTo(34.3, 3);
     expect(body.sources).toEqual([]);

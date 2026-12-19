@@ -1,4 +1,4 @@
-import type { FeatureCollection, Point } from 'geojson';
+import type { Feature, FeatureCollection, Point } from 'geojson';
 import type { SymbolLayerSpecification } from 'maplibre-gl';
 import type { LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature, LandMapFeature } from '../api/client';
@@ -7,10 +7,11 @@ import type { ColorScheme } from './basemaps';
 import { LOCATION_TYPE_COLORS, OTHER_COLOR } from './layers';
 
 /**
- * Name labels on the search map's areas (pure). Each land in the results gets one label: inside its
- * outline at the API's `label` point, or beside its dot when it has no outline. A label fades in as
- * the clusters break up and fades out as the land grows on screen (`fit_zoom`, the zoom at which it
- * spans about 400 px), so it names small areas and never sits over the ground a hunter zoomed in on.
+ * Name labels on the search map's areas (pure). Each land in the results gets a label in each
+ * significant piece of its outline, at the API's `labels` points, or one beside its dot when it has no
+ * outline. A label fades in as the clusters break up and fades out as its piece grows on screen (its
+ * `fit_zoom`, the zoom at which the piece spans about 600 px), so it names small areas and never sits
+ * over the ground a hunter zoomed in on, and a tract far from the land's biggest block keeps a name.
  */
 
 export const LABELS_SOURCE = 'land-labels';
@@ -22,21 +23,21 @@ type SymbolPaint = NonNullable<SymbolLayerSpecification['paint']>;
 
 /** The fade window (zoom levels). Tuned by eye on phone and desktop screenshots. */
 export const LABEL_FADE = {
-  /** Names start to fade in once the clusters have broken up (`CLUSTER_MAX_ZOOM` 9)… */
-  inStart: 9.5,
-  /** …and are solid from the zoom outlines replace the dots (`OUTLINE_ZOOM`). */
-  inEnd: 10,
-  /** Zoom steps a name takes to fade out, ending at its land's `fit_zoom` (about 200 → 400 px across). */
+  /** Names start to fade in as the clusters break up (`CLUSTER_MAX_ZOOM` 9)… */
+  inStart: 9,
+  /** …and are solid half a step later, before the outlines replace the dots (`OUTLINE_ZOOM`). */
+  inEnd: 9.5,
+  /** Zoom steps a name takes to fade out, ending at its piece's `fit_zoom` (about 300 → 600 px across). */
   out: 1,
-  /** No land's name is gone before this zoom, so the biggest still show at zoom 10. */
-  minFit: 10.5,
+  /** No piece's name is gone before this zoom, so the biggest still show at zoom 11. */
+  minFit: 11.5,
   /** The last bucket: smaller lands than this fade with it. */
   maxFit: 16,
   /** Buckets of half a zoom step: each is one layer with its own literal zoom stops. */
   step: 0.5,
   /** A land with no outline (a dot): its name fades out here. */
-  bareFit: 13,
-  /** The hovered or focused land keeps its name this much longer. */
+  bareFit: 15,
+  /** The hovered or focused land keeps its names this much longer (after its last piece's). */
   emphasis: 1,
 } as const;
 
@@ -45,9 +46,9 @@ export interface LabelProperties {
   readonly public_land_id: number;
   readonly name: string;
   readonly location_type: string | null;
-  /** The zoom the name has faded out by (its land's bucket). */
+  /** The zoom the name has faded out by (its piece's bucket). */
   readonly fade_zoom: number;
-  /** Lower first: bigger lands win label collisions. */
+  /** Lower first: bigger pieces win label collisions. */
   readonly sort: number;
   /** A land without an outline: the name sits beside its dot. */
   readonly bare: boolean;
@@ -72,9 +73,13 @@ export const FADE_BUCKETS: readonly number[] = (() => {
   return buckets;
 })();
 
+/** Label feature ids: a land's pieces count up from `land id × LABEL_ID_STRIDE` (the API names at most 12). */
+export const LABEL_ID_STRIDE = 100;
+
 /**
- * One label per land in the results: at its outline's `label` point when it has one, else at its dot
- * (`bare`, fading at `bareFit`).
+ * The labels of the lands in the results: one at each of its outline's `labels` points (largest piece
+ * first, each fading at its own `fit_zoom`), else one at its dot (`bare`, fading at `bareFit`). Every
+ * piece's label carries its land's `public_land_id`.
  */
 export function labelFeatures(
   outlines: readonly LandMapFeature[],
@@ -83,26 +88,33 @@ export function labelFeatures(
   const byLand = new Map(outlines.map((o) => [o.id, o]));
   return {
     type: 'FeatureCollection',
-    features: results.map((land) => {
-      const outline = byLand.get(land.id);
-      const label = outline?.properties.label;
-      const fit = outline?.properties.fit_zoom;
-      const shaped = label !== undefined && label !== null && fit !== undefined && fit !== null;
-      const fadeZoom = shaped ? fadeBucket(fit) : LABEL_FADE.bareFit;
-      const [lon, lat] = shaped ? label : land.geometry.coordinates;
-      return {
-        type: 'Feature',
-        id: land.id,
-        geometry: { type: 'Point', coordinates: [lon, lat] },
-        properties: {
-          public_land_id: land.id,
-          name: labelName(land.properties.name),
-          location_type: land.properties.location_type,
-          fade_zoom: fadeZoom,
-          sort: shaped ? fit : LABEL_FADE.bareFit,
-          bare: !shaped,
-        },
+    features: results.flatMap((land) => {
+      const label = (
+        point: readonly number[],
+        fadeZoom: number,
+        sort: number,
+        bare: boolean,
+        index: number,
+      ): Feature<Point, LabelProperties> => {
+        const [lon = 0, lat = 0] = point;
+        return {
+          type: 'Feature',
+          id: land.id * LABEL_ID_STRIDE + index,
+          geometry: { type: 'Point', coordinates: [lon, lat] },
+          properties: {
+            public_land_id: land.id,
+            name: labelName(land.properties.name),
+            location_type: land.properties.location_type,
+            fade_zoom: fadeZoom,
+            sort,
+            bare,
+          },
+        };
       };
+      const parts = (byLand.get(land.id)?.properties.labels ?? []).slice(0, LABEL_ID_STRIDE);
+      if (parts.length === 0)
+        return [label(land.geometry.coordinates, LABEL_FADE.bareFit, LABEL_FADE.bareFit, true, 0)];
+      return parts.map((p, i) => label(p.point, fadeBucket(p.fit_zoom), p.fit_zoom, false, i));
     }),
   };
 }
@@ -210,9 +222,10 @@ function colorExpression(part: 'text' | 'halo', scheme: ColorScheme, basemap: Ba
 
 // --- Layers ---
 
-/** The land whose name lasts `emphasis` longer: the hovered one, or the one a card focused. */
+/** The land whose names last `emphasis` longer: the hovered one, or the one a card focused. */
 export interface EmphasisedLabel {
   readonly id: number;
+  /** Its last piece's fade zoom: every one of its names shows until this plus `emphasis`. */
   readonly fadeZoom: number;
   readonly bare: boolean;
 }
@@ -287,14 +300,20 @@ export const LABEL_LAYER_IDS: readonly string[] = [
   EMPHASIS_BARE_LABEL_LAYER,
 ];
 
-/** The emphasised land's label (hovered or focused), from the labels source; null when it has none. */
+/**
+ * The emphasised land's labels (hovered or focused), from the labels source: they all last until its
+ * last piece's fade zoom (plus `emphasis`), so every piece in view names it. Null when it has none.
+ */
 export function emphasisOf(
   labels: FeatureCollection<Point, LabelProperties>,
   id: number | null,
 ): EmphasisedLabel | null {
   if (id === null) return null;
-  const feature = labels.features.find((f) => f.properties.public_land_id === id);
-  return feature ? { id, fadeZoom: feature.properties.fade_zoom, bare: feature.properties.bare } : null;
+  const own = labels.features.filter((f) => f.properties.public_land_id === id);
+  const first = own[0];
+  if (!first) return null;
+  const fadeZoom = Math.max(...own.map((f) => f.properties.fade_zoom));
+  return { id, fadeZoom, bare: first.properties.bare };
 }
 
 /** The lands whose name shows at `zoom` among the rendered labels (for `data-visible-labels`). */
@@ -306,7 +325,7 @@ export function visibleLabels(
   const ids = new Set<number>();
   for (const f of rendered) {
     const id = Number(f.properties.public_land_id);
-    const fade = Number(f.properties.fade_zoom) + (id === emphasised?.id ? LABEL_FADE.emphasis : 0);
+    const fade = id === emphasised?.id ? emphasised.fadeZoom + LABEL_FADE.emphasis : Number(f.properties.fade_zoom);
     if (labelOpacity(zoom, fade) > 0) ids.add(id);
   }
   return [...ids].sort((a, b) => a - b);

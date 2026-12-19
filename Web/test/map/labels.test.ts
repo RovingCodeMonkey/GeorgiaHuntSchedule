@@ -40,11 +40,15 @@ const point = (id: number, name = `Land ${String(id)}`, type = 'WMA'): HuntLocat
   },
 });
 
-const outline = (id: number, label: [number, number], fitZoom: number): LandMapFeature => ({
+const outline = (id: number, ...labels: [point: [number, number], fitZoom: number][]): LandMapFeature => ({
   type: 'Feature',
   id,
   geometry: { type: 'MultiPolygon', coordinates: [] },
-  properties: { public_land_id: id, location_type: 'WMA', label, fit_zoom: fitZoom },
+  properties: {
+    public_land_id: id,
+    location_type: 'WMA',
+    labels: labels.map(([point, fitZoom]) => ({ point, fit_zoom: fitZoom })),
+  },
 });
 
 /** A layer's `text-opacity`, evaluated by MapLibre's own expression engine at `zoom`. */
@@ -79,10 +83,11 @@ describe('labelName', () => {
 });
 
 describe('the fade', () => {
-  it('fades in after the clusters, holds, then fades out by the land’s fit zoom', () => {
+  it('fades in as the clusters break up, holds, then fades out by the piece’s fit zoom', () => {
+    expect(labelOpacity(8.5, 13)).toBe(0);
     expect(labelOpacity(9, 13)).toBe(0);
-    expect(labelOpacity(9.75, 13)).toBeCloseTo(0.5);
-    expect(labelOpacity(10, 13)).toBe(1);
+    expect(labelOpacity(9.25, 13)).toBeCloseTo(0.5);
+    expect(labelOpacity(9.5, 13)).toBe(1);
     expect(labelOpacity(12, 13)).toBe(1);
     expect(labelOpacity(12.5, 13)).toBeCloseTo(0.5);
     expect(labelOpacity(13, 13)).toBe(0);
@@ -108,14 +113,15 @@ describe('the fade', () => {
         expect(evaluateOpacity(layer, z)).toBeCloseTo(labelOpacity(z, bucket), 2);
       }
     }
-    // The biggest lands' short window: fading in meets fading out.
-    expect(evaluateOpacity(layerById(layers, bucketLayerId(LABEL_FADE.minFit)), 10)).toBeCloseTo(0.5, 2);
+    // The biggest pieces still show solid at zoom 10.5, half faded at 11.
+    expect(evaluateOpacity(layerById(layers, bucketLayerId(LABEL_FADE.minFit)), 10.5)).toBe(1);
+    expect(evaluateOpacity(layerById(layers, bucketLayerId(LABEL_FADE.minFit)), 11)).toBeCloseTo(0.5, 2);
   });
 
   it('orders the layers so the biggest lands, then the emphasised one, are placed first', () => {
     const ids = labelLayers({ emphasised: null, scheme: 'light', basemap: 'streets' }).map((l) => l.id);
     expect(ids).toEqual(LABEL_LAYER_IDS);
-    expect(ids.indexOf(bucketLayerId(16))).toBeLessThan(ids.indexOf(bucketLayerId(10.5)));
+    expect(ids.indexOf(bucketLayerId(16))).toBeLessThan(ids.indexOf(bucketLayerId(LABEL_FADE.minFit)));
     expect(ids.slice(-2)).toEqual([EMPHASIS_LABEL_LAYER, EMPHASIS_BARE_LABEL_LAYER]);
   });
 
@@ -137,7 +143,7 @@ describe('the fade', () => {
 describe('labelFeatures', () => {
   it('names outlined lands at their label point and the others beside their dot', () => {
     const labels = labelFeatures(
-      [outline(1, [-83.5, 34.5], 12.3), outline(9, [-80, 30], 11)],
+      [outline(1, [[-83.5, 34.5], 12.3]), outline(9, [[-80, 30], 11])],
       [point(1, 'Cohutta WMA (North)'), point(2)],
     );
     expect(labels.features).toHaveLength(2);
@@ -152,6 +158,26 @@ describe('labelFeatures', () => {
     expect(emphasisOf(labels, 2)).toEqual({ id: 2, fadeZoom: LABEL_FADE.bareFit, bare: true });
     expect(emphasisOf(labels, 9)).toBeNull();
     expect(emphasisOf(labels, null)).toBeNull();
+  });
+
+  it('names every piece of a land, each fading at its own zoom, under its own feature id', () => {
+    const labels = labelFeatures(
+      [outline(4, [[-83, 34], 11.6], [[-82.5, 34.2], 13.1], [[-82.8, 33.7], 14.4])],
+      [point(4, 'Lake Seminole WMA')],
+    );
+    expect(labels.features.map((f) => [f.id, f.geometry.coordinates, f.properties.fade_zoom])).toEqual([
+      [400, [-83, 34], 11.5],
+      [401, [-82.5, 34.2], 13],
+      [402, [-82.8, 33.7], 14.5],
+    ]);
+    expect(new Set(labels.features.map((f) => f.properties.public_land_id))).toEqual(new Set([4]));
+    // Hovered, every piece shows until the last one's fade (plus the emphasis step).
+    expect(emphasisOf(labels, 4)).toEqual({ id: 4, fadeZoom: 14.5, bare: false });
+  });
+
+  it('puts a land with an outline but no label points beside its dot', () => {
+    const labels = labelFeatures([outline(5)], [point(5)]);
+    expect(labels.features).toMatchObject([{ id: 500, properties: { bare: true } }]);
   });
 
   it('puts the dots’ names to the right of the dot', () => {

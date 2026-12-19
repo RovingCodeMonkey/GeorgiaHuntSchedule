@@ -2,6 +2,7 @@ import type { LayerProps } from 'react-map-gl/maplibre';
 import { describe, expect, it } from 'vitest';
 import type { HuntLocationFeature } from '../../src/api/client';
 import {
+  BARE_POINT_HIT_LAYER,
   BARE_POINT_LAYER,
   boundsOf,
   CLUSTER_MAX_ZOOM,
@@ -16,6 +17,8 @@ import {
   OUTLINE_ZOOM,
   outlineLayers,
   OUTLINES_SOURCE,
+  POINT_HIT_LAYER,
+  POINT_HIT_RADIUS,
   POINT_LAYER,
   radiusRing,
   toFeatureCollection,
@@ -93,6 +96,37 @@ describe('map data shaping', () => {
       ['!', ['in', ['get', 'public_land_id'], ['literal', [4]]]],
     ]);
     expect(OUTLINE_ZOOM).toBe(CLUSTER_MAX_ZOOM + 1);
+  });
+
+  it('keeps dots small, sized by zoom, each over an invisible wider tap target', () => {
+    type Drawn = LayerProps & { paint?: Record<string, unknown>; minzoom?: number; maxzoom?: number };
+    const layers = locationLayers([4]) as Drawn[];
+    const byId = (id: string) => layers.find((l) => l.id === id);
+    // A zoom curve `[interpolate, linear, zoom, z0, r0, z1, r1]` evaluated at z (clamped at the ends).
+    const radiusAt = (id: string, z: number): number => {
+      const [, , , z0, r0, z1, r1] = byId(id)?.paint?.['circle-radius'] as number[];
+      const t = Math.min(1, Math.max(0, (z - (z0 ?? 0)) / ((z1 ?? 0) - (z0 ?? 0))));
+      return (r0 ?? 0) + t * ((r1 ?? 0) - (r0 ?? 0));
+    };
+    expect(radiusAt(POINT_LAYER, 6)).toBe(5);
+    expect(radiusAt(POINT_LAYER, 9)).toBe(7);
+    expect(radiusAt(BARE_POINT_LAYER, OUTLINE_ZOOM)).toBe(7);
+    expect(radiusAt(BARE_POINT_LAYER, 16)).toBe(5);
+    expect(byId(POINT_LAYER)?.paint?.['circle-stroke-width']).toBe(1.5);
+
+    // Each hit layer sits under its dots, with the same zooms and filter, and draws nothing.
+    const ids = layers.map((l) => l.id);
+    for (const [hitId, dotId] of [
+      [POINT_HIT_LAYER, POINT_LAYER],
+      [BARE_POINT_HIT_LAYER, BARE_POINT_LAYER],
+    ] as const) {
+      const [hit, dot] = [byId(hitId), byId(dotId)];
+      expect(ids.indexOf(hitId)).toBe(ids.indexOf(dotId) - 1);
+      expect(hit?.paint).toEqual({ 'circle-radius': POINT_HIT_RADIUS, 'circle-opacity': 0 });
+      expect(hit && 'filter' in hit ? hit.filter : null).toEqual(dot && 'filter' in dot ? dot.filter : undefined);
+      expect([hit?.minzoom, hit?.maxzoom]).toEqual([dot?.minzoom, dot?.maxzoom]);
+    }
+    expect(POINT_HIT_RADIUS * 2).toBeGreaterThanOrEqual(24);
   });
 
   it('fits geometries of any type: points, polygons with holes, multi-polygons', () => {

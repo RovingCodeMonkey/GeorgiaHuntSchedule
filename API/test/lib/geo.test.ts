@@ -12,6 +12,8 @@ import {
   fitZoom,
   geometryBounds,
   interiorPoint,
+  LABEL_PARTS_MAX,
+  labelParts,
   labelPoint,
   searchBox,
 } from '../../src/lib/geo.js';
@@ -107,6 +109,61 @@ describe('fitZoom', () => {
     };
     expect((fitZoom(wide) ?? 0) - (fitZoom(wider) ?? 0)).toBeCloseTo(1, 1);
     expect(fitZoom({ type: 'MultiPolygon', coordinates: [] })).toBeNull();
+  });
+});
+
+describe('labelParts', () => {
+  /** A square `size` degrees across at (w, s), as one MultiPolygon part. */
+  const square = (w: number, s: number, size: number): [number, number][][] => [
+    [
+      [w, s],
+      [w + size, s],
+      [w + size, s + size],
+      [w, s + size],
+      [w, s],
+    ],
+  ];
+
+  it('names the largest piece first, then each big enough piece far enough from the others', () => {
+    const parts = labelParts({
+      type: 'MultiPolygon',
+      coordinates: [
+        square(-84, 33, 0.022), // ~5 km²: 13 % of the largest, named
+        square(-83, 34, 0.06), // the largest, ~33 km²
+        square(-84.5, 33, 0.005), // 0.23 km²: under 0.5 km²
+        square(-82, 32, 0.015), // ~2.1 km² but under 10 % of the largest
+        square(-84.021, 33, 0.02), // big enough, but its name lands about 2 km from the one beside it
+      ],
+    });
+    expect(parts).toHaveLength(2);
+    expect(parts[0]?.point[0]).toBeCloseTo(-82.97, 3);
+    expect(parts[1]?.point[0]).toBeCloseTo(-83.989, 3);
+    // A smaller piece fades later: 0.06 / 0.022 times narrower, about 1.4 zoom steps.
+    expect((parts[1]?.fit_zoom ?? 0) - (parts[0]?.fit_zoom ?? 0)).toBeCloseTo(Math.log2(0.06 / 0.022), 0);
+    expect(parts[0]?.fit_zoom).toBe(fitZoom({ type: 'MultiPolygon', coordinates: [square(-83, 34, 0.06)] }));
+  });
+
+  it(`stops at ${String(LABEL_PARTS_MAX)} names, and gives none without parts`, () => {
+    const many = Array.from({ length: 20 }, (_, i) => square(-84 + i * 0.1, 33, 0.02));
+    expect(labelParts({ type: 'MultiPolygon', coordinates: many })).toHaveLength(LABEL_PARTS_MAX);
+    expect(labelParts({ type: 'MultiPolygon', coordinates: [] })).toEqual([]);
+  });
+
+  it('puts every committed outline’s names inside its shape, its largest piece’s first', () => {
+    const shapes = JSON.parse(readFileSync(new URL('../../seed/land-shapes.geojson', import.meta.url), 'utf8')) as {
+      features: { geometry: MultiPolygon; properties: { land: string } }[];
+    };
+    let multi = 0;
+    for (const { geometry, properties } of shapes.features) {
+      const parts = labelParts(geometry);
+      expect(parts[0]?.point, properties.land).toEqual(labelPoint(geometry));
+      expect(
+        parts.every((p) => booleanPointInPolygon([...p.point], geometry)),
+        properties.land,
+      ).toBe(true);
+      if (parts.length > 1) multi++;
+    }
+    expect(multi).toBeGreaterThan(20);
   });
 });
 

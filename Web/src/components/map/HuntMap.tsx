@@ -31,6 +31,7 @@ import { countLabel, milesLabel } from '../../search/format';
 import type { LatLon } from '../../search/schema';
 import { GEORGIA_VIEW, mapStyleFor } from '../../map/basemaps';
 import {
+  BARE_POINT_HIT_LAYER,
   BARE_POINT_LAYER,
   boundsOf,
   CLUSTER_LAYER,
@@ -43,6 +44,7 @@ import {
   OUTLINE_FILL_LAYER,
   outlineLayers,
   OUTLINES_SOURCE,
+  POINT_HIT_LAYER,
   POINT_LAYER,
   radiusRing,
   toFeatureCollection,
@@ -128,7 +130,9 @@ export default function HuntMap({
   const picking = useUiStore((s) => s.pickingLocation);
   const setPicking = useUiStore((s) => s.setPickingLocation);
   const setUserLocation = useUiStore((s) => s.setUserLocation);
-  const [selected, setSelected] = useState<HuntLocationFeature | null>(null);
+  /** The land whose popup is open, and where it opens ([lon, lat]: the click on its outline, or its dot). */
+  const [selection, setSelection] = useState<{ land: HuntLocationFeature; at: readonly [number, number] } | null>(null);
+  const selected = selection?.land ?? null;
   /** Markers/clusters actually drawn once the map is idle (exposed for end-to-end tests). */
   const [renderedPoints, setRenderedPoints] = useState(0);
   /** Lands whose outline is drawn once the map is idle (exposed for end-to-end tests). */
@@ -136,6 +140,8 @@ export default function HuntMap({
   /** Lands whose name label shows once the map is idle, by id, and the zoom (exposed for end-to-end tests). */
   const [shownLabels, setShownLabels] = useState('');
   const [idleZoom, setIdleZoom] = useState('');
+  /** The map's centre once idle, "lon,lat" (exposed for end-to-end tests, to find a place on screen). */
+  const [idleCenter, setIdleCenter] = useState('');
   /** The outlined land under the pointer, and whether anything clickable is. */
   const [hovered, setHovered] = useState<number | null>(null);
   const [overFeature, setOverFeature] = useState(false);
@@ -200,7 +206,7 @@ export default function HuntMap({
         const land = byId.get(publicLandId);
         const map = mapRef.current;
         if (!land || !map) return;
-        setSelected(null);
+        setSelection(null);
         setHighlighted(publicLandId);
         const outline = resultOutlines.find((o) => o.id === publicLandId);
         const target = focusTarget(land, outline?.geometry ?? null);
@@ -226,6 +232,8 @@ export default function HuntMap({
     const names = labelLayerIds.length > 0 ? map.queryRenderedFeatures({ layers: labelLayerIds }) : [];
     setShownLabels(visibleLabels(names, map.getZoom(), emphasised).join(','));
     setIdleZoom(map.getZoom().toFixed(2));
+    const center = map.getCenter();
+    setIdleCenter(`${center.lng.toFixed(5)},${center.lat.toFixed(5)}`);
   };
 
   const handleMouseMove = (event: MapLayerMouseEvent): void => {
@@ -242,7 +250,7 @@ export default function HuntMap({
     const feature = event.features?.[0];
     setHighlighted(null);
     if (!feature) {
-      setSelected(null);
+      setSelection(null);
       return;
     }
     if (feature.layer.id === CLUSTER_LAYER) {
@@ -255,9 +263,17 @@ export default function HuntMap({
       });
       return;
     }
-    // Properties from the map are flattened; look the land up in the API data instead (a click on an
-    // outline opens the same popup, at the land's pin, which lies inside it).
-    setSelected(byId.get(Number(feature.properties.public_land_id)) ?? null);
+    // Properties from the map are flattened; look the land up in the API data instead. A click on an
+    // outline opens the popup where it landed (the land's pin may be off screen, in another piece), a
+    // click on a dot at the dot.
+    const land = byId.get(Number(feature.properties.public_land_id));
+    if (!land) {
+      setSelection(null);
+      return;
+    }
+    const onOutline = feature.layer.id === OUTLINE_FILL_LAYER;
+    const [lon, lat] = land.geometry.coordinates;
+    setSelection({ land, at: onOutline ? [event.lngLat.lng, event.lngLat.lat] : [lon, lat] });
   };
 
   const typesShown = useMemo(
@@ -273,6 +289,7 @@ export default function HuntMap({
       data-rendered-outlines={renderedOutlines}
       data-visible-labels={shownLabels}
       data-map-zoom={idleZoom}
+      data-map-center={idleCenter}
       data-focused-land={focusedId ?? ''}
     >
       <MapGL
@@ -280,7 +297,14 @@ export default function HuntMap({
         initialViewState={GEORGIA_VIEW}
         mapStyle={mapStyleFor(basemap, scheme)}
         style={{ width: '100%', height: '100%' }}
-        interactiveLayerIds={[CLUSTER_LAYER, POINT_LAYER, BARE_POINT_LAYER, OUTLINE_FILL_LAYER]}
+        interactiveLayerIds={[
+          CLUSTER_LAYER,
+          POINT_LAYER,
+          BARE_POINT_LAYER,
+          POINT_HIT_LAYER,
+          BARE_POINT_HIT_LAYER,
+          OUTLINE_FILL_LAYER,
+        ]}
         onClick={handleClick}
         onMouseMove={handleMouseMove}
         onMouseLeave={() => {
@@ -370,13 +394,13 @@ export default function HuntMap({
           </Marker>
         )}
 
-        {selected && (
+        {selection && selected && (
           <Popup
-            longitude={selected.geometry.coordinates[0]}
-            latitude={selected.geometry.coordinates[1]}
+            longitude={selection.at[0]}
+            latitude={selection.at[1]}
             offset={12}
             onClose={() => {
-              setSelected(null);
+              setSelection(null);
             }}
             closeOnClick={false}
             maxWidth="280px"
@@ -420,7 +444,7 @@ export default function HuntMap({
                 mt={4}
                 onClick={() => {
                   onShowHunts(selected.properties.public_land_id);
-                  setSelected(null);
+                  setSelection(null);
                 }}
               >
                 Show these hunts
