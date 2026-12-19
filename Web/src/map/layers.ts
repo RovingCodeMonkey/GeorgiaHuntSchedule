@@ -11,6 +11,11 @@ export const CLUSTER_LAYER = 'hunt-clusters';
 export const POINT_LAYER = 'hunt-points';
 /** From `OUTLINE_ZOOM` on, only the lands without a drawn outline. */
 export const BARE_POINT_LAYER = 'hunt-points-bare';
+/** Invisible wider circles under each dot layer: the dots are small, their tap target isn't. */
+export const POINT_HIT_LAYER = 'hunt-points-hit';
+export const BARE_POINT_HIT_LAYER = 'hunt-points-bare-hit';
+/** A dot's tap target radius (px): 28 px across, as the old 9 px dots with their stroke and more. */
+export const POINT_HIT_RADIUS = 14;
 
 export const OUTLINES_SOURCE = 'land-outlines';
 export const OUTLINE_FILL_LAYER = 'land-outline-fill';
@@ -49,22 +54,36 @@ function landIn(ids: readonly number[]): unknown[] {
   return ['in', ['get', 'public_land_id'], ['literal', [...ids]]];
 }
 
+/** A dot's radius (px) by zoom: small statewide, a little bigger as the clusters break up. */
+export const POINT_RADIUS = ['interpolate', ['linear'], ['zoom'], 6, 5, 9, 7] as const;
+/** A dot without an outline, zoomed in: shrinks so it doesn't cover the roads and water it marks. */
+export const BARE_POINT_RADIUS = ['interpolate', ['linear'], ['zoom'], OUTLINE_ZOOM, 7, 14, 5] as const;
+
 /**
  * Clustered circles (size and colour by count), cluster counts, and single points coloured by type.
- * `outlined` lands (their outline is drawn) lose their dot from `OUTLINE_ZOOM` on.
+ * `outlined` lands (their outline is drawn) lose their dot from `OUTLINE_ZOOM` on. Each dot layer has
+ * an invisible, wider hit layer under it (`POINT_HIT_RADIUS`), so small dots stay easy to tap.
  */
 export function locationLayers(outlined: readonly number[] = []): LayerProps[] {
   const typeColor = typeColorExpression();
-  const point = {
+  const point = (radius: unknown) =>
+    ({
+      type: 'circle',
+      source: LOCATIONS_SOURCE,
+      paint: {
+        'circle-color': typeColor,
+        'circle-radius': radius as never,
+        'circle-stroke-width': 1.5,
+        'circle-stroke-color': '#ffffff',
+      },
+    }) as const;
+  const hit = {
     type: 'circle',
     source: LOCATIONS_SOURCE,
-    paint: {
-      'circle-color': typeColor,
-      'circle-radius': 9,
-      'circle-stroke-width': 2,
-      'circle-stroke-color': '#ffffff',
-    },
+    paint: { 'circle-radius': POINT_HIT_RADIUS, 'circle-opacity': 0 },
   } as const;
+  const single = ['!', ['has', 'point_count']];
+  const bare = ['all', single, ['!', landIn(outlined)]] as never;
 
   return [
     {
@@ -74,7 +93,7 @@ export function locationLayers(outlined: readonly number[] = []): LayerProps[] {
       filter: ['has', 'point_count'],
       paint: {
         'circle-color': ['step', ['get', 'point_count'], '#51cf66', 10, '#fab005', 30, '#fd7e14'],
-        'circle-radius': ['step', ['get', 'point_count'], 16, 10, 22, 30, 28],
+        'circle-radius': ['step', ['get', 'point_count'], 14, 10, 18, 30, 22],
         'circle-stroke-width': 2,
         'circle-stroke-color': '#ffffff',
       },
@@ -84,16 +103,13 @@ export function locationLayers(outlined: readonly number[] = []): LayerProps[] {
       type: 'symbol',
       source: LOCATIONS_SOURCE,
       filter: ['has', 'point_count'],
-      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': LABEL_FONT, 'text-size': 13 },
+      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': LABEL_FONT, 'text-size': 12 },
       paint: { 'text-color': '#1a1b1e' },
     },
-    { ...point, id: POINT_LAYER, maxzoom: OUTLINE_ZOOM, filter: ['!', ['has', 'point_count']] },
-    {
-      ...point,
-      id: BARE_POINT_LAYER,
-      minzoom: OUTLINE_ZOOM,
-      filter: ['all', ['!', ['has', 'point_count']], ['!', landIn(outlined)]] as never,
-    },
+    { ...hit, id: POINT_HIT_LAYER, maxzoom: OUTLINE_ZOOM, filter: single as never },
+    { ...point(POINT_RADIUS), id: POINT_LAYER, maxzoom: OUTLINE_ZOOM, filter: single as never },
+    { ...hit, id: BARE_POINT_HIT_LAYER, minzoom: OUTLINE_ZOOM, filter: bare },
+    { ...point(BARE_POINT_RADIUS), id: BARE_POINT_LAYER, minzoom: OUTLINE_ZOOM, filter: bare },
   ];
 }
 

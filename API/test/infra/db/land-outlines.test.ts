@@ -218,10 +218,12 @@ describe('land outlines', () => {
 
     const first = await landOutlines(stores);
     expect(first.features.map((f) => f.properties)).toMatchObject([
-      { public_land_id: alpha, location_type: 'WMA', fit_zoom: expect.any(Number) as unknown },
-      { public_land_id: beta, location_type: 'WMA', fit_zoom: expect.any(Number) as unknown },
+      { public_land_id: alpha, location_type: 'WMA' },
+      { public_land_id: beta, location_type: 'WMA' },
     ]);
-    expect(first.features[0]?.properties.label).toHaveLength(2);
+    expect(first.features[0]?.properties.labels).toEqual([
+      { point: [expect.any(Number), expect.any(Number)], fit_zoom: expect.any(Number) as unknown },
+    ]);
     expect(first.sources).toEqual(['Georgia DNR']);
     expect((await drawn()).get(alpha)).toEqual(outline(-84.1, 33, -84, 33.1).coordinates);
 

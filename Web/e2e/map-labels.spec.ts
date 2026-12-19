@@ -5,23 +5,47 @@ const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 
 // Each zoom step waits for the software-WebGL map to settle (and the base map's tiles to load).
 test.describe.configure({ timeout: 150_000 });
 
-/** A seeded public land's id and its outline's fit zoom (the zoom its name has faded by). */
+interface LabelPart {
+  point: [number, number];
+  fit_zoom: number;
+}
+interface Outlines {
+  features: { id: number; properties: { labels: LabelPart[] } }[];
+}
+
+/** A seeded public land's id and its outline's last fit zoom (the zoom its last name has faded by). */
 async function landWithOutline(request: APIRequestContext, name: string): Promise<{ id: number; fitZoom: number }> {
   const filters = (await (await request.get('/api/hunts/filters?season=2026')).json()) as {
     publicLands: { id: number; name: string }[];
   };
   const id = filters.publicLands.find((l) => l.name === name)?.id;
   if (id === undefined) throw new Error(`${name} is not in the seeded data`);
-  const outlines = (await (await request.get('/api/public-lands/outlines')).json()) as {
-    features: { id: number; properties: { fit_zoom: number | null } }[];
-  };
-  const fitZoom = outlines.features.find((f) => f.id === id)?.properties.fit_zoom;
-  if (fitZoom === undefined || fitZoom === null) throw new Error(`${name} has no outline`);
-  return { id, fitZoom };
+  const outlines = (await (await request.get('/api/public-lands/outlines')).json()) as Outlines;
+  const labels = outlines.features.find((f) => f.id === id)?.properties.labels ?? [];
+  if (labels.length === 0) throw new Error(`${name} has no outline`);
+  return { id, fitZoom: Math.max(...labels.map((l) => l.fit_zoom)) };
 }
 
 /** The map's labels as the Web buckets them (`fadeBucket` in src/map/labels.ts). */
-const fadeBucket = (fitZoom: number): number => Math.min(16, Math.max(10.5, Math.round(fitZoom * 2) / 2));
+const fadeBucket = (fitZoom: number): number => Math.min(16, Math.max(11.5, Math.round(fitZoom * 2) / 2));
+
+/** Web Mercator [x, y] of [lon, lat] in world pixels at `zoom` (MapLibre's 512 px tiles). */
+function worldPixels([lon, lat]: readonly number[], zoom: number): [number, number] {
+  const size = 512 * 2 ** zoom;
+  const phi = ((lat ?? 0) * Math.PI) / 180;
+  return [(((lon ?? 0) + 180) / 360) * size, ((1 - Math.log(Math.tan(Math.PI / 4 + phi / 2)) / Math.PI) / 2) * size];
+}
+
+/** Where [lon, lat] is on the idle map's canvas, in CSS pixels from its top-left corner. */
+async function onCanvas(map: Locator, canvas: Locator, point: readonly number[]): Promise<{ x: number; y: number }> {
+  const zoom = Number(await map.getAttribute('data-map-zoom'));
+  const center = ((await map.getAttribute('data-map-center')) ?? '').split(',').map(Number);
+  const box = await canvas.boundingBox();
+  if (!box) throw new Error('no canvas');
+  const [x, y] = worldPixels(point, zoom);
+  const [cx, cy] = worldPixels(center, zoom);
+  return { x: box.width / 2 + x - cx, y: box.height / 2 + y - cy };
+}
 
 /** Presses the map's Zoom in (one step each) until the map has settled at `zoom` or closer. */
 async function zoomTo(page: Page, map: Locator, zoom: number): Promise<void> {
@@ -74,4 +98,91 @@ test('names several north Georgia areas at once', async ({ page }) => {
   await zoomTo(page, map, 10);
   await expect.poll(async () => (await labelsOf(map)).length, { timeout: 30_000 }).toBeGreaterThanOrEqual(3);
   if (!isPhone(page)) await page.screenshot({ path: 'test-results/map-labels-desktop.png' });
+});
+
+test('names a far piece of an area, and opens its popup where it was clicked, with the pin off screen', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/?view=map&when=any');
+  const canvas = page.locator('canvas.maplibregl-canvas');
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  const size = await canvas.boundingBox();
+  if (!size) throw new Error('no canvas');
+
+  // A land whose second-or-later piece, centred at a zoom that puts the land's pin and biggest piece off
+  // screen, still shows its own name there (short of its fade).
+  const outlines = (await (await request.get('/api/public-lands/outlines')).json()) as Outlines;
+  const points = (await (await request.get('/api/hunts/locations?season=2026&when=any')).json()) as {
+    features: { id: number; geometry: { coordinates: [number, number] } }[];
+  };
+  const pins = new Map(points.features.map((f) => [f.id, f.geometry.coordinates]));
+  const offAt = (from: readonly number[], to: readonly number[]): number => {
+    const [ax, ay] = worldPixels(from, 0);
+    const [bx, by] = worldPixels(to, 0);
+    const [dx, dy] = [Math.abs(ax - bx), Math.abs(ay - by)];
+    return Math.min(Math.log2((size.width / 2 + 40) / dx), Math.log2((size.height / 2 + 40) / dy));
+  };
+  let best: { id: number; piece: LabelPart; others: readonly number[][]; zoom: number; margin: number } | null = null;
+  for (const f of outlines.features) {
+    const pin = pins.get(f.id);
+    const [first, ...rest] = f.properties.labels;
+    if (!pin || !first) continue;
+    for (const piece of rest) {
+      const zoom = Math.max(10, offAt(piece.point, pin), offAt(piece.point, first.point));
+      const margin = fadeBucket(piece.fit_zoom) - 1 - zoom;
+      if (margin > 0.5 && (!best || margin > best.margin))
+        best = { id: f.id, piece, others: [pin, first.point], zoom, margin };
+    }
+  }
+  if (!best) throw new Error('no seeded land has a far enough piece');
+  const { id, piece, others, zoom } = best;
+
+  await page.goto(`/?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  const map = page.locator('[data-visible-labels]');
+  await expect(map).toHaveAttribute('data-rendered-outlines', '1', { timeout: 60_000 });
+
+  // Wheel-zoom on the piece (MapLibre keeps the point under the pointer) until the rest is off screen.
+  const offScreen = async (): Promise<boolean> => {
+    for (const p of others) {
+      const { x, y } = await onCanvas(map, canvas, p);
+      if (x >= 0 && x <= size.width && y >= 0 && y <= size.height) return false;
+    }
+    return Number(await map.getAttribute('data-map-zoom')) >= zoom - 0.25;
+  };
+  for (let i = 0; i < 20 && !(await offScreen()); i++) {
+    const { x, y } = await onCanvas(map, canvas, piece.point);
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('no canvas');
+    const before = await map.getAttribute('data-map-zoom');
+    await page.mouse.move(box.x + x, box.y + y);
+    await page.mouse.wheel(0, -300);
+    await expect(map).not.toHaveAttribute('data-map-zoom', before ?? '', { timeout: 10_000 });
+  }
+  expect(await offScreen()).toBe(true);
+
+  // The piece names its land, though the land's pin and biggest piece are off screen.
+  await page.mouse.move(1, 1);
+  await expect.poll(() => labelsOf(map), { timeout: 20_000 }).toContain(id);
+
+  // A click on the piece opens the popup there, inside the map.
+  const at = await onCanvas(map, canvas, piece.point);
+  await canvas.click({ position: at });
+  const popup = page.locator('.maplibregl-popup');
+  await expect(page.getByRole('link', { name: 'Area page' })).toBeVisible({ timeout: 10_000 });
+  const [box, shown] = [await canvas.boundingBox(), await popup.boundingBox()];
+  if (!box || !shown) throw new Error('no popup');
+  expect(shown.x).toBeGreaterThanOrEqual(box.x - 1);
+  expect(shown.y).toBeGreaterThanOrEqual(box.y - 1);
+  expect(shown.x + shown.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  expect(shown.y + shown.height).toBeLessThanOrEqual(box.y + box.height + 1);
+  // Its tip is at the click: the nearest edge of the popup is within the tip and offset (12 px) of it.
+  const [cx, cy] = [box.x + at.x, box.y + at.y];
+  const gap = Math.hypot(
+    Math.max(shown.x - cx, 0, cx - shown.x - shown.width),
+    Math.max(shown.y - cy, 0, cy - shown.y - shown.height),
+  );
+  expect(gap).toBeLessThan(30);
+  await page.screenshot({ path: `test-results/map-piece-popup-${test.info().project.name}.png` });
 });

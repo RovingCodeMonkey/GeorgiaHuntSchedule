@@ -405,19 +405,26 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   "Area boundary" when any is drawn. Maps also provide **"Locate me"** and **"Fit results"** controls. Zoomed out, clustered points sit on top of the outlines; past the cluster zoom, an
   area with an outline shows only its outline. Areas without a published outline stay points, and so do sub-area tracts
   whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its
-  edge; clicking it opens the area's popup. The map credits the outlines' publishers (Georgia DNR, US Fish and
+  edge; clicking it opens the area's popup where you clicked (an area's pin can be off screen, in another of its
+  pieces). Dots are small (5 px across statewide, 7 px as the clusters break up, back down to 5 px close in) with a
+  thin white ring, and clusters 28 to 44 px across, so they don't bury the outlines and roads; each dot still takes a
+  tap 28 px across. The map credits the outlines' publishers (Georgia DNR, US Fish and
   Wildlife Service, US Department of Defense, USGS PAD-US). Screenshot:
   `map-outline-phone.png`.
-- **Area names on the map:** past the cluster zoom, each area in the results is named inside its outline ("Rich
-  Mountain WMA"), in its type colour darkened for contrast with a white halo (white text on a halo of that colour in
+- **Area names on the map:** as the clusters break up, each area in the results is named inside its outline ("Rich
+  Mountain WMA"), once in each of its bigger pieces (a lake's or a national forest's separate tracts each carry the
+  name, so a piece far from its pin is still named), in its type colour darkened for contrast with a white halo (white text on a halo of that colour in
   dark mode and on satellite imagery; 4.5:1 either way). The type word stays: colour alone isn't enough for everyone.
   A trailing note in brackets is dropped ("(Outside of WMAS)"), and long names wrap.
-  - **Fades as the area fills the map:** a name fades in between zoom 9.5 and 10 and fades out as its area grows from
-    about 200 to 400 px across, so it names small areas and is gone by the time a hunter has zoomed in to read the
-    ground. A big WMA keeps its name further out than a small one; zooming back out brings names back.
-  - **Never crowded:** where names would overlap, the bigger area's name wins; a faded name gives its room to the next.
-  - The hovered area, or the one a card focused in the Both view, keeps its name one zoom step longer.
-  - Areas drawn as a dot (no outline) get their name beside the dot, fading out between zoom 12 and 13.
+  - **Fades as the area fills the map:** a name fades in between zoom 9 and 9.5 and fades out as its piece grows from
+    about 300 to 600 px across (never before zoom 10.5), so it names small areas and is gone by the time a hunter has
+    zoomed in to read the ground. A big WMA keeps its name further out than a small one, and a small tract keeps its
+    name after its land's big block has lost its own; zooming back out brings names back.
+  - **Never crowded:** where names would overlap, the bigger piece's name wins; a faded name gives its room to the
+    next.
+  - The hovered area, or the one a card focused in the Both view, keeps all its names one zoom step past its smallest
+    named piece's.
+  - Areas drawn as a dot (no outline) get their name beside the dot, fading out between zoom 14 and 15.
   - Names take no clicks (a click reaches the shape below) and sit under the dots, clusters and popup. They repeat
     what the list and popup say, so nothing is only on the map. The street map's own park names stay.
   - Screenshots: `map-labels-desktop.png` (WMAs around Ellijay at zoom 10), `map-labels-phone.png` (one WMA).

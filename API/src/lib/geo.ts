@@ -269,7 +269,14 @@ export function interiorPoint(polygons: readonly (readonly Ring[])[]): { lat: nu
   return { lat, lon };
 }
 
-/** A MultiPolygon's part with the largest area (`@turf/area`, square metres), or null without parts. */
+/** A MultiPolygon's parts with their areas (`@turf/area`, square metres), largest first. */
+function partsBySize(shape: MultiPolygon): { part: Position[][]; area: number }[] {
+  return shape.coordinates
+    .map((part) => ({ part, area: turfArea({ type: 'Polygon', coordinates: part }) }))
+    .sort((a, b) => b.area - a.area);
+}
+
+/** A MultiPolygon's part with the largest area, or null without parts. */
 function largestPart(shape: MultiPolygon): Position[][] | null {
   let largest: Position[][] | null = null;
   let largestArea = -1;
@@ -284,20 +291,27 @@ function largestPart(shape: MultiPolygon): Position[][] | null {
 const LABEL_PRECISION = 0.0005;
 
 /**
- * Where a land's name goes on the map: the point deepest inside its largest part (polylabel's pole of
- * inaccessibility), always inside the shape, unlike a centroid. Longitudes are scaled by the cosine of
- * the part's middle latitude first, so "deepest" is measured on the ground, not in degrees. [lon, lat],
- * rounded to 5 decimals (about 1 m); null without parts.
+ * The point deepest inside one polygon (polylabel's pole of inaccessibility), always inside it, unlike
+ * a centroid. Longitudes are scaled by the cosine of its middle latitude first, so "deepest" is
+ * measured on the ground, not in degrees. [lon, lat], rounded to 5 decimals (about 1 m).
  */
-export function labelPoint(shape: MultiPolygon): [number, number] | null {
-  const part = largestPart(shape);
-  const outer = part?.[0];
-  if (!part || !outer || outer.length === 0) return null;
+function partLabelPoint(part: Position[][]): [number, number] | null {
+  const outer = part[0];
+  if (!outer || outer.length === 0) return null;
   const lats = outer.map(([, y = 0]) => y);
   const cos = Math.cos((((Math.min(...lats) + Math.max(...lats)) / 2) * Math.PI) / 180);
   const rings = part.map((ring) => ring.map(([x = 0, y = 0]): [number, number] => [x * cos, y]));
   const [x, y] = polylabel(rings, LABEL_PRECISION);
   return [round5(x / cos), round5(y)];
+}
+
+/**
+ * Where a land's name goes on the map: the point deepest inside its largest part (`partLabelPoint`).
+ * Null without parts.
+ */
+export function labelPoint(shape: MultiPolygon): [number, number] | null {
+  const part = largestPart(shape);
+  return part ? partLabelPoint(part) : null;
 }
 
 function round5(value: number): number {
@@ -306,8 +320,8 @@ function round5(value: number): number {
 
 /** A map's world width in pixels at zoom 0 (MapLibre's 512 px tiles). */
 const WORLD_PIXELS = 512;
-/** How wide (or tall) a land's largest part is on screen when its name has faded away. */
-export const FIT_PIXELS = 400;
+/** How wide (or tall) a land's piece is on screen when its name has faded away. */
+export const FIT_PIXELS = 600;
 
 /** Web Mercator y of a latitude, in fractions of the world's height (0 at the equator). */
 function mercatorY(lat: number): number {
@@ -315,16 +329,63 @@ function mercatorY(lat: number): number {
   return Math.log(Math.tan(Math.PI / 4 + phi / 2)) / (2 * Math.PI);
 }
 
-/**
- * The zoom at which a land's largest part spans `FIT_PIXELS` across (its box's larger side, in Web
- * Mercator), to one decimal: the Web fades the land's name out as the zoom reaches it. Null without
- * parts.
- */
-export function fitZoom(shape: MultiPolygon): number | null {
-  const part = largestPart(shape);
-  if (!part) return null;
+/** The zoom at which one polygon's box spans `FIT_PIXELS` across (its larger side, in Web Mercator). */
+function partFitZoom(part: Position[][]): number | null {
   const [west = 0, south = 0, east = 0, north = 0] = turfBbox({ type: 'Polygon', coordinates: part });
   const span = Math.max((east - west) / 360, mercatorY(north) - mercatorY(south));
   if (!(span > 0)) return null;
   return Math.round(Math.log2(FIT_PIXELS / (span * WORLD_PIXELS)) * 10) / 10;
+}
+
+/**
+ * The zoom at which a land's largest part spans `FIT_PIXELS` across, to one decimal: the Web fades
+ * the land's name out as the zoom reaches it. Null without parts.
+ */
+export function fitZoom(shape: MultiPolygon): number | null {
+  const part = largestPart(shape);
+  return part ? partFitZoom(part) : null;
+}
+
+/** One name on the map for a piece of a land: where it goes ([lon, lat]) and when it has faded. */
+export interface LabelPart {
+  readonly point: readonly [number, number];
+  readonly fit_zoom: number;
+}
+
+/** A piece smaller than this (square metres, 0.5 km²) gets no name of its own. */
+export const LABEL_PART_MIN_AREA = 500_000;
+/** Nor does a piece under this share of the largest piece's area. */
+export const LABEL_PART_MIN_SHARE = 0.1;
+/** A piece whose name would land within this many kilometres of one already named gets none. */
+export const LABEL_PART_GAP_KM = 3;
+/** The most names one land gets. */
+export const LABEL_PARTS_MAX = 12;
+
+/** Ground distance in km between two [lon, lat] points, flat-earth: plenty at a few km apart. */
+function nearKm(a: readonly [number, number], b: readonly [number, number]): number {
+  const cos = Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180);
+  return Math.hypot((a[0] - b[0]) * cos * 111.32, (a[1] - b[1]) * 110.57);
+}
+
+/**
+ * The names a land's outline carries on the map, largest piece first: always its largest part, then
+ * each other part of at least `LABEL_PART_MIN_AREA` and `LABEL_PART_MIN_SHARE` of the largest whose
+ * name lands at least `LABEL_PART_GAP_KM` from every name kept, at most `LABEL_PARTS_MAX`. Each piece
+ * fades at its own `fit_zoom`, so a mid-sized tract keeps its name after the land's biggest block
+ * has lost its own. Empty without parts.
+ */
+export function labelParts(shape: MultiPolygon): LabelPart[] {
+  const parts = partsBySize(shape);
+  const largestArea = parts[0]?.area ?? 0;
+  const minArea = Math.max(LABEL_PART_MIN_AREA, largestArea * LABEL_PART_MIN_SHARE);
+  const kept: LabelPart[] = [];
+  for (const [index, { part, area }] of parts.entries()) {
+    if (kept.length >= LABEL_PARTS_MAX || (index > 0 && area < minArea)) break;
+    const point = partLabelPoint(part);
+    const fit = partFitZoom(part);
+    if (!point || fit === null) continue;
+    if (kept.some((k) => nearKm(k.point, point) < LABEL_PART_GAP_KM)) continue;
+    kept.push({ point, fit_zoom: fit });
+  }
+  return kept;
 }
