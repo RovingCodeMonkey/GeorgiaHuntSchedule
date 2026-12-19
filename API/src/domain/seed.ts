@@ -24,6 +24,8 @@ export interface SeedFiles {
   /** Hunt years available, ascending. */
   seasons(): Promise<number[]>;
   read(seasonStartYear: number): Promise<SeasonImport>;
+  /** A hunt year's file SHA-256, of its text with "\n" line endings (a checkout's line endings don't count). */
+  sha256(seasonStartYear: number): Promise<string>;
   /** Writes (or replaces) a hunt year; returns where it was written. */
   write(season: SeasonImport): Promise<string>;
 }

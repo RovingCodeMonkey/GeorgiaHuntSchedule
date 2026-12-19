@@ -82,7 +82,10 @@ export function resolveStateSeasons(
         }
         continue;
       }
-      for (const { source, zoneNote } of sources) {
+      // Another animal there (an area archery only for every animal) keeps the statewide Archery rows when the
+      // animal has some, never a firearms season cloned under the Archery weapon.
+      const archerySources = archeryOnlyDraft(draft) ? sources.filter((s) => s.source.weapon_type === 'Archery') : [];
+      for (const { source, zoneNote } of archerySources.length > 0 ? archerySources : sources) {
         out.push({
           ...enriched,
           animals: [animal],

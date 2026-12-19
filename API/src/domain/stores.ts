@@ -330,6 +330,8 @@ export interface LandHuntSummary {
   readonly publicLandId: number;
   readonly huntCount: number;
   readonly animals: readonly string[];
+  /** Some matching hunt there carries the "Archery Only Area" tag. */
+  readonly archeryOnly: boolean;
 }
 
 /** Matching hunts under one booklet location name (e.g. "Zone Cyan"). */
@@ -508,6 +510,9 @@ export interface HuntStore {
   /** The link rule version booklet rows were last relinked with (`LAND_LINK_VERSION`), or null. */
   landLinkVersion(): Promise<string | null>;
   setLandLinkVersion(version: string): Promise<void>;
+  /** The SHA-256 of the hunt year's seed file when it was last loaded (`seed_files` key `hunts-YYYY`), or null. */
+  seasonSeedHash(seasonStartYear: number): Promise<string | null>;
+  setSeasonSeedHash(seasonStartYear: number, sha256: string): Promise<void>;
 
   // ----- staff edits: each writes its audit entry in the same transaction -----
 

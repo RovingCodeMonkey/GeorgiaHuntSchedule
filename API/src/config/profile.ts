@@ -107,6 +107,16 @@ export interface BookletProfile {
      * (the area's line under its name, or its `a` icon). A printed weapon always wins.
      */
     readonly archeryOnlyAnimals: readonly string[];
+    /**
+     * Area notes saying an "Archery Only Area" is archery only for every animal ("No firearms hunting allowed").
+     * There every hunt that prints no weapon takes Archery, except the animals its line excepts.
+     */
+    readonly archeryAllText: RegExp;
+    /**
+     * Printed weapons that are firearms: a hunt with one is not in an archery-only area's archery part, so it never
+     * carries the "Archery Only Area" tag (Clayhole Swamp's firearms deer hunts).
+     */
+    readonly firearmWeapons: readonly string[];
     /** Animals for which the booklet requires sign-in on public land (added as a tag). */
     readonly signInRequiredAnimals: readonly string[];
     /** Acronyms kept upper-case when title-casing area names. */

@@ -739,7 +739,7 @@ export const bookletPages = sqliteTable(
 
 /** A large committed seed file's hash when last loaded, so start-up reloads it only when it changes. */
 export const seedFiles = sqliteTable('seed_files', {
-  /** Hash/version key: "land-shapes", "land-areas", "public-lands", "hog-rule", "corps-rule", "hunt-land-links", or "land-ecoregions". */
+  /** Hash/version key: "land-shapes", "land-areas", "public-lands", "hog-rule", "corps-rule", "land-links", "land-ecoregions", or a hunt year's "hunts-YYYY". */
   key: text('key').primaryKey(),
   sha256: text('sha256').notNull(),
   /** ISO timestamp. */

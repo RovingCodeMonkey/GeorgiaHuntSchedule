@@ -89,7 +89,8 @@ export function dataSourceDeps(parts: {
 
 /**
  * Opens the database (migrating it), seeds public lands from the locations CSV on first run,
- * then loads any committed hunt year and zone map (SEED_DIR) the database doesn't have yet, and the
+ * then loads any committed hunt year the database doesn't have yet or whose file changed (`seedMissingSeasons`),
+ * any zone map (SEED_DIR) the database doesn't have yet, and the
  * data sources' seed files through the seed rule (harvest seasons, turkey springs, the rut map, the
  * county notices, the acorn surveys and DNR's bear summaries; see `syncSeedLoads`), and feral hog
  * marks with the hog rows they make (`syncFeralHogs`), the Corps lakes' rule-made hunts (`syncCorps`), and the
@@ -122,7 +123,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     const { seeded } = await seedMissingSeasons(stores, seedFiles(config.seedDir), logger);
     // The booklet's listings for each hunt year, when the committed file changed.
     await seedBooklets(stores, bookletSeedFiles(config.seedDir), logger);
-    // Stored booklet rows follow a changed link rule once (seeds only load missing hunt years).
+    // Stored booklet rows follow a changed link rule once (a seed file loads only when missing or changed).
     const relinked = await syncHuntLandLinks(stores, profile, logger);
     await seedMissingZoneMaps(
       stores,

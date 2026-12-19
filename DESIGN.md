@@ -327,7 +327,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     their place's flag. Screenshot: `land-change-badge-phone.png`;
   - animal · weapon;
   - dates (italic "Dates not published" when the booklet has none);
-  - specification badges (specialty tags with their icon and colour, the others plain);
+  - specification badges (specialty tags with their icon and colour; **Archery only area** violet with a target, the
+    colour archery-only areas have on the area map; the others plain);
   - distance when a location is set;
   - the **rut line** for deer hunts at an area with rut data: each part's stage on the days described, with the
     part's counties when there are several, and a **"Less certain"** tag (tooltip, tap on phones) on low-sample
@@ -406,9 +407,10 @@ Signed-in users find people they know and become friends. Like marks, this adds 
   area with an outline shows only its outline. Areas without a published outline stay points, and so do sub-area tracts
   whose only outline is their parent WMA's whole shape (their point lies inside it). Hovering an outline thickens its
   edge; clicking it opens the area's popup where you clicked (an area's pin can be off screen, in another of its
-  pieces). Dots are small (5 px across statewide, 7 px as the clusters break up, back down to 5 px close in) with a
-  thin white ring, and clusters 28 to 44 px across, so they don't bury the outlines and roads; each dot still takes a
-  tap 28 px across. The map credits the outlines' publishers (Georgia DNR, US Fish and
+  pieces; the popup adds a target line, "Archery only area", for an archery-only area). Dots are small (5 px across
+  statewide, 7 px as the clusters break up, back down to 5 px close in) with a thin white ring, and clusters 28 to 44 px
+  across, so they don't bury the outlines and roads; each dot still takes a tap 28 px across. The map credits the
+  outlines' publishers (Georgia DNR, US Fish and
   Wildlife Service, US Department of Defense, USGS PAD-US). Screenshot:
   `map-outline-phone.png`.
 - **Area names on the map:** as the clusters break up, each area in the results is named inside its outline ("Rich
@@ -690,9 +692,12 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   or, when the rules name none, "The project's published rules don't name the hunts it allows: call the project office
   before you go."; the rules in brief; **Get the permit ↗**, **Project page ↗**, the phone; "Rules as of Dec 15,
   2026".
-- **Summary:** type badge (plus a grape **Feral hogs** badge when the land has hogs: staff's mark, else the booklet
-  saying so; a "No hogs" mark never shows, since we never claim there are none), counties, "12 seasons in 2026–2027 ·
-  Booklet pages 37–38", then a "Georgia DNR lists:" row
+- **Summary:** type badge (plus the violet **Archery only area** badge when the season's hunts carry it, and a grape
+  **Feral hogs** badge when the land has hogs: staff's mark, else the booklet saying so; a "No hogs" mark never shows,
+  since we never claim there are none), counties, "12 seasons in 2026–2027 · Booklet pages 37–38", for an archery-only
+  area one line: "Archery equipment only for its seasons marked "Archery only area"." when every such season is
+  archery (the booklet's notes say no firearms), else "Archery equipment only for some seasons or part of the area:
+  check the booklet's notes for which.", then a "Georgia DNR lists:" row
   when DNR's property layer lists the area: outline chips **Camping**, **ADA access**, **Boat ramp** (only those DNR
   says yes to, each with an icon and its word) and the links **DNR page ↗** and **Nearby lodging ↗** (open outside the
   app); then **Directions** (Google Maps to the area's access point from the locations list when it lies at the outline, else to a point inside the outline; opens outside the app) and **Hunts in the search** (the

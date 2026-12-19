@@ -193,7 +193,7 @@ Each booklet covers July 1 to June 30.
    git add API/seed/hunts-2027.json API/seed/booklet-2027.json
    ```
 
-   Everyone else gets the new year the next time their server starts.
+   Everyone else gets the new year the next time their server starts. A changed file of a year they already hold (a parser fix re-exported) is imported again at start-up too, keeping hunt ids and marks, unless their database holds a newer booklet for that year.
 
    **Booklet text for a year imported before** (the hunts are in, but `booklet-YYYY.json` is missing or stale): `npm run extract-booklet -- "data/2027-2028 Hunting and Fishing Regulations.pdf"` (in `API/`) reads it from the same PDF without the AI or touching hunts, prints how many hunts it covers, and writes the seed file to commit. It refuses a PDF that isn't the one the year's hunts came from.
 
