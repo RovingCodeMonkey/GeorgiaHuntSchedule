@@ -191,6 +191,22 @@ describe('SqliteHuntStore.importSeason', () => {
     ]);
   });
 
+  it('lets an archery-only area’s Archery record update a small game row of the default weapon', async () => {
+    const rabbit = (weapon: string, specifications: string[] = []): HuntInput =>
+      hunt({ animal: 'Rabbit', weapon_type: weapon, specifications });
+    await stores.hunts.importSeason(season([rabbit('Small Game Weapons')]));
+    const [old] = await listAll(stores);
+    const summary = await stores.hunts.importSeason(season([rabbit('Archery', ['Archery Only Area'])]));
+
+    expect(summary).toMatchObject({ rowsUpdated: 1, rowsInserted: 0, rowsReplaced: 0 });
+    expect((await listAll(stores)).map((h) => [h.id, h.weapon_type])).toEqual([[old?.id, 'Archery']]);
+    // Outside an archery-only area the default weapon is still another weapon.
+    const squirrel = (weapon: string): HuntInput => hunt({ animal: 'Squirrel', weapon_type: weapon });
+    await stores.hunts.importSeason(season([squirrel('Small Game Weapons')]));
+    const again = await stores.hunts.importSeason(season([squirrel('Archery')]));
+    expect(again).toMatchObject({ rowsUpdated: 0, rowsInserted: 1 });
+  });
+
   it('keeps a "Not Specified" row for a record that is still Not Specified, before a named weapon takes it', async () => {
     await stores.hunts.importSeason(season([hunt({ weapon_type: 'Not Specified' }), hunt({ weapon_type: 'Archery' })]));
     const before = await listAll(stores);
@@ -257,5 +273,36 @@ describe('SqliteHuntStore.importSeason', () => {
     await stores.hunts.importSeason(season([hunt({ location_name: 'Other WMA', publicLandKey: null })], 2026));
     expect(await listAll(stores, { seasonStartYears: [2025] })).toHaveLength(1);
     expect(await listAll(stores, { locationNames: ['Other WMA'] })).toHaveLength(1);
+  });
+});
+
+describe('SqliteHuntStore.locationSummary', () => {
+  let stores: Stores;
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Allatoona WMA', locationType: 'WMA', zones: ['Green'], counties: ['Bartow'], position: null },
+      { name: 'Bartram Forest WMA', locationType: 'WMA', zones: ['Green'], counties: ['Baldwin'], position: null },
+    ]);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('flags lands where a matching hunt is in an archery-only area', async () => {
+    await stores.hunts.importSeason(
+      season([
+        hunt(),
+        hunt({
+          location_name: 'Bartram Forest WMA',
+          publicLandKey: 'BARTRAM FOREST WMA',
+          specifications: ['Archery Only Area', 'Sign-in Required'],
+        }),
+      ]),
+    );
+    const { lands } = await stores.hunts.locationSummary();
+    // Lands in the order they were added: Allatoona, then Bartram Forest.
+    const byId = [...lands].sort((a, b) => a.publicLandId - b.publicLandId);
+    expect(byId.map((l) => l.archeryOnly)).toEqual([false, true]);
   });
 });

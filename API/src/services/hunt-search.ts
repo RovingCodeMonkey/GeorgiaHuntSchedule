@@ -144,6 +144,8 @@ export interface HuntLocationProperties {
   readonly rut: LandRut | null;
   /** The land's New or Expanded flag in the hunt year searched (one year only; null otherwise). */
   readonly land_change: LandChangeDto | null;
+  /** Some matching hunt there is in an archery-only area (tagged "Archery Only Area"). */
+  readonly archery_only: boolean;
 }
 
 export interface HuntLocationFeature {
@@ -209,6 +211,7 @@ export async function locationsForSearch(
         distance_miles: filter.landDistances?.get(point.id) ?? null,
         rut: ruts.get(point.id) ?? null,
         land_change: changes.get(point.id) ?? null,
+        archery_only: land.archeryOnly,
       },
     });
   }

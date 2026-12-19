@@ -4,6 +4,7 @@
  * `HuntStore.importSeason`. Records are written one per line, so a re-import shows up in git
  * as a readable diff.
  */
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -68,6 +69,11 @@ export function seedFiles(dir: string): SeedFiles {
         warnings: source.warnings,
         records,
       };
+    },
+
+    async sha256(seasonStartYear) {
+      const text = await readFile(join(dir, fileName(seasonStartYear)), 'utf8');
+      return createHash('sha256').update(text.replace(/\r\n/g, '\n')).digest('hex');
     },
 
     async write(season: SeasonImport) {

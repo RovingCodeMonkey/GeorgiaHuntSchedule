@@ -448,6 +448,25 @@ describe('AreaPage (phone layout)', () => {
     vi.restoreAllMocks();
   });
 
+  it('says when the land is an archery-only area', async () => {
+    const archery = HUNTS.map((h) => ({ ...h, weapon_type: 'Archery', specifications: ['Archery Only Area'] }));
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const sent = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(huntPage('animal' in sent ? [] : archery, { limit: 1000 }));
+      }),
+    );
+    renderAt('/area/1');
+    expect(await screen.findByText('Archery equipment only for its seasons marked "Archery only area".')).toBeVisible();
+    expect(screen.getAllByText('Archery only area', { selector: '.mantine-Badge-label' }).length).toBeGreaterThan(0);
+  });
+
+  it('says nothing about archery at a land without archery-only hunts', async () => {
+    renderAt('/area/1');
+    await screen.findByText(/^3 seasons in/);
+    expect(screen.queryByText(/^Archery equipment only/)).not.toBeInTheDocument();
+  });
+
   it('has no feral hog section at a land without hogs or hog hunts', async () => {
     renderAt('/area/1');
     await screen.findByText(/^3 seasons in/);

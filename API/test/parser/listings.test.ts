@@ -115,14 +115,35 @@ describe('parseListings (Georgia 2026–2027 area pages)', () => {
         expect(hunt.weapon_type).toBe('Archery');
         expect(hunt.specifications).toContain('Archery Only Area');
       }
-      // Deer only: other animals keep what the booklet prints.
-      expect(huntsOf(name).find((h) => h.animals.includes('Turkey'))?.weapon_type).toBe('Not Specified');
+      // Their notes say "No firearms hunting allowed": every animal that prints no weapon takes Archery too.
+      expect(huntsOf(name).find((h) => h.animals.includes('Turkey'))?.weapon_type).toBe('Archery');
     },
   );
 
+  it('makes every animal Archery where the notes say no firearms (Bartram Forest)', () => {
+    const hunts = huntsOf('Bartram Forest WMA');
+    expect(hunts.length).toBeGreaterThan(0);
+    for (const hunt of hunts) {
+      expect(hunt.weapon_type).toBe('Archery');
+      expect(hunt.specifications).toContain('Archery Only Area');
+    }
+  });
+
+  it('keeps other animals’ weapons where the notes don’t say so (Rocky Mountain, Penholoway Swamp)', () => {
+    const waterfowl = huntsOf('Rocky Mountain Recreation Area & PFA').filter((h) => h.animals.includes('Waterfowl'));
+    for (const hunt of waterfowl) expect(hunt.weapon_type).not.toBe('Archery');
+    const smallGame = huntsOf('Penholoway Swamp WMA').filter((h) => h.animals.some((a) => a !== 'Deer'));
+    expect(smallGame.length).toBeGreaterThan(0);
+    for (const hunt of smallGame) expect(hunt.weapon_type).not.toBe('Archery');
+  });
+
   it('keeps a printed weapon in an archery-only area (Clayhole Swamp’s Firearms hunts)', () => {
     const deer = huntsOf('Clayhole Swamp WMA').filter((h) => h.animals.includes('Deer'));
-    expect(deer.filter((h) => h.weapon_type === 'Firearms').length).toBeGreaterThan(0);
+    const firearms = deer.filter((h) => h.weapon_type === 'Firearms');
+    expect(firearms.length).toBeGreaterThan(0);
+    // Its firearms hunts are outside the archery-only part: they don't carry the tag.
+    for (const hunt of firearms) expect(hunt.specifications).not.toContain('Archery Only Area');
+    expect(deer.find((h) => h.weapon_type === 'Archery')?.specifications).toContain('Archery Only Area');
   });
 
   it('leaves an excepted animal out of the archery-only rule (Rocky Mountain, "except waterfowl")', () => {

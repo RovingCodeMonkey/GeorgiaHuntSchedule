@@ -3,15 +3,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { georgiaProfile } from '../../src/config/profiles/georgia.js';
-import type { HarvestSeed } from '../../src/domain/seed.js';
-import type { Stores } from '../../src/domain/stores.js';
+import type { HarvestSeed, SeedFiles } from '../../src/domain/seed.js';
+import type { HuntInput, SeasonImport, Stores } from '../../src/domain/stores.js';
 import { harvestSeedFiles } from '../../src/infra/data/harvest-seed-files.js';
 import { seedFiles } from '../../src/infra/data/seed-files.js';
 import { createLogger } from '../../src/lib/logger.js';
 import { syncSeedLoads } from '../../src/services/data-sources/loads.js';
 import { exportSeeds, seedMissingSeasons } from '../../src/services/seed.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
-import { memoryStores } from '../helpers/stores.js';
+import { listAll, memoryStores } from '../helpers/stores.js';
 
 const logger = createLogger('error');
 
@@ -45,7 +45,11 @@ describe('seed files', () => {
     const paths = await exportSeeds(source, seedFiles(dir));
     expect(paths.map((p) => p.slice(-15))).toEqual(['hunts-2025.json', 'hunts-2026.json']);
 
-    expect(await seedMissingSeasons(fresh, seedFiles(dir), logger)).toEqual({ seeded: [2025, 2026], skipped: [] });
+    expect(await seedMissingSeasons(fresh, seedFiles(dir), logger)).toEqual({
+      seeded: [2025, 2026],
+      reloaded: [],
+      skipped: [],
+    });
     for (const year of [2025, 2026]) {
       const [before, after] = [await source.hunts.exportSeason(year), await fresh.hunts.exportSeason(year)];
       expect(after.records).toEqual(before.records);
@@ -54,9 +58,22 @@ describe('seed files', () => {
     }
   });
 
-  it('leaves hunt years the database already has alone', async () => {
+  it('leaves hunt years the database already has alone once their files are recorded', async () => {
     await exportSeeds(source, seedFiles(dir));
-    expect(await seedMissingSeasons(source, seedFiles(dir), logger)).toEqual({ seeded: [], skipped: [2025, 2026] });
+    // Never recorded (a database seeded before the rule): imported once, then left alone.
+    expect((await seedMissingSeasons(source, seedFiles(dir), logger)).reloaded).toEqual([2025, 2026]);
+    expect(await seedMissingSeasons(source, seedFiles(dir), logger)).toEqual({
+      seeded: [],
+      reloaded: [],
+      skipped: [2025, 2026],
+    });
+  });
+
+  it('hashes a file’s text whatever its line endings', async () => {
+    const [path = ''] = await exportSeeds(source, seedFiles(dir), [2025]);
+    const lf = await seedFiles(dir).sha256(2025);
+    await writeFile(path, (await readFile(path, 'utf8')).replace(/\n/g, '\r\n'));
+    expect(await seedFiles(dir).sha256(2025)).toBe(lf);
   });
 
   it('writes one record per line, and rejects a malformed file', async () => {
@@ -192,5 +209,94 @@ describe('harvest seed files', () => {
     await stores.harvestStats.replaceHistory([], new Date().toISOString());
     expect(await syncSeedLoads(deps)).toEqual({ applied: [], staged: [], adopted: [] });
     expect((await stores.hunts.searchHunts()).hunts[0]?.harvest?.lastHunters).toBe(461);
+  });
+});
+
+const turkey = (overrides: Partial<HuntInput> = {}): HuntInput => ({
+  location_type: 'WMA',
+  location_name: 'Bartram Forest WMA',
+  counties: ['Baldwin'],
+  animal: 'Turkey',
+  weapon_type: 'Not Specified',
+  start_date: '2027-04-03',
+  end_date: '2027-05-15',
+  specifications: ['Archery Only Area', 'Sign-in Required'],
+  bag_limit_notes: '',
+  source_page: 35,
+  source_text: 'Apr. 3-May 15',
+  publicLandKey: null,
+  ...overrides,
+});
+
+const turkeySeason = (records: HuntInput[], fileSha256 = 'booklet-2026'): SeasonImport => ({
+  seasonStartYear: 2026,
+  sourceFile: 'regs-2026.pdf',
+  fileSha256,
+  llmCalls: 0,
+  warnings: [],
+  records,
+});
+
+/** One committed hunt year whose file hash is `hash`. */
+function seedFolder(file: { seed: SeasonImport; hash: string }): SeedFiles {
+  return {
+    seasons: () => Promise.resolve([file.seed.seasonStartYear]),
+    read: () => Promise.resolve(file.seed),
+    sha256: () => Promise.resolve(file.hash),
+    write: () => Promise.reject(new Error('not in this test')),
+  };
+}
+
+describe('seedMissingSeasons on a held hunt year', () => {
+  let stores: Stores;
+  beforeEach(() => {
+    stores = memoryStores();
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('loads a missing hunt year and records its file hash', async () => {
+    const result = await seedMissingSeasons(stores, seedFolder({ seed: turkeySeason([turkey()]), hash: 'h1' }), logger);
+
+    expect(result).toEqual({ seeded: [2026], reloaded: [], skipped: [] });
+    expect(await stores.hunts.seasonSeedHash(2026)).toBe('h1');
+  });
+
+  it('leaves a held year alone while its file is the one loaded', async () => {
+    const file = { seed: turkeySeason([turkey()]), hash: 'h1' };
+    await seedMissingSeasons(stores, seedFolder(file), logger);
+    const result = await seedMissingSeasons(stores, seedFolder(file), logger);
+
+    expect(result).toEqual({ seeded: [], reloaded: [], skipped: [2026] });
+    expect(await stores.hunts.listImports()).toHaveLength(1);
+  });
+
+  it('imports a changed file again, keeping hunt ids', async () => {
+    await seedMissingSeasons(stores, seedFolder({ seed: turkeySeason([turkey()]), hash: 'h1' }), logger);
+    const [before] = await listAll(stores);
+    const fixed = { seed: turkeySeason([turkey({ weapon_type: 'Archery' })]), hash: 'h2' };
+    const result = await seedMissingSeasons(stores, seedFolder(fixed), logger);
+
+    expect(result).toEqual({ seeded: [2026], reloaded: [2026], skipped: [] });
+    expect((await listAll(stores)).map((h) => [h.id, h.weapon_type])).toEqual([[before?.id, 'Archery']]);
+    expect(await stores.hunts.seasonSeedHash(2026)).toBe('h2');
+  });
+
+  it('imports a held year once when no hash was recorded (a database seeded before the rule)', async () => {
+    await stores.hunts.importSeason(turkeySeason([turkey()]));
+    const result = await seedMissingSeasons(stores, seedFolder({ seed: turkeySeason([turkey()]), hash: 'h1' }), logger);
+
+    expect(result.reloaded).toEqual([2026]);
+    expect(await listAll(stores)).toHaveLength(1);
+  });
+
+  it('never imports a seed over a year holding another booklet’s hunts', async () => {
+    await stores.hunts.importSeason(turkeySeason([turkey({ source_text: 'newer booklet' })], 'booklet-2026-reprint'));
+    const result = await seedMissingSeasons(stores, seedFolder({ seed: turkeySeason([turkey()]), hash: 'h1' }), logger);
+
+    expect(result).toEqual({ seeded: [], reloaded: [], skipped: [2026] });
+    expect((await listAll(stores)).map((h) => h.source_text)).toEqual(['newer booklet']);
+    expect(await stores.hunts.seasonSeedHash(2026)).toBeNull();
   });
 });

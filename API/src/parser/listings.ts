@@ -160,6 +160,11 @@ interface AreaState {
   readonly areaTags: SpecificationTag[];
   /** Animals an "Archery Only Area, except …" line leaves out ("except small game"). */
   readonly archeryExcept: string[];
+  /**
+   * Hunts of this area (indexes in the parser's hunts) that print no weapon and kept their default one. When the
+   * notes say the area is archery only for every animal (`archeryAllText`), `closeArea` makes them Archery.
+   */
+  readonly defaultWeapon: number[];
   readonly attributes: string[];
   readonly text: string[];
   /** Every line of the listing, for area-level statements. */
@@ -563,6 +568,7 @@ class ListingStateMachine {
       pages: new Set([page]),
       areaTags: [],
       archeryExcept: [],
+      defaultWeapon: [],
       attributes: [],
       text: [],
       allText: [],
@@ -835,6 +841,7 @@ class ListingStateMachine {
     if (!area) return;
     const firstPage = [...area.pages][0] ?? 0;
     this.emitNoteHunts(area, firstPage);
+    this.applyArcheryAll(area);
 
     if (area.huntCount === 0) {
       const text = area.text.join(' ');
@@ -896,6 +903,30 @@ class ListingStateMachine {
     this.mode = 'idle';
   }
 
+  /**
+   * An archery-only area whose notes say every animal is archery only ("No firearms hunting allowed"): its hunts
+   * that printed no weapon take Archery too, not only the deer (`archeryOnlyAnimals`). Animals its line excepts
+   * keep their default weapon, split into their own hunt when a box shares them. Run once the notes are read: they
+   * often follow the hunts.
+   */
+  private applyArcheryAll(area: AreaState): void {
+    if (area.defaultWeapon.length === 0 || !this.vocab.archeryAllText.test(area.text.join(' '))) return;
+    for (const index of [...area.defaultWeapon].reverse()) {
+      const hunt = this.hunts[index];
+      if (!hunt) continue;
+      const archers = hunt.animals.filter((a) => !area.archeryExcept.includes(a));
+      if (archers.length === 0) continue;
+      const kept = hunt.animals.filter((a) => area.archeryExcept.includes(a));
+      const archery: DraftHunt = {
+        ...hunt,
+        animals: archers,
+        weapon_type: 'Archery',
+        specifications: [...new Set([...hunt.specifications, 'Archery Only Area' as const])],
+      };
+      this.hunts.splice(index, 1, archery, ...(kept.length > 0 ? [{ ...hunt, animals: kept }] : []));
+    }
+  }
+
   /** Why an area legitimately has no hunts ("No hunts this year", or only "no season" statements). */
   private noHuntsReason(area: AreaState): string | null {
     const stated = this.vocab.noHuntsText.exec(area.allText.join(' '))?.[0];
@@ -934,9 +965,12 @@ class ListingStateMachine {
       if (group.length === 0) continue;
       const isSmallGame = group.every((a) => this.vocab.smallGameAnimals.includes(a));
       const weapon = printed ?? (group === archery ? 'Archery' : isSmallGame ? 'Small Game Weapons' : 'Not Specified');
-      // "Archery Only Area, except waterfowl": the excepted animals' hunts don't carry the tag.
+      // "Archery Only Area, except waterfowl": the excepted animals' hunts don't carry the tag, and neither does a
+      // hunt printing a firearm (Clayhole Swamp's firearms deer hunts are outside its archery-only part).
       const excepted = group.some((a) => area.archeryExcept.includes(a));
-      const areaTags = excepted ? area.areaTags.filter((t) => t !== 'Archery Only Area') : area.areaTags;
+      const firearm = printed !== null && this.vocab.firearmWeapons.includes(printed);
+      const areaTags = excepted || firearm ? area.areaTags.filter((t) => t !== 'Archery Only Area') : area.areaTags;
+      if (printed === null && group === others && archeryArea) area.defaultWeapon.push(this.hunts.length);
       this.hunts.push({
         origin: 'parser',
         page,

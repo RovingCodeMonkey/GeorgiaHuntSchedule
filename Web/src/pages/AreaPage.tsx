@@ -29,6 +29,7 @@ import {
 } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
 import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
+import { archeryScope, ARCHERY_SCOPE_NOTES, type ArcheryScope } from '../area/archery';
 import { outlineNote } from '../area/outline';
 import { expandedHarvestNote, landChangeForSeason, landChangeTitle } from '../lands/changes';
 import { LandChangeDetail } from '../components/results/LandChangeBadge';
@@ -47,6 +48,7 @@ import { AreaZonesLegend } from '../components/area/AreaZonesLegend';
 import { AreaFeralHogs } from '../components/area/AreaFeralHogs';
 import { AreaHarvest } from '../components/area/AreaHarvest';
 import { AreaNotes } from '../components/area/AreaNotes';
+import { ArcheryOnlyBadge } from '../components/results/TagBadges';
 import { AreaBooklet } from '../components/area/AreaBooklet';
 import { AreaRut } from '../components/area/AreaRut';
 import { AreaAcorns } from '../components/mast/Acorns';
@@ -236,6 +238,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           season={season}
           huntCount={huntData ? huntData.total - ignoredHidden : undefined}
           pages={huntList}
+          archery={archeryScope(huntList)}
         />
       ) : (
         <Skeleton h={90} />
@@ -438,11 +441,14 @@ function Summary({
   season,
   huntCount,
   pages,
+  archery,
 }: {
   readonly land: PublicLandDto;
   readonly season: number | null;
   readonly huntCount: number | undefined;
   readonly pages: readonly { source_page: number }[];
+  /** Whether the season's hunts here are in an archery-only area (`archeryScope`). */
+  readonly archery: ArcheryScope | null;
 }): JSX.Element {
   const counties = countiesLabel(land.counties);
   const booklet = bookletPagesLabel(bookletPages(pages));
@@ -461,6 +467,7 @@ function Summary({
             {land.locationType}
           </Badge>
         )}
+        {archery && <ArcheryOnlyBadge size="sm" />}
         {land.feralHogs.status === 'yes' && (
           <Badge color="grape" variant="light">
             Feral hogs
@@ -476,6 +483,11 @@ function Summary({
         <Text size="sm" c="dimmed">
           {countLabel(huntCount, 'season')} in {seasonLabel(season)}
           {booklet && ` · ${booklet}`}
+        </Text>
+      )}
+      {archery && (
+        <Text size="sm" c="dimmed">
+          {ARCHERY_SCOPE_NOTES[archery]}
         </Text>
       )}
       {change && (

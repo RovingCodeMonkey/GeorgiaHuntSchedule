@@ -168,6 +168,24 @@ export class SqliteHuntStore implements HuntStore {
     });
   }
 
+  seasonSeedHash(seasonStartYear: number): Promise<string | null> {
+    const key = seasonSeedKey(seasonStartYear);
+    return settle(
+      () => this.db.select({ v: seedFiles.sha256 }).from(seedFiles).where(eq(seedFiles.key, key)).get()?.v ?? null,
+    );
+  }
+
+  setSeasonSeedHash(seasonStartYear: number, sha256: string): Promise<void> {
+    return settle(() => {
+      const row = { sha256, loadedAt: new Date().toISOString() };
+      this.db
+        .insert(seedFiles)
+        .values({ key: seasonSeedKey(seasonStartYear), ...row })
+        .onConflictDoUpdate({ target: seedFiles.key, set: row })
+        .run();
+    });
+  }
+
   getHunt(id: number): Promise<StoredHunt | null> {
     return settle(() => getHunt(this.db, id));
   }
@@ -680,11 +698,9 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
     records.map((r) => r.publicLandKey).filter((k): k is string => k !== null),
   );
   const manualRows = manualRowsOf(tx, seasonStartYear);
-  const noWeaponId = tx
-    .select({ id: weaponTypes.id })
-    .from(weaponTypes)
-    .where(eq(weaponTypes.name, NOT_SPECIFIED))
-    .get()?.id;
+  const weaponIdOf = (name: string): number | undefined =>
+    tx.select({ id: weaponTypes.id }).from(weaponTypes).where(eq(weaponTypes.name, name)).get()?.id;
+  const defaults: DefaultWeapons = { none: weaponIdOf(NOT_SPECIFIED), smallGame: weaponIdOf(SMALL_GAME_WEAPONS) };
 
   // First pass, before any write: each record's matches and the staff rows covering it.
   const plans = records.map((record): RecordPlan => {
@@ -729,7 +745,7 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
           ),
         )
         .all()
-        .filter((m) => weaponMatches(record, weaponTypeId, m, noWeaponId)),
+        .filter((m) => weaponMatches(record, weaponTypeId, m, defaults)),
     };
   });
   const assigned = assignMatches(plans);
@@ -873,25 +889,35 @@ function assignMatches(plans: readonly RecordPlan[]): Map<number, number> {
   return assigned;
 }
 
+const SMALL_GAME_WEAPONS = 'Small Game Weapons';
+
+/** The ids of the weapons a row gets when the booklet prints none. */
+interface DefaultWeapons {
+  /** "Not Specified". */
+  readonly none: number | undefined;
+  /** "Small Game Weapons", small game's default. */
+  readonly smallGame: number | undefined;
+}
+
 /**
  * Whether an earlier row's weapon lets a record match it: the same weapon; or the row had none
  * ("Not Specified") and the booklet now names one (an archery-only area's deer hunts); or the record is an
- * archery-only area's state-season span, which once came out as one row per zone weapon ("State Season" rows
- * with Archery, Primitive Weapons and Firearms).
+ * archery-only area's Archery hunt and the row had small game's default weapon (an area whose notes make every
+ * animal archery only); or the record is an archery-only area's state-season span, which once came out as one row
+ * per zone weapon ("State Season" rows with Archery, Primitive Weapons and Firearms).
  */
 function weaponMatches(
   record: HuntInput,
   weaponTypeId: number,
   m: Pick<Match, 'weaponTypeId' | 'specificationsText'>,
-  noWeaponId: number | undefined,
+  defaults: DefaultWeapons,
 ): boolean {
-  if (m.weaponTypeId === weaponTypeId || m.weaponTypeId === noWeaponId) return true;
+  if (m.weaponTypeId === weaponTypeId || m.weaponTypeId === defaults.none) return true;
+  const archeryOnly = record.weapon_type === 'Archery' && record.specifications.includes('Archery Only Area');
+  if (archeryOnly && m.weaponTypeId === defaults.smallGame) return true;
   const tags = (text: string): readonly string[] => text.split(SPEC_SEPARATOR);
   return (
-    record.weapon_type === 'Archery' &&
-    record.specifications.includes('Archery Only Area') &&
-    record.specifications.includes('State Season') &&
-    tags(m.specificationsText).includes('State Season')
+    archeryOnly && record.specifications.includes('State Season') && tags(m.specificationsText).includes('State Season')
   );
 }
 
@@ -1039,6 +1065,9 @@ function sameDates(record: HuntInput, seasonStartYear: number): SQL | undefined 
 
 /** `seed_files` key holding the link rule version booklet rows were relinked with. */
 const LAND_LINK_KEY = 'land-links';
+
+/** `seed_files` key holding a hunt year's seed file hash when it was last loaded. */
+const seasonSeedKey = (seasonStartYear: number): string => `hunts-${String(seasonStartYear)}`;
 
 function relinkLandsTx(tx: SqliteTx, changes: readonly HuntLandRelink[]): HuntLandRelinkSummary {
   const landIds = publicLandIds(
