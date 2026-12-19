@@ -8,6 +8,8 @@
  * - Checks the named ports are free first, and says who holds one that isn't.
  * - Writes a run file (.git/ga-hunts/run/<slot>-<pid>.json) for `npm run stop`, removed on exit.
  * - Stops the whole process tree when it stops (Ctrl+C, SIGTERM, a closed console) or the command ends.
+ * - On Windows the command gets no console input, so Ctrl+C leaves no "Terminate batch job (Y/N)?"
+ *   prompt waiting on the user's console (see the spawn below).
  */
 import { spawn } from 'node:child_process';
 import { mkdirSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -39,6 +41,16 @@ export function quoteArg(arg, platform = process.platform) {
   if (/^[\w@%+=:,./\\-]+$/.test(arg)) return arg;
   if (platform === 'win32') return `"${arg.replaceAll('"', '\\"')}"`;
   return `'${arg.replaceAll("'", "'\\''")}'`;
+}
+
+/**
+ * The command's stdio. Windows: no console input. After Ctrl+C every batch wrapper in the tree
+ * (npm.cmd, concurrently.cmd, tsx.cmd, vite.cmd) asks "Terminate batch job (Y/N)?"; given the
+ * console it waits there alongside the shell the user types in, given none it reads end-of-file
+ * and ends. The servers read no input, so only Vite's keyboard shortcuts are lost.
+ */
+export function childStdio(platform = process.platform) {
+  return platform === 'win32' ? ['ignore', 'inherit', 'inherit'] : 'inherit';
 }
 
 /** Whether this machine lets us listen on `port` at `host`: 'free', 'busy' or 'reserved'. */
@@ -128,7 +140,7 @@ async function main() {
   // groups to speak of; taskkill /T walks the tree instead.
   const child = spawn(commandLine, {
     shell: true,
-    stdio: 'inherit',
+    stdio: childStdio(),
     env,
     detached: !WINDOWS,
   });
