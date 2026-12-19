@@ -26,7 +26,7 @@ Every change goes through a pull request; the owner reviews and merges.
   - Never edit, commit, or push on `main`. Read-only sessions need no worktree.
 - **First steps in a new worktree:** run `npm ci`, because `node_modules` isn't shared.
   - Install scripts follow `allowScripts` in root `package.json` (npm 11). `better-sqlite3` is denied (prebuilt binaries; avoid `node-gyp`). New dependencies with install scripts surface in `npm approve-scripts --allow-scripts-pending`.
-  - `overrides` in root `package.json` pin patched versions of transitive dependencies (`unzipper` and `uuid` under `exceljs`, `glob` under `archiver-utils`, `esbuild` under `@esbuild-kit/core-utils`). Drop an entry once its parent ships the fix; run `npm update <package>` after changing one.
+  - `overrides` in root `package.json` pin patched versions of transitive dependencies (`unzipper` and `uuid` under `exceljs`, `glob` under `archiver-utils` and `workbox-build`, `esbuild` under `@esbuild-kit/core-utils`). Drop an entry once its parent ships the fix; run `npm update <package>` after changing one.
   - `API/.env` isn't there (git-ignored). The API runs without it, seeding from `API/seed/`. Copy `.env` only when Gemini or sign-in is needed, and never commit it.
 - **Branch names:** `feat/…`, `fix/…`, `docs/…`, `chore/…`. Rename the worktree branch with `git branch -m` before first push. Use small commits with Conventional Commit messages.
 - **Sync with main before every push** (several worktrees run PRs at once): commit, then `npm run sync` (`scripts/sync-main.mjs`).
