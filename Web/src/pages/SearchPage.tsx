@@ -196,6 +196,9 @@ export function SearchPage(): JSX.Element {
       onShowOnMap={(publicLandId) => {
         huntMapRef.current?.showLand(publicLandId);
       }}
+      onPreviewOnMap={(publicLandId) => {
+        huntMapRef.current?.previewLand(publicLandId);
+      }}
     />
   );
 

@@ -238,9 +238,10 @@ test('changing page in the desktop "Both" view returns the list to the top', asy
   await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBe(0);
 });
 
-test('in the desktop "Both" view, a card brings its area into view on the map', async ({ page }) => {
+test('in the desktop "Both" view, a card marks its area on the map and brings it into view', async ({ page }) => {
   test.skip(isPhone(page), '"Both" is the desktop layout');
-  await page.goto('/?view=split&when=any');
+  // The WMAs within 15 miles of Ellijay, so the first card's area is in view.
+  await page.goto('/?view=split&when=any&near=34.7,-84.4&radius_miles=15&location_type=%5B%22WMA%22%5D');
   const map = page.locator('[data-rendered-points]');
   await expect(map).not.toHaveAttribute('data-rendered-points', '0', { timeout: 30_000 });
   await expect(map).toHaveAttribute('data-focused-land', '');
@@ -250,6 +251,16 @@ test('in the desktop "Both" view, a card brings its area into view on the map', 
   const href = await card.first().getByRole('link', { name: 'Area page' }).getAttribute('href');
   const landId = /\/area\/(\d+)/.exec(href ?? '')?.[1];
   expect(landId).toBeDefined();
+
+  // A card under the mouse marks its area where it is, without moving the map; leaving clears it.
+  const zoom = await map.getAttribute('data-map-zoom');
+  await card.first().hover();
+  await expect(map).toHaveAttribute('data-previewed-land', landId ?? '');
+  await page.screenshot({ path: 'test-results/map-card-preview-desktop.png' });
+  await expect(map).toHaveAttribute('data-map-zoom', zoom ?? '');
+  await page.mouse.move(1, 1);
+  await expect(map).toHaveAttribute('data-previewed-land', '');
+
   await card.first().getByRole('button', { name: 'Show on map' }).click();
   await expect(map).toHaveAttribute('data-focused-land', landId ?? '');
 });
