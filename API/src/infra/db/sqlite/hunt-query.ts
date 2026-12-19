@@ -375,7 +375,11 @@ export function locationSummary(db: SqliteDb, filter: HuntFilter): LocationSumma
   const where = and(...conditions(db, filter));
 
   const counts = db
-    .select({ landId: hunts.publicLandId, n: count() })
+    .select({
+      landId: hunts.publicLandId,
+      n: count(),
+      archeryOnly: sql<number>`max(instr(${hunts.specificationsText}, 'Archery Only Area') > 0)`,
+    })
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
@@ -397,9 +401,12 @@ export function locationSummary(db: SqliteDb, filter: HuntFilter): LocationSumma
   }
   let unmapped = 0;
   const lands: LandHuntSummary[] = [];
-  for (const { landId, n } of counts) {
+  for (const { landId, n, archeryOnly } of counts) {
     if (landId === null) unmapped += n;
-    else lands.push({ publicLandId: landId, huntCount: n, animals: animalsByLand.get(landId) ?? [] });
+    else {
+      const animals = animalsByLand.get(landId) ?? [];
+      lands.push({ publicLandId: landId, huntCount: n, animals, archeryOnly: archeryOnly === 1 });
+    }
   }
   return { lands, unmapped };
 }

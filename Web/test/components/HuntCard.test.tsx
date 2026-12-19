@@ -193,3 +193,16 @@ describe('HuntCard land flag', () => {
     expect(screen.queryByRole('button', { name: /^(New|Expanded)/ })).not.toBeInTheDocument();
   });
 });
+
+describe('HuntCard tags', () => {
+  it('names an archery-only area in its own badge', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt({ weapon_type: 'Archery', specifications: ['Archery Only Area', 'Sign-in Required'] })} />
+      </InRouter>,
+    );
+    expect(await screen.findByText('Archery only area')).toBeInTheDocument();
+    expect(screen.queryByText('Archery Only Area')).not.toBeInTheDocument();
+    expect(screen.getByText('Sign-in Required')).toBeInTheDocument();
+  });
+});

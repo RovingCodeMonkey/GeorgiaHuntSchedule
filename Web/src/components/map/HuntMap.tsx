@@ -1,7 +1,7 @@
 import '../../map/setup';
 import { Alert, Badge, Box, Button, Group, Loader, Paper, Stack, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconArrowsMaximize, IconCurrentLocation, IconMapPin, IconSparkles } from '@tabler/icons-react';
+import { IconArrowsMaximize, IconCurrentLocation, IconMapPin, IconSparkles, IconTarget } from '@tabler/icons-react';
 import {
   useCallback,
   useEffect,
@@ -62,6 +62,7 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import { RutLine } from '../rut/RutTags';
 import { landChangeSentence } from '../../lands/changes';
 import { searchRutWindow } from '../../rut/rut';
+import { ARCHERY_ONLY_BADGE } from '../../search/specifics';
 import type { DateWindow } from '../../search/when';
 import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
@@ -395,6 +396,12 @@ export default function HuntMap({
                 </Text>
               </Group>
               <Text size="xs">{selected.properties.animals.join(', ')}</Text>
+              {selected.properties.archery_only && (
+                <Group gap={4} wrap="nowrap" align="flex-start">
+                  <IconTarget size={14} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
+                  <Text size="xs">{ARCHERY_ONLY_BADGE.label}</Text>
+                </Group>
+              )}
               {selected.properties.land_change && (
                 <Group gap={4} wrap="nowrap" align="flex-start">
                   <IconSparkles size={14} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />

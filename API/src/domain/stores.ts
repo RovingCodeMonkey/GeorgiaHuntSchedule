@@ -330,6 +330,8 @@ export interface LandHuntSummary {
   readonly publicLandId: number;
   readonly huntCount: number;
   readonly animals: readonly string[];
+  /** Some matching hunt there carries the "Archery Only Area" tag. */
+  readonly archeryOnly: boolean;
 }
 
 /** Matching hunts under one booklet location name (e.g. "Zone Cyan"). */

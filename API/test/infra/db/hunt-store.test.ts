@@ -275,3 +275,34 @@ describe('SqliteHuntStore.importSeason', () => {
     expect(await listAll(stores, { locationNames: ['Other WMA'] })).toHaveLength(1);
   });
 });
+
+describe('SqliteHuntStore.locationSummary', () => {
+  let stores: Stores;
+  beforeEach(async () => {
+    stores = memoryStores();
+    await stores.publicLands.upsertLands([
+      { name: 'Allatoona WMA', locationType: 'WMA', zones: ['Green'], counties: ['Bartow'], position: null },
+      { name: 'Bartram Forest WMA', locationType: 'WMA', zones: ['Green'], counties: ['Baldwin'], position: null },
+    ]);
+  });
+  afterEach(async () => {
+    await stores.close();
+  });
+
+  it('flags lands where a matching hunt is in an archery-only area', async () => {
+    await stores.hunts.importSeason(
+      season([
+        hunt(),
+        hunt({
+          location_name: 'Bartram Forest WMA',
+          publicLandKey: 'BARTRAM FOREST WMA',
+          specifications: ['Archery Only Area', 'Sign-in Required'],
+        }),
+      ]),
+    );
+    const { lands } = await stores.hunts.locationSummary();
+    // Lands in the order they were added: Allatoona, then Bartram Forest.
+    const byId = [...lands].sort((a, b) => a.publicLandId - b.publicLandId);
+    expect(byId.map((l) => l.archeryOnly)).toEqual([false, true]);
+  });
+});

@@ -44,6 +44,15 @@ export const SPECIALTY_CHIPS: readonly SpecialtyChip[] = [
   { tag: 'Hunt & Learn', label: 'Hunt & Learn', color: 'lime' },
 ];
 
+/** The tag on hunts in an archery-only area (the booklet's `a` icon). */
+export const ARCHERY_ONLY_TAG: HuntSpecificTag = 'Archery Only Area';
+
+/**
+ * How the archery-only tag shows on cards, rows and the area page: violet, as archery-only areas are on the area
+ * map, with a target icon and its name.
+ */
+export const ARCHERY_ONLY_BADGE = { label: 'Archery only area', color: 'violet' } as const;
+
 const DEER_ONLY: readonly string[] = DEER_ONLY_SPECIFIC_TAGS;
 
 const SPECIFIC_LABELS: Readonly<Record<HuntSpecificTag, string>> = {

@@ -36,6 +36,7 @@ const point = (id: number, name = `Land ${String(id)}`, type = 'WMA'): HuntLocat
     distance_miles: null,
     rut: null,
     land_change: null,
+    archery_only: false,
   },
 });
 

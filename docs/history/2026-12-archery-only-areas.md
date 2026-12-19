@@ -171,3 +171,23 @@ Checked against what changed since the plan was written:
   parser row was updated in place.
 - **Spirit Creek Forest's deer hunts** in 2023–2025 still aren't parsed ("no deer hunt", section 3); left for another
   fix.
+
+## Changed Dec 18: every animal where the notes say so
+
+The owner widened the rule after another review found Bartram Forest's turkey, small game and waterfowl seasons
+hidden from a Weapon = Archery search. Choices and what changed (`fix/archery-only-areas`):
+
+- **Notes-driven, not every animal.** Where an archery-only area's own notes say so plainly ("No firearms hunting
+  (is) allowed", "Archery only for all species", Morgan Lake 2023's "Archery Only, No firearms"), every hunt that
+  prints no weapon takes Archery (profile `archeryAllText`). It matches the same five areas in all four booklets:
+  Bartram Forest, Camp Thunder, Echeconnee Creek, Morgan Lake and Rum Creek – Berry Creek. Areas whose notes allow
+  firearms for turkey and small game, say the rule "applies only to deer", or describe a part of the area ("the
+  archery-only area is archery only for all species", Clayhole Swamp's "Area west of Cowpen Swamp…") stay deer-only.
+- **No tag on firearm hunts.** A hunt printing Firearms, Primitive Weapons or a shotgun weapon never carries the
+  "Archery Only Area" tag: Clayhole Swamp's firearms deer hunts lie outside its archery-only part.
+- **Seeds.** Re-importing the booklets over seeded data also changed unrelated fields (counties filled from today's
+  land list, one older duplicate merged), so the committed seeds were patched instead: only the weapon and tag of
+  the rows the new parser changed, and the booklet links' weapons to match (links key on weapon).
+- **Existing databases.** A changed `hunts-YYYY.json` used to reach only fresh databases. Start-up now imports a held
+  year again when its file hash changed (`seed_files` key `hunts-YYYY`) and the year still holds the booklet the
+  file was read from.
