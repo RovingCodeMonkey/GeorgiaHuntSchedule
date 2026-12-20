@@ -19,6 +19,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with migration `0040` (after the export worker, which adds the worker set-up)     | No      |
 | [Faster first load on phones](2026-12-web-first-load.md)                                                                               | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                | No      |
+| [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md)                                                  | Todo        | Re-read West Point's hunting page and federal rules, then build the bag-note change and the hunts            | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                | No      |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked      | Owner picks one to turn into its own plan                                                                    | No      |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                                                         | Parked      | Only if users ask for them                                                                                   | No      |
@@ -54,6 +55,8 @@ remaining open plans:
    - [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md): parked; no DNR news page
      or feed answers the check (Dec 18), so the owner picks another source first.
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).
+   - [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md) (no migration: the lake
+     follows Zone Green, cut to its units' weapons; every Corps lake's rule-made hunts keep their zone's bag rules).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
 
 - [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
