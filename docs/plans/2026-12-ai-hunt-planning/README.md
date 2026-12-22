@@ -10,6 +10,10 @@ mockups: yes
 Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
 PR needs a migration (the next free number when built).
 
+Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
+[Availability tab](../2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
+those four are waiting for the owner's approval.
+
 ## Why
 
 The owner wants a hunter to be able to ask an AI for a hunt plan, approve it, and have it on their calendar. Their
@@ -32,6 +36,14 @@ hunt is open in its area's peak rut:
 | Nov 28–29 | Rich Mountain, Coopers Creek and Lake Russell (Nov 28 only) |
 | Dec 5     | Blue Ridge, Warwoman                                        |
 
+The second example comes from the Availability tab. The hunter has marked December 24 to January 3 free, is already Going
+to Lake Seminole on December 26 to 28, and asks:
+
+> Plan deer hunts with a rifle for my free dates. Rut first.
+
+The 2026 data answers this too: Mayhaw on December 24–25, then more days at Lake Seminole from December 29 to January 3,
+all eight in estimated peak rut.
+
 An assistant can't get there today. The search returns about 830 bytes a hunt, so reading every deer hunt is over
 500 KB, and working out weekends inside two-week rut windows county by county is where a language model makes mistakes.
 
@@ -46,6 +58,7 @@ An assistant can't get there today. The search returns about 830 bytes a hunt, s
 - **Which calendar:** the site's own My hunts. No Google or Outlook sync; the `.ics` export already covers phones.
 - **Quota hunts:** a separate "Worth applying for" list, saved as Interested, with the deadline. They never fill a
   weekend in the plan.
+- **Free dates:** plans make use of the days the hunter marked on the Availability tab, and of the days already booked.
 
 Defaults the owner was told about and hasn't changed:
 
@@ -67,8 +80,14 @@ Open them in a browser: the controls work and need no network. The hunts are rea
 | 4. Choosing how plans are saved  | [LinkChoice.html](mockups/LinkChoice.html)             |
 | 5. Approving in the chat         | [LinkedChat.html](mockups/LinkedChat.html)             |
 | 6. Linked assistants, on Account | [LinkedAssistants.html](mockups/LinkedAssistants.html) |
+| 7. Planning free dates, linked   | [LinkedFreeDates.html](mockups/LinkedFreeDates.html)   |
+| 8. Review page with free dates   | [ReviewFreeDays.html](mockups/ReviewFreeDays.html)     |
 
 The mockups leave out the site's full header. The assistants' wording is an example: the site can't control it.
+
+The owner approved 1 to 6. For the free dates, 4 and 6 now name them in their lists of what an assistant can see, and 7
+and 8 were added. Those changes still need the owner's approval; they are on the
+[Availability tab's design canvas](https://claude.ai/artifact/ErkurAjzsjEdf5GEowER3J).
 
 ## How it fits together
 
@@ -82,6 +101,20 @@ Hunter ── asks ──▶ Assistant ── tools ──▶ /mcp (this API) �
 Assistants connect through the Model Context Protocol (MCP), the standard Claude and ChatGPT both use for outside tools.
 It is one more door into the existing services, not a second API: tools call `services/`, never SQL.
 
+### Which days a plan uses
+
+One rule everywhere. The first that applies wins:
+
+1. **Days named in the chat:** "weekends in November", "December 24 to January 3".
+2. **Free dates**, when the assistant is linked and the hunter has marked some, from today on.
+3. **Saturdays and Sundays.**
+
+- For a linked hunter, days booked by a Going hunt are left out in all three cases, and the result names the hunts that
+  hold them.
+- The result always says which days it used. A hunter who forgot to mark a weekend then sees why it is missing.
+- An assistant that isn't linked can't see free dates. The [guide](../2026-12-assistant-guide/README.md) writes them into
+  the prompt instead, and the review page checks the plan against them after sign-in (screen 8).
+
 ## PR 1: `feat/season-planner` (no migration)
 
 ### The planner
@@ -90,18 +123,31 @@ It is one more door into the existing services, not a second API: tools call `se
 
 - **Input:**
   - `season`, `animals` (Deer by default), optional `weapons`;
-  - `days`: weekdays the hunter can go (Saturday and Sunday by default), extra dates, and dates to avoid;
+  - `days`: weekdays (Saturday and Sunday by default), sets of dates, or both, and dates to avoid. The service turns
+    them into runs of neighbouring days first (`subtractDays` in `mark-days.ts`, which the Availability tab adds), so
+    weekends, free dates and dates typed in a chat are planned the same way;
+  - `max_trip_days`: the longest stay at one place, 7 by default;
   - `priorities`: an ordered list of `peak_rut`, `bonus`, `success`, `distance` (that order by default);
   - optional `near` with `max_miles`, `max_trips`, and `include_specialty` (youth, veteran and so on; off by default,
     because those hunts aren't open to everyone).
-- **Trips:** the days asked for are grouped into runs of neighbouring days, so Saturday and Sunday are one trip. Each
-  trip gets one place.
-- **Choice:** for each trip, every dated hunt open on one of its days is a candidate, with the days it covers. Compare
-  candidates by the priorities in order: days in peak rut, Bonus or not, average success, miles. A hunt not used yet
-  beats one already in the plan. Ties end with the hunt id, so the same request always gives the same plan.
+- **Trips:** a run of up to three days is one trip at one place, so Saturday and Sunday are one trip. In a longer run the
+  best hunt takes the days it is open, up to `max_trip_days` (the stretch with the most peak rut, else the earliest), and
+  what is left is planned again. Two trips in a row at the same place become one. A single day left over stays open; it
+  isn't worth moving for.
+- **Choice:** for each trip, every dated hunt open on one of its days is a candidate, with the days it covers. A hunt
+  limited to certain weekdays ("Days: Wed, Sat") covers only those. Compare candidates by the priorities in order, rut and
+  Bonus as yes or no: is any of its days in peak rut, is it a Bonus hunt. Hunts level on both are split by, in turn:
+  - one that is neither in the plan nor already booked beats one that is;
+  - more days in peak rut;
+  - the other priorities, average success and miles, in the hunter's order;
+  - the hunt id, so the same request always gives the same plan.
+- **Why yes or no:** an earlier version of this plan counted peak days before looking at Bonus. An ordinary hunt open both
+  days of a weekend then beats a Bonus hunt open only on Saturday. Tried on the 2026 data, that finds a Bonus hunt on two
+  of the seven weekends above; the order here finds all seven, and both examples come out as written.
 - **Limits:** with `max_trips`, keep the best trips by the same comparison, not the earliest.
 - **Output:** each trip with its days, hunt, tags, rut stage per day, success, miles, up to three alternatives and a
-  short reason; totals; the weekends with nothing, and why ("no deer hunt open within 60 miles"); and the quota list.
+  short reason; totals; which days were used (named, free dates or weekends) and which were left out as booked, with
+  their hunts; the days with nothing, and why ("no deer hunt open within 60 miles"); and the quota list for the same days.
 - **Rut:** `rutStages` from `domain/rut.ts`. An area across counties with different weeks counts when any part is at
   peak, and the result names the counties. The text always says "estimated" and carries the source (design rule 10).
 - **Success** is described as deer per hunter who checked in, never as odds (design rule 9).
@@ -150,6 +196,13 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 - Alternatives are worked out by the page's request, so the link stays short.
 - **Existing plans are safe:** a hunt already marked shows its current mark and days, and is left alone unless the
   hunter turns on "Replace". Overlaps with other Going hunts use today's warning.
+- **More days at a hunt they are Going to** are added to the days they have ("6 more days"). That needs no Replace, and
+  nothing already booked is taken away.
+- **Free dates (screen 8):** signed in with free dates marked for that hunt year, a hunt on any other day says "Not one of
+  your free days". It is a note, not a block. The browser compares the plan with the account's own free dates; the link
+  and the assistant never get them.
+- **Availability follows by itself.** Hunts saved as Going count as booked there, so the days still free are the ones left
+  to plan.
 - **Signed out:** the button reads "Sign in to save 10 hunts" and goes to `/login` with the plan as `redirect`. The page
   itself never loads the sign-in code (design rule 8). Nothing saves by itself after sign-in; the hunter presses Save.
 - **Saving:** new `PUT /api/me/marks` takes up to 60 marks and writes all or none, in one transaction, with the same
@@ -175,17 +228,17 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 
 ### Tools
 
-| Tool             | Needs linking  | What it does                                                            |
-| ---------------- | -------------- | ----------------------------------------------------------------------- |
-| `list_options`   | No             | Seasons, animals, weapons, tags and quota deadlines                     |
-| `search_hunts`   | No             | The site's search, 25 short rows a page, with a link to the same search |
-| `get_area`       | No             | One area: hunts, rut, notices, harvest history, directions              |
-| `plan_season`    | No             | The planner, with a review link                                         |
-| `make_plan_link` | No             | A review link for a plan the hunter changed in the chat                 |
-| `get_my_hunts`   | Yes            | The hunter's Going and Interested hunts, with days                      |
-| `show_plan_card` | Yes            | Shows the plan card with its Approve button; saves nothing              |
-| `add_hunts`      | Yes, card only | Adds hunts; reports any already marked and leaves them alone            |
-| `change_hunts`   | Yes, card only | Changes the days or mark of hunts already in My hunts                   |
+| Tool              | Needs linking  | What it does                                                                                            |
+| ----------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
+| `list_options`    | No             | Seasons, animals, weapons, tags and quota deadlines                                                     |
+| `search_hunts`    | No             | The site's search, 25 short rows a page, with a link to the same search                                 |
+| `get_area`        | No             | One area: hunts, rut, notices, harvest history, directions                                              |
+| `plan_season`     | No             | The planner, with a review link; once linked, for the free dates                                        |
+| `make_plan_link`  | No             | A review link for a plan the hunter changed in the chat                                                 |
+| `get_my_calendar` | Yes            | The hunter's Going and Interested hunts with their days, their free dates, and the free days not booked |
+| `show_plan_card`  | Yes            | Shows the plan card with its Approve button; saves nothing                                              |
+| `add_hunts`       | Yes, card only | Adds hunts; reports any already marked and leaves them alone                                            |
+| `change_hunts`    | Yes, card only | Changes the days or mark of hunts already in My hunts                                                   |
 
 The last four come with PR 4. The two "card only" tools are for the card's button and are hidden from the AI.
 
@@ -199,6 +252,8 @@ The last four come with PR 4. The two "card only" tools are for the card's butto
   id and refuse a pair that doesn't match. The names also make the assistant's own approval prompt readable.
 - Tool descriptions tell the assistant to ask about days, distance, weapons and quota hunts, and which matters more when
   priorities conflict; to use `plan_season` rather than count dates itself; and to show the plan before saving.
+- **About days, once linked:** leave `days` out and use what comes back. Ask only when the result says no free dates are
+  marked. With more than a few days in a row, ask whether the hunter wants to stay at one place or move.
 
 ## PR 4: `feat/assistant-linking` (needs a migration)
 
@@ -208,10 +263,14 @@ The hunter signs in on the site as usual, and the assistant gets its own limited
 
 - Better Auth's `@better-auth/mcp` with `@better-auth/cimd` and the JWT plugin. They need Better Auth 1.7.31 or later
   (1.7.29 is installed), so update that first in its own commit.
-- **Two permissions:** `hunts:read` and `hunts:write`. Nothing else is offered.
+- **Two permissions:** `hunts:read`, which covers marked hunts and free dates, and `hunts:write`. Nothing else is offered.
 - **Public tools stay public.** `requireMcpAuth` guards the whole endpoint, so don't wrap `/mcp` in it. Read the request
   first: a call to one of the linked tools without a valid pass gets a `401` with `WWW-Authenticate` before the
   MCP library runs. Claude then shows its Connect card and repeats the call. A normal tool error would not start sign-in.
+- **A pass that no longer works gets the `401` on every tool,** the public ones too. Otherwise `plan_season` would quietly
+  plan weekends for a hunter whose free dates it should have used. The
+  [MCP rules](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization) require this, and
+  [Claude sends its pass with every call](https://claude.com/docs/connectors/building/lazy-authentication.md).
 - **Discovery pages** (`/.well-known/oauth-protected-resource`, the same with `/mcp`, and
   `/.well-known/oauth-authorization-server`) must be served at the site root, before `mountWeb`, or the Web app's
   fallback answers with HTML. Better Auth is only mounted at `/api/auth/*` today.
@@ -230,13 +289,28 @@ Mockup 4. It opens when a linked tool is first used.
 - Neither is chosen in advance. (The mockup shows the second one picked, to show its list.)
 - The page can't be shown inside another site's frame.
 
+### Planning around free dates
+
+Mockup 7. Needs the Availability tab, which is ahead of this plan in the build order.
+
+- **`plan_season` without `days`** uses the hunter's free dates, less booked days, by the rule in "Which days a plan uses".
+  With none marked it plans weekends and says so.
+- **`get_my_calendar`** gives free dates from today on, and the whole hunt year's marks, so an assistant can also answer
+  "what am I doing in December?".
+- **Asked for "my free dates" before linking,** the assistant calls `get_my_calendar`, which starts the linking; the tool's
+  description says so. A hunter who would rather not link names the dates in the chat.
+- **The plan card shows the booked hunts between the new ones,** without a tick box, so the days read as one trip. More days
+  at a booked hunt say so ("6 more days") and go through `change_hunts`, which adds them to the days already there.
+- **An assistant can read free dates but never change them.** Days named in a chat are for that plan only; the hunter marks
+  free dates on the site.
+
 ### Limits on a linked assistant
 
 - Passes last 15 minutes and are renewed for up to 30 days without use. Each linked call also checks the database that
   the link still exists and the account isn't disabled, so **Unlink** works at once.
 - A pass works only at `/mcp`. `requireSession` and `requireStaff` never accept one, so an admin who links an assistant
   gives it nothing beyond their own hunts.
-- It can't remove hunts, read email, phone, friends or Ignored hunts, invite anyone, or change settings.
+- It can't remove hunts, read email, phone, friends or Ignored hunts, change free dates, invite anyone, or change settings.
 
 ### Linked assistants, on Account
 
@@ -262,7 +336,7 @@ from this site that the assistant shows inside the conversation.
   [At least one app was reported not to](https://forum.cursor.com/t/mcp-apps-tools-with-meta-ui-visibility-app-still-exposed-to-the-agent/177395).
   So:
   - only assistants that passed the test are on a list in the code, matched by the host they identify with; any other
-    one can link only to read My hunts, and gets review links for saving;
+    one can link only to read My hunts and free dates, and gets review links for saving;
   - each card carries a one-time code for exactly the hunts it shows, valid for 15 minutes. It goes to the card and not
     into the AI's text, where the assistant supports that, and saving without it is refused;
   - permissions stay narrow, and every change can be undone.
@@ -289,6 +363,8 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
 ## What must exist first
 
 - **To build and try:** nothing. A temporary tunnel lets a real assistant reach a developer's machine.
+- **For free dates:** the [Availability tab](../2026-12-calendar-availability/README.md). PR 2's note and PR 4 need it. PR 1
+  needs only its `subtractDays`, and adds it if this plan is built first.
 - **For PR 4's clean-up:** the daily timer in the [security follow-ups](../2026-12-security-hygiene.md), or this PR adds it.
 - **To announce:** the [AWS deployment](../2026-12-aws-deployment.md), because assistants connect from their own servers
   to a public HTTPS address; and [open registration](../2026-12-open-registration/README.md), or new hunters can plan
@@ -307,28 +383,41 @@ for" list before deer quota applications close on September 1.
 ## Rules and docs to change
 
 - **DESIGN.md:** the review page, the linking page and Linked assistants. Rule 1 gains: "A hunter may give an assistant
-  their location; it reaches the site only in the request body, and is never stored, logged or put in a link." Rule 8's
-  text follows open registration.
+  their location; it reaches the site only in the request body, and is never stored, logged or put in a link." The line
+  that says only the hunter sees their free dates gains "and an assistant they link". Rule 8's text follows open
+  registration.
 - **`docs/architecture/`:** the planner and plan link in `api-domain-features.md`; `/mcp`, linking and the limits in
   `api-auth-and-social.md`; the page in `web-features.md`.
 - **`API/CLAUDE.md` and README:** `ASSISTANTS`, how to try it through a tunnel, and the yearly deadline check.
+- **Privacy page** ([launch readiness](../2026-12-launch-readiness.md)): what a linked assistant can read, free dates
+  included.
 
 ## Verification
 
-- **Planner:** the owner's example on the committed 2026 seed gives the seven weekends above. A test compares the choice
-  with trying every combination on small made-up seasons. Cases: Sunday-only days, dates to avoid, `max_trips`, an area
-  with two peak weeks, undated hunts, a deadline that has passed, and turkey's deadline in the next year.
+- **Planner:** on the committed 2026 seed, the owner's example gives the seven weekends above, and the free-dates example
+  gives Mayhaw and Lake Seminole. A test compares the choice with trying every combination on small made-up seasons of
+  weekends. Cases: Sunday-only days, dates to avoid, `max_trips`, an area with two peak weeks, undated hunts, a deadline
+  that has passed, and turkey's deadline in the next year.
+- **Longer runs:** across the new year, longer than `max_trip_days`, a hunt that closes partway, a single day left over, a
+  hunt open on certain weekdays only, and the same place winning twice in a row.
 - **Plan link:** round trip, an old version, a cut-off code, too many hunts, a hunt whose dates moved, and an id that now
   belongs to another hunt.
-- **Bulk save:** one bad mark saves nothing; existing marks stay unless Replace is on; another user's marks are untouched.
+- **Bulk save:** one bad mark saves nothing; existing marks stay unless Replace is on; more days at a Going hunt join the
+  days it has, and Undo takes off only those; another user's marks are untouched.
+- **Free dates on the review page:** the note shows only on days that aren't free, not when none are marked and not signed
+  out; the link and its requests never hold free dates.
 - **`/mcp`:** both protocol versions; each tool against the same search in the API; a mismatched name and id refused;
   no arguments in the logs; limits and the off switch.
 - **Plan card:** a save without the one-time code, with a used or expired one, with other hunts than the card showed, and
   from an assistant not on the list is refused; the card works by keyboard and in dark mode.
 - **Linking:** the `401` and its header; a pass refused at `/api/me/*` and `/api/admin/*`, an admin's included; a missing
   permission; an unlinked or disabled account refused at once; Undo after the hunter changed one of the hunts.
+- **Free dates once linked:** no `days` uses free dates less booked days; named days win; none marked plans weekends and
+  says so; a pass that has run out gets a `401` from `plan_season`, not a plan for weekends; no tool can change free
+  dates; another user's never show; the logs hold none.
 - **E2e, phone and desktop:** open a plan link signed out, sign in, change a hunt, save, find it in My hunts, undo.
-- **By hand:** the owner's exact words in Claude and in one ChatGPT plan, through a tunnel, both ways of approving.
+- **By hand:** the owner's exact words in Claude and in one ChatGPT plan, through a tunnel, both ways of approving. Then
+  mark free dates on the site and ask for "deer hunts for my free dates".
 - Root `npm run check` and `npm run test:e2e` for every PR.
 
 ## Not in this plan
@@ -336,4 +425,6 @@ for" list before deer quota applications close on September 1.
 - A chat on the site. The planner and tools are written so one could reuse them; it would need its own plan for cost,
   limits and abuse.
 - Google or Outlook sync.
+- Marking free dates from the chat, or a button on the Availability tab that builds a plan without an assistant. PR 1 would
+  make the second small, but it needs its own design.
 - Applying for quota hunts for the hunter. DNR's site does that.
