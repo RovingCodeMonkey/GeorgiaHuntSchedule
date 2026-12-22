@@ -23,6 +23,8 @@ test('filters deer hunts by rut stage on the committed rut map, and shows each a
 
   // The filter section is there while Deer is picked.
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
+  // One line saying what is picked; it opens to show the stages.
+  await page.getByRole('button', { name: 'Deer rut, Peak breeding' }).click();
   const rut = page.getByRole('group', { name: 'Deer rut' });
   await expect(rut.getByRole('checkbox', { name: 'Peak breeding' })).toBeChecked();
   await page.screenshot({ path: `test-results/rut-${test.info().project.name}.png` });

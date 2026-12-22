@@ -203,7 +203,7 @@ describe('SearchPage (phone layout)', () => {
     await screen.findByText('3 hunts');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
-    expect(within(drawer).queryByRole('group', { name: 'Deer rut' })).not.toBeInTheDocument();
+    expect(within(drawer).queryByRole('button', { name: /^Deer rut/ })).not.toBeInTheDocument();
     await user.click(within(drawer).getByRole('combobox', { name: 'Animal' }));
     await user.click(await screen.findByRole('option', { name: 'Big game (all)', hidden: true }));
 
@@ -212,7 +212,7 @@ describe('SearchPage (phone layout)', () => {
     });
     expect(router.state.location.search).toMatchObject({ animal_group: ['big-game'] });
     expect(router.state.location.search).not.toHaveProperty('animal');
-    expect(within(drawer).getByRole('group', { name: 'Deer rut' })).toBeInTheDocument();
+    expect(within(drawer).getByRole('button', { name: 'Deer rut, Any stage' })).toBeInTheDocument();
     // The picker's pill and the active-filter chip (behind the drawer) name the group.
     expect(screen.getAllByText('Big game', { selector: '.mantine-Pill-label' })).toHaveLength(2);
   });
@@ -1086,12 +1086,12 @@ describe('SearchPage (P1 regressions)', () => {
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
 
-    await user.click(within(drawer).getByRole('button', { name: /Location type/ }));
+    await user.click(within(drawer).getByRole('button', { name: 'Location type, All' }));
     expect(within(drawer).getAllByText('Location type')).toHaveLength(1);
     expect(await within(drawer).findByRole('combobox', { name: 'Location type' })).toBeInTheDocument();
 
-    await user.click(within(drawer).getByRole('button', { name: /Specialty/ }));
-    expect(within(drawer).getAllByText('Specialty')).toHaveLength(1);
+    await user.click(within(drawer).getByRole('button', { name: /^Specialty hunts/ }));
+    expect(within(drawer).getAllByText('Specialty hunts')).toHaveLength(1);
     expect(await within(drawer).findByRole('group', { name: 'Specialty' })).toBeInTheDocument();
 
     await user.click(within(drawer).getByRole('button', { name: /Hunt specifics/ }));
@@ -1111,7 +1111,8 @@ describe('SearchPage (P1 regressions)', () => {
     await screen.findByRole('button', { name: 'Filters' });
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
-    await user.click(within(drawer).getByRole('button', { name: 'Clear' }));
+    await user.click(within(drawer).getByRole('button', { name: 'Distance from me, Any distance' }));
+    await user.click(await within(drawer).findByRole('button', { name: 'Clear' }));
 
     await waitFor(() => {
       expect(

@@ -10,22 +10,31 @@ export interface RutFilterProps {
   readonly onChange: (stages: RutStageKey[]) => void;
   /** Other animals are picked too: picking a stage then shows deer hunts only. */
   readonly otherAnimals: boolean;
+  /** Inside a section whose line names it: no heading of its own. */
+  readonly hideLabel?: boolean;
 }
 
 /**
  * The "Deer rut" filter: five stage chips, each a swatch and its name. Rendered only while Deer is
  * in the Animal filter on the public-land side (the page decides).
  */
-export function RutFilter({ value, onChange, otherAnimals }: RutFilterProps): JSX.Element {
+export function RutFilter({ value, onChange, otherAnimals, hideLabel = false }: RutFilterProps): JSX.Element {
   const [about, { open, close }] = useDisclosure(false);
   const labelId = useId();
   const picked = value ?? [];
 
   return (
-    <Stack gap={6} role="group" aria-labelledby={labelId}>
-      <Text id={labelId} size="sm" fw={500}>
-        Deer rut
-      </Text>
+    <Stack
+      gap={6}
+      role="group"
+      aria-labelledby={hideLabel ? undefined : labelId}
+      aria-label={hideLabel ? 'Deer rut' : undefined}
+    >
+      {!hideLabel && (
+        <Text id={labelId} size="sm" fw={500}>
+          Deer rut
+        </Text>
+      )}
       <Chip.Group
         multiple
         value={[...picked]}

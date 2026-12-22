@@ -141,6 +141,7 @@ export function SearchPage(): JSX.Element {
     <FilterPanel
       search={search}
       update={update}
+      landNames={landNames}
       onReset={reset}
       options={options.data}
       optionsLoading={(options.isLoading || (resolved.season === null && !resolved.seasonsPaused)) && !optionsError}
