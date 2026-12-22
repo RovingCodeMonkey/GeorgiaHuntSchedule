@@ -1,15 +1,10 @@
 # Plan: statewide bag notes read wrong (doubled limits, the youth turkey note)
 
-<!-- plan
-index: Statewide bag notes: doubled limits and the youth turkey note
-status: In progress
-next: Owner reviews fix/statewide-bag-notes; move this plan to history once it merges
-mockups: no
--->
-
-Status: **In progress** (Dec 22, 2026): built as `fix/statewide-bag-notes`, waiting for review. From
-`feat/west-point-corps-hunts` (PR #150). That PR puts the statewide and zone bag notes on every rule-made Corps hunt,
+Status: **Done** (Dec 22, 2026), as `fix/statewide-bag-notes` (PR #160). From `feat/west-point-corps-hunts` (PR #150). That PR puts the statewide and zone bag notes on every rule-made Corps hunt,
 so these faults now reach the Corps lakes too. Claims no migration.
+
+> Historical record, kept for why the parser splits a species band's limits row by row. The current rule is
+> `paragraphsByRow` in `API/src/parser/table.ts`.
 
 ## How the build differed (Dec 22, 2026)
 
@@ -25,7 +20,7 @@ so these faults now reach the Corps lakes too. Claims no migration.
   migratory rows don't change.
 - **The seeds carry only this change.** A fresh re-export also brings changes unrelated to this fix: filled counties
   and five rows. Main's parser gives them too. So the PR applies only its own rows to the committed seeds;
-  [the drift plan](2026-12-hunt-seed-drift.md) covers the rest.
+  [the drift plan](../plans/2026-12-hunt-seed-drift.md) covers the rest.
 - **Existing databases:** checked on one seeded from main's seeds. Start-up reloads all four years with ids kept (0
   inserted, 0 replaced) and rebuilds the Corps rows. Allatoona's and West Point's Corps rows read the fixed notes. A
   second start changes nothing.

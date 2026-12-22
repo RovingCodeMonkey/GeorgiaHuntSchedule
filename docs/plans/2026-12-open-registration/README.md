@@ -116,7 +116,25 @@ mockups; anything that has to change during the build goes back to the owner fir
   that plan isn't built yet, this PR adds the sweep in `API/src/infra/auth/` with a test.
 - Each deletion is audited as `user.delete` with reason `unverified`.
 
-### 5. Rules and docs
+### 5. Closing what open sign-up opens
+
+Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) on a local copy with
+`SIGNUP_MODE=open`. These ship in the same PR as the switch.
+
+- **The answer gives away who has an account.** Signing up a new email returns `"role": "user"`; an email that already
+  has an account returns `"role": null`. The screen looks the same, but anyone reading the response can tell. Set
+  `emailAndPassword.customSyntheticUser` in `API/src/infra/auth/auth.ts` so both answers have the same fields and
+  values (Better Auth documents it for exactly this, when the `admin` plugin adds fields).
+- **So can the time it takes.** A new sign-up waits for the email to be sent; an existing one sends none. Give Better
+  Auth a background task handler (`advanced.backgroundTasks`), so the answer never waits for the mail server. Check that
+  password reset gets the same.
+- **Names become a way to send spam.** Any account can invite five strangers a day by email, and the sender's name is
+  in the subject. A sign-up named "Free rifle at https://evil.example/win click now" is accepted today. Refuse names
+  with a web address, line breaks or more than 60 characters, at sign-up and on the account page.
+- **New accounts wait before emailing strangers.** Friend invites to an address without an account need a confirmed
+  email and an account at least 24 hours old. Requests to people who already have accounts are unchanged.
+
+### 6. Rules and docs
 
 - `DESIGN.md`:
   - Rule 8 becomes: "Accounts stay out of the hunter's way. Public pages never need sign-in and never load the
@@ -140,7 +158,9 @@ mockups; anything that has to change during the build goes back to the owner fir
   - the env default is `open`;
   - invite mode still refuses `/sign-up/email` (the existing test, now with an explicit `SIGNUP_MODE: 'invite'`);
   - the unverified-account sweep;
-  - a second sign-up with the same email answers like a new one.
+  - a second sign-up with the same email answers like a new one: same status, same fields, same values apart from the
+    id and times, and neither waits for a slow mailer;
+  - a name with a web address is refused, and a one-hour-old account can't invite a stranger.
 - **Web tests** (`Web/test/app/auth-routes.test.tsx` and a new `AccountMenu` test):
   - the button shows in open and approval modes, and not in invite mode or with sign-in off;
   - it carries the return path;
