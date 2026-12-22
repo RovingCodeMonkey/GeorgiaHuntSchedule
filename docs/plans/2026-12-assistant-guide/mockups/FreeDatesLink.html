@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>My free dates, with a link to the AI guide</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Selawik,system-ui,sans-serif}
+a,button,input,h1,h2,h3,th,strong{color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit}
+a{text-decoration:none}
+button{padding:1px 6px}
+._a{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2}
+._b{display:block;flex-grow:1;flex-shrink:0;padding-top:4px;padding-bottom:4px;background-color:rgba(0, 0, 0, 0);min-height:44px;min-width:52px;text-align:center;cursor:default;width:52px;height:50.2812px;border:1px solid #d6cfc3;border-radius:8px}
+._c{display:block;font-size:14px;line-height:21.7px;width:38px;height:21.6875px;white-space:nowrap}
+._d{display:flex;justify-content:center;min-height:14.4px;font-size:12px;line-height:18.6px;width:38px;height:14.3906px;gap:3px}
+._e{display:block;flex:none;margin:0px}
+._f{display:block;position:absolute;top:0px;left:0px;width:1px;height:27.6875px;border-color:#25231f}
+._g{width:380px;height:0px}
+._h{width:412px;height:0px}
+._i{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:26px;height:22px}
+._j{display:flex;align-items:center;justify-content:flow-start;width:16px;height:16px;gap:4px}
+._k{display:block;position:absolute;top:0px;left:0px;width:1px;height:22px;border-color:#25231f}
+._l{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:26px;height:22px;padding:3px 5px;border-radius:4px;overflow:hidden}
+._m{display:block;position:absolute;top:0px;left:0px;background-color:#e5e0d7;width:1px;height:27.6875px;border-color:#25231f}
+._n{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:190px;height:27.6875px}
+._o{display:flex;align-items:center;justify-content:space-between;min-height:44px;min-width:auto;width:354px;height:44px;gap:10px}
+._p{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;padding-right:8px;padding-left:8px;background-color:#dbead4;vertical-align:middle;text-decoration-line:none;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:120.719px;height:26px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._q{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -26);width:120.719px;height:26px;border-color:#23532c;border-radius:8px}
+._r{display:flex;align-items:center;justify-content:center;width:102.719px;height:24px}
+._s{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:102.719px;height:24px;overflow:hidden}
+._t{position:absolute;top:16px;left:16px;z-index:400;width:380px;height:0px}
+._u{position:absolute;top:744px;left:16px;z-index:400;width:380px;height:0px}
+._v{position:relative;overflow:hidden;width:412px;height:760px;background:#f9f7f3;color:#25231f;font-size:16px;line-height:24.8px}
+._w{min-height:100%;font-weight:400;width:412px;height:760px}
+._x{width:412px;height:760px}
+._y{display:block;position:absolute;top:8px;left:-9999px;z-index:300;background-color:#fffefc;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.05) 0px 20px 25px -5px, rgba(0, 0, 0, 0.04) 0px 10px 10px -5px;text-decoration-line:none;font-size:14px;font-weight:600;line-height:21.7px;cursor:pointer;width:166.406px;height:41.6875px;white-space:nowrap;padding:8px 14px;border:2px solid #357a40;border-radius:4px}
+._z{position:absolute;top:0px;left:0px;z-index:100;background-color:#fffefc;width:412px;height:108px;border-bottom:1px solid #e5e0d7}
+._aa{width:412px;height:60px}
+._ab{display:flex;align-items:center;justify-content:space-between;padding-right:8px;padding-left:8px;width:412px;height:60px;gap:4px}
+._ac{display:flex;align-items:center;justify-content:flow-start;min-height:auto;width:71.9219px;height:23.1875px;gap:6px}
+._ad{margin-top:0px;margin-bottom:0px;min-height:auto;min-width:auto;font-weight:700;line-height:23.2px;text-wrap-mode:nowrap;width:71.9219px;height:23.1875px}
+._ae{display:flex;flex-shrink:0;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:262px;height:36px;gap:4px}
+._af{min-height:auto;min-width:auto;width:96px;height:36px}
+._ag{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:96px;height:36px}
+._ah{display:block;padding:0px 26px 0px 8px;border-radius:8px;min-height:36px;font-size:14px;line-height:34px;white-space:normal;cursor:default;width:96px;height:36px;border:1px solid #d6cfc3}
+._ai{display:flex;position:absolute;top:1px;left:69px;z-index:1;align-items:center;justify-content:center;border-top-right-radius:8px;border-bottom-right-radius:8px;color:#65605a;width:26px;height:34px}
+._aj{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#f1eee8;min-height:auto;min-width:auto;width:86px;height:30px;padding:4px;border-radius:8px;overflow:hidden}
+._ak{display:block;position:absolute;top:0px;left:0px;z-index:1;background-color:#ffffff;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;transform:matrix(1, 0, 0, 1, 56, 4);width:26px;height:22px;border-radius:4px}
+._al{display:block;position:absolute;top:0px;left:0px;background-color:#e5e0d7;width:1px;height:22px;border-color:#25231f}
+._am{display:block;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:26px;height:22px;padding:3px 5px;border-radius:4px;overflow:hidden}
+._an{display:block;background-color:rgba(0, 0, 0, 0);min-height:auto;min-width:auto;cursor:default;width:34px;height:34px;padding:0px;border-width:0px;border-style:none}
+._ao{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:34px;height:34px}
+._ap{position:relative;top:0px;right:0px;bottom:0px;left:0px;min-width:34px;width:34px;height:34px;border-radius:32px;overflow:hidden}
+._aq{display:flex;align-items:center;justify-content:center;background-color:#f3d9fa;color:#862e9c;font-size:13.6px;font-weight:700;line-height:21.08px;width:34px;height:34px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px}
+._ar{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-items:center;justify-content:center;background-color:#ffffff;min-height:34px;min-width:34px;line-height:16px;cursor:default;width:34px;height:34px;padding:0px;border:1px solid #d6cfc3;border-radius:8px;overflow:hidden}
+._as{display:flex;align-items:center;justify-content:center;min-height:auto;min-width:auto;width:32px;height:32px}
+._at{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;padding-right:12px;padding-left:12px;width:412.3px;height:48px;border-top:1px solid #d6cfc3;gap:16px}
+._au{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#f1eee8;min-height:auto;min-width:auto;width:252.156px;height:35.6875px;padding:4px;border-radius:8px;overflow:hidden}
+._av{display:block;position:absolute;top:0px;left:0px;z-index:1;background-color:#ffffff;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;transform:matrix(1, 0, 0, 1, 3.99752, 4.03503);width:91.1406px;height:27.9219px;border-radius:4px}
+._aw{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:91.2031px;height:27.6875px}
+._ax{display:block;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:91.2031px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._ay{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:83.6562px;height:27.6875px}
+._az{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:83.6562px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._ba{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:69.2969px;height:27.6875px}
+._bb{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:69.2969px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._bc{padding-top:108px;min-height:760px;width:412px;height:760px}
+._bd{width:412px;height:561.141px;padding:12px}
+._be{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;width:388px;height:537.141px;gap:12px}
+._bf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:auto;min-width:auto;width:388.3px;height:35.6875px;gap:10px}
+._bg{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#f1eee8;min-height:auto;min-width:auto;width:257.109px;height:35.6875px;padding:4px;border-radius:8px;overflow:hidden}
+._bh{display:block;position:absolute;top:0px;left:0px;z-index:1;background-color:#ffffff;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;transform:matrix(1, 0, 0, 1, 161.447, 4.03503);width:91.5469px;height:27.9219px;border-radius:4px}
+._bi{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:77.125px;height:27.6875px}
+._bj{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:77.125px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._bk{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:80.3906px;height:27.6875px}
+._bl{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:80.3906px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._bm{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:91.5938px;height:27.6875px}
+._bn{display:block;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:91.5938px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._bo{display:flex;padding-bottom:2px;min-height:auto;min-width:auto;width:388px;height:52.2812px;gap:4px;overflow:hidden}
+._bp{display:block;flex-grow:1;flex-shrink:0;padding-top:4px;padding-bottom:4px;background-color:#dbead4;min-height:44px;min-width:52px;font-weight:700;text-align:center;cursor:default;width:67.1094px;height:50.2812px;border:1px solid #357a40;border-radius:8px}
+._bq{display:block;font-size:14px;line-height:21.7px;width:53.1094px;height:21.6875px;white-space:nowrap}
+._br{display:flex;justify-content:center;min-height:14.4px;font-size:12px;line-height:18.6px;width:53.1094px;height:18.5938px;gap:3px}
+._bs{display:block;min-height:auto;min-width:auto;width:17.5312px;height:18.5938px;white-space:nowrap}
+._bt{display:block;min-height:auto;min-width:auto;width:32.5781px;height:18.5938px;white-space:nowrap}
+._bu{display:flex;justify-content:center;min-height:14.4px;font-size:12px;line-height:18.6px;width:38px;height:18.5938px;gap:3px}
+._bv{display:block;min-height:auto;min-width:auto;width:30.2344px;height:18.5938px;white-space:nowrap}
+._bw{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;min-height:auto;min-width:auto;width:388px;height:425.172px;gap:12px}
+._bx{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#f1eee8;min-height:auto;min-width:auto;width:388px;height:35.6875px;padding:4px;border-radius:8px;overflow:hidden}
+._by{display:block;position:absolute;top:0px;left:0px;z-index:1;background-color:#ffffff;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;transform:matrix(1, 0, 0, 1, 194, 4.03503);width:190px;height:27.9219px;border-radius:4px}
+._bz{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:190px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._ca{display:block;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:190px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._cb{background-color:#fffefc;min-height:auto;min-width:auto;width:388px;height:377.484px;padding:16px;border:1px solid #e5e0d7;border-radius:8px}
+._cc{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;width:354px;height:343.484px;gap:16px}
+._cd{margin-top:0px;margin-bottom:0px;min-height:auto;min-width:auto;font-weight:700;line-height:24px;width:354px;height:24px;white-space:nowrap}
+._ce{min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:354px;height:20.2969px;white-space:nowrap}
+._cf{min-height:auto;min-width:auto;width:354px;height:80.1875px}
+._cg{display:inline-block;font-size:14px;font-weight:600;line-height:21.7px;cursor:default;width:45.3906px;height:21.6875px;white-space:nowrap}
+._ch{color:#65605a;font-size:12px;line-height:14.4px;width:354px;height:14.3906px;white-space:nowrap}
+._ci{position:relative;top:0px;right:0px;bottom:0px;left:0px;margin-top:5px;width:354px;height:36px}
+._cj{background-color:#ffffff;min-height:36px;font-size:14px;line-height:21.7px;cursor:default;width:354px;height:36px;padding:5.5px 12px;border:1px solid #d6cfc3;border-radius:8px;overflow:hidden}
+._ck{display:flex;flex-wrap:wrap;align-items:center;width:328.3px;height:22.3906px;gap:8px}
+._cl{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-basis:0%;align-items:center;padding-left:9.6px;background-color:#f1eee8;min-height:auto;min-width:auto;font-size:12px;line-height:12px;text-wrap-mode:nowrap;width:58.7344px;height:22px;border-radius:16000px}
+._cm{display:block;text-overflow:ellipsis;min-height:auto;min-width:auto;line-height:22px;width:25.1406px;height:22px;overflow:hidden}
+._cn{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-basis:0%;align-items:center;justify-content:center;border-top-right-radius:50%;border-bottom-right-radius:50%;background-color:rgba(0, 0, 0, 0);min-height:auto;min-width:24px;width:24px;height:22px;padding:0px 3.6px 0px 1.2px;border-width:0px;border-style:none}
+._co{display:block;flex-grow:1;flex-basis:0%;padding:0px;border-width:0px;border-style:none;background-color:rgba(0, 0, 0, 0);min-height:auto;min-width:100px;white-space:normal;cursor:text;width:261.266px;height:22.3906px}
+._cp{min-height:auto;min-width:auto;width:354px;height:171px}
+._cq{margin-top:0px;margin-bottom:6px;font-size:14px;font-weight:700;line-height:21px;width:354px;height:21px;white-space:nowrap}
+._cr{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;width:354px;height:144px;gap:6px}
+._cs{min-height:auto;font-size:14px;line-height:20.3px;width:114.828px;height:20.2969px;white-space:nowrap}
+._ct{min-height:auto;font-size:14px;line-height:20.3px;width:138.828px;height:20.2969px;white-space:nowrap}
+._cu{display:flex;align-items:center;text-decoration-line:none;min-height:44px;min-width:auto;color:#357a40;font-size:14px;line-height:20.3px;cursor:default;width:354px;height:44px}
+._cv{font-weight:400;width:412px;height:0px}
+._cw{position:absolute;top:16px;left:206px;z-index:400;transform:matrix(1, 0, 0, 1, -190, 0);width:380px;height:0px}
+._cx{position:absolute;top:744px;left:206px;z-index:400;transform:matrix(1, 0, 0, 1, -190, 0);width:380px;height:0px}
+</style>
+</head>
+<body>
+<div class="_v">
+<div class="_w">
+<div class="_x"><a href="#" class="_y">Skip to main content</a>
+<header class="_z">
+<div class="_aa">
+<div class="_ab">
+<div class="_ac"><h1 class="_ad"><span>GA Hunts</span></h1></div>
+<div class="_ae">
+<div class="_af">
+<div class="_ag"><input aria-label="Hunt year" role="combobox" value="2026–27" placeholder="Hunt year" readonly="readonly" class="_ah">
+<div class="_ai"><svg viewBox="0 0 15 15" fill="none" width="18" height="18" aria-hidden="true" class="_e"><path d="M4.93179 5.43179C4.75605 5.60753 4.75605 5.89245 4.93179 6.06819C5.10753 6.24392 5.39245 6.24392 5.56819 6.06819L7.49999 4.13638L9.43179 6.06819C9.60753 6.24392 9.89245 6.24392 10.0682 6.06819C10.2439 5.89245 10.2439 5.60753 10.0682 5.43179L7.81819 3.18179C7.73379 3.0974 7.61933 3.04999 7.49999 3.04999C7.38064 3.04999 7.26618 3.0974 7.18179 3.18179L4.93179 5.43179ZM10.0682 9.56819C10.2439 9.39245 10.2439 9.10753 10.0682 8.93179C9.89245 8.75606 9.60753 8.75606 9.43179 8.93179L7.49999 10.8636L5.56819 8.93179C5.39245 8.75606 5.10753 8.75606 4.93179 8.93179C4.75605 9.10753 4.75605 9.39245 4.93179 9.56819L7.18179 11.8182C7.35753 11.9939 7.64245 11.9939 7.81819 11.8182L10.0682 9.56819Z" fill="currentColor" fill-rule="evenodd"></path></svg></div></div></div>
+<div aria-label="View" role="radiogroup" class="_aj"><span class="_ak"></span>
+<div class="_i"><span aria-hidden="true" class="_k"></span><label class="_l"><span class="_a">
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_e"><path d="M9 6l11 0"></path><path d="M9 12l11 0"></path><path d="M9 18l11 0"></path><path d="M5 6l0 .01"></path><path d="M5 12l0 .01"></path><path d="M5 18l0 .01"></path></svg></div></span></label></div>
+<div class="_i"><span aria-hidden="true" class="_al"></span><label class="_l"><span class="_a">
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_e"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></div></span></label></div>
+<div class="_i"><span aria-hidden="true" class="_k"></span><label class="_am"><span class="_a">
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_e"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M16 3l0 4"></path><path d="M8 3l0 4"></path><path d="M4 11l16 0"></path><path d="M8 15h2v2h-2l0 -2"></path></svg></div></span></label></div></div><button aria-label="Account menu" class="_an">
+<div class="_ao">
+<div class="_ap"><span class="_aq">D</span></div></div></button><button aria-label="Share and settings" class="_ar"><span class="_as"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_e"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span></button></div></div></div>
+<div class="_at">
+<div aria-label="Show hunts or harvest" role="radiogroup" class="_au"><span class="_av"></span>
+<div class="_aw"><span aria-hidden="true" class="_f"></span><label class="_ax"><span class="_a">Public land</span></label></div>
+<div class="_ay"><span aria-hidden="true" class="_f"></span><label class="_az"><span class="_a">Statewide</span></label></div>
+<div class="_ba"><span aria-hidden="true" class="_m"></span><label class="_bb"><span class="_a">Harvest</span></label></div></div></div></header>
+<main class="_bc">
+<div class="_bd">
+<div class="_be">
+<div class="_bf">
+<div aria-label="Calendar" role="radiogroup" class="_bg"><span class="_bh"></span>
+<div class="_bi"><span aria-hidden="true" class="_f"></span><label class="_bj"><span class="_a">All hunts</span></label></div>
+<div class="_bk"><span aria-hidden="true" class="_m"></span><label class="_bl"><span class="_a">My hunts</span></label></div>
+<div class="_bm"><span aria-hidden="true" class="_f"></span><label class="_bn"><span class="_a">Availability</span></label></div></div></div>
+<div role="group" class="_bo"><button aria-label="August 2026" aria-pressed="false" class="_b"><span class="_c">Aug</span><span aria-hidden="true" class="_d"></span></button><button aria-label="September 2026" aria-pressed="false" class="_b"><span class="_c">Sep</span><span aria-hidden="true" class="_d"></span></button><button aria-label="October 2026" aria-pressed="false" class="_b"><span class="_c">Oct</span><span aria-hidden="true" class="_d"></span></button><button aria-label="November 2026" aria-pressed="false" class="_b"><span class="_c">Nov</span><span aria-hidden="true" class="_d"></span></button><button aria-label="December 2026, 3 going" aria-pressed="true" class="_bp"><span class="_bq">Dec</span><span aria-hidden="true" class="_br"><span class="_bs">3✓</span><span class="_bt">5 free</span></span></button><button aria-label="January 2027" aria-pressed="false" class="_b"><span class="_c">Jan</span><span aria-hidden="true" class="_bu"><span class="_bv">3 free</span></span></button><button aria-label="February 2027" aria-pressed="false" class="_b"><span class="_c">Feb</span><span aria-hidden="true" class="_d"></span></button><button aria-label="March 2027" aria-pressed="false" class="_b"><span class="_c">Mar</span><span aria-hidden="true" class="_d"></span></button><button aria-label="April 2027" aria-pressed="false" class="_b"><span class="_c">Apr</span><span aria-hidden="true" class="_d"></span></button><button aria-label="May 2027" aria-pressed="false" class="_b"><span class="_c">May</span><span aria-hidden="true" class="_d"></span></button></div>
+<div class="_bw">
+<div aria-label="Availability view" role="radiogroup" class="_bx"><span class="_by"></span>
+<div class="_n"><span aria-hidden="true" class="_f"></span><label class="_bz"><span class="_a">Calendar</span></label></div>
+<div class="_n"><span aria-hidden="true" class="_f"></span><label class="_ca"><span class="_a">My free dates</span></label></div></div>
+<aside aria-label="My free dates" class="_cb">
+<div class="_cc"><h2 class="_cd">My free dates</h2>
+<div class="_ce">8 days free · 7 days booked</div>
+<div class="_cf"><label class="_cg">Animal</label>
+<div class="_ch">Pick a whole group to see its hunts together</div>
+<div class="_ci">
+<div class="_cj">
+<div class="_ck"><span class="_cl"><span class="_cm">Deer</span><button aria-label="Remove Deer" aria-hidden="true" class="_cn"><svg viewBox="0 0 15 15" fill="none" width="13.453125" height="15.390625" aria-hidden="true" class="_e"><path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd"></path></svg></button></span><input aria-label="Animal" role="combobox" value="" placeholder="" readonly="readonly" class="_co"></div></div></div></div>
+<section aria-label="Hunts on your free days" class="_cp"><h3 class="_cq">Hunts on your free days</h3>
+<div class="_cr">
+<div class="_o">
+<div class="_cs">Dec 24–25 · 2&nbsp;days</div><a href="#" class="_p"><span aria-hidden="true" class="_q"></span><span class="_r"><span class="_s">Show 106 hunts</span></span></a></div>
+<div class="_o">
+<div class="_ct">Dec 29 – Jan 3 · 6&nbsp;days</div><a href="#" class="_p"><span aria-hidden="true" class="_q"></span><span class="_r"><span class="_s">Show 119 hunts</span></span></a></div><a href="#" class="_cu">Plan these days with an AI assistant</a></div></section></div></aside></div></div></div></main></div></div>
+<div class="_cv">
+<div class="_cw">
+<div class="_g"></div></div>
+<div class="_t">
+<div class="_g"></div></div>
+<div class="_t">
+<div class="_g"></div></div>
+<div class="_u">
+<div class="_g"></div></div>
+<div class="_u">
+<div class="_g"></div></div>
+<div class="_cx">
+<div class="_g"></div></div>
+<div class="_h">
+<div class="_h"></div></div>
+<div class="_h">
+<div class="_h"></div></div></div></div>
+</body>
+</html>

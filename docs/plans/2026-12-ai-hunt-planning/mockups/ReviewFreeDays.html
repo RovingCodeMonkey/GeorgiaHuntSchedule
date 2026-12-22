@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Review page, signed in, with free dates marked</title>
+<style>
+body{margin:0;background:#f9f7f3}
+a{color:#2f6d39}a:hover{color:#25231f}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2f6d39;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="mockup"></div>
+<template id="markup">
+<div style="width: 412px; box-sizing: border-box; min-height: 2410px; background: #f9f7f3; font-size: 14px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #25231f; line-height: 1.4"><header style="display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #fffefc; border-bottom: 1px solid #d6cfc3"><strong style="font-size: 17px">Georgia Hunting Seasons</strong><span style="color: #65605a; font-size: 13px; min-height: 44px; display: flex; align-items: center">Signed in as Pat</span></header>
+<main style="padding: 18px 16px; display: flex; flex-direction: column; gap: 14px"><sc-if value="{{ saved }}" hint-placeholder-val="{{ false }}"><section role="status" style="display: flex; flex-direction: column; gap: 14px; background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 24px"><h1 style="margin: 0; font-size: 24px">Your plan is on your calendar</h1><p style="margin: 0; font-size: 16px"><strong>{{savedLine}}</strong></p><p style="margin: 0">Change days, invite friends or take a hunt off any time in My hunts.</p><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #357a40; color: #ffffff; font: inherit; font-weight: 700; font-size: 16px; padding: 0 20px; cursor: pointer; width: 100%">Open My hunts</button><button type="button" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Export .ics for my phone's calendar</button><button type="button" onClick="{{ undo }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Undo</button></section></sc-if>
+<sc-if value="{{ reviewing }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 14px"><h1 style="margin: 0; font-size: 26px; line-height: 1.2">Review your hunt plan</h1>
+<p style="margin: 0; font-size: 15px">Your assistant picked these hunts. The dates, areas and rules come from this site. Nothing is on your calendar until you save.</p><p style="margin: 0; font-size: 16px"><strong>{{nHunts}} bonus hunts, {{nDays}} weekend days</strong>, all in estimated peak rut. No quota drawing needed.</p>
+<sc-for list="{{ hunts }}" as="h" hint-placeholder-count="7"><div><sc-if value="{{ h.off }}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 16px; border: 1px dashed #b9b1a4; border-radius: 10px; color: #65605a"><span>{{h.date}}: {{h.name}} left out</span><button type="button" onClick="{{ h.toggle }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Put back</button></div></sc-if><sc-if value="{{ h.kept }}" hint-placeholder-val="{{ true }}"><article style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 10px 8px 10px 16px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; align-items: center"><strong style="font-size: 16px">{{h.date}} <span style="font-weight: 400; color: #65605a; font-size: 14px">{{h.dow}}</span></strong><button type="button" aria-label="{{ h.removeLabel }}" onClick="{{ h.toggle }}" style="width: 44px; height: 44px; flex: none; border: 0; background: transparent; color: #65605a; cursor: pointer; display: grid; place-items: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></div><div><a href="#area" style="font-weight: 700; font-size: 16px">{{h.name}}</a><div style="color: #65605a; font-size: 13px">{{h.where}} · Firearms · average success {{h.rate}}</div></div><sc-if value="{{ h.notFree }}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; align-items: center; background: #fff3bf; border-radius: 8px; padding: 6px 12px; margin-right: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e67700" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 9v4M12 16v.01M10.4 3.6 2.3 17.1A1.9 1.9 0 0 0 3.9 20h16.2a1.9 1.9 0 0 0 1.6-2.9L13.6 3.6a1.9 1.9 0 0 0-3.2 0z"></path></svg><span>Not one of your free days</span></div></sc-if><div style="display: flex; flex-wrap: wrap; gap: 6px"><span style="background: #dbead4; color: #25501f; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Bonus</span><span style="background: #fde3d3; color: #7a2e05; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">Peak rut (est.)</span><sc-if value="{{ h.hasRule }}" hint-placeholder-val="{{ true }}"><span style="background: #e8e3da; color: #25231f; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; white-space: nowrap">{{h.rule}}</span></sc-if></div><div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-right: 8px; flex-wrap: wrap"><div role="group" aria-label="Mark" style="display: flex; background: #f1eee8; border-radius: 8px; padding: 4px"><button type="button" aria-pressed="{{ h.going }}" onClick="{{ h.go }}" style="border: 0; border-radius: 6px; height: 44px; padding: 0 11px; font: inherit; font-weight: 600; color: #25231f; cursor: pointer; background: {{ h.goBg }}; box-shadow: {{ h.goSh }}">Going</button><button type="button" aria-pressed="{{ h.notGoing }}" onClick="{{ h.maybe }}" style="border: 0; border-radius: 6px; height: 44px; padding: 0 11px; font: inherit; font-weight: 600; color: #25231f; cursor: pointer; background: {{ h.inBg }}; box-shadow: {{ h.inSh }}">Interested</button></div><sc-if value="{{ h.hasAlt }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ h.swap }}" style="border: 0; background: transparent; padding: 0; min-height: 44px; font: inherit; font-weight: 600; color: #2f6d39; text-decoration: underline; cursor: pointer; text-align: left">{{h.altLabel}}</button></sc-if></div></article></sc-if></div></sc-for>
+<section style="display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 19px">Worth applying for</h2><p style="margin: 0">These bonus hunts in peak rut need a quota drawing. Apply with Georgia DNR by <strong>September 1</strong>. Saved as Interested, so they don't fill a weekend unless you're drawn.</p>
+<sc-for list="{{ apply }}" as="a" hint-placeholder-count="3"><label style="display: flex; gap: 12px; align-items: center; background: #ffffff; border: 1px solid #d6cfc3; border-radius: 10px; padding: 10px 14px; cursor: pointer"><input type="checkbox" checked="{{ a.checked }}" onChange="{{ a.toggle }}" style="width: 22px; height: 22px; flex: none; accent-color: #357a40"><span style="flex: 1"><strong style="display: block">{{a.name}}</strong><span style="color: #65605a; font-size: 13px">{{a.line}} · average success {{a.rate}}</span></span></label></sc-for></section><p style="margin: 0; font-size: 13px; color: #65605a">Peak rut is an estimate from Georgia DNR's county rut map. <a href="#rut">About the rut map</a>. Success is deer taken per hunter who checked in, averaged over past seasons. Confirm dates in the official regulations before you go.</p><div style="display: flex; flex-direction: column; gap: 6px; position: sticky; bottom: 0; margin: 0 -16px; background: #fffefc; border-top: 1px solid #d6cfc3; padding: 12px 16px"><button type="button" onClick="{{ save }}" disabled="{{ none }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #357a40; color: #ffffff; font: inherit; font-weight: 700; font-size: 16px; padding: 0 20px; cursor: pointer; width: 100%">{{saveLabel}}</button><span style="font-size: 13px; color: #65605a">Your assistant never sees your calendar or your free dates.</span></div></div></sc-if></main></div>
+</template>
+<script>
+class DCLogic {
+  setState(next) {
+    this.state = { ...this.state, ...(typeof next === 'function' ? next(this.state) : next) };
+    draw();
+  }
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { saved: false, off: {}, mark: {}, alt: {}, applyOff: {} }; }
+  renderVals() {
+    const s = this.state;
+    const data = [
+      ['Oct 24', 'Sat', 'Ohoopee Dunes North WMA', 'Emanuel', '64%', 1, ''],
+      ['Oct 31', 'Sat', 'Beaverdam WMA', 'Laurens, Wilkinson', '35%', 1, '', 'Yuchi WMA', 'Burke', '18%'],
+      ['Nov 7–8', 'Sat, Sun', 'Paulding Forest WMA', 'Paulding, Polk', '14%', 2, 'Either sex last day', 'River Bend WMA', 'Laurens', '28%'],
+      ['Nov 14', 'Sat', 'Cedar Creek WMA', 'Jasper, Jones, Putnam', '32%', 1, '', 'Big Lazer Creek WMA', 'Talbot, Upson', '17%'],
+      ['Nov 21', 'Sat', 'Dawson Forest WMA', 'Dawson', '7%', 1, 'Buck only'],
+      ['Nov 28–29', 'Sat, Sun', 'Rich Mountain WMA', 'Fannin, Gilmer', '14%', 2, 'Buck only', 'Lake Russell WMA', 'Banks, Habersham, Stephens', '15%'],
+      ['Dec 5', 'Sat', 'Blue Ridge WMA', 'Fannin, Lumpkin, Union', '14%', 1, 'Buck only', 'Warwoman WMA', 'Rabun', '11%'],
+    ];
+    const on = '#ffffff', shadow = '0 1px 2px rgba(0,0,0,.18)';
+    const hunts = data.map((d, i) => {
+      const alt = !!s.alt[i], off = !!s.off[i], going = s.mark[i] !== 'interested';
+      const oneDay = alt && (i === 2 || i === 5);
+      return { date: oneDay ? d[0].split('–')[0] : d[0], dow: oneDay ? 'Sat' : d[1], name: alt ? d[7] : d[2], where: alt ? d[8] : d[3], rate: alt ? d[9] : d[4],
+        rule: alt ? (i >= 5 ? 'Buck only' : i === 3 ? 'Antler restricted' : '') : d[6], hasRule: !!(alt ? (i >= 5 || i === 3) : d[6]), days: oneDay ? 1 : d[5], off, kept: !off, going,
+        hasAlt: !!d[7] && !off, altLabel: 'Swap: ' + (alt ? d[2] : d[7] || '').replace(' WMA', ''),
+        goBg: going ? on : 'transparent', goSh: going ? shadow : 'none', inBg: going ? 'transparent' : on, inSh: going ? 'none' : shadow, notGoing: !going,
+        notFree: i === 4, removeLabel: 'Leave out ' + (alt ? d[7] : d[2]),
+        toggle: () => this.setState((p) => ({ off: { ...p.off, [i]: !p.off[i] } })),
+        swap: () => this.setState((p) => ({ alt: { ...p.alt, [i]: !p.alt[i] } })),
+        go: () => this.setState((p) => ({ mark: { ...p.mark, [i]: 'going' } })),
+        maybe: () => this.setState((p) => ({ mark: { ...p.mark, [i]: 'interested' } })) };
+    });
+    const kept = hunts.filter((x) => !x.off);
+    const apply = [['Sapelo Island WMA', 'McIntosh · Primitive weapons · Oct 22–24', '60%'], ['Clybel WMA', 'Jasper, Newton · Firearms · Nov 5–7', '49%'], ['Lanahassee WMA', 'Webster · Firearms · Dec 3–5', '36%']]
+      .map((a, i) => ({ name: a[0], line: a[1], rate: a[2], checked: !s.applyOff[i], toggle: () => this.setState((p) => ({ applyOff: { ...p.applyOff, [i]: !p.applyOff[i] } })) }));
+    const n = kept.length, q = apply.filter((a) => a.checked).length;
+    const g = kept.filter((x) => x.going).length;
+    return { hunts, apply, reviewing: !s.saved, saved: s.saved, nHunts: n, nDays: kept.reduce((t, x) => t + x.days, 0),
+      saveLabel: 'Save ' + (n + q) + (n + q === 1 ? ' hunt' : ' hunts'), savedLine: g + ' Going · ' + (n - g + q) + ' Interested',
+      none: n + q === 0, save: () => this.setState({ saved: true }), undo: () => this.setState({ saved: false }) };
+  }
+}
+
+const at = (scope, path) => path.trim().split('.').reduce((value, key) => value?.[key], scope);
+const whole = (text) => /^\{\{([^}]+)\}\}$/.exec(text.trim());
+const fill = (text, scope) => text.replace(/\{\{([^}]+)\}\}/g, (_, path) => String(at(scope, path) ?? ''));
+function build(from, into, scope) {
+  for (const node of from.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) into.append(fill(node.data, scope));
+    if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    if (node.localName === 'sc-if') {
+      if (at(scope, whole(node.getAttribute('value'))[1])) build(node, into, scope);
+    } else if (node.localName === 'sc-for') {
+      for (const item of at(scope, whole(node.getAttribute('list'))[1]))
+        build(node, into, { ...scope, [node.getAttribute('as')]: item });
+    } else {
+      const copy = node.cloneNode(false);
+      for (const { name, value } of [...node.attributes]) {
+        const hole = whole(value);
+        if (name === 'onclick' || name === 'onchange') {
+          copy.removeAttribute(name);
+          copy.addEventListener(name.slice(2), at(scope, hole[1]));
+        } else if ((name === 'disabled' || name === 'checked') && hole) {
+          copy.removeAttribute(name);
+          copy[name] = Boolean(at(scope, hole[1]));
+        } else copy.setAttribute(name, fill(value, scope));
+      }
+      build(node, copy, scope);
+      into.append(copy);
+    }
+  }
+}
+const mockup = new Component();
+function draw() {
+  const root = document.getElementById('mockup');
+  root.replaceChildren();
+  build(document.getElementById('markup').content, root, mockup.renderVals());
+}
+draw();
+</script>
+</body>
+</html>
