@@ -3,7 +3,7 @@
 <!-- plan
 index: Caching on the server and in the browser
 status: Todo
-next: Build as two PRs, `feat/server-cache` first (next free migration), then `feat/browser-cache`; both before the July launch
+next: Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch
 mockups: no
 -->
 
@@ -17,6 +17,8 @@ What the owner asked for:
 - Keep filters and map outlines for a long time. Clear them only when staff change data or a new version of the app goes
   out.
 - Cache in the browser as well, since most of the data hardly changes.
+- Speed up "near me" searches too, and keep people's exact position private. The owner suggested a grid of hexagons, and
+  after seeing the measurements chose shared hunt lists and a rounded location instead (section 4).
 
 ## 1. The problem, measured
 
@@ -36,7 +38,8 @@ Lightsail server.
   (`cachedLandOutlinesPayload`), but it is compressed again on every request.
 - An extra index, a bigger SQLite page cache and `ANALYZE` made no clear difference. The gain is in running fewer queries.
 - A throwaway version of sections 2 and 3 went from **51 to 129 requests a second** on one core, about 2.5 times, in one
-  12-second run of each. Half of the actions in that test were "near me" searches, which are never cached (section 3).
+  12-second run of each. Half of the actions in that test were "near me" searches, which that version didn't speed up.
+  Section 4 does.
 - The planned $12 server can use about 40% of one core all day, so CPU time saved is capacity gained.
 
 ## 2. One version number for the public data
@@ -80,10 +83,10 @@ hit runs no query, builds no JSON and compresses nothing.
 
 ### Two parts
 
-| Part         | What it holds                                                                                                                                                          | How long                                                                         | Size                                      |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | ----------------------------------------- |
-| **Long**     | Filter options per hunt year and side, map outlines, zone maps, rut, county notices, county harvest, a season's harvest results                                        | Until staff change data or the app restarts. Never dropped for being unused      | About 1 MB. A fixed list of possible keys |
-| **Searches** | Signed-out searches, map points, place names, calendar week, month and month rail, quick filter counts, area pages, booklet excerpts, harvest results for chosen lands | Until staff change data, the app restarts, or nobody uses the entry for 24 hours | At most `SEARCH_CACHE_MB` (32)            |
+| Part         | What it holds                                                                                                                                                                                  | How long                                                                         | Size                                                                                               |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| **Long**     | Filter options per hunt year and side, map outlines, zone maps, rut, county notices, county harvest, a season's harvest results, hunt facts and cards (section 4)                              | Until staff change data or the app restarts. Never dropped for being unused      | About 1 MB, plus about 5 MB of hunt cards for each hunt year in use. A fixed list of possible keys |
+| **Searches** | Signed-out searches, map points, place names, calendar week, month and month rail, quick filter counts, area pages, booklet excerpts, harvest results for chosen lands, hunt lists (section 4) | Until staff change data, the app restarts, or nobody uses the entry for 24 hours | At most `SEARCH_CACHE_MB` (32)                                                                     |
 
 Only a hunt year the database holds may enter the long part, so nobody can fill it with made-up years. Anything else goes
 through the searches part or isn't kept.
@@ -114,8 +117,8 @@ be rare; the limit is there to protect the server's 2 GB.
 
 ### Never stored
 
-- **Anything with a location** (`lat` and `lon`). Every visitor's position differs, so the copies would hardly ever be used
-  again, and positions stay out of anything kept.
+- **A finished answer to a search with a location** (`lat` and `lon`), or the location itself. Section 4 shares the part
+  that doesn't depend on where someone is.
 - **Anything worked out for a signed-in person:** a search that hides their Ignored hunts, or a Recommended order raised by
   their marks. Also `/api/me`, friends, invites, `/api/admin` and `/api/auth`.
 - **Exports**, which are large and rarely repeated. They have [their own plan](2026-12-export-off-main-thread.md).
@@ -168,7 +171,86 @@ Compress them once, when the app is built. Today Caddy compresses them again for
 - **CloudFront** can't cache the searches, which are POSTs so that places and positions stay out of addresses and logs. It
   can still go in front later for files and outlines ([AWS deployment](2026-12-aws-deployment.md), section 3.2).
 
-## 4. In the browser
+## 4. "Near me" searches
+
+Two people almost never share a finished "near me" page: the place, animal, dates, radius, sort and page number must all
+match. But "deer, open today" is the same list of hunts for everyone. Only the distances and the order differ.
+
+### Share the list, then sort for each person
+
+The server keeps three things in memory, all without any location, cleared by the same version number:
+
+| What           | Holds                                                                                                               | Size (2026 season)                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| **Hunt facts** | One row per hunt: its land, and the value each sort uses, including its Recommended score before distance and marks | All years: 13,314 hunts, read in 79 ms |
+| **Hunt lists** | The ids of the hunts matching one set of filters, without location, radius, marks, sort or page                     | 4 bytes a hunt, 21 kB at most          |
+| **Hunt cards** | Each hunt's finished JSON, without its distance                                                                     | About 1 kB each, 5.4 MB in all         |
+
+A search with a location then:
+
+1. takes the list for its filters, or runs one query for the ids (about 3 ms);
+2. works out the distance to each land, as today (`landDistances`), and drops hunts outside the radius;
+3. sorts in memory, takes the page, and puts each distance into its card.
+
+Measured in a throwaway version, on the same machine as section 1:
+
+| Search                   | Today | From a shared list |
+| ------------------------ | ----- | ------------------ |
+| Any animal, any distance | 34 ms | 5.1 ms             |
+| Deer within 50 miles     | 16 ms | 0.5 ms             |
+| Deer, Recommended        | 38 ms | 3.6 ms             |
+| Any animal, Recommended  | 44 ms | 4.3 ms             |
+
+"Today" also includes handling the web request, about 1 ms. The results were the same as today's: 240 random searches (8 filter
+sets, 5 radius choices, 2 sorts, first to third page) gave identical hunts, order and totals.
+
+Details:
+
+- **Lists** live in the searches part of the cache and follow its three rules, except that a list is stored the first
+  time, because it is tiny.
+- **Facts and cards** live in the long part. Cards are made when first needed, for the hunt years people look at.
+- **Signed-in people** use the same lists. Their marks are read once per search, as today, then applied in step 3: hidden
+  hunts are dropped, and Interested or Going hunts get their boost. The answer stays `private, no-store` and is never
+  stored.
+- **Map points:** the same idea. Keep the answer without distances, then add each land's distance and drop lands outside the
+  radius.
+- **Animal groups:** `searchClusters` folds hunts by place, dates, weapon and tags, so the facts hold that key too.
+- **Everything else stays on SQL:** staff pages, exports, calendars with a radius, and any sort without a value in the
+  facts.
+- **The cost** is a second way to sort. The SQL stays as the reference, and a test compares the two (section 8).
+
+### Round the location before it leaves the browser
+
+- `toApiBody` (`Web/src/search/request.ts`) rounds `lat` and `lon` to two decimals, about 0.6 miles. Share links
+  already do (`formatNear`). The server never receives an exact position, for searches or exports.
+- Today the exact position is in the body of each search. It is never in an address or the request log, and that rule
+  stays.
+- **Effect, measured** on 1,200 sample positions in Georgia: distances are off by 0.15 miles on average and 0.44
+  at most. The three closest areas change or swap places for 7% of people.
+- **Show whole miles.** `milesLabel` shows tenths under 10 miles today, which would claim more than we know. Show "Under 1
+  mi", then whole miles. Someone standing in a WMA sees "Under 1 mi", which replaces "0.0 mi".
+- The dot on the map stays exact, because it never leaves the phone. The radius circle is drawn around the rounded
+  point, so it matches the results.
+- **A bonus for the browser's own copy:** a phone's position shifts by a few yards each time, which makes every search
+  look new today. Rounded, the same search from the same spot is found again.
+
+### Considered: a grid of hexagons (H3)
+
+Moving everyone to the middle of a hexagon would let people in one cell share finished answers. Cells large enough for that
+make distances wrong. Measured with H3's own cells:
+
+| Cell size | Distance off by (average / most) | Three closest areas change or swap | Searches that find a finished answer |
+| --------- | -------------------------------- | ---------------------------------- | ------------------------------------ |
+| 2 sq mi   | 0.3 / 0.9 mi                     | 13%                                | about 0%                             |
+| 14 sq mi  | 0.9 / 2.3 mi                     | 31%                                | about 0%                             |
+| 98 sq mi  | 2.3 / 6 mi                       | 56%                                | 1 to 2%                              |
+| 684 sq mi | 6 / 16 mi                        | 86%                                | 5 to 7%                              |
+
+The last column is a simulation of 2,500 "near me" searches a day with guessed filter choices, since there is no real traffic
+yet. In the same simulation, about 80% of searches find a shared list, at any location and with no cells. The H3 library
+would also add about 96 kB to the download.
+
+## 5. In the browser
 
 **Much of this exists already:**
 
@@ -211,34 +293,40 @@ Compress them once, when the app is built. Today Caddy compresses them again for
 After a staff edit or a new version, browsers ask for the outlines again. The ETag answers "not changed" when they are
 the same, so the 346 kB is downloaded again only when a shape really changed.
 
-## 5. Order and size
+## 6. Order and size
 
 1. **`feat/server-cache`** (sections 2 and 3; the next free migration). Commits: version and triggers; the cache and
    the long part; searches; the signed-in rule; compressed files.
-2. **`feat/browser-cache`** (section 4; no migration). Needs the header from the first PR.
+2. **`feat/near-lists`** (section 4; no migration). Needs the version and the cache from the first PR. The rounding and
+   whole miles are a commit of their own and can go first.
+3. **`feat/browser-cache`** (section 5; no migration). Needs the header from the first PR.
 
 With other plans:
 
+- The privacy page in [launch readiness](2026-12-launch-readiness.md) says what a search sends: a location rounded to about
+  0.6 miles, used for that search and not stored.
 - [Faster first load](2026-12-web-first-load.md), step 5, adds `season: "latest"`. Turn it into the real year before making
   the key. Whichever merges second adjusts `Web/src/api/queries.ts`.
 - [Trophy sorts](2026-12-trophy-sort/README.md) and other new filters need nothing here: a new field in the search becomes
-  part of the key. A new **table** has to be put in one of the two lists, and the test says so.
+  part of the key. A new **sort** needs a value in the hunt facts, or it stays on SQL.
+  A new **table** has to be put in one of the two lists, and the test says so.
 - The [AI assistant](2026-12-ai-hunt-planning/README.md) calls the search services directly, so it doesn't use this cache.
   Add it only if its traffic turns out to matter.
 
 **Test on the real server.** The first PR adds `scripts/load-test.mjs`: the same mix of page loads, searches, map and
 calendar views as on Dec 22. Run it once against the Lightsail server before launch, with `PUBLIC_REQUESTS_PER_MINUTE`
-raised for the test, and write the numbers here. Expect about twice today's capacity.
+raised for the test, and write the numbers here. Expect at least twice today's capacity.
 
-## 6. Compatibility
+## 7. Compatibility
 
-- Answers don't change in content, only in headers. Older open pages ignore `X-Data-Version`.
+- Answers don't change in content, only in headers, except that distances are measured from the rounded point. Older open
+  pages ignore `X-Data-Version`, and still send an exact location until they reload.
 - The migration only adds a table and triggers, so the previous release keeps working on the new schema.
 - A plain restart usually changes the token too, because start-up rebuilds the harvest history. Browsers then check once
   more, which costs little.
 - `SEARCH_CACHE_MB=0` turns the searches part off, in case it ever has to be ruled out as a cause.
 
-## 7. Tests
+## 8. Tests
 
 - **Version:** every table is in exactly one list, and every public table has its three triggers. A hunt edit, a data load, a
   booklet import and a write from a second connection each change the token. A sign-in, a mark, an invite and a rate-limit hit
@@ -249,7 +337,12 @@ raised for the test, and write the numbers here. Expect about twice today's capa
   An entry unused for 24 hours goes (fake clock).
 - **Same search:** reordered animals share an entry; a different `sort` doesn't. Overlapping date ranges share one, once
   searches take several.
-- **Private:** a search with a location or a hidden mark never enters the cache. Two signed-in people, one with an Ignored
+- **Same results from a list:** a few hundred random searches (filters, places, radius, every sort in the facts, pages,
+  animal groups, signed in with marks) give the same hunts, order and totals as the SQL search. It fails when a new sort is
+  added to one side only.
+- **Rounded:** the search, map and export bodies never carry more than two decimals, also from a hand-written `near`.
+  `milesLabel` gives "Under 1 mi" and whole miles.
+- **Private:** no stored key, list or answer holds a location or a hidden mark. Two signed-in people, one with an Ignored
   hunt, get different results. A signed-in reply is always `private, no-store`.
 - **Rush:** ten identical requests at once run the search once.
 - **Web (MSW):** a new version fetches the page on screen again and leaves `marks` alone. The same version makes no request
@@ -257,5 +350,6 @@ raised for the test, and write the numbers here. Expect about twice today's capa
 - **e2e:** staff rename a land, and the public area page open in another window shows the new name when it is looked at
   again. The offline spec still passes.
 - **Docs:** `API/CLAUDE.md` (the two table lists, and that a table rebuild needs its triggers back),
-  `docs/architecture/api-search-and-ranking.md` (cache and headers), `docs/architecture/web-features.md` (offline mode),
+  `docs/architecture/api-search-and-ranking.md` (cache, headers, hunt lists), `DESIGN.md` (whole miles),
+  `docs/architecture/web-features.md` (offline mode, rounded location),
   the root `CLAUDE.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).
