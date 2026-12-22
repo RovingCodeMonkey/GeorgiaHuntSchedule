@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Guide page on a computer (with 1B)</title>
+<style>
+body{margin:0;background:#f9f7f3}
+a{color:#2f6d39}a:hover{color:#25231f}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #2f6d39;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="mockup"></div>
+<template id="markup">
+<div style="box-sizing: border-box; min-height: 1860px; background: #f9f7f3; font-size: 15px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #25231f; line-height: 1.45"><header style="display: flex; justify-content: space-between; align-items: center; min-height: 64px; padding: 0 28px; background: #fffefc; border-bottom: 1px solid #d6cfc3"><strong style="font-size: 17px">Georgia Hunting Seasons</strong><button type="button" aria-label="Share and settings" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer; width: 44px; padding: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="19" r="2"></circle></svg></button></header><main style="max-width: 1120px; margin: 0 auto; padding: 32px 28px 40px; display: flex; flex-direction: column; gap: 24px"><div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 32px; line-height: 1.2">Plan your season with an AI assistant</h1><p style="margin: 0; font-size: 16px; max-width: 640px">Claude, ChatGPT and others can search the hunts on this site and build a plan around the days you have. You check the plan here before it goes on your calendar.</p></div>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start"><div style="flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 20px"><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 20px; line-height: 1.25">1. Connect it once</h2><div role="group" aria-label="Your assistant" style="display: flex; background: #f1eee8; border-radius: 8px; padding: 4px"><sc-for list="{{ tabs }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 6px; background: {{ o.bg }}; box-shadow: {{ o.sh }}; color: #25231f; font: inherit; font-size: 14px; font-weight: 600; padding: 0 6px; cursor: pointer">{{o.label}}</button></sc-for></div>
+<sc-if value="{{ isClaude }}" hint-placeholder-val="{{ true }}"><ol style="margin: 0; padding-left: 22px"><li style="margin-bottom: 6px">On a computer, press the button. Claude opens with this site's address filled in.</li><li style="margin-bottom: 6px">Check that the address is ours, then choose <strong>Continue</strong> and <strong>Add</strong>.</li><li>Start a new chat.</li></ol><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #357a40; color: #ffffff; font: inherit; font-weight: 700; font-size: 16px; padding: 0 20px; cursor: pointer">Add to Claude</button><p style="margin: 0; font-size: 13px; color: #65605a">Works on every Claude plan. A free account can add one connection. Once added, it works in Claude's phone app too.</p></sc-if>
+<sc-if value="{{ isGpt }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">ChatGPT limits this by plan.</p><ul style="margin: 0; padding-left: 20px"><li style="margin-bottom: 6px"><strong>Business and Enterprise:</strong> an admin adds the address below, under Plugins, Add custom MCP server. In a chat, type @ and pick it.</li><li style="margin-bottom: 6px"><strong>Pro:</strong> you can add it on the web to search and plan.</li><li><strong>Other plans:</strong> use a spreadsheet instead.</li></ul><div style="display: flex; gap: 8px; align-items: center"><code style="flex: 1; min-width: 0; overflow-wrap: anywhere; background: #f1eee8; border-radius: 8px; padding: 10px 12px; font-size: 13px">https://huntgeorgia.rovingcodemonkey.io/mcp</code><button type="button" onClick="{{ copyAddr }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">{{addrLabel}}</button></div><a href="AskFromSearch.html" style="font-weight: 600">Use a spreadsheet instead</a></sc-if>
+<sc-if value="{{ isOther }}" hint-placeholder-val="{{ false }}"><p style="margin: 0">If your assistant accepts a remote MCP server, give it this address. No sign-in is needed to search and plan.</p><div style="display: flex; gap: 8px; align-items: center"><code style="flex: 1; min-width: 0; overflow-wrap: anywhere; background: #f1eee8; border-radius: 8px; padding: 10px 12px; font-size: 13px">https://huntgeorgia.rovingcodemonkey.io/mcp</code><button type="button" onClick="{{ copyAddr }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">{{addrLabel}}</button></div><p style="margin: 0">If it doesn't, download your search as a spreadsheet and attach it to the chat.</p><a href="AskFromSearch.html" style="font-weight: 600">Use a spreadsheet instead</a></sc-if>
+</section><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; gap: 0"><h2 style="margin: 0 0 12px; font-size: 20px; line-height: 1.25">If something goes wrong</h2><details style="border-top: 1px solid #e8e3da"><summary style="min-height: 44px; padding: 11px 0; box-sizing: border-box; font-weight: 600; cursor: pointer">It isn't using this site</summary><p style="margin: 0 0 14px">Turn the connection on. In Claude, press + in the chat, then Connectors. In ChatGPT, type @ and pick it. Then name Georgia Hunting Seasons in your message.</p></details><details style="border-top: 1px solid #e8e3da"><summary style="min-height: 44px; padding: 11px 0; box-sizing: border-box; font-weight: 600; cursor: pointer">A hunt or date looks wrong</summary><p style="margin: 0 0 14px">Open the plan's link and go by the dates there. An assistant can make mistakes when it writes from memory, so ask it to look the hunt up again.</p></details><details style="border-top: 1px solid #e8e3da"><summary style="min-height: 44px; padding: 11px 0; box-sizing: border-box; font-weight: 600; cursor: pointer">What does the assistant see?</summary><p style="margin: 0 0 14px">The public hunts on this site, and what you type to it. It sees My hunts only if you link your account. What you type is kept under your assistant's own privacy rules.</p></details></section>
+<p style="margin: 0; font-size: 13px; color: #65605a">Confirm dates in the official regulations before you hunt. Peak rut is an estimate from the state's county rut map.</p></div><div style="flex: 1.6 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 20px"><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px; gap: 16px"><h2 style="margin: 0; font-size: 20px; line-height: 1.25">2. Ask for a plan</h2><p style="margin: 0">Pick your answers and copy the prompt they make.</p><div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px">Start from</strong><div role="group" aria-label="Start from" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ presets }}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 44px; border: 1px solid {{ c.bd }}; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px">Animal</strong><div role="group" aria-label="Animal" style="display: flex; background: #f1eee8; border-radius: 8px; padding: 4px"><sc-for list="{{ animals }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 6px; background: {{ o.bg }}; box-shadow: {{ o.sh }}; color: #25231f; font: inherit; font-size: 14px; font-weight: 600; padding: 0 6px; cursor: pointer">{{o.label}}</button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px">Days you can hunt</strong><div role="group" aria-label="Days you can hunt" style="display: flex; background: #f1eee8; border-radius: 8px; padding: 4px"><sc-for list="{{ days }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 6px; background: {{ o.bg }}; box-shadow: {{ o.sh }}; color: #25231f; font: inherit; font-size: 14px; font-weight: 600; padding: 0 6px; cursor: pointer">{{o.label}}</button></sc-for></div><sc-if value="{{ byDates }}" hint-placeholder-val="{{ false }}"><input aria-label="Your dates" value="{{ dates }}" onChange="{{ setDates }}" style="min-height: 44px; box-sizing: border-box; width: 100%; border: 1px solid #8f897f; border-radius: 8px; padding: 0 12px; font: inherit; background: #ffffff; color: #25231f"></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px">How far you will drive</strong><div role="group" aria-label="How far you will drive" style="display: flex; background: #f1eee8; border-radius: 8px; padding: 4px"><sc-for list="{{ miles }}" as="o" hint-placeholder-count="3"><button type="button" aria-pressed="{{ o.on }}" onClick="{{ o.pick }}" style="flex: 1; min-height: 40px; border: 0; border-radius: 6px; background: {{ o.bg }}; box-shadow: {{ o.sh }}; color: #25231f; font: inherit; font-size: 14px; font-weight: 600; padding: 0 6px; cursor: pointer">{{o.label}}</button></sc-for></div><sc-if value="{{ near }}" hint-placeholder-val="{{ false }}"><input aria-label="Town you leave from" value="{{ town }}" onChange="{{ setTown }}" style="min-height: 44px; box-sizing: border-box; width: 100%; border: 1px solid #8f897f; border-radius: 8px; padding: 0 12px; font: inherit; background: #ffffff; color: #25231f"><p style="margin: 0; font-size: 13px; color: #65605a">Your town goes only into the text below. This site doesn't save it.</p></sc-if></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px">What matters most, in the order you tap</strong><div role="group" aria-label="What matters most" style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{ wants }}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{ c.on }}" onClick="{{ c.pick }}" style="min-height: 44px; border: 1px solid {{ c.bd }}; border-radius: 999px; background: {{ c.bg }}; color: {{ c.fg }}; font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; cursor: pointer">{{c.label}}</button></sc-for></div></div>
+<div><label style="display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer"><input type="checkbox" checked="{{ quota }}" onChange="{{ flipQuota }}" style="width: 22px; height: 22px; margin: 0; flex: none; accent-color: #357a40">List quota hunts worth applying for</label><label style="display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer"><input type="checkbox" checked="{{ rules }}" onChange="{{ flipRules }}" style="width: 22px; height: 22px; margin: 0; flex: none; accent-color: #357a40">Explain the rules at each area</label></div><div style="display: flex; flex-direction: column; gap: 10px"><strong style="font-size: 14px">Your prompt</strong><p aria-live="polite" style="margin: 0; background: #f1eee8; border-radius: 8px; padding: 12px; font-size: 15px">{{text}}</p><button type="button" onClick="{{ copyText }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #357a40; color: #ffffff; font: inherit; font-weight: 700; font-size: 16px; padding: 0 20px; cursor: pointer">{{copyLabel}}</button><button type="button" onClick="{{ copyText }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Copy and open Claude</button></div></section><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 20px; line-height: 1.25">3. Then make it yours</h2><p style="margin: 0">Keep talking until the plan fits. These come next, in this order.</p>
+<sc-for list="{{ steps }}" as="s" hint-placeholder-count="4"><div style="display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid #e8e3da; padding-top: 12px"><div><strong style="display: block; font-size: 14px">{{s.title}}</strong><span>{{s.text}}</span></div><button type="button" aria-label="{{ s.aria }}" onClick="{{ s.copy }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer; flex: none">{{s.label}}</button></div></sc-for></section><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 20px; line-height: 1.25">4. Check it and save</h2><p style="margin: 0">The assistant gives you a link back to this site. Every date there comes from us, not from the AI. Change what you like, then save it to My hunts.</p><p style="margin: 0">Nothing is saved until you press Save. If you link your account, you can press Approve in the chat instead.</p></section></div></div></main></div>
+</template>
+<script>
+class DCLogic {
+  setState(next) {
+    this.state = { ...this.state, ...(typeof next === 'function' ? next(this.state) : next) };
+    draw();
+  }
+}
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'claude', copied: '', preset: 'rut', animal: 'deer', day: 'we', mile: 'any', town: 'Athens', dates: 'November 7 to 15', want: ['rut', 'bonus'], quota: true, rules: false }; }
+  pressed(on) { return { on, bg: on ? '#ffffff' : 'transparent', sh: on ? '0 1px 2px rgba(0,0,0,.18)' : 'none' }; }
+  seg(key, list) { return list.map(([id, label]) => ({ label, ...this.pressed(this.state[key] === id), pick: () => this.setState({ [key]: id, copied: '', ...(key === 'tab' ? {} : { preset: '' }) }) })); }
+  copy(id, text) { return () => { try { navigator.clipboard.writeText(text).catch(() => undefined); } catch (e) { /* preview */ } this.setState({ copied: id }); }; }
+  shared() {
+    const s = this.state;
+    const steps = [
+      ['Change it', 'I can’t hunt November 14. What is the next best choice for that weekend?'],
+      ['Check it', 'For each area, tell me the sign-in, antler and weapon rules, and any notices.'],
+      ['Improve it', 'Which quota hunts would make this plan better, and when do applications close?'],
+      ['Save it', 'This looks good. Give me the link to review and save it.'],
+    ].map(([title, text], i) => ({ title, text, aria: 'Copy: ' + text, label: s.copied === 's' + i ? 'Copied' : 'Copy', copy: this.copy('s' + i, text) }));
+    return { steps, tabs: this.seg('tab', [['claude', 'Claude'], ['gpt', 'ChatGPT'], ['other', 'Other']]), isClaude: s.tab === 'claude', isGpt: s.tab === 'gpt', isOther: s.tab === 'other',
+      copyAddr: this.copy('addr', 'https://huntgeorgia.rovingcodemonkey.io/mcp'), addrLabel: s.copied === 'addr' ? 'Copied' : 'Copy' };
+  }
+  chip(on, label, pick) { return { on, label, pick, bg: on ? '#dbead4' : '#ffffff', bd: on ? '#357a40' : '#d6cfc3', fg: on ? '#25501f' : '#25231f' }; }
+  renderVals() {
+    const s = this.state, deer = s.animal === 'deer';
+    const presets = [
+      ['rut', 'Peak rut and bonus', { animal: 'deer', day: 'we', mile: 'any', want: ['rut', 'bonus'], quota: true, rules: false }],
+      ['home', 'Close to home', { animal: 'deer', day: 'we', mile: '60', want: ['near', 'success'], quota: false, rules: false }],
+      ['week', 'A week off', { animal: 'deer', day: 'dates', mile: 'any', want: ['rut', 'success'], quota: false, rules: true }],
+      ['new', 'New to public land', { animal: 'deer', day: 'we', mile: '60', want: ['near'], quota: false, rules: true }],
+    ].map(([id, label, set]) => this.chip(s.preset === id, label, () => this.setState({ ...set, preset: id, copied: '' })));
+    const names = { rut: 'time in peak rut', bonus: 'bonus hunts', success: 'success rate', near: 'short drives' };
+    const want = s.want.filter((w) => deer || (w !== 'rut' && w !== 'success'));
+    const wants = [['rut', 'Peak rut'], ['bonus', 'Bonus hunts'], ['success', 'Success rate'], ['near', 'Short drives']].filter(([id]) => deer || (id !== 'rut' && id !== 'success'))
+      .map(([id, label]) => { const at = want.indexOf(id); return this.chip(at >= 0, at >= 0 ? at + 1 + '. ' + label : label, () => this.setState((p) => ({ copied: '', preset: '', want: p.want.includes(id) ? p.want.filter((w) => w !== id) : [...p.want, id] }))); });
+    const text = ['Use Georgia Hunting Seasons to build me a ' + (deer ? 'deer' : 'spring turkey') + ' hunt plan for the 2026–27 season.',
+      { we: 'I will mostly hunt weekends.', any: 'I can hunt any day of the week.', dates: 'I can hunt ' + s.dates + '.' }[s.day],
+      s.mile === 'any' ? 'Anywhere in the state is fine.' : 'Stay within ' + s.mile + ' miles of ' + s.town + '.',
+      want.length > 1 ? 'What matters most, in order: ' + want.map((w) => names[w]).join(', then ') + '.' : want.length ? 'What matters most is ' + names[want[0]] + '.' : '',
+      s.quota ? 'List quota hunts worth applying for separately, with their deadlines.' : 'Leave out quota hunts.',
+      s.rules ? 'Explain the sign-in, antler and weapon rules at each area.' : '',
+      'Ask me if anything is unclear, and show me the plan before you save anything.'].filter(Boolean).join(' ');
+    return { ...this.shared(), presets, wants, text, byDates: s.day === 'dates', near: s.mile !== 'any', dates: s.dates, town: s.town, quota: s.quota, rules: s.rules,
+      animals: this.seg('animal', [['deer', 'Deer'], ['turkey', 'Turkey']]), days: this.seg('day', [['we', 'Weekends'], ['any', 'Any day'], ['dates', 'Set dates']]), miles: this.seg('mile', [['any', 'Anywhere'], ['60', '60 miles'], ['120', '120 miles']]),
+      setDates: (e) => this.setState({ dates: e.target.value, copied: '' }), setTown: (e) => this.setState({ town: e.target.value, copied: '' }),
+      flipQuota: () => this.setState((p) => ({ quota: !p.quota, copied: '', preset: '' })), flipRules: () => this.setState((p) => ({ rules: !p.rules, copied: '', preset: '' })),
+      copyText: this.copy('text', text), copyLabel: s.copied === 'text' ? 'Copied. Paste it in your chat' : 'Copy prompt' };
+  }
+}
+
+const at = (scope, path) => path.trim().split('.').reduce((value, key) => value?.[key], scope);
+const whole = (text) => /^\{\{([^}]+)\}\}$/.exec(text.trim());
+const fill = (text, scope) => text.replace(/\{\{([^}]+)\}\}/g, (_, path) => String(at(scope, path) ?? ''));
+function build(from, into, scope) {
+  for (const node of from.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) into.append(fill(node.data, scope));
+    if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    if (node.localName === 'sc-if') {
+      if (at(scope, whole(node.getAttribute('value'))[1])) build(node, into, scope);
+    } else if (node.localName === 'sc-for') {
+      for (const item of at(scope, whole(node.getAttribute('list'))[1]))
+        build(node, into, { ...scope, [node.getAttribute('as')]: item });
+    } else {
+      const copy = node.cloneNode(false);
+      for (const { name, value } of [...node.attributes]) {
+        const hole = whole(value);
+        if (name === 'onclick' || name === 'onchange') {
+          copy.removeAttribute(name);
+          copy.addEventListener(name.slice(2), at(scope, hole[1]));
+        } else if ((name === 'disabled' || name === 'checked') && hole) {
+          copy.removeAttribute(name);
+          copy[name] = Boolean(at(scope, hole[1]));
+        } else copy.setAttribute(name, fill(value, scope));
+      }
+      build(node, copy, scope);
+      into.append(copy);
+    }
+  }
+}
+const mockup = new Component();
+function draw() {
+  const root = document.getElementById('mockup');
+  root.replaceChildren();
+  build(document.getElementById('markup').content, root, mockup.renderVals());
+}
+draw();
+</script>
+</body>
+</html>

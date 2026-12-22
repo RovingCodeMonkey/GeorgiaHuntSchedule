@@ -15,6 +15,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                  | Todo        | Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                            | Yes     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
 | [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                                                               | No      |
+| [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                       | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                        | Yes     |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
 | [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                                                    | No      |
@@ -130,8 +131,10 @@ optional: each step removes hand work from that week.
   - Announcing it needs the live site, open registration, the IPv6 item of the
     [security follow-ups](2026-12-security-hygiene.md), and the privacy page from
     [launch readiness](2026-12-launch-readiness.md) for assistants' directories.
-  - Its plan aims to announce before June 1, when quota applications open. A July launch misses that, but the plan
-    gives September 1 as the deer deadline, so announcing soon after launch still helps with deer quota hunts.
+  - Announce soon after the July launch, before deer quota applications close on September 1.
+- [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md): two PRs, no migration.
+  - `feat/ask-ai-from-search` needs nothing first and works without the assistant connection, so it can go into any gap.
+  - `feat/assistant-guide` ships with or right after the third PR of the plan above, and before announcing it.
 - [Places still without a map of their own](2026-12-places-without-maps.md). Staff data, any time.
 
 ### Parked (pick up only if asked)
