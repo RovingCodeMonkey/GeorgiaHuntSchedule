@@ -12,6 +12,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                   | Status      | Next step                                                                                                    | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen | No      |
+| [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                            | No      |
 | [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                 | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                  | No      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                     | No      |
@@ -65,6 +66,8 @@ remaining open plans:
      at each land's trusted access point, onX zoomed to fit its outline).
    - [Help and FAQ page](2026-12-help-page.md) (no migration: a `/help` guide with questions per section, from the ⋮
      menu; it answers the explanations part of open design question 4).
+   - [Bright badges for the deer bag rules](2026-12-antler-rule-badges.md) (no migration: Buck only, Antlerless only,
+     Antler restricted and Bonus filled in one bright colour with their own icons, first in the badge row).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
 
 - [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
