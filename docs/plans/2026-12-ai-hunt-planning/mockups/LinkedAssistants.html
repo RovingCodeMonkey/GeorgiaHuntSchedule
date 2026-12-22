@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Linked assistants</title>
+<style>
+body{margin:0;background:#f9f7f3}
+a{color:#2f6d39}a:hover{color:#25231f}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2f6d39;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="mockup"></div>
+<template id="markup">
+<div style="width: 412px; box-sizing: border-box; min-height: 620px; background: #f9f7f3; font-size: 15px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #25231f; line-height: 1.4"><header style="display: flex; justify-content: space-between; align-items: center; min-height: 64px; padding: 0 16px; background: #fffefc; border-bottom: 1px solid #d6cfc3"><strong style="font-size: 17px">Georgia Hunting Seasons</strong><span style="color: #65605a; font-size: 13px">Signed in as Pat</span></header><main style="padding: 20px 16px; display: flex; flex-direction: column; gap: 16px"><h1 style="margin: 0; font-size: 24px">Linked assistants</h1><sc-if value="{{ on }}" hint-placeholder-val="{{ true }}"><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px"><div><strong style="font-size: 16px">Your AI assistant</strong><div style="color: #65605a; font-size: 14px">Linked Aug 2. Last used Aug 14.</div></div><p style="margin: 0">Can see and add to My hunts.</p><button type="button" onClick="{{ off }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Unlink</button></section><section style="background: #ffffff; border: 1px solid #d6cfc3; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 12px"><div><strong style="font-size: 16px">Last change, Aug 14</strong><div style="color: #65605a; font-size: 14px">Added 8 hunts: 5 Going, 3 Interested</div></div><button type="button" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Undo these 8</button></section></sc-if><sc-if value="{{ gone }}" hint-placeholder-val="{{ false }}"><p role="status" style="margin: 0">No assistants are linked. Yours can still search hunts and give you plans to review here.</p><button type="button" onClick="{{ back }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Reset this mockup</button></sc-if></main></div>
+</template>
+<script>
+class DCLogic {
+  setState(next) {
+    this.state = { ...this.state, ...(typeof next === 'function' ? next(this.state) : next) };
+    draw();
+  }
+}
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { on: true }; }
+renderVals() { return { on: this.state.on, gone: !this.state.on, off: () => this.setState({ on: false }), back: () => this.setState({ on: true }) }; }
+}
+
+const at = (scope, path) => path.trim().split('.').reduce((value, key) => value?.[key], scope);
+const whole = (text) => /^\{\{([^}]+)\}\}$/.exec(text.trim());
+const fill = (text, scope) => text.replace(/\{\{([^}]+)\}\}/g, (_, path) => String(at(scope, path) ?? ''));
+function build(from, into, scope) {
+  for (const node of from.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) into.append(fill(node.data, scope));
+    if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    if (node.localName === 'sc-if') {
+      if (at(scope, whole(node.getAttribute('value'))[1])) build(node, into, scope);
+    } else if (node.localName === 'sc-for') {
+      for (const item of at(scope, whole(node.getAttribute('list'))[1]))
+        build(node, into, { ...scope, [node.getAttribute('as')]: item });
+    } else {
+      const copy = node.cloneNode(false);
+      for (const { name, value } of [...node.attributes]) {
+        const hole = whole(value);
+        if (name === 'onclick' || name === 'onchange') {
+          copy.removeAttribute(name);
+          copy.addEventListener(name.slice(2), at(scope, hole[1]));
+        } else if ((name === 'disabled' || name === 'checked') && hole) {
+          copy.removeAttribute(name);
+          copy[name] = Boolean(at(scope, hole[1]));
+        } else copy.setAttribute(name, fill(value, scope));
+      }
+      build(node, copy, scope);
+      into.append(copy);
+    }
+  }
+}
+const mockup = new Component();
+function draw() {
+  const root = document.getElementById('mockup');
+  root.replaceChildren();
+  build(document.getElementById('markup').content, root, mockup.renderVals());
+}
+draw();
+</script>
+</body>
+</html>
