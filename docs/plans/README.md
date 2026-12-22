@@ -20,6 +20,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Availability tab on the Calendar, and the hunts open on your free days](2026-12-calendar-availability/README.md)                      | Todo        | Build as `feat/calendar-availability`, after the calendar in place plan (next free migration)                                                    | Yes     |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                 | Yes     |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                                                      | No      |
+| [A clearer Filters button](2026-12-filters-button/README.md)                                                                           | Todo        | Build as `feat/filters-button` (no migration), before open registration                                                                          | Yes     |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                                                         | No      |
 | [Committed hunt seeds drift from a fresh re-import (counties, a few rows)](2026-12-hunt-seed-drift.md)                                 | Todo        | Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes      | No      |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                         | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch               | No      |
@@ -68,9 +69,11 @@ In this order, because several change the same cards and filter panel:
 6. [Availability tab on the Calendar](2026-12-calendar-availability/README.md) (migration). After step 4, because both
    change the same calendar files.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
-8. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
+8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
+   before step 9, whose Sign in button takes space in the same header.
+9. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
    ship with the switch.
-9. [Help and FAQ page](2026-12-help-page.md). Last, because it describes all of the above.
+10. [Help and FAQ page](2026-12-help-page.md). Last, because it describes all of the above.
 
 **Suggested cut-off: March 31.** A feature not merged by then waits until after launch, so it can't push the launch past
 the season.
