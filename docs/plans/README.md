@@ -63,7 +63,7 @@ In this order, because several change the same cards and filter panel:
    same row.
 3. **Done (#174):** [Small fixes from the site review](../history/2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
 4. **Done (#173):** [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md). Then the small
-   [accessibility checks for signed-in pages](../history/2026-12-a11y-signed-in.md) (done), which checked the
+   [accessibility checks for signed-in pages](../history/2026-12-a11y-signed-in.md) (done, #175), which checked the
    reworked My hunts bars and fixed the admin tables.
 5. **Done (#164):** [Google Maps and onX links on hunt cards](../history/2026-12-map-quicklinks.md). Built ahead of
    steps 3 and 4.

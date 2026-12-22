@@ -1,6 +1,6 @@
 # Plan: Accessibility checks for signed-in pages, and keyboard access to admin tables
 
-Status: **Done** (Dec 22, 2026), as `fix/a11y-signed-in` (no migration). Left by the
+Status: **Done** (Dec 22, 2026), as `fix/a11y-signed-in`, PR #175 (no migration). Left by the
 [site review fixes](2026-12-review-fixes.md).
 
 > Historical record, kept for why these fixes were made. The current rules are in [DESIGN.md](../../DESIGN.md)
