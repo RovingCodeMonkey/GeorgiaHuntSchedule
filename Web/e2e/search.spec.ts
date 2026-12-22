@@ -77,7 +77,8 @@ test('device location gives nearest-first results without putting the location i
   const everywhere = await huntCount(page);
 
   await openFilters(page);
-  await page.getByRole('button', { name: 'Distance from me, Not set' }).click();
+  // With permission granted the page may already have found the location, so the line's summary varies.
+  await page.getByRole('button', { name: /^Distance from me, / }).click();
   await page.getByRole('button', { name: 'Use my location' }).click();
   await expect(page.getByText('Using your device location')).toBeVisible();
   if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();

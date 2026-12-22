@@ -27,7 +27,8 @@ test('filters deer hunts by rut stage on the committed rut map, and shows each a
   await page.getByRole('button', { name: 'Deer rut, Peak breeding' }).click();
   const rut = page.getByRole('group', { name: 'Deer rut' });
   await expect(rut.getByRole('checkbox', { name: 'Peak breeding' })).toBeChecked();
-  await page.screenshot({ path: `test-results/rut-${test.info().project.name}.png` });
+  // The section has just opened: finish its height transition before the picture.
+  await page.screenshot({ path: `test-results/rut-${test.info().project.name}.png`, animations: 'disabled' });
   if (isPhone(page)) await page.keyboard.press('Escape');
 
   // Removing Deer drops the rut filter and its section.
