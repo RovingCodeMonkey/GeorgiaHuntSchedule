@@ -18,6 +18,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                    | No      |
 | [Caching on the server and in the browser](2026-12-caching.md)                                                                         | Todo        | Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch | No      |
 | [Availability tab on the Calendar, and the hunts open on your free days](2026-12-calendar-availability/README.md)                      | Todo        | Build as `feat/calendar-availability`, after the calendar in place plan (next free migration)                                                    | Yes     |
+| [Calendar bar names for signed-in users (spoken names start with what the bar shows)](2026-12-calendar-bar-names.md)                   | Todo        | Build as `fix/calendar-bar-names` (no migration)                                                                                                 | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                 | Yes     |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                                                      | No      |
 | [A clearer Filters button](2026-12-filters-button/README.md)                                                                           | Todo        | Build as `feat/filters-button` (no migration), before open registration                                                                          | Yes     |
@@ -26,7 +27,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                         | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch               | No      |
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                            | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                            | Yes     |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                        | No      |
-| [Small fixes from the site review (links, contrast, labels)](2026-12-review-fixes.md)                                                  | Todo        | Build as `fix/review-fixes` (no migration)                                                                                                       | No      |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                                                                | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                                                | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with the next free migration, after the export worker (it adds the worker set-up) and before the August 2027 booklet  | No      |
@@ -62,8 +62,9 @@ In this order, because several change the same cards and filter panel:
    moves everything in the panel that later plans add to.
 2. **Done (#167):** [Bright badges for the deer bag rules](../history/2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
    same row.
-3. [Small fixes from the site review](2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
-4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md).
+3. **Done (#TBD):** [Small fixes from the site review](../history/2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
+4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md). The small
+   [calendar bar names for signed-in users](2026-12-calendar-bar-names.md) fix touches the same bars: build it first.
 5. **Done (#164):** [Google Maps and onX links on hunt cards](../history/2026-12-map-quicklinks.md). Built ahead of
    steps 3 and 4.
 6. [Availability tab on the Calendar](2026-12-calendar-availability/README.md) (migration). After step 4, because both
@@ -91,7 +92,7 @@ the season.
 4. [Faster first load on phones](2026-12-web-first-load.md).
 5. The rest of the same plan. `feat/server-page-heads` comes after step 4, because both fill `#root` in `index.html`.
    `feat/visit-counts` can be built any time, switched off; its counter service goes in with step 3.
-   `feat/season-pages` needs the plain-link fix in [review fixes](2026-12-review-fixes.md) and the wording from step 7, and
+   `feat/season-pages` needs the plain-link fix in [review fixes](../history/2026-12-review-fixes.md) (done) and the wording from step 7, and
    can follow the launch if time is short.
 6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
 7. [A useful front page between seasons](2026-12-between-seasons.md). The designs can be approved any time before.

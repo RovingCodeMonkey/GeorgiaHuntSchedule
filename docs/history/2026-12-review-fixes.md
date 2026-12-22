@@ -1,14 +1,40 @@
 # Plan: small fixes from the site review
 
-<!-- plan
-index: Small fixes from the site review (links, contrast, labels)
-status: Todo
-next: Build as `fix/review-fixes` (no migration)
-mockups: no
--->
+Status: **Done** (Dec 22, 2026), as `fix/review-fixes`, PR #TBD (no migration). Found by the
+[site review](2026-12-site-review.md).
 
-Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). Claims no migration and
-changes no layout. Each item can be its own commit.
+> Historical record, kept for why these fixes were made. The current rules are in [DESIGN.md](../../DESIGN.md)
+> (rule 7, accent themes, location-type badges) and [docs/architecture/web-features.md](../architecture/web-features.md)
+> (URL forms accepted, location type badges, theme accessibility, calendar bar names).
+
+## How the build differed from the plan
+
+- **Item 1:** one helper, `oneOrMany` (`Web/src/search/oneOrMany.ts`), for `list`, `tags` and `public_land` in
+  both schemas. A repeated key (`?animal=Deer&animal=Bear`) already reached the schema as a list.
+- **Item 2:** every location type failed somewhere, not only WMA: light-mode text was 2.1:1 (VPA) to 4.0:1 (State
+  Park), and dark-mode text 1.7:1 (other) to 5.0:1 (VPA). Each type got a light and a dark text shade, served as theme
+  variables (`--type-badge-*`). The map popup's filled badge, white text on the map colour (3.3:1 for WMA), now uses
+  the light-mode shade.
+- **The axe spec found more than the plan listed,** all fixed here:
+  - Dark mode's filled primary buttons and checked chips had white text on the lighter green (2.8:1): Mantine picks
+    the text colour from the light-mode shade only. A theme `variantColorResolver` and a `Chip` default now use
+    Mantine's per-scheme `--mantine-primary-color-contrast`, and `luminanceThreshold` is WCAG's 0.179.
+  - The filter lines' visible text ran "Deer rutAny stage" with no space, outside their spoken name: a space now
+    sits between the two parts.
+  - Week bars were named "Deer · Archery at 138 areas, opens Saturday, …" while showing "Archery · 138 areas · Opens
+    Sat · until Oct 16". Their names now start with the label (and a highlighted bar's with its pills), then the
+    animal and the days. Desktop bars draw "Opens"/"Closes" with CSS so the row's text stays the label.
+  - Tables that scroll sideways on a phone couldn't be reached by keyboard: every `Table.ScrollContainer` viewport
+    takes `tabIndex: 0` from the theme.
+  - Two more links inside sentences (the rut panel's "About these dates" and the acorn survey's PDF link) are
+    underlined.
+- **Item 4:** the sign-in frame's `<main>` uses the shared `MAIN_CONTENT_ID`; those pages have no skip link of their
+  own, since the card is the whole page.
+- **Not covered by the spec:** signed-in calendar bars (My hunts and friends' trips) still name themselves
+  "Deer · Archery at Allatoona WMA, Going, …" while showing "Archery · Allatoona WMA · Going · …". That follow-up is
+  [Calendar bar names for signed-in users](../plans/2026-12-calendar-bar-names.md).
+
+## The plan as written
 
 ## Items
 
@@ -26,7 +52,7 @@ changes no layout. Each item can be its own commit.
      hunt card, the harvest page and the area page.
    - Fix: a darker text shade per type for the badge only. The map's colours (`LOCATION_TYPE_COLORS` in
      `Web/src/map/layers.ts`) stay, so the legend still matches. Check VPA orange and PFA blue too, and dark mode.
-   - The [bag rule badges](../history/2026-12-antler-rule-badges.md) touch the same row. Whichever merges second keeps both.
+   - The [bag rule badges](2026-12-antler-rule-badges.md) touch the same row. Whichever merges second keeps both.
 3. **The page arrows have no name.** The Previous and Next buttons under the results are read out as just "button".
    Give Mantine's `Pagination` names through `getControlProps`, in `PagerRow.tsx` and the two admin pages that use
    `Pagination` directly.

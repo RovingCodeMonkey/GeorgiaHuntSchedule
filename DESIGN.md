@@ -1014,8 +1014,11 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 - **Accent themes** ([Web/src/app/themes.ts](Web/src/app/themes.ts)) set the primary colour: buttons, links, active chips.
   - The themes are Forest (a calmer custom green, the default), Blaze orange, Slate blue (indigo) and River teal.
   - Light mode uses a dark enough shade for white text and links (Forest and Slate 7, Blaze and River 9); dark mode
-    uses shade 5. Blaze orange at its darkest Mantine shade is still about 4.3:1 with white text.
-  - `autoContrast` picks readable text colours.
+    uses shade 5. Blaze orange at its darkest Mantine shade is still about 4.3:1 with white text, so its buttons
+    take black text.
+  - `autoContrast` picks readable text colours, at WCAG's crossover (`luminanceThreshold` 0.179, not Mantine's
+    0.3). Filled primary buttons, chips and controls take the scheme's own contrast colour, so dark mode's lighter
+    shade 5 gets black text instead of white.
   - The browser's address-bar colour follows the accent.
 - **Fixed meaning colours** ([Web/src/map/layers.ts](Web/src/map/layers.ts)): location types keep these colours under every theme, on badges and map points:
   - WMA `#2f9e44`;
@@ -1024,6 +1027,11 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - State Park `#ae3ec9`;
   - Federal Land `#e03131`;
   - other `#495057`.
+
+  A location-type badge keeps its type's colour as a pale tint, but its text is a shade of that colour with at least
+  4.5:1 contrast, per scheme (`Web/src/map/typeBadge.ts`, the `--type-badge-*` theme variables): WMA's text is
+  `#237532` in light mode and `#59b169` in dark. The map popup's filled badge uses the light-mode shade with white
+  text. The map, the legend and the tint keep the colours above, so a badge still matches its pin.
 
   Cluster colours step with size: green, then yellow, then orange.
 
@@ -1075,6 +1083,11 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
 6. **Phones first:** large tap targets, readable outdoors, and usable one-handed. Dark mode must work at night.
 7. **Accessible:** labelled controls, keyboard operable, and colour never the only signal (badges have text).
    The tests find controls by their accessible names, so keep or update those names.
+   - A control's spoken name starts with the words it shows ("Sep, September 2026, …"; a calendar bar's label,
+     then its animal and days), so voice control finds it by what is on screen.
+   - Links inside a sentence are underlined. Text passes 4.5:1 in both schemes.
+   - `Web/e2e/a11y.spec.ts` runs axe on the main pages, phone and desktop, light and dark, and fails on
+     "serious" and "critical" findings.
 8. **Accounts stay out of the hunter's way.** Public pages never need sign-in, never load the sign-in code, and show
    no sign-in entry while accounts are invite-only. Hiding a control is never the security: the API checks every
    permission.
