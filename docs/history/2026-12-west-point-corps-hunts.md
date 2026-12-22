@@ -1,15 +1,13 @@
 # Plan: West Point Lake (USACE) hunts, and zone bag rules on Corps hunts
 
-<!-- plan
-index: West Point Lake (USACE) hunts and zone bag rules
-status: In progress
-next: Owner reviews the PR; move this plan to history once it merges
-mockups: no
--->
+Status: **Done** (Dec 21, 2026), as `feat/west-point-corps-hunts` (PR #150). Claims no migration. "How the build
+differed" comes first.
 
-Status: **In progress** (Dec 21, 2026): built on `feat/west-point-corps-hunts`, in review. Claims no migration.
+> Historical record, kept for why West Point Lake's hunts and the Corps hunts' bag notes work the way they do. The
+> current rules are in [docs/architecture/api-domain-features.md](../architecture/api-domain-features.md) (Corps of
+> Engineers lakes and hunting areas) and the project's entry in `API/seed/corps-lands.json`.
 
-## Built (Dec 21, 2026)
+## How the build differed
 
 - `corpsNotes` gives each rule-made row the project's note, then the distinct bag rules of the seasons it follows.
   Each part ends a sentence, so "…bridges" no longer runs into "6 per day". `CORPS_RULE_VERSION` is `'2'`.
@@ -20,7 +18,7 @@ Status: **In progress** (Dec 21, 2026): built on `feat/west-point-corps-hunts`, 
   The owner should check the notes against the page.
 - Some statewide notes the Corps rows now copy are wrong in the seeds: doubled limits ("12 per day 12 per day") and
   the youth turkey note on the adult seasons. That is a parser fault, left to
-  [Statewide bag notes read wrong](2026-12-statewide-bag-notes.md).
+  [Statewide bag notes read wrong](../plans/2026-12-statewide-bag-notes.md).
 
 ## Why
 

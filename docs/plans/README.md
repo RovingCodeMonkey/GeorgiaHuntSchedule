@@ -12,7 +12,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                   | Status      | Next step                                                                                                    | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen | No      |
-| [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md)                                                  | In progress | Owner reviews the PR; move this plan to history once it merges                                               | No      |
 | [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                 | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                  | No      |
 | [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | Todo        | Build as `feat/map-quicklinks` (no migration)                                                                | No      |
@@ -57,8 +56,10 @@ remaining open plans:
    - [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md): parked; no DNR news page
      or feed answers the check (Dec 18), so the owner picks another source first.
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).
-   - [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md) (no migration: the lake
-     follows Zone Green, cut to its units' weapons; every Corps lake's rule-made hunts keep their zone's bag rules).
+   - West Point Lake (USACE) hunts and zone bag rules: done, as PR #150
+     ([its record](../history/2026-12-west-point-corps-hunts.md)).
+   - [Statewide bag notes: doubled limits and the youth turkey note](2026-12-statewide-bag-notes.md) (no migration: a
+     parser fix in `table.ts`, then rebuilt seeds).
    - [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md) (no migration: directions and the onX map
      at each land's trusted access point, onX zoomed to fit its outline).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
