@@ -130,6 +130,9 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 
 - `API/src/domain/plan-link.ts`, exported as `@ga-hunts/api/plan-link`, encodes and decodes on both sides. It has a
   version prefix, at most 60 hunts, and a length limit. It never holds a location, name or priority.
+- The code also names the state (`ga`), and `/plan` stays outside any state's address. The owner may add other states or
+  trips and move pages under something like `/hunt/georgia` (see the analytics and SEO plan), and saved links must
+  survive that. An unknown state is an unreadable link, never a guess.
 - One plain string, because the router reads other URL values as JSON.
 - **Hunt ids are stable only within one database.** The first date is a check: when a hunt is gone, or its dates no
   longer hold the days, the page says "This hunt has changed since the plan was made" and leaves it out. It never shows
@@ -183,6 +186,8 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 
 The last three come with PR 4.
 
+- Tool names don't mention Georgia. `list_options` says which states exist (only Georgia today), and the other tools take
+  an optional `state` that defaults to it. Links in results come from one helper, so a change of address is one edit.
 - Every tool has a title and says whether it only reads or can change data, which Claude's directory requires.
   `add_hunts` and `change_hunts` are separate so an assistant can ask before the second one.
 - Results are small typed data plus a short text, with the booklet page, the rut source, and "Confirm dates in the
@@ -280,7 +285,8 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
 - **To announce:** the [AWS deployment](../2026-12-aws-deployment.md), because assistants connect from their own servers
   to a public HTTPS address; and [open registration](../2026-12-open-registration/README.md), or new hunters can plan
   but not save.
-- **To list it in the directories:** a privacy policy page, a support contact, a public how-to page, an icon and a test
+- **To list it in the directories (optional):** the owner expects mostly friends at first, and they can add the connection
+  by its address where their assistant allows it. A listing needs a privacy policy page, a support contact, a public how-to page, an icon and a test
   account. Claude's directory also needs a paid Claude plan to submit. The [help page](../2026-12-help-page.md) can hold
   the how-to.
 
