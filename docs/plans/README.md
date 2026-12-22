@@ -12,7 +12,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                   | Status      | Next step                                                                                                    | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------ | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen | No      |
-| [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md)                                                  | In progress | Owner reviews the PR; move this plan to history once it merges                                               | No      |
 | [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                 | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                  | No      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                     | No      |
@@ -21,7 +20,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with migration `0040` (after the export worker, which adds the worker set-up)     | No      |
-| [Statewide bag notes: doubled limits and the youth turkey note](2026-12-statewide-bag-notes.md)                                        | Todo        | Find where the statewide tables' bag and possession cells are read, and fix the parser                       | No      |
+| [Statewide bag notes: doubled limits and the youth turkey note](2026-12-statewide-bag-notes.md)                                        | Todo        | Change how table.ts gives a grouped paragraph to rows, then rebuild and diff all four years                  | No      |
 | [Faster first load on phones](2026-12-web-first-load.md)                                                                               | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                | No      |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked      | Owner picks one to turn into its own plan                                                                    | No      |
@@ -58,8 +57,10 @@ remaining open plans:
    - [New and expanded land from DNR's press releases](2026-12-land-change-press-releases.md): parked; no DNR news page
      or feed answers the check (Dec 18), so the owner picks another source first.
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).
-   - [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md) (no migration: the lake
-     follows Zone Green, cut to its units' weapons; every Corps lake's rule-made hunts keep their zone's bag rules).
+   - West Point Lake (USACE) hunts and zone bag rules: done, as PR #150
+     ([its record](../history/2026-12-west-point-corps-hunts.md)).
+   - [Statewide bag notes: doubled limits and the youth turkey note](2026-12-statewide-bag-notes.md) (no migration: a
+     parser fix in `table.ts`, then rebuilt seeds).
    - [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md) (no migration: directions and the onX map
      at each land's trusted access point, onX zoomed to fit its outline).
    - [Help and FAQ page](2026-12-help-page.md) (no migration: a `/help` guide with questions per section, from the ⋮
