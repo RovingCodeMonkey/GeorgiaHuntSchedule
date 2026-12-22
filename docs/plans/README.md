@@ -17,8 +17,8 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                       | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                        | Yes     |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
+| [Caching on the server and in the browser](2026-12-caching.md)                                                                         | Todo        | Build as two PRs, `feat/server-cache` first (next free migration), then `feat/browser-cache`; both before the July launch                       | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
-| [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                                                    | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                                                     | No      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                                                        | No      |
 | [Committed hunt seeds drift from a fresh re-import (counties, a few rows)](2026-12-hunt-seed-drift.md)                                 | Todo        | Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes     | No      |
@@ -91,16 +91,19 @@ the season.
 6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
 7. [A useful front page between seasons](2026-12-between-seasons.md). The designs can be approved any time before.
 8. [Security and housekeeping follow-ups](2026-12-security-hygiene.md).
-9. [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md). Before the August import, or
-   phones keep last year's dates for up to a week.
+9. [Caching on the server and in the browser](2026-12-caching.md) (two PRs; the first needs a migration). It about doubles
+   what the server can carry, and staff fixes reach open pages and phones. Before the August import, or phones keep last
+   year's dates for up to a week. `feat/server-cache` needs nothing first, so it can go into any gap.
 
 ### Before the site opens (July)
 
 All of these are true, or the launch waits:
 
-- [ ] Exports, open registration's section 5, launch readiness, between seasons and the security follow-ups are merged.
+- [ ] Exports, open registration's section 5, launch readiness, between seasons, caching and the security follow-ups are
+      merged.
 - [ ] A restore, a rebuild and a rollback have each been done once on the real server.
 - [ ] The uptime check alerts the owner.
+- [ ] The load test from the [caching plan](2026-12-caching.md) has been run once on the real server.
 - [ ] A test message to `huntgeorgia@rovingcodemonkey.io`, sent from another address, reaches the owner's inbox.
 - [ ] A sign-up email reaches a Gmail and an Outlook inbox from the site's own domain, outside the SES sandbox.
 - [ ] The first admin can sign in with the authenticator app on the live site, and its backup codes are stored somewhere
