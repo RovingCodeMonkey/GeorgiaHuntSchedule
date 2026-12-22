@@ -3,11 +3,11 @@
 <!-- plan
 index: Plan hunts with an AI assistant
 status: Todo
-next: Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
+next: Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). The owner has chosen how it works; the screens wait for their approval. Only the last
+Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
 PR needs a migration (the next free number when built).
 
 ## Why
@@ -55,7 +55,7 @@ Defaults the owner was told about and hasn't changed:
 - When peak rut and Bonus conflict, the assistant asks; without an answer, peak rut wins.
 - Every animal can be planned. The rut part is deer only.
 
-## Designs to approve
+## Approved designs
 
 Open them in a browser: the controls work and need no network. The hunts are real 2026 data; the hunter is made up.
 
