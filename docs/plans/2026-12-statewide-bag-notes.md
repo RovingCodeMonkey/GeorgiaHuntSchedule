@@ -2,13 +2,33 @@
 
 <!-- plan
 index: Statewide bag notes: doubled limits and the youth turkey note
-status: Todo
-next: Change how table.ts gives a grouped paragraph to rows, then rebuild and diff all four years
+status: In progress
+next: Owner reviews fix/statewide-bag-notes; move this plan to history once it merges
 mockups: no
 -->
 
-Status: **Todo** (Dec 21, 2026). From `feat/west-point-corps-hunts` (PR #150). That PR puts the statewide and zone bag
-notes on every rule-made Corps hunt, so these faults now reach the Corps lakes too. Claims no migration.
+Status: **In progress** (Dec 22, 2026): built as `fix/statewide-bag-notes`, waiting for review. From
+`feat/west-point-corps-hunts` (PR #150). That PR puts the statewide and zone bag notes on every rule-made Corps hunt,
+so these faults now reach the Corps lakes too. Claims no migration.
+
+## How the build differed (Dec 22, 2026)
+
+- **The rule is stricter than planned.** "Several paragraphs in a band go row by row" broke deer and bear. Their
+  merged cells print several paragraphs too: deer's last one sits below the last row, and bear's footnote sits
+  beside no row. So a band splits only when its paragraphs fit its rows exactly: each row has exactly one paragraph
+  beside it, and each paragraph sits beside a row. Otherwise every row takes every paragraph, as before
+  (`paragraphsByRow` in `API/src/parser/table.ts`).
+- **2023 and 2024 had the turkey fault too.** Those booklets print the gobbler limits right under the youth note, with
+  no blank line. So a paragraph now also ends where a sentence ends and the next line sits on a row's first line.
+- **Changed rows:** 3 in 2023 (turkey), 7 in 2024 (turkey, Raccoon and Opossum), and 15 each in 2025 and 2026. Only
+  their `bag_limit_notes` change, plus the matching cells of each year's summary-table excerpt. Deer, bear and
+  migratory rows don't change.
+- **The seeds carry only this change.** A fresh re-export also brings changes unrelated to this fix: filled counties
+  and five rows. Main's parser gives them too. So the PR applies only its own rows to the committed seeds;
+  [the drift plan](2026-12-hunt-seed-drift.md) covers the rest.
+- **Existing databases:** checked on one seeded from main's seeds. Start-up reloads all four years with ids kept (0
+  inserted, 0 replaced) and rebuilds the Corps rows. Allatoona's and West Point's Corps rows read the fixed notes. A
+  second start changes nothing.
 
 ## What is wrong
 

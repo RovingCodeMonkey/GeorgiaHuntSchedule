@@ -289,26 +289,36 @@ function buildTable(
   for (const { column, groupBy } of spec.paragraphs) {
     const spans = groupBy ? labelSpans.get(groupBy) : undefined;
     // Paragraphs of adjacent rows can run together without a blank line: a sentence that
-    // ends where the next label's band begins closes the paragraph.
+    // ends where the next label's band begins, or where a row's first line sits beside the
+    // next line (2024's gobbler limits under the youth turkey note), closes the paragraph.
+    const startsRow = (line: CellLine): boolean =>
+      anchors.some((a) => Math.abs(a.y + (a.y - a.lastY) - line.y) <= ROW_TOLERANCE);
     const crossesBand = (start: CellLine, prev: CellLine, line: CellLine): boolean =>
       spans !== undefined &&
       /[.)]$/.test(prev.text) &&
-      /^[A-Z*]/.test(line.text) &&
-      spanForY(start.y, spans, anchors) !== spanForY(line.y, spans, anchors);
+      /^[A-Z0-9*]/.test(line.text) &&
+      (startsRow(line) || spanForY(start.y, spans, anchors) !== spanForY(line.y, spans, anchors));
     const regionLines = untilGap(columnLines(column), last.y);
-    for (const para of mergeParagraphs(regionLines, crossesBand)) {
-      const center = (para.top + para.bottom) / 2;
-      const nearest = nearestIndex(anchors, center);
-      const nearestY = anchors[nearest]?.y ?? Infinity;
-      const targets = spans
-        ? spanForY(para.top, spans, anchors)
-        : Math.abs(nearestY - center) <= ROW_REACH
-          ? [nearest]
-          : [];
-      for (const idx of targets) {
-        const row = paragraphs[idx];
-        if (row) row[column] = row[column] ? `${row[column]} ${para.text}` : para.text;
+    const give = (idx: number, para: Paragraph): void => {
+      const row = paragraphs[idx];
+      if (row) row[column] = row[column] ? `${row[column]} ${para.text}` : para.text;
+    };
+    const paras = mergeParagraphs(regionLines, crossesBand);
+    if (!spans) {
+      for (const para of paras) {
+        const center = (para.top + para.bottom) / 2;
+        const nearest = nearestIndex(anchors, center);
+        if (Math.abs((anchors[nearest]?.y ?? Infinity) - center) <= ROW_REACH) give(nearest, para);
       }
+      continue;
+    }
+    const bands = new Map<readonly number[], Paragraph[]>();
+    for (const para of paras) {
+      const band = spanForY(para.top, spans, anchors);
+      bands.set(band, [...(bands.get(band) ?? []), para]);
+    }
+    for (const [band, bandParas] of bands) {
+      for (const [idx, list] of paragraphsByRow(band, bandParas, anchors)) for (const para of list) give(idx, para);
     }
   }
 
@@ -475,6 +485,35 @@ function nearestIndex(anchors: readonly CellLine[], y: number): number {
     if (Math.abs(a.y - y) < Math.abs((anchors[best]?.y ?? Infinity) - y)) best = idx;
   });
   return best;
+}
+
+/**
+ * Shares one label band's paragraphs among its rows (anchor indices), in reading order.
+ *
+ * A band is one merged cell unless its paragraphs fit its rows exactly: every row has exactly
+ * one paragraph beside it (their vertical extents meet) and every paragraph sits beside at least
+ * one row. Then each row takes its own paragraph ("3 per day" beside Grouse Statewide, another
+ * beside Grouse Falconry; turkey's youth note beside the youth row, the gobbler limits beside
+ * the two seasons after it). Otherwise every row takes every paragraph: deer's merged cell
+ * prints several, one of them below the last row, and bear's footnote sits beside no row.
+ */
+export function paragraphsByRow(
+  band: readonly number[],
+  paras: readonly Paragraph[],
+  anchors: readonly CellLine[],
+): Map<number, Paragraph[]> {
+  const beside = (idx: number, para: Paragraph): boolean => {
+    const anchor = anchors[idx];
+    if (!anchor) return false;
+    const rowTop = anchor.y + (anchor.y - anchor.lastY);
+    return anchor.lastY <= para.top + ROW_TOLERANCE && rowTop >= para.bottom - ROW_TOLERANCE;
+  };
+  const own = band.map((idx) => paras.filter((p) => beside(idx, p)));
+  const split =
+    paras.length > 1 &&
+    own.every((list) => list.length === 1) &&
+    paras.every((p) => own.some((list) => list.includes(p)));
+  return new Map(band.map((idx, i) => [idx, split ? (own[i] ?? []) : [...paras]]));
 }
 
 /** The label span (anchor indices) whose vertical extent contains y. */
