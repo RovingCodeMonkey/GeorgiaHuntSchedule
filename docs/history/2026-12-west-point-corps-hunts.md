@@ -18,7 +18,7 @@ differed" comes first.
   The owner should check the notes against the page.
 - Some statewide notes the Corps rows now copy are wrong in the seeds: doubled limits ("12 per day 12 per day") and
   the youth turkey note on the adult seasons. That is a parser fault, left to
-  [Statewide bag notes read wrong](../plans/2026-12-statewide-bag-notes.md).
+  [Statewide bag notes read wrong](2026-12-statewide-bag-notes.md).
 
 ## Why
 
