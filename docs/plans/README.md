@@ -26,7 +26,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with migration `0040` (after the export worker, which adds the worker set-up)     | No      |
-| [Trophy deer ranking of the public hunting areas](2026-12-trophy-sort.md)                                                              | Todo        | Build the ranking dataset the plan describes                                                                 | No      |
+| [Trophy buck scores and sorts](2026-12-trophy-sort/README.md)                                                                          | Todo        | Build as three stacked PRs, `feat/antler-data` first (next free migration)                                   | Yes     |
 | [Faster first load on phones](2026-12-web-first-load.md)                                                                               | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                | No      |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked      | Owner picks one to turn into its own plan                                                                    | No      |
@@ -81,6 +81,8 @@ remaining open plans:
      Antler restricted and Bonus filled in one bright colour with their own icons, first in the badge row).
    - [Open registration and a Sign in button in the header](2026-12-open-registration/README.md) (no migration;
      mockups wait for the owner's approval: `SIGNUP_MODE` defaults to `open`, and it answers open design question 6).
+   - [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (claims a migration, the next free number when built:
+     best buck per area and county, two sorts for Deer, and staff's scores with a choice when an import clashes).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
 
 - [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
