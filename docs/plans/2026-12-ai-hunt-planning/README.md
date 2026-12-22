@@ -3,7 +3,7 @@
 <!-- plan
 index: Plan hunts with an AI assistant
 status: Todo
-next: Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
+next: Owner approves the mockups and picks what counts as approval in PR 4, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
 mockups: yes
 -->
 
@@ -241,6 +241,19 @@ Mockup 6: each assistant with when it was linked and last used, **Unlink**, and 
 - Personal data, so not in the audit log. Linking and unlinking are account events, so they are.
 - The migration adds Better Auth's OAuth and key tables and `assistant_changes`. Expired rows are cleared by the daily
   timer from the [security follow-ups](../2026-12-security-hygiene.md).
+
+### Open question: what counts as approval
+
+Asked on Dec 22, 2026; the owner's answer replaces this section and may change mockups 5 and 6.
+
+1. **An Approve button in the chat** (recommended). The site shows its own plan card inside the conversation (an
+   [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started.md)), and the button does the save.
+   `add_hunts` and `change_hunts` are then offered only to the card, not to the AI. That depends on the assistant
+   keeping them apart, and
+   [at least one app was reported not to](https://forum.cursor.com/t/mcp-apps-tools-with-meta-ui-visibility-app-still-exposed-to-the-agent/177395),
+   so allow it only for tested assistants; the rest get the review link. Test this in Claude and ChatGPT before building.
+2. **Typing yes in the chat,** as mockup 5 shows. The site takes the assistant's word for it.
+3. **Always the review page.** Linking gives `hunts:read` only.
 
 ## Which assistants can use it
 
