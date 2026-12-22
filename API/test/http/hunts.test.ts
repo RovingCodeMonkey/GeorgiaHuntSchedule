@@ -470,6 +470,69 @@ describe('/api/hunts', () => {
     expect((await get('hide_specialty=true&season=2026')).hidden_specialty).toBe(0);
   });
 
+  it('shows only the picked specialty kinds with only_specialty (any of, each hunt once)', async () => {
+    const quota = await get('hide_specialty=true&only_specialty=true&specialty=Quota&season=2026');
+    expect(quota.hunts.map((h) => h.source_text).sort()).toEqual([
+      'farDeerFirearms',
+      'nearDeerArchery',
+      'nearDeerFirearms',
+    ]);
+    // Quota or Youth: two hunts carry both and count once.
+    const either = await get('hide_specialty=true&only_specialty=true&specialty=Quota&specialty=Youth&season=2026');
+    expect(either.hunts.map((h) => h.source_text).sort()).toEqual([
+      'farBearArchery',
+      'farDeerFirearms',
+      'nearDeerArchery',
+      'nearDeerFirearms',
+    ]);
+    // With the other filters: Deer, dates, and the statewide side (no specialty hunts there).
+    expect((await get('hide_specialty=true&only_specialty=true&specialty=Youth&animal=Deer&season=2026')).total).toBe(
+      2,
+    );
+    expect(
+      (
+        await get('hide_specialty=true&only_specialty=true&specialty=Quota&start_date=2026-11-01&season=2026')
+      ).hunts.map((h) => h.source_text),
+    ).toEqual(['farDeerFirearms']);
+    expect((await get('scope=statewide&hide_specialty=true&only_specialty=true&specialty=Quota')).total).toBe(0);
+  });
+
+  it('refuses only_specialty without a kind, and counts nothing hidden with it', async () => {
+    // Without a kind (or without hiding specialty hunts) it would quietly return every hunt.
+    expect(await status('hide_specialty=true&only_specialty=true')).toBe(400);
+    expect(await status('only_specialty=true&specialty=Quota')).toBe(400);
+    const none = await get('hide_specialty=true&only_specialty=true&specialty=Quota&animal=Bear&season=2026');
+    expect(none).toMatchObject({ total: 0, hidden_specialty: 0 });
+  });
+
+  it('applies only_specialty to the map, the calendar and the export', async () => {
+    const body = { season: ['2026'], hide_specialty: true, only_specialty: true, specialty: ['Youth'] };
+    const json = { method: 'POST', headers: { 'Content-Type': 'application/json' } };
+    const map = await app.request('/api/hunts/locations/search', { ...json, body: JSON.stringify(body) });
+    const points = (await map.json()) as { unmapped: number; features: { properties: Record<string, unknown> }[] };
+    expect(points.features.map((f) => [f.properties.name, f.properties.hunt_count])).toEqual([
+      ['Far WMA', 2],
+      ['Near WMA', 1],
+    ]);
+    expect(points.unmapped).toBe(0);
+
+    const week = await app.request('/api/hunts/calendar/search', {
+      ...json,
+      body: JSON.stringify({ ...body, from: '2026-09-14', to: '2026-09-20' }),
+    });
+    expect(week.status).toBe(200);
+    const spans = (await week.json()) as { spans: { animal: string }[] };
+    expect(spans.spans.map((s) => s.animal).sort()).toEqual(['Bear', 'Deer']);
+
+    const csv = await app.request('/api/hunts/export', { ...json, body: JSON.stringify({ ...body, format: 'csv' }) });
+    expect(csv.headers.get('x-total-count')).toBe('3');
+    const bad = await app.request('/api/hunts/export', {
+      ...json,
+      body: JSON.stringify({ format: 'csv', hide_specialty: true, only_specialty: true }),
+    });
+    expect(bad.status).toBe(400);
+  });
+
   it('offers animal groups, and no "Not Specified" on a side of the public search', async () => {
     const options = async (query: string) =>
       (await (await app.request(`/api/hunts/filters?${query}`)).json()) as {

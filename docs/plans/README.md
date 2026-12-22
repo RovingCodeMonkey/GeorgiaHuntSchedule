@@ -26,7 +26,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                            | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                           | Yes     |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                       | No      |
 | [Small fixes from the site review (links, contrast, labels)](2026-12-review-fixes.md)                                                  | Todo        | Build as `fix/review-fixes` (no migration)                                                                                                      | No      |
-| [Shorter search filters, and "only quota" or "only youth"](2026-12-search-filter-rows/README.md)                                       | Todo        | Build as `feat/search-filter-rows` (no migration)                                                                                               | Yes     |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                                                               | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                                               | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with the next free migration, after the export worker (it adds the worker set-up) and before the August 2027 booklet | No      |
@@ -59,7 +58,7 @@ free number when it is built, so no other plan names one.
 
 In this order, because several change the same cards and filter panel:
 
-1. [Shorter search filters, and "only quota" or "only youth"](2026-12-search-filter-rows/README.md). First, because it
+1. **Done (#165):** [Shorter search filters, and "only quota" or "only youth"](../history/2026-12-search-filter-rows/README.md). First, because it
    moves everything in the panel that later plans add to.
 2. [Bright badges for the deer bag rules](2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
    same row.

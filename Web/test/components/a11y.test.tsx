@@ -21,12 +21,7 @@ describe('accessibility fixes', () => {
           update={vi.fn()}
           onClearAll={vi.fn()}
         />
-        <HarvestChips
-          state={{ weapon: ['Archery'] }}
-          options={undefined}
-          update={vi.fn()}
-          onClearAll={vi.fn()}
-        />
+        <HarvestChips state={{ weapon: ['Archery'] }} options={undefined} update={vi.fn()} onClearAll={vi.fn()} />
       </InRouter>,
     );
 
@@ -110,5 +105,42 @@ describe('accessibility fixes', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Could not load filters');
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(onRetryOptions).toHaveBeenCalledOnce();
+  });
+
+  it('gives every FilterPanel line its name and summary, closed until opened by keyboard', async () => {
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <FilterPanel
+          search={{ weapon: ['Archery', 'Firearms'] }}
+          update={vi.fn()}
+          onReset={vi.fn()}
+          options={undefined}
+          optionsLoading={false}
+          locationSource={null}
+          geoStatus="denied"
+          onLocate={vi.fn()}
+          onPickOnMap={vi.fn()}
+          onClearLocation={vi.fn()}
+          when="now"
+          dates={{}}
+          showDistance={true}
+        />
+      </InRouter>,
+    );
+
+    const weapon = await screen.findByRole('button', { name: 'Weapon, Archery, Firearms' });
+    expect(weapon).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Location, All' })).toHaveAttribute('aria-expanded', 'false');
+    // The page may look for the location by itself: a failure shows on the closed line.
+    const distance = screen.getByRole('button', { name: 'Distance from me, Location not found' });
+    expect(screen.queryByText(/Location permission was denied/)).not.toBeInTheDocument();
+
+    distance.focus();
+    await user.keyboard('{Enter}');
+    expect(distance).toHaveAttribute('aria-expanded', 'true');
+    expect(await screen.findByText(/Location permission was denied/)).toBeVisible();
+    expect(screen.getByText('Set your location to see distances and pick how far to look.')).toBeVisible();
+    expect(screen.queryByRole('radiogroup', { name: 'Within' })).not.toBeInTheDocument();
   });
 });

@@ -106,6 +106,8 @@ export const SearchFields = z.object({
  * - `animal_group`: whole animal groups (the profile's keys), matched with `animal` (any of) and
  *   clustering the results; checked against the profile by `withAnimalGroups`;
  * - `hide_specialty`: leave out hunts with a `SPECIALTY_TAGS` tag, except those with one in `specialty`;
+ * - `only_specialty`: with `hide_specialty` and at least one `specialty`, leave out regular hunts too
+ *   (just the picked kinds; any of them);
  * - `land_change` (new | expanded, any of): hunts on land flagged New or Expanded this hunt year or the
  *   one before (`domain/land-changes.ts`).
  * On these routes `specification` takes only `HUNT_SPECIFIC_TAGS`. Staff searches take none of them.
@@ -115,6 +117,7 @@ export const PublicSearchFields = SearchFields.extend({
   rut_stage: multi,
   animal_group: multi,
   hide_specialty: flag,
+  only_specialty: flag,
   specialty: multi,
   land_change: multi,
 });
@@ -220,12 +223,22 @@ function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.
     });
   }
   const specialty = canonical(input.specialty, SPECIALTY_TAGS, 'specialty', ctx);
+  // "Only these" without a kind would quietly return every hunt: refuse it.
+  if (input.only_specialty && (!input.hide_specialty || specialty.length === 0)) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['only_specialty'],
+      message: 'only_specialty needs hide_specialty and at least one specialty',
+    });
+  }
   const landChange = canonical(input.land_change, LAND_CHANGE_KINDS, 'land_change', ctx) as LandChangeKind[];
   const filter = {
     ...search.filter,
     ...(rutStages.length > 0 ? { rutStages } : {}),
     ...(landChange.length > 0 ? { landChange } : {}),
-    ...(input.hide_specialty ? { specialty: { except: specialty } } : {}),
+    ...(input.hide_specialty
+      ? { specialty: { except: specialty, ...(input.only_specialty ? { only: true } : {}) } }
+      : {}),
   };
   return {
     ...search,

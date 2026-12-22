@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Animal groups (clustered results), Specialty (hidden unless picked) and Hunt specifics, against
+ * Animal groups (clustered results), Specialty hunts (hidden unless picked; "Only these") and Hunt specifics, against
  * the committed 2026 hunts at Alapaha River WMA.
  */
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
@@ -56,8 +56,8 @@ test('specialty hunts are hidden unless picked', async ({ page }) => {
   // Eight dove days, one of them a quota hunt.
   await expect(page.getByText('7 hunts in 2026–2027')).toBeVisible();
   await openFilters(page);
-  await page.getByRole('button', { name: /Specialty/ }).click();
-  const specialty = page.getByRole('group', { name: 'Specialty' });
+  await page.getByRole('button', { name: 'Specialty hunts, Hidden' }).click();
+  const specialty = page.getByRole('group', { name: 'Specialty hunts' });
   await expect(specialty).toBeVisible();
   if (isPhone(page)) await page.screenshot({ path: `test-results/specialty-filters-${test.info().project.name}.png` });
   await specialty.getByText('Quota', { exact: true }).click();
@@ -65,6 +65,29 @@ test('specialty hunts are hidden unless picked', async ({ page }) => {
   await closeFilters(page);
   await expect(page.getByText('8 hunts in 2026–2027')).toBeVisible();
   await expect(page.getByLabel('Active filters').getByText('Also: Quota')).toBeVisible();
+});
+
+test('"Only these" shows just the picked specialty kind, and its link opens the same search', async ({ page }) => {
+  await page.goto(`${ALAPAHA}&animal=${list('Dove')}`);
+  await expect(page.getByText('7 hunts in 2026–2027')).toBeVisible();
+  await openFilters(page);
+  await page.getByRole('button', { name: 'Specialty hunts, Hidden' }).click();
+  const specialty = page.getByRole('group', { name: 'Specialty hunts' });
+  await specialty.getByText('Quota', { exact: true }).click();
+  await specialty.getByText('Only these', { exact: true }).click();
+  await expect(page).toHaveURL(/specialty_only=true/);
+  await expect(page.getByRole('button', { name: 'Specialty hunts, Only quota' })).toBeVisible();
+  if (isPhone(page)) await page.screenshot({ path: `test-results/specialty-only-${test.info().project.name}.png` });
+  await closeFilters(page);
+
+  // The one quota dove day, and every hunt shown carries the Quota badge.
+  await expect(page.getByText('1 hunt in 2026–2027')).toBeVisible();
+  await expect(page.getByLabel('Active filters').getByText('Only: Quota')).toBeVisible();
+  await expect(page.locator('.mantine-Badge-root', { hasText: /^Quota$/ })).toHaveCount(1);
+
+  await page.goto(page.url());
+  await expect(page.getByText('1 hunt in 2026–2027')).toBeVisible();
+  await expect(page.getByLabel('Active filters').getByText('Only: Quota')).toBeVisible();
 });
 
 test('an old link’s specialty specification opens as a Specialty pick', async ({ page }) => {
@@ -80,7 +103,7 @@ test('"New area" finds a land first open this hunt year, with its badge', async 
   await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
   const total = await page.getByText(/^\d+ hunts in 2026–2027$/).innerText();
   await openFilters(page);
-  await page.getByRole('button', { name: /Hunt specifics/ }).click();
+  await page.getByRole('button', { name: /^Hunt specifics, / }).click();
   await page.getByRole('group', { name: 'Hunt specifics' }).getByText('New area', { exact: true }).click();
   await expect(page).toHaveURL(/land_change=%5B%22new%22%5D/);
   await closeFilters(page);
@@ -101,7 +124,7 @@ test('deer-only hunt specifics narrow deer hunts, and go when Deer does', async 
   await page.goto(`${ALAPAHA}&animal=${list('Deer')}`);
   await expect(page.getByText('5 hunts in 2026–2027')).toBeVisible();
   await openFilters(page);
-  await page.getByRole('button', { name: /Hunt specifics/ }).click();
+  await page.getByRole('button', { name: /^Hunt specifics, / }).click();
   await page.getByRole('group', { name: 'Hunt specifics' }).getByText('Bonus', { exact: true }).click();
   await expect(page).toHaveURL(/specification=%5B%22Bonus%22%5D/);
   await closeFilters(page);

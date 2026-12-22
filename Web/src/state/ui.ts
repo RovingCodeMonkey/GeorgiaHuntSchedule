@@ -11,6 +11,18 @@ export interface UserLocation extends LatLon {
   readonly accuracyMeters?: number;
 }
 
+/** The filter panel's one-line sections, by key (`filterSections` holds the open ones). */
+export const FILTER_SECTIONS = [
+  'rut',
+  'distance',
+  'weapon',
+  'location',
+  'location_type',
+  'specialty',
+  'specifics',
+] as const;
+export type FilterSection = (typeof FILTER_SECTIONS)[number];
+
 /** Where the search point came from: a shared link's `near`, or the user's own location. */
 export type LocationSource = 'shared' | UserLocation['source'];
 
@@ -30,6 +42,8 @@ interface UiState {
   shareWithLocation: boolean;
   /** Desktop: hide the filters sidebar (remembered on this device). */
   filtersHidden: boolean;
+  /** The filter sections the user opened (remembered on this device; never in the URL or on the account). */
+  filterSections: readonly FilterSection[];
   /** Filter values dropped after switching hunt years (shown once). */
   removedOnSeasonChange: readonly string[];
   setUserLocation: (location: UserLocation) => void;
@@ -39,6 +53,7 @@ interface UiState {
   setPickingLocation: (picking: boolean) => void;
   setShareWithLocation: (share: boolean) => void;
   setFiltersHidden: (hidden: boolean) => void;
+  toggleFilterSection: (section: FilterSection) => void;
   setRemovedOnSeasonChange: (values: readonly string[]) => void;
 }
 
@@ -51,6 +66,7 @@ export const useUiStore = create<UiState>()(
       pickingLocation: false,
       shareWithLocation: false,
       filtersHidden: false,
+      filterSections: [],
       removedOnSeasonChange: [],
       setUserLocation: (userLocation) => {
         set({ userLocation, pickingLocation: false });
@@ -73,6 +89,13 @@ export const useUiStore = create<UiState>()(
       setFiltersHidden: (filtersHidden) => {
         set({ filtersHidden });
       },
+      toggleFilterSection: (section) => {
+        set((s) => ({
+          filterSections: s.filterSections.includes(section)
+            ? s.filterSections.filter((k) => k !== section)
+            : [...s.filterSections, section],
+        }));
+      },
       setRemovedOnSeasonChange: (removedOnSeasonChange) => {
         set({ removedOnSeasonChange });
       },
@@ -87,12 +110,16 @@ export const useUiStore = create<UiState>()(
         accent: s.accent,
         shareWithLocation: s.shareWithLocation,
         filtersHidden: s.filtersHidden,
+        filterSections: s.filterSections,
       }),
-      // Ignore an unknown saved accent (e.g. one removed in a later version).
+      // Ignore an unknown saved accent or filter section (e.g. one removed in a later version).
       merge: (persisted, current) => {
         const saved = (persisted ?? {}) as Partial<UiState>;
         const accent = saved.accent && ACCENT_IDS.includes(saved.accent) ? saved.accent : current.accent;
-        return { ...current, ...saved, accent };
+        const filterSections = Array.isArray(saved.filterSections)
+          ? FILTER_SECTIONS.filter((k) => (saved.filterSections as readonly unknown[]).includes(k))
+          : current.filterSections;
+        return { ...current, ...saved, accent, filterSections };
       },
     },
   ),

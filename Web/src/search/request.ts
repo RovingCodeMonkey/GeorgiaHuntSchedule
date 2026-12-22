@@ -66,6 +66,8 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   // Specialty hunts (quota, youth…) are opt-in: only the picked ones show. The API drops deer-only
   // hunt specifics itself when Deer isn't among the animals searched.
   body.hide_specialty = true;
+  // "Only these" leaves the regular hunts out too; never without a kind (that would be a 400).
+  if (search.specialty_only && search.specialty?.length) body.only_specialty = true;
   const range = dateWindow(resolveWhen(search, ctx.isLatestSeason), ctx.today, search);
   if (range.start) body.start_date = range.start;
   if (range.end) body.end_date = range.end;

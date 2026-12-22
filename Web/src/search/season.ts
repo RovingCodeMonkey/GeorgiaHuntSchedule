@@ -1,6 +1,7 @@
 import type { FilterOptions } from '../api/client';
 import { groupLabel } from './animals';
 import { LIST_FILTERS, type ListFilter, type SearchState } from './schema';
+import { withoutStaleSpecialtyOnly } from './specifics';
 
 /**
  * The values each list filter can take in a hunt year and side: groups with animals there, and the
@@ -59,5 +60,6 @@ export function reconcileWithOptions(search: SearchState, options: FilterOptions
       next.public_land = kept.length > 0 ? kept : undefined;
     }
   }
-  return { search: changed ? next : null, removed };
+  // A year without the last picked kind drops "Only these" with it.
+  return { search: changed ? withoutStaleSpecialtyOnly(next) : null, removed };
 }

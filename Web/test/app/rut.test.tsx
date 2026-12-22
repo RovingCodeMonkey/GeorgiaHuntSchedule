@@ -137,6 +137,8 @@ describe('deer rut search (phone layout)', () => {
     expect(screen.getByText('Rut: Peak breeding')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
+    // The section's line says what is picked; it opens to show the stages.
+    await user.click(await screen.findByRole('button', { name: 'Deer rut, Peak breeding' }));
     const rut = await screen.findByRole('group', { name: 'Deer rut' });
     expect(within(rut).getByRole('checkbox', { name: 'Peak breeding' })).toBeChecked();
     await user.click(within(rut).getByRole('checkbox', { name: 'Seeking & chasing' }));
@@ -179,6 +181,7 @@ describe('deer rut search (phone layout)', () => {
     renderAt(`/?when=any&animal=${list('Deer')}`);
     await screen.findByText('1 hunt');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
+    await user.click(await screen.findByRole('button', { name: /^Deer rut/ }));
     await user.click(await screen.findByRole('button', { name: 'About the rut map' }));
     const dialog = await screen.findByRole('dialog', { name: 'About the rut map' });
     expect(await within(dialog).findByRole('link', { name: rutMap.source?.name ?? '' })).toBeInTheDocument();

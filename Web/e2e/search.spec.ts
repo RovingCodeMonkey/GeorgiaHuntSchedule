@@ -103,6 +103,8 @@ test('device location gives nearest-first results without putting the location i
   const everywhere = await huntCount(page);
 
   await openFilters(page);
+  // With permission granted the page may already have found the location, so the line's summary varies.
+  await page.getByRole('button', { name: /^Distance from me, / }).click();
   await page.getByRole('button', { name: 'Use my location' }).click();
   await expect(page.getByText('Using your device location')).toBeVisible();
   if (isPhone(page)) await page.getByRole('button', { name: /^Show / }).click();
@@ -163,6 +165,7 @@ test.describe('themes', () => {
     await page.screenshot({ path: `test-results/dark-list-${name}.png` });
     if (isPhone(page)) {
       await openFilters(page);
+      await page.getByRole('button', { name: /^Distance from me, / }).click();
       await expect(page.getByRole('button', { name: 'Use my location' })).toBeVisible();
       await page.screenshot({ path: `test-results/dark-filters-${name}.png`, animations: 'disabled' });
     }
@@ -301,7 +304,7 @@ test('the statewide side is separate, with a county map of zones and county-list
 
   // Only the statewide location types are offered.
   await openFilters(page);
-  await page.getByRole('button', { name: /Location type/ }).click();
+  await page.getByRole('button', { name: /^Location type, / }).click();
   await page.getByRole('combobox', { name: 'Location type' }).click();
   await expect(page.getByRole('option', { name: 'County Zone' })).toBeVisible();
   await expect(page.getByRole('option', { name: 'WMA' })).toHaveCount(0);

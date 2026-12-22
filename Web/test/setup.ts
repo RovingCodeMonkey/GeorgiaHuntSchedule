@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { useUiStore } from '../src/state/ui';
 
 // Lazy routes (auth, account, admin) load their chunk on first render; with every test file
 // running in parallel (and `npm run check` running the API's tests first) a file's first page can
@@ -10,6 +11,8 @@ configure({ asyncUtilTimeout: 10_000 });
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  // Opened filter sections are remembered on the device: each test starts with all closed.
+  useUiStore.setState({ filterSections: [] });
 });
 
 // jsdom lacks these browser APIs that Mantine relies on.

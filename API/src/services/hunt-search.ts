@@ -65,7 +65,8 @@ export function sortsByRecommended(input: Partial<Pick<HuntSearchInput, 'sort'>>
 
 /**
  * How many specialty hunts the search would add with every specialty tag picked (for the "Include
- * specialty hunts" fix when nothing matched); 0 when the search doesn't hide them.
+ * specialty hunts" fix when nothing matched); 0 when the search doesn't hide them, or shows only
+ * the picked kinds (without the clause it would count regular hunts).
  */
 export async function hiddenSpecialtyCount(
   stores: Stores,
@@ -73,7 +74,7 @@ export async function hiddenSpecialtyCount(
   shown: number,
   viewer: string | null = null,
 ): Promise<number> {
-  if (!input.filter.specialty) return 0;
+  if (!input.filter.specialty || input.filter.specialty.only) return 0;
   const { specialty: _specialty, ...filter } = input.filter;
   // A count: no sort needed.
   const all = await searchHunts(stores, { ...input, filter, sort: [] }, { limit: 1, offset: 0 }, viewer);

@@ -5,7 +5,7 @@ import { useShowMarks } from '../../marks/useMarks';
 import { MarkedChip } from '../marks/ShowMarks';
 import { groupLabel } from '../../search/animals';
 import { LIST_FILTERS, type ListFilter, type SearchState } from '../../search/schema';
-import { specialtyChipLabel, specificChipLabel } from '../../search/specifics';
+import { onlySpecialtyChipLabel, specialtyChipLabel, specificChipLabel } from '../../search/specifics';
 import { useAnimalGroups } from '../../search/useSearchOptions';
 import { CLEAR_DATES } from '../../search/when';
 import { rutChipLabel, rutFilterAvailable } from '../../rut/rut';
@@ -49,6 +49,17 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   };
   const chips: Chip[] = [];
   for (const filter of LIST_FILTERS) {
+    // "Only these" is one chip for every kind: removing it goes back to hidden.
+    if (filter === 'specialty' && search.specialty_only && search.specialty?.length) {
+      chips.push({
+        key: 'specialty:only',
+        label: onlySpecialtyChipLabel(search.specialty),
+        remove: () => {
+          update({ specialty: undefined, specialty_only: undefined });
+        },
+      });
+      continue;
+    }
     for (const value of search[filter] ?? []) {
       chips.push({
         key: `${filter}:${value}`,
