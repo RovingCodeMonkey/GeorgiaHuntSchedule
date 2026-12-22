@@ -2,7 +2,8 @@ import { Chip, Group, Stack, Text } from '@mantine/core';
 import { IconSparkles } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
 import type { LandChangeChip, LandChangeKind } from '../../lands/changes';
-import type { SpecificChip } from '../../search/specifics';
+import { BAG_RULE_BADGE, isBagRuleTag, type SpecificChip } from '../../search/specifics';
+import { BagRuleIcon } from './HuntTagIcon';
 
 export interface HuntSpecificsFilterProps {
   /** The chips the year and side have; deer-only ones only with Deer (`visibleSpecifics`). */
@@ -64,11 +65,21 @@ export function HuntSpecificsFilter({
         }}
       >
         <Group gap={6}>
-          {chips.map((c) => (
-            <Chip key={c.tag} value={c.tag} size="sm" variant="outline">
-              {c.label}
-            </Chip>
-          ))}
+          {chips.map((c) =>
+            isBagRuleTag(c.tag) ? (
+              // The deer bag rules: their badges' icon, and their red once picked.
+              <Chip key={c.tag} value={c.tag} size="sm" variant="outline" color={BAG_RULE_BADGE.color}>
+                <Group gap={6} wrap="nowrap" component="span">
+                  <BagRuleIcon tag={c.tag} size={14} />
+                  {c.label}
+                </Group>
+              </Chip>
+            ) : (
+              <Chip key={c.tag} value={c.tag} size="sm" variant="outline">
+                {c.label}
+              </Chip>
+            ),
+          )}
           {landChips.map((c) => (
             <Chip
               key={c.kind}

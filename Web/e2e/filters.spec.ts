@@ -136,3 +136,18 @@ test('deer-only hunt specifics narrow deer hunts, and go when Deer does', async 
   await expect(page).not.toHaveURL(/specification=/);
   await expect(page.getByLabel('Active filters').getByText('Bonus')).toHaveCount(0);
 });
+
+test('the deer bag rules come first on a card, filled, with their own text', async ({ page }) => {
+  // Cohutta WMA has 2026 deer hunts that are both Buck only and Bonus.
+  await page.goto(
+    `/?view=list&when=any&location_name=${list('Cohutta WMA')}&animal=${list('Deer')}&specification=${list('Buck Only', 'Bonus')}`,
+  );
+  await expect(page.getByText(/^\d+ hunts? in 2026–2027$/)).toBeVisible();
+  const row = isPhone(page) ? page.locator('.mantine-Card-root').first() : page.getByRole('row').nth(1);
+  // The bag rules lead the tags (after the location's own badges), in the API's order.
+  const texts = await row.locator('.mantine-Badge-root').allTextContents();
+  expect(texts.indexOf('Bonus')).toBeGreaterThanOrEqual(0);
+  expect(texts.indexOf('Buck Only')).toBe(texts.indexOf('Bonus') + 1);
+  await expect(row.locator('.mantine-Badge-root[data-variant="filled"]', { hasText: 'Buck Only' })).toBeVisible();
+  if (isPhone(page)) await page.screenshot({ path: `test-results/bag-rule-badges-${test.info().project.name}.png` });
+});

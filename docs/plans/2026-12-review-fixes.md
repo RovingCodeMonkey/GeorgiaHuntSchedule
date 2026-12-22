@@ -26,7 +26,7 @@ changes no layout. Each item can be its own commit.
      hunt card, the harvest page and the area page.
    - Fix: a darker text shade per type for the badge only. The map's colours (`LOCATION_TYPE_COLORS` in
      `Web/src/map/layers.ts`) stay, so the legend still matches. Check VPA orange and PFA blue too, and dark mode.
-   - The [bag rule badges](2026-12-antler-rule-badges.md) touch the same row. Whichever merges second keeps both.
+   - The [bag rule badges](../history/2026-12-antler-rule-badges.md) touch the same row. Whichever merges second keeps both.
 3. **The page arrows have no name.** The Previous and Next buttons under the results are read out as just "button".
    Give Mantine's `Pagination` names through `getControlProps`, in `PagerRow.tsx` and the two admin pages that use
    `Pagination` directly.

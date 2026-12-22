@@ -337,7 +337,7 @@ Three stacked PRs. Each keeps DESIGN.md, `API/CLAUDE.md` and `docs/architecture/
    It goes before the public screens, so a wrong score can be fixed the day it shows.
 3. **`feat/trophy-sorts`:** the sorts, badge, table columns, area panel and exports.
 
-The [antler rule badges](../2026-12-antler-rule-badges.md) and the search filter redesign change the same cards and
+The [antler rule badges](../../history/2026-12-antler-rule-badges.md) and the search filter redesign change the same cards and
 page. Whichever merges second keeps both.
 
 ## 8. Tests

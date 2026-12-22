@@ -50,6 +50,7 @@ The map attribution collapses below 62em, and MapLibre opens it expanded across 
 - a county popup near the top edge of the phone map, opening downward: `map-popup-top-phone.png`;
 
 - phone list: `home-phone.png`;
+- a deer card with its bag rules first, filled red: `bag-rule-badges-phone.png`;
 - Statewide county map (deer zones) on a phone and on a desktop: `zones-phone.png`, `zones-desktop.png`;
 - desktop list: `home-desktop.png`;
 - desktop list with the filters sidebar hidden: `filters-hidden-desktop.png`;
@@ -173,7 +174,8 @@ own search, "My marks" included, so a shown button never opens an empty list.
   - Removing the last kind drops Only these too, so the next pick starts with the regular hunts. A quick filter and
     Clear all drop both.
 - **Hunt specifics** (chips, all of them): Bonus, Antler restricted, Antlerless only, Buck only (these four only while
-  Deer is among the animals searched, alone or through Big game), Archery only, Dog hunting. "Hunts must have every
+  Deer is among the animals searched, alone or through Big game), Archery only, Dog hunting. The four deer bag rules
+  carry their badges' icon, and their red once picked; unpicked they keep the plain outline. "Hunts must have every
   one picked." With other animals searched too, a deer choice adds "Only deer hunts are shown while a deer choice is
   picked." Removing Deer drops the deer ones; a link with them but no Deer opens without them.
   - Two more chips close the group, each with a sparkle: **New area** and **Expanded area** (Public land only, and
@@ -359,8 +361,13 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     their place's flag. Screenshot: `land-change-badge-phone.png`;
   - animal · weapon;
   - dates (italic "Dates not published" when the booklet has none);
-  - specification badges (specialty tags with their icon and colour; **Archery only area** violet with a target, the
-    colour archery-only areas have on the area map; the others plain);
+  - specification badges. The four **deer bag rules** come first, in the API's order: **Bonus**, **Antler
+    Restricted**, **Antlerless Only**, **Buck Only**, each its own badge, filled deep red (`red.9`) with white text
+    and its icon (circle plus, ruler, circle minus, deer), the text as the booklet's tag. The same size as the
+    other badges. They decide which deer a hunter may take, so they are the loudest badges on a card. Then the
+    specialty tags with their icon and colour; **Archery only area** violet with a target, the colour archery-only
+    areas have on the area map; the others plain. The same badges show on cluster cards, desktop table rows and the
+    area page's season list. Screenshot: `bag-rule-badges-phone.png`;
   - distance when a location is set;
   - the **rut line** for deer hunts at an area with rut data: each part's stage on the days described, with the
     part's counties when there are several, and a **"Less certain"** tag (tooltip, tap on phones) on low-sample
@@ -1024,6 +1031,11 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   `Web/src/components/filters/HuntTagIcon.tsx`): Quota indigo (ticket), Youth teal (child), Specialty pink (star),
   Mobility impaired cyan (wheelchair), Veteran violet (medal), Hunt & Learn lime (school). Clear of the location-type,
   rut and CWD colours, and always beside the tag's name.
+
+- **Deer bag rules** (`BAG_RULE_BADGE` in [Web/src/search/specifics.ts](Web/src/search/specifics.ts), icons in
+  `Web/src/components/filters/HuntTagIcon.tsx`): filled `red.9` (`#c92a2a`), white text at 5.4:1 in both schemes
+  (pinned by `Web/test/components/TagBadges.test.tsx`). The only filled red badge: keep it for the bag rules. Federal
+  Land's location-type badge is a light red, and CWD is filled yellow.
 
 - **Map styles** follow the colour scheme ([Web/src/map/basemaps.ts](Web/src/map/basemaps.ts)):
   - dark OpenFreeMap streets;
