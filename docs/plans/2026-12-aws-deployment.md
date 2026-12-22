@@ -418,7 +418,8 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 - **The address, for now** (owner, Dec 22, 2026): likely **`huntgeorgia.rovingcodemonkey.io`**, a subdomain of the owner's
   own domain. What that changes:
   - The Route 53 zone is for `huntgeorgia.rovingcodemonkey.io` only (`domain_name`). The rest of `rovingcodemonkey.io`
-    stays where it is: the owner adds the zone's four NS records for `huntgeorgia` once, at the current DNS host.
+    stays where it is: the owner adds the zone's four NS records for `huntgeorgia` once, at
+    Namecheap (Advanced DNS, host `huntgeorgia`).
   - SES sends from the subdomain (`no-reply@huntgeorgia.rovingcodemonkey.io`), so its DKIM, SPF and DMARC records all
     live in the new zone and can't affect mail for the main domain.
   - "For now" means it may move. Keep the host name in settings only (`SITE_HOST`, `APP_URL`, `MAIL_FROM`), never in code.

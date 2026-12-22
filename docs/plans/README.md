@@ -19,7 +19,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                                                     | No      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                                                        | No      |
 | [Committed hunt seeds drift from a fresh re-import (counties, a few rows)](2026-12-hunt-seed-drift.md)                                 | Todo        | Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes     | No      |
-| [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                         | Todo        | Owner answers the questions in it, then build as `feat/launch-readiness`; must merge before the July launch                                     | No      |
+| [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                         | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch              | No      |
 | [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | Todo        | Build as `feat/map-quicklinks` (no migration)                                                                                                   | No      |
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                            | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                           | Yes     |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                       | No      |
@@ -48,11 +48,10 @@ free number when it is built, so no other plan names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
-- **Say where `rovingcodemonkey.io`'s DNS is managed.** The site will likely be `huntgeorgia.rovingcodemonkey.io` for now
-  (owner, Dec 22). The deployment and sign-up email each need records added there.
+- **Set up mail for `huntgeorgia@rovingcodemonkey.io`** at Namecheap. The address is chosen but doesn't exist yet. About ten
+  minutes; the steps are in [launch readiness](2026-12-launch-readiness.md).
 - **Approve the sign-in screens** in the [open registration](2026-12-open-registration/README.md) mockups.
-- **Pick the contact address** and say whether the About page names you
-  ([launch readiness](2026-12-launch-readiness.md)).
+- **Say whether the About page names you** ([launch readiness](2026-12-launch-readiness.md)). The default is no.
 
 ### Phase 1: approved features (January to March)
 
@@ -101,6 +100,7 @@ All of these are true, or the launch waits:
 - [ ] Exports, open registration's section 5, launch readiness, between seasons and the security follow-ups are merged.
 - [ ] A restore, a rebuild and a rollback have each been done once on the real server.
 - [ ] The uptime check alerts the owner.
+- [ ] A test message to `huntgeorgia@rovingcodemonkey.io`, sent from another address, reaches the owner's inbox.
 - [ ] A sign-up email reaches a Gmail and an Outlook inbox from the site's own domain, outside the SES sandbox.
 - [ ] The first admin can sign in with the authenticator app on the live site, and its backup codes are stored somewhere
       other than the phone. The owner is the only person running the site (Dec 22), so nobody else can let them back in.

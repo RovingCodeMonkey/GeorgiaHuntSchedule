@@ -3,7 +3,7 @@
 <!-- plan
 index: Public launch readiness (privacy, terms, contact, email health)
 status: Todo
-next: Owner answers the questions in it, then build as `feat/launch-readiness`; must merge before the July launch
+next: Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch
 mockups: no
 -->
 
@@ -51,6 +51,8 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
 
 ## Answered by the owner (Dec 22, 2026)
 
+- **Contact address:** `huntgeorgia@rovingcodemonkey.io`, for now. The setting is `CONTACT_EMAIL`, so it can change without a
+  release. **It doesn't exist yet**; the owner sets it up with the steps below.
 - **No minimum age.** The sign-up form doesn't ask for an age, and the terms state none.
   - US law (COPPA) covers children under 13. It applies to sites aimed at them, or that know they hold a child's data.
     This site is for all ages and doesn't ask, so nothing extra is needed at sign-up
@@ -61,11 +63,25 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
   - Nothing on the site may be aimed at children. Listing youth hunts is information for families; a page or sign-up made
     for kids would change the answer.
 
-## Questions for the owner
+## Owner's task: make the contact address work
 
-1. **Which address should reports go to?** It will be public. The suggestion is `huntgeorgia@rovingcodemonkey.io`,
-   forwarding to the owner's own inbox. Set it as `CONTACT_EMAIL`, so it can change without a release.
-2. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
+**Not done yet.** Until it is, mail to the address bounces, so this must be finished before the About and Privacy pages go
+live. It is also on the opening checklist in [the build order](README.md). `rovingcodemonkey.io`'s DNS is at Namecheap,
+which forwards mail for free ([Namecheap's steps](https://www.namecheap.com/support/knowledgebase/article.aspx/308/2214/how-to-set-up-free-email-forwarding/)):
+
+- [ ] First check whether `rovingcodemonkey.io` already receives mail anywhere. Free forwarding can't run beside another
+      mail service, and turning it on replaces that service's settings. If it does, add the address there instead.
+- [ ] Domain List → Manage → **Advanced DNS** → Mail Settings → **Email Forwarding** → Save.
+- [ ] **Domain** tab → Redirect Email → **Add Forwarder**: alias `huntgeorgia`, forward to your own inbox.
+- [ ] Leave the SPF record Namecheap adds; forwarding needs it.
+- [ ] After about an hour, send a test from a _different_ address than the one it forwards to, and see it arrive.
+
+Forwarding only receives. A reply goes out from your own address and shows it. If that matters, use a real mailbox
+instead, such as Namecheap's paid Private Email.
+
+## Question for the owner
+
+1. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
 
 ## Tests
 
