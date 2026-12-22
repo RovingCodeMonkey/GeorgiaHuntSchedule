@@ -441,22 +441,23 @@
 
     <h1 class="sheet">Open registration: phone (390 px)</h1>
     <p class="sheet">
-      For approval before the build. Pick one header variant (A, B or C) and approve or correct the four screens below.
+      For approval before the build. The header button is chosen (section 1); approve or correct the four screens after it.
       Colours are the default Forest accent; light and dark are shown side by side. The dashed orange outline marks what
       is new; it is not part of the design. Google and Microsoft buttons appear above the email fields only when the
       server has them set up, as today, so they are left out here.
     </p>
 
-    <h2 class="sheet">1. Header, signed out: pick A, B or C</h2>
+    <h2 class="sheet">1. Header, signed out (chosen Dec 22, 2026)</h2>
     <p class="sheet">
-      Signed in, the same place shows the avatar (34 px). Today's header fits a 390 px phone with the avatar
-      (<code>e2e/header.spec.ts</code>). A and B are 40 to 60 px wider than the avatar, so on phones they may not fit
-      beside the year picker and the view switch; the build measures them in that test, and C is the fallback if they
-      overflow.
+      Plain, like the ⋮ button beside it: an icon-only button with a person icon, outlined, not filled. It is the same
+      width as the avatar it stands in for, so the header still fits a 390 px phone without cutting the title. Its
+      screen-reader name is "Sign in", and holding or hovering it shows "Sign in or create an account". From 576 px
+      wide (where the title reads "Georgia Hunting Seasons") it becomes the plain "Sign in" text button shown on the
+      desktop sheet.
     </p>
     <div class="screens">
       <figure>
-        <figcaption>A. Plain "Sign in" button (today's hidden code)</figcaption>
+        <figcaption>Phone: plain icon-only Sign in button</figcaption>
         <div class="strip light">
           <header>
             <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
@@ -467,75 +468,7 @@
               ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
               ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
             ></span>
-            <span class="btn default ring">Sign in</span>
-            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
-          </header>
-        </div>
-        <div class="strip dark" style="margin-top: 8px">
-          <header>
-            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
-            <span class="title">GA Hunts</span>
-            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
-            <span class="seg"
-              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
-            ></span>
-            <span class="btn default ring">Sign in</span>
-            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
-          </header>
-        </div>
-        <p class="note">Quiet: reads as a tool, not an advert. Easy to miss for hunters who don't know accounts exist. At 390 px it
-          also cuts the title, as shown.</p>
-      </figure>
-
-      <figure>
-        <figcaption>B. Filled accent button with a person icon</figcaption>
-        <div class="strip light">
-          <header>
-            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
-            <span class="title">GA Hunts</span>
-            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
-            <span class="seg"
-              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
-            ></span>
-            <span class="btn filled ring"><svg width="15" height="15"><use href="#i-user" /></svg>Sign in</span>
-            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
-          </header>
-        </div>
-        <div class="strip dark" style="margin-top: 8px">
-          <header>
-            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
-            <span class="title">GA Hunts</span>
-            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
-            <span class="seg"
-              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
-            ></span>
-            <span class="btn filled ring"><svg width="15" height="15"><use href="#i-user" /></svg>Sign in</span>
-            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
-          </header>
-        </div>
-        <p class="note">Stands out most. Follows the accent colour the user picks in the ⋮ menu. Widest of the three: at 390 px it
-          only fits by cutting the title, as shown, so on phones it needs C's icon or a shorter year picker.</p>
-      </figure>
-
-      <figure>
-        <figcaption>C. Icon only on phones (text button on desktop)</figcaption>
-        <div class="strip light">
-          <header>
-            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
-            <span class="title">GA Hunts</span>
-            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
-            <span class="seg"
-              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
-              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
-            ></span>
-            <span class="icon-btn filled ring" title="Sign in or create an account"
+            <span class="icon-btn ring" title="Sign in or create an account"
               ><svg width="16" height="16"><use href="#i-user" /></svg
             ></span>
             <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
@@ -551,16 +484,12 @@
               ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
               ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
             ></span>
-            <span class="icon-btn filled ring" title="Sign in or create an account"
+            <span class="icon-btn ring" title="Sign in or create an account"
               ><svg width="16" height="16"><use href="#i-user" /></svg
             ></span>
             <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
           </header>
         </div>
-        <p class="note">
-          Always fits: same width as the avatar it stands in for. A tooltip and the screen-reader name say "Sign in or
-          create an account"; the icon alone is less obvious to a first-time visitor.
-        </p>
       </figure>
     </div>
 

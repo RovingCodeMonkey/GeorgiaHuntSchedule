@@ -3,11 +3,12 @@
 <!-- plan
 index: Open registration and a Sign in button in the header
 status: Todo
-next: Owner approves the mockups, then build as `feat/open-registration` (no migration)
+next: Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). Waiting for the owner to approve the mockups. Claims no migration.
+Status: **Todo** (Dec 22, 2026). The header button is chosen; the auth screens wait for the owner's approval. Claims
+no migration.
 
 Mockups: [phone](mockups/OpenRegistrationPhone.html), [desktop](mockups/OpenRegistrationDesktop.html). Open them in a
 browser; they need no network.
@@ -47,17 +48,18 @@ Owner's decisions (Dec 22, 2026):
 
 ## Designs to approve
 
-The owner picks one header variant and approves, or corrects, the auth screens. The build follows the approved
+The owner has chosen the header button and approves, or corrects, the auth screens. The build follows the approved
 mockups; anything that has to change during the build goes back to the owner first.
 
-- **Header, signed out**, in the avatar's place (left of ⋮):
-  - **A:** `Button variant="default" size="sm"` "Sign in" (today's hidden code).
-  - **B:** filled in the accent colour, "Sign in", with `IconUser`.
-  - **C:** on phones, an icon-only `ActionIcon` (`IconUser`, `aria-label="Sign in or create an account"`); on
-    desktop, B's text button.
-  - A and B are 40 to 60 px wider than the avatar: on a 390 px phone the mockup only fits them by cutting the title
-    ("GA H…"). The build measures the chosen one in `Web/e2e/header.spec.ts` (the 390 px fit test); if it overflows
-    there, the owner chooses between C on phones and a narrower year picker.
+- **Header, signed out** (chosen by the owner, Dec 22, 2026), in the avatar's place, left of ⋮. Plain, like the ⋮
+  button:
+  - **Phones** (below Mantine's `sm`, 576 px): an icon-only `ActionIcon variant="default" size="lg"` with
+    `IconUser` (18), the same as the ⋮ button. Its accessible name is "Sign in"; a `Tooltip` says "Sign in or create
+    an account". It is as wide as the avatar, so the 390 px header still fits without cutting the title.
+  - **From `sm` up:** the plain text button `Button variant="default" size="sm"` "Sign in" (today's hidden code).
+  - The switch uses `hiddenFrom="sm"` and `visibleFrom="sm"`, the same breakpoint as the header's "GA Hunts" /
+    "Georgia Hunting Seasons" title.
+  - Not chosen: a filled accent button.
 - **Sign in:** unchanged, apart from the "New here? Create an account" line, which now shows.
 - **Create an account:** today's fields, plus one line under the title: "Mark hunts, plan with friends and keep your
   search on every device." (`AuthLayout`'s `description`).
@@ -83,7 +85,8 @@ mockups; anything that has to change during the build goes back to the owner fir
 
 ### 2. Header button
 
-- `Web/src/components/layout/AccountMenu.tsx`: the approved variant. It still renders nothing when sign-in is off or
+- `Web/src/components/layout/AccountMenu.tsx`: the plain icon button on phones and the plain text button from `sm`
+  up. It still renders nothing when sign-in is off or
   the mode is `invite`, so an invite-only server keeps a clean header.
 - The button carries the current page in the `redirect` search param, which `LoginPage` already reads through
   `safeRedirect` (`Web/src/auth/redirect.ts`), so the visitor comes back where they were.
