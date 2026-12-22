@@ -14,6 +14,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen | No      |
 | [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                 | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                  | No      |
+| [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | Todo        | Build as `feat/map-quicklinks` (no migration)                                                                | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                    | No      |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
@@ -57,6 +58,8 @@ remaining open plans:
    - [Places still without a map of their own](2026-12-places-without-maps.md) (staff data/access-point additions).
    - [West Point Lake (USACE) hunts and zone bag rules](2026-12-west-point-corps-hunts.md) (no migration: the lake
      follows Zone Green, cut to its units' weapons; every Corps lake's rule-made hunts keep their zone's bag rules).
+   - [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md) (no migration: directions and the onX map
+     at each land's trusted access point, onX zoomed to fit its outline).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
 
 - [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
