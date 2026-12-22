@@ -3,13 +3,13 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen
+next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
-`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. Section 6 is answered except
-for the domain name. The infrastructure (items 8 onwards) comes next; each numbered change in section 5 can be its own
+`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. Section 6 is answered; the
+address may still change. The infrastructure (items 8 onwards) comes next; each numbered change in section 5 can be its own
 PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
@@ -23,15 +23,15 @@ These facts shape every choice below. Each was read from `main`, not assumed.
 | Question                     | Answer in the repo                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Database                     | **SQLite** through better-sqlite3 and Drizzle ORM, WAL mode, `synchronous=NORMAL`, `busy_timeout=5000`, `foreign_keys=ON` (`API/src/infra/db/sqlite/client.ts`). No Postgres anywhere.                                                                                                                                                                                                                                                                                                                        |
-| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (`0000_init.sql` through `0037_search_indexes.sql`, plus `meta/_journal.json`; next free number `0038`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                                                                                                                                                                                                                              |
+| Schema changes               | **Drizzle Kit migrations** in `API/drizzle/sqlite/` (`0000_init.sql` through `0039_saved_searches.sql`, plus `meta/_journal.json`; next free number `0040`), made by `npm run db:generate` from `src/infra/db/sqlite/schema.ts`.                                                                                                                                                                                                                                                                              |
 | When migrations run          | **Every time any process opens the database**: `openSqlite()` calls Drizzle's `migrate()`. That covers the server and every CLI. `npm run db:migrate` only opens and closes the database.                                                                                                                                                                                                                                                                                                                     |
 | Database path                | `DATABASE_URL`, default `sqlite:data/hunts.db`, **relative to the working directory** (`API/`). Backups go to `BACKUP_DIR` (default `backups/` beside the database), newest `BACKUP_KEEP` (20) kept.                                                                                                                                                                                                                                                                                                          |
 | Other files read at start-up | `seed/` (`SEED_DIR`, 43 committed files: `public-lands.json`, `hunts-2023..2026`, `booklet-2023..2026`, `deer-zones`/`bear-zones-2023..2026`, `harvest-2019..2025`, `turkey-spring-2022..2026`, `land-shapes`/`land-areas`/`corps-hunting-areas`/`corps-map-sources`, `corps-lands`, `feral-hogs`, `land-changes`, `bear-harvest-ga`, `county-notices`, `mast-ga`, `rut-ga`, `wma-info`, `ga-counties`/`ga-ecoregions`) and fallback `data/ga-locations-2026.csv` (`LOCATIONS_CSV`), both relative to `API/`. |
 | Start-up writes              | Opening the server seeds `public-lands.json` (CSV fallback), loads missing hunt years and booklet excerpts, links hunt lands, seeds zone maps and all 10 data sources via `syncSeedLoads`, seeds counties/ecoregions, builds feral hog and Corps rule hunts, detects land changes, and recomputes harvest history (`src/bootstrap.ts`). A missing database file is created and seeded.                                                                                                                        |
 | Web app                      | **Served by the API itself** from `WEB_DIST` (default `../Web/dist`), same origin, SPA fallback, immutable caching on `/assets`, CSP with the inline-script hash computed once at start-up (`src/http/web.ts`). There is no separate web server.                                                                                                                                                                                                                                                              |
 | Builds                       | `npm run build` at the root: Vite builds `Web/dist`, then `tsc -p tsconfig.build.json` builds `API/dist` (CLIs included, as `dist/cli/*.js`). `npm start` runs `node dist/index.js` on :3000. Node 24 (`.nvmrc`).                                                                                                                                                                                                                                                                                             |
-| Health                       | `GET /health` exists, outside `/api` and its rate limit. It returns `status`, uptime and the LLM name. It does not touch the database or say which release is running.                                                                                                                                                                                                                                                                                                                                        |
-| CI                           | `.github/workflows/check.yml`: `npm ci`, `npm run check`, `npm run build` on PRs and pushes to `main`. No Dockerfile, no images, no deploy.                                                                                                                                                                                                                                                                                                                                                                   |
+| Health                       | `GET /health` exists, outside `/api` and its rate limit. It queries the database (503 when it can't) and returns `status`, `version` (from `APP_VERSION`), uptime, the LLM name and the newest migration's time.                                                                                                                                                                                                                                                                                              |
+| CI                           | `.github/workflows/check.yml`: a `check` job (`npm ci`, `npm run check`, `npm run build`) and an `e2e` job (Playwright), on PRs and pushes to `main`. No Dockerfile, no images, no deploy.                                                                                                                                                                                                                                                                                                                    |
 | Proxy rules                  | `TRUSTED_PROXIES` takes **exact IP addresses** (no CIDR). Only those peers may set `CLIENT_IP_HEADER` (`x-forwarded-for`), which every rate limit keys on.                                                                                                                                                                                                                                                                                                                                                    |
 | Production config            | `NODE_ENV=production` with sign-in on requires an `https` `APP_URL` and an `SMTP_URL`, plus `BETTER_AUTH_SECRET` (32+ characters). Rate limits under an hour are in memory, per process; daily and monthly ones (friend search and invites, hunt invites, import caps, notice emails, staff code step-up) are in the database (`limit_hits`), so a deploy doesn't reset them. With one app process that split is fine; a second process would need the short ones moved too.                                  |
 | Repository                   | Public, so GitHub-hosted runners and GHCR are free for it.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
@@ -385,7 +385,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
     balancer ever sits in front of Caddy.
 12. **Workflows**: `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
     reusable workflow as well.
-13. **Uptime check:** an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
+13. **Uptime check** (must be on before the public launch): an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
     by email. Without it, only the weekly restore test notices a dead site.
 14. **Docs**: `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
     snapshot, rotating the Litestream key and `BETTER_AUTH_SECRET`, inviting the first admin); README's "Deploying"
@@ -406,7 +406,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 ## 6. Open questions for Anthony
 
 - ~~Domain name, and whether DNS moves to Route 53.~~ **Route 53** (Dec 18): Terraform `base` creates the hosted zone
-  and the records. The domain itself is still to be named; Terraform takes it as a variable (`domain_name`), so the
+  and the records. The domain itself was still to be named; Terraform takes it as a variable (`domain_name`), so the
   infrastructure can be written before it is chosen.
 - ~~SES for email, or another SMTP provider.~~ **SES** (Dec 18): `base` creates the domain identity with DKIM records
   in the Route 53 zone. Request production access as soon as the domain is set (next point).
@@ -415,5 +415,23 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
   are needed on day one, and **leaving the SES sandbox is a blocker for the first deploy**: in the sandbox SES only
   mails verified addresses, so invitations to anyone else would fail. Request production access (a support form,
   usually answered in a day) as soon as the domain is chosen.
+- **The address, for now** (owner, Dec 22, 2026): likely **`huntgeorgia.rovingcodemonkey.io`**, a subdomain of the owner's
+  own domain. What that changes:
+  - The Route 53 zone is for `huntgeorgia.rovingcodemonkey.io` only (`domain_name`). The rest of `rovingcodemonkey.io`
+    stays where it is: the owner adds the zone's four NS records for `huntgeorgia` once, at
+    Namecheap (Advanced DNS, host `huntgeorgia`).
+  - SES sends from the subdomain (`no-reply@huntgeorgia.rovingcodemonkey.io`), so its DKIM, SPF and DMARC records all
+    live in the new zone and can't affect mail for the main domain.
+  - "For now" means it may move. Keep the host name in settings only (`SITE_HOST`, `APP_URL`, `MAIL_FROM`), never in code.
+    A move later needs redirects from this address kept running, and people who installed the app or saved a sign-in
+    start again on the new one.
+- **Since then** (Dec 22, 2026): registration will be open to anyone
+  ([plan](2026-12-open-registration/README.md)), so `/opt/ga-hunts/.env` sets `SIGNUP_MODE=open`. The public launch is
+  planned for about July 2027. Two points from the [site review](../history/2026-12-site-review.md):
+  - **Publish an A record only, no AAAA.** Docker can hand the app its own gateway address for IPv6 visitors, which
+    would put them all in one rate-limit bucket. Adding IPv6 needs that checked, and item 7 of the
+    [security follow-ups](2026-12-security-hygiene.md).
+  - **Run on the real host for some weeks before opening.** The restore, rebuild and rollback are only trustworthy once
+    each has been done there. The [build order](README.md) leaves room for it.
 - Photo uploads for avatars are not planned yet (only Google and Microsoft sign-in photos show). If they come, they
   need storage: the sources bucket's key pattern (a separate bucket and key) fits, with images served through the app.

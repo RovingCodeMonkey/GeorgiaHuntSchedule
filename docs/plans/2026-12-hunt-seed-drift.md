@@ -3,7 +3,7 @@
 <!-- plan
 index: Committed hunt seeds drift from a fresh re-import (counties, a few rows)
 status: Todo
-next: Find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes
+next: Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes
 mockups: no
 -->
 
