@@ -12,6 +12,8 @@ Search engines, visitor counting and planning hunts with an AI assistant were lo
 
 - **Who it is for:** any Georgia hunter, free.
 - **Launch:** for fall 2027, before archery deer, so live by about July 2027.
+- **Who will use it first:** mostly the owner and friends, reached through the GON forum and perhaps Facebook. Earning money
+  some day would be welcome but isn't the goal. The site may later cover other states and other kinds of trips.
 - **Order:** approved features first, then launch work.
 
 ## How it was done

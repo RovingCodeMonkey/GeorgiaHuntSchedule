@@ -48,7 +48,8 @@ free number when it is built, so no other plan names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
-- **Choose and register the domain name.** It blocks the deployment, sign-up email and search listing.
+- **Choose and register the domain name.** It blocks the deployment, sign-up email and search listing. The site may later
+  cover other states and trips that aren't hunts (owner, Dec 22), so a name without "Georgia" or "hunt" lasts longer.
 - **Approve the sign-in screens** in the [open registration](2026-12-open-registration/README.md) mockups.
 - **Answer the three questions** in [launch readiness](2026-12-launch-readiness.md).
 
@@ -75,14 +76,17 @@ the season.
 
 1. [Hunt exports off the request thread](2026-12-export-off-main-thread.md). Any visitor can slow the site for everyone
    today.
-2. [AWS deployment](2026-12-aws-deployment.md), section 5 items 8 onwards. Aim to have it running privately by early
+2. Addresses that leave room for other states and other trips, such as `/hunt/georgia` (owner, Dec 22), as the first PR
+   of the analytics and search engine plan. Before the site has a public address, because changing them later breaks
+   shared links and search ranking. Old addresses redirect.
+3. [AWS deployment](2026-12-aws-deployment.md), section 5 items 8 onwards. Aim to have it running privately by early
    May, so restore, rebuild and rollback are each practised before strangers arrive.
-3. [Faster first load on phones](2026-12-web-first-load.md).
-4. The analytics and search engine plan, being written. After step 3, because both change what `index.html` serves.
-5. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
-6. [A useful front page between seasons](2026-12-between-seasons.md). The designs can be approved any time before.
-7. [Security and housekeeping follow-ups](2026-12-security-hygiene.md).
-8. [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md). Before the August import, or
+4. [Faster first load on phones](2026-12-web-first-load.md).
+5. The rest of the analytics and search engine plan, being written. After step 4, because both change what `index.html` serves.
+6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
+7. [A useful front page between seasons](2026-12-between-seasons.md). The designs can be approved any time before.
+8. [Security and housekeeping follow-ups](2026-12-security-hygiene.md).
+9. [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md). Before the August import, or
    phones keep last year's dates for up to a week.
 
 ### Before the site opens (July)
