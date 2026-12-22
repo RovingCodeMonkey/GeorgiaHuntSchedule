@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Approving in the chat</title>
+<style>
+body{margin:0;background:#f9f7f3}
+a{color:#2f6d39}a:hover{color:#25231f}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #2f6d39;outline-offset:2px}
+</style>
+</head>
+<body>
+<div id="mockup"></div>
+<template id="markup">
+<div style="width: 412px; min-height: 900px; box-sizing: border-box; background: #ffffff; padding: 20px 16px; display: flex; flex-direction: column; gap: 18px; font-size: 15px; font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: #25231f; line-height: 1.4"><h1 style="margin: 0; font-size: 18px">Approving in the chat, once linked</h1><div style="align-self: flex-start; max-width: 340px; padding: 0"><span style="font-size: 12px; font-weight: 700; color: #4d5560">Assistant</span><p style="margin: 4px 0 8px">You already have Cedar Creek marked Going on Nov 14, so I kept it. Here is the rest of the plan. Nothing is saved until you press Approve.</p></div><section aria-label="Plan card from Georgia Hunting Seasons" style="background: #f9f7f3; border: 1px solid #d6cfc3; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px"><div style="color: #65605a; font-size: 13px; font-weight: 600">Georgia Hunting Seasons</div><sc-if value="{{ open }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px">Add to My hunts</h2><div style="display: flex; flex-direction: column"><sc-for list="{{ rows }}" as="r" hint-placeholder-count="9"><label style="display: flex; gap: 12px; align-items: center; min-height: 52px; border-top: 1px solid #e8e3da; cursor: pointer"><input type="checkbox" checked="{{ r.on }}" onChange="{{ r.toggle }}" style="width: 22px; height: 22px; margin: 0; flex: none; accent-color: #357a40"><span style="flex: 1"><strong style="display: block">{{r.name}}</strong><span style="color: #65605a; font-size: 13px">{{r.line}}</span></span><span style="font-size: 13px; font-weight: 600">{{r.mark}}</span></label></sc-for></div><button type="button" onClick="{{ approve }}" disabled="{{ none }}" style="min-height: 48px; border: 0; border-radius: 8px; background: #357a40; color: #ffffff; font: inherit; font-weight: 700; font-size: 16px; padding: 0 20px; cursor: pointer; width: 100%">{{label}}</button><a href="ReviewPhone.html" style="text-align: center; font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: center">Open on the site instead</a></div></sc-if><sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px">Saved to My hunts</h2><p style="margin: 0">{{summary}}. Cedar Creek is unchanged.</p><button type="button" style="min-height: 48px; border: 0; border-radius: 8px; background: #357a40; color: #ffffff; font: inherit; font-weight: 700; font-size: 16px; padding: 0 20px; cursor: pointer; width: 100%">Open My hunts</button><button type="button" onClick="{{ undo }}" style="min-height: 44px; border: 1px solid #d6cfc3; border-radius: 8px; background: #ffffff; color: #25231f; font: inherit; font-weight: 600; padding: 0 14px; cursor: pointer">Undo</button></div></sc-if></section></div>
+</template>
+<script>
+class DCLogic {
+  setState(next) {
+    this.state = { ...this.state, ...(typeof next === 'function' ? next(this.state) : next) };
+    draw();
+  }
+}
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { off: {}, done: false }; }
+renderVals() {
+    const s = this.state;
+    const rows = [['Ohoopee Dunes North WMA', 'Sat, Oct 24', 1], ['Beaverdam WMA', 'Sat, Oct 31', 1], ['Paulding Forest WMA', 'Nov 7–8', 1], ['Dawson Forest WMA', 'Sat, Nov 21', 1], ['Rich Mountain WMA', 'Nov 28–29', 1], ['Blue Ridge WMA', 'Sat, Dec 5', 1], ['Sapelo Island WMA', 'Quota, apply by Sep 1', 0], ['Clybel WMA', 'Quota, apply by Sep 1', 0], ['Lanahassee WMA', 'Quota, apply by Sep 1', 0]].map((r, i) => ({ name: r[0], line: r[1], going: r[2], mark: r[2] ? 'Going' : 'Interested', on: !s.off[i], toggle: () => this.setState((p) => ({ off: { ...p.off, [i]: !p.off[i] } })) }));
+    const on = rows.filter((r) => r.on), g = on.filter((r) => r.going).length;
+    return { rows, open: !s.done, done: s.done, none: on.length === 0, label: 'Approve ' + on.length + (on.length === 1 ? ' hunt' : ' hunts'), summary: g + ' Going and ' + (on.length - g) + ' Interested', approve: () => this.setState({ done: true }), undo: () => this.setState({ done: false }) };
+  }
+}
+
+const at = (scope, path) => path.trim().split('.').reduce((value, key) => value?.[key], scope);
+const whole = (text) => /^\{\{([^}]+)\}\}$/.exec(text.trim());
+const fill = (text, scope) => text.replace(/\{\{([^}]+)\}\}/g, (_, path) => String(at(scope, path) ?? ''));
+function build(from, into, scope) {
+  for (const node of from.childNodes) {
+    if (node.nodeType === Node.TEXT_NODE) into.append(fill(node.data, scope));
+    if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    if (node.localName === 'sc-if') {
+      if (at(scope, whole(node.getAttribute('value'))[1])) build(node, into, scope);
+    } else if (node.localName === 'sc-for') {
+      for (const item of at(scope, whole(node.getAttribute('list'))[1]))
+        build(node, into, { ...scope, [node.getAttribute('as')]: item });
+    } else {
+      const copy = node.cloneNode(false);
+      for (const { name, value } of [...node.attributes]) {
+        const hole = whole(value);
+        if (name === 'onclick' || name === 'onchange') {
+          copy.removeAttribute(name);
+          copy.addEventListener(name.slice(2), at(scope, hole[1]));
+        } else if ((name === 'disabled' || name === 'checked') && hole) {
+          copy.removeAttribute(name);
+          copy[name] = Boolean(at(scope, hole[1]));
+        } else copy.setAttribute(name, fill(value, scope));
+      }
+      build(node, copy, scope);
+      into.append(copy);
+    }
+  }
+}
+const mockup = new Component();
+function draw() {
+  const root = document.getElementById('mockup');
+  root.replaceChildren();
+  build(document.getElementById('markup').content, root, mockup.renderVals());
+}
+draw();
+</script>
+</body>
+</html>
