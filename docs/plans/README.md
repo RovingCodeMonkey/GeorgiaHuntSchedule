@@ -12,6 +12,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                   | Status      | Next step                                                                                                                                       | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io        | No      |
+| [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                  | Todo        | Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                            | Yes     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
 | [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                                                               | No      |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
@@ -123,9 +124,8 @@ optional: each step removes hand work from that week.
 
 ### Phase 4: after launch
 
-- Planning hunts with an AI assistant
-  ([PR #162](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/162), `2026-12-ai-hunt-planning`): four stacked
-  PRs, and only the last needs a migration.
+- [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md): four stacked PRs, and only the last needs a
+  migration.
   - The first three need nothing first, so they can start earlier if Phase 1 finishes early.
   - Announcing it needs the live site, open registration, the IPv6 item of the
     [security follow-ups](2026-12-security-hygiene.md), and the privacy page from
