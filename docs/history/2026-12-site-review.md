@@ -41,7 +41,7 @@ where the review ran), and the end-to-end suite.
 | 6   | Search and export limits count each full IPv6 address, so one connection can dodge them                                                                                               | Security      | Low now  | Added to [security follow-ups](../plans/2026-12-security-hygiene.md), item 7                        |
 | 7   | No way to search for an area by name, and the first results are three small-game rows for one area                                                                                    | Usability     | Medium   | [Open design questions](../plans/2026-12-design-open-questions.md) 7 and 8: they need designs first |
 | 8   | Exports still slow everyone: `/health` took 242 ms while an Excel export ran                                                                                                          | Performance   | High     | Already planned: [exports](../plans/2026-12-export-off-main-thread.md)                              |
-| 9   | Unknown addresses, `/robots.txt` and `/sitemap.xml` all answer 200 with the app's page                                                                                                | Search        | Medium   | Left to the analytics and search engine plan                                                        |
+| 9   | Unknown addresses, `/robots.txt` and `/sitemap.xml` all answer 200 with the app's page                                                                                                | Search        | Medium   | Analytics and search engine plan (PR #163)                                                          |
 
 ## Checked and found sound
 

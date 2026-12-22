@@ -76,13 +76,17 @@ the season.
 
 1. [Hunt exports off the request thread](2026-12-export-off-main-thread.md). Any visitor can slow the site for everyone
    today.
-2. Addresses that leave room for other states and other trips, such as `/hunt/georgia` (owner, Dec 22), as the first PR
-   of the analytics and search engine plan. Before the site has a public address, because changing them later breaks
-   shared links and search ranking. Old addresses redirect.
+2. `feat/state-addresses`, the first PR of the [analytics and search engine plan](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/163)
+   (`2026-12-analytics-and-seo`): addresses that leave room for other states and other trips, such as `/hunt/georgia`
+   (owner, Dec 22). Before the site has a public address, because changing them later breaks shared links and search
+   ranking. Old addresses redirect.
 3. [AWS deployment](2026-12-aws-deployment.md), section 5 items 8 onwards. Aim to have it running privately by early
    May, so restore, rebuild and rollback are each practised before strangers arrive.
 4. [Faster first load on phones](2026-12-web-first-load.md).
-5. The rest of the analytics and search engine plan, being written. After step 4, because both change what `index.html` serves.
+5. The rest of the same plan. `feat/server-page-heads` comes after step 4, because both fill `#root` in `index.html`.
+   `feat/visit-counts` can be built any time, switched off; its counter service goes in with step 3.
+   `feat/season-pages` needs the plain-link fix in [review fixes](2026-12-review-fixes.md) and the wording from step 7, and
+   can follow the launch if time is short.
 6. [Public launch readiness](2026-12-launch-readiness.md): privacy, terms, contact, email health.
 7. [A useful front page between seasons](2026-12-between-seasons.md). The designs can be approved any time before.
 8. [Security and housekeeping follow-ups](2026-12-security-hygiene.md).
