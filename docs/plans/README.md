@@ -111,7 +111,15 @@ import happens on a live site, weeks after launch and in a hurry.
 
 ### Phase 4: after launch
 
-- Planning hunts with an AI assistant, being written. It needs the live site and open registration.
+- Planning hunts with an AI assistant
+  ([PR #162](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/162), `2026-12-ai-hunt-planning`): four stacked
+  PRs, and only the last needs a migration.
+  - The first three need nothing first, so they can start earlier if Phase 1 finishes early.
+  - Announcing it needs the live site, open registration, the IPv6 item of the
+    [security follow-ups](2026-12-security-hygiene.md), and the privacy page from
+    [launch readiness](2026-12-launch-readiness.md) for assistants' directories.
+  - Its plan aims to announce before June 1, when quota applications open. A July launch misses that, but the plan
+    gives September 1 as the deer deadline, so announcing soon after launch still helps with deer quota hunts.
 - [Places still without a map of their own](2026-12-places-without-maps.md). Staff data, any time.
 
 ### Parked (pick up only if asked)
