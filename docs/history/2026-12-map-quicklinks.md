@@ -1,13 +1,9 @@
 # Plan: Google Maps and onX links on hunt cards
 
-<!-- plan
-index: Google Maps and onX links on hunt cards
-status: In progress
-next: Owner reviews `feat/map-quicklinks`; move this plan to history once it merges
-mockups: no
--->
+Status: **Done** (Dec 22, 2026), as `feat/map-quicklinks`, PR #164 (no migration).
 
-Status: **In progress** (Dec 22, 2026): built as `feat/map-quicklinks`. No migration.
+> Historical record, kept for why the links point where they do. The current rules are in [DESIGN.md](../../DESIGN.md)
+> (Hunt card) and [docs/architecture/web-features.md](../architecture/web-features.md) ("Outside map links").
 
 ## Why
 
