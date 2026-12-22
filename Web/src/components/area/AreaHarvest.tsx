@@ -101,7 +101,7 @@ export function AreaHarvest({
           <Title order={2} size="h5" id={trendId}>
             {deer ? 'Deer' : 'Bear'} harvest by season
           </Title>
-          <Table.ScrollContainer minWidth={360}>
+          <Table.ScrollContainer type="native" tabIndex={0} minWidth={360}>
             <Table verticalSpacing={6} fz="sm" striped>
               <Table.Thead>
                 <Table.Tr>
@@ -154,7 +154,7 @@ export function AreaHarvest({
               In harvest results
             </AnchorLink>
           </Group>
-          <Table.ScrollContainer minWidth={deer ? 620 : 480}>
+          <Table.ScrollContainer type="native" tabIndex={0} minWidth={deer ? 620 : 480}>
             <Table verticalSpacing={6} fz="sm" striped>
               <Table.Thead>
                 <Table.Tr>

@@ -24,15 +24,18 @@ Status: **Done** (Dec 22, 2026), as `fix/review-fixes`, PR #TBD (no migration). 
   - Week bars were named "Deer · Archery at 138 areas, opens Saturday, …" while showing "Archery · 138 areas · Opens
     Sat · until Oct 16". Their names now start with the label (and a highlighted bar's with its pills), then the
     animal and the days. Desktop bars draw "Opens"/"Closes" with CSS so the row's text stays the label.
-  - Tables that scroll sideways on a phone couldn't be reached by keyboard: every `Table.ScrollContainer` viewport
-    takes `tabIndex: 0` from the theme.
+  - The area page's tables that scroll sideways on a phone couldn't be reached by keyboard: they now use a native
+    scroll box with `tabIndex={0}`. A theme default doing the same for every `Table.ScrollContainer` (through
+    ScrollArea's `viewportProps`) broke five staff e2e tests on phones, so the admin pages' tables are left to
+    the follow-up plan below.
   - Two more links inside sentences (the rut panel's "About these dates" and the acorn survey's PDF link) are
     underlined.
 - **Item 4:** the sign-in frame's `<main>` uses the shared `MAIN_CONTENT_ID`; those pages have no skip link of their
   own, since the card is the whole page.
 - **Not covered by the spec:** signed-in calendar bars (My hunts and friends' trips) still name themselves
   "Deer · Archery at Allatoona WMA, Going, …" while showing "Archery · Allatoona WMA · Going · …". That follow-up is
-  [Calendar bar names for signed-in users](../plans/2026-12-calendar-bar-names.md).
+  [Calendar bar names for signed-in users](../plans/2026-12-calendar-bar-names.md), which also covers the admin
+  pages' wide tables.
 
 ## The plan as written
 

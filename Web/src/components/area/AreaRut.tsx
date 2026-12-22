@@ -102,7 +102,7 @@ export function AreaRut({
             Today, {weekdayLabel(today)}
           </Text>
         )}
-        <Table.ScrollContainer minWidth={strips.length > 2 ? 140 + strips.length * 110 : 0}>
+        <Table.ScrollContainer type="native" tabIndex={0} minWidth={strips.length > 2 ? 140 + strips.length * 110 : 0}>
           <Table fz="sm" verticalSpacing={4} aria-label="Stage dates">
             <Table.Thead>
               <Table.Tr>

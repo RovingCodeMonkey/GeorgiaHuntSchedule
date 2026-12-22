@@ -1,7 +1,6 @@
 import {
   Chip,
   createTheme,
-  TableScrollContainer,
   DEFAULT_THEME,
   defaultVariantColorsResolver,
   type CSSVariablesResolver,
@@ -142,10 +141,6 @@ export function buildTheme(accent: AccentId): MantineThemeOverride {
     components: {
       // A checked Chip without its own colour has white text in Mantine's CSS; the scheme's contrast colour
       // reads on the dark-mode primary too.
-      // A table wider than a phone scrolls sideways: keyboard users reach it with Tab and scroll it with the arrows.
-      TableScrollContainer: TableScrollContainer.extend({
-        defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
-      }),
       Chip: Chip.extend({
         vars: (_theme, props) => ({
           root: props.color === undefined ? { '--chip-color': 'var(--mantine-primary-color-contrast)' } : {},

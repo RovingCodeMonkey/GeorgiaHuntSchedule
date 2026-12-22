@@ -1,7 +1,7 @@
 # Plan: Calendar bar names for signed-in users
 
 <!-- plan
-index: Calendar bar names for signed-in users (spoken names start with what the bar shows)
+index: Calendar bar names for signed-in users, and keyboard access to admin tables
 status: Todo
 next: Build as `fix/calendar-bar-names` (no migration)
 mockups: no
@@ -33,7 +33,13 @@ name themselves differently from what they show:
 4. Update the tests that find these bars by name (`Web/test/calendar/mine.test.ts`, `Web/test/app/SearchPage.test.tsx`
    My hunts and friends tests, `Web/e2e/friends.spec.ts`, `Web/e2e/marks.spec.ts`).
 
+5. **Admin tables:** the staff pages' `Table.ScrollContainer`s scroll sideways on a phone but can't be reached by
+   keyboard. A theme default (`scrollAreaProps.viewportProps.tabIndex`) broke five staff e2e tests on phones
+   (`Web/e2e/admin.spec.ts`: content and Apply buttons never showed), so give each table a native scroll box with
+   `tabIndex={0}` as the area page does (`type="native"`), and run `admin.spec.ts` on phone.
+
 ## Tests
 
 - Add signed-in pages to `Web/e2e/a11y.spec.ts` on the staff e2e server (a seeded user with a Going mark and a
-  friend's trip): the calendar's My hunts, Week and Month, phone and desktop, light and dark.
+  friend's trip): the calendar's My hunts, Week and Month, phone and desktop, light and dark; and the admin Hunts,
+  Audit and Public lands pages.

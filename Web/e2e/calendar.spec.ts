@@ -105,7 +105,7 @@ test('shows a month of days and opens a busy day by kind of hunt, in place', asy
 test("folds a picked group's animals into its own bars and opens one to the group's hunts", async ({ page }) => {
   await page.goto('/?view=calendar&animal_group=%5B%22small-game%22%5D');
   const group = page.getByRole('region', { name: 'Small game' });
-  const bar = group.getByRole('button', { name: /^Small game · / }).first();
+  const bar = group.getByRole('button', { name: /; Small game, / }).first();
   await expect(bar).toBeVisible();
   await expect(page.getByRole('region', { name: 'Squirrel' })).toHaveCount(0);
   await bar.click();
