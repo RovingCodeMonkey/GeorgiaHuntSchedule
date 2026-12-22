@@ -60,7 +60,7 @@ In this order, because several change the same cards and filter panel:
 
 1. **Done (#165):** [Shorter search filters, and "only quota" or "only youth"](../history/2026-12-search-filter-rows/README.md). First, because it
    moves everything in the panel that later plans add to.
-2. **Done:** [Bright badges for the deer bag rules](../history/2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
+2. **Done (#167):** [Bright badges for the deer bag rules](../history/2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
    same row.
 3. [Small fixes from the site review](2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
 4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md).

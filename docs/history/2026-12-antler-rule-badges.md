@@ -1,6 +1,6 @@
 # Plan: Bright badges for the deer bag rules
 
-Status: **Done** (Dec 22, 2026), as `feat/antler-rule-badges` (no migration).
+Status: **Done** (Dec 22, 2026), as `feat/antler-rule-badges`, PR #167 (no migration).
 
 > Historical record, kept for why the deer bag rules are the loudest badges. The current rules are in
 > [DESIGN.md](../../DESIGN.md) (Hunt card's specification badges, Hunt specifics, "Deer bag rules" under colours)
