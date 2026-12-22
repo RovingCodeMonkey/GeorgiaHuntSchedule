@@ -67,7 +67,8 @@ export function MonthJumpRail({ months, on, counts, plans, onPick }: MonthJumpRa
             <span className={classes.railName}>{dayjs(first).format('MMM')}</span>
             <span className={classes.railMarks} aria-hidden>
               {count && count.open > 0 && <span className={classes.railDot}>•</span>}
-              {plan && plan.going > 0 && <span>{String(plan.going)}✓</span>}
+              {/* Drawn by CSS, so "2✓" stays out of the button's text: its name says "2 going". */}
+              {plan && plan.going > 0 && <span className={classes.capWord} data-word={`${String(plan.going)}✓`} />}
               {plan && plan.interested > 0 && <span>★</span>}
               {plan && plan.friends > 0 && <span>👥</span>}
             </span>

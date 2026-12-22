@@ -87,7 +87,7 @@ function LookupList({ kind, singular }: { readonly kind: LookupKind; readonly si
         {(list) => {
           const shown = list.filter((e) => e.name.toLowerCase().includes(filter.trim().toLowerCase()));
           return (
-            <Table.ScrollContainer minWidth={480}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={480}>
               <Table striped verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>

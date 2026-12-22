@@ -53,7 +53,7 @@ export function BookletPictures({ canAttach }: { readonly canAttach: boolean }):
               No hunt years yet.
             </Text>
           ) : (
-            <Table.ScrollContainer minWidth={480}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={480}>
               <Table verticalSpacing="xs" aria-label="Page pictures">
                 <Table.Thead>
                   <Table.Tr>

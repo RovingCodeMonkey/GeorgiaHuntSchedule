@@ -59,6 +59,7 @@ function Place({
       params={{ publicLandId: String(mark.public_land_id) }}
       search={{ season: mark.season_start_year }}
       size="sm"
+      underline="always"
     >
       {mark.location_name}
     </AnchorLink>

@@ -66,6 +66,7 @@ export function FriendTripBar({
               className={classes.planName}
               fw={600}
               size="sm"
+              underline="always"
             >
               {mark.location_name}
             </AnchorLink>

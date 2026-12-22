@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { join } from 'node:path';
-import { expect, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Page } from '@playwright/test';
 import { ADMIN_E2E_ENV, API_DIR } from './admin-env';
 
 export const PASSWORD = 'correct horse battery staple e2e';
@@ -50,6 +50,40 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.getByRole('textbox', { name: 'Email' }).fill(email);
   await page.getByRole('textbox', { name: 'Password', exact: true }).fill(PASSWORD);
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+}
+
+/** Invites an admin, sets up their authenticator app, and signs in again with a code, landing on `redirect`. */
+export async function staffSignIn(page: Page, context: BrowserContext, email: string, redirect: string): Promise<void> {
+  await acceptInviteAndSignIn(page, invite(email, 'admin'), email);
+
+  // The admin area stays closed until MFA is set up.
+  await expect(page).toHaveURL(/\/account/);
+  await expect(page.getByText('One more step')).toBeVisible();
+  const authenticator = page.getByRole('region', { name: 'Authenticator app' });
+  // The path a person takes: press the button first, read why nothing happened, then type the password.
+  const box = authenticator.getByLabel('Your password (to turn the app on)');
+  await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
+  await expect(authenticator.getByText('Enter your password first')).toBeVisible();
+  await expect(box).toBeFocused();
+  await box.fill(PASSWORD);
+  await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
+  const secret = (
+    await page
+      .getByText(/Can’t scan\? Enter this key instead/)
+      .locator('code')
+      .innerText()
+  ).trim();
+  await page.getByLabel('2. Enter the 6-digit code it shows').fill(totp(secret));
+  await page.getByRole('button', { name: 'Turn on' }).click();
+  await page.getByRole('button', { name: 'I’ve saved them' }).click();
+
+  // Signing in again now asks for the code.
+  await context.clearCookies();
+  expect((await page.request.get('/api/admin/overview')).status()).toBe(401);
+  await page.goto(`/login?redirect=${encodeURIComponent(redirect)}`);
+  await signIn(page, email);
+  await page.getByRole('textbox', { name: 'Code', exact: true }).fill(totp(secret));
+  await page.getByRole('button', { name: 'Verify' }).click();
 }
 
 /** RFC 6238 code (SHA-1, 6 digits, 30 s) from a base32 secret, as an authenticator app computes it. */

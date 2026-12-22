@@ -20,7 +20,7 @@ export function DataSourcesPage(): JSX.Element {
       />
       <QueryView query={sources}>
         {(list) => (
-          <Table.ScrollContainer minWidth={860}>
+          <Table.ScrollContainer type="native" tabIndex={0} minWidth={860}>
             <Table striped verticalSpacing="xs">
               <Table.Thead>
                 <Table.Tr>
@@ -113,7 +113,7 @@ function AliasesSection(): JSX.Element {
               None yet.
             </Text>
           ) : (
-            <Table.ScrollContainer minWidth={560}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={560}>
               <Table verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>

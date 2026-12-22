@@ -61,7 +61,7 @@ export function PendingImportPanel({
           This hunt was edited by staff, so the import didn&apos;t change it. Compare the two and choose which to keep.
           {changed.length === 0 && ' The values are the same.'}
         </Text>
-        <Table.ScrollContainer minWidth={480}>
+        <Table.ScrollContainer type="native" tabIndex={0} minWidth={480}>
           <Table striped withTableBorder fz="sm" verticalSpacing={4}>
             <Table.Thead>
               <Table.Tr>
