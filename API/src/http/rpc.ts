@@ -20,6 +20,7 @@ export type {
   FilterOptionsResponse,
   HuntClusterDto,
   HuntDto,
+  HuntLandMapDto,
   HuntSearchResponse,
   QuickFilterDto,
   QuickFilterEntryDto,

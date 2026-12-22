@@ -386,6 +386,14 @@ export interface LandMapOutline {
   readonly geometry: MultiPolygon;
 }
 
+/** Where links to outside map apps point for one land (`PublicLandStore.mapTargets`). */
+export interface LandMapTarget {
+  /** The access point where trusted (`trustedAccess`, as the area page's Directions), else the map pin. */
+  readonly to: { readonly lat: number; readonly lon: number };
+  /** West, south, east, north of all its polygon rows; null when it has none. */
+  readonly bounds: readonly [number, number, number, number] | null;
+}
+
 export interface LandPoint {
   readonly id: number;
   readonly name: string;
@@ -649,6 +657,8 @@ export interface PublicLandStore {
    * Lands without any geometry are absent from the map.
    */
   points(ids: readonly number[]): Promise<Map<number, LandPoint>>;
+  /** Where the hunt cards' Google Maps and onX links point, by land id; lands without geometry are absent. */
+  mapTargets(ids: readonly number[]): Promise<Map<number, LandMapTarget>>;
   /**
    * Every land's drawn outline for the search map: its shown polygons (published or staff's) as one
    * MultiPolygon, by land id. Lands showing a `parent` guess (a tract with its WMA's whole shape) are

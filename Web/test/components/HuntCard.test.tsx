@@ -38,6 +38,7 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   has_excerpt: false,
   corps: null,
   land_change: null,
+  land_map: null,
   ...overrides,
 });
 
@@ -87,6 +88,62 @@ describe('HuntCard "Show on map" (Both view)', () => {
     );
     expect(await screen.findByText('Berry College WMA')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Show on map' })).not.toBeInTheDocument();
+  });
+});
+
+describe('HuntCard map links (Google Maps and onX)', () => {
+  const land_map = { lat: 34.29, lon: -85.21, bounds: [-85.3, 34.25, -85.15, 34.35] as const };
+
+  it('links to directions and to onX in new tabs when the hunt has a map target', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt({ land_map })} />
+      </InRouter>,
+    );
+    const google = await screen.findByRole('link', { name: 'Directions in Google Maps' });
+    expect(google).toHaveAttribute('href', 'https://www.google.com/maps/dir/?api=1&destination=34.29000,-85.21000');
+    const onx = screen.getByRole('link', { name: 'Open in onX Hunt' });
+    expect(onx.getAttribute('href')).toMatch(
+      /^https:\/\/webmap\.onxmaps\.com\/hunt\/map\/query\/34\.300000,-85\.225000,\d+\.\d{2}\/overview$/,
+    );
+    for (const link of [google, onx]) {
+      expect(link).toHaveAttribute('target', '_blank');
+      expect(link).toHaveAttribute('rel', 'noreferrer');
+    }
+  });
+
+  it('offers neither link without a target', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt()} />
+      </InRouter>,
+    );
+    expect(await screen.findByText('Berry College WMA')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Directions in Google Maps' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Open in onX Hunt' })).not.toBeInTheDocument();
+  });
+
+  it('keeps the links on the area page’s own cards', async () => {
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt({ land_map })} areaLink={false} />
+      </InRouter>,
+    );
+    expect(await screen.findByRole('link', { name: 'Directions in Google Maps' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Open in onX Hunt' })).toBeInTheDocument();
+  });
+
+  it('does not also show the land on the map when either link is clicked', async () => {
+    const onShowOnMap = vi.fn();
+    render(
+      <InRouter>
+        <HuntCard hunt={hunt({ land_map })} onShowOnMap={onShowOnMap} />
+      </InRouter>,
+    );
+    // fireEvent, not userEvent: a real click would try to open the outside page in jsdom.
+    fireEvent.click(await screen.findByRole('link', { name: 'Directions in Google Maps' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Open in onX Hunt' }));
+    expect(onShowOnMap).not.toHaveBeenCalled();
   });
 });
 

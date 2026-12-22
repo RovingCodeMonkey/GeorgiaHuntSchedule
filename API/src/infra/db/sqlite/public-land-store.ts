@@ -15,6 +15,7 @@ import type {
   GeometrySummary,
   LandGeometry,
   LandMapOutline,
+  LandMapTarget,
   LandPoint,
   NearbyLand,
   NearQuery,
@@ -30,6 +31,7 @@ import {
   geometryBounds,
   interiorPoint,
   searchBox,
+  trustedAccess,
   type CompiledGeometry,
 } from '../../../lib/geo.js';
 import { areaKey } from '../../../parser/text.js';
@@ -65,6 +67,20 @@ interface CachedGeometryRow {
   readonly source: string;
   readonly geometry: LandGeometry;
   readonly compiled: CompiledGeometry;
+}
+
+/** One geometry row of a land with its name and box (`shapeRowsSync`). */
+interface ShapeRow {
+  readonly id: number;
+  readonly name: string;
+  readonly locationType: string | null;
+  readonly geometryId: number;
+  readonly source: string;
+  readonly kind: string;
+  readonly minLat: number;
+  readonly maxLat: number;
+  readonly minLon: number;
+  readonly maxLon: number;
 }
 
 interface GeometryCache {
@@ -174,6 +190,10 @@ export class SqlitePublicLandStore implements PublicLandStore {
 
   points(ids: readonly number[]): Promise<Map<number, LandPoint>> {
     return settle(() => this.pointsSync(ids));
+  }
+
+  mapTargets(ids: readonly number[]): Promise<Map<number, LandMapTarget>> {
+    return settle(() => this.mapTargetsSync(ids));
   }
 
   mapOutlines(): Promise<readonly LandMapOutline[]> {
@@ -362,6 +382,49 @@ export class SqlitePublicLandStore implements PublicLandStore {
    */
   private pointsSync(ids: readonly number[]): Map<number, LandPoint> {
     const out = new Map<number, LandPoint>();
+    for (const [id, shapes] of this.shapeRowsSync(ids)) {
+      const pin = this.pinOf(shapes);
+      if (pin) out.set(id, pin);
+    }
+    return out;
+  }
+
+  /**
+   * Where the hunt cards' outside map links point: the locations-file point where `trustedAccess`
+   * trusts it (the same rule as the area page's Directions), else the map pin; with the box around
+   * all the land's polygon rows, so onX can fit the land.
+   */
+  private mapTargetsSync(ids: readonly number[]): Map<number, LandMapTarget> {
+    const out = new Map<number, LandMapTarget>();
+    const cache = this.geometryCache();
+    for (const [id, shapes] of this.shapeRowsSync(ids)) {
+      const pin = this.pinOf(shapes);
+      if (!pin) continue;
+      const polygons = shapes.filter((s) => POLYGON_KINDS.has(s.kind));
+      const csvRow = shapes.find((s) => s.source === CSV_SOURCE && s.kind === 'Point');
+      const csv = csvRow ? { lat: csvRow.minLat, lon: csvRow.minLon } : null;
+      const compiled = polygons.flatMap((s) => {
+        const row = cache.byId.get(s.geometryId);
+        return row ? [row.compiled] : [];
+      });
+      const to = trustedAccess(csv, compiled) ?? { lat: pin.lat, lon: pin.lon };
+      const bounds =
+        polygons.length > 0
+          ? ([
+              Math.min(...polygons.map((s) => s.minLon)),
+              Math.min(...polygons.map((s) => s.minLat)),
+              Math.max(...polygons.map((s) => s.maxLon)),
+              Math.max(...polygons.map((s) => s.maxLat)),
+            ] as const)
+          : null;
+      out.set(id, { to, bounds });
+    }
+    return out;
+  }
+
+  /** Each land's geometry rows (with names and boxes), in id order; lands without any are absent. */
+  private shapeRowsSync(ids: readonly number[]): Map<number, ShapeRow[]> {
+    const byLand = new Map<number, ShapeRow[]>();
     for (const part of chunks([...new Set(ids)], IN_CHUNK)) {
       const rows = this.db
         .select({
@@ -381,21 +444,29 @@ export class SqlitePublicLandStore implements PublicLandStore {
         .where(inArray(publicLands.id, part))
         .orderBy(asc(publicLandGeometries.id))
         .all();
-      const byLand = new Map<number, typeof rows>();
-      for (const r of rows) byLand.set(r.id, [...(byLand.get(r.id) ?? []), r]);
-      for (const [id, shapes] of byLand) {
-        const first = shapes[0];
-        if (!first) continue;
-        const polygonIds = shapes.filter((s) => POLYGON_KINDS.has(s.kind)).map((s) => s.geometryId);
-        const fallback = shapes.find((s) => s.source === CSV_SOURCE) ?? first;
-        const pin = (polygonIds.length > 0 ? this.interiorOf(polygonIds) : null) ?? {
-          lat: (fallback.minLat + fallback.maxLat) / 2,
-          lon: (fallback.minLon + fallback.maxLon) / 2,
-        };
-        out.set(id, { id, name: first.name, locationType: toLocationType(first.locationType), ...pin });
+      for (const r of rows) {
+        const list = byLand.get(r.id);
+        if (list) list.push(r);
+        else byLand.set(r.id, [r]);
       }
     }
-    return out;
+    return byLand;
+  }
+
+  /**
+   * A land's map pin: a point inside its outline (published or staff's polygons) when it has one,
+   * else its locations-file point (a rough access point), else the centre of its first shape.
+   */
+  private pinOf(shapes: readonly ShapeRow[]): LandPoint | null {
+    const first = shapes[0];
+    if (!first) return null;
+    const polygonIds = shapes.filter((s) => POLYGON_KINDS.has(s.kind)).map((s) => s.geometryId);
+    const fallback = shapes.find((s) => s.source === CSV_SOURCE) ?? first;
+    const pin = (polygonIds.length > 0 ? this.interiorOf(polygonIds) : null) ?? {
+      lat: (fallback.minLat + fallback.maxLat) / 2,
+      lon: (fallback.minLon + fallback.maxLon) / 2,
+    };
+    return { id: first.id, name: first.name, locationType: toLocationType(first.locationType), ...pin };
   }
 
   /** The shown polygon rows of every land, one MultiPolygon each, without `parent` guesses. */

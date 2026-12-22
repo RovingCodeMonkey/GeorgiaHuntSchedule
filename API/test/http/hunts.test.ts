@@ -16,6 +16,7 @@ interface HuntJson {
   readonly distance_miles: number | null;
   readonly start_date: string | null;
   readonly source_text: string;
+  readonly land_map: { lat: number; lon: number; bounds: number[] | null } | null;
 }
 interface SearchJson {
   readonly total: number;
@@ -54,6 +55,18 @@ describe('/api/hunts', () => {
     const body = await get('limit=3');
     expect(body).toMatchObject({ total: 9, limit: 3, offset: 0 });
     expect(body.hunts).toHaveLength(3);
+  });
+
+  it('gives hunts at a land with a point a map target for the card links, and the rest none', async () => {
+    const { hunts } = await get('limit=100');
+    const at = (name: string) => hunts.filter((h) => h.location_name === name).map((h) => h.land_map);
+    expect(at('Near WMA').length).toBeGreaterThan(0);
+    for (const target of at('Near WMA')) expect(target).toEqual({ lat: 33, lon: -84, bounds: null });
+    // Other WMA has no geometry; statewide rows have no land.
+    expect(new Set(at('Other WMA'))).toEqual(new Set([null]));
+    const statewide = hunts.filter((h) => h.public_land_id === null);
+    expect(statewide.length).toBeGreaterThan(0);
+    for (const h of statewide) expect(h.land_map).toBeNull();
   });
 
   it('takes several values by repeating a key, and "all" for no filter', async () => {
