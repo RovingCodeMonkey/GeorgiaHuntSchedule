@@ -1,7 +1,11 @@
 import { ThemeIcon } from '@mantine/core';
 import {
+  IconCircleMinus,
+  IconCirclePlus,
+  IconDeer,
   IconMedal,
   IconMoodKid,
+  IconRuler2,
   IconSchool,
   IconStar,
   IconTicket,
@@ -9,7 +13,7 @@ import {
   type Icon,
 } from '@tabler/icons-react';
 import type { JSX } from 'react';
-import { SPECIALTY_CHIPS, type SpecialtyTag } from '../../search/specifics';
+import { SPECIALTY_CHIPS, type BagRuleTag, type SpecialtyTag } from '../../search/specifics';
 
 const ICONS: Readonly<Record<SpecialtyTag, Icon>> = {
   Quota: IconTicket,
@@ -19,6 +23,22 @@ const ICONS: Readonly<Record<SpecialtyTag, Icon>> = {
   Veteran: IconMedal,
   'Hunt & Learn': IconSchool,
 };
+
+const BAG_RULE_ICONS: Readonly<Record<BagRuleTag, Icon>> = {
+  Bonus: IconCirclePlus,
+  'Antler Restricted': IconRuler2,
+  'Antlerless Only': IconCircleMinus,
+  'Buck Only': IconDeer,
+};
+
+/**
+ * A deer bag rule's icon, plain (it sits inside a filled badge or a chip). Decorative: the rule's name
+ * is always written beside it. Nothing for other tags.
+ */
+export function BagRuleIcon({ tag, size = 12 }: { readonly tag: string; readonly size?: number }): JSX.Element | null {
+  const BagIcon = (BAG_RULE_ICONS as Readonly<Record<string, Icon>>)[tag];
+  return BagIcon ? <BagIcon size={size} stroke={2} aria-hidden /> : null;
+}
 
 export interface HuntTagIconProps {
   readonly tag: string;

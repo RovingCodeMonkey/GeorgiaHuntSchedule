@@ -15,7 +15,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | In progress | Owner reviews `feat/map-quicklinks`; move this plan to history once it merges                                                                   | No      |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                  | Todo        | Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                            | Yes     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
-| [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                                                               | No      |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                       | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                        | Yes     |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
@@ -61,7 +60,7 @@ In this order, because several change the same cards and filter panel:
 
 1. **Done (#165):** [Shorter search filters, and "only quota" or "only youth"](../history/2026-12-search-filter-rows/README.md). First, because it
    moves everything in the panel that later plans add to.
-2. [Bright badges for the deer bag rules](2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
+2. **Done:** [Bright badges for the deer bag rules](../history/2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
    same row.
 3. [Small fixes from the site review](2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
 4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md).

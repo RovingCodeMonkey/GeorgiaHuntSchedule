@@ -1,13 +1,24 @@
 # Plan: Bright badges for the deer bag rules
 
-<!-- plan
-index: Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)
-status: Todo
-next: Build as `feat/antler-rule-badges` (no migration)
-mockups: no
--->
+Status: **Done** (Dec 22, 2026), as `feat/antler-rule-badges` (no migration).
 
-Status: **Todo** (Dec 21, 2026). Claims no migration.
+> Historical record, kept for why the deer bag rules are the loudest badges. The current rules are in
+> [DESIGN.md](../../DESIGN.md) (Hunt card's specification badges, Hunt specifics, "Deer bag rules" under colours)
+> and [docs/architecture/web-features.md](../architecture/web-features.md).
+
+## How the build differed from the plan
+
+- **Colour:** `red.9` (`#c92a2a`), white text at about 5.4:1. Kept over `orange.9`: Federal Land's location badge is
+  the light variant (pale red ground, red text, top right of the card) while the bag rules are filled and sit in the
+  tag row with icons. No screenshot puts the two side by side; look at one by hand if they ever seem alike.
+- **Icons** are as planned. In the filter they sit in each chip's label, so they show picked or not; Mantine's
+  `icon` prop would only show them once picked.
+- **The icon map** lives with the specialty icons in `HuntTagIcon.tsx` (`BagRuleIcon`), so `specifics.ts` stays
+  free of React.
+- **The contrast test** is in `Web/test/components/TagBadges.test.tsx` with the order and chip tests, reading the
+  shade from the app's theme.
+- **Screenshot:** a new `bag-rule-badges-phone.png` (Cohutta WMA, Buck Only and Bonus) from `e2e/filters.spec.ts`,
+  rather than retaking `home-phone.png`.
 
 ## Why
 

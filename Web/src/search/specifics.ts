@@ -59,6 +59,29 @@ export const ARCHERY_ONLY_BADGE = { label: 'Archery only area', color: 'violet' 
 
 const DEER_ONLY: readonly string[] = DEER_ONLY_SPECIFIC_TAGS;
 
+/**
+ * The deer bag rules (Bonus, Antler restricted, Antlerless only, Buck only): which deer a hunter may
+ * take, and whether one counts against the season limit. They are the API's deer-only specifics, in
+ * its order.
+ */
+export type BagRuleTag = (typeof DEER_ONLY_SPECIFIC_TAGS)[number];
+export const BAG_RULE_TAGS: readonly BagRuleTag[] = DEER_ONLY_SPECIFIC_TAGS;
+
+/**
+ * How a bag rule shows wherever tags do: filled deep red, white text (at least 4.5:1, pinned by a
+ * test), its own icon, first in the row. No other badge is filled red; CWD is filled yellow.
+ */
+export const BAG_RULE_BADGE = { color: 'red.9', variant: 'filled' } as const;
+
+export function isBagRuleTag(tag: string): tag is BagRuleTag {
+  return DEER_ONLY.includes(tag);
+}
+
+/** The tags with the bag rules first (in the API's order), then the rest as they were. */
+export function bagRulesFirst(tags: readonly string[]): string[] {
+  return [...BAG_RULE_TAGS.filter((t) => tags.includes(t)), ...tags.filter((t) => !isBagRuleTag(t))];
+}
+
 const SPECIFIC_LABELS: Readonly<Record<HuntSpecificTag, string>> = {
   Bonus: 'Bonus',
   'Antler Restricted': 'Antler restricted',
