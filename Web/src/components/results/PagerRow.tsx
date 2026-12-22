@@ -1,6 +1,7 @@
 import { Group, Pagination, Select } from '@mantine/core';
 import type { JSX } from 'react';
 import { PAGE_SIZES } from '../../search/schema';
+import { pagerControlProps } from './pagerControlProps';
 
 export interface PagerRowProps {
   readonly pages: number;
@@ -24,6 +25,7 @@ export function PagerRow({ pages, page, pageSize, onPage, onPageSize }: PagerRow
         size="sm"
         siblings={1}
         boundaries={1}
+        getControlProps={pagerControlProps}
       />
       <Select
         aria-label="Results per page"

@@ -48,7 +48,7 @@ export function AreaRut({
           </Title>
           <Text size="xs" c="dimmed">
             Estimates from DNR&apos;s county rut map ·{' '}
-            <Anchor component="button" type="button" size="xs" onClick={open}>
+            <Anchor component="button" type="button" size="xs" underline="always" onClick={open}>
               About the rut map
             </Anchor>
           </Text>

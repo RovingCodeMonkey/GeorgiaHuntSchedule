@@ -143,6 +143,11 @@
   line-height: 1;
 }
 
+/* "Opens" and "Closes" inside a desktop bar: drawn, not text (SpanBar says why). */
+.capWord::before {
+  content: attr(data-word);
+}
+
 .swatch {
   display: inline-block;
   flex: none;

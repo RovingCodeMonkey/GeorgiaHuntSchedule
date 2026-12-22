@@ -42,7 +42,7 @@ function Rating({ rating }: { readonly rating: MastRating | null }): JSX.Element
 
 function PdfLink({ pdf }: { readonly pdf: string }): JSX.Element {
   return (
-    <Anchor href={pdf} target="_blank" rel="noreferrer" size="xs">
+    <Anchor href={pdf} target="_blank" rel="noreferrer" size="xs" underline="always">
       DNR's survey (PDF)
     </Anchor>
   );

@@ -126,8 +126,10 @@ export function spanLabel(span: CalendarSpanDto): string {
 }
 
 /**
- * Everything the bar draws, for screen readers: "Deer · Archery at 138 areas, open all week, since
- * Sep 12, until Oct 10". The day header is hidden from them, so the days are spelled out here.
+ * Everything the bar draws, for screen readers and voice control: "Archery · 138 areas · Opens Sat · until
+ * Oct 16; Deer, opens Saturday, Sep 12". It starts with the bar's own label, so a voice command naming
+ * what the bar shows finds it, then gives the animal (the heading above it) and the days in full: the
+ * day header is hidden from screen readers.
  */
 export function spanAccessibleName(span: CalendarSpanDto, week: Pick<CalendarRange, 'from' | 'to'>): string {
   const day = (d: string): string => dayjs(d).format('dddd, MMM D');
@@ -143,7 +145,7 @@ export function spanAccessibleName(span: CalendarSpanDto, week: Pick<CalendarRan
           : span.from === week.from && span.to === week.to
             ? 'open all week'
             : `open ${day(span.from)} to ${day(span.to)}`;
-  return [`${spanTitle(span)} at ${spanPlace(span)}`, days, ...spanEnds(span)].join(', ');
+  return `${spanLabel(span)}; ${span.animal}, ${days}`;
 }
 
 type SpanHunts = Pick<CalendarSpanDto, 'from' | 'to' | 'animal' | 'group' | 'weapon_type' | 'names'>;

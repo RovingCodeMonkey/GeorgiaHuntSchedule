@@ -3,7 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
 import { Fragment, type JSX } from 'react';
 import type { HuntDto } from '../../api/client';
-import { colorFor } from '../../map/layers';
+import { typeBadgeProps } from '../../map/typeBadge';
 import { useMarkLookup } from '../../marks/useMarks';
 import { noticePlaceOf } from '../../notices/notices';
 import { clusterTitle, sharedValue } from '../../search/clusters';
@@ -93,7 +93,7 @@ export function ClusterCard({
           <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
             <LandChangeBadge change={first.land_change} />
             <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
-            <Badge size="sm" color={colorFor(first.location_type)} variant="light">
+            <Badge size="sm" {...typeBadgeProps(first.location_type)}>
               {first.location_type}
             </Badge>
           </Group>

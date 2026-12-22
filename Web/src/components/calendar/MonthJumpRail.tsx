@@ -18,8 +18,16 @@ export interface MonthJumpRailProps {
   readonly onPick: (month: string) => void;
 }
 
+/**
+ * The month's spoken name. It starts with the visible text ("Aug"), so voice control finds the button by what it
+ * shows, then gives the full month, the year and the marks in words.
+ */
 function railName(first: string, counts: CalendarMonthDto | undefined, plans: MonthPlans | undefined): string {
-  const parts = [dayjs(first).format('MMMM YYYY')];
+  const short = dayjs(first).format('MMM');
+  const month = dayjs(first).format('MMMM');
+  const year = dayjs(first).format('YYYY');
+  // "May" needs no repeat: "May 2026".
+  const parts = [short === month ? `${month} ${year}` : `${short}, ${month} ${year}`];
   if (counts) parts.push(counts.open === 0 ? 'no hunts open' : `${countLabel(counts.open, 'hunt')} open`);
   if (plans && plans.going > 0) parts.push(`${String(plans.going)} going`);
   if (plans && plans.interested > 0) parts.push(`${String(plans.interested)} on your shortlist`);

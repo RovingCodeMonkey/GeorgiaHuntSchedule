@@ -265,7 +265,7 @@ export function LoginPage(): JSX.Element {
       {config.signupMode !== 'invite' && (
         <Text size="sm" ta="center">
           New here?{' '}
-          <Anchor component={Link} to="/register">
+          <Anchor component={Link} to="/register" underline="always">
             Create an account
           </Anchor>
         </Text>

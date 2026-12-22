@@ -72,7 +72,7 @@ import { ShowAllHuntsButton, ShowIgnoredButton } from '../components/marks/ShowM
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { colorFor } from '../map/layers';
+import { typeBadgeProps } from '../map/typeBadge';
 import { markedOnlySentence, markVisible, toggleShowMark } from '../marks/marks';
 import { useMarkLookup, useMarksParam, useShowMarks } from '../marks/useMarks';
 import { countiesLabel, countLabel, seasonLabel } from '../search/format';
@@ -462,11 +462,7 @@ function Summary({
         {land.name}
       </Title>
       <Group gap="xs" wrap="wrap">
-        {land.locationType && (
-          <Badge color={colorFor(land.locationType)} variant="light">
-            {land.locationType}
-          </Badge>
-        )}
+        {land.locationType && <Badge {...typeBadgeProps(land.locationType)}>{land.locationType}</Badge>}
         {archery && <ArcheryOnlyBadge size="sm" />}
         {land.feralHogs.status === 'yes' && (
           <Badge color="grape" variant="light">

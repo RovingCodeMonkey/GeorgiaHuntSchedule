@@ -1,11 +1,16 @@
 import {
+  Chip,
   createTheme,
+  TableScrollContainer,
   DEFAULT_THEME,
+  defaultVariantColorsResolver,
   type CSSVariablesResolver,
   type MantineColor,
   type MantineColorsTuple,
   type MantineThemeOverride,
+  type VariantColorsResolver,
 } from '@mantine/core';
+import { typeBadgeVariables } from '../map/typeBadge';
 
 /**
  * "Warm paper": the app's neutral palette. A faint cream page behind white cards, warm greys for borders and muted
@@ -92,16 +97,36 @@ type Shade = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 const COLORS = { ...DEFAULT_THEME.colors, gray: WARM_GRAY, dark: WARM_DARK, green: FOREST_GREEN };
 
 /** Page and panel colours that Mantine's own variables don't cover. */
-export const cssVariablesResolver: CSSVariablesResolver = () => ({
-  variables: {},
-  light: {
-    '--mantine-color-body': PANEL_LIGHT,
-    '--app-page': PAGE_BACKGROUND.light,
-  },
-  dark: {
-    '--app-page': PAGE_BACKGROUND.dark,
-  },
-});
+export const cssVariablesResolver: CSSVariablesResolver = () => {
+  const typeBadges = typeBadgeVariables();
+  return {
+    variables: {},
+    light: {
+      '--mantine-color-body': PANEL_LIGHT,
+      '--app-page': PAGE_BACKGROUND.light,
+      ...typeBadges.light,
+    },
+    dark: {
+      '--app-page': PAGE_BACKGROUND.dark,
+      ...typeBadges.dark,
+    },
+  };
+};
+
+/**
+ * Mantine picks the text colour of a filled primary control from the light-mode shade only, so in dark mode
+ * (a lighter shade) white text stayed on a light green. Filled primary controls take the scheme's own
+ * contrast colour instead (`--mantine-primary-color-contrast`, worked out per scheme by Mantine).
+ */
+const variantColorResolver: VariantColorsResolver = (input) => {
+  const colors = defaultVariantColorsResolver(input);
+  const primary = input.color === undefined || input.color === input.theme.primaryColor;
+  const autoContrast = input.autoContrast ?? input.theme.autoContrast;
+  if (input.variant === 'filled' && primary && autoContrast) {
+    return { ...colors, color: 'var(--mantine-primary-color-contrast)' };
+  }
+  return colors;
+};
 
 export function buildTheme(accent: AccentId): MantineThemeOverride {
   return createTheme({
@@ -111,6 +136,22 @@ export function buildTheme(accent: AccentId): MantineThemeOverride {
     primaryShade: { light: ACCENTS[accent].light as Shade, dark: DARK_PRIMARY_SHADE },
     // Picks black or white text on filled components so every accent stays readable.
     autoContrast: true,
+    // WCAG's crossover: above this luminance black text reads better than white (Mantine's default is 0.3).
+    luminanceThreshold: 0.179,
+    variantColorResolver,
+    components: {
+      // A checked Chip without its own colour has white text in Mantine's CSS; the scheme's contrast colour
+      // reads on the dark-mode primary too.
+      // A table wider than a phone scrolls sideways: keyboard users reach it with Tab and scroll it with the arrows.
+      TableScrollContainer: TableScrollContainer.extend({
+        defaultProps: { scrollAreaProps: { viewportProps: { tabIndex: 0 } } },
+      }),
+      Chip: Chip.extend({
+        vars: (_theme, props) => ({
+          root: props.color === undefined ? { '--chip-color': 'var(--mantine-primary-color-contrast)' } : {},
+        }),
+      }),
+    },
     defaultRadius: 'md',
     // Mantine's own transitions (menus, modals, tooltips) end at once with the system's reduced motion.
     respectReducedMotion: true,

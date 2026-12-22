@@ -50,6 +50,7 @@ import {
   radiusRing,
   toFeatureCollection,
 } from '../../map/layers';
+import { typeBadgeProps } from '../../map/typeBadge';
 import {
   emphasisOf,
   LABEL_LAYER_IDS,
@@ -438,7 +439,7 @@ export default function HuntMap({
                 {selected.properties.name}
               </Text>
               <Group gap={6}>
-                <Badge size="xs" color={colorFor(selected.properties.location_type)} variant="filled">
+                <Badge size="xs" {...typeBadgeProps(selected.properties.location_type, 'filled')}>
                   {selected.properties.location_type ?? 'Other'}
                 </Badge>
                 <Text size="xs" c="dimmed">

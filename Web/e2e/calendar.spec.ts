@@ -15,13 +15,15 @@ test('shows a week of bars, steps through the season and opens a bar in the draw
   // follow Georgia's archery season (Allatoona, Hartwell, Russell, W.F. George, West Point). Two areas whose archery closes
   // on Sunday, Sep 13, get a bar of their own.
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('button', { name: /^Deer · Archery at 142 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('button', {
+    name: /^Archery · 142 areas · Opens Sat · .*; Deer, opens Saturday, Sep 12/,
+  });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   // The hunt year's months, August to May, this one pressed.
   const rail = page.getByRole('group', { name: 'Months' });
   await expect(rail.getByRole('button')).toHaveCount(10);
-  await expect(rail.getByRole('button', { name: /^September 2026, [\d,]+ hunts open/ })).toHaveAttribute(
+  await expect(rail.getByRole('button', { name: /^Sep, September 2026, [\d,]+ hunts open/ })).toHaveAttribute(
     'aria-pressed',
     'true',
   );
@@ -35,7 +37,7 @@ test('shows a week of bars, steps through the season and opens a bar in the draw
   await expect(
     page
       .getByRole('region', { name: 'Deer' })
-      .getByRole('button', { name: /^Deer · Archery at \d+ areas, open all week, since Sep 12/ })
+      .getByRole('button', { name: /^Archery · \d+ areas · since Sep 12 · .*; Deer, open all week/ })
       .first(),
   ).toBeVisible();
   await expect(page.getByRole('button', { name: 'This week' })).toBeEnabled();
@@ -95,7 +97,7 @@ test('shows a month of days and opens a busy day by kind of hunt, in place', asy
   // The rail jumps to another month.
   await page
     .getByRole('group', { name: 'Months' })
-    .getByRole('button', { name: /^November 2026/ })
+    .getByRole('button', { name: /^Nov, November 2026/ })
     .click();
   await expect(page.getByRole('heading', { name: 'November 2026' })).toBeVisible();
 });

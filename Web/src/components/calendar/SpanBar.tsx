@@ -22,14 +22,19 @@ export interface SpanBarProps {
 }
 
 /** The pills a highlighted bar's label starts with: "✓ Going", "★ Shortlist", "👥 Sam, Lee". */
+function pillTexts(highlight: SpanHighlight): { readonly mine: string | null; readonly friends: string | null } {
+  return {
+    mine: highlight.going ? '✓ Going' : highlight.interested ? '★ Shortlist' : null,
+    friends: highlight.friends.length > 0 ? `👥 ${namesLabel(highlight.friends)}` : null,
+  };
+}
+
 export function PlanPills({ highlight }: { readonly highlight: SpanHighlight }): JSX.Element {
+  const { mine, friends } = pillTexts(highlight);
   return (
     <span className={classes.pills}>
-      {highlight.going && <span className={`${classes.pill} ${classes.pillGoing}`}>✓ Going</span>}
-      {!highlight.going && highlight.interested && <span className={classes.pill}>★ Shortlist</span>}
-      {highlight.friends.length > 0 && (
-        <span className={`${classes.pill} ${classes.pillFriends}`}>👥 {namesLabel(highlight.friends)}</span>
-      )}
+      {mine && <span className={`${classes.pill} ${highlight.going ? classes.pillGoing : ''}`}>{mine}</span>}
+      {friends && <span className={`${classes.pill} ${classes.pillFriends}`}>{friends}</span>}
     </span>
   );
 }
@@ -48,7 +53,12 @@ export function SpanBar({ span, week, todayColumn, weaponOrder, wide, highlight,
   const barClass = [classes.bar, span.opens ? classes.opens : '', span.closes ? classes.closes : '']
     .filter(Boolean)
     .join(' ');
-  const name = [spanAccessibleName(span, week), ...(highlight ? [highlightSentence(highlight)] : [])].join('; ');
+  // The name starts with what the row shows (pills, then the label), so voice control finds it by its words.
+  const pills = highlight ? Object.values(pillTexts(highlight)).filter((t) => t !== null) : [];
+  const name = [
+    [...pills, spanAccessibleName(span, week)].join(' '),
+    ...(highlight ? [highlightSentence(highlight)] : []),
+  ].join('; ');
   return (
     <UnstyledButton
       className={[classes.track, classes.row, highlight ? classes.highlighted : ''].filter(Boolean).join(' ')}
@@ -77,8 +87,20 @@ export function SpanBar({ span, week, todayColumn, weaponOrder, wide, highlight,
         }}
         aria-hidden
       >
-        <span className={span.opens ? undefined : classes.glyph}>{span.opens ? (words ? 'Opens' : '') : '‹'}</span>
-        <span className={span.closes ? undefined : classes.glyph}>{span.closes ? (words ? 'Closes' : '') : '›'}</span>
+        {/* The cap words are drawn by CSS (`data-word`): the label already says "Opens Sat", so they stay out
+            of the row's text and its spoken name can start with all of what the row shows. */}
+        <span
+          className={span.opens ? classes.capWord : classes.glyph}
+          data-word={span.opens && words ? 'Opens' : undefined}
+        >
+          {span.opens ? '' : '‹'}
+        </span>
+        <span
+          className={span.closes ? classes.capWord : classes.glyph}
+          data-word={span.closes && words ? 'Closes' : undefined}
+        >
+          {span.closes ? '' : '›'}
+        </span>
       </span>
     </UnstyledButton>
   );

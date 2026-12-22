@@ -5,6 +5,7 @@ import { useAudit, type AuditPage as AuditPageData } from '../../admin/api';
 import { whenLabel } from '../../admin/format';
 import { AdminPageHeader, QueryView } from '../../admin/ui';
 import { AnchorLink } from '../../components/AnchorLink';
+import { pagerControlProps } from '../../components/results/pagerControlProps';
 
 const route = getRouteApi('/signed-in/admin/audit');
 const PAGE_SIZE = 50;
@@ -106,6 +107,7 @@ export function AuditPage(): JSX.Element {
                 total={Math.ceil(data.total / PAGE_SIZE)}
                 value={page}
                 onChange={(p) => void navigate({ search: (s) => ({ ...s, page: p === 1 ? undefined : p }) })}
+                getControlProps={pagerControlProps}
               />
             )}
           </Stack>
