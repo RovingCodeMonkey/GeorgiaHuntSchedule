@@ -17,6 +17,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                  | No      |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                     | No      |
 | [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | Todo        | Build as `feat/map-quicklinks` (no migration)                                                                | No      |
+| [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                            | Todo        | Owner approves the mockups, then build as `feat/open-registration` (no migration)                            | Yes     |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                    | No      |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
@@ -68,6 +69,8 @@ remaining open plans:
      menu; it answers the explanations part of open design question 4).
    - [Bright badges for the deer bag rules](2026-12-antler-rule-badges.md) (no migration: Buck only, Antlerless only,
      Antler restricted and Bonus filled in one bright colour with their own icons, first in the badge row).
+   - [Open registration and a Sign in button in the header](2026-12-open-registration/README.md) (no migration;
+     mockups wait for the owner's approval: `SIGNUP_MODE` defaults to `open`, and it answers open design question 6).
 5. **Wave 5 — API hardening & production deployment/archive stack:**
 
 - [AWS deployment](2026-12-aws-deployment.md): section 6 answered (Route 53, SES; domain name still to choose),
