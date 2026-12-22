@@ -49,7 +49,7 @@ By the owner on Dec 22, 2026:
   the state profile, so another state needs no text changes.
 - **What is counted:** which search features people use, in detail (part 4).
 - **Where it is shared:** the Georgia Outdoor News forum, possibly Facebook, and friends in Georgia.
-- **Domain, for now:** likely `huntgeorgia.rovingcodemonkey.com`. It may change later, so the plan has to survive a move.
+- **Domain, for now:** likely `huntgeorgia.rovingcodemonkey.io`. It may change later, so the plan has to survive a move.
 
 **If time is short,** parts 1, 2 and 4 are the ones to have at launch. They make shared links look right and show what
 friends use. The season pages (part 3) only matter for strangers arriving from Google, so they can follow.
@@ -84,7 +84,7 @@ Do this before launch: moving pages later means redirects, and weeks of unsettle
 
 ### If the domain changes later
 
-The site can start on `huntgeorgia.rovingcodemonkey.com` and move. Keep `/hunt/georgia` in the addresses even though the
+The site can start on `huntgeorgia.rovingcodemonkey.io` and move. Keep `/hunt/georgia` in the addresses even though the
 name repeats it: a move then changes only the host, and every page has an exact new address.
 
 - **Only `APP_URL` names the host.** Canonical addresses, the sitemap, share pictures, emails and calendar files all read
