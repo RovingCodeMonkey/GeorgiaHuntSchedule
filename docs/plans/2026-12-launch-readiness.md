@@ -63,7 +63,7 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
 
 ## Questions for the owner
 
-1. **Which address should reports go to?** It will be public. The suggestion is `huntgeorgia@rovingcodemonkey.com`,
+1. **Which address should reports go to?** It will be public. The suggestion is `huntgeorgia@rovingcodemonkey.io`,
    forwarding to the owner's own inbox. Set it as `CONTACT_EMAIL`, so it can change without a release.
 2. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
 

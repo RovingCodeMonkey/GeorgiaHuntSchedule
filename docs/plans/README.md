@@ -11,7 +11,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                                                   | Status      | Next step                                                                                                                                       | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.com       | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io        | No      |
 | [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                                                               | No      |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
@@ -48,7 +48,7 @@ free number when it is built, so no other plan names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
-- **Say where `rovingcodemonkey.com`'s DNS is managed.** The site will likely be `huntgeorgia.rovingcodemonkey.com` for now
+- **Say where `rovingcodemonkey.io`'s DNS is managed.** The site will likely be `huntgeorgia.rovingcodemonkey.io` for now
   (owner, Dec 22). The deployment and sign-up email each need records added there.
 - **Approve the sign-in screens** in the [open registration](2026-12-open-registration/README.md) mockups.
 - **Pick the contact address** and say whether the About page names you

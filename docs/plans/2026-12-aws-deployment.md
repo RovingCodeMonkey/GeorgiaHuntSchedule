@@ -3,7 +3,7 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.com
+next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 -->
 
@@ -415,11 +415,11 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
   are needed on day one, and **leaving the SES sandbox is a blocker for the first deploy**: in the sandbox SES only
   mails verified addresses, so invitations to anyone else would fail. Request production access (a support form,
   usually answered in a day) as soon as the domain is chosen.
-- **The address, for now** (owner, Dec 22, 2026): likely **`huntgeorgia.rovingcodemonkey.com`**, a subdomain of the owner's
+- **The address, for now** (owner, Dec 22, 2026): likely **`huntgeorgia.rovingcodemonkey.io`**, a subdomain of the owner's
   own domain. What that changes:
-  - The Route 53 zone is for `huntgeorgia.rovingcodemonkey.com` only (`domain_name`). The rest of `rovingcodemonkey.com`
+  - The Route 53 zone is for `huntgeorgia.rovingcodemonkey.io` only (`domain_name`). The rest of `rovingcodemonkey.io`
     stays where it is: the owner adds the zone's four NS records for `huntgeorgia` once, at the current DNS host.
-  - SES sends from the subdomain (`no-reply@huntgeorgia.rovingcodemonkey.com`), so its DKIM, SPF and DMARC records all
+  - SES sends from the subdomain (`no-reply@huntgeorgia.rovingcodemonkey.io`), so its DKIM, SPF and DMARC records all
     live in the new zone and can't affect mail for the main domain.
   - "For now" means it may move. Keep the host name in settings only (`SITE_HOST`, `APP_URL`, `MAIL_FROM`), never in code.
     A move later needs redirects from this address kept running, and people who installed the app or saved a sign-in
