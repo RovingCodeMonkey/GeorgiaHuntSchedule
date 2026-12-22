@@ -58,7 +58,7 @@ free number when it is built, so no other plan names one.
 
 In this order, because several change the same cards and filter panel:
 
-1. **Done:** [Shorter search filters, and "only quota" or "only youth"](../history/2026-12-search-filter-rows/README.md). First, because it
+1. **Done (#165):** [Shorter search filters, and "only quota" or "only youth"](../history/2026-12-search-filter-rows/README.md). First, because it
    moves everything in the panel that later plans add to.
 2. [Bright badges for the deer bag rules](2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
    same row.

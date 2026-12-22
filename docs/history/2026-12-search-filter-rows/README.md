@@ -1,6 +1,6 @@
 # Plan: Shorter search filters, and "only quota" or "only youth"
 
-Status: **Done** (Dec 22, 2026), as `feat/search-filter-rows` (no migration).
+Status: **Done** (Dec 22, 2026), as `feat/search-filter-rows`, PR #165 (no migration).
 
 > Historical record, kept for why the filter panel is one line per section and how "Only these" works. The current
 > rules are in [DESIGN.md](../../../DESIGN.md) ("Filters", the results' empty states),
