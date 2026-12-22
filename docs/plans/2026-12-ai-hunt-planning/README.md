@@ -293,6 +293,9 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
 - **To announce:** the [AWS deployment](../2026-12-aws-deployment.md), because assistants connect from their own servers
   to a public HTTPS address; and [open registration](../2026-12-open-registration/README.md), or new hunters can plan
   but not save.
+- **A settled address:** hunters add the site's address to their assistant by hand, and a linked account is tied to it. If
+  the domain changes later, everyone must add and link again, so keep the old domain serving `/mcp` and `/plan` for a
+  season. The address comes from `APP_URL`, never from the code.
 - **To list it in the directories (optional):** the owner expects mostly friends at first, and they can add the connection
   by its address where their assistant allows it. A listing needs a privacy policy page, a support contact, a public how-to page, an icon and a test
   account. Claude's directory also needs a paid Claude plan to submit. The [help page](../2026-12-help-page.md) can hold
