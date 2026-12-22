@@ -3,6 +3,7 @@ import { Hono, type Context } from 'hono';
 import {
   CalendarMonthSearchSchema,
   CalendarMonthsSearchSchema,
+  CalendarRangesSearchSchema,
   CalendarSearchSchema,
   FilterOptionsQuerySchema,
   HuntExportSchema,
@@ -42,6 +43,7 @@ import {
   calendarDaysForSearch,
   calendarForSearch,
   calendarMonthsForSearch,
+  calendarRangesForSearch,
   hiddenSpecialtyCount,
   locationsForSearch,
   namesForSearch,
@@ -251,6 +253,18 @@ export interface CalendarMonthDto {
   readonly opens: number;
 }
 
+/** One run of days asked for and how many matching hunts the List would show for it. */
+export interface CalendarRangeDto {
+  readonly from: string;
+  readonly to: string;
+  readonly hunts: number;
+}
+
+export interface CalendarRangesResponse {
+  /** The runs asked for, in the order asked. */
+  readonly ranges: readonly CalendarRangeDto[];
+}
+
 export interface CalendarMonthsResponse {
   /** August to May of the hunt year asked for, in order (0s included). */
   readonly months: readonly CalendarMonthDto[];
@@ -309,6 +323,8 @@ export interface HuntSearchResponse {
  *                                    opening and closing that day, plus undated and next_open
  * POST /api/hunts/calendar/months/search  hunts counted per month, August to May of one hunt year (one
  *                                    `season`): open in the month and opening in it (the month rail)
+ * POST /api/hunts/calendar/ranges/search  hunts counted per run of days (`ranges`, 1 to 200): how many the
+ *                                    List shows for each one's dates (the Availability tab)
  * GET  /api/hunts/export             every match as format=csv|xlsx
  * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
  * GET  /api/hunts/filters            distinct values present, for building search forms
@@ -373,6 +389,14 @@ export const huntRoutes = new Hono<AppEnv>()
     const months = await calendarMonthsForSearch(c.var.deps.stores, input, await viewerFor(c, input));
     const body: CalendarMonthsResponse = {
       months: months.map((m) => ({ month: m.month, open: m.open, opens: m.opens })),
+    };
+    return c.json(body);
+  })
+  .post('/calendar/ranges/search', zValidator('json', CalendarRangesSearchSchema, rejectInvalid), async (c) => {
+    const input = grouped(c, c.req.valid('json'));
+    const ranges = await calendarRangesForSearch(c.var.deps.stores, input, await viewerFor(c, input));
+    const body: CalendarRangesResponse = {
+      ranges: ranges.map((r) => ({ from: r.from, to: r.to, hunts: r.hunts })),
     };
     return c.json(body);
   })

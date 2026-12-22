@@ -281,6 +281,13 @@
       "when": 1797611774825,
       "tag": "0039_saved_searches",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1797974817203,
+      "tag": "0040_free_days",
+      "breakpoints": true
     }
   ]
 }

@@ -8,10 +8,12 @@ import {
   type MarkView,
 } from '../../domain/marks.js';
 import { FriendProfileBodySchema } from '../../domain/friends.js';
+import { changeFreeDays, FreeDaysPatchSchema, fromToday } from '../../domain/free-days.js';
 import { SavedSearchBodySchema, SavedSearchPageParamSchema } from '../../domain/saved-search.js';
 import { animalIcon, type AnimalIconKey } from '../../domain/calendar.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { FriendProfile, StoredHuntMark } from '../../domain/stores.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
 import { requireSession } from '../middleware/auth.js';
 import { rateLimit } from '../middleware/rate-limit.js';
 import type { AppEnv } from '../types.js';
@@ -47,6 +49,11 @@ export interface MySettingsResponse {
   readonly show_marks: readonly MarkView[];
   /** "Remember my last search". */
   readonly remember_search: boolean;
+}
+
+/** The days the user can hunt, merged and in order (only they ever see them). */
+export interface FreeDaysResponse {
+  readonly days: readonly DayRange[];
 }
 
 export interface SavedSearchResponse {
@@ -104,6 +111,10 @@ const limit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a s
  *                                  remember_search?: boolean (off also forgets saved searches) }
  * PUT    /api/me/searches/:page   { search } the page's last search (its URL params; `SavedSearchSchema`)
  * DELETE /api/me/searches/:page   forgets it
+ * GET    /api/me/free-days        { days: [{ from, to }] } the days the user can hunt (merged, from today on)
+ * PATCH  /api/me/free-days        { add?, remove? } runs of days to add and to take off (at least one; a day in
+ *                                  both is off): returns the new { days }. At most 200 runs, none more than two
+ *                                  years ahead; days before today are dropped
  * GET    /api/me/profile          the account's friend settings
  * PUT    /api/me/profile          { phone (US, or null), findable_by_name, share_marks, email_notices }
  */
@@ -189,4 +200,21 @@ export const myDataRoutes = new Hono<AppEnv>()
       await c.var.deps.stores.savedSearches.clear(c.var.session.user.id, page);
       return c.json({ cleared: page });
     },
-  );
+  )
+  .get('/free-days', requireSession, async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const today = georgiaToday();
+    const days = await c.var.deps.stores.freeDays.list(c.var.session.user.id);
+    const body: FreeDaysResponse = { days: fromToday(days, today) };
+    return c.json(body);
+  })
+  .patch('/free-days', requireSession, limit, zValidator('json', FreeDaysPatchSchema, rejectInvalid), async (c) => {
+    c.header('Cache-Control', 'no-store');
+    const patch = c.req.valid('json');
+    const today = georgiaToday();
+    const days = await c.var.deps.stores.freeDays.change(c.var.session.user.id, (current) =>
+      changeFreeDays(current, patch, today),
+    );
+    const body: FreeDaysResponse = { days };
+    return c.json(body);
+  });

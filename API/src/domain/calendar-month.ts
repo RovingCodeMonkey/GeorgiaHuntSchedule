@@ -95,3 +95,22 @@ export function calendarMonths(groups: readonly DatedHuntGroup[], months: readon
     return { month, open, opens };
   });
 }
+
+/** One run of days and how many matching hunts are open on some day of it. */
+export interface RangeCount {
+  readonly from: string;
+  readonly to: string;
+  readonly hunts: number;
+}
+
+/** Counts per range of days (inclusive), in the order given: a hunt counts once when open on any day of it. */
+export function rangeCounts(
+  groups: readonly DatedHuntGroup[],
+  ranges: readonly { readonly from: string; readonly to: string }[],
+): RangeCount[] {
+  return ranges.map(({ from, to }) => {
+    let hunts = 0;
+    for (const g of groups) if (g.startDate <= to && lastDay(g) >= from) hunts += g.hunts;
+    return { from, to, hunts };
+  });
+}

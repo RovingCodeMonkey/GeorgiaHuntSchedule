@@ -15,6 +15,8 @@ export type {
   CalendarMonthDto,
   CalendarMonthResponse,
   CalendarMonthsResponse,
+  CalendarRangeDto,
+  CalendarRangesResponse,
   CalendarResponse,
   CalendarSpanDto,
   FilterOptionsResponse,
@@ -113,6 +115,7 @@ export type { AuthPublicConfig, ManagedSession, ManagedUser, SignInProvider, Use
 export type { UserListResponse, UserSessionsResponse } from './routes/admin/users.js';
 export type { MeNotices, MeResponse, MeUser } from './routes/auth.js';
 export type {
+  FreeDaysResponse,
   HuntMarkDto,
   MyMarksResponse,
   MyProfileResponse,

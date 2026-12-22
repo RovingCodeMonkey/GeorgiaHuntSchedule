@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { MAX_CALENDAR_MONTH_DAYS, seasonMonths } from './calendar-month.js';
 import { LocationTypeSchema, SpecificationTagSchema, type LocationType } from './hunt.js';
+import { DayRangeSchema, type DayRange } from './mark-days.js';
 import { MARK_VIEWS, sortShowMarks, type MarkView } from './marks.js';
 import { LAND_CHANGE_KINDS, type LandChangeKind } from './land-changes.js';
 import { RUT_STAGE_KEYS, type RutStageKey } from './rut.js';
@@ -179,6 +180,29 @@ export const CalendarMonthsSearchSchema = PublicSearchFields.transform((input, c
   }
   const { window: _window, ...rest } = calendarWindowInput(input, ctx, Infinity);
   return { ...rest, months: season === undefined ? [] : seasonMonths(season) };
+});
+
+/** The most runs of days one count may ask for: as many as a user may keep free (`MAX_FREE_RANGES`). */
+export const MAX_CALENDAR_RANGES = 200;
+
+export interface CalendarRangesSearchInput extends Omit<CalendarSearchInput, 'window'> {
+  /** The runs of days to count, in the order asked. */
+  readonly ranges: readonly DayRange[];
+}
+
+/**
+ * The Availability tab's counts: the calendar's filters plus `ranges` (1 to `MAX_CALENDAR_RANGES`
+ * runs of days), answered as how many hunts the List would show for each. Dates, sort and paging are
+ * ignored, as on the calendar.
+ */
+export const CalendarRangesSearchSchema = PublicSearchFields.extend({
+  ranges: z
+    .array(DayRangeSchema)
+    .min(1, { error: 'Give at least one run of days' })
+    .max(MAX_CALENDAR_RANGES, { error: `Give at most ${String(MAX_CALENDAR_RANGES)} runs of days` }),
+}).transform((input, ctx): CalendarRangesSearchInput => {
+  const { window: _window, ...rest } = calendarWindowInput(input, ctx, Infinity);
+  return { ...rest, ranges: input.ranges };
 });
 
 /**

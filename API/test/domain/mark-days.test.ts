@@ -9,7 +9,9 @@ import {
   MAX_DAY_RANGES,
   nextDay,
   normalizeDays,
+  previousDay,
   sameDays,
+  subtractDays,
 } from '../../src/domain/mark-days.js';
 
 const r = (from: string, to: string) => ({ from, to });
@@ -87,5 +89,42 @@ describe('mark days', () => {
     expect(DayRangesSchema.safeParse([{ from: '2026-09-13' }]).success).toBe(false);
     const many = Array.from({ length: MAX_DAY_RANGES + 1 }, () => r('2026-09-12', '2026-09-12'));
     expect(DayRangesSchema.safeParse(many).success).toBe(false);
+  });
+
+  it('steps a day back across months and years', () => {
+    expect(previousDay('2026-10-01')).toBe('2026-09-30');
+    expect(previousDay('2027-01-01')).toBe('2026-12-31');
+    expect(previousDay('2028-03-01')).toBe('2028-02-29');
+  });
+
+  it('takes days off: apart, touching, inside, over the whole and across the new year', () => {
+    const free = [r('2026-12-24', '2027-01-03')];
+    expect(subtractDays(free, [r('2026-11-01', '2026-11-05')])).toEqual(free);
+    expect(subtractDays(free, [r('2026-12-20', '2026-12-24')])).toEqual([r('2026-12-25', '2027-01-03')]);
+    expect(subtractDays(free, [r('2027-01-03', '2027-01-09')])).toEqual([r('2026-12-24', '2027-01-02')]);
+    expect(subtractDays(free, [r('2026-12-26', '2026-12-28')])).toEqual([
+      r('2026-12-24', '2026-12-25'),
+      r('2026-12-29', '2027-01-03'),
+    ]);
+    expect(subtractDays(free, [r('2026-12-31', '2027-01-01')])).toEqual([
+      r('2026-12-24', '2026-12-30'),
+      r('2027-01-02', '2027-01-03'),
+    ]);
+    expect(subtractDays(free, [r('2026-12-01', '2027-01-31')])).toEqual([]);
+    expect(subtractDays(free, [])).toEqual(free);
+  });
+
+  it('takes several runs off several, unsorted and overlapping, and merges what is left', () => {
+    expect(
+      subtractDays(
+        [r('2026-12-10', '2026-12-12'), r('2026-12-01', '2026-12-05'), r('2026-12-06', '2026-12-07')],
+        [r('2026-12-11', '2026-12-11'), r('2026-12-03', '2026-12-04'), r('2026-12-04', '2026-12-04')],
+      ),
+    ).toEqual([
+      r('2026-12-01', '2026-12-02'),
+      r('2026-12-05', '2026-12-07'),
+      r('2026-12-10', '2026-12-10'),
+      r('2026-12-12', '2026-12-12'),
+    ]);
   });
 });

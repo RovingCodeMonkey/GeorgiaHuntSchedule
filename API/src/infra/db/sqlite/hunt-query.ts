@@ -38,8 +38,10 @@ import { calendarSpans, type CalendarHuntGroup } from '../../../domain/calendar.
 import {
   calendarDays,
   calendarMonths,
+  rangeCounts,
   type CalendarMonth,
   type DatedHuntGroup,
+  type RangeCount,
 } from '../../../domain/calendar-month.js';
 import {
   bearQuality,
@@ -538,6 +540,33 @@ export function calendarMonthRows(db: SqliteDb, filter: HuntFilter, months: read
   // Only hunts open somewhere in the rail's months can count; `calendarMonths` splits them by month.
   const window = { from: `${first}-01`, to: `${last}-31` };
   return calendarMonths(datedGroups(db, calendarWhere(db, filter), window), months);
+}
+
+/**
+ * Matching hunts counted per range of days, exactly as the List counts them for those dates: dated
+ * hunts open on some day of the range (one without an end date doesn't match a date window there, so
+ * not here either). One read covers every range, split by `rangeCounts`; only the rut filter, which
+ * reads the search's own dates, needs a count per range.
+ */
+export function calendarRangeRows(
+  db: SqliteDb,
+  filter: HuntFilter,
+  ranges: readonly { readonly from: string; readonly to: string }[],
+): RangeCount[] {
+  if (ranges.length === 0 || noLandsInRadius(filter)) return rangeCounts([], ranges);
+  if (filter.rutStages?.length) {
+    return ranges.map(({ from, to }) => ({
+      from,
+      to,
+      hunts: countHunts(db, { ...filter, dateFrom: from, dateTo: to, includeUndated: false }),
+    }));
+  }
+  const window = {
+    from: ranges.reduce((a, r) => (r.from < a ? r.from : a), ranges[0]?.from ?? ''),
+    to: ranges.reduce((a, r) => (r.to > a ? r.to : a), ranges[0]?.to ?? ''),
+  };
+  const groups = datedGroups(db, [...calendarWhere(db, filter), isNotNull(hunts.endDate)], window);
+  return rangeCounts(groups, ranges);
 }
 
 export function countyLists(db: SqliteDb, seasonStartYear: number): CountyList[] {
