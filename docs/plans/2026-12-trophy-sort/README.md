@@ -3,7 +3,7 @@
 <!-- plan
 index: Trophy buck scores and sorts
 status: Todo
-next: Build as three stacked PRs, `feat/antler-data` first (next free migration); send DNR the data request
+next: Build as three stacked PRs, `feat/antler-data` first (next free migration)
 mockups: yes
 -->
 
@@ -20,8 +20,10 @@ The owner wants hunters to see how big the bucks run at an area while they pick 
 - in the admin area: load a fresh list, correct an area's score by hand, and choose which score to use when the two
   clash.
 
-[brief.md](brief.md) is the owner's original brief with the list of 155 areas. This plan replaces its method and
-deliverables (section 2 says where and why); its list of scored bucks is the first data loaded.
+[brief.md](brief.md) is the owner's original brief with the list of 155 areas. **Its scored bucks and county records are
+the basis of the data.** The owner took them from Georgia Outdoor News's 2025 figures. Everything else comes from public
+sources the app can fetch by itself (owner, Dec 22). This plan replaces the brief's estimates and deliverables; section 2
+says where and why.
 
 ## 1. What was approved
 
@@ -51,11 +53,11 @@ The first of these that exists. The number shown is always the number ranked.
 2. **A scored buck** taken on the area: the brief's `Official` rows.
 3. **The parent area's score**, for a tract with none of its own ("Rich Mountain WMA— Cartecay Tract" takes Rich
    Mountain's). It counts and shows as an estimate.
-4. **An estimate** we calculate from the county records.
-5. **Nothing:** the badge is left out, and the area page says "No scored buck on record here".
+4. **An estimate**, calculated from public data (below).
+5. **Nothing**, for a land with no county set: the badge is left out, and the area page says "No scored buck on record
+   here".
 
-County records are shown for context and feed the estimate. They never rank a hunt directly, because they include
-private land.
+County records are shown for context only. They never rank a hunt, because they include private land.
 
 ### What the brief's list holds
 
@@ -80,52 +82,70 @@ To settle while making the first data file:
   WMA, Fort Benning, Pine Log WMA, Allen Creek WMA, King Tract WMA and Charles Hensen VPA. They are reported as "not
   matched". Staff can point one at a land with a place alias.
 
-### Estimates: why the brief's rule is replaced
+### Two sources fetched automatically
 
-The brief estimates an area at 78–85% of its county's record. Only 6 of the 63 estimates that can be checked follow
-that rule. The rule itself was then tested on the 86 scored areas whose buck isn't also the county record, predicting
-each from the others:
+| Source                                                                                   | What it gives                                                                 | State                                                  |
+| ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------ |
+| [Georgia Deer Registry](https://georgiawildlife.com/georgia-deer-registry) (Georgia DNR) | 1,791 officially scored bucks: county, score, typical or not, method and year | **New.** One public page, about 410 KB, fetched Dec 22 |
+| DNR's WMA check-in summaries                                                             | Bucks checked in on each WMA each season, 2019–2025                           | **Already loaded** and checked by the daily job        |
 
-| Way to estimate                           | Average miss |
-| ----------------------------------------- | ------------ |
-| The brief's rule (81.5% of county record) | 16.3″        |
-| 74–75% of the county record               | 11.8″        |
-| The middle score of all areas, no county  | 11.5″        |
-| A line fitted to the county record        | 11.0″        |
+What the registry adds, checked on Dec 22:
 
-**One county record says little about public land in that county** (correlation 0.37). So the estimate leans on the
-typical area and lets the county move it a little:
+- It covers 143 counties. It gives a record to **31 of the 34 counties the list is missing** (not Stephens, Charlton or
+  Liberty).
+- It holds a bigger buck than the list for 26 counties, such as Jasper (199 5/8″ against 188″). **The county record
+  shown is the higher of the two**, with its source.
+- Its newest entries are from 2021, so it changes rarely. It shows which counties grow big bucks, not last season.
+- It has no WMA column, so it can't give an area its own score.
+
+### Estimates: tested, and better than the brief's
+
+The brief estimates an area at 78–85% of its county's record. That rule and others were tested on the scored areas,
+predicting each one from all the others. These are the 67 separate areas that have check-in data and whose buck isn't
+also the county record:
+
+| Way to estimate                                                            | Average miss |
+| -------------------------------------------------------------------------- | ------------ |
+| The brief's rule (81.5% of the county record)                              | 15.4″        |
+| 75% of the county record                                                   | 12.8″        |
+| The average score of all areas                                             | 11.7″        |
+| A line fitted to the county record                                         | 11.7″        |
+| How many registry bucks the county has for its size                        | 10.5″        |
+| **Registry bucks for the county's size, and bucks checked in on the area** | **10.0″**    |
+
+One record says little about a county. How many big bucks it has produced says more, and an area where more bucks are
+taken has had more chances at a big one. So:
 
 ```text
-estimate = 124 + 0.3 × (average record of the area's counties − 180), kept within 110–145, whole inches
+estimate = 103 + 10 × ln(1 + registry bucks per 100 sq mi of county) + 3.7 × ln(1 + bucks checked in per season)
 ```
 
-- **0.3** and **180** come from the fitted line and the average county record.
-- **124** is the lower quarter of the scored areas, not their middle (133). An area with no scored buck in GON's list
-  has probably produced fewer big ones. This is a judgment, since nothing measures unscored areas.
-- With no record for any of its counties, an area gets no estimate.
+- It is rounded to whole inches and kept within 100–150. For several counties, their logs are averaged.
+- **103** is the fitted 111 less 8. An area missing from the list has probably produced fewer big bucks. The 8 is a
+  judgment, since nothing measures those areas.
+- **No check-in data** (state parks, most refuges): use 45 bucks a season, the middle scored area.
+- Examples: Conasauga River 118″ (the brief has 120), Fishing Creek 125″ (140), Silver Lake 126″ (135).
+- **It is still a guess.** A 10″ miss is only a little better than the 11.7″ of using one score everywhere. That is why
+  estimates show "~" and count half in the sorts.
+- The brief's 65 estimates are not loaded. Estimates are worked out again whenever the list, the registry or the
+  check-in summaries change.
 
-A 175″ county gives about 123″, and a 240″ one about 142″. Estimates are worked out when a list is applied, never
-typed in the file. The brief's own estimates are left out of the first file.
+### Sources tried and left out
 
-### Better data, in the order to add it
+| Source                                                                                     | Why not                                                                                     |
+| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| DNR Game Check: bucks taken per county and sq mi                                           | Reads fine, but made the estimate no better                                                 |
+| USDA Cropland Data Layer: crops per county                                                 | Reads fine for all 159 counties, but made it no better                                      |
+| EPA ecoregions (already in the app)                                                        | Almost no gain on top of the registry (rank agreement 0.44 against 0.39, same average miss) |
+| Antler-restricted and quota tags, buck success rate                                        | No gain                                                                                     |
+| USDA soil survey                                                                           | Its query service refused requests on Dec 22                                                |
+| DNR's CWD test results                                                                     | Age and sex by county but no antlers, and the rows hold part of people's phone numbers      |
+| [Studies of deer measured by Georgia DNR](https://digitalcommons.unl.edu/natrespapers/873) | They publish results by region, not by WMA or county                                        |
+| Boone and Crockett, Pope and Young                                                         | Not open data: Boone and Crockett limits its records to personal use                        |
 
-| Source                                                                                   | What it adds                                                                                   | What it takes                                                                                          |
-| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Georgia DNR's check-station measurements                                                 | Age, beam length, spread and points for deer checked on WMAs: the typical buck, not one record | Not published per area. The owner asks DNR (below)                                                     |
-| [Georgia Deer Registry](https://georgiawildlife.com/georgia-deer-registry)               | Several hundred officially scored bucks by county, method and year                             | Public, but by county only. Newest entry seen: 2021. The entry form asks which WMA, so DNR may hold it |
-| [GON's county rankings](https://gon.com/hunting/top-georgia-counties-for-big-bucks-2021) | All 159 counties from ten years of certified scores, adjusted for county size                  | GON's robots rules refuse automated reading of the newer pages: get permission, or type them in        |
-| Antler rules in our booklets                                                             | A small lift to estimates where bucks must meet a spread or beam length                        | Already stored as `Antler Restricted`; the exact rule is only in the booklet text                      |
-
-- The value of the DNR data shows in [a study of ten Georgia WMAs, 2003–2013](https://bpb-us-e2.wpmucdn.com/wordpress.auburn.edu/dist/0/141/files/2019/09/Gulsby_et_al-2019-Wildlife_Society_Bulletin.pdf):
-  staff measured the deer checked in. WMAs with a spread or beam rule took 1.70 bucks aged 3.5 per 405 ha a year,
-  against 0.77 elsewhere. "Four points on one side" rules showed no clear gain.
-- **Never store hunters' names** from the registry or any record book.
-- **A new source replaces the estimate only if it predicts the scored areas better**, by the test above.
-
-**The request to DNR** (owner, doesn't block the build): for each WMA and season since 2015, the number of bucks
-measured by age class with their average beam length, basal circumference, inside spread and points; and the
-registry's entries with score, year, method and WMA, without names.
+**Rule for adding a source later:** it goes in only if it predicts the scored areas better by the same test. The test
+is kept as a script (`npm run antler-test`, first PR). The owner may ask DNR or GON for data in future; nothing here
+waits for that, and either would load through the same import.
 
 ## 3. The two sorts
 
@@ -179,7 +199,8 @@ default. A link whose search no longer qualifies falls back to the default sort,
 | Table                  | Holds                                                                                                                                               |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `land_antlers`         | One row per land from the applied list: `score_eighths`, `kind` (`scored`, `parent`, `estimate`), `non_typical`, `method`, `source_name`, `load_id` |
-| `county_antlers`       | One row per county: `score_eighths`, `non_typical`, `load_id`                                                                                       |
+| `county_antlers`       | The list's record per county: `score_eighths`, `non_typical`, `load_id`                                                                             |
+| `deer_registry`        | One row per registry buck: `county_id`, `score_eighths`, `non_typical`, `method`, `year`, `load_id`. **No names**                                   |
 | `public_land_antlers`  | Staff's score per land: the same fields, `reason`, `updated_at`, `updated_by`, and the **list's score at the time** (`base_*`)                      |
 | `hunt_harvest_history` | New columns `buck_last_season`, `buck_last_hunters`, `buck_last_harvest`, `buck_avg_success`, `buck_avg_seasons`, `buck_typical_success`            |
 | `data_loads`           | New column `choices` (JSON): staff's answer to each clash                                                                                           |
@@ -189,7 +210,7 @@ Scores are stored as whole eighths of an inch, so `162 4/8` is 1300 and comparis
 ### Code
 
 - **`API/src/domain/antlers.ts`** (new, pure): score parsing and labels, which score wins, the estimate, the antler
-  factor, and the clash rule. The typical score, the estimate's three numbers and the publisher's name go in the
+  factor, and the clash rule. The typical score, the estimate's numbers and the publishers' names go in the
   Georgia profile (DESIGN.md rule 11).
 - **`API/src/domain/recommend.ts`:** `trophyScore`. The SQL in `hunt-query.ts` uses the same constants, and a store
   test checks the two agree, as for `recommendedScore`.
@@ -237,20 +258,33 @@ A **Trophy bucks** panel between Seasons and Deer rut, for areas with a Deer hun
 - how often hunters took a buck, for the area's best-attended deer hunt, naming that hunt;
 - every county's record, each with the **ⓘ County-wide** label and the private-land note;
 - "Record scores, not a forecast" and **About these scores**: where they come from, what an estimate is, and that a
-  record can be decades old. Georgia Outdoor News is credited here.
+  record can be decades old. Georgia Outdoor News and the Georgia Deer Registry are credited here.
 
 An area with no score still shows its counties' records.
 
 ## 6. Admin
+
+### The Deer Registry, checked automatically
+
+**Georgia Deer Registry** (`deer-registry`) is a second new data source. The daily check fetches the page once a month,
+through the same metered requests as the other sources. **Check now** does it on demand. As with every source, a change
+is staged with a preview for staff to apply; nothing applies itself.
+
+- **Hunters' names are dropped while the page is read.** They are never stored, logged or previewed. The archive keeps
+  the cleaned rows, not the page, unlike other sources.
+- The page gives no "last changed" header, so the cleaned rows are hashed to tell whether anything changed.
+- **Cleaning:** 13 repeated rows are removed. County misspellings ("Chattahooch", "Olgethorpe", "Henry'") go through a
+  short alias list. Rows with no known county are reported and skipped. An impossible year (2038) becomes unknown.
+- **Checks:** fewer than 90% of the rows held now, or a changed column layout, stops the load.
+- A committed seed file (`API/seed/deer-registry.json`, without names) means a fresh clone needs no network.
 
 ### A fresh import
 
 **Trophy antler records** is a new data source (`antlers`) in the existing framework: stage, preview, apply, restore,
 download the seed file.
 
-- **Ways in:** upload a CSV, or edit the list in a form. Nothing is fetched from GON, because its robots rules refuse
-  it. The CSV uses the brief's columns, so a list built that way loads as it is. `Rank` and estimate rows are ignored.
-  A second, optional file has `County, Score, Method`.
+- **Ways in:** upload a CSV, or edit the list in a form. The CSV uses the brief's columns, so a list built that way
+  loads as it is. `Rank` and estimate rows are ignored. A second, optional file has `County, Score, Method`.
 - **Preview:** added, changed, removed and unchanged areas; names that matched loosely or not at all; and checks. A
   score outside 60–260″, an area listed twice with different scores, or a county that doesn't exist stops the load. A
   drop of more than 20% in matched areas is a warning.
@@ -286,7 +320,8 @@ Staff's score remembers what the list said when it was set. That decides what co
 - **If staff's score changes after the choice**, apply answers 409 and that clash is asked again.
 - **Seed files and restored loads follow the same rule.** Today a changed seed file applies itself at start-up while
   the data came from a seed. With a clash it must wait for review instead (`syncSeedLoads` in `loads.ts`).
-- **Estimates can clash too**, when a new county record moves one by a whole inch or more.
+- **Estimates never clash.** Staff's score already replaced a guess, so a recalculated guess doesn't ask again. Silver
+  Lake in design 6, where one estimate meets another, would not be asked about.
 
 In code: `LoadPreview` gains `clashes` (empty for other sources), the adapter's `apply` receives the choices, and
 `PUT /api/admin/data/loads/:id/choices` saves them. `applyLoad` works the clashes out again inside its one-at-a-time
@@ -296,7 +331,7 @@ section before it writes.
 
 Three stacked PRs. Each keeps DESIGN.md, `API/CLAUDE.md` and `docs/architecture/` current.
 
-1. **`feat/antler-data`:** migration, `domain/antlers.ts`, the seed file, the `antlers` source with staging and
+1. **`feat/antler-data`:** migration, `domain/antlers.ts`, the seed files, the `antlers` and `deer-registry` sources with staging and
    apply, staff's scores and the clash rule in the API, and buck history. Nothing changes for hunters.
 2. **`feat/antler-admin`:** the source's upload and form, the clash screen, the Overview alert and the land's section.
    It goes before the public screens, so a wrong score can be fixed the day it shows.
@@ -307,6 +342,8 @@ page. Whichever merges second keeps both.
 
 ## 8. Tests
 
+- **Registry:** a saved page with made-up names parses to rows with none of those names anywhere in the database, archive
+  or log; repeats, misspelled counties and the 2038 year are handled; a short page is refused.
 - **Domain:** parsing (`215 7/8*`, `~158"`, `<100"`), which score wins, the estimate and its limits, the antler factor at
   its clamps, and every row of the clash table, including an area dropped from the list.
 - **Buck history:** a season with no buck count is skipped, and a hunt where only does were taken rates low.
@@ -322,7 +359,5 @@ page. Whichever merges second keeps both.
 
 ## 9. Before launch
 
-- **Owner: GON's permission** to show scores taken from its records, with credit. The brief's list comes from GON.
-- **Owner: the DNR request** in section 2. It can go now, and nothing waits for it.
 - **Owner: check the order.** Extend `npm run recommend` with `--sort=trophy` and look at the top 20 from a few towns
   before the third PR merges. The 40″ step and the half weight for estimates are the two numbers to adjust.
