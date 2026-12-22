@@ -92,13 +92,13 @@ describe('calendar spans', () => {
       spanLabel(calendarSpan({ animal: 'Dove', weapon_type: 'Not Specified', areas: 1, names: ['Dove Field WMA'] })),
     ).toEqual({ main: 'Dove Field WMA', sub: 'Opens Sat · until Oct 16' });
     expect(spanAccessibleName(running, week)).toBe(
-      'Bear · Archery at 17 areas, open all week, since Sep 1, until Sep 30',
+      'Archery · 17 areas · since Sep 1 · until Sep 30; Bear, open all week',
     );
     expect(spanAccessibleName(calendarSpan(), week)).toBe(
-      'Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16',
+      'Archery · 138 areas · Opens Sat · until Oct 16; Deer, opens Saturday, Sep 12',
     );
     expect(spanAccessibleName({ ...calendarSpan(), closes: true, last_close: '2026-09-12' }, week)).toBe(
-      'Deer · Archery at 138 areas, opens and closes Saturday, Sep 12',
+      'Archery · 138 areas · Opens Sat · Closes Sat; Deer, opens and closes Saturday, Sep 12',
     );
   });
 

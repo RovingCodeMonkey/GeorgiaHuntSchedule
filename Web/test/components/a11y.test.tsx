@@ -180,7 +180,9 @@ describe('accessibility fixes', () => {
         <Harness />
       </InRouter>,
     );
-    const bar = await screen.findByRole('button', { name: /^Deer · Archery at 138 areas, opens Saturday, Sep 12/ });
+    const bar = await screen.findByRole('button', {
+      name: /^Archery · 138 areas · Opens Sat · .*; Deer, opens Saturday, Sep 12/,
+    });
     expect(bar).toHaveAttribute('aria-expanded', 'false');
     expect(bar).not.toHaveAttribute('aria-haspopup');
     expect(bar).not.toHaveAttribute('aria-controls');

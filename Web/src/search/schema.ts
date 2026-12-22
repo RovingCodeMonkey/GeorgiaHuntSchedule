@@ -3,6 +3,7 @@ import { RUT_STAGE_KEYS } from '@ga-hunts/api/rut';
 import { SPECIALTY_TAGS, SPECIFICATION_TAGS } from '@ga-hunts/api/vocabulary';
 import { z } from 'zod';
 import type { HuntSortKey, SearchScope } from '../api/client';
+import { oneOrMany } from './oneOrMany';
 import { canonicalTags, migrateSpecifications, withoutStaleSpecialtyOnly } from './specifics';
 
 /**
@@ -13,13 +14,14 @@ import { canonicalTags, migrateSpecifications, withoutStaleSpecialtyOnly } from 
  * The user's own location is deliberately NOT here (privacy): it lives in the UI store.
  * `near` only appears when the user chooses to share a link with their (rounded) location.
  */
-const list = z.array(z.string().min(1)).optional().catch(undefined);
+const list = oneOrMany(z.string().min(1)).optional().catch(undefined);
 /** A list of known tags: each value is kept in the tag's own spelling or dropped alone. */
 const tags = (
   allowed: readonly string[],
-): z.ZodCatch<z.ZodOptional<z.ZodPipe<z.ZodArray<z.ZodString>, z.ZodTransform<string[] | undefined, string[]>>>> =>
-  z
-    .array(z.string().min(1))
+): z.ZodCatch<
+  z.ZodOptional<z.ZodPipe<z.ZodPreprocess<z.ZodArray<z.ZodString>>, z.ZodTransform<string[] | undefined, string[]>>>
+> =>
+  oneOrMany(z.string().min(1))
     .transform((values) => {
       const known = canonicalTags(values, allowed);
       return known.length > 0 ? known : undefined;
@@ -96,7 +98,7 @@ export const searchSchema = z
     location_type: list,
     location_name: list,
     /** Public land ids (the map's "Show these hunts": every hunt linked to that land, whatever its booklet name). */
-    public_land: z.array(z.number().int().positive()).optional().catch(undefined),
+    public_land: oneOrMany(z.number().int().positive()).optional().catch(undefined),
     /** County names (the Statewide map's "Show these hunts" for a county-list hunt): hunts listing that county. */
     county: list,
     animal: list,

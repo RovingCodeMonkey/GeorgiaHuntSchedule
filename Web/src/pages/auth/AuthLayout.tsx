@@ -2,6 +2,7 @@ import { Anchor, Center, Group, Paper, Stack, Text, Title } from '@mantine/core'
 import { IconArrowLeft } from '@tabler/icons-react';
 import { Link } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
+import { MAIN_CONTENT_ID } from '../../components/layout/SkipLink';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
 /** Centred card for the sign-in, password and registration screens. */
@@ -16,7 +17,7 @@ export function AuthLayout({
 }): JSX.Element {
   useDocumentTitle(title);
   return (
-    <Center mih="100dvh" p="md">
+    <Center component="main" id={MAIN_CONTENT_ID} mih="100dvh" p="md">
       <Stack w="100%" maw={420} gap="md">
         <Text fw={700} c="dimmed" ta="center">
           Georgia Hunting Seasons

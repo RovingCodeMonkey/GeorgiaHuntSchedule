@@ -48,6 +48,10 @@ body {
   background: rgba(34, 32, 29, 0.8);
   color: var(--mantine-color-dark-1);
 }
+/* Credit links sit in a line of text: underlined, so they don't stand out by colour alone. */
+.maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+}
 [data-mantine-color-scheme='dark'] .maplibregl-ctrl-attrib a {
   color: var(--mantine-color-dark-0);
 }

@@ -21,6 +21,7 @@ import { datesLabel } from '../../../admin/format';
 import { AdminPageHeader, QueryView, OriginBadge } from '../../../admin/ui';
 import { useSeasons } from '../../../api/queries';
 import { can, useMe } from '../../../auth/session';
+import { pagerControlProps } from '../../../components/results/pagerControlProps';
 
 const route = getRouteApi('/signed-in/admin/hunts');
 const PAGE_SIZE = 50;
@@ -173,6 +174,7 @@ export function HuntsPage(): JSX.Element {
                 total={Math.ceil(data.total / PAGE_SIZE)}
                 value={page}
                 onChange={(p) => void navigate({ search: (s) => ({ ...s, page: p === 1 ? undefined : p }) })}
+                getControlProps={pagerControlProps}
               />
             )}
           </Stack>

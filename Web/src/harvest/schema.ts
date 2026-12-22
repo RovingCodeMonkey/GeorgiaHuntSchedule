@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { oneOrMany } from '../search/oneOrMany';
 import { PAGE_SIZES } from '../search/schema';
 
 /**
  * The harvest results page's state lives in the URL, like the search's: every field is optional
  * and an invalid value falls back to "not set", so edited or outdated links still load.
  */
-const list = z.array(z.string().min(1)).optional().catch(undefined);
+const list = oneOrMany(z.string().min(1)).optional().catch(undefined);
 const year = z.number().int().min(1900).max(2200).optional().catch(undefined);
 
 export const HARVEST_ANIMALS = ['Deer', 'Bear'] as const;
@@ -32,7 +33,7 @@ export const harvestSchema = z.object({
   animal: z.enum(HARVEST_ANIMALS).optional().catch(undefined),
   weapon: list,
   /** Public land ids. */
-  public_land: z.array(z.number().int().positive()).optional().catch(undefined),
+  public_land: oneOrMany(z.number().int().positive()).optional().catch(undefined),
   /** Places without a public land (some parks and tracts), by name. */
   location_name: list,
   /** Label tags (Youth, Bonus…); a row must have all of them. */

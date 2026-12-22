@@ -100,7 +100,7 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
         <Alert color="red" icon={<IconAlertCircle size={18} />} role="alert">
           {error}{' '}
           {!invite && (
-            <Anchor component={Link} to="/forgot-password" inherit>
+            <Anchor component={Link} to="/forgot-password" inherit underline="always">
               Ask for a new link
             </Anchor>
           )}
@@ -114,16 +114,15 @@ function SetPassword({ token, invite }: { readonly token: string | undefined; re
           </Button>
         </Stack>
       </form>
-      {invite &&
-        (me.data.config.providers.includes('google') || me.data.config.providers.includes('microsoft')) && (
-          <>
-            <Divider label="or" labelPosition="center" />
-            <Text size="sm" c="dimmed">
-              Use the account with the same email address the invitation was sent to.
-            </Text>
-            <SocialButtons config={me.data.config} callbackPath="/account" onError={setError} />
-          </>
-        )}
+      {invite && (me.data.config.providers.includes('google') || me.data.config.providers.includes('microsoft')) && (
+        <>
+          <Divider label="or" labelPosition="center" />
+          <Text size="sm" c="dimmed">
+            Use the account with the same email address the invitation was sent to.
+          </Text>
+          <SocialButtons config={me.data.config} callbackPath="/account" onError={setError} />
+        </>
+      )}
     </AuthLayout>
   );
 }

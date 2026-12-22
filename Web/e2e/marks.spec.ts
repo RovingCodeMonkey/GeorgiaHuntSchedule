@@ -125,8 +125,9 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   // So does the calendar, in the week the Going hunt opens.
   if (going.start_date) {
     await page.goto(`/?view=calendar&events=open&on=${going.start_date}`);
-    const title = `${going.animal} · ${going.weapon_type}`;
-    await expect(page.getByRole('button', { name: new RegExp(`^${title} at .*, opens`) }).first()).toBeVisible();
+    // A bar's name starts with what it shows (the Going pill, then weapon · where), then the animal and its days.
+    const name = new RegExp(`^✓ Going ${going.weapon_type} · .*; ${going.animal}, opens`);
+    await expect(page.getByRole('button', { name }).first()).toBeVisible();
   }
 
   // The choice is saved on the account: a reload keeps it.

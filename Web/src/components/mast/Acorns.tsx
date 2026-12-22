@@ -42,7 +42,7 @@ function Rating({ rating }: { readonly rating: MastRating | null }): JSX.Element
 
 function PdfLink({ pdf }: { readonly pdf: string }): JSX.Element {
   return (
-    <Anchor href={pdf} target="_blank" rel="noreferrer" size="xs">
+    <Anchor href={pdf} target="_blank" rel="noreferrer" size="xs" underline="always">
       DNR's survey (PDF)
     </Anchor>
   );
@@ -166,7 +166,7 @@ export function AreaAcorns({ mast }: { readonly mast: LandMastDto }): JSX.Elemen
         Georgia DNR survey, {surveyMonth(mast.surveyed_on)} · <PdfLink pdf={mast.pdf} />
       </Text>
       {mast.routes.length === 0 && <Text size="sm">{REGION_NOTE}</Text>}
-      <Table.ScrollContainer minWidth={600}>
+      <Table.ScrollContainer type="native" tabIndex={0} minWidth={600}>
         <Table aria-labelledby={headingId} verticalSpacing={4}>
           <Table.Thead>
             <Table.Tr>

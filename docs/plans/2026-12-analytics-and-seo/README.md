@@ -183,7 +183,7 @@ Build as in the approved mockups.
   dates, say the season has ended, and say when the new booklet is expected. Follow the site review's [between-seasons
   plan](../2026-12-between-seasons.md) for the wording.
 - **Links to a filtered search** need plain addresses such as `?animal=Deer` to work. Today that filter is silently
-  dropped. The site review's [fixes plan](../2026-12-review-fixes.md) covers it, so it comes first.
+  dropped. The site review's [fixes plan](../../history/2026-12-review-fixes.md) covers it, so it comes first.
 - Link the area page's animal headings to the season pages, and add "Seasons" to the ⋮ menu.
 
 ## Part 4: counting visits (`feat/visit-counts`)

@@ -4,7 +4,7 @@ import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } f
 import type { JSX } from 'react';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
-import { colorFor } from '../../map/layers';
+import { typeBadgeProps } from '../../map/typeBadge';
 import { useMarkLookup } from '../../marks/useMarks';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { NoticeBadges } from '../notices/NoticeBadges';
@@ -138,7 +138,7 @@ export function HuntCard({
           <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
             <LandChangeBadge change={hunt.land_change} />
             <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
-            <Badge size="sm" color={colorFor(hunt.location_type)} variant="light">
+            <Badge size="sm" {...typeBadgeProps(hunt.location_type)}>
               {hunt.location_type}
             </Badge>
           </Group>

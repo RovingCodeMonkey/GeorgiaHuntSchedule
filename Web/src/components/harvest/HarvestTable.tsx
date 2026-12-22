@@ -3,7 +3,7 @@ import type { JSX, ReactNode } from 'react';
 import type { HarvestStatDto } from '../../api/client';
 import { placeName } from '../../harvest/rows';
 import type { HarvestAnimal, HarvestSort, HarvestSortKey } from '../../harvest/schema';
-import { colorFor } from '../../map/layers';
+import { typeBadgeProps } from '../../map/typeBadge';
 import { columnSort } from '../results/columnSort';
 import { PlainTh, SortableTh } from '../results/SortableTh';
 import { HarvestRowCells } from './HarvestRowCells';
@@ -62,7 +62,7 @@ export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: Harvest
                       {placeName(r)}
                     </Text>
                     {r.locationType && (
-                      <Badge size="xs" variant="light" color={colorFor(r.locationType)} style={{ flexShrink: 0 }}>
+                      <Badge size="xs" {...typeBadgeProps(r.locationType)} style={{ flexShrink: 0 }}>
                         {r.locationType}
                       </Badge>
                     )}

@@ -5,7 +5,7 @@ import type { HarvestStatDto } from '../../api/client';
 import { bucksDoesLabel, gameNoun, harvestDates, huntLabel } from '../../harvest/labels';
 import { placeName, successOf } from '../../harvest/rows';
 import type { HarvestAnimal } from '../../harvest/schema';
-import { colorFor } from '../../map/layers';
+import { typeBadgeProps } from '../../map/typeBadge';
 import { countLabel } from '../../search/format';
 import { PlaceLink } from './PlaceLink';
 import { SuccessCell } from './SuccessCell';
@@ -32,7 +32,7 @@ export function HarvestCard({
             {placeName(row)}
           </Text>
           {row.locationType && (
-            <Badge size="sm" color={colorFor(row.locationType)} variant="light" style={{ flexShrink: 0 }}>
+            <Badge size="sm" {...typeBadgeProps(row.locationType)} style={{ flexShrink: 0 }}>
               {row.locationType}
             </Badge>
           )}

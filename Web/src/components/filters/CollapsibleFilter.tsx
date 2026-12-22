@@ -44,7 +44,8 @@ export function CollapsibleFilter({
         <Group justify="space-between" wrap="nowrap" gap={8} w="100%">
           <Text component="span" size="sm" fw={500} style={{ flex: 'none' }}>
             {label}
-          </Text>
+          </Text>{' '}
+          {/* The space keeps the line's visible text "Deer rut Any stage", inside its spoken name. */}
           <Text
             component="span"
             size="sm"
