@@ -37,6 +37,7 @@ export function FriendTripLine({
           size="compact-sm"
           variant="light"
           aria-label={`Join ${friend.name} at ${mark.location_name}, ${huntTitle(mark)}`}
+          style={{ flexShrink: 0 }}
           onClick={() => {
             onPlan({ hunt: huntOfMark(mark, season), mark: own, initialDays: mark.days, initialStatus: 'going' });
           }}

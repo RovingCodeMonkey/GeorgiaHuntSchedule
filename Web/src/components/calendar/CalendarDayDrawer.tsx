@@ -140,6 +140,7 @@ function PinnedPlans({
               size="compact-sm"
               variant="default"
               aria-label={`Plan ${m.location_name}, ${huntTitle(m)}`}
+              style={{ flexShrink: 0 }}
               onClick={() => {
                 onPlan({ hunt: huntOfMark(m, m.season_start_year), mark: m });
               }}

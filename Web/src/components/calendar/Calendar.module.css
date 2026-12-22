@@ -255,6 +255,60 @@
   color: var(--mantine-color-text);
 }
 
+/* My hunts: a row with two targets, the hunt's name (a link) and its bar (a button). */
+.planRow {
+  align-items: center;
+  min-height: 44px;
+}
+
+.planName {
+  vertical-align: baseline;
+}
+
+.labelWith {
+  font-weight: 400;
+}
+
+/* The bar's button: only its days, at least 44 px tall and wide (a one-day bar on a 320 px phone too). */
+.planTarget {
+  grid-row: 1;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+}
+
+.narrow .planTarget {
+  grid-row: 2;
+}
+
+.planTarget:hover .planBar {
+  filter: brightness(0.94);
+}
+
+.planTarget:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.planBar,
+.narrow .planBar {
+  width: 100%;
+  margin: 0;
+}
+
+/* "Going" or "Interested" and a calendar icon inside the bar, where they fit. */
+.planWord {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+
 /* A stacked month's days of the month before or after. */
 .outside {
   opacity: 0.45;
