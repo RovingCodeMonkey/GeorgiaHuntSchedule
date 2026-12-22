@@ -1,11 +1,7 @@
 # Project: Georgia Public Hunting Lands Trophy Deer Ranking & Dataset
 
-<!-- plan
-index: Trophy deer ranking of the public hunting areas
-status: Todo
-next: Build the ranking dataset the plan describes
-mockups: no
--->
+> The owner's original brief (Dec 22, 2026), kept for its list of areas. [The plan](README.md) replaces its method,
+> estimates and deliverables.
 
 ## Objective
 
