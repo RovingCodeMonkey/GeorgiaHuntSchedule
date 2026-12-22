@@ -4,7 +4,7 @@
  */
 import { landChangeChipLabel } from '../lands/changes';
 import { RUT_STAGES, type RutStageKey } from '../rut/rut';
-import { SPECIALTY_CHIPS, specificChipLabel } from './specifics';
+import { specialtyFilterLabel, specificChipLabel } from './specifics';
 
 export interface FilterSummary {
   readonly text: string;
@@ -55,14 +55,15 @@ export function locationSummary(
   return picked(all.length === 1 ? (all[0] ?? '') : `${String(all.length)} picked`);
 }
 
-/** A specialty kind's name inside a sentence: "quota", "hunt & learn". */
+/** A specialty kind's name inside a sentence: "quota", "other specialty". */
 function kindName(tag: string): string {
-  return (SPECIALTY_CHIPS.find((c) => c.tag === tag)?.label ?? tag).toLowerCase();
+  return specialtyFilterLabel(tag).toLowerCase();
 }
 
-export function specialtySummary(tags: readonly string[] | undefined): FilterSummary {
+/** "Hidden", "Also quota" (with the regular hunts) or "Only quota, youth" (`specialty_only`). */
+export function specialtySummary(tags: readonly string[] | undefined, only = false): FilterSummary {
   if (!tags?.length) return none('Hidden');
-  return picked(`Also ${tags.map(kindName).join(', ')}`);
+  return picked(`${only ? 'Only' : 'Also'} ${tags.map(kindName).join(', ')}`);
 }
 
 /** Hunt specifics: the booklet tags and the land flags both. */

@@ -46,6 +46,14 @@ describe('reconcileWithOptions (switching hunt years)', () => {
     expect(search).toMatchObject({ animal_group: ['big-game'], specialty: ['Quota'], specification: undefined });
   });
 
+  it('drops "Only these" with the last kind the year lacks', () => {
+    const { search } = reconcileWithOptions({ specialty: ['Youth'], specialty_only: true }, options2024);
+    expect(search?.specialty).toBeUndefined();
+    expect(search?.specialty_only).toBeUndefined();
+    const kept = reconcileWithOptions({ specialty: ['Quota', 'Youth'], specialty_only: true }, options2024).search;
+    expect(kept).toMatchObject({ specialty: ['Quota'], specialty_only: true });
+  });
+
   it('reports no change when everything is available', () => {
     expect(reconcileWithOptions({ animal: ['Bear'] }, options2024)).toEqual({ search: null, removed: [] });
   });

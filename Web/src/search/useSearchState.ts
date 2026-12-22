@@ -12,7 +12,7 @@ import type { RecommendOptions } from './sort';
 import { compactSearch, withPatch } from './url';
 import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
 import { LIST_FILTERS, parseNear, scopeOf, type LatLon, type SearchState, type When } from './schema';
-import { withoutStaleSpecifics } from './specifics';
+import { withoutStaleSpecialtyOnly, withoutStaleSpecifics } from './specifics';
 import { noteUserSearchChange } from './useSavedSearch';
 import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
 
@@ -38,11 +38,12 @@ export function useSearchController(): SearchController {
       if (!options.replace) noteUserSearchChange();
       void navigate({
         // Removing Deer or switching side drops a rut filter and deer-only hunt specifics that no
-        // longer apply. The groups come from the cached filter options of the year and side.
+        // longer apply, and removing the last specialty kind drops "Only these". The groups come
+        // from the cached filter options of the year and side.
         search: (prev) => {
           const next = withPatch<SearchState>(prev, patch);
           const groups = cachedAnimalGroups(queryClient, next.season ?? seasons?.at(-1), scopeOf(next));
-          return withoutStaleSpecifics(withoutStaleRut(next, groups), groups);
+          return withoutStaleSpecialtyOnly(withoutStaleSpecifics(withoutStaleRut(next, groups), groups));
         },
         replace: options.replace ?? false,
       });

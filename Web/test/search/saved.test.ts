@@ -21,6 +21,13 @@ describe('saved search', () => {
     ).toEqual({ animal: ['Bear'], when: 'any', view: 'map' });
   });
 
+  it('saves "Only these" with its specialty kinds', () => {
+    expect(toSaved({ specialty: ['Quota'], specialty_only: true })).toEqual({
+      specialty: ['Quota'],
+      specialty_only: true,
+    });
+  });
+
   it('drops picked dates that have fully passed, and keeps the rest', () => {
     const today = '2026-12-18';
     expect(

@@ -54,6 +54,11 @@ describe('/api/me/searches', () => {
 
     await save(ann, { animal: ['Turkey'] });
     expect((await me(ann))?.saved_search).toEqual({ animal: ['Turkey'] });
+
+    // "Only these" specialty kinds are kept with the search.
+    const onlyQuota = { animal: ['Deer'], specialty: ['Quota'], specialty_only: true };
+    expect((await save(ann, onlyQuota)).status).toBe(200);
+    expect((await me(ann))?.saved_search).toEqual(onlyQuota);
   });
 
   it('forgets it', async () => {

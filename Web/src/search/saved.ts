@@ -24,6 +24,7 @@ const SAVED_KEY_TABLE = {
   weapon: true,
   specification: true,
   specialty: true,
+  specialty_only: true,
   land_change: true,
   rut: true,
   when: true,

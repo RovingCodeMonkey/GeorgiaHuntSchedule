@@ -1,5 +1,5 @@
 import { onlineManager, type QueryClient } from '@tanstack/react-query';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
@@ -226,15 +226,115 @@ describe('SearchPage (phone layout)', () => {
 
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     const drawer = await screen.findByRole('dialog', { name: 'Filters' });
-    await user.click(within(drawer).getByRole('button', { name: /Specialty/ }));
-    const specialty = await within(drawer).findByRole('group', { name: 'Specialty' });
+    await user.click(within(drawer).getByRole('button', { name: 'Specialty hunts, Hidden' }));
+    const specialty = await within(drawer).findByRole('group', { name: 'Specialty hunts' });
+    // The switch shows only once a kind is picked.
+    expect(within(specialty).queryByRole('radio', { name: 'Only these' })).not.toBeInTheDocument();
     await user.click(within(specialty).getByRole('checkbox', { name: 'Quota' }));
 
     await waitFor(() => {
       expect(searches.at(-1)).toMatchObject({ hide_specialty: true, specialty: ['Quota'] });
     });
+    expect(searches.at(-1)).not.toHaveProperty('only_specialty');
     expect(router.state.location.search).toMatchObject({ specialty: ['Quota'] });
     expect(screen.getByText('Also: Quota')).toBeInTheDocument();
+    expect(within(drawer).getByRole('button', { name: 'Specialty hunts, Also quota' })).toBeInTheDocument();
+    expect(within(specialty).getByRole('radio', { name: 'With regular hunts' })).toBeChecked();
+  });
+
+  it('shows only the picked specialty kinds with "Only these", as one chip', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/?specialty=%5B%22Quota%22%5D');
+    await screen.findByText('3 hunts');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    await user.click(within(drawer).getByRole('button', { name: 'Specialty hunts, Also quota' }));
+    const specialty = await within(drawer).findByRole('group', { name: 'Specialty hunts' });
+    await user.click(within(specialty).getByRole('radio', { name: 'Only these' }));
+    await user.click(within(specialty).getByRole('checkbox', { name: 'Youth' }));
+
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({
+        hide_specialty: true,
+        only_specialty: true,
+        specialty: ['Quota', 'Youth'],
+      });
+    });
+    expect(router.state.location.search).toMatchObject({ specialty: ['Quota', 'Youth'], specialty_only: true });
+    expect(within(drawer).getByRole('button', { name: 'Specialty hunts, Only quota, youth' })).toBeInTheDocument();
+    expect(within(specialty).getByText('Just the kinds picked, no regular hunts.')).toBeInTheDocument();
+    expect(screen.queryByText('Also: Quota')).not.toBeInTheDocument();
+
+    // One chip for every kind: removing it goes back to hidden, regular hunts and all.
+    await user.keyboard('{Escape}');
+    await user.click(await screen.findByRole('button', { name: 'Remove Only: Quota, youth' }));
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty('specialty');
+    });
+    expect(router.state.location.search).not.toHaveProperty('specialty_only');
+    expect(searches.at(-1)).not.toHaveProperty('only_specialty');
+  });
+
+  it('drops "Only these" with the last kind, so the next pick adds to the regular hunts', async () => {
+    const user = userEvent.setup();
+    const router = renderAt('/?specialty=%5B%22Quota%22%5D&specialty_only=true');
+    await screen.findByText('3 hunts');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    const drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    await user.click(within(drawer).getByRole('button', { name: 'Specialty hunts, Only quota' }));
+    const specialty = await within(drawer).findByRole('group', { name: 'Specialty hunts' });
+    await user.click(within(specialty).getByRole('checkbox', { name: 'Quota' }));
+    await waitFor(() => {
+      expect(router.state.location.search).not.toHaveProperty('specialty_only');
+    });
+    await user.click(within(specialty).getByRole('checkbox', { name: 'Youth' }));
+    await waitFor(() => {
+      expect(searches.at(-1)).toMatchObject({ specialty: ['Youth'] });
+    });
+    expect(searches.at(-1)).not.toHaveProperty('only_specialty');
+    expect(within(specialty).getByRole('radio', { name: 'With regular hunts' })).toBeChecked();
+  });
+
+  it('offers the regular hunts when "Only these" finds nothing', async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post('*/api/hunts/search', async ({ request }) => {
+        const body = (await request.json()) as Record<string, unknown>;
+        searches.push(body);
+        return HttpResponse.json(
+          body.only_specialty
+            ? huntPage([], { total: 0, hunt_total: 0, hidden_specialty: 0 })
+            : huntPage([hunt(1, 'Deer')]),
+        );
+      }),
+    );
+    const router = renderAt('/?specialty=%5B%22Youth%22%5D&specialty_only=true');
+    await user.click(await screen.findByRole('button', { name: 'Show regular hunts too' }));
+    expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+    expect(router.state.location.search).toMatchObject({ specialty: ['Youth'] });
+    expect(router.state.location.search).not.toHaveProperty('specialty_only');
+    expect(screen.queryByRole('button', { name: /^Include specialty hunts/ })).not.toBeInTheDocument();
+  });
+
+  it('starts every filter section closed, and keeps the ones opened after a reload', async () => {
+    const user = userEvent.setup();
+    renderAt('/?weapon=%5B%22Archery%22%5D');
+    await screen.findByText('3 hunts');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    let drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    // A pick no longer opens its section: the line says it.
+    const weapon = within(drawer).getByRole('button', { name: 'Weapon, Archery' });
+    expect(weapon).toHaveAttribute('aria-expanded', 'false');
+    await user.click(weapon);
+    expect(weapon).toHaveAttribute('aria-expanded', 'true');
+
+    cleanup();
+    renderAt('/');
+    await screen.findByText('3 hunts');
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+    drawer = await screen.findByRole('dialog', { name: 'Filters' });
+    expect(within(drawer).getByRole('button', { name: 'Weapon, All' })).toHaveAttribute('aria-expanded', 'true');
+    expect(within(drawer).getByRole('button', { name: 'Location, All' })).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('offers the hidden specialty hunts when nothing else matches', async () => {
@@ -1092,7 +1192,7 @@ describe('SearchPage (P1 regressions)', () => {
 
     await user.click(within(drawer).getByRole('button', { name: /^Specialty hunts/ }));
     expect(within(drawer).getAllByText('Specialty hunts')).toHaveLength(1);
-    expect(await within(drawer).findByRole('group', { name: 'Specialty' })).toBeInTheDocument();
+    expect(await within(drawer).findByRole('group', { name: 'Specialty hunts' })).toBeInTheDocument();
 
     await user.click(within(drawer).getByRole('button', { name: /Hunt specifics/ }));
     expect(within(drawer).getAllByText('Hunt specifics')).toHaveLength(1);

@@ -5,6 +5,7 @@ import { searchSchema } from '../../src/search/schema';
 import {
   canonicalTags,
   migrateSpecifications,
+  onlySpecialtyChipLabel,
   SPECIALTY_CHIPS,
   specialtyChipLabel,
   specificChipLabel,
@@ -57,6 +58,9 @@ describe('specialty and hunt specifics in the URL', () => {
 
   it('labels the active-filter chips', () => {
     expect(specialtyChipLabel('Mobility-Impaired')).toBe('Also: Mobility impaired');
+    // "Specialty" inside "Specialty hunts" says nothing: the filter calls it Other specialty.
+    expect(specialtyChipLabel('Specialty')).toBe('Also: Other specialty');
+    expect(onlySpecialtyChipLabel(['Quota', 'Youth'])).toBe('Only: Quota, youth');
     expect(specificChipLabel('Archery Only Area')).toBe('Archery only');
   });
 
@@ -67,5 +71,28 @@ describe('specialty and hunt specifics in the URL', () => {
     expect(body.specialty).toEqual(['Quota']);
     expect(body.animal_group).toEqual(['small-game']);
     expect(body.specification).toEqual(['Bonus']);
+    expect(body).not.toHaveProperty('only_specialty');
+  });
+
+  it('sends "Only these" only together with a kind', () => {
+    const ctx = { season: 2026, location: null, today: '2026-11-10', isLatestSeason: false };
+    expect(toApiBody({ specialty: ['Quota'], specialty_only: true }, ctx)).toMatchObject({
+      hide_specialty: true,
+      only_specialty: true,
+      specialty: ['Quota'],
+    });
+    expect(toApiBody({ specialty_only: true }, ctx)).not.toHaveProperty('only_specialty');
+  });
+
+  it('drops "Only these" from a link without a kind, and keeps old links adding to the regular hunts', () => {
+    expect(searchSchema.parse({ specialty: ['Quota'], specialty_only: true })).toEqual({
+      specialty: ['Quota'],
+      specialty_only: true,
+    });
+    expect(searchSchema.parse({ specialty_only: true })).not.toHaveProperty('specialty_only', true);
+    expect(searchSchema.parse({ specialty: ['Nope'], specialty_only: true }).specialty_only).toBeUndefined();
+    expect(searchSchema.parse({ specialty: ['Quota'], specialty_only: false }).specialty_only).toBeUndefined();
+    // An old `specification=Quota` link still opens as "Also: Quota".
+    expect(searchSchema.parse({ specification: ['Quota'] })).toEqual({ specialty: ['Quota'] });
   });
 });

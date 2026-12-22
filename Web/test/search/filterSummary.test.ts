@@ -41,9 +41,12 @@ describe('filter summaries', () => {
     expect(locationSummary(['A WMA', 'B WMA'], ['C WMA'], undefined)).toEqual({ text: '3 picked', tone: 'picked' });
   });
 
-  it('says specialty hunts are hidden, or which are added', () => {
+  it('says specialty hunts are hidden, which are added, or which are the only ones', () => {
     expect(specialtySummary(undefined)).toEqual({ text: 'Hidden', tone: 'default' });
     expect(specialtySummary(['Quota', 'Hunt & Learn']).text).toBe('Also quota, hunt & learn');
+    expect(specialtySummary(['Specialty']).text).toBe('Also other specialty');
+    expect(specialtySummary(['Quota', 'Youth'], true)).toEqual({ text: 'Only quota, youth', tone: 'picked' });
+    expect(specialtySummary([], true).text).toBe('Hidden');
   });
 
   it('lists hunt specifics and land flags together', () => {

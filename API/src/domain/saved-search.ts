@@ -30,6 +30,7 @@ export const SavedSearchSchema = z
     weapon: names,
     specification: names,
     specialty: names,
+    specialty_only: z.boolean().optional(),
     land_change: names,
     rut: names,
     when: word,

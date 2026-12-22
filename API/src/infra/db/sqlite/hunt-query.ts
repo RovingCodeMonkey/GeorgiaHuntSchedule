@@ -698,7 +698,8 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
     out.push(inArray(hunts.id, withAll));
   }
 
-  // Specialty hunts only when one of their tags is picked; hunts without such a tag always.
+  // Specialty hunts only when one of their tags is picked; hunts without such a tag always, unless
+  // the search asks for only the picked kinds.
   if (filter.specialty) {
     const hasTag = (names: readonly string[]): SQL =>
       inArray(
@@ -709,9 +710,12 @@ function conditions(db: SqliteDb, filter: HuntFilter): (SQL | undefined)[] {
           .innerJoin(specifications, eq(specifications.id, huntSpecifications.specificationId))
           .where(inArray(sql`lower(${specifications.name})`, [...names])),
       );
-    const plain = not(hasTag(lowered(SPECIALTY_TAGS)));
     const picked = lowered(filter.specialty.except);
-    out.push(picked.length > 0 ? or(plain, hasTag(picked)) : plain);
+    if (filter.specialty.only) out.push(hasTag(picked));
+    else {
+      const plain = not(hasTag(lowered(SPECIALTY_TAGS)));
+      out.push(picked.length > 0 ? or(plain, hasTag(picked)) : plain);
+    }
   }
 
   // Open during the window (overlap, inclusive); undated rows only when asked for.

@@ -71,7 +71,7 @@ The map attribution collapses below 62em, and MapLibre opens it expanded across 
 - the Friends page with a hunt invite waiting (day and note): `hunt-invites-phone.png`;
 - the desktop table filtered to Peak breeding, with the Rut column and the Deer rut filter: `rut-desktop.png`;
 - Small game picked at one WMA, its hunts clustered: `animal-groups-phone.png`, `animal-groups-desktop.png`;
-- the Specialty and Hunt specifics chips in the phone filters: `specialty-filters-phone.png`;
+- the Specialty hunts section open in the phone filters, the other sections one line each: `specialty-filters-phone.png`;
 - Migratory birds picked from the quick filters in mid-December (no Turkey button): `quick-filters-phone.png`,
   `quick-filters-desktop.png`;
 - a hunt card's Details open on a phone, "From the booklet" with the hunt's line highlighted: `booklet-excerpt-phone.png`.
@@ -118,7 +118,31 @@ replaced. What is saved is what the user changed (filters, Clear all, the side s
 after the last change; a link only opened is never saved. The hunt year, the page, the calendar's day and a shared
 location are never saved; picked dates that have fully passed come back as the default "Open now".
 
-Order: Animal, Deer rut (conditional), When, Distance from me, Weapon, Location, then collapsible sections for Location type, Specialty, and Hunt specifics (showing active counts when collapsed).
+Order: **Animal** and **When** stay open at the top. Under them, one line each: Deer rut (conditional), Distance from
+me, Weapon, Location, Location type, Specialty hunts and Hunt specifics. My marks (signed in), Reset all filters and the
+map credits stay at the bottom.
+
+- **The line** is the section's name, then what is picked in the accent colour (or a grey default), then a chevron.
+  It is at least 44 px tall; a long summary is cut with "…" and never wraps. A screen reader hears the whole line,
+  "Deer rut, Peak breeding, collapsed" ([Web/src/search/filterSummary.ts](Web/src/search/filterSummary.ts)).
+
+  | Section          | Nothing picked | Picked, for example                                 |
+  | ---------------- | -------------- | --------------------------------------------------- |
+  | Deer rut         | Any stage      | Peak breeding, Post-rut                             |
+  | Distance from me | Not set        | Within 50 mi; "Any distance" with a location only   |
+  | Weapon           | All            | Archery, Firearms                                   |
+  | Location         | All            | Ossabaw Island WMA, or "3 picked" for more than one |
+  | Location type    | All            | WMA, State Park                                     |
+  | Specialty hunts  | Hidden         | "Also quota" or "Only quota, youth"                 |
+  | Hunt specifics   | Any            | Buck only, New area                                 |
+
+  Location counts the map's "Show these hunts" picks (an area, a county) too. When the page couldn't find the device
+  location, Distance from me reads **Location not found** in the error colour, closed or not.
+
+- **Every section starts closed**, picks or not: the line already says what is picked. The ones the user opens stay
+  open on this device (never in the URL or on the account).
+- What hides a section still hides it: no rut without Deer or on Statewide, no distance on Statewide, no When on the
+  calendar, no Specialty hunts or Hunt specifics when the year has none.
 
 A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week and choices), then
 sets its animal (Deer, Bear, Feral hog, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
@@ -137,11 +161,17 @@ own search, "My marks" included, so a shown button never opens an empty list.
   group: clustering stays an explicit choice. Searching keeps the group headers. **Feral hog** is among the animals in
   no group; picking it adds the hog hunts DNR's rule makes at lands with hogs (see Hunt card), each with the weapon of
   the season it follows (Turkey Weapons during turkey season, Small Game Weapons during small game seasons).
-- **Specialty** (chips, any of them): Quota, Youth, Specialty, Mobility impaired, Veteran, Hunt & Learn. These hunts
-  are **hidden unless picked**; each pick adds its hunts to the regular ones (a hunt shows when it has no specialty
-  tag, or any picked one). Help line: "Quota, youth and other specialty hunts are hidden unless you pick them." Each
-  chip has its icon and colour (below). Statewide too. Active chips read "Also: Quota", because they add hunts. An
-  old link's `specification=Quota` opens as this pick.
+- **Specialty hunts** (chips, any of them): Quota, Youth, Other specialty, Mobility impaired, Veteran, Hunt & Learn
+  ("Other specialty" is the booklet's Specialty tag; its badge on hunts keeps the booklet's word). These hunts are
+  **hidden unless picked**. Help line: "Quota, youth and other specialty hunts are hidden unless you pick them." Each
+  chip has its icon and colour (below). Statewide too. An old link's `specification=Quota` opens as an "Also" pick.
+  - Once a kind is picked, a two-way switch shows under the chips: **With regular hunts** (the default: "Regular
+    hunts, plus the kinds picked.", a hunt shows when it has no specialty tag or any picked one) or **Only these**
+    ("Just the kinds picked, no regular hunts.", URL key `specialty_only`). Several kinds mean any of them either way.
+  - Active chips: with regular hunts, one per kind, "Also: Quota"; Only these, one chip, "Only: Quota, youth",
+    whose removal clears the kinds and goes back to hidden.
+  - Removing the last kind drops Only these too, so the next pick starts with the regular hunts. A quick filter and
+    Clear all drop both.
 - **Hunt specifics** (chips, all of them): Bonus, Antler restricted, Antlerless only, Buck only (these four only while
   Deer is among the animals searched, alone or through Big game), Archery only, Dog hunting. "Hunts must have every
   one picked." With other animals searched too, a deer choice adds "Only deer hunts are shown while a deer choice is
@@ -163,8 +193,10 @@ own search, "My marks" included, so a shown button never opens an empty list.
   - "Also show hunts without published dates".
   - Hidden on the Calendar, whose days replace it; the URL keeps it for the other views.
 - **Distance from me** (Public land only):
-  - "Use my location" (device GPS) or "Set on map" (tap the map);
-  - **Within**: any distance, or 10/25/50/100/250 miles;
+  - "Use my location" (device GPS) and "Set on map" (tap the map), side by side;
+  - before there is a location, one help line: "Set your location to see distances and pick how far to look.";
+  - then the source ("Using your device location (±12 m)") with **Clear**, and **Within** as chips: Any, 10, 25, 50,
+    100, 250 mi;
   - "Include my approximate location when sharing".
 
 ### Hunt marks (signed-in users)
@@ -396,8 +428,10 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     screen.
 - **Pagination**, with 25, 50 or 100 per page.
 - **Nothing found, but specialty hunts would match:** the empty state says how many ("4 quota, youth or other
-  specialty hunts would match. They're hidden unless picked under Specialty.") and offers **Include specialty hunts
-  (4)**, which picks every Specialty chip the year has.
+  specialty hunts would match. They're hidden unless picked under Specialty hunts.") and offers **Include specialty
+  hunts (4)**, which picks every Specialty hunts chip the year has.
+- **Nothing found with Only these:** the empty state offers **Show regular hunts too**, which turns Only these off
+  (the kinds stay picked). "Include specialty hunts" doesn't show there.
 
 ### Map
 

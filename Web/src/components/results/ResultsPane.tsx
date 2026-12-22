@@ -73,6 +73,8 @@ export interface ResultsPaneProps {
 
 export function ResultsPane(props: ResultsPaneProps): JSX.Element {
   const { result, body, search, update, onReset, sort, hasLocation, season, when, dates, layout, cardColumns } = props;
+  // "Only these" found nothing: the fix is the regular hunts, not more specialty kinds.
+  const onlySpecialty = search.specialty_only === true && (search.specialty?.length ?? 0) > 0;
   const { landNames, mappedLands, onShowOnMap, onPreviewOnMap, recommend } = props;
   const recommendOk = recommendAvailable(search, recommend);
   const showOnMap = (landId: number | null): (() => void) | undefined =>
@@ -261,7 +263,17 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             <Group gap="xs" justify="center">
               <ShowAllHuntsButton />
               <ShowIgnoredButton />
-              {data.hidden_specialty > 0 && (
+              {onlySpecialty && (
+                <Button
+                  variant="light"
+                  onClick={() => {
+                    update({ specialty_only: undefined });
+                  }}
+                >
+                  Show regular hunts too
+                </Button>
+              )}
+              {!onlySpecialty && data.hidden_specialty > 0 && (
                 <Button
                   variant="light"
                   onClick={() => {
@@ -290,7 +302,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
         >
           {markedOnly ??
             (data.hidden_specialty > 0
-              ? `${countLabel(data.hidden_specialty, 'quota, youth or other specialty hunt')} would match. They're hidden unless picked under Specialty.`
+              ? `${countLabel(data.hidden_specialty, 'quota, youth or other specialty hunt')} would match. They're hidden unless picked under Specialty hunts.`
               : 'Try removing a filter, widening the dates or distance, or switching the hunt year.')}
         </EmptyState>
       )}

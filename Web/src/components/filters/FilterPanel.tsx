@@ -193,13 +193,22 @@ export function FilterPanel(props: FilterPanelProps): JSX.Element {
           />
         </CollapsibleFilter>
         {specialtyChips.length > 0 && (
-          <CollapsibleFilter section="specialty" label="Specialty hunts" summary={specialtySummary(search.specialty)}>
+          <CollapsibleFilter
+            section="specialty"
+            label="Specialty hunts"
+            summary={specialtySummary(search.specialty, search.specialty_only === true)}
+          >
             <SpecialtyFilter
               hideLabel
               chips={specialtyChips}
               value={search.specialty}
               onChange={(specialty) => {
-                update({ specialty });
+                // The last kind removed: hidden again, and the next pick starts with regular hunts.
+                update(specialty.length > 0 ? { specialty } : { specialty: undefined, specialty_only: undefined });
+              }}
+              only={search.specialty_only === true}
+              onOnlyChange={(only) => {
+                update({ specialty_only: only || undefined });
               }}
             />
           </CollapsibleFilter>

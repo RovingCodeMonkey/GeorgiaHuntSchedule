@@ -3,7 +3,7 @@ import { RUT_STAGE_KEYS } from '@ga-hunts/api/rut';
 import { SPECIALTY_TAGS, SPECIFICATION_TAGS } from '@ga-hunts/api/vocabulary';
 import { z } from 'zod';
 import type { HuntSortKey, SearchScope } from '../api/client';
-import { canonicalTags, migrateSpecifications } from './specifics';
+import { canonicalTags, migrateSpecifications, withoutStaleSpecialtyOnly } from './specifics';
 
 /**
  * The search lives in the URL (shareable, back/forward work). Every field is optional and
@@ -111,6 +111,11 @@ export const searchSchema = z
     /** Specialty hunts to show as well (any of them); every other specialty hunt is left out. */
     specialty: tags(SPECIALTY_TAGS),
     /**
+     * "Only these": the picked specialty kinds without the regular hunts. Dropped without a kind
+     * (`withoutStaleSpecialtyOnly`), so it never means "every hunt".
+     */
+    specialty_only: z.literal(true).optional().catch(undefined),
+    /**
      * New and expanded land (any of them; each also finds last season's flags). Public-land side only:
      * the year reconcile drops kinds the year's filter options lack (`FilterOptions.landChanges`).
      */
@@ -155,7 +160,7 @@ export const searchSchema = z
       .optional()
       .catch(undefined),
   })
-  .transform(migrateSpecifications);
+  .transform((search) => withoutStaleSpecialtyOnly(migrateSpecifications(search)));
 
 export type SearchState = z.infer<typeof searchSchema>;
 

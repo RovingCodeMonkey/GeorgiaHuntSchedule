@@ -1,13 +1,25 @@
 # Plan: Shorter search filters, and "only quota" or "only youth"
 
-<!-- plan
-index: Shorter search filters, and "only quota" or "only youth"
-status: Todo
-next: Build as `feat/search-filter-rows` (no migration)
-mockups: yes
--->
+Status: **Done** (Dec 22, 2026), as `feat/search-filter-rows` (no migration).
 
-Status: **Todo** (Dec 22, 2026). No migration. One new search field in the API.
+> Historical record, kept for why the filter panel is one line per section and how "Only these" works. The current
+> rules are in [DESIGN.md](../../../DESIGN.md) ("Filters", the results' empty states),
+> [docs/architecture/web-features.md](../../architecture/web-features.md) (`FilterPanel`, `specialty_only`) and
+> [docs/architecture/api-search-and-ranking.md](../../architecture/api-search-and-ranking.md) (`only_specialty`).
+
+## How the build differed from the plan
+
+- **The line's accessible name** is an `aria-label` ("Deer rut, Peak breeding"): the name computed from the line's
+  parts came out as "Deer rut,Peak breeding" or "Deer rut , Peak breeding" depending on the elements, so the label
+  is set outright. The visible summary is still cut with "…".
+- **"Location not found"** shows only while there is no location: a point set on the map after a failed attempt is
+  what the line reports.
+- **Within** is a radio group of chips, named "Within"; the Specialty hunts switch is a `SegmentedControl` named
+  "Show the kinds picked".
+- **`test/setup.ts`** resets the remembered sections after each test, since the UI store outlives a test.
+- The plan's per-file test list was followed, except `infra/db/hunt-search.test.ts`: the store clause is covered
+  through `http/hunts.test.ts` (the app runs on an in-memory SQLite store), including any-of counting a hunt with
+  both kinds once.
 
 ## Why
 
@@ -172,7 +184,7 @@ and by keyboard.
   the sidebar).
 - `docs/architecture/web-features.md`: the `FilterPanel` order, `filterSummary.ts`, `filterSections`, `specialty_only`.
 - `docs/architecture/api-search-and-ranking.md`: `only_specialty`.
-- [The Help page plan](../2026-12-help-page.md): its Specialty hunts section should answer "How do I see only quota
+- [The Help page plan](../../plans/2026-12-help-page.md): its Specialty hunts section should answer "How do I see only quota
   hunts?". Correct it, or the page if it is built by then.
 
 ## Done when

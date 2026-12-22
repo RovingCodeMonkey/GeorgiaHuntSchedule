@@ -226,9 +226,10 @@ export interface HuntFilter {
   readonly hideHogRule?: boolean;
   /**
    * Specialty hunts (public search): hunts carrying a `SPECIALTY_TAGS` tag are left out unless they
-   * carry one of `except` (any of).
+   * carry one of `except` (any of). With `only`, regular hunts are left out too: just the hunts
+   * carrying one of `except`.
    */
-  readonly specialty?: { readonly except: readonly string[] };
+  readonly specialty?: { readonly except: readonly string[]; readonly only?: boolean };
   /**
    * New and expanded land (public search, any of): hunts whose land has a flag of one of these kinds,
    * not removed by staff, from this hunt year or the one before (`domain/land-changes.ts`).
