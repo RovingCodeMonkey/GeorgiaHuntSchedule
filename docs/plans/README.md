@@ -11,7 +11,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 
 | Plan                                                                                                                                   | Status      | Next step                                                                                                                                       | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen                                    | No      |
+| [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.com       | No      |
 | [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                                                               | No      |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
@@ -48,10 +48,11 @@ free number when it is built, so no other plan names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
-- **Choose and register the domain name.** It blocks the deployment, sign-up email and search listing. The site may later
-  cover other states and trips that aren't hunts (owner, Dec 22), so a name without "Georgia" or "hunt" lasts longer.
+- **Say where `rovingcodemonkey.com`'s DNS is managed.** The site will likely be `huntgeorgia.rovingcodemonkey.com` for now
+  (owner, Dec 22). The deployment and sign-up email each need records added there.
 - **Approve the sign-in screens** in the [open registration](2026-12-open-registration/README.md) mockups.
-- **Answer the three questions** in [launch readiness](2026-12-launch-readiness.md).
+- **Pick the contact address** and say whether the About page names you
+  ([launch readiness](2026-12-launch-readiness.md)).
 
 ### Phase 1: approved features (January to March)
 
@@ -101,13 +102,15 @@ All of these are true, or the launch waits:
 - [ ] A restore, a rebuild and a rollback have each been done once on the real server.
 - [ ] The uptime check alerts the owner.
 - [ ] A sign-up email reaches a Gmail and an Outlook inbox from the site's own domain, outside the SES sandbox.
-- [ ] The first admin can sign in with the authenticator app on the live site.
+- [ ] The first admin can sign in with the authenticator app on the live site, and its backup codes are stored somewhere
+      other than the phone. The owner is the only person running the site (Dec 22), so nobody else can let them back in.
 - [ ] The site has been used on a real iPhone and a real Android phone, on mobile data.
 
 ### Phase 3: before the August 2027 booklet
 
 DNR publishes the booklet in August, and the first public-land seasons opened on August 14 and 15 in 2026. So the
-import happens on a live site, weeks after launch and in a hurry.
+import happens on a live site, weeks after launch and in a hurry. The owner does it alone (Dec 22), so this phase isn't
+optional: each step removes hand work from that week.
 
 1. [Committed hunt seeds drift from a fresh re-import](2026-12-hunt-seed-drift.md). It decides whether a fresh import can
    be trusted.

@@ -49,13 +49,23 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
 6. **A launch check**, `docs/ops/launch-checklist.md`: the gate list in [the plans' build order](README.md), with who
    checked each item and when.
 
+## Answered by the owner (Dec 22, 2026)
+
+- **No minimum age.** The sign-up form doesn't ask for an age, and the terms state none.
+  - US law (COPPA) covers children under 13. It applies to sites aimed at them, or that know they hold a child's data.
+    This site is for all ages and doesn't ask, so nothing extra is needed at sign-up
+    ([FTC's COPPA questions](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions),
+    A.12, H.1 and H.6). The rule was amended in April 2025, so read it again when writing the page.
+  - If the owner learns that an account belongs to a child under 13, the account is deleted unless a parent agrees. The
+    privacy page says so, and the runbook has the step.
+  - Nothing on the site may be aimed at children. Listing youth hunts is information for families; a page or sign-up made
+    for kids would change the answer.
+
 ## Questions for the owner
 
-1. **Which address should reports go to?** It will be public. An address on the site's domain that forwards to you is
-   better than a personal one.
+1. **Which address should reports go to?** It will be public. The suggestion is `huntgeorgia@rovingcodemonkey.com`,
+   forwarding to the owner's own inbox. Set it as `CONTACT_EMAIL`, so it can change without a release.
 2. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
-3. **Is there a lowest age for an account?** The default is 13, stated in the terms. Below that, US law (COPPA) adds
-   duties to parents. Youth hunts are on the site, so the question will come up.
 
 ## Tests
 

@@ -3,13 +3,13 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the domain name is still to be chosen
+next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.com
 mockups: no
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
-`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. Section 6 is answered except
-for the domain name. The infrastructure (items 8 onwards) comes next; each numbered change in section 5 can be its own
+`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. Section 6 is answered; the
+address may still change. The infrastructure (items 8 onwards) comes next; each numbered change in section 5 can be its own
 PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
@@ -406,7 +406,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 ## 6. Open questions for Anthony
 
 - ~~Domain name, and whether DNS moves to Route 53.~~ **Route 53** (Dec 18): Terraform `base` creates the hosted zone
-  and the records. The domain itself is still to be named; Terraform takes it as a variable (`domain_name`), so the
+  and the records. The domain itself was still to be named; Terraform takes it as a variable (`domain_name`), so the
   infrastructure can be written before it is chosen.
 - ~~SES for email, or another SMTP provider.~~ **SES** (Dec 18): `base` creates the domain identity with DKIM records
   in the Route 53 zone. Request production access as soon as the domain is set (next point).
@@ -415,6 +415,15 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
   are needed on day one, and **leaving the SES sandbox is a blocker for the first deploy**: in the sandbox SES only
   mails verified addresses, so invitations to anyone else would fail. Request production access (a support form,
   usually answered in a day) as soon as the domain is chosen.
+- **The address, for now** (owner, Dec 22, 2026): likely **`huntgeorgia.rovingcodemonkey.com`**, a subdomain of the owner's
+  own domain. What that changes:
+  - The Route 53 zone is for `huntgeorgia.rovingcodemonkey.com` only (`domain_name`). The rest of `rovingcodemonkey.com`
+    stays where it is: the owner adds the zone's four NS records for `huntgeorgia` once, at the current DNS host.
+  - SES sends from the subdomain (`no-reply@huntgeorgia.rovingcodemonkey.com`), so its DKIM, SPF and DMARC records all
+    live in the new zone and can't affect mail for the main domain.
+  - "For now" means it may move. Keep the host name in settings only (`SITE_HOST`, `APP_URL`, `MAIL_FROM`), never in code.
+    A move later needs redirects from this address kept running, and people who installed the app or saved a sign-in
+    start again on the new one.
 - **Since then** (Dec 22, 2026): registration will be open to anyone
   ([plan](2026-12-open-registration/README.md)), so `/opt/ga-hunts/.env` sets `SIGNUP_MODE=open`. The public launch is
   planned for about July 2027. Two points from the [site review](../history/2026-12-site-review.md):
