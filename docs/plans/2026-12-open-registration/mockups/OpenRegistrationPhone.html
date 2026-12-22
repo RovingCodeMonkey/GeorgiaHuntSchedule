@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Open registration: phone</title>
+    <style>
+      .light {
+        --page: #f9f7f3;
+        --panel: #fffefc;
+        --card: #ffffff;
+        --ink: #25231f;
+        --dim: #65605a;
+        --line: #e5e0d7;
+        --soft: #f1eee8;
+        --accent: #357a40;
+        --accent-ink: #ffffff;
+        --accent-soft: #edf4e9;
+        --ok: #2b8a3e;
+        --ok-soft: #ebfbee;
+      }
+      .dark {
+        --page: #1b1a17;
+        --panel: #22201d;
+        --card: #2b2925;
+        --ink: #e5e1da;
+        --dim: #a49e95;
+        --line: #45413b;
+        --soft: #37342f;
+        --accent: #6aa967;
+        --accent-ink: #141311;
+        --accent-soft: #2c3a2b;
+        --ok: #8ce99a;
+        --ok-soft: #1f3324;
+      }
+      body {
+        margin: 0;
+        padding: 24px;
+        background: #d9d4cb;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        font-size: 14px;
+        color: #25231f;
+      }
+      h1.sheet {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      h2.sheet {
+        font-size: 16px;
+        margin: 32px 0 8px;
+      }
+      p.sheet {
+        margin: 0 0 12px;
+        max-width: 60em;
+        line-height: 1.45;
+      }
+      .screens {
+        display: flex;
+        gap: 24px;
+        flex-wrap: wrap;
+        align-items: flex-start;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      .phone {
+        width: 390px;
+        min-height: 600px;
+        overflow: hidden;
+        background: var(--page);
+        color: var(--ink);
+        border: 1px solid #b9b2a6;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+      .strip {
+        width: 390px;
+        background: var(--page);
+        color: var(--ink);
+        border: 1px solid #b9b2a6;
+        border-radius: 12px;
+        overflow: hidden;
+      }
+      header {
+        height: 56px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 0 8px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      header .title {
+        margin: 0 0 0 2px;
+        font-size: 16px;
+        font-weight: 700;
+        white-space: nowrap;
+        flex-grow: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .burger {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink);
+      }
+      .select {
+        width: 96px;
+        height: 30px;
+        box-sizing: border-box;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 6px 0 8px;
+        font-size: 13px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--soft);
+        border-radius: 8px;
+        padding: 3px;
+        gap: 1px;
+        flex-shrink: 0;
+      }
+      .seg span {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--dim);
+      }
+      .seg span.on {
+        background: var(--card);
+        color: var(--ink);
+        box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+      }
+      .icon-btn {
+        width: 30px;
+        height: 30px;
+        box-sizing: border-box;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink);
+        flex-shrink: 0;
+      }
+      .icon-btn.filled {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-ink);
+      }
+      .btn {
+        height: 30px;
+        box-sizing: border-box;
+        border-radius: 8px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .btn.default {
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+      }
+      .btn.filled {
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-ink);
+      }
+      .btn.wide {
+        width: 100%;
+        justify-content: center;
+        height: 36px;
+        font-size: 14px;
+      }
+      .ring {
+        outline: 2px dashed #e8590c;
+        outline-offset: 2px;
+      }
+      .note {
+        font-size: 12px;
+        color: #4b4741;
+        margin: 6px 2px 0;
+        max-width: 390px;
+        line-height: 1.4;
+      }
+      /* Sign-in pages: one centred card under the site name (AuthLayout). */
+      .auth {
+        flex-grow: 1;
+        padding: 28px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .site {
+        text-align: center;
+        font-weight: 700;
+        color: var(--dim);
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .card h3 {
+        margin: 0;
+        font-size: 22px;
+      }
+      .card .desc {
+        margin: -8px 0 0;
+        font-size: 13px;
+        color: var(--dim);
+        line-height: 1.4;
+      }
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      label .req {
+        color: #e03131;
+      }
+      .input {
+        height: 36px;
+        box-sizing: border-box;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--card);
+        padding: 0 10px;
+        display: flex;
+        align-items: center;
+        color: var(--dim);
+        font-size: 13px;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--dim);
+        margin-top: 4px;
+      }
+      .center {
+        text-align: center;
+        font-size: 13px;
+      }
+      .right {
+        text-align: right;
+        font-size: 13px;
+      }
+      a,
+      .link {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .back {
+        text-align: center;
+        font-size: 13px;
+      }
+      .alert {
+        border-radius: 8px;
+        padding: 10px 12px;
+        display: flex;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 1.45;
+        background: var(--ok-soft);
+        color: var(--ink);
+      }
+      .alert svg {
+        color: var(--ok);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .new {
+        background: #fff3bf;
+        color: #5c3c00;
+        border-radius: 4px;
+        padding: 0 4px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-left: 6px;
+        vertical-align: 2px;
+      }
+      /* Search page after the email link. */
+      .quick {
+        display: flex;
+        gap: 6px;
+        padding: 8px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .pill {
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px 10px;
+        font-size: 12px;
+        background: var(--card);
+      }
+      .pill.on {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--ink);
+      }
+      .list {
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hunt {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .hunt b {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .hunt .meta {
+        font-size: 12px;
+        color: var(--dim);
+      }
+      .marks {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        margin-top: 10px;
+      }
+      .mark {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 3px 8px;
+        font-size: 12px;
+      }
+      .avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      .toast {
+        position: absolute;
+        left: 12px;
+        right: 12px;
+        bottom: 16px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--ok);
+        border-radius: 8px;
+        box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+        padding: 10px 12px;
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        font-size: 13px;
+      }
+      .toast svg {
+        color: var(--ok);
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="i-burger" viewBox="0 0 24 24">
+        <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24">
+        <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M9 6h11M9 12h11M9 18h11M5 6h0M5 12h0M5 18h0" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-map" viewBox="0 0 24 24">
+        <path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24">
+        <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24">
+        <circle cx="12" cy="5" r="1.6" fill="currentColor" />
+        <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+        <circle cx="12" cy="19" r="1.6" fill="currentColor" />
+      </symbol>
+      <symbol id="i-user" viewBox="0 0 24 24">
+        <path d="M8 7a4 4 0 1 0 8 0 4 4 0 0 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <path d="M15 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 7l9 6 9-6M15 19l2 2 4-4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="M5 12l5 5L20 7" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+      <symbol id="i-back" viewBox="0 0 24 24">
+        <path d="M5 12h14M5 12l6 6M5 12l6-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
+      </symbol>
+    </svg>
+
+    <h1 class="sheet">Open registration: phone (390 px)</h1>
+    <p class="sheet">
+      For approval before the build. The header button is chosen (section 1); approve or correct the four screens after it.
+      Colours are the default Forest accent; light and dark are shown side by side. The dashed orange outline marks what
+      is new; it is not part of the design. Google and Microsoft buttons appear above the email fields only when the
+      server has them set up, as today, so they are left out here.
+    </p>
+
+    <h2 class="sheet">1. Header, signed out (chosen Dec 22, 2026)</h2>
+    <p class="sheet">
+      Plain, like the ⋮ button beside it: an icon-only button with a person icon, outlined, not filled. It is the same
+      width as the avatar it stands in for, so the header still fits a 390 px phone without cutting the title. Its
+      screen-reader name is "Sign in", and holding or hovering it shows "Sign in or create an account". From 576 px
+      wide (where the title reads "Georgia Hunting Seasons") it becomes the plain "Sign in" text button shown on the
+      desktop sheet.
+    </p>
+    <div class="screens">
+      <figure>
+        <figcaption>Phone: plain icon-only Sign in button</figcaption>
+        <div class="strip light">
+          <header>
+            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
+            <span class="title">GA Hunts</span>
+            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
+            <span class="seg"
+              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
+            ></span>
+            <span class="icon-btn ring" title="Sign in or create an account"
+              ><svg width="16" height="16"><use href="#i-user" /></svg
+            ></span>
+            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
+          </header>
+        </div>
+        <div class="strip dark" style="margin-top: 8px">
+          <header>
+            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
+            <span class="title">GA Hunts</span>
+            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
+            <span class="seg"
+              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
+            ></span>
+            <span class="icon-btn ring" title="Sign in or create an account"
+              ><svg width="16" height="16"><use href="#i-user" /></svg
+            ></span>
+            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
+          </header>
+        </div>
+      </figure>
+    </div>
+
+    <h2 class="sheet">2. Sign in (pressed the header button)</h2>
+    <p class="sheet">
+      Unchanged from today, except that the "New here? Create an account" line now shows, because sign-up is open.
+      After signing in, the visitor goes back to the page they were on.
+    </p>
+    <div class="screens">
+      <figure>
+        <figcaption>Light</figcaption>
+        <div class="phone light">
+          <div class="auth">
+            <div class="site">Georgia Hunting Seasons</div>
+            <div class="card">
+              <h3>Sign in</h3>
+              <div>
+                <label>Email <span class="req">*</span></label>
+                <div class="input">you@example.org</div>
+              </div>
+              <div>
+                <label>Password <span class="req">*</span></label>
+                <div class="input">••••••••••••••••</div>
+              </div>
+              <div class="right"><span class="link">Forgot your password?</span></div>
+              <span class="btn filled wide">Sign in</span>
+              <div class="center ring">New here? <span class="link">Create an account</span></div>
+            </div>
+            <div class="back">
+              <span class="link"><svg width="13" height="13"><use href="#i-back" /></svg> Back to hunt search</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Dark</figcaption>
+        <div class="phone dark">
+          <div class="auth">
+            <div class="site">Georgia Hunting Seasons</div>
+            <div class="card">
+              <h3>Sign in</h3>
+              <div>
+                <label>Email <span class="req">*</span></label>
+                <div class="input">you@example.org</div>
+              </div>
+              <div>
+                <label>Password <span class="req">*</span></label>
+                <div class="input">••••••••••••••••</div>
+              </div>
+              <div class="right"><span class="link">Forgot your password?</span></div>
+              <span class="btn filled wide">Sign in</span>
+              <div class="center ring">New here? <span class="link">Create an account</span></div>
+            </div>
+            <div class="back">
+              <span class="link"><svg width="13" height="13"><use href="#i-back" /></svg> Back to hunt search</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <h2 class="sheet">3. Create an account</h2>
+    <p class="sheet">
+      Today's fields. New: one line under the title saying what an account is for. The password needs at least 15
+      characters (the server's rule); the hint under the field says so, as today.
+    </p>
+    <div class="screens">
+      <figure>
+        <figcaption>Light</figcaption>
+        <div class="phone light">
+          <div class="auth">
+            <div class="site">Georgia Hunting Seasons</div>
+            <div class="card">
+              <h3>Create an account</h3>
+              <p class="desc ring">Mark hunts, plan with friends and keep your search on every device.</p>
+              <div>
+                <label>Name <span class="req">*</span></label>
+                <div class="input">Your name</div>
+              </div>
+              <div>
+                <label>Email <span class="req">*</span></label>
+                <div class="input">you@example.org</div>
+              </div>
+              <div>
+                <label>Password <span class="req">*</span></label>
+                <div class="input">••••••••••••••••</div>
+                <div class="hint">At least 15 characters. A phrase of a few words is easy to remember and hard to guess.</div>
+              </div>
+              <div>
+                <label>Confirm password <span class="req">*</span></label>
+                <div class="input">••••••••••••••••</div>
+              </div>
+              <span class="btn filled wide">Create account</span>
+              <div class="center">Already have an account? <span class="link">Sign in</span></div>
+            </div>
+            <div class="back">
+              <span class="link"><svg width="13" height="13"><use href="#i-back" /></svg> Back to hunt search</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Dark</figcaption>
+        <div class="phone dark">
+          <div class="auth">
+            <div class="site">Georgia Hunting Seasons</div>
+            <div class="card">
+              <h3>Create an account</h3>
+              <p class="desc ring">Mark hunts, plan with friends and keep your search on every device.</p>
+              <div>
+                <label>Name <span class="req">*</span></label>
+                <div class="input">Your name</div>
+              </div>
+              <div>
+                <label>Email <span class="req">*</span></label>
+                <div class="input">you@example.org</div>
+              </div>
+              <div>
+                <label>Password <span class="req">*</span></label>
+                <div class="input">••••••••••••••••</div>
+                <div class="hint">At least 15 characters. A phrase of a few words is easy to remember and hard to guess.</div>
+              </div>
+              <div>
+                <label>Confirm password <span class="req">*</span></label>
+                <div class="input">••••••••••••••••</div>
+              </div>
+              <span class="btn filled wide">Create account</span>
+              <div class="center">Already have an account? <span class="link">Sign in</span></div>
+            </div>
+            <div class="back">
+              <span class="link"><svg width="13" height="13"><use href="#i-back" /></svg> Back to hunt search</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <h2 class="sheet">4. Check your email</h2>
+    <p class="sheet">
+      Today's notice. New: "Send it again" (limited to 3 in 15 minutes by the server) and "Start again" for a mistyped
+      address. The same screen shows whether or not the email already had an account, so the form can't be used to
+      find out who has one.
+    </p>
+    <div class="screens">
+      <figure>
+        <figcaption>Light</figcaption>
+        <div class="phone light">
+          <div class="auth">
+            <div class="site">Georgia Hunting Seasons</div>
+            <div class="card">
+              <h3>Check your email</h3>
+              <div class="alert">
+                <svg width="18" height="18"><use href="#i-mail" /></svg>
+                <div>We’ve sent a link to hunter@example.org. Open it to confirm your email.</div>
+              </div>
+              <div class="center ring">Didn’t get it? <span class="link">Send it again</span></div>
+              <div class="center ring">Wrong email? <span class="link">Start again</span></div>
+            </div>
+            <div class="back">
+              <span class="link"><svg width="13" height="13"><use href="#i-back" /></svg> Back to hunt search</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Dark</figcaption>
+        <div class="phone dark">
+          <div class="auth">
+            <div class="site">Georgia Hunting Seasons</div>
+            <div class="card">
+              <h3>Check your email</h3>
+              <div class="alert">
+                <svg width="18" height="18"><use href="#i-mail" /></svg>
+                <div>We’ve sent a link to hunter@example.org. Open it to confirm your email.</div>
+              </div>
+              <div class="center ring">Didn’t get it? <span class="link">Send it again</span></div>
+              <div class="center ring">Wrong email? <span class="link">Start again</span></div>
+            </div>
+            <div class="back">
+              <span class="link"><svg width="13" height="13"><use href="#i-back" /></svg> Back to hunt search</span>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+
+    <h2 class="sheet">5. After the email link: signed in on the search page</h2>
+    <p class="sheet">
+      New: the link signs the user in and opens the hunt search, not the sign-in page, with a toast that closes by
+      itself after a few seconds. The avatar replaces the Sign in button, and the mark controls (☆ and Plan) appear on every card.
+    </p>
+    <div class="screens">
+      <figure>
+        <figcaption>Light</figcaption>
+        <div class="phone light" style="height: 600px">
+          <header>
+            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
+            <span class="title">GA Hunts</span>
+            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
+            <span class="seg"
+              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
+            ></span>
+            <span class="avatar">H</span>
+            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
+          </header>
+          <div class="quick">
+            <span class="pill on">Open now</span><span class="pill">Deer</span><span class="pill">Turkey</span
+            ><span class="pill">Small game</span>
+          </div>
+          <div class="list">
+            <div class="hunt">
+              <b>Cedar Creek WMA</b>
+              <div class="meta">Deer · Firearms · Oct 17 – Oct 25</div>
+              <div class="marks"><span class="mark">☆</span><span class="mark">Plan</span></div>
+            </div>
+            <div class="hunt">
+              <b>Oconee WMA</b>
+              <div class="meta">Deer · Archery · Sep 12 – Oct 16</div>
+              <div class="marks"><span class="mark">☆</span><span class="mark">Plan</span></div>
+            </div>
+          </div>
+          <div class="toast ring">
+            <svg width="18" height="18"><use href="#i-check" /></svg>
+            <div><b>Email confirmed.</b> You’re signed in.</div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>Dark</figcaption>
+        <div class="phone dark" style="height: 600px">
+          <header>
+            <span class="burger"><svg width="20" height="20"><use href="#i-burger" /></svg></span>
+            <span class="title">GA Hunts</span>
+            <span class="select">2026–27 <svg width="14" height="14"><use href="#i-chevron" /></svg></span>
+            <span class="seg"
+              ><span class="on"><svg width="15" height="15"><use href="#i-list" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-map" /></svg></span
+              ><span><svg width="15" height="15"><use href="#i-cal" /></svg></span
+            ></span>
+            <span class="avatar">H</span>
+            <span class="icon-btn"><svg width="16" height="16"><use href="#i-dots" /></svg></span>
+          </header>
+          <div class="quick">
+            <span class="pill on">Open now</span><span class="pill">Deer</span><span class="pill">Turkey</span
+            ><span class="pill">Small game</span>
+          </div>
+          <div class="list">
+            <div class="hunt">
+              <b>Cedar Creek WMA</b>
+              <div class="meta">Deer · Firearms · Oct 17 – Oct 25</div>
+              <div class="marks"><span class="mark">☆</span><span class="mark">Plan</span></div>
+            </div>
+            <div class="hunt">
+              <b>Oconee WMA</b>
+              <div class="meta">Deer · Archery · Sep 12 – Oct 16</div>
+              <div class="marks"><span class="mark">☆</span><span class="mark">Plan</span></div>
+            </div>
+          </div>
+          <div class="toast ring">
+            <svg width="18" height="18"><use href="#i-check" /></svg>
+            <div><b>Email confirmed.</b> You’re signed in.</div>
+          </div>
+        </div>
+      </figure>
+    </div>
+  </body>
+</html>
