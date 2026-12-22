@@ -2,12 +2,12 @@
 
 <!-- plan
 index: Open and plan hunts in place on the Calendar
-status: Todo
-next: Build as `feat/calendar-in-place` (no migration)
+status: In progress
+next: Being built on `feat/calendar-in-place` (no migration)
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). No migration and no API change.
+Status: **In progress** (Dec 22, 2026): being built on `feat/calendar-in-place`. No migration and no API change.
 
 ## Why
 
