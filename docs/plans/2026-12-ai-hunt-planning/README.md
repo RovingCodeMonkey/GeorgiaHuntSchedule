@@ -284,7 +284,8 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
   account. Claude's directory also needs a paid Claude plan to submit. The [help page](../2026-12-help-page.md) can hold
   the how-to.
 
-Aim to announce before June 1, when quota applications open, so the "Worth applying for" list is useful.
+The owner plans to launch the site by about July 2027. Announce this soon after, so hunters can use the "Worth applying
+for" list before deer quota applications close on September 1.
 
 ## Rules and docs to change
 
