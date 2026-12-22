@@ -12,7 +12,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                   | Status      | Next step                                                                                                                                       | Mockups |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io        | No      |
-| [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | In progress | Owner reviews `feat/map-quicklinks`; move this plan to history once it merges                                                                   | No      |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                  | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                             | Yes     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                       | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                        | Yes     |
@@ -64,7 +63,8 @@ In this order, because several change the same cards and filter panel:
    same row.
 3. [Small fixes from the site review](2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
 4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md).
-5. [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md).
+5. **Done (#164):** [Google Maps and onX links on hunt cards](../history/2026-12-map-quicklinks.md). Built ahead of
+   steps 3 and 4.
 6. [Availability tab on the Calendar](2026-12-calendar-availability/README.md) (migration). After step 4, because both
    change the same calendar files.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
