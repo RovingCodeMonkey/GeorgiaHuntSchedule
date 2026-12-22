@@ -19,6 +19,7 @@ import { AcornsLine } from '../mast/Acorns';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { NoticeBadges } from '../notices/NoticeBadges';
 import { LandChangeBadge } from './LandChangeBadge';
+import { MapLinks } from './MapLinks';
 import { HuntRutLine } from '../rut/RutTags';
 import { isPlainCardClick } from './cardClick';
 import { useMapPreview } from './useMapPreview';
@@ -141,6 +142,8 @@ export function ClusterCard({
               Area page
             </ButtonLink>
           )}
+          {/* Every hunt in a cluster is at the same land: the first one's target serves them all. */}
+          <MapLinks target={first.land_map} />
           {onShowOnMap && (
             <Button variant="subtle" size="compact-sm" onClick={onShowOnMap}>
               Show on map

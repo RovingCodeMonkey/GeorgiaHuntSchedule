@@ -35,6 +35,32 @@ test('filters from a link, and switching the year updates results', async ({ pag
   await expect(page.getByText(/hunts? in 2024–2025$/)).toBeVisible();
 });
 
+test('a hunt card links to Google Maps directions and to onX, in new tabs', async ({ page }) => {
+  // Cards show in the phone's list and in the desktop "Both" view (the desktop list is a table).
+  const view = isPhone(page) ? 'list' : 'split';
+  await page.goto(`/?view=${view}&when=any&animal=%5B%22Bear%22%5D&location_type=%5B%22WMA%22%5D`);
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+  const card = page.locator('.mantine-Card-root').filter({ has: page.getByRole('link', { name: 'Area page' }) });
+  const google = card.first().getByRole('link', { name: 'Directions in Google Maps' });
+  const onx = card.first().getByRole('link', { name: 'Open in onX Hunt' });
+  await expect(google).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+\.\d{5},-?\d+\.\d{5}$/,
+  );
+  await expect(onx).toHaveAttribute(
+    'href',
+    /webmap\.onxmaps\.com\/hunt\/map\/query\/-?\d+\.\d{6},-?\d+\.\d{6},\d+\.\d{2}\/overview/,
+  );
+  for (const link of [google, onx]) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noreferrer');
+  }
+  if (isPhone(page)) {
+    await card.first().scrollIntoViewIfNeeded();
+    await card.first().screenshot({ path: 'test-results/hunt-card-map-links-phone.png' });
+  }
+});
+
 test('export downloads the filtered hunts, with the filters in the request body, not the URL', async ({ page }) => {
   await page.goto('/?when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();

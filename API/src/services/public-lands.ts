@@ -24,7 +24,7 @@ import type { LandRut } from '../domain/rut.js';
 import type { DnrInfo } from '../domain/wma-info.js';
 import type { LandMastDto } from '../domain/mast.js';
 import type { LandGeometry, PublicLandInput, PublicLandStore, Stores } from '../domain/stores.js';
-import { distanceMiles, type LabelPart, labelParts } from '../lib/geo.js';
+import { compileGeometry, type LabelPart, labelParts, trustedAccess } from '../lib/geo.js';
 import type { Logger } from '../lib/logger.js';
 import { areaKey, normalizeHeader, toTitleCase } from '../parser/text.js';
 import { landsBearHarvest, landsTurkeyHarvest } from './area-harvest.js';
@@ -93,9 +93,6 @@ export interface AreaLand {
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
 
-/** A locations-file point this close to (or inside) the outline is still trusted as the way in: 1 km. */
-export const ACCESS_MILES = 0.62;
-
 /**
  * Whether the land's marked areas go with the outline shown: they were put on its own outline (DNR's,
  * a Corps project's areas or its worked-out land), never on a parent's or a split guess.
@@ -128,10 +125,8 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
   const point = points.get(id);
   const outline = shapes.map((s) => s.geometry).filter(isOutline);
   const csv = land.position;
-  const access =
-    csv && (outline.length === 0 || Math.min(...outline.map((g) => distanceMiles(csv.lat, csv.lon, g))) <= ACCESS_MILES)
-      ? { lat: csv.lat, lon: csv.lon }
-      : null;
+  const trusted = trustedAccess(csv, outline.map(compileGeometry));
+  const access = trusted ? { lat: trusted.lat, lon: trusted.lon } : null;
   return {
     id: land.id,
     name: land.name,

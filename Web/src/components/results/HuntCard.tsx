@@ -9,6 +9,7 @@ import { useMarkLookup } from '../../marks/useMarks';
 import { FriendBubbles } from '../friends/FriendBubbles';
 import { NoticeBadges } from '../notices/NoticeBadges';
 import { LandChangeBadge } from './LandChangeBadge';
+import { MapLinks } from './MapLinks';
 import { noticePlaceOf } from '../../notices/notices';
 import { MarkButton } from '../marks/MarkButton';
 import { AnchorLink } from '../AnchorLink';
@@ -179,6 +180,7 @@ export function HuntCard({
               Area page
             </ButtonLink>
           )}
+          <MapLinks target={hunt.land_map} />
           {onShowOnMap && (
             <Button variant="subtle" size="compact-sm" onClick={onShowOnMap}>
               Show on map

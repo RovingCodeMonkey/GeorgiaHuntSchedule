@@ -167,6 +167,70 @@ describe('land outlines', () => {
     expect((await landPage(stores, await idOf('Alpha WMA')))?.access).toEqual({ lat: 33.05, lon: -84.05 });
   });
 
+  describe('map targets (the hunt cards’ Google Maps and onX links)', () => {
+    it('points at a locations-file point inside or within 1 km of the outline, framed by the outline', async () => {
+      // Alpha's point (33.05, -84.05) lies inside its outline; Near's lies about 0.8 km east of its own.
+      await stores.publicLands.upsertLands([
+        { name: 'Near WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 33.05, lon: -82.991 } },
+      ]);
+      await store(
+        stores,
+        seedOf(feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)), feature('Near WMA', outline(-83.1, 33, -83, 33.1))),
+      );
+      const [alpha, near] = [await idOf('Alpha WMA'), await idOf('Near WMA')];
+      const targets = await stores.publicLands.mapTargets([alpha, near]);
+      expect(targets.get(alpha)).toEqual({ to: { lat: 33.05, lon: -84.05 }, bounds: [-84.1, 33, -84, 33.1] });
+      expect(targets.get(near)?.to).toEqual({ lat: 33.05, lon: -82.991 });
+      // The area page's Directions use the same point.
+      expect((await landPage(stores, near))?.access).toEqual({ lat: 33.05, lon: -82.991 });
+    });
+
+    it('points at the map pin when the locations-file point is more than 1 km from the outline', async () => {
+      await stores.publicLands.upsertLands([
+        { name: 'Faraway WMA', locationType: 'WMA', zones: [], counties: [], position: { lat: 33.05, lon: -82.98 } },
+      ]);
+      await store(
+        stores,
+        seedOf(
+          feature('Alpha WMA', outline(-84.1, 33, -84, 33.1)),
+          feature('Faraway WMA', outline(-83.1, 33, -83, 33.1)),
+        ),
+      );
+      const id = await idOf('Faraway WMA');
+      const pin = (await stores.publicLands.points([id])).get(id);
+      const target = (await stores.publicLands.mapTargets([id])).get(id);
+      expect(target?.to).toEqual({ lat: pin?.lat, lon: pin?.lon });
+      expect(target?.bounds).toEqual([-83.1, 33, -83, 33.1]);
+      expect((await landPage(stores, id))?.access).toBeNull();
+    });
+
+    it('gives a land with only a point that point and no bounds; a land without geometry is absent', async () => {
+      await stores.publicLands.upsertLands([
+        { name: 'Dove Field', locationType: 'VPA', zones: [], counties: [], position: { lat: 32.5, lon: -83.5 } },
+        { name: 'Nothing WMA', locationType: 'WMA', zones: [], counties: [], position: null },
+      ]);
+      const [dove, nothing] = [await idOf('Dove Field'), await idOf('Nothing WMA')];
+      const targets = await stores.publicLands.mapTargets([dove, nothing]);
+      expect(targets.get(dove)).toEqual({ to: { lat: 32.5, lon: -83.5 }, bounds: null });
+      expect(targets.has(nothing)).toBe(false);
+    });
+
+    it('frames every piece of a land with several polygon rows', async () => {
+      const beta = await idOf('Beta WMA');
+      const second: LandGeometry = { type: 'Polygon', coordinates: [ring(-83.1, 32, -83, 32.1)] };
+      await stores.publicLands.setGeometries(
+        beta,
+        'survey.geojson',
+        [staffShape, second],
+        await version('Beta WMA'),
+        actor,
+      );
+      const target = (await stores.publicLands.mapTargets([beta])).get(beta);
+      // Both staff pieces: (-84.2..-84.1, 33.2..33.3) and (-83.1..-83, 32..32.1).
+      expect(target?.bounds).toEqual([-84.2, 32, -83, 33.3]);
+    });
+  });
+
   it('replaces every outline, and drops those a load no longer has', async () => {
     await store(stores, seedOf(feature('Alpha WMA', outline(-84.2, 33, -84, 33.1))));
     expect((await landPage(stores, await idOf('Alpha WMA')))?.outline).toEqual([outline(-84.2, 33, -84, 33.1)]);

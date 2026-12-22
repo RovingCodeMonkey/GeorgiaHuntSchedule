@@ -386,6 +386,13 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     isn't repeated. Screenshot: `booklet-excerpt-phone.png`;
   - **Area page** link, when the hunt belongs to a public land (not on that area page itself). In the desktop table
     the location name is that link.
+  - **Directions** and **onX** links, after "Area page", when the hunt's land has a point (`land_map`): driving
+    directions in Google Maps, and the land in the onX Hunt web map, fitted to its outline (zoom 10–16; zoom 15 for
+    a land with only a point). Both point at the same place as the area page's Directions (the locations-list access
+    point when it lies at the outline, else a point inside it) and name only the land, never the user's location.
+    They open in a new tab, outside the app, and need a connection. Statewide, zone and county rows have neither. Cluster
+    cards have them too; the area page's own cards keep them. Not in the map popup or the desktop table. Screenshot:
+    `hunt-card-map-links-phone.png` (a Chattahoochee WMA bear card on a phone);
   - **Show on map** link, only in the desktop Both view on the Public land side, when the hunt's area is on the map.
     Clicking the card itself (anywhere but its links, buttons and popovers) does the same: see Map. Cluster cards
     have it too (their species share one place).

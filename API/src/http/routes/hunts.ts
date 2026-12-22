@@ -16,7 +16,7 @@ import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups
 import type { LocationType } from '../../domain/hunt.js';
 import { quickFilterIconName, type QuickFilter } from '../../domain/quick-filters.js';
 import { animalIcon, type AnimalIconKey, type CalendarSpan } from '../../domain/calendar.js';
-import type { FilterOptions, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
+import type { FilterOptions, LandMapTarget, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
 import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
@@ -135,6 +135,29 @@ export interface HuntDto {
    * (`domain/land-changes.ts`); null otherwise.
    */
   readonly land_change: LandChangeDto | null;
+  /**
+   * Where the card's Google Maps and onX links point (`PublicLandStore.mapTargets`): the land's
+   * access point where trusted (the area page's Directions rule), else its map pin, rounded to 5
+   * decimals; with the box around its outline (west, south, east, north) for onX to fit, null without
+   * one. Null when the hunt has no public land or the land has no point.
+   */
+  readonly land_map: HuntLandMapDto | null;
+}
+
+/** `HuntDto.land_map`: a land's target for outside map apps. */
+export interface HuntLandMapDto {
+  readonly lat: number;
+  readonly lon: number;
+  readonly bounds: readonly [number, number, number, number] | null;
+}
+
+/** 5 decimals: about 1 m, as the Web's `directionsUrl` rounds. */
+const round5 = (n: number): number => Math.round(n * 1e5) / 1e5;
+
+/** A land's map target as the hunt DTO carries it. */
+export function toLandMapDto(target: LandMapTarget | undefined): HuntLandMapDto | null {
+  if (!target) return null;
+  return { lat: round5(target.to.lat), lon: round5(target.to.lon), bounds: target.bounds };
 }
 
 /**
@@ -504,7 +527,8 @@ async function searchResponse(
   const result = clustered ?? (await searchHunts(stores, input, input, viewer));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
-  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges] = await Promise.all([
+  const landIds = [...new Set(result.hunts.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])))];
+  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges, mapTargets] = await Promise.all([
     huntRuts(stores, result.hunts),
     huntNotices(stores, result.hunts),
     huntNearbyHarvest(stores, result.hunts),
@@ -516,6 +540,7 @@ async function searchResponse(
     ),
     huntCorps(stores, result.hunts),
     huntLandChanges(stores, result.hunts),
+    stores.publicLands.mapTargets(landIds),
   ]);
   return {
     total: result.total,
@@ -537,6 +562,7 @@ async function searchResponse(
         excerpts.has(h.id),
         corps.get(h.id) ?? null,
         landChanges.get(h.id) ?? null,
+        h.publicLandId === null ? null : toLandMapDto(mapTargets.get(h.publicLandId)),
       ),
     ),
   };
@@ -572,6 +598,7 @@ export function toDto(
   hasExcerpt = false,
   corps: HuntCorpsDto | null = null,
   landChange: LandChangeDto | null = null,
+  landMap: HuntLandMapDto | null = null,
 ): HuntDto {
   return {
     id: h.id,
@@ -606,5 +633,6 @@ export function toDto(
     has_excerpt: hasExcerpt,
     corps,
     land_change: landChange,
+    land_map: landMap,
   };
 }

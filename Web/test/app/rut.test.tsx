@@ -60,6 +60,7 @@ const seminole: HuntDto = {
   has_excerpt: false,
   corps: null,
   land_change: null,
+  land_map: null,
   rut: {
     parts: [
       { peak_start: '12-22', counties: ['Seminole'], low_sample: false },

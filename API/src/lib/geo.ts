@@ -41,6 +41,23 @@ export function distanceMiles(lat: number, lon: number, geometry: LandGeometry):
   return compiledDistanceMiles(lat, lon, compileGeometry(geometry));
 }
 
+/** A locations-file point this close to (or inside) the outline is still trusted as the way in: 1 km. */
+export const ACCESS_MILES = 0.62;
+
+/**
+ * The locations-file point (a rough access point) when it can be trusted as the way in: the land has
+ * no outline, or the point lies within `ACCESS_MILES` of it. Null otherwise (use the map pin). The
+ * area page's Directions and the hunt cards' map links both use this, so they never disagree.
+ */
+export function trustedAccess<P extends { readonly lat: number; readonly lon: number }>(
+  point: P | null,
+  outline: readonly CompiledGeometry[],
+): P | null {
+  if (!point) return null;
+  if (outline.length === 0) return point;
+  return outline.some((g) => compiledDistanceMiles(point.lat, point.lon, g) <= ACCESS_MILES) ? point : null;
+}
+
 /** Earth's mean radius in statute miles (6,371,008.8 m, the radius Turf uses). */
 const EARTH_MILES = 3958.7613;
 const DEG_TO_RAD = Math.PI / 180;

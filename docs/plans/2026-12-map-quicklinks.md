@@ -2,12 +2,12 @@
 
 <!-- plan
 index: Google Maps and onX links on hunt cards
-status: Todo
-next: Build as `feat/map-quicklinks` (no migration)
+status: In progress
+next: Owner reviews `feat/map-quicklinks`; move this plan to history once it merges
 mockups: no
 -->
 
-Status: **Todo** (Dec 21, 2026). Claims no migration.
+Status: **In progress** (Dec 22, 2026): built as `feat/map-quicklinks`. No migration.
 
 ## Why
 
@@ -150,6 +150,22 @@ In `Web/src/components/results/HuntCard.tsx` and `ClusterCard.tsx`:
   3. Check that onX frames each land, and that Google routes to the access road.
   4. On a real phone, check whether onX's web link opens the onX app, and note the result in the PR. This plan adds
      no app link of its own.
+
+## How the build differed (Dec 22, 2026)
+
+- **Bounds come from the stored boxes.** `mapTargets` reads the same joined rows as `pointsSync` (both now go through
+  `shapeRowsSync` and `pinOf`), and takes each polygon row's `min_lat`…`max_lon` columns for the box. Only the
+  access test uses the cached compiled geometries. `trustedAccess` takes compiled geometries; `areaLand` compiles its
+  outline for it, as `distanceMiles` did before.
+- **Only the search response fills `land_map`.** Every card in the app (search list, Both view, area page, calendar
+  day list) shows hunts from `POST /api/hunts/search`, the one `toDto` caller besides the admin hunt list, which
+  leaves it null. Invites and marks show no `HuntCard`.
+- **One component for both cards.** `MapLinks` (`Web/src/components/results/MapLinks.tsx`) renders the two links;
+  `googleMapsUrl` in `quicklinks.ts` is `directionsUrl`. Visible text is "Directions" and "onX", each with its
+  icon; the `aria-label`s contain that text.
+- **`fitZoom` uses 512 px tiles**, as web map libraries count zoom. A 0.12° × 0.1° WMA opens at about 10.9, a
+  dove field at 16, a whole national forest at 10.
+- **The e2e test uses the desktop Both view**, because the desktop List view is the table, which has no links.
 
 ## Not covered
 
