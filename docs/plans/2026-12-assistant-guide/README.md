@@ -21,7 +21,8 @@ Not everyone can connect. ChatGPT limits it by plan, so there must be a way that
 
 - **The prompt is built, not picked:** the hunter taps answers and the prompt writes itself (design 1B). A page of
   finished prompts with [brackets] to fill in (1A) was the other choice and isn't planned.
-Waiting for the owner's answer: **"Ask an AI about these hunts" on the search results** (design 2, PR 1 below).
+- **"Ask an AI about these hunts" goes on the search results**, with a spreadsheet for assistants that can't connect
+  (design 2).
 
 ## Designs
 
