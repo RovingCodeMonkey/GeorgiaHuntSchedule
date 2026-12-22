@@ -54,6 +54,14 @@ close smaller gaps before the site goes public.
      with a header holding a deploy token (for `deploy.sh`).
    - The default is to keep it as it is.
 
+7. **Count IPv6 visitors by network, not by address** (added Dec 22, 2026 by the
+   [site review](../history/2026-12-site-review.md)).
+   - `byAddress` (`API/src/http/middleware/rate-limit.ts`) uses the whole address. One home or phone connection usually
+     holds a /64, so a visitor can change address for every request and never reach the search or export limit.
+   - Key IPv6 on its first 64 bits. Better Auth already does this for its own sign-in limits.
+   - Only matters once the site answers on IPv6. The [AWS deployment](2026-12-aws-deployment.md) publishes an A record
+     only, so do this before anyone adds an AAAA record.
+
 ## Tests
 
 - **Item 1:** `GET /api/hunts/export` returns 404, and the POST download test still passes.
@@ -61,5 +69,6 @@ close smaller gaps before the site goes public.
 - **Item 4:** seed an expired session, an expired verification row and an old `rate_limit` row. One run deletes all
   three and leaves a live session alone.
 - **Item 5:** in production mode, a static asset request logs nothing at `info`, and an API request logs one line.
+- **Item 7:** two addresses in one /64 share a limit, two in different /64s don't, and IPv4 is unchanged.
 - **Docs:** `docs/architecture/api-auth-and-social.md` (cleanup), API/CLAUDE.md (logging rule), README (Dependabot
   PRs to expect).

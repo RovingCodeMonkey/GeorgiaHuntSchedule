@@ -1,0 +1,92 @@
+# Plan: what a public site needs before strangers use it
+
+<!-- plan
+index: Public launch readiness (privacy, terms, contact, email health)
+status: Todo
+next: Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch
+mockups: no
+-->
+
+Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
+site is free and for any Georgia hunter (Dec 22). Claims no migration.
+
+## Why
+
+The site was built for invited people. With [open registration](2026-12-open-registration/README.md) it collects
+email addresses, phone numbers, hunting plans and friendships from strangers. Today it has:
+
+- no privacy page and no terms;
+- no way to report a wrong date or reach anyone;
+- one line, at the bottom of the filters, saying the booklet is the authority. On a phone it is inside a closed drawer,
+  and nothing says the site isn't run by Georgia DNR;
+- no way to know that sign-up emails are bouncing.
+
+## What to build
+
+1. **`/about`, `/privacy` and `/terms`**, lazy public pages linked from the ⋮ menu, the register page and the
+   [help page](2026-12-help-page.md).
+   - **About:** who runs it, that it is **not a Georgia DNR site**, where each kind of data comes from and how old it is.
+   - **Privacy:** what an account stores, what friends see, that a location stays in the browser unless shared, which
+     outside servers a page contacts (map tiles, sign-in photos, the breached-password check), what the
+     visit counter records and what it never does, how to delete an account, and how long traces remain.
+   - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
+   - Claude drafts the text from what the code does. **The owner reads and approves it.** It isn't legal advice, and a
+     lawyer's look is worth it if the site ever takes money.
+2. **"Dates can be wrong" where people read dates.** One quiet line under the results and on the area page: "Not a
+   Georgia DNR site. Check the official regulations before you hunt.", with a link to DNR's regulations page.
+3. **"Report a problem"** on the area page and in a hunt's details: a mail link to a support address, with the area,
+   hunt and year filled in. No form and no table until the volume asks for one.
+4. **What deleting an account leaves behind.**
+   - `user.delete` in `audit_log` keeps the email, and older rows keep it as `actor_label`. Replace both with "deleted
+     user" for plain users when they delete themselves. Staff entries stay.
+   - Sign-in events of plain users are kept forever. Delete them after 12 months, in the daily timer.
+   - Litestream and the snapshots keep old copies for up to 90 days
+     ([AWS deployment](2026-12-aws-deployment.md), section 3.3). The privacy page says so.
+5. **Email health.**
+   - SES suspends senders whose mail bounces or is reported as spam. Terraform `base` turns on SES's account
+     suppression list, and alarms to the owner's email when the bounce rate passes 3% or complaints pass 0.05%.
+   - `MAIL_FROM` is on the site's domain, with DKIM (already planned), SPF and a DMARC record.
+6. **A launch check**, `docs/ops/launch-checklist.md`: the gate list in [the plans' build order](README.md), with who
+   checked each item and when.
+
+## Answered by the owner (Dec 22, 2026)
+
+- **Contact address:** `huntgeorgia@rovingcodemonkey.io`, for now. The setting is `CONTACT_EMAIL`, so it can change without a
+  release. **It doesn't exist yet**; the owner sets it up with the steps below.
+- **No minimum age.** The sign-up form doesn't ask for an age, and the terms state none.
+  - US law (COPPA) covers children under 13. It applies to sites aimed at them, or that know they hold a child's data.
+    This site is for all ages and doesn't ask, so nothing extra is needed at sign-up
+    ([FTC's COPPA questions](https://www.ftc.gov/business-guidance/resources/complying-coppa-frequently-asked-questions),
+    A.12, H.1 and H.6). The rule was amended in April 2025, so read it again when writing the page.
+  - If the owner learns that an account belongs to a child under 13, the account is deleted unless a parent agrees. The
+    privacy page says so, and the runbook has the step.
+  - Nothing on the site may be aimed at children. Listing youth hunts is information for families; a page or sign-up made
+    for kids would change the answer.
+
+## Owner's task: make the contact address work
+
+**Not done yet.** Until it is, mail to the address bounces, so this must be finished before the About and Privacy pages go
+live. It is also on the opening checklist in [the build order](README.md). `rovingcodemonkey.io`'s DNS is at Namecheap,
+which forwards mail for free ([Namecheap's steps](https://www.namecheap.com/support/knowledgebase/article.aspx/308/2214/how-to-set-up-free-email-forwarding/)):
+
+- [ ] First check whether `rovingcodemonkey.io` already receives mail anywhere. Free forwarding can't run beside another
+      mail service, and turning it on replaces that service's settings. If it does, add the address there instead.
+- [ ] Domain List → Manage → **Advanced DNS** → Mail Settings → **Email Forwarding** → Save.
+- [ ] **Domain** tab → Redirect Email → **Add Forwarder**: alias `huntgeorgia`, forward to your own inbox.
+- [ ] Leave the SPF record Namecheap adds; forwarding needs it.
+- [ ] After about an hour, send a test from a _different_ address than the one it forwards to, and see it arrive.
+
+Forwarding only receives. A reply goes out from your own address and shows it. If that matters, use a real mailbox
+instead, such as Namecheap's paid Private Email.
+
+## Question for the owner
+
+1. **May the About page name you?** The default is "run by a Georgia hunter", with no name.
+
+## Tests
+
+- The three pages render, have titles and one `<h1>`, and are linked from the menu and the register page.
+- The mail link names the right area, hunt and year, and holds no user data.
+- Deleting an account leaves no audit row with that email. A staff member's rows are unchanged.
+- The timer removes a 13-month-old plain user's sign-in event and keeps a staff one.
+- **Docs:** DESIGN.md (the three pages, the line under results), README (support address), the runbook.
