@@ -13,6 +13,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | -------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                            | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io        | No      |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                  | Todo        | Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                            | Yes     |
+| [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
 | [Bright badges for the deer bag rules (Buck only, Antlerless only, Antler restricted, Bonus)](2026-12-antler-rule-badges.md)           | Todo        | Build as `feat/antler-rule-badges` (no migration)                                                                                               | No      |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
@@ -77,7 +78,7 @@ the season.
 
 1. [Hunt exports off the request thread](2026-12-export-off-main-thread.md). Any visitor can slow the site for everyone
    today.
-2. `feat/state-addresses`, the first PR of the [analytics and search engine plan](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/163)
+2. `feat/state-addresses`, the first PR of the [analytics and search engine plan](2026-12-analytics-and-seo/README.md)
    (`2026-12-analytics-and-seo`): addresses that leave room for other states and other trips, such as `/hunt/georgia`
    (owner, Dec 22). Before the site has a public address, because changing them later breaks shared links and search
    ranking. Old addresses redirect.

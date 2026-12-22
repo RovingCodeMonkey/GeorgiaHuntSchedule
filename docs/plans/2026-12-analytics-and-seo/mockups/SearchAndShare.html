@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>In Google and in a shared link</title>
+    <style>
+      :root { --page:#f9f7f3; --panel:#fffefc; --card:#fff; --ink:#25231f; --dim:#65605a; --line:#e5e0d7; --soft:#f1eee8; --accent:#357a40; --accent-soft:#edf4e9; }
+      * { box-sizing:border-box; }
+      body { margin:0; padding:24px; background:#d9d4cb; color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+      .sheet { max-width:60em; } h1.sheet { font-size:20px; margin:0 0 4px; } p.sheet { margin:0 0 16px; }
+      .frame { background:var(--page); border:1px solid #b9b2a6; border-radius:14px; overflow:hidden; }
+      .phone { width:390px; } .desktop { width:1180px; }
+      header { display:flex; align-items:center; gap:10px; height:56px; padding:0 12px; background:var(--panel); border-bottom:1px solid var(--line); }
+      header b { font-size:17px; flex:1; } .box { border:1px solid var(--line); background:var(--card); border-radius:8px; padding:4px 10px; font-size:13px; }
+      main { padding:16px 14px; max-width:940px; margin:0 auto; } .desktop main { padding:28px 24px; }
+      .crumb { font-size:13px; color:var(--dim); } h1 { font-size:24px; line-height:1.2; margin:6px 0 8px; } .desktop h1 { font-size:30px; }
+      h2 { font-size:18px; margin:26px 0 8px; } a { color:var(--accent); text-decoration:none; font-weight:500; } p { margin:0 0 10px; }
+      .dim { color:var(--dim); font-size:13px; } .card { background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+      .row { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:10px 12px; border-top:1px solid var(--line); } .row:first-child { border-top:0; }
+      .row > span:last-child { text-align:right; white-space:nowrap; font-weight:600; } .row small { display:block; color:var(--dim); font-weight:400; font-size:13px; }
+      .btn { display:inline-block; background:var(--accent); color:#fff; border-radius:8px; padding:9px 14px; font-weight:600; margin:4px 6px 4px 0; } .btn.alt { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+      .badge { display:inline-block; background:#edf2ff; color:#364fc7; border-radius:999px; padding:0 8px; font-size:12px; font-weight:600; } .badge.y { background:#e6fcf5; color:#087f5b; }
+      .pills { display:flex; flex-wrap:wrap; gap:8px; } .pills a { border:1px solid var(--line); background:var(--card); border-radius:999px; padding:5px 12px; font-size:14px; }
+      table { width:100%; border-collapse:collapse; } th,td { text-align:left; padding:9px 12px; border-top:1px solid var(--line); vertical-align:top; } thead th { border-top:0; font-size:13px; color:var(--dim); }
+      .two { display:flex; gap:24px; flex-wrap:wrap; align-items:flex-start; } figure { margin:0; } figcaption { font-weight:600; margin-bottom:8px; }
+      .g { background:#fff; border:1px solid #dadce0; border-radius:10px; padding:16px; width:560px; font-family:Arial,sans-serif; } .g .u { font-size:13px; color:#4d5156; } .g .t { color:#1a0dab; font-size:20px; line-height:1.3; margin:3px 0; } .g .d { font-size:14px; color:#4d5156; }
+      .og { width:420px; border:1px solid #dadce0; border-radius:12px; overflow:hidden; background:#fff; } .og .pic { height:220px; background:#357a40; color:#fff; padding:22px; display:flex; flex-direction:column; justify-content:space-between; } .og .pic b { font-size:29px; line-height:1.15; } .og .txt { padding:12px 14px; } .og .txt b { display:block; }
+    </style>
+  </head>
+  <body>
+    <h1 class="sheet">In Google and in a shared link</h1>
+    <p class="sheet">What a hunter sees before opening the site. <code>example.com</code> stands in for the domain. Google may write its own title or description.</p>
+    <div class="two"><figure><figcaption>Google today, every page</figcaption><div class="g"><div class="u">example.com › area › 8</div><div class="t">Georgia Hunting Seasons</div><div class="d">Search Georgia hunting seasons by year, place, animal, weapon and distance.</div></div></figure>
+<figure><figcaption>Google after, an area page</figcaption><div class="g"><div class="u">example.com › hunt › georgia › area › 8-allatoona-wma</div><div class="t">Allatoona WMA Hunting Seasons 2026–27</div><div class="d">2026–27 hunt dates for Allatoona WMA in Bartow and Cherokee counties: deer archery opens Sep 12, firearms Oct 17, turkey Apr 3. Map, rut dates and past harvest.</div></div></figure></div><br />
+<div class="two"><figure><figcaption>A shared area link, in Facebook or a text</figcaption><div class="og"><div class="pic"><b>Allatoona WMA</b><span>2026–27 hunting seasons<br />Bartow and Cherokee counties</span></div><div class="txt"><b>Allatoona WMA Hunting Seasons 2026–27</b><span class="dim">example.com</span></div></div></figure>
+<figure><figcaption>A shared animal page</figcaption><div class="og"><div class="pic"><b>Georgia turkey season 2026–27</b><span>Private land Mar 27 – May 15<br />WMAs Apr 3 – May 15</span></div><div class="txt"><b>Georgia Turkey Season 2026–27: Dates by WMA</b><span class="dim">example.com</span></div></div></figure></div>
+  </body>
+</html>
