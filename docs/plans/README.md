@@ -77,7 +77,7 @@ the season.
 
 1. [Hunt exports off the request thread](2026-12-export-off-main-thread.md). Any visitor can slow the site for everyone
    today.
-2. `feat/state-addresses`, the first PR of the [analytics and search engine plan](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/163)
+2. `feat/state-addresses`, the first PR of the [analytics and search engine plan](2026-12-analytics-and-seo/README.md)
    (`2026-12-analytics-and-seo`): addresses that leave room for other states and other trips, such as `/hunt/georgia`
    (owner, Dec 22). Before the site has a public address, because changing them later breaks shared links and search
    ranking. Old addresses redirect.
