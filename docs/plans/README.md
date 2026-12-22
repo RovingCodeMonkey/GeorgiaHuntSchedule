@@ -123,9 +123,8 @@ optional: each step removes hand work from that week.
 
 ### Phase 4: after launch
 
-- Planning hunts with an AI assistant
-  ([PR #162](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/162), `2026-12-ai-hunt-planning`): four stacked
-  PRs, and only the last needs a migration.
+- [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md): four stacked PRs, and only the last needs a
+  migration.
   - The first three need nothing first, so they can start earlier if Phase 1 finishes early.
   - Announcing it needs the live site, open registration, the IPv6 item of the
     [security follow-ups](2026-12-security-hygiene.md), and the privacy page from
