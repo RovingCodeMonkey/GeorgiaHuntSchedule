@@ -3,7 +3,7 @@
 <!-- plan
 index: Plan hunts with an AI assistant
 status: Todo
-next: Owner approves the mockups and picks what counts as approval in PR 4, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
+next: Owner approves the mockups, then build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
 mockups: yes
 -->
 
@@ -41,6 +41,8 @@ An assistant can't get there today. The search returns about 830 bytes a hunt, s
   site may come later; it isn't planned here.
 - **How a plan is approved:** a review page on the site **or** a linked account. The hunter chooses, and both are ready
   when the feature is announced.
+- **Approving with a linked account:** an Approve button on the site's own plan card inside the chat, not a typed "yes".
+  Where an assistant can't show the card, the hunter gets the review page link.
 - **Which calendar:** the site's own My hunts. No Google or Outlook sync; the `.ics` export already covers phones.
 - **Quota hunts:** a separate "Worth applying for" list, saved as Interested, with the deadline. They never fill a
   weekend in the plan.
@@ -74,7 +76,7 @@ The mockups leave out the site's full header. The assistants' wording is an exam
 Hunter ── asks ──▶ Assistant ── tools ──▶ /mcp (this API) ──▶ planner + search (same services as the site)
                        │
                        ├─ not linked: gives a /plan link ──▶ Review page ── normal sign-in ──▶ My hunts
-                       └─ linked: hunter says yes in chat ── add_hunts ─────────────────────▶ My hunts
+                       └─ linked: plan card in the chat ── hunter presses Approve ──────────▶ My hunts
 ```
 
 Assistants connect through the Model Context Protocol (MCP), the standard Claude and ChatGPT both use for outside tools.
@@ -173,26 +175,27 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 
 ### Tools
 
-| Tool             | Needs linking | What it does                                                            |
-| ---------------- | ------------- | ----------------------------------------------------------------------- |
-| `list_options`   | No            | Seasons, animals, weapons, tags and quota deadlines                     |
-| `search_hunts`   | No            | The site's search, 25 short rows a page, with a link to the same search |
-| `get_area`       | No            | One area: hunts, rut, notices, harvest history, directions              |
-| `plan_season`    | No            | The planner, with a review link                                         |
-| `make_plan_link` | No            | A review link for a plan the hunter changed in the chat                 |
-| `get_my_hunts`   | Yes           | The hunter's Going and Interested hunts, with days                      |
-| `add_hunts`      | Yes           | Adds hunts; reports any already marked and leaves them alone            |
-| `change_hunts`   | Yes           | Changes the days or mark of hunts already in My hunts                   |
+| Tool             | Needs linking  | What it does                                                            |
+| ---------------- | -------------- | ----------------------------------------------------------------------- |
+| `list_options`   | No             | Seasons, animals, weapons, tags and quota deadlines                     |
+| `search_hunts`   | No             | The site's search, 25 short rows a page, with a link to the same search |
+| `get_area`       | No             | One area: hunts, rut, notices, harvest history, directions              |
+| `plan_season`    | No             | The planner, with a review link                                         |
+| `make_plan_link` | No             | A review link for a plan the hunter changed in the chat                 |
+| `get_my_hunts`   | Yes            | The hunter's Going and Interested hunts, with days                      |
+| `show_plan_card` | Yes            | Shows the plan card with its Approve button; saves nothing              |
+| `add_hunts`      | Yes, card only | Adds hunts; reports any already marked and leaves them alone            |
+| `change_hunts`   | Yes, card only | Changes the days or mark of hunts already in My hunts                   |
 
-The last three come with PR 4.
+The last four come with PR 4. The two "card only" tools are for the card's button and are hidden from the AI.
 
 - Tool names don't mention Georgia. `list_options` says which states exist (only Georgia today), and the other tools take
   an optional `state` that defaults to it. Links in results come from one helper, so a change of address is one edit.
 - Every tool has a title and says whether it only reads or can change data, which Claude's directory requires.
-  `add_hunts` and `change_hunts` are separate so an assistant can ask before the second one.
+  `add_hunts` and `change_hunts` are separate, so an assistant that asks before changes can treat them differently.
 - Results are small typed data plus a short text, with the booklet page, the rut source, and "Confirm dates in the
   official regulations".
-- **A wrong id can't slip through:** `make_plan_link`, `add_hunts` and `change_hunts` take each hunt's name beside its
+- **A wrong id can't slip through:** `make_plan_link`, `show_plan_card`, `add_hunts` and `change_hunts` take each hunt's name beside its
   id and refuse a pair that doesn't match. The names also make the assistant's own approval prompt readable.
 - Tool descriptions tell the assistant to ask about days, distance, weapons and quota hunts, and which matters more when
   priorities conflict; to use `plan_season` rather than count dates itself; and to show the plan before saving.
@@ -207,7 +210,7 @@ The hunter signs in on the site as usual, and the assistant gets its own limited
   (1.7.29 is installed), so update that first in its own commit.
 - **Two permissions:** `hunts:read` and `hunts:write`. Nothing else is offered.
 - **Public tools stay public.** `requireMcpAuth` guards the whole endpoint, so don't wrap `/mcp` in it. Read the request
-  first: a call to one of the three linked tools without a valid pass gets a `401` with `WWW-Authenticate` before the
+  first: a call to one of the linked tools without a valid pass gets a `401` with `WWW-Authenticate` before the
   MCP library runs. Claude then shows its Connect card and repeats the call. A normal tool error would not start sign-in.
 - **Discovery pages** (`/.well-known/oauth-protected-resource`, the same with `/mcp`, and
   `/.well-known/oauth-authorization-server`) must be served at the site root, before `mountWeb`, or the Web app's
@@ -223,7 +226,7 @@ Mockup 4. It opens when a linked tool is first used.
   only a claim. An app on the hunter's own computer gets an extra warning.
 - **"I review each plan on this site"** ends the linking and gives nothing away. The assistant is told that linking was
   declined, and its tools say to use a review link.
-- **"The assistant saves after I say yes"** lists what it can and can't do, then links.
+- **"I approve plans in the chat"** lists what it can and can't do, then links.
 - Neither is chosen in advance. (The mockup shows the second one picked, to show its list.)
 - The page can't be shown inside another site's frame.
 
@@ -234,8 +237,6 @@ Mockup 4. It opens when a linked tool is first used.
 - A pass works only at `/mcp`. `requireSession` and `requireStaff` never accept one, so an admin who links an assistant
   gives it nothing beyond their own hunts.
 - It can't remove hunts, read email, phone, friends or Ignored hunts, invite anyone, or change settings.
-- **The site can't prove the hunter said yes in the chat,** only that the assistant said so. A web page the assistant
-  read could also mislead it. That is why the permissions are narrow and every change can be undone.
 
 ### Linked assistants, on Account
 
@@ -247,29 +248,36 @@ Mockup 6: each assistant with when it was linked and last used, **Unlink**, and 
 - The migration adds Better Auth's OAuth and key tables and `assistant_changes`. Expired rows are cleared by the daily
   timer from the [security follow-ups](../2026-12-security-hygiene.md).
 
-### Open question: what counts as approval
+### The plan card and its Approve button
 
-Asked on Dec 22, 2026; the owner's answer replaces this section and may change mockups 5 and 6.
+Mockup 5. The card is an [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started.md): a small page
+from this site that the assistant shows inside the conversation.
 
-1. **An Approve button in the chat** (recommended). The site shows its own plan card inside the conversation (an
-   [MCP App](https://claude.com/docs/connectors/building/mcp-apps/getting-started.md)), and the button does the save.
-   `add_hunts` and `change_hunts` are then offered only to the card, not to the AI. That depends on the assistant
-   keeping them apart, and
-   [at least one app was reported not to](https://forum.cursor.com/t/mcp-apps-tools-with-meta-ui-visibility-app-still-exposed-to-the-agent/177395),
-   so allow it only for tested assistants; the rest get the review link. Test this in Claude and ChatGPT before building.
-2. **Typing yes in the chat,** as mockup 5 shows. The site takes the assistant's word for it.
-3. **Always the review page.** Linking gives `hunts:read` only.
+- **Test this first,** before the rest of the PR, with a throwaway card in Claude (web, desktop and phone) and ChatGPT:
+  does the card show, does its button reach a card-only tool, and is that tool really kept from the AI? If Claude fails
+  the test, stop and ask the owner again.
+- The card loads its hunts from the server, so it shows the site's dates whatever the AI wrote around it. The hunter can
+  untick hunts, approve, undo, or open the plan on the site instead.
+- **The site still relies on the assistant** to keep the card-only tools from its AI.
+  [At least one app was reported not to](https://forum.cursor.com/t/mcp-apps-tools-with-meta-ui-visibility-app-still-exposed-to-the-agent/177395).
+  So:
+  - only assistants that passed the test are on a list in the code, matched by the host they identify with; any other
+    one can link only to read My hunts, and gets review links for saving;
+  - each card carries a one-time code for exactly the hunts it shows, valid for 15 minutes. It goes to the card and not
+    into the AI's text, where the assistant supports that, and saving without it is refused;
+  - permissions stay narrow, and every change can be undone.
+- The card is plain HTML and a little script, built apart from the Web app, with nothing loaded from other sites.
 
 ## Which assistants can use it
 
 Read on Dec 22, 2026; check again before announcing.
 
-| Assistant               | Plan with a review link                       | Save from the chat |
-| ----------------------- | --------------------------------------------- | ------------------ |
-| Claude, every plan      | Yes (Free allows one added connection)        | Yes                |
-| ChatGPT Business and up | Yes, once an admin adds it                    | Yes                |
-| ChatGPT Pro             | Yes, on the web                               | No, reading only   |
-| Other ChatGPT plans     | Probably only once published in its directory | Unknown until then |
+| Assistant               | Plan with a review link                       | Approve in the chat              |
+| ----------------------- | --------------------------------------------- | -------------------------------- |
+| Claude, every plan      | Yes (Free allows one added connection)        | Yes, if the card passes the test |
+| ChatGPT Business and up | Yes, once an admin adds it                    | Yes, if the card passes the test |
+| ChatGPT Pro             | Yes, on the web                               | No, reading only                 |
+| Other ChatGPT plans     | Probably only once published in its directory | Unknown until then               |
 
 Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
 [Claude sign-in](https://claude.com/docs/connectors/building/lazy-authentication.md),
@@ -312,6 +320,8 @@ for" list before deer quota applications close on September 1.
 - **Bulk save:** one bad mark saves nothing; existing marks stay unless Replace is on; another user's marks are untouched.
 - **`/mcp`:** both protocol versions; each tool against the same search in the API; a mismatched name and id refused;
   no arguments in the logs; limits and the off switch.
+- **Plan card:** a save without the one-time code, with a used or expired one, with other hunts than the card showed, and
+  from an assistant not on the list is refused; the card works by keyboard and in dark mode.
 - **Linking:** the `401` and its header; a pass refused at `/api/me/*` and `/api/admin/*`, an admin's included; a missing
   permission; an unlinked or disabled account refused at once; Undo after the hunter changed one of the hunts.
 - **E2e, phone and desktop:** open a plan link signed out, sign in, change a hunt, save, find it in My hunts, undo.
