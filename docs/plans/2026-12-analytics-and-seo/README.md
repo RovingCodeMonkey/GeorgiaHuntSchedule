@@ -49,16 +49,14 @@ By the owner on Dec 22, 2026:
   the state profile, so another state needs no text changes.
 - **What is counted:** which search features people use, in detail (part 4).
 - **Where it is shared:** the Georgia Outdoor News forum, possibly Facebook, and friends in Georgia.
-
-Still open: the **domain name** (asked in the site review). Pick a brand that doesn't say Georgia or hunting, as the
-site may outgrow both. Nothing here can go live without it.
+- **Domain, for now:** likely `huntgeorgia.rovingcodemonkey.com`. It may change later, so the plan has to survive a move.
 
 **If time is short,** parts 1, 2 and 4 are the ones to have at launch. They make shared links look right and show what
 friends use. The season pages (part 3) only matter for strangers arriving from Google, so they can follow.
 
 ## Part 1: addresses that leave room (`feat/state-addresses`)
 
-Do this before launch: moving pages after Google has listed them costs ranking.
+Do this before launch: moving pages later means redirects, and weeks of unsettled search results.
 
 | Today                                               | New                                      |
 | --------------------------------------------------- | ---------------------------------------- |
@@ -83,6 +81,21 @@ Do this before launch: moving pages after Google has listed them costs ranking.
   stay the same app. `scope` stays `/`.
 - **Links in emails and the calendar file** use the new addresses.
 - **Not now:** the API, the database and the filters stay for one state. This only reserves the addresses.
+
+### If the domain changes later
+
+The site can start on `huntgeorgia.rovingcodemonkey.com` and move. Keep `/hunt/georgia` in the addresses even though the
+name repeats it: a move then changes only the host, and every page has an exact new address.
+
+- **Only `APP_URL` names the host.** Canonical addresses, the sitemap, share pictures, emails and calendar files all read
+  it. No other file has the host typed in.
+- **To move:** Caddy answers the old host with a 301 to the same path on the new one. Then use Search Console's Change of
+  Address tool and submit the sitemap again. Google asks that
+  [redirects stay for at least a year](https://developers.google.com/search/docs/crawling-indexing/site-move-with-url-changes).
+- **What a move costs people:** they sign in again and reinstall the app, and lose settings kept in the browser. Google and
+  Microsoft sign-in need the new callback address, and email needs the new domain verified.
+- **When:** the cheapest time is before the site is posted on the forum in August. A name that doesn't say Georgia or
+  hunting leaves room for other states and trips.
 
 ## Part 2: pages a search engine can read (`feat/server-page-heads`)
 
@@ -177,7 +190,7 @@ Build as in the approved mockups.
 
 ### The counter
 
-GoatCounter 2.7.0 as one more Compose service, at `stats.<domain>` behind Caddy. Tried on Dec 22: it used about 125 MB of
+GoatCounter 2.7.0 as one more Compose service behind Caddy, at `stats.` in front of the site's own host. Tried on Dec 22: it used about 125 MB of
 memory after 300 page views, and keeps an SQLite file in WAL mode. It fits the 2 GB server at no extra cost.
 
 - **Deploy:** add the service, a volume, a Caddy host and a DNS record to the
@@ -234,7 +247,7 @@ Control).
 
 ### Google and Bing
 
-- **Google Search Console** shows which searches show and open the site. Verify the whole domain with a DNS record in
+- **Google Search Console** shows which searches show and open the site. Verify the site's host with a DNS record in
   Terraform, then submit the sitemap. Its
   [AI report](https://developers.google.com/search/blog/2026/06/gen-ai-performance-reports) counts appearances in AI
   answers.
@@ -293,7 +306,7 @@ planner work can add one if its assistants need it.
    before it use the old addresses, and this PR moves them.
 2. [Faster first load](../2026-12-web-first-load.md), then part 2.
 3. The Web half of part 4, switched off.
-4. The [AWS deployment](../2026-12-aws-deployment.md) and the domain name, with the counter's server half.
+4. The [AWS deployment](../2026-12-aws-deployment.md) with the counter's server half.
 5. Part 3, once the site review's plain-link fix is in. Aim for launch, but it can follow.
 
 ## Tests
