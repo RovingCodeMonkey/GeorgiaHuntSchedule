@@ -56,6 +56,16 @@ export function spansByAnimal(
   return [...sections].map(([animal, s]) => ({ animal, icon: s.icon, spans: s.spans }));
 }
 
+/**
+ * A bar's identity in its week: its animal (or picked group), weapon, days and ends. The animal is in it,
+ * so Deer's and Bear's bars with the same weapon and days stay apart (the open bars, the drawer's groups).
+ */
+export function spanKey(
+  span: Pick<CalendarSpanDto, 'animal' | 'weapon_type' | 'from' | 'to' | 'opens' | 'closes'>,
+): string {
+  return [span.animal, span.weapon_type, span.from, span.to, String(span.opens), String(span.closes)].join('|');
+}
+
 /** The bar's first and last day columns, 1–7 (Monday = 1). */
 export function spanColumns(
   span: Pick<CalendarSpanDto, 'from' | 'to'>,
@@ -113,16 +123,24 @@ export function spanEnds(
 }
 
 /**
- * The bar's label under its animal heading: weapon (none when the booklet names none), where, what
- * happens this week, and the real ends: "Archery · 138 areas · Opens Sat · until Oct 16".
+ * The bar's label under its animal heading, on two lines: the weapon (none when the booklet names none)
+ * and where ("Archery · 138 areas"), then what happens this week and the real ends ("Opens Sat · until
+ * Oct 16").
  */
-export function spanLabel(span: CalendarSpanDto): string {
-  return [
-    ...(namesWeapon(span) ? [span.weapon_type] : []),
-    spanPlace(span),
-    ...spanEdges(span),
-    ...spanEnds(span),
-  ].join(' · ');
+export function spanLabel(span: CalendarSpanDto): { readonly main: string; readonly sub: string } {
+  return {
+    main: [...(namesWeapon(span) ? [span.weapon_type] : []), spanPlace(span)].join(' · '),
+    sub: [...spanEdges(span), ...spanEnds(span)].join(' · '),
+  };
+}
+
+/**
+ * Whether "Opens" and "Closes" fit inside a bar of `days` days. Desktop: two days or more, or one day
+ * with a single word. Phones (about 40 px a day at 320 px): two days for one word, three for both.
+ */
+export function capWordsFit(days: number, both: boolean, wide: boolean): boolean {
+  if (wide) return days > 1 || !both;
+  return days >= (both ? 3 : 2);
 }
 
 /**

@@ -32,6 +32,17 @@ export function gameNoun(animal: string, count: number): string {
   return animal.toLowerCase();
 }
 
+/** A hunt's latest season in a calendar row: "1,335 hunters · 151 deer"; null without figures. */
+export function lastSeasonLabel(hunt: {
+  readonly animal: string;
+  readonly last_hunters: number | null;
+  readonly last_harvest: number | null;
+}): string | null {
+  if (hunt.last_hunters === null || hunt.last_harvest === null) return null;
+  const hunters = `${hunt.last_hunters.toLocaleString()} ${hunt.last_hunters === 1 ? 'hunter' : 'hunters'}`;
+  return `${hunters} · ${hunt.last_harvest.toLocaleString()} ${gameNoun(hunt.animal, hunt.last_harvest)}`;
+}
+
 /** "58 bucks · 12 does", or null when DNR didn't split the harvest (bears, some deer rows). */
 export function bucksDoesLabel(bucks: number | null, does: number | null): string | null {
   if (bucks === null || does === null) return null;
