@@ -17,6 +17,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                               | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                  | Yes     |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                       | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                        | Yes     |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                      | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                   | No      |
+| [Availability tab on the Calendar, and the hunts open on your free days](2026-12-calendar-availability/README.md)                      | Todo        | Build as `feat/calendar-availability`, after the calendar in place plan (next free migration)                                                   | Yes     |
 | [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md)                                                    | Todo        | Build as `feat/calendar-in-place` (no migration)                                                                                                | Yes     |
 | [Staff changes reach open pages and the offline copy](2026-12-data-freshness.md)                                                       | Todo        | Build as `fix/data-freshness` (no migration)                                                                                                    | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                               | Todo        | Build as `fix/export-worker` (no migration)                                                                                                     | No      |
@@ -44,8 +45,7 @@ Rewritten Dec 22, 2026 after the [site review](../history/2026-12-site-review.md
 is free and for any Georgia hunter, approved features come before launch work, and the public launch is about
 **July 2027**, before archery deer. The dates below are targets worked back from that.
 
-The next free migration is **`0040`**. The trophy scores plan is expected to take it. Every later plan takes the next
-free number when it is built, so no other plan names one.
+The next free migration is **`0040`**. Every plan takes the next free number when it is built, so none of them names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
@@ -65,10 +65,12 @@ In this order, because several change the same cards and filter panel:
 3. [Small fixes from the site review](2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
 4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md).
 5. [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md).
-6. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
-7. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
+6. [Availability tab on the Calendar](2026-12-calendar-availability/README.md) (migration). After step 4, because both
+   change the same calendar files.
+7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
+8. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
    ship with the switch.
-8. [Help and FAQ page](2026-12-help-page.md). Last, because it describes all of the above.
+9. [Help and FAQ page](2026-12-help-page.md). Last, because it describes all of the above.
 
 **Suggested cut-off: March 31.** A feature not merged by then waits until after launch, so it can't push the launch past
 the season.
@@ -129,6 +131,7 @@ optional: each step removes hand work from that week.
   - Announcing it needs the live site, open registration, the IPv6 item of the
     [security follow-ups](2026-12-security-hygiene.md), and the privacy page from
     [launch readiness](2026-12-launch-readiness.md) for assistants' directories.
+  - It plans around the free dates of the [Availability tab](2026-12-calendar-availability/README.md) from Phase 1.
   - Announce soon after the July launch, before deer quota applications close on September 1.
 - [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md): two PRs, no migration.
   - `feat/ask-ai-from-search` needs nothing first and works without the assistant connection, so it can go into any gap.
