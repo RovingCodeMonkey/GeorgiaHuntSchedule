@@ -210,11 +210,12 @@ export function corpsSourceText(seasons: readonly HogSourceHunt[]): string {
  * A rule-made row's notes: the project's note, then the bag rules of the seasons it follows (each
  * distinct note once, in the seasons' order: a lake in two zones gets both). A hunt that follows
  * another animal's seasons (`during`: hogs during deer season) gets only the project's note, since
- * that animal's bag rules don't apply to it.
+ * that animal's bag rules don't apply to it. Each part ends a sentence, so one never runs into the next.
  */
 export function corpsNotes(wanted: CorpsHunt, sources: readonly HogSourceHunt[]): string {
-  const zone = wanted.during === null ? sources.map((s) => s.bagLimitNotes.trim()).filter((n) => n !== '') : [];
-  return [...new Set([wanted.note ?? '', ...zone].filter((n) => n !== ''))].join(' ');
+  const zone = wanted.during === null ? sources.map((s) => s.bagLimitNotes) : [];
+  const parts = [...new Set([wanted.note ?? '', ...zone].map((n) => n.trim()).filter((n) => n !== ''))];
+  return parts.length < 2 ? (parts[0] ?? '') : parts.map((n) => (/[.!?]$/.test(n) ? n : `${n}.`)).join(' ');
 }
 
 /**

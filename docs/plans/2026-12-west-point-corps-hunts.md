@@ -2,12 +2,25 @@
 
 <!-- plan
 index: West Point Lake (USACE) hunts and zone bag rules
-status: Todo
-next: Re-read West Point's hunting page and federal rules, then build the bag-note change and the hunts
+status: In progress
+next: Owner reviews the PR; move this plan to history once it merges
 mockups: no
 -->
 
-Status: **Todo** (Dec 19, 2026). Claims no migration.
+Status: **In progress** (Dec 21, 2026): built on `feat/west-point-corps-hunts`, in review. Claims no migration.
+
+## Built (Dec 21, 2026)
+
+- `corpsNotes` gives each rule-made row the project's note, then the distinct bag rules of the seasons it follows.
+  Each part ends a sentence, so "…bridges" no longer runs into "6 per day". `CORPS_RULE_VERSION` is `'2'`.
+- West Point has the 14 hunts below, and its first rules line now gives the owner's rule.
+- **The source pages could not be re-read.** The project's hunting page refuses automated fetches (HTTP 403).
+  The federal-area page on eRegulations names West Point only in a combined USACE entry, with no unit rules. So the
+  notes come from the rules stored on Dec 15 (read from the hunting page then), and `as_of` stays `2026-12-15`.
+  The owner should check the notes against the page.
+- Some statewide notes the Corps rows now copy are wrong in the seeds: doubled limits ("12 per day 12 per day") and
+  the youth turkey note on the adult seasons. That is a parser fault, left to
+  [Statewide bag notes read wrong](2026-12-statewide-bag-notes.md).
 
 ## Why
 

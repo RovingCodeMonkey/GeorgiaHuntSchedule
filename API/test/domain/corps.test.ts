@@ -123,7 +123,7 @@ describe('corpsRows', () => {
         startDate: '2026-09-12',
         endDate: '2027-01-10',
         specifications: [],
-        bagLimitNotes: 'Only in the marked areas 10 antlerless',
+        bagLimitNotes: 'Only in the marked areas. 10 antlerless.',
       },
     ]);
     expect(rows[0]?.sourceIds).toHaveLength(3);
@@ -167,7 +167,7 @@ describe('corpsRows', () => {
 
     it('puts the project’s note before the zone’s bag rules', () => {
       expect(notes(hunt({ note: 'Bows only near the dam' }), [season({ bagLimitNotes: quality })])).toEqual([
-        `Bows only near the dam ${quality}`,
+        `Bows only near the dam. ${quality}`,
       ]);
     });
 
