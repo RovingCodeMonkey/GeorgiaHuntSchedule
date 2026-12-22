@@ -317,7 +317,7 @@
         "url": null
       },
       "rules": [
-        "Most of the Corps land here is West Point WMA, DNR's, with its own seasons",
+        "Hunts here follow Georgia's seasons for Zone Green and Heard and Troup counties; each unit's weapon limits come first. Most of the Corps land is West Point WMA, DNR's, with its own seasons",
         "Only the areas on the project's hunting map are open, each limited to the weapons its colour shows: shotguns, primitive weapons and rimfire rifles; bows, primitive weapons and shotguns with #4 lead shot or smaller; bows only, with shotguns outside deer season; or bows only",
         "No centerfire rifles or pistols anywhere; no buckshot for deer; no deer drives with dogs or people",
         "Rimfire for small game only above the 635-foot contour (the treeline), where the map shows it",
@@ -328,7 +328,92 @@
         "No vehicles off open roads or behind closed gates; no ATVs",
         "Report game taken to the Project Management Office, 706-645-2937"
       ],
-      "hunts": [],
+      "hunts": [
+        {
+          "animal": "Deer",
+          "weapon": null,
+          "during": null,
+          "note": "Unit weapons: bows in every unit; muzzleloaders in the shotgun, primitive weapon and rimfire units and the bow, primitive weapon and small-shot units; shotguns with slugs only in the shotgun, primitive weapon and rimfire units. No buckshot, no centerfire rifles or pistols, no deer drives"
+        },
+        {
+          "animal": "Turkey",
+          "weapon": null,
+          "during": null,
+          "note": "Unit weapons: shotguns in the shotgun, primitive weapon and rimfire units and the bow, primitive weapon and small-shot units, and in the bows-only-with-shotguns units outside deer season; bows in every unit. No centerfire rifles or pistols"
+        },
+        {
+          "animal": "Squirrel",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns only where the unit allows them (#4 lead shot or smaller in the bow, primitive weapon and small-shot units); rimfire rifles only in the shotgun, primitive weapon and rimfire units above the 635-foot contour. Dogs allowed; no trapping"
+        },
+        {
+          "animal": "Rabbit",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns only where the unit allows them (#4 lead shot or smaller in the bow, primitive weapon and small-shot units); rimfire rifles only in the shotgun, primitive weapon and rimfire units above the 635-foot contour. Dogs allowed; no trapping"
+        },
+        {
+          "animal": "Raccoon",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns only where the unit allows them (#4 lead shot or smaller in the bow, primitive weapon and small-shot units); rimfire rifles only in the shotgun, primitive weapon and rimfire units above the 635-foot contour. Dogs allowed; no trapping"
+        },
+        {
+          "animal": "Opossum",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns only where the unit allows them (#4 lead shot or smaller in the bow, primitive weapon and small-shot units); rimfire rifles only in the shotgun, primitive weapon and rimfire units above the 635-foot contour. Dogs allowed; no trapping"
+        },
+        {
+          "animal": "Quail",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns only where the unit allows them (#4 lead shot or smaller in the bow, primitive weapon and small-shot units); rimfire rifles only in the shotgun, primitive weapon and rimfire units above the 635-foot contour. Dogs allowed; no trapping"
+        },
+        {
+          "animal": "Duck",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        },
+        {
+          "animal": "Teal",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        },
+        {
+          "animal": "Merganser",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        },
+        {
+          "animal": "Coot",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        },
+        {
+          "animal": "Canada Goose",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        },
+        {
+          "animal": "Snow Goose",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        },
+        {
+          "animal": "White-Fronted Goose",
+          "weapon": null,
+          "during": null,
+          "note": "Shotguns with steel shot size T or smaller, only where the unit allows shotguns at the time; not next to open recreation areas or the dam, nor within 1,000 feet of other recreation, buildings, docks, roads or bridges"
+        }
+      ],
       "sources": [
         "https://www.sam.usace.army.mil/Missions/Civil-Works/Recreation/West-Point-Lake/Hunting/",
         "https://www.eregulations.com/georgia/hunting/federal-area-regulations"

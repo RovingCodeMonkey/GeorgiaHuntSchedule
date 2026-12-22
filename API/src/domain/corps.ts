@@ -17,7 +17,7 @@ import { SPECIALTY_TAGS } from './vocabulary.js';
 
 export const CORPS_LANDS_FORMAT = 'ga-hunts/corps-lands/v1';
 /** Bump whenever the rule makes different rows from the same data: start-up then rebuilds every season. */
-export const CORPS_RULE_VERSION = '1';
+export const CORPS_RULE_VERSION = '2';
 
 /** Whether hunting there needs the project's permit: yes, only in some areas, no, or the rules don't say. */
 export const PERMIT_NEEDS = ['yes', 'some', 'no', 'unknown'] as const;
@@ -207,6 +207,18 @@ export function corpsSourceText(seasons: readonly HogSourceHunt[]): string {
 }
 
 /**
+ * A rule-made row's notes: the project's note, then the bag rules of the seasons it follows (each
+ * distinct note once, in the seasons' order: a lake in two zones gets both). A hunt that follows
+ * another animal's seasons (`during`: hogs during deer season) gets only the project's note, since
+ * that animal's bag rules don't apply to it. Each part ends a sentence, so one never runs into the next.
+ */
+export function corpsNotes(wanted: CorpsHunt, sources: readonly HogSourceHunt[]): string {
+  const zone = wanted.during === null ? sources.map((s) => s.bagLimitNotes) : [];
+  const parts = [...new Set([wanted.note ?? '', ...zone].map((n) => n.trim()).filter((n) => n !== ''))];
+  return parts.length < 2 ? (parts[0] ?? '') : parts.map((n) => (/[.!?]$/.test(n) ? n : `${n}.`)).join(' ');
+}
+
+/**
  * One hunt year's rule-made rows for these Corps lands. An animal the booklet (or staff) already lists
  * at the land that year gets none (`listed`: the land's own listing wins). Where the land spans zones,
  * only the days every zone is open count (`corpsDays`). A hunt cut to one weapon runs the animal's
@@ -233,7 +245,6 @@ export function corpsRows(
       for (const weapon of weapons) {
         const byWeapon = wanted.weapon === null ? zones.map((z) => z.filter((h) => h.weaponType === weapon)) : zones;
         for (const run of corpsRuns(corpsDays(byWeapon, ownSeasons))) {
-          const [only] = run.sources;
           rows.push({
             seasonStartYear,
             publicLandId: land.publicLandId,
@@ -245,7 +256,7 @@ export function corpsRows(
             startDate: isoOf(run.from),
             endDate: isoOf(run.to),
             specifications: [...run.day.tags],
-            bagLimitNotes: wanted.note ?? (ownSeasons && run.sources.length === 1 && only ? only.bagLimitNotes : ''),
+            bagLimitNotes: corpsNotes(wanted, run.sources),
             sourcePage: Math.min(...run.sources.map((s) => s.sourcePage)),
             sourceText: corpsSourceText(run.sources),
             sourceIds: run.sources.map((s) => s.id),

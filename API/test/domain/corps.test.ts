@@ -98,7 +98,13 @@ describe('corpsRows', () => {
     const sources = [
       season({}),
       season({ weaponType: 'Primitive Weapons', startDate: '2026-10-10', endDate: '2026-10-16' }),
-      season({ weaponType: 'Firearms', startDate: '2026-10-17', endDate: '2027-01-10', tags: ['Either-Sex'] }),
+      season({
+        weaponType: 'Firearms',
+        startDate: '2026-10-17',
+        endDate: '2027-01-10',
+        tags: ['Either-Sex'],
+        bagLimitNotes: '10 antlerless',
+      }),
     ];
     const rows = corpsRows(
       2026,
@@ -117,7 +123,7 @@ describe('corpsRows', () => {
         startDate: '2026-09-12',
         endDate: '2027-01-10',
         specifications: [],
-        bagLimitNotes: 'Only in the marked areas',
+        bagLimitNotes: 'Only in the marked areas. 10 antlerless.',
       },
     ]);
     expect(rows[0]?.sourceIds).toHaveLength(3);
@@ -152,6 +158,42 @@ describe('corpsRows', () => {
     expect(rows.map((r) => [r.animal, r.weaponType, r.startDate, r.endDate])).toEqual([
       ['Feral Hog', 'Archery', '2026-09-12', '2026-10-09'],
     ]);
+  });
+
+  describe('bag rules', () => {
+    const quality = 'In Troup County, only bucks with at least 4 points on one side may be taken.';
+    const notes = (wanted: CorpsHunt, sources: HogSourceHunt[], counties = ['Bartow']): string[] =>
+      corpsRows(2026, [land([wanted], counties)], sources, zones, rule).map((r) => r.bagLimitNotes);
+
+    it('puts the project’s note before the zone’s bag rules', () => {
+      expect(notes(hunt({ note: 'Bows only near the dam' }), [season({ bagLimitNotes: quality })])).toEqual([
+        `Bows only near the dam. ${quality}`,
+      ]);
+    });
+
+    it('keeps a note the seasons of a weapon-cut run share once', () => {
+      const sources = [
+        season({ bagLimitNotes: quality }),
+        season({ weaponType: 'Firearms', startDate: '2026-10-10', endDate: '2027-01-10', bagLimitNotes: quality }),
+      ];
+      expect(notes(hunt({ weapon: 'Archery' }), sources)).toEqual([quality]);
+    });
+
+    it('keeps both zones’ notes for a lake in two zones', () => {
+      const sources = [
+        season({ bagLimitNotes: quality }),
+        season({ locationName: 'Zone Gray', bagLimitNotes: 'Antlerless deer on either-sex days only.' }),
+      ];
+      expect(notes(hunt({ weapon: 'Archery' }), sources, ['Bartow', 'Cobb'])).toEqual([
+        `${quality} Antlerless deer on either-sex days only.`,
+      ]);
+    });
+
+    it('leaves deer bag rules off a hunt during deer season', () => {
+      const wanted = hunt({ animal: 'Feral Hog', weapon: 'Archery', during: 'Deer', note: 'No dogs' });
+      expect(notes(wanted, [season({ bagLimitNotes: quality })])).toEqual(['No dogs']);
+      expect(notes({ ...wanted, note: null }, [season({ bagLimitNotes: quality })])).toEqual(['']);
+    });
   });
 
   it('makes nothing for an animal the booklet lists at the land', () => {
