@@ -11,7 +11,15 @@
   grid-template-columns: 15rem repeat(7, minmax(0, 1fr));
 }
 
+/*
+ * The day header stays in view under the app's header (and scope bar) while the bars scroll: open bars
+ * make a week long. Sticky within its own week's grid, so a stacked month's weeks each keep theirs.
+ */
 .header {
+  position: sticky;
+  top: var(--app-shell-header-offset, 108px);
+  z-index: 3;
+  background: var(--mantine-color-body);
   border-bottom: 1px solid var(--mantine-color-default-border);
   padding-bottom: 4px;
 }
@@ -42,6 +50,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  /* No browser h3 margin: a folded animal is its 44 px button, not 66 px. */
+  margin: 0;
   padding: 6px 0 2px;
   font-size: var(--mantine-font-size-sm);
   font-weight: 700;
