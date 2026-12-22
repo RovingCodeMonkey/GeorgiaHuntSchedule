@@ -41,6 +41,7 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@ga-hunts/api": "*",
     "@maplibre/maplibre-gl-style-spec": "^26.11.0",
