@@ -1,6 +1,6 @@
 # Plan: small fixes from the site review
 
-Status: **Done** (Dec 22, 2026), as `fix/review-fixes`, PR #TBD (no migration). Found by the
+Status: **Done** (Dec 22, 2026), as `fix/review-fixes`, PR #174 (no migration). Found by the
 [site review](2026-12-site-review.md).
 
 > Historical record, kept for why these fixes were made. The current rules are in [DESIGN.md](../../DESIGN.md)

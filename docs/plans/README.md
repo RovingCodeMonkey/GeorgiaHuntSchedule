@@ -62,7 +62,7 @@ In this order, because several change the same cards and filter panel:
    moves everything in the panel that later plans add to.
 2. **Done (#167):** [Bright badges for the deer bag rules](../history/2026-12-antler-rule-badges.md). Before trophy scores, which adds a badge to the
    same row.
-3. **Done (#TBD):** [Small fixes from the site review](../history/2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
+3. **Done (#174):** [Small fixes from the site review](../history/2026-12-review-fixes.md). Small, and its badge colours belong with step 2.
 4. [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md). The small
    [calendar bar names for signed-in users](2026-12-calendar-bar-names.md) fix touches the same bars: build it first.
 5. **Done (#164):** [Google Maps and onX links on hunt cards](../history/2026-12-map-quicklinks.md). Built ahead of
