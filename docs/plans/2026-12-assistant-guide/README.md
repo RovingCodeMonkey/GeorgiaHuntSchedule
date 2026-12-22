@@ -36,9 +36,8 @@ Open them in a browser: the controls work and need no network. The 141 hunts are
 | Ask an AI from the search | [AskFromSearch.html](mockups/AskFromSearch.html) |
 | Link from Availability    | [FreeDatesLink.html](mockups/FreeDatesLink.html) |
 
-The mockups leave out the site's full header and quick filters. The last one was added on Dec 22, after the owner approved
-the others, and still needs their approval (it is on the
-[Availability tab's design canvas](https://claude.ai/artifact/ErkurAjzsjEdf5GEowER3J)).
+The mockups leave out the site's full header and quick filters. The last one was added with the
+[Availability tab's plan](../2026-12-calendar-availability/README.md), and the owner approved it that day.
 
 ## PR 1: `feat/ask-ai-from-search`
 

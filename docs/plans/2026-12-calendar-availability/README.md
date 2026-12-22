@@ -44,8 +44,7 @@ and the days of a hunt they are Going to come off them.
 | 7. First day picked                                    |                                                              | [StateFirstDay.html](mockups/StateFirstDay.html)                                                                                            |
 | 8. Other filters on, a whole-hunt mark, and "No hunts" | [StateNotices.html](mockups/StateNotices.html)               |                                                                                                                                             |
 
-The owner approved 1 to 5. Screens 6 to 8 were drawn afterwards, from the same parts, for cases the first five don't
-show; the owner should look them over before the build.
+The owner approved all eight. Screens 6 to 8 show cases that the first five don't.
 
 - They are captures of a working copy of the site with the tab added, so sizes, colours and wording are the site's own.
   Nothing in them can be clicked. "Today" is December 22, 2026; the hunts are real, and the bookings are a test

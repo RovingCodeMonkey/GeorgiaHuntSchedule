@@ -12,7 +12,7 @@ PR needs a migration (the next free number when built).
 
 Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
 [Availability tab](../2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
-those four are waiting for the owner's approval.
+the owner approved those too.
 
 ## Why
 
@@ -85,9 +85,9 @@ Open them in a browser: the controls work and need no network. The hunts are rea
 
 The mockups leave out the site's full header. The assistants' wording is an example: the site can't control it.
 
-The owner approved 1 to 6. For the free dates, 4 and 6 now name them in their lists of what an assistant can see, and 7
-and 8 were added. Those changes still need the owner's approval; they are on the
-[Availability tab's design canvas](https://claude.ai/artifact/ErkurAjzsjEdf5GEowER3J).
+The owner approved all eight. For the free dates, 4 and 6 name them in their lists of what an assistant can see, and 7 and
+8 were added; those four are also on the owner's private
+[design canvas](https://claude.ai/artifact/ErkurAjzsjEdf5GEowER3J) for the Availability tab.
 
 ## How it fits together
 
