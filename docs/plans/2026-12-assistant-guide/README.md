@@ -34,8 +34,10 @@ Open them in a browser: the controls work and need no network. The 141 hunts are
 | Guide page, phone         | [GuideBuilder.html](mockups/GuideBuilder.html)   |
 | Guide page, desktop       | [GuideDesktop.html](mockups/GuideDesktop.html)   |
 | Ask an AI from the search | [AskFromSearch.html](mockups/AskFromSearch.html) |
+| Link from Availability    | [FreeDatesLink.html](mockups/FreeDatesLink.html) |
 
-The mockups leave out the site's full header and quick filters.
+The mockups leave out the site's full header and quick filters. The last one was added with the
+[Availability tab's plan](../2026-12-calendar-availability/README.md), and the owner approved it that day.
 
 ## PR 1: `feat/ask-ai-from-search`
 
@@ -127,6 +129,10 @@ The first tab opens on Claude. Nothing is remembered.
 - **Start from** sets several answers at once: Peak rut and bonus (the owner's own example, and the default), Close to
   home, A week off, New to public land. Changing an answer afterwards clears the highlighted start.
 - Peak rut and Success rate show for deer only: turkey hunts have no success figures.
+- **Set dates starts from the hunter's free dates.** Signed in with free dates marked on the Calendar's
+  [Availability tab](../2026-12-calendar-availability/README.md), Set dates is already chosen and filled in with the days
+  that aren't booked: "Dec 24–25, Dec 29 – Jan 3". The hunter can change them. They are read from the account and never put
+  in the address. This is how free dates reach an assistant that isn't linked.
 - The hunt year is the latest one loaded. After the booklet import the prompt follows by itself.
 - Every prompt names the site and ends with "show me the plan before you save anything".
 - **The town stays in the page:** not in the address, storage, the visit counts or a request. That is also why **Copy and
@@ -152,6 +158,8 @@ links to the privacy page from [launch readiness](../2026-12-launch-readiness.md
 
 - **Plan with an AI assistant** in the ⋮ menu (`SettingsMenu.tsx`), above Appearance and beside "Help and FAQ".
 - A link at the foot of the search panel from PR 1, which now also asks whether the assistant is connected.
+- **Plan these days with an AI assistant**, a link under the last set of dates in **My free dates** on the Availability tab,
+  while any free day is left. This page then opens with those days filled in.
 - The [help page](../2026-12-help-page.md) gets one question that links here and doesn't repeat the steps.
 - When the analytics plan's [server-written pages](../2026-12-analytics-and-seo/README.md) exist, give this page its title
   and description and add it to the sitemap. Its visit counts gain three fixed names: guide prompt copied, search prompt
@@ -195,6 +203,8 @@ The assistants' menus are outside our control and change often.
   formula guard (`csvSafe`) still covers them; existing columns unmoved.
 - **Page:** one `<h1>`; every group labelled; "Copied" announced to screen readers; the address unchanged after typing a
   town; the state with `assistant_url` null.
+- **Free dates:** filled in without the booked days; signed out or with none marked, the page is as in the mockup; the link
+  from the Availability tab is hidden while `assistant_url` is null.
 - **The install link** decodes back to our name and address.
 - **E2e, phone and desktop:** open the page from the ⋮ menu, change answers, copy, and read the clipboard; from a search,
   open the panel and download the file.

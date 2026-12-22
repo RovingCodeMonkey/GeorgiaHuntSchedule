@@ -35,8 +35,7 @@ The request is also the job's only handle:
 
 ## What to change
 
-1. **A `jobs` table (the next free migration when built; the [trophy scores plan](2026-12-trophy-sort/README.md) is
-   expected to take `0040`):**
+1. **A `jobs` table (the next free migration when built):**
    - Columns: `id`, `kind` (`booklet-import`, `booklet-pictures`, `land-outlines`), `key` (for example the season),
      `status` (`queued`, `running`, `done`, `failed`), `progress` (JSON: step and pages done), `result` (JSON),
      `error`, `created_by`, `created_at`, `started_at` and `finished_at`.

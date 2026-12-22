@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>The list it opens, phone</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:'Segoe UI',Selawik,system-ui,sans-serif}
+a,button,input,h1,h2,h3,th,strong{color:inherit;font:inherit;letter-spacing:inherit;text-align:inherit}
+a{text-decoration:none}
+button{padding:1px 6px}
+._a{display:block;flex:none;margin:0px}
+._b{display:flex;align-items:center;margin-right:10px;min-height:auto;min-width:auto;width:16px;height:16px}
+._c{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2}
+._d{display:flex;align-items:center;margin-right:10px;min-height:auto;min-width:auto;width:18px;height:18px}
+._e{display:flex;align-items:flow-start;justify-content:space-between;min-height:auto;min-width:auto;width:362px;height:18.1875px;gap:10px}
+._f{display:flex;flex-shrink:0;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:45.4062px;height:18px;gap:4px}
+._g{display:grid;align-items:center;justify-content:center;grid-template-columns:27.4062px;padding-right:8px;padding-left:8px;background-color:rgba(47, 158, 68, 0.1);text-overflow:ellipsis;min-height:auto;min-width:auto;color:#2f9e44;font-size:10px;font-weight:700;line-height:16px;letter-spacing:0.25px;text-transform:uppercase;cursor:default;width:45.4062px;border:1px solid rgba(0, 0, 0, 0);border-radius:1000px;overflow:hidden}
+._h{display:block;text-overflow:ellipsis;min-height:auto;min-width:auto;text-align:center;width:27.4062px;height:16px;white-space:nowrap;overflow:hidden}
+._i{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:362.3px;height:20.2969px;gap:10px}
+._j{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:362.3px;height:20.2969px;gap:4px}
+._k{display:flex;align-items:flow-start;justify-content:flow-start;min-height:auto;min-width:auto;width:362px;height:40.5938px;gap:4px}
+._l{display:block;flex:none;margin:2px 0px 0px}
+._m{min-height:auto;min-width:auto;color:#65605a;font-size:14px;line-height:20.3px;width:343px;height:40.5938px}
+._n{display:flex;align-items:flow-start;justify-content:flow-start;min-height:auto;min-width:auto;width:362px;height:20.2969px;gap:4px}
+._o{display:block;flex:none;margin:3px 0px 0px}
+._p{display:block;flex-shrink:0;background-color:#9a3a17;min-height:auto;min-width:auto;width:10px;height:10px;border:1px solid rgba(0, 0, 0, 0.35);border-radius:2px}
+._q{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:362.3px;height:16px;gap:4px}
+._r{display:grid;align-items:center;justify-content:center;grid-template-columns:85.6562px;padding-right:6px;padding-left:6px;text-overflow:ellipsis;min-height:auto;min-width:auto;color:#4b4741;font-size:9px;font-weight:700;line-height:14px;letter-spacing:0.25px;text-transform:uppercase;cursor:default;width:99.6562px;border:1px solid #4b4741;border-radius:1000px;overflow:hidden}
+._s{display:block;text-overflow:ellipsis;min-height:auto;min-width:auto;text-align:center;width:85.6562px;height:14px;white-space:nowrap;overflow:hidden}
+._t{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:rgba(0, 0, 0, 0);vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:61.9062px;height:26px;padding:0px 8px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._u{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -26);width:61.9062px;height:26px;border-color:#23532c;border-radius:8px}
+._v{display:flex;align-items:center;justify-content:center;width:43.9062px;height:24px}
+._w{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:43.9062px;height:24px;overflow:hidden}
+._x{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;padding-right:8px;padding-left:8px;vertical-align:middle;text-decoration-line:none;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:83.6094px;height:26px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._y{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -26);width:83.6094px;height:26px;border-color:#23532c;border-radius:8px}
+._z{display:flex;align-items:center;justify-content:center;width:65.6094px;height:24px}
+._aa{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:65.6094px;height:24px;overflow:hidden}
+._ab{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;padding-right:8px;padding-left:5.33333px;vertical-align:middle;text-decoration-line:none;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:106.547px;height:26px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._ac{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -26);width:106.547px;height:26px;border-color:#23532c;border-radius:8px}
+._ad{display:flex;align-items:center;justify-content:center;width:91.2188px;height:24px}
+._ae{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:65.2188px;height:24px;overflow:hidden}
+._af{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;padding-right:8px;padding-left:5.33333px;vertical-align:middle;text-decoration-line:none;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:66.9219px;height:26px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._ag{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -26);width:66.9219px;height:26px;border-color:#23532c;border-radius:8px}
+._ah{display:flex;align-items:center;justify-content:center;width:51.5938px;height:24px}
+._ai{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:25.5938px;height:24px;overflow:hidden}
+._aj{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:26px;height:22px}
+._ak{display:flex;align-items:center;justify-content:flow-start;width:16px;height:16px;gap:4px}
+._al{display:flex;align-items:center;margin-right:10px;min-height:auto;min-width:auto;width:14px;height:14px}
+._am{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-direction:column;background-color:#ffffff;min-height:auto;min-width:auto;width:388px;height:261.672px;padding:12px;border:1px solid #e5e0d7;border-radius:8px;overflow:hidden}
+._an{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;min-height:auto;min-width:auto;width:362px;height:235.672px;gap:6px}
+._ao{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:106.581px;height:20.2969px;gap:4px}
+._ap{min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:87.2812px;height:20.2969px;white-space:nowrap}
+._aq{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:152.675px;height:20.2969px;gap:6px}
+._ar{display:block;min-height:auto;min-width:auto;color:#65605a;font-size:14px;line-height:20.3px;width:91.6719px;height:20.2969px;white-space:nowrap}
+._as{display:flex;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:54.7031px;height:20.2969px;gap:6px}
+._at{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:55.003099999999996px;height:20.2969px;gap:4px}
+._au{display:flex;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:54.7031px;height:20.2969px;gap:4px}
+._av{display:block;min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:40.7031px;height:20.2969px;white-space:nowrap}
+._aw{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:362.3px;height:64px;gap:10px}
+._ax{display:block;position:absolute;top:0px;left:0px;width:1px;height:22px;border-color:#25231f}
+._ay{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:26px;height:22px;padding:3px 5px;border-radius:4px;overflow:hidden}
+._az{display:block;position:absolute;top:0px;left:0px;width:1px;height:27.6875px;border-color:#25231f}
+._ba{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-basis:0%;align-items:center;justify-content:center;border-top-right-radius:50%;border-bottom-right-radius:50%;background-color:rgba(0, 0, 0, 0);min-height:auto;min-width:28px;cursor:default;width:28px;height:25px;padding:0px 4.2px 0px 1.4px;border-width:0px;border-style:none}
+._bb{min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:169.688px;height:20.2969px;white-space:nowrap}
+._bc{display:flex;align-items:center;justify-content:center;min-height:auto;min-width:auto;width:26px;height:26px}
+._bd{display:block;text-decoration-line:none;min-height:auto;min-width:auto;color:#357a40;font-size:14px;font-weight:600;line-height:18.2px;cursor:default;width:125.781px;height:18.1875px;white-space:nowrap}
+._be{position:relative;overflow:hidden;width:412px;height:1400px;background:#f9f7f3;color:#25231f;font-size:16px;line-height:24.8px}
+._bf{min-height:100%;font-weight:400;width:412px;height:7426.41px}
+._bg{width:412px;height:7426.41px}
+._bh{display:block;position:absolute;top:8px;left:-9999px;z-index:300;background-color:#fffefc;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.05) 0px 20px 25px -5px, rgba(0, 0, 0, 0.04) 0px 10px 10px -5px;text-decoration-line:none;font-size:14px;font-weight:600;line-height:21.7px;cursor:pointer;width:166.406px;height:41.6875px;white-space:nowrap;padding:8px 14px;border:2px solid #357a40;border-radius:4px}
+._bi{position:absolute;top:0px;left:0px;z-index:100;background-color:#fffefc;width:412px;height:108px;border-bottom:1px solid #e5e0d7}
+._bj{width:412px;height:60px}
+._bk{display:flex;align-items:center;justify-content:space-between;padding-right:8px;padding-left:8px;width:412px;height:60px;gap:4px}
+._bl{display:flex;align-items:center;justify-content:flow-start;min-height:auto;width:105.922px;height:29.7969px;gap:6px}
+._bm{position:relative;top:0px;right:0px;bottom:0px;left:0px;min-height:auto;min-width:auto;width:28px;height:29.7969px}
+._bn{display:flex;position:absolute;top:4px;left:7.53125px;z-index:200;align-items:center;justify-content:center;padding-right:5px;padding-left:5px;background-color:#357a40;transform:matrix(1, 0, 0, 1, 8.23438, -8);min-width:16px;color:#ffffff;font-size:12px;line-height:18.6px;width:16.4688px;height:16px;white-space:nowrap;border-radius:16000px}
+._bo{display:block;position:absolute;top:0px;left:0px;z-index:-1;background-color:#357a40;width:16.4688px;height:16px;border-color:#ffffff;border-radius:16000px}
+._bp{background-color:rgba(0, 0, 0, 0);cursor:default;width:28px;height:28px;padding:5px;border-width:0px;border-style:none}
+._bq{position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#25231f;width:18px;height:1.5px}
+._br{display:block;position:absolute;top:-6px;left:0px;background-color:#25231f;width:18px;height:1.5px;border-color:#25231f}
+._bs{display:block;position:absolute;top:6px;left:0px;background-color:#25231f;width:18px;height:1.5px;border-color:#25231f}
+._bt{margin-top:0px;margin-bottom:0px;min-height:auto;min-width:auto;font-weight:700;line-height:23.2px;text-wrap-mode:nowrap;width:71.9219px;height:23.1875px}
+._bu{display:flex;flex-shrink:0;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:262px;height:36px;gap:4px}
+._bv{min-height:auto;min-width:auto;width:96px;height:36px}
+._bw{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:96px;height:36px}
+._bx{display:block;padding:0px 26px 0px 8px;border-radius:8px;min-height:36px;font-size:14px;line-height:34px;white-space:normal;cursor:default;width:96px;height:36px;border:1px solid #d6cfc3}
+._by{display:flex;position:absolute;top:1px;left:69px;z-index:1;align-items:center;justify-content:center;border-top-right-radius:8px;border-bottom-right-radius:8px;color:#65605a;width:26px;height:34px}
+._bz{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#f1eee8;min-height:auto;min-width:auto;width:86px;height:30px;padding:4px;border-radius:8px;overflow:hidden}
+._ca{display:block;position:absolute;top:0px;left:0px;z-index:1;background-color:#ffffff;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;transform:matrix(1, 0, 0, 1, 4, 4);width:26px;height:22px;border-radius:4px}
+._cb{display:block;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:26px;height:22px;padding:3px 5px;border-radius:4px;overflow:hidden}
+._cc{display:block;position:absolute;top:0px;left:0px;background-color:#e5e0d7;width:1px;height:22px;border-color:#25231f}
+._cd{display:block;background-color:rgba(0, 0, 0, 0);min-height:auto;min-width:auto;cursor:default;width:34px;height:34px;padding:0px;border-width:0px;border-style:none}
+._ce{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:34px;height:34px}
+._cf{position:relative;top:0px;right:0px;bottom:0px;left:0px;min-width:34px;width:34px;height:34px;border-radius:32px;overflow:hidden}
+._cg{display:flex;align-items:center;justify-content:center;background-color:#f3d9fa;color:#862e9c;font-size:13.6px;font-weight:700;line-height:21.08px;width:34px;height:34px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px}
+._ch{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-items:center;justify-content:center;background-color:#ffffff;min-height:34px;min-width:34px;line-height:16px;cursor:default;width:34px;height:34px;padding:0px;border:1px solid #d6cfc3;border-radius:8px;overflow:hidden}
+._ci{display:flex;align-items:center;justify-content:center;min-height:auto;min-width:auto;width:32px;height:32px}
+._cj{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;padding-right:12px;padding-left:12px;width:412.3px;height:48px;border-top:1px solid #d6cfc3;gap:16px}
+._ck{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:#f1eee8;min-height:auto;min-width:auto;width:252.156px;height:35.6875px;padding:4px;border-radius:8px;overflow:hidden}
+._cl{display:block;position:absolute;top:0px;left:0px;z-index:1;background-color:#ffffff;box-shadow:rgba(0, 0, 0, 0.05) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px 0px;transform:matrix(1, 0, 0, 1, 3.99752, 4.03503);width:91.1406px;height:27.9219px;border-radius:4px}
+._cm{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:91.2031px;height:27.6875px}
+._cn{display:block;text-overflow:ellipsis;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:91.2031px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._co{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:83.6562px;height:27.6875px}
+._cp{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:83.6562px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._cq{position:relative;top:0px;right:0px;bottom:0px;left:0px;z-index:2;flex-grow:1;flex-basis:0%;min-height:auto;min-width:auto;width:69.2969px;height:27.6875px}
+._cr{display:block;position:absolute;top:0px;left:0px;background-color:#e5e0d7;width:1px;height:27.6875px;border-color:#25231f}
+._cs{display:block;text-overflow:ellipsis;color:#4b4741;font-size:14px;font-weight:600;line-height:21.7px;text-align:center;text-wrap-mode:nowrap;cursor:default;width:69.2969px;height:27.6875px;padding:3px 10px;border-radius:4px;overflow:hidden}
+._ct{padding-top:108px;min-height:1400px;width:412px;height:7426.41px}
+._cu{flex-shrink:0;background-color:#fffefc;width:412px;height:49px;border-bottom:1px solid #d6cfc3}
+._cv{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:412px;height:48px}
+._cw{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:412px;height:48px;overflow:hidden}
+._cx{width:412px;height:48px;overflow:hidden}
+._cy{min-width:100%;width:412px;height:48px}
+._cz{display:flex;align-items:center;justify-content:flow-start;padding-right:32px;padding-left:12px;width:412px;height:48px;gap:10px}
+._da{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#dbead4;vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:90.4844px;height:40px;padding:0px 18px 0px 12px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px;overflow:hidden}
+._db{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -40);width:90.4844px;height:40px;border-color:#23532c;border-radius:32px}
+._dc{display:flex;align-items:center;justify-content:center;width:58.4844px;height:38px}
+._dd{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:30.4844px;height:38px;overflow:hidden}
+._de{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#dbead4;vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:88.8906px;height:40px;padding:0px 18px 0px 12px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px;overflow:hidden}
+._df{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -40);width:88.8906px;height:40px;border-color:#23532c;border-radius:32px}
+._dg{display:flex;align-items:center;justify-content:center;width:56.8906px;height:38px}
+._dh{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:28.8906px;height:38px;overflow:hidden}
+._di{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#dbead4;vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:120.219px;height:40px;padding:0px 18px 0px 12px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px;overflow:hidden}
+._dj{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -40);width:120.219px;height:40px;border-color:#23532c;border-radius:32px}
+._dk{display:flex;align-items:center;justify-content:center;width:88.2188px;height:38px}
+._dl{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:60.2188px;height:38px;overflow:hidden}
+._dm{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#dbead4;vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:160.562px;height:40px;padding:0px 18px 0px 12px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px;overflow:hidden}
+._dn{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -40);width:160.562px;height:40px;border-color:#23532c;border-radius:32px}
+._do{display:flex;align-items:center;justify-content:center;width:128.562px;height:38px}
+._dp{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:100.562px;height:38px;overflow:hidden}
+._dq{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#dbead4;vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:135.094px;height:40px;padding:0px 18px 0px 12px;border:1px solid rgba(0, 0, 0, 0);border-radius:32px;overflow:hidden}
+._dr{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -40);width:135.094px;height:40px;border-color:#23532c;border-radius:32px}
+._ds{display:flex;align-items:center;justify-content:center;width:103.094px;height:38px}
+._dt{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:75.0938px;height:38px;overflow:hidden}
+._du{display:block;position:absolute;top:0px;left:384px;background-image:linear-gradient(to right, rgba(0, 0, 0, 0), #fffefc);width:28px;height:48px;border-color:#25231f}
+._dv{width:412px;height:7269.41px;padding:12px}
+._dw{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;width:388px;height:7245.41px;gap:12px}
+._dx{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-self:flow-start;padding-right:18px;padding-left:12px;background-color:#dbead4;vertical-align:middle;text-decoration-line:none;min-height:auto;min-width:auto;color:#23532c;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:293.547px;height:36px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._dy{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -36);width:293.547px;height:36px;border-color:#23532c;border-radius:8px}
+._dz{display:flex;align-items:center;justify-content:center;width:261.547px;height:34px}
+._ea{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:235.547px;height:34px;overflow:hidden}
+._eb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;min-height:auto;min-width:auto;width:388.3px;height:70.7969px;gap:10px}
+._ec{min-height:auto;min-width:auto;font-weight:600;width:171.422px;height:24.7969px;white-space:nowrap}
+._ed{color:#65605a;font-weight:400}
+._ee{display:flex;flex-grow:1;align-items:center;justify-content:flow-end;min-height:auto;min-width:auto;width:388px;height:36px;gap:10px}
+._ef{min-height:auto;min-width:auto;width:342px;height:36px}
+._eg{position:relative;top:0px;right:0px;bottom:0px;left:0px;width:342px;height:36px}
+._eh{display:block;padding:0px 34px 0px 12px;border-radius:8px;min-height:36px;font-size:14px;line-height:34px;white-space:normal;cursor:default;width:342px;height:36px;border:1px solid #d6cfc3}
+._ei{display:flex;position:absolute;top:1px;left:307px;z-index:1;align-items:center;justify-content:center;border-top-right-radius:8px;border-bottom-right-radius:8px;color:#65605a;width:34px;height:34px}
+._ej{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-items:center;justify-content:center;background-color:#ffffff;min-height:36px;min-width:36px;line-height:16px;cursor:default;width:36px;height:36px;padding:0px;border:1px solid #d6cfc3;border-radius:8px;overflow:hidden}
+._ek{display:flex;align-items:center;justify-content:center;min-height:auto;min-width:auto;width:34px;height:34px}
+._el{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:388.3px;height:57px;gap:6px}
+._em{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-basis:0%;align-items:center;padding-left:11.2px;background-color:#f1eee8;min-height:auto;min-width:auto;font-size:14px;line-height:14px;text-wrap-mode:nowrap;width:68.5156px;height:25px;border-radius:16000px}
+._en{display:block;text-overflow:ellipsis;min-height:auto;min-width:auto;line-height:25px;width:29.3281px;height:25px;overflow:hidden}
+._eo{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-basis:0%;align-items:center;padding-left:11.2px;background-color:#f1eee8;min-height:auto;min-width:auto;font-size:14px;line-height:14px;text-wrap-mode:nowrap;width:225.891px;height:25px;border-radius:16000px}
+._ep{display:block;text-overflow:ellipsis;min-height:auto;min-width:auto;line-height:25px;width:186.703px;height:25px;overflow:hidden}
+._eq{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;background-color:rgba(0, 0, 0, 0);vertical-align:middle;min-height:auto;min-width:auto;font-size:14px;font-weight:600;line-height:14px;text-align:center;cursor:default;width:94.875px;height:26px;padding:0px 5.33333px 0px 8px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._er{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -26);width:94.875px;height:26px;border-color:#25231f;border-radius:8px}
+._es{display:flex;align-items:center;justify-content:center;width:79.5469px;height:24px}
+._et{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:51.5469px;height:24px;overflow:hidden}
+._eu{display:flex;align-items:center;margin-left:10px;min-height:auto;min-width:auto;width:18px;height:18px}
+._ev{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-items:center;justify-content:center;min-height:18px;min-width:18px;color:#4b4741;font-size:16px;line-height:16px;text-align:start;width:18px;height:18px;border-radius:8px}
+._ew{min-height:auto;min-width:auto;width:388px;height:6993.61px}
+._ex{display:grid;grid-template-columns:388px;width:388px;gap:12px}
+._ey{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-direction:column;background-color:#ffffff;min-height:auto;min-width:auto;width:388px;height:255.672px;padding:12px;border:1px solid #e5e0d7;border-radius:8px;overflow:hidden}
+._ez{display:flex;flex-direction:column;align-items:stretch;justify-content:flow-start;min-height:auto;min-width:auto;width:362px;height:229.672px;gap:6px}
+._fa{display:block;text-decoration-line:none;min-height:auto;min-width:auto;color:#357a40;font-size:14px;font-weight:600;line-height:18.2px;cursor:default;width:94.5625px;height:18.1875px;white-space:nowrap}
+._fb{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:111.738px;height:20.2969px;gap:4px}
+._fc{min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:92.4375px;height:20.2969px;white-space:nowrap}
+._fd{min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:170.297px;height:20.2969px;white-space:nowrap}
+._fe{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:172.61200000000002px;height:20.2969px;gap:6px}
+._ff{display:block;min-height:auto;min-width:auto;color:#65605a;font-size:14px;line-height:20.3px;width:63.6875px;height:20.2969px;white-space:nowrap}
+._fg{display:flex;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:102.625px;height:20.2969px;gap:6px}
+._fh{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:102.925px;height:20.2969px;gap:4px}
+._fi{display:flex;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:102.625px;height:20.2969px;gap:4px}
+._fj{display:block;min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:88.625px;height:20.2969px;white-space:nowrap}
+._fk{display:flex;flex-wrap:wrap;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:362.3px;height:58px;gap:10px}
+._fl{display:flex;align-items:center;justify-content:flow-start;margin-left:224.234px;min-height:auto;min-width:auto;width:137.766px;height:22px;gap:10px}
+._fm{display:flex;flex-shrink:0;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:137.766px;height:22px;gap:4px}
+._fn{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#357a40;vertical-align:middle;min-height:auto;min-width:auto;color:#ffffff;font-size:12px;font-weight:600;line-height:12px;text-align:center;cursor:default;width:137.766px;height:22px;padding:0px 7px 0px 4.66667px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._fo{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -22);width:137.766px;height:22px;border-color:#ffffff;border-radius:8px}
+._fp{display:flex;align-items:center;justify-content:center;width:124.109px;height:20px}
+._fq{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:100.109px;height:20px;overflow:hidden}
+._fr{display:block;text-decoration-line:none;min-height:auto;min-width:auto;color:#357a40;font-size:14px;font-weight:600;line-height:18.2px;cursor:default;width:135.781px;height:18.1875px;white-space:nowrap}
+._fs{display:grid;align-items:center;justify-content:center;grid-template-columns:17px 97.3906px;padding-right:6px;padding-left:6px;background-color:#e5dbff;text-overflow:ellipsis;min-height:auto;min-width:auto;color:#5f3dc4;font-size:9px;font-weight:700;line-height:14px;letter-spacing:0.25px;text-transform:uppercase;cursor:default;width:128.391px;border:1px solid rgba(0, 0, 0, 0);border-radius:1000px;overflow:hidden}
+._ft{display:flex;align-items:center;justify-content:center;margin-right:5px;min-height:auto;min-width:auto;width:12px;height:12px}
+._fu{display:block;text-overflow:ellipsis;min-height:auto;min-width:auto;text-align:center;width:97.3906px;height:14px;white-space:nowrap;overflow:hidden}
+._fv{display:flex;align-items:center;justify-content:flow-start;margin-left:169.547px;min-height:auto;min-width:auto;width:192.453px;height:28px;gap:10px}
+._fw{display:flex;flex-shrink:0;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:192.453px;height:28px;gap:4px}
+._fx{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-items:center;justify-content:center;background-color:#dbead4;min-height:28px;min-width:28px;color:#23532c;line-height:16px;cursor:default;width:28px;height:28px;padding:0px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._fy{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:#dbead4;vertical-align:middle;min-height:auto;min-width:auto;color:#23532c;font-size:12px;font-weight:600;line-height:12px;text-align:center;cursor:default;width:160.453px;height:22px;padding:0px 7px 0px 4.66667px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._fz{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -22);width:160.453px;height:22px;border-color:#23532c;border-radius:8px}
+._ga{display:flex;align-items:center;justify-content:center;width:146.797px;height:20px}
+._gb{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:122.797px;height:20px;overflow:hidden}
+._gc{display:flex;align-items:center;justify-content:flow-start;margin-left:268.5px;min-height:auto;min-width:auto;width:93.5px;height:28px;gap:10px}
+._gd{display:flex;flex-shrink:0;align-items:center;justify-content:flow-start;min-height:auto;min-width:auto;width:93.5px;height:28px;gap:4px}
+._ge{display:flex;position:relative;top:0px;right:0px;bottom:0px;left:0px;align-items:center;justify-content:center;background-color:rgba(0, 0, 0, 0);min-height:28px;min-width:28px;line-height:16px;cursor:default;width:28px;height:28px;padding:0px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._gf{display:block;position:relative;top:0px;right:0px;bottom:0px;left:0px;flex-shrink:0;background-color:rgba(0, 0, 0, 0);vertical-align:middle;min-height:auto;min-width:auto;font-size:12px;font-weight:600;line-height:12px;text-align:center;cursor:default;width:61.5px;height:22px;padding:0px 7px 0px 4.66667px;border:1px solid rgba(0, 0, 0, 0);border-radius:8px;overflow:hidden}
+._gg{display:block;position:absolute;top:-1px;left:-1px;background-color:rgba(255, 255, 255, 0.15);opacity:0;transform:matrix(1, 0, 0, 1, 0, -22);width:61.5px;height:22px;border-color:#25231f;border-radius:8px}
+._gh{display:flex;align-items:center;justify-content:center;width:47.8438px;height:20px}
+._gi{display:flex;align-items:center;min-height:auto;min-width:auto;text-wrap-mode:nowrap;width:23.8438px;height:20px;overflow:hidden}
+._gj{min-height:auto;min-width:auto;font-size:14px;line-height:20.3px;width:172.078px;height:20.2969px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="_be">
+<div class="_bf">
+<div class="_bg"><a href="#" class="_bh">Skip to main content</a>
+<header class="_bi">
+<div class="_bj">
+<div class="_bk">
+<div class="_bl">
+<div class="_bm">
+<div class="_bn"><span aria-hidden="true" class="_bo"></span>2</div><button aria-label="Filters" class="_bp">
+<div class="_bq"><span aria-hidden="true" class="_br"></span><span aria-hidden="true" class="_bs"></span></div></button></div><h1 class="_bt"><span>GA Hunts</span></h1></div>
+<div class="_bu">
+<div class="_bv">
+<div class="_bw"><input aria-label="Hunt year" role="combobox" value="2026–27" placeholder="Hunt year" readonly="readonly" class="_bx">
+<div class="_by"><svg viewBox="0 0 15 15" fill="none" width="18" height="18" aria-hidden="true" class="_a"><path d="M4.93179 5.43179C4.75605 5.60753 4.75605 5.89245 4.93179 6.06819C5.10753 6.24392 5.39245 6.24392 5.56819 6.06819L7.49999 4.13638L9.43179 6.06819C9.60753 6.24392 9.89245 6.24392 10.0682 6.06819C10.2439 5.89245 10.2439 5.60753 10.0682 5.43179L7.81819 3.18179C7.73379 3.0974 7.61933 3.04999 7.49999 3.04999C7.38064 3.04999 7.26618 3.0974 7.18179 3.18179L4.93179 5.43179ZM10.0682 9.56819C10.2439 9.39245 10.2439 9.10753 10.0682 8.93179C9.89245 8.75606 9.60753 8.75606 9.43179 8.93179L7.49999 10.8636L5.56819 8.93179C5.39245 8.75606 5.10753 8.75606 4.93179 8.93179C4.75605 9.10753 4.75605 9.39245 4.93179 9.56819L7.18179 11.8182C7.35753 11.9939 7.64245 11.9939 7.81819 11.8182L10.0682 9.56819Z" fill="currentColor" fill-rule="evenodd"></path></svg></div></div></div>
+<div aria-label="View" role="radiogroup" class="_bz"><span class="_ca"></span>
+<div class="_aj"><span aria-hidden="true" class="_ax"></span><label class="_cb"><span class="_c">
+<div class="_ak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M9 6l11 0"></path><path d="M9 12l11 0"></path><path d="M9 18l11 0"></path><path d="M5 6l0 .01"></path><path d="M5 12l0 .01"></path><path d="M5 18l0 .01"></path></svg></div></span></label></div>
+<div class="_aj"><span aria-hidden="true" class="_ax"></span><label class="_ay"><span class="_c">
+<div class="_ak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></div></span></label></div>
+<div class="_aj"><span aria-hidden="true" class="_cc"></span><label class="_ay"><span class="_c">
+<div class="_ak"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M16 3l0 4"></path><path d="M8 3l0 4"></path><path d="M4 11l16 0"></path><path d="M8 15h2v2h-2l0 -2"></path></svg></div></span></label></div></div><button aria-label="Account menu" class="_cd">
+<div class="_ce">
+<div class="_cf"><span class="_cg">D</span></div></div></button><button aria-label="Share and settings" class="_ch"><span class="_ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span></button></div></div></div>
+<div class="_cj">
+<div aria-label="Show hunts or harvest" role="radiogroup" class="_ck"><span class="_cl"></span>
+<div class="_cm"><span aria-hidden="true" class="_az"></span><label class="_cn"><span class="_c">Public land</span></label></div>
+<div class="_co"><span aria-hidden="true" class="_az"></span><label class="_cp"><span class="_c">Statewide</span></label></div>
+<div class="_cq"><span aria-hidden="true" class="_cr"></span><label class="_cs"><span class="_c">Harvest</span></label></div></div></div></header>
+<main class="_ct">
+<div class="_cu">
+<div class="_cv">
+<div class="_cw">
+<div class="_cx">
+<div class="_cy">
+<div aria-label="Quick filters" role="group" class="_cz"><button aria-pressed="false" class="_da"><span aria-hidden="true" class="_db"></span><span class="_dc"><span class="_d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M3 3c0 2 1 3 4 3c2 0 3 1 3 3"></path><path d="M21 3c0 2 -1 3 -4 3c-2 0 -3 .333 -3 3"></path><path d="M12 18c-1 0 -4 -3 -4 -6c0 -2 1.333 -3 4 -3s4 1 4 3c0 3 -3 6 -4 6"></path><path d="M15.185 14.889l.095 -.18a4 4 0 1 1 -6.56 0"></path><path d="M17 3c0 1.333 -.333 2.333 -1 3"></path><path d="M7 3c0 1.333 .333 2.333 1 3"></path><path d="M7 6c-2.667 .667 -4.333 1.667 -5 3"></path><path d="M17 6c2.667 .667 4.333 1.667 5 3"></path><path d="M8.5 10l-1.5 -1"></path><path d="M15.5 10l1.5 -1"></path><path d="M12 15h.01"></path></svg></span><span class="_dd">Deer</span></span></button><button aria-pressed="false" class="_de"><span aria-hidden="true" class="_df"></span><span class="_dg"><span class="_d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M3 15c0 -3 2 -6 6 -6h4.5c1 -1.5 2.5 -2.5 4 -2.5c1.5 0 3.5 1.5 3.5 3c0 1 -.7 1.5 -1.5 1.5h-1.5c-.5 1 -1 2 -1 3.5v4.5h-2.5v-3.5h-5.5v3.5h-2.5v-3.5c-2 -.5 -3 -1.5 -3 -3.5z"></path><path d="M16.5 6.5l.5 -1.5"></path></svg></span><span class="_dh">Bear</span></span></button><button aria-pressed="false" class="_di"><span aria-hidden="true" class="_dj"></span><span class="_dk"><span class="_d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M15 11v.01"></path><path d="M16 3l0 3.803a6.019 6.019 0 0 1 2.658 3.197h1.341a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-1.342a6.008 6.008 0 0 1 -1.658 2.473v2.027a1.5 1.5 0 0 1 -3 0v-.583a6.04 6.04 0 0 1 -1 .083h-4a6.04 6.04 0 0 1 -1 -.083v.583a1.5 1.5 0 0 1 -3 0v-2l0 -.027a6 6 0 0 1 4 -10.473h2.5l4.5 -3"></path></svg></span><span class="_dl">Feral hog</span></span></button><button aria-pressed="false" class="_dm"><span aria-hidden="true" class="_dn"></span><span class="_do"><span class="_d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M14 7.5a2.5 2.5 0 1 1 5 0v1.5l2.5 .5l-2.5 1c-.5 1 -1.5 1.5 -1.5 2.5c3 .5 4 2 4 3.5c0 2 -2 3.5 -5 3.5h-6c-4 0 -7 -2.5 -7 -6c2 1 4 1 6 .5c2 -.5 3 -2 4 -3.5c.5 -1 .5 -2 0 -3.5z"></path><path d="M10 15.5h4"></path></svg></span><span class="_dp">Migratory birds</span></span></button><button aria-pressed="false" class="_dq"><span aria-hidden="true" class="_dr"></span><span class="_ds"><span class="_d"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M16 20h-6a3 3 0 0 1 -3 -3c0 -2 1.5 -3 3 -4.5c1.5 -1.5 2 -3 2 -4.5a2 2 0 0 1 4 0c0 2 -1 3 -1 5c0 1.5 1 2.5 2 3.5c1 1 1 3.5 -1 3.5z"></path><path d="M12 8c-1 -3 -4 -4.5 -6.5 -3.5c-2.5 1 -3 4 -1.5 6c1 1.5 3 2 3 4"></path><path d="M15 6l.5 -1.5"></path><path d="M16 13l2 -1"></path></svg></span><span class="_dt">Small game</span></span></button></div></div></div></div><span aria-hidden="true" class="_du"></span></div></div>
+<div class="_dv">
+<div class="_dw"><a href="#" class="_dx"><span aria-hidden="true" class="_dy"></span><span class="_dz"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M5 12l14 0"></path><path d="M5 12l6 6"></path><path d="M5 12l6 -6"></path></svg></span><span class="_ea">Back to Availability · December 2026</span></span></a>
+<div class="_eb">
+<div class="_ec">129 hunts<span class="_ed"> in 2026–2027</span></div>
+<div class="_ee">
+<div class="_ef">
+<div class="_eg"><input aria-label="Sort by" role="combobox" value="Recommended" placeholder="" readonly="readonly" class="_eh">
+<div class="_ei"><svg viewBox="0 0 15 15" fill="none" width="18" height="18" aria-hidden="true" class="_a"><path d="M4.93179 5.43179C4.75605 5.60753 4.75605 5.89245 4.93179 6.06819C5.10753 6.24392 5.39245 6.24392 5.56819 6.06819L7.49999 4.13638L9.43179 6.06819C9.60753 6.24392 9.89245 6.24392 10.0682 6.06819C10.2439 5.89245 10.2439 5.60753 10.0682 5.43179L7.81819 3.18179C7.73379 3.0974 7.61933 3.04999 7.49999 3.04999C7.38064 3.04999 7.26618 3.0974 7.18179 3.18179L4.93179 5.43179ZM10.0682 9.56819C10.2439 9.39245 10.2439 9.10753 10.0682 8.93179C9.89245 8.75606 9.60753 8.75606 9.43179 8.93179L7.49999 10.8636L5.56819 8.93179C5.39245 8.75606 5.10753 8.75606 4.93179 8.93179C4.75605 9.10753 4.75605 9.39245 4.93179 9.56819L7.18179 11.8182C7.35753 11.9939 7.64245 11.9939 7.81819 11.8182L10.0682 9.56819Z" fill="currentColor" fill-rule="evenodd"></path></svg></div></div></div><button aria-label="Export" class="_ej"><span class="_ek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true" class="_a"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"></path><path d="M7 11l5 5l5 -5"></path><path d="M12 4l0 12"></path></svg></span></button></div></div>
+<div aria-label="Active filters" role="group" class="_el"><span class="_em"><span class="_en">Deer</span><button aria-label="Remove Deer" aria-hidden="false" class="_ba"><svg viewBox="0 0 15 15" fill="none" width="15.6875" height="17.5" aria-hidden="true" class="_a"><path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd"></path></svg></button></span><span class="_eo"><span class="_ep">Open Thu, Dec 24 – Sun, Jan 3</span><button aria-label="Remove Open Thu, Dec 24 – Sun, Jan 3" aria-hidden="false" class="_ba"><svg viewBox="0 0 15 15" fill="none" width="15.6875" height="17.5" aria-hidden="true" class="_a"><path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd"></path></svg></button></span><button class="_eq"><span aria-hidden="true" class="_er"></span><span class="_es"><span class="_et">Clear all</span><span class="_eu"><span class="_ev"><svg viewBox="0 0 15 15" fill="none" width="12.59375" height="12.59375" aria-hidden="true" class="_a"><path d="M11.7816 4.03157C12.0062 3.80702 12.0062 3.44295 11.7816 3.2184C11.5571 2.99385 11.193 2.99385 10.9685 3.2184L7.50005 6.68682L4.03164 3.2184C3.80708 2.99385 3.44301 2.99385 3.21846 3.2184C2.99391 3.44295 2.99391 3.80702 3.21846 4.03157L6.68688 7.49999L3.21846 10.9684C2.99391 11.193 2.99391 11.557 3.21846 11.7816C3.44301 12.0061 3.80708 12.0061 4.03164 11.7816L7.50005 8.31316L10.9685 11.7816C11.193 12.0061 11.5571 12.0061 11.7816 11.7816C12.0062 11.557 12.0062 11.193 11.7816 10.9684L8.31322 7.49999L11.7816 4.03157Z" fill="currentColor" fill-rule="evenodd"></path></svg></span></span></span></button></div>
+<div class="_ew">
+<div class="_ex">
+<div class="_ey">
+<div class="_ez">
+<div class="_e"><a href="#" class="_fa">Mayhaw WMA</a>
+<div class="_f">
+<div class="_g"><span class="_h">WMA</span></div></div></div>
+<div class="_i">
+<div class="_fb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"></path><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path></svg>
+<div class="_fc">Deer · Firearms</div></div></div>
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M16 3l0 4"></path><path d="M8 3l0 4"></path><path d="M4 11l16 0"></path><path d="M8 15h2v2h-2l0 -2"></path></svg>
+<div class="_fd">Dec 12, 2026 – Jan 15, 2027</div></div>
+<div class="_k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_l"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"></path><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"></path><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"></path><path d="M4 20h14"></path></svg>
+<div class="_m">2025: 182 deer by 274 hunters (66%) · avg 66% over 2 seasons</div></div>
+<div aria-label="Rut on your days (Dec 19–20)" role="group" class="_n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_o"><path d="M3 3c0 2 1 3 4 3c2 0 3 1 3 3"></path><path d="M21 3c0 2 -1 3 -4 3c-2 0 -3 .333 -3 3"></path><path d="M12 18c-1 0 -4 -3 -4 -6c0 -2 1.333 -3 4 -3s4 1 4 3c0 3 -3 6 -4 6"></path><path d="M15.185 14.889l.095 -.18a4 4 0 1 1 -6.56 0"></path><path d="M17 3c0 1.333 -.333 2.333 -1 3"></path><path d="M7 3c0 1.333 .333 2.333 1 3"></path><path d="M7 6c-2.667 .667 -4.333 1.667 -5 3"></path><path d="M17 6c2.667 .667 4.333 1.667 5 3"></path><path d="M8.5 10l-1.5 -1"></path><path d="M15.5 10l1.5 -1"></path><path d="M12 15h.01"></path></svg>
+<div class="_fe"><span class="_ff">Your days:</span>
+<div class="_fg"><span class="_fh"><span class="_fi"><span aria-hidden="true" class="_p"></span><span class="_fj">Peak breeding</span></span></span></div></div></div>
+<div class="_q">
+<div class="_r"><span class="_s">Sign-in Required</span></div></div>
+<div class="_fk"><button class="_t"><span aria-hidden="true" class="_u"></span><span class="_v"><span class="_w">Details</span></span></button><a href="#" class="_x"><span aria-hidden="true" class="_y"></span><span class="_z"><span class="_aa">Area page</span></span></a><a aria-label="Directions in Google Maps" href="#" class="_ab"><span aria-hidden="true" class="_ac"></span><span class="_ad"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M12 21v-4"></path><path d="M12 13v-4"></path><path d="M12 5v-2"></path><path d="M10 21h4"></path><path d="M8 5v4h11l2 -2l-2 -2l-11 0"></path><path d="M14 13v4h-8l-2 -2l2 -2l8 0"></path></svg></span><span class="_ae">Directions</span></span></a><a aria-label="Open in onX Hunt" href="#" class="_af"><span aria-hidden="true" class="_ag"></span><span class="_ah"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span><span class="_ai">onX</span></span></a>
+<div class="_fl">
+<div class="_fm"><button aria-label="Going · Dec 19–20: Mayhaw WMA, Deer · Firearms, Dec 12, 2026 – Jan 15, 2027" class="_fn"><span aria-hidden="true" class="_fo"></span><span class="_fp"><span class="_al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true" class="_a"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path><path d="M9 12l2 2l4 -4"></path></svg></span><span class="_fq">Going · Dec 19–20</span></span></button></div></div></div></div></div>
+<div class="_am">
+<div class="_an">
+<div class="_e"><a href="#" class="_fr">Bartram Forest WMA</a>
+<div class="_f">
+<div class="_g"><span class="_h">WMA</span></div></div></div>
+<div class="_i">
+<div class="_ao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"></path><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path></svg>
+<div class="_ap">Deer · Archery</div></div></div>
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M16 3l0 4"></path><path d="M8 3l0 4"></path><path d="M4 11l16 0"></path><path d="M8 15h2v2h-2l0 -2"></path></svg>
+<div class="_bb">Sep 12, 2026 – Jan 10, 2027</div></div>
+<div class="_k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_l"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"></path><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"></path><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"></path><path d="M4 20h14"></path></svg>
+<div class="_m">2025: 16 deer by 76 hunters (21%) · avg 24% over 7 seasons</div></div>
+<div aria-label="Rut on your dates (Dec 24 – Jan 3)" role="group" class="_n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_o"><path d="M3 3c0 2 1 3 4 3c2 0 3 1 3 3"></path><path d="M21 3c0 2 -1 3 -4 3c-2 0 -3 .333 -3 3"></path><path d="M12 18c-1 0 -4 -3 -4 -6c0 -2 1.333 -3 4 -3s4 1 4 3c0 3 -3 6 -4 6"></path><path d="M15.185 14.889l.095 -.18a4 4 0 1 1 -6.56 0"></path><path d="M17 3c0 1.333 -.333 2.333 -1 3"></path><path d="M7 3c0 1.333 .333 2.333 1 3"></path><path d="M7 6c-2.667 .667 -4.333 1.667 -5 3"></path><path d="M17 6c2.667 .667 4.333 1.667 5 3"></path><path d="M8.5 10l-1.5 -1"></path><path d="M15.5 10l1.5 -1"></path><path d="M12 15h.01"></path></svg>
+<div class="_aq"><span class="_ar">Dec 24 – Jan 3:</span>
+<div class="_as"><span class="_at"><span class="_au"><span aria-hidden="true" class="_p"></span><span class="_av">Oct 27</span></span></span></div></div></div>
+<div class="_q">
+<div class="_fs"><span class="_ft"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="12" height="12" aria-hidden="true" class="_a"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"></path><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path></svg></span><span class="_fu">Archery only area</span></div>
+<div class="_r"><span class="_s">Sign-in Required</span></div></div>
+<div class="_aw"><button class="_t"><span aria-hidden="true" class="_u"></span><span class="_v"><span class="_w">Details</span></span></button><a href="#" class="_x"><span aria-hidden="true" class="_y"></span><span class="_z"><span class="_aa">Area page</span></span></a><a aria-label="Directions in Google Maps" href="#" class="_ab"><span aria-hidden="true" class="_ac"></span><span class="_ad"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M12 21v-4"></path><path d="M12 13v-4"></path><path d="M12 5v-2"></path><path d="M10 21h4"></path><path d="M8 5v4h11l2 -2l-2 -2l-11 0"></path><path d="M14 13v4h-8l-2 -2l2 -2l8 0"></path></svg></span><span class="_ae">Directions</span></span></a><a aria-label="Open in onX Hunt" href="#" class="_af"><span aria-hidden="true" class="_ag"></span><span class="_ah"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span><span class="_ai">onX</span></span></a>
+<div class="_fv">
+<div class="_fw"><button aria-label="Interested: Bartram Forest WMA, Deer · Archery, Sep 12, 2026 – Jan 10, 2027" aria-pressed="true" class="_fx"><span class="_bc"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none" width="16" height="16" aria-hidden="true" class="_a"><path d="M8.243 7.34l-6.38 .925l-.113 .023a1 1 0 0 0 -.44 1.684l4.622 4.499l-1.09 6.355l-.013 .11a1 1 0 0 0 1.464 .944l5.706 -3l5.693 3l.1 .046a1 1 0 0 0 1.352 -1.1l-1.091 -6.355l4.624 -4.5l.078 -.085a1 1 0 0 0 -.633 -1.62l-6.38 -.926l-2.852 -5.78a1 1 0 0 0 -1.794 0l-2.853 5.78z"></path></svg></span></button><button aria-label="Interested · Dec 12–13: Bartram Forest WMA, Deer · Archery, Sep 12, 2026 – Jan 10, 2027" class="_fy"><span aria-hidden="true" class="_fz"></span><span class="_ga"><span class="_al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true" class="_a"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"></path></svg></span><span class="_gb">Interested · Dec 12–13</span></span></button></div></div></div></div></div>
+<div class="_am">
+<div class="_an">
+<div class="_e"><a href="#" class="_bd">Sapelo Island WMA</a>
+<div class="_f">
+<div class="_g"><span class="_h">WMA</span></div></div></div>
+<div class="_i">
+<div class="_ao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"></path><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path></svg>
+<div class="_ap">Deer · Archery</div></div></div>
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M16 3l0 4"></path><path d="M8 3l0 4"></path><path d="M4 11l16 0"></path><path d="M8 15h2v2h-2l0 -2"></path></svg>
+<div class="_bb">Sep 12, 2026 – Jan 10, 2027</div></div>
+<div class="_k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_l"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"></path><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"></path><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"></path><path d="M4 20h14"></path></svg>
+<div class="_m">2025: 38 deer by 91 hunters (42%) · avg 46% over 5 seasons</div></div>
+<div aria-label="Rut on your dates (Dec 24 – Jan 3)" role="group" class="_n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_o"><path d="M3 3c0 2 1 3 4 3c2 0 3 1 3 3"></path><path d="M21 3c0 2 -1 3 -4 3c-2 0 -3 .333 -3 3"></path><path d="M12 18c-1 0 -4 -3 -4 -6c0 -2 1.333 -3 4 -3s4 1 4 3c0 3 -3 6 -4 6"></path><path d="M15.185 14.889l.095 -.18a4 4 0 1 1 -6.56 0"></path><path d="M17 3c0 1.333 -.333 2.333 -1 3"></path><path d="M7 3c0 1.333 .333 2.333 1 3"></path><path d="M7 6c-2.667 .667 -4.333 1.667 -5 3"></path><path d="M17 6c2.667 .667 4.333 1.667 5 3"></path><path d="M8.5 10l-1.5 -1"></path><path d="M15.5 10l1.5 -1"></path><path d="M12 15h.01"></path></svg>
+<div class="_aq"><span class="_ar">Dec 24 – Jan 3:</span>
+<div class="_as"><span class="_at"><span class="_au"><span aria-hidden="true" class="_p"></span><span class="_av">Oct 13</span></span></span></div></div></div>
+<div class="_q">
+<div class="_r"><span class="_s">Sign-in Required</span></div></div>
+<div class="_aw"><button class="_t"><span aria-hidden="true" class="_u"></span><span class="_v"><span class="_w">Details</span></span></button><a href="#" class="_x"><span aria-hidden="true" class="_y"></span><span class="_z"><span class="_aa">Area page</span></span></a><a aria-label="Directions in Google Maps" href="#" class="_ab"><span aria-hidden="true" class="_ac"></span><span class="_ad"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M12 21v-4"></path><path d="M12 13v-4"></path><path d="M12 5v-2"></path><path d="M10 21h4"></path><path d="M8 5v4h11l2 -2l-2 -2l-11 0"></path><path d="M14 13v4h-8l-2 -2l2 -2l8 0"></path></svg></span><span class="_ae">Directions</span></span></a><a aria-label="Open in onX Hunt" href="#" class="_af"><span aria-hidden="true" class="_ag"></span><span class="_ah"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span><span class="_ai">onX</span></span></a>
+<div class="_gc">
+<div class="_gd"><button aria-label="Interested: Sapelo Island WMA, Deer · Archery, Sep 12, 2026 – Jan 10, 2027" aria-pressed="false" class="_ge"><span class="_bc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873l-6.158 -3.245"></path></svg></span></button><button aria-label="Plan Sapelo Island WMA, Deer · Archery, Sep 12, 2026 – Jan 10, 2027" class="_gf"><span aria-hidden="true" class="_gg"></span><span class="_gh"><span class="_al"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true" class="_a"><path d="M12.5 21h-6.5a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v5"></path><path d="M16 3v4"></path><path d="M8 3v4"></path><path d="M4 11h16"></path><path d="M16 19h6"></path><path d="M19 16v6"></path></svg></span><span class="_gi">Plan</span></span></button></div></div></div></div></div>
+<div class="_am">
+<div class="_an">
+<div class="_e"><a href="#" class="_bd">Sapelo Island WMA</a>
+<div class="_f">
+<div class="_g"><span class="_h">WMA</span></div></div></div>
+<div class="_i">
+<div class="_ao"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path><path d="M7 12a5 5 0 1 0 10 0a5 5 0 1 0 -10 0"></path><path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"></path></svg>
+<div class="_ap">Deer · Archery</div></div></div>
+<div class="_j"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_a"><path d="M4 7a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12"></path><path d="M16 3l0 4"></path><path d="M8 3l0 4"></path><path d="M4 11l16 0"></path><path d="M8 15h2v2h-2l0 -2"></path></svg>
+<div class="_gj">Nov 23, 2026 – Jan 10, 2027</div></div>
+<div class="_k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_l"><path d="M3 13a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -6"></path><path d="M15 9a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v10a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -10"></path><path d="M9 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v14a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -14"></path><path d="M4 20h14"></path></svg>
+<div class="_m">2025: 38 deer by 91 hunters (42%) · avg 43% over 5 seasons</div></div>
+<div aria-label="Rut on your dates (Dec 24 – Jan 3)" role="group" class="_n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15" aria-hidden="true" class="_o"><path d="M3 3c0 2 1 3 4 3c2 0 3 1 3 3"></path><path d="M21 3c0 2 -1 3 -4 3c-2 0 -3 .333 -3 3"></path><path d="M12 18c-1 0 -4 -3 -4 -6c0 -2 1.333 -3 4 -3s4 1 4 3c0 3 -3 6 -4 6"></path><path d="M15.185 14.889l.095 -.18a4 4 0 1 1 -6.56 0"></path><path d="M17 3c0 1.333 -.333 2.333 -1 3"></path><path d="M7 3c0 1.333 .333 2.333 1 3"></path><path d="M7 6c-2.667 .667 -4.333 1.667 -5 3"></path><path d="M17 6c2.667 .667 4.333 1.667 5 3"></path><path d="M8.5 10l-1.5 -1"></path><path d="M15.5 10l1.5 -1"></path><path d="M12 15h.01"></path></svg>
+<div class="_aq"><span class="_ar">Dec 24 – Jan 3:</span>
+<div class="_as"><span class="_at"><span class="_au"><span aria-hidden="true" class="_p"></span><span class="_av">Oct 13</span></span></span></div></div></div>
+<div class="_q">
+<div class="_r"><span class="_s">Sign-in Required</span></div></div>
+<div class="_aw"><button class="_t"><span aria-hidden="true" class="_u"></span><span class="_v"><span class="_w">Details</span></span></button><a href="#" class="_x"><span aria-hidden="true" class="_y"></span><span class="_z"><span class="_aa">Area page</span></span></a><a aria-label="Directions in Google Maps" href="#" class="_ab"><span aria-hidden="true" class="_ac"></span><span class="_ad"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M12 21v-4"></path><path d="M12 13v-4"></path><path d="M12 5v-2"></path><path d="M10 21h4"></path><path d="M8 5v4h11l2 -2l-2 -2l-11 0"></path><path d="M14 13v4h-8l-2 -2l2 -2l8 0"></path></svg></span><span class="_ae">Directions</span></span></a><a aria-label="Open in onX Hunt" href="#" class="_af"><span aria-hidden="true" class="_ag"></span><span class="_ah"><span class="_b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true" class="_a"><path d="M3 7l6 -3l6 3l6 -3v13l-6 3l-6 -3l-6 3v-13"></path><path d="M9 4v13"></path><path d="M15 7v13"></path></svg></span><span class="_ai">onX</span></span></a></div></div></div></div></div></div></div></main></div></div></div>
+</body>
+</html>

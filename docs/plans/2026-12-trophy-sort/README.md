@@ -7,8 +7,7 @@ next: Build as three stacked PRs, `feat/antler-data` first (next free migration)
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). Needs one migration, expected to be `0040`: it is ahead of
-every other plan that needs one in the [build order](../README.md).
+Status: **Todo** (Dec 22, 2026). Needs one migration (the next free number when built).
 
 ## Why
 
