@@ -63,8 +63,9 @@ The map attribution collapses below 62em, and MapLibre opens it expanded across 
 - nearest-first on a phone: `nearest-phone.png`;
 - season calendar, a week of bars on a phone and on a desktop: `calendar-phone.png`, `calendar-desktop.png`;
 - the calendar by month, a cell per day: `calendar-month-phone.png`, `calendar-month-desktop.png`;
-- a bar's hunts in the calendar's drawer on a phone, ten at a time: `calendar-drawer-phone.png`;
+- a bar opened in place on a phone, its first ten hunts as rows: `calendar-open-bar-phone.png`;
 - My hunts by month on a phone, a Going hunt in two batches of days: `calendar-mine-month-phone.png`;
+- a My hunts bar's small calendar on a phone (a bottom sheet): `calendar-mine-plan-phone.png`;
 - hunt marks with "My marks" on Going only, the account menu open: `marks-phone.png`, `marks-desktop.png`;
 - the plan sheet on a phone after First 5 days and All weekends: `mark-days-phone.png`;
 - the Friends page after a request was accepted: `friends-phone.png`, `friends-desktop.png`;
@@ -535,8 +536,8 @@ Signed-in users find people they know and become friends. Like marks, this adds 
 The season calendar answers two questions. **All hunts** (`cal` absent): what is open, what opens and what closes ("what
 starts this weekend, anywhere I could go?"). **My hunts** (`cal=mine`): the user's own plan and their friends' ("what
 am I doing, and with whom?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png` (a week),
-`calendar-month-phone.png`, `calendar-month-desktop.png` (a month), `calendar-drawer-phone.png` (a bar's hunts in the
-drawer), `calendar-mine-month-phone.png` (My hunts).
+`calendar-month-phone.png`, `calendar-month-desktop.png` (a month), `calendar-open-bar-phone.png` (a bar's hunts in
+place), `calendar-mine-month-phone.png` (My hunts), `calendar-mine-plan-phone.png` (a My hunts bar's small calendar).
 
 - **Two modes, signed in only.** A first row switches **All hunts | My hunts**, with the **Friends** choice beside it
   (👥 All friends, Off, or one friend; only when the user has friends). Signed out there is no switch and no Friends
@@ -570,9 +571,22 @@ drawer), `calendar-mine-month-phone.png` (My hunts).
   - **Label:** the weapon (nothing when the booklet names none: under "Dove"), where (the area's name when there is
     one, else "138 areas"), what happens this week ("Opens Sat"), and the real ends of a bar that runs off the week
     ("since Sep 12", "until Oct 16", "until Oct 10 – Jan 15"). Desktop puts the labels in a column beside the days;
-    phones and tablets put each above its bar. Bars are 28px tall in a 44px row.
-  - **No area lists under bars:** the whole row is a button that opens the bar's hunts in the drawer (below). Its
-    accessible name says everything it draws ("Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16").
+    phones and tablets put each above its bar. Bars are 28px tall in a 44px row. The day header stays
+    in view under the app header while the week scrolls.
+  - **Two lines:** the first names the weapon and place ("Archery · 138 areas"), the second the week's edges and the
+    real ends ("Opens Sat · until Oct 16"). A chevron leads the label.
+  - **A bar opens in place** (below): the whole row is a toggle with `aria-expanded` (and `aria-controls` while open).
+    Its accessible name says everything it draws ("Deer · Archery at 138 areas, opens Saturday, Sep 12, until Oct 16").
+- **A bar's hunts, in place:** opening a bar shows its hunts as slim rows under it, in the same list item; several bars
+  can be open at once, and Deer's bar opens apart from Bear's on the same days. Which bars are open lasts for the
+  browser tab (in memory), so Back from the List finds them still open.
+  - **Rows:** the area's name (a link to its area page), its counties (distance first with a location), "until Oct
+    16", last season's figures ("1,335 hunters · 151 deer"), then the star and **Plan** (signed in). Notices, land
+    changes and a Corps permit line stay on the row. Phones put the name on one line and "until … · where" under it.
+  - **The user's own first:** their Going and Interested hunts on the bar come first, once (a second search with
+    `marks`, skipped when My marks hides both). Shown friends' Going trips on the bar sit above the rows, with **Join**.
+  - **10 at a time** with **Show 10 more of 138**, a **Filter by area** box (over 10 hunts), else "7 hunts at 7 areas";
+    and **Open all in List ↗**, remembering the calendar (below).
 - **The user's plans on the bars** (signed in): a bar holding a hunt the user marked, on days the mark covers, or one
   a shown friend plans, is ringed in the accent and its label starts with **✓ Going**, **★ Shortlist** or **👥 Sam,
   Lee** (the accessible name adds "you're going; friends: Sam").
@@ -599,14 +613,15 @@ drawer), `calendar-mine-month-phone.png` (My hunts).
   location), **Deer** (no animal picked), **Opens only**, **Switch to My hunts** (signed in).
 - **Empty:** "Nothing open this month" (or opens / closes), with **Next opening** when one comes later.
 
-#### The drawer: a day or a bar in place
+#### The drawer: a day
 
-A tap on a month's day or a week's bar opens the **drawer** (right on desktop, a bottom sheet on phones, `Escape`
-closes it), titled with the day ("Sat, Sep 12") or the bar ("Deer · Archery · Sep 12–13"). The calendar stays put.
+A tap on a month's day (or a day in My hunts' header) opens the **drawer** (right on desktop, a bottom sheet on phones,
+`Escape` closes it), titled with the day ("Sat, Sep 12"). The calendar stays put. Week bars open in place (above), never
+in the drawer.
 
-- **Plans first:** the user's Going and shortlisted hunts on those days ("✓ Going · Allatoona WMA · Deer · Archery ·
+- **Plans first:** the user's Going and shortlisted hunts on that day ("✓ Going · Allatoona WMA · Deer · Archery ·
   Sep 12–16", with **Plan**) and shown friends' trips ("👥 Sam · Going · Piedmont NWR …", with **Join** when the user
-  isn't going). A bar's drawer pins only plans of its animal and weapon.
+  isn't going).
 - **A busy day** (over 15 hunts) lists its **kinds of hunt** first, big game first: "**Deer · Firearms** — 65 hunts ·
   40 areas · opens ▸". A kind opens its hunts, with **All of Sep 12** to go back.
 - **A quiet day** (15 hunts or fewer) shows each kind's hunts at once.
@@ -634,17 +649,23 @@ The user's own plan: only their Interested and Going hunts (never Ignored ones),
     12–16"), then **w/ Lee** when shown friends go on the same hunt on some of the same days, and **⚠ Overlap** first
     when a Going hunt shares a day with another.
   - **Going is solid, Interested outlined** in the weapon colour; the label always says which (rule 7).
-  - **A bar links** to the hunt's area page (Seasons tab); a hunt without a public land opens the List for its place,
-    animal and weapon (no weapon when the booklet names none) on the bar's range, remembering the calendar (**← Back
-    to My hunts · September 2026**).
+  - **Two targets per bar:** the place's name in the label links to the hunt's area page (Seasons tab); a hunt
+    without a public land links to the List for its place, animal and weapon (no weapon when the booklet names none)
+    on the bar's range, remembering the calendar (**← Back to My hunts · September 2026**). The bar itself, in the day
+    columns, is a button ("Change days: …", with the word Going or Interested when it fits and a calendar icon).
+  - **A bar's small calendar:** the button opens a popover on desktop, a bottom sheet up to 48em: the area link,
+    **Interested | Going**, a one-month day picker (Whole hunt, All weekends, or days), and **Save**. A close button
+    leaves without saving; **Invite friends, more…** hands what was picked to the full plan sheet. It closes before
+    saving and focus returns to the bar; a failed save puts the bar back and says "Could not save your mark".
 - **Friends' trips:** under their own heading (👥 "Friends' trips"), shown friends' Going trips on hunts the user hasn't
-  marked, as dashed bars labelled "👥 Sam · Archery · Piedmont NWR · their days Nov 7–9". A tap opens the plan sheet on
-  that hunt, Going, with the friend's days picked: **join in one step**.
+  marked, as dashed bars: the place's name links to its area page, and the dashed bar, reading **Join Sam**, opens the
+  plan sheet on that hunt, Going, with the friend's days picked: **join in one step**.
 - **My season** (beside the calendar on desktop, 20rem; a **Calendar | My season** tab on phones):
-  - the season in numbers: "3 going · 84 days · 1 with friends · 1 shortlisted";
+  - the season in numbers: "3 going · 84 days · 1 with friends · 1 interested";
   - each clash as a yellow card, "⚠ Overlap Nov 7", naming both hunts, with **Fix** (the later hunt's plan sheet);
   - **Going**, each with **Plan** and "w/ Lee" when friends go too;
-  - **Shortlist**, each with **Pick days & go →** (the plan sheet set to Going);
+  - **Interested**, each with **Pick days** (the plan sheet set to Going);
+  - names link to their area pages, and the buttons never shrink beside a long name;
   - **Friends' trips you can join**, each with **Join**.
   - at the foot, **Export .ics** ("Your Going hunts, as a file for your phone's calendar"): the account menu's **Add
     my Going hunts to my calendar** file (see Hunt marks), every hunt year's Going hunts. Disabled without any.

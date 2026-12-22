@@ -11,7 +11,15 @@
   grid-template-columns: 15rem repeat(7, minmax(0, 1fr));
 }
 
+/*
+ * The day header stays in view under the app's header (and scope bar) while the bars scroll: open bars
+ * make a week long. Sticky within its own week's grid, so a stacked month's weeks each keep theirs.
+ */
 .header {
+  position: sticky;
+  top: var(--app-shell-header-offset, 108px);
+  z-index: 3;
+  background: var(--mantine-color-body);
   border-bottom: 1px solid var(--mantine-color-default-border);
   padding-bottom: 4px;
 }
@@ -42,6 +50,8 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  /* No browser h3 margin: a folded animal is its 44 px button, not 66 px. */
+  margin: 0;
   padding: 6px 0 2px;
   font-size: var(--mantine-font-size-sm);
   font-weight: 700;
@@ -62,6 +72,102 @@
   text-align: left;
   text-decoration: none;
   border-radius: var(--mantine-radius-sm);
+}
+
+/* All hunts: a bar's label, the chevron then two lines (weapon and place; what happens this week). */
+.label .labelText {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.chevron {
+  flex: none;
+  margin-top: 2px;
+}
+
+.labelMain {
+  display: block;
+  font-weight: 600;
+}
+
+.labelSub {
+  display: block;
+  color: var(--mantine-color-dimmed);
+  font-size: var(--mantine-font-size-xs);
+}
+
+/* A bar's hunts opened under it. */
+.spanRows {
+  margin: 2px 0 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-body);
+}
+
+.wide .spanRows {
+  margin-left: 22px;
+}
+
+.spanTrips,
+.spanRowsHead {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.huntRows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.huntRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-bottom: 1px solid light-dark(var(--mantine-color-gray-1), var(--mantine-color-dark-5));
+}
+
+.wide .huntRow {
+  display: grid;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 12rem) 7rem minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.huntName {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+
+.huntMain {
+  min-width: 0;
+}
+
+/* A Corps permit line under a desktop row, across its columns. */
+.huntRowLine {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+
+.huntActions {
+  justify-self: end;
+}
+
+/* Phones: the star and Plan get 44 px to tap. */
+.narrow .huntActions button {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.showMore {
+  margin: 2px 4px;
+  min-height: 44px;
 }
 
 /* A bar holding a hunt the user or a friend plans: ringed (its label's pills say why). */
@@ -162,6 +268,60 @@
   background: transparent;
   border: 2px solid var(--bar-fill);
   color: var(--mantine-color-text);
+}
+
+/* My hunts: a row with two targets, the hunt's name (a link) and its bar (a button). */
+.planRow {
+  align-items: center;
+  min-height: 44px;
+}
+
+.planName {
+  vertical-align: baseline;
+}
+
+.labelWith {
+  font-weight: 400;
+}
+
+/* The bar's button: only its days, at least 44 px tall and wide (a one-day bar on a 320 px phone too). */
+.planTarget {
+  grid-row: 1;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: var(--mantine-radius-sm);
+  color: inherit;
+}
+
+.narrow .planTarget {
+  grid-row: 2;
+}
+
+.planTarget:hover .planBar {
+  filter: brightness(0.94);
+}
+
+.planTarget:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 1px;
+}
+
+.planBar,
+.narrow .planBar {
+  width: 100%;
+  margin: 0;
+}
+
+/* "Going" or "Interested" and a calendar icon inside the bar, where they fit. */
+.planWord {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 /* A stacked month's days of the month before or after. */

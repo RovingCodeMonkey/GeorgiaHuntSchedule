@@ -8,6 +8,13 @@ import { Header } from '../../src/components/layout/Header';
 import { PageShell } from '../../src/components/layout/PageShell';
 import { MAIN_CONTENT_ID } from '../../src/components/layout/SkipLink';
 import { InRouter } from '../router';
+import { useState } from 'react';
+import { myBars } from '../../src/calendar/mine';
+import { weekOf } from '../../src/calendar/window';
+import { MyHuntBar } from '../../src/components/calendar/MyHuntBar';
+import { SpanBar } from '../../src/components/calendar/SpanBar';
+import { huntMark } from '../msw/auth';
+import { calendarSpan } from '../msw/calendar';
 
 describe('accessibility fixes', () => {
   it('exposes ActiveChips and HarvestChips remove buttons to keyboard and screen readers', async () => {
@@ -142,5 +149,84 @@ describe('accessibility fixes', () => {
     expect(await screen.findByText(/Location permission was denied/)).toBeVisible();
     expect(screen.getByText('Set your location to see distances and pick how far to look.')).toBeVisible();
     expect(screen.queryByRole('radiogroup', { name: 'Within' })).not.toBeInTheDocument();
+  });
+
+  it('makes an All hunts bar a keyboard toggle that names the region it opens', async () => {
+    const week = weekOf('2026-09-10');
+    function Harness() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <SpanBar
+            span={calendarSpan()}
+            week={week}
+            todayColumn={null}
+            weaponOrder={['Archery']}
+            wide={false}
+            highlight={null}
+            expanded={open}
+            controls="rows"
+            onToggle={() => {
+              setOpen((o) => !o);
+            }}
+          />
+          {open && <div id="rows" role="region" aria-label="Deer · Archery hunts" />}
+        </>
+      );
+    }
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <Harness />
+      </InRouter>,
+    );
+    const bar = await screen.findByRole('button', {
+      name: /^Archery · 138 areas · Opens Sat · .*; Deer, opens Saturday, Sep 12/,
+    });
+    expect(bar).toHaveAttribute('aria-expanded', 'false');
+    expect(bar).not.toHaveAttribute('aria-haspopup');
+    expect(bar).not.toHaveAttribute('aria-controls');
+    bar.focus();
+    await user.keyboard('{Enter}');
+    expect(bar).toHaveAttribute('aria-expanded', 'true');
+    expect(bar).toHaveAttribute('aria-controls', 'rows');
+    expect(screen.getByRole('region', { name: 'Deer · Archery hunts' })).toHaveAttribute('id', 'rows');
+    await user.keyboard(' ');
+    expect(bar).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it("gives a My hunts bar two targets: the name's link and the bar's button to its small calendar", async () => {
+    const week = weekOf('2026-09-14');
+    const [bar] = myBars([huntMark({ days: [{ from: '2026-09-14', to: '2026-09-16' }] })], 2026, undefined, week);
+    if (!bar) throw new Error('no bar');
+    const onPlanOpen = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <InRouter>
+        <MyHuntBar
+          bar={bar}
+          week={week}
+          todayColumn={null}
+          weaponOrder={['Archery']}
+          wide={false}
+          search={{}}
+          season={2026}
+          planOpen={false}
+          onPlanOpen={onPlanOpen}
+          sheet
+          onMore={vi.fn()}
+          onSaved={vi.fn()}
+        />
+      </InRouter>,
+    );
+    expect(await screen.findByRole('link', { name: 'Allatoona WMA' })).toHaveAttribute('href', '/area/7?season=2026');
+    const button = screen.getByRole('button', {
+      name: 'Change days: Deer · Archery at Allatoona WMA, Going, Monday, Sep 14 to Wednesday, Sep 16, your days Sep 14–16',
+    });
+    expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    expect(button).toHaveAttribute('aria-expanded', 'false');
+    button.focus();
+    await user.keyboard('{Enter}');
+    expect(onPlanOpen).toHaveBeenCalledWith(true);
   });
 });

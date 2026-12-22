@@ -127,12 +127,12 @@ export function friendBars(
   );
 }
 
-/** A friend's bar label: "Cy · Archery · Piedmont NWR · their days Nov 7–9". */
-export function friendBarLabel(bar: FriendBar): string {
+/** The line under a friend's bar's name (the place): "Cy · Archery · their days Nov 7–9". */
+export function friendBarDetail(bar: FriendBar): string {
   const { mark, friend } = bar.trip;
   const weapon = spanTitle(mark) === mark.animal ? [] : [mark.weapon_type];
   const days = mark.days === null ? [] : [`their days ${daysSummary([bar.range])}`];
-  return [friend.name, ...weapon, mark.location_name, ...days].join(' · ');
+  return [friend.name, ...weapon, ...days].join(' · ');
 }
 
 /** For screen readers: "Join Cy's trip: Deer · Archery at Piedmont NWR, Saturday, Nov 7 to Monday, Nov 9". */
@@ -193,11 +193,15 @@ export function myBarEnds(bar: MyBar): string[] {
   ];
 }
 
-/** The bar's label under its animal heading: "Archery · Allatoona WMA · Going · your days Sep 12–16". */
-export function myBarLabel(bar: MyBar): string {
+/**
+ * The line under the bar's name (its animal heading says the animal; the bar says Going or
+ * Interested): the weapon, then where the range runs: "Archery · your days Sep 12–16",
+ * "Archery · until Oct 16", or just the days when the booklet names no weapon.
+ */
+export function myBarDetail(bar: MyBar): string {
   const title = spanTitle(bar.mark);
   const weapon = title === bar.mark.animal ? [] : [bar.mark.weapon_type];
-  return [...weapon, bar.mark.location_name, MARK_LABELS[bar.mark.status], ...myBarEnds(bar)].join(' · ');
+  return [...weapon, ...myBarEnds(bar)].join(' · ');
 }
 
 /**
@@ -213,6 +217,11 @@ export function myBarAccessibleName(bar: MyBar): string {
     days,
     ...myBarEnds(bar),
   ].join(', ');
+}
+
+/** A bar's key (focus after a save, the open small calendar): `hunt id|first day of its range`. */
+export function planBarKey(bar: Pick<MyBar, 'mark' | 'range'>): string {
+  return `${String(bar.mark.hunt_id)}|${bar.range.from}`;
 }
 
 /** Where a bar leads: its area page's Seasons tab, or, for a hunt without a public land, the List. */

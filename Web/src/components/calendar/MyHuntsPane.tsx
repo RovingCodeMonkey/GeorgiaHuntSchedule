@@ -1,4 +1,5 @@
 import { Button, SegmentedControl, Skeleton, Stack, Text } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
 import { IconCalendarOff, IconLogin } from '@tabler/icons-react';
 import { useRouterState } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
@@ -11,6 +12,7 @@ import {
   myBarsByAnimal,
   myMarks,
   nextPlanned,
+  planBarKey,
   undatedCount,
   undatedNote,
   type FriendBar,
@@ -71,7 +73,7 @@ const rowKey = (row: Row): string =>
  * stacked; the default) or by week, with the shown friends' Going trips under "Friends' trips" to
  * join, and "My season" beside them (a tab of its own on phones). Only the hunt year and the Both /
  * Going / Interested choice apply, never the search's filters. A day in the header opens that day's
- * plans.
+ * plans; a bar opens its small calendar (one at a time), its name the area page.
  */
 export function MyHuntsPane(props: MyHuntsPaneProps): JSX.Element {
   const { search, update, today, wide, season, on, period, onGo, onPeriod, plans, onPlan } = props;
@@ -219,6 +221,9 @@ function Plans({
       }),
     [weeks, plans.marks, plans.trips, season, show],
   );
+  // The bar whose small calendar is open: one at a time, keyed by its week too (a range can cross weeks).
+  const [openBar, setOpenBar] = useState<string | null>(null);
+  const sheet = useMediaQuery('(max-width: 48em)');
   const nothing = all.every((sections) => sections.length === 0);
   const last = weeks.at(-1);
   const next = last && nothing ? nextPlanned(plans.marks, season, show, last.to) : null;
@@ -251,6 +256,14 @@ function Plans({
         search={search}
         companions={companions(row.bar.mark, plans.trips)}
         clash={clashing.has(row.bar.mark.hunt_id)}
+        season={season}
+        planOpen={openBar === `${week.from}|${planBarKey(row.bar)}`}
+        onPlanOpen={(open) => {
+          setOpenBar(open ? `${week.from}|${planBarKey(row.bar)}` : null);
+        }}
+        sheet={sheet}
+        onMore={onPlan}
+        onSaved={focusPlanBar}
       />
     ) : (
       <FriendTripBar
@@ -259,6 +272,7 @@ function Plans({
         todayColumn={todayColumn}
         weaponOrder={weaponOrder}
         wide={wide}
+        season={season}
         onJoin={(bar) => {
           onPlan({
             hunt: huntOfMark(bar.trip.mark, season),
@@ -314,4 +328,17 @@ function Plans({
       </Stack>
     </>
   );
+}
+
+/**
+ * Focus after a save from the small calendar: the hunt's bar if it is still there (same first day),
+ * else its first bar in the period, else the period's heading. Waits a frame for the bars to redraw.
+ */
+function focusPlanBar(huntId: number, from: string): void {
+  requestAnimationFrame(() => {
+    const exact = document.querySelector<HTMLElement>(`[data-plan-bar="${String(huntId)}|${from}"]`);
+    const any = document.querySelector<HTMLElement>(`[data-plan-bar^="${String(huntId)}|"]`);
+    const heading = document.querySelector<HTMLElement>('[data-period-heading]');
+    (exact ?? any ?? heading)?.focus();
+  });
 }

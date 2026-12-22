@@ -6,6 +6,8 @@ import {
   spanHuntsBody,
   spanColumns,
   spanEnds,
+  capWordsFit,
+  spanKey,
   spanLabel,
   spansByAnimal,
   spanSearch,
@@ -67,14 +69,28 @@ describe('calendar spans', () => {
     ]);
   });
 
+  it('says whether the cap words fit inside a bar', () => {
+    expect(capWordsFit(1, true, true)).toBe(false);
+    expect(capWordsFit(1, false, true)).toBe(true);
+    expect(capWordsFit(1, false, false)).toBe(false);
+    expect(capWordsFit(2, false, false)).toBe(true);
+    expect(capWordsFit(2, true, false)).toBe(false);
+    expect(capWordsFit(3, true, false)).toBe(true);
+  });
+
+  it('keys a bar by its animal too', () => {
+    const deer = calendarSpan();
+    expect(spanKey(deer)).not.toBe(spanKey({ ...deer, animal: 'Bear' }));
+  });
+
   it('labels a bar, and names it for screen readers', () => {
-    expect(spanLabel(calendarSpan())).toBe('Archery · 138 areas · Opens Sat · until Oct 16');
+    expect(spanLabel(calendarSpan())).toEqual({ main: 'Archery · 138 areas', sub: 'Opens Sat · until Oct 16' });
     // The names go on lines under the bar; the title counts them.
-    expect(spanLabel(closing)).toBe('Firearms · 2 areas · Closes Wed · since Aug 15');
+    expect(spanLabel(closing)).toEqual({ main: 'Firearms · 2 areas', sub: 'Closes Wed · since Aug 15' });
     // One area: its name is the title.
     expect(
       spanLabel(calendarSpan({ animal: 'Dove', weapon_type: 'Not Specified', areas: 1, names: ['Dove Field WMA'] })),
-    ).toBe('Dove Field WMA · Opens Sat · until Oct 16');
+    ).toEqual({ main: 'Dove Field WMA', sub: 'Opens Sat · until Oct 16' });
     expect(spanAccessibleName(running, week)).toBe(
       'Archery · 17 areas · since Sep 1 · until Sep 30; Bear, open all week',
     );
@@ -173,6 +189,6 @@ describe('calendar spans', () => {
       icon: 'squirrel',
     });
     expect(spanSearch(span)).toMatchObject({ animal: undefined, animal_group: ['small-game'] });
-    expect(spanLabel(span)).toMatch(/^Small Game Weapons · Rabbit, Squirrel · 138 areas · /);
+    expect(spanLabel(span).main).toBe('Small Game Weapons · Rabbit, Squirrel · 138 areas');
   });
 });

@@ -14,18 +14,17 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import { MAX_INVITE_NOTE, MAX_INVITE_RECIPIENTS } from '@ga-hunts/api/invites';
 import { IconAlertTriangle, IconCircleCheck, IconEyeOff, IconStar, IconX } from '@tabler/icons-react';
-import dayjs from 'dayjs';
-import { useMemo, useState, type JSX, type ReactNode } from 'react';
-import { goingDays, overlapHunt, overlaps, overlapText } from '../../calendar/conflicts';
+import { useState, type JSX, type ReactNode } from 'react';
 import { useFriends, useFriendsOnHunt } from '../../friends/useFriends';
 import { useInviteActions } from '../../friends/useInvites';
-import { daysOf, MAX_DAY_RANGES, rangesOf, wholeHunt, type DayRange } from '../../marks/days';
-import { markDays, type HuntMark, type HuntMarkDto, type MarkableHunt } from '../../marks/marks';
-import { useMyMarks, useSetMarks } from '../../marks/useMarks';
+import { MAX_DAY_RANGES, type DayRange } from '../../marks/days';
+import type { HuntMark, HuntMarkDto, MarkableHunt } from '../../marks/marks';
 import { dateRangeLabel, huntTitle } from '../../search/format';
+import { todayIso } from '../../search/when';
 import { AnchorLink } from '../AnchorLink';
 import { UserAvatar } from '../UserAvatar';
 import { DaysPicker } from './DaysPicker';
+import { usePlanForm, type PlanChoice } from './usePlanForm';
 
 export interface PlanHuntModalProps {
   /** The hunt (a cluster's first; they share their dates). */
@@ -43,10 +42,7 @@ export interface PlanHuntModalProps {
   readonly onClose: () => void;
 }
 
-/** The status choice: Going, Interested, Ignore, or no mark. */
-type Choice = HuntMark | 'none';
-
-const CHOICES: readonly { readonly value: Choice; readonly label: string; readonly icon: ReactNode }[] = [
+const CHOICES: readonly { readonly value: PlanChoice; readonly label: string; readonly icon: ReactNode }[] = [
   { value: 'going', label: 'Going', icon: <IconCircleCheck size={16} /> },
   { value: 'interested', label: 'Interested', icon: <IconStar size={16} /> },
   { value: 'ignored', label: 'Ignore', icon: <IconEyeOff size={16} /> },
@@ -58,7 +54,8 @@ const CHOICES: readonly { readonly value: Choice; readonly label: string; readon
  * picks or taps, with days already booked on another Going hunt marked and any overlap named before
  * saving), and, when Going on one hunt, friends to invite for the same days. Saves in one step. A
  * centred dialog from 48em, a bottom sheet with 44 px targets on phones. Its own module, loaded
- * lazily by the mark buttons: Mantine's date components are large.
+ * lazily by the mark buttons: Mantine's date components are large. The plan's state and saving are
+ * `usePlanForm`'s, shared with the calendar's small calendar (`PlanPopover`).
  */
 export default function PlanHuntModal({
   hunt,
@@ -70,43 +67,21 @@ export default function PlanHuntModal({
   onClose,
 }: PlanHuntModalProps): JSX.Element {
   const phone = useMediaQuery('(max-width: 48em)');
-  const list = useMemo(() => hunts ?? [hunt], [hunts, hunt]);
-  const setMarks = useSetMarks();
-  const { marks } = useMyMarks();
-  const [choice, setChoice] = useState<Choice>(initialStatus ?? mark?.status ?? 'going');
-  const [picked, setPicked] = useState<readonly string[]>(() => daysOf(initialDays ?? markDays(mark) ?? []));
+  const form = usePlanForm({ hunt, hunts, mark, initialDays, initialStatus });
+  const { list, choice, setChoice, picked, start, end, withDays, tooMany, warning } = form;
   const [invitees, setInvitees] = useState<readonly string[]>([]);
   const [note, setNote] = useState('');
-  const [saving, setSaving] = useState(false);
   const actions = useInviteActions();
-
-  const start = hunt.start_date;
-  const end = hunt.end_date;
-  const dated = start !== null && end !== null;
-  const withDays = (choice === 'going' || choice === 'interested') && dated;
-  const ranges = rangesOf(picked);
-  const whole = dated ? wholeHunt(start, end) : [];
-  const tooMany = ranges.length > MAX_DAY_RANGES;
-  const today = dayjs().format('YYYY-MM-DD');
+  const today = todayIso();
   // Single hunts only: an invite is about one hunt (the server refuses ended ones).
   const canInvite = choice === 'going' && list.length === 1;
 
-  const exclude = useMemo(() => new Set(list.map((h) => h.id)), [list]);
-  const booked = useMemo(() => goingDays(marks, exclude), [marks, exclude]);
-  const shared = choice === 'going' && dated ? overlaps(marks, exclude, picked.length > 0 ? picked : whole) : [];
-  const warning = overlapText(shared);
-
   const save = async (): Promise<void> => {
-    setSaving(true);
-    const status = choice === 'none' ? null : choice;
-    // Nothing picked, or every day, is the whole hunt.
-    const days = picked.length === 0 || picked.length === whole.length ? null : ranges;
-    const ok = await setMarks(list, status, withDays ? days : undefined);
-    const sent =
-      ok && canInvite && invitees.length > 0
-        ? await actions.send({ huntId: hunt.id, userIds: invitees, days: null, note })
-        : ok;
-    setSaving(false);
+    const sent = await form.save(
+      canInvite && invitees.length > 0
+        ? () => actions.send({ huntId: hunt.id, userIds: invitees, days: null, note })
+        : undefined,
+    );
     if (sent) onClose();
   };
 
@@ -162,7 +137,7 @@ export default function PlanHuntModal({
           Saving clears your mark.
         </Text>
       )}
-      {withDays && (
+      {withDays && start !== null && end !== null && (
         <Stack gap={4}>
           <Text size="sm" fw={500}>
             Your days
@@ -171,17 +146,14 @@ export default function PlanHuntModal({
             start={start}
             end={end}
             value={picked}
-            onChange={setPicked}
+            onChange={form.setPicked}
             emptyText="No days picked: the whole hunt."
-            booked={(day) => {
-              const on = booked.get(day);
-              return on ? `Going: ${on.map(overlapHunt).join(', ')}` : null;
-            }}
+            booked={form.bookedOn}
             today={today}
             wide={!phone}
             touch={phone}
           />
-          {booked.size > 0 && choice === 'going' && (
+          {form.anyBooked && choice === 'going' && (
             <Text size="xs" c="dimmed">
               An amber bar marks a day you’re going on another hunt.
             </Text>
@@ -204,7 +176,7 @@ export default function PlanHuntModal({
           Cancel
         </Button>
         <Button
-          loading={saving}
+          loading={form.saving}
           disabled={tooMany}
           style={touch}
           onClick={() => {

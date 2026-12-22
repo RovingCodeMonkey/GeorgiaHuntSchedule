@@ -276,7 +276,7 @@ test('a user marks Going days in several batches: the first days, then every wee
   expect(covered).toEqual([...expected].sort());
 });
 
-test('My hunts shows a Going hunt in two batches by month, and a bar leads to its area and back', async ({
+test('My hunts shows a Going hunt in two batches by month, its name leads to its area, its bar changes its days', async ({
   page,
 }, testInfo) => {
   const project = testInfo.project.name;
@@ -316,7 +316,9 @@ test('My hunts shows a Going hunt in two batches by month, and a bar leads to it
       ? `${b.from.format('MMM D')}–${b.to.format('D')}`
       : `${b.from.format('MMM D')} – ${b.to.format('MMM D')}`;
   const bar = (b: typeof first) =>
-    page.getByRole('link', { name: new RegExp(`^${title} at ${LAND}, Going, .*your days ${said(b)}$`) });
+    page.getByRole('button', {
+      name: new RegExp(`^Change days: ${title} at ${LAND}, Going, .*your days ${said(b)}$`),
+    });
 
   // My hunts opens on the month.
   await page.goto(`/?view=calendar&cal=mine&on=${iso(start)}`);
@@ -330,13 +332,30 @@ test('My hunts shows a Going hunt in two batches by month, and a bar leads to it
     await page.screenshot({ path: 'test-results/calendar-mine-month-phone.png', fullPage: true });
   }
 
-  // A bar opens the area page on its hunt year; its Back comes back to My hunts.
-  await bar(first).first().click();
+  // The hunt's name opens the area page on its hunt year; its Back comes back to My hunts.
+  await page.getByRole('link', { name: LAND, exact: true }).first().click();
   await expect(page).toHaveURL(new RegExp(`/area/${String(landId)}\\?season=2026`));
   await expect(page.getByRole('heading', { name: LAND, level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/cal=mine/);
   await expect(month).toBeVisible();
+
+  // The bar opens its small calendar; Escape closes it without saving.
+  const plan = page.getByRole('dialog', { name: /^Change days: / });
+  await bar(first).first().click();
+  await expect(plan.getByRole('radio', { name: 'Going' })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(plan).toHaveCount(0);
+  await expect(bar(first).first()).toBeVisible();
+  // Whole hunt, then Save: the two batches become one bar over the whole hunt, and focus is back on it.
+  await bar(first).first().click();
+  await plan.getByRole('button', { name: 'Whole hunt' }).click();
+  if (project === 'phone') await page.screenshot({ path: 'test-results/calendar-mine-plan-phone.png' });
+  await plan.getByRole('button', { name: 'Save' }).click();
+  await expect(plan).toHaveCount(0);
+  await expect(bar(first)).toHaveCount(0);
+  const whole = page.getByRole('button', { name: new RegExp(`^Change days: ${title} at ${LAND}, Going, `) });
+  await expect(whole.first()).toBeFocused();
 
   // Interested only: the Going hunt steps aside.
   await page.getByRole('radiogroup', { name: 'Show' }).getByText('Interested', { exact: true }).click();

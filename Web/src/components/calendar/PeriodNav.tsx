@@ -46,7 +46,8 @@ export function PeriodNav({ on, today, period, onGo, onPeriod, children }: Perio
         >
           <IconChevronRight size={20} />
         </ActionIcon>
-        <Title order={2} size="h4" px="xs" aria-live="polite">
+        {/* Focus lands here when a saved plan leaves no bar of its hunt in the period (`focusPlanBar`). */}
+        <Title order={2} size="h4" px="xs" aria-live="polite" tabIndex={-1} data-period-heading>
           {month ? monthTitle(on) : rangeTitle(on)}
         </Title>
       </Group>

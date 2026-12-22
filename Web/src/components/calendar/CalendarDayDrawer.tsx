@@ -3,11 +3,10 @@ import { IconArrowLeft, IconChevronRight, IconExternalLink, IconSearch } from '@
 import dayjs from 'dayjs';
 import { useMemo, useState, type JSX } from 'react';
 import type { CalendarSpanDto } from '../../api/client';
-import { useCalendarSpans, useHuntSearch } from '../../api/queries';
+import { useCalendarSpans } from '../../api/queries';
 import { isPausedWithoutData } from '../../api/queryState';
-import { markSpan } from '../../calendar/conflicts';
 import { plannedWithin, type FriendTrip } from '../../calendar/highlights';
-import { spanCounts, spanHuntsBody, spanSearch, spansByAnimal, spanTitle, toCalendarBody } from '../../calendar/spans';
+import { spanCounts, spanKey, spanSearch, spansByAnimal, spanTitle, toCalendarBody } from '../../calendar/spans';
 import { dayTitle } from '../../calendar/window';
 import { daysSummary } from '../../marks/days';
 import { huntOfMark, MARK_LABELS, type HuntMarkDto } from '../../marks/marks';
@@ -21,16 +20,18 @@ import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { HuntCard } from '../results/HuntCard';
 import classes from './Calendar.module.css';
+import { FriendTripLine } from './FriendTripLine';
 import type { PlanRequest } from './usePlanSheet';
+import { SPAN_PAGE, useSpanHunts } from './useSpanHunts';
 
 /** Above this many hunts on a day, the drawer lists groups (animal and weapon) to open, not hunts. */
 const DIRECT_HUNTS = 15;
-/** Hunts per page in a group, and per "Load more". */
-const PAGE = 10;
 
-/** What the drawer shows: a day (a month cell, a My hunts day) or a bar's days (a week's bar). */
-export type DrawerTarget =
-  { readonly kind: 'day'; readonly day: string } | { readonly kind: 'bar'; readonly span: CalendarSpanDto };
+/** What the drawer shows: a day (an All hunts month's cell, a My hunts day). A week's bars open in place. */
+export interface DrawerTarget {
+  readonly kind: 'day';
+  readonly day: string;
+}
 
 export interface CalendarDayDrawerProps {
   readonly target: DrawerTarget | null;
@@ -54,14 +55,11 @@ export interface CalendarDayDrawerProps {
   readonly onBrowseDay: (day: string) => void;
 }
 
-const drawerTitle = (target: DrawerTarget): string =>
-  target.kind === 'day'
-    ? dayTitle(target.day)
-    : `${spanTitle(target.span)} · ${daysSummary([{ from: target.span.from, to: target.span.to }])}`;
+const drawerTitle = (target: DrawerTarget): string => dayTitle(target.day);
 
 /**
- * The calendar's drawer (right on desktop, a bottom sheet on phones): the user's own plans and
- * friends' trips on the day or bar first, then, in All hunts, the hunts themselves. A busy day
+ * The calendar's day drawer (right on desktop, a bottom sheet on phones): the user's own plans and
+ * friends' trips on the day first, then, in All hunts, the hunts themselves. A busy day
  * (over `DIRECT_HUNTS` hunts) lists its groups first ("Deer · Firearms — 65 hunts"), big game
  * first; opening one shows its hunts ten at a time with a filter box, each with its star and Plan
  * button. A quieter day shows its hunts at once. Everything stays on the calendar; "Open all in
@@ -84,24 +82,17 @@ export function CalendarDayDrawer(props: CalendarDayDrawerProps): JSX.Element {
       }
       styles={{ content: wide ? undefined : { borderTopLeftRadius: 16, borderTopRightRadius: 16 } }}
     >
-      {target && (
-        <DrawerBody key={target.kind === 'day' ? target.day : spanKey(target.span)} {...props} target={target} />
-      )}
+      {target && <DrawerBody key={target.day} {...props} target={target} />}
     </Drawer>
   );
 }
 
-const spanKey = (s: CalendarSpanDto): string =>
-  [s.animal, s.weapon_type, s.from, s.to, String(s.opens), String(s.closes)].join('|');
-
 function DrawerBody(props: CalendarDayDrawerProps & { readonly target: DrawerTarget }): JSX.Element {
   const { target, mode } = props;
-  const from = target.kind === 'day' ? target.day : target.span.from;
-  const to = target.kind === 'day' ? target.day : target.span.to;
   return (
     <Stack gap="md">
-      <PinnedPlans {...props} from={from} to={to} />
-      {mode === 'mine' && target.kind === 'day' && (
+      <PinnedPlans {...props} from={target.day} to={target.day} />
+      {mode === 'mine' && (
         <Button
           variant="light"
           rightSection={<IconChevronRight size={16} />}
@@ -113,45 +104,33 @@ function DrawerBody(props: CalendarDayDrawerProps & { readonly target: DrawerTar
           Browse available hunts on {dayjs(target.day).format('MMM D')}
         </Button>
       )}
-      {mode === 'all' && target.kind === 'day' && <DayHunts {...props} day={target.day} />}
-      {mode === 'all' && target.kind === 'bar' && <SpanHunts {...props} span={target.span} />}
+      {mode === 'all' && <DayHunts {...props} day={target.day} />}
     </Stack>
   );
 }
 
-/** The user's plans and friends' trips on the days, pinned first. */
+/** The user's plans and friends' trips on the day, pinned first. */
 function PinnedPlans({
   from,
   to,
   marks,
   trips,
-  target,
   season,
   onPlan,
 }: CalendarDayDrawerProps & {
   readonly from: string;
   readonly to: string;
-  readonly target: DrawerTarget;
 }): JSX.Element | null {
-  const span = target.kind === 'bar' ? target.span : null;
   const mine = useMemo(() => marks.filter((m) => plannedWithin(m, from, to)), [marks, from, to]);
   const theirs = useMemo(() => trips.filter((t) => plannedWithin(t.mark, from, to)), [trips, from, to]);
-  // A bar's drawer pins only plans on its own hunts' kind (its animal and weapon).
-  const keep = (m: { readonly animal: string; readonly weapon_type: string }): boolean =>
-    span === null ||
-    ((span.group === null ? m.animal === span.animal : span.animals.includes(m.animal)) &&
-      m.weapon_type === span.weapon_type);
-  const shownMine = mine.filter(keep);
-  const shownTheirs = theirs.filter((t) => keep(t.mark));
-  if (shownMine.length === 0 && shownTheirs.length === 0) return null;
-  const going = new Set(marks.filter((m) => m.status === 'going').map((m) => m.hunt_id));
+  if (mine.length === 0 && theirs.length === 0) return null;
   return (
     <section aria-label="Your plans and friends' trips">
       <Text size="sm" fw={700} mb={4}>
         Your plans and friends’ trips
       </Text>
       <Stack gap={6}>
-        {shownMine.map((m) => (
+        {mine.map((m) => (
           <Group key={`m${String(m.hunt_id)}`} justify="space-between" wrap="nowrap" gap="xs">
             <Text size="sm">
               {m.status === 'going' ? '✓' : '★'} {MARK_LABELS[m.status]} · {m.location_name} · {huntTitle(m)}
@@ -161,6 +140,7 @@ function PinnedPlans({
               size="compact-sm"
               variant="default"
               aria-label={`Plan ${m.location_name}, ${huntTitle(m)}`}
+              style={{ flexShrink: 0 }}
               onClick={() => {
                 onPlan({ hunt: huntOfMark(m, m.season_start_year), mark: m });
               }}
@@ -169,35 +149,15 @@ function PinnedPlans({
             </Button>
           </Group>
         ))}
-        {shownTheirs.map((t) => {
-          const days = markSpan(t.mark);
-          return (
-            <Group key={`f${t.friend.id}|${String(t.mark.hunt_id)}`} justify="space-between" wrap="nowrap" gap="xs">
-              <Text size="sm">
-                👥 {t.friend.name} · {MARK_LABELS[t.mark.status]} · {t.mark.location_name} · {huntTitle(t.mark)}
-                {t.mark.days ? ` · ${daysSummary(t.mark.days, 2)}` : ''}
-              </Text>
-              {t.mark.status === 'going' && !going.has(t.mark.hunt_id) && season !== null && days !== null && (
-                <Button
-                  size="compact-sm"
-                  variant="light"
-                  aria-label={`Join ${t.friend.name} at ${t.mark.location_name}, ${huntTitle(t.mark)}`}
-                  onClick={() => {
-                    const own = marks.find((m) => m.hunt_id === t.mark.hunt_id) ?? null;
-                    onPlan({
-                      hunt: huntOfMark(t.mark, season),
-                      mark: own,
-                      initialDays: t.mark.days,
-                      initialStatus: 'going',
-                    });
-                  }}
-                >
-                  Join
-                </Button>
-              )}
-            </Group>
-          );
-        })}
+        {theirs.map((t) => (
+          <FriendTripLine
+            key={`f${t.friend.id}|${String(t.mark.hunt_id)}`}
+            trip={t}
+            marks={marks}
+            season={season}
+            onPlan={onPlan}
+          />
+        ))}
       </Stack>
     </section>
   );
@@ -302,23 +262,17 @@ function DayHunts(props: CalendarDayDrawerProps & { readonly day: string }): JSX
   );
 }
 
-/** A bar's (or a day's group's) hunts, ten at a time, with a filter box and the way to the List. */
+/** A busy day's group's hunts (or each kind of a quieter day), ten at a time, with a filter box and the way to the List. */
 function SpanHunts({
   body,
   span,
   search,
   heading = false,
 }: CalendarDayDrawerProps & { readonly span: CalendarSpanDto; readonly heading?: boolean }): JSX.Element {
-  const [limit, setLimit] = useState(PAGE);
-  const [filter, setFilter] = useState('');
-  const remember = useCalendarReturn((s) => s.set);
-  const huntsBody = useMemo(() => (body ? spanHuntsBody(body, span, limit) : null), [body, span, limit]);
-  const result = useHuntSearch(huntsBody);
+  const list = useSpanHunts(body, span, false);
+  const { result } = list;
   const data = result.data;
-  const needle = filter.trim().toLowerCase();
-  const shown = (data?.hunts ?? []).filter((h) => needle === '' || h.location_name.toLowerCase().includes(needle));
-  const pageCount = data ? (data.clusters?.length ?? data.hunts.length) : 0;
-  const more = data !== undefined && data.total > data.offset + pageCount;
+  const remember = useCalendarReturn((s) => s.set);
   return (
     <section aria-label={`${spanTitle(span)} hunts`}>
       <Group justify="space-between" gap="xs" mb="xs">
@@ -342,16 +296,16 @@ function SpanHunts({
           Open all in List <IconExternalLink size={14} aria-hidden style={{ verticalAlign: 'middle' }} />
         </AnchorLink>
       </Group>
-      {span.hunts > PAGE && (
+      {span.hunts > SPAN_PAGE && (
         <TextInput
           size="sm"
           mb="xs"
           aria-label={`Filter ${spanTitle(span)} hunts by area`}
           placeholder="Filter by area"
           leftSection={<IconSearch size={14} />}
-          value={filter}
+          value={list.filter}
           onChange={(e) => {
-            setFilter(e.currentTarget.value);
+            list.setFilter(e.currentTarget.value);
           }}
         />
       )}
@@ -373,24 +327,22 @@ function SpanHunts({
         <Skeleton height={160} radius="md" aria-busy />
       ) : (
         <Stack gap="sm">
-          {shown.map((hunt) => (
+          {list.hunts.map((hunt) => (
             <HuntCard key={hunt.id} hunt={hunt} searchDates={{ start: span.from, end: span.to }} />
           ))}
-          {shown.length === 0 && (
+          {list.hunts.length === 0 && (
             <Text size="sm" c="dimmed">
-              No hunts loaded so far match “{filter}”.
+              No hunts loaded so far match “{list.filter}”.
             </Text>
           )}
-          {more && (
+          {list.more && (
             <Button
               variant="default"
               loading={result.isFetching}
               style={{ alignSelf: 'flex-start' }}
-              onClick={() => {
-                setLimit((n) => n + PAGE);
-              }}
+              onClick={list.loadMore}
             >
-              Load {PAGE} more
+              Load {SPAN_PAGE} more
             </Button>
           )}
         </Stack>
