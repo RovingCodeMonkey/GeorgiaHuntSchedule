@@ -2,12 +2,13 @@
 
 <!-- plan
 index: Open and plan hunts in place on the Calendar
-status: Todo
-next: Build as `feat/calendar-in-place` (no migration)
+status: In progress
+next: Owner reviews the PR from `feat/calendar-in-place`; move to history once it merges
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). No migration and no API change.
+Status: **In progress** (Dec 22, 2026): built on `feat/calendar-in-place`, waiting for review. No migration and no
+API change.
 
 ## Why
 
@@ -195,3 +196,19 @@ changing days from the bar. Run both sizes, and check by eye at 320 px, in dark 
 - A bar in All hunts opens and closes in place on phones and desktops, and no bar opens the side window.
 - In My hunts, days and Interested or Going change from the bar, and the name still opens the area page.
 - `npm run check` and `npm run test:e2e` pass.
+
+## How the build differed
+
+- **Paging text:** "Show 10 more of 138" names the total, so the user knows how far the list goes.
+- **A bar with ten hunts or fewer** shows "7 hunts at 7 areas" where the filter box would be.
+- **The day's drawer** keeps `HuntCard` and shares `useSpanHunts` with the rows, but without the own-hunts-first search:
+  a day's kinds are already short.
+- **Labels in My hunts:** `myBarLabel` and `friendBarLabel` became `myBarDetail` and `friendBarDetail` (the second line
+  only), because the name is now its own link. `planBarKey` names a bar for focus after saving (`data-plan-bar`).
+- **The phone sheet** is built from Mantine's `Drawer.Root` parts, because `Drawer`'s `aria-label` lands on its root and
+  not on the dialog.
+- **The small calendar's close button** is named "Close without saving".
+- **The a11y tests** cover the bar toggle and My hunts' two targets. The popover itself is covered in
+  `SearchPage.test.tsx` (open, save, close without saving, hand-off, failed save), since it needs the whole pane.
+- **Not checked by eye:** 320 px wide, dark mode. Keyboard use is covered by the tests (toggle, Enter on the bar, focus
+  back after saving), not tried by hand.

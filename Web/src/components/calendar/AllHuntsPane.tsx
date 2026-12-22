@@ -1,20 +1,21 @@
 import { Button, Group, Paper, SegmentedControl, Skeleton, Stack, Text, UnstyledButton } from '@mantine/core';
 import { IconCalendarOff } from '@tabler/icons-react';
-import { useMemo, type JSX } from 'react';
+import { useId, useMemo, type JSX } from 'react';
 import type { CalendarSpanDto } from '../../api/client';
 import { useCalendarMonth, useCalendarSpans } from '../../api/queries';
 import { isPausedWithoutData } from '../../api/queryState';
 import { markSpan } from '../../calendar/conflicts';
 import { conflicted, conflicts, plannedWithin, plansByDay, spanHighlight } from '../../calendar/highlights';
-import { sectionSummary, spansByAnimal, toCalendarBody } from '../../calendar/spans';
+import { sectionSummary, spanKey, spansByAnimal, toCalendarBody } from '../../calendar/spans';
 import { legendWeapons } from '../../calendar/weapons';
-import { dayTitle, monthRange, weekOf } from '../../calendar/window';
+import { dayTitle, monthRange, weekOf, type CalendarRange } from '../../calendar/window';
 import { daysSummary } from '../../marks/days';
 import { huntOfMark, markedOnlySentence } from '../../marks/marks';
 import { useShowMarks } from '../../marks/useMarks';
 import { countLabel, huntTitle } from '../../search/format';
 import type { ApiSearchBody } from '../../search/request';
 import { CALENDAR_EVENTS, type CalendarPeriod, type SearchState } from '../../search/schema';
+import { useCalendarOpen } from '../../state/calendarOpen';
 import { EmptyState } from '../EmptyState';
 import { ActiveChips } from '../filters/ActiveChips';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../marks/ShowMarks';
@@ -25,6 +26,7 @@ import type { DrawerTarget } from './CalendarDayDrawer';
 import { MonthGrid } from './MonthGrid';
 import { PeriodNav } from './PeriodNav';
 import { SpanBar } from './SpanBar';
+import { SpanHuntRows } from './SpanHuntRows';
 import type { CalendarPlans } from './useCalendarPlans';
 import type { PlanRequest } from './usePlanSheet';
 import { WeaponLegend } from './WeaponLegend';
@@ -63,6 +65,7 @@ export interface AllHuntsPaneProps {
   readonly plans: CalendarPlans;
   /** Big game: sections that stay open in a busy week, groups listed first in the drawer. */
   readonly primary: ReadonlySet<string>;
+  /** Opens a month's day in the drawer (a week's bars open in place). */
   readonly onOpen: (target: DrawerTarget) => void;
   readonly onPlan: (request: PlanRequest) => void;
   /** The hunt year shown (a friend's trip to join is on it); null until known. */
@@ -72,7 +75,8 @@ export interface AllHuntsPaneProps {
 /**
  * All hunts: the search's hunts by week (bars under a heading per animal, the user's and friends'
  * plans ringed on them) or by month (a cell per day with what opens and closes). The search's
- * filters apply, its dates replaced by the days shown. Bars and days open the drawer.
+ * filters apply, its dates replaced by the days shown. A bar opens its hunts in place, under it; a
+ * month's day opens the drawer.
  */
 export function AllHuntsPane(props: AllHuntsPaneProps): JSX.Element {
   const { search, update, period, on, today, onGo, onPeriod } = props;
@@ -154,11 +158,8 @@ function Empty({
   );
 }
 
-const spanKey = (span: CalendarSpanDto): string =>
-  [span.weapon_type, span.from, span.to, String(span.opens), String(span.closes)].join('|');
-
 function AllWeek(props: AllHuntsPaneProps): JSX.Element {
-  const { search, on, today, wide, weaponOrder, plans, primary, onOpen, onGo } = props;
+  const { search, on, today, wide, weaponOrder, plans, primary, onGo } = props;
   const week = useMemo(() => weekOf(on), [on]);
   const body = useMemo(() => (props.body ? toCalendarBody(props.body, week) : null), [props.body, week]);
   const result = useCalendarSpans(body);
@@ -226,21 +227,60 @@ function AllWeek(props: AllHuntsPaneProps): JSX.Element {
               wide={wide}
               itemKey={spanKey}
               renderItem={(span, todayColumn) => (
-                <SpanBar
-                  span={span}
-                  week={week}
-                  todayColumn={todayColumn}
-                  weaponOrder={weaponOrder}
-                  wide={wide}
-                  highlight={plans.signedIn ? spanHighlight(span, plans.marks, plans.trips) : null}
-                  onOpen={(s) => {
-                    onOpen({ kind: 'bar', span: s });
-                  }}
-                />
+                <OpenableBar {...props} span={span} week={week} todayColumn={todayColumn} />
               )}
             />
           </div>
         )
+      )}
+    </>
+  );
+}
+
+/** A week's bar and, while it is open, its hunts under it (each closed bar runs no search). */
+function OpenableBar({
+  span,
+  week,
+  todayColumn,
+  ...props
+}: AllHuntsPaneProps & {
+  readonly span: CalendarSpanDto;
+  readonly week: CalendarRange;
+  readonly todayColumn: number | null;
+}): JSX.Element {
+  const id = useId();
+  const key = spanKey(span);
+  const expanded = useCalendarOpen((s) => s.open.has(key));
+  const toggle = useCalendarOpen((s) => s.toggle);
+  const { plans } = props;
+  const highlight = plans.signedIn ? spanHighlight(span, plans.marks, plans.trips) : null;
+  return (
+    <>
+      <SpanBar
+        span={span}
+        week={week}
+        todayColumn={todayColumn}
+        weaponOrder={props.weaponOrder}
+        wide={props.wide}
+        highlight={highlight}
+        expanded={expanded}
+        controls={id}
+        onToggle={() => {
+          toggle(key);
+        }}
+      />
+      {expanded && (
+        <SpanHuntRows
+          id={id}
+          span={span}
+          body={props.body}
+          search={props.search}
+          wide={props.wide}
+          plans={plans}
+          highlight={highlight}
+          season={props.season}
+          onPlan={props.onPlan}
+        />
       )}
     </>
   );

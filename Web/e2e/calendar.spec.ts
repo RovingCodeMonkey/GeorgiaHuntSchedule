@@ -5,7 +5,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-09-10T12:00:00'));
 });
 
-test('shows a week of bars, steps through the season and opens a bar in the drawer', async ({ page }) => {
+test('shows a week of bars, steps through the season and opens a bar in place', async ({ page }) => {
   await page.goto('/?view=calendar');
   // Every screen size shows a week, Monday first.
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
@@ -42,21 +42,31 @@ test('shows a week of bars, steps through the season and opens a bar in the draw
   await page.getByRole('button', { name: 'Previous week' }).click();
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
-  // A bar opens its hunts in the drawer, ten at a time, without leaving the calendar.
+  // A bar opens its hunts in place, under it, ten at a time, without leaving the calendar.
+  await expect(opening).toHaveAttribute('aria-expanded', 'false');
   await opening.click();
-  const drawer = page.getByRole('dialog', { name: /^Deer · Archery · Sep 12/ });
-  const hunts = drawer.getByRole('region', { name: 'Deer · Archery hunts' });
+  await expect(opening).toHaveAttribute('aria-expanded', 'true');
+  const hunts = page.getByRole('region', { name: 'Deer · Archery hunts' });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  const rows = hunts.getByRole('listitem');
+  await expect(rows).toHaveCount(10);
   await expect(hunts.getByRole('button', { name: /^Plan / })).toHaveCount(0); // signed out: no mark buttons
-  await expect(hunts.getByRole('button', { name: 'Details' })).toHaveCount(10);
-  await hunts.getByRole('button', { name: 'Load 10 more' }).click();
-  await expect(hunts.getByRole('button', { name: 'Details' })).toHaveCount(20);
+  await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^\/area\/\d+/);
+  await hunts.getByRole('button', { name: /^Show 10 more of / }).click();
+  await expect(rows).toHaveCount(20);
   await expect(page).toHaveURL(/view=calendar/);
   if (test.info().project.name === 'phone') {
-    await page.screenshot({ path: 'test-results/calendar-drawer-phone.png' });
+    await opening.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: 'test-results/calendar-open-bar-phone.png' });
   }
+  // It closes in place too, and opens again on its first ten.
+  await opening.click();
+  await expect(hunts).toHaveCount(0);
+  await opening.click();
+  await expect(rows).toHaveCount(10);
 
   // "Open all in List" leaves for those hunts in the List view, on the bar's days (Saturday to the week's end).
-  await drawer.getByRole('link', { name: /^Open all in List/ }).click();
+  await hunts.getByRole('link', { name: /^Open all in List/ }).click();
   await expect(page).toHaveURL(/view=list/);
   await expect(page).toHaveURL(/start_date=2026-09-12/);
   await expect(page).toHaveURL(/end_date=2026-09-13/);
@@ -68,6 +78,9 @@ test('shows a week of bars, steps through the season and opens a bar in the draw
   await expect(page).toHaveURL(/view=calendar/);
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
   await expect(page.getByRole('link', { name: /^Back to calendar/ })).toHaveCount(0);
+  // The bar is still open.
+  await expect(opening).toHaveAttribute('aria-expanded', 'true');
+  await expect(rows).toHaveCount(10);
 });
 
 test('shows a month of days and opens a busy day by kind of hunt, in place', async ({ page }) => {
@@ -108,7 +121,7 @@ test("folds a picked group's animals into its own bars and opens one to the grou
   await expect(page.getByRole('region', { name: 'Squirrel' })).toHaveCount(0);
   await bar.click();
   await page
-    .getByRole('dialog')
+    .getByRole('region', { name: / hunts$/ })
     .getByRole('link', { name: /^Open all in List/ })
     .click();
   await expect(page).toHaveURL(/view=list/);

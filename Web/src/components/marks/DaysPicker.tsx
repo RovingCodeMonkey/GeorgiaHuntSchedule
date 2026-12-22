@@ -37,13 +37,18 @@ export interface DaysPickerProps {
   readonly wide: boolean;
   /** Phone sizes: at least 44 px tall targets. */
   readonly touch: boolean;
+  /** The small calendar's form: one month and two quick picks (Whole hunt, All weekends). */
+  readonly compact?: boolean;
+  /** The month shown first (any day in it); default the first picked day, else the hunt's start. */
+  readonly month?: string;
 }
 
 /**
  * Days on a calendar, tapped one by one, plus quick picks: the whole hunt, the opening or next
  * weekend, every weekend, the first N days (each adds to what is picked), or clear. Days booked by
- * another Going hunt carry an amber bar (the sheet's overlap line says which). Lazy only
- * (`@mantine/dates`): used by the plan sheet.
+ * another Going hunt carry an amber bar (the sheet's overlap line says which). `compact` (the
+ * calendar's small calendar) keeps one month and the two quick picks Whole hunt and All weekends.
+ * Lazy only (`@mantine/dates`): used by the plan sheet and the small calendar.
  */
 export function DaysPicker({
   start,
@@ -55,6 +60,8 @@ export function DaysPicker({
   today,
   wide,
   touch,
+  compact = false,
+  month,
 }: DaysPickerProps): JSX.Element {
   const [count, setCount] = useState(DEFAULT_FIRST_DAYS);
   const add = (days: readonly string[]): void => {
@@ -83,38 +90,28 @@ export function DaysPicker({
     <Stack gap="xs">
       <Group gap="xs" wrap="wrap" role="group" aria-label="Quick picks">
         {pick('Whole hunt', wholeHunt(start, end), true)}
-        {pick('Opening weekend', opening)}
-        {next.length > 0 && next.join() !== opening.join() && pick('Next weekend', next)}
-        {pick('All weekends', weekendDays(start, end))}
-        <Group gap={4} wrap="nowrap">
-          {pick(`First ${String(count)} ${count === 1 ? 'day' : 'days'}`, firstDays(start, end, count))}
-          <NumberInput
-            size={touch ? 'sm' : 'xs'}
-            w={64}
-            min={1}
-            max={MAX_FIRST_DAYS}
-            clampBehavior="strict"
-            allowDecimal={false}
-            aria-label="How many first days"
-            value={count}
-            onChange={(n) => {
-              const parsed = typeof n === 'number' ? n : Number.parseInt(n, 10);
-              if (Number.isFinite(parsed)) setCount(Math.min(MAX_FIRST_DAYS, Math.max(1, parsed)));
-            }}
-          />
-        </Group>
-        <Button
-          size={size}
-          style={style}
-          variant="subtle"
-          color="gray"
-          disabled={value.length === 0}
-          onClick={() => {
-            onChange([]);
-          }}
-        >
-          Clear
-        </Button>
+        {compact ? (
+          pick('All weekends', weekendDays(start, end))
+        ) : (
+          <>
+            {pick('Opening weekend', opening)}
+            {next.length > 0 && next.join() !== opening.join() && pick('Next weekend', next)}
+            {pick('All weekends', weekendDays(start, end))}
+            <FirstDays count={count} setCount={setCount} pick={pick} start={start} end={end} touch={touch} />
+            <Button
+              size={size}
+              style={style}
+              variant="subtle"
+              color="gray"
+              disabled={value.length === 0}
+              onClick={() => {
+                onChange([]);
+              }}
+            >
+              Clear
+            </Button>
+          </>
+        )}
       </Group>
       <Group justify="center">
         <DatePicker
@@ -125,8 +122,8 @@ export function DaysPicker({
           }}
           minDate={start}
           maxDate={end}
-          defaultDate={value[0] ?? start}
-          numberOfColumns={wide ? 2 : 1}
+          defaultDate={month ?? value[0] ?? start}
+          numberOfColumns={wide && !compact ? 2 : 1}
           firstDayOfWeek={1}
           size={touch ? 'lg' : 'sm'}
           getDayProps={(day) => {
@@ -141,5 +138,42 @@ export function DaysPicker({
           : `Picked: ${String(value.length)} ${value.length === 1 ? 'day' : 'days'} · ${daysSummary(ranges, SUMMARY_RUNS)}`}
       </Text>
     </Stack>
+  );
+}
+
+/** "First 5 days", with how many. */
+function FirstDays({
+  count,
+  setCount,
+  pick,
+  start,
+  end,
+  touch,
+}: {
+  readonly count: number;
+  readonly setCount: (n: number) => void;
+  readonly pick: (label: string, days: readonly string[]) => JSX.Element;
+  readonly start: string;
+  readonly end: string;
+  readonly touch: boolean;
+}): JSX.Element {
+  return (
+    <Group gap={4} wrap="nowrap">
+      {pick(`First ${String(count)} ${count === 1 ? 'day' : 'days'}`, firstDays(start, end, count))}
+      <NumberInput
+        size={touch ? 'sm' : 'xs'}
+        w={64}
+        min={1}
+        max={MAX_FIRST_DAYS}
+        clampBehavior="strict"
+        allowDecimal={false}
+        aria-label="How many first days"
+        value={count}
+        onChange={(n) => {
+          const parsed = typeof n === 'number' ? n : Number.parseInt(n, 10);
+          if (Number.isFinite(parsed)) setCount(Math.min(MAX_FIRST_DAYS, Math.max(1, parsed)));
+        }}
+      />
+    </Group>
   );
 }

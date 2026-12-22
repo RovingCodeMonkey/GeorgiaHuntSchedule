@@ -1,9 +1,10 @@
-import { UnstyledButton } from '@mantine/core';
+import { Text, UnstyledButton } from '@mantine/core';
 import type { JSX } from 'react';
-import { friendBarAccessibleName, friendBarLabel, type FriendBar } from '../../calendar/mine';
+import { friendBarAccessibleName, friendBarDetail, type FriendBar } from '../../calendar/mine';
 import { spanColumns } from '../../calendar/spans';
 import { weaponColor, weaponStyle } from '../../calendar/weapons';
 import type { CalendarRange } from '../../calendar/window';
+import { AnchorLink } from '../AnchorLink';
 import classes from './Calendar.module.css';
 
 export interface FriendTripBarProps {
@@ -12,30 +13,41 @@ export interface FriendTripBarProps {
   readonly todayColumn: number | null;
   readonly weaponOrder: readonly string[];
   readonly wide: boolean;
+  /** The hunt year (the area page's). */
+  readonly season: number;
   /** Opens the plan sheet on the friend's hunt, with their days picked. */
   readonly onJoin: (bar: FriendBar) => void;
 }
 
 /**
- * A friend's Going trip the user hasn't planned: a dotted bar in the weapon's colour under "Friends'
- * trips", its label starting with "👥" and the friend's name. The row is a button: it opens the plan
- * sheet with the friend's days picked, to join in one step.
+ * A friend's Going trip the user hasn't planned, under "Friends' trips": two targets, as the user's
+ * own bars. The hunt's name links to its area page, with the friend and their days under it; the
+ * dotted bar in the weapon's colour reads "Join Sam" and opens the plan sheet with the friend's days
+ * picked, to join in one step.
  */
-export function FriendTripBar({ bar, week, todayColumn, weaponOrder, wide, onJoin }: FriendTripBarProps): JSX.Element {
+export function FriendTripBar({
+  bar,
+  week,
+  todayColumn,
+  weaponOrder,
+  wide,
+  season,
+  onJoin,
+}: FriendTripBarProps): JSX.Element {
   const { start, end } = spanColumns(bar, week);
   const offset = wide ? 1 : 0;
-  const barClass = [classes.bar, classes.friendTrip, bar.opens ? classes.opens : '', bar.closes ? classes.closes : '']
+  const { mark, friend } = bar.trip;
+  const barClass = [
+    classes.bar,
+    classes.planBar,
+    classes.friendTrip,
+    bar.opens ? classes.opens : '',
+    bar.closes ? classes.closes : '',
+  ]
     .filter(Boolean)
     .join(' ');
   return (
-    <UnstyledButton
-      className={`${classes.track} ${classes.row}`}
-      aria-label={friendBarAccessibleName(bar)}
-      aria-haspopup="dialog"
-      onClick={() => {
-        onJoin(bar);
-      }}
-    >
+    <div className={`${classes.track} ${classes.planRow}`}>
       {todayColumn !== null && (
         <span
           className={`${classes.todayCell} ${classes.today}`}
@@ -43,20 +55,43 @@ export function FriendTripBar({ bar, week, todayColumn, weaponOrder, wide, onJoi
           aria-hidden
         />
       )}
-      <span className={classes.label} aria-hidden>
-        👥 {friendBarLabel(bar)}
+      <span className={classes.label}>
+        <span className={classes.labelMain}>
+          👥{' '}
+          {mark.public_land_id !== null ? (
+            <AnchorLink
+              to="/area/$publicLandId"
+              params={{ publicLandId: String(mark.public_land_id) }}
+              search={{ season }}
+              className={classes.planName}
+              fw={600}
+              size="sm"
+            >
+              {mark.location_name}
+            </AnchorLink>
+          ) : (
+            <Text span fw={600} size="sm">
+              {mark.location_name}
+            </Text>
+          )}
+        </span>
+        <span className={classes.labelSub}>{friendBarDetail(bar)}</span>
       </span>
-      <span
-        className={barClass}
-        style={{
-          ...weaponStyle(weaponColor(bar.trip.mark.weapon_type, weaponOrder)),
-          gridColumn: `${String(start + offset)} / ${String(end + offset + 1)}`,
+      <UnstyledButton
+        className={classes.planTarget}
+        style={{ gridColumn: `${String(start + offset)} / ${String(end + offset + 1)}` }}
+        aria-label={friendBarAccessibleName(bar)}
+        aria-haspopup="dialog"
+        onClick={() => {
+          onJoin(bar);
         }}
-        aria-hidden
       >
-        <span className={bar.opens ? undefined : classes.glyph}>{bar.opens ? '' : '‹'}</span>
-        <span className={bar.closes ? undefined : classes.glyph}>{bar.closes ? '' : '›'}</span>
-      </span>
-    </UnstyledButton>
+        <span className={barClass} style={weaponStyle(weaponColor(mark.weapon_type, weaponOrder))} aria-hidden>
+          <span className={bar.opens ? undefined : classes.glyph}>{bar.opens ? '' : '‹'}</span>
+          <span className={classes.planWord}>{end > start || wide ? `Join ${friend.name}` : 'Join'}</span>
+          <span className={bar.closes ? undefined : classes.glyph}>{bar.closes ? '' : '›'}</span>
+        </span>
+      </UnstyledButton>
+    </div>
   );
 }

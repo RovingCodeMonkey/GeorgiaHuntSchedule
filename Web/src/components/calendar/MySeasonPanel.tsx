@@ -14,6 +14,7 @@ import { daysSummary } from '../../marks/days';
 import { huntOfMark, type HuntMarkDto } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
 import { countLabel, huntTitle } from '../../search/format';
+import { AnchorLink } from '../AnchorLink';
 import type { PlanRequest } from './usePlanSheet';
 
 export interface MySeasonPanelProps {
@@ -45,6 +46,28 @@ function Block({ title, children }: { readonly title: string; readonly children:
   );
 }
 
+/** The hunt's area name, linking to its area page (plain text for a hunt without a public land). */
+function Place({
+  mark,
+}: {
+  readonly mark: Pick<HuntMarkDto, 'location_name' | 'public_land_id' | 'season_start_year'>;
+}): JSX.Element {
+  if (mark.public_land_id === null) return <>{mark.location_name}</>;
+  return (
+    <AnchorLink
+      to="/area/$publicLandId"
+      params={{ publicLandId: String(mark.public_land_id) }}
+      search={{ season: mark.season_start_year }}
+      size="sm"
+    >
+      {mark.location_name}
+    </AnchorLink>
+  );
+}
+
+/** A row's button: never shrinks, so its words are never cut short ("Pla"). */
+const NO_SHRINK = { flexShrink: 0 } as const;
+
 function Row({ text, action }: { readonly text: ReactNode; readonly action: ReactNode }): JSX.Element {
   return (
     <Group justify="space-between" wrap="nowrap" gap="xs" mih={44}>
@@ -58,7 +81,8 @@ function Row({ text, action }: { readonly text: ReactNode; readonly action: Reac
 
 /**
  * My season, beside My hunts (a tab of its own on phones): the season in numbers, any Going hunts
- * that clash (with "Fix" to change one), the Going hunts, the shortlist ("Pick days & go"), and
+ * that clash (with "Fix" to change one), the Going hunts (names linking to their area pages), the
+ * Interested ones ("Pick days", to go), and
  * friends' Going trips the user can join in one step. "Export .ics" at the foot saves every Going
  * hunt as a calendar file (the account menu's file).
  */
@@ -83,7 +107,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
             `${String(summary.going)} going`,
             countLabel(summary.days, 'day'),
             `${String(summary.withFriends)} with friends`,
-            `${String(summary.shortlisted)} shortlisted`,
+            `${String(summary.shortlisted)} interested`,
           ].join(' · ')}
         </Text>
 
@@ -127,7 +151,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
                 key={m.hunt_id}
                 text={
                   <>
-                    ✓ {m.location_name} · {huntTitle(m)} · {daysText(m)}
+                    ✓ <Place mark={m} /> · {huntTitle(m)} · {daysText(m)}
                     {withFriends.length > 0 ? ` · w/ ${namesLabel(withFriends)}` : ''}
                   </>
                 }
@@ -136,6 +160,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
                     size="compact-sm"
                     variant="default"
                     aria-label={`Plan ${m.location_name}, ${huntTitle(m)}`}
+                    style={NO_SHRINK}
                     onClick={() => {
                       plan(m);
                     }}
@@ -148,7 +173,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
           })}
         </Block>
 
-        <Block title="Shortlist">
+        <Block title="Interested">
           {shortlist.length === 0 && (
             <Text size="sm" c="dimmed">
               Star hunts to shortlist them.
@@ -159,7 +184,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
               key={m.hunt_id}
               text={
                 <>
-                  ★ {m.location_name} · {huntTitle(m)} · {daysText(m)}
+                  ★ <Place mark={m} /> · {huntTitle(m)} · {daysText(m)}
                 </>
               }
               action={
@@ -167,11 +192,12 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
                   size="compact-sm"
                   variant="light"
                   aria-label={`Pick days and go: ${m.location_name}, ${huntTitle(m)}`}
+                  style={NO_SHRINK}
                   onClick={() => {
                     plan(m, { initialStatus: 'going' });
                   }}
                 >
-                  Pick days &amp; go →
+                  Pick days
                 </Button>
               }
             />
@@ -185,7 +211,8 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
                 key={`${t.friend.id}|${String(t.mark.hunt_id)}`}
                 text={
                   <>
-                    👥 {t.friend.name} · {t.mark.location_name} · {huntTitle(t.mark)} · {daysText(t.mark)}
+                    👥 {t.friend.name} · <Place mark={{ ...t.mark, season_start_year: season }} /> · {huntTitle(t.mark)}{' '}
+                    · {daysText(t.mark)}
                   </>
                 }
                 action={
@@ -193,6 +220,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
                     size="compact-sm"
                     variant="light"
                     aria-label={`Join ${t.friend.name} at ${t.mark.location_name}, ${huntTitle(t.mark)}`}
+                    style={NO_SHRINK}
                     onClick={() => {
                       onPlan({
                         hunt: huntOfMark(t.mark, season),

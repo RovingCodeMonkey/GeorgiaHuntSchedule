@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   friendBarAccessibleName,
-  friendBarLabel,
+  friendBarDetail,
   friendBars,
   mineEmptyTitle,
   myBarAccessibleName,
-  myBarLabel,
+  myBarDetail,
   myBarLink,
   myBars,
   myBarsByAnimal,
@@ -102,9 +102,9 @@ describe('My hunts bars', () => {
     const [daysBar] = myBars([batches], 2026, undefined, weekOf('2026-09-14'));
     const [bearBar] = myBars([bear], 2026, undefined, weekOf('2026-09-14'));
     if (!wholeBar || !daysBar || !bearBar) throw new Error('bars expected');
-    expect(myBarLabel(wholeBar)).toBe('Archery · Allatoona WMA · Going · until Oct 16');
-    expect(myBarLabel(daysBar)).toBe('Archery · Allatoona WMA · Going · your days Sep 12–16');
-    expect(myBarLabel(bearBar)).toBe('Archery · Cohutta WMA · Interested');
+    expect(myBarDetail(wholeBar)).toBe('Archery · until Oct 16');
+    expect(myBarDetail(daysBar)).toBe('Archery · your days Sep 12–16');
+    expect(myBarDetail(bearBar)).toBe('Archery');
     expect(myBarAccessibleName(daysBar)).toBe(
       'Deer · Archery at Allatoona WMA, Going, Monday, Sep 14 to Wednesday, Sep 16, your days Sep 12–16',
     );
@@ -161,7 +161,7 @@ describe('My hunts bars', () => {
     const [bar] = bars;
     expect(bar).toMatchObject({ from: '2026-09-11', to: '2026-09-13', opens: true, closes: true });
     if (!bar) throw new Error('no bar');
-    expect(friendBarLabel(bar)).toBe('Sam · Archery · Piedmont NWR · their days Sep 11–13');
+    expect(friendBarDetail(bar)).toBe('Sam · Archery · their days Sep 11–13');
     expect(friendBarAccessibleName(bar)).toBe(
       'Join Sam’s trip: Deer · Archery at Piedmont NWR, Friday, Sep 11 to Sunday, Sep 13',
     );

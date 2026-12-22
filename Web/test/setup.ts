@@ -1,6 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
+import { resetCalendarOpen } from '../src/state/calendarOpen';
 import { useUiStore } from '../src/state/ui';
 
 // Lazy routes (auth, account, admin) load their chunk on first render; with every test file
@@ -13,6 +14,8 @@ afterEach(() => {
   localStorage.clear();
   // Opened filter sections are remembered on the device: each test starts with all closed.
   useUiStore.setState({ filterSections: [] });
+  // Bars opened in place are kept in memory for the browser's Back: each test starts with all closed.
+  resetCalendarOpen();
 });
 
 // jsdom lacks these browser APIs that Mantine relies on.
