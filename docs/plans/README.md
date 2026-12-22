@@ -19,10 +19,12 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Help and FAQ page](2026-12-help-page.md)                                                                                              | Todo        | Build as `feat/help-page` (no migration)                                                                     | No      |
 | [Google Maps and onX links on hunt cards](2026-12-map-quicklinks.md)                                                                   | Todo        | Build as `feat/map-quicklinks` (no migration)                                                                | No      |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                              | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                    | No      |
+| [Shorter search filters, and "only quota" or "only youth"](2026-12-search-filter-rows/README.md)                                       | Todo        | Build as `feat/search-filter-rows` (no migration)                                                            | Yes     |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                    | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                            | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                 | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`            | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                   | Todo        | Build as `feat/staff-jobs` with migration `0040` (after the export worker, which adds the worker set-up)     | No      |
 | [Statewide bag notes: doubled limits and the youth turkey note](2026-12-statewide-bag-notes.md)                                        | Todo        | Change how table.ts gives a grouped paragraph to rows, then rebuild and diff all four years                  | No      |
+| [Trophy deer ranking of the public hunting areas](2026-12-trophy-sort.md)                                                              | Todo        | Build the ranking dataset the plan describes                                                                 | No      |
 | [Faster first load on phones](2026-12-web-first-load.md)                                                                               | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                  | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                | No      |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md) | Parked      | Owner picks one to turn into its own plan                                                                    | No      |
@@ -69,6 +71,8 @@ remaining open plans:
      menu; it answers the explanations part of open design question 4).
    - [Open and plan hunts in place on the Calendar](2026-12-calendar-in-place/README.md) (no migration: All hunts' bars
      expand in place, and My hunts' bars open a small calendar for days and Interested or Going).
+   - [Shorter search filters, and "only quota" or "only youth"](2026-12-search-filter-rows/README.md) (no migration: every
+     section but Animal and When folds to one line, and Specialty hunts gets an "Only these" switch).
    - [Bright badges for the deer bag rules](2026-12-antler-rule-badges.md) (no migration: Buck only, Antlerless only,
      Antler restricted and Bonus filled in one bright colour with their own icons, first in the badge row).
 5. **Wave 5 — API hardening & production deployment/archive stack:**

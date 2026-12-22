@@ -1,5 +1,12 @@
 # Project: Georgia Public Hunting Lands Trophy Deer Ranking & Dataset
 
+<!-- plan
+index: Trophy deer ranking of the public hunting areas
+status: Todo
+next: Build the ranking dataset the plan describes
+mockups: no
+-->
+
 ## Objective
 
 Generate a comprehensive, structured dataset (`georgia_public_hunting_areas_deer_ranking.csv` and accompanying Python generator script `build_ga_deer_ranking.py`) ranking all **155 public hunting areas in Georgia**—including Wildlife Management Areas (WMAs), National Forests (USFS), Public Fishing Areas (PFAs), Voluntary Public Access (VPAs), National Wildlife Refuges (NWRs), State Parks with quota hunts, Military Installations, and Corps of Engineers lake lands—from **biggest to smallest** based on trophy whitetail deer antler potential.
