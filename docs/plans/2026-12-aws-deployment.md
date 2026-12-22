@@ -385,7 +385,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
     balancer ever sits in front of Caddy.
 12. **Workflows**: `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
     reusable workflow as well.
-13. **Uptime check** (must be on before the public launch)**:** an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
+13. **Uptime check** (must be on before the public launch): an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
     by email. Without it, only the weekly restore test notices a dead site.
 14. **Docs**: `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
     snapshot, rotating the Litestream key and `BETTER_AUTH_SECRET`, inviting the first admin); README's "Deploying"
