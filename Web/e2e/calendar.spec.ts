@@ -12,10 +12,10 @@ test('shows a week of bars, steps through the season and opens a bar in the draw
 
   // Deer · Archery opens at its areas on the same day: one bar, not one per area (quota hunts
   // stay hidden). Archery-only areas' state seasons count among them, and so do the Corps lakes whose rules
-  // follow Georgia's archery season (Allatoona, Hartwell, Russell, W.F. George). Two areas whose archery closes
+  // follow Georgia's archery season (Allatoona, Hartwell, Russell, W.F. George, West Point). Two areas whose archery closes
   // on Sunday, Sep 13, get a bar of their own.
   const deer = page.getByRole('region', { name: 'Deer' });
-  const opening = deer.getByRole('button', { name: /^Deer · Archery at 141 areas, opens Saturday, Sep 12/ });
+  const opening = deer.getByRole('button', { name: /^Deer · Archery at 142 areas, opens Saturday, Sep 12/ });
   await expect(opening).toBeVisible();
   await expect(page.getByRole('group', { name: 'Weapon colours' })).toContainText('Archery');
   // The hunt year's months, August to May, this one pressed.
