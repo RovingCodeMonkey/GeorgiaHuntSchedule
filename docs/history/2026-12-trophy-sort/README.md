@@ -1,7 +1,7 @@
 # Plan: Trophy buck scores and sorts
 
 Status: **Done** (Dec 23, 2026), in three PRs: #181 (`feat/antler-data`), #187 (`feat/antler-admin`) and
-`feat/trophy-sorts`.
+#188 (`feat/trophy-sorts`).
 
 > Historical record, kept for the reasons behind the design. The current rules are in
 > [Results](../../design/screens/results.md), [Area page](../../design/screens/area-page.md),
