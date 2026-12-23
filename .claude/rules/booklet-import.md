@@ -1,0 +1,26 @@
+---
+paths:
+  - 'API/src/parser/**'
+  - 'API/src/config/**'
+  - 'API/src/infra/llm/**'
+  - 'API/src/infra/pdf/**'
+  - 'API/src/infra/db/sqlite/hunt-store.ts'
+  - 'API/src/services/{pipeline,import-booklet,verify,fill-gaps,normalize,state-seasons,booklet,triage}.ts'
+  - 'API/test/parser/**'
+  - 'API/test/config/**'
+---
+
+# Booklet and import rules
+
+- **Parser first, LLM only for gaps:**
+  - Rotate Gemini models (`GEMINI_MODELS`, fallback `GEMINI_MODEL`). `infra/llm/gemini.ts` applies a `120s` request timeout (`AbortSignal.timeout`) and TTL exhaustion (`exhaustedUntil`, 24h default or `RetryInfo`) rather than permanent process-lifetime exhaustion; short-429 loops rotate cleanly. NEVER retry daily-quota 429s; use flash-lite in dev.
+  - LLM gap filling is additive: parser rows stay, and only new `(area, animal, weapon, first_date)` identities are added.
+- **Verification gates the DB:** only booklets passing `services/verify.ts` import (`verify-booklets`, `extract`, and HTTP `POST /api/admin/imports`, unless staff explicitly pass `force`). NEVER hand-edit outputs; diff parser output across all four booklet years after every parser change. Missing dates notice as `"Dates Not Published"`; typos go to LLM.
+- **One row per animal and per date range:** deer-only tags stay on deer rows; `"State Season"` expands statewide/zone dates.
+  - Archery-only area deer hunts without printed weapons default to **Archery** (never overriding printed weapons), and state-season deer listings there become one Archery span per zone (`resolveStateSeasons`).
+  - Where the area's notes say so plainly (profile `archeryAllText`: "No firearms hunting allowed", "Archery only for all species"; five areas, pinned by `test/config/archery-all.test.ts`), every animal that prints no weapon is Archery, except those its line excepts ("…, except small game").
+  - A hunt printing a firearm (`firearmWeapons`) never carries the "Archery Only Area" tag (Clayhole Swamp's firearms deer hunts lie outside its archery-only part).
+- **Re-import rule (`importSeasonTx` in `hunt-store.ts`):** hunt ids stay stable across re-imports within a DB.
+  - Matches earlier booklet rows on same type, name, animal, and overlapping weapon/dates (with `"Not Specified"` → named weapon, an archery-only area's Archery record → a `"Small Game Weapons"` row, and archery-only state-season exceptions).
+  - Updates the best match (`version` bumps only on change), replaces county/spec links, and absorbs leftover matches via `absorbHunts` (moving marks, invites and trip plans before deletion).
+  - Staff rows (`origin = 'manual'`) are never overwritten by imports (`pending_import_json` surfaces changes for staff accept/dismiss); `imported_json` stays the original booklet version; rule-made hunts (`hog-rule`, `corps-rule`) are excluded from import matching and seed export.

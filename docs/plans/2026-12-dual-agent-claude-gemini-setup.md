@@ -2,14 +2,14 @@
 
 <!-- plan
 index: Optimize repo for Claude Code and Antigravity (Gemini)
-status: Todo
-next: Build as two PRs, `chore/dual-agent-instructions` first (no migration)
+status: In progress
+next: PR 1 (shared instructions) is built; next is PR 2 `chore/agent-guardrails-and-fast-checks` (no migration)
 mockups: no
 build: Opus, medium
 gemini: Gemini Pro, medium
 -->
 
-Status: **Todo** (Dec 23, 2026). Phase 0 #1 (do first). Two PRs, no database migration.
+Status: **In progress** (Dec 23, 2026). Phase 0 #1 (do first). Two PRs, no database migration. PR 1 is built; PR 2 is next.
 
 ## Why
 
@@ -67,6 +67,19 @@ Claude: `Opus, medium`. Antigravity: `Gemini Pro, medium`. No migration.
   - Add `API/AGENTS.md`, `Web/AGENTS.md`, `.agents/skills`, `.claude/settings.json`, and `.gemini/settings.json` to
     root `format:check`.
 
+#### How PR 1 differs from the list above
+
+Checked against the tools' own documentation on Dec 23, 2026:
+
+- **`GEMINI.md` doesn't import `AGENTS.md`, and `context.fileName` is `["AGENTS.md", "GEMINI.md"]`.** Gemini CLI loads every file named
+  there, and Antigravity loads both by itself, so an import (or naming `CLAUDE.md` too) would load the same text two or three times.
+- **The review skill is `review-checklist`, not `code-review`.** A project skill named `code-review` replaces Claude Code's own
+  `/code-review`, which every PR here relies on.
+- **Antigravity opened at the root doesn't load `API/AGENTS.md` or `Web/AGENTS.md`,** and neither Gemini tool loads `.claude/rules/`.
+  `GEMINI.md` and the table in `AGENTS.md` tell them to open those files.
+- **`.gemini/settings.json` and `.geminiignore` haven't been tried in the tools,** which aren't installed on the owner's computer as far
+  as a session can tell. Run `/memory show`, `/skills list` and `/hooks panel` once in Gemini CLI before relying on them.
+
 ### PR 2: `chore/agent-guardrails-and-fast-checks`
 
 Claude: `Opus, medium`. Antigravity: `Gemini Pro, medium`. No migration.
@@ -84,7 +97,8 @@ Claude: `Opus, medium`. Antigravity: `Gemini Pro, medium`. No migration.
   - Add `npm run worktree -- <name> [base]` (`scripts/worktree.mjs`) creating `.worktrees/<name>`, copying
     `.worktreeinclude` (`API/.env`) without any model reading secrets, allocating a port slot, and running `npm ci`.
   - Fix `scripts/proc.mjs:54` to exclude all worktrees dynamically via `git worktree list --porcelain` instead of
-    hardcoding `.claude/worktrees/`.
+    hardcoding `.claude/worktrees/`. `GEMINI.md` and `docs/architecture/local-development.md` give the `git worktree add`
+    command until then: change both to `npm run worktree`.
 - **Shared git hooks (`.githooks/`):**
   - Add opt-in `pre-commit` (block commits on `main`, warn/block staged `.env`) and `pre-push` (block pushes to `main`
     and force-pushes) protecting Claude, Gemini, and human sessions alike.

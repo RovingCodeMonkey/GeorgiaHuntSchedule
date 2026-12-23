@@ -76,7 +76,7 @@ A test fails when a table is in neither list, or a public table lacks a trigger.
 
 - `rate_limit` changes on every sign-in attempt. The throwaway version listed it as public by mistake, which would have
   cleared the cache all day.
-- Drizzle Kit drops a table's triggers when it rebuilds the table. `API/CLAUDE.md` already warns about this for the
+- Drizzle Kit drops a table's triggers when it rebuilds the table. `.claude/rules/api-database.md` already warns about this for the
   R\*Tree triggers.
 
 ## 3. On the server
@@ -377,10 +377,10 @@ raised for the test, and write the numbers here. Expect at least twice today's c
   except `/api/me` after an hour. The saved copy survives a version change while offline.
 - **e2e:** staff rename a land, and the public area page open in another window shows the new name when it is looked at
   again. The offline spec still passes.
-- **Docs:** `API/CLAUDE.md` (the two table lists, and that a table rebuild needs its triggers back),
+- **Docs:** `.claude/rules/api-database.md` (the two table lists, and that a table rebuild needs its triggers back),
   `docs/architecture/api-search-and-ranking.md` (cache, headers, hunt lists), `docs/design/screens/filters.md` (whole miles),
   `docs/architecture/web-features.md` (offline mode, rounded location),
-  `Web/CLAUDE.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).
+  `Web/AGENTS.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).
 
 ## Notes from the Dec 23 review
 

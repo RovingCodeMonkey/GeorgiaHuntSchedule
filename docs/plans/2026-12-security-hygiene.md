@@ -68,7 +68,7 @@ close smaller gaps before the site goes public.
   three and leaves a live session alone.
 - **Item 5:** in production mode, a static asset request logs nothing at `info`, and an API request logs one line.
 - **Item 7:** two addresses in one /64 share a limit, two in different /64s don't, and IPv4 is unchanged.
-- **Docs:** `docs/architecture/api-auth-and-social.md` (cleanup), API/CLAUDE.md (logging rule), README (Dependabot
+- **Docs:** `docs/architecture/api-auth-and-social.md` (cleanup), API/AGENTS.md (logging rule), README (Dependabot
   PRs to expect).
 
 ## Notes from the Dec 23 review

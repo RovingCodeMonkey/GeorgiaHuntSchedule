@@ -9,7 +9,7 @@ import type { AppEnv } from './types.js';
 
 /**
  * Up to this many characters an answer is compressed right away, in the request: 1 to 2 ms for a page of hunts, 5 ms at
- * the limit. An exception to "CPU-heavy work runs in a worker thread" (API/CLAUDE.md): on a server with one busy core,
+ * the limit. An exception to "CPU-heavy work runs in a worker thread" (API/AGENTS.md): on a server with one busy core,
  * a small answer handed to Node's threads waited 200 ms or more for its turn. Those are for the outlines.
  */
 const SMALL_TEXT = 256 * 1024;

@@ -1,6 +1,6 @@
 # API Domain Features: Lands, Outlines, Rules, Excerpts, and Zones
 
-Detailed reference for booklet-to-land linking, public lands catalog, single-land details, official/federal/USACE outlines and designated areas, feral hogs, Corps of Engineers lakes & hunting areas, new/expanded land detection, booklet excerpts, and statewide zone maps. See [API/CLAUDE.md](../../API/CLAUDE.md) for extraction, re-import, and DB rules.
+Detailed reference for booklet-to-land linking, public lands catalog, single-land details, official/federal/USACE outlines and designated areas, feral hogs, Corps of Engineers lakes & hunting areas, new/expanded land detection, booklet excerpts, and statewide zone maps. See [API/AGENTS.md](../../API/AGENTS.md) for extraction, re-import, and DB rules.
 
 ## Land links
 

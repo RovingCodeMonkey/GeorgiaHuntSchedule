@@ -17,6 +17,8 @@ Web/playwright-report
 Web/test-results
 
 **/.claude
+**/.agents
+**/.gemini
 .git
 .github
 deploy

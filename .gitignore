@@ -4,11 +4,14 @@ node_modules/
 .env.*
 !.env.example
 
-# Claude Code local state (CLAUDE.md files are committed; worktrees and local settings are per-machine).
-# Only the shared project settings (.claude/settings.json: git workflow guard rails) and skills are committed.
+# Local state of the coding agents (worktrees and local settings are per-machine). Only the shared project settings,
+# rules and skills are committed.
 **/.claude/*
 !/.claude/settings.json
+!/.claude/rules/
 !/.claude/skills/
+**/.gemini/*
+!/.gemini/settings.json
 
 # Terraform (infra/terraform): its downloads, and state and values that can hold keys. The lock files are committed.
 .terraform/

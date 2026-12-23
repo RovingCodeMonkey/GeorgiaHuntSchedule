@@ -78,7 +78,7 @@ The request is also the job's only handle:
   message, and the server keeps running.
 - **Responsiveness:** while a booklet import runs, `GET /health` answers in under 100 ms.
 - **e2e:** import, watch the progress, then see the summary.
-- **Docs:** `docs/architecture/api-auth-and-social.md` (booklet upload flow), API/CLAUDE.md (the worker rule) and
+- **Docs:** `docs/architecture/api-auth-and-social.md` (booklet upload flow), `.claude/rules/api-http.md` (the worker rule) and
   README (the import steps).
 
 ## Open question for the owner

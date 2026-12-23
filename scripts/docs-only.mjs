@@ -15,8 +15,9 @@ import { isMain } from './proc.mjs';
 /** No app code, build or workspace test reads any of these; `npm run check:docs` checks what can be checked in them. */
 const DOCUMENTS = [
   /^[^/]+\.md$/,
-  /^(API|Web)\/CLAUDE\.md$/,
-  /^\.claude\/skills\/.+\.md$/,
+  /^(API|Web)\/(AGENTS|CLAUDE)\.md$/,
+  /^\.(agents|claude|gemini)\/skills\/.+\.md$/,
+  /^\.claude\/rules\/.+\.md$/,
   /^docs\/.+\.(md|png|jpe?g|gif|webp|svg)$/,
   // Mockups are pictures drawn in HTML; nothing builds or serves them.
   /^docs\/.+\/mockups\/.+\.(html|css)$/,

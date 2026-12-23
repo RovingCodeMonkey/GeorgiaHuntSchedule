@@ -1,0 +1,13 @@
+# What Gemini CLI's file tools never open: secrets, account data and large downloads.
+.env*
+!.env.example
+
+API/data/*.db*
+API/data/*.pdf
+API/data/source-archive/
+API/data/backups/
+
+*.tfstate*
+*.tfvars
+ga-hunts-owner*
+ga-hunts-deploy*

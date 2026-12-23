@@ -9,9 +9,9 @@ distance, on a phone, tablet or PC.
   Each public land has an area page (map, this year's seasons on a timeline, past harvest), and a harvest results page
   shows Georgia DNR's check-in results season by season.
 
-The design brief for visual work is [DESIGN.md](DESIGN.md). Working notes for Claude Code are in
-[CLAUDE.md](CLAUDE.md), [API/CLAUDE.md](API/CLAUDE.md) and [Web/CLAUDE.md](Web/CLAUDE.md), with detailed feature references under
-[`docs/architecture/`](docs/architecture/web-features.md). Planned work and its status is in
+The design brief for visual work is [DESIGN.md](DESIGN.md). Working notes for coding agents (Claude Code, Gemini CLI, Antigravity) are in
+[AGENTS.md](AGENTS.md), [API/AGENTS.md](API/AGENTS.md) and [Web/AGENTS.md](Web/AGENTS.md), with detailed feature references under
+[`docs/architecture/`](docs/architecture/README.md). Planned work and its status is in
 [docs/plans](docs/plans/README.md); finished plans and decision logs are in [docs/history](docs/history/README.md).
 
 ## Getting started
