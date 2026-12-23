@@ -5,7 +5,8 @@ index: Plan hunts with an AI assistant
 status: Todo
 next: Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
 mockups: yes
-build: Opus, high
+build: Opus, medium
+gemini: Gemini Pro, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
@@ -118,7 +119,7 @@ One rule everywhere. The first that applies wins:
 
 ## PR 1: `feat/season-planner` (no migration)
 
-Build with: Opus, high.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 ### The planner
 
@@ -174,7 +175,7 @@ The site stores none today, so the "Worth applying for" list needs them.
 
 ## PR 2: `feat/plan-review` (no migration)
 
-Build with: Opus, medium.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 ### The link
 
@@ -218,7 +219,7 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 
 ## PR 3: `feat/assistant-connection` (no migration)
 
-Build with: Opus, high.
+Build with: Opus, high (Antigravity: Gemini Pro, high).
 
 ### The endpoint
 
@@ -266,7 +267,7 @@ The last four come with PR 4. The two "card only" tools are for the card's butto
 
 ## PR 4: `feat/assistant-linking` (needs a migration)
 
-Build with: Opus, high.
+Build with: Opus, high (Antigravity: Gemini Pro, high).
 
 ### Sign-in
 
@@ -441,3 +442,20 @@ for" list before deer quota applications close on September 1.
 - Turning a saved plan into a trip with friends, pins and check-ins. [Trips](../2026-12-trips/README.md) come after the
   launch and add that button to the page. No assistant ever sees a trip.
 - Applying for quota hunts for the hunter. DNR's site does that.
+
+## Notes from the Dec 23 review
+
+- **Build tiers:** PR 1 `Opus, medium` / `Gemini Pro, medium`; PR 2 `Opus, medium` / `Gemini Pro, medium`; PR 3 & PR 4
+  `Opus, high` / `Gemini Pro, high`.
+- **PR 4 (`feat/assistant-linking`):** Verify `@better-auth/cimd` blocks SSRF (HTTPS-only, post-DNS private/link-local
+  IP blocks including `169.254.169.254` and `172.30.0.0/24`, timeouts, size caps); give the MCP App plan card route a
+  frame-compatible CSP (don't apply `frame-ancestors 'none'`); bind the 15-min approval token to `(userId, clientId,
+payloadHash)` and consume atomically; classify new OAuth/JWKS/`assistant_changes` tables as non-public in
+  `API/src/infra/db/sqlite/data-version.ts`; register cleanup on the shared daily housekeeping runner (Phase 0).
+- **PR 3 (`feat/assistant-connection`):** Reuse the extracted `/api/*` security/body/timeout/rate-limit middleware
+  factories on `/mcp`, explicitly reject mismatched `Origin` headers (allowing absent `Origin` for non-browser MCP
+  clients), and add `ASSISTANTS` to `deploy/compose.yaml` and `deploy/.env.example`.
+- **PR 2 (`feat/plan-review`):** Reject duplicate `hunt_id`s in `PUT /api/me/marks` and add `/plan` to
+  `X-Robots-Tag: noindex`.
+- **PR 1 (`feat/season-planner`):** Bound `days`/range counts on public `POST /api/plans/build` and `/resolve`, and
+  avoid dropping an intentionally marked 1-day free window.

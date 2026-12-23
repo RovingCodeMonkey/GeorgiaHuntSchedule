@@ -5,7 +5,8 @@ index: Public launch readiness (privacy, terms, contact, email health)
 status: Todo
 next: Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch
 mockups: no
-build: Opus, medium
+build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). The owner decided the
@@ -103,3 +104,14 @@ numbers to adjust are the 40″ step (`trophy.stepInches`) and the half weight f
 - Deleting an account leaves no audit row with that email. A staff member's rows are unchanged.
 - The timer removes a 13-month-old plain user's sign-in event and keeps a staff one.
 - **Docs:** `docs/design/screens/` (the three pages, the line under results), README (support address), the runbook.
+
+## Notes from the Dec 23 review
+
+- Wire `CONTACT_EMAIL` at runtime (never a `VITE_` build var) and add it to `deploy/compose.yaml`, `deploy/.env.example`,
+  and `release.yml`.
+- Scrub `audit_log` on **admin deletions** (required for COPPA under-13 requests) and the 7-day unverified sweep — not
+  only user self-deletion — and audit `audit_log.details` JSON for residual emails/names.
+- Register the 12-month sign-in event pruning on the shared daily housekeeping runner (Phase 0
+  [server reliability](2026-12-server-reliability-and-housekeeping.md)).
+- Include `/about`, `/privacy`, and `/terms` in `analytics-and-seo` Part 2's public route list, and note manual
+  Terraform `base` apply + SNS subscription confirmation in `launch-checklist.md`.

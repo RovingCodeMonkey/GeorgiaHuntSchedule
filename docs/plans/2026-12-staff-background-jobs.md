@@ -6,6 +6,7 @@ status: Todo
 next: Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet
 mockups: no
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
@@ -84,3 +85,15 @@ The request is also the job's only handle:
 
 Should a finished import email the staff member who started it? Not needed for a page they're watching, but useful for
 a 10-minute import. The default is no email.
+
+## Notes from the Dec 23 review
+
+- **Crash recovery:** Mark/resume leftover `queued` jobs at startup — not only `running` — or they block `(kind, key)`
+  permanently via the partial unique index; define temp storage and cleanup for the 60 MB uploaded PDF.
+- **SQLite WAL locking:** Keep all PDF/turf CPU and LLM work outside SQLite write transactions, and batch writes so
+  13k+ `data_version` triggers never stall live user writes past `busy_timeout=5000`.
+- **Missing specs:** Add `GET /api/admin/jobs` (for the imports list) and the auth/storage/cleanup lifecycle for
+  finished CSV/XLSX download links.
+- Classify the `jobs` table as **non-public** in `API/src/infra/db/sqlite/data-version.ts` (so 2 s progress writes
+  never flush the search cache).
+- Terminate idle workers to free pdf.js/canvas RAM on 2 GB Lightsail, and terminate cleanly on `SIGTERM`.

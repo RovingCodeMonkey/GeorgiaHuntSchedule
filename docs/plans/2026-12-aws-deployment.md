@@ -6,6 +6,7 @@ status: In progress
 next: Section 5 items 12 onwards (workflows, uptime check, runbook); the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
@@ -479,3 +480,16 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 - [Trips](2026-12-trips/README.md), after the launch, change three things here: a private bucket for photos with a key of
   its own (stage 3), keys for phone notifications in `.env` (stage 2), and connections that stay open. The app must close
   those first at shutdown, or every deploy waits its full 10 seconds. Caddy needs no change.
+
+## Notes from the Dec 23 review
+
+- Move `unattended-upgrades` reboot from `09:00 UTC` (4–5 AM Eastern peak hunter departure) to `18:00 UTC` (handled in
+  Phase 0 [server reliability](2026-12-server-reliability-and-housekeeping.md), along with container `mem_limit`s and
+  `compose.yaml` / `.env.example` env-key parity).
+- Verify Litestream 0.5 PITR-to-older-txid and idle `snapshot.interval: 24h` behaviours before completing items 12/14.
+- Keep `IMAGE_TAG` separate from `.env` rewrites (e.g. `.release.env` or write only on healthy deploy) so a failed
+  deploy cannot break reboot recovery.
+- In public Actions logs, pass `--query accessDetails.hostKeys` to `aws lightsail get-instance-access-details` and
+  suppress raw error payloads so temporary SSH credentials are never echoed.
+- Track runtime env vars added by other plans (`CONTACT_EMAIL`, `STATS_URL`, `SEARCH_CACHE_MB`, `ASSISTANTS`,
+  `SOURCE_ARCHIVE_BUCKET` / `SOURCES_*`) in `deploy/compose.yaml`, `deploy/.env.example`, and `release.yml`.

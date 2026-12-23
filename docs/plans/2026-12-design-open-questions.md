@@ -1,11 +1,12 @@
 # Plan: open design questions
 
 <!-- plan
-index: Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)
+index: Open design questions (brand, booklet links, alerts, onboarding, more states, sign-in, area-by-name, first page of results)
 status: Parked
-next: Owner picks one to turn into its own plan
+next: Owner picks one to turn into its own plan (pair #8 with `between-seasons`)
 mockups: no
 build: none
+gemini: none
 -->
 
 Status: **Parked** (Dec 17, 2026). These were in DESIGN.md's "Where it's going" section until

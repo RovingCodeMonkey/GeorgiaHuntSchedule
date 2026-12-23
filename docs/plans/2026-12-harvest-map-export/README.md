@@ -6,6 +6,7 @@ status: Parked
 next: Only if users ask for them
 mockups: no
 build: none
+gemini: none
 -->
 
 Status: **parked** (Dec 3, 2026). These are possible follow-ups to the harvest results page (`/harvest`, PR #4).
@@ -113,3 +114,9 @@ Keep the hunt export's output byte-identical: compare against a saved CSV in the
 - `Web/CLAUDE.md`: the new `view` param and the map helpers.
 - `API/CLAUDE.md`: the export endpoint and the generic export columns.
 - This file: mark it done.
+
+## Notes from the Dec 23 review
+
+- If unparked (`Opus, medium` / `Gemini Pro, medium`), target `/hunt/georgia/harvest` (from PR #191) and the
+  worker-thread exporter (`API/src/domain/hunt-export.ts` / `API/src/services/hunt-export.ts`) rather than synchronous
+  request-thread Excel export.
