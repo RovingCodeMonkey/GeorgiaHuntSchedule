@@ -1,0 +1,42 @@
+---
+name: build-plan
+description: Build one PR of a plan in docs/plans, for example /build-plan trophy-sort 1.
+argument-hint: '[plan] [PR number]'
+disable-model-invocation: true
+---
+
+# Build one PR of a plan
+
+Asked for: `$ARGUMENTS` (the plan, then the PR's number in the plan's build order). This session's effort: `${CLAUDE_EFFORT}`.
+
+## 1. Find the plan and the PR
+
+- The plan is the one file in `docs/plans/` (`*.md` or `*/README.md`) whose name contains the first word. If none or several match,
+  list them and stop.
+- Without a number, take the PR its `plan` block names in `next`. A plan that is a single PR has only PR 1.
+- Read the plan's opening, its build order, and the sections that PR names. Not the whole of a long plan.
+
+## 2. Check the model before anything else
+
+- The PR's model and effort are beside it in the plan's build order. Where the build order doesn't say, use the block's `build` line,
+  which is for the **next** PR only.
+- Tell the owner which model and effort the plan asks for.
+- **Stop if this session runs on another model than the plan asks for.** Compare the family (Opus, Sonnet), not the version. Say how to start again, for
+  example `claude --worktree trophy-sort-1 --model opus --effort medium`. Don't switch the model yourself: that re-reads the
+  whole conversation at full price.
+- If only the effort differs, say so with the command that changes it (`/effort medium`), and go on.
+- Stop if `build` is `none`, if the PR is already built or open (`gh pr list`), or if the plan says the owner must decide or approve
+  something first. Say what it waits for.
+
+## 3. List what to read, then read only that
+
+- The headings in `DESIGN.md` and `docs/architecture/` that cover the screens and services the PR changes. Find them with a search for
+  `^#`, post the list, and read those sections, never the whole of `DESIGN.md`.
+- `API/CLAUDE.md` or `Web/CLAUDE.md`, for the workspaces the PR touches.
+- The plan's mockups for the screens in this PR.
+
+## 4. Build
+
+- Work in a worktree (see "Git workflow" in the root `CLAUDE.md`), on the branch the plan names.
+- Build this PR only. What the next PR must know goes into the plan file before the session ends.
+- Finish with the `ship-pr` skill.
