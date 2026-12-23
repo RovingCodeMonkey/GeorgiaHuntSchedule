@@ -1,4 +1,4 @@
-import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
+import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton, VisuallyHidden } from '@mantine/core';
 import { IconCalendarPlus, IconLogout, IconMap2, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
@@ -73,8 +73,9 @@ export function AccountMenu(): JSX.Element | null {
     <Menu position="bottom-end" shadow="md" width={280} withinPortal>
       <Tooltip label={`Signed in as ${user.email}`}>
         <Menu.Target>
-          <UnstyledButton aria-label={menuLabel(friendRequests, huntInvites, tripInvites, markedOnly)}>
-            {/* The button's name says who is waiting; the initials and the number would otherwise be read beside it. */}
+          <UnstyledButton>
+            {/* The button's name. It says who is waiting, so the initials and the number are only a picture of it. */}
+            <VisuallyHidden>{menuLabel(friendRequests, huntInvites, tripInvites, markedOnly)}</VisuallyHidden>
             <Indicator
               aria-hidden
               disabled={waiting === 0 && !markedOnly}
