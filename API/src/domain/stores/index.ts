@@ -1,0 +1,88 @@
+/**
+ * Storage ports. Services depend on these interfaces only; the database
+ * dialect (SQLite today) lives behind them in `infra/db`. All methods are
+ * async so a networked database can implement them without API changes.
+ */
+import type {
+  AuditStore,
+  DatabaseHealth,
+  DataLoadStore,
+  LimitStore,
+  LookupStore,
+  PlaceAliasStore,
+  SourceCheckStore,
+} from './admin.js';
+import type { AreaHarvestStore, AntlerStore, HarvestStatStore } from './harvest.js';
+import type { BookletStore, CorpsStore, FeralHogStore, HuntStore } from './hunts.js';
+import type {
+  CountyNoticeStore,
+  DnrInfoStore,
+  LandChangeStore,
+  LandOutlineStore,
+  MastStore,
+  PublicLandStore,
+  RutStore,
+  ZoneMapStore,
+} from './lands.js';
+import type { FreeDayStore, FriendStore, HuntInviteStore, HuntMarkStore, SavedSearchStore } from './social.js';
+import type { TripStore } from './trips.js';
+
+export * from './admin.js';
+export * from './harvest.js';
+export * from './hunts.js';
+export * from './lands.js';
+export * from './social.js';
+export * from './trips.js';
+
+/** All stores over one database connection. */
+export interface Stores {
+  readonly landChanges: LandChangeStore;
+  readonly dataLoads: DataLoadStore;
+  readonly corps: CorpsStore;
+  readonly sourceChecks: SourceCheckStore;
+  readonly aliases: PlaceAliasStore;
+  readonly hunts: HuntStore;
+  readonly feralHogs: FeralHogStore;
+  readonly outlines: LandOutlineStore;
+  readonly booklet: BookletStore;
+  readonly dnrInfo: DnrInfoStore;
+  readonly mast: MastStore;
+  readonly limits: LimitStore;
+  readonly marks: HuntMarkStore;
+  readonly savedSearches: SavedSearchStore;
+  readonly freeDays: FreeDayStore;
+  readonly friends: FriendStore;
+  readonly invites: HuntInviteStore;
+  readonly trips: TripStore;
+  readonly zoneMaps: ZoneMapStore;
+  readonly rut: RutStore;
+  readonly antlers: AntlerStore;
+  readonly notices: CountyNoticeStore;
+  readonly areaHarvest: AreaHarvestStore;
+  readonly harvestStats: HarvestStatStore;
+  readonly publicLands: PublicLandStore;
+  readonly lookups: LookupStore;
+  readonly audit: AuditStore;
+  /**
+   * Copies the whole database (consistently, while in use) into the backup folder and prunes old
+   * copies. Returns the file written, or null when there is nothing to keep (an in-memory database).
+   * `reason` becomes part of the file name, e.g. "before-import".
+   */
+  backup(reason: string): Promise<string | null>;
+  /**
+   * A random token that every write to the data behind the public pages replaces, whoever made it (staff, start-up, a
+   * CLI, another process). Accounts, marks, trips and staff bookkeeping don't change it. Cheap enough for every request.
+   */
+  dataVersion(): Promise<string>;
+  /**
+   * Proves the database answers (for GET /health); rejects when it doesn't. Returns the newest
+   * applied migration's time, so a deploy can tell its migrations ran.
+   */
+  health(): Promise<DatabaseHealth>;
+  /**
+   * Writes the time into the database file itself, so a copy of it says how recent it is (`services/heartbeat.ts`).
+   * Not a change to the data: `dataVersion` stays as it is.
+   */
+  markAlive(at: Date): Promise<void>;
+  close(): Promise<void>;
+}

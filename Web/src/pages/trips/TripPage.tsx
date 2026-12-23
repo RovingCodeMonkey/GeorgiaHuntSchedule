@@ -47,7 +47,7 @@ import { AddToTripSheet, DeleteTripModal, TripInfoSheet } from '../../components
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
-import { areaAt } from '../../trips/geo';
+import { areaAt } from '../../trips/core/geo';
 import { downloadTripCalendar } from '../../trips/ics';
 import {
   namesOf,
@@ -60,8 +60,8 @@ import {
   type Stop,
   type TripDto,
   type TripPlanDto,
-} from '../../trips/plan';
-import { sunLabel } from '../../trips/sun';
+} from '../../trips/core/plan';
+import { sunLabel } from '../../trips/core/sun';
 import { useExpandedMap } from '../../trips/useExpandedMap';
 import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';

@@ -26,7 +26,7 @@ import {
   type Stop,
   type TripDto,
   type TripPlanDto,
-} from '../../trips/plan';
+} from '../../trips/core/plan';
 import { useTouch } from '../../trips/useTouch';
 import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';

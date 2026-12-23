@@ -15,7 +15,7 @@ import {
   type MyPart,
   type TripDto,
   type TripPersonDto,
-} from '../../trips/plan';
+} from '../../trips/core/plan';
 import { useTouch } from '../../trips/useTouch';
 import { useTripChange } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';

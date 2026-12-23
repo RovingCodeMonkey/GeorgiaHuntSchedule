@@ -7,7 +7,7 @@ import { daysOf, daysSummary, rangesOf } from '../../marks/days';
 import { huntOfMark } from '../../marks/marks';
 import { countLabel, huntTitle } from '../../search/format';
 import { todayIso } from '../../search/when';
-import type { TripHuntChoice, TripPicks } from '../../trips/newTrip';
+import type { TripHuntChoice, TripPicks } from '../../trips/core/newTrip';
 import { PlanSheet } from '../calendar/PlanSheet';
 import { usePlanSheet } from '../calendar/usePlanSheet';
 import { DaysPicker } from '../marks/DaysPicker';

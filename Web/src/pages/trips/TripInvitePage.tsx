@@ -25,7 +25,7 @@ import {
   type MyPart,
   type TripDto,
   type TripPlanDto,
-} from '../../trips/plan';
+} from '../../trips/core/plan';
 import { useExpandedMap } from '../../trips/useExpandedMap';
 import { useTouch } from '../../trips/useTouch';
 import { useTripChange } from '../../trips/useTrips';

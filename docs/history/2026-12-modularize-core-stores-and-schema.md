@@ -1,16 +1,9 @@
 # Plan: Split monolithic stores, schema, and Trips pure-core boundary
 
-<!-- plan
-index: Split monolithic stores, schema, and Trips pure-core boundary
-status: Todo
-next: Build as `refactor/split-stores-schema` before AI/MCP and Trips stage 2 (no migration)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+> **Historical record.** This plan was carried out on branch `refactor/split-stores-schema` (Dec 2026). Current module
+> layout and architecture live in [`docs/architecture/`](../architecture/web-features.md).
 
-Status: **Todo** (Dec 23, 2026). Integrated into Phase 4 (recommended right before AI/MCP and Trips Stage 2). One PR,
-pure internal refactor, no database migration.
+Pure internal refactor, no database migration.
 
 ## Why
 
@@ -53,3 +46,19 @@ Pure internal refactor — zero runtime, API, or SQLite schema changes.
 - Verify ESLint rejects importing React/Mantine inside `Web/src/trips/core/`.
 - Update `docs/architecture/` file references (and `2026-12-trips/README.md`'s pure-module note); move this plan to
   `docs/history/` on merge and run `npm run plans`.
+
+## How the build differed
+
+- Kept thin NodeNext ESM barrel shims at `API/src/domain/stores.ts` (`export * from './stores/index.js';`) and
+  `API/src/infra/db/sqlite/schema.ts` (`export * from './schema/index.js';`) alongside the directory `index.ts` files
+  so existing `.js` imports continue working without churn. Updated `API/drizzle.config.ts` to point at
+  `./src/infra/db/sqlite/schema/index.ts`.
+- Split `API/src/infra/db/sqlite/trip-store.ts` into `trip-state.ts` (state loading, revision bumping, lookup guards)
+  and `trip-members.ts` (member lifecycle and item write helpers), leaving `SqliteTripStore` and `moveTripItems` in
+  `trip-store.ts`.
+- Also moved `Web/src/trips/sun.ts` (alongside `plan.ts`, `newTrip.ts`, and `geo.ts`) into `Web/src/trips/core/` with
+  ESLint `no-restricted-imports` and `no-restricted-globals` rules.
+- Re-exported `calendarSpanRows`, `calendarDayRows`, `calendarMonthRows`, `calendarRangeRows`, and `countHunts` from
+  `API/src/infra/db/sqlite/hunt-query.ts` so `hunt-store.ts` needed zero import edits.
+- Re-exported DTO types plus `toLandMapDto` and `toDto` from `API/src/http/routes/hunts.ts`, while updating
+  `API/src/http/rpc.ts` and `API/src/http/hunt-cards.ts` to import directly from `./dto/hunts.js`.

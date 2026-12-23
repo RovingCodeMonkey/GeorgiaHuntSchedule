@@ -31,7 +31,7 @@ import {
   tripNights,
   type TripDto,
   type TripPlanDto,
-} from '../../trips/plan';
+} from '../../trips/core/plan';
 import { useTripChange } from '../../trips/useTrips';
 import { useTouch } from '../../trips/useTouch';
 import type { PlacedSpot } from './PinPlacer';

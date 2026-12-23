@@ -18,8 +18,8 @@ import {
   NO_PICKS,
   pickedRanges,
   type TripPicks,
-} from '../../trips/newTrip';
-import { forEveryone, iAmOn, ownDates, type TripDto } from '../../trips/plan';
+} from '../../trips/core/newTrip';
+import { forEveryone, iAmOn, ownDates, type TripDto } from '../../trips/core/plan';
 import { useTripChange } from '../../trips/useTrips';
 import { TripPicker } from './TripPicker';
 import { useTouch } from '../../trips/useTouch';

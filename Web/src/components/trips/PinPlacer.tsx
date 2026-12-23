@@ -8,8 +8,8 @@ import { mapStyleFor } from '../../map/basemaps';
 import { colorFor } from '../../map/layers';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { tripBounds } from '../../trips/bounds';
-import { areaAt, metresPerPixel } from '../../trips/geo';
-import { AREA_RADII, circleAcres, radiusLabel, type AreaRadius, type TripDto } from '../../trips/plan';
+import { areaAt, metresPerPixel } from '../../trips/core/geo';
+import { AREA_RADII, circleAcres, radiusLabel, type AreaRadius, type TripDto } from '../../trips/core/plan';
 import { BasemapSwitch } from '../map/BasemapSwitch';
 import classes from './PinPlacer.module.css';
 

@@ -27,7 +27,7 @@ import {
   pickedRanges,
   tripName,
   type TripPicks,
-} from '../../trips/newTrip';
+} from '../../trips/core/newTrip';
 import { useCreateTrip } from '../../trips/useTrips';
 
 const route = getRouteApi('/signed-in/trips/new');

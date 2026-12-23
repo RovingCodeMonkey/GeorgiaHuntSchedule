@@ -1,5 +1,5 @@
 import type { SharedMemory } from '../services/hunt-lists.js';
-import type { HuntDto } from './routes/hunts.js';
+import type { HuntDto } from './dto/hunts.js';
 
 /**
  * The hunts asked for, as the API sends them. A hunt's card says the same to everyone but for its distance, so its JSON
