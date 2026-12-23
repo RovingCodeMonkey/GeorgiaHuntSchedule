@@ -1,0 +1,69 @@
+/* The day row: the calendar's month rail, one button a day, scrolling sideways on phones. */
+.rail {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.railDay {
+  flex: 0 0 auto;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  text-align: center;
+  font-size: var(--mantine-font-size-sm);
+  color: inherit;
+}
+
+.railActive {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+  font-weight: 700;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* A gap asks for one thing: a dashed box, so it never reads as a plan. */
+.gap {
+  border: 1px dashed var(--mantine-color-default-border);
+  background: transparent;
+}
+
+.pinLine {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.pinLine:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.indent {
+  padding-left: 28px;
+}
+
+.icon {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 1.5px solid var(--mantine-color-text);
+}

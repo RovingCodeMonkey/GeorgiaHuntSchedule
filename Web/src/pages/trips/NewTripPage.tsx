@@ -1,0 +1,174 @@
+import '@mantine/dates/styles.css';
+import type { DayRange } from '@ga-hunts/api/days';
+import { MAX_TRIP_NAME } from '@ga-hunts/api/trips';
+import { Button, Checkbox, Container, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
+import { DatePickerInput } from '@mantine/dates';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
+import { useMemo, useState, type JSX } from 'react';
+import { PageShell } from '../../components/layout/PageShell';
+import { QueryErrorAlert } from '../../components/QueryErrorAlert';
+import { Section } from '../../components/Section';
+import { TripPicker } from '../../components/trips/TripPicker';
+import { useTouch } from '../../trips/useTouch';
+import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useFreeDays } from '../../marks/useFreeDays';
+import { useMyMarks } from '../../marks/useMarks';
+import { todayIso } from '../../search/when';
+import {
+  bookedByGoing,
+  datesFrom,
+  datesProblem,
+  freeSets,
+  goingHunts,
+  NO_PICKS,
+  pickedRanges,
+  tripName,
+  type TripPicks,
+} from '../../trips/newTrip';
+import { useCreateTrip } from '../../trips/useTrips';
+
+const route = getRouteApi('/signed-in/trips/new');
+
+/**
+ * New trip, on one page: tick Going hunts and free days (what is ticked is for everyone), or a place without a
+ * hunt; the name and dates follow what is ticked until the user changes them.
+ */
+export function NewTripPage(): JSX.Element {
+  useDocumentTitle('New trip');
+  const { hunt: openedFrom } = route.useSearch();
+  const navigate = useNavigate();
+  const today = todayIso();
+  const marks = useMyMarks();
+  const freeDays = useFreeDays();
+  const hunts = useMemo(() => goingHunts(marks.marks, today), [marks.marks, today]);
+  const free = useMemo(
+    () => freeSets(freeDays.days, bookedByGoing(marks.marks), today),
+    [freeDays.days, marks.marks, today],
+  );
+  // Untouched, the picks are the hunt it was opened from (when it is one of the Going hunts), else nothing.
+  const [chosen, setPicks] = useState<TripPicks | null>(null);
+  const picks: TripPicks =
+    chosen ??
+    (openedFrom !== undefined && hunts.some((h) => h.mark.hunt_id === openedFrom)
+      ? { hunts: [openedFrom], free: {} }
+      : NO_PICKS);
+  const [somewhere, setSomewhere] = useState(false);
+  const [name, setName] = useState<string | null>(null);
+  const [dates, setDates] = useState<DayRange | null>(null);
+  const [tried, setTried] = useState(false);
+  const { create, creating } = useCreateTrip();
+  const { touch } = useTouch();
+
+  const places = hunts.filter((h) => picks.hunts.includes(h.mark.hunt_id)).map((h) => h.mark.location_name);
+  const suggestedName = tripName(places);
+  const suggestedDates = datesFrom(pickedRanges(picks, hunts, free));
+  const shownName = name ?? suggestedName;
+  const shownDates = dates ?? suggestedDates;
+  const problem = datesProblem(shownDates);
+  const nothing = picks.hunts.length === 0 && Object.keys(picks.free).length === 0 && !somewhere;
+
+  const submit = async (): Promise<void> => {
+    setTried(true);
+    if (problem || !shownDates || nothing || shownName.trim() === '') return;
+    const id = await create({
+      name: shownName.trim(),
+      from: shownDates.from,
+      to: shownDates.to,
+      hunts: picks.hunts.map((hunt_id) => ({ hunt_id })),
+    });
+    if (id === null) return;
+    await navigate({
+      to: '/trips/$tripId',
+      params: { tripId: String(id) },
+      search: somewhere ? { add: 'pin' } : {},
+    });
+  };
+
+  return (
+    <PageShell>
+      <Container size="sm" px={0}>
+        <Stack gap="lg" pb="xl">
+          <Title order={1} size="h2">
+            New trip
+          </Title>
+          {marks.error ? (
+            <QueryErrorAlert
+              title="Could not load your hunts"
+              error={marks.error}
+              onRetry={() => void marks.refetch()}
+            />
+          ) : marks.isPending || freeDays.isPending ? (
+            <Loader aria-label="Loading your hunts and free days" />
+          ) : (
+            <>
+              <Section
+                title="What’s in this trip?"
+                description="Tick the hunts and free days for everyone. You can add plans of your own on the trip’s page."
+              >
+                <TripPicker hunts={hunts} free={free} picks={picks} onChange={setPicks} />
+                <Stack gap={4}>
+                  <Text fw={600} size="sm">
+                    Somewhere else
+                  </Text>
+                  <Checkbox
+                    checked={somewhere}
+                    onChange={(e) => {
+                      setSomewhere(e.currentTarget.checked);
+                    }}
+                    label="Add a place"
+                    description="A park, a trail, a friend’s land: you put the pin on the map next."
+                  />
+                </Stack>
+                {tried && nothing && (
+                  <Text size="sm" c="red" role="alert">
+                    Tick a hunt, some free days, or a place.
+                  </Text>
+                )}
+              </Section>
+              <Section title="Name and dates">
+                <TextInput
+                  label="Name"
+                  value={shownName}
+                  maxLength={MAX_TRIP_NAME}
+                  onChange={(e) => {
+                    setName(e.currentTarget.value);
+                  }}
+                  error={tried && shownName.trim() === '' ? 'Give the trip a name.' : undefined}
+                />
+                <DatePickerInput
+                  type="range"
+                  label="Dates"
+                  description="From what you ticked. Make them longer if you’re traveling the day before."
+                  placeholder="Pick the first and last day"
+                  value={[shownDates?.from ?? null, shownDates?.to ?? null]}
+                  onChange={([from, to]) => {
+                    if (from && to) setDates({ from, to });
+                  }}
+                  allowSingleDateInRange
+                  firstDayOfWeek={1}
+                  valueFormat="ddd, MMM D, YYYY"
+                  minDate={today}
+                  error={shownDates || tried ? problem : undefined}
+                />
+              </Section>
+              <Group justify="flex-end" gap="xs">
+                <Button
+                  variant="default"
+                  style={touch}
+                  onClick={() => {
+                    void navigate({ to: '/trips' });
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button style={touch} loading={creating} onClick={() => void submit()}>
+                  Create trip
+                </Button>
+              </Group>
+            </>
+          )}
+        </Stack>
+      </Container>
+    </PageShell>
+  );
+}

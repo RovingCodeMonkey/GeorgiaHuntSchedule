@@ -1,4 +1,4 @@
-import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import type { ApiSearchBody } from '../search/request';
 import {
   api,
@@ -267,13 +267,25 @@ export function useAreaHarvest(
   });
 }
 
-/** One public land for its area page (name, type, counties, map point, outline). */
-export function useAreaLand(id: number): UseQueryResult<PublicLandDto> {
-  return useQuery({
+const areaLandQuery = (id: number) =>
+  ({
     queryKey: ['public-land', id],
     queryFn: () => unwrap(api['public-lands'][':id'].$get({ param: { id: String(id) } })),
     staleTime: Infinity,
-  });
+  }) as const;
+
+/** One public land for its area page (name, type, counties, map point, outline). */
+export function useAreaLand(id: number): UseQueryResult<PublicLandDto> {
+  return useQuery(areaLandQuery(id));
+}
+
+// Kept outside the hook: a steady `combine` lets TanStack hand back the same array until a land arrives.
+const loadedLands = (results: readonly UseQueryResult<PublicLandDto>[]): readonly PublicLandDto[] =>
+  results.flatMap((r) => (r.data ? [r.data] : []));
+
+/** Several public lands (a trip's areas), sharing each area page's cache; the ones loaded so far, in order. */
+export function useAreaLands(ids: readonly number[]): readonly PublicLandDto[] {
+  return useQueries({ queries: ids.map(areaLandQuery), combine: loadedLands });
 }
 
 /**

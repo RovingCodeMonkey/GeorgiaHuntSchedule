@@ -109,6 +109,7 @@
     "./marks": "./src/domain/marks.ts",
     "./permissions": "./src/domain/permissions.ts",
     "./rut": "./src/domain/rut.ts",
+    "./trips": "./src/domain/trips.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"
   }
 }

@@ -1,0 +1,216 @@
+import '../../map/setup';
+import { ActionIcon, Box, Group, useComputedColorScheme } from '@mantine/core';
+import { useMediaQuery } from '@mantine/hooks';
+import { IconMaximize, IconMinimize } from '@tabler/icons-react';
+import turfCircle from '@turf/circle';
+import type { Feature, FeatureCollection, Polygon } from 'geojson';
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import MapGL, { Layer, Marker, NavigationControl, ScaleControl, Source, type MapRef } from 'react-map-gl/maplibre';
+import type { PublicLandDto } from '../../api/client';
+import { mapStyleFor } from '../../map/basemaps';
+import { colorFor } from '../../map/layers';
+import { useBasemapFallback } from '../../map/useBasemapFallback';
+import { tripBounds } from '../../trips/bounds';
+import { forEveryone, isStay, namesOf, pinName, planOn, type TripDto, type TripPlanDto } from '../../trips/plan';
+import { BasemapSwitch } from '../map/BasemapSwitch';
+import { PinIcon } from './pinIcons';
+import classes from './TripMap.module.css';
+
+/** Closer than this, spots show as pins with names; farther out they shrink to dots so camps stay readable. */
+const SPOT_ZOOM = 12;
+
+/** The pins and general areas shown: on the day picked, or all of them. */
+function shownPins(trip: TripDto, day: string | null): TripPlanDto[] {
+  return trip.plans.filter((p) => p.spot !== null && (day === null || planOn(trip, p, day)));
+}
+
+/**
+ * A trip on a map: the outline of each area a hunt or pin of it is in (drawn in its type's colour, as on the search
+ * map), and its pins in ink, since colours already mean area types. A filled pin is where someone sleeps, an
+ * outlined one where they'll be; someone's own pin is smaller with their name under it. A general area is a dashed
+ * circle with its badge on the rim, never in the middle. The base-map switch and full screen are the area map's.
+ * Lazy-loaded: MapLibre is large.
+ */
+export default function TripMap({
+  trip,
+  lands,
+  me,
+  day,
+  onPin,
+  expanded = false,
+  onToggleExpand,
+}: {
+  readonly trip: TripDto;
+  readonly lands: readonly PublicLandDto[];
+  readonly me: string;
+  readonly day: string | null;
+  readonly onPin: (plan: TripPlanDto) => void;
+  readonly expanded?: boolean;
+  readonly onToggleExpand?: () => void;
+}): JSX.Element {
+  const mapRef = useRef<MapRef>(null);
+  const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
+  const scheme = useComputedColorScheme('light');
+  const { basemap, onError, resetFallback } = useBasemapFallback(mapRef);
+  const [idle, setIdle] = useState(false);
+  const [zoom, setZoom] = useState(10);
+  useEffect(() => {
+    mapRef.current?.resize();
+  }, [expanded]);
+
+  const bounds = useMemo(() => tripBounds(trip, lands), [trip, lands]);
+  const pins = useMemo(() => shownPins(trip, day), [trip, day]);
+  const outlines = useMemo<FeatureCollection>(
+    () => ({
+      type: 'FeatureCollection',
+      features: lands.flatMap((land) =>
+        land.outline.map((geometry) => ({
+          type: 'Feature' as const,
+          properties: { color: colorFor(land.locationType) },
+          geometry,
+        })),
+      ),
+    }),
+    [lands],
+  );
+  const circles = useMemo<FeatureCollection<Polygon>>(
+    () => ({
+      type: 'FeatureCollection',
+      features: pins
+        .filter((p) => p.spot?.radius_m != null)
+        .map((p): Feature<Polygon> =>
+          turfCircle([p.spot?.lon ?? 0, p.spot?.lat ?? 0], (p.spot?.radius_m ?? 0) / 1000, {
+            units: 'kilometers',
+            steps: 72,
+            properties: { id: p.id },
+          }),
+        ),
+    }),
+    [pins],
+  );
+
+  // An area with no outline still shows where it is.
+  const bare = lands.filter((l) => l.outline.length === 0 && l.point);
+
+  return (
+    <Box
+      className={classes.root}
+      data-map-idle={idle ? 'true' : 'false'}
+      data-trip-pins={pins.length}
+      data-trip-areas={lands.length}
+    >
+      <MapGL
+        ref={mapRef}
+        initialViewState={
+          bounds
+            ? { bounds, fitBoundsOptions: { padding: 40, maxZoom: 14 } }
+            : { longitude: -83.4, latitude: 32.7, zoom: 6.3 }
+        }
+        mapStyle={mapStyleFor(basemap, scheme)}
+        style={{ width: '100%', height: '100%' }}
+        attributionControl={{ compact: !isWide }}
+        onIdle={() => {
+          setIdle(true);
+        }}
+        onResize={() => {
+          setIdle(false);
+        }}
+        onZoomEnd={(e) => {
+          setZoom(e.viewState.zoom);
+        }}
+        onLoad={(e) => {
+          setZoom(e.target.getZoom());
+        }}
+        onError={onError}
+      >
+        <NavigationControl position="top-right" showCompass={false} />
+        <ScaleControl position="bottom-right" unit="imperial" />
+        <Source id="trip-areas" type="geojson" data={outlines}>
+          <Layer id="trip-areas-fill" type="fill" paint={{ 'fill-color': ['get', 'color'], 'fill-opacity': 0.12 }} />
+          <Layer id="trip-areas-line" type="line" paint={{ 'line-color': ['get', 'color'], 'line-width': 2 }} />
+        </Source>
+        <Source id="trip-circles" type="geojson" data={circles}>
+          <Layer
+            id="trip-circles-fill"
+            type="fill"
+            paint={{ 'fill-color': scheme === 'dark' ? '#ffffff' : '#1a1b1e', 'fill-opacity': 0.06 }}
+          />
+          <Layer
+            id="trip-circles-line"
+            type="line"
+            paint={{
+              'line-color': scheme === 'dark' ? '#ffffff' : '#1a1b1e',
+              'line-width': 2,
+              'line-dasharray': [2, 1.5],
+            }}
+          />
+        </Source>
+        {bare.map((land) => (
+          <Marker key={land.id} longitude={land.point?.lon ?? 0} latitude={land.point?.lat ?? 0}>
+            <span
+              className={classes.landDot}
+              style={{ background: colorFor(land.locationType) }}
+              role="img"
+              aria-label={land.name}
+            />
+          </Marker>
+        ))}
+        {pins.map((plan) => {
+          const spot = plan.spot;
+          if (!spot) return null;
+          const radius = spot.radius_m;
+          // A general area's badge sits on the circle's top edge: the middle would read as the spot.
+          const lat = radius !== null ? spot.lat + radius / 111_320 : spot.lat;
+          const own = !forEveryone(plan);
+          const far = zoom < SPOT_ZOOM && !isStay(plan);
+          const name = pinName(plan);
+          const people = own ? namesOf(plan.people, trip.people, me) : '';
+          return (
+            <Marker key={plan.id} longitude={spot.lon} latitude={lat} anchor={far ? 'center' : 'top'}>
+              <button
+                type="button"
+                className={classes.pinButton}
+                aria-label={own && people ? `${name}, ${people}` : name}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onPin(plan);
+                }}
+              >
+                {far ? (
+                  <span className={classes.dot} aria-hidden />
+                ) : (
+                  <>
+                    <span
+                      className={`${classes.pin} ${isStay(plan) ? classes.sleep : classes.be} ${own ? classes.own : ''}`}
+                      aria-hidden
+                    >
+                      <PinIcon kind={plan.kind} size={own ? 13 : 16} />
+                    </span>
+                    {own && people && (
+                      <span className={classes.pinName} aria-hidden>
+                        {people}
+                      </span>
+                    )}
+                  </>
+                )}
+              </button>
+            </Marker>
+          );
+        })}
+      </MapGL>
+      <Group className={classes.topLeft} gap={6} align="center">
+        <BasemapSwitch value={basemap} onSelect={resetFallback} />
+        {onToggleExpand && (
+          <ActionIcon
+            variant="default"
+            size="md"
+            aria-label={expanded ? 'Exit full-screen map' : 'Expand map'}
+            onClick={onToggleExpand}
+          >
+            {expanded ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
+          </ActionIcon>
+        )}
+      </Group>
+    </Box>
+  );
+}

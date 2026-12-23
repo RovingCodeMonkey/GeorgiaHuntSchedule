@@ -219,6 +219,8 @@ export interface TripHuntState {
   readonly id: number;
   readonly seasonStartYear: number;
   readonly publicLandId: number | null;
+  /** Which side of the search the hunt is on (a public land, or statewide and zone seasons). */
+  readonly locationType: string;
   readonly locationName: string;
   readonly animal: string;
   readonly weaponType: string;

@@ -253,6 +253,26 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('region', { name: 'Your friends' }).getByText(`a11y-bob-${who}`)).toBeVisible();
         found.Friends = await seriousProblems(page);
 
+        // Trips: New trip with Ann's Going hunt ticked, then the trip it makes, the pin placer and the pin sheet.
+        await page.goto(`/trips/new?hunt=${String(going.id)}`);
+        await expect(
+          page.getByRole('group', { name: 'Hunts you’re going on' }).getByRole('checkbox').first(),
+        ).toBeChecked();
+        found['New trip'] = await seriousProblems(page);
+        await page.getByRole('button', { name: 'Create trip' }).click();
+        await expect(page).toHaveURL(/\/trips\/\d+$/);
+        await expect(page.getByRole('button', { name: 'Add a pin' })).toBeVisible();
+        found.Trip = await seriousProblems(page);
+        await page.getByRole('button', { name: 'Add a pin' }).click();
+        await expect(page.getByRole('button', { name: 'Put it here' })).toBeEnabled();
+        found['Pin placer'] = await seriousProblems(page);
+        await page.getByRole('button', { name: 'Put it here' }).click();
+        await expect(page.getByRole('dialog', { name: 'New pin' })).toBeVisible();
+        found['New pin'] = await seriousProblems(page);
+        await page.goto('/trips');
+        await expect(page.getByRole('heading', { name: 'Coming up' }).or(page.getByText('Past trips'))).toBeVisible();
+        found.Trips = await seriousProblems(page);
+
         await expectNone(found);
       });
 
