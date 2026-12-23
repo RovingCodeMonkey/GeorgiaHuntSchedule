@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import type {
   CalendarMonthResponse,
   CalendarMonthsResponse,
+  CalendarRangesResponse,
   CalendarResponse,
   CalendarSpanDto,
 } from '../../src/api/client';
@@ -88,6 +89,23 @@ export function calendarMonthsHandler(months: CalendarMonthsResponse['months'], 
   return http.post('*/api/hunts/calendar/months/search', async ({ request }) => {
     asked.push((await request.json()) as Record<string, unknown>);
     const response: CalendarMonthsResponse = { months };
+    return HttpResponse.json(response);
+  });
+}
+
+/**
+ * POST /api/hunts/calendar/ranges/search: each range's count from `count` (the range's day count by
+ * default). Records each request body in `asked`.
+ */
+export function calendarRangesHandler(
+  count: (range: { from: string; to: string }) => number = (r) =>
+    Math.round((Date.parse(r.to) - Date.parse(r.from)) / 86_400_000) + 1,
+  asked: Record<string, unknown>[] = [],
+) {
+  return http.post('*/api/hunts/calendar/ranges/search', async ({ request }) => {
+    const body = (await request.json()) as { ranges: { from: string; to: string }[] };
+    asked.push(body);
+    const response: CalendarRangesResponse = { ranges: body.ranges.map((r) => ({ ...r, hunts: count(r) })) };
     return HttpResponse.json(response);
   });
 }

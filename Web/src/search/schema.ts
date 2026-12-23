@@ -75,11 +75,20 @@ export type View = (typeof VIEWS)[number];
 export const CALENDAR_EVENTS = ['open', 'close'] as const;
 export type CalendarEventFilter = (typeof CALENDAR_EVENTS)[number];
 
-/** Which calendar: `mine` shows the user's own Interested and Going hunts (absent = all hunts). */
-export const CALENDAR_MODES = ['mine'] as const;
-/** My hunts shows a week or a month (absent = a week). */
+/**
+ * Which calendar: `mine` shows the user's own Interested and Going hunts, `availability` the days they
+ * can hunt and the hunts open on them (absent = all hunts).
+ */
+export const CALENDAR_MODES = ['mine', 'availability'] as const;
+export type CalendarMode = (typeof CALENDAR_MODES)[number];
+/** Each calendar tab shows a week or a month (absent = the tab's own, `calendarOwnPeriod`). */
 export const CALENDAR_PERIODS = ['week', 'month'] as const;
 export type CalendarPeriod = (typeof CALENDAR_PERIODS)[number];
+
+/** The zoom a calendar tab opens on (a missing `period`): All hunts a week, My hunts and Availability a month. */
+export function calendarOwnPeriod(cal: CalendarMode | undefined): CalendarPeriod {
+  return cal === undefined ? 'week' : 'month';
+}
 /** My hunts shows only Going or only Interested hunts (absent = both). */
 export const MINE_CHOICES = ['going', 'interested'] as const;
 export type MineChoice = (typeof MINE_CHOICES)[number];
@@ -149,9 +158,9 @@ export const searchSchema = z
     on: isoDate,
     /** The calendar shows only the bars that open, or that close, this week; absent = every bar. */
     events: z.enum(CALENDAR_EVENTS).optional().catch(undefined),
-    /** The calendar shows the user's own marked hunts (My hunts) instead of every hunt. */
+    /** The calendar shows the user's own marked hunts (My hunts) or free days (Availability) instead of every hunt. */
     cal: z.enum(CALENDAR_MODES).optional().catch(undefined),
-    /** My hunts: a week or a month (absent = week). */
+    /** The calendar: a week or a month (absent = the tab's own: a week on All hunts, a month on the others). */
     period: z.enum(CALENDAR_PERIODS).optional().catch(undefined),
     /** My hunts: only Going or only Interested hunts (absent = both). */
     mine: z.enum(MINE_CHOICES).optional().catch(undefined),

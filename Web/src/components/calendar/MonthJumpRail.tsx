@@ -1,6 +1,6 @@
 import { UnstyledButton } from '@mantine/core';
 import dayjs from 'dayjs';
-import { useId, type JSX } from 'react';
+import { useEffect, useId, useRef, type JSX } from 'react';
 import type { CalendarMonthDto } from '../../api/client';
 import type { MonthPlans } from '../../calendar/highlights';
 import { countLabel } from '../../search/format';
@@ -15,6 +15,8 @@ export interface MonthJumpRailProps {
   readonly counts?: ReadonlyMap<string, CalendarMonthDto>;
   /** The user's plans and friends' trips per month (`YYYY-MM`); absent while signed out. */
   readonly plans?: ReadonlyMap<string, MonthPlans>;
+  /** Availability: the user's free days per month (`YYYY-MM`), "8 free". */
+  readonly free?: ReadonlyMap<string, number>;
   readonly onPick: (month: string) => void;
 }
 
@@ -22,7 +24,12 @@ export interface MonthJumpRailProps {
  * The month's spoken name. It starts with the visible text ("Aug"), so voice control finds the button by what it
  * shows, then gives the full month, the year and the marks in words.
  */
-function railName(first: string, counts: CalendarMonthDto | undefined, plans: MonthPlans | undefined): string {
+function railName(
+  first: string,
+  counts: CalendarMonthDto | undefined,
+  plans: MonthPlans | undefined,
+  free: number | undefined,
+): string {
   const short = dayjs(first).format('MMM');
   const month = dayjs(first).format('MMMM');
   const year = dayjs(first).format('YYYY');
@@ -32,20 +39,32 @@ function railName(first: string, counts: CalendarMonthDto | undefined, plans: Mo
   if (plans && plans.going > 0) parts.push(`${String(plans.going)} going`);
   if (plans && plans.interested > 0) parts.push(`${String(plans.interested)} on your shortlist`);
   if (plans && plans.friends > 0) parts.push(countLabel(plans.friends, 'friend’s trip', 'friends’ trips'));
+  if (free !== undefined && free > 0) parts.push(`${countLabel(free, 'day')} free`);
   return parts.join(', ');
 }
 
 /**
  * The hunt year's months, August to May, in one scrollable row: a tap opens that month (Month) or
  * its first planned week (Week). Each month shows a dot when hunts matching the filters are open in
- * it (All hunts), "2✓" for Going hunts, "★" for shortlisted ones and "👥" for friends' trips. Its
- * accessible name says all of it in words.
+ * it (All hunts), "2✓" for Going hunts, "★" for shortlisted ones, "👥" for friends' trips and "8 free"
+ * for free days (Availability). Its accessible name says all of it in words. The month shown is
+ * scrolled into view (sideways only), so a phone never hides it.
  */
-export function MonthJumpRail({ months, on, counts, plans, onPick }: MonthJumpRailProps): JSX.Element {
+export function MonthJumpRail({ months, on, counts, plans, free, onPick }: MonthJumpRailProps): JSX.Element {
   const labelId = useId();
   const current = on.slice(0, 7);
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = rail.current;
+    const active = box?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!box || !active) return;
+    const left = active.offsetLeft - box.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < box.scrollLeft) box.scrollLeft = left;
+    else if (right > box.scrollLeft + box.clientWidth) box.scrollLeft = right - box.clientWidth;
+  }, [current, free]);
   return (
-    <div role="group" aria-labelledby={labelId} className={classes.rail}>
+    <div ref={rail} role="group" aria-labelledby={labelId} className={classes.rail}>
       <span id={labelId} className={classes.visuallyHidden}>
         Months
       </span>
@@ -53,13 +72,14 @@ export function MonthJumpRail({ months, on, counts, plans, onPick }: MonthJumpRa
         const month = first.slice(0, 7);
         const count = counts?.get(month);
         const plan = plans?.get(month);
+        const freeDays = free?.get(month);
         const active = month === current;
         return (
           <UnstyledButton
             key={month}
             className={`${classes.railMonth} ${active ? classes.railActive : ''}`}
             aria-pressed={active}
-            aria-label={railName(first, count, plan)}
+            aria-label={railName(first, count, plan, freeDays)}
             onClick={() => {
               onPick(first);
             }}
@@ -71,6 +91,10 @@ export function MonthJumpRail({ months, on, counts, plans, onPick }: MonthJumpRa
               {plan && plan.going > 0 && <span className={classes.capWord} data-word={`${String(plan.going)}✓`} />}
               {plan && plan.interested > 0 && <span>★</span>}
               {plan && plan.friends > 0 && <span>👥</span>}
+              {/* Drawn, not text: the button's name says it in words ("8 days free"). */}
+              {freeDays !== undefined && freeDays > 0 && (
+                <span className={classes.capWord} data-word={`${String(freeDays)} free`} />
+              )}
             </span>
           </UnstyledButton>
         );

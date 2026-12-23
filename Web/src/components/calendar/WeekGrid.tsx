@@ -1,15 +1,15 @@
 import { UnstyledButton } from '@mantine/core';
-import { IconChevronDown, IconChevronRight, IconUsers } from '@tabler/icons-react';
+import { IconCalendarCheck, IconChevronDown, IconChevronRight, IconUsers } from '@tabler/icons-react';
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { AnimalIconKey } from '../../api/client';
 import { dayButtonName, dayHeading, type CalendarRange } from '../../calendar/window';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import classes from './Calendar.module.css';
 
-/** One heading's rows: an animal's bars, or friends' trips (`icon: 'friends'`). */
+/** One heading's rows: an animal's bars, friends' trips (`icon: 'friends'`) or free days (`icon: 'free'`). */
 export interface GridSection<T> {
   readonly animal: string;
-  readonly icon: AnimalIconKey | 'friends';
+  readonly icon: AnimalIconKey | 'friends' | 'free';
   readonly items: readonly T[];
   /** Starts folded to its heading and `summary` (a busy week's background seasons). */
   readonly folded?: boolean;
@@ -32,6 +32,19 @@ export interface WeekGridProps<T> {
   readonly empty?: ReactNode;
   /** Makes each day in the header a button that opens that day (My hunts' day drawer). */
   readonly onDay?: (day: string) => void;
+  /**
+   * With `onDay`, each day as a toggle (Availability): its spoken name, whether it is on (free), the
+   * first day waiting for its last, and whether it can't be picked (before today, another hunt year).
+   */
+  readonly dayToggle?: (day: string) => DayToggle;
+}
+
+/** One day of the header as a toggle button. */
+export interface DayToggle {
+  readonly label: string;
+  readonly pressed: boolean;
+  readonly first?: boolean;
+  readonly disabled?: boolean;
 }
 
 /**
@@ -49,6 +62,7 @@ export function WeekGrid<T>({
   dimDay,
   empty,
   onDay,
+  dayToggle,
 }: WeekGridProps<T>): JSX.Element {
   const todayIndex = week.days.indexOf(today);
   const todayColumn = todayIndex === -1 ? null : todayIndex + 1;
@@ -60,6 +74,27 @@ export function WeekGrid<T>({
           const { weekday, date } = dayHeading(day);
           const names = [classes.weekday, day === today ? classes.today : '', dimDay?.(day) ? classes.outside : ''];
           const className = names.filter(Boolean).join(' ');
+          const toggle = onDay ? dayToggle?.(day) : undefined;
+          if (onDay && toggle) {
+            const toggleClass = [className, classes.dayButton, toggle.pressed ? classes.dayFree : '']
+              .concat(toggle.first ? classes.dayFirst : '')
+              .filter(Boolean)
+              .join(' ');
+            return (
+              <UnstyledButton
+                key={day}
+                className={toggleClass}
+                aria-label={toggle.label}
+                aria-pressed={toggle.pressed}
+                disabled={toggle.disabled}
+                onClick={() => {
+                  onDay(day);
+                }}
+              >
+                {weekday} <strong>{date}</strong>
+              </UnstyledButton>
+            );
+          }
           return onDay ? (
             <UnstyledButton
               key={day}
@@ -104,7 +139,8 @@ function AnimalRows<T>({
 }): JSX.Element {
   const listId = useId();
   const [open, setOpen] = useState(!section.folded);
-  const Icon = section.icon === 'friends' ? IconUsers : ANIMAL_ICONS[section.icon];
+  const Icon =
+    section.icon === 'friends' ? IconUsers : section.icon === 'free' ? IconCalendarCheck : ANIMAL_ICONS[section.icon];
   const icon = (
     <span aria-hidden style={{ display: 'inline-flex' }}>
       <Icon size={18} stroke={1.75} />

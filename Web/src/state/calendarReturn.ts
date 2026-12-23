@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { monthTitle, rangeTitle } from '../calendar/window';
-import type { SearchState } from '../search/schema';
+import { calendarOwnPeriod, type SearchState } from '../search/schema';
 
 /**
  * The calendar search a List was opened from (a bar or one of its area lines), so the List can offer
@@ -40,10 +40,12 @@ export function clearCalendarReturn(): void {
 
 /**
  * The button's words: "Back to calendar · Sep 7 – 13, 2026" (the saved week, else this week); from My
- * hunts "Back to My hunts · Sep 7 – 13, 2026", or "· September 2026" by month.
+ * hunts "Back to My hunts · September 2026" (a month, the tab's own zoom) or "· Sep 7 – 13, 2026" by
+ * week; from Availability "Back to Availability · December 2026".
  */
 export function returnLabel(saved: Pick<SearchState, 'on' | 'cal' | 'period'>, today: string): string {
   const on = saved.on ?? today;
-  if (saved.cal !== 'mine') return `Back to calendar · ${rangeTitle(on)}`;
-  return `Back to My hunts · ${saved.period === 'month' ? monthTitle(on) : rangeTitle(on)}`;
+  const period = saved.period ?? calendarOwnPeriod(saved.cal);
+  const name = saved.cal === 'mine' ? 'My hunts' : saved.cal === 'availability' ? 'Availability' : 'calendar';
+  return `Back to ${name} · ${period === 'month' ? monthTitle(on) : rangeTitle(on)}`;
 }

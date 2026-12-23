@@ -8,6 +8,8 @@ import {
   type CalendarMonthSearchBody,
   type CalendarMonthsResponse,
   type CalendarMonthsSearchBody,
+  type CalendarRangesResponse,
+  type CalendarRangesSearchBody,
   type CalendarResponse,
   type CalendarSearchBody,
   type FilterOptions,
@@ -156,6 +158,22 @@ export function useCalendarMonths(body: CalendarMonthsSearchBody | null): UseQue
     queryKey: ['hunts', 'calendar-months', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.calendar.months.search.$post({ json: body ?? { season: [] } })),
     enabled: body !== null && viewer.ready,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/**
+ * The Availability tab: how many hunts the List shows for each set of free days. Personal (the body
+ * holds the user's free days), so it is only asked signed in, keyed with the signed-in scope (never
+ * persisted offline) and dropped with the user's other personal queries. Keeps the previous counts
+ * while a change loads, so the numbers don't blink.
+ */
+export function useCalendarRanges(body: CalendarRangesSearchBody | null): UseQueryResult<CalendarRangesResponse> {
+  const viewer = useViewerScope();
+  return useQuery({
+    queryKey: ['hunts', 'calendar-ranges', viewer.scope, body],
+    queryFn: () => unwrap(api.hunts.calendar.ranges.search.$post({ json: body ?? { ranges: [] } })),
+    enabled: body !== null && viewer.ready && viewer.scope === 'signed-in',
     placeholderData: keepPreviousData,
   });
 }

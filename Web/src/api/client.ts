@@ -10,6 +10,8 @@ export type {
   CalendarMonthDto,
   CalendarMonthResponse,
   CalendarMonthsResponse,
+  CalendarRangeDto,
+  CalendarRangesResponse,
   CalendarResponse,
   ExcerptIcon,
   ExcerptLine,
@@ -95,6 +97,9 @@ export type CalendarMonthSearchBody = InferRequestType<(typeof api.hunts.calenda
 
 /** JSON body of POST /api/hunts/calendar/months/search: the calendar's filters for one hunt year. */
 export type CalendarMonthsSearchBody = InferRequestType<(typeof api.hunts.calendar.months.search)['$post']>['json'];
+
+/** JSON body of POST /api/hunts/calendar/ranges/search: the calendar's filters plus runs of days to count. */
+export type CalendarRangesSearchBody = InferRequestType<(typeof api.hunts.calendar.ranges.search)['$post']>['json'];
 
 /** A failed API call, carrying the server's error code and request id for support. */
 export class ApiError extends Error {

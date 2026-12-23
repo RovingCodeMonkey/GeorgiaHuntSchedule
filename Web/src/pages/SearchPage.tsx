@@ -69,8 +69,9 @@ export function SearchPage(): JSX.Element {
   const view: View =
     search.view && views.includes(search.view) ? search.view : views.includes('split') ? 'split' : 'list';
   const calendar = view === 'calendar';
-  // My hunts ignores the search's filters: they step aside (no sidebar, drawer or quick filters).
-  const myHunts = calendar && search.cal === 'mine';
+  // My hunts and Availability step the search's filters aside (no sidebar, drawer or quick filters):
+  // My hunts ignores them, and Availability picks its animal beside the free days.
+  const myHunts = calendar && search.cal !== undefined;
   useDocumentTitle(calendar ? 'Season calendar' : null);
   const showList = view === 'list' || view === 'split';
   const showMap = view === 'map' || view === 'split';
@@ -349,6 +350,7 @@ export function SearchPage(): JSX.Element {
               landNames={landNames}
               season={resolved.season}
               animalGroups={groups}
+              animals={options.data?.animals}
             />
           )}
         </Container>
