@@ -4,7 +4,7 @@ const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 
 const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
 
 test('turkey hunts show gobblers reported on the WMA, from the committed Game Check springs', async ({ page }) => {
-  await page.goto(`/?view=list&when=any&animal=${list('Turkey')}&location_name=${list('Cohutta WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&animal=${list('Turkey')}&location_name=${list('Cohutta WMA')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
 
   // Cohutta averages about 22 gobblers a spring, enough for a number counted on the WMA.
@@ -28,7 +28,7 @@ test('turkey hunts show gobblers reported on the WMA, from the committed Game Ch
 });
 
 test('deer hunts at the same WMA show no turkey figures', async ({ page }) => {
-  await page.goto(`/?view=list&when=any&animal=${list('Deer')}&location_name=${list('Cohutta WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&animal=${list('Deer')}&location_name=${list('Cohutta WMA')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
   await expect(page.getByRole('group', { name: 'Turkey harvest around this area' })).toHaveCount(0);
   if (!isPhone(page)) await expect(page.getByRole('columnheader', { name: /nearby/ })).toHaveCount(0);
@@ -42,7 +42,7 @@ test('the area page’s Harvest tab offers Turkey', async ({ page }) => {
   const id = body.hunts[0]?.public_land_id;
   if (id === undefined || id === null) throw new Error('Cohutta WMA has no public land');
 
-  await page.goto(`/area/${String(id)}?tab=harvest`);
+  await page.goto(`/hunt/georgia/area/${String(id)}?tab=harvest`);
   await page.getByRole('radiogroup', { name: 'Animal' }).getByText('Turkey', { exact: true }).click();
   await expect(page).toHaveURL(/animal=Turkey/);
   const panel = page.getByRole('region', { name: 'Turkey harvest around this area' });

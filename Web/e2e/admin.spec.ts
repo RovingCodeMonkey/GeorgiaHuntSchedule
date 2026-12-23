@@ -192,7 +192,7 @@ test('staff mark a land as having feral hogs, find its hog hunts in the search, 
   }).toPass({ timeout: 15_000 });
 
   // The public search lists them only with Feral Hog picked; each card names the seasons it follows.
-  await page.goto(`/?view=list&when=any&public_land=%5B${String(id)}%5D&animal=%5B%22Feral+Hog%22%5D`);
+  await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(id)}%5D&animal=%5B%22Feral+Hog%22%5D`);
   await expect(page.getByText(/^During .+ seasons?$/).first()).toBeVisible();
 
   // Back to the evidence (none): the hog hunts go.
@@ -330,7 +330,7 @@ test('staff set a trophy score, settle its clash with a new list, and the list�
   expect(after).toMatchObject({ staff: null, effective: { source: 'list', score_eighths: 1364 } });
 
   // Hunters see the applied score.
-  await page.goto(`/area/${id}`);
+  await page.goto(`/hunt/georgia/area/${id}`);
   const trophy = page.getByRole('region', { name: 'Trophy bucks' });
   await expect(trophy.getByText('170 4/8″')).toBeVisible();
 });
@@ -440,7 +440,7 @@ test('staff accept an invite, set up an authenticator app, sign in with a code a
 
   const list = (values: string[]): string => encodeURIComponent(JSON.stringify(values));
   await page.goto(
-    `/?season=2026&when=dates&start_date=${hunt.start_date}&end_date=${hunt.start_date}` +
+    `/hunt/georgia?season=2026&when=dates&start_date=${hunt.start_date}&end_date=${hunt.start_date}` +
       `&location_name=${list([hunt.location_name])}&animal=${list(['Deer'])}&weapon=${list(['Archery'])}&view=list`,
   );
   await expect(page.getByText(/^\d+ hunts? in 2026–2027$/)).toBeVisible();

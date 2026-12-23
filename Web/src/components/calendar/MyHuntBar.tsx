@@ -2,6 +2,7 @@ import type { FriendDto } from '@ga-hunts/api/rpc';
 import { Drawer, Loader, Popover, UnstyledButton } from '@mantine/core';
 import { IconCalendarEvent } from '@tabler/icons-react';
 import { lazy, Suspense, type JSX, type ReactNode } from 'react';
+import { SEARCH_LINK, areaPageLink } from '../../app/addresses';
 import { myBarAccessibleName, myBarDetail, myBarLink, planBarKey, type MyBar } from '../../calendar/mine';
 import { namesLabel } from '../../calendar/highlights';
 import { spanColumns } from '../../calendar/spans';
@@ -163,16 +164,11 @@ export function MyHuntBar({
       <span className={classes.label}>
         <span className={classes.labelMain}>
           {link.kind === 'area' ? (
-            <AnchorLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(link.publicLandId) }}
-              search={{ season: link.season }}
-              {...linkProps}
-            >
+            <AnchorLink {...areaPageLink(link.publicLandId, link.name)} search={{ season: link.season }} {...linkProps}>
               {title}
             </AnchorLink>
           ) : (
-            <AnchorLink to="/" search={link.search} {...linkProps}>
+            <AnchorLink {...SEARCH_LINK} search={link.search} {...linkProps}>
               {title}
             </AnchorLink>
           )}

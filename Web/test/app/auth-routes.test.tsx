@@ -35,9 +35,20 @@ describe('page titles and unknown addresses', () => {
     renderAt('/no-such-page');
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
     expect(document.title).toBe('Page not found · Georgia Hunting Seasons');
-    expect(screen.getByRole('link', { name: 'Search hunts' })).toHaveAttribute('href', '/');
-    expect(screen.getByRole('link', { name: 'Season calendar' })).toHaveAttribute('href', '/?view=calendar');
+    expect(screen.getByRole('link', { name: 'Search hunts' })).toHaveAttribute('href', '/hunt/georgia');
+    expect(screen.getByRole('link', { name: 'Season calendar' })).toHaveAttribute(
+      'href',
+      '/hunt/georgia?view=calendar',
+    );
   });
+
+  it.each(['/hunt/florida', '/hunt/florida/harvest', '/hunt/florida/area/1', '/hunt'])(
+    'has no page at %s',
+    async (url) => {
+      renderAt(url);
+      expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+    },
+  );
 
   it('names the tab on the sign-in page', async () => {
     renderAt('/login');
@@ -70,7 +81,7 @@ describe('route guards', () => {
     );
     const router = renderAt('/admin');
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/');
+      expect(router.state.location.pathname).toBe('/hunt/georgia');
     });
   });
 

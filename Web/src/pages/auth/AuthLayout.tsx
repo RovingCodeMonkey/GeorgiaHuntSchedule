@@ -1,7 +1,8 @@
-import { Anchor, Center, Group, Paper, Stack, Text, Title } from '@mantine/core';
+import { Center, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
+import { AnchorLink } from '../../components/AnchorLink';
 import { MAIN_CONTENT_ID } from '../../components/layout/SkipLink';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 
@@ -38,11 +39,11 @@ export function AuthLayout({
           </Stack>
         </Paper>
         <Group justify="center">
-          <Anchor component={Link} to="/" size="sm">
+          <AnchorLink {...SEARCH_LINK} size="sm">
             <Group gap={4} component="span">
               <IconArrowLeft size={14} /> Back to hunt search
             </Group>
-          </Anchor>
+          </AnchorLink>
         </Group>
       </Stack>
     </Center>

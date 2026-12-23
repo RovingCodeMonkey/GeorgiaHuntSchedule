@@ -14,8 +14,10 @@ import {
   Title,
 } from '@mantine/core';
 import { IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
+import { areaParam, parseLandId } from '@ga-hunts/api/addresses';
 import { getRouteApi } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useState, type JSX } from 'react';
+import { SEARCH_LINK } from '../app/addresses';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
 import {
   useAreaHarvest,
@@ -26,7 +28,7 @@ import {
   useSeasons,
 } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
-import { AREA_TAB_LABELS, AREA_TABS, parseLandId, type AreaSearch } from '../area/schema';
+import { AREA_TAB_LABELS, AREA_TABS, type AreaSearch } from '../area/schema';
 import { archeryScope, ARCHERY_SCOPE_NOTES, type ArcheryScope } from '../area/archery';
 import { outlineNote } from '../area/outline';
 import { expandedHarvestNote, landChangeForSeason, landChangeTitle } from '../lands/changes';
@@ -78,7 +80,7 @@ import classes from './AreaPage.module.css';
 // MapLibre is large: load it only here, and only once the land is known.
 const AreaMap = lazy(() => import('../components/area/AreaMap'));
 
-const route = getRouteApi('/area/$publicLandId');
+const route = getRouteApi('/hunt/$state/area/$area');
 
 /**
  * One public land: its map, this hunt year's seasons on a timeline and as a list, DNR's harvest
@@ -86,8 +88,7 @@ const route = getRouteApi('/area/$publicLandId');
  * map popup, and harvest results.
  */
 export function AreaPage(): JSX.Element {
-  const { publicLandId } = route.useParams();
-  const id = parseLandId(publicLandId);
+  const id = parseLandId(route.useParams().area);
   return id === null ? <NotFoundPage /> : <AreaView key={id} id={id} />;
 }
 
@@ -115,6 +116,13 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const land = useAreaLand(id);
   const trophyAnimals = useRecommendOptions()?.trophyAnimals ?? [];
   useDocumentTitle(land.data?.name ?? null);
+  // The address carries the land's current name: one without it, or with an old one, is corrected in place.
+  const { area } = route.useParams();
+  const current = land.data ? areaParam(id, land.data.name) : area;
+  useEffect(() => {
+    if (current !== area)
+      void navigate({ params: (prev) => ({ ...prev, area: current }), search: true, hash: true, replace: true });
+  }, [area, current, navigate]);
   const seasons = useSeasons();
   const huntYears = seasons.data ?? [];
   const latest = huntYears.at(-1) ?? null;
@@ -518,7 +526,7 @@ function Summary({
           </Button>
         )}
         <ButtonLink
-          to="/"
+          {...SEARCH_LINK}
           search={areaSearchLink(land.id, season ?? undefined)}
           variant="default"
           leftSection={<IconList size={18} />}
@@ -537,7 +545,7 @@ function NotFoundPage(): JSX.Element {
     <BackShell
       title="Area not found"
       body={
-        <EmptyState title="We don't know this area" action={<AnchorLink to="/">Search hunts</AnchorLink>}>
+        <EmptyState title="We don't know this area" action={<AnchorLink {...SEARCH_LINK}>Search hunts</AnchorLink>}>
           It may have been renamed or merged with another. Search for its hunts instead.
         </EmptyState>
       }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { areaAnimals, areaTrend, latestRows } from '../../src/area/harvest';
-import { areaSearchSchema, parseLandId } from '../../src/area/schema';
+import { areaSearchSchema } from '../../src/area/schema';
 import {
   areaHuntsBody,
   bookletNotes,
@@ -14,16 +14,12 @@ import { harvestStat } from '../msw/harvest';
 import { huntDto } from '../msw/hunts';
 
 describe('area URL', () => {
-  it('drops invalid values and ids', () => {
+  it('drops invalid values', () => {
     expect(areaSearchSchema.parse({ season: 'x', tab: 'map', animal: 'Dove' })).toEqual({
       season: undefined,
       tab: undefined,
       animal: undefined,
     });
-    expect(parseLandId('12')).toBe(12);
-    expect(parseLandId('0')).toBeNull();
-    expect(parseLandId('1.5')).toBeNull();
-    expect(parseLandId('abc')).toBeNull();
   });
 });
 

@@ -1,6 +1,7 @@
 import { Box, Button, Group, ScrollArea, Text, Tooltip } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
 import { useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
 import { useMarksParam } from '../../marks/useMarks';
 import {
@@ -93,7 +94,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
           clearCalendarReturn();
           noteUserSearchChange();
           void navigate({
-            to: '/',
+            ...SEARCH_LINK,
             search: pressed ? clearQuickFilterSearch(current ?? {}) : quickFilterSearch(entry, current ?? {}),
           });
         }}
@@ -149,7 +150,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
           {countList !== undefined && shown.length === 0 && (
             <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
               Nothing open soon.{' '}
-              <AnchorLink to="/" search={{ view: 'calendar' }} size="sm">
+              <AnchorLink {...SEARCH_LINK} search={{ view: 'calendar' }} size="sm">
                 Season calendar
               </AnchorLink>
             </Text>

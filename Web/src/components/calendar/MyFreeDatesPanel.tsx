@@ -1,6 +1,7 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import type { JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import type { AnimalGroup } from '../../api/client';
 import {
   freeListSearch,
@@ -124,7 +125,7 @@ export function MyFreeDatesPanel(props: MyFreeDatesPanelProps): JSX.Element {
                       </Text>
                     ) : (
                       <ButtonLink
-                        to="/"
+                        {...SEARCH_LINK}
                         search={freeListSearch(search, set, today)}
                         size="compact-sm"
                         variant="light"

@@ -16,7 +16,7 @@ async function huntCount(page: Page): Promise<number> {
 
 test('defaults to the latest hunt year, showing hunts open today', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-14T10:00:00')); // a Wednesday in bow season
-  await page.goto('/');
+  await page.goto('/hunt/georgia');
   await expect(page.getByRole('combobox', { name: 'Hunt year' })).toHaveValue(/^2026–(2027|27)$/);
   await expect(page.getByText(/^[\d,]+ hunts in 2026–2027$/)).toBeVisible();
   await expect(page.getByLabel('Active filters').getByText('Open now')).toBeVisible();
@@ -24,7 +24,7 @@ test('defaults to the latest hunt year, showing hunts open today', async ({ page
 });
 
 test('filters from a link, and switching the year updates results', async ({ page }) => {
-  await page.goto('/?when=any&animal=%5B%22Bear%22%5D');
+  await page.goto('/hunt/georgia?when=any&animal=%5B%22Bear%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   await expect(page.getByText(/Bear · /).first()).toBeVisible();
   await expect(page.getByText(/Deer · /)).toHaveCount(0);
@@ -38,7 +38,7 @@ test('filters from a link, and switching the year updates results', async ({ pag
 test('a hunt card links to Google Maps directions and to onX, in new tabs', async ({ page }) => {
   // Cards show in the phone's list and in the desktop "Both" view (the desktop list is a table).
   const view = isPhone(page) ? 'list' : 'split';
-  await page.goto(`/?view=${view}&when=any&animal=%5B%22Bear%22%5D&location_type=%5B%22WMA%22%5D`);
+  await page.goto(`/hunt/georgia?view=${view}&when=any&animal=%5B%22Bear%22%5D&location_type=%5B%22WMA%22%5D`);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   const card = page.locator('.mantine-Card-root').filter({ has: page.getByRole('link', { name: 'Area page' }) });
   const google = card.first().getByRole('link', { name: 'Directions in Google Maps' });
@@ -62,7 +62,7 @@ test('a hunt card links to Google Maps directions and to onX, in new tabs', asyn
 });
 
 test('export downloads the filtered hunts, with the filters in the request body, not the URL', async ({ page }) => {
-  await page.goto('/?when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
+  await page.goto('/hunt/georgia?when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   await page.getByRole('button', { name: 'Export' }).click();
   const request = page.waitForRequest((r) => r.method() === 'POST' && r.url().endsWith('/api/hunts/export'));
@@ -77,7 +77,7 @@ test('export downloads the filtered hunts, with the filters in the request body,
 });
 
 test('map shows the matching locations', async ({ page }) => {
-  await page.goto('/?view=map&when=any&animal=%5B%22Bear%22%5D');
+  await page.goto('/hunt/georgia?view=map&when=any&animal=%5B%22Bear%22%5D');
   const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible({ timeout: 30_000 }); // lazy map chunk + WebGL start-up
   if (isPhone(page)) await page.getByRole('button', { name: 'Legend' }).click();
@@ -98,7 +98,7 @@ test('device location gives nearest-first results without putting the location i
   context,
 }) => {
   await context.grantPermissions(['geolocation']);
-  await page.goto('/?when=any&animal=%5B%22Bear%22%5D');
+  await page.goto('/hunt/georgia?when=any&animal=%5B%22Bear%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   const everywhere = await huntCount(page);
 
@@ -125,14 +125,14 @@ test('device location gives nearest-first results without putting the location i
 });
 
 test('Recommended is the default sort for deer, bear and turkey, and only for them', async ({ page }) => {
-  await page.goto('/?when=any&animal=%5B%22Deer%22%5D');
+  await page.goto('/hunt/georgia?when=any&animal=%5B%22Deer%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   const sortBy = page.getByRole('combobox', { name: 'Sort by' });
   await expect(sortBy).toHaveValue('Recommended');
   expect(page.url()).not.toMatch(/sort=/);
 
   // Rabbit has no model: the sort falls back to Soonest (no location here) and Recommended isn't offered.
-  await page.goto('/?when=any&animal=%5B%22Rabbit%22%5D');
+  await page.goto('/hunt/georgia?when=any&animal=%5B%22Rabbit%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   await expect(sortBy).toHaveValue('Soonest');
   await sortBy.click();
@@ -151,7 +151,7 @@ test.describe('themes', () => {
 
   test('follows a dark device, with a dark street map', async ({ page }) => {
     const darkStyle = page.waitForRequest(/tiles\.openfreemap\.org\/styles\/dark/, { timeout: 30_000 });
-    await page.goto('/?view=map&when=any&animal=%5B%22Bear%22%5D');
+    await page.goto('/hunt/georgia?view=map&when=any&animal=%5B%22Bear%22%5D');
     await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
     await darkStyle;
     await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0', {
@@ -160,7 +160,7 @@ test.describe('themes', () => {
     const name = test.info().project.name;
     await page.screenshot({ path: `test-results/dark-map-${name}.png` });
 
-    await page.goto('/?when=any&animal=%5B%22Bear%22%5D');
+    await page.goto('/hunt/georgia?when=any&animal=%5B%22Bear%22%5D');
     await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
     await page.screenshot({ path: `test-results/dark-list-${name}.png` });
     if (isPhone(page)) {
@@ -172,7 +172,7 @@ test.describe('themes', () => {
   });
 
   test('light mode and the accent colour are chosen from the menu and remembered', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/hunt/georgia');
     await expect(page.locator('html')).toHaveAttribute('data-mantine-color-scheme', 'dark');
     const forest = await primaryFilled(page);
 
@@ -195,7 +195,7 @@ test.describe('themes', () => {
 
 test('quick date choices, a start date on its own, and separate start/end sorting', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-10-14T10:00:00')); // Wednesday
-  await page.goto('/?animal=%5B%22Bear%22%5D');
+  await page.goto('/hunt/georgia?animal=%5B%22Bear%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   const openNow = await huntCount(page);
 
@@ -212,12 +212,12 @@ test('quick date choices, a start date on its own, and separate start/end sortin
   await expect.poll(() => huntCount(page)).toBeGreaterThan(openNow);
 
   // A start date with no end date: hunts open on or after it.
-  await page.goto('/?animal=%5B%22Bear%22%5D&when=dates&start_date=2026-12-01');
+  await page.goto('/hunt/georgia?animal=%5B%22Bear%22%5D&when=dates&start_date=2026-12-01');
   await expect(page.getByLabel('Active filters').getByText('Open from Dec 1, 2026')).toBeVisible();
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 
   if (!isPhone(page)) {
-    await page.goto('/?view=list&when=any&animal=%5B%22Bear%22%5D'); // the table is the desktop List view
+    await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Bear%22%5D'); // the table is the desktop List view
     const table = page.getByRole('table');
     // One Dates column, sorting by the first day.
     await expect(table.getByRole('columnheader', { name: 'Start' })).toHaveCount(0);
@@ -235,7 +235,7 @@ test("a map area's hunts include the sub-areas it is linked to", async ({ page, 
   };
   const grant = options.publicLands.find((l) => l.name === 'B. F. Grant WMA');
   expect(grant).toBeDefined();
-  await page.goto(`/?when=any&public_land=%5B${String(grant?.id)}%5D`);
+  await page.goto(`/hunt/georgia?when=any&public_land=%5B${String(grant?.id)}%5D`);
   await expect(page.getByLabel('Active filters').getByText('B. F. Grant WMA')).toBeVisible();
   // Hunts the booklet lists under sub-area names, linked to the same land.
   await expect(page.getByText(/MARSH Pond/).first()).toBeVisible();
@@ -244,7 +244,7 @@ test("a map area's hunts include the sub-areas it is linked to", async ({ page, 
 
 test('the filters button counts results in the map view too', async ({ page }) => {
   test.skip(!isPhone(page), 'the filters drawer is the phone and tablet layout');
-  await page.goto('/?view=map&when=any');
+  await page.goto('/hunt/georgia?view=map&when=any');
   await openFilters(page);
   const show = page.getByRole('button', { name: /^Show [\d,]+ hunts?$/ });
   await expect(show).toBeVisible({ timeout: 30_000 });
@@ -255,7 +255,7 @@ test('the filters button counts results in the map view too', async ({ page }) =
 
 test('changing page in the desktop "Both" view returns the list to the top', async ({ page }) => {
   test.skip(isPhone(page), '"Both" is the desktop layout');
-  await page.goto('/?view=split&when=any');
+  await page.goto('/hunt/georgia?view=split&when=any');
   // The results panel (the sidebar is a scroll area too).
   const list = page.locator('.mantine-ScrollArea-viewport').filter({ hasText: 'in 2026–2027' });
   await expect(list).toBeVisible();
@@ -270,7 +270,7 @@ test('changing page in the desktop "Both" view returns the list to the top', asy
 test('in the desktop "Both" view, a card marks its area on the map and brings it into view', async ({ page }) => {
   test.skip(isPhone(page), '"Both" is the desktop layout');
   // The WMAs within 15 miles of Ellijay, so the first card's area is in view.
-  await page.goto('/?view=split&when=any&near=34.7,-84.4&radius_miles=15&location_type=%5B%22WMA%22%5D');
+  await page.goto('/hunt/georgia?view=split&when=any&near=34.7,-84.4&radius_miles=15&location_type=%5B%22WMA%22%5D');
   const map = page.locator('[data-rendered-points]');
   await expect(map).not.toHaveAttribute('data-rendered-points', '0', { timeout: 30_000 });
   await expect(map).toHaveAttribute('data-focused-land', '');
@@ -295,7 +295,7 @@ test('in the desktop "Both" view, a card marks its area on the map and brings it
 });
 
 test('the statewide side is separate, with a county map of zones and county-list hunts', async ({ page }) => {
-  await page.goto('/?when=any');
+  await page.goto('/hunt/georgia?when=any');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
   await page.getByText('Statewide', { exact: true }).first().click();
   await expect(page).toHaveURL(/scope=statewide/);
@@ -331,7 +331,7 @@ test('the statewide side is separate, with a county map of zones and county-list
 
 test('a quick filter starts a fresh search for its animals, open soon, on public land', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-14T10:00:00')); // a Monday: duck season, no turkey
-  await page.goto('/?when=any&weapon=%5B%22Archery%22%5D&scope=statewide');
+  await page.goto('/hunt/georgia?when=any&weapon=%5B%22Archery%22%5D&scope=statewide');
   const bar = page.getByRole('group', { name: 'Quick filters' });
   await expect(bar.getByRole('button', { name: 'Migratory birds' })).toBeVisible();
   // Turkey opens in the spring: nothing to find in the next 2 weeks, so no button.
@@ -376,7 +376,7 @@ test('a quick filter starts a fresh search for its animals, open soon, on public
 
 test('the Feral hog quick filter lists hog hunts, those made by the hog rule included', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-12-14T10:00:00'));
-  await page.goto('/?view=list');
+  await page.goto('/hunt/georgia?view=list');
   const bar = page.getByRole('group', { name: 'Quick filters' });
   const hog = bar.getByRole('button', { name: 'Feral hog' });
   await expect(hog).toBeVisible();
@@ -400,7 +400,7 @@ test('the desktop table fits a 1280px screen, and its header row stays in view a
   test.skip(isPhone(page), 'the table is the desktop List view');
   await page.setViewportSize({ width: 1280, height: 800 });
   // Deer fills every data column: rut, hunters, harvest, success and average.
-  await page.goto('/?view=list&when=any&animal=%5B%22Deer%22%5D');
+  await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%5D');
   const table = page.getByRole('table');
   for (const name of [/^Rut/, /^Hunters/, /^Avg success/]) {
     await expect(table.getByRole('columnheader', { name })).toBeVisible();
@@ -425,7 +425,7 @@ test('the desktop table fits a 1280px screen, and its header row stays in view a
 
 test('desktop users can hide and show the filters sidebar and keep the choice across reloads', async ({ page }) => {
   test.skip(isPhone(page), 'hiding the desktop sidebar is the desktop layout');
-  await page.goto('/?view=list&when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
+  await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D');
 
   const table = page.getByRole('table');
   const sidebar = page.getByRole('navigation', { name: 'Filters' });
@@ -474,7 +474,7 @@ function overlaps(
 
 test('map controls and overlays do not overlap on phone statewide or 1200 px desktop split', async ({ page }) => {
   if (isPhone(page)) {
-    await page.goto('/?scope=statewide&view=map&when=any');
+    await page.goto('/hunt/georgia?scope=statewide&view=map&when=any');
     await expect(page.locator('[data-map-idle="true"]')).toBeVisible({ timeout: 20_000 });
     const basemap = await page.getByRole('radiogroup', { name: 'Base map' }).boundingBox();
     const mapShows = await page.getByRole('combobox', { name: 'Map shows' }).boundingBox();
@@ -485,7 +485,7 @@ test('map controls and overlays do not overlap on phone statewide or 1200 px des
   }
 
   await page.setViewportSize({ width: 1200, height: 800 });
-  await page.goto('/?view=split&when=any&animal=%5B%22Bear%22%5D');
+  await page.goto('/hunt/georgia?view=split&when=any&animal=%5B%22Bear%22%5D');
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0', {
     timeout: 30_000,

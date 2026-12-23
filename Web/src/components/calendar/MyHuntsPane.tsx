@@ -3,6 +3,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { IconCalendarOff, IconLogin } from '@tabler/icons-react';
 import { useRouterState } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import { useMe } from '../../auth/session';
 import { companions, conflicted, conflicts } from '../../calendar/highlights';
 import {
@@ -236,7 +237,7 @@ function Plans({
         icon={<IconCalendarOff size={32} opacity={0.5} />}
         title={mineEmptyTitle(show)}
         action={
-          <ButtonLink to="/" search={{ season, view: 'list' }} variant="light">
+          <ButtonLink {...SEARCH_LINK} search={{ season, view: 'list' }} variant="light">
             Find hunts to mark
           </ButtonLink>
         }

@@ -1,5 +1,6 @@
 import { Button, Group, SimpleGrid, Stack, Text } from '@mantine/core';
 import { useId, useState, type JSX, type ReactNode } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { areaSearchLink, seasonSections } from '../../area/seasons';
 import { HUNT_MARKS, MARK_LABELS } from '../../marks/marks';
@@ -45,7 +46,7 @@ export function AreaSeasons({
         .join(' or ');
   const current = open.length + upcoming.length > 0;
   const all = (
-    <AnchorLink to="/" search={areaSearchLink(landId, season)} size="sm">
+    <AnchorLink {...SEARCH_LINK} search={areaSearchLink(landId, season)} size="sm">
       All {countLabel(hunts.length, 'season')} in {seasonLabelShort(season)} in the search
     </AnchorLink>
   );

@@ -64,7 +64,7 @@ const labelsOf = async (map: Locator): Promise<number[]> =>
 test('names an area inside its outline and fades the name as the area fills the map', async ({ page, request }) => {
   const name = 'Blanton Creek WMA';
   const { id, fitZoom } = await landWithOutline(request, name);
-  await page.goto(`/?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  await page.goto(`/hunt/georgia?view=map&when=any&public_land=%5B${String(id)}%5D`);
   const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible({ timeout: 30_000 });
   const map = page.locator('[data-visible-labels]');
@@ -91,7 +91,7 @@ test('names an area inside its outline and fades the name as the area fills the 
 
 test('names several north Georgia areas at once', async ({ page }) => {
   // The WMAs within 15 miles of Ellijay, seen from zoom 10.
-  await page.goto('/?view=map&when=any&near=34.7,-84.4&radius_miles=15&location_type=%5B%22WMA%22%5D');
+  await page.goto('/hunt/georgia?view=map&when=any&near=34.7,-84.4&radius_miles=15&location_type=%5B%22WMA%22%5D');
   await expect(page.locator('canvas.maplibregl-canvas')).toBeVisible({ timeout: 30_000 });
   const map = page.locator('[data-visible-labels]');
   await expect(map).not.toHaveAttribute('data-rendered-outlines', '0', { timeout: 60_000 });
@@ -104,7 +104,7 @@ test('names a far piece of an area, and opens its popup where it was clicked, wi
   page,
   request,
 }) => {
-  await page.goto('/?view=map&when=any');
+  await page.goto('/hunt/georgia?view=map&when=any');
   const canvas = page.locator('canvas.maplibregl-canvas');
   await expect(canvas).toBeVisible({ timeout: 30_000 });
   const size = await canvas.boundingBox();
@@ -138,7 +138,7 @@ test('names a far piece of an area, and opens its popup where it was clicked, wi
   if (!best) throw new Error('no seeded land has a far enough piece');
   const { id, piece, others, zoom } = best;
 
-  await page.goto(`/?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  await page.goto(`/hunt/georgia?view=map&when=any&public_land=%5B${String(id)}%5D`);
   await expect(canvas).toBeVisible({ timeout: 30_000 });
   const map = page.locator('[data-visible-labels]');
   await expect(map).toHaveAttribute('data-rendered-outlines', '1', { timeout: 60_000 });

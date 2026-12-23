@@ -5,9 +5,11 @@ import {
   createRoute,
   createRouter,
   lazyRouteComponent,
+  notFound,
   Outlet,
   redirect,
 } from '@tanstack/react-router';
+import { areaPath, harvestPath, searchPath } from '@ga-hunts/api/addresses';
 import { z } from 'zod';
 import { LAND_HOG_STATUSES } from '../admin/feral-hogs';
 import { OUTLINE_STATES } from '../admin/outline';
@@ -16,6 +18,7 @@ import { areaSearchSchema } from '../area/schema';
 import { harvestSchema } from '../harvest/schema';
 import { RESULTS_LIST_ID, SearchPage } from '../pages/SearchPage';
 import { searchSchema } from '../search/schema';
+import { SEARCH_LINK, STATE } from './addresses';
 import { ErrorScreen } from './ErrorScreen';
 import { Root } from './Root';
 import { NotFoundScreen, PendingScreen } from './RouteFallbacks';
@@ -27,9 +30,23 @@ export interface RouterContext {
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Root, errorComponent: ErrorScreen });
 
+/**
+ * The public hunt pages of one state, under `/hunt/georgia`. A name we have no state for is "not found". Other states
+ * and other kinds of trip can have addresses beside these later.
+ */
+const stateRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/hunt/$state',
+  beforeLoad: ({ params }) => {
+    // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's own signal
+    if (params.state !== STATE) throw notFound();
+  },
+  component: Outlet,
+});
+
 /** The search page. Its URL search params are the filter state, validated by `searchSchema`. */
 const searchRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => stateRoute,
   path: '/',
   validateSearch: searchSchema,
   component: SearchPage,
@@ -40,7 +57,7 @@ const searchRoute = createRoute({
  * params are the filter state, validated by `harvestSchema`.
  */
 const harvestRoute = createRoute({
-  getParentRoute: () => rootRoute,
+  getParentRoute: () => stateRoute,
   path: '/harvest',
   validateSearch: harvestSchema,
   component: lazyRouteComponent(() => import('../pages/HarvestPage'), 'HarvestPage'),
@@ -48,13 +65,47 @@ const harvestRoute = createRoute({
 
 /**
  * One public land: map, seasons timeline and list, harvest by season, booklet notes (lazy). Its
- * URL search params (hunt year, tab) are validated by `areaSearchSchema`.
+ * URL search params (hunt year, tab) are validated by `areaSearchSchema`. `$area` is the land's number and name
+ * (`8-allatoona-wma`): only the number finds the land.
  */
 const areaRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/area/$publicLandId',
+  getParentRoute: () => stateRoute,
+  path: '/area/$area',
   validateSearch: areaSearchSchema,
   component: lazyRouteComponent(() => import('../pages/AreaPage'), 'AreaPage'),
+});
+
+// ----- Old addresses ----------------------------------------------------------------------------
+
+/**
+ * The addresses from before `/hunt/<state>`, kept with their query and hash. The server redirects them too
+ * (`API/src/http/web.ts`), but the installed app answers from its offline copy and never asks it.
+ */
+const oldAddress = (path: string, { searchStr, hash }: { readonly searchStr: string; readonly hash: string }): string =>
+  `${path}${searchStr}${hash === '' ? '' : `#${hash}`}`;
+
+const homeRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  beforeLoad: ({ location }) => {
+    throw redirect({ href: oldAddress(searchPath(STATE), location) });
+  },
+});
+
+const oldHarvestRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/harvest',
+  beforeLoad: ({ location }) => {
+    throw redirect({ href: oldAddress(harvestPath(STATE), location) });
+  },
+});
+
+const oldAreaRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/area/$area',
+  beforeLoad: ({ location, params }) => {
+    throw redirect({ href: oldAddress(areaPath(STATE, encodeURIComponent(params.area)), location) });
+  },
 });
 
 // ----- Signed-out pages (lazy: public visitors never download them) ----------------------------
@@ -171,7 +222,7 @@ const adminRoute = createRoute({
   path: '/admin',
   beforeLoad: ({ context, location }) => {
     const { user } = context;
-    if (!user.staff) throw redirect({ to: '/' });
+    if (!user.staff) throw redirect(SEARCH_LINK);
     if (user.staffSessionExpired)
       throw redirect({ to: '/login', search: { redirect: location.href, notice: 'expired' } });
     if (!user.mfaEnrolled) throw redirect({ to: '/account', search: { mfa: 'required' } });
@@ -309,9 +360,10 @@ const adminAuditRoute = createRoute({
 });
 
 const routeTree = rootRoute.addChildren([
-  searchRoute,
-  harvestRoute,
-  areaRoute,
+  homeRoute,
+  stateRoute.addChildren([searchRoute, harvestRoute, areaRoute]),
+  oldHarvestRoute,
+  oldAreaRoute,
   loginRoute,
   forgotPasswordRoute,
   resetPasswordRoute,

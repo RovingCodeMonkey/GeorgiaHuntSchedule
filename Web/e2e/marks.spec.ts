@@ -79,7 +79,7 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   ).hunts;
   expect(all.length).toBeGreaterThan(1);
 
-  await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, all.length);
   // Sorted soonest first: the first "Plan" button is the first hunt's; then the first star left
   // unpressed is the second hunt's (a Going hunt has no star).
@@ -118,20 +118,20 @@ test('a user marks hunts, shows only Going ones everywhere, keeps the choice and
   await expect(page.getByRole('group', { name: 'Active filters' }).getByText('Only going')).toBeVisible();
 
   // The area page agrees, and says why.
-  await page.goto(`/area/${String(landId)}?season=2026`);
+  await page.goto(`/hunt/georgia/area/${String(landId)}?season=2026`);
   await expect(page.getByText('Only your going hunts are shown.')).toBeVisible();
   await expect(page.getByText(/^1 season in 2026–2027/)).toBeVisible();
 
   // So does the calendar, in the week the Going hunt opens.
   if (going.start_date) {
-    await page.goto(`/?view=calendar&events=open&on=${going.start_date}`);
+    await page.goto(`/hunt/georgia?view=calendar&events=open&on=${going.start_date}`);
     // A bar's name starts with what it shows (the Going pill, then weapon · where), then the animal and its days.
     const name = new RegExp(`^✓ Going ${going.weapon_type} · .*; ${going.animal}, opens`);
     await expect(page.getByRole('button', { name }).first()).toBeVisible();
   }
 
   // The choice is saved on the account: a reload keeps it.
-  await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, 1);
 
   // Back to all hunts from the chip.
@@ -149,7 +149,9 @@ test('a cluster card marks every hunt in it, and reads Mixed once one differs', 
   await expect(page).toHaveURL(/\/account/);
 
   const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
-  await page.goto(`/?view=list&when=any&location_name=${list('Alapaha River WMA')}&animal_group=${list('small-game')}`);
+  await page.goto(
+    `/hunt/georgia?view=list&when=any&location_name=${list('Alapaha River WMA')}&animal_group=${list('small-game')}`,
+  );
   await expect(page.getByText('4 results · 8 hunts in 2026–2027')).toBeVisible();
   const cluster = /Alapaha River WMA, Small game: Squirrel, Raccoon, Opossum/;
   await mark(page, new RegExp(`^Plan all of ${cluster.source}`), 'Going');
@@ -195,7 +197,7 @@ test('an ignored hunt leaves every search until Ignored is ticked in My marks', 
     ).json()) as { total: number }
   ).total;
 
-  await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await countText(page, total);
   await mark(page, /^Plan /, 'Ignore');
   await countText(page, total - 1);
@@ -245,7 +247,7 @@ test('a user marks Going days in several batches: the first days, then every wee
   if (!long?.start_date || !long.end_date) throw new Error(`no long hunt at ${LAND}`);
   await page.request.put(`/api/me/marks/${String(long.id)}`, { data: { status: 'going' } });
 
-  await page.goto(`/?view=list&when=any&public_land=%5B${String(landId)}%5D`);
+  await page.goto(`/hunt/georgia?view=list&when=any&public_land=%5B${String(landId)}%5D`);
   await page.getByRole('button', { name: /^Going: / }).click();
   const dialog = page.getByRole('dialog', { name: /^Plan: / });
   await dialog.getByRole('button', { name: 'First 5 days' }).click();
@@ -321,7 +323,7 @@ test('My hunts shows a Going hunt in two batches by month, its name leads to its
     });
 
   // My hunts opens on the month.
-  await page.goto(`/?view=calendar&cal=mine&on=${iso(start)}`);
+  await page.goto(`/hunt/georgia?view=calendar&cal=mine&on=${iso(start)}`);
   const month = page.getByRole('heading', { name: start.format('MMMM YYYY') });
   await expect(month).toBeVisible();
   await expect(bar(first).first()).toBeVisible();
@@ -334,7 +336,7 @@ test('My hunts shows a Going hunt in two batches by month, its name leads to its
 
   // The hunt's name opens the area page on its hunt year; its Back comes back to My hunts.
   await page.getByRole('link', { name: LAND, exact: true }).first().click();
-  await expect(page).toHaveURL(new RegExp(`/area/${String(landId)}\\?season=2026`));
+  await expect(page).toHaveURL(new RegExp(`/hunt/georgia/area/${String(landId)}-[a-z-]+\\?season=2026`));
   await expect(page.getByRole('heading', { name: LAND, level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL(/cal=mine/);

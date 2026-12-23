@@ -1,6 +1,7 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
 import { IconAlertTriangle, IconCalendarPlus } from '@tabler/icons-react';
 import { useMemo, type JSX, type ReactNode } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import { markSpan } from '../../calendar/conflicts';
 import {
   companions,
@@ -55,8 +56,7 @@ function Place({
   if (mark.public_land_id === null) return <>{mark.location_name}</>;
   return (
     <AnchorLink
-      to="/area/$publicLandId"
-      params={{ publicLandId: String(mark.public_land_id) }}
+      {...areaPageLink(mark.public_land_id, mark.location_name)}
       search={{ season: mark.season_start_year }}
       size="sm"
       underline="always"

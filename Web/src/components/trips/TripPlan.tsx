@@ -1,6 +1,7 @@
 import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core';
 import { IconDots } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
+import { SEARCH_LINK, areaPageLink } from '../../app/addresses';
 import { freeListSearch } from '../../calendar/free';
 import { huntTitle } from '../../search/format';
 import { todayIso } from '../../search/when';
@@ -250,7 +251,7 @@ function StopSection({
                 Nothing planned yet.
               </Text>
               <Group gap="xs">
-                <ButtonLink to="/" search={find} variant="light" size="compact-sm">
+                <ButtonLink {...SEARCH_LINK} search={find} variant="light" size="compact-sm">
                   {stop.days.length === 1 ? 'Find hunts for this day' : 'Find hunts for these days'}
                 </ButtonLink>
                 <Button
@@ -319,12 +320,7 @@ function HuntLine({
         </span>
         <Stack gap={0} style={{ minWidth: 0 }}>
           {hunt.public_land_id !== null ? (
-            <AnchorLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(hunt.public_land_id) }}
-              fw={600}
-              size="sm"
-            >
+            <AnchorLink {...areaPageLink(hunt.public_land_id, hunt.location_name)} fw={600} size="sm">
               {place}
             </AnchorLink>
           ) : (

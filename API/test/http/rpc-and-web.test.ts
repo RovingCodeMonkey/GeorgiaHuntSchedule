@@ -70,14 +70,14 @@ describe('serving the built Web app', () => {
   it('serves index.html for app routes and caches hashed assets', async () => {
     const { app } = appWith({ WEB_DIST: fakeDist() });
 
-    const home = await app.request('/');
+    const home = await app.request('/hunt/georgia');
     expect(home.status).toBe(200);
     expect(await home.text()).toContain('<title>Hunts</title>');
-    // The app shell is always revalidated, served at / or by name, so a deploy shows at once.
+    // The app shell is always revalidated, served at a page's address or by name, so a deploy shows at once.
     expect(home.headers.get('cache-control')).toBe('no-cache');
     expect((await app.request('/index.html')).headers.get('cache-control')).toBe('no-cache');
 
-    const deepLink = await app.request('/?animal=Bear&season=2026');
+    const deepLink = await app.request('/hunt/georgia?animal=Bear&season=2026');
     expect(await deepLink.text()).toContain('<div id="root">');
     const clientRoute = await app.request('/some/client/route');
     expect(clientRoute.headers.get('cache-control')).toBe('no-cache');
@@ -114,7 +114,7 @@ describe('serving the built Web app', () => {
     expect(csp).toContain('connect-src');
     // Google sign-in photos (avatars) are URLs on its image host.
     expect(csp).toMatch(/img-src [^;]*https:\/\/\*\.googleusercontent\.com/);
-    expect((await app.request('/')).headers.get('content-security-policy')).toBe(csp);
+    expect((await app.request('/hunt/georgia')).headers.get('content-security-policy')).toBe(csp);
     expect((await app.request('/sw.js')).headers.get('cache-control')).toBe('no-cache');
     expect((await app.request('/manifest.webmanifest')).headers.get('cache-control')).toBe('no-cache');
     // Not on scripts; API responses get their own, stricter policy.
@@ -122,6 +122,49 @@ describe('serving the built Web app', () => {
     expect((await app.request('/api/hunts/filters')).headers.get('content-security-policy')).toBe(
       "default-src 'none'; frame-ancestors 'none'",
     );
+  });
+
+  describe('addresses', () => {
+    const where = (res: Response) => [res.status, res.headers.get('location')];
+
+    it('sends the bare address and the old ones to their pages, with their query', async () => {
+      const { app, stores } = appWith({ WEB_DIST: fakeDist() });
+      await seedHunts(stores);
+      const near = (await stores.publicLands.listDetailed()).find((l) => l.name === 'Near WMA');
+      const id = String(near?.id);
+      const query = '?animal=%5B%22Bear%22%5D&when=any';
+
+      const home = await app.request('/');
+      expect(where(home)).toEqual([302, '/hunt/georgia']);
+      expect(where(await app.request(`/${query}`))).toEqual([302, `/hunt/georgia${query}`]);
+      expect(where(await app.request(`/harvest${query}`))).toEqual([301, `/hunt/georgia/harvest${query}`]);
+      const area = await app.request(`/area/${id}?tab=notes`);
+      expect(where(area)).toEqual([301, `/hunt/georgia/area/${id}-near-wma?tab=notes`]);
+      // A browser keeps an uncontrolled 301 for good, which would loop once a land got its old name back.
+      expect(area.headers.get('cache-control')).toBe('no-cache');
+    });
+
+    it("corrects an area's missing or outdated name, and leaves unknown lands and states to the app", async () => {
+      const { app, stores } = appWith({ WEB_DIST: fakeDist() });
+      await seedHunts(stores);
+      const near = (await stores.publicLands.listDetailed()).find((l) => l.name === 'Near WMA');
+      const current = `/hunt/georgia/area/${String(near?.id)}-near-wma`;
+
+      expect((await app.request(current)).status).toBe(200);
+      for (const old of [String(near?.id), `${String(near?.id)}-older-name`]) {
+        expect(where(await app.request(`/hunt/georgia/area/${old}?season=2026`))).toEqual([
+          301,
+          `${current}?season=2026`,
+        ]);
+      }
+      for (const path of [
+        '/area/999999',
+        '/area/abc',
+        '/hunt/georgia/area/999999',
+        `/hunt/florida/area/${String(near?.id)}`,
+      ])
+        expect((await app.request(path)).status, path).toBe(200);
+    });
   });
 
   it('mounts nothing when there is no build', async () => {

@@ -2,13 +2,13 @@
 
 <!-- plan
 index: Analytics and SEO
-status: Todo
-next: Build as four PRs, `feat/state-addresses` first (no migration)
+status: In progress
+next: Part 1 is built; `feat/server-page-heads` follows the first-load plan (no migration), and `feat/visit-counts` can go into any gap
 mockups: yes
 build: Opus, medium
 -->
 
-Status: **Todo** (Dec 22, 2026). The owner approved the mockups. Claims no migration.
+Status: **In progress** (Dec 23, 2026): part 1 is built, parts 2 to 4 are to do. The owner approved the mockups. Claims no migration.
 
 Mockups: [season page, phone](mockups/AnimalPagePhone.html), [season page, desktop](mockups/AnimalPageDesktop.html),
 [Google and shared links](mockups/SearchAndShare.html). Open them in a browser; they need no network.
@@ -57,7 +57,13 @@ friends use. The season pages (part 3) only matter for strangers arriving from G
 
 ## Part 1: addresses that leave room (`feat/state-addresses`)
 
-Build with: Opus, medium.
+**Built** (Dec 23, 2026, PR_LINK). How it differs from the text below:
+
+- The shared address code is `API/src/domain/addresses.ts`, which the server and the Web both use; `parseLandId` moved there.
+- Redirects for good (301) are sent with `Cache-Control: no-cache`. Browsers otherwise keep them for ever, and a land
+  renamed and later named back would loop.
+- Emails and calendar files needed no change: they link only to whole-site pages (friends, trips, sign-in).
+- A land the server doesn't know isn't redirected; the app says "not found". Part 2 makes that a 404.
 
 Do this before launch: moving pages later means redirects, and weeks of unsettled search results.
 

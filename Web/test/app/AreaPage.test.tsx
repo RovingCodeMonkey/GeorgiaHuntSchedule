@@ -10,6 +10,7 @@ import { createAppRouter } from '../../src/app/router';
 import { captureDownloads, icsEvents } from '../download';
 import { meHandler } from '../msw/auth';
 import { bookletHandlers, LISTING } from '../msw/booklet';
+import { areaPageLink } from '../../src/app/addresses';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
@@ -178,7 +179,7 @@ function renderAt(url: string) {
 
 describe('AreaPage (phone layout)', () => {
   it("shows the land and this year's seasons around today", async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     expect(await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' })).toBeInTheDocument();
     expect(screen.getByText('Jasper, Jones and Putnam counties')).toBeInTheDocument();
     expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
@@ -228,7 +229,7 @@ describe('AreaPage (phone layout)', () => {
         } satisfies PublicLandDto),
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const panel = await screen.findByRole('region', { name: 'Deer rut' });
     const table = within(panel).getByRole('table', { name: 'Stage dates' });
     expect(within(table).getByRole('columnheader', { name: 'Jasper, Putnam Co.' })).toBeInTheDocument();
@@ -260,7 +261,7 @@ describe('AreaPage (phone layout)', () => {
         } satisfies PublicLandDto),
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const dnr = await screen.findByRole('group', { name: 'Georgia DNR lists:' });
     expect(within(dnr).getByText('Camping')).toBeInTheDocument();
     expect(within(dnr).getByText('Boat ramp')).toBeInTheDocument();
@@ -292,7 +293,7 @@ describe('AreaPage (phone layout)', () => {
         } satisfies PublicLandDto),
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const panel = await screen.findByRole('region', { name: 'Allatoona Lake: US Army Corps of Engineers' });
     expect(within(panel).getByText('You need the project’s hunting permit. $25 a season.')).toBeInTheDocument();
     expect(within(panel).getByText(/Feral Hog: archery only, during deer season/)).toBeInTheDocument();
@@ -302,7 +303,7 @@ describe('AreaPage (phone layout)', () => {
   });
 
   it('has no Corps panel away from a Corps lake', async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
     expect(screen.queryByRole('region', { name: /US Army Corps of Engineers/ })).not.toBeInTheDocument();
   });
@@ -333,7 +334,7 @@ describe('AreaPage (phone layout)', () => {
         } satisfies PublicLandDto),
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const legend = await screen.findByRole('region', { name: 'Marked areas on the map' });
     expect(within(legend).getByText(': No Hunting Zone, Out Area')).toBeInTheDocument();
     expect(within(legend).getByText('Archery only')).toBeInTheDocument();
@@ -341,7 +342,7 @@ describe('AreaPage (phone layout)', () => {
   });
 
   it('shows no area legend without marked areas', async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     await screen.findByText(/Jasper, Jones/);
     expect(screen.queryByRole('region', { name: 'Marked areas on the map' })).not.toBeInTheDocument();
   });
@@ -352,7 +353,7 @@ describe('AreaPage (phone layout)', () => {
         HttpResponse.json({ ...LAND, notices: [{ kind: 'cwd', counties: ['Jones'] }] } satisfies PublicLandDto),
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('CWD area')).toBeInTheDocument();
     expect(
@@ -393,7 +394,7 @@ describe('AreaPage (phone layout)', () => {
       }),
     );
     const user = userEvent.setup();
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     expect(await screen.findByText('Feral hogs', { selector: '.mantine-Badge-label' })).toBeInTheDocument();
     const section = await screen.findByRole('region', { name: 'Feral hogs · 1 hunt' });
     expect(searches.find((s) => 'animal' in s)).toEqual({
@@ -438,7 +439,7 @@ describe('AreaPage (phone layout)', () => {
       }),
     );
     const user = userEvent.setup();
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const button = await screen.findByRole('button', { name: 'Add to my calendar' });
     expect(screen.getByText('2 openings · 1 season without published dates left out')).toBeInTheDocument();
     await user.click(button);
@@ -464,19 +465,19 @@ describe('AreaPage (phone layout)', () => {
         return HttpResponse.json(huntPage('animal' in sent ? [] : archery, { limit: 1000 }));
       }),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     expect(await screen.findByText('Archery equipment only for its seasons marked "Archery only area".')).toBeVisible();
     expect(screen.getAllByText('Archery only area', { selector: '.mantine-Badge-label' }).length).toBeGreaterThan(0);
   });
 
   it('says nothing about archery at a land without archery-only hunts', async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     await screen.findByText(/^3 seasons in/);
     expect(screen.queryByText(/^Archery equipment only/)).not.toBeInTheDocument();
   });
 
   it('has no feral hog section at a land without hogs or hog hunts', async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     await screen.findByText(/^3 seasons in/);
     await waitFor(() => {
       expect(searches.some((s) => 'animal' in s)).toBe(true);
@@ -486,7 +487,7 @@ describe('AreaPage (phone layout)', () => {
   });
 
   it('has no rut panel without rut data', async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     await screen.findByRole('tab', { name: 'Seasons', selected: true });
     await screen.findByText(/^3 seasons in/);
     expect(screen.queryByRole('region', { name: 'Deer rut' })).not.toBeInTheDocument();
@@ -494,7 +495,7 @@ describe('AreaPage (phone layout)', () => {
 
   it('shows the harvest by season, loading it only on its tab', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/area/1');
+    const router = renderAt('/hunt/georgia/area/1');
     await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38');
     expect(harvestQueries).toHaveLength(0);
 
@@ -517,13 +518,13 @@ describe('AreaPage (phone layout)', () => {
     expect(within(latest).getByText('DNR: Deer Archery Either Sex')).toBeInTheDocument();
     expect(within(latest).getByRole('link', { name: 'In harvest results' })).toHaveAttribute(
       'href',
-      '/harvest?season=2025&public_land=%5B1%5D',
+      '/hunt/georgia/harvest?season=2025&public_land=%5B1%5D',
     );
   });
 
   it("lists the booklet's notes once each", async () => {
     const user = userEvent.setup();
-    renderAt('/area/1?tab=notes');
+    renderAt('/hunt/georgia/area/1?tab=notes');
     expect(await screen.findByText('Bucks must have 4 points on one side.')).toBeInTheDocument();
     expect(screen.getByText('Deer · Firearms')).toBeInTheDocument();
     expect(screen.getByText(/booklet pages 37–38/)).toBeInTheDocument();
@@ -533,7 +534,7 @@ describe('AreaPage (phone layout)', () => {
 
   it("shows the booklet's own listings when the year has them", async () => {
     server.use(...bookletHandlers({}, { 1: { season: 2026, file: 'booklet.pdf', excerpts: [LISTING] } }));
-    renderAt('/area/1?tab=notes');
+    renderAt('/hunt/georgia/area/1?tab=notes');
     expect(await screen.findByText('ALLATOONA WMA')).toBeInTheDocument();
     expect(
       screen.getByText(/As printed in the 2026–2027 booklet of hunting regulations, pages 30–31/),
@@ -545,14 +546,27 @@ describe('AreaPage (phone layout)', () => {
   });
 
   it('opens the latest hunt year for a year without a booklet', async () => {
-    renderAt('/area/1?season=1999');
+    renderAt('/hunt/georgia/area/1?season=1999');
     expect(await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38')).toBeInTheDocument();
     expect(new Set(searches.map((s) => String(s.season)))).toEqual(new Set(['2026'])); // never asked for 1999
     expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
   });
 
+  it.each([
+    ['from before /hunt/georgia', '/area/1?season=2025&tab=notes#top'],
+    ['without a name', '/hunt/georgia/area/1?season=2025&tab=notes#top'],
+    ['with an outdated name', '/hunt/georgia/area/1-old-creek-wma?season=2025&tab=notes#top'],
+  ])('corrects an address %s, keeping its query and hash', async (_, url) => {
+    const router = renderAt(url);
+    await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
+    await waitFor(() => {
+      expect(router.state.location.href).toBe('/hunt/georgia/area/1-cedar-creek-wma?season=2025&tab=notes#top');
+    });
+    expect(router.history.length).toBe(1); // replaced, so Back doesn't land on it again
+  });
+
   it('names the tab after the area', async () => {
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
     await waitFor(() => {
       expect(document.title).toBe('Cedar Creek WMA · Georgia Hunting Seasons');
@@ -561,7 +575,7 @@ describe('AreaPage (phone layout)', () => {
 
   it('changes the hunt year from the header', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/area/1');
+    const router = renderAt('/hunt/georgia/area/1');
     await screen.findByText('3 seasons in 2026–2027 · Booklet pages 37–38');
     await user.click(screen.getByRole('combobox', { name: 'Hunt year' }));
     await user.click(screen.getByRole('option', { name: '2025–26', hidden: true }));
@@ -575,18 +589,18 @@ describe('AreaPage (phone layout)', () => {
 
   it('goes Back to the page before, or to the search when opened directly', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/area/1');
+    const router = renderAt('/hunt/georgia/area/1');
     await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
-    await router.navigate({ to: '/area/$publicLandId', params: { publicLandId: '1' }, search: { tab: 'notes' } });
+    await router.navigate({ ...areaPageLink(1, 'Cedar Creek WMA'), search: { tab: 'notes' } });
     await user.click(screen.getByRole('button', { name: 'Back' }));
     await waitFor(() => {
       expect(router.state.location.search).toEqual({});
     });
-    expect(router.state.location.pathname).toBe('/area/1');
+    expect(router.state.location.pathname).toBe('/hunt/georgia/area/1-cedar-creek-wma');
 
     await user.click(screen.getByRole('button', { name: 'Back' }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/');
+      expect(router.state.location.pathname).toBe('/hunt/georgia');
     });
   });
 
@@ -603,7 +617,7 @@ describe('AreaPage (phone layout)', () => {
         { once: true },
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Could not load this area')).toBeInTheDocument();
     expect(within(alert).getByText('Reference: req-7')).toBeInTheDocument();
@@ -620,7 +634,7 @@ describe('AreaPage (phone layout)', () => {
         { once: true },
       ),
     );
-    renderAt('/area/1?tab=harvest');
+    renderAt('/hunt/georgia/area/1?tab=harvest');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Could not load the harvest figures')).toBeInTheDocument();
     await user.click(within(alert).getByRole('button', { name: 'Try again' }));
@@ -628,9 +642,9 @@ describe('AreaPage (phone layout)', () => {
   });
 
   it('says so for an unknown area', async () => {
-    renderAt('/area/99');
+    renderAt('/hunt/georgia/area/99');
     expect(await screen.findByText("We don't know this area")).toBeInTheDocument();
-    renderAt('/area/abc');
+    renderAt('/hunt/georgia/area/abc');
     await waitFor(() => {
       expect(screen.getAllByText("We don't know this area")).toHaveLength(2);
     });
@@ -658,7 +672,7 @@ describe('AreaPage (phone layout)', () => {
         { once: true },
       ),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const hogAlert = await screen.findByRole('alert');
     expect(within(hogAlert).getByText('Could not load feral hog seasons')).toBeInTheDocument();
 
@@ -686,7 +700,7 @@ describe('AreaPage (phone layout)', () => {
       http.get('*/api/public-lands/:id', () => HttpResponse.json({ ...LAND, name: longName } satisfies PublicLandDto)),
       http.post('*/api/hunts/search', () => HttpResponse.json(huntPage(manyUpcoming, { limit: 1000 }))),
     );
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     expect(await screen.findByRole('heading', { level: 2, name: longName })).toBeInTheDocument();
     const toggle = await screen.findByRole('button', { name: 'Show all 8 upcoming seasons' });
     const coming = screen.getByRole('region', { name: 'Coming up' });
@@ -698,7 +712,7 @@ describe('AreaPage (phone layout)', () => {
 
   it('locks body scroll and sets dialog accessibility attributes while expanded', async () => {
     const user = userEvent.setup();
-    renderAt('/area/1');
+    renderAt('/hunt/georgia/area/1');
     const expandBtn = await screen.findByRole('button', { name: 'Expand map' });
     expect(document.body.style.overflow).toBe('');
 

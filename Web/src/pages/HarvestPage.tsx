@@ -2,6 +2,7 @@ import { Button, Container, Group, SegmentedControl, Select, SimpleGrid, Skeleto
 import { IconCalendarOff, IconFilterOff } from '@tabler/icons-react';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { useCallback, useMemo, type JSX } from 'react';
+import { SEARCH_LINK } from '../app/addresses';
 import { useHarvestStats, useSeasons } from '../api/queries';
 import { isPausedWithoutData } from '../api/queryState';
 import { EmptyState } from '../components/EmptyState';
@@ -42,7 +43,7 @@ import { DEFAULT_PAGE_SIZE } from '../search/request';
 import { compactSearch, withPatch } from '../search/url';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 
-const route = getRouteApi('/harvest');
+const route = getRouteApi('/hunt/$state/harvest');
 
 /**
  * Harvest results: what Georgia DNR reported from check-ins, season by season, one row per
@@ -341,7 +342,7 @@ export function HarvestPage(): JSX.Element {
           scope="harvest"
           fullWidth={!isTablet}
           onChange={(next) => {
-            if (next !== 'harvest') void navigate({ to: '/', search: searchFromHarvest(state, next) });
+            if (next !== 'harvest') void navigate({ ...SEARCH_LINK, search: searchFromHarvest(state, next) });
           }}
         />
       }

@@ -2,6 +2,7 @@ import { Button, Drawer, Group, Skeleton, Stack, Text, TextInput, Title, Unstyle
 import { IconArrowLeft, IconChevronRight, IconExternalLink, IconSearch } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { useMemo, useState, type JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import type { CalendarSpanDto } from '../../api/client';
 import { useCalendarSpans } from '../../api/queries';
 import { isPausedWithoutData } from '../../api/queryState';
@@ -286,7 +287,7 @@ function SpanHunts({
           </Text>
         )}
         <AnchorLink
-          to="/"
+          {...SEARCH_LINK}
           search={withPatch<SearchState>(search, spanSearch(span))}
           size="sm"
           onClick={() => {

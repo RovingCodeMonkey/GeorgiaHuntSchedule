@@ -1,6 +1,9 @@
-# Area page (`/area/$publicLandId`)
+# Area page (`/hunt/georgia/area/8-allatoona-wma`)
 
 Part of the [design brief](../../../DESIGN.md), which holds the product, the design system and the rules a design must keep.
+
+The number in the address finds the land; the name is for people and search engines. A missing or outdated name is
+corrected in place, so old links keep working after a rename.
 
 One public land: where it is, its seasons this hunt year, and what DNR reported there. Screenshots: `area-phone.png`,
 `area-desktop.png`.

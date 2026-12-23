@@ -226,7 +226,7 @@ export function planBarKey(bar: Pick<MyBar, 'mark' | 'range'>): string {
 
 /** Where a bar leads: its area page's Seasons tab, or, for a hunt without a public land, the List. */
 export type MyBarLink =
-  | { readonly kind: 'area'; readonly publicLandId: number; readonly season: number }
+  | { readonly kind: 'area'; readonly publicLandId: number; readonly name: string; readonly season: number }
   | { readonly kind: 'list'; readonly search: SearchState };
 
 /**
@@ -236,7 +236,8 @@ export type MyBarLink =
 export function myBarLink(bar: MyBar): MyBarLink {
   const { mark } = bar;
   if (mark.public_land_id !== null) {
-    return { kind: 'area', publicLandId: mark.public_land_id, season: mark.season_start_year };
+    const { public_land_id: publicLandId, location_name: name, season_start_year: season } = mark;
+    return { kind: 'area', publicLandId, name, season };
   }
   const statewide = (STATEWIDE_LOCATION_TYPES as readonly string[]).includes(mark.location_type);
   return {

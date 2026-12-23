@@ -80,7 +80,7 @@ test('a hunter finds another by email, they become friends, and each sees the ot
   // Hunts that haven't ended: invites on ended hunts aren't listed. "Today" is Georgia's, as the
   // server reckons it, whatever the time zone of the machine running the tests.
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-  const list = `/?view=list&when=dates&start_date=${today}&public_land=%5B${String(landId)}%5D`;
+  const list = `/hunt/georgia?view=list&when=dates&start_date=${today}&public_land=%5B${String(landId)}%5D`;
   await page.goto(list);
   await page
     .getByRole('button', { name: /^Plan / })

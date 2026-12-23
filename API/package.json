@@ -103,6 +103,7 @@
     "./rpc": {
       "types": "./src/http/rpc.ts"
     },
+    "./addresses": "./src/domain/addresses.ts",
     "./antlers": "./src/domain/antlers.ts",
     "./days": "./src/domain/mark-days.ts",
     "./free-days": "./src/domain/free-days.ts",
@@ -110,6 +111,7 @@
     "./land-changes": "./src/domain/land-changes.ts",
     "./marks": "./src/domain/marks.ts",
     "./permissions": "./src/domain/permissions.ts",
+    "./state": "./src/config/profiles/georgia-web-name.ts",
     "./rut": "./src/domain/rut.ts",
     "./trips": "./src/domain/trips.ts",
     "./vocabulary": "./src/domain/vocabulary.ts"

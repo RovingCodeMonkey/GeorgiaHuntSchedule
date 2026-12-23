@@ -103,9 +103,16 @@ function renderAt(url: string) {
 
 const cardOrder = (): string[] => screen.getAllByText(/^DNR: /).map((el) => el.textContent.replace('DNR: ', ''));
 
+it('opens from its address before /hunt/georgia, with its filters', async () => {
+  const router = renderAt('/harvest?season=2019&animal=Bear');
+  await waitFor(() => {
+    expect(router.state.location.href).toBe('/hunt/georgia/harvest?season=2019&animal=Bear');
+  });
+});
+
 describe('HarvestPage (phone layout)', () => {
   it('opens on the latest season, deer, best success first, as reported', async () => {
-    renderAt('/harvest');
+    renderAt('/hunt/georgia/harvest');
     expect(await screen.findByText('3 results')).toBeInTheDocument();
     expect(asked).toEqual([null]);
     expect(screen.getByRole('combobox', { name: 'Harvest season' })).toHaveValue('2025–26');
@@ -122,7 +129,10 @@ describe('HarvestPage (phone layout)', () => {
     expect(screen.getByText('—')).toBeInTheDocument(); // nobody hunted Big Tract
     expect(screen.getByText(/^0 hunters/)).toBeInTheDocument();
     // Public land rows lead to the area page's harvest; a place without one to its hunts in the search.
-    expect(screen.getAllByRole('link', { name: 'Area page' })[0]).toHaveAttribute('href', '/area/1?tab=harvest');
+    expect(screen.getAllByRole('link', { name: 'Area page' })[0]).toHaveAttribute(
+      'href',
+      '/hunt/georgia/area/1-allatoona-wma?tab=harvest',
+    );
     expect(screen.getByRole('link', { name: 'Hunts here this year' })).toHaveAttribute(
       'href',
       expect.stringContaining('location_name=%5B%22Big+Tract%22%5D'),
@@ -130,11 +140,11 @@ describe('HarvestPage (phone layout)', () => {
   });
 
   it('marks statistics with no hunts only in seasons we have a booklet for', async () => {
-    renderAt('/harvest');
+    renderAt('/hunt/georgia/harvest');
     await screen.findByText('3 results');
     expect(screen.getAllByText('Not in our booklet')).toHaveLength(1); // Big Tract
 
-    renderAt('/harvest?season=2019');
+    renderAt('/hunt/georgia/harvest?season=2019');
     expect(await screen.findByText('1 result')).toBeInTheDocument();
   });
 
@@ -151,7 +161,7 @@ describe('HarvestPage (phone layout)', () => {
         { once: true },
       ),
     );
-    renderAt('/harvest');
+    renderAt('/hunt/georgia/harvest');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Could not load harvest results')).toBeInTheDocument();
     expect(within(alert).getByText('Reference: req-42')).toBeInTheDocument();
@@ -164,7 +174,7 @@ describe('HarvestPage (phone layout)', () => {
 
   it('switches to bears, and says when a season has none', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/harvest?weapon=%5B%22Firearms%22%5D');
+    const router = renderAt('/hunt/georgia/harvest?weapon=%5B%22Firearms%22%5D');
     await screen.findByText('1 result');
 
     await user.click(screen.getByRole('radio', { name: 'Bear' }));
@@ -173,13 +183,13 @@ describe('HarvestPage (phone layout)', () => {
     expect(within(screen.getByLabelText('Totals')).getByText('2 bears')).toBeInTheDocument();
     expect(screen.queryByText(/bucks/)).not.toBeInTheDocument();
 
-    renderAt('/harvest?season=2019&animal=Bear');
+    renderAt('/hunt/georgia/harvest?season=2019&animal=Bear');
     expect(await screen.findByText('No bear figures for 2019–2020')).toBeInTheDocument();
   });
 
   it('offers the latest season when one has no results yet', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/harvest?season=2026&compare=2024');
+    const router = renderAt('/hunt/georgia/harvest?season=2026&compare=2024');
     expect(await screen.findByText('No results for 2026–2027 yet')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Show 2025–2026' }));
     expect(await screen.findByText('3 results')).toBeInTheDocument();
@@ -187,7 +197,7 @@ describe('HarvestPage (phone layout)', () => {
   });
 
   it('compares totals over the areas both seasons report', async () => {
-    renderAt('/harvest?compare=2024');
+    renderAt('/hunt/georgia/harvest?compare=2024');
     await screen.findByText('3 results');
     const totals = screen.getByLabelText('Totals');
     // Allatoona only (Big Tract isn't in 2024): 150 check-ins and 40 deer against 140 and 24.
@@ -200,7 +210,7 @@ describe('HarvestPage (phone layout)', () => {
 
   it('sorts from the results header and filters from the drawer', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/harvest');
+    const router = renderAt('/hunt/georgia/harvest');
     await screen.findByText('3 results');
 
     await user.click(screen.getByRole('combobox', { name: 'Sort by' }));
@@ -224,12 +234,12 @@ describe('HarvestPage (phone layout)', () => {
 describe('moving between the search and harvest results', () => {
   it('opens the season before the hunt year with the same animal and weapons, and goes back', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/?animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D&when=any');
+    const router = renderAt('/hunt/georgia?animal=%5B%22Bear%22%5D&weapon=%5B%22Archery%22%5D&when=any');
     await screen.findByText('0 hunts');
 
     await user.click(screen.getByRole('radio', { name: 'Harvest' }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/harvest');
+      expect(router.state.location.pathname).toBe('/hunt/georgia/harvest');
     });
     expect(router.state.location.search).toEqual({ season: 2025, animal: 'Bear', weapon: ['Archery'] });
     expect(await screen.findByText('1 result')).toBeInTheDocument();
@@ -237,7 +247,7 @@ describe('moving between the search and harvest results', () => {
 
     await user.click(screen.getByRole('radio', { name: 'Statewide' }));
     await waitFor(() => {
-      expect(router.state.location.pathname).toBe('/');
+      expect(router.state.location.pathname).toBe('/hunt/georgia');
     });
     expect(router.state.location.search).toEqual({ scope: 'statewide', animal: ['Bear'], weapon: ['Archery'] });
   });
@@ -266,7 +276,7 @@ describe('HarvestPage (desktop layout)', () => {
 
   it('shows a sortable table: bucks and does for deer, one total for bears', async () => {
     const user = userEvent.setup();
-    const router = renderAt('/harvest');
+    const router = renderAt('/hunt/georgia/harvest');
     const table = await screen.findByRole('table');
     expect(
       within(table)
@@ -309,7 +319,7 @@ describe('HarvestPage (desktop layout)', () => {
         });
       }),
     );
-    renderAt('/harvest?compare=2024');
+    renderAt('/hunt/georgia/harvest?compare=2024');
     const alert = await screen.findByRole('alert');
     expect(within(alert).getByText('Could not load comparison season')).toBeInTheDocument();
     expect(screen.getByRole('table')).toBeInTheDocument();
@@ -321,7 +331,7 @@ describe('HarvestPage (desktop layout)', () => {
 
   it('hides and restores the desktop filters sidebar and remembers it', async () => {
     const user = userEvent.setup();
-    renderAt('/harvest');
+    renderAt('/hunt/georgia/harvest');
 
     expect(await screen.findByRole('navigation', { name: 'Filters' })).toBeInTheDocument();
     const toggle = screen.getByRole('button', { name: 'Filters' });

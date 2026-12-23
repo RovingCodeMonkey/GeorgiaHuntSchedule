@@ -4,7 +4,7 @@ import { safeRedirect } from '../../src/auth/redirect';
 describe('safeRedirect', () => {
   it('keeps paths on this site, with their query and hash', () => {
     expect(safeRedirect('/admin')).toBe('/admin');
-    expect(safeRedirect('/?animal=Deer&when=any#x')).toBe('/?animal=Deer&when=any#x');
+    expect(safeRedirect('/hunt/georgia?animal=Deer&when=any#x')).toBe('/hunt/georgia?animal=Deer&when=any#x');
   });
 
   it.each([
@@ -17,6 +17,6 @@ describe('safeRedirect', () => {
     undefined,
     42,
   ])('refuses %s', (target) => {
-    expect(safeRedirect(target)).toBe('/');
+    expect(safeRedirect(target)).toBe('/hunt/georgia');
   });
 });

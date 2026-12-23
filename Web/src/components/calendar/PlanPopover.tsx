@@ -1,6 +1,7 @@
 import { Alert, Button, CloseButton, Group, SegmentedControl, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 import type { JSX } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import { MAX_DAY_RANGES } from '../../marks/days';
 import { huntOfMark, type HuntMarkDto } from '../../marks/marks';
 import { dateRangeLabel, huntTitle } from '../../search/format';
@@ -59,8 +60,7 @@ export default function PlanPopover({
         <div style={{ minWidth: 0 }}>
           {mark.public_land_id !== null ? (
             <AnchorLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(mark.public_land_id) }}
+              {...areaPageLink(mark.public_land_id, mark.location_name)}
               search={{ season: mark.season_start_year }}
               fw={600}
               size="sm"

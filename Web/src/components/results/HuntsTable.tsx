@@ -2,6 +2,7 @@ import { Box, Group, Table, Text, Tooltip, UnstyledButton } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks';
 import { IconChevronRight } from '@tabler/icons-react';
 import { useEffect, useRef, useState, type JSX, type ReactNode, type RefObject } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../../search/clusters';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
@@ -237,8 +238,7 @@ function LocationCell({ hunt, children }: { readonly hunt: HuntDto; readonly chi
           </Text>
         ) : (
           <AnchorLink
-            to="/area/$publicLandId"
-            params={{ publicLandId: String(hunt.public_land_id) }}
+            {...areaPageLink(hunt.public_land_id, hunt.location_name)}
             search={{ season: hunt.season_start_year }}
             size="sm"
             fw={500}

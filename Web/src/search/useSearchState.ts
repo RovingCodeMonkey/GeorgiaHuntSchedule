@@ -16,7 +16,7 @@ import { withoutStaleSpecialtyOnly, withoutStaleSpecifics } from './specifics';
 import { noteUserSearchChange } from './useSavedSearch';
 import { dateWindow, resolveWhen, todayIso, type DateWindow } from './when';
 
-const route = getRouteApi('/');
+const route = getRouteApi('/hunt/$state/');
 
 export interface SearchController {
   readonly search: SearchState;

@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import { freeSetLabel, huntsLabel, type FreeBar } from '../../calendar/free';
 import { spanColumns } from '../../calendar/spans';
 import type { CalendarRange } from '../../calendar/window';
@@ -45,7 +46,7 @@ export function FreeDaysBar({ bar, week, todayColumn, wide, count, list, onOpen 
   const short = !wide && start === end;
   return (
     <AnchorLink
-      to="/"
+      {...SEARCH_LINK}
       search={list}
       underline="never"
       c="inherit"

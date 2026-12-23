@@ -109,32 +109,32 @@ for (const colorScheme of ['light', 'dark'] as const) {
     test.use({ colorScheme, reducedMotion: 'reduce' });
 
     test('search results', async ({ page }) => {
-      await page.goto('/?view=list&when=any&animal=%5B%22Deer%22%5D');
+      await page.goto('/hunt/georgia?view=list&when=any&animal=%5B%22Deer%22%5D');
       await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 
     test('statewide hunts', async ({ page }) => {
-      await page.goto('/?view=list&scope=statewide&when=any');
+      await page.goto('/hunt/georgia?view=list&scope=statewide&when=any');
       await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 
     test('calendar', async ({ page }) => {
-      await page.goto('/?view=calendar&on=2026-09-10&when=any');
+      await page.goto('/hunt/georgia?view=calendar&on=2026-09-10&when=any');
       await expect(page.getByRole('group', { name: 'Months' })).toBeVisible();
       await expect(page.getByRole('button', { name: /^Sep, September 2026/ })).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 
     test('harvest results', async ({ page }) => {
-      await page.goto('/harvest');
+      await page.goto('/hunt/georgia/harvest');
       await expect(page.getByText(/results? in 2025–2026$/)).toBeVisible();
       await expectNoSeriousProblems(page);
     });
 
     test('area page', async ({ page, request }) => {
-      await page.goto(`/area/${String(await landId(request))}?season=2026`);
+      await page.goto(`/hunt/georgia/area/${String(await landId(request))}?season=2026`);
       await expect(page.getByRole('heading', { level: 1, name: 'Allatoona WMA' })).toBeVisible();
       await expectNoSeriousProblems(page);
     });
@@ -203,13 +203,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
         const on = going.start_date ?? '';
 
         const found: Record<string, Problem[]> = {};
-        await page.goto(`/?view=calendar&on=${on}&when=any`);
+        await page.goto(`/hunt/georgia?view=calendar&on=${on}&when=any`);
         await expect(page.getByRole('group', { name: 'Months' })).toBeVisible();
         await expect(page.getByRole('button', { name: /you're going; friends: a11y-bob-/ }).first()).toBeVisible();
         found['All hunts'] = await seriousProblems(page);
 
         for (const period of ['month', 'week'] as const) {
-          await page.goto(`/?view=calendar&cal=mine&period=${period}&on=${on}`);
+          await page.goto(`/hunt/georgia?view=calendar&cal=mine&period=${period}&on=${on}`);
           await expect(page.getByRole('button', { name: /^Change days: / }).first()).toBeVisible();
           found[`My hunts (${period})`] = await seriousProblems(page);
         }
@@ -228,7 +228,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
           },
         });
         expect(free.ok(), String(free.status())).toBe(true);
-        await page.goto(`/?view=calendar&cal=availability&on=${ahead(after, 1)}`);
+        await page.goto(`/hunt/georgia?view=calendar&cal=availability&on=${ahead(after, 1)}`);
         await expect(page.getByRole('link', { name: /^Free: / }).first()).toBeVisible();
         found.Availability = await seriousProblems(page);
         await page

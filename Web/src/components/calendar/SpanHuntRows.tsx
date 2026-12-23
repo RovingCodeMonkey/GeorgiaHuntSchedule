@@ -2,6 +2,7 @@ import { Button, Group, Skeleton, Stack, Text, TextInput } from '@mantine/core';
 import { IconExternalLink, IconSearch } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import { useMemo, type JSX } from 'react';
+import { SEARCH_LINK, areaPageLink } from '../../app/addresses';
 import type { CalendarSpanDto, HuntDto } from '../../api/client';
 import { isPausedWithoutData } from '../../api/queryState';
 import { inSpan, plannedWithin, type SpanHighlight } from '../../calendar/highlights';
@@ -114,7 +115,7 @@ export function SpanHuntRows({
           </Text>
         )}
         <AnchorLink
-          to="/"
+          {...SEARCH_LINK}
           search={withPatch<SearchState>(search, spanSearch(span))}
           size="sm"
           fw={600}
@@ -176,8 +177,7 @@ function HuntRow({ hunt, wide }: { readonly hunt: HuntDto; readonly wide: boolea
   const name =
     hunt.public_land_id !== null ? (
       <AnchorLink
-        to="/area/$publicLandId"
-        params={{ publicLandId: String(hunt.public_land_id) }}
+        {...areaPageLink(hunt.public_land_id, hunt.location_name)}
         search={{ season: hunt.season_start_year }}
         fw={600}
         size="sm"
