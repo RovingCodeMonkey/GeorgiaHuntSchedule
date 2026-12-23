@@ -113,9 +113,8 @@ mockups; anything that has to change during the build goes back to the owner fir
 
 ### 4. Unverified accounts
 
-- Sign-ups that never confirm their email are deleted after 7 days. This joins item 4 of the
-  [security follow-ups plan](../2026-12-security-hygiene.md) (clearing expired sign-in rows in the daily timer); if
-  that plan isn't built yet, this PR adds the sweep in `API/src/infra/auth/` with a test.
+- Sign-ups that never confirm their email are deleted after 7 days. The sweep lives in
+  `API/src/infra/auth/`, with a test, and is a task in `housekeepingTasks` (`API/src/services/housekeeping.ts`).
 - Each deletion is audited as `user.delete` with reason `unverified`.
 
 ### 5. Closing what open sign-up opens

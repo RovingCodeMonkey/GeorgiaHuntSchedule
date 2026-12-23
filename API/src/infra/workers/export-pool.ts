@@ -14,6 +14,12 @@ export const EXPORT_RETRY_SECONDS = 5;
 /** From taking a place to the finished file, waiting included. Shorter than the request's own limit (`PUBLIC_TIMEOUT_MS`). */
 export const EXPORT_TIMEOUT_MS = 25_000;
 
+/**
+ * A download that needs more fails alone, instead of the container running out for everyone. Measured (Dec 2026): 20,000
+ * rows as Excel fit in 256 MB, and all four hunt years together are 11,400.
+ */
+const WORKER_HEAP = { maxOldGenerationSizeMb: 384 } as const;
+
 export interface ExportPoolOptions {
   /** Files built at once, each in its own thread (`EXPORT_WORKERS`). */
   readonly workers: number;
@@ -207,7 +213,9 @@ const asError = (error: unknown): Error => (error instanceof Error ? error : new
  * it is `export-worker.ts`, loaded through tsx, a dev dependency the built server never needs.
  */
 export function startExportWorker(): Worker {
-  if (!import.meta.url.endsWith('.ts')) return new Worker(new URL('./export-worker.js', import.meta.url));
+  if (!import.meta.url.endsWith('.ts')) {
+    return new Worker(new URL('./export-worker.js', import.meta.url), { resourceLimits: WORKER_HEAP });
+  }
   const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
-  return new Worker(new URL('./export-worker.ts', import.meta.url), { execArgv: ['--import', tsx] });
+  return new Worker(new URL('./export-worker.ts', import.meta.url), { execArgv: ['--import', tsx], resourceLimits: WORKER_HEAP });
 }

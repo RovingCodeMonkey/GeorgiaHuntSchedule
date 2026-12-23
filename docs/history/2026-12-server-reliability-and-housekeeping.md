@@ -19,7 +19,8 @@ Status: **Done** (Dec 23, 2026), in one PR (migration `0044`). Phase 0 #2.
 - **Sign-in limit counts are kept for a day.** The [security plan](../plans/2026-12-security-hygiene.md) said 15 minutes, but the
   sign-up limit counts back an hour, so deleting sooner would have reset it.
 - **`NODE_OPTIONS=--max-old-space-size=1024`** came with the app's memory limit. Node sizes its heap by the container's
-  limit, so 1200 MB alone would have halved the memory a booklet import can use.
+  limit, so 1200 MB alone would have halved the memory a booklet import can use. The number counts for each thread, so export
+  threads got a limit of their own (384 MB).
 - **The housekeeping runs between 1 and 2 AM** Georgia time, before the data check (2 to 5 AM), on every server.
 
 ## Why

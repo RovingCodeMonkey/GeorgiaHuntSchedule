@@ -68,6 +68,7 @@ services:
     # changes is added here too. Blank means unset.
     environment:
       # Node sizes its heap by the container's limit, and half of 1200 MB is too little for importing a booklet.
+      # It counts for each thread, so export threads have a smaller limit of their own (export-pool.ts).
       NODE_OPTIONS: --max-old-space-size=1024
       DATABASE_URL: sqlite:/data/hunts.db
       REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}

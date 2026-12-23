@@ -377,7 +377,7 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
 - **To build and try:** nothing. A temporary tunnel lets a real assistant reach a developer's machine.
 - **For free dates:** the [Availability tab](../../history/2026-12-calendar-availability/README.md). PR 2's note and PR 4 need it. PR 1
   needs only its `subtractDays`, and adds it if this plan is built first.
-- **For PR 4's clean-up:** the daily timer in the [security follow-ups](../2026-12-security-hygiene.md), or this PR adds it.
+- **For PR 4's clean-up:** a task in `housekeepingTasks` (`API/src/services/housekeeping.ts`), which is built.
 - **To announce:** the [AWS deployment](../2026-12-aws-deployment.md), because assistants connect from their own servers
   to a public HTTPS address; and [open registration](../2026-12-open-registration/README.md), or new hunters can plan
   but not save.
