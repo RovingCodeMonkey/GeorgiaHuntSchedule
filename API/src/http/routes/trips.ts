@@ -238,7 +238,7 @@ async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<un
       error: { code: 'STALE', message: error.message, requestId: c.get('requestId') },
       trip: await viewOf(c, tripId),
     };
-    return c.json(body, 409) as unknown as ChangeResponse;
+    return c.json(body, 409);
   }
   return c.json<TripResponse>({ trip: await viewOf(c, tripId) }) as unknown as ChangeResponse;
 }
