@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { accentSwatch, DEFAULT_ACCENT } from './src/app/themes';
+import { precachePublicPages } from './vite.precache';
 
 /** The API (npm run dev -w API). Requests to /api are proxied so the browser sees one origin. */
 const API_TARGET = process.env.API_URL ?? 'http://localhost:3000';
@@ -69,6 +70,7 @@ function themeColorMeta(): Plugin {
 export default defineConfig(({ mode }) => {
   const lan = mode === 'lan';
   const proxy = { '/api': { target: API_TARGET, changeOrigin: false } };
+  const publicPages = precachePublicPages();
   const buildId = process.env.VITE_BUILD_ID ?? new Date().toISOString();
   return {
     define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
@@ -76,6 +78,7 @@ export default defineConfig(({ mode }) => {
       react(),
       themeColorMeta(),
       stopWithLauncher(),
+      publicPages.plugin,
       VitePWA({
         registerType: 'autoUpdate',
         // A plain script tag in the head would hold back the first paint for a round trip.
@@ -87,6 +90,7 @@ export default defineConfig(({ mode }) => {
           skipWaiting: true,
           clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+          manifestTransforms: [publicPages.manifestTransform],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//],
