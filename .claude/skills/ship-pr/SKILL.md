@@ -9,9 +9,9 @@ Never merge, push to `main`, or force-push. The owner reviews and merges.
 
 ## 1. Documents, in the same PR
 
-- Keep [`DESIGN.md`](../../../DESIGN.md) (screens, filters, themes, or rules changed), the root, `API/` and `Web/` `CLAUDE.md` files,
+- Keep the screen files in `docs/design/screens/` (screens or filters changed), [`DESIGN.md`](../../../DESIGN.md) (themes or rules), the root, `API/` and `Web/` `CLAUDE.md` files,
   [`docs/architecture/`](../../../docs/architecture/web-features.md), and [`README.md`](../../../README.md) current.
-- Design screenshots in `docs/design/screenshots/` must each be named in `DESIGN.md` and stay under 1.25 MB
+- Design screenshots in `docs/design/screenshots/` must each be named in `DESIGN.md` or a screen file and stay under 1.25 MB
   (`scripts/screenshots.test.mjs`): git keeps every committed picture for good.
 - Anything knowingly left undone gets a plan in `docs/plans/` ("Work left for later" in
   [`docs/plans/README.md`](../../../docs/plans/README.md)).

@@ -98,7 +98,7 @@ export interface RutLineProps {
 }
 
 /**
- * The rut line, one data line on a card (DESIGN.md's line budget): every part of the area, never an
+ * The rut line, one data line on a card (the card line budget): every part of the area, never an
  * average, each named by its counties when there are several.
  */
 export function RutLine({ rut, season, window }: RutLineProps): JSX.Element {

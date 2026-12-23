@@ -1,5 +1,5 @@
-// The design screenshots stay in step with DESIGN.md: every picture in docs/design/screenshots is
-// named there, every name there has its picture, and none is large. Git keeps every version of a
+// The design screenshots stay in step with the design brief (DESIGN.md and docs/design/screens): every picture in
+// docs/design/screenshots is named there, every name there has its picture, and none is large. Git keeps every version of a
 // committed picture for good, so an unused or oversized one costs every clone from then on.
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -12,15 +12,23 @@ const DIR = join(ROOT, 'docs', 'design', 'screenshots');
 /** Phone and desktop captures of the map land near 1 MB; a bigger one is probably full-page by mistake. */
 const MAX_SCREENSHOT_BYTES = 1.25 * 1024 * 1024;
 
-const design = readFileSync(join(ROOT, 'DESIGN.md'), 'utf8');
+const SCREENS = join(ROOT, 'docs', 'design', 'screens');
+const design = [
+  join(ROOT, 'DESIGN.md'),
+  ...readdirSync(SCREENS)
+    .filter((name) => name.endsWith('.md'))
+    .map((name) => join(SCREENS, name)),
+]
+  .map((path) => readFileSync(path, 'utf8'))
+  .join('\n');
 const files = readdirSync(DIR).filter((name) => !name.startsWith('.'));
 
-test('every screenshot is named in DESIGN.md', () => {
+test('every screenshot is named in the design brief', () => {
   const unnamed = files.filter((name) => !design.includes(name));
-  assert.deepEqual(unnamed, [], 'name each in DESIGN.md, or delete it');
+  assert.deepEqual(unnamed, [], 'name each in its screen file in docs/design/screens, or delete it');
 });
 
-test('every screenshot DESIGN.md names exists', () => {
+test('every screenshot the design brief names exists', () => {
   const named = new Set(design.match(/[a-z0-9]+(?:-[a-z0-9]+)*-(?:phone|desktop)\.png/g) ?? []);
   const missing = [...named].filter((name) => !files.includes(name));
   assert.deepEqual(missing, []);

@@ -3,12 +3,12 @@
 <!-- plan
 index: A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)
 status: In progress
-next: PR 1 `chore/claude-setup` waits for review; next `docs/split-design-brief`, stacked on it, then `chore/faster-checks`
+next: PR 2 `docs/split-design-brief` waits for review; next `chore/faster-checks`
 mockups: no
-build: Sonnet, medium
+build: Opus, medium
 -->
 
-Status: **In progress** (Dec 23, 2026). PR 1 is built and waits for review. The owner asked whether the project makes good use of Claude Code: is context wasted, should
+Status: **In progress** (Dec 23, 2026). PR 1 is merged and PR 2 waits for review. The owner asked whether the project makes good use of Claude Code: is context wasted, should
 a session be cleared or compacted between plans, and should each plan name a model and effort. Claims no migration.
 
 ## The short answers
@@ -146,6 +146,10 @@ build: Opus, medium
   the whole line, so one match brings the whole paragraph.
 
 A screen PR would then read about 20 to 35 KB of design brief instead of 122 KB.
+
+**How it was built.** `DESIGN.md` is 14 KB and the largest screen file 18 KB. The text moved as it was, apart from links and
+one "Summary" bullet the area page said twice. `docs/architecture/web-features.md` already says how things are built, so
+nothing moved out of it; it now links to the screen files.
 
 ## 5. PR 3: `chore/faster-checks`
 
