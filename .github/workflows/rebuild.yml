@@ -1,0 +1,100 @@
+# Replaces the server with a new one, which restores the database from its copy in S3. By hand only. Also makes the first
+# server. The site is down for about ten minutes.
+name: Rebuild environment
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "rebuild" to replace the server'
+        required: true
+        type: string
+      tag:
+        description: Image tag (a commit of main). Blank = the newest successful release, so give one after going back to an older release
+        type: string
+      unreachable:
+        description: The old server is broken. Replace it even if it can't be stopped first (changes that are not in S3 yet are lost)
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+  # Without it, a merge would cancel a rebuild that waits for a deploy.
+  queue: max
+
+jobs:
+  server:
+    name: Replace the server
+    if: inputs.confirm == 'rebuild' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    env:
+      IMAGE: ghcr.io/rovingcodemonkey/georgiahuntschedule
+      TF_VAR_owner_public_key: ${{ vars.OWNER_PUBLIC_KEY }}
+      TF_VAR_deploy_public_key: ${{ vars.DEPLOY_PUBLIC_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Everything that can go wrong without touching the old server comes first.
+      - name: Which image
+        id: tag
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ -z $TAG ]]; then
+            TAG=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow release.yml --branch main --status success \
+              --limit 1 --json headSha --jq '.[0].headSha')
+          fi
+          [[ $TAG =~ ^[0-9a-f]{40}$ ]] || { echo 'No image tag: a full commit id of main is needed' >&2; exit 1; }
+          docker manifest inspect "$IMAGE:$TAG" >/dev/null
+          echo "tag=$TAG" >>"$GITHUB_OUTPUT"
+          echo "Image: \`$TAG\`" >>"$GITHUB_STEP_SUMMARY"
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Plan the new server
+        working-directory: infra/terraform/box
+        run: |
+          terraform init -input=false -lockfile=readonly
+          terraform plan -input=false -replace=aws_lightsail_instance.app -out="$RUNNER_TEMP/box.tfplan"
+      # So that the last writes are in S3, and only one server ever copies to it.
+      - name: Stop the old server's app and database copy
+        env:
+          UNREACHABLE: ${{ inputs.unreachable }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: deploy/server.sh stop || [[ $UNREACHABLE == true ]]
+      - name: Replace it
+        working-directory: infra/terraform/box
+        run: terraform apply -input=false "$RUNNER_TEMP/box.tfplan"
+      # Nothing to start when the old server is gone already.
+      - name: Start the old one again
+        if: failure() || cancelled()
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: deploy/server.sh start
+
+  deploy:
+    needs: server
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: ${{ needs.server.outputs.tag }}
+    secrets: inherit

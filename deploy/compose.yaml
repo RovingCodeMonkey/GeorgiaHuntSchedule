@@ -49,7 +49,8 @@ services:
     <<: *litestream
     command: ['replicate']
     restart: unless-stopped
-    stop_grace_period: 30s
+    # Litestream itself tries for up to 30 seconds to copy the last writes.
+    stop_grace_period: 45s
     depends_on:
       restore:
         condition: service_completed_successfully

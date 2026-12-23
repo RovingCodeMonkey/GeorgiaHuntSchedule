@@ -114,7 +114,8 @@ The root `Dockerfile` builds one image with the API and the Web app. [`deploy/`]
 Docker: HTTPS (Caddy), a continuous copy of the database to S3 (Litestream), and `deploy.sh`, which puts a release on and takes
 it back if it isn't healthy. The settings are in `deploy/.env.example`. The AWS server and what it needs are described in
 [`infra/terraform/`](infra/terraform/README.md), and aren't running yet
-([plan](docs/plans/2026-12-aws-deployment.md)). However it is run:
+([plan](docs/plans/2026-12-aws-deployment.md)). Every merge into `main` publishes an image to GitHub's registry
+([`release.yml`](.github/workflows/release.yml)); once there is a server, it is deployed too. However it is run:
 
 - **One server process, one persistent disk.** The database is SQLite (`API/data/hunts.db`, WAL mode). Run a single
   instance with `API/data/` on storage that survives restarts and redeploys. Several instances would each need their own

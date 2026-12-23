@@ -20,6 +20,7 @@ import { ExportPool } from './infra/workers/export-pool.js';
 import { createLogger } from './lib/logger.js';
 import { watchParent } from './lib/parent-watch.js';
 import { startCheckTimer } from './services/data-sources/check-timer.js';
+import { startHeartbeat } from './services/heartbeat.js';
 
 async function main(): Promise<void> {
   let config;
@@ -85,6 +86,8 @@ async function main(): Promise<void> {
       { maxRequests: config.dataChecks.maxRequests },
     );
 
+  const heartbeat = config.nodeEnv === 'production' ? startHeartbeat(stores, logger) : null;
+
   const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
     logger.info('server listening', { port: info.port, llm: config.llm.provider });
   });
@@ -92,6 +95,7 @@ async function main(): Promise<void> {
   const shutdown = (signal: NodeJS.Signals): void => {
     logger.info('shutting down', { signal });
     checkTimer?.stop();
+    heartbeat?.stop();
     server.close(() => {
       // Closing checkpoints the WAL into the main database file.
       void stores.close().finally(() => process.exit(0));

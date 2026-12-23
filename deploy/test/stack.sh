@@ -147,9 +147,19 @@ expect 'running release' r2 "$(running)"
 expect 'remembered release' r2 "$(cat .release)"
 grep -q 'practice crash' failed-release.log
 
+step 'the weekly restore test passes on a copy of this database, and fails on an old one'
+restore_test() {
+  LITESTREAM_BUCKET=practice LITESTREAM_S3_ENDPOINT=http://s3:7070 DOCKER_NETWORK=ga-hunts_default \
+    AWS_ACCESS_KEY_ID=practice AWS_SECRET_ACCESS_KEY=practice-secret "$SOURCE/restore-test.sh" "$REPO:r2"
+}
+restore_test
+MAX_AGE_MINUTES=-1 must_fail restore_test
+
 step 'the server is lost, and a new one restores the database'
 docker compose stop app
 docker compose stop litestream
+# server.sh deletes a server only after this.
+expect 'Litestream ended well' 0 "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq litestream)")"
 docker compose rm --force app litestream restore volume-owner
 docker volume rm ga-hunts_data
 rm .release

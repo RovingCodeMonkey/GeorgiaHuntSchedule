@@ -1,0 +1,58 @@
+# Every merge into main: the checks, an image, and (once the repository variable DEPLOY_ENABLED is `true`) a deploy.
+# A newer merge stops an older one's checks, so only the newest is released. To go back to an earlier release, re-run its
+# deploy job (GitHub allows that for 30 days).
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+    permissions:
+      contents: read
+
+  image:
+    name: Publish the image
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Plain docker, without a build cache: it saves two minutes after 20 of checks, and would need two more actions
+      # that can write packages.
+      - name: Build and push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY,,}
+          docker build --build-arg APP_VERSION="$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --tag "$image:$GITHUB_SHA" --tag "$image:main" .
+          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<<"$GITHUB_TOKEN"
+          docker push "$image:$GITHUB_SHA"
+          docker push "$image:main"
+
+  deploy:
+    needs: image
+    if: vars.DEPLOY_ENABLED == 'true'
+    # Shared with rebuild.yml, and never stopped halfway.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+      queue: max
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy.yml
+    with:
+      tag: ${{ github.sha }}
+    secrets: inherit

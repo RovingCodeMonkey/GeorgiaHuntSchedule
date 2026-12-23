@@ -12,3 +12,11 @@ export function databaseHealth(sqlite: Database.Database): DatabaseHealth {
   const at = row?.at;
   return { latestMigrationAt: at === null || at === undefined ? null : new Date(Number(at)).toISOString() };
 }
+
+/**
+ * Minutes since 1970 in SQLite's own `user_version` field (32 bits, so not seconds). Nothing else uses it: migrations
+ * are tracked in drizzle's table. `deploy/restore-test.sh` reads it from the restored copy.
+ */
+export function markAlive(sqlite: Database.Database, at: Date): void {
+  sqlite.pragma(`user_version = ${String(Math.floor(at.getTime() / 60_000))}`);
+}

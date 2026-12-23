@@ -8,8 +8,8 @@ dbs:
       # Blank for AWS itself. The practice deploy (test/stack.sh) points it at a stand-in.
       endpoint: ${LITESTREAM_S3_ENDPOINT}
 
-# The database can be put back to any moment of the last 7 days. A full copy each day, so the weekly test restore can
-# tell a working replica from one that stopped.
+# The database can be put back to any moment of the last 7 days. A full copy on each day with
+# writes, and the app writes every hour (API/src/services/heartbeat.ts).
 snapshot:
   interval: 24h
   retention: 168h

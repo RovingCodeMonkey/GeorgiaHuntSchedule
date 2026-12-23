@@ -3,7 +3,7 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 12 onwards (workflows, uptime check, runbook); the site's address will likely be huntgeorgia.rovingcodemonkey.io
+next: Section 5 items 13 and 14 (uptime check, runbook), then the owner's first deploy; the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 build: Opus, high
 gemini: Gemini Pro, high
@@ -12,7 +12,7 @@ gemini: Gemini Pro, high
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
 `fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. The image and `deploy/` (items 8 and 9)
 are built too, and CI runs a practice deploy with them. Terraform (item 10) is written and tested against a made-up AWS, not yet
-applied to a real account. Section 6 is answered; the address may still change. The workflows (item 12) come next; each numbered change in section 5 can be its own PR.
+applied to a real account. Section 6 is answered; the address may still change. The workflows (item 12) are written, and their scripts practised in CI; they have not run against AWS. The uptime check and the runbook (items 13 and 14) come next; each numbered change in section 5 can be its own PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
 whole environment can be rebuilt from nothing, pages are quick in the eastern US, and the monthly bill stays as low
@@ -269,6 +269,30 @@ Multi-stage, `node:24-bookworm-slim`:
 
 ## 4. Deploys, rollback and schema changes
 
+The workflows are built; the files are the truth where they differ from 4.1 to 4.3. What building them added:
+
+- **`deploy.yml`** holds the deploy job, and `release.yml` and `rebuild.yml` both call it. The work is in `deploy/server.sh`, which CI
+  practises over real SSH (`deploy/test/server.sh`); `deploy/restore-test.sh` is practised by `deploy/test/stack.sh`.
+- **A deploy survives a lost connection:** `deploy.sh` runs in a session of its own on the server.
+- **A setting that is missing, empty where `compose.yaml` needs it, or holds a quote** stops the deploy before the server is touched.
+- **The image is built without a cache.** It would save two minutes after 20 of checks, and need two more third-party actions that can
+  write packages.
+- **`rebuild.yml` plans before it stops the old server,** and starts that one again if Terraform fails. It refuses to replace a server it
+  can't stop, unless the box "The old server is broken" is ticked.
+- **Litestream 0.5 takes no daily copy when nothing was written** (read in its source, v0.5.21), and outside some months the daily data
+  check doesn't write every day either. So the app marks the database every hour (`API/src/services/heartbeat.ts`), and the restore test
+  reads that mark from the restored copy: older than 3 hours fails.
+- **`bootstrap.sh` makes the deploy user first,** or fail2ban could shut out the workflow that waits for a new server.
+- **To check on the first server:** that AWS gives the host keys as `ssh-ed25519` and `AAAA…`, and how soon after the start.
+- **The old server is deleted only when Litestream ended without an error,** which means its last copy reached S3.
+- **For the runbook:**
+  - Going back to an earlier release is re-running its deploy job, which GitHub allows for 30 days; after that, a rebuild with its tag.
+    A later rebuild with a blank tag brings the newer release back, so give the tag then too.
+  - Terraform shuts the firewall before it deletes the server. If the delete then fails, the old site can't be started again: run the
+    rebuild once more with "The old server is broken" ticked. Its data is in S3 already.
+  - A rebuild cancelled while Terraform runs can leave its lock behind (`terraform force-unlock`).
+  - GitHub turns the weekly schedule off after 60 days without a commit.
+
 ### 4.1 Release workflow (`.github/workflows/release.yml`)
 
 On push to `main`:
@@ -425,7 +449,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
     SES domain identity with DKIM records.
 11. **Optional:** CIDR ranges in `TRUSTED_PROXIES` (`http/client-address.ts`), only needed if a CDN or load
     balancer ever sits in front of Caddy.
-12. **Workflows**: `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
+12. **Workflows** (written; they first run for real at the first deploy): `release.yml`, `rebuild.yml`, `restore-test.yml` (sections 4.1 to 4.3); turn `check.yml` into a
     reusable workflow as well.
 13. **Uptime check** (must be on before the public launch): an external monitor (any free pinger) on `https://<host>/health` every few minutes, alerting
     by email. Without it, only the weekly restore test notices a dead site.
@@ -437,10 +461,10 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 ### First deploy, once everything above is merged
 
 1. Apply `base` by hand and point DNS at it ([steps](../../infra/terraform/README.md#the-first-time)).
-2. Fill the `production` environment's secrets; make the GHCR package public after the first image push.
+2. Fill the secrets and variables ([list](../../infra/terraform/README.md#what-github-needs)); make the GHCR package public after the first image push.
 3. Run "Rebuild environment": the bucket is empty, so `restore` does nothing and the app seeds a fresh database.
-   This one start runs with `REQUIRE_EXISTING_DB=false` (it would refuse the missing file); blank means `true` in
-   `compose.yaml`, so clear it afterwards.
+   This one start runs with the repository variable `REQUIRE_EXISTING_DB=false` (it would refuse the missing file); blank means
+   `true` in `compose.yaml`, so delete it afterwards.
    Then set the repository variable `DEPLOY_ENABLED=true`, so merges deploy from now on.
 4. `docker compose exec app node dist/cli/invite.js --email … --name … --role admin` for the first admin.
 5. Run the restore test by hand once and check it passes.
@@ -486,10 +510,11 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 - Move `unattended-upgrades` reboot from `09:00 UTC` (4–5 AM Eastern peak hunter departure) to `18:00 UTC` (handled in
   Phase 0 [server reliability](2026-12-server-reliability-and-housekeeping.md), along with container `mem_limit`s and
   `compose.yaml` / `.env.example` env-key parity).
-- Verify Litestream 0.5 PITR-to-older-txid and idle `snapshot.interval: 24h` behaviours before completing items 12/14.
-- Keep `IMAGE_TAG` separate from `.env` rewrites (e.g. `.release.env` or write only on healthy deploy) so a failed
-  deploy cannot break reboot recovery.
-- In public Actions logs, pass `--query accessDetails.hostKeys` to `aws lightsail get-instance-access-details` and
-  suppress raw error payloads so temporary SSH credentials are never echoed.
+- Verify what Litestream 0.5 does after a restore to an earlier moment, before the runbook (item 14). The idle
+  `snapshot.interval` is settled: no copy without writes, hence the hourly mark (section 4).
+- **Done** (item 12): a deploy that rewrites `.env` keeps the running release’s `IMAGE_TAG` line, and `deploy.sh` changes it
+  only once the new release is healthy.
+- **Done** (item 12): `deploy/server.sh` asks `get-instance-access-details` for the host keys only, and shows no more than the
+  last line of an error.
 - Track runtime env vars added by other plans (`CONTACT_EMAIL`, `STATS_URL`, `SEARCH_CACHE_MB`, `ASSISTANTS`,
-  `SOURCE_ARCHIVE_BUCKET` / `SOURCES_*`) in `deploy/compose.yaml`, `deploy/.env.example`, and `release.yml`.
+  `SOURCE_ARCHIVE_BUCKET` / `SOURCES_*`) in `deploy/compose.yaml`, `deploy/.env.example`, and `deploy.yml`.
