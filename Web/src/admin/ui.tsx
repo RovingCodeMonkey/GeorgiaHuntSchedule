@@ -43,7 +43,7 @@ export function QueryView<T>({
   if (query.isPending) {
     return (
       <Group justify="center" p="xl">
-        <Loader aria-label="Loading" />
+        <Loader role="status" aria-label="Loading" />
       </Group>
     );
   }
