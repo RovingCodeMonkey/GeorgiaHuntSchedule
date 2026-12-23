@@ -1,7 +1,16 @@
 import type { HuntSearchBody } from '../api/client';
 import type { MarkView } from '../marks/marks';
 import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
-import { defaultSort, formatSort, parseSort, recommendAvailable, type RecommendOptions, type SortRule } from './sort';
+import {
+  defaultSort,
+  formatSort,
+  parseSort,
+  recommendAvailable,
+  trophyAvailable,
+  TROPHY_KEYS,
+  type RecommendOptions,
+  type SortRule,
+} from './sort';
 import { dateWindow, hasWindow, resolveWhen } from './when';
 import { rutFilterAvailable } from '../rut/rut';
 
@@ -31,9 +40,15 @@ export interface RequestContext {
  */
 export function effectiveSort(search: SearchState, hasLocation: boolean, recommend?: RecommendOptions): SortRule[] {
   const recommendOk = recommendAvailable(search, recommend);
+  const trophyOk = trophyAvailable(search, recommend);
   const fallback = defaultSort(hasLocation, recommendOk);
   const rules = search.sort?.length ? parseSort(search.sort) : fallback;
-  const usable = rules.filter((r) => (hasLocation || r.key !== 'distance') && (recommendOk || r.key !== 'recommended'));
+  const usable = rules.filter(
+    (r) =>
+      (hasLocation || r.key !== 'distance') &&
+      (recommendOk || r.key !== 'recommended') &&
+      (trophyOk || !TROPHY_KEYS.has(r.key)),
+  );
   return usable.length > 0 ? usable : fallback;
 }
 

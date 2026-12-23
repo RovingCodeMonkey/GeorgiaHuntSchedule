@@ -137,7 +137,8 @@ async function toDetailDto(stores: Stores, h: StoredHunt): Promise<AdminHuntDeta
 export const adminHuntRoutes = new Hono<AppEnv>()
   .post('/search', allow({ hunt: ['read'] }), zValidator('json', AdminHuntSearchSchema, rejectInvalid), async (c) => {
     const input = c.req.valid('json');
-    const result = await searchHunts(c.var.deps.stores, input);
+    const { stores, profile } = c.var.deps;
+    const result = await searchHunts(stores, input, input, null, profile.trophy);
     const body: AdminHuntSearchResponse = {
       total: result.total,
       limit: input.limit,

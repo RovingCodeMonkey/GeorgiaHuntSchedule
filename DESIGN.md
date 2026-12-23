@@ -165,6 +165,8 @@ new file there and a row here.
    at least 5 sq mi. They are levels or counts of animals taken, never a chance of success.
    A ranking may use them (the Recommended sort weighs bear and turkey hunts by harvest around the area), but its name
    and help text never call the order odds: they say what it weighs ("bears taken nearby").
+   Antler scores are records, never a forecast: an estimate reads "~", a county's record is always marked County-wide,
+   and the trophy sorts' words say what is weighed.
 10. **Rut dates are estimates, labelled with their source.** Wherever stages show (filter help, area panel, County map),
     the text says they are estimates from Georgia DNR's county rut map and offers "About the rut map". Stages are our
     two-week estimate around each county's own peak week, never an average across an area's counties; low-sample

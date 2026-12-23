@@ -3,7 +3,7 @@ import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconArrowDown, IconArrowUp, IconChevronDown, IconChevronUp, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';
 import { SORT_KEYS } from '../../search/schema';
-import { matchingPreset, SORT_LABELS, SORT_PRESETS, type SortRule } from '../../search/sort';
+import { matchingPreset, SORT_LABELS, SORT_PRESETS, TROPHY_KEYS, type SortRule } from '../../search/sort';
 
 export interface SortControlProps {
   /** The sort in effect (from the URL or the default). */
@@ -11,6 +11,8 @@ export interface SortControlProps {
   readonly hasLocation: boolean;
   /** What the Recommended sort weighs (`recommendHelp`) when it applies; null hides it. */
   readonly recommend: string | null;
+  /** Whether the antler sorts apply (`trophyAvailable`). */
+  readonly trophy: boolean;
   readonly onChange: (rules: SortRule[]) => void;
 }
 
@@ -18,16 +20,22 @@ const CUSTOM = 'custom';
 const RECOMMENDED = 'recommended';
 
 /** One-tap presets, plus "Custom…" for a multi-key sort (any field, in any order). */
-export function SortControl({ rules, hasLocation, recommend, onChange }: SortControlProps): JSX.Element {
+export function SortControl({ rules, hasLocation, recommend, trophy, onChange }: SortControlProps): JSX.Element {
   const [opened, { open, close }] = useDisclosure(false);
   const preset = matchingPreset(rules);
   const data = [
-    ...SORT_PRESETS.filter((p) => (!p.needsLocation || hasLocation) && (!p.needsRecommend || recommend !== null)).map(
-      (p) => ({ value: p.id, label: p.label }),
-    ),
+    ...SORT_PRESETS.filter(
+      (p) =>
+        (!p.needsLocation || hasLocation) && (!p.needsRecommend || recommend !== null) && (!p.needsTrophy || trophy),
+    ).map((p) => ({ value: p.id, label: p.label })),
     { value: CUSTOM, label: preset ? 'Custom…' : `Custom: ${rules.map((r) => SORT_LABELS[r.key]).join(', ')}` },
   ];
-  const help = recommend && (hasLocation ? recommend : `${recommend}. Add your location to include distance.`);
+  /** What a weighted sort weighs, under its name; null for the plain ones. */
+  const helpFor = (id: string): string | null => {
+    const text = id === RECOMMENDED ? recommend : SORT_PRESETS.find((p) => p.id === id)?.help;
+    if (!text) return null;
+    return hasLocation ? text : `${text}. Add your location to include distance.`;
+  };
 
   return (
     <>
@@ -38,8 +46,9 @@ export function SortControl({ rules, hasLocation, recommend, onChange }: SortCon
         data={data}
         value={preset?.id ?? CUSTOM}
         allowDeselect={false}
-        renderOption={({ option }) =>
-          option.value === RECOMMENDED && help ? (
+        renderOption={({ option }) => {
+          const help = helpFor(option.value);
+          return help ? (
             <Stack gap={0}>
               <Text size="sm">{option.label}</Text>
               <Text size="xs" c="dimmed">
@@ -48,8 +57,8 @@ export function SortControl({ rules, hasLocation, recommend, onChange }: SortCon
             </Stack>
           ) : (
             <Text size="sm">{option.label}</Text>
-          )
-        }
+          );
+        }}
         onChange={(value) => {
           if (value === CUSTOM) {
             open();
@@ -68,6 +77,7 @@ export function SortControl({ rules, hasLocation, recommend, onChange }: SortCon
           initial={rules}
           hasLocation={hasLocation}
           recommend={recommend !== null}
+          trophy={trophy}
           onApply={onChange}
           onClose={close}
         />
@@ -80,15 +90,18 @@ interface SortBuilderProps {
   readonly initial: readonly SortRule[];
   readonly hasLocation: boolean;
   readonly recommend: boolean;
+  readonly trophy: boolean;
   readonly onApply: (rules: SortRule[]) => void;
   readonly onClose: () => void;
 }
 
 /** Ordered sort keys: add, remove, reorder, flip direction. Full screen on phones. */
-function SortBuilder({ initial, hasLocation, recommend, onApply, onClose }: SortBuilderProps): JSX.Element {
+function SortBuilder({ initial, hasLocation, recommend, trophy, onApply, onClose }: SortBuilderProps): JSX.Element {
   const isPhone = useMediaQuery('(max-width: 36em)');
   const [rules, setRules] = useState<SortRule[]>([...initial]);
-  const usable = SORT_KEYS.filter((k) => (hasLocation || k !== 'distance') && (recommend || k !== 'recommended'));
+  const usable = SORT_KEYS.filter(
+    (k) => (hasLocation || k !== 'distance') && (recommend || k !== 'recommended') && (trophy || !TROPHY_KEYS.has(k)),
+  );
   const unused = usable.filter((k) => !rules.some((r) => r.key === k));
 
   const move = (index: number, delta: number): void => {

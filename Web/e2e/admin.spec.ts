@@ -328,6 +328,11 @@ test('staff set a trophy score, settle its clash with a new list, and the listâ€
     `/api/admin/public-lands/${id}/antlers`,
   );
   expect(after).toMatchObject({ staff: null, effective: { source: 'list', score_eighths: 1364 } });
+
+  // Hunters see the applied score.
+  await page.goto(`/area/${id}`);
+  const trophy = page.getByRole('region', { name: 'Trophy bucks' });
+  await expect(trophy.getByText('170 4/8â€³')).toBeVisible();
 });
 
 test('staff correct a rating in the held acorn survey, see its preview, and discard it', async ({

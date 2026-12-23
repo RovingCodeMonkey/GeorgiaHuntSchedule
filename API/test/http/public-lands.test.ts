@@ -150,6 +150,13 @@ describe('GET /api/public-lands/:id', () => {
       outlineSource: null,
       areas: [],
       changes: [],
+      trophy: {
+        antlers: null,
+        place: null,
+        scored_areas: 0,
+        county_records: [],
+        publishers: { list: 'Georgia Outdoor News', registry: 'Georgia DNR' },
+      },
     });
     const again = await app.request(`/api/public-lands/${String(id)}`, {
       headers: { 'If-None-Match': res.headers.get('etag') ?? '' },

@@ -28,6 +28,10 @@ export interface SortPreset {
   readonly needsLocation?: boolean;
   /** Only when the Recommended sort applies (`recommendAvailable`). */
   readonly needsRecommend?: boolean;
+  /** Only where antler scores apply (`trophyAvailable`). */
+  readonly needsTrophy?: boolean;
+  /** What a weighted sort weighs, under its name in the menu (never odds: DESIGN.md rule 9). */
+  readonly help?: string;
 }
 
 const asc = (key: SortKey): SortRule => ({ key, descending: false });
@@ -35,6 +39,9 @@ const asc = (key: SortKey): SortRule => ({ key, descending: false });
 /** Keys whose first click sorts highest first (harvest figures: the best hunts on top). */
 export const DESCENDING_FIRST: ReadonlySet<SortKey> = new Set([
   'recommended',
+  'trophy',
+  'trophy_success',
+  'antlers',
   'last_hunters',
   'last_harvest',
   'last_success',
@@ -50,12 +57,32 @@ export const SORT_PRESETS: readonly SortPreset[] = [
     rules: [{ key: 'recommended', descending: true }, asc('start_date')],
     needsRecommend: true,
   },
+  {
+    id: 'trophy',
+    label: 'Trophy bucks',
+    rules: [{ key: 'trophy', descending: true }, asc('start_date')],
+    needsTrophy: true,
+    help: 'Weighs distance and the best buck on record there',
+  },
+  {
+    id: 'trophy_success',
+    label: 'Trophy bucks + success',
+    rules: [{ key: 'trophy_success', descending: true }, asc('start_date')],
+    needsTrophy: true,
+    help: 'Weighs distance, the best buck on record and how often hunters take a buck',
+  },
   { id: 'nearest', label: 'Nearest', rules: [asc('distance'), asc('start_date')], needsLocation: true },
   { id: 'soonest', label: 'Soonest', rules: [asc('start_date'), asc('location_name')] },
   { id: 'latest', label: 'Latest start', rules: [{ key: 'start_date', descending: true }, asc('location_name')] },
   { id: 'ending', label: 'Ending soonest', rules: [asc('end_date'), asc('location_name')] },
   { id: 'az', label: 'Location A–Z', rules: [asc('location_name'), asc('start_date')] },
   { id: 'animal', label: 'Animal', rules: [asc('animal'), asc('start_date')] },
+  {
+    id: 'antlers',
+    label: 'Best buck on record',
+    rules: [{ key: 'antlers', descending: true }, asc('start_date')],
+    needsTrophy: true,
+  },
   { id: 'success', label: 'Best success rate', rules: [{ key: 'avg_success', descending: true }, asc('start_date')] },
 ];
 
@@ -66,6 +93,22 @@ export const SORT_PRESETS: readonly SortPreset[] = [
 export interface RecommendOptions {
   readonly animals: readonly string[];
   readonly groups: readonly AnimalGroup[];
+  /** The animals with antler scores (`trophyAnimals`): what the trophy sorts need searched alone. */
+  readonly trophyAnimals?: readonly string[] | undefined;
+}
+
+/** The sort keys that need antler scores. */
+export const TROPHY_KEYS: ReadonlySet<SortKey> = new Set(['trophy', 'trophy_success', 'antlers']);
+
+/**
+ * Whether the antler sorts apply: on the public-land side, with only animals that have scores
+ * (Deer) searched. Unknown options (still loading) mean no.
+ */
+export function trophyAvailable(
+  search: Pick<SearchState, 'animal' | 'animal_group' | 'scope'>,
+  options: RecommendOptions | undefined,
+): boolean {
+  return recommendAvailable(search, options && { ...options, animals: options.trophyAnimals ?? [] });
 }
 
 /**

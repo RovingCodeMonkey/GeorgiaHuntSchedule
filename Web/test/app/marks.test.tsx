@@ -42,6 +42,7 @@ const OPTIONS: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Primitive Weapons', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear', 'Turkey'],
+  trophyAnimals: ['Deer'],
   landChanges: [],
   quickFilters: [],
   publicLands: [
@@ -68,6 +69,13 @@ const AREA_LAND: PublicLandDto = {
   rut: null,
   notices: [],
   nearbyHarvest: { bear: null, turkey: null },
+  trophy: {
+    antlers: null,
+    place: null,
+    scored_areas: 0,
+    county_records: [],
+    publishers: { list: 'Georgia Outdoor News', registry: 'Georgia DNR' },
+  },
   dnrInfo: null,
   mast: null,
   feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },

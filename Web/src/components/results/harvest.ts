@@ -39,6 +39,21 @@ export function averageHint(h: History): string | null {
 }
 
 /**
+ * `historyLine` counting bucks only, for "Trophy bucks + success": "2025: 105 bucks by 417 hunters
+ * (25%) · avg 26% over 6 seasons". Null without buck history.
+ */
+export function buckHistoryLine(h: Pick<HuntDto, 'buck_history'>): string | null {
+  const b = h.buck_history;
+  if (!b) return null;
+  const success = percentLabel(b.last_hunters > 0 ? b.last_harvest / b.last_hunters : null);
+  let line = `${String(b.last_season)}: ${b.last_harvest.toLocaleString()} ${b.last_harvest === 1 ? 'buck' : 'bucks'} by ${countLabel(b.last_hunters, 'hunter')}`;
+  if (success) line += ` (${success})`;
+  const average = percentLabel(b.avg_success);
+  if (average && b.avg_seasons > 1) line += ` · avg ${average} over ${String(b.avg_seasons)} seasons`;
+  return line;
+}
+
+/**
  * The hunt card's line: "2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons", or null
  * without history. The average is left out when it covers only the one season.
  */

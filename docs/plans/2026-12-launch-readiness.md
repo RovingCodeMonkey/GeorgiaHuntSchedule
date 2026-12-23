@@ -85,6 +85,12 @@ which forwards mail for free ([Namecheap's steps](https://www.namecheap.com/supp
 Forwarding only receives. A reply goes out from your own address and shows it. If that matters, use a real mailbox
 instead, such as Namecheap's paid Private Email.
 
+## Owner's task: check the trophy sort's order
+
+Left from the [trophy sorts](../history/2026-12-trophy-sort/README.md) (section 9). Run
+`npm run recommend -w @ga-hunts/api -- --sort=trophy --lat=… --lon=…` for a few towns and look at the top 20. The two
+numbers to adjust are the 40″ step (`trophy.stepInches`) and the half weight for estimates (`antlerFactor`).
+
 ## Question for the owner
 
 1. **May the About page name you?** The default is "run by a Georgia hunter", with no name.

@@ -45,6 +45,8 @@ export function adminHunt(overrides: Partial<AdminHuntDetailDto> = {}): AdminHun
     corps: null,
     land_change: null,
     land_map: null,
+    antlers: null,
+    buck_history: null,
     origin: 'import',
     version: 1,
     edited_at: null,

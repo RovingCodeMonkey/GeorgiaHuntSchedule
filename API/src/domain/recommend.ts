@@ -104,3 +104,14 @@ export interface RecommendInput {
 export function recommendScore(input: RecommendInput): number {
   return input.quality * closeness(input.miles, input.small ?? false) * (input.boost ?? 1) * (input.freshness ?? 1);
 }
+
+/**
+ * The trophy sorts (trophy plan section 3): the antler factor (`antlerFactor`, 0 for an Antlerless
+ * Only hunt) takes the place of Recommended's quality, with the same distance curves, mark boost and
+ * freshness. `buckQuality` (`deerQuality` over the buck history) is the "+ success" sort's.
+ */
+export function trophyScore(
+  input: Omit<RecommendInput, 'quality'> & { readonly antlers: number; readonly buckQuality?: number },
+): number {
+  return recommendScore({ ...input, quality: input.antlers * (input.buckQuality ?? 1) });
+}

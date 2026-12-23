@@ -1,3 +1,5 @@
+import type { LandTrophy, TrophyRule } from '../domain/antlers.js';
+import { landTrophy } from './antlers.js';
 import { createHash } from 'node:crypto';
 import type { MultiPolygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
@@ -89,6 +91,8 @@ export interface AreaLand {
    * one in reach of its hunt year).
    */
   readonly changes: readonly LandChangeRowDto[];
+  /** The best buck on record there and in its counties (`domain/antlers.ts`). */
+  readonly trophy: LandTrophy;
 }
 
 const isOutline = (g: LandGeometry): g is LandOutline => g.type === 'Polygon' || g.type === 'MultiPolygon';
@@ -102,12 +106,17 @@ function showsAreas(basis: OutlineBasis | undefined): boolean {
 }
 
 /** One land for its area page, or null when there is no land with that id. */
-export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule): Promise<AreaLand | null> {
+export async function areaLand(
+  stores: Stores,
+  id: number,
+  hogRule: FeralHogRule,
+  trophyRule: TrophyRule,
+): Promise<AreaLand | null> {
   const store = stores.publicLands;
   const land = await store.get(id);
   if (!land) return null;
   const outlineSource = toLandOutlineDto(land.outline);
-  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas, corps, changes] =
+  const [points, shapes, ruts, notices, bear, turkey, dnrInfo, mast, feralHogs, areas, corps, changes, trophy] =
     await Promise.all([
       store.points([id]),
       store.geometries(id),
@@ -121,6 +130,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
       showsAreas(outlineSource?.basis) ? stores.outlines.areas(id) : [],
       landCorps(stores, id),
       landChangeRows(stores, id),
+      landTrophy(stores, land, trophyRule),
     ]);
   const point = points.get(id);
   const outline = shapes.map((s) => s.geometry).filter(isOutline);
@@ -146,6 +156,7 @@ export async function areaLand(stores: Stores, id: number, hogRule: FeralHogRule
     feralHogs,
     corps,
     changes,
+    trophy,
   };
 }
 

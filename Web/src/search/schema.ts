@@ -36,6 +36,9 @@ const isoDate = z.iso.date().optional().catch(undefined);
  */
 export const SORT_LABELS: Readonly<Record<HuntSortKey, string>> = {
   recommended: 'Recommended',
+  trophy: 'Trophy bucks',
+  trophy_success: 'Trophy bucks + success',
+  antlers: 'Best buck on record',
   distance: 'Distance',
   start_date: 'Start date',
   end_date: 'End date',

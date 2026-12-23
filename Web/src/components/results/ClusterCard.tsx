@@ -23,6 +23,7 @@ import { MapLinks } from './MapLinks';
 import { HuntRutLine } from '../rut/RutTags';
 import { isPlainCardClick } from './cardClick';
 import { useMapPreview } from './useMapPreview';
+import { AntlerBadge } from './AntlerBadge';
 import { averageHint, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
 
@@ -90,7 +91,8 @@ export function ClusterCard({
               {first.location_name}
             </Text>
           )}
-          <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+          <Group gap={4} justify="flex-end" style={{ flex: '0 1 auto' }} maw="65%">
+            <AntlerBadge antlers={hunts.find((h) => h.antlers)?.antlers ?? null} />
             <LandChangeBadge change={first.land_change} />
             <NoticeBadges notices={notices} place={noticePlaceOf(first.location_type)} />
             <Badge size="sm" {...typeBadgeProps(first.location_type)}>

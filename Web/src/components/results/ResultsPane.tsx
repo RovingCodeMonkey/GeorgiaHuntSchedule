@@ -16,6 +16,7 @@ import {
   matchingPreset,
   recommendAvailable,
   recommendHelp,
+  trophyAvailable,
   type RecommendOptions,
   type SortRule,
 } from '../../search/sort';
@@ -172,6 +173,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
             rules={sort}
             hasLocation={hasLocation}
             recommend={recommendOk ? recommendHelp(search, recommend) : null}
+            trophy={trophyAvailable(search, recommend)}
             onChange={setSort}
           />
           {body && (
@@ -333,6 +335,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
               sort={sort}
               showDistance={hasLocation}
               showRut={scopeOf(search) === 'public'}
+              sortBestBuck={trophyAvailable(search, recommend)}
               nearby={nearbyColumn(selectedAnimals(search, groups) ?? search.animal, scopeOf(search) === 'public')}
               dates={dates}
               onSort={sortByColumn}
@@ -347,6 +350,7 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
                     hunt={entry.hunt}
                     searchDates={dates}
                     rutFiltered={rutFiltered}
+                    bucks={sort.some((r) => r.key === 'trophy_success')}
                     onShowOnMap={showOnMap(entry.hunt.public_land_id)}
                     onPreviewOnMap={previewOnMap(entry.hunt.public_land_id)}
                   />

@@ -27,7 +27,7 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { groupOfAnimal } from '../../../domain/animal-groups.js';
-import type { HarvestHistory } from '../../../domain/harvest.js';
+import type { StoredHarvestHistory } from '../../../domain/harvest.js';
 import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
 import { LAND_CHANGE_YEARS } from '../../../domain/land-changes.js';
@@ -71,6 +71,7 @@ import {
   type StoredFilterOptions,
   type StoredHunt,
   type HuntOrigin,
+  type TrophySortData,
 } from '../../../domain/stores.js';
 import { ValidationError } from '../../../domain/errors.js';
 import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
@@ -174,7 +175,7 @@ export function searchHunts(db: SqliteDb, filter: HuntFilter, page: HuntPage): H
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .leftJoin(huntHarvestHistory, eq(huntHarvestHistory.huntId, hunts.id))
     .where(where)
-    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null, animals: filter.animals }))
+    .orderBy(...orderBy(db, sort, sortContext(distance, filter, page)))
     .limit(page.limit ?? DEFAULT_PAGE_SIZE)
     .offset(page.offset ?? 0)
     .all();
@@ -216,7 +217,7 @@ export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage)
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
     .leftJoin(huntHarvestHistory, eq(huntHarvestHistory.huntId, hunts.id))
     .where(where)
-    .orderBy(...orderBy(db, sort, { distance, viewerId: page.viewerId ?? null, animals: filter.animals }))
+    .orderBy(...orderBy(db, sort, sortContext(distance, filter, page)))
     .all();
 
   const groups = filter.clusterGroups ?? [];
@@ -337,8 +338,8 @@ function toStoredHunts(db: Queryable, rows: readonly HuntRow[]): StoredHunt[] {
 }
 
 /** hunt id → its harvest history, for one page of hunts. */
-function historyOf(db: Queryable, ids: readonly number[]): Map<number, HarvestHistory> {
-  const out = new Map<number, HarvestHistory>();
+function historyOf(db: Queryable, ids: readonly number[]): Map<number, StoredHarvestHistory> {
+  const out = new Map<number, StoredHarvestHistory>();
   for (const part of chunks(ids, IN_CHUNK)) {
     for (const { huntId, computedAt: _computedAt, ...history } of db
       .select()
@@ -917,7 +918,16 @@ interface SortContext {
   readonly distance: SQL | null;
   readonly viewerId: string | null;
   readonly animals?: readonly string[];
+  /** Antler scores and factors per land, for the trophy sorts; absent: they order nothing. */
+  readonly trophy?: TrophySortData | undefined;
 }
+
+const sortContext = (distance: SQL | null, filter: HuntFilter, page: HuntPage): SortContext => ({
+  distance,
+  viewerId: page.viewerId ?? null,
+  animals: filter.animals,
+  trophy: page.trophy,
+});
 
 /** A JSON object read as a lookup via `json_extract` (NULL when empty). */
 const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
@@ -954,6 +964,15 @@ function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsF
     WHEN 'turkey' THEN COALESCE(${jsonLookup(turkey, land)}, 1)
     ELSE 1 END)`;
 
+  return sql`(${quality} * ${personalFactors(db, distance, viewerId)})`;
+}
+
+/**
+ * What the Recommended and trophy sorts share, as one product: closeness (the steeper curve for Deer
+ * hunts under 35 hunters last season), the viewer's mark boost and the land's freshness.
+ */
+function personalFactors(db: Queryable, distance: SQL | null, viewerId: string | null): SQL {
+  const animal = sql`lower(${animals.name})`;
   const small = sql`(${animal} = 'deer' AND ${huntHarvestHistory.lastHunters} < ${SMALL_HUNT_HUNTERS})`;
   const closeness = distance
     ? sql`(1.0 / (1 + ${distance} / (CASE WHEN ${small} THEN ${SMALL_HUNT_SCALE} ELSE ${CLOSENESS_SCALE} END)))`
@@ -988,7 +1007,38 @@ function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsF
   const fresh = landFreshnessIn(db);
   const landYear = sql`CAST(${hunts.publicLandId} AS TEXT) || ':' || CAST(${hunts.seasonStartYear} AS TEXT)`;
   const freshness = Object.keys(fresh).length > 0 ? sql`COALESCE(${jsonLookup(fresh, landYear)}, 1)` : sql`1`;
-  return sql`(${quality} * ${closeness} * ${boost} * ${freshness})`;
+  return sql`${closeness} * ${boost} * ${freshness}`;
+}
+
+/** A hunt tagged Antlerless Only: no buck to take, so the trophy sorts put it last. */
+const antlerlessOnly = sql`EXISTS (SELECT 1 FROM ${huntSpecifications}
+  INNER JOIN ${specifications} ON ${specifications.id} = ${huntSpecifications.specificationId}
+  WHERE ${huntSpecifications.huntId} = ${hunts.id} AND ${specifications.name} = ${'Antlerless Only'})`;
+
+/** A lower-case animal name among those the trophy sorts rate. */
+const isTrophyAnimal = (trophy: TrophySortData): SQL =>
+  sql`lower(${animals.name}) IN (SELECT lower(value) FROM json_each(${JSON.stringify(trophy.animals)}))`;
+
+/** A per-land figure of a trophy animal's hunt; NULL for other hunts. */
+function landScoreSort(trophy: TrophySortData): SQL {
+  const scores = Object.fromEntries([...trophy.scores].map(([id, v]) => [String(id), v]));
+  return sql`(CASE WHEN ${isTrophyAnimal(trophy)} THEN ${jsonLookup(scores, sql`CAST(${hunts.publicLandId} AS TEXT)`)} END)`;
+}
+
+/**
+ * `trophyScore` (domain/recommend.ts) as SQL: the land's antler factor (bound as one JSON object, the
+ * missing factor without one, 0 for an Antlerless Only hunt), times the buck success over the typical
+ * buck rate for `trophy_success`, times `personalFactors`. NULL for animals the sorts don't rate.
+ */
+function trophySort(db: Queryable, withSuccess: boolean, { distance, viewerId, trophy }: SortContext): SQL {
+  if (!trophy) return sql`NULL`;
+  const factors = Object.fromEntries([...trophy.factors].map(([id, v]) => [String(id), v]));
+  const factor = sql`(CASE WHEN ${antlerlessOnly} THEN 0 ELSE COALESCE(${jsonLookup(factors, sql`CAST(${hunts.publicLandId} AS TEXT)`)}, ${trophy.missingFactor}) END)`;
+  const bucks = withSuccess
+    ? sql`COALESCE(CASE WHEN ${huntHarvestHistory.buckTypicalSuccess} > 0 THEN
+        max(${LIFT_RANGE.min}, min(${LIFT_RANGE.max}, ${huntHarvestHistory.buckAvgSuccess} * 1.0 / ${huntHarvestHistory.buckTypicalSuccess})) END, 1)`
+    : sql`1`;
+  return sql`(CASE WHEN ${isTrophyAnimal(trophy)} THEN ${factor} * ${bucks} * ${personalFactors(db, distance, viewerId)} END)`;
 }
 
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
@@ -1031,6 +1081,13 @@ function sortExpressions(db: Queryable, key: HuntSortKey, context: SortContext):
     case 'recommended':
       // With a search point, hunts at no measured land go last (as for `distance`).
       return { value: recommendedScore(db, context), ...(distance ? { nullsLast: sql`(${distance} IS NULL)` } : {}) };
+    case 'antlers':
+      return nullsLastOn(context.trophy ? landScoreSort(context.trophy) : sql`NULL`);
+    case 'trophy':
+    case 'trophy_success': {
+      const value = trophySort(db, key === 'trophy_success', context);
+      return { value, nullsLast: distance ? sql`(${value} IS NULL OR ${distance} IS NULL)` : sql`(${value} IS NULL)` };
+    }
   }
 }
 

@@ -308,7 +308,7 @@ With other plans:
   0.6 miles, used for that search and not stored.
 - [Faster first load](2026-12-web-first-load.md), step 5, adds `season: "latest"`. Turn it into the real year before making
   the key. Whichever merges second adjusts `Web/src/api/queries.ts`.
-- [Trophy sorts](2026-12-trophy-sort/README.md) and other new filters need nothing here: a new field in the search becomes
+- [Trophy sorts](../history/2026-12-trophy-sort/README.md) and other new filters need nothing here: a new field in the search becomes
   part of the key. A new **sort** needs a value in the hunt facts, or it stays on SQL.
   A new **table** has to be put in one of the two lists, and the test says so.
 - The [AI assistant](2026-12-ai-hunt-planning/README.md) calls the search services directly, so it doesn't use this cache.

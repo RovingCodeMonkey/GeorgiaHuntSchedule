@@ -41,6 +41,8 @@ const hunt = (overrides: Partial<HuntDto> = {}): HuntDto => ({
   corps: null,
   land_change: null,
   land_map: null,
+  antlers: null,
+  buck_history: null,
   ...overrides,
 });
 

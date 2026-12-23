@@ -19,7 +19,11 @@ import type {
   HuntSearchResult,
   LocationNameCount,
   Stores,
+  HuntSortKey,
+  TrophySortData,
 } from '../domain/stores.js';
+import { antlerFactor, type TrophyRule } from '../domain/antlers.js';
+import { landAntlerScores } from './antlers.js';
 import { landRuts } from './rut.js';
 import { huntLandChanges, type LandChangeDto } from './land-changes.js';
 
@@ -31,20 +35,26 @@ import { huntLandChanges, type LandChangeDto } from './land-changes.js';
  *
  * `viewer` is the signed-in user's id (from the session), needed when the search asks for their
  * marked hunts (`marked`); without one such a search is refused (401). It also boosts their marked
- * hunts in the `recommended` sort (no boost without one).
+ * hunts in the `recommended` and trophy sorts (no boost without one). `trophy` is the profile's
+ * rule, which the `antlers` and trophy sorts need.
  */
 export async function searchHunts(
   stores: Stores,
   input: HuntSearchInput,
   page: { readonly limit: number; readonly offset: number } = input,
   viewer: string | null = null,
+  trophy?: TrophyRule,
 ): Promise<HuntSearchResult> {
-  const filter = await resolveFilter(stores, input, viewer);
+  const [filter, trophyData] = await Promise.all([
+    resolveFilter(stores, input, viewer),
+    trophySortData(stores, input, trophy),
+  ]);
   return stores.hunts.searchHunts(filter, {
     sort: input.sort,
     limit: page.limit,
     offset: page.offset,
     viewerId: viewer,
+    trophy: trophyData,
   });
 }
 
@@ -53,19 +63,45 @@ export async function searchHuntClusters(
   stores: Stores,
   input: HuntSearchInput,
   viewer: string | null = null,
+  trophy?: TrophyRule,
 ): Promise<HuntClusterResult> {
-  const filter = await resolveFilter(stores, input, viewer);
+  const [filter, trophyData] = await Promise.all([
+    resolveFilter(stores, input, viewer),
+    trophySortData(stores, input, trophy),
+  ]);
   return stores.hunts.searchClusters(filter, {
     sort: input.sort,
     limit: input.limit,
     offset: input.offset,
     viewerId: viewer,
+    trophy: trophyData,
   });
 }
 
-/** Whether a search sorts by `recommended`, so its order depends on who is signed in. */
-export function sortsByRecommended(input: Partial<Pick<HuntSearchInput, 'sort'>>): boolean {
-  return input.sort?.some((s) => s.key === 'recommended') ?? false;
+const ANTLER_SORTS: ReadonlySet<HuntSortKey> = new Set(['antlers', 'trophy', 'trophy_success']);
+
+/** Every land's score and antler factor, when the search sorts by them. */
+async function trophySortData(
+  stores: Stores,
+  input: Partial<Pick<HuntSearchInput, 'sort'>>,
+  rule: TrophyRule | undefined,
+): Promise<TrophySortData | undefined> {
+  if (!rule || !input.sort?.some((s) => ANTLER_SORTS.has(s.key))) return undefined;
+  const scores = await landAntlerScores(stores);
+  return {
+    animals: rule.animals,
+    scores: new Map([...scores].map(([id, a]) => [id, a.score_eighths])),
+    factors: new Map([...scores].map(([id, a]) => [id, antlerFactor(a, false, rule)])),
+    missingFactor: rule.missingFactor,
+  };
+}
+
+/** The sorts that boost the signed-in user's marked hunts. */
+const MARK_BOOSTED_SORTS: ReadonlySet<HuntSortKey> = new Set(['recommended', 'trophy', 'trophy_success']);
+
+/** Whether a search's order depends on who is signed in (`recommended` and the trophy sorts). */
+export function sortsByMarks(input: Partial<Pick<HuntSearchInput, 'sort'>>): boolean {
+  return input.sort?.some((s) => MARK_BOOSTED_SORTS.has(s.key)) ?? false;
 }
 
 /**

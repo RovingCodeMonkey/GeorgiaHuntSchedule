@@ -22,7 +22,9 @@ import { hogRuleLine, hogSeasonLines } from '../../hogs/hogs';
 import { CorpsDetails, CorpsLine } from '../corps/CorpsProject';
 import { isPlainCardClick } from './cardClick';
 import { useMapPreview } from './useMapPreview';
-import { averageHint, historyLine } from './harvest';
+import { AntlerBadge } from './AntlerBadge';
+import { countyLabel, spokenLabel } from '../../antlers/antlers';
+import { averageHint, buckHistoryLine, historyLine } from './harvest';
 import { TagBadges } from './TagBadges';
 import { HuntBooklet } from '../booklet/BookletExcerpt';
 
@@ -51,6 +53,7 @@ export function HuntCard({
   areaLink = true,
   searchDates = NO_DATES,
   rutFiltered = false,
+  bucks = false,
   onShowOnMap,
   onPreviewOnMap,
 }: {
@@ -58,6 +61,8 @@ export function HuntCard({
   readonly areaLink?: boolean;
   readonly searchDates?: DateWindow;
   readonly rutFiltered?: boolean;
+  /** "Trophy bucks + success" is on: the harvest line counts bucks only. */
+  readonly bucks?: boolean;
   readonly onShowOnMap?: (() => void) | undefined;
   readonly onPreviewOnMap?: ((on: boolean) => void) | undefined;
 }): JSX.Element {
@@ -65,13 +70,16 @@ export function HuntCard({
   const preview = useMapPreview(onPreviewOnMap);
   const dates = dateRangeLabel(hunt.start_date, hunt.end_date);
   const distance = milesLabel(hunt.distance_miles);
-  const history = historyLine(hunt);
+  const buckLine = bucks ? buckHistoryLine(hunt) : null;
+  const history = buckLine ?? historyLine(hunt);
+  // The hint describes the all-deer average, so the buck line goes without.
+  const historyHint = buckLine ? undefined : (averageHint(hunt) ?? undefined);
   const marks = useMarkLookup();
 
   // Data lines below the dates, by priority: the rut first while a rut stage is picked, else harvest
   // history first. At most CARD_DATA_LINES show; the rest go in Details (the line budget).
   const historyNode = history && (
-    <Group key="history" gap={4} wrap="nowrap" align="flex-start" title={averageHint(hunt) ?? undefined}>
+    <Group key="history" gap={4} wrap="nowrap" align="flex-start" title={historyHint}>
       <IconChartBar size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />
       <Text size="sm" c="dimmed">
         {history}
@@ -135,7 +143,8 @@ export function HuntCard({
               {hunt.location_name}
             </Text>
           )}
-          <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
+          <Group gap={4} justify="flex-end" style={{ flex: '0 1 auto' }} maw="65%">
+            <AntlerBadge antlers={hunt.antlers} />
             <LandChangeBadge change={hunt.land_change} />
             <NoticeBadges notices={hunt.notices} place={noticePlaceOf(hunt.location_type)} />
             <Badge size="sm" {...typeBadgeProps(hunt.location_type)}>
@@ -196,6 +205,7 @@ export function HuntCard({
         <Collapse expanded={opened}>
           <Stack gap={4}>
             {overflow}
+            {hunt.antlers && <Detail label="Trophy" value={antlerDetail(hunt.antlers)} />}
             {hunt.counties.length > 0 && <Detail label="Counties" value={hunt.counties.join(', ')} />}
             {hunt.specifications_text && <Detail label="Specifications" value={hunt.specifications_text} />}
             {hunt.bag_limit_notes && <Detail label="Notes" value={hunt.bag_limit_notes} />}
@@ -212,6 +222,12 @@ export function HuntCard({
       </Stack>
     </Card>
   );
+}
+
+/** "Best buck on record 162 4/8 inches. County-wide record: Pulaski 189″." */
+function antlerDetail(antlers: NonNullable<HuntDto['antlers']>): string {
+  const county = antlers.county ? ` County-wide record: ${countyLabel(antlers.county)}.` : '';
+  return `${spokenLabel(antlers)}.${county}`;
 }
 
 function Detail({ label, value }: { readonly label: string; readonly value: string }): JSX.Element {
