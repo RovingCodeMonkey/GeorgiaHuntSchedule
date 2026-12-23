@@ -6,7 +6,7 @@ status: In progress
 next: Part 1 is built; `feat/server-page-heads` is next (first-load #195 is merged; no migration), and `feat/visit-counts` can go into any gap
 mockups: yes
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **In progress** (Dec 23, 2026): part 1 is built, parts 2 to 4 are to do. The owner approved the mockups. Claims no migration.
@@ -109,7 +109,7 @@ name repeats it: a move then changes only the host, and every page has an exact 
 
 ## Part 2: pages a search engine can read (`feat/server-page-heads`)
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 The server fills in `index.html` for each public page before sending it. React still takes over in the browser; there
 is no server-side React.
@@ -175,7 +175,7 @@ Rules:
 
 ## Part 3: season pages (`feat/season-pages`)
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 Build as in the approved mockups.
 
@@ -202,7 +202,7 @@ Build as in the approved mockups.
 
 ## Part 4: counting visits (`feat/visit-counts`)
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 ### The counter
 
@@ -357,8 +357,8 @@ planner work can add one if its assistants need it.
 
 ## Notes from the Dec 23 review
 
-- **Build tiers:** Part 2 `Opus, medium` / `Gemini Pro, medium`; Part 3 `Opus, medium` / `Gemini Pro, medium`; Part 4
-  `Opus, medium` / `Gemini Pro, medium` (borderline `Opus, high` / `Gemini Pro, high` due to infra + privacy).
+- **Build tiers:** Part 2 `Opus, medium` / `Orchestrator (Neon)`; Part 3 `Opus, medium` / `Orchestrator (Neon)`; Part 4
+  `Opus, medium` / `Orchestrator (Neon)` (borderline `Opus, high` / `Neon, high` due to infra + privacy).
 - **Part 2 (`feat/server-page-heads`):** Key SSR page caches off `Stores.dataVersion()` (merged in #192) instead of
   manual invalidation; exclude `<script type="application/ld+json">` from `documentCsp`'s `inlineScripts()` hashing;
   validate `/og/area/<id>.png` strictly before calling `@resvg/resvg-js` with a bounded LRU cache; add `/plan`,

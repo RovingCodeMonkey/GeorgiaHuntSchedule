@@ -6,7 +6,7 @@ status: In progress
 next: PR 1 (shared instructions) is built; next is PR 2 `chore/agent-guardrails-and-fast-checks` (no migration)
 mockups: no
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **In progress** (Dec 23, 2026). Phase 0 #1 (do first). Two PRs, no database migration. PR 1 is built; PR 2 is next.
@@ -30,7 +30,7 @@ also concrete drift, guardrail holes, and hard blockers for Antigravity (Gemini)
 
 ### PR 1: `chore/dual-agent-instructions`
 
-Claude: `Opus, medium`. Antigravity: `Gemini Pro, medium`. No migration.
+Claude: `Opus, medium`. Antigravity: `Orchestrator (Neon)`. No migration.
 
 - **Single source of truth for instructions (`AGENTS.md`, `API/AGENTS.md`, `Web/AGENTS.md`):**
   - Move vendor-agnostic rules into crisp `MUST`/`NEVER` bullets with deduplicated toolchain/privacy text and one
@@ -82,7 +82,7 @@ Checked against the tools' own documentation on Dec 23, 2026:
 
 ### PR 2: `chore/agent-guardrails-and-fast-checks`
 
-Claude: `Opus, medium`. Antigravity: `Gemini Pro, medium`. No migration.
+Claude: `Opus, medium`. Antigravity: `Orchestrator (Neon)`. No migration.
 
 - **Harden `.claude/settings.json`:**
   - Add `Bash(terraform apply*)`, `Bash(terraform destroy*)`, `Read(**/.env.*)` (keeping `.env.example` allowed),

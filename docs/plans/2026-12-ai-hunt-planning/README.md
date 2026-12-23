@@ -6,7 +6,7 @@ status: Todo
 next: Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
 mockups: yes
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
@@ -119,7 +119,7 @@ One rule everywhere. The first that applies wins:
 
 ## PR 1: `feat/season-planner` (no migration)
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 ### The planner
 
@@ -175,7 +175,7 @@ The site stores none today, so the "Worth applying for" list needs them.
 
 ## PR 2: `feat/plan-review` (no migration)
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 ### The link
 
@@ -219,7 +219,7 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 
 ## PR 3: `feat/assistant-connection` (no migration)
 
-Build with: Opus, high (Antigravity: Gemini Pro, high).
+Build with: Opus, high (Antigravity: Neon, extra).
 
 ### The endpoint
 
@@ -267,7 +267,7 @@ The last four come with PR 4. The two "card only" tools are for the card's butto
 
 ## PR 4: `feat/assistant-linking` (needs a migration)
 
-Build with: Opus, high (Antigravity: Gemini Pro, high).
+Build with: Opus, high (Antigravity: Neon, extra).
 
 ### Sign-in
 
@@ -445,8 +445,8 @@ for" list before deer quota applications close on September 1.
 
 ## Notes from the Dec 23 review
 
-- **Build tiers:** PR 1 `Opus, medium` / `Gemini Pro, medium`; PR 2 `Opus, medium` / `Gemini Pro, medium`; PR 3 & PR 4
-  `Opus, high` / `Gemini Pro, high`.
+- **Build tiers:** PR 1 `Opus, medium` / `Orchestrator (Neon)`; PR 2 `Opus, medium` / `Orchestrator (Neon)`; PR 3 & PR 4
+  `Opus, high` / `Neon, extra`.
 - **PR 4 (`feat/assistant-linking`):** Verify `@better-auth/cimd` blocks SSRF (HTTPS-only, post-DNS private/link-local
   IP blocks including `169.254.169.254` and `172.30.0.0/24`, timeouts, size caps); give the MCP App plan card route a
   frame-compatible CSP (don't apply `frame-ancestors 'none'`); bind the 15-min approval token to `(userId, clientId,

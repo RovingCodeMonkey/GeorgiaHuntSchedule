@@ -173,6 +173,6 @@ A phone's own automations can do some of it today, and show whether noticing by 
 
 - **Section 5 promoted:** iOS Shortcuts / Samsung Routines automatic "home safe" is now its own plan right after
   Stage 2: [2026-12-trips-home-safe-shortcuts.md](2026-12-trips-home-safe-shortcuts.md) (`Opus, medium` /
-  `Gemini Pro, medium`).
+  `Orchestrator (Neon)`).
 - **Per-PR tiers when unblocked:** `feat/app-sign-in`, `feat/app-shell`, and `feat/app-home` → `Opus, high` /
-  `Gemini Pro, high`; `feat/app-notifications` → `Opus, medium`–`high` / `Gemini Pro, medium`–`high`.
+  `Neon, extra`; `feat/app-notifications` → `Opus, high` / `Neon, high`.

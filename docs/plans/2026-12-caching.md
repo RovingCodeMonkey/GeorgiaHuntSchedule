@@ -6,7 +6,7 @@ status: In progress
 next: PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch
 mockups: no
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, high
 -->
 
 Status: **In progress** (Dec 23, 2026). The first two PRs are built: `feat/server-cache` (#192, sections 2 and 3) and
@@ -384,10 +384,10 @@ raised for the test, and write the numbers here. Expect at least twice today's c
 
 ## Notes from the Dec 23 review
 
-- **PR 2 (`feat/near-lists`):** `Opus, high` / `Gemini Pro, high`. Keep JS sorting/clustering/marks-boost in parity
+- **PR 2 (`feat/near-lists`):** `Opus, high` / `Neon, high`. Keep JS sorting/clustering/marks-boost in parity
   with merged `trophy` sort (#181, #187, #188), NULL ordering, and tie-breakers. Cap non-evicting `Long` hunt-card cache
   to the latest 1–2 seasons (keep older seasons in bounded LRU) on the 2 GB Lightsail host.
-- **PR 3 (`feat/browser-cache`):** bumped to `Opus, high` / `Gemini Pro, high`. Fix **midnight date rollover** with
+- **PR 3 (`feat/browser-cache`):** bumped to `Opus, high` / `Neon, high`. Fix **midnight date rollover** with
   `staleTime: Infinity`: "Open now", "This weekend", "Open soon", and `between-seasons` depend on today's date (no
   `data_version` change), so include `georgiaToday()` in query keys or invalidate on calendar-day change. Also verify
   `/api/me` and 304s always carry `X-Data-Version`, handle Safari private mode without `localStorage` loops, and keep

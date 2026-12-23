@@ -72,4 +72,4 @@ somebody else's number, and there is no text that asks for permission.
 
 - Given 1-bar rural Georgia cell reality (where SMS succeeds when HTTPS/WebPush fail and needs no iOS Home Screen
   install for family at home), consider pulling this plan right behind Stage 2 rather than leaving it parked.
-- When unparked, build `feat/trip-texts` with `Opus, high` / `Gemini Pro, high`.
+- When unparked, build `feat/trip-texts` with `Opus, high` / `Neon, high` (or `Neon, extra`).

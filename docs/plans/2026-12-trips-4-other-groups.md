@@ -6,7 +6,7 @@ status: Todo
 next: After stage 3, build as `feat/ask-other-groups` (next free migration)
 mockups: yes
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first. Needs [stage

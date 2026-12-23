@@ -70,4 +70,4 @@ Nothing watches them, because the projects' pages answered 403 to automated requ
   `test/services/corps-maps.test.ts`.
 - Item 3 follows `test/services/data-checks.test.ts` (fake probes: unchanged page, changed page, 403 back-off). Keep
   the honest `ga-hunts-data-check/1.0` User-Agent rather than mimicking a browser (matching
-  `2026-12-land-change-press-releases.md`).
+  `2026-12-land-change-press-releases.md`). When unblocked, build with `Opus, medium` / `Orchestrator (Neon)`.

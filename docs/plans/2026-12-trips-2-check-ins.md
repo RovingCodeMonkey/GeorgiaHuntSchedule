@@ -6,7 +6,7 @@ status: Todo
 next: Build as five PRs, `feat/trip-checkins` first (next free migration)
 mockups: yes
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
@@ -43,12 +43,12 @@ In [mockups](2026-12-trips/mockups/). Pages 3 to 6 of the canvas.
 
 Five PRs in this order. Each is safe to merge alone.
 
-1. `feat/trip-checkins` (Opus, high / Gemini Pro, high): sections 1 to 3 (migration).
-2. `feat/trip-overdue` (Opus, high / Gemini Pro, high): sections 4, 5, and **9 (`clean-up.ts` on the shared daily
+1. `feat/trip-checkins` (Opus, high / Neon, extra): sections 1 to 3 (migration).
+2. `feat/trip-overdue` (Opus, high / Neon, extra): sections 4, 5, and **9 (`clean-up.ts` on the shared daily
    housekeeping runner)** (migration).
-3. `feat/trip-followers` (Opus, high / Gemini Pro, high): section 6 (migration).
-4. `feat/push-notifications` (Opus, high / Gemini Pro, high): section 7 (migration).
-5. `feat/trip-offline` (Opus, high / Gemini Pro, high): section 8.
+3. `feat/trip-followers` (Opus, high / Neon, extra): section 6 (migration).
+4. `feat/push-notifications` (Opus, high / Neon, high): section 7 (migration).
+5. `feat/trip-offline` (Opus, high / Neon, extra): section 8.
 
 **Don't announce trips until all five are in.** A check-in button that looks like a safety net and tells nobody is worse
 than none, so until then the sheet says "Only people on the trip see this".

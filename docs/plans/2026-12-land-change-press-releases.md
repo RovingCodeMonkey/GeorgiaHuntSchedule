@@ -58,4 +58,5 @@ No schema change is needed beyond the check's stored state (`source_checks.note`
 ## How to test
 
 - Unit: the item reader on saved DNR news pages (fixtures), matched names, ignored items (fishing, events).
-- `test/services/data-checks.test.ts`: an unchanged page leaves nothing; a new purchase item leaves one note.
+- `test/services/data-checks.test.ts`: an unchanged page leaves nothing; a new purchase item leaves one note. When
+  unblocked, build with `Opus, medium` / `Orchestrator (Neon)`.

@@ -6,7 +6,7 @@ status: Todo
 next: After Trips stage 2, build as `feat/trip-home-shortcut` (next free migration)
 mockups: no
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo** (Dec 23, 2026). Integrated into Phase 5 (right after Trips Stage 2). One PR, next free migration

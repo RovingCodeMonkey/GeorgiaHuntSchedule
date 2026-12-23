@@ -6,7 +6,7 @@ status: Todo
 next: Build as `perf/hot-path-and-pwa-hygiene` (no migration)
 mockups: no
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo** (Dec 23, 2026). Phase 0 #3 (do first). One PR, no database migration.

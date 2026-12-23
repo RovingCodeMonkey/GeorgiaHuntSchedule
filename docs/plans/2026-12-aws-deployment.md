@@ -6,7 +6,7 @@ status: In progress
 next: Section 5 items 13 and 14 (uptime check, runbook), then the owner's first deploy; the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, extra
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in

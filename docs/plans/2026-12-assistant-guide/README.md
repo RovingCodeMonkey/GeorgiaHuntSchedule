@@ -6,7 +6,7 @@ status: Todo
 next: Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan
 mockups: yes
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo** (Dec 22, 2026). Two PRs, no migration. Builds on
@@ -43,7 +43,7 @@ The mockups leave out the site's full header and quick filters. The last one was
 
 ## PR 1: `feat/ask-ai-from-search`
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 Works with any assistant that accepts a file, so it needs neither the planning plan nor a public address.
 
@@ -86,7 +86,7 @@ They go after the existing columns, so spreadsheets people already have keep the
 
 ## PR 2: `feat/assistant-guide`
 
-Build with: Opus, medium (Antigravity: Gemini Pro, medium).
+Build with: Opus, medium (Antigravity: Orchestrator (Neon)).
 
 Needs PR 3 of the planning plan (the `/mcp` address), and ships with or after it.
 

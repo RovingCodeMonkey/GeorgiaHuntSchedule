@@ -6,7 +6,7 @@ status: Todo
 next: Build as `feat/map-edge-labels-and-hover` (no migration)
 mockups: no
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo** (Dec 23, 2026). Branch: `feat/map-edge-labels-and-hover` (no migration, Web only).

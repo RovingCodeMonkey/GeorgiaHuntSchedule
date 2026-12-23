@@ -6,7 +6,7 @@ status: Todo
 next: Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet
 mockups: no
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
