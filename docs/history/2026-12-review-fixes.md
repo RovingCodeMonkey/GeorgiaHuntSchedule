@@ -35,7 +35,7 @@ Status: **Done** (Dec 22, 2026), as `fix/review-fixes`, PR #174 (no migration). 
 - **Not covered by the spec:** signed-in pages. At the time, My hunts and friends' trip bars named themselves
   "Deer · Archery at Allatoona WMA, Going, …" while showing "Archery · Allatoona WMA · Going · …"; PR #173 then
   reworked those rows. Checking them, and the admin pages' wide tables, is
-  [Accessibility checks for signed-in pages](../plans/2026-12-a11y-signed-in.md).
+  [Accessibility checks for signed-in pages](2026-12-a11y-signed-in.md).
 
 ## The plan as written
 

@@ -2,7 +2,7 @@ import { UnstyledButton } from '@mantine/core';
 import { IconChevronDown, IconChevronRight, IconUsers } from '@tabler/icons-react';
 import { useId, useState, type JSX, type ReactNode } from 'react';
 import type { AnimalIconKey } from '../../api/client';
-import { dayHeading, dayTitle, type CalendarRange } from '../../calendar/window';
+import { dayButtonName, dayHeading, type CalendarRange } from '../../calendar/window';
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import classes from './Calendar.module.css';
 
@@ -64,13 +64,12 @@ export function WeekGrid<T>({
             <UnstyledButton
               key={day}
               className={`${className} ${classes.dayButton}`}
-              aria-label={`${dayTitle(day)}: plans that day`}
+              aria-label={dayButtonName(day)}
               onClick={() => {
                 onDay(day);
               }}
             >
-              {weekday}
-              <strong>{date}</strong>
+              {weekday} <strong>{date}</strong>
             </UnstyledButton>
           ) : (
             <span key={day} className={className}>

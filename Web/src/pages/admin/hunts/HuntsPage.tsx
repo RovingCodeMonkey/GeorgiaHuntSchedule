@@ -127,7 +127,7 @@ export function HuntsPage(): JSX.Element {
             <Text size="sm" c="dimmed">
               {data.total.toLocaleString()} hunts
             </Text>
-            <Table.ScrollContainer minWidth={760}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={760}>
               <Table striped highlightOnHover verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>

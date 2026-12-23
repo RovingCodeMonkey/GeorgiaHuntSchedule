@@ -91,6 +91,8 @@ export function MyHuntBar({
     className: classes.planName,
     fw: 600,
     size: 'sm',
+    // Inside the bar's text, so it is told apart by more than colour.
+    underline: 'always',
     onClick: () => {
       remember(search);
     },

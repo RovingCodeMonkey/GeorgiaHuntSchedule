@@ -122,7 +122,7 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
                 Nothing loaded yet.
               </Text>
             ) : (
-              <Table.ScrollContainer minWidth={760}>
+              <Table.ScrollContainer type="native" tabIndex={0} minWidth={760}>
                 <Table striped verticalSpacing="xs">
                   <Table.Thead>
                     <Table.Tr>

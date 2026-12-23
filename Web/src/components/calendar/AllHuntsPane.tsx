@@ -336,7 +336,7 @@ function WeekPlans({
             key={`f${t.friend.id}|${String(t.mark.hunt_id)}`}
             className={`${classes.planChip} ${classes.planChipFriend}`}
             aria-haspopup="dialog"
-            aria-label={`Join ${t.friend.name} at ${t.mark.location_name}, ${huntTitle(t.mark)}, ${range(t.mark)}`}
+            aria-label={`${t.friend.name}: ${t.mark.location_name} · ${huntTitle(t.mark)} · ${range(t.mark)}; join their trip`}
             onClick={() => {
               onPlan({
                 hunt: huntOfMark(t.mark, season),

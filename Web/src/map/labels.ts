@@ -182,14 +182,19 @@ export function contrastRatio(a: string, b: string): number {
 /** Text must reach this against its halo (WCAG AA). */
 export const LABEL_CONTRAST = 4.5;
 
-/** A type colour darkened towards black until white reaches `LABEL_CONTRAST` against it. */
-function darkened(hex: string): string {
+/** `hex` darkened towards black until it reaches `min` contrast against `background` (unchanged if it already does). */
+export function darkenToContrast(hex: string, background: string, min = LABEL_CONTRAST): string {
   const base = channels(hex);
   for (let keep = 1; keep > 0; keep -= 0.02) {
     const color = toHex(base.map((c) => c * keep));
-    if (contrastRatio(color, '#ffffff') >= LABEL_CONTRAST + 0.1) return color;
+    if (contrastRatio(color, background) >= min) return color;
   }
   return '#000000';
+}
+
+/** A type colour darkened towards black until white reaches `LABEL_CONTRAST` against it. */
+function darkened(hex: string): string {
+  return darkenToContrast(hex, '#ffffff', LABEL_CONTRAST + 0.1);
 }
 
 const DARK_TYPE_COLORS: Readonly<Record<string, string>> = Object.fromEntries(

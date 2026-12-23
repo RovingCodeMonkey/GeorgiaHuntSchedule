@@ -1,14 +1,10 @@
 # Plan: Open and plan hunts in place on the Calendar
 
-<!-- plan
-index: Open and plan hunts in place on the Calendar
-status: In progress
-next: Owner reviews the PR from `feat/calendar-in-place`; move to history once it merges
-mockups: yes
--->
+Status: **Done** (Dec 22, 2026), as `feat/calendar-in-place`, PR #173 (no migration and no API change).
 
-Status: **In progress** (Dec 22, 2026): built on `feat/calendar-in-place`, waiting for review. No migration and no
-API change.
+> Historical record, kept for why calendar bars open in place and how My hunts' two targets work. The current rules
+> are in [DESIGN.md](../../../DESIGN.md) ("Calendar") and
+> [docs/architecture/web-features.md](../../architecture/web-features.md) ("Season calendar & My hunts").
 
 ## Why
 
@@ -188,7 +184,7 @@ changing days from the bar. Run both sizes, and check by eye at 320 px, in dark 
 - `DESIGN.md`, "Calendar": bars in All hunts, the drawer (days only), My hunts' two targets, My season. Replace
   `calendar-drawer-phone.png` with a picture of an open bar, and refresh the other calendar pictures that change.
 - `docs/architecture/web-features.md`, "Season calendar & My hunts": the new components, `calendarOpen.ts`, `usePlanForm`.
-- [The Help page plan](../2026-12-help-page.md) describes the drawer and what a bar means; correct it, or the page if it is
+- [The Help page plan](../../plans/2026-12-help-page.md) describes the drawer and what a bar means; correct it, or the page if it is
   built by then.
 
 ## Done when

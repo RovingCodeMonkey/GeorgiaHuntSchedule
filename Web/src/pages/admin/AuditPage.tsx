@@ -57,7 +57,7 @@ export function AuditPage(): JSX.Element {
       <QueryView query={audit}>
         {(data) => (
           <Stack gap="sm">
-            <Table.ScrollContainer minWidth={720}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={720}>
               <Table striped verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>

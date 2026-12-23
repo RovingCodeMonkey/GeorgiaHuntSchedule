@@ -39,6 +39,8 @@ export function PlanPills({ highlight }: { readonly highlight: SpanHighlight }):
   return (
     <span className={classes.pills}>
       {mine && <span className={`${classes.pill} ${highlight.going ? classes.pillGoing : ''}`}>{mine}</span>}
+      {/* Spaces between the pills and before the label, so the row's text reads as its spoken name does. */}
+      {mine && friends && ' '}
       {friends && <span className={`${classes.pill} ${classes.pillFriends}`}>{friends}</span>}
     </span>
   );
@@ -101,7 +103,11 @@ export function SpanBar({
           )}
           <span>
             <span className={classes.labelMain}>
-              {highlight && <PlanPills highlight={highlight} />}
+              {highlight && (
+                <>
+                  <PlanPills highlight={highlight} />{' '}
+                </>
+              )}
               {label.main}
             </span>{' '}
             <span className={classes.labelSub}>{label.sub}</span>

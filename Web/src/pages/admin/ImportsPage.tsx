@@ -51,7 +51,7 @@ export function ImportsPage(): JSX.Element {
         </Title>
         <QueryView query={imports}>
           {(runs) => (
-            <Table.ScrollContainer minWidth={720}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={720}>
               <Table striped verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>

@@ -1040,6 +1040,9 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   - `autoContrast` picks readable text colours, at WCAG's crossover (`luminanceThreshold` 0.179, not Mantine's
     0.3). Filled primary buttons, chips and controls take the scheme's own contrast colour, so dark mode's lighter
     shade 5 gets black text instead of white.
+    Filled badges and buttons in any other colour do the same, per scheme.
+  - In light mode, coloured text, outline buttons and light badges that would fall under 4.5:1 (red, orange, teal,
+    lime, yellow and others at the accent's shade) are darkened just enough to reach it.
   - The browser's address-bar colour follows the accent.
 - **Fixed meaning colours** ([Web/src/map/layers.ts](Web/src/map/layers.ts)): location types keep these colours under every theme, on badges and map points:
   - WMA `#2f9e44`;
@@ -1106,9 +1109,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
    The tests find controls by their accessible names, so keep or update those names.
    - A control's spoken name starts with the words it shows ("Sep, September 2026, …"; a calendar bar's label,
      then its animal and days), so voice control finds it by what is on screen.
-   - Links inside a sentence are underlined. Text passes 4.5:1 in both schemes.
-   - `Web/e2e/a11y.spec.ts` runs axe on the main pages, phone and desktop, light and dark, and fails on
-     "serious" and "critical" findings.
+   - Links inside a sentence are underlined. Text passes 4.5:1 in both schemes, light badges included.
+   - A table that scrolls sideways can be reached and scrolled by keyboard.
+   - `Web/e2e/a11y.spec.ts` runs axe on the main pages, the signed-in calendar, account and Friends pages and three
+     staff pages, phone and desktop, light and dark, and fails on "serious" and "critical" findings.
 8. **Accounts stay out of the hunter's way.** Public pages never need sign-in, never load the sign-in code, and show
    no sign-in entry while accounts are invite-only. Hiding a control is never the security: the API checks every
    permission.

@@ -159,7 +159,7 @@ export function LandChangesTable({
     }
   };
   return (
-    <Table.ScrollContainer minWidth={720}>
+    <Table.ScrollContainer type="native" tabIndex={0} minWidth={720}>
       <Table striped verticalSpacing="xs">
         <Table.Thead>
           <Table.Tr>
@@ -205,7 +205,13 @@ export function LandChangesTable({
                 <Table.Td style={{ whiteSpace: 'nowrap' }}>{acresChangeLabel(c)}</Table.Td>
                 <Table.Td>{LAND_CHANGE_ORIGIN_LABELS[c.origin]}</Table.Td>
                 <Table.Td>
-                  <Badge variant="light" color={badge.color} size="sm" style={{ flexShrink: 0, overflow: 'visible' }} miw="max-content">
+                  <Badge
+                    variant="light"
+                    color={badge.color}
+                    size="sm"
+                    style={{ flexShrink: 0, overflow: 'visible' }}
+                    miw="max-content"
+                  >
                     {badge.label}
                   </Badge>
                 </Table.Td>
@@ -319,11 +325,33 @@ function AddLandChange({
               w={140}
               {...form.getInputProps('season')}
             />
-            <NumberInput label="Acres before" min={1} thousandSeparator="," w={140} {...form.getInputProps('acresBefore')} />
-            <NumberInput label="Acres after" min={1} thousandSeparator="," w={140} {...form.getInputProps('acresAfter')} />
+            <NumberInput
+              label="Acres before"
+              min={1}
+              thousandSeparator=","
+              w={140}
+              {...form.getInputProps('acresBefore')}
+            />
+            <NumberInput
+              label="Acres after"
+              min={1}
+              thousandSeparator=","
+              w={140}
+              {...form.getInputProps('acresAfter')}
+            />
           </Group>
-          <Textarea label="Note" description="Shown to hunters under the badge." autosize minRows={1} {...form.getInputProps('note')} />
-          <TextInput label="Link" description="DNR's announcement, when there is one." {...form.getInputProps('sourceUrl')} />
+          <Textarea
+            label="Note"
+            description="Shown to hunters under the badge."
+            autosize
+            minRows={1}
+            {...form.getInputProps('note')}
+          />
+          <TextInput
+            label="Link"
+            description="DNR's announcement, when there is one."
+            {...form.getInputProps('sourceUrl')}
+          />
           <Group>
             <Button type="submit" loading={busy}>
               Add flag

@@ -1,6 +1,14 @@
 import { DEFAULT_THEME, mergeMantineTheme } from '@mantine/core';
 import { describe, expect, it } from 'vitest';
-import { ACCENT_IDS, accentSwatch, buildTheme, PAGE_BACKGROUND } from '../../src/app/themes';
+import {
+  ACCENT_IDS,
+  ACCENTS,
+  accentSwatch,
+  buildTheme,
+  filledContrastColors,
+  lightSchemeTextColors,
+  PAGE_BACKGROUND,
+} from '../../src/app/themes';
 
 /** WCAG relative luminance of a #rrggbb colour. */
 function luminance(hex: string): number {
@@ -22,6 +30,43 @@ const dark = theme.colors.dark;
 const green = theme.colors.green;
 
 describe('Warm paper palette', () => {
+  it('keeps light-variant text (light badges, alerts) readable on its tint in light mode', () => {
+    const overrides = lightSchemeTextColors(7);
+    for (const [name, shades] of Object.entries(theme.colors)) {
+      const text = overrides[`--mantine-color-${name}-light-color`] ?? shades[9];
+      expect(contrast(text, shades[1]), name).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it('keeps coloured text and outline controls readable on the light page, whatever the accent', () => {
+    for (const { light } of Object.values(ACCENTS)) {
+      const overrides = lightSchemeTextColors(light);
+      for (const [name, shades] of Object.entries(theme.colors)) {
+        for (const key of ['text', 'outline']) {
+          const color = overrides[`--mantine-color-${name}-${key}`] ?? shades[light];
+          expect(
+            contrast(color, PAGE_BACKGROUND.light),
+            `${name} ${key} (shade ${String(light)})`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }
+    // Colours that already read are left alone: Forest's own green keeps its shade.
+    expect(lightSchemeTextColors(7)['--mantine-color-green-text']).toBeUndefined();
+  });
+
+  it('gives filled controls in every colour the more readable of black and white, per scheme', () => {
+    for (const shade of [7, 9, 5]) {
+      const colors = filledContrastColors(shade);
+      for (const [name, shades] of Object.entries(theme.colors)) {
+        const text = colors[`--app-contrast-${name}`] ?? '';
+        const other = text === '#ffffff' ? theme.black : '#ffffff';
+        const fill = shades[shade] ?? '';
+        expect(contrast(text, fill), name).toBeGreaterThanOrEqual(contrast(other, fill));
+      }
+    }
+  });
+
   it('keeps text and muted text readable (WCAG AA) on the light page, panels and cards', () => {
     for (const surface of [PAGE_BACKGROUND.light, '#ffffff', gray[1]]) {
       expect(contrast(theme.black, surface)).toBeGreaterThanOrEqual(4.5);

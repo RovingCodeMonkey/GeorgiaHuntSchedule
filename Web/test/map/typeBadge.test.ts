@@ -49,7 +49,7 @@ describe('location type badges', () => {
   });
 
   it('defines every variable in both schemes', () => {
-    const vars = cssVariablesResolver({} as never);
+    const vars = cssVariablesResolver({ primaryShade: { light: 7, dark: 5 } } as never);
     for (const type of ['wma', 'pfa', 'vpa', 'state-park', 'federal-land', 'other']) {
       expect(vars.light[`--type-badge-${type}`]).toMatch(/^#[0-9a-f]{6}$/);
       expect(vars.dark[`--type-badge-${type}`]).toMatch(/^#[0-9a-f]{6}$/);
