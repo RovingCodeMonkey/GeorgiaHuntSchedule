@@ -18,6 +18,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                                           | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                                          | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                                                | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                                     | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                                               | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                                | No      | Opus, medium   | Orchestrator (Neon)  |
+| [Smarter CI scoping and faster parallel Playwright runs](2026-12-ci-path-scoping-and-e2e-speedup.md)                                                            | Todo        | Build as `chore/ci-scoping-and-e2e-speedup` (no migration)                                                                                                   | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                           | No      | —              | —                    |
 | [Optimize repo for Claude Code and Antigravity (Gemini)](2026-12-dual-agent-claude-gemini-setup.md)                                                             | Todo        | Build as two PRs, `chore/dual-agent-instructions` first (no migration)                                                                                       | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                                       | Todo        | After `open-registration` (and once Phase 2 copy settles), fix stale prose below and build as `feat/help-page` (no migration)                                | No      | Sonnet, medium | Helium, high         |
@@ -84,6 +85,10 @@ resuming feature phases:
    (one PR, no migration): gate `HuntMap` `countRendered()` out of production + `setFeatureState` hover, consolidate
    `GET /api/me` + empty-search short-circuit, exclude signed-in-only chunks from anonymous precache, accessible
    `HuntsTable` tooltips, and shared `useFullscreenMapDialog` hook.
+4. [Smarter CI scoping and faster parallel Playwright runs](2026-12-ci-path-scoping-and-e2e-speedup.md) (one PR, no
+   migration): replace the binary docs-only check with a shared multi-scope classifier (`app` / `image` / `infra`) so
+   docs-tooling and infra PRs skip Playwright/Docker and app PRs skip Terraform, and shard Playwright in parallel while
+   preserving required check names.
 
 ### Phase 1: approved features (January to March)
 
