@@ -87,6 +87,29 @@ describe('serving the built Web app', () => {
     expect(asset.headers.get('cache-control')).toContain('immutable');
   });
 
+  it('sends the copies compressed at build time, with the same headers', async () => {
+    const root = fakeDist();
+    writeFileSync(join(root, 'assets', 'app-1a2b3c.js.br'), 'brotli copy');
+    writeFileSync(join(root, 'assets', 'app-1a2b3c.js.gz'), 'gzip copy');
+    writeFileSync(join(root, 'index.html.br'), 'brotli page');
+    const { app } = appWith({ WEB_DIST: root });
+    const get = (path: string, encodings: string) => app.request(path, { headers: { 'Accept-Encoding': encodings } });
+
+    const br = await get('/assets/app-1a2b3c.js', 'gzip, deflate, br, zstd');
+    expect(br.headers.get('content-encoding')).toBe('br');
+    expect(br.headers.get('content-type')).toContain('javascript');
+    expect(br.headers.get('vary')).toContain('Accept-Encoding');
+    expect(br.headers.get('cache-control')).toContain('immutable');
+    expect(await br.text()).toBe('brotli copy');
+    expect(await (await get('/assets/app-1a2b3c.js', 'gzip')).text()).toBe('gzip copy');
+    expect(await (await app.request('/assets/app-1a2b3c.js')).text()).toBe('console.log("app")');
+
+    const home = await get('/', 'br');
+    expect(home.headers.get('content-encoding')).toBe('br');
+    expect(home.headers.get('cache-control')).toBe('no-cache');
+    expect(home.headers.get('content-security-policy')).toContain("script-src 'self'");
+  });
+
   it('keeps JSON 404s for unknown API paths and still serves the API', async () => {
     const { app } = appWith({ WEB_DIST: fakeDist() });
     const missing = await app.request('/api/nope');
