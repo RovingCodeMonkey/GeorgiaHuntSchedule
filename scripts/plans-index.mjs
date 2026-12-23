@@ -9,6 +9,7 @@
  *   status: Todo | In progress | Parked
  *   next: The next step
  *   mockups: yes | no
+ *   build: The next PR's model and effort (Opus or Sonnet, medium or high: "Opus, medium"), or none
  *   -->
  *
  * Usage: node scripts/plans-index.mjs          writes the table
@@ -27,9 +28,11 @@ export const END = '<!-- plans-index:end -->';
 
 /** Statuses a plan in docs/plans may have, in table order. A done plan moves to docs/history. */
 export const STATUSES = ['In progress', 'Todo', 'Parked'];
-const FIELDS = ['index', 'status', 'next', 'mockups'];
+/** What the next PR may be built with. `none`: no PR comes next (parked, only for the owner or staff, or a shared design). */
+export const BUILDS = ['Opus, medium', 'Opus, high', 'Sonnet, medium', 'Sonnet, high', 'none'];
+const FIELDS = ['index', 'status', 'next', 'mockups', 'build'];
 
-/** The plan block of one plan file: `{ index, status, next, mockups }`. Throws with the file's name when it is wrong. */
+/** The plan block of one plan file: `{ index, status, next, mockups, build }`. Throws with the file's name when it is wrong. */
 export function parsePlan(text, file) {
   const block = /<!--\s*plan\s*\n([\s\S]*?)-->/.exec(text);
   if (!block) throw new Error(`${file}: no <!-- plan … --> block`);
@@ -51,24 +54,33 @@ export function parsePlan(text, file) {
     );
   }
   if (!['yes', 'no'].includes(fields.mockups.toLowerCase())) throw new Error(`${file}: mockups must be yes or no`);
+  if (!BUILDS.includes(fields.build)) {
+    throw new Error(`${file}: build "${fields.build}" is not one of ${BUILDS.map((b) => `"${b}"`).join(', ')}`);
+  }
   // The prose status line, when there is one, must say the same.
   const prose = /^Status: \*\*([^*]+)\*\*/m.exec(text);
   if (prose && prose[1].trim().toLowerCase() !== status.toLowerCase()) {
     throw new Error(`${file}: the plan block says ${status} but the Status line says ${prose[1].trim()}`);
   }
-  return { index: fields.index, status, next: fields.next, mockups: fields.mockups.toLowerCase() === 'yes' };
+  const { index, next, build } = fields;
+  return { index, status, next, mockups: fields.mockups.toLowerCase() === 'yes', build };
 }
 
-/** The table (unaligned: Prettier aligns it). `plans` are `{ path, index, status, next, mockups }`, `path` relative to docs/plans. */
+/**
+ * The table (unaligned: Prettier aligns it). `plans` are `{ path, index, status, next, mockups, build }`, `path` relative
+ * to docs/plans.
+ */
 export function renderTable(plans) {
   const rank = (p) => STATUSES.indexOf(p.status);
   const rows = [...plans].sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path));
   const cell = (text) => text.replaceAll('|', '\\|');
   return [
-    '| Plan | Status | Next step | Mockups |',
-    '| --- | --- | --- | --- |',
+    '| Plan | Status | Next step | Mockups | Build with |',
+    '| --- | --- | --- | --- | --- |',
     ...rows.map(
-      (p) => `| [${cell(p.index)}](${p.path}) | ${p.status} | ${cell(p.next)} | ${p.mockups ? 'Yes' : 'No'} |`,
+      (p) =>
+        `| [${cell(p.index)}](${p.path}) | ${p.status} | ${cell(p.next)} | ${p.mockups ? 'Yes' : 'No'} | ` +
+        `${p.build === 'none' ? '—' : p.build} |`,
     ),
   ].join('\n');
 }

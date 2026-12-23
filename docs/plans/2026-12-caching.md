@@ -5,6 +5,7 @@ index: Caching on the server and in the browser
 status: Todo
 next: Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch
 mockups: no
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Asked for by the owner after a load test the same day. It replaces the plan "Staff changes
@@ -295,11 +296,11 @@ the same, so the 346 kB is downloaded again only when a shape really changed.
 
 ## 6. Order and size
 
-1. **`feat/server-cache`** (sections 2 and 3; the next free migration). Commits: version and triggers; the cache and
+1. **`feat/server-cache`** (Opus, high; sections 2 and 3; the next free migration). Commits: version and triggers; the cache and
    the long part; searches; the signed-in rule; compressed files.
-2. **`feat/near-lists`** (section 4; no migration). Needs the version and the cache from the first PR. The rounding and
+2. **`feat/near-lists`** (Opus, high; section 4; no migration). Needs the version and the cache from the first PR. The rounding and
    whole miles are a commit of their own and can go first.
-3. **`feat/browser-cache`** (section 5; no migration). Needs the header from the first PR.
+3. **`feat/browser-cache`** (Opus, medium; section 5; no migration). Needs the header from the first PR.
 
 With other plans:
 
@@ -352,4 +353,4 @@ raised for the test, and write the numbers here. Expect at least twice today's c
 - **Docs:** `API/CLAUDE.md` (the two table lists, and that a table rebuild needs its triggers back),
   `docs/architecture/api-search-and-ranking.md` (cache, headers, hunt lists), `DESIGN.md` (whole miles),
   `docs/architecture/web-features.md` (offline mode, rounded location),
-  the root `CLAUDE.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).
+  `Web/CLAUDE.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).

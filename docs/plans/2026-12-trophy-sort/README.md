@@ -2,12 +2,14 @@
 
 <!-- plan
 index: Trophy buck scores and sorts
-status: Todo
-next: Build as three stacked PRs, `feat/antler-data` first (next free migration)
+status: In progress
+next: PR 1 (`feat/antler-data`) open; then `feat/antler-admin`, then `feat/trophy-sorts`
 mockups: yes
+build: Opus, medium
 -->
 
-Status: **Todo** (Dec 22, 2026). Needs one migration (the next free number when built).
+Status: **In progress** (Dec 23, 2026). PR 1 of 3 (`feat/antler-data`) is built and claims migration `0042_antlers.sql`.
+PRs 2 and 3 need no migration.
 
 ## Why
 
@@ -330,14 +332,44 @@ section before it writes.
 
 Three stacked PRs. Each keeps DESIGN.md, `API/CLAUDE.md` and `docs/architecture/` current.
 
-1. **`feat/antler-data`:** migration, `domain/antlers.ts`, the seed files, the `antlers` and `deer-registry` sources with staging and
+1. **`feat/antler-data`** (Opus, medium)**:** migration, `domain/antlers.ts`, the seed files, the `antlers` and `deer-registry` sources with staging and
    apply, staff's scores and the clash rule in the API, and buck history. Nothing changes for hunters.
-2. **`feat/antler-admin`:** the source's upload and form, the clash screen, the Overview alert and the land's section.
+2. **`feat/antler-admin`** (Opus, medium)**:** the source's upload and form, the clash screen, the Overview alert and the land's section.
    It goes before the public screens, so a wrong score can be fixed the day it shows.
-3. **`feat/trophy-sorts`:** the sorts, badge, table columns, area panel and exports.
+3. **`feat/trophy-sorts`** (Sonnet, medium)**:** the sorts, badge, table columns, area panel and exports.
 
 The [antler rule badges](../../history/2026-12-antler-rule-badges.md) and the search filter redesign change the same cards and
 page. Whichever merges second keeps both.
+
+### Progress
+
+**PR 1, `feat/antler-data`: built (Dec 23, 2026).** Migration `0042_antlers.sql`, `domain/antlers.ts`, both seed files,
+the `antlers` and `deer-registry` sources, staff's scores with the clash rule (`GET`/`PUT`/`DELETE
+/api/admin/public-lands/:id/antlers`, `PUT /api/admin/data/loads/:id/choices`), the calculated estimates and buck history.
+Nothing changes for hunters. Current behaviour is in
+[docs/architecture/api-data-sources.md](../../architecture/api-data-sources.md#trophy-antlers-and-the-deer-registry).
+
+Where the build differs from this plan:
+
+- **The registry is a form POST.** The list behind `georgiawildlife.com/georgia-deer-registry` is an iframe at
+  `webapp.gadnr.org/wrd/showdeer_iframe.php`, searched by POST. The probes gained `postForm` (same SSRF check, no
+  redirects, size cap), so the registry can only be fetched or checked where the daily checks run (`DATA_CHECKS=on`).
+  Elsewhere it loads from the seed file.
+- **No `load_id` columns.** Each source replaces its rows whole on apply, and the load that did it is already in
+  `data_loads`, so the tables don't repeat it. `land_antlers` has one row per land and origin (`list`, `calculated`)
+  instead.
+- **8 repeated registry rows, not 13.** A row counts as a repeat only when every cell matches, the hunter's name
+  included (hashed in memory, never kept), which finds 8. The seed holds 1,789 rows; 4 name counties we don't hold and
+  are skipped on load (1,785 stored).
+- **The estimate test ran on 80 areas, not 67**, because the seed pins more areas to their lands. The order is the same:
+  registry density with check-ins misses by 9.5″ on average, density alone 10.6″, a fitted line 11.3″, the average of
+  all areas 11.8″, 75 % of the county record 13.5″, the brief's rule 19.0″. `npm run antler-test` reruns it.
+- **The seed pins lands by hand** (`lands` on an area) where a name alone would miss or match the wrong land: Oconee
+  National Forest, the Chattahoochee National Forest estimate's three lands, Rum Creek with Berry Creek, Allatoona and
+  Lake Seminole WMAs with their Corps lakes, and the East/West or North/South halves of Clarks Hill, Sandhills, Sprewell
+  Bluff and Ohoopee Dunes. Six listed areas match no land we hold: Lake Burton, Ogeechee, Coleman River, Pine Log, Allen
+  Creek and King Tract.
+- Fort Stewart's county record "Bordering Evans" is read as Evans, and the table reader drops "Bordering " for any county.
 
 ## 8. Tests
 

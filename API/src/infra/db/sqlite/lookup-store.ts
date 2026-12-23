@@ -15,7 +15,7 @@ import { animals, counties, weaponTypes, zones } from './schema.js';
  */
 interface LinkTable {
   readonly table: string;
-  readonly owner: 'hunt_id' | 'public_land_id' | 'zone_id' | 'source_id' | 'kind';
+  readonly owner: 'hunt_id' | 'public_land_id' | 'zone_id' | 'source_id' | 'kind' | 'record';
   readonly column: string;
 }
 
@@ -24,6 +24,7 @@ const BLOCKING_USE: Readonly<Partial<Record<LinkTable['owner'], string>>> = {
   zone_id: 'zones of the Statewide map',
   source_id: 'rut maps or harvest sources',
   kind: 'county notices (CWD area)',
+  record: 'trophy antler records',
 };
 
 interface KindSpec {
@@ -55,6 +56,8 @@ const KINDS: Readonly<Record<LookupKind, KindSpec>> = {
       { table: 'county_rut', owner: 'source_id', column: 'county_id' },
       { table: 'county_notices', owner: 'kind', column: 'county_id' },
       { table: 'county_harvest', owner: 'source_id', column: 'county_id' },
+      { table: 'county_antlers', owner: 'record', column: 'county_id' },
+      { table: 'deer_registry', owner: 'record', column: 'county_id' },
     ],
   },
   zone: {
@@ -136,7 +139,7 @@ export class SqliteLookupStore implements LookupStore {
               sql`UPDATE hunts SET version = version + 1 WHERE id IN (SELECT hunt_id FROM ${table} WHERE ${column} = ${entryId})`,
             );
           }
-          if (link.owner === 'source_id' || link.owner === 'kind') {
+          if (link.owner === 'source_id' || link.owner === 'kind' || link.owner === 'record') {
             tx.run(sql`UPDATE OR IGNORE ${table} SET ${column} = ${intoId} WHERE ${column} = ${entryId}`);
           } else {
             tx.run(

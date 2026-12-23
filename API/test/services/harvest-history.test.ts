@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { HarvestStatForHistory, HistoryCandidateHunt, HuntHarvestHistory } from '../../src/domain/harvest.js';
-import { buildHarvestHistory, HISTORY_DECAY, PRIOR_HUNTERS, shiftYears } from '../../src/services/harvest-history.js';
+import {
+  buildHarvestHistory,
+  buildHistoryWithBucks,
+  HISTORY_DECAY,
+  PRIOR_HUNTERS,
+  shiftYears,
+} from '../../src/services/harvest-history.js';
 
 const hunt = (over: Partial<HistoryCandidateHunt> = {}): HistoryCandidateHunt => ({
   id: 1,
@@ -195,5 +201,47 @@ describe('shiftYears', () => {
     expect(shiftYears('2024-10-30', 1)).toBe('2025-10-30');
     expect(shiftYears('2024-02-29', 1)).toBe('2025-02-28');
     expect(shiftYears('2024-02-29', 4)).toBe('2028-02-29');
+  });
+});
+
+describe('buck history', () => {
+  it('counts bucks only, skipping seasons without a buck count', () => {
+    const counted = stat({ seasonStartYear: 2024, hunterNumber: 100, harvestedMale: 20, harvestedTotal: 30 });
+    const noCount = stat({
+      seasonStartYear: 2023,
+      startDate: '2023-11-01',
+      endDate: '2023-11-04',
+      hunterNumber: 100,
+      harvestedMale: null,
+      harvestedFemale: null,
+      harvestedTotal: 50,
+    });
+    const [row] = buildHistoryWithBucks([hunt()], [counted, noCount], ['Deer']);
+    expect(row?.avgSeasons).toBe(2);
+    expect(row?.buck).toMatchObject({ lastSeason: 2024, lastHunters: 100, lastHarvest: 20, avgSeasons: 1 });
+    // Pooled toward the typical rate of the bucks themselves (20%), not of every deer.
+    expect(row?.buck?.typicalSuccess).toBeCloseTo(0.2);
+    expect(row?.buck?.avgSuccess).toBeCloseTo(0.2);
+  });
+
+  it('rates a hunt where only does were taken low', () => {
+    const elsewhere = stat({
+      publicLandId: 99,
+      sourceWma: 'Other WMA',
+      hunterNumber: 400,
+      harvestedMale: 80,
+      harvestedTotal: 100,
+    });
+    const does = stat({ hunterNumber: 100, harvestedMale: 0, harvestedFemale: 40, harvestedTotal: 40 });
+    const [row] = buildHistoryWithBucks([hunt()], [elsewhere, does], ['Deer']);
+    expect(row?.avgSuccess).toBeGreaterThan(0.3);
+    expect(row?.buck?.lastHarvest).toBe(0);
+    expect(row?.buck?.avgSuccess ?? 1).toBeLessThan(0.1);
+  });
+
+  it('gives other animals none', () => {
+    const bear = stat({ animal: 'Bear', harvestedMale: null, harvestedFemale: null, harvestedTotal: 3 });
+    const [row] = buildHistoryWithBucks([hunt({ animal: 'Bear' })], [bear], ['Deer']);
+    expect(row?.buck).toBeNull();
   });
 });

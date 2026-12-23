@@ -33,6 +33,17 @@ import type {
 import type { OutlineSource } from './land-outlines.js';
 import type { TripAudience, TripPinKind, TripRole, TripSeenBy, TripStay, TripState } from './trips.js';
 import type { CountyNotice, CountyNoticeSet } from './notices.js';
+import type {
+  CalculatedLandAntlers,
+  ClashChoices,
+  CountyAntlerRecord,
+  LandAntlerDetail,
+  ListedLandAntlers,
+  RegistryBuck,
+  StaffAntlerResolution,
+  StaffAntlersInput,
+  StoredStaffAntlers,
+} from './antlers.js';
 import type { DnrInfo, LandAmenities, StaffAmenities, StoredStaffAmenities, WmaInfoSeed } from './wma-info.js';
 import type {
   LandEcoregion,
@@ -861,6 +872,55 @@ export interface ZoneMapStore {
 }
 
 // ---------------------------------------------------------------------------
+// Trophy antlers (best buck per land and county; see domain/antlers.ts)
+// ---------------------------------------------------------------------------
+
+export interface AntlerStore {
+  /**
+   * Stores an applied trophy list, replacing the list's land and county rows, and applies what the
+   * list does to staff's scores (`resolutions`: each bumps the land's version and is audited), in
+   * one transaction. Counties not in the county list are left out.
+   */
+  replaceList(
+    lands: readonly ListedLandAntlers[],
+    counties: readonly CountyAntlerRecord[],
+    resolutions: readonly StaffAntlerResolution[],
+    actor: AuditActor,
+  ): Promise<void>;
+  /** Whether a list was ever applied (it has a land or county row). */
+  hasList(): Promise<boolean>;
+  /** The applied list's rows, by land id. */
+  listed(): Promise<Map<number, ListedLandAntlers>>;
+  /** The app's own scores, by land id. */
+  calculated(): Promise<Map<number, CalculatedLandAntlers>>;
+  /** Replaces every calculated score (one transaction); returns whether anything changed. */
+  replaceCalculated(rows: readonly CalculatedLandAntlers[]): Promise<boolean>;
+  /** The applied list's county records, by county name. */
+  countyRecords(): Promise<CountyAntlerRecord[]>;
+  /** Replaces the Deer Registry's rows (one transaction); rows naming no stored county are left out. */
+  replaceRegistry(rows: readonly RegistryBuck[]): Promise<void>;
+  /** How many registry rows are stored. */
+  registrySize(): Promise<number>;
+  /** Each county's registry bucks (count) and best buck, by county name. */
+  registryByCounty(): Promise<Map<string, { readonly count: number; readonly best: CountyAntlerRecord }>>;
+  /** Every land staff set a score for. */
+  staff(): Promise<Map<number, StoredStaffAntlers>>;
+  /** One land's rows side by side (NotFoundError for an unknown land). */
+  detail(landId: number): Promise<LandAntlerDetail>;
+  /**
+   * Sets staff's score for a land (null: remove it), remembering the list's row at the time, in one
+   * transaction with the land's version (+1, 409 when stale) and an audit entry (`antlers.set` /
+   * `antlers.clear`).
+   */
+  setStaff(
+    landId: number,
+    values: StaffAntlersInput | null,
+    expectedVersion: number,
+    actor: AuditActor,
+  ): Promise<LandAntlerDetail>;
+}
+
+// ---------------------------------------------------------------------------
 // Deer rut map (per county peak week; see domain/rut.ts)
 // ---------------------------------------------------------------------------
 
@@ -1541,6 +1601,8 @@ export interface DataLoadStore {
   hasInput(sourceKey: SourceKey, season: number | null, inputSha256: string): Promise<boolean>;
   /** Replaces a staged load's preview and the applied load it was computed against. ConflictError if not staged. */
   updatePreview(id: number, preview: LoadPreview, baseLoadId: number | null): Promise<StoredDataLoad>;
+  /** Adds staff's answers to a staged load's clashes (replacing earlier answers for the same lands). ConflictError if not staged. */
+  saveChoices(id: number, choices: ClashChoices): Promise<StoredDataLoad>;
   /**
    * Marks a staged load applied and the source's earlier applied load (same season) superseded, and
    * records `data.apply` with the counts. ConflictError when it isn't staged or another load was
@@ -1825,6 +1887,7 @@ export interface Stores {
   readonly trips: TripStore;
   readonly zoneMaps: ZoneMapStore;
   readonly rut: RutStore;
+  readonly antlers: AntlerStore;
   readonly notices: CountyNoticeStore;
   readonly areaHarvest: AreaHarvestStore;
   readonly harvestStats: HarvestStatStore;

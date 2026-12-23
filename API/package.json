@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "plan": "tsx src/cli/plan.ts",
     "recommend": "tsx src/cli/recommend.ts",
+    "antler-test": "tsx src/cli/antler-test.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "node scripts/vitest.mjs run",

@@ -5,6 +5,7 @@ index: Open design questions (brand, booklet links, alerts, onboarding, more sta
 status: Parked
 next: Owner picks one to turn into its own plan
 mockups: no
+build: none
 -->
 
 Status: **Parked** (Dec 17, 2026). These were in DESIGN.md's "Where it's going" section until

@@ -3,8 +3,9 @@
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
 status: In progress
-next: Stage 1 is being built, starting with `feat/trips-api`
+next: Stage 1 is being built; its API (`feat/trips-api`, #177) is merged
 mockups: yes
+build: none
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds

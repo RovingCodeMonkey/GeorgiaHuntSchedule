@@ -3,8 +3,9 @@
 <!-- plan
 index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
 status: In progress
-next: PR 2 `feat/trips` (the pages, for one person) waits for review; then PR 3 `feat/trip-people`
+next: PR 2 `feat/trips` (the pages, for one person) waits for review; then PR 3 `feat/trip-people` (no migration)
 mockups: yes
+build: Opus, medium
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
@@ -49,8 +50,8 @@ or "If you're overdue", and no "My vehicle" pin.
 Three stacked PRs, each safe to merge alone. Nothing links to `/trips` until the second one is in.
 
 1. `feat/trips-api`: sections 1 to 3 (the migration).
-2. `feat/trips`: sections 4 to 6, for one person.
-3. `feat/trip-people`: sections 7 and 8.
+2. `feat/trips` (Opus, medium): sections 4 to 6, for one person.
+3. `feat/trip-people` (Opus, high): sections 7 and 8.
 
 Build after the [Availability tab](../history/2026-12-calendar-availability/README.md), whose free days a new trip offers.
 

@@ -14,19 +14,13 @@ import {
   type SourceKey,
   type StoredDataLoad,
 } from '../../domain/data-sources.js';
+import { openClashes, type ClashChoice, type ClashChoices } from '../../domain/antlers.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../domain/errors.js';
 import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { adapterOf } from './registry.js';
-import type {
-  AnySourceAdapter,
-  DataSourceDeps,
-  Fetched,
-  SeedFiles,
-  SeedFileText,
-  UploadedFile,
-} from './types.js';
+import type { AnySourceAdapter, DataSourceDeps, Fetched, SeedFiles, SeedFileText, UploadedFile } from './types.js';
 
 /** Who start-up's seed loads are recorded as. */
 export const SEED_LOAD_ACTOR: AuditActor = { userId: null, label: 'seed', requestId: null };
@@ -244,8 +238,19 @@ export async function applyLoad(id: number, deps: DataSourceDeps, actor: AuditAc
       throw new ConflictError('Another load was applied since this preview; preview it again');
     }
     const adapter = adapterOf(fresh.sourceKey);
+    if (adapter.clashes) {
+      // Staff's scores may have moved since the preview: the answers must hold for them as they are now.
+      const live = await adapter.clashes(fresh.input, deps);
+      const open = openClashes(live, fresh.choices);
+      if (open.length > 0) {
+        await deps.stores.dataLoads.updatePreview(id, { ...fresh.preview, clashes: live }, fresh.baseLoadId);
+        throw new ConflictError(
+          `${String(open.length)} ${open.length === 1 ? 'clash needs' : 'clashes need'} an answer before this load can be applied`,
+        );
+      }
+    }
     await deps.stores.backup(backupReason(fresh));
-    await adapter.apply(fresh.input, fresh.seasonStartYear, deps, actor);
+    await adapter.apply(fresh.input, fresh.seasonStartYear, deps, actor, fresh.choices);
     return deps.stores.dataLoads.markApplied(id, actor);
   });
 }
@@ -274,6 +279,28 @@ export async function restoreLoad(id: number, deps: DataSourceDeps, actor: Audit
     deps,
     actor,
   );
+}
+
+/**
+ * Saves staff's answers to a staged load's clashes: each must name a clash of its preview, and is
+ * stamped with the staff score it answers (a later change to that score asks again).
+ */
+export async function saveChoices(
+  id: number,
+  answers: Readonly<Record<string, ClashChoice>>,
+  deps: DataSourceDeps,
+  actor: AuditActor,
+): Promise<StoredDataLoad> {
+  const load = await loadById(id, deps);
+  if (load.status !== 'staged') throw new ConflictError(`This load was already ${load.status}`);
+  const clashes = new Map((load.preview.clashes ?? []).map((c) => [String(c.landId), c]));
+  const choices: ClashChoices = {};
+  for (const [landId, choice] of Object.entries(answers)) {
+    const clash = clashes.get(landId);
+    if (!clash) throw new ValidationError(`Land ${landId} has no clash in this load`);
+    choices[landId] = { choice, staff_updated_at: clash.staff.updatedAt, answered_by: actor.label };
+  }
+  return deps.stores.dataLoads.saveChoices(id, choices);
 }
 
 /** Previews a staged load again (after a new alias, or another load was applied). */
@@ -326,6 +353,7 @@ export interface SeedSyncResult {
  *   the applied seed load without writing, so its history starts somewhere.
  * - The applied load came from a seed file: the changed file is applied.
  * - Staff applied a load: the changed file is staged for review (once per file content).
+ * - The file clashes with staff's own values (trophy antlers): staged for review, as above.
  */
 export async function syncSeedLoads(
   deps: DataSourceDeps,
@@ -360,6 +388,12 @@ export async function syncSeedLoads(
       if (!current && (await adapter.hasData(seed.season, deps))) {
         await deps.stores.dataLoads.create({ ...record, status: 'applied' }, SEED_LOAD_ACTOR);
         adopted.push(label);
+      } else if ((!current || current.origin === 'seed') && (preview.clashes?.length ?? 0) > 0) {
+        // A changed seed file that clashes with staff's scores waits for them like any other load.
+        if (!(await deps.stores.dataLoads.hasInput(key, seed.season, hash))) {
+          await deps.stores.dataLoads.create({ ...record, status: 'staged' }, SEED_LOAD_ACTOR);
+          staged.push(label);
+        }
       } else if (!current || current.origin === 'seed') {
         if (preview.errors.length > 0) {
           deps.logger.warn('seed file has errors; not loaded', {
@@ -369,7 +403,7 @@ export async function syncSeedLoads(
           });
           continue;
         }
-        await adapter.apply(seed.input, seed.season, deps, SEED_LOAD_ACTOR);
+        await adapter.apply(seed.input, seed.season, deps, SEED_LOAD_ACTOR, {});
         await deps.stores.dataLoads.create({ ...record, status: 'applied' }, SEED_LOAD_ACTOR);
         applied.push(label);
         appliedAny = true;

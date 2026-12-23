@@ -310,7 +310,7 @@ export default function ZoneMap(props: ZoneMapProps): JSX.Element {
       <Box className={classes.topLeftStack}>
         <Group className={classes.topLeftRow} gap={8} align="flex-start" wrap="wrap">
           <BasemapSwitch value={basemap} onSelect={resetFallback} />
-          {(loading || harvest.isFetching) && <Loader size="sm" aria-label="Loading map results" />}
+          {(loading || harvest.isFetching) && <Loader size="sm" role="status" aria-label="Loading map results" />}
         </Group>
 
         {topLeftExtra}

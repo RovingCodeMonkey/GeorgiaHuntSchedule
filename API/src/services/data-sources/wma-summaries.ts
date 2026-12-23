@@ -9,6 +9,7 @@ import { EMPTY_PROBE, type GroupFigures } from '../../domain/data-checks.js';
 import { NotFoundError } from '../../domain/errors.js';
 import { georgiaToday } from '../../lib/georgia-today.js';
 import { HarvestSourceRowSchema, type HarvestStat, type HarvestStatInput } from '../../domain/harvest.js';
+import { refreshAntlerEstimates } from '../antlers.js';
 import { refreshHarvestHistory } from '../harvest-history.js';
 import { matchStatsToHunts, prepareHarvestSeason, seasonLabel, statKey, storeHarvestSeason } from '../harvest-stats.js';
 import { defineSource, diffRows, sha256, type DataSourceDeps } from './types.js';
@@ -177,6 +178,8 @@ export const wmaSummaries = defineSource<WmaSummariesInput>({
     const year = seasonOf(season);
     const prepared = await prepareHarvestSeason(input.rows, year, deps);
     await storeHarvestSeason(prepared, { ...deps, now: () => new Date(input.fetchedAt) }, actor);
+    // Bucks checked in per season feed the app's antler estimates.
+    await refreshAntlerEstimates(deps.stores, deps.profile);
   },
 
   storedSeasons: (deps) => deps.stores.harvestStats.seasons(),
@@ -204,7 +207,10 @@ export const wmaSummaries = defineSource<WmaSummariesInput>({
     // Nothing loaded: recompute history anyway (≈0.3 s), so a database from before history existed,
     // or from an older formula, catches up.
     if (!applied && (await deps.stores.harvestStats.seasons()).length > 0) {
-      deps.logger.info('computed harvest history', await refreshHarvestHistory(deps.stores));
+      deps.logger.info(
+        'computed harvest history',
+        await refreshHarvestHistory(deps.stores, deps.profile.trophy.animals),
+      );
     }
   },
 

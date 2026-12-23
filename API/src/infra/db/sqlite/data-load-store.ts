@@ -1,3 +1,4 @@
+import { ClashChoicesSchema, openClashes, type ClashChoices } from '../../../domain/antlers.js';
 import { and, desc, eq, inArray, isNull, lt, sql, type SQL } from 'drizzle-orm';
 import {
   isSourceKey,
@@ -165,6 +166,22 @@ export class SqliteDataLoadStore implements DataLoadStore {
     );
   }
 
+  saveChoices(id: number, choices: ClashChoices): Promise<StoredDataLoad> {
+    return settle(() =>
+      this.db.transaction((tx) => {
+        const staged = stagedRow(tx, id);
+        const merged = { ...parseChoices(staged.choicesJson), ...ClashChoicesSchema.parse(choices) };
+        const row = tx
+          .update(dataLoads)
+          .set({ choicesJson: JSON.stringify(merged) })
+          .where(eq(dataLoads.id, id))
+          .returning()
+          .get();
+        return toStored(row);
+      }),
+    );
+  }
+
   markApplied(id: number, actor: AuditActor): Promise<StoredDataLoad> {
     return settle(() =>
       this.db.transaction((tx) => {
@@ -280,6 +297,7 @@ function toSummary(row: LoadRow): DataLoadSummary {
     counts: preview.counts,
     errorCount: preview.errors.length,
     warningCount: preview.warnings.length,
+    openClashCount: openClashes(preview.clashes ?? [], parseChoices(row.choicesJson)).length,
     createdAt: row.createdAt,
     createdBy: row.createdBy,
     createdByLabel: row.createdByLabel,
@@ -290,5 +308,16 @@ function toSummary(row: LoadRow): DataLoadSummary {
 }
 
 function toStored(row: LoadRow): StoredDataLoad {
-  return { ...toSummary(row), preview: parsePreview(row.previewJson), input: JSON.parse(row.inputJson) as unknown };
+  return {
+    ...toSummary(row),
+    preview: parsePreview(row.previewJson),
+    choices: parseChoices(row.choicesJson),
+    input: JSON.parse(row.inputJson) as unknown,
+  };
+}
+
+function parseChoices(json: string | null): ClashChoices {
+  if (json === null) return {};
+  const parsed = ClashChoicesSchema.safeParse(JSON.parse(json));
+  return parsed.success ? parsed.data : {};
 }
