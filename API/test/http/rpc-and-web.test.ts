@@ -104,8 +104,11 @@ describe('serving the built Web app', () => {
     expect(await (await get('/assets/app-1a2b3c.js', 'gzip')).text()).toBe('gzip copy');
     expect(await (await app.request('/assets/app-1a2b3c.js')).text()).toBe('console.log("app")');
 
-    const home = await get('/', 'br');
+    // Pages have no file of their own: they get the app's one page.
+    const home = await get('/hunt/georgia', 'br');
     expect(home.headers.get('content-encoding')).toBe('br');
+    expect(home.headers.get('content-type')).toContain('text/html');
+    expect(await home.text()).toBe('brotli page');
     expect(home.headers.get('cache-control')).toBe('no-cache');
     expect(home.headers.get('content-security-policy')).toContain("script-src 'self'");
   });

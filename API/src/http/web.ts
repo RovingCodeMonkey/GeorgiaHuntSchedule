@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Context, Hono, Next } from 'hono';
@@ -141,10 +140,11 @@ export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
   app.use('*', files);
 
   // SPA fallback: unknown non-API GETs get the app shell (always revalidated).
-  app.get('*', async (c) => {
+  const shell = serveStatic<AppEnv>({ root, path: 'index.html', precompressed: true });
+  app.get('*', async (c, next) => {
     if (c.req.path === '/api' || c.req.path.startsWith('/api/')) return c.notFound();
     c.header('Cache-Control', 'no-cache');
-    return c.html(await readFile(indexFile, 'utf8'));
+    return shell(c, next);
   });
   return true;
 }
