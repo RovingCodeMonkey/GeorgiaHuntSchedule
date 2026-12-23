@@ -2,7 +2,7 @@ import turfCircle from '@turf/circle';
 import type { Feature, FeatureCollection, Point, Polygon } from 'geojson';
 import type { LayerProps } from 'react-map-gl/maplibre';
 import type { HuntLocationFeature } from '../api/client';
-import type { LatLon } from '../search/schema';
+import { roundPoint, type LatLon } from '../search/schema';
 import { LABEL_FONT } from './basemaps';
 
 export const LOCATIONS_SOURCE = 'hunt-locations';
@@ -222,7 +222,8 @@ export function toFeatureCollection(features: readonly HuntLocationFeature[]): F
   };
 }
 
-/** The search radius as a polygon around the search point. */
-export function radiusRing(center: LatLon, miles: number): Feature<Polygon> {
+/** The search radius as a polygon around the rounded search point, where the API measures from. */
+export function radiusRing(point: LatLon, miles: number): Feature<Polygon> {
+  const center = roundPoint(point);
   return turfCircle([center.lon, center.lat], miles, { units: 'miles', steps: 96 });
 }

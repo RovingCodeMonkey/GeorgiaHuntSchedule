@@ -17,7 +17,7 @@ import {
   type HuntMark,
   type MarkView,
 } from '../../../domain/marks.js';
-import type { HuntMarkStore, StoredHuntMark } from '../../../domain/stores.js';
+import type { HuntMarkStore, MarkedHunt, StoredHuntMark } from '../../../domain/stores.js';
 import type { SqliteDb } from './client.js';
 import { settle, type SqliteTx } from './lookups.js';
 import {
@@ -47,6 +47,21 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
         .where(eq(huntMarks.userId, userId))
         .all()
         .map((m) => m.status),
+    );
+  }
+
+  byHunt(userId: string): Promise<Map<number, MarkedHunt>> {
+    return settle(
+      () =>
+        new Map(
+          this.db
+            .select({ huntId: huntMarks.huntId, status: huntMarks.status, publicLandId: hunts.publicLandId })
+            .from(huntMarks)
+            .innerJoin(hunts, eq(hunts.id, huntMarks.huntId))
+            .where(eq(huntMarks.userId, userId))
+            .all()
+            .map(({ huntId, ...mark }) => [huntId, mark]),
+        ),
     );
   }
 

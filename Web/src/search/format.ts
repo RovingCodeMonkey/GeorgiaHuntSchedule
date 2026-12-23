@@ -62,9 +62,10 @@ export function countiesLabel(counties: readonly string[]): string | null {
   return `${counties.slice(0, -1).join(', ')} and ${last} counties`;
 }
 
+/** "Under 1 mi", then whole miles: distances start at a rounded point (`roundPoint`), so tenths would claim too much. */
 export function milesLabel(miles: number | null): string | null {
   if (miles === null) return null;
-  return miles < 10 ? `${miles.toFixed(1)} mi` : `${Math.round(miles)} mi`;
+  return miles < 1 ? 'Under 1 mi' : `${Math.round(miles)} mi`;
 }
 
 export function countLabel(n: number, singular: string, plural = `${singular}s`): string {

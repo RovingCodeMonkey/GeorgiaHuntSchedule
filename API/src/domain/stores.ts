@@ -351,6 +351,40 @@ export interface HuntCluster {
   readonly huntIds: readonly number[];
 }
 
+/** What decides which cluster a hunt falls into (`foldClusters`). */
+export interface HuntClusterFields {
+  readonly id: number;
+  readonly animal: string;
+  readonly locationType: string;
+  readonly locationName: string;
+  readonly startDate: string | null;
+  readonly endDate: string | null;
+  readonly weaponType: string;
+  /** Canonical tag names, '|'-separated in any order; null without any. */
+  readonly tags: string | null;
+}
+
+/** The sorts that depend on the search point or the viewer's marks; the others are a value of the hunt itself. */
+type PersonalSortKey = 'distance' | 'recommended' | 'trophy' | 'trophy_success';
+
+/**
+ * What sorting, clustering and mapping need to know of one hunt, whoever searches from wherever: read once for a
+ * whole hunt year and shared by everyone (`services/hunt-lists.ts`), so it never holds a distance or a mark.
+ */
+export interface HuntFacts extends HuntClusterFields {
+  readonly publicLandId: number | null;
+  /** Tagged "Archery Only Area". */
+  readonly archeryOnly: boolean;
+  /** The value of each sort, as the SQL search orders by it. A new sort key needs one here. */
+  readonly values: Readonly<Record<Exclude<HuntSortKey, PersonalSortKey>, string | number | null>>;
+  /** The scores before closeness, marks and freshness; null: the sort doesn't rate this animal. */
+  readonly scores: Readonly<Record<Exclude<PersonalSortKey, 'distance'>, number | null>>;
+  /** Gets the steeper distance curve (`isSmallHunt`). */
+  readonly small: boolean;
+  /** The land's New or Expanded factor in this hunt year; 1 without a flag. */
+  readonly freshness: number;
+}
+
 export interface HuntClusterResult {
   /** Matching clusters before paging. */
   readonly total: number;
@@ -511,6 +545,12 @@ export interface HuntStore {
    * Without groups every hunt is a cluster of one.
    */
   searchClusters(filter: HuntFilter, page: HuntPage): Promise<HuntClusterResult>;
+  /** The ids of the matching hunts, in id order. */
+  huntIds(filter?: HuntFilter): Promise<number[]>;
+  /** The facts of every hunt of a hunt year, in id order; the antler sorts order nothing without `trophy`. */
+  huntFacts(seasonStartYear: number, trophy?: TrophySortData): Promise<HuntFacts[]>;
+  /** These hunts, without a distance, in no set order; unknown ids are left out. */
+  getHunts(ids: readonly number[]): Promise<StoredHunt[]>;
   /** Matching hunts grouped by public land (for maps), plus how many have no public land. */
   locationSummary(filter?: HuntFilter): Promise<LocationSummary>;
   /** Matching hunts per location name, most first (zone and county maps). */
@@ -1075,11 +1115,18 @@ export interface StoredHuntMark {
   readonly endDate: string | null;
 }
 
+export interface MarkedHunt {
+  readonly status: HuntMark;
+  readonly publicLandId: number | null;
+}
+
 export interface HuntMarkStore {
   /** Every mark of the user, newest first. */
   list(userId: string): Promise<StoredHuntMark[]>;
   /** The kinds of mark the user has on at least one hunt (whether a search of theirs can differ from everyone's). */
   statuses(userId: string): Promise<HuntMark[]>;
+  /** Hunt id → the user's mark on it, and the hunt's land. */
+  byHunt(userId: string): Promise<Map<number, MarkedHunt>>;
   /**
    * Marks a hunt (replacing an earlier mark of it). NotFoundError for an unknown hunt; ConflictError
    * when the user already has `MAX_MARKS_PER_USER` other marks. `days`: undefined keeps the stored days, null
