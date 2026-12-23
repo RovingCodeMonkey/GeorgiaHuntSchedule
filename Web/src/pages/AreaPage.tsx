@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Tabs.layer.css';
 import {
   Badge,
   Box,

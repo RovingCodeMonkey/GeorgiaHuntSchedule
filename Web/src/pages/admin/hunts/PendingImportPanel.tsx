@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Mark.layer.css';
 import { Alert, Button, Group, Mark, Stack, Table, Text } from '@mantine/core';
 import { IconFileImport } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';

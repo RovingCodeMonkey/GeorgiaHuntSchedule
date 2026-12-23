@@ -1,3 +1,4 @@
+import '@mantine/core/styles/NumberInput.layer.css';
 import {
   Autocomplete,
   Button,
@@ -11,7 +12,7 @@ import {
 } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 // Loaded with this lazy page, not the main bundle (see DateRangePickers).
-import '@mantine/dates/styles.css';
+import '@mantine/dates/styles.layer.css';
 import { schemaResolver, useForm } from '@mantine/form';
 import { LOCATION_TYPES, SPECIFICATION_TAGS } from '@ga-hunts/api/vocabulary';
 import type { JSX, ReactNode } from 'react';

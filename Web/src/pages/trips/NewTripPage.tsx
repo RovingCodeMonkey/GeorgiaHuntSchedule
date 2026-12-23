@@ -1,4 +1,4 @@
-import '@mantine/dates/styles.css';
+import '@mantine/dates/styles.layer.css';
 import type { DayRange } from '@ga-hunts/api/days';
 import { MAX_TRIP_NAME } from '@ga-hunts/api/trips';
 import { Button, Checkbox, Container, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
