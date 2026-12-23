@@ -45,6 +45,17 @@ for (const [name, url, ready] of [
   });
 }
 
+test("a calendar whose code doesn't arrive says so, and leaves the rest of the page working", async ({ page }) => {
+  await page.route('**/assets/CalendarPane-*.js', (route) => route.abort());
+  await page.goto('/hunt/georgia?when=any');
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+  const views = page.getByRole('radiogroup', { name: 'View' });
+  await views.locator('label').filter({ hasText: 'Calendar' }).click();
+  await expect(page.getByText('Could not load the calendar')).toBeVisible();
+  await views.locator('label').filter({ hasText: 'List' }).click();
+  await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
+});
+
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 

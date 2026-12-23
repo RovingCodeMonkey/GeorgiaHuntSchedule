@@ -1,7 +1,13 @@
 import type { Plugin, Rolldown } from 'vite';
 
-/** Pages most visitors never open: staff, account and sign-in. */
-const ON_DEMAND_PAGES = /[\\/]src[\\/]pages[\\/](admin|account|auth)[\\/]/;
+/** Pages most visitors never open: staff and account. (The sign-in pages are small, and say so when offline.) */
+const ON_DEMAND_PAGES = /[\\/]src[\\/]pages[\\/](admin|account)[\\/]/;
+
+/**
+ * The addresses of those pages. The service worker must open them from the network: its own copy of the app may be of
+ * an earlier release, whose files for these pages are neither kept offline nor on the server any more.
+ */
+export const ON_DEMAND_ADDRESSES = /^\/(admin|account)([/?#]|$)/;
 
 /** The parts of a built chunk that say where it is used. */
 export interface BuiltChunk {

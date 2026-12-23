@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { accentSwatch, DEFAULT_ACCENT } from './src/app/themes';
-import { precachePublicPages } from './vite.precache';
+import { ON_DEMAND_ADDRESSES, precachePublicPages } from './vite.precache';
 
 /** The API (npm run dev -w API). Requests to /api are proxied so the browser sees one origin. */
 const API_TARGET = process.env.API_URL ?? 'http://localhost:3000';
@@ -93,8 +93,14 @@ export default defineConfig(({ mode }) => {
           manifestTransforms: [publicPages.manifestTransform],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, ON_DEMAND_ADDRESSES],
           runtimeCaching: [
+            {
+              // Without a connection, the kept copy still opens and says so.
+              urlPattern: new RegExp(`^https?://[^/]+${ON_DEMAND_ADDRESSES.source.slice(1)}`),
+              handler: 'NetworkOnly',
+              options: { precacheFallback: { fallbackURL: '/index.html' } },
+            },
             {
               urlPattern: ({ url }) =>
                 url.pathname === '/api/me' ||
