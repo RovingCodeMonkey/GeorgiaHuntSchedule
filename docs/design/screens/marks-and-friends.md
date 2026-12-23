@@ -37,6 +37,9 @@ sign-in entry is added for this: while accounts are invite-only, marks are for t
   - **Overlap warning** (Going): "Overlaps Sep 19–20 with Allatoona WMA · Deer · Archery" for each Going hunt that
     shares a picked day (or a day of the hunt, with none picked). It warns, never blocks. Only Going marks count;
     undated hunts never conflict.
+  - **Trip (optional)** (Going on one hunt): the trips the picked days fall in, and **New trip…** (New trip opens with
+    this hunt ticked once the mark is saved). On a trip the user can edit the hunt is for everyone, else just for them.
+    Not shown on a [trip's](trips.md) own pages.
   - **Invite friends (optional)** (Going on one hunt): see Friends below.
   - Cancel and **Save** ("Save and invite" with friends picked). The sheet closes once saving works; on failure it
     stays open.
@@ -89,12 +92,13 @@ Signed-in users find people they know and become friends. Like marks, this adds 
     join, the two are friends. The reply is the same whether or not the address had an account.
   - **Friend requests:** incoming ones with Accept and Decline, outgoing ones with Cancel request. A declined request
     still looks sent to its sender.
-  - **Your friends:** each with a ⋯ menu, "Remove from friends". Empty: "No friends yet".
+  - **Your friends:** each with a ⋯ menu, "Remove from friends". Empty: "No friends yet". Removing someone who shares a
+    trip asks first: it takes neither of them off the trip.
 - **Avatars** are round: the Google or Microsoft photo when the account has one, else coloured initials (the colour
   follows the name). Photo upload is not offered yet.
-- **The account avatar** shows the number of waiting friend requests and hunt invites (red), else the marks dot; the
-  **Friends** menu item repeats the number. Its accessible name says so: "Account menu (1 friend request, 1 hunt
-  invite)".
+- **The account avatar** shows the number of waiting friend requests, hunt invites and trip invites (red), else the
+  marks dot; the **Friends** and **Trips** menu items show their own numbers. Its accessible name says so: "Account
+  menu (1 friend request, 1 hunt invite, 1 trip invite)".
 - **Account page, Friends section:** phone number (optional, unverified), "Let people find me by name" (off), "Share my
   Interested and Going marks with friends" (on), "Email me about friend requests and invitations" (on).
 - **Friend bubbles** on hunt cards (left of the mark controls), under the location in the desktop table, and on the area

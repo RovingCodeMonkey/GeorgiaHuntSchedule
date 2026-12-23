@@ -1,19 +1,11 @@
 # Plan: Trips, stage 1: trips and pins
 
-<!-- plan
-index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
-status: In progress
-next: PR 1 (`feat/trips-api`, #177) and PR 2 (`feat/trips`, #183) are merged; next is PR 3 `feat/trip-people` (no migration)
-mockups: yes
-build: Opus, high
-gemini: Gemini Pro, high
--->
+Status: **Done** (Dec 23, 2026), as three PRs: `feat/trips-api` (#177, migration `0040_trips`), `feat/trips` (#183) and
+the people on a trip (#198, sections 7 and 8). Built before the launch at the owner's request, instead of after it.
 
-Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
-PR, `feat/trips-api` (sections 1 to 3), is merged (#177), and so is the Availability tab (#178). The second,
-`feat/trips` (sections 4 to 6, for one person), is built and waits for review. What both do is in
-[Trips](../architecture/trips.md); the third, `feat/trip-people` (sections 7 and 8), is next. Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
-decisions, who sees and changes what, the tables, and what keeps a separate phone app possible.
+> Historical record, kept for the reasoning and how each PR differed from the plan. The current rules are in
+> [the trips screen file](../design/screens/trips.md) and [Trips](../architecture/trips.md). The later stages are still
+> plans, starting from the [shared design](../plans/2026-12-trips/README.md).
 
 ## What the user gets
 
@@ -28,20 +20,20 @@ decisions, who sees and changes what, the tables, and what keeps a separate phon
 
 ## Designs
 
-In [mockups](2026-12-trips/mockups/). Page 1 of the canvas is starting a trip, page 2 is planning it.
+In [mockups](../plans/2026-12-trips/mockups/). Page 1 of the canvas is starting a trip, page 2 is planning it.
 
-| Screen                                     | Phone                                                                                                                                                                           | Desktop                                                       |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Trips                                      | [StartList](2026-12-trips/mockups/StartList.html), empty: [StartEmpty](2026-12-trips/mockups/StartEmpty.html)                                                                   | [StartListWide](2026-12-trips/mockups/StartListWide.html)     |
-| New trip                                   | [StartNew](2026-12-trips/mockups/StartNew.html), just made: [StartMade](2026-12-trips/mockups/StartMade.html)                                                                   | [StartNewWide](2026-12-trips/mockups/StartNewWide.html)       |
-| The plan                                   | [PlanAll](2026-12-trips/mockups/PlanAll.html), one day: [PlanDay](2026-12-trips/mockups/PlanDay.html), the map: [PlanMap](2026-12-trips/mockups/PlanMap.html)                   | [PlanAllWide](2026-12-trips/mockups/PlanAllWide.html)         |
-| Adding a pin                               | [PlanPlace](2026-12-trips/mockups/PlanPlace.html), general area: [PlanArea](2026-12-trips/mockups/PlanArea.html)                                                                |                                                               |
-| What the pin is                            | [PlanPin](2026-12-trips/mockups/PlanPin.html), your own spot: [PlanSpot](2026-12-trips/mockups/PlanSpot.html), for some of you: [PlanSome](2026-12-trips/mockups/PlanSome.html) | [PlanPinWide](2026-12-trips/mockups/PlanPinWide.html)         |
-| Tapping a pin                              | [PlanCard](2026-12-trips/mockups/PlanCard.html)                                                                                                                                 |                                                               |
-| People, and your own dates                 | [PlanPeople](2026-12-trips/mockups/PlanPeople.html), [PlanDates](2026-12-trips/mockups/PlanDates.html)                                                                          | [PlanPeopleWide](2026-12-trips/mockups/PlanPeopleWide.html)   |
-| Inviting, and what the friend sees         | [PlanInvite](2026-12-trips/mockups/PlanInvite.html), [PlanAnswer](2026-12-trips/mockups/PlanAnswer.html)                                                                        |                                                               |
-| The same page for a hike                   | [PlanHike](2026-12-trips/mockups/PlanHike.html)                                                                                                                                 |                                                               |
-| In the account menu, and in a hunt's sheet | [StartMenu](2026-12-trips/mockups/StartMenu.html), [StartHunt](2026-12-trips/mockups/StartHunt.html)                                                                            | [StartSeasonWide](2026-12-trips/mockups/StartSeasonWide.html) |
+| Screen                                     | Phone                                                                                                                                                                                                      | Desktop                                                                |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Trips                                      | [StartList](../plans/2026-12-trips/mockups/StartList.html), empty: [StartEmpty](../plans/2026-12-trips/mockups/StartEmpty.html)                                                                            | [StartListWide](../plans/2026-12-trips/mockups/StartListWide.html)     |
+| New trip                                   | [StartNew](../plans/2026-12-trips/mockups/StartNew.html), just made: [StartMade](../plans/2026-12-trips/mockups/StartMade.html)                                                                            | [StartNewWide](../plans/2026-12-trips/mockups/StartNewWide.html)       |
+| The plan                                   | [PlanAll](../plans/2026-12-trips/mockups/PlanAll.html), one day: [PlanDay](../plans/2026-12-trips/mockups/PlanDay.html), the map: [PlanMap](../plans/2026-12-trips/mockups/PlanMap.html)                   | [PlanAllWide](../plans/2026-12-trips/mockups/PlanAllWide.html)         |
+| Adding a pin                               | [PlanPlace](../plans/2026-12-trips/mockups/PlanPlace.html), general area: [PlanArea](../plans/2026-12-trips/mockups/PlanArea.html)                                                                         |                                                                        |
+| What the pin is                            | [PlanPin](../plans/2026-12-trips/mockups/PlanPin.html), your own spot: [PlanSpot](../plans/2026-12-trips/mockups/PlanSpot.html), for some of you: [PlanSome](../plans/2026-12-trips/mockups/PlanSome.html) | [PlanPinWide](../plans/2026-12-trips/mockups/PlanPinWide.html)         |
+| Tapping a pin                              | [PlanCard](../plans/2026-12-trips/mockups/PlanCard.html)                                                                                                                                                   |                                                                        |
+| People, and your own dates                 | [PlanPeople](../plans/2026-12-trips/mockups/PlanPeople.html), [PlanDates](../plans/2026-12-trips/mockups/PlanDates.html)                                                                                   | [PlanPeopleWide](../plans/2026-12-trips/mockups/PlanPeopleWide.html)   |
+| Inviting, and what the friend sees         | [PlanInvite](../plans/2026-12-trips/mockups/PlanInvite.html), [PlanAnswer](../plans/2026-12-trips/mockups/PlanAnswer.html)                                                                                 |                                                                        |
+| The same page for a hike                   | [PlanHike](../plans/2026-12-trips/mockups/PlanHike.html)                                                                                                                                                   |                                                                        |
+| In the account menu, and in a hunt's sheet | [StartMenu](../plans/2026-12-trips/mockups/StartMenu.html), [StartHunt](../plans/2026-12-trips/mockups/StartHunt.html)                                                                                     | [StartSeasonWide](../plans/2026-12-trips/mockups/StartSeasonWide.html) |
 
 The pictures show the finished feature. In this stage there is no Messages tab, no Check in button, no "Following you"
 or "If you're overdue", and no "My vehicle" pin.
@@ -54,7 +46,7 @@ Three stacked PRs, each safe to merge alone. Nothing links to `/trips` until the
 2. `feat/trips` (Opus, medium): sections 4 to 6, for one person.
 3. `feat/trip-people` (Opus, high): sections 7 and 8.
 
-Build after the [Availability tab](../history/2026-12-calendar-availability/README.md), whose free days a new trip offers.
+Build after the [Availability tab](2026-12-calendar-availability/README.md), whose free days a new trip offers.
 
 ## 1. Tables and rules (API)
 
@@ -138,7 +130,7 @@ What `feat/trips-api` did differently from sections 1 to 3, and why:
 - **Deleting a trip is allowed at any time** in stage 1: check-ins come in stage 2, which adds the rule.
 - **The owner's example** (one camp, the maker's stand, two others' spot) is covered by the store and HTTP tests; the
   pages come with PR 2.
-- **The privacy page** doesn't exist yet ([Launch readiness](2026-12-launch-readiness.md)); whichever of it and the trip
+- **The privacy page** doesn't exist yet ([Launch readiness](../plans/2026-12-launch-readiness.md)); whichever of it and the trip
   pages lands second writes the trips part. Nothing shows a trip until PR 2.
 
 ## 4. Trips, and New trip (Web)
@@ -242,9 +234,33 @@ What `feat/trips` did differently from sections 4 to 6, and why:
   `FriendTripBar.tsx` and `FriendTripLine.tsx` to match, and the words in `docs/design/screens/`.
 - **The plan sheet** (`PlanHuntModal.tsx`): **Trip (optional)** when Going is picked. It lists the trips the days fall
   in, and New trip.
-- **An assistant's plan** ([its page](2026-12-ai-hunt-planning/README.md), once it exists): after Save, **Make a trip**
+- **An assistant's plan** ([its page](../plans/2026-12-ai-hunt-planning/README.md), once it exists): after Save, **Make a trip**
   opens New trip with those hunts ticked.
 - **A re-imported hunt that moved:** the plan shows the hunt's new dates, as marks do.
+
+## How PR 3 was built
+
+What the last PR did differently from sections 7 and 8, and why:
+
+- **Joining gives the days the group is there.** Most hunts run for weeks, so marking a friend Going for the whole hunt
+  inside their dates booked days nobody meant. They get the days the others are on the hunt, inside their own dates
+  (`joiningDays`); "I'm in" for a hunt added later does the same.
+- **Staying elsewhere is one answer.** Picking My own place or Not staying the night takes the person off every place to
+  stay for everyone, without an answer per pin. Picking it again later clears the earlier answers.
+- **Invites carry a note,** as hunt invites do. Only the person invited and whoever wrote it see it, and it goes once
+  they join. The API's invites route gained `note`; its trip list gained who hasn't answered and which hunts are on it.
+- **Days outside the trip** show in their own person's day row, dashed. The others see them on the People tab. A pin for
+  one can be on those days.
+- **"Driving home"** shows for the last of someone's own days when it comes before the trip's end. It is also a button
+  beside "No place to stay yet", for someone who needs no place.
+- **A hunt added for everyone** asks each of the others once, in the plan, and its ⋯ changes the answer. Adding hunts asks
+  whether they are for everyone or just the user.
+- **My season** lists the trips after the overlap warnings, which stay first.
+- **"You're no longer on this trip"** shows when it happens while the page is open. A fresh visit still says "You're not on
+  this trip", because the API can't tell the cases apart.
+- **Checked by eye:** 320 px, dark, a trip of 14 days, and one with no hunts.
+- **Moved to its own plan:** "Make a trip" after saving an assistant's plan is now in
+  [that plan](../plans/2026-12-ai-hunt-planning/README.md).
 
 ## Things to get right
 
@@ -287,9 +303,9 @@ What `feat/trips` did differently from sections 4 to 6, and why:
 - **`docs/architecture/`:** a new `trips.md`, linked from `CLAUDE.md`; the tables and routes in
   `api-auth-and-social.md`.
 - **`CLAUDE.md`** (state and privacy): trips are personal; `visibleTrip` is the only way a trip leaves the API.
-- **[Launch readiness](2026-12-launch-readiness.md):** the privacy page lists trips, pins and who sees them. If that
+- **[Launch readiness](../plans/2026-12-launch-readiness.md):** the privacy page lists trips, pins and who sees them. If that
   page is built, change the page.
-- **[Help page](2026-12-help-page.md):** "Plan a trip".
+- **[Help page](../plans/2026-12-help-page.md):** "Plan a trip".
 
 ## Done when
 
@@ -299,13 +315,9 @@ What `feat/trips` did differently from sections 4 to 6, and why:
   calendar.
 - `npm run check` and `npm run test:e2e` pass.
 
-## Notes from the Dec 23 review (PR 3 `feat/trip-people` checklist)
+## Notes from the Dec 23 review
 
-- Wire `user.notices.trip_invites` badge and accessible count in `Web/src/components/layout/AccountMenu.tsx`.
-- Wire `GET /api/trips/:tripId/changes?after=<rev>` polling on open `TripPage` views so concurrent edits appear before
-  hitting a `409 STALE`.
-- Fix `tripInviteEmail` (`API/src/infra/mail/templates.ts`): stop including default place-derived `tripName(places)` in
-  emails (which contradicts the "never the trip's places" privacy promise).
-- Update `tripNow()` (`API/src/infra/db/sqlite/trip-store.ts`) to respect per-member `from_date`/`to_date` and
-  overlapping trips.
-- Note: `TripsPage` currently groups `data.now` and `data.coming` together and ignores `data.invites`.
+The review that day left a list for the third PR (#198). In it: the count of trip invites on the account menu, also read
+out, and invites on the Trips page. Not in it, and now at the start of
+[stage 2](../plans/2026-12-trips-2-check-ins.md): asking for changes while a trip is open, place names in the invite
+email, and a member's own dates in `tripNow()`.

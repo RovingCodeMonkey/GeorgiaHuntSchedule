@@ -1,6 +1,6 @@
 import '@mantine/dates/styles.layer.css';
 import type { DayRange } from '@ga-hunts/api/days';
-import { MAX_TRIP_NAME } from '@ga-hunts/api/trips';
+import { MAX_TRIP_NAME, MAX_TRIP_PEOPLE } from '@ga-hunts/api/trips';
 import { Button, Checkbox, Container, Group, Loader, Stack, Text, TextInput, Title } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
@@ -8,8 +8,10 @@ import { useMemo, useState, type JSX } from 'react';
 import { PageShell } from '../../components/layout/PageShell';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { Section } from '../../components/Section';
+import { FriendTicks } from '../../components/trips/PeopleTab';
 import { TripPicker } from '../../components/trips/TripPicker';
 import { useTouch } from '../../trips/useTouch';
+import { useFriendMarks, useFriends } from '../../friends/useFriends';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFreeDays } from '../../marks/useFreeDays';
 import { useMyMarks } from '../../marks/useMarks';
@@ -19,6 +21,7 @@ import {
   datesFrom,
   datesProblem,
   freeSets,
+  friendGoing,
   goingHunts,
   NO_PICKS,
   pickedRanges,
@@ -31,7 +34,8 @@ const route = getRouteApi('/signed-in/trips/new');
 
 /**
  * New trip, on one page: tick Going hunts and free days (what is ticked is for everyone), or a place without a
- * hunt; the name and dates follow what is ticked until the user changes them.
+ * hunt; the name and dates follow what is ticked until the user changes them. Friends ticked get an invite when the
+ * trip is made.
  */
 export function NewTripPage(): JSX.Element {
   useDocumentTitle('New trip');
@@ -55,7 +59,12 @@ export function NewTripPage(): JSX.Element {
   const [somewhere, setSomewhere] = useState(false);
   const [name, setName] = useState<string | null>(null);
   const [dates, setDates] = useState<DayRange | null>(null);
+  const [invite, setInvite] = useState<readonly string[]>([]);
   const [tried, setTried] = useState(false);
+  const friends = useFriends().data?.friends ?? [];
+  // Friends' marks come one hunt year at a time: that of the first hunt ticked says who is going too.
+  const year = hunts.find((h) => picks.hunts.includes(h.mark.hunt_id))?.mark.season_start_year ?? null;
+  const friendMarks = useFriendMarks(year).data?.marks;
   const { create, creating } = useCreateTrip();
   const { touch } = useTouch();
 
@@ -75,6 +84,7 @@ export function NewTripPage(): JSX.Element {
       from: shownDates.from,
       to: shownDates.to,
       hunts: picks.hunts.map((hunt_id) => ({ hunt_id })),
+      ...(invite.length > 0 ? { invite: [...invite] } : {}),
     });
     if (id === null) return;
     await navigate({
@@ -151,6 +161,21 @@ export function NewTripPage(): JSX.Element {
                   error={shownDates || tried ? problem : undefined}
                 />
               </Section>
+              {friends.length > 0 && (
+                <Section
+                  title="Who’s coming?"
+                  description="They get an invite when you create the trip, and choose which hunts they’re in for."
+                >
+                  <FriendTicks
+                    label="Who’s coming?"
+                    friends={friends.map((f) => f.user)}
+                    picked={invite}
+                    onPick={setInvite}
+                    max={MAX_TRIP_PEOPLE - 1}
+                    about={(id) => friendGoing(id, picks.hunts, friendMarks ?? [])}
+                  />
+                </Section>
+              )}
               <Group justify="flex-end" gap="xs">
                 <Button
                   variant="default"
@@ -162,7 +187,7 @@ export function NewTripPage(): JSX.Element {
                   Cancel
                 </Button>
                 <Button style={touch} loading={creating} onClick={() => void submit()}>
-                  Create trip
+                  {invite.length > 0 ? `Create trip and invite ${String(invite.length)}` : 'Create trip'}
                 </Button>
               </Group>
             </>

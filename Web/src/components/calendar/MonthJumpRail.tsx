@@ -13,7 +13,7 @@ export interface MonthJumpRailProps {
   readonly on: string;
   /** All hunts: hunts open and opening in each month (`YYYY-MM`); absent in My hunts or while loading. */
   readonly counts?: ReadonlyMap<string, CalendarMonthDto>;
-  /** The user's plans and friends' trips per month (`YYYY-MM`); absent while signed out. */
+  /** The user's plans and friends' hunts per month (`YYYY-MM`); absent while signed out. */
   readonly plans?: ReadonlyMap<string, MonthPlans>;
   /** Availability: the user's free days per month (`YYYY-MM`), "8 free". */
   readonly free?: ReadonlyMap<string, number>;
@@ -38,7 +38,7 @@ function railName(
   if (counts) parts.push(counts.open === 0 ? 'no hunts open' : `${countLabel(counts.open, 'hunt')} open`);
   if (plans && plans.going > 0) parts.push(`${String(plans.going)} going`);
   if (plans && plans.interested > 0) parts.push(`${String(plans.interested)} on your shortlist`);
-  if (plans && plans.friends > 0) parts.push(countLabel(plans.friends, 'friend’s trip', 'friends’ trips'));
+  if (plans && plans.friends > 0) parts.push(countLabel(plans.friends, 'friend’s hunt', 'friends’ hunts'));
   if (free !== undefined && free > 0) parts.push(`${countLabel(free, 'day')} free`);
   return parts.join(', ');
 }
@@ -46,7 +46,7 @@ function railName(
 /**
  * The hunt year's months, August to May, in one scrollable row: a tap opens that month (Month) or
  * its first planned week (Week). Each month shows a dot when hunts matching the filters are open in
- * it (All hunts), "2✓" for Going hunts, "★" for shortlisted ones, "👥" for friends' trips and "8 free"
+ * it (All hunts), "2✓" for Going hunts, "★" for shortlisted ones, "👥" for friends' hunts and "8 free"
  * for free days (Availability). Its accessible name says all of it in words. The month shown is
  * scrolled into view (sideways only), so a phone never hides it.
  */

@@ -4,10 +4,10 @@ import {
   conflicted,
   conflicts,
   firstPlannedDay,
-  friendTrips,
+  friendHuntsOf,
   highlightSentence,
   inSpan,
-  joinableTrips,
+  joinableHunts,
   monthPlans,
   namesLabel,
   plansByDay,
@@ -31,10 +31,10 @@ describe('calendar highlights', () => {
       friends: [sam, lee],
       marks: [friendMark({ user_id: sam.id }), friendMark({ user_id: lee.id, hunt_id: 2 })],
     };
-    expect(friendTrips(response, 'all').map((t) => t.friend.name)).toEqual(['Sam', 'Lee']);
-    expect(friendTrips(response, lee.id).map((t) => t.mark.hunt_id)).toEqual([2]);
-    expect(friendTrips(response, 'off')).toEqual([]);
-    expect(friendTrips(undefined, 'all')).toEqual([]);
+    expect(friendHuntsOf(response, 'all').map((t) => t.friend.name)).toEqual(['Sam', 'Lee']);
+    expect(friendHuntsOf(response, lee.id).map((t) => t.mark.hunt_id)).toEqual([2]);
+    expect(friendHuntsOf(response, 'off')).toEqual([]);
+    expect(friendHuntsOf(undefined, 'all')).toEqual([]);
   });
 
   it("finds a hunt among a bar's: animal, weapon, area and dates that make the bar", () => {
@@ -119,7 +119,7 @@ describe('calendar highlights', () => {
     const elsewhere = { friend: jo, mark: friendMark({ user_id: jo.id, hunt_id: 9, start_date: '2026-11-01' }) };
     const interested = { friend: jo, mark: friendMark({ user_id: jo.id, hunt_id: 8, status: 'interested' }) };
     expect(companions(mine, [with_, apart, elsewhere])).toEqual([sam]);
-    expect(joinableTrips([with_, elsewhere, interested], [mine])).toEqual([elsewhere]);
+    expect(joinableHunts([with_, elsewhere, interested], [mine])).toEqual([elsewhere]);
     expect(seasonSummary([mine, huntMark({ hunt_id: 4, status: 'interested' })], [with_])).toEqual({
       going: 1,
       days: 4,

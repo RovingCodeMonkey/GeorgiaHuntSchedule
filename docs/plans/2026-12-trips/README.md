@@ -3,7 +3,7 @@
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
 status: In progress
-next: Stage 1 is being built; PR 1 (`feat/trips-api`, #177) and PR 2 (`feat/trips`, #183) are merged
+next: Stage 1 is built (#177, #183, #198); stage 2 is next, `feat/trip-checkins` first
 mockups: yes
 build: none
 gemini: none
@@ -12,14 +12,14 @@ gemini: none
 Status: **In progress** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds
 what every stage shares. Each stage has its own plan:
 
-| Stage | Plan                                                      | What it adds                                                                                                              |
-| ----- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 1     | [Trips and pins](../2026-12-trips-1-plan.md)              | The page, dates, hunts, area borders, pins, each person's own part, inviting friends                                      |
-| 2     | [Check-ins and overdue](../2026-12-trips-2-check-ins.md)  | Check-ins, home safe, following from home, the overdue steps, emails, notifications, no signal                            |
-| 3     | [Messages and photos](../2026-12-trips-3-messages.md)     | The trip's conversation, live both ways: photos, typing dots, who's online, who has seen it                               |
-| 4     | [Asking other groups](../2026-12-trips-4-other-groups.md) | "Have you seen Sam?" to other groups in the area                                                                          |
-| 5     | [The phone app](../2026-12-trips-5-phone-app.md)          | This site as an app first, a separate app later. It notices that someone left, stopped or got home without anyone tapping |
-| Later | [Text messages](../2026-12-trips-texts.md)                | Late notices by text, for phones without data                                                                             |
+| Stage | Plan                                                           | What it adds                                                                                                              |
+| ----- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| 1     | [Trips and pins](../../history/2026-12-trips-1-plan.md) (done) | The page, dates, hunts, area borders, pins, each person's own part, inviting friends                                      |
+| 2     | [Check-ins and overdue](../2026-12-trips-2-check-ins.md)       | Check-ins, home safe, following from home, the overdue steps, emails, notifications, no signal                            |
+| 3     | [Messages and photos](../2026-12-trips-3-messages.md)          | The trip's conversation, live both ways: photos, typing dots, who's online, who has seen it                               |
+| 4     | [Asking other groups](../2026-12-trips-4-other-groups.md)      | "Have you seen Sam?" to other groups in the area                                                                          |
+| 5     | [The phone app](../2026-12-trips-5-phone-app.md)               | This site as an app first, a separate app later. It notices that someone left, stopped or got home without anyone tapping |
+| Later | [Text messages](../2026-12-trips-texts.md)                     | Late notices by text, for phones without data                                                                             |
 
 ## Why
 
@@ -65,7 +65,9 @@ From the questions:
 15. **The phone app** is this site wrapped as an app at first. It will eventually become a separate app, and the earlier
     stages keep that in mind.
 16. **When:** right after the July 2027 launch, not before it. **Changed the same day:** the owner asked to start
-    building stage 1 now. It stays unannounced and unlinked until it is ready.
+    building stage 1 now. It stays unannounced and unlinked until it is ready. **Dec 23:** the owner asked for the trips
+    stages to be built now, side by side with the work for the launch. Not announcing trips before check-ins are
+    complete still holds.
 
 ## Words
 
@@ -348,9 +350,9 @@ Decision 15 means that the website is only the first of several things that use 
 ## Notes from the Dec 23 review
 
 - Move pure TS modules into `Web/src/trips/core/` with an ESLint boundary keeping React, Mantine, TanStack Query, and
-  browser APIs out (planned in [modularize core stores](2026-12-modularize-core-stores-and-schema.md)) before Stage 2
+  browser APIs out (planned in [modularize core stores](../2026-12-modularize-core-stores-and-schema.md)) before Stage 2
   adds offline/live code.
 - Resolve **age policy / COPPA** (Terms + age attestation) before Stage 2 stores precise GPS, chat, and photos on a
   site that features Youth hunts.
-- Stage 1 `useTrips.ts` relies on TanStack Query refetches rather than calling `/changes`; PR 3 wires `/changes`
-  polling and the `notices.trip_invites` badge.
+- Stage 1's `useTrips.ts` relies on TanStack Query refetches rather than calling `/changes`. The polling is on
+  [stage 2's list](../2026-12-trips-2-check-ins.md#left-from-stage-1).

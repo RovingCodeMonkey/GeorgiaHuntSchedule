@@ -1,9 +1,11 @@
 /** Trips for tests: a trip builder like the API's answer, and handlers that record what the page sent. */
-import type { TripDto, TripPersonDto, TripPlanDto, TripsResponse } from '@ga-hunts/api/rpc';
+import type { TripDto, TripPersonDto, TripPlanDto, TripsResponse, TripSummaryDto } from '@ga-hunts/api/rpc';
 import { http, HttpResponse } from 'msw';
 
 export const SAM = { id: 'u1', name: 'Sam Hunter', image: null };
 export const DALE = { id: 'u2', name: 'Dale Hughes', image: null };
+export const MARCUS = { id: 'u3', name: 'Marcus Reed', image: null };
+export const KAYLA = { id: 'u4', name: 'Kayla Moss', image: null };
 
 export function person(user: typeof SAM, over: Partial<TripPersonDto> = {}): TripPersonDto {
   return {
@@ -14,6 +16,8 @@ export function person(user: typeof SAM, over: Partial<TripPersonDto> = {}): Tri
     to: null,
     stay: 'camp',
     note: '',
+    invited_by: null,
+    invited_at: null,
     joined_at: '2026-12-01T10:00:00.000Z',
     ...over,
   };
@@ -106,6 +110,24 @@ export function samTrip(over: Partial<TripDto> = {}): TripDto {
   };
 }
 
+/** Sam's trip as the list has it. */
+export function tripSummary(over: Partial<TripSummaryDto> = {}): TripSummaryDto {
+  return {
+    id: 5,
+    name: 'Seminole and Silver Lake',
+    from: '2026-12-26',
+    to: '2026-12-30',
+    role: 'maker',
+    status: 'going',
+    invited_by: null,
+    areas: ['Lake Seminole WMA', 'Silver Lake WMA'],
+    people: [SAM],
+    waiting: [],
+    hunt_ids: [101, 102],
+    ...over,
+  };
+}
+
 export const NO_TRIPS: TripsResponse = { now: [], invites: [], coming: [], past: [] };
 
 /** Bodies the page sent, by "METHOD path". */
@@ -137,5 +159,11 @@ export function tripHandlers(
     http.patch('*/api/trips/:id/items/:item', async ({ request }) => reply('PATCH item', await request.json())),
     http.delete('*/api/trips/:id/items/:item', async ({ request }) => reply('DELETE item', await request.json())),
     http.put('*/api/trips/:id/items/:item/me', async ({ request }) => reply('PUT item me', await request.json())),
+    http.put('*/api/trips/:id/me', async ({ request }) => reply('PUT me', await request.json())),
+    http.post('*/api/trips/:id/invites', async ({ request }) => reply('POST invites', await request.json())),
+    http.patch('*/api/trips/:id/people/:user', async ({ request, params }) =>
+      reply(`PATCH ${String(params.user)}`, await request.json()),
+    ),
+    http.delete('*/api/trips/:id/people/:user', ({ params }) => reply(`DELETE ${String(params.user)}`, null)),
   ];
 }

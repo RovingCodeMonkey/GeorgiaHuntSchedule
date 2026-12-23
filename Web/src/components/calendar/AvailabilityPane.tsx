@@ -437,7 +437,7 @@ function WeekRow({
       weaponOrder={weaponOrder}
       wide={wide}
       search={search}
-      companions={companions(row.bar.mark, plans.trips)}
+      companions={companions(row.bar.mark, plans.friendHunts)}
       clash={clashing.has(row.bar.mark.hunt_id)}
       season={season}
       planOpen={openBar === key}

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, ne, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, exists, gte, inArray, isNotNull, lte, ne, or, sql } from 'drizzle-orm';
 import {
   ConflictError,
   ForbiddenError,
@@ -26,12 +26,15 @@ import {
   goingMember,
   handOver,
   isMaker,
+  isStayKind,
+  joiningDays,
   MAX_LISTED_PAST_TRIPS,
   MAX_OPEN_TRIPS,
   MAX_TRIP_DAYS,
   MAX_TRIP_ITEMS,
   MAX_TRIP_PEOPLE,
   memberDates,
+  othersDaysOnHunt,
   ownDatesFit,
   tripMarkKey,
   type TripAudience,
@@ -89,16 +92,55 @@ export class SqliteTripStore implements TripStore {
       const ids = rows.map((r) => r.id);
       const people = new Map<number, { id: string; name: string; image: string | null }[]>();
       const inviters = new Map<string, { id: string; name: string; image: string | null }>();
+      const waiting = new Map<number, { id: string; name: string; image: string | null }[]>();
       const areas = new Map<number, Set<string>>();
+      const huntIds = new Map<number, number[]>();
       if (ids.length > 0) {
         for (const p of this.db
-          .select({ tripId: tripMembers.tripId, id: user.id, name: user.name, image: user.image })
+          .select({
+            tripId: tripMembers.tripId,
+            status: tripMembers.status,
+            id: user.id,
+            name: user.name,
+            image: user.image,
+          })
           .from(tripMembers)
           .innerJoin(user, eq(user.id, tripMembers.userId))
-          .where(and(inArray(tripMembers.tripId, ids), eq(tripMembers.status, 'going')))
-          .orderBy(asc(tripMembers.joinedAt))
+          .where(and(inArray(tripMembers.tripId, ids), inArray(tripMembers.status, ['going', 'invited'])))
+          .orderBy(asc(tripMembers.joinedAt), asc(tripMembers.invitedAt))
           .all()) {
-          people.set(p.tripId, [...(people.get(p.tripId) ?? []), { id: p.id, name: p.name, image: p.image }]);
+          const list = p.status === 'going' ? people : waiting;
+          list.set(p.tripId, [...(list.get(p.tripId) ?? []), { id: p.id, name: p.name, image: p.image }]);
+        }
+        // Hunts for everyone, and this user's own: never the ones only others are on.
+        for (const h of this.db
+          .select({ tripId: tripItems.tripId, huntId: tripItems.huntId })
+          .from(tripItems)
+          .where(
+            and(
+              inArray(tripItems.tripId, ids),
+              isNotNull(tripItems.huntId),
+              or(
+                eq(tripItems.audience, 'everyone'),
+                eq(tripItems.addedBy, userId),
+                exists(
+                  this.db
+                    .select({ one: sql`1` })
+                    .from(tripItemPeople)
+                    .where(
+                      and(
+                        eq(tripItemPeople.itemId, tripItems.id),
+                        eq(tripItemPeople.userId, userId),
+                        eq(tripItemPeople.on, true),
+                      ),
+                    ),
+                ),
+              ),
+            ),
+          )
+          .orderBy(asc(tripItems.id))
+          .all()) {
+          if (h.huntId !== null) huntIds.set(h.tripId, [...(huntIds.get(h.tripId) ?? []), h.huntId]);
         }
         const inviterIds = [...new Set(rows.flatMap((r) => (r.invitedBy ? [r.invitedBy] : [])))];
         if (inviterIds.length > 0) {
@@ -138,6 +180,8 @@ export class SqliteTripStore implements TripStore {
         invitedBy: r.status === 'invited' && r.invitedBy ? (inviters.get(r.invitedBy) ?? null) : null,
         areas: [...(areas.get(r.id) ?? [])],
         people: people.get(r.id) ?? [],
+        waiting: waiting.get(r.id) ?? [],
+        huntIds: huntIds.get(r.id) ?? [],
       });
       const going = rows.filter((r) => r.status === 'going');
       return {
@@ -175,7 +219,7 @@ export class SqliteTripStore implements TripStore {
           .returning({ id: trips.id })
           .get().id;
         tx.insert(tripMembers)
-          .values({ tripId: id, userId, role: 'maker', status: 'going', note: trip.note, invitedAt: at, joinedAt: at })
+          .values({ tripId: id, userId, role: 'maker', status: 'going', invitedAt: at, joinedAt: at })
           .run();
         const dates = { from: trip.from, to: trip.to };
         for (const h of trip.hunts) {
@@ -186,7 +230,7 @@ export class SqliteTripStore implements TripStore {
           insertHuntItem(tx, id, userId, h.huntId, 'everyone', [], 'trip', '', 1);
           markGoing(tx, userId, hunt, dates, h.days ?? null);
         }
-        const invited = inviteTx(tx, loadState(tx, id) ?? missing(), userId, trip.invite);
+        const invited = inviteTx(tx, loadState(tx, id) ?? missing(), userId, trip.invite, trip.note);
         return { id, invited };
       }),
     );
@@ -263,8 +307,13 @@ export class SqliteTripStore implements TripStore {
         let id: number;
         if (item.kind === 'hunt') {
           const hunt = huntRow(tx, item.huntId);
-          if (state.items.some((i) => i.hunt?.id === item.huntId)) throw new ConflictError('This hunt is on the trip');
-          id = insertHuntItem(tx, tripId, userId, item.huntId, item.audience, people, seenBy, item.note, rev);
+          const there = state.items.find((i) => i.hunt?.id === item.huntId);
+          if (there) {
+            joinHuntItem(tx, there, userId, item.audience, people, item.note, rev);
+            id = there.id;
+          } else {
+            id = insertHuntItem(tx, tripId, userId, item.huntId, item.audience, people, seenBy, item.note, rev);
+          }
           // The person adding it is in: marked Going for its days inside their own dates. Others answer.
           markGoing(tx, userId, hunt, memberDates(state, me), null);
         } else {
@@ -383,7 +432,16 @@ export class SqliteTripStore implements TripStore {
         const rev = state.rev + 1;
         if (item.audience === 'everyone') {
           writePeople(tx, itemId, [userId], on);
-          if (on && item.hunt) markGoing(tx, userId, item.hunt, memberDates(state, me), null);
+          // They say so themselves: with none of the others' days in their dates, they get the hunt's own days there.
+          const dates = memberDates(state, me);
+          if (
+            on &&
+            item.hunt &&
+            !markIn(tx, state, item, userId, dates) &&
+            !markGoing(tx, userId, item.hunt, dates, null)
+          ) {
+            throw new ValidationError('This hunt is outside your dates');
+          }
         } else {
           const named = item.people.some((p) => p.on && p.userId === userId);
           if (on) {
@@ -429,12 +487,12 @@ export class SqliteTripStore implements TripStore {
     });
   }
 
-  invite(tripId: number, userId: string, toIds: readonly string[]): Promise<{ invited: string[] }> {
+  invite(tripId: number, userId: string, toIds: readonly string[], note = ''): Promise<{ invited: string[] }> {
     return settle(() =>
       this.db.transaction((tx) => {
         const state = onTrip(tx, tripId, userId);
         if (!canInvite(goingMember(state, userId))) throw new ForbiddenError('Only editors invite people');
-        return { invited: inviteTx(tx, state, userId, toIds) };
+        return { invited: inviteTx(tx, state, userId, toIds, note) };
       }),
     );
   }
@@ -641,7 +699,7 @@ function huntsById(db: Db, ids: readonly number[]): Map<number, TripHuntState> {
 /**
  * Marks a hunt Going for this user for its days inside their own dates, unless it already is (a Going hunt keeps
  * its own days). `days` narrows it further (New trip). An undated hunt is marked for the whole hunt; a hunt with
- * no day inside the dates is left as it is.
+ * no day inside the dates is left as it is. Returns whether they are Going on it now.
  */
 function markGoing(
   tx: SqliteTx,
@@ -649,20 +707,64 @@ function markGoing(
   hunt: TripHuntState,
   dates: DayRange,
   days: readonly DayRange[] | null,
-): void {
+): boolean {
   const mark = tx
     .select({ status: huntMarks.status })
     .from(huntMarks)
     .where(and(eq(huntMarks.userId, userId), eq(huntMarks.huntId, hunt.id)))
     .get();
-  if (mark?.status === 'going') return;
+  if (mark?.status === 'going') return true;
   if (huntDays(hunt.startDate, hunt.endDate) === null) {
     writeMark(tx, userId, hunt.id, 'going', null);
-    return;
+    return true;
   }
   const inside = days ? normalizeDays(days) : daysOnHunt(null, hunt, dates);
-  if (inside.length === 0) return;
+  if (inside.length === 0) return false;
   writeMark(tx, userId, hunt.id, 'going', inside);
+  return true;
+}
+
+/**
+ * Someone is in for a trip's hunt: marked Going for the days the others are on it, inside their own dates
+ * (`joiningDays`). Returns false, with nothing marked, when there are none.
+ */
+function markIn(tx: SqliteTx, state: TripState, item: TripItemState, userId: string, dates: DayRange): boolean {
+  const hunt = item.hunt;
+  if (hunt === null) return true;
+  const days = joiningDays(othersDaysOnHunt(state, item, userId), hunt.startDate, hunt.endDate, dates);
+  return markGoing(tx, userId, hunt, dates, days);
+}
+
+/**
+ * A hunt stands on a trip once, so adding one that some or one of them already have there joins it: for everyone it
+ * becomes the trip's, else this user (and anyone they named) is on it too. One the user is already on, or that is kept from
+ * them, is refused as before.
+ */
+function joinHuntItem(
+  tx: SqliteTx,
+  there: TripItemState,
+  userId: string,
+  audience: TripAudience,
+  people: readonly string[],
+  note: string,
+  rev: number,
+): void {
+  const on = there.people.some((p) => p.on && p.userId === userId);
+  const kept = there.seenBy !== 'trip' && there.addedBy !== userId && !on;
+  if (there.audience === 'everyone' || kept || (on && audience !== 'everyone')) {
+    throw new ConflictError('This hunt is on the trip');
+  }
+  tx.update(tripItems)
+    .set({
+      audience: audience === 'everyone' ? 'everyone' : 'some',
+      ...(audience === 'everyone' ? { seenBy: 'trip' as const, addedBy: userId } : {}),
+      note: there.note || note,
+      rev,
+    })
+    .where(eq(tripItems.id, there.id))
+    .run();
+  // Those on it stay on it; on a hunt for everyone, that is their answer.
+  writePeople(tx, there.id, audience === 'everyone' ? [userId] : people, true);
 }
 
 function insertHuntItem(
@@ -736,8 +838,11 @@ function writeItemDays(tx: SqliteTx, itemId: number, days: readonly DayRange[] |
   }
 }
 
-/** Invites friends of `byId` who aren't on the trip yet (again, after a decline). Returns those newly invited. */
-function inviteTx(tx: SqliteTx, state: TripState, byId: string, toIds: readonly string[]): string[] {
+/**
+ * Invites friends of `byId` who aren't on the trip yet (again, after a decline), with a note for them. Returns those
+ * newly invited.
+ */
+function inviteTx(tx: SqliteTx, state: TripState, byId: string, toIds: readonly string[], note: string): string[] {
   const wanted = [...new Set(toIds)].filter((id) => id !== byId);
   if (wanted.length === 0) return [];
   const usableIds = new Set(
@@ -763,7 +868,7 @@ function inviteTx(tx: SqliteTx, state: TripState, byId: string, toIds: readonly 
   const at = now();
   for (const userId of fresh) {
     tx.insert(tripMembers)
-      .values({ tripId: state.id, userId, role: 'member', status: 'invited', invitedBy: byId, invitedAt: at })
+      .values({ tripId: state.id, userId, role: 'member', status: 'invited', invitedBy: byId, invitedAt: at, note })
       .onConflictDoUpdate({
         target: [tripMembers.tripId, tripMembers.userId],
         set: {
@@ -775,7 +880,7 @@ function inviteTx(tx: SqliteTx, state: TripState, byId: string, toIds: readonly 
           fromDate: null,
           toDate: null,
           stay: 'camp',
-          note: '',
+          note,
         },
       })
       .run();
@@ -786,8 +891,9 @@ function inviteTx(tx: SqliteTx, state: TripState, byId: string, toIds: readonly 
 
 /**
  * Joining (or a member changing their part), in one transaction: own dates, where they stay, and the hunts for
- * everyone they are in for. The hunts left ticked are marked Going for their days inside the person's dates (a
- * hunt already Going keeps its days); a pending hunt invite to them for a ticked hunt counts as accepted.
+ * everyone they are in for. The hunts left ticked are marked Going for the days the others are on them, inside the
+ * person's dates (`markIn`; a hunt already Going keeps its days); a pending hunt invite to them for a ticked hunt
+ * counts as accepted. Changing where they stay clears what they said about each place to stay for everyone.
  */
 function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, change: TripMeChange): void {
   const joining = me.status === 'invited';
@@ -805,11 +911,20 @@ function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, change: Tri
       fromDate: from === state.from && to === state.to ? null : from,
       toDate: from === state.from && to === state.to ? null : to,
       stay: change.stay ?? me.stay,
-      note: change.note ?? me.note,
+      // The note that came with the invite was for them; from here on it is their own.
+      note: change.note ?? (joining ? '' : me.note),
       joinedAt: me.joinedAt ?? at,
     })
     .where(and(eq(tripMembers.tripId, state.id), eq(tripMembers.userId, userId)))
     .run();
+  if (change.stay !== undefined && change.stay !== me.stay) {
+    const stays = state.items.filter((i) => i.audience === 'everyone' && isStayKind(i.kind)).map((i) => i.id);
+    if (stays.length > 0) {
+      tx.delete(tripItemPeople)
+        .where(and(eq(tripItemPeople.userId, userId), inArray(tripItemPeople.itemId, stays)))
+        .run();
+    }
+  }
   const huntPlans = state.items.filter((i) => i.audience === 'everyone' && i.hunt !== null);
   const ticked =
     change.hunts !== undefined ? new Set(change.hunts) : joining ? new Set(huntPlans.map((i) => i.id)) : null;
@@ -822,7 +937,7 @@ function joinTx(tx: SqliteTx, state: TripState, me: TripMemberState, change: Tri
       const on = ticked.has(item.id);
       writePeople(tx, item.id, [userId], on);
       if (!on) continue;
-      markGoing(tx, userId, hunt, { from, to }, null);
+      markIn(tx, state, item, userId, { from, to });
       tx.update(huntInvites)
         .set({ status: 'accepted', respondedAt: at })
         .where(
@@ -892,6 +1007,7 @@ function loadState(db: Db, tripId: number): TripState | null {
       role: m.role,
       status: m.status,
       invitedBy: m.invitedBy,
+      invitedAt: m.invitedAt,
       note: m.note,
       from: m.fromDate,
       to: m.toDate,

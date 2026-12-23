@@ -7,20 +7,26 @@ import {
   Group,
   Modal,
   SegmentedControl,
+  Select,
   Stack,
   Text,
   Textarea,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
+import { useNavigate } from '@tanstack/react-router';
 import { MAX_INVITE_NOTE, MAX_INVITE_RECIPIENTS } from '@ga-hunts/api/invites';
 import { IconAlertTriangle, IconCircleCheck, IconEyeOff, IconStar, IconX } from '@tabler/icons-react';
 import { useState, type JSX, type ReactNode } from 'react';
+import { api, unwrap } from '../../api/client';
 import { useFriends, useFriendsOnHunt } from '../../friends/useFriends';
 import { useInviteActions } from '../../friends/useInvites';
-import { MAX_DAY_RANGES, type DayRange } from '../../marks/days';
+import { daysSummary, MAX_DAY_RANGES, rangesOf, type DayRange } from '../../marks/days';
 import type { HuntMark, HuntMarkDto, MarkableHunt } from '../../marks/marks';
 import { dateRangeLabel, huntTitle } from '../../search/format';
 import { todayIso } from '../../search/when';
+import { tripsForHunt } from '../../trips/newTrip';
+import { useTripChange, useTrips } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
 import { UserAvatar } from '../UserAvatar';
 import { DaysPicker } from './DaysPicker';
@@ -35,12 +41,17 @@ export interface PlanHuntModalProps {
   readonly title?: string;
   /** The current mark (a cluster's shared one); null when unmarked or marked differently. */
   readonly mark: Pick<HuntMarkDto, 'status' | 'days'> | null;
-  /** Days to start with instead of the mark's (joining a friend's trip). */
+  /** Days to start with instead of the mark's (joining a friend's hunt). */
   readonly initialDays?: readonly DayRange[] | null;
   /** The mark to start with instead of the current one ("Pick days & go" on a shortlisted hunt: Going). */
   readonly initialStatus?: HuntMark;
+  /** Whether it offers to put the hunt on a trip (not from a trip's own pages); default yes. */
+  readonly trips?: boolean;
   readonly onClose: () => void;
 }
+
+/** The Trip field's "New trip…": saving goes on to New trip with this hunt ticked. */
+const NEW_TRIP = 'new';
 
 const CHOICES: readonly { readonly value: PlanChoice; readonly label: string; readonly icon: ReactNode }[] = [
   { value: 'going', label: 'Going', icon: <IconCircleCheck size={16} /> },
@@ -52,7 +63,8 @@ const CHOICES: readonly { readonly value: PlanChoice; readonly label: string; re
 /**
  * One sheet to plan a hunt: the mark (Going, Interested, Ignore, or none), the days it covers (quick
  * picks or taps, with days already booked on another Going hunt marked and any overlap named before
- * saving), and, when Going on one hunt, friends to invite for the same days. Saves in one step. A
+ * saving), and, when Going on one hunt, a trip to put it on and friends to invite for the same days. Saves in one
+ * step. A
  * centred dialog from 48em, a bottom sheet with 44 px targets on phones. Its own module, loaded
  * lazily by the mark buttons: Mantine's date components are large. The plan's state and saving are
  * `usePlanForm`'s, shared with the calendar's small calendar (`PlanPopover`).
@@ -64,6 +76,7 @@ export default function PlanHuntModal({
   mark,
   initialDays,
   initialStatus,
+  trips = true,
   onClose,
 }: PlanHuntModalProps): JSX.Element {
   const phone = useMediaQuery('(max-width: 48em)');
@@ -75,14 +88,45 @@ export default function PlanHuntModal({
   const today = todayIso();
   // Single hunts only: an invite is about one hunt (the server refuses ended ones).
   const canInvite = choice === 'going' && list.length === 1;
+  const navigate = useNavigate();
+  const myTrips = useTrips().data;
+  const [pickedTrip, setPickedTrip] = useState<string | null>(null);
+  const days = picked.length > 0 ? rangesOf(picked) : start !== null && end !== null ? [{ from: start, to: end }] : [];
+  const offered = canInvite && trips && myTrips ? tripsForHunt(myTrips, hunt.id, days) : [];
+  // Changing the days can take the trip picked off the list.
+  const trip = offered.find((t) => String(t.id) === pickedTrip) ?? null;
+  const newTrip = canInvite && trips && pickedTrip === NEW_TRIP;
+  const changeTrip = useTripChange(trip?.id ?? 0);
+
+  /** Puts the hunt on the trip: for everyone when the user edits it, else for just them. */
+  const putOnTrip = async (): Promise<boolean> => {
+    if (!trip) return true;
+    const done = await changeTrip(
+      () =>
+        unwrap(
+          api.trips[':tripId'].items.$post({
+            param: { tripId: String(trip.id) },
+            json: { kind: 'hunt', hunt_id: hunt.id, audience: trip.role === 'member' ? 'one' : 'everyone' },
+          }),
+        ),
+      { marks: true },
+    );
+    if (done) notifications.show({ color: 'green', message: `On your trip: ${trip.name}` });
+    return done !== undefined;
+  };
 
   const save = async (): Promise<void> => {
-    const sent = await form.save(
-      canInvite && invitees.length > 0
-        ? () => actions.send({ huntId: hunt.id, userIds: invitees, days: null, note })
-        : undefined,
-    );
-    if (sent) onClose();
+    const sent = await form.save(async () => {
+      if (canInvite && invitees.length > 0) {
+        if (!(await actions.send({ huntId: hunt.id, userIds: invitees, days: null, note }))) return false;
+        // Sent: a failure after this doesn't send them again.
+        setInvitees([]);
+      }
+      return putOnTrip();
+    });
+    if (!sent) return;
+    onClose();
+    if (newTrip) await navigate({ to: '/trips/new', search: { hunt: hunt.id } });
   };
 
   const touch = phone ? { minHeight: 44 } : undefined;
@@ -169,6 +213,20 @@ export default function PlanHuntModal({
         <Text size="sm" c="red">
           Pick at most {MAX_DAY_RANGES} runs of days.
         </Text>
+      )}
+      {canInvite && trips && myTrips && (
+        <Select
+          label="Trip (optional)"
+          placeholder="Not on a trip"
+          data={[
+            ...offered.map((t) => ({ value: String(t.id), label: `${t.name}, ${daysSummary([t])}` })),
+            { value: NEW_TRIP, label: 'New trip…' },
+          ]}
+          value={trip ? String(trip.id) : newTrip ? NEW_TRIP : null}
+          onChange={setPickedTrip}
+          clearable
+          {...(touch ? { styles: { input: touch } } : {})}
+        />
       )}
       {canInvite && <InviteFriends hunt={hunt} picked={invitees} onPick={setInvitees} note={note} onNote={setNote} />}
       <Group justify="flex-end" gap="xs">

@@ -24,7 +24,7 @@ import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { LandChangeBadge } from '../results/LandChangeBadge';
 import classes from './Calendar.module.css';
-import { FriendTripLine } from './FriendTripLine';
+import { FriendHuntLine } from './FriendHuntLine';
 import type { CalendarPlans } from './useCalendarPlans';
 import type { PlanRequest } from './usePlanSheet';
 import { SPAN_PAGE, useSpanHunts } from './useSpanHunts';
@@ -55,7 +55,7 @@ function whereLabel(hunt: Pick<HuntDto, 'distance_miles' | 'counties'>): string 
  * A bar's hunts, opened in place under it: slim rows (the area's name linking to its page, where,
  * until when, last season, then the star and Plan), the user's own marked hunts first, ten at a time
  * with "Show 10 more", a filter by area over ten hunts, and "Open all in List". A shown friend's
- * Going trip on the bar keeps its line with Join above the rows. Closures and other notices stay on
+ * Going hunt on the bar keeps its line with Join above the rows. Closures and other notices stay on
  * each row, and so does a Corps permit line: the row is small, but nothing that stops a hunt is lost.
  */
 export function SpanHuntRows({
@@ -73,22 +73,22 @@ export function SpanHuntRows({
   const list = useSpanHunts(body, span, ownFirst);
   const { result } = list;
   const remember = useCalendarReturn((s) => s.set);
-  const trips = useMemo(
+  const friendHunts = useMemo(
     () =>
-      plans.trips.filter(
+      plans.friendHunts.filter(
         (t) => t.mark.status === 'going' && inSpan(span, t.mark) && plannedWithin(t.mark, span.from, span.to),
       ),
-    [plans.trips, span],
+    [plans.friendHunts, span],
   );
   const title = spanTitle(span);
   return (
     <div id={id} role="region" aria-label={`${title} hunts`} className={classes.spanRows}>
-      {trips.length > 0 && (
-        <Stack gap={4} className={classes.spanTrips}>
-          {trips.map((t) => (
-            <FriendTripLine
+      {friendHunts.length > 0 && (
+        <Stack gap={4} className={classes.spanFriends}>
+          {friendHunts.map((t) => (
+            <FriendHuntLine
               key={`${t.friend.id}|${String(t.mark.hunt_id)}`}
-              trip={t}
+              friendHunt={t}
               marks={plans.marks}
               season={season}
               onPlan={onPlan}

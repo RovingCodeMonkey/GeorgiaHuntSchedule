@@ -1,7 +1,7 @@
 import type { FriendDto } from '@ga-hunts/api/rpc';
 import { useMemo } from 'react';
 import { useMe } from '../../auth/session';
-import { friendTrips, type FriendTrip, type FriendsShown } from '../../calendar/highlights';
+import { friendHuntsOf, type FriendHunt, type FriendsShown } from '../../calendar/highlights';
 import { useFriendMarks, useFriends } from '../../friends/useFriends';
 import type { HuntMarkDto } from '../../marks/marks';
 import { useMyMarks } from '../../marks/useMarks';
@@ -15,10 +15,10 @@ export interface CalendarPlans {
   /** The user's Going and Interested marks in the hunt year. */
   readonly marks: readonly HuntMarkDto[];
   /** The shown friends' marks in the hunt year. */
-  readonly trips: readonly FriendTrip[];
+  readonly friendHunts: readonly FriendHunt[];
   /** Every friend (the Friends control's choices), by name. */
   readonly friends: readonly FriendDto[];
-  /** Whose trips show; a friend no longer among the user's friends falls back to all. */
+  /** Whose hunts show; a friend no longer among the user's friends falls back to all. */
   readonly shown: FriendsShown;
   readonly setShown: (shown: FriendsShown) => void;
 }
@@ -44,9 +44,9 @@ export function useCalendarPlans(season: number | null): CalendarPlans {
       signedIn && season !== null ? all.filter((m) => m.season_start_year === season && m.status !== 'ignored') : NONE,
     [all, season, signedIn],
   );
-  const trips = useMemo(
-    () => (signedIn && season !== null ? friendTrips(friendMarks.data, shown) : NONE),
+  const friendHunts = useMemo(
+    () => (signedIn && season !== null ? friendHuntsOf(friendMarks.data, shown) : NONE),
     [friendMarks.data, shown, season, signedIn],
   );
-  return { signedIn, checking: me.isLoading, marks, trips, friends: signedIn ? friends : NONE, shown, setShown };
+  return { signedIn, checking: me.isLoading, marks, friendHunts, friends: signedIn ? friends : NONE, shown, setShown };
 }

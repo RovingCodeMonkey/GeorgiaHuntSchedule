@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Tabs.layer.css';
 import {
   ActionIcon,
   Box,
@@ -9,10 +10,20 @@ import {
   ScrollArea,
   Skeleton,
   Stack,
+  Tabs,
   Text,
   Title,
 } from '@mantine/core';
-import { IconCalendarPlus, IconDots, IconMapPinPlus, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';
+import {
+  IconCalendarPlus,
+  IconDots,
+  IconDoorExit,
+  IconMapPinPlus,
+  IconPencil,
+  IconPlus,
+  IconTrash,
+} from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { ApiError, api, unwrap } from '../../api/client';
@@ -27,6 +38,7 @@ import layout from '../../components/layout/layout.module.css';
 import { useBreakpoints } from '../../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { Faces } from '../../components/trips/Faces';
+import { InviteFriendsSheet, LeaveTripModal, PeopleTab, YourDatesSheet } from '../../components/trips/PeopleTab';
 import { PinCard } from '../../components/trips/PinCard';
 import type { PlacedSpot } from '../../components/trips/PinPlacer';
 import { PinSheet, type PinStart } from '../../components/trips/PinSheet';
@@ -39,16 +51,21 @@ import { areaAt } from '../../trips/geo';
 import { downloadTripCalendar } from '../../trips/ics';
 import {
   namesOf,
+  ownDates,
+  pageDays,
   planOn,
   tripDatesLabel,
   tripLandIds,
+  waitingLabel,
   type Stop,
   type TripDto,
   type TripPlanDto,
 } from '../../trips/plan';
 import { sunLabel } from '../../trips/sun';
-import { useTrip, useTripChange } from '../../trips/useTrips';
+import { useExpandedMap } from '../../trips/useExpandedMap';
+import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';
+import { TripInvitePage } from './TripInvitePage';
 
 const TripMap = lazy(() => import('../../components/trips/TripMap'));
 const PinPlacer = lazy(() => import('../../components/trips/PinPlacer'));
@@ -65,9 +82,15 @@ type Adding =
     }
   | { readonly step: 'sheet'; readonly spot: PlacedSpot; readonly plan: TripPlanDto | null; readonly start?: PinStart };
 
-type Sheet = 'info' | 'add' | 'delete' | null;
+/** A place to stay for just this user, on all their nights. */
+const OWN_PLACE: PinStart = { kind: 'tent', audience: 'one', days: null };
 
-/** One trip: its map and plan, day by day (`/trips/$tripId`). */
+type Sheet = 'info' | 'add' | 'delete' | 'leave' | 'dates' | 'invite' | null;
+
+/**
+ * One trip (`/trips/$tripId`): its map and plan, day by day, and its people; for someone invited, the page where they
+ * answer.
+ */
 export function TripPage(): JSX.Element {
   const { tripId } = route.useParams();
   const id = Number(tripId);
@@ -78,8 +101,11 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
   const trip = useTrip(id);
   const me = useMe().data?.user?.id ?? '';
   useDocumentTitle(trip.data?.name ?? 'Trip');
-  if (trip.error instanceof ApiError && trip.error.status === 404) return <TripMissing removed />;
-  if (trip.error) {
+  if (trip.error instanceof ApiError && trip.error.status === 404) {
+    // It was here a moment ago: they were removed while looking at it, or it was deleted.
+    return <TripMissing removed was={trip.data !== undefined} />;
+  }
+  if (trip.error && !trip.data) {
     return (
       <BackShell
         title="Trip"
@@ -107,7 +133,11 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
       />
     );
   }
-  return <TripLoaded trip={trip.data} me={me} />;
+  return trip.data.me.status === 'invited' ? (
+    <TripInvitePage trip={trip.data} me={me} />
+  ) : (
+    <TripLoaded trip={trip.data} me={me} />
+  );
 }
 
 function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string }): JSX.Element {
@@ -116,38 +146,30 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
   const { isDesktop } = useBreakpoints();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
   const [day, setDay] = useState<string | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const { expanded, toggle } = useExpandedMap();
+  const [tab, setTab] = useState<string | null>('plan');
   const [adding, setAdding] = useState<Adding | null>(null);
   const [opened, setOpened] = useState<TripPlanDto | null>(null);
   const [sheet, setSheet] = useState<Sheet>(null);
   const plan = usePlanSheet();
   const marks = useMarkLookup();
+  const queryClient = useQueryClient();
   const change = useTripChange(trip.id);
   const maker = trip.me.role === 'maker';
   const canEdit = maker || trip.me.role === 'editor';
 
-  // A day outside the trip (its dates changed) falls back to all of them.
-  const shownDay = day !== null && day >= trip.from && day <= trip.to ? day : null;
+  // A day no longer on the page (dates changed) falls back to all of them.
+  const shownDay = day !== null && pageDays(trip).includes(day) ? day : null;
 
-  // New trip's "Somewhere else": open "Add a pin" once, then take it out of the URL.
+  // New trip's "Somewhere else", or a place of their own chosen on the invite: open "Add a pin" once, then take it out
+  // of the URL.
   const asked = useRef(false);
   useEffect(() => {
-    if (asked.current || add !== 'pin') return;
+    if (asked.current || add === undefined) return;
     asked.current = true;
-    setAdding({ step: 'place', initial: null, plan: null });
+    setAdding({ step: 'place', initial: null, plan: null, ...(add === 'stay' ? { start: OWN_PLACE } : {}) });
     void navigate({ to: '/trips/$tripId', params: { tripId: String(trip.id) }, search: {}, replace: true });
   }, [add, navigate, trip.id]);
-
-  useEffect(() => {
-    if (!expanded) return;
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setExpanded(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [expanded]);
 
   const sun = useMemo(() => {
     if (shownDay === null) return null;
@@ -183,15 +205,45 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         ),
       );
     },
+    onHuntAnswer: (p: TripPlanDto, on: boolean) => {
+      void change(
+        () =>
+          unwrap(
+            api.trips[':tripId'].items[':itemId'].me.$put({
+              param: { tripId: String(trip.id), itemId: String(p.id) },
+              json: { on },
+            }),
+          ),
+        { marks: true },
+      );
+    },
+    onNoStay: () => {
+      void change(() =>
+        unwrap(
+          api.trips[':tripId'].me.$put({
+            param: { tripId: String(trip.id) },
+            json: { status: 'going', stay: 'none' },
+          }),
+        ),
+      );
+    },
     onStay: (stop: Stop) => {
-      const nights = stop.days.filter((d) => d !== trip.to);
+      const mine = ownDates(trip, trip.me);
+      // Everyone's place, unless this user can't add those, has a place of their own, or is there outside the trip.
+      const shared = canEdit && trip.me.stay !== 'own' && stop.days.every((d) => d >= trip.from && d < trip.to);
+      // Everyone's place is for all of the stop's nights, whoever pins it; one's own only for one's own.
+      const nights = shared ? stop.days : stop.days.filter((d) => d >= mine.from && d < mine.to);
       const first = nights[0];
       const last = nights.at(-1);
       setAdding({
         step: 'place',
         initial: null,
         plan: null,
-        start: { kind: 'tent', days: first && last ? [{ from: first, to: last }] : null },
+        start: {
+          kind: 'tent',
+          audience: shared ? 'everyone' : 'one',
+          days: first && last ? [{ from: first, to: last }] : null,
+        },
       });
     },
     onAddStop: (stop: Stop) => {
@@ -224,12 +276,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           </Group>
           {waiting.length > 0 && (
             <Text size="sm" c="dimmed">
-              {namesOf(
-                waiting.map((p) => p.user.id),
-                trip.people,
-                me,
-              )}{' '}
-              {waiting.length === 1 ? 'hasn’t' : 'haven’t'} answered
+              {waitingLabel(waiting.map((p) => p.user))}
             </Text>
           )}
         </Stack>
@@ -250,16 +297,14 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
             </ActionIcon>
           </Menu.Target>
           <Menu.Dropdown>
-            {canEdit && (
-              <Menu.Item
-                leftSection={<IconPlus size={16} />}
-                onClick={() => {
-                  setSheet('add');
-                }}
-              >
-                Add hunts or free days
-              </Menu.Item>
-            )}
+            <Menu.Item
+              leftSection={<IconPlus size={16} />}
+              onClick={() => {
+                setSheet('add');
+              }}
+            >
+              {canEdit ? 'Add hunts or free days' : 'Add my own hunts'}
+            </Menu.Item>
             {canEdit && (
               <Menu.Item
                 leftSection={<IconPencil size={16} />}
@@ -278,9 +323,20 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
             >
               Add to my phone’s calendar
             </Menu.Item>
+            <Menu.Divider />
+            {going.length > 1 && (
+              <Menu.Item
+                color="red"
+                leftSection={<IconDoorExit size={16} />}
+                onClick={() => {
+                  setSheet('leave');
+                }}
+              >
+                Leave this trip
+              </Menu.Item>
+            )}
             {maker && (
               <>
-                <Menu.Divider />
                 <Menu.Item
                   color="red"
                   leftSection={<IconTrash size={16} />}
@@ -298,13 +354,35 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
     </Stack>
   );
 
-  const content = (
-    <Stack gap="md" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>
-      {header}
+  const planBody = (
+    <>
       <DayRow trip={trip} day={shownDay} onDay={setDay} />
       <TripPlan trip={trip} me={me} day={shownDay} sun={sun} actions={actions} />
-    </Stack>
+    </>
   );
+  const peopleBody = (
+    <PeopleTab
+      trip={trip}
+      me={me}
+      onYourDates={() => {
+        setSheet('dates');
+      }}
+      onInvite={() => {
+        setSheet('invite');
+      }}
+    />
+  );
+  const tabs = (
+    <>
+      <Tabs.Tab value="plan" mih={44}>
+        Plan
+      </Tabs.Tab>
+      <Tabs.Tab value="people" mih={44}>
+        People
+      </Tabs.Tab>
+    </>
+  );
+  const pad = { p: { base: 'sm', sm: 'md' }, className: layout.safeBottom } as const;
 
   const map = (
     <Suspense
@@ -321,9 +399,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
         day={shownDay}
         onPin={openPin}
         expanded={expanded}
-        onToggleExpand={() => {
-          setExpanded((v) => !v);
-        }}
+        onToggleExpand={toggle}
       />
     </Suspense>
   );
@@ -343,16 +419,34 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
                 {map}
               </Box>
               <ScrollArea className={classes.splitContent} type="auto">
-                {content}
+                <Stack gap="md" {...pad}>
+                  {header}
+                  <Tabs value={tab} onChange={setTab} keepMounted={false}>
+                    <Tabs.List mb="md">{tabs}</Tabs.List>
+                    <Tabs.Panel value="plan">
+                      <Stack gap="md">{planBody}</Stack>
+                    </Tabs.Panel>
+                    <Tabs.Panel value="people">{peopleBody}</Tabs.Panel>
+                  </Tabs>
+                </Stack>
               </ScrollArea>
             </Box>
           ) : (
-            <>
-              <Box className={expanded ? classes.expandedMap : classes.stackedMap} {...expandedProps}>
-                {map}
-              </Box>
-              {content}
-            </>
+            <Tabs value={tab} onChange={setTab} keepMounted={false}>
+              <Tabs.List grow>{tabs}</Tabs.List>
+              <Tabs.Panel value="plan">
+                <Box className={expanded ? classes.expandedMap : classes.stackedMap} {...expandedProps}>
+                  {map}
+                </Box>
+                <Stack gap="md" {...pad}>
+                  {header}
+                  {planBody}
+                </Stack>
+              </Tabs.Panel>
+              <Tabs.Panel value="people">
+                <Box {...pad}>{peopleBody}</Box>
+              </Tabs.Panel>
+            </Tabs>
           )
         }
       />
@@ -417,7 +511,15 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
           }}
         />
       )}
-      <PlanSheet request={plan.request} onClose={plan.close} />
+      <PlanSheet
+        request={plan.request}
+        trips={false}
+        onClose={() => {
+          plan.close();
+          // The days changed there are this user's mark: the trip shows them.
+          void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, trip.id] });
+        }}
+      />
       {sheet === 'info' && (
         <TripInfoSheet
           trip={trip}
@@ -428,6 +530,33 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       )}
       {sheet === 'add' && (
         <AddToTripSheet
+          trip={trip}
+          onClose={() => {
+            setSheet(null);
+          }}
+        />
+      )}
+      {sheet === 'dates' && (
+        <YourDatesSheet
+          trip={trip}
+          onClose={() => {
+            setSheet(null);
+          }}
+          onOwnPlace={() => {
+            setAdding({ step: 'place', initial: null, plan: null, start: OWN_PLACE });
+          }}
+        />
+      )}
+      {sheet === 'invite' && (
+        <InviteFriendsSheet
+          trip={trip}
+          onClose={() => {
+            setSheet(null);
+          }}
+        />
+      )}
+      {sheet === 'leave' && (
+        <LeaveTripModal
           trip={trip}
           onClose={() => {
             setSheet(null);
@@ -447,7 +576,14 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
 }
 
 /** A trip this user isn't on: one they were removed from, or no such trip. */
-function TripMissing({ removed }: { readonly removed: boolean }): JSX.Element {
+function TripMissing({
+  removed,
+  was = false,
+}: {
+  readonly removed: boolean;
+  /** It was on the screen a moment ago. */
+  readonly was?: boolean;
+}): JSX.Element {
   useDocumentTitle(removed ? 'Not on this trip' : 'Trip not found');
   return (
     <BackShell
@@ -456,7 +592,9 @@ function TripMissing({ removed }: { readonly removed: boolean }): JSX.Element {
       share={false}
       body={
         <EmptyState
-          title={removed ? 'You’re not on this trip' : 'We can’t find this trip'}
+          title={
+            was ? 'You’re no longer on this trip' : removed ? 'You’re not on this trip' : 'We can’t find this trip'
+          }
           action={<AnchorLink to="/trips">Your trips</AnchorLink>}
         >
           {removed

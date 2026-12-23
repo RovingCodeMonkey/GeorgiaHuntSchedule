@@ -2,11 +2,11 @@ import { useCallback, useState } from 'react';
 import type { DayRange } from '../../marks/days';
 import type { HuntMark, HuntMarkDto, MarkableHunt } from '../../marks/marks';
 
-/** What to plan: a hunt (rebuilt from a mark or a friend's trip), its mark, and what to start with. */
+/** What to plan: a hunt (rebuilt from a mark or a friend's hunt), its mark, and what to start with. */
 export interface PlanRequest {
   readonly hunt: MarkableHunt;
   readonly mark: Pick<HuntMarkDto, 'status' | 'days'> | null;
-  /** A friend's days, when joining their trip. */
+  /** A friend's days, when joining them. */
   readonly initialDays?: readonly DayRange[] | null;
   /** Going, for "Pick days & go" and "Join". */
   readonly initialStatus?: HuntMark;

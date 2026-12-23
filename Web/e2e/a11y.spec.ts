@@ -176,6 +176,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page).toHaveURL(/\/account/);
         const bobContext = await browser.newContext({
           baseURL: ADMIN_E2E_URL,
+          colorScheme,
           extraHTTPHeaders: { 'x-forwarded-for': address(project, colorScheme, 1) },
         });
         const bob = await bobContext.newPage();
@@ -193,13 +194,12 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(accept.ok(), String(accept.status())).toBe(true);
 
         // Ann: Going and Interested. Bob: Going on Ann's Going hunt (her companion) and on one she hasn't
-        // marked (his trip on her calendar).
-        const [going, interested, bobsTrip] = await threeHunts(page.request);
+        // marked (his hunt on her calendar).
+        const [going, interested, bobsHunt] = await threeHunts(page.request);
         await markHunt(page.request, going, 'going');
         await markHunt(page.request, interested, 'interested');
         await markHunt(bob.request, going, 'going');
-        await markHunt(bob.request, bobsTrip, 'going');
-        await bobContext.close();
+        await markHunt(bob.request, bobsHunt, 'going');
         const on = going.start_date ?? '';
 
         const found: Record<string, Problem[]> = {};
@@ -273,6 +273,26 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await page.getByRole('button', { name: 'Put it here' }).click();
         await expect(page.getByRole('dialog', { name: 'New pin' })).toBeVisible();
         found['New pin'] = await seriousProblems(page);
+
+        // The People tab with its sheets; then Ann invites Bob, and Bob's page to answer.
+        await page.goto(`/trips/${String(trip.id)}`);
+        await page.getByRole('tab', { name: 'People' }).click();
+        await page.getByRole('button', { name: 'Your dates' }).click();
+        await expect(page.getByRole('dialog', { name: 'Your dates' })).toBeVisible();
+        found['Your dates'] = await seriousProblems(page);
+        await page.keyboard.press('Escape');
+        await page.getByRole('button', { name: 'Invite friends' }).click();
+        const sheet = page.getByRole('dialog', { name: 'Invite friends' });
+        await sheet.getByRole('checkbox', { name: `a11y-bob-${who}` }).check();
+        found['Invite friends'] = await seriousProblems(page);
+        await sheet.getByRole('button', { name: 'Send invite' }).click();
+        await expect(sheet).toBeHidden();
+        await expect(page.getByText('No answer yet')).toBeVisible();
+        found['Trip people'] = await seriousProblems(page);
+        await bob.goto(`/trips/${String(trip.id)}`);
+        await expect(bob.getByRole('button', { name: 'Join the trip' })).toBeVisible();
+        found['Trip invite'] = await seriousProblems(bob);
+        await bobContext.close();
         await page.goto('/trips');
         await expect(page.getByRole('heading', { name: 'Coming up' }).or(page.getByText('Past trips'))).toBeVisible();
         found.Trips = await seriousProblems(page);

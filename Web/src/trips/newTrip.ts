@@ -7,6 +7,8 @@ import { MAX_TRIP_DAYS, tripName } from '@ga-hunts/api/trips';
 import dayjs from 'dayjs';
 import { rangeKey } from '../calendar/free';
 import { rangesOf } from '../calendar/mine';
+import { countLabel } from '../search/format';
+import type { FriendMarksResponse, TripsResponse, TripSummaryDto } from '@ga-hunts/api/rpc';
 import type { HuntMarkDto } from '../marks/marks';
 
 export { MAX_TRIP_DAYS, tripName };
@@ -67,6 +69,41 @@ export function datesProblem(dates: DayRange | null): string | null {
     return `A trip can be at most ${String(MAX_TRIP_DAYS)} days. Change the days of a long hunt, or the dates.`;
   }
   return null;
+}
+
+/** Whether a friend is going on the ticked hunts too: "going", "going on both hunts", "going on 1 hunt"; else null. */
+export function friendGoing(
+  friendId: string,
+  hunts: readonly number[],
+  marks: FriendMarksResponse['marks'],
+): string | null {
+  const on = hunts.filter((id) =>
+    marks.some((m) => m.user_id === friendId && m.hunt_id === id && m.status === 'going'),
+  ).length;
+  if (on === 0) return null;
+  if (hunts.length === 1) return 'going';
+  if (on < hunts.length) return `going on ${countLabel(on, 'hunt')}`;
+  return on === 2 ? 'going on both hunts' : `going on all ${String(on)} hunts`;
+}
+
+/** The user's trips a hunt can go on: not over, on some of its days (any, when it has none published), and without it. */
+export function tripsForHunt(
+  trips: Pick<TripsResponse, 'now' | 'coming'>,
+  huntId: number,
+  days: readonly DayRange[],
+): TripSummaryDto[] {
+  return [...trips.now, ...trips.coming].filter(
+    (t) =>
+      !t.hunt_ids.includes(huntId) &&
+      (days.length === 0 || intersectDays(days, [{ from: t.from, to: t.to }]).length > 0),
+  );
+}
+
+/** The trips not over that this user and a friend are both on (going, or invited). */
+export function sharedTrips(trips: TripsResponse, friendId: string): TripSummaryDto[] {
+  return [...trips.now, ...trips.invites, ...trips.coming].filter((t) =>
+    [...t.people, ...t.waiting].some((p) => p.id === friendId),
+  );
 }
 
 /** What is ticked: hunts by id, and free sets by `rangeKey` with the days picked in each (null: all of it). */

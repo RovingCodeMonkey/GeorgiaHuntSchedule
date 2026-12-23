@@ -141,8 +141,9 @@ describe('SqliteTripStore', () => {
       stay: 'own',
       hunts: [first?.id ?? 0],
     });
+    // Ann is on it Oct 8 to 10: Bob gets those of her days that are inside his.
     expect(await stores.marks.list(bob)).toMatchObject([
-      { huntId: archery(), status: 'going', days: [{ from: '2026-10-09', to: '2026-10-12' }] },
+      { huntId: archery(), status: 'going', days: [{ from: '2026-10-09', to: '2026-10-10' }] },
     ]);
     expect((await stores.invites.list(bob, TODAY)).incoming).toEqual([]);
     const after = await view(id, ann);
@@ -207,6 +208,118 @@ describe('SqliteTripStore', () => {
     // Someone invited sees the plans for everyone only.
     expect((await view(id, cal))?.plans.map((p) => p.id)).toContain(camp);
     expect((await view(id, cal))?.privateSpots).toEqual([]);
+  });
+
+  it('sends a note with an invite; it is the friend’s to read, and gone once they join', async () => {
+    const { id } = await stores.trips.create(
+      ann,
+      { name: 'T', from: '2026-10-10', to: '2026-10-12', hunts: [], invite: [bob], note: 'Room for one more' },
+      TODAY,
+    );
+    await stores.trips.invite(id, ann, [cal], 'Bring a chair');
+    expect((await view(id, bob))?.me.note).toBe('Room for one more');
+    expect((await view(id, cal))?.me).toMatchObject({ note: 'Bring a chair', invitedBy: { id: ann } });
+    expect((await view(id, ann))?.me.note).toBe('');
+    await stores.trips.setMe(id, bob, { status: 'going' });
+    expect((await view(id, bob))?.me.note).toBe('');
+    expect((await view(id, bob))?.people.find((p) => p.user.id === cal)?.note).toBe('');
+  });
+
+  it('lists who hasn’t answered, and the hunts for everyone or this user, never another’s own', async () => {
+    const id = await annTrip();
+    await stores.trips.setMe(id, bob, { status: 'going', hunts: [] });
+    const far = labels.get('farBearArchery') ?? 0;
+    await stores.trips.addItem(id, bob, {
+      kind: 'hunt',
+      huntId: far,
+      audience: 'one',
+      people: [],
+      seenBy: 'me',
+      note: '',
+    });
+    const [annsList] = (await stores.trips.list(ann, TODAY)).coming;
+    expect(annsList?.waiting.map((p) => p.id)).toEqual([cal]);
+    expect(annsList?.people.map((p) => p.id)).toEqual([ann, bob]);
+    expect(annsList?.huntIds).toEqual([archery(), firearms()]);
+    expect((await stores.trips.list(bob, TODAY)).coming[0]?.huntIds).toEqual([archery(), firearms(), far]);
+    expect((await stores.trips.list(cal, TODAY)).invites[0]?.huntIds).toEqual([archery(), firearms()]);
+  });
+
+  it('adding a hunt someone has there for themselves joins it, or makes it everyone’s', async () => {
+    const id = await annTrip();
+    await stores.trips.setMe(id, bob, { status: 'going', hunts: [] });
+    await stores.trips.setMe(id, cal, { status: 'going', hunts: [] });
+    const own = { kind: 'hunt', huntId: labels.get('farBearArchery') ?? 0, people: [], note: '' } as const;
+    const item = await stores.trips.addItem(id, bob, { ...own, audience: 'one', seenBy: 'trip' });
+    expect(await stores.trips.addItem(id, cal, { ...own, audience: 'one', seenBy: 'trip' })).toBe(item);
+    const seen = async () => (await view(id, ann))?.plans.find((p) => p.id === item);
+    expect(await seen()).toMatchObject({ audience: 'some', addedBy: bob, people: [bob, cal] });
+    await expect(stores.trips.addItem(id, cal, { ...own, audience: 'one', seenBy: 'trip' })).rejects.toMatchObject({
+      code: 'CONFLICT',
+    });
+    await stores.trips.addItem(id, ann, { ...own, audience: 'everyone', seenBy: 'trip' });
+    expect(await seen()).toMatchObject({ audience: 'everyone', addedBy: ann, unanswered: [] });
+    await expect(stores.trips.addItem(id, ann, { ...own, audience: 'everyone', seenBy: 'trip' })).rejects.toMatchObject(
+      {
+        code: 'CONFLICT',
+      },
+    );
+  });
+
+  it('joining a hunt someone keeps to themselves is refused, and tells nobody more', async () => {
+    const id = await annTrip();
+    await stores.trips.setMe(id, bob, { status: 'going', hunts: [] });
+    const own = { kind: 'hunt', huntId: labels.get('farBearArchery') ?? 0, people: [], note: '' } as const;
+    await stores.trips.addItem(id, bob, { ...own, audience: 'one', seenBy: 'me' });
+    await expect(stores.trips.addItem(id, ann, { ...own, audience: 'everyone', seenBy: 'trip' })).rejects.toMatchObject(
+      {
+        code: 'CONFLICT',
+      },
+    );
+    expect((await view(id, ann))?.plans.map((p) => p.hunt?.id)).toEqual([archery(), firearms()]);
+  });
+
+  it('“I’m in” with none of the others’ days in one’s dates gives the hunt’s own days there; outside them it is refused', async () => {
+    const id = await annTrip(); // Ann is on the archery hunt Oct 8–10 here; it runs to Oct 16.
+    await stores.trips.setMe(id, bob, { status: 'going', from: '2026-10-12', to: '2026-10-14', hunts: [] });
+    const [first, second] = (await view(id, bob))?.plans ?? [];
+    await stores.trips.setItemMe(id, first?.id ?? 0, bob, true);
+    expect(await stores.marks.list(bob)).toMatchObject([
+      { huntId: archery(), status: 'going', days: [{ from: '2026-10-12', to: '2026-10-14' }] },
+    ]);
+    await expect(stores.trips.setItemMe(id, second?.id ?? 0, bob, true)).rejects.toMatchObject({
+      code: 'VALIDATION_FAILED',
+    });
+    // The refused answer isn't kept.
+    expect((await view(id, bob))?.plans[1]?.people).toEqual([ann]);
+    expect(await stores.marks.list(bob)).toHaveLength(1);
+  });
+
+  it('leaves the trip’s camp when someone stays elsewhere, and comes back to it', async () => {
+    const id = await annTrip();
+    const camp = await stores.trips.addItem(id, ann, {
+      kind: 'tent',
+      audience: 'everyone',
+      people: [],
+      seenBy: 'trip',
+      note: '',
+      name: 'Camp',
+      spot: spot(),
+      days: null,
+    });
+    const atCamp = async (): Promise<readonly string[] | undefined> =>
+      (await view(id, ann))?.plans.find((p) => p.id === camp)?.people;
+    await stores.trips.setMe(id, bob, { status: 'going', stay: 'own' });
+    expect(await atCamp()).toEqual([ann]);
+    await stores.trips.setItemMe(id, camp, bob, true);
+    expect(await atCamp()).toEqual([ann, bob]);
+    // Saving the same choice again keeps that answer; another choice starts afresh.
+    await stores.trips.setMe(id, bob, { status: 'going', stay: 'own', from: '2026-10-09', to: '2026-10-20' });
+    expect(await atCamp()).toEqual([ann, bob]);
+    await stores.trips.setMe(id, bob, { status: 'going', stay: 'none' });
+    expect(await atCamp()).toEqual([ann]);
+    await stores.trips.setMe(id, bob, { status: 'going', stay: 'camp' });
+    expect(await atCamp()).toEqual([ann, bob]);
   });
 
   it('refuses a change made on an older rev; a fresh one goes through', async () => {

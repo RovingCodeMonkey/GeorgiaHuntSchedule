@@ -47,7 +47,11 @@ export interface TripPersonDto {
   readonly from: string | null;
   readonly to: string | null;
   readonly stay: TripStay;
+  /** Someone invited: the note that came with the invite, for them and whoever wrote it (else empty). */
   readonly note: string;
+  /** Who asked them, and when, while they haven't answered. */
+  readonly invited_by: FriendDto | null;
+  readonly invited_at: string | null;
   readonly joined_at: string | null;
 }
 
@@ -127,6 +131,10 @@ export interface TripSummaryDto {
   readonly invited_by: FriendDto | null;
   readonly areas: readonly string[];
   readonly people: readonly FriendDto[];
+  /** Invited, and haven't answered. */
+  readonly waiting: readonly FriendDto[];
+  /** The hunts on it: those for everyone, and this user's own. */
+  readonly hunt_ids: readonly number[];
 }
 
 export interface TripsResponse {
@@ -156,6 +164,8 @@ const personDto = (p: VisiblePerson): TripPersonDto => ({
   to: p.to,
   stay: p.stay,
   note: p.note,
+  invited_by: p.invitedBy && { id: p.invitedBy.id, name: p.invitedBy.name, image: p.invitedBy.image },
+  invited_at: p.invitedAt,
   joined_at: p.joinedAt,
 });
 
@@ -211,6 +221,8 @@ const summaryDto = (s: TripSummary): TripSummaryDto => ({
   invited_by: s.invitedBy,
   areas: s.areas,
   people: s.people,
+  waiting: s.waiting,
+  hunt_ids: s.huntIds,
 });
 
 /** The trip as the signed-in user sees it now; null once they aren't on it. */
@@ -295,7 +307,7 @@ async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonl
  * DELETE /:tripId/items/:itemId    { rev }
  * PUT    /:tripId/items/:itemId/me { on }
  * PUT    /:tripId/me               { status: going | declined | left, from?, to?, stay?, hunts?, note? }
- * POST   /:tripId/invites          { user_ids } (editors; friends only)
+ * POST   /:tripId/invites          { user_ids, note? } (editors; friends only)
  * PATCH  /:tripId/people/:userId   { can_edit } (the maker)
  * DELETE /:tripId/people/:userId   (the maker)
  */
@@ -465,10 +477,12 @@ export const tripRoutes = new Hono<AppEnv>()
     zValidator('json', TripInviteBodySchema, rejectInvalid),
     async (c) => {
       const { tripId } = c.req.valid('param');
+      const body = c.req.valid('json');
       const { invited } = await c.var.deps.stores.trips.invite(
         tripId,
         c.var.session.user.id,
-        c.req.valid('json').user_ids,
+        body.user_ids,
+        body.note ?? '',
       );
       await emailInvites(c, tripId, invited);
       return c.json<TripResponse>({ trip: await viewOf(c, tripId) });

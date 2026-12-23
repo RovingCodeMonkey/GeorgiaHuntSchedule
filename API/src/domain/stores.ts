@@ -1350,7 +1350,7 @@ export interface HuntInviteStore {
 // Trips (personal data: not audited; domain/trips.ts decides who sees and changes what)
 // ---------------------------------------------------------------------------
 
-/** One trip in a user's list: name, dates, areas and people only. */
+/** One trip in a user's list: name, dates, areas, people and its hunts only. */
 export interface TripSummary {
   readonly id: number;
   readonly name: string;
@@ -1364,6 +1364,10 @@ export interface TripSummary {
   readonly areas: readonly string[];
   /** Members going. */
   readonly people: readonly FriendUser[];
+  /** Friends invited who haven't answered. */
+  readonly waiting: readonly FriendUser[];
+  /** The hunts on it: those for everyone, and this user's own. */
+  readonly huntIds: readonly number[];
 }
 
 export interface TripLists {
@@ -1382,6 +1386,7 @@ export interface NewTrip {
   readonly to: string;
   readonly hunts: readonly { readonly huntId: number; readonly days?: readonly DayRange[] | undefined }[];
   readonly invite: readonly string[];
+  /** For the friends invited. */
   readonly note: string;
 }
 
@@ -1461,8 +1466,13 @@ export interface TripStore {
   setItemMe(tripId: number, itemId: number, userId: string, on: boolean): Promise<void>;
   /** Join, decline, leave; own dates, stay and hunts. */
   setMe(tripId: number, userId: string, change: TripMeChange): Promise<void>;
-  /** Invites friends of `userId` (editors); returns the people newly invited. */
-  invite(tripId: number, userId: string, toIds: readonly string[]): Promise<{ readonly invited: string[] }>;
+  /** Invites friends of `userId` (editors), with a note for them; returns the people newly invited. */
+  invite(
+    tripId: number,
+    userId: string,
+    toIds: readonly string[],
+    note?: string,
+  ): Promise<{ readonly invited: string[] }>;
   /** Lets someone edit the trip, or not (the maker). */
   setPerson(tripId: number, userId: string, otherId: string, canEdit: boolean): Promise<void>;
   /** Removes someone from the trip (the maker): they get a 404 from then on. */

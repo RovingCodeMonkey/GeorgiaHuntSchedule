@@ -3,14 +3,14 @@
 <!-- plan
 index: Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal
 status: Todo
-next: After stage 1, build as five PRs, `feat/trip-checkins` first (next free migration)
+next: Build as five PRs, `feat/trip-checkins` first (next free migration)
 mockups: yes
 build: Opus, high
 gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
-"The overdue steps". Needs [stage 1](2026-12-trips-1-plan.md).
+"The overdue steps". Needs [stage 1](../history/2026-12-trips-1-plan.md) (done).
 
 ## What the user gets
 
@@ -61,6 +61,10 @@ Files: new `API/src/domain/trip-events.ts`, `infra/db/sqlite/trip-store.ts`, `ht
 `POST /api/trips/:id/check-ins` takes
 `{ client_id, what: 'leaving' | 'arrived' | 'home', where, at, back_by?, vehicle?, note? }` and writes the log row, the
 vehicle, the new due time and the notices in one transaction.
+
+The same migration also lets a hunt be on a trip once per person when it is for some or one of them (from the review of the
+people on a trip): `trip_items_hunt_idx` allows it once per trip, so adding a hunt that someone keeps to themselves
+answers 409, which tells the person adding it that it is there. The site can't make such a hunt yet; the API can.
 
 - **`client_id`** makes sending twice harmless: the second answer is the first row again.
 - **`at` is when it was tapped,** which can be hours before it arrives. A time in the future becomes now. Someone's
@@ -311,3 +315,14 @@ time.
   turn `/health` into a site-wide crash loop, and send an explicit "server was unavailable" notice when `now - due_at`
   already exceeds T+3h.
 - **COPPA / age gate:** Resolve Terms + age attestation before shipping Stage 2.
+
+## Left from stage 1
+
+From the same review, for `feat/trip-checkins`:
+
+- Ask `GET /api/trips/:tripId/changes?after=<rev>` while a trip is open, so that someone else's change appears before a
+  save is refused with `409 STALE`.
+- `tripInviteEmail` (`API/src/infra/mail/templates.ts`) names the trip, and the suggested name is made of its places
+  (`tripName(places)`). The email promises never to say the places, because it can be forwarded: leave such a name out.
+- `tripNow()` (`API/src/infra/db/sqlite/trip-store.ts`) reads the trip's dates. It should read the member's own
+  `from_date` and `to_date`, also when two trips overlap.

@@ -29,7 +29,7 @@ import { EmptyState } from '../EmptyState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import classes from './Calendar.module.css';
 import type { DrawerTarget } from './CalendarDayDrawer';
-import { FriendTripBar } from './FriendTripBar';
+import { FriendHuntBar } from './FriendHuntBar';
 import { focusPlanBar } from './focusPlanBar';
 import { MyHuntBar } from './MyHuntBar';
 import { MySeasonPanel } from './MySeasonPanel';
@@ -62,17 +62,17 @@ const SHOW_CHOICES = [
   { value: 'interested', label: 'Interested' },
 ];
 
-/** A row in My hunts: one of the user's bars, or a friend's trip to join. */
+/** A row in My hunts: one of the user's bars, or a friend's hunt to join. */
 type Row = { readonly kind: 'mine'; readonly bar: MyBar } | { readonly kind: 'friend'; readonly bar: FriendBar };
 
 const rowKey = (row: Row): string =>
   row.kind === 'mine'
     ? `m${String(row.bar.mark.hunt_id)}|${row.bar.range.from}`
-    : `f${row.bar.trip.friend.id}|${String(row.bar.trip.mark.hunt_id)}|${row.bar.range.from}`;
+    : `f${row.bar.friendHunt.friend.id}|${String(row.bar.friendHunt.mark.hunt_id)}|${row.bar.range.from}`;
 
 /**
  * My hunts: the user's Interested and Going hunts of the hunt year, by month (the month's weeks
- * stacked; the default) or by week, with the shown friends' Going trips under "Friends' trips" to
+ * stacked; the default) or by week, with the shown friends' Going hunts under "Friends' hunts" to
  * join, and "My season" beside them (a tab of its own on phones). Only the hunt year and the Both /
  * Going / Interested choice apply, never the search's filters. A day in the header opens that day's
  * plans; a bar opens its small calendar (one at a time), its name the area page.
@@ -115,7 +115,7 @@ export function MyHuntsPane(props: MyHuntsPaneProps): JSX.Element {
   }
 
   const panel = season !== null && (
-    <MySeasonPanel season={season} marks={plans.marks} trips={plans.trips} onPlan={onPlan} />
+    <MySeasonPanel season={season} marks={plans.marks} friendHunts={plans.friendHunts} onPlan={onPlan} />
   );
 
   const calendar = (
@@ -209,19 +209,19 @@ function Plans({
           icon: s.icon,
           items: s.bars.map((bar): Row => ({ kind: 'mine', bar })),
         }));
-        const friends = friendBars(plans.trips, plans.marks, week);
+        const friends = friendBars(plans.friendHunts, plans.marks, week);
         return friends.length === 0
           ? mine
           : [
               ...mine,
               {
-                animal: 'Friends’ trips',
+                animal: 'Friends’ hunts',
                 icon: 'friends' as const,
                 items: friends.map((bar): Row => ({ kind: 'friend', bar })),
               },
             ];
       }),
-    [weeks, plans.marks, plans.trips, season, show],
+    [weeks, plans.marks, plans.friendHunts, season, show],
   );
   // The bar whose small calendar is open: one at a time, keyed by its week too (a range can cross weeks).
   const [openBar, setOpenBar] = useState<string | null>(null);
@@ -231,7 +231,7 @@ function Plans({
   const next = last && nothing ? nextPlanned(plans.marks, season, show, last.to) : null;
   const note = undatedNote(undatedCount(plans.marks, season, show));
 
-  if (shown.length === 0 && plans.trips.length === 0) {
+  if (shown.length === 0 && plans.friendHunts.length === 0) {
     return (
       <EmptyState
         icon={<IconCalendarOff size={32} opacity={0.5} />}
@@ -256,7 +256,7 @@ function Plans({
         weaponOrder={weaponOrder}
         wide={wide}
         search={search}
-        companions={companions(row.bar.mark, plans.trips)}
+        companions={companions(row.bar.mark, plans.friendHunts)}
         clash={clashing.has(row.bar.mark.hunt_id)}
         season={season}
         planOpen={openBar === `${week.from}|${planBarKey(row.bar)}`}
@@ -268,7 +268,7 @@ function Plans({
         onSaved={focusPlanBar}
       />
     ) : (
-      <FriendTripBar
+      <FriendHuntBar
         bar={row.bar}
         week={week}
         todayColumn={todayColumn}
@@ -277,9 +277,9 @@ function Plans({
         season={season}
         onJoin={(bar) => {
           onPlan({
-            hunt: huntOfMark(bar.trip.mark, season),
-            mark: plans.marks.find((m) => m.hunt_id === bar.trip.mark.hunt_id) ?? null,
-            initialDays: bar.trip.mark.days,
+            hunt: huntOfMark(bar.friendHunt.mark, season),
+            mark: plans.marks.find((m) => m.hunt_id === bar.friendHunt.mark.hunt_id) ?? null,
+            initialDays: bar.friendHunt.mark.days,
             initialStatus: 'going',
           });
         }}

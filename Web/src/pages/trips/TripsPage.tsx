@@ -3,25 +3,28 @@ import { Container, Group, Loader, Paper, Stack, Text, Title } from '@mantine/co
 import { IconChevronRight, IconMap2, IconPlus } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import { ButtonLink } from '../../components/ButtonLink';
+import { AnchorLink } from '../../components/AnchorLink';
 import { CardLink } from '../../components/CardLink';
 import { EmptyState } from '../../components/EmptyState';
 import { PageShell } from '../../components/layout/PageShell';
 import { QueryErrorAlert } from '../../components/QueryErrorAlert';
 import { Section } from '../../components/Section';
 import { Faces } from '../../components/trips/Faces';
+import { UserAvatar } from '../../components/UserAvatar';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { todayIso } from '../../search/when';
-import { tripDatesLabel, whenLabel } from '../../trips/plan';
+import { tripDatesLabel, waitingLabel, whenLabel } from '../../trips/plan';
 import { useTrips } from '../../trips/useTrips';
 
-/** The user's trips: on now, coming up and past, and New trip. Invites come with people (a later change). */
+/** The user's trips: invites waiting for an answer, on now and coming up, and past ones; and New trip. */
 export function TripsPage(): JSX.Element {
   useDocumentTitle('Trips');
   const trips = useTrips();
   const today = todayIso();
   const data = trips.data;
   const current = data ? [...data.now, ...data.coming] : [];
-  const empty = data !== undefined && current.length === 0 && data.past.length === 0;
+  const invites = data?.invites ?? [];
+  const empty = data !== undefined && current.length + invites.length + data.past.length === 0;
 
   return (
     <PageShell>
@@ -61,6 +64,13 @@ export function TripsPage(): JSX.Element {
             </Section>
           ) : (
             <>
+              {invites.length > 0 && (
+                <Section title="Trip invites">
+                  {invites.map((t) => (
+                    <InviteRow key={t.id} trip={t} />
+                  ))}
+                </Section>
+              )}
               {current.length > 0 && (
                 <Section title="Coming up">
                   <TripList trips={current} today={today} />
@@ -95,9 +105,40 @@ function TripList({
   );
 }
 
-/** One trip: its name, dates, areas, when it starts, and who is going; the whole card opens it. */
+/** An invite: who asked, to what and when; "See the trip" opens the page where they answer. */
+function InviteRow({ trip }: { readonly trip: TripSummaryDto }): JSX.Element {
+  const link = { to: '/trips/$tripId', params: { tripId: String(trip.id) } } as const;
+  const who = trip.invited_by ? `${trip.invited_by.name} invited you` : 'You’re invited';
+  return (
+    <Group justify="space-between" gap="sm" role="group" aria-label={`${who}: ${trip.name}`}>
+      <Group gap="sm" wrap="nowrap" align="flex-start" style={{ minWidth: 0 }}>
+        {trip.invited_by && (
+          <UserAvatar name={trip.invited_by.name} image={trip.invited_by.image} size={36} aria-hidden />
+        )}
+        <Stack gap={0} style={{ minWidth: 0 }}>
+          <Text size="sm" fw={600}>
+            {who}
+          </Text>
+          <AnchorLink {...link} size="sm" style={{ overflowWrap: 'anywhere' }}>
+            {trip.name}
+          </AnchorLink>
+          <Text size="xs" c="dimmed">
+            {tripDatesLabel(trip)}
+          </Text>
+        </Stack>
+      </Group>
+      <ButtonLink {...link} size="xs" mih={36} aria-label={`See the trip: ${trip.name}`}>
+        See the trip
+      </ButtonLink>
+    </Group>
+  );
+}
+
+/** One trip: its name, dates, areas, when it starts, who hasn't answered, and who is going; the whole card opens it. */
 function TripCard({ trip, today }: { readonly trip: TripSummaryDto; readonly today: string }): JSX.Element {
   const when = whenLabel(trip, today);
+  // Once a trip is over, nobody is waited for.
+  const about = when === null ? null : [when, waitingLabel(trip.waiting)].filter((p) => p !== null).join(' · ');
   return (
     <Paper withBorder radius="md" component="article" aria-label={trip.name}>
       <CardLink to="/trips/$tripId" params={{ tripId: String(trip.id) }} p="sm" w="100%" style={{ display: 'block' }}>
@@ -112,9 +153,9 @@ function TripCard({ trip, today }: { readonly trip: TripSummaryDto; readonly tod
                 {trip.areas.join(', ')}
               </Text>
             )}
-            {when && (
+            {about && (
               <Text size="sm" c="dimmed">
-                {when}
+                {about}
               </Text>
             )}
           </Stack>

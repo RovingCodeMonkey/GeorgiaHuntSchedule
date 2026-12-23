@@ -1,6 +1,7 @@
 import '@mantine/dates/styles.layer.css';
 import { MAX_TRIP_NAME } from '@ga-hunts/api/trips';
-import { Button, Group, Loader, Modal, Stack, Text, TextInput } from '@mantine/core';
+import { intersectDays } from '@ga-hunts/api/days';
+import { Button, Group, Loader, Modal, SegmentedControl, Stack, Text, TextInput } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, useState, type JSX } from 'react';
@@ -18,7 +19,7 @@ import {
   pickedRanges,
   type TripPicks,
 } from '../../trips/newTrip';
-import type { TripDto } from '../../trips/plan';
+import { forEveryone, iAmOn, ownDates, type TripDto } from '../../trips/plan';
 import { useTripChange } from '../../trips/useTrips';
 import { TripPicker } from './TripPicker';
 import { useTouch } from '../../trips/useTouch';
@@ -104,7 +105,8 @@ export function TripInfoSheet({
 }
 
 /**
- * Add Going hunts and free days to the trip: the dates grow to hold them, then each hunt is added for everyone.
+ * Add Going hunts to the trip. An editor adds them for everyone, with free days too, and the trip's dates grow to hold
+ * them; or, like any member, for just themselves: those stand under their own name, and the dates stay as they are.
  */
 export function AddToTripSheet({
   trip,
@@ -114,21 +116,39 @@ export function AddToTripSheet({
   readonly onClose: () => void;
 }): JSX.Element {
   const today = todayIso();
+  const me = trip.me.user.id;
+  const canEdit = trip.me.role === 'maker' || trip.me.role === 'editor';
+  const alone = trip.people.length <= 1;
+  const [audience, setAudience] = useState<'everyone' | 'one'>(canEdit ? 'everyone' : 'one');
+  const shared = audience === 'everyone';
   const marks = useMyMarks();
   const freeDays = useFreeDays();
   const hunts = useMemo(() => {
-    const onTrip = new Set(trip.plans.flatMap((p) => (p.hunt ? [p.hunt.id] : [])));
-    return goingHunts(marks.marks, today).filter((h) => !onTrip.has(h.mark.hunt_id));
-  }, [marks.marks, today, trip.plans]);
+    // One of their own can still be made everyone's; another's own can be joined.
+    const onTrip = new Set(
+      trip.plans.flatMap((p) => (p.hunt && (forEveryone(p) || (!shared && iAmOn(p, me))) ? [p.hunt.id] : [])),
+    );
+    const mine = [{ from: trip.from, to: trip.to }, ownDates(trip, trip.me)];
+    return goingHunts(marks.marks, today).filter(
+      (h) => !onTrip.has(h.mark.hunt_id) && (shared || h.days.length === 0 || intersectDays(h.days, mine).length > 0),
+    );
+  }, [marks.marks, today, trip, me, shared]);
   const free = useMemo(
     () => freeSets(freeDays.days, bookedByGoing(marks.marks), today),
     [freeDays.days, marks.marks, today],
   );
-  const [picks, setPicks] = useState<TripPicks>(NO_PICKS);
+  const [ticked, setPicks] = useState<TripPicks>(NO_PICKS);
+  // Switching to "Just me" can take a ticked hunt off the list, and leaves the free days out.
+  const picks: TripPicks = {
+    hunts: ticked.hunts.filter((id) => hunts.some((h) => h.mark.hunt_id === id)),
+    free: shared ? ticked.free : {},
+  };
   const [saving, setSaving] = useState(false);
   const change = useTripChange(trip.id);
   const { touch } = useTouch();
-  const grown = datesFrom([...pickedRanges(picks, hunts, free), { from: trip.from, to: trip.to }]);
+  const grown = shared
+    ? datesFrom([...pickedRanges(picks, hunts, free), { from: trip.from, to: trip.to }])
+    : { from: trip.from, to: trip.to };
   const problem = datesProblem(grown);
   const nothing = picks.hunts.length === 0 && Object.keys(picks.free).length === 0;
 
@@ -153,12 +173,16 @@ export function AddToTripSheet({
           unwrap(
             api.trips[':tripId'].items.$post({
               param: { tripId },
-              json: { kind: 'hunt', hunt_id: huntId, audience: 'everyone' },
+              json: { kind: 'hunt', hunt_id: huntId, audience },
             }),
           ),
         { marks: true },
       );
-      if (next === undefined) break;
+      // The sheet stays, with what is left to add.
+      if (next === undefined) {
+        setSaving(false);
+        return;
+      }
     }
     setSaving(false);
     onClose();
@@ -166,7 +190,7 @@ export function AddToTripSheet({
 
   return (
     <TripSheet
-      title="Add hunts or free days"
+      title={canEdit ? 'Add hunts or free days' : 'Add my own hunts'}
       onClose={onClose}
       footer={
         <>
@@ -183,7 +207,30 @@ export function AddToTripSheet({
         <Loader role="status" aria-label="Loading your hunts and free days" />
       ) : (
         <Stack gap="sm">
-          <TripPicker hunts={hunts} free={free} picks={picks} onChange={setPicks} />
+          {canEdit && !alone && (
+            <SegmentedControl
+              aria-label="Who are they for?"
+              fullWidth
+              value={audience}
+              onChange={setAudience}
+              data={[
+                { value: 'everyone', label: 'Everyone' },
+                { value: 'one', label: 'Just me' },
+              ]}
+            />
+          )}
+          {!shared && (
+            <Text size="sm" c="dimmed">
+              They show under your name, for you only. Everyone on the trip sees them.
+            </Text>
+          )}
+          <TripPicker
+            hunts={hunts}
+            free={shared ? free : null}
+            picks={picks}
+            onChange={setPicks}
+            {...(shared ? {} : { noHunts: 'None of your Going hunts are on these dates. Mark hunts Going first.' })}
+          />
           {grown && !nothing && (
             <Text size="sm" c={problem ? 'red' : 'dimmed'} role={problem ? 'alert' : undefined}>
               {problem ??

@@ -1,7 +1,7 @@
 import '@mantine/dates/styles.layer.css';
 import type { TripAudience, TripPinKind, TripSeenBy } from '@ga-hunts/api/rpc';
 import { MAX_PIN_NAME, MAX_TRIP_NOTE } from '@ga-hunts/api/trips';
-import { nextDay, normalizeDays, previousDay, type DayRange } from '@ga-hunts/api/days';
+import { intersectDays, nextDay, normalizeDays, previousDay, type DayRange } from '@ga-hunts/api/days';
 import {
   Button,
   Chip,
@@ -17,11 +17,13 @@ import {
 import { DatePickerInput } from '@mantine/dates';
 import { useId, useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
-import { daysOf, rangesOf } from '../../marks/days';
+import { daysOf, daysSummary, rangesOf } from '../../marks/days';
 import {
   dayButton,
   isStay,
   kindLabel,
+  ownDates,
+  pageDays,
   radiusLabel,
   SPOT_KINDS,
   STAY_KINDS,
@@ -64,6 +66,8 @@ function seenByOptions(audience: TripAudience): { value: TripSeenBy; label: stri
 export interface PinStart {
   readonly kind?: TripPinKind;
   readonly days?: readonly DayRange[] | null;
+  /** Who it starts as being for (someone's own place to stay: just them). */
+  readonly audience?: TripAudience;
 }
 
 /**
@@ -100,11 +104,8 @@ export function PinSheet({
   const [note, setNote] = useState(plan?.note ?? '');
   const [showNote, setShowNote] = useState(Boolean(plan?.note));
   const [days, setDays] = useState<readonly DayRange[] | null>(plan ? plan.days : (start?.days ?? null));
-  const startAudience: TripAudience = plan
-    ? plan.audience
-    : canEdit && (STAY_KINDS as readonly string[]).includes(firstKind)
-      ? 'everyone'
-      : 'one';
+  const startAudience: TripAudience =
+    plan?.audience ?? start?.audience ?? (canEdit && isStay({ kind: firstKind }) ? 'everyone' : 'one');
   const [audience, setAudience] = useState<TripAudience>(startAudience);
   const [people, setPeople] = useState<readonly string[]>(plan?.people ?? [me]);
   const [seenBy, setSeenBy] = useState<TripSeenBy>(plan?.seen_by ?? 'trip');
@@ -115,11 +116,27 @@ export function PinSheet({
   const peopleLabel = useId();
   const stay = isStay({ kind });
   const going = trip.people.filter((p) => p.status === 'going');
+  // A plan for everyone keeps to the trip's days; one of this user's own can use their own dates outside it too.
+  const spread = (a: TripAudience): DayRange => {
+    const own = ownDates(trip, trip.me);
+    if (a === 'everyone') return { from: trip.from, to: trip.to };
+    return stay && a === 'one'
+      ? own
+      : { from: own.from < trip.from ? own.from : trip.from, to: own.to > trip.to ? own.to : trip.to };
+  };
+
+  const pickAudience = (next: TripAudience): void => {
+    setAudience(next);
+    if (days === null) return;
+    const kept = intersectDays(days, [spread(next)]);
+    setDays(kept.length > 0 ? kept : null);
+  };
 
   const pickKind = (next: TripPinKind): void => {
-    // Switching between a place to stay and anything else: nights and days mean different things.
-    if (isStay({ kind: next }) !== stay) setDays(null);
     setKind(next);
+    // Switching between a place to stay and anything else: nights and days mean different things.
+    if (isStay({ kind: next }) === stay) return;
+    setDays(null);
     if (!plan && canEdit) setAudience(isStay({ kind: next }) ? 'everyone' : 'one');
   };
 
@@ -264,9 +281,9 @@ export function PinSheet({
         />
 
         {stay ? (
-          <NightsField trip={trip} value={days} onChange={setDays} />
+          <NightsField dates={spread(audience)} value={days} onChange={setDays} />
         ) : (
-          <DaysField trip={trip} value={days} onChange={setDays} />
+          <DaysField trip={trip} audience={audience} value={days} onChange={setDays} />
         )}
 
         <Stack gap={6}>
@@ -277,9 +294,7 @@ export function PinSheet({
             aria-labelledby={`${kindsLabel}-who`}
             fullWidth
             value={audience}
-            onChange={(v) => {
-              setAudience(v);
-            }}
+            onChange={pickAudience}
             data={[
               { value: 'everyone', label: 'Everyone', disabled: !canEdit },
               { value: 'some', label: 'Some of us', disabled: going.length < 2 },
@@ -362,24 +377,27 @@ export function PinSheet({
   );
 }
 
-/** A place to stay's nights: from the day you arrive to the morning you leave. None picked: all of the trip. */
+/**
+ * A place to stay's nights: from the day you arrive to the morning you leave. None picked: all of `dates` (the trip's,
+ * or this user's own for a place of their own).
+ */
 function NightsField({
-  trip,
+  dates,
   value,
   onChange,
 }: {
-  readonly trip: TripDto;
+  readonly dates: DayRange;
   readonly value: readonly DayRange[] | null;
   readonly onChange: (days: readonly DayRange[] | null) => void;
 }): JSX.Element {
-  const all = tripNights(trip);
+  const all = tripNights(dates);
   const nights = normalizeDays(value ?? (all ? [all] : []));
   const first = nights[0]?.from ?? null;
   const last = nights.at(-1)?.to ?? null;
   if (!all) {
     return (
       <Text size="sm" c="dimmed">
-        A one-day trip has no nights.
+        One day has no nights.
       </Text>
     );
   }
@@ -394,27 +412,36 @@ function NightsField({
         const picked = { from: arrive, to: previousDay(leave) };
         onChange(picked.from === all.from && picked.to === all.to ? null : [picked]);
       }}
-      minDate={trip.from}
-      maxDate={trip.to}
+      minDate={dates.from}
+      maxDate={dates.to}
       firstDayOfWeek={1}
       valueFormat="ddd, MMM D"
     />
   );
 }
 
-/** Any other pin's days, as buttons (a stand can be used on Saturday and Monday). None pressed: every day. */
+/**
+ * Any other pin's days, as buttons (a stand can be used on Saturday and Monday): the trip's, and this user's own
+ * outside it for a plan that isn't everyone's. None pressed: every day of the trip, or every day its people are there.
+ */
 function DaysField({
   trip,
+  audience,
   value,
   onChange,
 }: {
   readonly trip: TripDto;
+  readonly audience: TripAudience;
   readonly value: readonly DayRange[] | null;
   readonly onChange: (days: readonly DayRange[] | null) => void;
 }): JSX.Element {
   const labelId = useId();
   const { touch } = useTouch();
-  const all = tripDays(trip);
+  const shared = audience === 'everyone';
+  const all = shared ? tripDays(trip) : pageDays(trip);
+  const own = ownDates(trip, trip.me);
+  const ownDiffers = !shared && (own.from !== trip.from || own.to !== trip.to);
+  const byDefault = ownDiffers ? daysOf([own]) : tripDays(trip);
   const picked = new Set(value ? daysOf(value) : []);
   return (
     <Stack gap={6}>
@@ -433,7 +460,8 @@ function DaysField({
                 const next = new Set(picked);
                 if (pressed) next.delete(day);
                 else next.add(day);
-                onChange(next.size === 0 || next.size === all.length ? null : rangesOf([...next].sort()));
+                const same = next.size === byDefault.length && byDefault.every((d) => next.has(d));
+                onChange(next.size === 0 || same ? null : rangesOf([...next].sort()));
               }}
               style={{
                 ...touch,
@@ -452,7 +480,13 @@ function DaysField({
         })}
       </Group>
       <Text size="xs" c="dimmed">
-        {picked.size === 0 ? 'None picked: every day of the trip.' : 'Only the days picked.'}
+        {picked.size > 0
+          ? 'Only the days picked.'
+          : !ownDiffers
+            ? 'None picked: every day of the trip.'
+            : audience === 'one'
+              ? `None picked: every day you’re there, ${daysSummary([own])}.`
+              : 'None picked: every day you’re there.'}
       </Text>
     </Stack>
   );
