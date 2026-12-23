@@ -107,6 +107,15 @@ describe('data sources over HTTP', () => {
       expect.objectContaining({ key: 'mast-routes', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
       expect.objectContaining({ key: 'mast', ways: ['form'], seasonal: true, seasons: [], staged: 0 }),
       expect.objectContaining({ key: 'cwd', ways: ['form'], seasonal: false, seasons: [], staged: 0 }),
+      // Fetching the registry needs the daily checks' form posts, which this server doesn't have.
+      expect.objectContaining({ key: 'deer-registry', ways: [], seasonal: false, staged: 0 }),
+      expect.objectContaining({
+        key: 'antlers',
+        ways: ['upload'],
+        uploadExtensions: ['json', 'csv', 'md', 'txt'],
+        seasonal: false,
+        staged: 0,
+      }),
     ]);
     const file = await ctx.request(`${DATA}/loads/${String(load.id)}/files/1`, { cookie });
     expect(JSON.parse(await file.text())).toEqual(rows);

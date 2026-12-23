@@ -6,6 +6,7 @@
  * No I/O here. See docs/history/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
+import type { AntlerClash, ClashChoices } from './antlers.js';
 import { BOOKLET_PAGE_KEY_PATTERN } from './booklet-pages.js';
 import type { CorpsLandsSeed } from './corps.js';
 import type { BearLoad } from './county-harvest.js';
@@ -26,6 +27,8 @@ export const SOURCE_KEYS = [
   'mast-routes',
   'mast',
   'cwd',
+  'deer-registry',
+  'antlers',
 ] as const;
 export type SourceKey = (typeof SOURCE_KEYS)[number];
 
@@ -85,6 +88,11 @@ export interface LoadPreview {
   readonly errors: readonly string[];
   /** Don't block apply. */
   readonly warnings: readonly string[];
+  /**
+   * Staff's scores the load would change against their will (trophy antlers): apply waits until each
+   * has an answer. Absent for other sources.
+   */
+  readonly clashes?: readonly AntlerClash[];
 }
 
 /** A load without its input, as lists show it. */
@@ -103,6 +111,8 @@ export interface DataLoadSummary {
   readonly counts: LoadPreview['counts'];
   readonly errorCount: number;
   readonly warningCount: number;
+  /** Clashes still waiting for an answer (0 for other sources). */
+  readonly openClashCount: number;
   readonly createdAt: string;
   readonly createdBy: string | null;
   readonly createdByLabel: string | null;
@@ -114,6 +124,8 @@ export interface DataLoadSummary {
 /** One load with its preview (the input stays on the server). */
 export interface DataLoad extends DataLoadSummary {
   readonly preview: LoadPreview;
+  /** Staff's answers to its clashes, by land id. */
+  readonly choices: ClashChoices;
 }
 
 /** A stored load with its input, for the services. */

@@ -169,18 +169,61 @@ function typicalSuccessOf(
   };
 }
 
-/** Recomputes every hunt's history from every stored statistic. */
+/**
+ * Each hunt's history, with buck history for `buckAnimals` (Deer): `buildHarvestHistory` run a second
+ * time over those animals' statistics that give a buck count, counting bucks as the harvest. Seasons
+ * without a buck count are skipped; does never count. Pure.
+ */
+export function buildHistoryWithBucks(
+  hunts: readonly HistoryCandidateHunt[],
+  stats: readonly HarvestStatForHistory[],
+  buckAnimals: readonly string[],
+  options: HarvestHistoryOptions = {},
+): HuntHarvestHistory[] {
+  const rows = buildHarvestHistory(hunts, stats, options);
+  const buckStats = stats.flatMap((s) =>
+    s.harvestedMale !== null && buckAnimals.includes(s.animal) ? [{ ...s, harvestedTotal: s.harvestedMale }] : [],
+  );
+  const buckHunts = hunts.filter((h) => buckAnimals.includes(h.animal));
+  const bucks = new Map(buildHarvestHistory(buckHunts, buckStats, options).map((b) => [b.huntId, b]));
+  return rows.map((row) => {
+    const b = bucks.get(row.huntId);
+    return {
+      ...row,
+      buck: b
+        ? {
+            lastSeason: b.lastSeason,
+            lastHunters: b.lastHunters,
+            lastHarvest: b.lastHarvest,
+            avgSuccess: b.avgSuccess,
+            avgSeasons: b.avgSeasons,
+            typicalSuccess: b.typicalSuccess,
+          }
+        : null,
+    };
+  });
+}
+
+/** Recomputes every hunt's history (and Deer hunts' buck history) from every stored statistic. */
 export async function refreshHarvestHistory(
   stores: Stores,
-): Promise<{ readonly hunts: number; readonly withHistory: number }> {
+  buckAnimals: readonly string[] = BUCK_ANIMALS,
+): Promise<{ readonly hunts: number; readonly withHistory: number; readonly withBuckHistory: number }> {
   const [hunts, stats] = await Promise.all([
     stores.harvestStats.historyCandidates(),
     stores.harvestStats.allStatsForMatch(),
   ]);
-  const rows = buildHarvestHistory(hunts, stats);
+  const rows = buildHistoryWithBucks(hunts, stats, buckAnimals);
   await stores.harvestStats.replaceHistory(rows, new Date().toISOString());
-  return { hunts: hunts.length, withHistory: rows.length };
+  return {
+    hunts: hunts.length,
+    withHistory: rows.length,
+    withBuckHistory: rows.filter((r) => r.buck).length,
+  };
 }
+
+/** Animals whose statistics count bucks, for callers without the profile (Georgia's `trophy.animals`). */
+export const BUCK_ANIMALS: readonly string[] = ['Deer'];
 
 /** The one statistic of an earlier season (`yearsBack` before the hunt's) that describes the hunt. */
 function matchSeason(

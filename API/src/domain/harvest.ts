@@ -154,8 +154,23 @@ export interface HarvestHistory {
   readonly typicalSuccess: number | null;
 }
 
+/**
+ * The same figures counting bucks only (Deer seasons that give a buck count; does never count, in
+ * the hunt's rate or the typical one): the Trophy bucks + success sort.
+ */
+export interface BuckHistory {
+  readonly lastSeason: number;
+  readonly lastHunters: number;
+  readonly lastHarvest: number;
+  readonly avgSuccess: number | null;
+  readonly avgSeasons: number;
+  readonly typicalSuccess: number | null;
+}
+
 export interface HuntHarvestHistory extends HarvestHistory {
   readonly huntId: number;
+  /** Null without buck history (other animals, or no season with a buck count). */
+  readonly buck?: BuckHistory | null;
 }
 
 export interface HarvestStatFilter {

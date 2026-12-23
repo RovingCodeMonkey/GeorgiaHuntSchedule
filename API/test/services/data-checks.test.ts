@@ -276,6 +276,8 @@ describe('the daily check', () => {
       ['form'],
       ['form'],
       ['form'],
+      [], // deer-registry: fetching posts the registry's search form, which needs probes
+      ['upload'], // antlers
     ]);
     await expect(runChecks(off, { maxRequests: 40 })).rejects.toThrow(/doesn’t check sources/);
   });

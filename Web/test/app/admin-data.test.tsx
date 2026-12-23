@@ -64,6 +64,8 @@ const LOAD: DataLoad = {
   appliedAt: null,
   appliedByLabel: null,
   restoredFrom: null,
+  openClashCount: 0,
+  choices: {},
   preview: {
     counts: { added: 1, changed: 1, removed: 0, unchanged: 40 },
     changes: [

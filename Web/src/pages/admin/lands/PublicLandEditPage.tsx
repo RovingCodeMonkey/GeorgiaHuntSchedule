@@ -32,13 +32,7 @@ import {
   type PublicLandDetail,
 } from '../../../admin/api';
 import { saved } from '../../../admin/format';
-import {
-  guessCaption,
-  isWorkedOut,
-  OUTLINE_SOURCE_LABELS,
-  SEED_SOURCE,
-  seedSourceLabel,
-} from '../../../admin/outline';
+import { guessCaption, isWorkedOut, OUTLINE_SOURCE_LABELS, SEED_SOURCE, seedSourceLabel } from '../../../admin/outline';
 import { isConflict } from '../../../admin/messages';
 import { AdminPageHeader, ConfirmButton, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
@@ -412,7 +406,7 @@ function ShapesSection({
         </Table>
       )}
       {shapes.data && shapes.data.features.length > 0 ? (
-        <Suspense fallback={<Loader aria-label="Loading map" />}>
+        <Suspense fallback={<Loader role="status" aria-label="Loading map" />}>
           <LandShapesMap shapes={shapes.data} />
         </Suspense>
       ) : (

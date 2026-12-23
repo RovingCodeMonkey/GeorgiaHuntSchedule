@@ -58,7 +58,7 @@ export function DateFilter(props: DateFilterProps): JSX.Element {
       )}
 
       {when === 'dates' && (
-        <Suspense fallback={<Loader size="sm" aria-label="Loading date pickers" />}>
+        <Suspense fallback={<Loader size="sm" role="status" aria-label="Loading date pickers" />}>
           <DateRangePickers start={start} end={end} min={min} max={max} onDatesChange={props.onDatesChange} />
         </Suspense>
       )}

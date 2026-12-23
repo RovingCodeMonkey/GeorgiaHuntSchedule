@@ -1,7 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
-import { VersionQuerySchema } from '../../../domain/admin.js';
+import { ClashChoicesBodySchema, VersionQuerySchema } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
 import {
   CurrentQuerySchema,
@@ -24,6 +24,7 @@ import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import {
   applyLoad,
+  saveChoices,
   checksSource,
   currentInput,
   discardLoad,
@@ -192,6 +193,17 @@ export const adminDataRoutes = new Hono<AppEnv>()
     zValidator('param', IdParamSchema, rejectInvalid),
     async (c) => {
       const shown: DataLoad = toDataLoad(await applyLoad(c.req.valid('param').id, sourceDeps(c), actorOf(c)));
+      return c.json(shown);
+    },
+  )
+  .put(
+    '/loads/:id/choices',
+    allow({ data: ['apply'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', ClashChoicesBodySchema, rejectInvalid),
+    async (c) => {
+      const load = await saveChoices(c.req.valid('param').id, c.req.valid('json').choices, sourceDeps(c), actorOf(c));
+      const shown: DataLoad = toDataLoad(load);
       return c.json(shown);
     },
   )

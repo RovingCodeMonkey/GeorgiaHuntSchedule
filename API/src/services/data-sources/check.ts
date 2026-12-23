@@ -82,6 +82,14 @@ async function runOnce(deps: DataSourceDeps, options: CheckRunOptions): Promise<
       spend();
       return probes.file(url, previous);
     },
+    ...(probes.postForm
+      ? {
+          postForm: (url: string, fields: Readonly<Record<string, string>>) => {
+            spend();
+            return probes.postForm?.(url, fields) ?? Promise.reject(new Error('postForm unavailable'));
+          },
+        }
+      : {}),
   };
 
   const reports: CheckReport[] = [];
