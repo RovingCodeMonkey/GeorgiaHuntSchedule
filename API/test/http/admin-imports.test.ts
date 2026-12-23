@@ -192,6 +192,27 @@ describe('POST /api/admin/imports', () => {
     expect(again.map((h) => h.id)).toEqual(stored.map((h) => h.id));
   });
 
+  it('shows one import with its warnings, and 404 for one that isn’t there', async () => {
+    const ctx = authApp();
+    const { cookie } = await signedInUser(ctx, { totp: true });
+    const upload = async (): Promise<Response> =>
+      ctx.request('/api/admin/imports?format=json', {
+        method: 'POST',
+        cookie,
+        body: form(new Blob([await miniBooklet()], { type: 'application/pdf' }), 'regs.pdf', {
+          use_llm: 'false',
+          force: 'true',
+        }),
+      });
+    await upload();
+    await upload();
+    const [, first] = await ctx.stores.hunts.listImports();
+    const res = await ctx.request('/api/admin/imports/1', { cookie });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(first);
+    expect((await ctx.request('/api/admin/imports/99', { cookie })).status).toBe(404);
+  });
+
   it('returns an xlsx attachment named after the upload', async () => {
     const pdf = await miniBooklet();
     const res = await (

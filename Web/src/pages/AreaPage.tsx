@@ -17,7 +17,7 @@ import {
 import { IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
 import { areaParam, areaPath, parseLandId } from '@ga-hunts/api/addresses';
 import { getRouteApi, useRouter } from '@tanstack/react-router';
-import { lazy, Suspense, useEffect, useMemo, useState, type JSX } from 'react';
+import { lazy, Suspense, useEffect, useMemo, type JSX } from 'react';
 import { SEARCH_LINK, STATE } from '../app/addresses';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
 import {
@@ -71,6 +71,7 @@ import { ShowAllHuntsButton, ShowIgnoredButton } from '../components/marks/ShowM
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { useFullscreenMapDialog } from '../hooks/useFullscreenMapDialog';
 import { typeBadgeProps } from '../map/typeBadge';
 import { markedOnlySentence, markVisible, toggleShowMark } from '../marks/marks';
 import { useMarkLookup, useMarksParam, useShowMarks } from '../marks/useMarks';
@@ -98,21 +99,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   const navigate = route.useNavigate();
   const { isDesktop } = useBreakpoints();
   const tab = search.tab ?? 'seasons';
-  const [isMapExpanded, setExpandedMap] = useState(false);
-
-  useEffect(() => {
-    if (!isMapExpanded) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') setExpandedMap(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKey);
-    };
-  }, [isMapExpanded]);
+  const { expanded: isMapExpanded, toggle: toggleMap, dialogProps } = useFullscreenMapDialog();
 
   const land = useAreaLand(id);
   const trophyAnimals = useRecommendOptions()?.trophyAnimals ?? [];
@@ -231,14 +218,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
         </Center>
       }
     >
-      <AreaMap
-        key={land.data.id}
-        land={land.data}
-        expanded={isMapExpanded}
-        onToggleExpand={() => {
-          setExpandedMap((v) => !v);
-        }}
-      />
+      <AreaMap key={land.data.id} land={land.data} expanded={isMapExpanded} onToggleExpand={toggleMap} />
     </Suspense>
   ) : (
     <Skeleton h="100%" radius={0} />
@@ -420,9 +400,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   );
 
   // Expanded (any screen size), the map fills the window as a dialog; Escape or its button shrinks it back.
-  const expandedProps = isMapExpanded
-    ? { role: 'dialog', 'aria-modal': true, 'aria-label': land.data ? `${land.data.name} map` : 'Area map' }
-    : {};
+  const expandedProps = dialogProps(land.data ? `${land.data.name} map` : 'Area map');
 
   return (
     <BackShell

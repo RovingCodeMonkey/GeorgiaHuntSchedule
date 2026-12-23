@@ -15,6 +15,7 @@ import {
   OTHER_COLOR,
   OUTLINE_FILL_LAYER,
   OUTLINE_ZOOM,
+  EDGED_STATE,
   outlineLayers,
   OUTLINES_SOURCE,
   POINT_HIT_LAYER,
@@ -78,12 +79,15 @@ describe('map data shaping', () => {
     // Background layers have no filter, so LayerProps doesn't declare one.
     const filterOf = (layer: LayerProps | undefined): unknown =>
       layer && 'filter' in layer ? layer.filter : undefined;
-    const [fill, line, hover] = outlineLayers([4, 7], 7);
+    const [fill, line, hover] = outlineLayers([4, 7]);
     expect(fill).toMatchObject({ id: OUTLINE_FILL_LAYER, type: 'fill', source: OUTLINES_SOURCE });
     expect(filterOf(fill)).toEqual(['in', ['get', 'public_land_id'], ['literal', [4, 7]]]);
     expect(filterOf(line)).toEqual(filterOf(fill));
-    expect(filterOf(hover)).toEqual(['==', ['get', 'public_land_id'], 7]);
-    expect(filterOf(outlineLayers([], null)[2])).toEqual(['==', ['get', 'public_land_id'], -1]);
+    // The thick edge follows a feature state, so marking another land changes no layer.
+    expect(filterOf(hover)).toEqual(filterOf(fill));
+    expect(hover).toMatchObject({
+      paint: { 'line-opacity': ['case', ['boolean', ['feature-state', EDGED_STATE], false], 1, 0] },
+    });
 
     const layers = locationLayers([4]);
     const dots = layers.find((l) => l.id === POINT_LAYER);

@@ -551,6 +551,8 @@ export interface HuntStore {
 
   /** Imports, newest first. */
   listImports(): Promise<ImportRun[]>;
+  /** One import, or null. */
+  getImport(id: number): Promise<ImportRun | null>;
   seasonStats(): Promise<SeasonStats[]>;
 }
 

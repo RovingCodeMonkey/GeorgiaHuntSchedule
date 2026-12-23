@@ -382,30 +382,34 @@ export class SqliteHuntStore implements HuntStore {
   }
 
   listImports(): Promise<ImportRun[]> {
-    return settle(() =>
-      this.db
-        .select()
-        .from(imports)
-        .orderBy(desc(imports.id))
-        .all()
-        .map((r) => ({
-          id: r.id,
-          seasonStartYear: r.seasonStartYear,
-          sourceFile: r.sourceFile,
-          fileSha256: r.fileSha256,
-          importedAt: r.importedAt,
-          rowsInserted: r.rowsInserted,
-          rowsReplaced: r.rowsReplaced,
-          rowsUpdated: r.rowsUpdated,
-          llmCalls: r.llmCalls,
-          warnings: JSON.parse(r.warningsJson) as string[],
-        })),
-    );
+    return settle(() => this.db.select().from(imports).orderBy(desc(imports.id)).all().map(toImportRun));
+  }
+
+  getImport(id: number): Promise<ImportRun | null> {
+    return settle(() => {
+      const row = this.db.select().from(imports).where(eq(imports.id, id)).get();
+      return row ? toImportRun(row) : null;
+    });
   }
 
   seasonStats(): Promise<SeasonStats[]> {
     return settle(() => seasonStats(this.db));
   }
+}
+
+function toImportRun(r: typeof imports.$inferSelect): ImportRun {
+  return {
+    id: r.id,
+    seasonStartYear: r.seasonStartYear,
+    sourceFile: r.sourceFile,
+    fileSha256: r.fileSha256,
+    importedAt: r.importedAt,
+    rowsInserted: r.rowsInserted,
+    rowsReplaced: r.rowsReplaced,
+    rowsUpdated: r.rowsUpdated,
+    llmCalls: r.llmCalls,
+    warnings: JSON.parse(r.warningsJson) as string[],
+  };
 }
 
 // ---------------------------------------------------------------------------

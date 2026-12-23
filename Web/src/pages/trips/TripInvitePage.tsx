@@ -10,6 +10,7 @@ import { PinCard } from '../../components/trips/PinCard';
 import { YourPart } from '../../components/trips/YourPart';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useFriends } from '../../friends/useFriends';
+import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntTitle } from '../../search/format';
 import { todayIso } from '../../search/when';
 import {
@@ -26,7 +27,6 @@ import {
   type TripDto,
   type TripPlanDto,
 } from '../../trips/core/plan';
-import { useExpandedMap } from '../../trips/useExpandedMap';
 import { useTouch } from '../../trips/useTouch';
 import { useTripChange } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';
@@ -42,7 +42,7 @@ export function TripInvitePage({ trip, me }: { readonly trip: TripDto; readonly 
   const change = useTripChange(trip.id);
   const { touch } = useTouch();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
-  const { expanded, toggle } = useExpandedMap();
+  const { expanded, toggle, dialogProps } = useFullscreenMapDialog();
   const [opened, setOpened] = useState<TripPlanDto | null>(null);
   const [part, setPart] = useState<MyPart>(() => myPart(trip));
   const [unticked, setUnticked] = useState<ReadonlySet<number>>(new Set());
@@ -95,7 +95,7 @@ export function TripInvitePage({ trip, me }: { readonly trip: TripDto; readonly 
   };
 
   const asker = trip.me.invited_by;
-  const expandedProps = expanded ? { role: 'dialog', 'aria-modal': true, 'aria-label': `${trip.name} map` } : {};
+  const expandedProps = dialogProps(`${trip.name} map`);
   return (
     <PageShell>
       <Container size="sm" px={0}>

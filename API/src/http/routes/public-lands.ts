@@ -83,7 +83,9 @@ export const publicLandRoutes = new Hono<AppEnv>()
       if (!body) throw new NotFoundError(`No public land ${String(id)}`);
       return body;
     };
-    return cachedJson(c, { part: 'searches', key: `land:${String(id)}` }, build, { revalidate: true });
+    // Kept from the first visit: there are only so many lands, and building one reads a dozen tables.
+    const entry = { part: 'searches', key: `land:${String(id)}`, keepFirst: true } as const;
+    return cachedJson(c, entry, build, { revalidate: true });
   })
   .get(
     '/:id/booklet',

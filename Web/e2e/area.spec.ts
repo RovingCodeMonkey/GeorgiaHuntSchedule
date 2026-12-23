@@ -219,7 +219,7 @@ test('the area map expands to fill the window on any screen, and Escape shrinks 
   if (!isPhone(page)) await page.screenshot({ path: 'test-results/area-map-expanded-desktop.png' });
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole('button', { name: 'Expand map' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Expand map' })).toBeFocused();
 });
 
 test('marks a land with feral hogs and lists its hog hunts, kept out of the search until Feral Hog is picked', async ({

@@ -550,38 +550,38 @@ export class SqliteTripStore implements TripStore {
       });
     });
   }
+}
 
-  inviteCount(userId: string, today: string): Promise<number> {
-    return settle(
-      () =>
-        this.db
-          .select({ n: count() })
-          .from(tripMembers)
-          .innerJoin(trips, eq(trips.id, tripMembers.tripId))
-          .where(and(eq(tripMembers.userId, userId), eq(tripMembers.status, 'invited'), gte(trips.toDate, today)))
-          .get()?.n ?? 0,
-    );
-  }
+/** How many trip invites wait for this user, on trips that haven't ended. */
+export function countTripInvites(db: SqliteDb, userId: string, today: string): number {
+  return (
+    db
+      .select({ n: count() })
+      .from(tripMembers)
+      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+      .where(and(eq(tripMembers.userId, userId), eq(tripMembers.status, 'invited'), gte(trips.toDate, today)))
+      .get()?.n ?? 0
+  );
+}
 
-  tripNow(userId: string, today: string): Promise<{ id: number; name: string } | null> {
-    return settle(
-      () =>
-        this.db
-          .select({ id: trips.id, name: trips.name })
-          .from(tripMembers)
-          .innerJoin(trips, eq(trips.id, tripMembers.tripId))
-          .where(
-            and(
-              eq(tripMembers.userId, userId),
-              eq(tripMembers.status, 'going'),
-              lte(trips.fromDate, today),
-              gte(trips.toDate, today),
-            ),
-          )
-          .orderBy(desc(trips.fromDate), asc(trips.id))
-          .get() ?? null,
-    );
-  }
+/** A trip the user is going on that is on today. */
+export function tripOn(db: SqliteDb, userId: string, today: string): { id: number; name: string } | null {
+  return (
+    db
+      .select({ id: trips.id, name: trips.name })
+      .from(tripMembers)
+      .innerJoin(trips, eq(trips.id, tripMembers.tripId))
+      .where(
+        and(
+          eq(tripMembers.userId, userId),
+          eq(tripMembers.status, 'going'),
+          lte(trips.fromDate, today),
+          gte(trips.toDate, today),
+        ),
+      )
+      .orderBy(desc(trips.fromDate), asc(trips.id))
+      .get() ?? null
+  );
 }
 
 /**

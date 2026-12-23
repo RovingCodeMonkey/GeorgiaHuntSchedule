@@ -227,8 +227,12 @@ choices on `user_settings`).
 
 ## 8. No signal
 
-Files: new `Web/src/trips/offline.ts`, `app/router.tsx`, `components/layout/OfflineBanner.tsx`.
+Files: new `Web/src/trips/offline.ts`, `app/router.tsx`, `components/layout/OfflineBanner.tsx`, `Web/vite.precache.ts`,
+`Web/vite.config.ts`.
 
+- **The trip pages' own files must be on the phone too.** They are left out of the offline copy every visitor downloads
+  (`ON_DEMAND_PAGES` and `ON_DEMAND_ADDRESSES` in `vite.precache.ts`), and `/trips` always opens from the network. Keep
+  them offline for people who have a trip, not for everyone.
 - **Saved on the phone:** each trip that is on or starts within a week, with its people, log and area borders, in a
   store of its own keyed by user. `queryPersist.ts` stays public-only. Signing out empties it, and so does the end of
   the trip plus a week.
@@ -324,5 +328,5 @@ From the same review, for `feat/trip-checkins`:
   save is refused with `409 STALE`.
 - `tripInviteEmail` (`API/src/infra/mail/templates.ts`) names the trip, and the suggested name is made of its places
   (`tripName(places)`). The email promises never to say the places, because it can be forwarded: leave such a name out.
-- `tripNow()` (`API/src/infra/db/sqlite/trip-store.ts`) reads the trip's dates. It should read the member's own
+- `tripOn()` (`API/src/infra/db/sqlite/trip-store.ts`) reads the trip's dates. It should read the member's own
   `from_date` and `to_date`, also when two trips overlap.

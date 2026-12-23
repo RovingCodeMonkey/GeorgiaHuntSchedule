@@ -36,6 +36,7 @@ import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
 import { DataVersion } from './sqlite/data-version.js';
 import { databaseHealth, markAlive } from './sqlite/health.js';
 import { settle } from './sqlite/lookups.js';
+import { userBootstrap } from './sqlite/user-bootstrap.js';
 
 /** Better Auth's database adapter, bound to the same connection as the stores. */
 export type AuthDatabase = ReturnType<typeof drizzleAdapter>;
@@ -112,6 +113,7 @@ export function openDatabase(
       publicLands,
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
+      userBootstrap: (userId, today) => settle(() => userBootstrap(connection.db, userId, today)),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
       dataVersion: () => settle(() => dataVersion.read()),
       health: () => settle(() => databaseHealth(connection.sqlite)),

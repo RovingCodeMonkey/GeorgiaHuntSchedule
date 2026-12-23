@@ -42,7 +42,7 @@ export const adminImportRoutes = new Hono<AppEnv>()
   })
   .get('/:id', allow({ import: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
     const { id } = c.req.valid('param');
-    const run = (await c.var.deps.stores.hunts.listImports()).find((r) => r.id === id);
+    const run = await c.var.deps.stores.hunts.getImport(id);
     if (!run) throw new NotFoundError(`No import ${String(id)}`);
     return c.json(run);
   })

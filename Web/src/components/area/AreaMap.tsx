@@ -2,7 +2,7 @@ import '../../map/setup';
 import { ActionIcon, Box, Center, Group, Text, useComputedColorScheme } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconMapPinFilled, IconMaximize, IconMinimize } from '@tabler/icons-react';
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useEffect, useMemo, useRef, useState, type JSX, type MouseEventHandler } from 'react';
 import MapGL, {
   Layer,
   Marker,
@@ -48,7 +48,7 @@ export default function AreaMap({
 }: {
   readonly land: PublicLandDto;
   readonly expanded?: boolean;
-  readonly onToggleExpand?: (() => void) | undefined;
+  readonly onToggleExpand?: MouseEventHandler<HTMLButtonElement> | undefined;
 }): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });
@@ -180,6 +180,7 @@ export default function AreaMap({
             variant="default"
             size="md"
             aria-label={expanded ? 'Exit full-screen map' : 'Expand map'}
+            data-map-expand
             onClick={onToggleExpand}
           >
             {expanded ? <IconMinimize size={16} /> : <IconMaximize size={16} />}

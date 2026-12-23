@@ -104,11 +104,13 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
   await expect(page.getByText('Not saved offline')).toBeVisible();
   await expect(page.getByText("You're offline and this view wasn't saved yet.")).toBeVisible();
 
-  // The sign-in page is kept offline too. Account and staff pages aren't: the app opens and says why.
+  // The sign-in page is kept offline too. The pages behind it aren't: the app opens and says why.
   await page.goto('/login');
   await expect(page.getByText('Not saved offline')).toBeVisible();
-  await page.goto('/account');
-  await expect(page.getByText('Not saved offline')).toBeVisible();
+  for (const path of ['/account', '/friends', '/trips']) {
+    await page.goto(path);
+    await expect(page.getByText('Not saved offline'), path).toBeVisible();
+  }
 
   await context.setOffline(false);
 });

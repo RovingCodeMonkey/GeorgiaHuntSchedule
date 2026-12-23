@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -11,12 +12,13 @@ import { captureDownloads, icsEvents } from '../download';
 import { INVITE_CONFIG, meHandler } from '../msw/auth';
 import { bookletHandlers, LISTING } from '../msw/booklet';
 import { areaPageLink } from '../../src/app/addresses';
+import type AreaMap from '../../src/components/area/AreaMap';
 import { harvestStat } from '../msw/harvest';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 
 // MapLibre needs WebGL, which jsdom lacks; the map itself is covered by e2e. Expose expand toggle for dialog/scroll-lock tests.
 vi.mock('../../src/components/area/AreaMap', () => ({
-  default: ({ expanded, onToggleExpand }: { readonly expanded?: boolean; readonly onToggleExpand?: () => void }) => (
+  default: ({ expanded, onToggleExpand }: Pick<ComponentProps<typeof AreaMap>, 'expanded' | 'onToggleExpand'>) => (
     <div>
       Area map
       {onToggleExpand && (

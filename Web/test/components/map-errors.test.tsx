@@ -40,6 +40,7 @@ vi.mock('react-map-gl/maplibre', () => ({
   NavigationControl: () => null,
   Popup: () => null,
   ScaleControl: () => null,
+  useMap: () => ({}),
   Source: ({ children }: { readonly children?: ReactNode }) => <>{children}</>,
 }));
 
