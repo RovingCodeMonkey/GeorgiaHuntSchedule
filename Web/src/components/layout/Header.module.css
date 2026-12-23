@@ -18,6 +18,12 @@
   flex-shrink: 0;
 }
 
+/* Desktop quick filters: they take the space between the title and the tools, from the left. */
+.quick {
+  flex: 1;
+  min-width: 0;
+}
+
 .title {
   white-space: nowrap;
 }

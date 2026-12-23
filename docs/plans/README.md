@@ -22,7 +22,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Caching on the server and in the browser](2026-12-caching.md)                                                                             | Todo        | Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch | No      | Opus, high     |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                         | Todo        | See the short CI path on the next PR with only documents; the owner compares `/usage` on January 6, 2027                                         | No      | —              |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                                   | Todo        | Build as `fix/export-worker` (no migration)                                                                                                      | No      | Opus, medium   |
-| [A clearer Filters button](2026-12-filters-button/README.md)                                                                               | Todo        | Build as `feat/filters-button` (no migration), before open registration                                                                          | Yes     | Sonnet, medium |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                  | Todo        | Build as `feat/help-page` (no migration)                                                                                                         | No      | Sonnet, medium |
 | [Committed hunt seeds drift from a fresh re-import (counties, a few rows)](2026-12-hunt-seed-drift.md)                                     | Todo        | Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes      | No      | Opus, high     |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                             | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch               | No      | Opus, medium   |
@@ -79,8 +78,8 @@ In this order, because several change the same cards and filter panel:
    - **Done (#182, #184, #185), between features:** [a leaner Claude Code setup](../history/2026-12-claude-code-setup.md).
      Every later step costs less to build, and the "Build with" column above says which model and effort suit each one.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
-8. [A clearer Filters button](2026-12-filters-button/README.md). Build it before the remaining trophy PRs, as the small Sonnet
-   trial. It needs nothing first, but must come before step 9, whose Sign in button takes space in the same header.
+8. **Done (#186):** [A clearer Filters button](../history/2026-12-filters-button/README.md). Built before the remaining trophy
+   PRs, as the small Sonnet trial, and before step 9, whose Sign in button takes space in the same header.
 9. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
    ship with the switch.
 10. [Help and FAQ page](2026-12-help-page.md). Last, because it describes all of the above.

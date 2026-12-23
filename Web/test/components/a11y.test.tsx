@@ -52,9 +52,14 @@ describe('accessibility fixes', () => {
           views={['list', 'map', 'calendar']}
           onViewChange={vi.fn()}
           showFilterButton={false}
-          filtersOpen={false}
-          activeFilters={0}
-          onToggleFilters={vi.fn()}
+          filterPanel={{
+            opened: false,
+            count: 0,
+            toggle: vi.fn(),
+            sidebarHidden: false,
+            drawerOpen: false,
+            closeDrawer: vi.fn(),
+          }}
         />
       </InRouter>,
     );

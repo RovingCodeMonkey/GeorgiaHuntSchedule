@@ -11,6 +11,11 @@ export interface FilterPanelState {
   readonly closeDrawer: () => void;
 }
 
+/** The panel's state and its active filter count: what the Filters button, panel heading and page shell share. */
+export interface FiltersControl extends FilterPanelState {
+  readonly count: number;
+}
+
 /**
  * Coordinates the desktop filter sidebar preference (`useUiStore.filtersHidden`) and the
  * phone/tablet filter drawer disclosure under one toggle contract for `Header` and `FilteredPageShell`.

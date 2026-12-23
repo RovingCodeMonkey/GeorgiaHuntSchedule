@@ -1,7 +1,6 @@
 import { Box, Button, Group, ScrollArea, Text, Tooltip } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
-import { useMemo, type JSX } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
 import { useMarksParam } from '../../marks/useMarks';
 import {
@@ -13,7 +12,7 @@ import {
   type QuickFilterEntry,
 } from '../../search/quickFilters';
 import type { SearchState } from '../../search/schema';
-import { SOON_DAYS, todayIso } from '../../search/when';
+import { todayIso } from '../../search/when';
 import { clearCalendarReturn } from '../../state/calendarReturn';
 import { noteUserSearchChange } from '../../search/useSavedSearch';
 import { AnchorLink } from '../AnchorLink';
@@ -47,13 +46,32 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   );
   const counts = useQuickFilters(body);
   const navigate = useNavigate();
-  const wide = useMediaQuery('(min-width: 90em)', false, { getInitialValueInEffect: false });
+  // Desktop: names when there is room for all of them, measured on a hidden named copy of the row.
+  // Measured before the first paint, so a wide header never flashes icons.
+  const roomRef = useRef<HTMLDivElement>(null);
+  const namedRef = useRef<HTMLDivElement>(null);
+  const [namesFit, setNamesFit] = useState(false);
+  useLayoutEffect(() => {
+    const room = roomRef.current;
+    const named = namedRef.current;
+    if (!room || !named) return undefined;
+    const measure = (): void => {
+      setNamesFit(named.offsetWidth > 0 && named.offsetWidth <= room.offsetWidth);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(room);
+    observer.observe(named);
+    return () => {
+      observer.disconnect();
+    };
+  }, [placement]);
 
   const entries = options?.quickFilters ?? EMPTY;
   const active = current ? activeQuickFilter(current, entries) : null;
   const countList = counts.data?.quick_filters ?? (counts.isError ? null : undefined);
   const shown = countList === undefined ? [] : shownQuickFilters(entries, countList, active);
-  const iconOnly = placement === 'header' && !wide;
+  const iconOnly = placement === 'header' && !namesFit;
 
   const buttons = shown.map((entry) => {
     const Icon = ANIMAL_ICONS[entry.icon];
@@ -63,8 +81,9 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         key={entry.key}
         size={placement === 'header' ? 'xs' : 'sm'}
         h={placement === 'header' ? 32 : 40}
-        px={iconOnly ? 8 : undefined}
+        px={placement === 'header' ? (iconOnly ? 7 : 10) : undefined}
         radius="xl"
+        classNames={placement === 'header' ? { section: styles.section } : undefined}
         variant={pressed ? 'filled' : 'light'}
         aria-pressed={pressed}
         aria-label={iconOnly ? entry.label : undefined}
@@ -82,31 +101,54 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         {iconOnly ? <Icon size={18} /> : entry.label}
       </Button>
     );
-    return iconOnly ? (
-      <Tooltip key={entry.key} label={entry.label} withArrow>
+    // Always wrapped, so a change between names and icons keeps the button, and its focus.
+    return (
+      <Tooltip key={entry.key} label={entry.label} disabled={!iconOnly} withArrow>
         {button}
       </Tooltip>
-    ) : (
-      button
     );
   });
 
   if (placement === 'header') {
     return (
-      <Group gap={6} wrap="nowrap" role="group" aria-label="Quick filters">
-        {buttons}
-      </Group>
+      <Box className={styles.header}>
+        <Box ref={roomRef} />
+        <Group gap={6} wrap="nowrap" role="group" aria-label="Quick filters">
+          {buttons}
+        </Group>
+        <Box ref={namedRef} className={styles.measure} aria-hidden inert>
+          {shown.map((entry) => {
+            const Icon = ANIMAL_ICONS[entry.icon];
+            return (
+              <Button
+                key={entry.key}
+                size="xs"
+                h={32}
+                px={10}
+                radius="xl"
+                classNames={{ section: styles.section }}
+                leftSection={<Icon size={18} />}
+                style={{ flexShrink: 0 }}
+                tabIndex={-1}
+              >
+                {/* Drawn by CSS, so the copy adds no second "Deer" to the page's text. */}
+                <span className={styles.measureLabel} data-label={entry.label} />
+              </Button>
+            );
+          })}
+        </Box>
+      </Box>
     );
   }
 
   return (
     <Box className={styles.rowWrap}>
       <ScrollArea h={QUICK_BAR_HEIGHT} scrollbars="x" type="never">
-        <Group h={QUICK_BAR_HEIGHT} px="sm" pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
+        <Group h={QUICK_BAR_HEIGHT} pl={4} pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
           {buttons}
           {countList !== undefined && shown.length === 0 && (
             <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-              Nothing open in the next {String(SOON_DAYS / 7)} weeks.{' '}
+              Nothing open soon.{' '}
               <AnchorLink to="/" search={{ view: 'calendar' }} size="sm">
                 Season calendar
               </AnchorLink>

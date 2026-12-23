@@ -526,10 +526,27 @@ describe('SearchPage quick filters (phone row)', () => {
     });
   });
 
+  it('shows Filters before the counts arrive', async () => {
+    server.use(http.post('*/api/hunts/quick-filters/search', () => new Promise<never>(() => undefined)));
+    renderAt('/');
+    expect(await screen.findByRole('button', { name: 'Filters' })).toBeInTheDocument();
+    expect(within(await bar()).queryAllByRole('button')).toHaveLength(0);
+  });
+
+  it('says how many filters are active on Filters, and nothing at none', async () => {
+    const view = renderAt('/?when=any');
+    expect(await screen.findByRole('button', { name: 'Filters' })).not.toHaveAccessibleDescription();
+    await view.navigate({ to: '/', search: { when: 'any', animal: ['Bear'], weapon: ['Archery'] } });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Filters' })).toHaveAccessibleDescription('2 active');
+    });
+  });
+
   it('says so when no button finds anything, with a link to the season calendar', async () => {
     server.use(quickFiltersHandler({}));
     renderAt('/');
-    expect(await screen.findByText(/Nothing open in the next 2 weeks/)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Filters' })).toBeInTheDocument();
+    expect(await screen.findByText(/Nothing open soon/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Season calendar' })).toHaveAttribute('href', '/?view=calendar');
   });
 
@@ -1433,6 +1450,22 @@ describe('SearchPage (desktop hide filters)', () => {
     expect(await screen.findByRole('navigation', { name: 'Filters' })).toBeInTheDocument();
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(useUiStore.getState().filtersHidden).toBe(false);
+  });
+
+  it('hides the sidebar from its own heading, remembers it, and moves focus to Filters', async () => {
+    const user = userEvent.setup();
+    renderAt('/?when=any&animal=%5B%22Bear%22%5D');
+
+    const sidebar = await screen.findByRole('navigation', { name: 'Filters' });
+    expect(within(sidebar).getByRole('heading', { level: 2, name: 'Filters' })).toBeInTheDocument();
+    await user.click(within(sidebar).getByRole('button', { name: 'Hide filters' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('navigation', { name: 'Filters' })).not.toBeInTheDocument();
+    });
+    const toggle = screen.getByRole('button', { name: 'Filters' });
+    expect(toggle).toHaveFocus();
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(useUiStore.getState().filtersHidden).toBe(true);
   });
 
   it('does not show the desktop Filters button on My hunts', async () => {
