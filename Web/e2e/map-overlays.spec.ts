@@ -33,7 +33,7 @@ test.describe('on a 390px phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   test('the hunt map keeps its scale, attribution and legend apart, below North Georgia', async ({ page }) => {
-    await page.goto('/?view=map&when=any');
+    await page.goto('/hunt/georgia?view=map&when=any');
     await expect(page.locator('[data-rendered-points]')).not.toHaveAttribute('data-rendered-points', '0', {
       timeout: 30_000,
     });
@@ -45,7 +45,7 @@ test.describe('on a 390px phone', () => {
   test('the county map keeps its corners apart, and a popup near the top edge opens inside the map', async ({
     page,
   }) => {
-    await page.goto('/?scope=statewide&view=map&when=any');
+    await page.goto('/hunt/georgia?scope=statewide&view=map&when=any');
     const map = page.locator('[data-map-idle="true"]');
     await expect(map).toBeVisible({ timeout: 30_000 });
     await page.getByRole('button', { name: 'Legend', exact: true }).click();

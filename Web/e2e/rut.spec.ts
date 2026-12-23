@@ -6,7 +6,7 @@ const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(
 test('filters deer hunts by rut stage on the committed rut map, and shows each area’s stage', async ({ page }) => {
   // Tuesday Nov 10, 2026: firearms season, peak breeding in much of middle Georgia.
   await page.clock.setFixedTime(new Date('2026-11-10T10:00:00'));
-  await page.goto(`/?view=list&animal=${list('Deer')}&rut=${list('peak')}`);
+  await page.goto(`/hunt/georgia?view=list&animal=${list('Deer')}&rut=${list('peak')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
   const chips = page.getByLabel('Active filters');
   await expect(chips.getByText('Rut: Peak breeding')).toBeVisible();
@@ -39,7 +39,7 @@ test('filters deer hunts by rut stage on the committed rut map, and shows each a
 
 test('the Statewide county map shows each county’s peak rut week, with its stages on a click', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2026-11-10T10:00:00'));
-  await page.goto('/?scope=statewide&view=map&when=any');
+  await page.goto('/hunt/georgia?scope=statewide&view=map&when=any');
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
   await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Peak rut week' });
   const legend = page.getByLabel('Peak rut week');

@@ -1,4 +1,4 @@
-# Harvest results (`/harvest`)
+# Harvest results (`/hunt/georgia/harvest`)
 
 Part of the [design brief](../../../DESIGN.md), which holds the product, the design system and the rules a design must keep.
 

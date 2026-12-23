@@ -1,5 +1,6 @@
 import { IconArrowLeft } from '@tabler/icons-react';
 import type { JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import { returnLabel, useCalendarReturn } from '../../state/calendarReturn';
 import { todayIso } from '../../search/when';
 import { ButtonLink } from '../ButtonLink';
@@ -14,7 +15,7 @@ export function BackToCalendar(): JSX.Element | null {
   if (!saved) return null;
   return (
     <ButtonLink
-      to="/"
+      {...SEARCH_LINK}
       search={saved}
       variant="light"
       size="sm"

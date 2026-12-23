@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
 
 test('the Statewide county map shows bears taken by county, with a county’s figures on a click', async ({ page }) => {
-  await page.goto('/?scope=statewide&view=map&when=any');
+  await page.goto('/hunt/georgia?scope=statewide&view=map&when=any');
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
   await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Bears taken by county' });
   const legend = page.getByLabel('Bears taken by county');
@@ -23,7 +23,7 @@ test('the Statewide county map shows bears taken by county, with a county’s fi
 });
 
 test('the Statewide county map shows gobblers by county, every county with a level', async ({ page }) => {
-  await page.goto('/?scope=statewide&view=map&when=any');
+  await page.goto('/hunt/georgia?scope=statewide&view=map&when=any');
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
   await page.getByRole('combobox', { name: 'Map shows' }).selectOption({ label: 'Gobblers by county' });
   const legend = page.getByLabel('Gobblers by county');

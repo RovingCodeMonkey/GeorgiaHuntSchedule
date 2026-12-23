@@ -2,6 +2,7 @@ import { Button, Collapse, Paper, SimpleGrid, Stack, Text } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks';
 import { IconChevronDown, IconChevronUp } from '@tabler/icons-react';
 import { useId, type JSX } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import type { HuntDto, PublicLandDto } from '../../api/client';
 import { areaSearchLink } from '../../area/seasons';
 import { countLabel, seasonLabelShort } from '../../search/format';
@@ -70,7 +71,11 @@ export function AreaFeralHogs({
                 ))}
               </SimpleGrid>
             )}
-            <AnchorLink to="/" search={{ ...areaSearchLink(land.id, season), animal: [hogs.animal] }} size="sm">
+            <AnchorLink
+              {...SEARCH_LINK}
+              search={{ ...areaSearchLink(land.id, season), animal: [hogs.animal] }}
+              size="sm"
+            >
               Feral hog hunts here in the search
             </AnchorLink>
           </Stack>

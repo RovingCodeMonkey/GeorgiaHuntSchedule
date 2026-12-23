@@ -2,6 +2,7 @@ import { Badge, Button, Card, Collapse, Divider, Group, Stack, Text } from '@man
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconTarget } from '@tabler/icons-react';
 import { Fragment, type JSX } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { typeBadgeProps } from '../../map/typeBadge';
 import { useMarkLookup } from '../../marks/useMarks';
@@ -77,8 +78,7 @@ export function ClusterCard({
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
           {first.public_land_id !== null ? (
             <AnchorLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(first.public_land_id) }}
+              {...areaPageLink(first.public_land_id, first.location_name)}
               search={{ season: first.season_start_year }}
               fw={600}
               size="sm"
@@ -135,8 +135,7 @@ export function ClusterCard({
           </Button>
           {first.public_land_id !== null && (
             <ButtonLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(first.public_land_id) }}
+              {...areaPageLink(first.public_land_id, first.location_name)}
               search={{ season: first.season_start_year }}
               variant="subtle"
               size="compact-sm"

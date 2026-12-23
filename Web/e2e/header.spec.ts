@@ -87,7 +87,7 @@ async function expectDesktopHeaderFits(page: Page): Promise<void> {
   await showEveryAnimal(page);
   for (const width of [1200, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/?when=any');
+    await page.goto('/hunt/georgia?when=any');
     await expectDesktopRowFits(page);
   }
 }
@@ -100,7 +100,7 @@ test('the desktop header fits at 1200 and 1440px with every animal', async ({ pa
 test('Filters stays in view while the phone row of animals scrolls', async ({ page }) => {
   await showEveryAnimal(page);
   await page.setViewportSize(PHONE);
-  await page.goto('/?when=any');
+  await page.goto('/hunt/georgia?when=any');
   const bar = page.getByRole('group', { name: 'Quick filters' });
   const filters = page.getByRole('button', { name: 'Filters', exact: true });
   await expect(bar.getByRole('button')).toHaveCount(6);
@@ -113,7 +113,12 @@ test('Filters stays in view while the phone row of animals scrolls', async ({ pa
 
 test('the phone header fits a 390px screen on every view and page', async ({ page }) => {
   await page.setViewportSize(PHONE);
-  for (const url of ['/?when=any', '/?view=map', '/?view=calendar', '/harvest']) {
+  for (const url of [
+    '/hunt/georgia?when=any',
+    '/hunt/georgia?view=map',
+    '/hunt/georgia?view=calendar',
+    '/hunt/georgia/harvest',
+  ]) {
     await page.goto(url);
     await expectHeaderFits(page);
   }
@@ -136,7 +141,7 @@ test.describe('signed in', () => {
     await acceptInviteAndSignIn(page, invite(email, 'user'), email);
     await expect(page).toHaveURL(/\/account/);
     await page.setViewportSize(PHONE);
-    for (const url of ['/?when=any', '/?view=calendar']) {
+    for (const url of ['/hunt/georgia?when=any', '/hunt/georgia?view=calendar']) {
       await page.goto(url);
       await expect(page.getByRole('button', { name: /^Account menu/ })).toBeVisible();
       await expectHeaderFits(page);

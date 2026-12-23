@@ -5,6 +5,7 @@
 import type { HarvestStatDto, SearchScope } from '../api/client';
 import type { AreaSearch } from '../area/schema';
 import type { SearchState } from '../search/schema';
+import { placeName } from './rows';
 import { HARVEST_ANIMALS, type HarvestAnimal, type HarvestState } from './schema';
 
 /**
@@ -42,15 +43,19 @@ export type PlaceLink =
   | {
       readonly kind: 'area';
       readonly publicLandId: number;
+      readonly name: string;
       readonly search: Pick<AreaSearch, 'tab' | 'animal'>;
     }
   | { readonly kind: 'search'; readonly search: SearchState };
 
-export function placeLink(row: Pick<HarvestStatDto, 'publicLandId' | 'locationName' | 'animal'>): PlaceLink {
+export function placeLink(
+  row: Pick<HarvestStatDto, 'publicLandId' | 'publicLandName' | 'locationName' | 'animal'>,
+): PlaceLink {
   if (row.publicLandId === null) return { kind: 'search', search: huntsHere(row) };
   return {
     kind: 'area',
     publicLandId: row.publicLandId,
+    name: placeName(row),
     search: row.animal === 'Bear' ? { tab: 'harvest', animal: 'Bear' } : { tab: 'harvest' },
   };
 }

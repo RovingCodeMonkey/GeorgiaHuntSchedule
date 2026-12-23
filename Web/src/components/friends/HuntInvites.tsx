@@ -1,5 +1,6 @@
 import { Badge, Button, Group, Stack, Text } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import { INVITE_STATUS_LABELS, inviteDaysLabel, inviteHuntLabel } from '../../friends/invites';
 import { useHuntInvites, useInviteActions, type HuntInviteDto } from '../../friends/useInvites';
 import { Section } from '../Section';
@@ -77,8 +78,7 @@ function InviteRow({
               hunt
             ) : (
               <AnchorLink
-                to="/area/$publicLandId"
-                params={{ publicLandId: String(invite.hunt.public_land_id) }}
+                {...areaPageLink(invite.hunt.public_land_id, invite.hunt.location_name)}
                 search={{ season: invite.hunt.season_start_year }}
                 size="sm"
               >

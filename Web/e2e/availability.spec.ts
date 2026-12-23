@@ -52,7 +52,7 @@ test('marks free days, opens their hunts in the List, and loses booked days', as
   // Deer while deer season runs (to Jan 1 in Zone Green); any animal later in the year.
   const deer = first <= '2026-12-31';
   const animal = deer ? '&animal=Deer' : '';
-  await page.goto(`/?view=calendar&cal=availability&on=${first}${animal}`);
+  await page.goto(`/hunt/georgia?view=calendar&cal=availability&on=${first}${animal}`);
   await expect(page.getByRole('radio', { name: 'Availability' })).toBeChecked();
   await expect(page.getByText('Pick the first and last day you can hunt.')).toBeVisible();
 
@@ -106,7 +106,7 @@ test('marks free days, opens their hunts in the List, and loses booked days', as
   await expect(dayButton(page, middle)).toHaveAttribute('aria-pressed', 'false');
   await expect(dayButton(page, middle)).toHaveAccessibleName(/: booked, /);
   // The design brief's pictures: the free days split by the Going hunt, with My free dates beside them on desktop.
-  await page.goto(`/?view=calendar&cal=availability&on=${first}${animal}`);
+  await page.goto(`/hunt/georgia?view=calendar&cal=availability&on=${first}${animal}`);
   await expect(page.getByRole('link', { name: /^Free: / }).first()).toContainText(/\d+ hunts?/);
   await page.screenshot({ path: `test-results/calendar-availability-${testInfo.project.name}.png` });
 });

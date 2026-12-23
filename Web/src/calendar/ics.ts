@@ -11,6 +11,7 @@
  * Every event names the hunt's booklet page when known and says to confirm dates with the official
  * regulations: the booklet stays the authority.
  */
+import { webNameOf } from '@ga-hunts/api/addresses';
 import type { HuntDto } from '../api/client';
 import type { HuntMarkDto } from '../marks/marks';
 import { dateRangeLabel, huntTitle } from '../search/format';
@@ -131,13 +132,7 @@ export function bookletPageLine(page: number): string {
 
 /** A file name from a title: "Allatoona WMA 2026–27" → "allatoona-wma-2026-27.ics". */
 export function icsFileName(title: string): string {
-  const slug = title
-    .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return `${slug || 'hunts'}.ics`;
+  return `${webNameOf(title) || 'hunts'}.ics`;
 }
 
 type AreaHunt = Pick<

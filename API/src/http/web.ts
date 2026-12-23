@@ -3,7 +3,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
-import type { Hono } from 'hono';
+import type { Context, Hono, Next } from 'hono';
+import { areaParam, areaPath, harvestPath, parseLandId, searchPath } from '../domain/addresses.js';
 import type { AppEnv } from './types.js';
 
 /** Vite emits content-hashed file names under /assets, so they can be cached for a year. */
@@ -65,10 +66,53 @@ const NO_CACHE_STATIC: ReadonlySet<string> = new Set([
 ]);
 
 /**
+ * Sends people from an address that isn't a page's own to the one that is, keeping the query: `/` to the search (302:
+ * it may become a page of its own), and for good (301) the addresses from before `/hunt/<state>` and an area's address
+ * without the land's current name. The Web's router does the same (`Web/src/app/router.tsx`), for the installed app.
+ * A land we don't know falls through to the app, which says so.
+ */
+function mountRedirects(app: Hono<AppEnv>): void {
+  app.get('/', (c) => redirectTo(c, searchPath(c.var.deps.profile.webName), 302));
+  app.get('/harvest', (c) => redirectTo(c, harvestPath(c.var.deps.profile.webName), 301));
+  app.get('/area/:area', (c, next) => toCurrentArea(c, next, c.req.param('area')));
+  app.get('/hunt/:state/area/:area', (c, next) =>
+    c.req.param('state').toLowerCase() === c.var.deps.profile.webName
+      ? toCurrentArea(c, next, c.req.param('area'))
+      : next(),
+  );
+}
+
+async function toCurrentArea(c: Context<AppEnv>, next: Next, area: string): Promise<Response | undefined> {
+  const { profile, stores } = c.var.deps;
+  const id = parseLandId(area);
+  // A tidy address isn't worth a failed page: without the name the app still loads and says what is wrong.
+  const name =
+    id === null
+      ? null
+      : await stores.publicLands.nameOf(id).catch((error: unknown) => {
+          c.var.log.warn('area name not read', { error });
+          return null;
+        });
+  if (id !== null && name !== null) {
+    const path = areaPath(profile.webName, areaParam(id, name));
+    if (path !== c.req.path) return redirectTo(c, path, 301);
+  }
+  await next();
+  return undefined;
+}
+
+/** `no-cache`: browsers keep a 301 for good, so a land renamed and named back would send them in circles. */
+function redirectTo(c: Context<AppEnv>, path: string, status: 301 | 302): Response {
+  c.header('Cache-Control', 'no-cache');
+  return c.redirect(`${path}${new URL(c.req.url).search}`, status);
+}
+
+/**
  * Serves the built front end from the same origin as the API (no CORS needed):
  * hashed assets with long caching, other files as-is (with `no-cache` on the app shell, service
  * worker and web manifest), and index.html for any other non-API path so client-side routes and shared links
- * work. Pages carry `documentCsp`. Returns false (and mounts nothing) when there is no build.
+ * work. Old addresses redirect (`mountRedirects`). Pages carry `documentCsp`.
+ * Returns false (and mounts nothing) when there is no build.
  */
 export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
   const root = resolve(distPath);
@@ -82,6 +126,7 @@ export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
     if (c.res.headers.get('Content-Type')?.startsWith('text/html')) c.header('Content-Security-Policy', csp);
     if (NO_CACHE_STATIC.has(c.req.path) && c.res.status === 200) c.header('Cache-Control', 'no-cache');
   });
+  mountRedirects(app);
   app.use(
     '/assets/*',
     async (c, next) => {

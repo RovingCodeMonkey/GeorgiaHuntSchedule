@@ -27,7 +27,7 @@ entry it came from (the area's listing or the statewide table row), with its pag
 
 ## Screens
 
-The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/area/$publicLandId`) and a **Harvest results** page (`/harvest`). Staff screens have their own file. The search page's view is stored in the URL (`view=list|map|split|calendar`).
+The public app is a search page with four views (List, Map, Both, **Calendar**), plus an **Area page** per public land (`/hunt/georgia/area/8-allatoona-wma`) and a **Harvest results** page (`/hunt/georgia/harvest`). The search itself is at `/hunt/georgia`; the bare `/` leads there, and pages for the whole site (sign-in, account, friends, trips, admin) sit outside it. Staff screens have their own file. The search page's view is stored in the URL (`view=list|map|split|calendar`).
 
 The search page has two separate sides, chosen by a **Public land | Statewide | Harvest** switch in a second header row (every screen size; stored as `scope=statewide`, absent = public land, the default). **Harvest** opens the harvest results page; there the same switch leads back:
 
@@ -45,8 +45,8 @@ new file there and a row here.
 | [Results](docs/design/screens/results.md)                                | List cards, desktop table, clusters, sort, export                             |
 | [Map](docs/design/screens/map.md)                                        | The public-land map and the Statewide county map                              |
 | [Calendar](docs/design/screens/calendar.md)                              | All hunts, My hunts and Availability                                          |
-| [Harvest results](docs/design/screens/harvest.md)                        | `/harvest`                                                                    |
-| [Area page](docs/design/screens/area-page.md)                            | `/area/$publicLandId`                                                         |
+| [Harvest results](docs/design/screens/harvest.md)                        | `/hunt/georgia/harvest`                                                       |
+| [Area page](docs/design/screens/area-page.md)                            | `/hunt/georgia/area/<number>-<name>`                                          |
 | [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                          |
 | [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins                          |
 | [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, account page, staff screens                                          |
@@ -135,7 +135,7 @@ new file there and a row here.
 4. **Everything is a link.** New filters or view state belong in the URL, so searches can be shared and bookmarked.
    The one exception is personal: hunt marks, the **My marks** choice and the remembered last search belong to the
    account, not the link, so a shared search never carries someone's marks. The remembered search is restored only on
-   the bare address, so a link always wins.
+   the bare address (`/hunt/georgia` with no query), so a link always wins.
 5. **The booklet is the authority.**
    - Keep the path from any hunt to its booklet page and the booklet's own words for it (its listing or table row,
      the hunt's line marked). A staff-corrected hunt still shows what the booklet printed, and says staff corrected
@@ -172,8 +172,10 @@ new file there and a row here.
     two-week estimate around each county's own peak week, never an average across an area's counties; low-sample
     counties carry "Less certain" (or a hatch on the map), so colour is never the only signal.
 11. **Other states stay possible.** Everything Georgia-specific lives in one profile
-    (`API/src/config/profiles/georgia.ts`), and the Web takes its vocabulary from the API. Don't name Georgia in more
-    places than the title.
+    (`API/src/config/profiles/georgia.ts`), and the Web takes its vocabulary from the API. Page
+    text may say "Georgia" freely (owner, Dec 22, 2026), but the name comes from the profile, so another state needs no
+    text changes. Public hunt pages live under `/hunt/georgia` (the profile's `webName`), which leaves room for other
+    states and other kinds of trip.
 
 ## Where it's going
 

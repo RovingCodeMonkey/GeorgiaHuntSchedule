@@ -1,10 +1,11 @@
 import type { MeUser, SavedSearch } from '@ga-hunts/api/rpc';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { FilterOptions, HuntSearchResponse } from '../../src/api/client';
+import { SEARCH_LINK } from '../../src/app/addresses';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
@@ -112,20 +113,37 @@ async function pickAnimal(name: string): Promise<void> {
 describe('remembering the search', () => {
   it('opens a bare address on the saved search, once a visit', async () => {
     signedIn({ saved_search: BEAR });
-    const router = renderAt('/');
+    const router = renderAt('/hunt/georgia');
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({ animal: ['Bear'], when: 'any' });
     });
 
     // The title link later in the visit opens the default search.
-    await router.navigate({ to: '/', search: {} });
+    await router.navigate({ ...SEARCH_LINK, search: {} });
     await pause(100);
     expect(router.state.location.search).toEqual({});
   });
 
+  it('opens the site’s first address on it too, and an old link with filters as written', async () => {
+    signedIn({ saved_search: BEAR });
+    const router = renderAt('/');
+    await waitFor(() => {
+      expect(router.state.location.search).toMatchObject({ animal: ['Bear'], when: 'any' });
+    });
+    expect(router.state.location.pathname).toBe('/hunt/georgia');
+
+    cleanup();
+    resetSavedSearchVisit();
+    const query = `?animal=${encodeURIComponent('["Deer"]')}`;
+    const old = renderAt(`/${query}`);
+    await screen.findByRole('button', { name: 'Filters' });
+    await pause(200);
+    expect(old.state.location.href).toBe(`/hunt/georgia${query}`);
+  });
+
   it('opens a link with filters as written', async () => {
     signedIn({ saved_search: BEAR });
-    const router = renderAt(`/?animal=${encodeURIComponent('["Deer"]')}`);
+    const router = renderAt(`/hunt/georgia?animal=${encodeURIComponent('["Deer"]')}`);
     await screen.findByRole('button', { name: 'Filters' });
     await pause(200);
     expect(router.state.location.search).toEqual({ animal: ['Deer'] });
@@ -133,7 +151,7 @@ describe('remembering the search', () => {
 
   it('restores nothing with remembering off, or signed out', async () => {
     signedIn({ saved_search: BEAR, remember_search: false });
-    const router = renderAt('/');
+    const router = renderAt('/hunt/georgia');
     await screen.findByRole('button', { name: 'Filters' });
     await pause(200);
     expect(router.state.location.search).toEqual({});
@@ -141,7 +159,7 @@ describe('remembering the search', () => {
 
   it('saves the user’s change a moment later, without the hunt year or page', async () => {
     signedIn();
-    renderAt('/?season=2026');
+    renderAt('/hunt/georgia?season=2026');
     await pickAnimal('Bear');
     await waitFor(() => {
       expect(saves).toEqual([{ search: { animal: ['Bear'] } }]);
@@ -150,14 +168,14 @@ describe('remembering the search', () => {
 
   it('never saves a link only opened', async () => {
     signedIn();
-    renderAt(`/?animal=${encodeURIComponent('["Deer"]')}`);
+    renderAt(`/hunt/georgia?animal=${encodeURIComponent('["Deer"]')}`);
     await screen.findByRole('button', { name: 'Filters' });
     await pause(SAVE_DELAY_MS + 300);
     expect(saves).toEqual([]);
   });
 
   it('saves nothing for a signed-out visitor', async () => {
-    renderAt('/');
+    renderAt('/hunt/georgia');
     await pickAnimal('Bear');
     await pause(SAVE_DELAY_MS + 300);
     expect(saves).toEqual([]);

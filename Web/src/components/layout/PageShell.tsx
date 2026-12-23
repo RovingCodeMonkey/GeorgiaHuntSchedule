@@ -1,5 +1,6 @@
 import { AppShell, Group, Text } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import { AnchorLink } from '../AnchorLink';
 import { AccountMenu } from './AccountMenu';
 import { OfflineBanner } from './OfflineBanner';
@@ -34,7 +35,7 @@ export function PageShell({
         <Group h="100%" px="sm" justify="space-between" wrap="nowrap">
           <Group gap="sm" wrap="nowrap">
             {burger}
-            <AnchorLink to="/" underline="never" c="inherit">
+            <AnchorLink {...SEARCH_LINK} underline="never" c="inherit">
               <Text component="span" fw={700} size="lg" visibleFrom="sm" style={{ whiteSpace: 'nowrap' }}>
                 Georgia Hunting Seasons
               </Text>

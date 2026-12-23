@@ -53,6 +53,7 @@ describe('harvest links', () => {
     expect(placeLink(harvestStat({ publicLandId: 7 }))).toEqual({
       kind: 'area',
       publicLandId: 7,
+      name: 'Allatoona WMA',
       search: { tab: 'harvest' },
     });
     expect(placeLink(harvestStat({ publicLandId: 7, animal: 'Bear' })).search).toEqual({

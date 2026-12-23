@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
 
 test('deer hunts in the CWD Management Area carry a notice, on results and the area page', async ({ page }) => {
-  await page.goto(`/?view=list&when=any&animal=${list('Deer')}&location_name=${list('Grand Bay WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&animal=${list('Deer')}&location_name=${list('Grand Bay WMA')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
 
   // Grand Bay WMA lies in Lanier and Lowndes counties, both in the committed CMA.
@@ -20,7 +20,7 @@ test('deer hunts in the CWD Management Area carry a notice, on results and the a
   await page.keyboard.press('Escape');
 
   // The area page says it too, above the tabs.
-  await page.goto(`/area/${await landId(page)}`);
+  await page.goto(`/hunt/georgia/area/${await landId(page)}`);
   const alert = page.getByRole('alert');
   await expect(alert.getByText('CWD area')).toBeVisible();
   await expect(alert.getByText(/Lanier and Lowndes counties/)).toBeVisible();
@@ -28,14 +28,14 @@ test('deer hunts in the CWD Management Area carry a notice, on results and the a
 });
 
 test('other animals’ hunts at the same area carry no CWD notice', async ({ page }) => {
-  await page.goto(`/?view=list&when=any&animal=${list('Turkey')}&location_name=${list('Grand Bay WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&animal=${list('Turkey')}&location_name=${list('Grand Bay WMA')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
   await expect(page.getByRole('button', { name: /^CWD area/ })).toHaveCount(0);
 });
 
 test('the Statewide county map outlines the CWD Management Area on deer layers only', async ({ page }) => {
   const phone = (page.viewportSize()?.width ?? 1440) < 1200;
-  await page.goto('/?scope=statewide&view=map&when=any');
+  await page.goto('/hunt/georgia?scope=statewide&view=map&when=any');
   await expect(page.locator('[data-zone-counties="159"]')).toBeVisible();
   if (phone) await page.getByRole('button', { name: 'Legend' }).click();
   await expect(page.getByText('CWD Management Area')).toBeVisible();

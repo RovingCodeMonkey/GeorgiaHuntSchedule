@@ -2,6 +2,7 @@ import { ActionIcon, AppShell, Group, Title } from '@mantine/core';
 import { IconArrowLeft } from '@tabler/icons-react';
 import { useCanGoBack, useRouter } from '@tanstack/react-router';
 import type { JSX, ReactNode } from 'react';
+import { SEARCH_LINK } from '../../app/addresses';
 import { AccountMenu } from './AccountMenu';
 import layout from './layout.module.css';
 import { OfflineBanner } from './OfflineBanner';
@@ -18,7 +19,7 @@ export function BackShell({
   actions,
   fillViewport = false,
   share = 'page',
-  back = '/',
+  back = 'search',
   body,
 }: {
   readonly title: string;
@@ -28,7 +29,7 @@ export function BackShell({
   /** The settings menu's Share: this page's link, or none (a personal page). */
   readonly share?: 'page' | false;
   /** Where Back goes when there is no history (a link opened in a new tab). */
-  readonly back?: '/' | '/trips';
+  readonly back?: 'search' | 'trips';
   readonly body: ReactNode;
 }): JSX.Element {
   const router = useRouter();
@@ -47,7 +48,7 @@ export function BackShell({
               onClick={() => {
                 // Back to the page that led here; else to `back`.
                 if (canGoBack) router.history.back();
-                else void router.navigate({ to: back });
+                else void router.navigate(back === 'trips' ? { to: '/trips' } : SEARCH_LINK);
               }}
             >
               <IconArrowLeft size={22} />

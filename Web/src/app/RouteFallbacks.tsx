@@ -1,5 +1,6 @@
 import { Center, Group, Loader, Stack, Text, Title } from '@mantine/core';
 import type { JSX } from 'react';
+import { HARVEST_LINK, SEARCH_LINK } from './addresses';
 import { AnchorLink } from '../components/AnchorLink';
 import { ButtonLink } from '../components/ButtonLink';
 import { MAIN_CONTENT_ID } from '../components/layout/SkipLink';
@@ -30,12 +31,12 @@ export function NotFoundScreen(): JSX.Element {
           Page not found
         </Title>
         <Text c="dimmed">This address doesn’t match a page. It may be an old link, or have a typo.</Text>
-        <ButtonLink to="/">Search hunts</ButtonLink>
+        <ButtonLink {...SEARCH_LINK}>Search hunts</ButtonLink>
         <Group gap="md" justify="center">
-          <AnchorLink to="/" search={{ view: 'calendar' }} size="sm">
+          <AnchorLink {...SEARCH_LINK} search={{ view: 'calendar' }} size="sm">
             Season calendar
           </AnchorLink>
-          <AnchorLink to="/harvest" size="sm">
+          <AnchorLink {...HARVEST_LINK} size="sm">
             Harvest results
           </AnchorLink>
         </Group>

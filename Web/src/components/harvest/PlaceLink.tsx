@@ -1,4 +1,5 @@
 import type { JSX } from 'react';
+import { SEARCH_LINK, areaPageLink } from '../../app/addresses';
 import type { HarvestStatDto } from '../../api/client';
 import { placeLink } from '../../harvest/links';
 import { AnchorLink } from '../AnchorLink';
@@ -7,20 +8,15 @@ import { AnchorLink } from '../AnchorLink';
 export function PlaceLink({
   row,
 }: {
-  readonly row: Pick<HarvestStatDto, 'publicLandId' | 'locationName' | 'animal'>;
+  readonly row: Pick<HarvestStatDto, 'publicLandId' | 'publicLandName' | 'locationName' | 'animal'>;
 }): JSX.Element {
   const link = placeLink(row);
   return link.kind === 'area' ? (
-    <AnchorLink
-      to="/area/$publicLandId"
-      params={{ publicLandId: String(link.publicLandId) }}
-      search={link.search}
-      size="xs"
-    >
+    <AnchorLink {...areaPageLink(link.publicLandId, link.name)} search={link.search} size="xs">
       Area page
     </AnchorLink>
   ) : (
-    <AnchorLink to="/" search={link.search} size="xs">
+    <AnchorLink {...SEARCH_LINK} search={link.search} size="xs">
       Hunts here this year
     </AnchorLink>
   );

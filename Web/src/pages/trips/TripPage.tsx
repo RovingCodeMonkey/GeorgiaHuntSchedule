@@ -83,7 +83,7 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
     return (
       <BackShell
         title="Trip"
-        back="/trips"
+        back="trips"
         share={false}
         body={
           <Box p="md">
@@ -97,7 +97,7 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
     return (
       <BackShell
         title=""
-        back="/trips"
+        back="trips"
         share={false}
         body={
           <Center p="xl">
@@ -333,7 +333,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
     <>
       <BackShell
         title={trip.name}
-        back="/trips"
+        back="trips"
         share={false}
         fillViewport={isDesktop}
         body={
@@ -452,7 +452,7 @@ function TripMissing({ removed }: { readonly removed: boolean }): JSX.Element {
   return (
     <BackShell
       title="Trip"
-      back="/trips"
+      back="trips"
       share={false}
       body={
         <EmptyState

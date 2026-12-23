@@ -5,7 +5,7 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
 All filters are in the URL, so any search can be bookmarked or shared.
 
 **A signed-in user's last search is remembered** on their account ("Remember my last search", on by default). Opening
-the site's bare address (`/`, or `/?view=map`) on any device shows it once the account has loaded: the default search
+the site's bare address (`/hunt/georgia`, with or without `?view=map`; `/` leads there) on any device shows it once the account has loaded: the default search
 paints first and is replaced in place (Back doesn't return to the bare address). It is restored once a visit, so the
 header title later opens the default search. A link with any filter of its own always opens as written and is never
 replaced. What is saved is what the user changed (filters, Clear all, the side switch, a quick filter), a second

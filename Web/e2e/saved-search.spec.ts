@@ -31,7 +31,7 @@ test('the last search follows the user to another device; links win; Forget clea
   await expect(page).toHaveURL(/\/account/);
 
   // Pick Bear, any time: saved a moment later.
-  await page.goto('/?view=list&when=any');
+  await page.goto('/hunt/georgia?view=list&when=any');
   await expect(page.getByText(COUNT)).toBeVisible();
   if (isPhone(page)) await page.getByRole('button', { name: 'Filters' }).click();
   const saved = page.waitForResponse((r) => r.url().endsWith('/api/me/searches/search') && r.ok());
@@ -50,12 +50,12 @@ test('the last search follows the user to another device; links win; Forget clea
   await phone.goto('/login');
   await signIn(phone, email);
   await expect(phone).not.toHaveURL(/\/login/);
-  await phone.goto('/');
+  await phone.goto('/hunt/georgia');
   await expect(phone).toHaveURL(BEAR);
   await expect(phone).toHaveURL(/when=%22any%22|when=any/);
 
   // A link with its own filters opens as written.
-  await phone.goto(`/?animal=${encodeURIComponent(JSON.stringify(['Turkey']))}`);
+  await phone.goto(`/hunt/georgia?animal=${encodeURIComponent(JSON.stringify(['Turkey']))}`);
   await expect(phone.getByText(COUNT_OR_NONE).first()).toBeVisible();
   await expect(phone).not.toHaveURL(BEAR);
 
@@ -63,7 +63,7 @@ test('the last search follows the user to another device; links win; Forget clea
   await phone.goto('/account');
   await phone.getByRole('button', { name: 'Forget my saved search' }).click();
   await expect(phone.getByText('Saved search forgotten.')).toBeVisible();
-  await phone.goto('/');
+  await phone.goto('/hunt/georgia');
   await expect(phone.getByText(COUNT_OR_NONE).first()).toBeVisible();
   await expect(phone).not.toHaveURL(BEAR);
   await other.close();

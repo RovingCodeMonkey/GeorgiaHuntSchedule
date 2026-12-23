@@ -235,7 +235,10 @@ describe('Trip page', () => {
     useTripServer(samTrip);
     renderAt('/trips/5');
     const first = await screen.findByRole('region', { name: 'Sat, Dec 26 – Mon, Dec 28' });
-    expect(within(first).getByRole('link', { name: 'Lake Seminole WMA' })).toHaveAttribute('href', '/area/7');
+    expect(within(first).getByRole('link', { name: 'Lake Seminole WMA' })).toHaveAttribute(
+      'href',
+      '/hunt/georgia/area/7-lake-seminole-wma',
+    );
     expect(within(first).getByText('No place to stay yet')).toBeInTheDocument();
     expect(within(first).getByText('3 nights')).toBeInTheDocument();
     const last = screen.getByRole('region', { name: 'Wed, Dec 30' });

@@ -6,7 +6,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 1200;
 const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
-const ALAPAHA = `/?view=list&when=any&location_name=${list('Alapaha River WMA')}`;
+const ALAPAHA = `/hunt/georgia?view=list&when=any&location_name=${list('Alapaha River WMA')}`;
 
 /** Opens the filters (drawer on phones, always visible on desktop). */
 async function openFilters(page: Page): Promise<void> {
@@ -99,7 +99,7 @@ test('an old link’s specialty specification opens as a Specialty pick', async 
 
 test('"New area" finds a land first open this hunt year, with its badge', async ({ page }) => {
   // Rayonier Corridor Lands WMA is in the 2026 booklet and none before it.
-  await page.goto(`/?view=list&when=any&location_name=${list('Rayonier Corridor Lands WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&location_name=${list('Rayonier Corridor Lands WMA')}`);
   await expect(page.getByText(/^\d+ hunts in 2026–2027$/)).toBeVisible();
   const total = await page.getByText(/^\d+ hunts in 2026–2027$/).innerText();
   await openFilters(page);
@@ -116,7 +116,7 @@ test('"New area" finds a land first open this hunt year, with its badge', async 
   await page.screenshot({ path: `test-results/land-change-badge-${test.info().project.name}.png` });
 
   // Allatoona WMA grew for 2026: not New.
-  await page.goto(`/?view=list&when=any&location_name=${list('Allatoona WMA')}&land_change=${list('new')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&location_name=${list('Allatoona WMA')}&land_change=${list('new')}`);
   await expect(page.getByText('No hunts match')).toBeVisible();
 });
 
@@ -140,7 +140,7 @@ test('deer-only hunt specifics narrow deer hunts, and go when Deer does', async 
 test('the deer bag rules come first on a card, filled, with their own text', async ({ page }) => {
   // Cohutta WMA has 2026 deer hunts that are both Buck only and Bonus.
   await page.goto(
-    `/?view=list&when=any&location_name=${list('Cohutta WMA')}&animal=${list('Deer')}&specification=${list('Buck Only', 'Bonus')}`,
+    `/hunt/georgia?view=list&when=any&location_name=${list('Cohutta WMA')}&animal=${list('Deer')}&specification=${list('Buck Only', 'Bonus')}`,
   );
   await expect(page.getByText(/^\d+ hunts? in 2026–2027$/)).toBeVisible();
   const row = isPhone(page) ? page.locator('.mantine-Card-root').first() : page.getByRole('row').nth(1);

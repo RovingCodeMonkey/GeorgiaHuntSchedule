@@ -166,7 +166,7 @@ describe('harvest history in results', () => {
     // A hunt on public land links to its area page.
     expect(screen.getAllByRole('link', { name: 'Berry College WMA' })[0]).toHaveAttribute(
       'href',
-      '/area/1?season=2026',
+      '/hunt/georgia/area/1-berry-college-wma?season=2026',
     );
     expect(screen.getAllByRole('link', { name: 'Berry College WMA' })).toHaveLength(2);
     const row = (n: number) => within(screen.getAllByRole('row')[n] ?? document.body);
@@ -188,7 +188,10 @@ describe('harvest history in results', () => {
       </InRouter>,
     );
     expect(await screen.findByText('2025: 85 deer by 461 hunters (18%) · avg 21% over 6 seasons')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Area page' })).toHaveAttribute('href', '/area/1?season=2026');
+    expect(screen.getByRole('link', { name: 'Area page' })).toHaveAttribute(
+      'href',
+      '/hunt/georgia/area/1-berry-college-wma?season=2026',
+    );
     rerender(
       <InRouter>
         <HuntCard hunt={hunt({ ...NO_HISTORY, public_land_id: null })} />

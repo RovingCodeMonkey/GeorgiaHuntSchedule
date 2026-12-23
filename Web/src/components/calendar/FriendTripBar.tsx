@@ -1,5 +1,6 @@
 import { Text, UnstyledButton } from '@mantine/core';
 import type { JSX } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import { friendBarAccessibleName, friendBarDetail, type FriendBar } from '../../calendar/mine';
 import { spanColumns } from '../../calendar/spans';
 import { weaponColor, weaponStyle } from '../../calendar/weapons';
@@ -60,8 +61,7 @@ export function FriendTripBar({
           👥{' '}
           {mark.public_land_id !== null ? (
             <AnchorLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(mark.public_land_id) }}
+              {...areaPageLink(mark.public_land_id, mark.location_name)}
               search={{ season }}
               className={classes.planName}
               fw={600}

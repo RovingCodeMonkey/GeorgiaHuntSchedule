@@ -24,6 +24,7 @@ import MapGL, {
   type MapRef,
 } from 'react-map-gl/maplibre';
 import type { GeoJSONSource } from 'maplibre-gl';
+import { areaPageLink } from '../../app/addresses';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
 import { useLandOutlines } from '../../api/queries';
 import { GEO_MESSAGES, type GeoStatus } from '../../hooks/useGeolocation';
@@ -481,8 +482,7 @@ export default function HuntMap({
               <ButtonLink
                 size="compact-xs"
                 variant="default"
-                to="/area/$publicLandId"
-                params={{ publicLandId: String(selected.properties.public_land_id) }}
+                {...areaPageLink(selected.properties.public_land_id, selected.properties.name)}
                 search={{ season }}
               >
                 Area page

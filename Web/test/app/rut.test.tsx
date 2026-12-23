@@ -134,7 +134,7 @@ function renderAt(url: string) {
 describe('deer rut search (phone layout)', () => {
   it('shows the Deer rut filter only while Deer is picked, and drops it with Deer', async () => {
     const user = userEvent.setup();
-    const router = renderAt(`/?when=any&animal=${list('Deer')}&rut=${list('peak')}`);
+    const router = renderAt(`/hunt/georgia?when=any&animal=${list('Deer')}&rut=${list('peak')}`);
     await screen.findByText('1 hunt');
     expect(searches.at(-1)).toMatchObject({ animal: ['Deer'], rut_stage: ['peak'] });
     expect(screen.getByText('Rut: Peak breeding')).toBeInTheDocument();
@@ -159,7 +159,7 @@ describe('deer rut search (phone layout)', () => {
   });
 
   it('opens a rut link without Deer unfiltered, and removes rut from the URL', async () => {
-    const router = renderAt(`/?when=any&animal=${list('Bear')}&rut=${list('peak')}`);
+    const router = renderAt(`/hunt/georgia?when=any&animal=${list('Bear')}&rut=${list('peak')}`);
     await screen.findByText('1 hunt');
     expect(searches.every((s) => !('rut_stage' in s))).toBe(true);
     await waitFor(() => {
@@ -169,7 +169,7 @@ describe('deer rut search (phone layout)', () => {
   });
 
   it('gives each part of an area its stage, with "Less certain" only on the low-sample part', async () => {
-    renderAt('/?when=dates&start_date=2027-01-05&end_date=2027-01-06');
+    renderAt('/hunt/georgia?when=dates&start_date=2027-01-05&end_date=2027-01-06');
     const line = await screen.findByRole('group', { name: /^Rut on your dates/ });
     // Seminole peaks Dec 22 (post-rut from Jan 5); Decatur Dec 29 (peak until Jan 11).
     expect(within(line).getByText('(Seminole Co.)')).toBeInTheDocument();
@@ -181,7 +181,7 @@ describe('deer rut search (phone layout)', () => {
 
   it('explains the rut map', async () => {
     const user = userEvent.setup();
-    renderAt(`/?when=any&animal=${list('Deer')}`);
+    renderAt(`/hunt/georgia?when=any&animal=${list('Deer')}`);
     await screen.findByText('1 hunt');
     await user.click(screen.getByRole('button', { name: 'Filters' }));
     await user.click(await screen.findByRole('button', { name: /^Deer rut/ }));

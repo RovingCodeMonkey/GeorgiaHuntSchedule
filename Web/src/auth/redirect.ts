@@ -1,9 +1,11 @@
+import { SEARCH_PATH } from '../app/addresses';
+
 /**
  * Where to go after signing in. Only paths on this site are accepted ("/admin?x=1"); anything
- * else (another site, "//host", "javascript:") falls back to the home page, so a crafted
+ * else (another site, "//host", "javascript:") falls back to the hunt search, so a crafted
  * `?redirect=` link can't send someone elsewhere.
  */
-export function safeRedirect(target: unknown, fallback = '/'): string {
+export function safeRedirect(target: unknown, fallback = SEARCH_PATH): string {
   if (typeof target !== 'string' || !target.startsWith('/') || target.startsWith('//') || target.includes('\\')) {
     return fallback;
   }

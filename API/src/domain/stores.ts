@@ -717,6 +717,8 @@ export interface PublicLandStore {
   /** Every land with its links and a geometry summary (no shapes), by name. */
   listDetailed(): Promise<PublicLandDetail[]>;
   get(id: number): Promise<PublicLandDetail | null>;
+  /** Only a land's name (its page's address is checked on every load); null for an unknown land. */
+  nameOf(id: number): Promise<string | null>;
   /** A land's stored shapes. NotFoundError for an unknown land. */
   geometries(id: number): Promise<StoredGeometry[]>;
   /** ConflictError when another land has the same name key. */

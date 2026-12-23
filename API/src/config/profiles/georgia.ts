@@ -1,4 +1,5 @@
 import type { BookletProfile } from '../profile.js';
+import { GEORGIA_WEB_NAME } from './georgia-web-name.js';
 
 /** Small-game animals: their seasons default to small-game weapons, and they make the Small Game group. */
 const SMALL_GAME_ANIMALS = [
@@ -18,6 +19,7 @@ const FERAL_HOG_TEXT = /feral hogs? may (also )?be (hunted|taken)|hogs may be ta
 
 export const georgiaProfile: BookletProfile = {
   id: 'georgia',
+  webName: GEORGIA_WEB_NAME,
 
   triage: {
     nonHunting: ['FRESHWATER FISHING', 'SALTWATER FISHING', 'FISH RECORDS'],

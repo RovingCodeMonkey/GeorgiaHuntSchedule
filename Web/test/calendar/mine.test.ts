@@ -115,7 +115,7 @@ describe('My hunts bars', () => {
     const [areaBar] = myBars([whole], 2026, undefined, weekOf('2026-09-07'));
     const [zoneBar] = myBars([zone], 2026, undefined, weekOf('2026-10-19'));
     if (!areaBar || !zoneBar) throw new Error('bars expected');
-    expect(myBarLink(areaBar)).toEqual({ kind: 'area', publicLandId: 7, season: 2026 });
+    expect(myBarLink(areaBar)).toEqual({ kind: 'area', publicLandId: 7, name: 'Allatoona WMA', season: 2026 });
     expect(myBarLink(zoneBar)).toEqual({
       kind: 'list',
       search: {

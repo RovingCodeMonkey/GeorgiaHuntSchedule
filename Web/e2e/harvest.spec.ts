@@ -9,7 +9,7 @@ async function resultCount(page: Page, season: string): Promise<number> {
 }
 
 test('opens harvest results from the search on the season before the hunt year, and goes back', async ({ page }) => {
-  await page.goto('/?when=any&animal=%5B%22Bear%22%5D');
+  await page.goto('/hunt/georgia?when=any&animal=%5B%22Bear%22%5D');
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 
   await page.getByText('Harvest', { exact: true }).first().click();
@@ -20,12 +20,12 @@ test('opens harvest results from the search on the season before the hunt year, 
   await expect(page.getByLabel('Totals').getByText(/bears?$/)).toBeVisible();
 
   await page.getByText('Public land', { exact: true }).first().click();
-  await expect(page).toHaveURL(/\/\?.*animal=%5B%22Bear%22%5D/);
+  await expect(page).toHaveURL(/\/hunt\/georgia\?.*animal=%5B%22Bear%22%5D/);
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 });
 
 test('shows a season as reported, sorted and filtered', async ({ page }) => {
-  await page.goto('/harvest');
+  await page.goto('/hunt/georgia/harvest');
   await expect(page.getByRole('combobox', { name: 'Harvest season' })).toHaveValue(/^2025–(2026|26)$/);
   const all = await resultCount(page, '2025–2026');
   expect(all).toBeGreaterThan(100);
@@ -49,12 +49,12 @@ test('shows a season as reported, sorted and filtered', async ({ page }) => {
 
   // A public land row leads to its area page, on the harvest tab.
   await page.getByRole('link', { name: 'Area page' }).first().click();
-  await expect(page).toHaveURL(/\/area\/\d+\?tab=harvest/);
+  await expect(page).toHaveURL(/\/area\/\d+-[a-z-]+\?tab=harvest/);
   await expect(page.getByRole('heading', { name: /harvest by season$/ })).toBeVisible();
 });
 
 test('older seasons are listed in full, and say when they have no bear figures', async ({ page }) => {
-  await page.goto('/harvest?season=2019');
+  await page.goto('/hunt/georgia/harvest?season=2019');
   expect(await resultCount(page, '2019–2020')).toBeGreaterThan(100);
   // No 2019 booklet, so no row is marked as missing from it.
   await expect(page.getByText('Not in our booklet')).toHaveCount(0);
@@ -69,7 +69,7 @@ test('older seasons are listed in full, and say when they have no bear figures',
 });
 
 test('compares totals with another season over the same areas', async ({ page }) => {
-  await page.goto('/harvest?compare=2024');
+  await page.goto('/hunt/georgia/harvest?compare=2024');
   await expect(page.getByText(/^Changes compare the same [\d,]+ areas in 2024–25\.$/)).toBeVisible();
   await expect(
     page

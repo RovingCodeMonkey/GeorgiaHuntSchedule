@@ -1,5 +1,6 @@
 import { Group, SegmentedControl, Skeleton, Stack, Table, Text, Title } from '@mantine/core';
 import { useId, type JSX } from 'react';
+import { HARVEST_LINK } from '../../app/addresses';
 import type { HarvestStatDto, NearbyBearHarvest, NearbyTurkeyHarvest } from '../../api/client';
 import type { AreaAnimal } from '../../area/schema';
 import { areaAnimals, areaTrend, latestRows } from '../../area/harvest';
@@ -147,7 +148,7 @@ export function AreaHarvest({
               {seasonLabelShort(latest.season)} hunts
             </Title>
             <AnchorLink
-              to="/harvest"
+              {...HARVEST_LINK}
               search={{ season: latest.season, public_land: [landId], animal: deer ? undefined : 'Bear' }}
               size="sm"
             >

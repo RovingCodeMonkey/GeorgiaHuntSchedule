@@ -4,7 +4,7 @@ const isPhone = (page: Page): boolean => (page.viewportSize()?.width ?? 1440) < 
 const list = (...values: string[]): string => encodeURIComponent(JSON.stringify(values));
 
 test('bear hunts show bear harvest around the area, from the committed DNR summaries', async ({ page }) => {
-  await page.goto(`/?view=list&when=any&animal=${list('Bear')}&location_name=${list('Chestatee WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&animal=${list('Bear')}&location_name=${list('Chestatee WMA')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
 
   // Chestatee is in DNR's WMA table, so the headline is counted on the WMA itself.
@@ -34,7 +34,7 @@ test('bear hunts show bear harvest around the area, from the committed DNR summa
 });
 
 test('deer hunts at the same WMA show no bear figures', async ({ page }) => {
-  await page.goto(`/?view=list&when=any&animal=${list('Deer')}&location_name=${list('Chestatee WMA')}`);
+  await page.goto(`/hunt/georgia?view=list&when=any&animal=${list('Deer')}&location_name=${list('Chestatee WMA')}`);
   await expect(page.getByText(/^[\d,]+ hunts? in 2026–2027$/)).toBeVisible();
   await expect(page.getByRole('group', { name: 'Bear harvest around this area' })).toHaveCount(0);
   if (!isPhone(page)) await expect(page.getByRole('columnheader', { name: /^Bears nearby/ })).toHaveCount(0);
@@ -48,7 +48,7 @@ test('the area page’s Harvest tab leads Bear with the harvest around the area'
   const id = body.hunts[0]?.public_land_id;
   if (id === undefined || id === null) throw new Error('Chestatee WMA has no public land');
 
-  await page.goto(`/area/${String(id)}?tab=harvest&animal=Bear`);
+  await page.goto(`/hunt/georgia/area/${String(id)}?tab=harvest&animal=Bear`);
   const panel = page.getByRole('region', { name: 'Bear harvest around this area' });
   await expect(panel).toBeVisible();
   await expect(panel.getByText(/^On this WMA: about \d+ bears a year$/)).toBeVisible();

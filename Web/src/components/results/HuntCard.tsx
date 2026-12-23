@@ -2,6 +2,7 @@ import { Badge, Button, Card, Collapse, Group, Stack, Text } from '@mantine/core
 import { useDisclosure } from '@mantine/hooks';
 import { IconCalendarEvent, IconChartBar, IconMapPin, IconStack2, IconTarget } from '@tabler/icons-react';
 import type { JSX } from 'react';
+import { areaPageLink } from '../../app/addresses';
 import type { HuntDto } from '../../api/client';
 import { dateRangeLabel, huntTitle, milesLabel } from '../../search/format';
 import { typeBadgeProps } from '../../map/typeBadge';
@@ -129,8 +130,7 @@ export function HuntCard({
         <Group justify="space-between" align="flex-start" wrap="nowrap" gap="xs">
           {areaLink && hunt.public_land_id !== null ? (
             <AnchorLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(hunt.public_land_id) }}
+              {...areaPageLink(hunt.public_land_id, hunt.location_name)}
               search={{ season: hunt.season_start_year }}
               fw={600}
               size="sm"
@@ -180,8 +180,7 @@ export function HuntCard({
           </Button>
           {areaLink && hunt.public_land_id !== null && (
             <ButtonLink
-              to="/area/$publicLandId"
-              params={{ publicLandId: String(hunt.public_land_id) }}
+              {...areaPageLink(hunt.public_land_id, hunt.location_name)}
               search={{ season: hunt.season_start_year }}
               variant="subtle"
               size="compact-sm"

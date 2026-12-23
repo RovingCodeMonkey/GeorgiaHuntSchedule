@@ -39,6 +39,9 @@ export interface SeasonLabelRule {
 export interface BookletProfile {
   readonly id: string;
 
+  /** The state's name in page addresses: `/hunt/<webName>`. */
+  readonly webName: string;
+
   /** Upper-case substrings used by heuristic page triage. Checked in this order. */
   readonly triage: {
     readonly nonHunting: readonly string[];

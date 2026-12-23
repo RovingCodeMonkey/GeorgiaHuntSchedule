@@ -224,7 +224,10 @@ describe('accessibility fixes', () => {
         />
       </InRouter>,
     );
-    expect(await screen.findByRole('link', { name: 'Allatoona WMA' })).toHaveAttribute('href', '/area/7?season=2026');
+    expect(await screen.findByRole('link', { name: 'Allatoona WMA' })).toHaveAttribute(
+      'href',
+      '/hunt/georgia/area/7-allatoona-wma?season=2026',
+    );
     const button = screen.getByRole('button', {
       name: 'Change days: Deer · Archery at Allatoona WMA, Going, Monday, Sep 14 to Wednesday, Sep 16, your days Sep 14–16',
     });

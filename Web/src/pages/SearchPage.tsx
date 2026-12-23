@@ -2,6 +2,7 @@ import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
+import { HARVEST_LINK } from '../app/addresses';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
@@ -295,7 +296,7 @@ export function SearchPage(): JSX.Element {
           onChange={(next) => {
             clearCalendarReturn();
             if (next === 'harvest') {
-              void navigate({ to: '/harvest', search: harvestFromSearch(search, resolved.season) });
+              void navigate({ ...HARVEST_LINK, search: harvestFromSearch(search, resolved.season) });
               return;
             }
             // The two sides share animals, weapons, specifications and dates; locations and land flags don't carry over.

@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('shows a week of bars, steps through the season and opens a bar in place', async ({ page }) => {
-  await page.goto('/?view=calendar');
+  await page.goto('/hunt/georgia?view=calendar');
   // Every screen size shows a week, Monday first.
   await expect(page.getByRole('heading', { name: 'Sep 7 – 13, 2026' })).toBeVisible();
 
@@ -53,7 +53,7 @@ test('shows a week of bars, steps through the season and opens a bar in place', 
   const rows = hunts.getByRole('listitem');
   await expect(rows).toHaveCount(10);
   await expect(hunts.getByRole('button', { name: /^Plan / })).toHaveCount(0); // signed out: no mark buttons
-  await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^\/area\/\d+/);
+  await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^\/hunt\/georgia\/area\/\d+-[a-z]/);
   await hunts.getByRole('button', { name: /^Show 10 more of / }).click();
   await expect(rows).toHaveCount(20);
   await expect(page).toHaveURL(/view=calendar/);
@@ -86,7 +86,7 @@ test('shows a week of bars, steps through the season and opens a bar in place', 
 });
 
 test('shows a month of days and opens a busy day by kind of hunt, in place', async ({ page }) => {
-  await page.goto('/?view=calendar&period=month');
+  await page.goto('/hunt/georgia?view=calendar&period=month');
   await expect(page.getByRole('heading', { name: 'September 2026' })).toBeVisible();
   // Each day says what opens and closes, never which areas.
   const opening = page.getByRole('button', { name: /^Saturday, Sep 12: [\d,]+ hunts open, \d+ opening/ });
@@ -116,7 +116,7 @@ test('shows a month of days and opens a busy day by kind of hunt, in place', asy
 });
 
 test("folds a picked group's animals into its own bars and opens one to the group's hunts", async ({ page }) => {
-  await page.goto('/?view=calendar&animal_group=%5B%22small-game%22%5D');
+  await page.goto('/hunt/georgia?view=calendar&animal_group=%5B%22small-game%22%5D');
   const group = page.getByRole('region', { name: 'Small game' });
   const bar = group.getByRole('button', { name: /; Small game, / }).first();
   await expect(bar).toBeVisible();
@@ -131,7 +131,7 @@ test("folds a picked group's animals into its own bars and opens one to the grou
 });
 
 test('shows only the bars that open, on the Statewide side', async ({ page }) => {
-  await page.goto('/?view=calendar&events=open&scope=statewide&on=2026-09-01');
+  await page.goto('/hunt/georgia?view=calendar&events=open&scope=statewide&on=2026-09-01');
   await expect(page.getByRole('radio', { name: 'Opens' })).toBeChecked();
   const bars = page.getByRole('button', { name: / opens / });
   await expect(bars.first()).toBeVisible();
