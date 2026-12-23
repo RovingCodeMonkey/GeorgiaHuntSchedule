@@ -332,13 +332,13 @@ planner work can add one if its assistants need it.
 - **Part 2 (e2e):** with JavaScript off, an area page shows its name and dates. With it on, there is no CSP error in the
   console, and the page looks as it does today.
 - **Part 3:** each animal's page renders from the seeds, its dates match the API's search, and its buttons open a search
-  with the filter set. Add phone and desktop screenshots to DESIGN.md.
+  with the filter set. Add phone and desktop screenshots to their files in `docs/design/screens/`.
 - **Part 4:** each feature in the table sends its count once when changed, and nothing for defaults, a restored search or a
   shared link; a page address with `near=`, a friend's page and an unlisted event name send nothing they shouldn't; Global
   Privacy Control sends nothing at all; with `STATS_URL` unset there are no requests and the CSP is unchanged.
 - **By hand, after launch:** Google's Rich Results Test and URL inspection on an area page, and a shared link in Facebook
   and in a text message.
-- **Docs:** `DESIGN.md` (addresses, season pages, rules 1, 4 and 11), `docs/architecture/web-features.md`, `API/CLAUDE.md`
+- **Docs:** `docs/design/screens/` (addresses, season pages), `DESIGN.md` (rules 1, 4 and 11), `docs/architecture/web-features.md`, `API/CLAUDE.md`
   (page builder, `STATS_URL`), `README.md`, and the deployment runbook.
 
 ## Not covered

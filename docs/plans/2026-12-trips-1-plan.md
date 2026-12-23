@@ -238,7 +238,7 @@ What `feat/trips` did differently from sections 4 to 6, and why:
 - **Account menu:** Trips (there since PR 2), with a red number while an invite waits.
 - **My season** (`MySeasonPanel.tsx`): a Trips block first, with New trip. Its block "Friends' trips you can join"
   becomes **"Friends' hunts you can join"**, because a friend's Going hunt isn't a trip any more. Rename
-  `FriendTripBar.tsx` and `FriendTripLine.tsx` to match, and the words in DESIGN.md.
+  `FriendTripBar.tsx` and `FriendTripLine.tsx` to match, and the words in `docs/design/screens/`.
 - **The plan sheet** (`PlanHuntModal.tsx`): **Trip (optional)** when Going is picked. It lists the trips the days fall
   in, and New trip.
 - **An assistant's plan** ([its page](2026-12-ai-hunt-planning/README.md), once it exists): after Save, **Make a trip**
@@ -281,7 +281,7 @@ What `feat/trips` did differently from sections 4 to 6, and why:
 
 ## Docs to update in the same PRs
 
-- **DESIGN.md:** a Trips section (the page, pins, own and shared plans, general areas), "Friends' hunts", and new
+- **`docs/design/screens/trips.md`:** Trips (the page, pins, own and shared plans, general areas), "Friends' hunts", and new
   pictures.
 - **`docs/architecture/`:** a new `trips.md`, linked from `CLAUDE.md`; the tables and routes in
   `api-auth-and-social.md`.

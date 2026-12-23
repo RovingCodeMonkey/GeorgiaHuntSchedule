@@ -31,8 +31,9 @@ Asked for: `$ARGUMENTS` (the plan, then the PR's number in the plan's build orde
 
 ## 3. List what to read, then read only that
 
-- The headings in `DESIGN.md` and `docs/architecture/` that cover the screens and services the PR changes. Find them with a search for
-  `^#`, post the list, and read those sections, never the whole of `DESIGN.md`.
+- `DESIGN.md`, and the files in `docs/design/screens/` for the screens the PR changes.
+- The headings in `docs/architecture/` that cover the services the PR changes. Find them with a search for `^#`, post the list,
+  and read those sections.
 - `API/CLAUDE.md` or `Web/CLAUDE.md`, for the workspaces the PR touches.
 - The plan's mockups for the screens in this PR.
 

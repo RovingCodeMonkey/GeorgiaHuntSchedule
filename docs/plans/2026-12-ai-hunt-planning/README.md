@@ -391,7 +391,7 @@ for" list before deer quota applications close on September 1.
 
 ## Rules and docs to change
 
-- **DESIGN.md:** the review page, the linking page and Linked assistants. Rule 1 gains: "A hunter may give an assistant
+- **`DESIGN.md` and `docs/design/screens/`:** the review page, the linking page and Linked assistants. Rule 1 gains: "A hunter may give an assistant
   their location; it reaches the site only in the request body, and is never stored, logged or put in a link." The line
   that says only the hunter sees their free dates gains "and an assistant they link". Rule 8's text follows open
   registration.

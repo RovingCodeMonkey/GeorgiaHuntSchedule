@@ -195,7 +195,7 @@ The assistants' menus are outside our control and change often.
 
 ## Docs to change
 
-- **DESIGN.md:** the guide page and the search panel, with phone and desktop screenshots. Rule 1 gains: "A town typed on the
+- **`DESIGN.md` and `docs/design/screens/`:** the guide page and the search panel, with phone and desktop screenshots. Rule 1 gains: "A town typed on the
   guide page stays in the page."
 - **`docs/architecture/web-features.md`:** the route and the `assistant/` folder. **`api-domain-features.md`:** the export
   columns and `assistant_url`.

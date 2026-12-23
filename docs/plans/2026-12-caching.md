@@ -351,6 +351,6 @@ raised for the test, and write the numbers here. Expect at least twice today's c
 - **e2e:** staff rename a land, and the public area page open in another window shows the new name when it is looked at
   again. The offline spec still passes.
 - **Docs:** `API/CLAUDE.md` (the two table lists, and that a table rebuild needs its triggers back),
-  `docs/architecture/api-search-and-ranking.md` (cache, headers, hunt lists), `DESIGN.md` (whole miles),
+  `docs/architecture/api-search-and-ranking.md` (cache, headers, hunt lists), `docs/design/screens/filters.md` (whole miles),
   `docs/architecture/web-features.md` (offline mode, rounded location),
   `Web/CLAUDE.md` ("Offline field mode"), `README.md` and `API/.env.example` (`SEARCH_CACHE_MB`).

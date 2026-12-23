@@ -137,7 +137,7 @@ Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) 
 
 ### 6. Rules and docs
 
-- `DESIGN.md`:
+- `DESIGN.md` (rule 8) and `docs/design/screens/`:
   - Rule 8 becomes: "Accounts stay out of the hunter's way. Public pages never need sign-in and never load the
     sign-in code. The only sign-in entry is the header's Sign in button, shown while registration is open. Hiding a
     control is never the security: the API checks every permission."

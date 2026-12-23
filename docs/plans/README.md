@@ -1,7 +1,7 @@
 # Plans
 
 Work that is planned but not finished. Finished plans move to [`docs/history/`](../history/README.md); the current
-behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md),
+behaviour is always in [DESIGN.md](../../DESIGN.md), [the screen files](../design/screens), [CLAUDE.md](../../CLAUDE.md),
 [API/CLAUDE.md](../../API/CLAUDE.md), [Web/CLAUDE.md](../../Web/CLAUDE.md), and [`docs/architecture/`](../architecture/web-features.md), never only in a plan.
 
 The table is generated from each plan's `plan` block (see [Status](#status)) by `npm run plans`. Never edit it by
@@ -12,7 +12,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                       | Status      | Next step                                                                                                                                        | Mockups | Build with     |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | -------------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io         | No      | Opus, high     |
-| [A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)](2026-12-claude-code-setup.md)         | In progress | PR 1 `chore/claude-setup` waits for review; next `docs/split-design-brief`, stacked on it, then `chore/faster-checks`                            | No      | Sonnet, medium |
+| [A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)](2026-12-claude-code-setup.md)         | In progress | PR 2 `docs/split-design-brief` waits for review; next `chore/faster-checks`                                                                      | No      | Opus, medium   |
 | [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | PR 2 `feat/trips` (the pages, for one person) waits for review; then PR 3 `feat/trip-people` (no migration)                                      | Yes     | Opus, medium   |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | In progress | Stage 1 is being built; its API (`feat/trips-api`, #177) is merged                                                                               | Yes     | —              |
 | [Trophy buck scores and sorts](2026-12-trophy-sort/README.md)                                                                              | In progress | PR 1 (`feat/antler-data`) open; then `feat/antler-admin`, then `feat/trophy-sorts`                                                               | Yes     | Opus, medium   |
@@ -255,7 +255,7 @@ A plan that is only partly built follows the same rule (see step 4 below).
 
 In the same PR (or the next one, if the plan was merged without it):
 
-1. Check that everything still true about the built feature is in `DESIGN.md`, the three `CLAUDE.md` files, and
+1. Check that everything still true about the built feature is in `DESIGN.md`, `docs/design/screens/`, the three `CLAUDE.md` files, and
    `docs/architecture/`. A plan is never the only place a rule lives.
 2. Set the plan's status to **Done** with the PR numbers, add the "Historical record" banner (see
    [docs/history](../history/README.md)), and add how the build differed from the plan.

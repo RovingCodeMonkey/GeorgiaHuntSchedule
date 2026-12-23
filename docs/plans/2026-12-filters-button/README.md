@@ -116,7 +116,7 @@ If it doesn't fit there on a real machine, narrow the year picker at that width.
 
 ## 3. Docs
 
-- `DESIGN.md`: the Filters button and Quick filters under Header, the "Filters" column of the screen sizes table, and
+- `docs/design/screens/header-and-layout.md`: the Filters button and Quick filters under Header, the "Filters" column of the screen sizes table, and
   "Phones" (the header row no longer holds the button). Retake `filters-hidden-desktop.png`, `quick-filters-phone.png` and
   `quick-filters-desktop.png`. Other screenshots show the old header too; retake them when their own screen next changes.
 - `docs/architecture/web-features.md`: "Hideable filters" and the quick filters' 90em rule.

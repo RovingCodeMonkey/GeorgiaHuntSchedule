@@ -28,7 +28,7 @@ import { HuntBooklet } from '../booklet/BookletExcerpt';
 
 const NO_DATES: DateWindow = {};
 
-/** Data lines a card shows below its dates (DESIGN.md "Line budget"). */
+/** Data lines a card shows below its dates ("Line budget" in docs/design/screens/results.md). */
 const CARD_DATA_LINES = 2;
 
 /**
@@ -69,7 +69,7 @@ export function HuntCard({
   const marks = useMarkLookup();
 
   // Data lines below the dates, by priority: the rut first while a rut stage is picked, else harvest
-  // history first. At most CARD_DATA_LINES show; the rest go in Details (DESIGN.md's line budget).
+  // history first. At most CARD_DATA_LINES show; the rest go in Details (the line budget).
   const historyNode = history && (
     <Group key="history" gap={4} wrap="nowrap" align="flex-start" title={averageHint(hunt) ?? undefined}>
       <IconChartBar size={15} aria-hidden style={{ flexShrink: 0, marginTop: 2 }} />

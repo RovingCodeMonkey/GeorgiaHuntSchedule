@@ -95,4 +95,4 @@ instead, such as Namecheap's paid Private Email.
 - The mail link names the right area, hunt and year, and holds no user data.
 - Deleting an account leaves no audit row with that email. A staff member's rows are unchanged.
 - The timer removes a 13-month-old plain user's sign-in event and keeps a staff one.
-- **Docs:** DESIGN.md (the three pages, the line under results), README (support address), the runbook.
+- **Docs:** `docs/design/screens/` (the three pages, the line under results), README (support address), the runbook.
