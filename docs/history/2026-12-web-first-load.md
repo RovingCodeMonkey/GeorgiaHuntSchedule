@@ -1,6 +1,6 @@
 # Plan: faster first load on phones
 
-Status: **Done** (Dec 23, 2026), as PR #@@PR@@ (no migration). Found by the
+Status: **Done** (Dec 23, 2026), as PR #195 (no migration). Found by the
 [architecture review](2026-12-architecture-review.md), priority **high**: hunters open the site on phones, often on weak
 signal, and saw a blank page until about 343 kB of compressed JavaScript had arrived and run.
 
