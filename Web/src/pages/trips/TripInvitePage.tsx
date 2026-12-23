@@ -163,6 +163,7 @@ export function TripInvitePage({ trip, me }: { readonly trip: TripDto; readonly 
                       setUnticked(next);
                     }}
                     label={plan.hunt ? `${plan.hunt.location_name} · ${huntTitle(plan.hunt)}` : ''}
+                    styles={{ label: { fontWeight: 600 } }}
                     description={huntChoiceLabel(trip, plan, me, part)}
                   />
                 );

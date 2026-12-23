@@ -74,7 +74,9 @@ export function AccountMenu(): JSX.Element | null {
       <Tooltip label={`Signed in as ${user.email}`}>
         <Menu.Target>
           <UnstyledButton aria-label={menuLabel(friendRequests, huntInvites, tripInvites, markedOnly)}>
+            {/* The button's name says who is waiting; the initials and the number would otherwise be read beside it. */}
             <Indicator
+              aria-hidden
               disabled={waiting === 0 && !markedOnly}
               {...(waiting > 0 && { label: waiting > 9 ? '9+' : String(waiting), color: 'red' })}
               size={waiting > 0 ? 16 : 10}
