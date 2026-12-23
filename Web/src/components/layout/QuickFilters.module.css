@@ -15,9 +15,10 @@
 
 .header {
   position: relative;
-  overflow: clip;
-  /* Room for the focus ring inside the clip. */
-  overflow-clip-margin: 4px;
+  overflow: hidden;
+  /* Room for the focus ring inside the clip (Safari has no overflow-clip-margin). */
+  padding: 4px;
+  margin: -4px;
 }
 
 /* The named buttons at their natural width, never seen: what the row needs to show names. */

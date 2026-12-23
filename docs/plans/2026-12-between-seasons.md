@@ -18,7 +18,7 @@ The public launch is planned for about July 2027. On that day the site would ope
 
 - "Open now" is the default search. On the committed 2026–27 data, **no public-land hunt is open from June 1, 2027**
   until the 2027 booklet is imported. DNR publishes the booklet in August.
-- With the browser's date set to July 15, 2027, a first visit reads "Nothing open in the next 2 weeks", then "0 hunts in
+- With the browser's date set to July 15, 2027, a first visit reads "Nothing open soon", then "0 hunts in
   2026–2027" and "No hunts match these filters. Try removing a filter…". No animal buttons show either, because each
   hides when its own search is empty.
 - It happens again every summer, just when hunters start planning the fall.

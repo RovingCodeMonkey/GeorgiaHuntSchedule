@@ -75,6 +75,10 @@ async function expectDesktopRowFits(page: Page): Promise<void> {
     expect(button.x).toBeGreaterThanOrEqual(title.x + title.width);
     expect(row.x).toBeGreaterThanOrEqual(button.x + button.width);
     expect(year.x).toBeGreaterThanOrEqual(row.x + row.width);
+    // The row clips what overflows it, so the last animal must end inside it.
+    const last = await bar.getByRole('button').last().boundingBox();
+    if (!last) throw new Error('animals not laid out');
+    expect(last.x + last.width).toBeLessThanOrEqual(row.x + row.width + 0.5);
   }).toPass();
   await expectHeaderFits(page);
 }

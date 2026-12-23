@@ -1,7 +1,6 @@
 import { Box, Button, Group, ScrollArea, Text, Tooltip } from '@mantine/core';
-import { useElementSize } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
-import { useMemo, type JSX } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
 import { useMarksParam } from '../../marks/useMarks';
 import {
@@ -48,14 +47,31 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   const counts = useQuickFilters(body);
   const navigate = useNavigate();
   // Desktop: names when there is room for all of them, measured on a hidden named copy of the row.
-  const { ref: roomRef, width: room } = useElementSize();
-  const { ref: namedRef, width: named } = useElementSize();
+  // Measured before the first paint, so a wide header never flashes icons.
+  const roomRef = useRef<HTMLDivElement>(null);
+  const namedRef = useRef<HTMLDivElement>(null);
+  const [namesFit, setNamesFit] = useState(false);
+  useLayoutEffect(() => {
+    const room = roomRef.current;
+    const named = namedRef.current;
+    if (!room || !named) return undefined;
+    const measure = (): void => {
+      setNamesFit(named.offsetWidth > 0 && named.offsetWidth <= room.offsetWidth);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(room);
+    observer.observe(named);
+    return () => {
+      observer.disconnect();
+    };
+  }, [placement]);
 
   const entries = options?.quickFilters ?? EMPTY;
   const active = current ? activeQuickFilter(current, entries) : null;
   const countList = counts.data?.quick_filters ?? (counts.isError ? null : undefined);
   const shown = countList === undefined ? [] : shownQuickFilters(entries, countList, active);
-  const iconOnly = placement === 'header' && !(named > 0 && named <= room);
+  const iconOnly = placement === 'header' && !namesFit;
 
   const buttons = shown.map((entry) => {
     const Icon = ANIMAL_ICONS[entry.icon];
@@ -85,18 +101,18 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         {iconOnly ? <Icon size={18} /> : entry.label}
       </Button>
     );
-    return iconOnly ? (
-      <Tooltip key={entry.key} label={entry.label} withArrow>
+    // Always wrapped, so a change between names and icons keeps the button, and its focus.
+    return (
+      <Tooltip key={entry.key} label={entry.label} disabled={!iconOnly} withArrow>
         {button}
       </Tooltip>
-    ) : (
-      button
     );
   });
 
   if (placement === 'header') {
     return (
-      <Box ref={roomRef} className={styles.header}>
+      <Box className={styles.header}>
+        <Box ref={roomRef} />
         <Group gap={6} wrap="nowrap" role="group" aria-label="Quick filters">
           {buttons}
         </Group>
@@ -128,7 +144,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   return (
     <Box className={styles.rowWrap}>
       <ScrollArea h={QUICK_BAR_HEIGHT} scrollbars="x" type="never">
-        <Group h={QUICK_BAR_HEIGHT} pl={0} pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
+        <Group h={QUICK_BAR_HEIGHT} pl={4} pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
           {buttons}
           {countList !== undefined && shown.length === 0 && (
             <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
