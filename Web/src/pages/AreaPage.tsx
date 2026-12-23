@@ -1,6 +1,4 @@
 import {
-  ActionIcon,
-  AppShell,
   Badge,
   Box,
   Button,
@@ -15,8 +13,8 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { IconArrowLeft, IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
-import { getRouteApi, useCanGoBack, useRouter } from '@tanstack/react-router';
+import { IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
+import { getRouteApi } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useState, type JSX } from 'react';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
 import {
@@ -61,13 +59,9 @@ import { SeasonTimeline } from '../components/area/SeasonTimeline';
 import { ButtonLink } from '../components/ButtonLink';
 import { EmptyState } from '../components/EmptyState';
 import { OfflineUnavailableState } from '../components/OfflineUnavailableState';
-import { AccountMenu } from '../components/layout/AccountMenu';
+import { BackShell } from '../components/layout/BackShell';
 import layout from '../components/layout/layout.module.css';
-import { OfflineBanner } from '../components/layout/OfflineBanner';
 import { SeasonSelect } from '../components/layout/SeasonSelect';
-import { SettingsMenu } from '../components/layout/SettingsMenu';
-import { HEADER_HEIGHT } from '../components/layout/sizes';
-import { MAIN_CONTENT_ID, SkipLink } from '../components/layout/SkipLink';
 import { ShowAllHuntsButton, ShowIgnoredButton } from '../components/marks/ShowMarks';
 import { useBreakpoints } from '../components/layout/useBreakpoints';
 import { QueryErrorAlert } from '../components/QueryErrorAlert';
@@ -155,7 +149,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   if (land.error) {
     if (land.error instanceof ApiError && land.error.status === 404) return <NotFoundPage />;
     return (
-      <AreaShell
+      <BackShell
         title="Area"
         body={
           <Container size="sm" py="xl">
@@ -173,7 +167,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   }
   if (isPausedWithoutData(land)) {
     return (
-      <AreaShell
+      <BackShell
         title="Area"
         body={
           <Container size="sm" py="xl">
@@ -408,9 +402,9 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
     : {};
 
   return (
-    <AreaShell
+    <BackShell
       title={land.data?.name ?? ''}
-      yearPicker={yearPicker}
+      actions={yearPicker}
       fillViewport={isDesktop}
       body={
         isDesktop ? (
@@ -530,63 +524,11 @@ function Summary({
   );
 }
 
-/** Header: back, the area's name, hunt year, account and ⋮ menus. */
-function AreaShell({
-  title,
-  yearPicker,
-  fillViewport = false,
-  body,
-}: {
-  readonly title: string;
-  readonly yearPicker?: JSX.Element;
-  readonly fillViewport?: boolean;
-  readonly body: JSX.Element;
-}): JSX.Element {
-  const router = useRouter();
-  const canGoBack = useCanGoBack();
-  return (
-    <AppShell header={{ height: HEADER_HEIGHT }} padding={0}>
-      <SkipLink />
-      <AppShell.Header>
-        <Group h="100%" px="sm" gap="xs" justify="space-between" wrap="nowrap">
-          <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
-            <ActionIcon
-              variant="subtle"
-              color="gray"
-              size={44}
-              aria-label="Back"
-              onClick={() => {
-                // Back to the search, harvest results or map that led here; else to the search.
-                if (canGoBack) router.history.back();
-                else void router.navigate({ to: '/' });
-              }}
-            >
-              <IconArrowLeft size={22} />
-            </ActionIcon>
-            <Title order={1} size="h4" lineClamp={1}>
-              {title}
-            </Title>
-          </Group>
-          <Group gap="xs" wrap="nowrap">
-            {yearPicker}
-            <AccountMenu />
-            <SettingsMenu share="page" />
-          </Group>
-        </Group>
-      </AppShell.Header>
-      <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1} className={fillViewport ? layout.mainFill : undefined}>
-        <OfflineBanner />
-        {body}
-      </AppShell.Main>
-    </AppShell>
-  );
-}
-
 /** An id we don't know (or not an id at all): the header, and a way back to the search. */
 function NotFoundPage(): JSX.Element {
   useDocumentTitle('Area not found');
   return (
-    <AreaShell
+    <BackShell
       title="Area not found"
       body={
         <EmptyState title="We don't know this area" action={<AnchorLink to="/">Search hunts</AnchorLink>}>

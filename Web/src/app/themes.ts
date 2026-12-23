@@ -153,9 +153,12 @@ export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
       ...lightSchemeTextColors(shade),
       ...filledContrastColors(shade),
       ...typeBadges.light,
+      // Form errors (Mantine's red 6 here, red 8 in dark) read below AA; red text is darkened above, lighter in dark.
+      '--mantine-color-error': 'var(--mantine-color-red-text)',
     },
     dark: {
       '--app-page': PAGE_BACKGROUND.dark,
+      '--mantine-color-error': 'var(--mantine-color-red-text)',
       ...filledContrastColors(DARK_PRIMARY_SHADE),
       ...typeBadges.dark,
     },

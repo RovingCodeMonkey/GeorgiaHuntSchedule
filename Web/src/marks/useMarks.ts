@@ -157,10 +157,13 @@ export function hasLocationBody(query: Query): boolean {
   );
 }
 
-/** Drops the user's marks, free days, admin/account caches, personal searches, and friends on sign-out or user switch. */
+/** Drops the user's marks, free days, trips, admin/account caches, personal searches, and friends on sign-out or user switch. */
 export function dropPersonalQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: MARKS_KEY });
   dropFreeDays(queryClient);
+  // The trips list and each trip (`trips/useTrips.ts`, not imported here: it stays out of the first download).
+  queryClient.removeQueries({ queryKey: ['trips'] });
+  queryClient.removeQueries({ queryKey: ['trip'] });
   queryClient.removeQueries({ queryKey: ['admin'] });
   queryClient.removeQueries({ queryKey: ['account'] });
   queryClient.removeQueries({

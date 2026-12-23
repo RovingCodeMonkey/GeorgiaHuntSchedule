@@ -623,6 +623,7 @@ function huntsById(db: Db, ids: readonly number[]): Map<number, TripHuntState> {
       id: hunts.id,
       seasonStartYear: hunts.seasonStartYear,
       publicLandId: hunts.publicLandId,
+      locationType: hunts.locationType,
       locationName: hunts.locationName,
       animal: animals.name,
       weaponType: weaponTypes.name,

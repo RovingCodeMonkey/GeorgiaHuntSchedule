@@ -96,7 +96,7 @@ Files: new `API/src/domain/nearby.ts`, `domain/trip-due.ts` (the 24-hour step), 
 
 ## Docs to update in the same PR
 
-- **The trips file in `docs/design/screens/`**, **`docs/architecture/trips.md`**, the privacy page (what others may be told, and the choice), the terms
+- **`docs/design/screens/trips.md`**, **`docs/architecture/trips.md`**, the privacy page (what others may be told, and the choice), the terms
   page, the README (the off switch).
 
 ## Done when

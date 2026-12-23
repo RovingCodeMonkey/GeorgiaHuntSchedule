@@ -266,7 +266,7 @@ Photos from anyone are a new kind of risk, and the owner is alone.
 
 ## Docs to update in the same PRs
 
-- **The trips file in `docs/design/screens/`:** the conversation, bubbles, photos, the dots, online, "Seen by". **`docs/architecture/trips.md`:** the
+- **`docs/design/screens/trips.md`:** the conversation, bubbles, photos, the dots, online, "Seen by". **`docs/architecture/trips.md`:** the
   connection and its kinds, photos, limits.
 - **`API/CLAUDE.md`:** sockets need `ownPages` as well as `requireSession`; the photo routes' body limit and caching are
   deliberate exceptions.

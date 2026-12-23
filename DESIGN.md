@@ -48,6 +48,7 @@ new file there and a row here.
 | [Harvest results](docs/design/screens/harvest.md)                        | `/harvest`                                                                    |
 | [Area page](docs/design/screens/area-page.md)                            | `/area/$publicLandId`                                                         |
 | [Hunt marks and friends](docs/design/screens/marks-and-friends.md)       | Marks, the plan sheet, My marks, friends and invites                          |
+| [Trips](docs/design/screens/trips.md)                                    | The trips list, New trip, the trip page and its pins                          |
 | [Accounts and the admin area](docs/design/screens/accounts-and-admin.md) | Sign-in, account page, staff screens                                          |
 
 ## Design system
@@ -75,7 +76,8 @@ new file there and a row here.
     shade 5 gets black text instead of white.
     Filled badges and buttons in any other colour do the same, per scheme.
   - In light mode, coloured text, outline buttons and light badges that would fall under 4.5:1 (red, orange, teal,
-    lime, yellow and others at the accent's shade) are darkened just enough to reach it.
+    lime, yellow and others at the accent's shade) are darkened just enough to reach it. Form errors use that red text
+    too (Mantine's own error red is below 4.5:1 in both schemes).
   - The browser's address-bar colour follows the accent.
 - **Fixed meaning colours** ([Web/src/map/layers.ts](Web/src/map/layers.ts)): location types keep these colours under every theme, on badges and map points:
   - WMA `#2f9e44`;

@@ -5,6 +5,7 @@ import {
   ACCENTS,
   accentSwatch,
   buildTheme,
+  cssVariablesResolver,
   filledContrastColors,
   lightSchemeTextColors,
   PAGE_BACKGROUND,
@@ -30,6 +31,14 @@ const dark = theme.colors.dark;
 const green = theme.colors.green;
 
 describe('Warm paper palette', () => {
+  it('form errors use red text, which is kept readable (Mantine’s own error red is below AA)', () => {
+    const vars = cssVariablesResolver(theme);
+    expect(vars.light['--mantine-color-error']).toBe('var(--mantine-color-red-text)');
+    expect(vars.dark['--mantine-color-error']).toBe('var(--mantine-color-red-text)');
+    const red = lightSchemeTextColors(7)['--mantine-color-red-text'] ?? theme.colors.red[7];
+    expect(contrast(red, PAGE_BACKGROUND.light)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it('keeps light-variant text (light badges, alerts) readable on its tint in light mode', () => {
     const overrides = lightSchemeTextColors(7);
     for (const [name, shades] of Object.entries(theme.colors)) {

@@ -276,7 +276,7 @@ time.
 
 ## Docs to update in the same PRs
 
-- **The trips file in `docs/design/screens/`:** the strip, Right now, the overdue colors (yellow for a question, red once the group is told), the
+- **`docs/design/screens/trips.md`:** the strip, Right now, the overdue colors (yellow for a question, red once the group is told), the
   follower page, notifications.
 - **`docs/architecture/trips.md`:** the steps, the outbox, link keys, what is saved offline. `Web/CLAUDE.md`: the trip store
   on the phone is the one place personal data is kept offline.

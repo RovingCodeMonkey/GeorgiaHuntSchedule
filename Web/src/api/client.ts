@@ -108,6 +108,8 @@ export class ApiError extends Error {
     readonly status: number,
     readonly code: string,
     readonly requestId: string | null,
+    /** The whole JSON error body (a 409 `STALE` carries the current trip), or null. */
+    readonly body: unknown = null,
   ) {
     super(message);
     this.name = 'ApiError';
@@ -150,5 +152,6 @@ async function failure(response: Response): Promise<ApiError> {
     response.status,
     body?.error?.code ?? 'HTTP_ERROR',
     body?.error?.requestId ?? null,
+    body,
   );
 }
