@@ -1301,7 +1301,7 @@ describe('SearchPage My hunts', () => {
     const rail = screen.getByRole('group', { name: 'Months' });
     expect(within(rail).getAllByRole('button')).toHaveLength(10);
     expect(
-      within(rail).getByRole('button', { name: 'Sep, September 2026, 1 going, 1 on your shortlist, 2 friends’ trips' }),
+      within(rail).getByRole('button', { name: 'Sep, September 2026, 1 going, 1 on your shortlist, 2 friends’ hunts' }),
     ).toHaveAttribute('aria-pressed', 'true');
     // Lee goes along on the user's hunt; Sam's trip is there to join.
     expect(
@@ -1311,10 +1311,10 @@ describe('SearchPage My hunts', () => {
         })
       ).length,
     ).toBeGreaterThan(0);
-    const trips = screen.getAllByRole('region', { name: 'Friends’ trips' });
+    const trips = screen.getAllByRole('region', { name: 'Friends’ hunts' });
     expect(
       within(trips[0] ?? document.body).getByRole('button', {
-        name: /^Join Sam’s trip: Deer · Archery at Piedmont NWR/,
+        name: /^Join Sam’s hunt: Deer · Archery at Piedmont NWR/,
       }),
     ).toBeInTheDocument();
 
@@ -1360,11 +1360,11 @@ describe('SearchPage My hunts', () => {
     await user.click(
       within(screen.getByRole('radiogroup', { name: 'My hunts view' })).getByRole('radio', { name: 'Calendar' }),
     );
-    expect((await screen.findAllByRole('region', { name: 'Friends’ trips' })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('region', { name: 'Friends’ hunts' })).length).toBeGreaterThan(0);
     await user.click(screen.getByRole('combobox', { name: 'Friends' }));
     await user.click(await screen.findByRole('option', { name: '👥 Off', hidden: true }));
     await waitFor(() => {
-      expect(screen.queryByRole('region', { name: 'Friends’ trips' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('region', { name: 'Friends’ hunts' })).not.toBeInTheDocument();
     });
     expect(JSON.stringify(router.state.location.search)).not.toContain('u-sam');
     expect(router.state.location.search).not.toHaveProperty('friends');

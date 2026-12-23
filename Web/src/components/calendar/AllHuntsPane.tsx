@@ -68,7 +68,7 @@ export interface AllHuntsPaneProps {
   /** Opens a month's day in the drawer (a week's bars open in place). */
   readonly onOpen: (target: DrawerTarget) => void;
   readonly onPlan: (request: PlanRequest) => void;
-  /** The hunt year shown (a friend's trip to join is on it); null until known. */
+  /** The hunt year shown (a friend's hunt to join is on it); null until known. */
   readonly season: number | null;
 }
 
@@ -253,7 +253,7 @@ function OpenableBar({
   const expanded = useCalendarOpen((s) => s.open.has(key));
   const toggle = useCalendarOpen((s) => s.toggle);
   const { plans } = props;
-  const highlight = plans.signedIn ? spanHighlight(span, plans.marks, plans.trips) : null;
+  const highlight = plans.signedIn ? spanHighlight(span, plans.marks, plans.friendHunts) : null;
   return (
     <>
       <SpanBar
@@ -288,7 +288,7 @@ function OpenableBar({
 
 /**
  * The week's plans, pinned above the bars: the user's Going and shortlisted hunts on these days
- * (⚠ when two Going hunts share a day) and the shown friends' trips. Each opens the plan sheet: the
+ * (⚠ when two Going hunts share a day) and the shown friends' hunts. Each opens the plan sheet: the
  * user's own to change it, a friend's to join.
  */
 function WeekPlans({
@@ -301,13 +301,13 @@ function WeekPlans({
   const mine = useMemo(() => plans.marks.filter((m) => plannedWithin(m, from, to)), [plans.marks, from, to]);
   const theirs = useMemo(
     () =>
-      plans.trips.filter(
+      plans.friendHunts.filter(
         (t) =>
           t.mark.status === 'going' &&
           plannedWithin(t.mark, from, to) &&
           !plans.marks.some((m) => m.hunt_id === t.mark.hunt_id && m.status === 'going'),
       ),
-    [plans.trips, plans.marks, from, to],
+    [plans.friendHunts, plans.marks, from, to],
   );
   const clashing = useMemo(() => conflicted(conflicts(plans.marks)), [plans.marks]);
   if (season === null || (mine.length === 0 && theirs.length === 0)) return null;
@@ -336,7 +336,7 @@ function WeekPlans({
             key={`f${t.friend.id}|${String(t.mark.hunt_id)}`}
             className={`${classes.planChip} ${classes.planChipFriend}`}
             aria-haspopup="dialog"
-            aria-label={`${t.friend.name}: ${t.mark.location_name} · ${huntTitle(t.mark)} · ${range(t.mark)}; join their trip`}
+            aria-label={`${t.friend.name}: ${t.mark.location_name} · ${huntTitle(t.mark)} · ${range(t.mark)}; join them`}
             onClick={() => {
               onPlan({
                 hunt: huntOfMark(t.mark, season),
@@ -362,7 +362,7 @@ function AllMonth(props: AllHuntsPaneProps): JSX.Element {
   const data = result.data;
   const counts = useMemo(() => new Map((data?.days ?? []).map((d) => [d.date, d])), [data]);
   const byDay = useMemo(
-    () => (plans.signedIn ? plansByDay(range.days, plans.marks, plans.trips) : new Map()),
+    () => (plans.signedIn ? plansByDay(range.days, plans.marks, plans.friendHunts) : new Map()),
     [plans, range.days],
   );
   const inMonth = (data?.days ?? []).filter((d) => d.date.slice(0, 7) === on.slice(0, 7));

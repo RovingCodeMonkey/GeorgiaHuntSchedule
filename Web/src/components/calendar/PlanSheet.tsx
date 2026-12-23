@@ -4,7 +4,7 @@ import type { PlanRequest } from './usePlanSheet';
 const PlanHuntModal = lazy(() => import('../marks/PlanHuntModal'));
 
 /**
- * The plan sheet, opened from the calendar (a friend's trip to join, a clash to fix, a shortlisted
+ * The plan sheet, opened from the calendar (a friend's hunt to join, a clash to fix, a shortlisted
  * hunt to go on). Loaded only when first opened.
  */
 export function PlanSheet({

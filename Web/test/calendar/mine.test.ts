@@ -143,7 +143,7 @@ describe('My hunts bars', () => {
     expect(mineEmptyTitle('going')).toBe('No Going hunts in this hunt year');
   });
 
-  it("draws friends' Going trips on hunts the user hasn't planned, to join", () => {
+  it("draws friends' Going hunts on hunts the user hasn't planned, to join", () => {
     const sam = { id: 'u-sam', name: 'Sam', image: null };
     const trip = {
       friend: sam,
@@ -163,7 +163,7 @@ describe('My hunts bars', () => {
     if (!bar) throw new Error('no bar');
     expect(friendBarDetail(bar)).toBe('Sam · Archery · their days Sep 11–13');
     expect(friendBarAccessibleName(bar)).toBe(
-      'Join Sam’s trip: Deer · Archery at Piedmont NWR, Friday, Sep 11 to Sunday, Sep 13',
+      'Join Sam’s hunt: Deer · Archery at Piedmont NWR, Friday, Sep 11 to Sunday, Sep 13',
     );
   });
 

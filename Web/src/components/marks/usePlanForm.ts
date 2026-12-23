@@ -14,7 +14,7 @@ export interface PlanFormInput {
   readonly hunts?: readonly MarkableHunt[] | undefined;
   /** The current mark (a cluster's shared one); null when unmarked or marked differently. */
   readonly mark: Pick<HuntMarkDto, 'status' | 'days'> | null;
-  /** Days to start with instead of the mark's (joining a friend's trip, the small calendar's choice). */
+  /** Days to start with instead of the mark's (joining a friend's hunt, the small calendar's choice). */
   readonly initialDays?: readonly DayRange[] | null | undefined;
   /** The mark to start with instead of the current one. */
   readonly initialStatus?: HuntMark | undefined;

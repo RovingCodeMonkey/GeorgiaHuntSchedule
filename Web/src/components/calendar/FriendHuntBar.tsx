@@ -8,7 +8,7 @@ import type { CalendarRange } from '../../calendar/window';
 import { AnchorLink } from '../AnchorLink';
 import classes from './Calendar.module.css';
 
-export interface FriendTripBarProps {
+export interface FriendHuntBarProps {
   readonly bar: FriendBar;
   readonly week: CalendarRange;
   readonly todayColumn: number | null;
@@ -21,12 +21,12 @@ export interface FriendTripBarProps {
 }
 
 /**
- * A friend's Going trip the user hasn't planned, under "Friends' trips": two targets, as the user's
+ * A friend's Going hunt the user hasn't planned, under "Friends' hunts": two targets, as the user's
  * own bars. The hunt's name links to its area page, with the friend and their days under it; the
  * dotted bar in the weapon's colour reads "Join Sam" and opens the plan sheet with the friend's days
  * picked, to join in one step.
  */
-export function FriendTripBar({
+export function FriendHuntBar({
   bar,
   week,
   todayColumn,
@@ -34,14 +34,14 @@ export function FriendTripBar({
   wide,
   season,
   onJoin,
-}: FriendTripBarProps): JSX.Element {
+}: FriendHuntBarProps): JSX.Element {
   const { start, end } = spanColumns(bar, week);
   const offset = wide ? 1 : 0;
-  const { mark, friend } = bar.trip;
+  const { mark, friend } = bar.friendHunt;
   const barClass = [
     classes.bar,
     classes.planBar,
-    classes.friendTrip,
+    classes.friendHunt,
     bar.opens ? classes.opens : '',
     bar.closes ? classes.closes : '',
   ]

@@ -6,10 +6,10 @@ import { markSpan } from '../../calendar/conflicts';
 import {
   companions,
   conflicts,
-  joinableTrips,
+  joinableHunts,
   namesLabel,
   seasonSummary,
-  type FriendTrip,
+  type FriendHunt,
 } from '../../calendar/highlights';
 import { daysSummary } from '../../marks/days';
 import { huntOfMark, type HuntMarkDto } from '../../marks/marks';
@@ -23,7 +23,7 @@ export interface MySeasonPanelProps {
   /** The user's Going and Interested marks in the hunt year. */
   readonly marks: readonly HuntMarkDto[];
   /** The shown friends' marks in the hunt year. */
-  readonly trips: readonly FriendTrip[];
+  readonly friendHunts: readonly FriendHunt[];
   readonly onPlan: (request: PlanRequest) => void;
 }
 
@@ -84,15 +84,15 @@ function Row({ text, action }: { readonly text: ReactNode; readonly action: Reac
  * My season, beside My hunts (a tab of its own on phones): the season in numbers, any Going hunts
  * that clash (with "Fix" to change one), the Going hunts (names linking to their area pages), the
  * Interested ones ("Pick days", to go), and
- * friends' Going trips the user can join in one step. "Export .ics" at the foot saves every Going
+ * friends' Going hunts the user can join in one step. "Export .ics" at the foot saves every Going
  * hunt as a calendar file (the account menu's file).
  */
-export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelProps): JSX.Element {
-  const summary = useMemo(() => seasonSummary(marks, trips), [marks, trips]);
+export function MySeasonPanel({ season, marks, friendHunts, onPlan }: MySeasonPanelProps): JSX.Element {
+  const summary = useMemo(() => seasonSummary(marks, friendHunts), [marks, friendHunts]);
   const clashes = useMemo(() => conflicts(marks), [marks]);
   const going = useMemo(() => marks.filter((m) => m.status === 'going').sort(byStart), [marks]);
   const shortlist = useMemo(() => marks.filter((m) => m.status === 'interested').sort(byStart), [marks]);
-  const joinable = useMemo(() => joinableTrips(trips, marks), [trips, marks]);
+  const joinable = useMemo(() => joinableHunts(friendHunts, marks), [friendHunts, marks]);
   const goingCalendar = useGoingCalendar();
   const plan = (mark: HuntMarkDto, extra: Partial<PlanRequest> = {}): void => {
     onPlan({ hunt: huntOfMark(mark, season), mark, ...extra });
@@ -146,7 +146,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
             </Text>
           )}
           {going.map((m) => {
-            const withFriends = companions(m, trips);
+            const withFriends = companions(m, friendHunts);
             return (
               <Row
                 key={m.hunt_id}
@@ -206,7 +206,7 @@ export function MySeasonPanel({ season, marks, trips, onPlan }: MySeasonPanelPro
         </Block>
 
         {joinable.length > 0 && (
-          <Block title="Friends’ trips you can join">
+          <Block title="Friends’ hunts you can join">
             {joinable.map((t) => (
               <Row
                 key={`${t.friend.id}|${String(t.mark.hunt_id)}`}

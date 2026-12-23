@@ -6,7 +6,7 @@ import { dayButtonName, dayHeading, type CalendarRange } from '../../calendar/wi
 import { ANIMAL_ICONS } from '../icons/AnimalIcons';
 import classes from './Calendar.module.css';
 
-/** One heading's rows: an animal's bars, friends' trips (`icon: 'friends'`) or free days (`icon: 'free'`). */
+/** One heading's rows: an animal's bars, friends' hunts (`icon: 'friends'`) or free days (`icon: 'free'`). */
 export interface GridSection<T> {
   readonly animal: string;
   readonly icon: AnimalIconKey | 'friends' | 'free';

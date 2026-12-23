@@ -1,6 +1,6 @@
 /**
  * The user's own plans and their friends' on the calendar (pure): which bars hold a hunt the user or
- * a friend marked, what each day holds, Going hunts that clash, friends' trips to join, and the
+ * a friend marked, what each day holds, Going hunts that clash, friends' hunts to join, and the
  * season's summary. Everything here is personal: it is computed in the browser from the user's
  * marks and their friends' shared marks, never sent anywhere.
  */
@@ -10,11 +10,11 @@ import { daysOf, rangesOf, type DayRange } from '../marks/days';
 import type { HuntMarkDto } from '../marks/marks';
 import { markSpan } from './conflicts';
 
-/** Whose trips the calendar shows: every friend's, none, or one friend's (their user id). */
+/** Whose hunts the calendar shows: every friend's, none, or one friend's (their user id). */
 export type FriendsShown = 'all' | 'off' | (string & {});
 
 /** A friend's mark, with the friend. */
-export interface FriendTrip {
+export interface FriendHunt {
   readonly friend: FriendDto;
   readonly mark: FriendMarkDto;
 }
@@ -25,16 +25,16 @@ type Placed = Pick<HuntMarkDto, 'animal' | 'weapon_type' | 'location_name' | 'st
 const byName = (a: FriendDto, b: FriendDto): number => a.name.localeCompare(b.name);
 
 /** Friends' marks with their friend, keeping only the friends shown. */
-export function friendTrips(response: FriendMarksResponse | undefined, shown: FriendsShown): FriendTrip[] {
+export function friendHuntsOf(response: FriendMarksResponse | undefined, shown: FriendsShown): FriendHunt[] {
   if (!response || shown === 'off') return [];
   const people = new Map(response.friends.map((f) => [f.id, f]));
-  const trips: FriendTrip[] = [];
+  const friendHunts: FriendHunt[] = [];
   for (const mark of response.marks) {
     if (shown !== 'all' && mark.user_id !== shown) continue;
     const friend = people.get(mark.user_id);
-    if (friend) trips.push({ friend, mark });
+    if (friend) friendHunts.push({ friend, mark });
   }
-  return trips;
+  return friendHunts;
 }
 
 const touches = (ranges: readonly DayRange[], from: string, to: string): boolean =>
@@ -80,12 +80,12 @@ export interface SpanHighlight {
 export function spanHighlight(
   span: CalendarSpanDto,
   marks: readonly HuntMarkDto[],
-  trips: readonly FriendTrip[],
+  friendHunts: readonly FriendHunt[],
 ): SpanHighlight | null {
   const on = (m: Placed): boolean => inSpan(span, m) && plannedWithin(m, span.from, span.to);
   const mine = marks.filter((m) => m.status !== 'ignored' && on(m));
   const friends = new Map<string, FriendDto>();
-  for (const t of trips) if (on(t.mark)) friends.set(t.friend.id, t.friend);
+  for (const t of friendHunts) if (on(t.mark)) friends.set(t.friend.id, t.friend);
   const going = mine.some((m) => m.status === 'going');
   const interested = mine.some((m) => m.status === 'interested');
   if (!going && !interested && friends.size === 0) return null;
@@ -107,11 +107,11 @@ export function highlightSentence(h: SpanHighlight): string {
   ].join('; ');
 }
 
-/** One day's plans: the user's Going and Interested hunts, and friends' trips. */
+/** One day's plans: the user's Going and Interested hunts, and friends' hunts. */
 export interface DayPlans {
   readonly going: readonly HuntMarkDto[];
   readonly interested: readonly HuntMarkDto[];
-  readonly friends: readonly FriendTrip[];
+  readonly friends: readonly FriendHunt[];
 }
 
 export const NO_PLANS: DayPlans = { going: [], interested: [], friends: [] };
@@ -120,11 +120,11 @@ export const NO_PLANS: DayPlans = { going: [], interested: [], friends: [] };
 export function plansByDay(
   days: readonly string[],
   marks: readonly HuntMarkDto[],
-  trips: readonly FriendTrip[],
+  friendHunts: readonly FriendHunt[],
 ): ReadonlyMap<string, DayPlans> {
   const shown = new Set(days);
-  const out = new Map<string, { going: HuntMarkDto[]; interested: HuntMarkDto[]; friends: FriendTrip[] }>();
-  const entry = (day: string): { going: HuntMarkDto[]; interested: HuntMarkDto[]; friends: FriendTrip[] } => {
+  const out = new Map<string, { going: HuntMarkDto[]; interested: HuntMarkDto[]; friends: FriendHunt[] }>();
+  const entry = (day: string): { going: HuntMarkDto[]; interested: HuntMarkDto[]; friends: FriendHunt[] } => {
     let e = out.get(day);
     if (!e) {
       e = { going: [], interested: [], friends: [] };
@@ -136,13 +136,13 @@ export function plansByDay(
     if (mark.status === 'ignored') continue;
     for (const day of daysOf(markSpan(mark) ?? [])) if (shown.has(day)) entry(day)[mark.status].push(mark);
   }
-  for (const trip of trips) {
-    for (const day of daysOf(markSpan(trip.mark) ?? [])) if (shown.has(day)) entry(day).friends.push(trip);
+  for (const friendHunt of friendHunts) {
+    for (const day of daysOf(markSpan(friendHunt.mark) ?? [])) if (shown.has(day)) entry(day).friends.push(friendHunt);
   }
   return out;
 }
 
-/** Friends on a day's trips, each once, by name. */
+/** Friends on a day's hunts, each once, by name. */
 export function dayFriends(plans: DayPlans): FriendDto[] {
   return [...new Map(plans.friends.map((t) => [t.friend.id, t.friend])).values()].sort(byName);
 }
@@ -177,10 +177,10 @@ export function conflicted(list: readonly Conflict[]): ReadonlySet<number> {
 }
 
 /** Friends Going on the same hunt as the user's mark, on some of the same days. */
-export function companions(mark: HuntMarkDto, trips: readonly FriendTrip[]): FriendDto[] {
+export function companions(mark: HuntMarkDto, friendHunts: readonly FriendHunt[]): FriendDto[] {
   const mine = markSpan(mark) ?? [];
   const found = new Map<string, FriendDto>();
-  for (const t of trips) {
+  for (const t of friendHunts) {
     if (t.mark.hunt_id !== mark.hunt_id || t.mark.status !== 'going') continue;
     const theirs = markSpan(t.mark) ?? [];
     if (theirs.some((r) => touches(mine, r.from, r.to))) found.set(t.friend.id, t.friend);
@@ -189,12 +189,12 @@ export function companions(mark: HuntMarkDto, trips: readonly FriendTrip[]): Fri
 }
 
 /**
- * Friends' Going trips the user could join: dated hunts the user isn't Going on themself, soonest
+ * Friends' Going hunts the user could join: dated hunts the user isn't Going on themself, soonest
  * first, then by friend.
  */
-export function joinableTrips(trips: readonly FriendTrip[], marks: readonly HuntMarkDto[]): FriendTrip[] {
+export function joinableHunts(friendHunts: readonly FriendHunt[], marks: readonly HuntMarkDto[]): FriendHunt[] {
   const going = new Set(marks.filter((m) => m.status === 'going').map((m) => m.hunt_id));
-  return trips
+  return friendHunts
     .filter((t) => t.mark.status === 'going' && t.mark.start_date !== null && !going.has(t.mark.hunt_id))
     .sort(
       (a, b) =>
@@ -215,32 +215,36 @@ export interface SeasonSummary {
   readonly shortlisted: number;
 }
 
-export function seasonSummary(marks: readonly HuntMarkDto[], trips: readonly FriendTrip[]): SeasonSummary {
+export function seasonSummary(marks: readonly HuntMarkDto[], friendHunts: readonly FriendHunt[]): SeasonSummary {
   const going = marks.filter((m) => m.status === 'going');
   return {
     going: going.length,
     days: new Set(going.flatMap((m) => daysOf(markSpan(m) ?? []))).size,
-    withFriends: going.filter((m) => companions(m, trips).length > 0).length,
+    withFriends: going.filter((m) => companions(m, friendHunts).length > 0).length,
     shortlisted: marks.filter((m) => m.status === 'interested').length,
   };
 }
 
-/** A month on the rail: the user's plans and friends' trips touching it. */
+/** A month on the rail: the user's plans and friends' hunts touching it. */
 export interface MonthPlans {
   readonly going: number;
   readonly interested: number;
   readonly friends: number;
 }
 
-/** Going and Interested hunts, and friends' trips, with days in the month (`YYYY-MM`). */
-export function monthPlans(month: string, marks: readonly HuntMarkDto[], trips: readonly FriendTrip[]): MonthPlans {
+/** Going and Interested hunts, and friends' hunts, with days in the month (`YYYY-MM`). */
+export function monthPlans(
+  month: string,
+  marks: readonly HuntMarkDto[],
+  friendHunts: readonly FriendHunt[],
+): MonthPlans {
   const from = `${month}-01`;
   const to = `${month}-31`;
   const mine = marks.filter((m) => m.status !== 'ignored' && plannedWithin(m, from, to));
   return {
     going: mine.filter((m) => m.status === 'going').length,
     interested: mine.filter((m) => m.status === 'interested').length,
-    friends: trips.filter((t) => plannedWithin(t.mark, from, to)).length,
+    friends: friendHunts.filter((t) => plannedWithin(t.mark, from, to)).length,
   };
 }
 

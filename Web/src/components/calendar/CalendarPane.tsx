@@ -111,13 +111,13 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
       plans.signedIn
         ? new Map(
             months.map((first) => {
-              const plan = monthPlans(first.slice(0, 7), plans.marks, plans.trips);
+              const plan = monthPlans(first.slice(0, 7), plans.marks, plans.friendHunts);
               // Availability shows only what books days: no ★ or friends there.
               return [first.slice(0, 7), availability ? { ...plan, interested: 0, friends: 0 } : plan];
             }),
           )
         : undefined,
-    [plans.signedIn, plans.marks, plans.trips, months, availability],
+    [plans.signedIn, plans.marks, plans.friendHunts, months, availability],
   );
   const free = useFreeDays(availability);
   const railFree = useMemo(
@@ -218,7 +218,7 @@ export function CalendarPane(props: CalendarPaneProps): JSX.Element {
         body={props.body}
         events={search.events}
         marks={plans.marks}
-        trips={plans.trips}
+        friendHunts={plans.friendHunts}
         season={season}
         primary={primary}
         wide={wide}

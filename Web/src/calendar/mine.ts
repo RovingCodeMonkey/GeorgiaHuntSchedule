@@ -11,7 +11,7 @@ import { MARK_LABELS, type HuntMarkDto } from '../marks/marks';
 import { countLabel, isUnspecifiedWeapon } from '../search/format';
 import type { MineChoice, SearchState } from '../search/schema';
 import { compactSearch } from '../search/url';
-import type { FriendTrip } from './highlights';
+import type { FriendHunt } from './highlights';
 import { spanTitle } from './spans';
 import type { CalendarRange } from './window';
 
@@ -82,9 +82,9 @@ export function myBars(
   );
 }
 
-/** A friend's Going trip on a hunt the user hasn't planned, inside the days shown. */
+/** A friend's Going hunt on a hunt the user hasn't planned, inside the days shown. */
 export interface FriendBar {
-  readonly trip: FriendTrip;
+  readonly friendHunt: FriendHunt;
   readonly from: string;
   readonly to: string;
   readonly opens: boolean;
@@ -94,22 +94,22 @@ export interface FriendBar {
 }
 
 /**
- * Friends' Going trips in the days shown, on hunts the user has no Going or Interested mark on (those
+ * Friends' Going hunts in the days shown, on hunts the user has no Going or Interested mark on (those
  * show on the user's own bar as "w/ Sam"), sorted by first day, then friend and place.
  */
 export function friendBars(
-  trips: readonly FriendTrip[],
+  friendHunts: readonly FriendHunt[],
   marks: readonly HuntMarkDto[],
   range: Pick<CalendarRange, 'from' | 'to'>,
 ): FriendBar[] {
   const planned = new Set(marks.filter((m) => m.status !== 'ignored').map((m) => m.hunt_id));
   const bars: FriendBar[] = [];
-  for (const trip of trips) {
-    if (trip.mark.status !== 'going' || planned.has(trip.mark.hunt_id)) continue;
-    for (const r of rangesOf(trip.mark)) {
+  for (const friendHunt of friendHunts) {
+    if (friendHunt.mark.status !== 'going' || planned.has(friendHunt.mark.hunt_id)) continue;
+    for (const r of rangesOf(friendHunt.mark)) {
       if (r.to < range.from || r.from > range.to) continue;
       bars.push({
-        trip,
+        friendHunt,
         from: r.from < range.from ? range.from : r.from,
         to: r.to > range.to ? range.to : r.to,
         opens: r.from >= range.from,
@@ -121,26 +121,26 @@ export function friendBars(
   return bars.sort(
     (a, b) =>
       a.from.localeCompare(b.from) ||
-      a.trip.friend.name.localeCompare(b.trip.friend.name) ||
-      a.trip.mark.location_name.localeCompare(b.trip.mark.location_name) ||
-      a.trip.mark.hunt_id - b.trip.mark.hunt_id,
+      a.friendHunt.friend.name.localeCompare(b.friendHunt.friend.name) ||
+      a.friendHunt.mark.location_name.localeCompare(b.friendHunt.mark.location_name) ||
+      a.friendHunt.mark.hunt_id - b.friendHunt.mark.hunt_id,
   );
 }
 
 /** The line under a friend's bar's name (the place): "Cy · Archery · their days Nov 7–9". */
 export function friendBarDetail(bar: FriendBar): string {
-  const { mark, friend } = bar.trip;
+  const { mark, friend } = bar.friendHunt;
   const weapon = spanTitle(mark) === mark.animal ? [] : [mark.weapon_type];
   const days = mark.days === null ? [] : [`their days ${daysSummary([bar.range])}`];
   return [friend.name, ...weapon, ...days].join(' · ');
 }
 
-/** For screen readers: "Join Cy's trip: Deer · Archery at Piedmont NWR, Saturday, Nov 7 to Monday, Nov 9". */
+/** For screen readers: "Join Cy's hunt: Deer · Archery at Piedmont NWR, Saturday, Nov 7 to Monday, Nov 9". */
 export function friendBarAccessibleName(bar: FriendBar): string {
   const day = (d: string): string => dayjs(d).format('dddd, MMM D');
-  const { mark, friend } = bar.trip;
+  const { mark, friend } = bar.friendHunt;
   const days = bar.from === bar.to ? day(bar.from) : `${day(bar.from)} to ${day(bar.to)}`;
-  return `Join ${friend.name}’s trip: ${spanTitle(mark)} at ${mark.location_name}, ${days}`;
+  return `Join ${friend.name}’s hunt: ${spanTitle(mark)} at ${mark.location_name}, ${days}`;
 }
 
 /** The first day after `after` that a marked hunt (or one of its ranges) starts on; null when none. */

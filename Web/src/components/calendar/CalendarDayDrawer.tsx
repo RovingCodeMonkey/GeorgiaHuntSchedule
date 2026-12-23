@@ -6,7 +6,7 @@ import { SEARCH_LINK } from '../../app/addresses';
 import type { CalendarSpanDto } from '../../api/client';
 import { useCalendarSpans } from '../../api/queries';
 import { isPausedWithoutData } from '../../api/queryState';
-import { plannedWithin, type FriendTrip } from '../../calendar/highlights';
+import { plannedWithin, type FriendHunt } from '../../calendar/highlights';
 import { spanCounts, spanKey, spanSearch, spansByAnimal, spanTitle, toCalendarBody } from '../../calendar/spans';
 import { dayTitle } from '../../calendar/window';
 import { daysSummary } from '../../marks/days';
@@ -21,7 +21,7 @@ import { OfflineUnavailableState } from '../OfflineUnavailableState';
 import { QueryErrorAlert } from '../QueryErrorAlert';
 import { HuntCard } from '../results/HuntCard';
 import classes from './Calendar.module.css';
-import { FriendTripLine } from './FriendTripLine';
+import { FriendHuntLine } from './FriendHuntLine';
 import type { PlanRequest } from './usePlanSheet';
 import { SPAN_PAGE, useSpanHunts } from './useSpanHunts';
 
@@ -43,7 +43,7 @@ export interface CalendarDayDrawerProps {
   readonly body: ApiSearchBody | null;
   readonly events: CalendarEventFilter | undefined;
   readonly marks: readonly HuntMarkDto[];
-  readonly trips: readonly FriendTrip[];
+  readonly friendHunts: readonly FriendHunt[];
   /** The hunt year's season (to plan a friend's hunt). */
   readonly season: number | null;
   /** The animals whose groups come first (big game). */
@@ -60,7 +60,7 @@ const drawerTitle = (target: DrawerTarget): string => dayTitle(target.day);
 
 /**
  * The calendar's day drawer (right on desktop, a bottom sheet on phones): the user's own plans and
- * friends' trips on the day first, then, in All hunts, the hunts themselves. A busy day
+ * friends' hunts on the day first, then, in All hunts, the hunts themselves. A busy day
  * (over `DIRECT_HUNTS` hunts) lists its groups first ("Deer · Firearms — 65 hunts"), big game
  * first; opening one shows its hunts ten at a time with a filter box, each with its star and Plan
  * button. A quieter day shows its hunts at once. Everything stays on the calendar; "Open all in
@@ -110,12 +110,12 @@ function DrawerBody(props: CalendarDayDrawerProps & { readonly target: DrawerTar
   );
 }
 
-/** The user's plans and friends' trips on the day, pinned first. */
+/** The user's plans and friends' hunts on the day, pinned first. */
 function PinnedPlans({
   from,
   to,
   marks,
-  trips,
+  friendHunts,
   season,
   onPlan,
 }: CalendarDayDrawerProps & {
@@ -123,12 +123,12 @@ function PinnedPlans({
   readonly to: string;
 }): JSX.Element | null {
   const mine = useMemo(() => marks.filter((m) => plannedWithin(m, from, to)), [marks, from, to]);
-  const theirs = useMemo(() => trips.filter((t) => plannedWithin(t.mark, from, to)), [trips, from, to]);
+  const theirs = useMemo(() => friendHunts.filter((t) => plannedWithin(t.mark, from, to)), [friendHunts, from, to]);
   if (mine.length === 0 && theirs.length === 0) return null;
   return (
-    <section aria-label="Your plans and friends' trips">
+    <section aria-label="Your plans and friends' hunts">
       <Text size="sm" fw={700} mb={4}>
-        Your plans and friends’ trips
+        Your plans and friends’ hunts
       </Text>
       <Stack gap={6}>
         {mine.map((m) => (
@@ -151,9 +151,9 @@ function PinnedPlans({
           </Group>
         ))}
         {theirs.map((t) => (
-          <FriendTripLine
+          <FriendHuntLine
             key={`f${t.friend.id}|${String(t.mark.hunt_id)}`}
-            trip={t}
+            friendHunt={t}
             marks={marks}
             season={season}
             onPlan={onPlan}

@@ -35,7 +35,7 @@ export interface PlanHuntModalProps {
   readonly title?: string;
   /** The current mark (a cluster's shared one); null when unmarked or marked differently. */
   readonly mark: Pick<HuntMarkDto, 'status' | 'days'> | null;
-  /** Days to start with instead of the mark's (joining a friend's trip). */
+  /** Days to start with instead of the mark's (joining a friend's hunt). */
   readonly initialDays?: readonly DayRange[] | null;
   /** The mark to start with instead of the current one ("Pick days & go" on a shortlisted hunt: Going). */
   readonly initialStatus?: HuntMark;

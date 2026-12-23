@@ -17,7 +17,7 @@ export interface MonthGridProps {
   readonly month: string;
   /** Hunts open, opening and closing per day (All hunts); undefined in My hunts or while loading. */
   readonly counts?: ReadonlyMap<string, CalendarDayDto>;
-  /** The user's plans and friends' trips per day. */
+  /** The user's plans and friends' hunts per day. */
   readonly plans: ReadonlyMap<string, DayPlans>;
   readonly events: CalendarEventFilter | undefined;
   readonly today: string;

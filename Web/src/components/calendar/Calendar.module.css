@@ -109,7 +109,7 @@
   margin-left: 22px;
 }
 
-.spanTrips,
+.spanFriends,
 .spanRowsHead {
   padding: 8px 12px;
   border-bottom: 1px solid var(--mantine-color-default-border);
@@ -340,8 +340,8 @@
   padding: 6px 0;
 }
 
-/* A friend's trip to join (My hunts): a dotted outline in its weapon colour. */
-.friendTrip {
+/* A friend's hunt to join (My hunts): a dotted outline in its weapon colour. */
+.friendHunt {
   background: transparent;
   border: 2px dashed var(--bar-fill);
   color: var(--mantine-color-text);

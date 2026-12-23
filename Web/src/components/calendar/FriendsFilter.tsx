@@ -4,7 +4,7 @@ import type { JSX } from 'react';
 import type { FriendsShown } from '../../calendar/highlights';
 
 /**
- * Whose trips the calendar shows: all friends, one friend, or none. Kept in memory only, never in
+ * Whose hunts the calendar shows: all friends, one friend, or none. Kept in memory only, never in
  * the URL (who the user's friends are is personal). Nothing while the user has no friends.
  */
 export function FriendsFilter({
