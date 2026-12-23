@@ -97,6 +97,11 @@ export interface SourceProbes {
   page(url: string, previous: ProbeState): Promise<PageProbe>;
   /** A file's headers only (HEAD, conditional): for PDFs too large to fetch every time. */
   file(url: string, previous: ProbeState): Promise<FileProbe>;
+  /**
+   * A page answered to a form POST (the Deer Registry's list), as text; not conditional. Absent on
+   * probes that can't send one.
+   */
+  postForm?(url: string, fields: Readonly<Record<string, string>>): Promise<string>;
 }
 
 export type CheckOutcome = 'unchanged' | 'changed' | 'staged' | 'failed' | 'skipped' | 'budget';

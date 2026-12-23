@@ -2,6 +2,7 @@
  * Request schemas for the staff API (`/api/admin/*`). Bodies are JSON; every edit names the
  * `version` it was based on, so a stale edit fails with 409 instead of overwriting.
  */
+import { CLASH_CHOICES, StaffAntlersInputSchema } from './antlers.js';
 import { z } from 'zod';
 import { LandGeoJsonSchema } from './geojson.js';
 import { RESERVED_GEOMETRY_SOURCES } from './land-outlines.js';
@@ -64,6 +65,16 @@ export const VersionBodySchema = z.object({ version });
 
 /** Staff's amenities for a land, with the land's version read. */
 export const AmenitiesBodySchema = StaffAmenitiesSchema.extend({ version });
+
+/** Staff's trophy antler score for a land, with the land's version read. */
+export const AntlersBodySchema = StaffAntlersInputSchema.extend({ version });
+
+/** `PUT /api/admin/data/loads/:id/choices`: staff's answer to each clash, by land id. */
+export const ClashChoicesBodySchema = z.object({
+  choices: z.record(z.string().regex(/^\d+$/), z.enum(CLASH_CHOICES)).refine((c) => Object.keys(c).length <= 500, {
+    error: 'At most 500 answers at once',
+  }),
+});
 
 /**
  * `PUT /api/admin/public-lands/:id/feral-hogs`: staff's hog marks on the land ('' = the whole land)

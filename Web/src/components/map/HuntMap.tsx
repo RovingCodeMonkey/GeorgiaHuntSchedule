@@ -522,7 +522,7 @@ export default function HuntMap({
               Locate me
             </Button>
           )}
-          {loading && <Loader size="sm" aria-label="Loading map results" />}
+          {loading && <Loader size="sm" role="status" aria-label="Loading map results" />}
         </Group>
 
         {topLeftExtra}

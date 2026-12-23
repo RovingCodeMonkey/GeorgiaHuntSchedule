@@ -1,7 +1,10 @@
+import type { LandAntlerDetail, LandAntlers } from '../../../domain/antlers.js';
+import { refreshAntlerEstimates, scoreOf } from '../../../services/antlers.js';
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
   AmenitiesBodySchema,
+  AntlersBodySchema,
   FeralHogsBodySchema,
   GeometryDeleteQuerySchema,
   GeometryUploadSchema,
@@ -215,6 +218,37 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       return c.json(toFeralHogsDto(land.version, await landHogDetail(stores, profile.feralHogs, id)));
     },
   )
+  .get('/:id/antlers', allow({ publicLand: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) =>
+    c.json(toLandAntlersDto(await c.var.deps.stores.antlers.detail(c.req.valid('param').id))),
+  )
+  .put(
+    '/:id/antlers',
+    allow({ publicLand: ['update'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('json', AntlersBodySchema, rejectInvalid),
+    async (c) => {
+      const { version, ...values } = c.req.valid('json');
+      const { stores, profile } = c.var.deps;
+      const id = c.req.valid('param').id;
+      await stores.antlers.setStaff(id, values, version, actorOf(c));
+      // A tract takes its parent's score, so others may move too.
+      await refreshAntlerEstimates(stores, profile);
+      return c.json(toLandAntlersDto(await stores.antlers.detail(id)));
+    },
+  )
+  .delete(
+    '/:id/antlers',
+    allow({ publicLand: ['update'] }),
+    zValidator('param', IdParamSchema, rejectInvalid),
+    zValidator('query', VersionQuerySchema, rejectInvalid),
+    async (c) => {
+      const { stores, profile } = c.var.deps;
+      const id = c.req.valid('param').id;
+      await stores.antlers.setStaff(id, null, c.req.valid('query').version, actorOf(c));
+      await refreshAntlerEstimates(stores, profile);
+      return c.json(toLandAntlersDto(await stores.antlers.detail(id)));
+    },
+  )
   .delete(
     '/:id/amenities',
     allow({ publicLand: ['update'] }),
@@ -289,4 +323,13 @@ function toFeralHogsDto(version: number, detail: LandHogDetail): FeralHogsDto {
       page: e.page,
     })),
   };
+}
+
+/** A land's trophy antler rows on the admin land page, with the score it shows and ranks by. */
+export interface LandAntlersDto extends LandAntlerDetail {
+  readonly effective: LandAntlers | null;
+}
+
+function toLandAntlersDto(detail: LandAntlerDetail): LandAntlersDto {
+  return { ...detail, effective: scoreOf(detail) };
 }

@@ -212,7 +212,18 @@ export class SqliteHarvestStatStore implements HarvestStatStore {
         for (const part of chunks(rows, IN_CHUNK / 10)) {
           if (part.length === 0) continue;
           tx.insert(huntHarvestHistory)
-            .values(part.map((r) => ({ ...r, computedAt })))
+            .values(
+              part.map(({ buck, ...r }) => ({
+                ...r,
+                buckLastSeason: buck?.lastSeason ?? null,
+                buckLastHunters: buck?.lastHunters ?? null,
+                buckLastHarvest: buck?.lastHarvest ?? null,
+                buckAvgSuccess: buck?.avgSuccess ?? null,
+                buckAvgSeasons: buck?.avgSeasons ?? null,
+                buckTypicalSuccess: buck?.typicalSuccess ?? null,
+                computedAt,
+              })),
+            )
             .run();
         }
       });

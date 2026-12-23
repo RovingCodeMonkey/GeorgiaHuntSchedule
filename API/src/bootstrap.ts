@@ -1,4 +1,6 @@
 /** Composition root shared by the server and the CLIs. */
+import { antlersSeedFiles, deerRegistrySeedFiles } from './infra/data/antler-files.js';
+import { refreshAntlerEstimates } from './services/antlers.js';
 import type { AppConfig } from './config/env.js';
 import type { BookletProfile } from './config/profile.js';
 import type { Stores } from './domain/stores.js';
@@ -80,6 +82,8 @@ export function dataSourceDeps(parts: {
     noticeSeeds: countyNoticeSeedFiles(parts.config.seedDir),
     corpsSeeds: corpsLandsSeedFiles(parts.config.seedDir),
     corpsAreaSeeds: corpsAreasSeedFiles(parts.config.seedDir),
+    antlerSeeds: antlersSeedFiles(parts.config.seedDir),
+    deerRegistrySeeds: deerRegistrySeedFiles(parts.config.seedDir),
     countyNames: () => readCountyNames(parts.config.seedDir),
     countyOutlines: () => readCountyShapes(parts.config.seedDir),
     archive: parts.archive,
@@ -149,6 +153,9 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
     const countyShapes = await readCountyShapes(config.seedDir);
     await seedCountyAreas(stores, countyShapes, logger);
     await seedLandEcoregions(stores, await mastSeedFiles(config.seedDir).ecoregions(), countyShapes, logger);
+    // The app's own antler scores need county areas (seeded just above): written only when they change.
+    const estimates = await refreshAntlerEstimates(stores, profile);
+    if (estimates.changed) logger.info('computed antler estimates', estimates);
     // Feral hog rows: staff's marks from the seed file on a fresh database, then a rebuild when the
     // rule changed, marks were seeded, or hunt years were loaded or relinked to other lands.
     await syncFeralHogs(stores, profile.feralHogs, feralHogSeedFiles(config.seedDir), logger, [

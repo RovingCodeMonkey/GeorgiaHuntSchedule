@@ -796,6 +796,8 @@ export const dataLoads = sqliteTable(
     appliedByLabel: text('applied_by_label'),
     /** Restore: the load whose input this one re-applies. */
     restoredFrom: integer('restored_from'),
+    /** Staff's answers to the load's clashes (`ClashChoices` JSON, trophy antlers); null: none given. */
+    choicesJson: text('choices_json'),
   },
   (t) => [index('data_loads_source_idx').on(t.sourceKey, t.seasonStartYear, t.id)],
 );
@@ -949,6 +951,16 @@ export const huntHarvestHistory = sqliteTable(
     avgFirstSeason: integer('avg_first_season'),
     /** p₀: the typical rate for the animal and weapon the average leans toward (the Recommended sort's yardstick). */
     typicalSuccess: real('typical_success'),
+    /**
+     * The same figures counting bucks only (Deer seasons with a buck count; does never count): the
+     * Trophy bucks + success sort. Null without buck history.
+     */
+    buckLastSeason: integer('buck_last_season'),
+    buckLastHunters: integer('buck_last_hunters'),
+    buckLastHarvest: integer('buck_last_harvest'),
+    buckAvgSuccess: real('buck_avg_success'),
+    buckAvgSeasons: integer('buck_avg_seasons'),
+    buckTypicalSuccess: real('buck_typical_success'),
     /** ISO timestamp. */
     computedAt: text('computed_at').notNull(),
   },
@@ -1292,5 +1304,85 @@ export const limitHits = sqliteTable(
   },
   (t) => [index('limit_hits_key_at_idx').on(t.key, t.at), index('limit_hits_at_idx').on(t.at)],
 );
+
+// ----- trophy antlers (domain/antlers.ts) ----------------------------------
+
+/**
+ * A land's best buck: the applied list's row (origin `list`: kind `scored`, or `estimate` when listed
+ * as one) and the app's own (origin `calculated`: kind `parent` or `estimate`, rewritten by
+ * `refreshAntlerEstimates` whenever the list, the registry or the check-in summaries change).
+ */
+export const landAntlers = sqliteTable(
+  'land_antlers',
+  {
+    publicLandId: integer('public_land_id')
+      .notNull()
+      .references(() => publicLands.id, { onDelete: 'cascade' }),
+    /** list | calculated */
+    origin: text('origin').notNull(),
+    /** scored | parent | estimate */
+    kind: text('kind').notNull(),
+    /** Whole eighths of an inch (162 4/8 = 1300). */
+    scoreEighths: integer('score_eighths').notNull(),
+    nonTypical: integer('non_typical', { mode: 'boolean' }).notNull().default(false),
+    /** `ANTLER_METHODS`; null when unknown. */
+    method: text('method'),
+    /** The list's name for the area, or the parent land's name. */
+    sourceName: text('source_name'),
+  },
+  (t) => [primaryKey({ columns: [t.publicLandId, t.origin] })],
+);
+
+/** A county's record in the applied list (county-wide: it includes private land). */
+export const countyAntlers = sqliteTable('county_antlers', {
+  countyId: integer('county_id')
+    .primaryKey()
+    .references(() => counties.id),
+  scoreEighths: integer('score_eighths').notNull(),
+  nonTypical: integer('non_typical', { mode: 'boolean' }).notNull().default(false),
+  method: text('method'),
+});
+
+/** One officially scored buck in the Georgia Deer Registry. Hunters' names are never stored. */
+export const deerRegistry = sqliteTable(
+  'deer_registry',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    countyId: integer('county_id')
+      .notNull()
+      .references(() => counties.id),
+    scoreEighths: integer('score_eighths').notNull(),
+    /** Null: the registry gives no record type. */
+    nonTypical: integer('non_typical', { mode: 'boolean' }),
+    method: text('method'),
+    year: integer('year'),
+  },
+  (t) => [index('deer_registry_county_idx').on(t.countyId)],
+);
+
+/**
+ * Staff's score for a land ("Trophy antlers" on the admin land page): it replaces the list's and the
+ * app's. `base_*` is the list's row for the land when staff set it, which decides whether a later
+ * list clashes (`clashOutcome`).
+ */
+export const publicLandAntlers = sqliteTable('public_land_antlers', {
+  publicLandId: integer('public_land_id')
+    .primaryKey()
+    .references(() => publicLands.id, { onDelete: 'cascade' }),
+  /** scored | estimate */
+  kind: text('kind').notNull(),
+  scoreEighths: integer('score_eighths').notNull(),
+  nonTypical: integer('non_typical', { mode: 'boolean' }).notNull().default(false),
+  method: text('method'),
+  reason: text('reason').notNull(),
+  /** The list's row when set (null: the list had none). */
+  baseKind: text('base_kind'),
+  baseScoreEighths: integer('base_score_eighths'),
+  baseNonTypical: integer('base_non_typical', { mode: 'boolean' }),
+  baseMethod: text('base_method'),
+  updatedAt: text('updated_at').notNull(),
+  /** The staff member's label at the time (their email). */
+  updatedBy: text('updated_by'),
+});
 
 export * from './auth-schema.js';

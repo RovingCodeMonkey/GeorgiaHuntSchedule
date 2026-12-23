@@ -107,7 +107,7 @@ export function MyHuntBar({
     onPlanOpen(false);
   };
   const body = planOpen && (
-    <Suspense fallback={<Loader size="sm" m="md" aria-label="Loading the calendar" />}>
+    <Suspense fallback={<Loader size="sm" m="md" role="status" aria-label="Loading the calendar" />}>
       <PlanPopover
         mark={bar.mark}
         season={season}

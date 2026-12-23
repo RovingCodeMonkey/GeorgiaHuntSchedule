@@ -1,7 +1,9 @@
 import type { SourceKey } from '../../domain/data-sources.js';
+import { antlers } from './antlers.js';
 import { bear } from './bear.js';
 import { corpsLands } from './corps-lands.js';
 import { cwd } from './cwd.js';
+import { deerRegistry } from './deer-registry.js';
 import { landOutlines } from './land-outlines.js';
 import { mast, mastRoutes } from './mast.js';
 import { rut } from './rut.js';
@@ -22,6 +24,8 @@ export const DATA_SOURCES: Readonly<Record<SourceKey, AnySourceAdapter>> = {
   'mast-routes': mastRoutes,
   mast,
   cwd,
+  'deer-registry': deerRegistry,
+  antlers,
 };
 
 export function adapterOf(key: SourceKey): AnySourceAdapter {

@@ -208,7 +208,7 @@ export function SearchPage(): JSX.Element {
     <Suspense
       fallback={
         <Center h="100%">
-          <Loader aria-label="Loading map" />
+          <Loader role="status" aria-label="Loading map" />
         </Center>
       }
     >

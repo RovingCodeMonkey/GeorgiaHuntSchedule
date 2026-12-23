@@ -1,3 +1,4 @@
+import type { AntlersSeed, DeerRegistrySeed } from './antlers.js';
 import type { BookletSeed } from './booklet.js';
 import type { CorpsLandsSeed } from './corps.js';
 import type { CorpsAreasSeed } from './corps-areas.js';
@@ -76,6 +77,26 @@ export interface RutSeedFiles {
   write(seed: RutSeed): Promise<string>;
   /** The file's name and text as committed (a load's seed file download). */
   text(seed: RutSeed): { readonly name: string; readonly text: string };
+}
+
+/**
+ * The committed trophy list (`antlers-ga.json`): each area's best buck and each county's record.
+ * Implemented by `infra/data/antler-files.ts`.
+ */
+export interface AntlersSeedFiles {
+  read(): Promise<AntlersSeed | null>;
+  write(seed: AntlersSeed): Promise<string>;
+  text(seed: AntlersSeed): { readonly name: string; readonly text: string };
+}
+
+/**
+ * The committed Georgia Deer Registry rows (`deer-registry.json`), without hunters' names.
+ * Implemented by `infra/data/antler-files.ts`.
+ */
+export interface DeerRegistrySeedFiles {
+  read(): Promise<DeerRegistrySeed | null>;
+  write(seed: DeerRegistrySeed): Promise<string>;
+  text(seed: DeerRegistrySeed): { readonly name: string; readonly text: string };
 }
 
 /**

@@ -11,11 +11,14 @@ import type { LoadPreview, SeasonUnit, SourceArchive, SourceKey } from '../../do
 import { ValidationError } from '../../domain/errors.js';
 import type { HarvestSource } from '../../domain/harvest.js';
 import type { LandOutlineSource } from '../../domain/land-outlines.js';
+import type { AntlerClash, ClashChoices } from '../../domain/antlers.js';
 import type {
+  AntlersSeedFiles,
   BearHarvestSeedFiles,
   CorpsAreasSeedFiles,
   CorpsLandsSeedFiles,
   CountyNoticeSeedFiles,
+  DeerRegistrySeedFiles,
   HarvestSeedFiles,
   LandAreasSeedFiles,
   LandShapesSeedFiles,
@@ -60,6 +63,10 @@ export interface DataSourceDeps {
   readonly corpsSeeds?: CorpsLandsSeedFiles | null;
   /** The Corps projects' hunting areas, read off their maps (the outline build); absent or null: none. */
   readonly corpsAreaSeeds?: CorpsAreasSeedFiles | null;
+  /** The committed trophy list; absent or null: no seed files (unit tests). */
+  readonly antlerSeeds?: AntlersSeedFiles | null;
+  /** The committed Deer Registry rows; absent or null: no seed files (unit tests). */
+  readonly deerRegistrySeeds?: DeerRegistrySeedFiles | null;
   /** Georgia's counties (the committed outlines); empty when unknown (unit tests): then the lookup list. */
   countyNames(): Promise<readonly string[]>;
   /** Georgia's county outlines (which counties border which); null when unknown (unit tests). */
@@ -169,8 +176,16 @@ export interface DataSourceAdapter<I> {
   expected?(deps: DataSourceDeps, today: string): Promise<string | null>;
   /** Matches names, runs checks and diffs against what is stored. Writes nothing. */
   preview(input: I, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
-  /** Replaces the source's stored rows for that season (and recomputes what depends on them). */
-  apply(input: I, season: number | null, deps: DataSourceDeps, actor: AuditActor): Promise<void>;
+  /**
+   * Replaces the source's stored rows for that season (and recomputes what depends on them).
+   * `choices`: staff's answers to the load's clashes (trophy antlers; empty otherwise).
+   */
+  apply(input: I, season: number | null, deps: DataSourceDeps, actor: AuditActor, choices: ClashChoices): Promise<void>;
+  /**
+   * The clashes the input has with staff's own values now (trophy antlers): `applyLoad` works them
+   * out again before it writes and refuses while one has no answer that holds.
+   */
+  readonly clashes?: (input: I, deps: DataSourceDeps) => Promise<AntlerClash[]>;
   /** Seasons the database holds (empty for a source without seasons). */
   storedSeasons(deps: DataSourceDeps): Promise<number[]>;
   /** Whether the database holds anything for that season (loaded before loads were recorded, too). */
@@ -202,14 +217,21 @@ export type SeedFiles = SeedFileText | readonly SeedFileText[];
 /** An adapter whose input is checked against its schema at every call (inputs come back from the database). */
 export type AnySourceAdapter = Omit<
   DataSourceAdapter<unknown>,
-  'inputSchema' | 'inputHash' | 'preview' | 'apply' | 'seedFile' | 'form'
+  'inputSchema' | 'inputHash' | 'preview' | 'apply' | 'seedFile' | 'form' | 'clashes'
 > & {
   readonly form?: { formSourceUrl(input: unknown): string | null };
   /** Checks an input against the source's schema (a typed form), throwing a ValidationError. */
   parseInput(input: unknown): unknown;
   inputHash(input: unknown): string;
   preview(input: unknown, season: number | null, deps: DataSourceDeps): Promise<LoadPreview>;
-  apply(input: unknown, season: number | null, deps: DataSourceDeps, actor: AuditActor): Promise<void>;
+  apply(
+    input: unknown,
+    season: number | null,
+    deps: DataSourceDeps,
+    actor: AuditActor,
+    choices?: ClashChoices,
+  ): Promise<void>;
+  readonly clashes?: (input: unknown, deps: DataSourceDeps) => Promise<AntlerClash[]>;
   seedFile(
     input: unknown,
     season: number | null,
@@ -233,14 +255,15 @@ export function defineSource<I>(adapter: DataSourceAdapter<I>): AnySourceAdapter
     }
     return parsed.data;
   };
-  const { form, ...rest } = adapter;
+  const { form, clashes, ...rest } = adapter;
   return {
     ...rest,
     ...(form ? { form: { formSourceUrl: (input: unknown) => form.formSourceUrl(parse(input)) } } : {}),
+    ...(clashes ? { clashes: (input: unknown, deps: DataSourceDeps) => clashes(parse(input), deps) } : {}),
     parseInput: parse,
     inputHash: (input) => adapter.inputHash(parse(input)),
     preview: (input, season, deps) => adapter.preview(parse(input), season, deps),
-    apply: (input, season, deps, actor) => adapter.apply(parse(input), season, deps, actor),
+    apply: (input, season, deps, actor, choices = {}) => adapter.apply(parse(input), season, deps, actor, choices),
     seedFile: (input, season, meta, deps) => adapter.seedFile(parse(input), season, meta, deps),
   };
 }

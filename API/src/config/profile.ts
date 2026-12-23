@@ -1,4 +1,5 @@
 import type { AnimalGroup } from '../domain/animal-groups.js';
+import type { TrophyRule } from '../domain/antlers.js';
 import type { AnimalIconKey } from '../domain/calendar.js';
 import type { FeralHogRule } from '../domain/feral-hogs.js';
 import type { HarvestAnimal } from '../domain/harvest.js';
@@ -282,6 +283,12 @@ export interface BookletProfile {
 
   /** Which statewide seasons a Corps project's rule-made hunts follow (`domain/corps.ts`). */
   readonly corps: CorpsSeasonRule;
+
+  /**
+   * Trophy antlers (`domain/antlers.ts`): the animals they apply to, the antler factor and estimate
+   * numbers, the Deer Registry's address and county spellings, and the publishers credited.
+   */
+  readonly trophy: TrophyRule;
 }
 
 /** One Corps of Engineers project's land and the published shapes its outline comes from. */
