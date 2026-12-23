@@ -3,13 +3,13 @@
 <!-- plan
 index: Caching on the server and in the browser
 status: In progress
-next: PR 2 `feat/near-lists` (shared lists for near-me searches, rounded location) waits for review; then PR 3 `feat/browser-cache` (no migration); all before the July launch
+next: PR 2 `feat/near-lists` (#196: shared lists for near-me searches, rounded location) waits for review; then PR 3 `feat/browser-cache` (no migration); all before the July launch
 mockups: no
 build: Opus, medium
 -->
 
 Status: **In progress** (Dec 23, 2026). The first two PRs are built: `feat/server-cache` (#192, sections 2 and 3) and
-`feat/near-lists` (section 4). What differs is in section 6. Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
+`feat/near-lists` (#196, section 4). What differs is in section 6. Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
 reach open pages and the offline copy" from the [architecture review](../history/2026-12-architecture-review.md): the
 signal that clears the server's cache is the same one that tells browsers their copy is old, so they are built together.
 
