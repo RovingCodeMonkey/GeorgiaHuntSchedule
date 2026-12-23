@@ -30,7 +30,7 @@ close smaller gaps before the site goes public.
    - Add `npm audit --omit=dev --audit-level=high` to the CI `check` job.
    - The AWS deploy workflows hold the deploy key and OIDC roles, so their third-party actions get pinned to commit
      SHAs. That rule is now in the [AWS deployment](2026-12-aws-deployment.md) plan's secrets section.
-4. **Clear expired sign-in rows** in the daily timer (`API/src/services/data-sources/check-timer.ts` or a sibling).
+4. **Done** (`API/src/services/housekeeping.ts`): **clear expired sign-in rows** in the daily timer (`API/src/services/data-sources/check-timer.ts` or a sibling).
    Better Auth deletes an expired session only when that session is read, so these build up:
    - sessions past `expires_at`;
    - `verification` rows past `expires_at` (password reset, invite and trusted-device tokens);
@@ -79,5 +79,4 @@ close smaller gaps before the site goes public.
   `analytics-and-seo` Part 2's per-page HTML renderer); keep prod request logs for `/mcp` and `/og/*` alongside `/api/*`.
 - **Item 3:** Prefer scheduled/advisory `npm audit` + Dependabot PRs rather than blocking urgent hotfixes on npm outages
   or unpatched transitive CVEs.
-- **Item 4:** Auth-table expiration indexes and daily cleanup moved to Phase 0
-  [server reliability](2026-12-server-reliability-and-housekeeping.md).
+- **Item 4:** done in Phase 0 [server reliability](../history/2026-12-server-reliability-and-housekeeping.md).

@@ -111,7 +111,7 @@ numbers to adjust are the 40″ step (`trophy.stepInches`) and the half weight f
   and `release.yml`.
 - Scrub `audit_log` on **admin deletions** (required for COPPA under-13 requests) and the 7-day unverified sweep — not
   only user self-deletion — and audit `audit_log.details` JSON for residual emails/names.
-- Register the 12-month sign-in event pruning on the shared daily housekeeping runner (Phase 0
-  [server reliability](2026-12-server-reliability-and-housekeeping.md)).
+- Register the 12-month sign-in event pruning on the shared daily housekeeping runner (`housekeepingTasks`; Phase 0
+  [server reliability](../history/2026-12-server-reliability-and-housekeeping.md)).
 - Include `/about`, `/privacy`, and `/terms` in `analytics-and-seo` Part 2's public route list, and note manual
   Terraform `base` apply + SNS subscription confirmation in `launch-checklist.md`.

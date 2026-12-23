@@ -137,6 +137,26 @@ copies=$(docker compose exec -T s3 ls /s3/practice/snapshots)
 [[ $copies == pre-r2-*.db ]] || { echo "copy before migrating: got '$copies'" >&2; exit 1; }
 expect 'copies left on the server' '' "$(in_app ls /data/snapshots)"
 
+step 'Litestream keeps emptying the WAL during a bulk write'
+# While Litestream runs, only it can empty that file. The app stays up, as in a staff import.
+in_app node -e "
+  const db = new (require('better-sqlite3'))('/data/hunts.db', { timeout: 20000 });
+  db.exec('CREATE TABLE bulk (data blob)');
+  const add = db.prepare('INSERT INTO bulk VALUES (randomblob(4000))');
+  const round = db.transaction(() => { for (let i = 0; i < 2500; i++) add.run(); });
+  let rounds = 0;
+  const next = () => {
+    round();
+    if (++rounds < 12) return setTimeout(next, 2000);
+    db.exec('DROP TABLE bulk');
+    db.close();
+  };
+  next();"
+wal=$(in_app stat -c %s /data/hunts.db-wal)
+echo "WAL after writing 120 MB: $((wal / 1000000)) MB"
+((wal < 60000000)) || { echo 'the WAL keeps growing' >&2; exit 1; }
+expect 'still running' r2 "$(running)"
+
 step 'a release whose migration fails: the old one stays'
 must_fail ./deploy.sh r3
 expect 'running release' r2 "$(running)"
@@ -157,6 +177,7 @@ MAX_AGE_MINUTES=-1 must_fail restore_test
 
 step 'the server is lost, and a new one restores the database'
 docker compose stop app
+expect 'the app closed its database and ended well' 0 "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq app)")"
 docker compose stop litestream
 # server.sh deletes a server only after this.
 expect 'Litestream ended well' 0 "$(docker inspect --format '{{.State.ExitCode}}' "$(docker compose ps -aq litestream)")"

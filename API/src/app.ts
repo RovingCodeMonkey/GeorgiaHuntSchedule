@@ -1,13 +1,16 @@
-import { Hono, type MiddlewareHandler } from 'hono';
-import { bodyLimit } from 'hono/body-limit';
+import { Hono } from 'hono';
 import { except } from 'hono/combine';
 import { csrf } from 'hono/csrf';
-import { HTTPException } from 'hono/http-exception';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
-import { timeout } from 'hono/timeout';
 import { apiRoutes } from './http/api.js';
 import { withTrustedClientAddress } from './http/client-address.js';
+import {
+  apiSecurityHeaders,
+  bodyAndTimeout,
+  publicBodyAndTimeout,
+  publicRateLimit,
+} from './http/middleware/api-defaults.js';
 import { errorHandler, notFoundHandler } from './http/middleware/error-handler.js';
 import { byAddress, rateLimit } from './http/middleware/rate-limit.js';
 import { ResponseCache } from './http/response-cache.js';
@@ -15,13 +18,6 @@ import { healthRoutes } from './http/routes/health.js';
 import type { AppDeps, AppEnv } from './http/types.js';
 import { mountWeb } from './http/web.js';
 
-/** Request bodies outside the staff routes: searches with long selections fit easily. */
-export const PUBLIC_MAX_BODY_BYTES = 64 * 1024;
-/**
- * Public requests are single queries; anything slower is a fault, not work. Longer than `EXPORT_TIMEOUT_MS`, so a
- * slow download is answered by its own error.
- */
-export const PUBLIC_TIMEOUT_MS = 30_000;
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);
 
@@ -54,42 +50,23 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
 
   app.route('/health', healthRoutes);
 
-  // API responses are data, never pages: nothing may run or frame them. Each says which version of the public data it
-  // comes from, read before the work: an answer may be newer than it says, never older.
+  app.use('/api/*', apiSecurityHeaders());
+  // Each answer says which version of the public data it comes from, read before the work: it may be newer than it says,
+  // never older.
   app.use('/api/*', async (c, next) => {
     const version = await deps.stores.dataVersion();
     await next();
     c.header('X-Data-Version', version);
-    c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   });
 
-  const tooLarge = (maxSize: number): MiddlewareHandler<AppEnv> =>
-    bodyLimit({
-      maxSize,
-      onError: () => {
-        throw new HTTPException(413, { message: `Request body exceeds ${String(maxSize)} bytes` });
-      },
-    });
   // Staff routes take booklet PDFs and area shapes, and a booklet with LLM gap filling (or a
   // throttled harvest import) can take minutes: fail cleanly rather than hang.
-  app.use('/api/admin/*', tooLarge(deps.config.maxUploadBytes), timeout(deps.config.requestTimeoutMs));
-  // Everything else is small JSON and quick queries.
-  app.use('/api/*', except('/api/admin/*', tooLarge(PUBLIC_MAX_BODY_BYTES), timeout(PUBLIC_TIMEOUT_MS)));
+  app.use('/api/admin/*', bodyAndTimeout(deps.config.maxUploadBytes, deps.config.requestTimeoutMs));
+  app.use('/api/*', except('/api/admin/*', publicBodyAndTimeout()));
 
   // Public limits per client address (Better Auth limits its own endpoints; staff have theirs).
   const { requestsPerMinute, exportsPerMinute } = deps.config.publicLimits;
-  app.use(
-    '/api/*',
-    except(
-      ['/api/admin/*', '/api/auth/*'],
-      rateLimit({
-        max: requestsPerMinute,
-        windowMs: 60_000,
-        key: byAddress,
-        message: 'Too many requests in a short time. Wait a moment and try again.',
-      }),
-    ),
-  );
+  app.use('/api/*', except(['/api/admin/*', '/api/auth/*'], publicRateLimit(requestsPerMinute)));
   app.use(
     '/api/hunts/export',
     rateLimit({

@@ -45,6 +45,9 @@ jobs:
           GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
           MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}
           MICROSOFT_TENANT_ID: ${{ vars.MICROSOFT_TENANT_ID }}
+          SEARCH_CACHE_MB: ${{ vars.SEARCH_CACHE_MB }}
+          EXPORT_WORKERS: ${{ vars.EXPORT_WORKERS }}
+          PUBLIC_REQUESTS_PER_MINUTE: ${{ vars.PUBLIC_REQUESTS_PER_MINUTE }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           BETTER_AUTH_SECRETS: ${{ secrets.BETTER_AUTH_SECRETS }}
           SMTP_URL: ${{ secrets.SMTP_URL }}

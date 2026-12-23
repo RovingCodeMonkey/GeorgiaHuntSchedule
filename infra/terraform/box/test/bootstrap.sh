@@ -41,6 +41,7 @@ expect 'no root over SSH' no "$(ssh_setting permitrootlogin)"
 expect 'fail2ban watches SSH' yes "$(sudo fail2ban-client status sshd >/dev/null && echo yes)"
 expect 'security updates' 1 "$(apt-config dump APT::Periodic::Unattended-Upgrade | grep -c '"1"')"
 expect 'restarts for them' 1 "$(apt-config dump Unattended-Upgrade::Automatic-Reboot | grep -c 'Reboot "true"')"
+expect 'restarts at midday in Georgia' 1 "$(apt-config dump Unattended-Upgrade::Automatic-Reboot-Time | grep -c '"18:00"')"
 expect 'swap' yes "$(swapon --show=NAME --noheadings | grep -qx /swapfile && echo yes)"
 expect 'swap after a restart' 1 "$(grep -c '^/swapfile ' /etc/fstab)"
 

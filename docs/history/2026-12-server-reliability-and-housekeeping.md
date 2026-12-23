@@ -1,15 +1,26 @@
-# Plan: Server shutdown, auth cleanup, memory limits, and shared daily housekeeping
+# Server shutdown, auth cleanup, memory limits, and shared daily housekeeping
 
-<!-- plan
-index: Server shutdown, auth cleanup, memory limits, and shared daily housekeeping
-status: Todo
-next: Build as `fix/server-reliability-housekeeping` (next free migration)
-mockups: no
-build: Opus, high
-gemini: Neon, high
--->
+Status: **Done** (Dec 23, 2026), in one PR (migration `0044`). Phase 0 #2.
 
-Status: **Todo** (Dec 23, 2026). Phase 0 #2 (do first). One PR, next free migration (Better Auth expiration indexes).
+> Historical record, kept for the reasoning. The current rules are in [API/AGENTS.md](../../API/AGENTS.md),
+> [API auth and social](../architecture/api-auth-and-social.md) and the rule files for the
+> [database](../../.claude/rules/api-database.md), [requests](../../.claude/rules/api-http.md) and
+> [server](../../.claude/rules/deployment.md).
+
+## How the build differed
+
+- **Shutdown lives in `API/src/lib/shutdown.ts`**, so it can be tested with a real HTTP server. Open requests get 7.5
+  seconds, then their connections are cut and the database closes half a second later. Such a shutdown now exits with 0:
+  the database is closed properly, which is what the code should say.
+- **Idle connections are closed again every quarter second** while it waits. Caddy keeps its connections open, and one
+  becomes idle only after its last answer.
+- **A stopped data check counts as nothing**: no failure, no back-off, and the source stays due. "Check now" isn't
+  stopped, only cut off with the other requests.
+- **Sign-in limit counts are kept for a day.** The [security plan](../plans/2026-12-security-hygiene.md) said 15 minutes, but the
+  sign-up limit counts back an hour, so deleting sooner would have reset it.
+- **`NODE_OPTIONS=--max-old-space-size=1024`** came with the app's memory limit. Node sizes its heap by the container's
+  limit, so 1200 MB alone would have halved the memory a booklet import can use.
+- **The housekeeping runs between 1 and 2 AM** Georgia time, before the data check (2 to 5 AM), on every server.
 
 ## Why
 

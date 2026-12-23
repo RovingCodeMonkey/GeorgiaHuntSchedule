@@ -66,7 +66,8 @@ apt_get update
 apt_get install docker-ce docker-ce-cli containerd.io docker-compose-plugin
 systemctl enable --now docker
 
-echo '=== security updates every day, with a restart at 09:00 UTC (4 or 5 AM in Georgia) when one needs it'
+echo '=== security updates every day, with a restart at 18:00 UTC (1 or 2 PM in Georgia) when one needs it'
+# Midday, because hunters look things up before dawn and in the evening.
 # Docker is left out: updating it stops the site for a moment, and a rebuild brings a new one.
 cat >/etc/apt/apt.conf.d/20auto-upgrades <<'CONF'
 APT::Periodic::Update-Package-Lists "1";
@@ -74,7 +75,7 @@ APT::Periodic::Unattended-Upgrade "1";
 CONF
 cat >/etc/apt/apt.conf.d/60ga-hunts <<'CONF'
 Unattended-Upgrade::Automatic-Reboot "true";
-Unattended-Upgrade::Automatic-Reboot-Time "09:00";
+Unattended-Upgrade::Automatic-Reboot-Time "18:00";
 CONF
 systemctl enable --now unattended-upgrades
 
