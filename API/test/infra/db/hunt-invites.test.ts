@@ -37,6 +37,8 @@ describe('SqliteHuntInviteStore', () => {
   let bob: string;
   let cal: string;
   let deer: number;
+  const invitesWaiting = async (userId: string, today: string): Promise<number> =>
+    (await stores.userBootstrap(userId, today)).waiting.huntInvites;
 
   beforeEach(async () => {
     ctx = authApp();
@@ -93,9 +95,9 @@ describe('SqliteHuntInviteStore', () => {
       from: { id: ann, name: 'ann' },
       hunt: { id: deer, locationName: 'Allatoona WMA', animal: 'Deer', weaponType: 'Archery' },
     });
-    expect(await stores.invites.incomingCount(bob, TODAY)).toBe(1);
+    expect(await invitesWaiting(bob, TODAY)).toBe(1);
     // An ended hunt's invites are no longer listed or counted.
-    expect(await stores.invites.incomingCount(bob, '2026-10-17')).toBe(0);
+    expect(await invitesWaiting(bob, '2026-10-17')).toBe(0);
     expect((await stores.invites.list(bob, '2026-10-17')).incoming).toEqual([]);
   });
 
@@ -110,7 +112,7 @@ describe('SqliteHuntInviteStore', () => {
     expect((await stores.marks.list(bob)).map((m) => [m.huntId, m.status, m.days])).toEqual([
       [deer, 'going', [{ from: '2026-10-03', to: '2026-10-06' }]],
     ]);
-    expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
+    expect(await invitesWaiting(bob, TODAY)).toBe(0);
     expect((await stores.invites.list(ann, TODAY)).outgoing[0]).toMatchObject({ status: 'accepted' });
     await expect(stores.invites.accept(bob, id)).rejects.toMatchObject({ code: 'NOT_FOUND' });
   });
@@ -126,17 +128,17 @@ describe('SqliteHuntInviteStore', () => {
 
     await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     await stores.marks.set(ann, deer, 'interested');
-    expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
+    expect(await invitesWaiting(bob, TODAY)).toBe(0);
 
     await stores.marks.set(ann, deer, 'going');
     await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     await stores.marks.clear(ann, deer);
-    expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
+    expect(await invitesWaiting(bob, TODAY)).toBe(0);
 
     await stores.marks.set(ann, deer, 'going');
     await stores.invites.send(ann, deer, [bob], null, '', TODAY);
     await stores.friends.remove(bob, ann);
-    expect(await stores.invites.incomingCount(bob, TODAY)).toBe(0);
+    expect(await invitesWaiting(bob, TODAY)).toBe(0);
   });
 
   it('refuses invites to a hunt that has ended (they would never be listed)', async () => {

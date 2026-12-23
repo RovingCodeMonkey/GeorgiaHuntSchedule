@@ -80,32 +80,50 @@ jobs:
           cache: npm
       - run: npm ci
         if: needs.changes.outputs.app != 'false'
-      - name: Playwright version
-        id: playwright
+      - name: Versions of Playwright and of this machine
+        id: versions
         if: needs.changes.outputs.app != 'false'
-        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "playwright=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "machine=$ImageOS-$ImageVersion" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
         id: browsers
         if: needs.changes.outputs.app != 'false'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.versions.outputs.playwright }}
       - name: Install Chromium
         if: needs.changes.outputs.app != 'false' && steps.browsers.outputs.cache-hit != 'true'
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
         working-directory: Web
-      - name: Install Chromium's system libraries
-        if: steps.browsers.outputs.cache-hit == 'true'
-        run: npx playwright install-deps chromium
+      # Ubuntu's servers sometimes take four minutes over these 25 MB. The packages fit one version of GitHub's machine, so
+      # a new version downloads them again.
+      - name: Cache the system packages
+        id: packages
+        if: needs.changes.outputs.app != 'false'
+        uses: actions/cache@v4
+        with:
+          path: ~/system-packages
+          key: packages-${{ steps.versions.outputs.machine }}-playwright-${{ steps.versions.outputs.playwright }}
+      - name: Install Chromium's system libraries and Roboto (cached)
+        if: steps.packages.outputs.cache-hit == 'true'
+        run: sudo dpkg --install ~/system-packages/*.deb
+      - name: Install Chromium's system libraries and Roboto
+        if: needs.changes.outputs.app != 'false' && steps.packages.outputs.cache-hit != 'true'
+        run: |
+          echo 'APT::Keep-Downloaded-Packages "true";' | sudo tee /etc/apt/apt.conf.d/99-keep-packages
+          sudo apt-get clean
+          npx playwright install-deps chromium
+          sudo apt-get install -y -qq --no-install-recommends fonts-roboto
+          mkdir -p ~/system-packages
+          cp /var/cache/apt/archives/*.deb ~/system-packages/
         working-directory: Web
       # The layout tests measure text. Ubuntu's system-ui is DejaVu Sans, far wider than any phone's font, so the
       # browser gets Roboto (Android's) for system-ui and sans-serif, as the app's font stack would on a phone.
       - name: Phone fonts (Roboto)
         if: needs.changes.outputs.app != 'false'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq --no-install-recommends fonts-roboto
           mkdir -p ~/.config/fontconfig
           cat > ~/.config/fontconfig/fonts.conf <<'EOF'
           <?xml version="1.0"?>

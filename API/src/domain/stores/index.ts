@@ -24,7 +24,14 @@ import type {
   RutStore,
   ZoneMapStore,
 } from './lands.js';
-import type { FreeDayStore, FriendStore, HuntInviteStore, HuntMarkStore, SavedSearchStore } from './social.js';
+import type {
+  FreeDayStore,
+  FriendStore,
+  HuntInviteStore,
+  HuntMarkStore,
+  SavedSearchStore,
+  UserBootstrap,
+} from './social.js';
 import type { TripStore } from './trips.js';
 
 export * from './admin.js';
@@ -63,6 +70,8 @@ export interface Stores {
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;
   readonly audit: AuditStore;
+  /** Everything a page load asks about the signed-in user, in one call that reads their settings once. */
+  userBootstrap(userId: string, today: string): Promise<UserBootstrap>;
   /**
    * Copies the whole database (consistently, while in use) into the backup folder and prunes old
    * copies. Returns the file written, or null when there is nothing to keep (an in-memory database).

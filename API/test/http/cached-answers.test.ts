@@ -219,6 +219,38 @@ describe('public answers through the cache', () => {
     expect(await twice('?season=2026&season=2025')).toBe('miss');
   });
 
+  it('keeps an area page from its first visit, and builds it again after a staff change', async () => {
+    const [land] = await ctx.stores.publicLands.listDetailed();
+    const path = `/api/public-lands/${String(land?.id)}`;
+    const get = vi.spyOn(ctx.stores.publicLands, 'get');
+    const first = await (await ctx.request(path)).json();
+    expect(last()).toBe('miss');
+    get.mockClear();
+    expect(await (await ctx.request(path)).json()).toEqual(first);
+    expect(last()).toBe('hit');
+    expect(get).not.toHaveBeenCalled();
+
+    const archery = (await ctx.stores.lookups.list('weapon')).find((w) => w.name === 'Archery');
+    await ctx.stores.lookups.rename('weapon', archery?.id ?? 0, 'Bow', ACTOR);
+    await ctx.request(path);
+    expect(last()).toBe('miss');
+    // A land that isn't there is never kept.
+    for (let i = 0; i < 2; i += 1) expect((await ctx.request('/api/public-lands/999999')).status).toBe(404);
+  });
+
+  it('reads nothing more for a search that finds nothing', async () => {
+    const reads = [
+      vi.spyOn(ctx.stores.rut, 'forLands'),
+      vi.spyOn(ctx.stores.publicLands, 'mapTargets'),
+      vi.spyOn(ctx.stores.notices, 'list'),
+      vi.spyOn(ctx.stores.booklet, 'huntLinks'),
+    ];
+    for (const near of [{}, { lat: 33, lon: -84, radius_miles: 50 }]) {
+      expect((await search({ season: 2026, animal: ['Unicorn'], ...near })).hunts).toEqual([]);
+    }
+    for (const read of reads) expect(read).not.toHaveBeenCalled();
+  });
+
   it('sends gzip to those who take it, plain text to the rest, and 304 to those who have it', async () => {
     const path = '/api/hunts/filters?season=2026';
     const plain = await ctx.request(path);

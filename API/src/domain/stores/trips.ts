@@ -138,8 +138,4 @@ export interface TripStore {
   removePerson(tripId: number, userId: string, otherId: string): Promise<void>;
   /** Before an account is deleted: leaves every trip, handing each over (`handOver`). */
   leaveAll(userId: string): Promise<void>;
-  /** Trip invites waiting for this user (the avatar's dot), on trips that haven't ended. */
-  inviteCount(userId: string, today: string): Promise<number>;
-  /** A trip the user is going on that is on today. */
-  tripNow(userId: string, today: string): Promise<{ readonly id: number; readonly name: string } | null>;
 }

@@ -143,10 +143,6 @@ export class SqliteFriendStore implements FriendStore {
     });
   }
 
-  incomingCount(userId: string): Promise<number> {
-    return settle(() => linksOf(this.db, userId).filter(({ row }) => relationOf(row, userId) === 'incoming').length);
-  }
-
   request(fromId: string, toId: string): Promise<FriendRequestOutcome> {
     if (fromId === toId) return Promise.reject(new ValidationError('You can’t send yourself a friend request'));
     return settle(() =>
@@ -421,6 +417,11 @@ function linksOf(db: SqliteDb, userId: string): { row: Row; other: FriendUser }[
       ),
     )
     .all();
+}
+
+/** How many requests others sent this user wait for an answer. */
+export function countFriendRequests(db: SqliteDb, userId: string): number {
+  return linksOf(db, userId).filter(({ row }) => relationOf(row, userId) === 'incoming').length;
 }
 
 function profileOf(db: SqliteDb, userId: string): FriendProfile {

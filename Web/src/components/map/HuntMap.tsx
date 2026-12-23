@@ -23,7 +23,7 @@ import MapGL, {
   type MapLayerMouseEvent,
   type MapRef,
 } from 'react-map-gl/maplibre';
-import type { GeoJSONSource } from 'maplibre-gl';
+import type { GeoJSONSource, Map as MapInstance, MapGeoJSONFeature } from 'maplibre-gl';
 import { areaPageLink } from '../../app/addresses';
 import type { HuntLocationFeature, HuntLocations } from '../../api/client';
 import { useLandOutlines } from '../../api/queries';
@@ -52,14 +52,7 @@ import {
   toFeatureCollection,
 } from '../../map/layers';
 import { typeBadgeProps } from '../../map/typeBadge';
-import {
-  emphasisOf,
-  LABEL_LAYER_IDS,
-  labelFeatures,
-  labelLayers,
-  LABELS_SOURCE,
-  visibleLabels,
-} from '../../map/labels';
+import { emphasisOf, LABEL_LAYER_IDS, labelFeatures, LABELS_SOURCE, visibleLabels } from '../../map/labels';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { useUiStore } from '../../state/ui';
 import { ButtonLink } from '../ButtonLink';
@@ -71,7 +64,35 @@ import { ARCHERY_ONLY_BADGE } from '../../search/specifics';
 import type { DateWindow } from '../../search/when';
 import { BasemapSwitch } from './BasemapSwitch';
 import classes from './HuntMap.module.css';
+import { LandNames, type LandNamesHandle } from './LandNames';
 import { useCornerInset } from './useCornerInset';
+
+/**
+ * What the map has drawn once idle, as `data-` attributes for the end-to-end tests. Working it out asks the map three
+ * times which features it drew and renders again, so it happens only in a browser that a test drives (Playwright sets
+ * `navigator.webdriver`); the tests still run on the same files visitors get.
+ */
+const READOUT = navigator.webdriver;
+
+interface Readout {
+  /** Dots and clusters drawn. */
+  readonly 'data-rendered-points': number;
+  /** Lands whose outline is drawn. */
+  readonly 'data-rendered-outlines': number;
+  /** Lands whose name shows, by id. */
+  readonly 'data-visible-labels': string;
+  readonly 'data-map-zoom': string;
+  /** "lon,lat", to find a place on screen. */
+  readonly 'data-map-center': string;
+}
+
+const NOTHING_DRAWN: Readout = {
+  'data-rendered-points': 0,
+  'data-rendered-outlines': 0,
+  'data-visible-labels': '',
+  'data-map-zoom': '',
+  'data-map-center': '',
+};
 
 export interface HuntMapProps {
   readonly locations: HuntLocations | undefined;
@@ -141,18 +162,12 @@ export default function HuntMap({
   /** The land whose popup is open, and where it opens ([lon, lat]: the click on its outline, or its dot). */
   const [selection, setSelection] = useState<{ land: HuntLocationFeature; at: readonly [number, number] } | null>(null);
   const selected = selection?.land ?? null;
-  /** Markers/clusters actually drawn once the map is idle (exposed for end-to-end tests). */
-  const [renderedPoints, setRenderedPoints] = useState(0);
-  /** Lands whose outline is drawn once the map is idle (exposed for end-to-end tests). */
-  const [renderedOutlines, setRenderedOutlines] = useState(0);
-  /** Lands whose name label shows once the map is idle, by id, and the zoom (exposed for end-to-end tests). */
-  const [shownLabels, setShownLabels] = useState('');
-  const [idleZoom, setIdleZoom] = useState('');
-  /** The map's centre once idle, "lon,lat" (exposed for end-to-end tests, to find a place on screen). */
-  const [idleCenter, setIdleCenter] = useState('');
-  /** The outlined land under the pointer, and whether anything clickable is. */
-  const [hovered, setHovered] = useState<number | null>(null);
-  const [overFeature, setOverFeature] = useState(false);
+  const [readout, setReadout] = useState(NOTHING_DRAWN);
+  /** Whether outlined lands have lost their dots (`OUTLINE_ZOOM`), as of the last time the map was idle. */
+  const [pastDots, setPastDots] = useState(false);
+  /** The outlined land under the pointer: `LandNames` marks it, so pointer moves don't render this component. */
+  const hovered = useRef<number | null>(null);
+  const landNames = useRef<LandNamesHandle>(null);
   /** The land a card asked to see ("Show on map"), until the map is clicked elsewhere. */
   const [highlighted, setHighlighted] = useState<number | null>(null);
   /** The land whose card is under the mouse (`previewLand`). */
@@ -177,17 +192,14 @@ export default function HuntMap({
   const resultOutlines = useMemo(() => (outlines?.features ?? []).filter((o) => byId.has(o.id)), [outlines, byId]);
   const outlined = useMemo(() => resultOutlines.map((o) => o.id), [resultOutlines]);
   const pointLayers = useMemo(() => locationLayers(outlined), [outlined]);
-  // The map's own hover wins, then a card under the mouse, then the card that asked to be shown.
-  const edged = hovered ?? previewId ?? focusedId;
-  const shapeLayers = useMemo(() => outlineLayers(outlined, edged), [outlined, edged]);
+  // A card under the mouse wins over the card that asked to be shown (and the map's own hover over both).
+  const marked = previewId ?? focusedId;
+  const shapeLayers = useMemo(() => outlineLayers(outlined), [outlined]);
   const focusedOutlined = focusedId !== null && outlined.includes(focusedId);
   // A previewed land's dot gets a ring while its dot shows: always without an outline, else zoomed out.
-  const previewRing =
-    previewedLand !== null && (!outlined.includes(previewedLand.id) || Number(idleZoom || '0') < OUTLINE_ZOOM);
+  const previewRing = previewedLand !== null && (!outlined.includes(previewedLand.id) || !pastDots);
   // One name per land in the results: inside its outline, else beside its dot.
   const labels = useMemo(() => labelFeatures(outlines?.features ?? [], features), [outlines, features]);
-  const emphasised = useMemo(() => emphasisOf(labels, edged), [labels, edged]);
-  const nameLayers = useMemo(() => labelLayers({ emphasised, scheme, basemap }), [emphasised, scheme, basemap]);
   const outlineSource = useMemo(
     () => (outlines ? { type: 'FeatureCollection' as const, features: [...outlines.features] } : null),
     [outlines],
@@ -241,23 +253,30 @@ export default function HuntMap({
   const countRendered = (): void => {
     const map = mapRef.current;
     if (!map?.getLayer(CLUSTER_LAYER) || !map.getLayer(POINT_LAYER) || !map.getLayer(BARE_POINT_LAYER)) return;
-    setRenderedPoints(map.queryRenderedFeatures({ layers: [CLUSTER_LAYER, POINT_LAYER, BARE_POINT_LAYER] }).length);
+    const points = map.queryRenderedFeatures({ layers: [CLUSTER_LAYER, POINT_LAYER, BARE_POINT_LAYER] });
     const shapes = map.getLayer(OUTLINE_FILL_LAYER) ? map.queryRenderedFeatures({ layers: [OUTLINE_FILL_LAYER] }) : [];
-    // A land's outline comes back once per tile it crosses: count lands, not pieces.
-    setRenderedOutlines(new Set(shapes.map((f) => Number(f.properties.public_land_id))).size);
     // Only labels placed (not crowded out) come back.
     const labelLayerIds = LABEL_LAYER_IDS.filter((id) => map.getLayer(id));
     const names = labelLayerIds.length > 0 ? map.queryRenderedFeatures({ layers: labelLayerIds }) : [];
-    setShownLabels(visibleLabels(names, map.getZoom(), emphasised).join(','));
-    setIdleZoom(map.getZoom().toFixed(2));
+    const emphasised = emphasisOf(labels, hovered.current ?? marked);
     const center = map.getCenter();
-    setIdleCenter(`${center.lng.toFixed(5)},${center.lat.toFixed(5)}`);
+    setReadout({
+      'data-rendered-points': points.length,
+      // A land's outline comes back once per tile it crosses: count lands, not pieces.
+      'data-rendered-outlines': new Set(shapes.map((f) => Number(f.properties.public_land_id))).size,
+      'data-visible-labels': visibleLabels(names, map.getZoom(), emphasised).join(','),
+      'data-map-zoom': map.getZoom().toFixed(2),
+      'data-map-center': `${center.lng.toFixed(5)},${center.lat.toFixed(5)}`,
+    });
   };
 
-  const handleMouseMove = (event: MapLayerMouseEvent): void => {
-    const feature = event.features?.[0];
-    setOverFeature(feature !== undefined);
-    setHovered(feature?.layer.id === OUTLINE_FILL_LAYER ? Number(feature.properties.public_land_id) : null);
+  const hover = (map: MapInstance, feature: MapGeoJSONFeature | undefined): void => {
+    // Not through the `cursor` prop, which would render the map again. While picking, the prop's crosshair stays.
+    if (!picking) map.getCanvas().style.cursor = feature ? 'pointer' : '';
+    const land = feature?.layer.id === OUTLINE_FILL_LAYER ? Number(feature.properties.public_land_id) : null;
+    if (land === hovered.current) return;
+    hovered.current = land;
+    landNames.current?.hover(land);
   };
 
   const handleClick = (event: MapLayerMouseEvent): void => {
@@ -303,11 +322,7 @@ export default function HuntMap({
     <Box
       ref={cornerRoot}
       className={classes.root}
-      data-rendered-points={renderedPoints}
-      data-rendered-outlines={renderedOutlines}
-      data-visible-labels={shownLabels}
-      data-map-zoom={idleZoom}
-      data-map-center={idleCenter}
+      {...(READOUT ? readout : {})}
       data-focused-land={focusedId ?? ''}
       data-previewed-land={previewId ?? ''}
     >
@@ -325,19 +340,25 @@ export default function HuntMap({
           OUTLINE_FILL_LAYER,
         ]}
         onClick={handleClick}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => {
-          setHovered(null);
-          setOverFeature(false);
+        onMouseMove={(event) => {
+          hover(event.target, event.features?.[0]);
         }}
-        cursor={picking ? 'crosshair' : overFeature ? 'pointer' : undefined}
+        // Not `onMouseLeave`, which isn't sent when an outline lies under the legend or button the mouse left for.
+        onMouseOut={(event) => {
+          hover(event.target, undefined);
+        }}
+        cursor={picking ? 'crosshair' : undefined}
         attributionControl={{ compact: !isWide }}
-        onIdle={countRendered}
+        onIdle={(event) => {
+          setPastDots(event.target.getZoom() >= OUTLINE_ZOOM);
+          if (READOUT) countRendered();
+        }}
         onLoad={(event) => {
           trackCorner(event.target.getContainer());
           fitToResults(0);
         }}
         onSourceData={(event) => {
+          if (!READOUT) return;
           // New results finished loading into the clustering worker: count again once drawn.
           const counted = [LOCATIONS_SOURCE, OUTLINES_SOURCE, LABELS_SOURCE];
           if (counted.includes(event.sourceId) && event.isSourceLoaded) {
@@ -388,13 +409,7 @@ export default function HuntMap({
           ))}
         </Source>
 
-        {/* Names after the points in the tree, so the clusters exist to slide them under: they never take
-            clicks (a click on a name reaches the shape below) and stay under the dots and clusters. */}
-        <Source id={LABELS_SOURCE} type="geojson" data={labels}>
-          {nameLayers.map((layer) => (
-            <Layer key={layer.id} {...layer} beforeId={CLUSTER_LAYER} />
-          ))}
-        </Source>
+        <LandNames ref={landNames} labels={labels} marked={marked} scheme={scheme} basemap={basemap} />
 
         {/* A land without a drawn outline: a ring around its dot (an outlined one gets a thick edge). */}
         {focused && !focusedOutlined && (

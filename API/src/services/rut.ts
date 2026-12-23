@@ -4,6 +4,7 @@ import type { StoredHunt, Stores } from '../domain/stores.js';
 
 /** Each land's rut parts; lands with no county in the map in use are left out. */
 export async function landRuts(stores: Stores, landIds: readonly number[]): Promise<Map<number, LandRut>> {
+  if (landIds.length === 0) return new Map();
   const counties = await stores.rut.forLands(landIds);
   return new Map([...counties].map(([id, list]) => [id, { parts: rutParts(list) }]));
 }

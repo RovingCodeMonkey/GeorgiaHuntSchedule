@@ -10,13 +10,7 @@ export class SqliteSavedSearchStore implements SavedSearchStore {
 
   get(userId: string, page: SavedSearchPage): Promise<SavedSearch | null> {
     return settle(() => {
-      if (!this.remember(userId)) return null;
-      const row = this.db
-        .select({ search: savedSearches.search })
-        .from(savedSearches)
-        .where(and(eq(savedSearches.userId, userId), eq(savedSearches.page, page)))
-        .get();
-      return row ? readSavedSearch(row.search) : null;
+      return this.remember(userId) ? storedSearch(this.db, userId, page) : null;
     });
   }
 
@@ -66,4 +60,14 @@ export class SqliteSavedSearchStore implements SavedSearchStore {
         .get()?.on ?? true
     );
   }
+}
+
+/** The saved search as stored, or null. The caller checks that remembering is on. */
+export function storedSearch(db: SqliteDb, userId: string, page: SavedSearchPage): SavedSearch | null {
+  const row = db
+    .select({ search: savedSearches.search })
+    .from(savedSearches)
+    .where(and(eq(savedSearches.userId, userId), eq(savedSearches.page, page)))
+    .get();
+  return row ? readSavedSearch(row.search) : null;
 }

@@ -107,6 +107,8 @@ export default defineConfig(({ mode }) => {
                 url.pathname.startsWith('/api/me/') ||
                 url.pathname === '/api/auth-config' ||
                 url.pathname.startsWith('/api/auth/') ||
+                url.pathname === '/api/trips' ||
+                url.pathname.startsWith('/api/trips/') ||
                 url.pathname.startsWith('/api/admin/'),
               handler: 'NetworkOnly',
             },
