@@ -6,6 +6,7 @@ status: Todo
 next: Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)
 mockups: yes
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 22, 2026). The header button is chosen; the auth screens wait for the owner's approval. Claims
@@ -99,7 +100,7 @@ mockups; anything that has to change during the build goes back to the owner fir
   - the purpose line (above);
   - on Check your email, "Send it again" (`authClient.sendVerificationEmail`, already limited to 3 in 15 minutes by
     the server) and "Start again" (back to the empty form);
-  - `callbackURL` becomes `/?notice=verified`.
+  - `callbackURL` becomes `/hunt/georgia?notice=verified` (`searchPath(state)`, avoiding the PR #191 redirect from `/`).
 - The search page shows the "Email confirmed. You're signed in." toast for `notice=verified`, then removes the param
   from the URL (`replace: true`), so it never reaches a saved search or a shared link. The key is added to
   `searchSchema` and classified in `SAVED_KEYS` (`Web/src/search/saved.ts`) as never saved.
@@ -184,3 +185,12 @@ Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) 
 - Sign-in prompts at the mark controls, the calendar's My hunts or the ⋮ menu (offered, not chosen).
 - A CAPTCHA on sign-up. The hourly limit, email confirmation and the 7-day sweep are the guard for now; if sign-up
   spam shows in the audit log, it gets its own plan.
+
+## Notes from the Dec 23 review
+
+- Register the 7-day unverified-account sweep on the shared daily housekeeping runner (Phase 0
+  [server reliability](2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
+- For `advanced.backgroundTasks`, log async mail errors loudly, drain pending mail on graceful shutdown, and poll
+  `MAIL_OUTBOX_DIR` in `register.spec.ts` to avoid flakiness.
+- Sanitize/truncate Google and Microsoft OAuth profile names (>60 chars or containing URLs) rather than failing sign-in,
+  and verify identical status/headers/timing on both `/sign-up/email` and `/request-password-reset`.

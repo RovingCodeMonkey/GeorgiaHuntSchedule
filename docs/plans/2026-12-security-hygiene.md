@@ -5,7 +5,8 @@ index: Security and housekeeping follow-ups
 status: Todo
 next: Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer
 mockups: no
-build: Opus, medium
+build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
@@ -69,3 +70,14 @@ close smaller gaps before the site goes public.
 - **Item 7:** two addresses in one /64 share a limit, two in different /64s don't, and IPv4 is unchanged.
 - **Docs:** `docs/architecture/api-auth-and-social.md` (cleanup), API/CLAUDE.md (logging rule), README (Dependabot
   PRs to expect).
+
+## Notes from the Dec 23 review
+
+- **Item 7 (IPv6 `/64`):** Normalize IPv4-mapped IPv6 (`::ffff:1.2.3.4`) to IPv4 _before_ taking the `/64` prefix, or
+  all IPv4-mapped traffic collapses into one global `::ffff:0:0/64` bucket.
+- **Item 5:** Drop the `index.html`-in-memory sub-item (conflicts with #192 precompressed static serving and
+  `analytics-and-seo` Part 2's per-page HTML renderer); keep prod request logs for `/mcp` and `/og/*` alongside `/api/*`.
+- **Item 3:** Prefer scheduled/advisory `npm audit` + Dependabot PRs rather than blocking urgent hotfixes on npm outages
+  or unpatched transitive CVEs.
+- **Item 4:** Auth-table expiration indexes and daily cleanup moved to Phase 0
+  [server reliability](2026-12-server-reliability-and-housekeeping.md).

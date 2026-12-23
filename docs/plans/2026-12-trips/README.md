@@ -3,9 +3,10 @@
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
 status: In progress
-next: Stage 1 is being built; its API (`feat/trips-api`, #177) is merged
+next: Stage 1 is being built; PR 1 (`feat/trips-api`, #177) and PR 2 (`feat/trips`, #183) are merged
 mockups: yes
 build: none
+gemini: none
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds
@@ -343,3 +344,13 @@ Decision 15 means that the website is only the first of several things that use 
 - Weather, packing lists, shared costs.
 - Bringing in waypoints from onX or a GPX file, and sending them back.
 - A public page of trips, or finding trips to join.
+
+## Notes from the Dec 23 review
+
+- Move pure TS modules into `Web/src/trips/core/` with an ESLint boundary keeping React, Mantine, TanStack Query, and
+  browser APIs out (planned in [modularize core stores](2026-12-modularize-core-stores-and-schema.md)) before Stage 2
+  adds offline/live code.
+- Resolve **age policy / COPPA** (Terms + age attestation) before Stage 2 stores precise GPS, chat, and photos on a
+  site that features Youth hunts.
+- Stage 1 `useTrips.ts` relies on TanStack Query refetches rather than calling `/changes`; PR 3 wires `/changes`
+  polling and the `notices.trip_invites` badge.

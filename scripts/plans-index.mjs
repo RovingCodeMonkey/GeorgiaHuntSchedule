@@ -10,6 +10,7 @@
  *   next: The next step
  *   mockups: yes | no
  *   build: The next PR's model and effort (Opus or Sonnet, medium or high: "Opus, medium"), or none
+ *   gemini: The next PR's Antigravity Gemini model ("Gemini Pro, high", "Gemini Pro, medium", "Gemini Flash"), or none
  *   -->
  *
  * Usage: node scripts/plans-index.mjs          writes the table
@@ -28,11 +29,13 @@ export const END = '<!-- plans-index:end -->';
 
 /** Statuses a plan in docs/plans may have, in table order. A done plan moves to docs/history. */
 export const STATUSES = ['In progress', 'Todo', 'Parked'];
-/** What the next PR may be built with. `none`: no PR comes next (parked, only for the owner or staff, or a shared design). */
+/** What the next PR may be built with in Claude Code. `none`: no PR comes next (parked, only for the owner or staff, or a shared design). */
 export const BUILDS = ['Opus, medium', 'Opus, high', 'Sonnet, medium', 'Sonnet, high', 'none'];
-const FIELDS = ['index', 'status', 'next', 'mockups', 'build'];
+/** What the next PR may be built with in Antigravity (Gemini). `none`: no PR comes next. */
+export const GEMINI_BUILDS = ['Gemini Pro, high', 'Gemini Pro, medium', 'Gemini Flash', 'none'];
+const FIELDS = ['index', 'status', 'next', 'mockups', 'build', 'gemini'];
 
-/** The plan block of one plan file: `{ index, status, next, mockups, build }`. Throws with the file's name when it is wrong. */
+/** The plan block of one plan file: `{ index, status, next, mockups, build, gemini }`. Throws with the file's name when it is wrong. */
 export function parsePlan(text, file) {
   const block = /<!--\s*plan\s*\n([\s\S]*?)-->/.exec(text);
   if (!block) throw new Error(`${file}: no <!-- plan … --> block`);
@@ -57,17 +60,22 @@ export function parsePlan(text, file) {
   if (!BUILDS.includes(fields.build)) {
     throw new Error(`${file}: build "${fields.build}" is not one of ${BUILDS.map((b) => `"${b}"`).join(', ')}`);
   }
+  if (!GEMINI_BUILDS.includes(fields.gemini)) {
+    throw new Error(
+      `${file}: gemini "${fields.gemini}" is not one of ${GEMINI_BUILDS.map((b) => `"${b}"`).join(', ')}`,
+    );
+  }
   // The prose status line, when there is one, must say the same.
   const prose = /^Status: \*\*([^*]+)\*\*/m.exec(text);
   if (prose && prose[1].trim().toLowerCase() !== status.toLowerCase()) {
     throw new Error(`${file}: the plan block says ${status} but the Status line says ${prose[1].trim()}`);
   }
-  const { index, next, build } = fields;
-  return { index, status, next, mockups: fields.mockups.toLowerCase() === 'yes', build };
+  const { index, next, build, gemini } = fields;
+  return { index, status, next, mockups: fields.mockups.toLowerCase() === 'yes', build, gemini };
 }
 
 /**
- * The table (unaligned: Prettier aligns it). `plans` are `{ path, index, status, next, mockups, build }`, `path` relative
+ * The table (unaligned: Prettier aligns it). `plans` are `{ path, index, status, next, mockups, build, gemini }`, `path` relative
  * to docs/plans.
  */
 export function renderTable(plans) {
@@ -75,12 +83,12 @@ export function renderTable(plans) {
   const rows = [...plans].sort((a, b) => rank(a) - rank(b) || a.path.localeCompare(b.path));
   const cell = (text) => text.replaceAll('|', '\\|');
   return [
-    '| Plan | Status | Next step | Mockups | Build with |',
-    '| --- | --- | --- | --- | --- |',
+    '| Plan | Status | Next step | Mockups | Claude | Antigravity (Gemini) |',
+    '| --- | --- | --- | --- | --- | --- |',
     ...rows.map(
       (p) =>
         `| [${cell(p.index)}](${p.path}) | ${p.status} | ${cell(p.next)} | ${p.mockups ? 'Yes' : 'No'} | ` +
-        `${p.build === 'none' ? '—' : p.build} |`,
+        `${p.build === 'none' ? '—' : p.build} | ${p.gemini === 'none' ? '—' : p.gemini} |`,
     ),
   ].join('\n');
 }

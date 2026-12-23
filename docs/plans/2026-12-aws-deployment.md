@@ -6,6 +6,7 @@ status: In progress
 next: Section 5 items 13 and 14 (uptime check, runbook), then the owner's first deploy; the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
@@ -503,3 +504,17 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 - [Trips](2026-12-trips/README.md), after the launch, change three things here: a private bucket for photos with a key of
   its own (stage 3), keys for phone notifications in `.env` (stage 2), and connections that stay open. The app must close
   those first at shutdown, or every deploy waits its full 10 seconds. Caddy needs no change.
+
+## Notes from the Dec 23 review
+
+- Move `unattended-upgrades` reboot from `09:00 UTC` (4–5 AM Eastern peak hunter departure) to `18:00 UTC` (handled in
+  Phase 0 [server reliability](2026-12-server-reliability-and-housekeeping.md), along with container `mem_limit`s and
+  `compose.yaml` / `.env.example` env-key parity).
+- Verify what Litestream 0.5 does after a restore to an earlier moment, before the runbook (item 14). The idle
+  `snapshot.interval` is settled: no copy without writes, hence the hourly mark (section 4).
+- **Done** (item 12): a deploy that rewrites `.env` keeps the running release’s `IMAGE_TAG` line, and `deploy.sh` changes it
+  only once the new release is healthy.
+- **Done** (item 12): `deploy/server.sh` asks `get-instance-access-details` for the host keys only, and shows no more than the
+  last line of an error.
+- Track runtime env vars added by other plans (`CONTACT_EMAIL`, `STATS_URL`, `SEARCH_CACHE_MB`, `ASSISTANTS`,
+  `SOURCE_ARCHIVE_BUCKET` / `SOURCES_*`) in `deploy/compose.yaml`, `deploy/.env.example`, and `deploy.yml`.

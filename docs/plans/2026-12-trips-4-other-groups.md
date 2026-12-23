@@ -6,6 +6,7 @@ status: Todo
 next: After stage 3, build as `feat/ask-other-groups` (next free migration)
 mockups: yes
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first. Needs [stage
@@ -104,3 +105,10 @@ Files: new `API/src/domain/nearby.ts`, `domain/trip-due.ts` (the 24-hour step), 
 - A second group at the same WMA is asked, answers, and the first group reads the answer on the trip and the map.
 - Nothing in the notification, the email, the page or the API answer says more than the table above.
 - `npm run check` and `npm run test:e2e` pass.
+
+## Notes from the Dec 23 review
+
+- Require **≥2 confirmed trip members** (disabling Stage 4 for unverified solo trips) so a 7-day-old account cannot
+  spoof client GPS coordinates to crowdsource sightings of a victim's vehicle.
+- Switch broadcast participation to **explicit opt-in** rather than on-by-default.
+- Replace county-wide fallback (20–40 mi in large Georgia counties) with a tighter distance cap (e.g. **10 miles**).
