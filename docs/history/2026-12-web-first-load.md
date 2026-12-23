@@ -49,6 +49,12 @@ React and Mantine code still runs.
 - **The first hunts used to push the page down** once the search no longer waited for the filter lists: the year and the
   note about small game came after them. `ResultsPane` keeps room for the year, and takes the animal groups from the
   all-years lists, which arrive with the hunts.
+- **Signed-in people's first search still waits for `/api/me`** (the code review). Starting without them showed hunts they
+  ignore for a moment, then moved the map a second time. The browser remembers that someone was signed in.
+- **The sign-in pages stayed in the precache:** they are small, and the sign-in page has its own offline message.
+- **Account and staff addresses open from the network** (the code review). The service worker's copy of the app can be a
+  release behind, and would ask for files that no longer exist anywhere. The API now answers 404 for such a file, instead
+  of the app's page kept for a year.
 - **What to leave out of the precache is read from the finished chunks** (`Web/vite.precache.ts`), not from `globIgnores`:
   chunk names don't say which pages use them.
 - **The size check runs in the `check` job,** after its build.
