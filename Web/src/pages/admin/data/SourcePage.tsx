@@ -35,6 +35,7 @@ import {
   STATUS_BADGES,
 } from '../../../admin/data';
 import { whenLabel } from '../../../admin/format';
+import { clashesLabel } from '../../../admin/antlers';
 import { isRutMap, needsMapFields } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
@@ -142,6 +143,11 @@ function SourceView({ source }: { readonly source: DataSourceSummary }): JSX.Ele
                         <Table.Td>{originLabel(load)}</Table.Td>
                         <Table.Td>
                           <Text size="sm">{countsLabel(load.counts)}</Text>
+                          {load.status === 'staged' && load.openClashCount > 0 && (
+                            <Text size="xs" c="orange">
+                              {clashesLabel(load.openClashCount)} to settle
+                            </Text>
+                          )}
                           {load.errorCount > 0 && (
                             <Text size="xs" c="red">
                               {load.errorCount} errors
@@ -298,6 +304,9 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
   const [error, setError] = useState<unknown>(null);
   const withMapFields = source.key === 'rut' && file !== null && needsMapFields(file.name);
   const withLink = source.key === 'bear';
+  // The JSON format names its own source; a table doesn't.
+  const withListSource = source.key === 'antlers' && file !== null && !/\.json$/i.test(file.name);
+  const [listName, setListName] = useState('');
   const [link, setLink] = useState('');
   const fields = map ?? { key: inUse?.key ?? '', name: inUse?.name ?? '', url: inUse?.url ?? '' };
   const setField = (name: keyof typeof fields, value: string): void => {
@@ -314,6 +323,7 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
         season: source.seasonal ? season : null,
         ...(withMapFields ? { sourceKey: fields.key, sourceName: fields.name, sourceUrl: fields.url } : {}),
         ...(withLink ? { sourceUrl: link } : {}),
+        ...(withListSource ? { sourceName: listName, sourceUrl: link } : {}),
       });
       await queryClient.invalidateQueries({ queryKey: ['admin', 'data'] });
       await navigate({ to: '/admin/data/loads/$loadId', params: { loadId: String(load.id) } });
@@ -336,7 +346,9 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
               ? 'A new map: the committed rut-ga.json format, or a CSV with a county,peak_start,low_sample header (weeks as MM-DD or M/D; low_sample yes or no). Nothing changes until you apply the preview.'
               : source.key === 'bear'
                 ? 'DNR’s North Georgia Black Bear Harvest Summary PDF. Its tables are read where that is certain; rows it can’t place are left blank for you to type in the form. Nothing changes until you apply the preview.'
-                : 'Nothing changes until you apply the preview.'}
+                : source.key === 'antlers'
+                  ? 'A CSV with Public_Hunting_Area, Score, Score_Type, Weapon_Type and County_Record_Reference columns (rows marked Estimate are skipped), or one with County, Score, Method to replace only the county records. The committed antlers-ga.json format works too. Nothing changes until you apply the preview.'
+                  : 'Nothing changes until you apply the preview.'}
           </Text>
           <Group align="flex-end" gap="sm" wrap="wrap">
             <FileInput
@@ -373,6 +385,29 @@ function UploadForm({ source }: { readonly source: DataSourceSummary }): JSX.Ele
               }}
               w={{ base: '100%', sm: 560 }}
             />
+          )}
+          {withListSource && (
+            <Group align="flex-start" gap="sm" wrap="wrap">
+              <TextInput
+                label="Who published the list"
+                description={`Blank: ${source.publisher}`}
+                value={listName}
+                onChange={(e) => {
+                  setListName(e.currentTarget.value);
+                }}
+                w={{ base: '100%', sm: 360 }}
+              />
+              <TextInput
+                label="Link to the list"
+                description="If it is on the web"
+                type="url"
+                value={link}
+                onChange={(e) => {
+                  setLink(e.currentTarget.value);
+                }}
+                w={{ base: '100%', sm: 360 }}
+              />
+            </Group>
           )}
           {withMapFields && (
             <Group align="flex-start" gap="sm" wrap="wrap">

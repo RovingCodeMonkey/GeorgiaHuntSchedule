@@ -10,7 +10,7 @@ export type RutMapCounty = RutMap['counties'][number];
 
 /** True for the rut map among the forms' inputs. */
 export function isRutMap(input: SourceFormInput): input is RutMap {
-  return 'format' in input && 'counties' in input;
+  return 'format' in input && 'counties' in input && !('areas' in input);
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

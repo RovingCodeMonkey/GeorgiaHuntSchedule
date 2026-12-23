@@ -1,5 +1,5 @@
 import type { LandAntlerDetail, LandAntlers } from '../../../domain/antlers.js';
-import { refreshAntlerEstimates, scoreOf } from '../../../services/antlers.js';
+import { landAntlerScores, refreshAntlerEstimates, scoreOf } from '../../../services/antlers.js';
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import {
@@ -15,7 +15,7 @@ import {
   VersionQuerySchema,
 } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
-import { NotFoundError } from '../../../domain/errors.js';
+import { NotFoundError, ValidationError } from '../../../domain/errors.js';
 import type { HogMarkStatus, HogStatusSource } from '../../../domain/feral-hogs.js';
 import {
   landHogDetail,
@@ -25,7 +25,7 @@ import {
 } from '../../../services/feral-hogs.js';
 import { afterCorpsLandChange, rebuildAllCorpsHunts } from '../../../services/corps.js';
 import { actorOf, allow } from '../../middleware/auth.js';
-import type { AppEnv } from '../../types.js';
+import type { AppDeps, AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
 
 /**
@@ -43,6 +43,10 @@ import { rejectInvalid } from '../../validation.js';
  * PUT    /api/admin/public-lands/:id/amenities    { version, camping, ada, boat_ramp, dnr_url, lodging_url }
  *        staff's own values: they replace DNR's for the land, and a re-fetch never changes them
  * DELETE /api/admin/public-lands/:id/amenities?version=   use DNR's values again
+ * GET    /api/admin/public-lands/:id/antlers      its trophy antler rows (list, calculated, staff's), the
+ *        score in effect and the other lands' scores
+ * PUT    /api/admin/public-lands/:id/antlers      { version, kind, score_eighths, non_typical, method, reason }
+ * DELETE /api/admin/public-lands/:id/antlers?version=   use the list's score again
  * GET    /api/admin/public-lands/:id/feral-hogs   its sections with staff's hog marks, the status each
  *        resolves to, the hog rows there and the booklet's evidence
  * PUT    /api/admin/public-lands/:id/feral-hogs   { version, marks: [{ location_name, status, note }] }
@@ -219,7 +223,7 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
     },
   )
   .get('/:id/antlers', allow({ publicLand: ['read'] }), zValidator('param', IdParamSchema, rejectInvalid), async (c) =>
-    c.json(toLandAntlersDto(await c.var.deps.stores.antlers.detail(c.req.valid('param').id))),
+    c.json(await landAntlersDto(c.var.deps, c.req.valid('param').id)),
   )
   .put(
     '/:id/antlers',
@@ -230,10 +234,14 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       const { version, ...values } = c.req.valid('json');
       const { stores, profile } = c.var.deps;
       const id = c.req.valid('param').id;
+      const { validMin, validMax } = profile.trophy;
+      if (values.score_eighths < validMin || values.score_eighths > validMax) {
+        throw new ValidationError(`A score must be between ${String(validMin / 8)}″ and ${String(validMax / 8)}″`);
+      }
       await stores.antlers.setStaff(id, values, version, actorOf(c));
       // A tract takes its parent's score, so others may move too.
       await refreshAntlerEstimates(stores, profile);
-      return c.json(toLandAntlersDto(await stores.antlers.detail(id)));
+      return c.json(await landAntlersDto(c.var.deps, id));
     },
   )
   .delete(
@@ -246,7 +254,7 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       const id = c.req.valid('param').id;
       await stores.antlers.setStaff(id, null, c.req.valid('query').version, actorOf(c));
       await refreshAntlerEstimates(stores, profile);
-      return c.json(toLandAntlersDto(await stores.antlers.detail(id)));
+      return c.json(await landAntlersDto(c.var.deps, id));
     },
   )
   .delete(
@@ -328,8 +336,25 @@ function toFeralHogsDto(version: number, detail: LandHogDetail): FeralHogsDto {
 /** A land's trophy antler rows on the admin land page, with the score it shows and ranks by. */
 export interface LandAntlersDto extends LandAntlerDetail {
   readonly effective: LandAntlers | null;
+  /** When the list in use was applied (ISO), or null before the first. */
+  readonly listedAt: string | null;
+  /** Every other land's score in eighths, highest first: where a new score would rank. */
+  readonly otherScores: readonly number[];
+  /** Scores outside these (eighths) are refused as typos. */
+  readonly limits: { readonly min: number; readonly max: number };
 }
 
-function toLandAntlersDto(detail: LandAntlerDetail): LandAntlersDto {
-  return { ...detail, effective: scoreOf(detail) };
+async function landAntlersDto({ stores, profile }: AppDeps, landId: number): Promise<LandAntlersDto> {
+  const detail = await stores.antlers.detail(landId);
+  const [scores, list] = await Promise.all([landAntlerScores(stores), stores.dataLoads.current('antlers', null)]);
+  return {
+    ...detail,
+    effective: scoreOf(detail),
+    listedAt: list?.appliedAt ?? null,
+    otherScores: [...scores]
+      .filter(([id]) => id !== landId)
+      .map(([, score]) => score.score_eighths)
+      .sort((a, b) => b - a),
+    limits: { min: profile.trophy.validMin, max: profile.trophy.validMax },
+  };
 }

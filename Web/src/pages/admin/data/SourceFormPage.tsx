@@ -38,6 +38,8 @@ import {
   type RutMap,
 } from '../../../admin/rut';
 import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
+import { isAntlerList } from '../../../admin/antlers';
+import { AntlersForm } from './AntlersForm';
 import { BearForm } from './BearForm';
 import { CorpsForm } from './CorpsForm';
 import { isCorpsList } from '../../../admin/corps';
@@ -116,6 +118,9 @@ function CurrentForm({ source }: { readonly source: DataSourceSummary }): JSX.El
         }
         if (source.key === 'corps-lands' && (input === null || isCorpsList(input))) {
           return <CorpsForm source={source} start={input} key={JSON.stringify(input)} />;
+        }
+        if (source.key === 'antlers' && (input === null || isAntlerList(input))) {
+          return <AntlersForm source={source} start={input} key={JSON.stringify(input)} />;
         }
         if (source.key === 'rut' && input !== null && isRutMap(input)) {
           return <RutForm source={source} start={input} key={JSON.stringify(input)} />;

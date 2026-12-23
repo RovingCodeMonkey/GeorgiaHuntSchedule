@@ -15,6 +15,17 @@ const check = (over: Partial<SourceCheck> = {}): SourceCheck => ({
 });
 
 describe('sourceBadge', () => {
+  it('puts open clashes before loads to review', () => {
+    const given = { check: null, expected: null, checked: false };
+    expect(sourceBadge({ ...given, staged: 2, openClashes: 3 })).toEqual({
+      kind: 'clash',
+      label: '3 clashes',
+      detail: 'Choose which scores to use',
+    });
+    expect(sourceBadge({ ...given, staged: 1, openClashes: 1 }).label).toBe('1 clash');
+    expect(sourceBadge({ ...given, staged: 1, openClashes: 0 }).kind).toBe('review');
+  });
+
   const base = { staged: 0, check: check(), expected: null, checked: true };
 
   it('puts loads waiting first, then a failing check, a note, an expected season, up to date', () => {

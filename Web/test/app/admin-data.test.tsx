@@ -39,6 +39,7 @@ const SOURCE: DataSourceSummary = {
   seasons: [2024, 2025],
   lastApplied: null,
   staged: 1,
+  clash: null,
   lastChecked: null,
   badge: { kind: 'review', label: '1 to review', detail: null },
 };

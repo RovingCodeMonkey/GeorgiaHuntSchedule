@@ -302,6 +302,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('table').first()).toBeVisible();
         found['Public lands'] = await seriousProblems(page);
 
+        await page.goto('/admin/data/antlers/edit');
+        await expect(page.getByRole('heading', { name: 'Edit: Trophy antler records', level: 1 })).toBeVisible();
+        await expect(page.getByRole('table').first()).toBeVisible();
+        found['Trophy list form'] = await seriousProblems(page);
+
         await expectNone(found);
       });
     });

@@ -54,6 +54,7 @@ export async function listSources(deps: DataSourceDeps, now: Date = new Date()):
     const checked = checksSource(adapter, deps);
     const check = checks.get(key) ?? null;
     const waiting = staged.get(key) ?? 0;
+    const clash = adapter.clashes && waiting > 0 ? await openClashLoad(key, deps) : null;
     sources.push({
       key,
       name: adapter.name,
@@ -72,9 +73,11 @@ export async function listSources(deps: DataSourceDeps, now: Date = new Date()):
       seasons: await adapter.storedSeasons(deps),
       lastApplied: lastApplied.get(key) ?? null,
       staged: waiting,
+      clash,
       lastChecked: check?.checkedAt ?? null,
       badge: sourceBadge({
         staged: waiting,
+        openClashes: clash?.open ?? 0,
         check,
         expected: (await adapter.expected?.(deps, today)) ?? null,
         checked,
@@ -82,6 +85,13 @@ export async function listSources(deps: DataSourceDeps, now: Date = new Date()):
     });
   }
   return sources;
+}
+
+/** The source's newest staged load with clashes still open, and how many. */
+async function openClashLoad(key: SourceKey, deps: DataSourceDeps): Promise<DataSourceSummary['clash']> {
+  const loads = await deps.stores.dataLoads.list(key, { limit: 200 });
+  const load = loads.find((l) => l.status === 'staged' && l.openClashCount > 0);
+  return load ? { loadId: load.id, open: load.openClashCount } : null;
 }
 
 /** Fetches a season (or the whole source) and stages it. */

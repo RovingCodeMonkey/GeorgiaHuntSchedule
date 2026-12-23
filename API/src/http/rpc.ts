@@ -28,6 +28,7 @@ export type {
   QuickFilterEntryDto,
   QuickFiltersResponse,
 } from './routes/hunts.js';
+export type { LandAntlersDto } from './routes/admin/public-lands.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';
 export type { AnimalIconKey } from '../domain/calendar.js';
 export type { HarvestStatDto, HarvestStatsResponse } from './routes/harvest-stats.js';

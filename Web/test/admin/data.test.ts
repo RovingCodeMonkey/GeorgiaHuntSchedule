@@ -64,8 +64,10 @@ describe('data source wording', () => {
   });
 
   it('counts sources waiting for review, and words a check’s result', () => {
-    const badge = (kind: 'review' | 'failing' | 'current') => ({ badge: { kind, label: '', detail: null } });
-    expect(sourcesToReview([badge('review'), badge('failing'), badge('review'), badge('current')])).toBe(2);
+    const badge = (kind: 'clash' | 'review' | 'failing' | 'current') => ({ badge: { kind, label: '', detail: null } });
+    expect(
+      sourcesToReview([badge('review'), badge('failing'), badge('review'), badge('current'), badge('clash')]),
+    ).toBe(3);
     expect(checkResultText({ outcome: 'failed', message: 'HTTP 503' })).toBe('The check failed: HTTP 503');
     expect(checkResultText({ outcome: 'unchanged', message: 'The page hasn’t changed' })).toBe(
       'The page hasn’t changed',
