@@ -9,3 +9,11 @@ node_modules/
 **/.claude/*
 !/.claude/settings.json
 !/.claude/skills/
+
+# Terraform (infra/terraform): its downloads, and state and values that can hold keys. The lock files are committed.
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+backend_override.tf
+crash.log
