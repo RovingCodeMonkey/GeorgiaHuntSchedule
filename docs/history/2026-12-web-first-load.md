@@ -15,7 +15,7 @@ Measured on the built site just before and after, on the same computer. The phon
 
 | First visit to the search             | Before             | After             |
 | ------------------------------------- | ------------------ | ----------------- |
-| JavaScript, gzipped                   | 365.7 kB           | 315.1 kB          |
+| JavaScript, gzipped                   | 365.7 kB           | 315.3 kB          |
 | Styles, gzipped                       | 40.3 kB            | 22.9 kB           |
 | Everything loaded by then, compressed | 382 kB             | 313 kB            |
 | Phone: first content on screen        | 3.1 to 3.2 s       | 1.0 s             |
@@ -26,7 +26,7 @@ Measured on the built site just before and after, on the same computer. The phon
 | Lighthouse: ready to use              | 4.3 to 4.4 s       | 3.7 to 4.1 s      |
 | Lighthouse: blocked by scripts        | 0.8 to 1.2 s       | 1.0 to 1.4 s      |
 | Lighthouse: score                     | 63 to 68           | 66 to 71          |
-| Kept for offline use                  | 3.1 MB (120 files) | 2.8 MB (82 files) |
+| Kept for offline use                  | 3.1 MB (120 files) | 2.8 MB (95 files) |
 
 The first content is now the site's name instead of the whole page. The time scripts block the page is not better: the same
 React and Mantine code still runs.
