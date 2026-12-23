@@ -5,6 +5,7 @@ index: A useful front page between seasons
 status: Todo
 next: Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch
 mockups: no
+build: Opus, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). The problem is

@@ -16,14 +16,16 @@ import {
 import { ontoRef, selfResolvable, strategy } from './sync-main.mjs';
 
 const plan = (block, rest = '') => `# Plan: x\n\n<!-- plan\n${block}\n-->\n\n${rest}`;
-const BLOCK = 'index: Hide the filters\nstatus: todo\nnext: Build as `feat/x`: one PR\nmockups: no';
+const BLOCK =
+  'index: Hide the filters\nstatus: todo\nnext: Build as `feat/x`: one PR\nmockups: no\nbuild: Opus, medium';
 
-test('a plan block gives the label, status, next step (colons kept) and mockups', () => {
+test('a plan block gives the label, status, next step (colons kept), mockups and what to build with', () => {
   assert.deepEqual(parsePlan(plan(BLOCK, 'Status: **Todo** (Dec 8, 2026).'), 'a.md'), {
     index: 'Hide the filters',
     status: 'Todo',
     next: 'Build as `feat/x`: one PR',
     mockups: false,
+    build: 'Opus, medium',
   });
 });
 
@@ -35,8 +37,22 @@ test('a plan block that is missing, incomplete, done or contradicted by its Stat
   assert.throws(() => parsePlan(plan(BLOCK, 'Status: **parked** (Dec 3).'), 'a.md'), /Status line says parked/);
 });
 
+test('a plan block must say what the next PR is built with', () => {
+  assert.throws(() => parsePlan(plan(BLOCK.replace('\nbuild: Opus, medium', '')), 'a.md'), /a\.md: .*no build/);
+  assert.throws(() => parsePlan(plan(BLOCK.replace('Opus, medium', 'Opus')), 'a.md'), /build "Opus" is not one of/);
+  assert.throws(() => parsePlan(plan(BLOCK.replace('Opus, medium', 'Haiku, high')), 'a.md'), /not one of/);
+  assert.equal(parsePlan(plan(BLOCK.replace('Opus, medium', 'none')), 'a.md').build, 'none');
+});
+
 test('the table lists plans in progress first, then todo, then parked, each by file name', () => {
-  const row = (path, status) => ({ path, index: path, status, next: 'n | m', mockups: status === 'Parked' });
+  const row = (path, status) => ({
+    path,
+    index: path,
+    status,
+    next: 'n | m',
+    mockups: status === 'Parked',
+    build: status === 'Parked' ? 'none' : 'Opus, high',
+  });
   const table = renderTable([
     row('b.md', 'Todo'),
     row('p.md', 'Parked'),
@@ -44,10 +60,10 @@ test('the table lists plans in progress first, then todo, then parked, each by f
     row('i.md', 'In progress'),
   ]);
   assert.deepEqual(table.split('\n').slice(2), [
-    '| [i.md](i.md) | In progress | n \\| m | No |',
-    '| [a.md](a.md) | Todo | n \\| m | No |',
-    '| [b.md](b.md) | Todo | n \\| m | No |',
-    '| [p.md](p.md) | Parked | n \\| m | Yes |',
+    '| [i.md](i.md) | In progress | n \\| m | No | Opus, high |',
+    '| [a.md](a.md) | Todo | n \\| m | No | Opus, high |',
+    '| [b.md](b.md) | Todo | n \\| m | No | Opus, high |',
+    '| [p.md](p.md) | Parked | n \\| m | Yes | — |',
   ]);
 });
 

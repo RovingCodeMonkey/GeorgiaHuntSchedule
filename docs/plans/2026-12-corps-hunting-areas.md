@@ -5,6 +5,7 @@ index: Corps hunting areas and rule checks
 status: Parked
 next: Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check
 mockups: no
+build: none
 -->
 
 Status: **Parked** (Dec 15, 2026): the maps the owner found are in (Allatoona 9 of 11, West Point, Hartwell's Quarry,

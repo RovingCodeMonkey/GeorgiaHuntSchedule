@@ -5,6 +5,7 @@ index: Trips: the shared design (who sees what, the overdue steps, data, messagi
 status: In progress
 next: Stage 1 is being built, starting with `feat/trips-api`
 mockups: yes
+build: none
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds

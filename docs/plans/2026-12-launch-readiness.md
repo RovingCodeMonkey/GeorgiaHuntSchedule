@@ -5,6 +5,7 @@ index: Public launch readiness (privacy, terms, contact, email health)
 status: Todo
 next: Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch
 mockups: no
+build: Opus, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). Found by the [site review](../history/2026-12-site-review.md). The owner decided the

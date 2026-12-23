@@ -5,6 +5,7 @@ index: Analytics and SEO
 status: Todo
 next: Build as four PRs, `feat/state-addresses` first (no migration)
 mockups: yes
+build: Opus, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). The owner approved the mockups. Claims no migration.
@@ -56,6 +57,8 @@ friends use. The season pages (part 3) only matter for strangers arriving from G
 
 ## Part 1: addresses that leave room (`feat/state-addresses`)
 
+Build with: Opus, medium.
+
 Do this before launch: moving pages later means redirects, and weeks of unsettled search results.
 
 | Today                                               | New                                      |
@@ -98,6 +101,8 @@ name repeats it: a move then changes only the host, and every page has an exact 
   hunting leaves room for other states and trips.
 
 ## Part 2: pages a search engine can read (`feat/server-page-heads`)
+
+Build with: Opus, medium.
 
 The server fills in `index.html` for each public page before sending it. React still takes over in the browser; there
 is no server-side React.
@@ -163,6 +168,8 @@ Rules:
 
 ## Part 3: season pages (`feat/season-pages`)
 
+Build with: Sonnet, medium.
+
 Build as in the approved mockups.
 
 - **`/hunt/georgia/seasons/$animal`** for deer, turkey, bear, dove, ducks, quail, rabbit, squirrel and feral hog. Each has:
@@ -187,6 +194,8 @@ Build as in the approved mockups.
 - Link the area page's animal headings to the season pages, and add "Seasons" to the ⋮ menu.
 
 ## Part 4: counting visits (`feat/visit-counts`)
+
+Build with: Sonnet, medium.
 
 ### The counter
 

@@ -5,6 +5,7 @@ index: Staff imports as background jobs
 status: Todo
 next: Build as `feat/staff-jobs` with the next free migration, after the export worker (it adds the worker set-up) and before the August 2027 booklet
 mockups: no
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),

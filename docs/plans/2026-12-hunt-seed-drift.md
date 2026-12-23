@@ -5,6 +5,7 @@ index: Committed hunt seeds drift from a fresh re-import (counties, a few rows)
 status: Todo
 next: Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes
 mockups: no
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Found while building `fix/statewide-bag-notes`. That PR changes only the statewide
