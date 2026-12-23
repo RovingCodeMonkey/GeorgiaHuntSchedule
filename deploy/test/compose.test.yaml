@@ -1,0 +1,30 @@
+# What the practice deploy (stack.sh) changes: S3 is a stand-in on this machine, and nothing calls out.
+services:
+  s3:
+    image: versity/versitygw:v1.12.0
+    entrypoint: ['sh', '-c', 'mkdir -p /s3/practice && exec versitygw posix /s3']
+    environment:
+      ROOT_ACCESS_KEY: practice
+      ROOT_SECRET_KEY: practice-secret
+    volumes:
+      - s3:/s3
+
+  restore:
+    environment:
+      LITESTREAM_S3_ENDPOINT: http://s3:7070
+
+  litestream:
+    environment:
+      LITESTREAM_S3_ENDPOINT: http://s3:7070
+
+  snapshot-upload:
+    environment:
+      AWS_ENDPOINT_URL: http://s3:7070
+
+  app:
+    environment:
+      DATA_CHECKS: 'off'
+      HARVEST_STATS_URL: 'off'
+
+volumes:
+  s3:

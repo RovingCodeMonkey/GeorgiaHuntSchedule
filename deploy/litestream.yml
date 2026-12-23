@@ -1,0 +1,15 @@
+# Copies the database to S3 as it changes. Litestream 0.5 settings: examples written for 0.3 don't apply.
+# After changing this file on the server: docker compose restart litestream
+dbs:
+  - path: /data/hunts.db
+    replica:
+      url: s3://${LITESTREAM_BUCKET}/litestream/hunts.db
+      region: ${LITESTREAM_REGION}
+      # Blank for AWS itself. The practice deploy (test/stack.sh) points it at a stand-in.
+      endpoint: ${LITESTREAM_S3_ENDPOINT}
+
+# The database can be put back to any moment of the last 7 days. A full copy each day, so the weekly test restore can
+# tell a working replica from one that stopped.
+snapshot:
+  interval: 24h
+  retention: 168h

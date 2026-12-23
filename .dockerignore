@@ -1,0 +1,25 @@
+# What `docker build` never sees: secrets, account data, and anything the build makes for itself.
+**/.env*
+**/*.db
+**/*.db-*
+**/*.db.bak
+**/*.log
+
+# Booklets, databases, backups and the source archive; only the committed fallback CSV goes in.
+API/data/*
+!API/data/ga-locations-2026.csv
+API/output
+
+**/node_modules
+**/dist
+**/coverage
+Web/playwright-report
+Web/test-results
+
+**/.claude
+.git
+.github
+deploy
+docs
+Dockerfile
+.dockerignore

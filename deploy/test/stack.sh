@@ -1,0 +1,154 @@
+#!/usr/bin/env bash
+# A practice run of the real deploy files on this machine: deploy/test/stack.sh <image>
+#
+# First start, a release that migrates, one whose migration fails, one that doesn't start, and a server lost and
+# restored from S3. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
+# server; it stops if there are any. CI runs it on every pull request that changes code (.github/workflows/check.yml).
+set -euo pipefail
+
+BASE=${1:?usage: stack.sh <image>}
+REPO=localhost:5000/ga-hunts
+SOURCE=$(cd "$(dirname "$0")/.." && pwd)
+
+if [[ -n $(docker volume ls -q --filter name=ga-hunts_) ]]; then
+  echo 'There are ga-hunts volumes on this machine: not touching them.' >&2
+  exit 1
+fi
+
+BOX=$(mktemp -d)
+cp "$SOURCE"/{compose.yaml,Caddyfile,litestream.yml,deploy.sh} "$SOURCE/test/compose.test.yaml" "$BOX"
+cd "$BOX"
+export COMPOSE_FILE=compose.yaml:compose.test.yaml
+
+finish() {
+  local code=$?
+  if ((code != 0)); then
+    echo "=== FAILED: ${STEP:-set-up}" >&2
+    IMAGE_TAG=${IMAGE_TAG:-r1} docker compose logs --tail 60 >&2 || true
+  fi
+  IMAGE_TAG=r1 docker compose --profile tools down --volumes --timeout 5 >/dev/null 2>&1 || true
+  docker rm -f ga-hunts-registry >/dev/null 2>&1 || true
+  rm -rf "$BOX"
+  exit "$code"
+}
+trap finish EXIT
+
+step() {
+  STEP=$*
+  echo "=== $STEP"
+}
+
+expect() { # expect <what> <wanted> <got>
+  [[ $3 == "$2" ]] || { echo "$1: wanted '$2', got '$3'" >&2; exit 1; }
+}
+
+running() {
+  curl --silent --show-error --max-time 40 https://localhost/health | sed -n 's/.*"version":"\([^"]*\)".*/\1/p'
+}
+
+must_fail() {
+  if "$@"; then
+    echo "should have failed: $*" >&2
+    exit 1
+  fi
+}
+
+in_app() {
+  docker compose exec -T app "$@"
+}
+
+query() { # query <method> <sql>
+  in_app node -e "
+    const db = new (require('better-sqlite3'))('/data/hunts.db');
+    console.log(JSON.stringify(db.prepare(process.argv[2])[process.argv[1]]()));
+    db.close();" "$@"
+}
+
+# release <tag> <image it starts from> [extra Dockerfile lines]
+release() {
+  docker build --quiet --tag "$REPO:$1" - >/dev/null <<DOCKERFILE
+FROM $2
+ENV APP_VERSION=$1
+USER root
+${3:-}
+USER node
+DOCKERFILE
+  docker push --quiet "$REPO:$1" >/dev/null
+}
+
+# A Dockerfile line adding a migration, newer than every other.
+migration() { # migration <name> <sql>
+  local script="const fs = require('fs'), file = 'drizzle/sqlite/meta/_journal.json', j = JSON.parse(fs.readFileSync(file));"
+  script+=" const last = j.entries.at(-1); j.entries.push({ ...last, idx: last.idx + 1, when: last.when + 1, tag: '$1' });"
+  script+=" fs.writeFileSync(file, JSON.stringify(j)); fs.writeFileSync('drizzle/sqlite/$1.sql', '$2');"
+  echo "RUN node -e \"$script\""
+}
+
+step 'practice releases, in a registry on this machine'
+docker run --detach --name ga-hunts-registry --publish 127.0.0.1:5000:5000 registry:3 >/dev/null
+for _ in $(seq 30); do curl --silent --fail http://localhost:5000/v2/ >/dev/null && break || sleep 1; done
+release r1 "$BASE"
+release r2 "$BASE" "$(migration 9998_practice 'CREATE TABLE practice (n integer);')"
+release r3 "$REPO:r2" "$(migration 9999_broken 'CREATE TABLE practice (n integer);')"
+release r4 "$REPO:r2" 'CMD ["node", "-e", "console.error(\"practice crash\"); process.exit(1)"]'
+docker image rm "$REPO:r1" "$REPO:r2" "$REPO:r3" "$REPO:r4" >/dev/null
+
+cat >.env <<ENV
+IMAGE_REPO=$REPO
+SITE_HOST=localhost
+APP_URL=https://localhost
+BETTER_AUTH_SECRET=practice-only-practice-only-practice-only
+SMTP_URL=smtp://localhost:25
+MAIL_FROM='Practice <no-reply@localhost>'
+LITESTREAM_BUCKET=practice
+LITESTREAM_ACCESS_KEY_ID=practice
+LITESTREAM_SECRET_ACCESS_KEY=practice-secret
+ENV
+
+step 'S3 stand-in, and Caddy with a certificate of its own for localhost'
+IMAGE_TAG=r1 docker compose up --detach --no-deps s3 caddy
+for _ in $(seq 30); do
+  IMAGE_TAG=r1 docker compose cp caddy:/data/caddy/pki/authorities/local/root.crt root.crt 2>/dev/null && break || sleep 1
+done
+export CURL_CA_BUNDLE=$BOX/root.crt
+
+step 'the first start ever'
+REQUIRE_EXISTING_DB=false ./deploy.sh r1
+expect 'running release' r1 "$(running)"
+expect 'the page' 200 "$(curl --silent --location --output /dev/null --write-out '%{http_code}' https://localhost/)"
+expect 'the app sees no database-copy key' '' "$(in_app printenv | grep -i litestream || true)"
+
+step 'a release with a migration'
+./deploy.sh r2
+expect 'running release' r2 "$(running)"
+query run 'INSERT INTO practice VALUES (42)'
+copies=$(docker compose exec -T s3 ls /s3/practice/snapshots)
+[[ $copies == pre-r2-*.db ]] || { echo "copy before migrating: got '$copies'" >&2; exit 1; }
+expect 'copies left on the server' '' "$(in_app ls /data/snapshots)"
+
+step 'a release whose migration fails: the old one stays'
+must_fail ./deploy.sh r3
+expect 'running release' r2 "$(running)"
+
+step 'a release that does not start: the old one comes back'
+must_fail ./deploy.sh r4
+expect 'running release' r2 "$(running)"
+expect 'remembered release' r2 "$(cat .release)"
+
+step 'the server is lost, and a new one restores the database'
+docker compose stop app
+docker compose stop litestream
+docker compose rm --force app litestream restore volume-owner
+docker volume rm ga-hunts_data
+rm .release
+./deploy.sh r2
+expect 'running release' r2 "$(running)"
+expect 'the row written before' '[{"n":42}]' "$(query all 'SELECT n FROM practice')"
+
+step 'without its database the app refuses to start'
+docker compose stop app litestream
+in_volume() { docker compose run --rm --no-deps -T app "$@"; }
+in_volume sh -c 'rm -f /data/hunts.db*'
+must_fail in_volume node dist/index.js
+
+echo '=== all good'

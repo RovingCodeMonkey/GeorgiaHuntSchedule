@@ -1,0 +1,15 @@
+# TLS (Let's Encrypt, renewed by Caddy itself) and the way in. Only $SITE_HOST is served.
+{
+	# HTTP/3 needs UDP 443, which the server's firewall keeps shut.
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$SITE_HOST} {
+	encode zstd gzip
+	reverse_proxy app:3000 {
+		# Hold requests while a deploy replaces the app: it takes about 5 seconds to start on a fast computer.
+		lb_try_duration 30s
+	}
+}

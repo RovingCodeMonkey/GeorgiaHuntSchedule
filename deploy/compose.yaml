@@ -1,0 +1,145 @@
+# The production server, in /opt/ga-hunts beside Caddyfile, litestream.yml, deploy.sh and .env (from .env.example).
+# Start order: volume-owner, restore, litestream, app, caddy. Releases go through deploy.sh, which replaces only the app.
+name: ga-hunts
+
+x-app-image: &app-image ${IMAGE_REPO:-ghcr.io/rovingcodemonkey/georgiahuntschedule}:${IMAGE_TAG:?set by deploy.sh}
+
+# Docker's default never rotates logs and would slowly fill the disk.
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: '3'
+
+x-litestream: &litestream
+  image: litestream/litestream:0.5.21
+  # The app's user, so that files made beside the database stay writable for both.
+  user: '1000:1000'
+  environment:
+    LITESTREAM_BUCKET: ${LITESTREAM_BUCKET:?}
+    LITESTREAM_REGION: us-east-1
+    LITESTREAM_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:?}
+    LITESTREAM_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:?}
+  volumes:
+    - data:/data
+    - ./litestream.yml:/etc/litestream.yml:ro
+  logging: *logging
+
+services:
+  # A new volume belongs to root, and nothing below runs as root.
+  volume-owner:
+    image: *app-image
+    user: '0:0'
+    command: ['chown', '1000:1000', '/data']
+    network_mode: none
+    volumes:
+      - data:/data
+    logging: *logging
+
+  # A new server gets its database back before anything can create an empty one. Does nothing when there is a database
+  # already, or no copy yet (the first start ever).
+  restore:
+    <<: *litestream
+    command: ['restore', '-if-db-not-exists', '-if-replica-exists', '/data/hunts.db']
+    depends_on:
+      volume-owner:
+        condition: service_completed_successfully
+
+  litestream:
+    <<: *litestream
+    command: ['replicate']
+    restart: unless-stopped
+    stop_grace_period: 30s
+    depends_on:
+      restore:
+        condition: service_completed_successfully
+
+  app:
+    image: *app-image
+    restart: unless-stopped
+    # The app gives open requests 10 seconds.
+    stop_grace_period: 15s
+    # Named one by one, not env_file: the app must not hold the key to the database copies. A new setting that production
+    # changes is added here too. Blank means unset.
+    environment:
+      DATABASE_URL: sqlite:/data/hunts.db
+      REQUIRE_EXISTING_DB: ${REQUIRE_EXISTING_DB:-true}
+      BACKUP_DIR: /data/backups
+      BACKUP_KEEP: '10'
+      SOURCE_ARCHIVE_DIR: /data/source-archive
+      DATA_CHECKS: 'on'
+      TRUSTED_PROXIES: 172.30.0.10
+      APP_URL: ${APP_URL:?}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?}
+      BETTER_AUTH_SECRETS: ${BETTER_AUTH_SECRETS:-}
+      SIGNUP_MODE: ${SIGNUP_MODE:-}
+      SMTP_URL: ${SMTP_URL:?}
+      MAIL_FROM: ${MAIL_FROM:?}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
+      MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+    volumes:
+      - data:/data
+    healthcheck:
+      # The slim image has no curl.
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      start_period: 60s
+    # Started after Litestream, so stopped before it: the last writes are copied too.
+    depends_on:
+      litestream:
+        condition: service_started
+    logging: *logging
+
+  caddy:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      SITE_HOST: ${SITE_HOST:?}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The certificates: without it every restart would ask for new ones.
+      - caddy_data:/data
+    networks:
+      default:
+        # TRUSTED_PROXIES takes exact addresses. Without it every visitor would share one rate limit.
+        ipv4_address: 172.30.0.10
+    depends_on:
+      - app
+    logging: *logging
+
+  # deploy.sh runs it before a release that migrates: docker compose run --rm snapshot-upload <file in /data/snapshots>
+  snapshot-upload:
+    image: amazon/aws-cli:2.44.7
+    profiles: [tools]
+    user: '1000:1000'
+    entrypoint: ['sh', '-c', 'exec aws s3 cp --no-progress "/data/snapshots/$$1" "s3://$$BUCKET/snapshots/$$1"', '--']
+    environment:
+      BUCKET: ${LITESTREAM_BUCKET:?}
+      AWS_REGION: us-east-1
+      AWS_ACCESS_KEY_ID: ${LITESTREAM_ACCESS_KEY_ID:?}
+      AWS_SECRET_ACCESS_KEY: ${LITESTREAM_SECRET_ACCESS_KEY:?}
+    volumes:
+      - data:/data:ro
+    logging: *logging
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          # Where Docker picks addresses by itself, so nothing else can take Caddy's.
+          ip_range: 172.30.0.128/25
+
+volumes:
+  data:
+  caddy_data:
