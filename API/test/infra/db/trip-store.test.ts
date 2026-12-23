@@ -113,12 +113,12 @@ describe('SqliteTripStore', () => {
   it('invites friends only; an invite shows on the list and the count', async () => {
     const id = await annTrip();
     await expect(stores.trips.invite(id, ann, [stranger])).rejects.toMatchObject({ code: 'VALIDATION_FAILED' });
-    expect(await stores.trips.inviteCount(bob, TODAY)).toBe(1);
+    expect((await stores.userBootstrap(bob, TODAY)).waiting.tripInvites).toBe(1);
     const lists = await stores.trips.list(bob, TODAY);
     expect(lists.invites).toMatchObject([{ id, status: 'invited', invitedBy: { id: ann }, areas: ['Near WMA'] }]);
     expect((await stores.trips.list(ann, TODAY)).coming.map((t) => t.id)).toEqual([id]);
-    expect(await stores.trips.tripNow(ann, '2026-10-09')).toEqual({ id, name: 'Near and back' });
-    expect(await stores.trips.tripNow(bob, '2026-10-09')).toBeNull();
+    expect((await stores.userBootstrap(ann, '2026-10-09')).tripNow).toEqual({ id, name: 'Near and back' });
+    expect((await stores.userBootstrap(bob, '2026-10-09')).tripNow).toBeNull();
   });
 
   it('answers a stranger as for a trip that doesn’t exist', async () => {

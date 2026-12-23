@@ -89,6 +89,45 @@ test('names an area inside its outline and fades the name as the area fills the 
   await page.screenshot({ path: `test-results/map-label-faded-${test.info().project.name}.png` });
 });
 
+test('thickens the edge of the area under the mouse, also after another base map', async ({ page, request }) => {
+  test.skip(isPhone(page), 'a phone has no mouse');
+  const { id } = await landWithOutline(request, 'Blanton Creek WMA');
+  await page.goto(`/hunt/georgia?view=map&when=any&public_land=%5B${String(id)}%5D`);
+  const canvas = page.locator('canvas.maplibregl-canvas');
+  await expect(canvas).toBeVisible({ timeout: 30_000 });
+  const map = page.locator('[data-visible-labels]');
+  /** How much of the map is the WMA green of a solid edge (the fill is a faint tint of it). */
+  const green = async (): Promise<number> => {
+    const png = (await canvas.screenshot()).toString('base64');
+    return page.evaluate(async (data) => {
+      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d');
+      if (!context) throw new Error('no 2d canvas');
+      context.drawImage(picture, 0, 0);
+      const { data: px } = context.getImageData(0, 0, picture.width, picture.height);
+      let count = 0;
+      for (let i = 0; i < px.length; i += 4) {
+        const [r = 0, g = 0, b = 0] = [px[i], px[i + 1], px[i + 2]];
+        if (Math.abs(r - 47) + Math.abs(g - 158) + Math.abs(b - 68) < 24) count += 1;
+      }
+      return count;
+    }, png);
+  };
+  for (const basemap of ['Streets', 'Topo']) {
+    await page.getByText(basemap, { exact: true }).click();
+    await page.mouse.move(1, 1);
+    await expect(map).toHaveAttribute('data-rendered-outlines', '1', { timeout: 60_000 });
+    await expect.poll(green, { timeout: 20_000 }).toBeGreaterThan(0);
+    const thin = await green();
+    const box = await canvas.boundingBox();
+    if (!box) throw new Error('no canvas');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 3 });
+    await expect.poll(() => canvas.evaluate((c) => c.style.cursor)).toBe('pointer');
+    await expect.poll(green, { timeout: 10_000 }).toBeGreaterThan(thin * 1.5);
+    await page.screenshot({ path: `test-results/map-hover-${basemap}.png` });
+  }
+});
+
 test('names several north Georgia areas at once', async ({ page }) => {
   // The WMAs within 15 miles of Ellijay, seen from zoom 10.
   await page.goto('/hunt/georgia?view=map&when=any&near=34.7,-84.4&radius_miles=15&location_type=%5B%22WMA%22%5D');

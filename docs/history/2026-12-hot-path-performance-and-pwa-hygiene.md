@@ -1,15 +1,29 @@
-# Plan: Hot-path API/map performance, PWA precache hygiene, and a11y polish
+# Hot-path API/map performance, PWA precache hygiene, and a11y polish
 
-<!-- plan
-index: Hot-path API/map performance, PWA precache hygiene, and a11y polish
-status: Todo
-next: Build as `perf/hot-path-and-pwa-hygiene` (no migration)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 23, 2026), in one PR (no migration). Phase 0 #3.
 
-Status: **Todo** (Dec 23, 2026). Phase 0 #3 (do first). One PR, no database migration.
+> Historical record, kept for the reasoning. The current rules are in [Web features](../architecture/web-features.md)
+> (Hover, Full-window map, the service worker) and [API search and ranking](../architecture/api-search-and-ranking.md)
+> (Server cache).
+
+## How the build differed
+
+- **The readout for the browser tests is switched on by `navigator.webdriver`**, not by a build flag. A flag would have
+  meant testing other files than the ones visitors get. One thing in it was not only for tests: the ring of a card's
+  preview read the idle zoom, so the map still keeps whether it is past `OUTLINE_ZOOM`.
+- **The names of the hovered area can't follow a feature state** (they last longer through their layers' filters and
+  zoom limits). They moved, with the hover itself, into a small component (`LandNames`), so the map, its markers and its
+  popup aren't rendered for a pointer move; only the name layers are, when the area under the pointer changes.
+- **Species-irrelevant reads were mostly skipped already:** acorns, antlers and nearby harvest return before any query
+  without their animal. Only the rut query ran for a page without deer.
+- **Area pages stay in the searches part of the cache** and are only stored a visit earlier (`keepFirst`), so its size
+  limit still holds. All 189 areas together are 0.9 MB of the 32 (the biggest 93 kB). A first answer took 16 ms and a
+  kept one 6 (medians on the owner's computer).
+- **The trips pages already had their own expand hook**, used by the invite page too. The shared one replaced it, and
+  leaves an Escape inside a card over the map to that card.
+- **Friends and trips also joined `ON_DEMAND_ADDRESSES`:** pages left out of the offline copy must open from the network,
+  or an app one release behind would ask for files that are gone.
+- **The sortable headers' tooltips** opened only under a mouse; they now open on keyboard focus and a tap as well.
 
 ## Why
 

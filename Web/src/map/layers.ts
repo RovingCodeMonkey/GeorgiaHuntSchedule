@@ -113,11 +113,15 @@ export function locationLayers(outlined: readonly number[] = []): LayerProps[] {
   ];
 }
 
+/** The feature state (`setFeatureState`) of the outline whose edge is drawn thick: hovered, previewed or focused. */
+export const EDGED_STATE = 'edged';
+
 /**
- * The results' land outlines, coloured by type like their dots: a light fill, an edge, and a
- * thicker edge on the `hovered` land. Only `shown` lands (the current results) are drawn.
+ * The results' land outlines, coloured by type like their dots: a light fill, an edge, and a thicker edge on the land
+ * in `EDGED_STATE`. A state only repaints; a filter would cut every outline into tiles again for each land the pointer
+ * crosses. Only `shown` lands (the current results) are drawn.
  */
-export function outlineLayers(shown: readonly number[], hovered: number | null): LayerProps[] {
+export function outlineLayers(shown: readonly number[]): LayerProps[] {
   const typeColor = typeColorExpression();
   const filter = landIn(shown) as never;
   return [
@@ -139,8 +143,12 @@ export function outlineLayers(shown: readonly number[], hovered: number | null):
       id: OUTLINE_HOVER_LAYER,
       type: 'line',
       source: OUTLINES_SOURCE,
-      filter: ['==', ['get', 'public_land_id'], hovered ?? -1],
-      paint: { 'line-color': typeColor, 'line-width': 3.5 },
+      filter,
+      paint: {
+        'line-color': typeColor,
+        'line-width': 3.5,
+        'line-opacity': ['case', ['boolean', ['feature-state', EDGED_STATE], false], 1, 0],
+      },
     },
   ];
 }

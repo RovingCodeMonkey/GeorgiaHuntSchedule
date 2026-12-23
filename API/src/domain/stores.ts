@@ -639,6 +639,8 @@ export interface HuntStore {
 
   /** Imports, newest first. */
   listImports(): Promise<ImportRun[]>;
+  /** One import, or null. */
+  getImport(id: number): Promise<ImportRun | null>;
   seasonStats(): Promise<SeasonStats[]>;
 }
 
@@ -1248,8 +1250,6 @@ export interface FriendStore {
   /** How each of `otherIds` stands with `userId` (missing ids are `none`). */
   relations(userId: string, otherIds: readonly string[]): Promise<Map<string, FriendRelation>>;
   list(userId: string): Promise<FriendLists>;
-  /** Pending requests others sent this user (the avatar's dot). */
-  incomingCount(userId: string): Promise<number>;
   /**
    * Asks `toId` to be friends. NotFoundError for an unknown or unusable account, ValidationError
    * for oneself, ConflictError past `MAX_PENDING_OUTGOING`.
@@ -1332,8 +1332,6 @@ export interface HuntInviteStore {
   ): Promise<{ readonly invited: string[] }>;
   /** `today` (ISO date) hides invites on hunts that have ended. */
   list(userId: string, today: string): Promise<HuntInviteLists>;
-  /** Pending invites to this user on hunts that haven't ended (the avatar's dot). */
-  incomingCount(userId: string, today: string): Promise<number>;
   /**
    * Accepts a pending invite to this user: their mark on the hunt becomes Going for the invite's
    * days (replacing any mark). NotFoundError when there is none or its sender was disabled;
@@ -1479,10 +1477,6 @@ export interface TripStore {
   removePerson(tripId: number, userId: string, otherId: string): Promise<void>;
   /** Before an account is deleted: leaves every trip, handing each over (`handOver`). */
   leaveAll(userId: string): Promise<void>;
-  /** Trip invites waiting for this user (the avatar's dot), on trips that haven't ended. */
-  inviteCount(userId: string, today: string): Promise<number>;
-  /** A trip the user is going on that is on today. */
-  tripNow(userId: string, today: string): Promise<{ readonly id: number; readonly name: string } | null>;
 }
 
 /**
@@ -1952,6 +1946,25 @@ export interface LandChangeStore {
   applyStaffState(state: LandChangeStaffState): Promise<{ readonly unknownLands: string[] }>;
 }
 
+/** What `GET /api/me` says about a signed-in user besides the account itself. */
+export interface UserBootstrap {
+  /** The "My marks" choice, as `HuntMarkStore.getShowMarks` gives it. */
+  readonly showMarks: MarkView[];
+  readonly rememberSearch: boolean;
+  /** The search page's saved search; null when there is none, it no longer reads, or remembering is off. */
+  readonly savedSearch: SavedSearch | null;
+  /** What waits for an answer (the avatar's dot). */
+  readonly waiting: {
+    readonly friendRequests: number;
+    /** On hunts that haven't ended. */
+    readonly huntInvites: number;
+    /** On trips that haven't ended. */
+    readonly tripInvites: number;
+  };
+  /** A trip the user is going on that is on today. */
+  readonly tripNow: { readonly id: number; readonly name: string } | null;
+}
+
 export interface Stores {
   readonly landChanges: LandChangeStore;
   readonly dataLoads: DataLoadStore;
@@ -1980,6 +1993,8 @@ export interface Stores {
   readonly publicLands: PublicLandStore;
   readonly lookups: LookupStore;
   readonly audit: AuditStore;
+  /** Everything a page load asks about the signed-in user, in one call that reads their settings once. */
+  userBootstrap(userId: string, today: string): Promise<UserBootstrap>;
   /**
    * Copies the whole database (consistently, while in use) into the backup folder and prunes old
    * copies. Returns the file written, or null when there is nothing to keep (an in-memory database).

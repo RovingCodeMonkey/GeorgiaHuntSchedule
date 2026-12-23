@@ -87,6 +87,8 @@ Files: `Web/src/map/labels.ts`, `Web/src/map/layers.ts`, `Web/src/components/map
 ## Notes from the Dec 23 review
 
 - Memoize client-side `name` enrichment on `(outlines, byId)` so it never re-runs on hover changes (pairs with Phase 0's
-  `setFeatureState` hover refactor in [hot-path perf](2026-12-hot-path-performance-and-pwa-hygiene.md)).
+  `setFeatureState` hover refactor in [hot-path perf](../history/2026-12-hot-path-performance-and-pwa-hygiene.md)).
+- Since that refactor the hovered land is state of `Web/src/components/map/LandNames.tsx`, not of `HuntMap`: put the
+  readout pill beside it (or give the pill its own state the same way), so pointer moves still don't render the map.
 - Guard the desktop hover pill with `@media (hover: hover) and (pointer: fine)` (and clear on touch) so tablet taps
   never leave a stuck pill, and check polygon interior-hole line labels visually on jagged river/multi-parcel WMAs.

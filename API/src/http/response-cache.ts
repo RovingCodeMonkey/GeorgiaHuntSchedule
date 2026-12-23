@@ -25,6 +25,8 @@ export interface CacheEntry {
   readonly key: string;
   /** Long part only: whether the key is on its fixed list (a hunt year we hold). If not, it counts as a search. */
   readonly known?: () => Promise<boolean>;
+  /** Searches part only: one of a limited number of answers (an area page), so worth its room the first time. */
+  readonly keepFirst?: boolean;
 }
 
 interface StoredSearch {
@@ -87,7 +89,7 @@ export class ResponseCache implements SharedMemory {
     const make = async (): Promise<EncodedJson> => EncodedJson.of(await build());
     if (part === 'searches' && this.options.searchBytes === 0) return { body: await make(), state: 'skip' };
     const key = keyOf(part, entry.key);
-    const wanted = part === 'long' || this.askedBefore(key);
+    const wanted = part === 'long' || entry.keepFirst === true || this.askedBefore(key);
     const { value, state } = await this.take(part, key, wanted, make, (body) => body.pack());
     return { body: value, state };
   }

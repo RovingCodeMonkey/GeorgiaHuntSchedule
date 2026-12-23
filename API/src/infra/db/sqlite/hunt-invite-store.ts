@@ -140,21 +140,6 @@ export class SqliteHuntInviteStore implements HuntInviteStore {
     });
   }
 
-  incomingCount(userId: string, today: string): Promise<number> {
-    return settle(
-      () =>
-        this.db
-          .select({ n: count() })
-          .from(huntInvites)
-          .innerJoin(hunts, eq(hunts.id, huntInvites.huntId))
-          .innerJoin(sender, eq(sender.id, huntInvites.fromUserId))
-          .where(
-            and(eq(huntInvites.toUserId, userId), eq(huntInvites.status, 'pending'), usable(sender), notEnded(today)),
-          )
-          .get()?.n ?? 0,
-    );
-  }
-
   accept(userId: string, inviteId: number): Promise<void> {
     return settle(() => {
       this.db.transaction((tx) => {
@@ -299,4 +284,17 @@ function invitesWhere(db: SqliteDb, today: string, where: SQL | undefined): Stor
   );
   // Ranges no longer inside the hunt are left out (none left: the whole hunt), as for marks.
   return rows.map((r) => ({ ...r, days: fitDays(days.get(r.id) ?? [], r.hunt.startDate, r.hunt.endDate) }));
+}
+
+/** How many pending invites this user has on hunts that haven't ended. */
+export function countHuntInvites(db: SqliteDb, userId: string, today: string): number {
+  return (
+    db
+      .select({ n: count() })
+      .from(huntInvites)
+      .innerJoin(hunts, eq(hunts.id, huntInvites.huntId))
+      .innerJoin(sender, eq(sender.id, huntInvites.fromUserId))
+      .where(and(eq(huntInvites.toUserId, userId), eq(huntInvites.status, 'pending'), usable(sender), notEnded(today)))
+      .get()?.n ?? 0
+  );
 }

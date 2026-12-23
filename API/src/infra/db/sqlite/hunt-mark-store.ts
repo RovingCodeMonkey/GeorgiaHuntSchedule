@@ -111,7 +111,7 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
 }
 
 /** The stored choice; null, or anything unreadable, is the default. */
-function readShowMarks(stored: string | null): MarkView[] {
+export function readShowMarks(stored: string | null): MarkView[] {
   if (stored === null) return [...DEFAULT_SHOW_MARKS];
   try {
     const parsed = ShowMarksSchema.safeParse(JSON.parse(stored));

@@ -28,7 +28,7 @@ import type { NearbyColumn } from '../../nearby/nearby';
 import { NearbyHarvestLine } from '../nearby/NearbyHarvest';
 import { averageHint, lastSeasonIsOlder } from './harvest';
 import { columnSort } from './columnSort';
-import { SortableTh } from './SortableTh';
+import { PlainTh, SortableTh } from './SortableTh';
 import { dataColumns, type DataColumns } from './tableColumns';
 
 export interface HuntsTableProps {
@@ -134,12 +134,14 @@ export function HuntsTable({
               (sortBestBuck ? (
                 header('antlers', 'Best buck', BEST_BUCK_HINT)
               ) : (
-                <Table.Th title={BEST_BUCK_HINT}>Best buck</Table.Th>
+                <PlainTh label="Best buck" hint={BEST_BUCK_HINT} />
               ))}
             {columns.buckSuccess && (
-              <Table.Th ta="right" title="Bucks taken ÷ hunters, weighted toward recent seasons; does never count">
-                Buck success
-              </Table.Th>
+              <PlainTh
+                label="Buck success"
+                hint="Bucks taken ÷ hunters, weighted toward recent seasons; does never count"
+                align="right"
+              />
             )}
             {columns.hunters &&
               header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}

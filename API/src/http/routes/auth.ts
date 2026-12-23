@@ -80,6 +80,7 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
   if (!session) return c.json<MeResponse>({ config: auth.publicConfig(), user: null });
   const { user } = session;
   const staff = hasPermission(user.role, ADMIN_AREA);
+  const own = await c.var.deps.stores.userBootstrap(user.id, georgiaToday());
   return c.json<MeResponse>({
     config: auth.publicConfig(),
     user: {
@@ -88,15 +89,15 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       mfaVerified: session.mfaVerified,
       staff,
       staffSessionExpired: staff && Date.now() - session.createdAt.getTime() > STAFF_SESSION_MAX_AGE_MS,
-      show_marks: await c.var.deps.stores.marks.getShowMarks(user.id),
-      remember_search: await c.var.deps.stores.savedSearches.getRemember(user.id),
-      saved_search: await c.var.deps.stores.savedSearches.get(user.id, 'search'),
+      show_marks: own.showMarks,
+      remember_search: own.rememberSearch,
+      saved_search: own.savedSearch,
       notices: {
-        friend_requests: await c.var.deps.stores.friends.incomingCount(user.id),
-        hunt_invites: await c.var.deps.stores.invites.incomingCount(user.id, georgiaToday()),
-        trip_invites: await c.var.deps.stores.trips.inviteCount(user.id, georgiaToday()),
+        friend_requests: own.waiting.friendRequests,
+        hunt_invites: own.waiting.huntInvites,
+        trip_invites: own.waiting.tripInvites,
       },
-      trip_now: await c.var.deps.stores.trips.tripNow(user.id, georgiaToday()),
+      trip_now: own.tripNow,
     },
   });
 });

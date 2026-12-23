@@ -45,6 +45,7 @@ import { PinSheet, type PinStart } from '../../components/trips/PinSheet';
 import { DayRow, TripPlan } from '../../components/trips/TripPlan';
 import { AddToTripSheet, DeleteTripModal, TripInfoSheet } from '../../components/trips/TripSheets';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
+import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
 import { areaAt } from '../../trips/geo';
@@ -62,7 +63,6 @@ import {
   type TripPlanDto,
 } from '../../trips/plan';
 import { sunLabel } from '../../trips/sun';
-import { useExpandedMap } from '../../trips/useExpandedMap';
 import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';
 import { TripInvitePage } from './TripInvitePage';
@@ -146,7 +146,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
   const { isDesktop } = useBreakpoints();
   const lands = useAreaLands(useMemo(() => tripLandIds(trip), [trip]));
   const [day, setDay] = useState<string | null>(null);
-  const { expanded, toggle } = useExpandedMap();
+  const { expanded, toggle, dialogProps } = useFullscreenMapDialog();
   const [tab, setTab] = useState<string | null>('plan');
   const [adding, setAdding] = useState<Adding | null>(null);
   const [opened, setOpened] = useState<TripPlanDto | null>(null);
@@ -403,7 +403,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       />
     </Suspense>
   );
-  const expandedProps = expanded ? { role: 'dialog', 'aria-modal': true, 'aria-label': `${trip.name} map` } : {};
+  const expandedProps = dialogProps(`${trip.name} map`);
 
   return (
     <>

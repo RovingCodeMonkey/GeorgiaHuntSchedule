@@ -4,7 +4,7 @@ import { useMediaQuery } from '@mantine/hooks';
 import { IconMaximize, IconMinimize } from '@tabler/icons-react';
 import turfCircle from '@turf/circle';
 import type { Feature, FeatureCollection, Polygon } from 'geojson';
-import { useEffect, useMemo, useRef, useState, type JSX } from 'react';
+import { useEffect, useMemo, useRef, useState, type JSX, type MouseEventHandler } from 'react';
 import MapGL, { Layer, Marker, NavigationControl, ScaleControl, Source, type MapRef } from 'react-map-gl/maplibre';
 import type { PublicLandDto } from '../../api/client';
 import { mapStyleFor } from '../../map/basemaps';
@@ -46,7 +46,7 @@ export default function TripMap({
   readonly day: string | null;
   readonly onPin: (plan: TripPlanDto) => void;
   readonly expanded?: boolean;
-  readonly onToggleExpand?: () => void;
+  readonly onToggleExpand?: MouseEventHandler<HTMLButtonElement>;
 }): JSX.Element {
   const mapRef = useRef<MapRef>(null);
   const isWide = useMediaQuery('(min-width: 62em)', true, { getInitialValueInEffect: false });

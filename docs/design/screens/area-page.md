@@ -14,7 +14,7 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
 - **Header:** Back (to the previous page, or the search when the page was opened directly), the area's name, the
   **Hunt year** picker, account and ⋮ menus.
 - **Layout:** desktop has the map on the left (360–520px) beside the content; phones and tablets have a 200px map on
-  top. On every screen size an expand toggle fills the window with the map (a dialog; Escape or the toggle shrinks it):
+  top. On every screen size an expand toggle fills the window with the map (a dialog; Escape or the toggle shrinks it, with the focus back on the toggle):
   `area-map-expanded-desktop.png`.
 - **Map:** the area's outline when it has one (plus the hand-collected `access` pin when present), otherwise its point; the Streets / Topo / Satellite switch. "No map
   position for this area yet" when it has neither. Outlines come from published GIS data (Georgia DNR, then USGS
