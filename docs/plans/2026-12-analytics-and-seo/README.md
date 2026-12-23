@@ -57,7 +57,7 @@ friends use. The season pages (part 3) only matter for strangers arriving from G
 
 ## Part 1: addresses that leave room (`feat/state-addresses`)
 
-**Built** (Dec 23, 2026, PR_LINK). How it differs from the text below:
+**Built** (Dec 23, 2026, [#191](https://github.com/RovingCodeMonkey/GeorgiaHuntSchedule/pull/191)). How it differs from the text below:
 
 - The shared address code is `API/src/domain/addresses.ts`, which the server and the Web both use; `parseLandId` moved there.
 - Redirects for good (301) are sent with `Cache-Control: no-cache`. Browsers otherwise keep them for ever, and a land

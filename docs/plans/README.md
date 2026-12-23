@@ -89,7 +89,7 @@ the season.
 
 1. **Done:** [Hunt exports off the request thread](../history/2026-12-export-off-main-thread.md). Any visitor could slow the
    site for everyone.
-2. **Done (PR_LINK):** `feat/state-addresses`, the first PR of the [analytics and search engine plan](2026-12-analytics-and-seo/README.md)
+2. **Done (#191):** `feat/state-addresses`, the first PR of the [analytics and search engine plan](2026-12-analytics-and-seo/README.md)
    (`2026-12-analytics-and-seo`): addresses that leave room for other states and other trips, such as `/hunt/georgia`
    (owner, Dec 22). Before the site has a public address, because changing them later breaks shared links and search
    ranking. Old addresses redirect.
