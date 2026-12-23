@@ -29,7 +29,8 @@ import {
   type ZoneMapResponse,
 } from './client';
 import { saveBlob } from './download';
-import { useViewerScope } from '../marks/useMarks';
+import { isPersonalBody, useViewerScope, type ViewerScope } from '../marks/useMarks';
+import { useUiStore } from '../state/ui';
 
 /**
  * The unscoped options of every hunt year: the years, the animal groups over every year's animals and
@@ -65,11 +66,22 @@ export function useFilterOptions(season: number | null, scope?: SearchScope): Us
 }
 
 /**
+ * Whose cache a search belongs to, and whether it may start. A search that is the same for everyone doesn't wait for
+ * `/api/me`: it is asked, and kept, as signed out. Where someone was signed in last time it does wait: their own search
+ * (with `marks`) would replace it, so hunts they ignore would show for a moment and the map would move twice.
+ */
+function useSearchViewer(body: ApiSearchBody | null): { readonly scope: ViewerScope; readonly ready: boolean } {
+  const viewer = useViewerScope();
+  const wasSignedIn = useUiStore((s) => s.wasSignedIn);
+  return { scope: viewer.scope, ready: viewer.ready || (!wasSignedIn && body !== null && !isPersonalBody(body)) };
+}
+
+/**
  * One page of results. POST with a JSON body: long selections (many location names, which
  * contain commas) never hit URL length limits. Keeps showing the previous page while loading.
  */
 export function useHuntSearch(body: ApiSearchBody | null): UseQueryResult<HuntSearchResponse> {
-  const viewer = useViewerScope();
+  const viewer = useSearchViewer(body);
   return useQuery({
     queryKey: ['hunts', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.search.$post({ json: body ?? { season: [] } })),
@@ -80,7 +92,7 @@ export function useHuntSearch(body: ApiSearchBody | null): UseQueryResult<HuntSe
 
 /** Every matching public land as GeoJSON points (not paged), for the map. */
 export function useHuntLocations(body: ApiSearchBody | null, enabled = true): UseQueryResult<HuntLocations> {
-  const viewer = useViewerScope();
+  const viewer = useSearchViewer(body);
   return useQuery({
     queryKey: ['locations', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.locations.search.$post({ json: body ?? { season: [] } })),
@@ -94,7 +106,7 @@ export function useHuntNames(
   body: ApiSearchBody | null,
   enabled = true,
 ): UseQueryResult<{ names: { location_name: string; hunt_count: number }[] }> {
-  const viewer = useViewerScope();
+  const viewer = useSearchViewer(body);
   return useQuery({
     queryKey: ['names', viewer.scope, body],
     queryFn: () => unwrap(api.hunts.names.search.$post({ json: body ?? { season: [] } })),

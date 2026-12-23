@@ -9,6 +9,7 @@ import { api, ApiError, unwrap, type AnimalIconKey } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import { resetCalendarFriends } from '../state/calendarFriends';
+import { useUiStore } from '../state/ui';
 import { dropFreeDays } from './useFreeDays';
 import { showIgnoredToast } from './ignoredToast';
 import {
@@ -118,7 +119,11 @@ function refreshMarkedSearches(queryClient: QueryClient): Promise<unknown> {
 
 /** Queries fetched for one user: their marks and every search sent with `marks`. */
 export function hasMarkedBody(query: Query): boolean {
-  return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marks' in part);
+  return query.queryKey.some(isMarkedPart);
+}
+
+function isMarkedPart(part: unknown): boolean {
+  return typeof part === 'object' && part !== null && 'marks' in part;
 }
 
 const BOOSTED_SORT = /^-?(recommended|trophy|trophy_success)$/;
@@ -129,14 +134,22 @@ const BOOSTED_SORT = /^-?(recommended|trophy|trophy_success)$/;
  * a few minutes behind), only dropped when the user changes.
  */
 export function hasRecommendedBody(query: Query): boolean {
-  return query.queryKey.some(
-    (part) =>
-      typeof part === 'object' &&
-      part !== null &&
-      'sort' in part &&
-      Array.isArray(part.sort) &&
-      part.sort.some((s) => typeof s === 'string' && BOOSTED_SORT.test(s)),
+  return query.queryKey.some(isBoostedPart);
+}
+
+function isBoostedPart(part: unknown): boolean {
+  return (
+    typeof part === 'object' &&
+    part !== null &&
+    'sort' in part &&
+    Array.isArray(part.sort) &&
+    part.sort.some((s) => typeof s === 'string' && BOOSTED_SORT.test(s))
   );
+}
+
+/** Whether a search's answer depends on who asks: it carries `marks`, or a sort the user's marks raise. */
+export function isPersonalBody(body: object): boolean {
+  return isMarkedPart(body) || isBoostedPart(body);
 }
 
 /** Search cache entries explicitly scoped to anonymous viewers (safe for offline persistence). */
@@ -332,6 +345,7 @@ export function useMarksOwner(): void {
     if (userId === undefined) return;
     if (previous.current !== undefined && previous.current !== userId) dropPersonalQueries(queryClient);
     previous.current = userId;
+    useUiStore.getState().setWasSignedIn(userId !== null);
   }, [queryClient, userId]);
 }
 

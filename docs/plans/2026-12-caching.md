@@ -316,8 +316,8 @@ With other plans:
 
 - The privacy page in [launch readiness](2026-12-launch-readiness.md) says what a search sends: a location rounded to about
   0.6 miles, used for that search and not stored.
-- [Faster first load](2026-12-web-first-load.md), step 5, adds `season: "latest"`. Turn it into the real year before making
-  the key. Whichever merges second adjusts `Web/src/api/queries.ts`.
+- [Faster first load](../history/2026-12-web-first-load.md) added `season: "latest"`. It becomes the real year before the key is
+  made, so both share one entry.
 - [Trophy sorts](../history/2026-12-trophy-sort/README.md) and other new filters need nothing here: a new field in the search becomes
   part of the key. A new **sort** needs a value in the hunt facts, or it stays on SQL.
   A new **table** has to be put in one of the two lists, and the test says so.

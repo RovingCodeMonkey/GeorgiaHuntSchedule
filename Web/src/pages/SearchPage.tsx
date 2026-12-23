@@ -1,12 +1,11 @@
 import { Box, Center, Container, Loader, ScrollArea } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from '@tanstack/react-router';
+import { CatchBoundary, lazyRouteComponent, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useRef, type JSX } from 'react';
 import { HARVEST_LINK } from '../app/addresses';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
-import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { Header } from '../components/layout/Header';
@@ -39,6 +38,22 @@ import classes from './SearchPage.module.css';
 // MapLibre is large: load it only when a map is actually shown.
 const HuntMap = lazy(() => import('../components/map/HuntMap'));
 const ZoneMap = lazy(() => import('../components/map/ZoneMap'));
+// The calendar is a view of its own: opening the List shouldn't wait for it.
+// As for a lazy page, a tab from before a release reloads once when the file is gone.
+const CalendarPane = lazyRouteComponent(() => import('../components/calendar/CalendarPane'), 'CalendarPane');
+
+/** The calendar's code didn't arrive: the header and the other views still work. */
+function CalendarFailed(): JSX.Element {
+  return (
+    <QueryErrorAlert
+      title="Could not load the calendar"
+      error={new Error('Reloading the page usually fixes it.')}
+      onRetry={() => {
+        window.location.reload();
+      }}
+    />
+  );
+}
 
 /**
  * The split view's results list scrolls in its own panel. The router scrolls it back to the top
@@ -171,6 +186,11 @@ export function SearchPage(): JSX.Element {
     />
   );
 
+  // Without a year in the address, the hunts shown say which it is: they may arrive before the hunt years do, or be of
+  // the year before when a new booklet has just been imported.
+  const latestShown = search.season === undefined ? hunts.data?.hunts[0]?.season_start_year : undefined;
+  const shownSeason = latestShown ?? resolved.season;
+
   const results = resolved.seasonsError ? (
     <QueryErrorAlert
       title="Could not load hunt years"
@@ -189,7 +209,7 @@ export function SearchPage(): JSX.Element {
       sort={sort}
       hasLocation={hasLocation}
       recommend={resolved.recommend}
-      season={resolved.season}
+      season={shownSeason}
       when={resolved.when}
       dates={resolved.dates}
       landNames={landNames}
@@ -340,20 +360,30 @@ export function SearchPage(): JSX.Element {
           ) : resolved.seasonsPaused ? (
             <OfflineUnavailableState onRetry={resolved.refetchSeasons} />
           ) : (
-            <CalendarPane
-              search={search}
-              update={update}
-              onReset={reset}
-              body={resolved.allBody}
-              today={resolved.today}
-              wide={isDesktop}
-              weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
-              hasLocation={hasLocation}
-              landNames={landNames}
-              season={resolved.season}
-              animalGroups={groups}
-              animals={options.data?.animals}
-            />
+            <CatchBoundary getResetKey={() => view} errorComponent={CalendarFailed}>
+              <Suspense
+                fallback={
+                  <Center py="xl">
+                    <Loader role="status" aria-label="Loading calendar" />
+                  </Center>
+                }
+              >
+                <CalendarPane
+                  search={search}
+                  update={update}
+                  onReset={reset}
+                  body={resolved.calendarBody}
+                  today={resolved.today}
+                  wide={isDesktop}
+                  weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
+                  hasLocation={hasLocation}
+                  landNames={landNames}
+                  season={resolved.season}
+                  animalGroups={groups}
+                  animals={options.data?.animals}
+                />
+              </Suspense>
+            </CatchBoundary>
           )}
         </Container>
       )}

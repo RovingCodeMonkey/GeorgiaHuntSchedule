@@ -81,3 +81,6 @@ export const DEER_ONLY_SPECIFIC_TAGS = [
 
 /** What the booklet prints when it names no animal or weapon; never a public filter choice. */
 export const NOT_SPECIFIED = 'Not Specified';
+
+/** A public search's `season` for the newest hunt year held, given alone. No season at all still means every year. */
+export const LATEST_SEASON = 'latest';

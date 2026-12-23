@@ -539,6 +539,8 @@ export interface HuntStore {
   filterOptions(seasonStartYears?: readonly number[], scope?: SearchScope): Promise<StoredFilterOptions>;
   /** Hunt years present, ascending. */
   seasons(): Promise<number[]>;
+  /** The newest hunt year present, or null without hunts. Read for every search of `season: "latest"`, so it is quick. */
+  latestSeason(): Promise<number | null>;
   /**
    * A season's current rows as an import (records linked to lands by name key), described by
    * its latest import. Replaying it into an empty database rebuilds the season (seed files).

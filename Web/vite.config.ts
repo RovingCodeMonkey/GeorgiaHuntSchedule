@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { accentSwatch, DEFAULT_ACCENT } from './src/app/themes';
+import { ON_DEMAND_ADDRESSES, precachePublicPages } from './vite.precache';
 
 /** The API (npm run dev -w API). Requests to /api are proxied so the browser sees one origin. */
 const API_TARGET = process.env.API_URL ?? 'http://localhost:3000';
@@ -69,6 +70,7 @@ function themeColorMeta(): Plugin {
 export default defineConfig(({ mode }) => {
   const lan = mode === 'lan';
   const proxy = { '/api': { target: API_TARGET, changeOrigin: false } };
+  const publicPages = precachePublicPages();
   const buildId = process.env.VITE_BUILD_ID ?? new Date().toISOString();
   return {
     define: { 'import.meta.env.VITE_BUILD_ID': JSON.stringify(buildId) },
@@ -76,15 +78,29 @@ export default defineConfig(({ mode }) => {
       react(),
       themeColorMeta(),
       stopWithLauncher(),
+      publicPages.plugin,
       VitePWA({
         registerType: 'autoUpdate',
+        // A plain script tag in the head would hold back the first paint for a round trip.
+        injectRegister: 'script-defer',
         manifest: false,
         workbox: {
+          // The plugin sets these two only when `injectRegister` is left out. Without them a new version of the site
+          // waits until every tab is closed, and a first visit isn't kept for offline use until the next page load.
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+          manifestTransforms: [publicPages.manifestTransform],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: '/index.html',
-          navigateFallbackDenylist: [/^\/api\//],
+          navigateFallbackDenylist: [/^\/api\//, ON_DEMAND_ADDRESSES],
           runtimeCaching: [
+            {
+              // Without a connection, the kept copy still opens and says so.
+              urlPattern: new RegExp(`^https?://[^/]+${ON_DEMAND_ADDRESSES.source.slice(1)}`),
+              handler: 'NetworkOnly',
+              options: { precacheFallback: { fallbackURL: '/index.html' } },
+            },
             {
               urlPattern: ({ url }) =>
                 url.pathname === '/api/me' ||
@@ -109,17 +125,17 @@ export default defineConfig(({ mode }) => {
       rolldownOptions: {
         output: {
           // Libraries that change rarely get their own chunks, so a release that changes only app
-          // code doesn't make returning visitors download them again. Only modules the main
-          // bundle already loads are named here; lazy ones (date pickers, auth) stay lazy. MapLibre
-          // (about 1 MB) is the one lazy library with a group of its own, so map UI changes don't make
-          // visitors fetch it again; only the lazy map components import it, so it stays off the
-          // first load.
+          // code doesn't make returning visitors download them again. `$initial` keeps a group to the modules
+          // the first page needs: without it the group would hold every module of its library that any page uses, and
+          // every visitor would download the staff pages' parts. The rest stays with the lazy pages. MapLibre
+          // (about 1 MB) is all lazy: only the map components import it. scripts/bundle-budget.mjs checks the size.
           codeSplitting: {
             groups: [
               { name: 'maplibre', test: /node_modules[\\/]maplibre-gl[\\/]/ },
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
-              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/](core|hooks)[\\/]/ },
-              { name: 'tanstack', test: /node_modules[\\/]@tanstack[\\/]/ },
+              { name: 'mantine', test: /node_modules[\\/]@mantine[\\/]/, tags: ['$initial'] },
+              { name: 'vendor', test: /node_modules[\\/]/, tags: ['$initial'] },
+              { name: 'app', tags: ['$initial'] },
             ],
           },
         },

@@ -564,6 +564,23 @@ describe('/api/hunts', () => {
     );
   });
 
+  it('searches the newest hunt year for "latest", and every year without a season', async () => {
+    const [years, latest, newest] = await Promise.all([get(''), get('season=latest'), get('season=2026')]);
+    expect(latest.total).toBeGreaterThan(0);
+    expect(latest).toEqual(newest);
+    expect(years.total).toBeGreaterThan(latest.total);
+    expect((await exportFile({ season: 'latest' })).headers.get('X-Total-Count')).toBe(String(newest.hunt_total));
+
+    // It names one year, so it can't join others, and staff lists and the month rail take years only.
+    expect(await status('season=latest&season=2026')).toBe(400);
+    const rail = await app.request('/api/hunts/calendar/months/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ season: 'latest' }),
+    });
+    expect(rail.status).toBe(400);
+  });
+
   it('searches by distance and sorts by several keys', async () => {
     const body = await get('lat=32.9&lon=-84.0&radius_miles=50&sort=distance&sort=-start_date&animal=Deer');
     expect(body.hunts.map((h) => [h.location_name, h.start_date])).toEqual([

@@ -1,4 +1,4 @@
-import '@mantine/dates/styles.css';
+import '@mantine/dates/styles.layer.css';
 import type { DayRange } from '@ga-hunts/api/days';
 import { Button, Checkbox, Group, Stack, Text } from '@mantine/core';
 import { useState, type JSX } from 'react';

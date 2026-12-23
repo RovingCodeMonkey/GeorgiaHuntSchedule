@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Tabs.layer.css';
 import { ActionIcon, Anchor, Box, Group, Paper, SegmentedControl, Stack, Tabs, Text, Title } from '@mantine/core';
 import { IconExternalLink, IconZoomIn, IconZoomOut } from '@tabler/icons-react';
 import { useState, type JSX } from 'react';

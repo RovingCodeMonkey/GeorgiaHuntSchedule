@@ -42,6 +42,9 @@ import { HuntCard } from './HuntCard';
 import { HuntsTable } from './HuntsTable';
 import { PagerRow } from './PagerRow';
 
+/** Every hunt year's label is as wide. */
+const ANY_YEAR = 2026;
+
 export interface ResultsPaneProps {
   readonly result: UseQueryResult<HuntSearchResponse>;
   /** The request behind `result` (for the export). */
@@ -92,7 +95,8 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
       : undefined;
   const datesLabel = whenChipLabel(when, dates);
   const options = useSearchOptions(search);
-  const groups = options?.animalGroups;
+  // The all-years lists have the same groups and arrive sooner, so the note above the first hunts comes with them.
+  const groups = options?.animalGroups ?? recommend?.groups;
   const rutFiltered = rutFilterAvailable(search, groups) && (search.rut?.length ?? 0) > 0;
   const markedOnly = markedOnlySentence(useShowMarks());
   const isPhone = useMediaQuery('(max-width: 36em)');
@@ -161,11 +165,19 @@ export function ResultsPane(props: ResultsPaneProps): JSX.Element {
       <Group justify="space-between" gap="xs">
         <Text fw={600} aria-live="polite">
           {!paused && data ? resultsCountLabel(data) : result.isLoading ? 'Searching…' : ''}
-          {season !== null && (
+          {season !== null ? (
             <Text span c="dimmed" fw={400}>
               {' '}
               in {seasonLabel(season)}
             </Text>
+          ) : (
+            // Room for the year on its way: without it the row would wrap once it is known, and move what is below.
+            result.isLoading && (
+              <Text span fw={400} aria-hidden style={{ visibility: 'hidden' }}>
+                {' '}
+                in {seasonLabel(ANY_YEAR)}
+              </Text>
+            )
           )}
         </Text>
         <Group gap="xs" wrap="nowrap" style={{ flex: '1 1 auto', justifyContent: 'flex-end' }}>

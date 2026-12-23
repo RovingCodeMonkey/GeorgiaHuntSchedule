@@ -136,6 +136,8 @@ export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
       if (c.res.status === 200) c.header('Cache-Control', IMMUTABLE);
     },
     files,
+    // A file of another release. Answered with the app's page, a browser would keep that as the script for a year.
+    async (c) => c.notFound(),
   );
   app.use('*', files);
 

@@ -32,7 +32,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos](2026-12-trips-3-messages.md)                        | Todo        | After stage 2, build as three PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment                                              | Yes     | Opus, high     |
 | [Trips, stage 4: asking other groups in the area about someone overdue](2026-12-trips-4-other-groups.md)                                   | Todo        | After stage 3, build as `feat/ask-other-groups` (next free migration)                                                                                                       | Yes     | Opus, high     |
 | [Trips, stage 5: a phone app that notices leaving, stopping and getting home](2026-12-trips-5-phone-app.md)                                | Todo        | After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`                                                       | No      | —              |
-| [Faster first load on phones](2026-12-web-first-load.md)                                                                                   | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                                                                               | No      | Opus, high     |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                      | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                                                                               | No      | —              |
 | [Open design questions (brand, booklet links, alerts, onboarding, more states, invite-only sign-in)](2026-12-design-open-questions.md)     | Parked      | Owner picks one to turn into its own plan                                                                                                                                   | No      | —              |
 | [Harvest map and export](2026-12-harvest-map-export/README.md)                                                                             | Parked      | Only if users ask for them                                                                                                                                                  | No      | —              |
@@ -95,7 +94,7 @@ the season.
    ranking. Old addresses redirect.
 3. [AWS deployment](2026-12-aws-deployment.md), section 5 items 8 onwards. Aim to have it running privately by early
    May, so restore, rebuild and rollback are each practised before strangers arrive.
-4. [Faster first load on phones](2026-12-web-first-load.md).
+4. **Done:** [Faster first load on phones](../history/2026-12-web-first-load.md).
 5. The rest of the same plan. `feat/server-page-heads` comes after step 4, because both fill `#root` in `index.html`.
    `feat/visit-counts` can be built any time, switched off; its counter service goes in with step 3.
    `feat/season-pages` needs the plain-link fix in [review fixes](../history/2026-12-review-fixes.md) (done) and the wording from step 7, and

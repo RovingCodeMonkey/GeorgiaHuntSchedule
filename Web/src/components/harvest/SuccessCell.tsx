@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Progress.layer.css';
 import { Progress, Stack, Text } from '@mantine/core';
 import type { JSX } from 'react';
 import { percentLabel } from '../../harvest/labels';

@@ -85,6 +85,11 @@ describe('serving the built Web app', () => {
     const asset = await app.request('/assets/app-1a2b3c.js');
     expect(asset.status).toBe(200);
     expect(asset.headers.get('cache-control')).toContain('immutable');
+
+    // A file of another release: the app's page in its place would be kept as that script for a year.
+    const gone = await app.request('/assets/app-0f0f0f.js');
+    expect(gone.status).toBe(404);
+    expect(gone.headers.get('cache-control') ?? '').not.toContain('immutable');
   });
 
   it('sends the copies compressed at build time, with the same headers', async () => {

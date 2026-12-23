@@ -11,7 +11,7 @@ import { MARK_VIEWS, sortShowMarks, type MarkView } from './marks.js';
 import { LAND_CHANGE_KINDS, type LandChangeKind } from './land-changes.js';
 import { RUT_STAGE_KEYS, type RutStageKey } from './rut.js';
 import { HUNT_SORT_KEYS, type CalendarWindow, type HuntFilter, type HuntSort, type HuntSortKey } from './stores.js';
-import { HUNT_SPECIFIC_TAGS, SEARCH_SCOPES, SPECIALTY_TAGS } from './vocabulary.js';
+import { HUNT_SPECIFIC_TAGS, LATEST_SEASON, SEARCH_SCOPES, SPECIALTY_TAGS } from './vocabulary.js';
 
 /** Rows returned per page by default, the page-size cap, and the cap for file exports. */
 export const DEFAULT_PAGE_SIZE = 100;
@@ -21,6 +21,11 @@ export const MAX_RADIUS_MILES = 500;
 
 export interface HuntSearchInput {
   readonly filter: Omit<HuntFilter, 'landDistances' | 'restrictToLands' | 'markedBy'>;
+  /**
+   * The newest hunt year held (`season: "latest"`, public searches only), for a page that doesn't know the years yet.
+   * `prepareSearch` puts the year in `filter.seasonStartYears`, which is empty (every year) until then.
+   */
+  readonly latestSeason?: true;
   /**
    * Only the signed-in user's hunts whose mark is one of these (`marks`; 'none' = unmarked hunts);
    * the user comes from the session, never the request. Absent: every hunt. Public searches only.
@@ -101,6 +106,7 @@ export const SearchFields = z.object({
 
 /**
  * The public search's fields: the shared ones plus
+ * - `season` may be `LATEST_SEASON`;
  * - `marks` (none | interested | going | ignored, any of): only the signed-in user's hunts with those
  *   marks ('none' = unmarked);
  * - `rut_stage`: Deer hunts at areas in those rut stages;
@@ -141,6 +147,7 @@ export const MAX_CALENDAR_DAYS = 7;
 export interface CalendarSearchInput {
   /** The search's filters without its own date window (the calendar's window replaces it). */
   readonly filter: HuntSearchInput['filter'];
+  readonly latestSeason?: HuntSearchInput['latestSeason'];
   readonly near: HuntSearchInput['near'];
   readonly marks?: HuntSearchInput['marks'];
   readonly animalGroups?: HuntSearchInput['animalGroups'];
@@ -175,7 +182,7 @@ export interface CalendarMonthsSearchInput extends Omit<CalendarSearchInput, 'wi
 export const CalendarMonthsSearchSchema = PublicSearchFields.transform((input, ctx): CalendarMonthsSearchInput => {
   const seasons = [...new Set(input.season.map(Number))];
   const season = seasons[0];
-  if (seasons.length !== 1 || season === undefined) {
+  if (seasons.length !== 1 || season === undefined || !Number.isInteger(season)) {
     ctx.addIssue({ code: 'custom', path: ['season'], message: 'The month rail shows one hunt year: give one season' });
   }
   const { window: _window, ...rest } = calendarWindowInput(input, ctx, Infinity);
@@ -214,7 +221,7 @@ function calendarWindowInput(
   ctx: z.RefinementCtx,
   maxDays: number,
 ): CalendarSearchInput {
-  const { filter, near, marks, animalGroups } = toPublicSearchInput(input, ctx);
+  const { filter, latestSeason, near, marks, animalGroups } = toPublicSearchInput(input, ctx);
   const from = input.from ?? '';
   const to = input.to ?? '';
   if (input.from !== undefined && input.to !== undefined) {
@@ -227,6 +234,7 @@ function calendarWindowInput(
   const { dateFrom: _from, dateTo: _to, includeUndated: _undated, ...rest } = filter;
   return {
     filter: rest,
+    ...(latestSeason ? { latestSeason } : {}),
     near,
     ...(marks ? { marks } : {}),
     ...(animalGroups ? { animalGroups } : {}),
@@ -236,7 +244,11 @@ function calendarWindowInput(
 
 /** `toSearchInput` plus the public-only filters (`marks`,`rut_stage`, `animal_group`, specialty, `land_change`). */
 function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.RefinementCtx): HuntSearchInput {
-  const search = toSearchInput(input, ctx);
+  const latestSeason = input.season.some((season) => season.toLowerCase() === LATEST_SEASON);
+  if (latestSeason && input.season.length > 1) {
+    ctx.addIssue({ code: 'custom', path: ['season'], message: `"${LATEST_SEASON}" goes alone, without other seasons` });
+  }
+  const search = toSearchInput(latestSeason ? { ...input, season: [] } : input, ctx);
   canonical(input.specification, HUNT_SPECIFIC_TAGS, 'specification', ctx);
   const rutStages = canonical(input.rut_stage, RUT_STAGE_KEYS, 'rut_stage', ctx) as RutStageKey[];
   if (rutStages.length > 0 && input.scope === 'statewide') {
@@ -267,6 +279,7 @@ function toPublicSearchInput(input: z.output<typeof PublicSearchFields>, ctx: z.
   return {
     ...search,
     filter,
+    ...(latestSeason ? { latestSeason } : {}),
     ...(input.animal_group.length > 0 ? { animalGroups: input.animal_group } : {}),
     ...markViews(input.marks),
   };

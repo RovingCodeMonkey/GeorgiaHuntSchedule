@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Tabs.layer.css';
 import { Button, Group, Menu, Modal, Select, Stack, Table, Tabs, Text, TextInput, ActionIcon } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconDots, IconGitMerge, IconPencil, IconPlus, IconTrash } from '@tabler/icons-react';

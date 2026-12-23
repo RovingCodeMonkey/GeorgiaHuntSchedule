@@ -6,11 +6,11 @@ import { stableJson, type CacheEntry } from './response-cache.js';
 import type { AppEnv } from './types.js';
 
 /** What every public search has, whatever it answers with (hunts, map points, a calendar…). */
-type AnySearch = Pick<HuntSearchInput, 'filter' | 'near' | 'marks' | 'animalGroups'> &
+type AnySearch = Pick<HuntSearchInput, 'filter' | 'latestSeason' | 'near' | 'marks' | 'animalGroups'> &
   Partial<Pick<HuntSearchInput, 'sort'>>;
 
 export interface PreparedSearch<T> {
-  /** The search to run: the same one for every spelling of it, without `marks` that change nothing. */
+  /** The search to run: the same one for every spelling of it, with its hunt year, without `marks` that change nothing. */
   readonly input: T;
   /** The signed-in user, only when the answer depends on their marks. */
   readonly viewer: string | null;
@@ -30,7 +30,7 @@ export interface PreparedSearch<T> {
  * nothing to raise. Such a search is then worked out, and kept, as signed out.
  */
 export async function prepareSearch<T extends AnySearch>(c: Context<AppEnv>, search: T): Promise<PreparedSearch<T>> {
-  const input = { ...search, filter: canonicalFilter(search.filter) };
+  const input = { ...search, filter: canonicalFilter(await withLatestSeason(c, search)) };
   const ranked = sortsByMarks(input);
   if (!input.marks && !ranked) return prepared(input, null);
   c.header('Cache-Control', 'private, no-store');
@@ -43,6 +43,13 @@ export async function prepareSearch<T extends AnySearch>(c: Context<AppEnv>, sea
   const shownToAll = marks === undefined || (marks.includes('none') && held.every((status) => marks.includes(status)));
   const raised = ranked && held.some((status) => status !== 'ignored');
   return prepared(shownToAll ? { ...input, marks: undefined } : input, shownToAll && !raised ? null : viewer);
+}
+
+/** The filter with the newest hunt year for a search of `season: "latest"` (without hunts: no year, and no matches). */
+async function withLatestSeason(c: Context<AppEnv>, search: AnySearch): Promise<HuntSearchInput['filter']> {
+  if (!search.latestSeason) return search.filter;
+  const latest = await c.var.deps.stores.hunts.latestSeason();
+  return { ...search.filter, seasonStartYears: latest === null ? [] : [latest] };
 }
 
 function prepared<T extends AnySearch>(input: T, viewer: string | null): PreparedSearch<T> {

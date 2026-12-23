@@ -1,3 +1,6 @@
+import '@mantine/core/styles/Code.layer.css';
+import '@mantine/core/styles/Image.layer.css';
+import '@mantine/core/styles/PasswordInput.layer.css';
 import {
   Badge,
   Button,

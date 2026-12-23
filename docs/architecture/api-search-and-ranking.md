@@ -24,6 +24,7 @@ Do not change search semantics silently; `Web/` depends on every rule below:
 - Multi-value filters use repeated keys, never commas (location names contain commas).
 - `specification` is ALL-match; other list filters are ANY-match.
 - Dates use the overlap rule (`start_date <= filter_end` and `coalesce(end_date, start_date) >= filter_start`; undated hunts match only when `include_undated` is set or no date window is sent).
+- `season: "latest"` (public hunt searches; not beside another season, on the month rail or in staff lists) is the newest hunt year stored. `prepareSearch` turns it into that year before anything else, so it shares the year's cache entry. No season still means every year.
 - Location names match exactly.
 - `public_land` (ids from `filterOptions.publicLands`) matches every hunt linked to that land, including sub-areas listed under other names. The map's "Show these hunts" uses it.
 - `county` (names) matches hunts that list one of those counties in `hunt_counties`; hunts listing none never match. The Statewide map's county-list layers use it.

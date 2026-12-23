@@ -1,4 +1,5 @@
-import '@mantine/dates/styles.css';
+import '@mantine/core/styles/NumberInput.layer.css';
+import '@mantine/dates/styles.layer.css';
 import { Button, Group, NumberInput, Stack, Text } from '@mantine/core';
 import { DatePicker } from '@mantine/dates';
 import { useState, type JSX } from 'react';

@@ -1,3 +1,4 @@
+import { LATEST_SEASON } from '@ga-hunts/api/vocabulary';
 import { getRouteApi } from '@tanstack/react-router';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
@@ -7,7 +8,7 @@ import { isPausedWithoutData } from '../api/queryState';
 import { useMarksParam } from '../marks/useMarks';
 import { clearCalendarReturn } from '../state/calendarReturn';
 import { useUiStore, type LocationSource } from '../state/ui';
-import { toApiBody, type ApiSearchBody } from './request';
+import { toApiBody, type ApiSearchBody, type RequestContext } from './request';
 import type { RecommendOptions } from './sort';
 import { compactSearch, withPatch } from './url';
 import { rutFilterAvailable, withoutStaleRut } from '../rut/rut';
@@ -125,14 +126,20 @@ export interface ResolvedSearch {
   readonly today: string;
   /** What the Recommended sort needs (undefined while the all-years options load). */
   readonly recommend: RecommendOptions | undefined;
-  /** Request bodies (null until the hunt year is known). */
+  /**
+   * Request bodies: one page, and every match. Without a hunt year in the URL they ask for `LATEST_SEASON`, before and
+   * after the years are known, so the first search starts at once and is never asked twice. Null while something they
+   * need is still loading: the year in the URL is checked against the years there are, and picked animals decide the sort.
+   */
   readonly pageBody: ApiSearchBody | null;
   readonly allBody: ApiSearchBody | null;
+  /** `allBody` with the hunt year itself, as the calendar needs it (null until the year is known). */
+  readonly calendarBody: ApiSearchBody | null;
 }
 
 /**
  * The Recommended sort's options from the all-years filter options, the same query that gives the
- * hunt years: the search waits on it anyway, so the default sort never flips once it arrives.
+ * hunt years. A search whose sort depends on them waits (`sortWaits`), so the default sort never flips once they arrive.
  */
 export function useRecommendOptions(): RecommendOptions | undefined {
   const options = useAllFilterOptions().data;
@@ -143,6 +150,12 @@ export function useRecommendOptions(): RecommendOptions | undefined {
         : undefined,
     [options],
   );
+}
+
+/** Whether the sort can't be known yet: animals are picked, and the options that say if they are rated are loading. */
+function sortWaits(search: SearchState, recommend: RecommendOptions | undefined): boolean {
+  if (recommend !== undefined || scopeOf(search) !== 'public') return false;
+  return (search.animal?.length ?? 0) + (search.animal_group?.length ?? 0) > 0;
 }
 
 /** Combines the URL, available hunt years and the user's location into API requests. */
@@ -167,21 +180,24 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
 
   // Re-read on each render, so a page left open overnight moves on to the new day.
   const today = todayIso();
-  const isLatestSeason = season !== null && season === latest;
+  const isLatestSeason = search.season === undefined || (season !== null && season === latest);
   const marks = useMarksParam();
   const when = resolveWhen(search, isLatestSeason);
   const dates = useMemo(() => dateWindow(when, today, search), [when, today, search]);
 
   const recommend = useRecommendOptions();
 
-  const pageBody = useMemo(
-    () => (season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marks, recommend })),
-    [search, season, location, today, isLatestSeason, marks, recommend],
+  const waiting = sortWaits(search, recommend);
+  const asked: RequestContext['season'] | null = search.season !== undefined ? season : waiting ? null : LATEST_SEASON;
+  const request = useMemo<RequestContext | null>(
+    () => (asked === null ? null : { season: asked, location, today, isLatestSeason, marks, recommend }),
+    [asked, location, today, isLatestSeason, marks, recommend],
   );
-  const allBody = useMemo(
-    () =>
-      season === null ? null : toApiBody(search, { season, location, today, isLatestSeason, marks, recommend }, false),
-    [search, season, location, today, isLatestSeason, marks, recommend],
+  const pageBody = useMemo(() => request && toApiBody(search, request), [search, request]);
+  const allBody = useMemo(() => request && toApiBody(search, request, false), [search, request]);
+  const calendarBody = useMemo(
+    () => (allBody === null || season === null ? null : { ...allBody, season: [String(season)] }),
+    [allBody, season],
   );
   return {
     season,
@@ -199,5 +215,6 @@ export function useResolvedSearch(search: SearchState): ResolvedSearch {
     recommend,
     pageBody,
     allBody,
+    calendarBody,
   };
 }

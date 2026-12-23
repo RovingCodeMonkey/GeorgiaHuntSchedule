@@ -416,6 +416,16 @@ export function createAppRouter(initialUrl?: string): ReturnType<typeof createRo
   });
 }
 
+/** Fetches the code of the page the address asks for, before the app is first drawn. A failure is the router's to show. */
+export async function loadFirstPage(router: ReturnType<typeof createAppRouter>): Promise<void> {
+  const { pathname, search } = router.latestLocation;
+  await Promise.allSettled(
+    router.matchRoutes(pathname, search).map(async ({ routeId }) => {
+      await router.loadRouteChunk(router.routesById[routeId]);
+    }),
+  );
+}
+
 declare module '@tanstack/react-router' {
   interface Register {
     router: ReturnType<typeof createAppRouter>;

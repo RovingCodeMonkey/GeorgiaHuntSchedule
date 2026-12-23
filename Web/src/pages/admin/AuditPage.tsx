@@ -1,3 +1,4 @@
+import '@mantine/core/styles/Code.layer.css';
 import { Button, Code, Group, Modal, Pagination, Select, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { getRouteApi } from '@tanstack/react-router';
 import { useState, type JSX } from 'react';

@@ -1,4 +1,4 @@
-import '@mantine/dates/styles.css';
+import '@mantine/dates/styles.layer.css';
 import type { TripAudience, TripPinKind, TripSeenBy } from '@ga-hunts/api/rpc';
 import { MAX_PIN_NAME, MAX_TRIP_NOTE } from '@ga-hunts/api/trips';
 import { nextDay, normalizeDays, previousDay, type DayRange } from '@ga-hunts/api/days';

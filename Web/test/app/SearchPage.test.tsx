@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { FriendMarksResponse, MarkView } from '@ga-hunts/api/rpc';
+import type { FriendMarksResponse, MarkView, MeUser } from '@ga-hunts/api/rpc';
 import type { FilterOptions, HuntDto, HuntSearchResponse } from '../../src/api/client';
 import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
@@ -143,8 +143,9 @@ describe('SearchPage (phone layout)', () => {
     expect(await screen.findByText('3 hunts')).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27'); // compact label on phones
     // The latest hunt year opens on hunts open today.
-    expect(searches.at(-1)).toMatchObject({
-      season: ['2026'],
+    expect(searches).toHaveLength(1);
+    expect(searches[0]).toMatchObject({
+      season: ['latest'],
       start_date: todayIso(),
       end_date: todayIso(),
       limit: 25,
@@ -152,6 +153,134 @@ describe('SearchPage (phone layout)', () => {
     });
     expect(screen.getByText('Open now')).toBeInTheDocument();
     expect(screen.getAllByText('Allatoona WMA').length).toBeGreaterThan(0);
+  });
+
+  describe('the first search', () => {
+    /** Holds an answer back until the test lets it go (at the latest when the test ends). */
+    const held: (() => void)[] = [];
+    afterEach(() => {
+      for (const release of held.splice(0)) release();
+    });
+    function hold(): { readonly until: Promise<void>; readonly release: () => void } {
+      let release = (): void => undefined;
+      const until = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      held.push(release);
+      return { until, release };
+    }
+    /** `/api/me` and the hunt years, each answering only when released. */
+    function slowStart(user: MeUser | null = null): { readonly me: () => void; readonly years: () => void } {
+      const me = hold();
+      const years = hold();
+      server.use(
+        http.get('*/api/me', async () => {
+          await me.until;
+          return HttpResponse.json({ config: INVITE_CONFIG, user });
+        }),
+        http.get('*/api/hunts/filters', async ({ request }) => {
+          await years.until;
+          const season = new URL(request.url).searchParams.get('season');
+          return HttpResponse.json(options(season ? Number(season) : null));
+        }),
+      );
+      return { me: me.release, years: years.release };
+    }
+
+    it('starts before the hunt years and the sign-in answer, and is not asked again after them', async () => {
+      const slow = slowStart();
+      const queryClient = createQueryClient({ retry: false });
+      renderAt('/hunt/georgia', queryClient);
+      expect(await screen.findByText('3 hunts')).toHaveTextContent('3 hunts in 2026–2027');
+      expect(screen.getByText('Open now')).toBeInTheDocument();
+      expect(searches).toHaveLength(1);
+
+      slow.years();
+      slow.me();
+      await waitFor(() => {
+        expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
+      });
+      await waitFor(() => {
+        expect(queryClient.getQueryData(['me'])).toBeDefined();
+      });
+      expect(searches).toHaveLength(1);
+      // Kept as signed out, so offline field mode still has it.
+      expect(queryClient.getQueryData(['hunts', 'anon', searches[0]])).toBeDefined();
+    });
+
+    it("is followed by the user's own search once the sign-in answer comes", async () => {
+      const slow = slowStart(meUser({ role: 'user', staff: false }));
+      server.use(...marksHandlers([]).handlers);
+      const queryClient = createQueryClient({ retry: false });
+      renderAt('/hunt/georgia', queryClient);
+      await screen.findByText('3 hunts');
+      expect(searches).toHaveLength(1);
+      expect(searches[0]).not.toHaveProperty('marks');
+
+      slow.me();
+      slow.years();
+      await waitFor(() => {
+        expect(searches).toHaveLength(2);
+      });
+      expect(searches[1]).toEqual({ ...searches[0], marks: ['none', 'interested', 'going'] });
+      expect(queryClient.getQueryData(['hunts', 'anon', searches[1]])).toBeUndefined();
+    });
+
+    it("waits for the sign-in answer where someone was signed in, so hunts they ignore don't show first", async () => {
+      useUiStore.setState({ wasSignedIn: true });
+      const slow = slowStart(meUser({ role: 'user', staff: false }));
+      server.use(...marksHandlers([]).handlers);
+      renderAt('/hunt/georgia');
+      await screen.findByRole('button', { name: 'Filters' });
+      slow.years();
+      await waitFor(() => {
+        expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
+      });
+      expect(searches).toHaveLength(0);
+      slow.me();
+      await screen.findByText('3 hunts');
+      expect(searches).toHaveLength(1);
+      expect(searches[0]).toMatchObject({ marks: ['none', 'interested', 'going'] });
+    });
+
+    it('remembers whether someone is signed in, for the next visit', async () => {
+      renderAt('/hunt/georgia');
+      await screen.findByText('3 hunts');
+      expect(useUiStore.getState().wasSignedIn).toBe(false);
+      cleanup();
+      slowStart(meUser({ role: 'user', staff: false })).me();
+      server.use(...marksHandlers([]).handlers);
+      renderAt('/hunt/georgia');
+      await waitFor(() => {
+        expect(useUiStore.getState().wasSignedIn).toBe(true);
+      });
+    });
+
+    it('waits for both when animals are picked: their sort depends on the options and on who asks', async () => {
+      const slow = slowStart();
+      renderAt('/hunt/georgia?animal=Bear');
+      await screen.findByRole('button', { name: 'Filters' });
+      slow.years();
+      await waitFor(() => {
+        expect(screen.getByRole('combobox', { name: 'Hunt year' })).toHaveValue('2026–27');
+      });
+      expect(searches).toHaveLength(0);
+      slow.me();
+      expect(await screen.findByText('1 hunt')).toBeInTheDocument();
+      expect(searches).toHaveLength(1);
+      expect(searches[0]).toMatchObject({ season: ['latest'], sort: ['-recommended', 'start_date'] });
+    });
+
+    it('waits for the hunt years when the link names one', async () => {
+      const slow = slowStart();
+      renderAt('/hunt/georgia?season=2025');
+      await screen.findByRole('button', { name: 'Filters' });
+      expect(searches).toHaveLength(0);
+      slow.years();
+      await screen.findByText('3 hunts');
+      expect(searches).toHaveLength(1);
+      expect(searches[0]).toMatchObject({ season: ['2025'] });
+    });
   });
 
   it('switches to a quick date choice, or to any date, from the filters', async () => {
@@ -203,7 +332,7 @@ describe('SearchPage (phone layout)', () => {
     await user.click(await screen.findByRole('option', { name: 'Bear', hidden: true }));
 
     await waitFor(() => {
-      expect(searches.at(-1)).toMatchObject({ animal: ['Bear'], season: ['2026'] });
+      expect(searches.at(-1)).toMatchObject({ animal: ['Bear'], season: ['latest'] });
     });
     expect(router.state.location.search).toMatchObject({ animal: ['Bear'] });
     expect(await screen.findByText('1 hunt')).toBeInTheDocument();
@@ -512,7 +641,7 @@ describe('SearchPage quick filters (phone row)', () => {
     });
     expect(within(group).getByRole('button', { name: 'Bear' })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => {
-      expect(searches.at(-1)).toMatchObject({ animal: ['Bear'], season: ['2026'], start_date: soon.start });
+      expect(searches.at(-1)).toMatchObject({ animal: ['Bear'], season: ['latest'], start_date: soon.start });
     });
   });
 

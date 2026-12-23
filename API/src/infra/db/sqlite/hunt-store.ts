@@ -50,6 +50,7 @@ import {
   locationSummary,
   searchClusters,
   searchHunts,
+  latestSeason,
   seasons,
   seasonStats,
 } from './hunt-query.js';
@@ -127,6 +128,10 @@ export class SqliteHuntStore implements HuntStore {
 
   seasons(): Promise<number[]> {
     return settle(() => seasons(this.db));
+  }
+
+  latestSeason(): Promise<number | null> {
+    return settle(() => latestSeason(this.db));
   }
 
   exportSeason(seasonStartYear: number): Promise<SeasonImport> {
