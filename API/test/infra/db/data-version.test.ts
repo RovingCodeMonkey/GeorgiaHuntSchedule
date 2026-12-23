@@ -96,6 +96,24 @@ describe('the public data token', () => {
     expect(await ctx.stores.dataVersion()).toBe(before);
   });
 
+  it('notices a write from another connection before the first request', async () => {
+    dir = mkdtempSync(join(tmpdir(), 'hunts-version-'));
+    const url = `sqlite:${join(dir, 'hunts.db')}`;
+    const cli = createStores(url);
+    await seedHunts(cli);
+    const server = createStores(url);
+    try {
+      // Start-up reads the shapes; nobody has asked for the version yet.
+      expect(await server.publicLands.mapOutlines()).toEqual([]);
+      await cli.publicLands.replaceGeometries('NEAR WMA', 'staff', [SQUARE]);
+      await server.dataVersion();
+      expect(await server.publicLands.mapOutlines()).toHaveLength(1);
+    } finally {
+      await server.close();
+      await cli.close();
+    }
+  });
+
   it('changes when another connection writes, and shapes kept in memory are read again', async () => {
     dir = mkdtempSync(join(tmpdir(), 'hunts-version-'));
     const url = `sqlite:${join(dir, 'hunts.db')}`;

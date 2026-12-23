@@ -8,14 +8,18 @@ import type { JSONParsed } from 'hono/utils/types';
 import type { AppEnv } from './types.js';
 
 /**
- * Up to this many characters, compressing right away takes a millisecond or two. Node's own threads are for the
- * outlines: on a server with one busy core, a small answer handed to them waited 200 ms or more for its turn.
+ * Up to this many characters an answer is compressed right away, in the request: 1 to 2 ms for a page of hunts, 5 ms at
+ * the limit. An exception to "CPU-heavy work runs in a worker thread" (API/CLAUDE.md): on a server with one busy core,
+ * a small answer handed to Node's threads waited 200 ms or more for its turn. Those are for the outlines.
  */
 const SMALL_TEXT = 256 * 1024;
 
 const toGzip = promisify(gzip);
 const fromGzip = promisify(gunzip);
 const toBrotli = promisify(brotliCompress);
+
+/** The Brotli copies being made, one after another, so they never fill Node's few threads. */
+let brotliQueue: Promise<void> = Promise.resolve();
 
 /** A response typed as `c.json(value)` types it, for the RPC client. */
 export type JsonResponse<T> = Response & TypedResponse<JSONParsed<T>, ContentfulStatusCode, 'json'>;
@@ -56,8 +60,9 @@ export class EncodedJson {
   prepareBrotli(onError: (err: unknown) => void): void {
     if (this.brotliStarted) return;
     this.brotliStarted = true;
-    // After the gzip copy, which someone is waiting for.
-    this.gzip()
+    brotliQueue = brotliQueue
+      // After the gzip copy, which someone is waiting for.
+      .then(() => this.gzip())
       .then(() => this.plain())
       .then((text) => toBrotli(text, { params: { [constants.BROTLI_PARAM_QUALITY]: constants.BROTLI_MAX_QUALITY } }))
       .then((body) => {

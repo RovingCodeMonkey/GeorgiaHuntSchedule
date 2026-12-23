@@ -107,8 +107,9 @@ export const triggerName = (table: string, event: (typeof TRIGGER_EVENTS)[number
 export class DataVersion {
   private readonly token: Database.Statement<[], string>;
   private readonly otherWrites: Database.Statement<[], number>;
-  private lastToken: string | null = null;
-  private lastOtherWrites: number | null = null;
+  /** Both values as of one moment: a commit between two separate reads would be missed for good. */
+  private readonly snapshot: () => { readonly token: string; readonly others: number };
+  private last: { readonly token: string; readonly others: number };
 
   constructor(
     sqlite: Database.Database,
@@ -117,17 +118,20 @@ export class DataVersion {
     this.token = sqlite.prepare<[], string>('SELECT token FROM data_version WHERE id = 1').pluck();
     // Changes only when another connection commits; never for this one's own writes.
     this.otherWrites = sqlite.prepare<[], number>('PRAGMA data_version').pluck();
+    this.snapshot = sqlite.transaction(() => {
+      const token = this.token.get();
+      if (token === undefined) throw new Error('data_version has no row');
+      return { token, others: this.otherWrites.get() ?? 0 };
+    });
+    // Before start-up fills what the stores keep in memory, so no later write goes unnoticed.
+    this.last = this.snapshot();
   }
 
   read(): string {
-    const others = this.otherWrites.get() ?? 0;
-    const token = this.token.get();
-    if (token === undefined) throw new Error('data_version has no row');
-    if (this.lastOtherWrites !== null && others !== this.lastOtherWrites && token !== this.lastToken) {
-      this.onOutsideChange();
-    }
-    this.lastOtherWrites = others;
-    this.lastToken = token;
-    return token;
+    const now = this.snapshot();
+    const outside = now.others !== this.last.others && now.token !== this.last.token;
+    this.last = now;
+    if (outside) this.onOutsideChange();
+    return now.token;
   }
 }
