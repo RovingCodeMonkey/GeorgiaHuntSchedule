@@ -22,6 +22,7 @@ import type {
   ImportRunSummary,
   ImportSummary,
   LandAmenities,
+  LandAntlersDto,
   LandHogListStatus,
   LookupEntry,
   LookupKind,
@@ -36,6 +37,7 @@ import type {
   UserListResponse,
   VerificationReport,
 } from '@ga-hunts/api/rpc';
+import type { ClashAnswerInput, StaffAntlersInput } from '@ga-hunts/api/antlers';
 import type { RoleName } from '@ga-hunts/api/permissions';
 import { keepPreviousData, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { InferRequestType, InferResponseType } from 'hono/client';
@@ -56,6 +58,7 @@ export type {
   FeralHogsDto,
   FeralHogSectionDto,
   LandAmenities,
+  LandAntlersDto,
   LandHogListStatus,
   PlaceAlias,
   SourceCurrent,
@@ -179,6 +182,14 @@ export function useLandAmenities(landId: number): UseQueryResult<LandAmenities> 
   return useQuery({
     queryKey: ['admin', 'public-lands', landId, 'amenities'],
     queryFn: () => unwrap(api.admin['public-lands'][':id'].amenities.$get({ param: id(landId) })),
+  });
+}
+
+/** A land's trophy antler rows: the list's, the app's own, staff's, and the other lands' scores. */
+export function useLandAntlers(landId: number): UseQueryResult<LandAntlersDto> {
+  return useQuery({
+    queryKey: ['admin', 'public-lands', landId, 'antlers'],
+    queryFn: () => unwrap(api.admin['public-lands'][':id'].antlers.$get({ param: id(landId) })),
   });
 }
 
@@ -460,6 +471,9 @@ export const adminWrites = {
   discardLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].discard.$post({ param: id(loadId) })),
   /** Previews a staged load again (after a new alias, or another load was applied). */
   previewLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].preview.$post({ param: id(loadId) })),
+  /** Answers a staged load's clashes with staff's scores, by land id; earlier answers stay. */
+  saveChoices: (loadId: number, choices: Record<string, ClashAnswerInput>) =>
+    unwrap(api.admin.data.loads[':id'].choices.$put({ param: id(loadId), json: { choices } })),
   /** Stages an applied load's input again, as a new load. */
   restoreLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].restore.$post({ param: id(loadId) })),
   createAlias: (json: AliasBody) => unwrap(api.admin.data.aliases.$post({ json })),
@@ -475,6 +489,13 @@ export const adminWrites = {
           }),
         )
       : unwrap(api.admin['public-lands'][':id'].amenities.$put({ param: id(landId), json: { version, ...values } })),
+  /** Staff's own trophy score for a land (null: use the list's again). */
+  setAntlers: (landId: number, version: number, values: StaffAntlersInput | null) =>
+    values === null
+      ? unwrap(
+          api.admin['public-lands'][':id'].antlers.$delete({ param: id(landId), query: { version: String(version) } }),
+        )
+      : unwrap(api.admin['public-lands'][':id'].antlers.$put({ param: id(landId), json: { version, ...values } })),
   /** Sets staff's feral hog marks on a land and its sections; the land's hog hunts are rebuilt. */
   setFeralHogs: (landId: number, body: FeralHogsBody) =>
     unwrap(api.admin['public-lands'][':id']['feral-hogs'].$put({ param: id(landId), json: body })),

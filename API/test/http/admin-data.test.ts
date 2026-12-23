@@ -111,7 +111,7 @@ describe('data sources over HTTP', () => {
       expect.objectContaining({ key: 'deer-registry', ways: [], seasonal: false, staged: 0 }),
       expect.objectContaining({
         key: 'antlers',
-        ways: ['upload'],
+        ways: ['upload', 'form'],
         uploadExtensions: ['json', 'csv', 'md', 'txt'],
         seasonal: false,
         staged: 0,

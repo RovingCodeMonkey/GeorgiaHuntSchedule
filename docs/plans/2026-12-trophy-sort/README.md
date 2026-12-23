@@ -3,13 +3,13 @@
 <!-- plan
 index: Trophy buck scores and sorts
 status: In progress
-next: PR 1 (`feat/antler-data`) open; then `feat/antler-admin`, then `feat/trophy-sorts`
+next: PR 2 (`feat/antler-admin`) waits for review; then PR 3 `feat/trophy-sorts` (no migration)
 mockups: yes
-build: Opus, medium
+build: Sonnet, medium
 -->
 
-Status: **In progress** (Dec 23, 2026). PR 1 of 3 (`feat/antler-data`) is built and claims migration `0042_antlers.sql`.
-PRs 2 and 3 need no migration.
+Status: **In progress** (Dec 23, 2026). PR 1 of 3 (`feat/antler-data`, #181) is merged; PR 2
+(`feat/antler-admin`) is built. PR 3 needs no migration.
 
 ## Why
 
@@ -370,6 +370,16 @@ Where the build differs from this plan:
   Bluff and Ohoopee Dunes. Six listed areas match no land we hold: Lake Burton, Ogeechee, Coleman River, Pine Log, Allen
   Creek and King Tract.
 - Fort Stewart's county record "Bordering Evans" is read as Evans, and the table reader drops "Bordering " for any county.
+
+**PR 2, `feat/antler-admin`: built (Dec 23, 2026).** The list's upload and form, the clash screen, the "N clashes" badge,
+the Overview alert and the land's **Trophy antlers** section. Current behaviour is in
+[the admin screens](../../design/screens/accounts-and-admin.md). Where it differs from the designs:
+
+- The land section opens with **Set a score…** and doesn't yet say where the score shows, because hunters see nothing
+  until PR 3. **PR 3 adds "It shows on hunt cards and the area page, and the two Trophy sorts use it."** to its
+  description (`AntlersSection.tsx`).
+- Estimates carry "~" in staff's scores too, as they will on hunt cards.
+- A place counts every land with a score; equal scores share it.
 
 ## 8. Tests
 

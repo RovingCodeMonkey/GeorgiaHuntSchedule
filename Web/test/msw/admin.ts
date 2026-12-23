@@ -2,6 +2,7 @@ import type {
   AdminHuntDetailDto,
   HuntValuesDto,
   ImportRunSummary,
+  LandAntlersDto,
   LookupEntry,
   ManagedUser,
   PublicLandDetail,
@@ -112,6 +113,22 @@ export const IMPORTS: ImportRunSummary[] = [
   },
 ];
 
+/** A land's trophy antlers: by default only the app's estimate (118″). */
+export function landAntlers(overrides: Partial<LandAntlersDto> = {}): LandAntlersDto {
+  const estimate = { score_eighths: 944, non_typical: false, method: null, kind: 'estimate' as const };
+  return {
+    version: 1,
+    listed: null,
+    calculated: { ...estimate, landId: 3, sourceName: null },
+    staff: null,
+    effective: { ...estimate, source: 'calculated' },
+    listedAt: '2026-12-22T15:00:00.000Z',
+    otherScores: [1300, 1200, 1080, 900],
+    limits: { min: 480, max: 2080 },
+    ...overrides,
+  };
+}
+
 /** The reads every admin page makes (lists for pickers, seasons, history). */
 export function adminReadHandlers() {
   return [
@@ -133,6 +150,8 @@ export function adminReadHandlers() {
     http.get('*/api/admin/public-lands', () => HttpResponse.json({ lands: [LAND] })),
     // A land's amenities: DNR doesn't list it, staff set nothing.
     http.get('*/api/admin/public-lands/:id/amenities', () => HttpResponse.json({ version: 1, dnr: null, staff: null })),
+    // Its trophy antlers: no list row, no staff score, the app's estimate.
+    http.get('*/api/admin/public-lands/:id/antlers', () => HttpResponse.json(landAntlers())),
     http.get('*/api/admin/audit', () => HttpResponse.json({ total: 0, limit: 20, offset: 0, entries: [] })),
     http.get('*/api/admin/imports', () => HttpResponse.json({ imports: IMPORTS })),
     http.get('*/api/admin/booklets', () =>

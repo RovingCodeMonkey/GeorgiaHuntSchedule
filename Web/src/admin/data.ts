@@ -27,6 +27,7 @@ export const STATUS_BADGES: Readonly<Record<LoadStatus, { readonly label: string
 
 /** A source's state badge colour (always beside its words). */
 export const BADGE_COLORS: Readonly<Record<BadgeKind, string>> = {
+  clash: 'orange',
   review: 'blue',
   failing: 'red',
   attention: 'orange',
@@ -37,7 +38,7 @@ export const BADGE_COLORS: Readonly<Record<BadgeKind, string>> = {
 
 /** Sources with loads waiting for review: the count beside "Data sources" in the admin menu. */
 export function sourcesToReview(sources: readonly Pick<DataSourceSummary, 'badge'>[]): number {
-  return sources.filter((s) => s.badge.kind === 'review').length;
+  return sources.filter((s) => s.badge.kind === 'review' || s.badge.kind === 'clash').length;
 }
 
 /** What "Check now" found, in one sentence for a toast. */

@@ -17,7 +17,8 @@ import {
 import { IconAlertCircle, IconAlertTriangle } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
-import { useMemo, useState, type JSX } from 'react';
+import { openClashes, type ClashAnswerInput } from '@ga-hunts/api/antlers';
+import { useMemo, useRef, useState, type JSX } from 'react';
 import {
   adminWrites,
   refreshAfterWrite,
@@ -34,6 +35,7 @@ import { AdminPageHeader, ErrorAlert, QueryView } from '../../../admin/ui';
 import { can, useMe } from '../../../auth/session';
 import { AnchorLink } from '../../../components/AnchorLink';
 import { ButtonLink } from '../../../components/ButtonLink';
+import { ClashChooser } from './ClashChooser';
 
 const route = getRouteApi('/signed-in/admin/data/loads/$loadId');
 
@@ -58,6 +60,35 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
   const canApply = can(user, { data: ['apply'] });
   const [busy, setBusy] = useState<'apply' | 'discard' | 'preview' | null>(null);
   const [error, setError] = useState<unknown>(null);
+  // Answers on their way to the server, shown at once; sent one at a time so the last answer wins.
+  const [sending, setSending] = useState<Readonly<Record<string, ClashAnswerInput>>>({});
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const waiting = useRef(0);
+  const clashes = preview.clashes ?? [];
+  const open = openClashes(clashes, load.choices).filter((c) => sending[String(c.landId)] === undefined).length;
+  const saving = Object.keys(sending).length > 0;
+
+  const choose = (answers: Readonly<Record<string, ClashAnswerInput>>): void => {
+    setError(null);
+    setSending((s) => ({ ...s, ...answers }));
+    waiting.current++;
+    queue.current = queue.current.then(async () => {
+      try {
+        const updated = await adminWrites.saveChoices(load.id, answers);
+        queryClient.setQueryData(['admin', 'data', 'load', load.id], updated);
+        // The counts on the Data sources page, the menu and the Overview.
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'data', 'sources'] });
+        void queryClient.invalidateQueries({ queryKey: ['admin', 'data', 'loads'] });
+      } catch (err) {
+        setError(err);
+        // Another admin may have applied or discarded it.
+        await queryClient.invalidateQueries({ queryKey: ['admin', 'data', 'load', load.id] });
+      } finally {
+        // The load holds every answer once the last write is back.
+        if (--waiting.current === 0) setSending({});
+      }
+    });
+  };
 
   const run = async (what: 'apply' | 'discard' | 'preview'): Promise<void> => {
     setBusy(what);
@@ -77,6 +108,8 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
       }
     } catch (err) {
       setError(err);
+      // Refused over a clash: the server put the new clashes in the preview.
+      if (isConflict(err)) await queryClient.invalidateQueries({ queryKey: ['admin', 'data', 'load', load.id] });
     } finally {
       setBusy(null);
     }
@@ -154,9 +187,25 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
         </Alert>
       )}
 
+      {clashes.length > 0 && (
+        <ClashChooser
+          clashes={clashes}
+          choices={load.choices}
+          sending={sending}
+          open={open}
+          staged={staged}
+          editable={staged && canApply && busy === null}
+          onChoose={choose}
+        />
+      )}
+
       {staged && (canApply || canStage) && (
         <Stack gap="xs">
-          {isConflict(error) ? (
+          {isConflict(error) && open > 0 ? (
+            <Alert color="orange" title="Staff’s scores changed since this preview" role="alert">
+              <Text size="sm">Nothing was applied. Answer the clashes above again, then apply.</Text>
+            </Alert>
+          ) : isConflict(error) ? (
             <Alert color="orange" title="Another load was applied since this preview" role="alert">
               <Stack gap="xs" align="flex-start">
                 <Text size="sm">Preview it again against what is stored now, then decide.</Text>
@@ -172,7 +221,7 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
             {canApply && (
               <Button
                 loading={busy === 'apply'}
-                disabled={preview.errors.length > 0 || busy !== null}
+                disabled={preview.errors.length > 0 || open > 0 || saving || busy !== null}
                 onClick={() => void run('apply')}
               >
                 Apply
@@ -188,7 +237,7 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
                 Discard
               </Button>
             )}
-            {canStage && load.sourceKey === 'bear' && (
+            {canStage && (load.sourceKey === 'bear' || load.sourceKey === 'antlers') && (
               <ButtonLink
                 variant="default"
                 to="/admin/data/$key/edit"
@@ -208,9 +257,17 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
                 Preview again
               </Button>
             )}
+            {open > 0 && (
+              <Text size="sm" c="dimmed" role="status">
+                {open} still to choose
+              </Text>
+            )}
           </Group>
         </Stack>
       )}
+
+      {/* An answer refused because someone else applied or discarded the load meanwhile. */}
+      {!staged && <ErrorAlert error={error} />}
 
       {preview.notMatched.length > 0 && (
         <NotMatched load={load} names={preview.notMatched} editable={staged && canApply && canStage} />

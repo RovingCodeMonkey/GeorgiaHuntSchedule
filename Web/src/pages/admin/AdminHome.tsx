@@ -1,18 +1,34 @@
-import { Badge, Group, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
+import { Alert, Badge, Group, Paper, SimpleGrid, Stack, Table, Text, Title } from '@mantine/core';
 import { AnchorLink } from '../../components/AnchorLink';
+import { IconAlertTriangle } from '@tabler/icons-react';
 import type { JSX } from 'react';
-import { useOverview } from '../../admin/api';
+import { clashHeading } from '../../admin/antlers';
+import { useDataSources, useOverview } from '../../admin/api';
 import { whenLabel } from '../../admin/format';
 import { AdminPageHeader, QueryView } from '../../admin/ui';
-import { useMe } from '../../auth/session';
+import { can, useMe } from '../../auth/session';
 
 /** Admin overview: what is in the database and what last changed it. */
 export function AdminHome(): JSX.Element {
   const me = useMe();
   const overview = useOverview();
+  const sources = useDataSources(can(me.data?.user, { data: ['read'] }));
   return (
     <Stack gap="lg">
       <AdminPageHeader title="Admin area" description={`Signed in as ${me.data?.user?.email ?? ''}`} />
+      {(sources.data ?? []).map(
+        ({ key, name, clash }) =>
+          clash && (
+            <Alert key={key} color="orange" icon={<IconAlertTriangle size={18} />} title={clashHeading(clash.open)}>
+              <Text size="sm">
+                A new list of {name} is waiting.{' '}
+                <AnchorLink to="/admin/data/loads/$loadId" params={{ loadId: String(clash.loadId) }} size="sm">
+                  Choose which scores to use
+                </AnchorLink>
+              </Text>
+            </Alert>
+          ),
+      )}
       <QueryView query={overview}>
         {(data) => (
           <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">

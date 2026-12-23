@@ -2,7 +2,7 @@
  * Trophy antler records (`antlers`): each public hunting area's best scored buck and each county's
  * record (domain/antlers.ts; first made from the owner's brief, Georgia Outdoor News's 2025 figures).
  * Nothing fetches it: staff upload a list (the committed JSON format, or the brief's columns as a CSV
- * or a pipe table) or a county file (`County, Score, Method`). Applying stores the list, settles
+ * or a pipe table) or a county file (`County, Score, Method`), or edit the list in a form. Applying stores the list, settles
  * staff's own scores against it (clashes wait for staff's answers) and works the app's estimates out
  * again.
  */
@@ -42,6 +42,8 @@ export const antlers = defineSource<AntlersSeed>({
     ),
 
   canFetch: () => false,
+
+  form: { formSourceUrl: (input) => input.source.url },
 
   upload: {
     extensions: ['json', 'csv', 'md', 'txt'],

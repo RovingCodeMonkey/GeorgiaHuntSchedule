@@ -116,7 +116,7 @@ export interface CheckReport {
   readonly message: string;
 }
 
-export type BadgeKind = 'review' | 'failing' | 'attention' | 'expected' | 'current' | 'unchecked';
+export type BadgeKind = 'clash' | 'review' | 'failing' | 'attention' | 'expected' | 'current' | 'unchecked';
 
 /** A source's state on the Data sources page. */
 export interface SourceBadge {
@@ -126,19 +126,28 @@ export interface SourceBadge {
 }
 
 /**
- * A source's badge, most urgent first: loads waiting for review, a failing check, a change the check
+ * A source's badge, most urgent first: clashes staff must settle, loads waiting for review, a failing check, a change the check
  * couldn't stage, data the usual calendar says is due, then up to date (checked) or not checked.
  */
 export function sourceBadge(input: {
   /** Staged loads waiting. */
   readonly staged: number;
+  /** Clashes without an answer in the newest load that has any (trophy antlers; 0 otherwise). */
+  readonly openClashes?: number;
   readonly check: SourceCheck | null;
   /** The adapter's "usually published by now" sentence, or null. */
   readonly expected: string | null;
   /** Whether this server checks the source. */
   readonly checked: boolean;
 }): SourceBadge {
-  const { check } = input;
+  const { check, openClashes = 0 } = input;
+  if (openClashes > 0) {
+    return {
+      kind: 'clash',
+      label: openClashes === 1 ? '1 clash' : `${String(openClashes)} clashes`,
+      detail: 'Choose which scores to use',
+    };
+  }
   if (input.staged > 0) {
     return {
       kind: 'review',

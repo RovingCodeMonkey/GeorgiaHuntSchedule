@@ -270,6 +270,66 @@ test('staff upload a rut map as a CSV, see its preview, and discard it', async (
   await expect(page.getByRole('button', { name: 'Apply' })).toBeHidden();
 });
 
+test('staff set a trophy score, settle its clash with a new list, and the list’s score is used', async ({
+  page,
+  context,
+}, testInfo) => {
+  test.slow(); // a sign-in with a code, then six pages
+  const phone = (page.viewportSize()?.width ?? 1440) < 1200;
+  // Each project its own scored area: both write to the same database.
+  const name = phone ? 'Ocmulgee WMA' : 'Flint River WMA';
+  await staffSignIn(page, context, `antlers-${testInfo.project.name}@example.org`, '/admin/public-lands');
+  await expect(page.getByRole('heading', { name: 'Public lands', level: 1 })).toBeVisible();
+  const get = async <T>(path: string): Promise<T> =>
+    // A fresh connection: an idle kept-alive one can be closed by the server as it is reused.
+    (await (await page.request.get(path, { headers: { connection: 'close' } })).json()) as T;
+  const { lands } = await get<{ lands: { id: number; name: string }[] }>('/api/admin/public-lands');
+  const id = String(lands.find((l) => l.name === name)?.id ?? 0);
+
+  await page.goto(`/admin/public-lands/${id}`);
+  const section = page.getByRole('region', { name: 'Trophy antlers' });
+  await section.getByRole('button', { name: 'Set a score…' }).click();
+  await section.getByRole('textbox', { name: /^Score \(inches\)/ }).fill('151');
+  await section.getByRole('textbox', { name: /^Why/ }).fill('Seen the score sheet');
+  await expect(section.getByText(/^Effect: (from|stays)/)).toBeVisible();
+  await section.getByRole('button', { name: 'Save score' }).click();
+  await expect(section.getByText('Set by staff', { exact: true })).toBeVisible();
+  // The form stays open on the saved score.
+  await expect(section.getByRole('button', { name: 'Use the list’s score' })).toBeVisible();
+  await expect(section.getByRole('textbox', { name: /^Why/ })).toHaveValue('Seen the score sheet');
+  if (!phone) await section.screenshot({ path: 'test-results/admin-land-antlers-desktop.png' });
+
+  // The list in use, with this area's score changed.
+  const { input } = await get<{ input: { areas: { name: string; score_eighths: number; non_typical: boolean }[] } }>(
+    '/api/admin/data/sources/antlers/current',
+  );
+  const list = {
+    ...input,
+    areas: input.areas.map((a) => (a.name === name ? { ...a, score_eighths: 1364, non_typical: false } : a)),
+  };
+  await page.goto('/admin/data/antlers');
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'list.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(list)) });
+  await page.getByRole('button', { name: 'Upload and preview' }).click();
+
+  await expect(page.getByText('1 area clashes with a score staff set')).toBeVisible();
+  const apply = page.getByRole('button', { name: 'Apply', exact: true });
+  await expect(apply).toBeDisabled();
+  if (!phone) await page.screenshot({ path: 'test-results/admin-antler-clashes-desktop.png', fullPage: true });
+
+  await page.goto('/admin');
+  await page.getByRole('link', { name: 'Choose which scores to use' }).click();
+  await page.getByRole('radio', { name: /Use the new list’s: 170 4\/8″/ }).check();
+  await expect(apply).toBeEnabled();
+  await apply.click();
+  await expect(apply).toBeHidden();
+  const after = await get<{ staff: unknown; effective: { source: string; score_eighths: number } }>(
+    `/api/admin/public-lands/${id}/antlers`,
+  );
+  expect(after).toMatchObject({ staff: null, effective: { source: 'list', score_eighths: 1364 } });
+});
+
 test('staff correct a rating in the held acorn survey, see its preview, and discard it', async ({
   page,
   context,

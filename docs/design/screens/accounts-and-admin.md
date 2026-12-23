@@ -36,7 +36,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
   Admin sign-ins last 12 hours, then staff sign in again. Every page has a title and a one-line description; lists are
   plain tables that scroll sideways on phones.
   - **Overview:** hunts, staff edits and staff edits with newer booklet data per hunt year (each count links to the
-    filtered list), public lands without a map location, the latest import (updated and added rows).
+    filtered list), public lands without a map location, the latest import (updated and added rows). When a new trophy list
+    clashes with staff's scores, an orange alert on top ("3 areas clash with scores staff set") links to the choice.
   - **Hunts** (`/admin/hunts`): hunt year, text search, Booklet / Staff edit filter and a "Newer booklet data
     waiting" checkbox, all in the URL; 50 rows a page. Rows with waiting data get a "Newer booklet data" badge. A row
     opens the edit page.
@@ -68,7 +69,15 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       outline?") and hides it for good, data updates included; an alert then offers **Restore published outline**.
       Any upload replaces the published outline (staff shape wins), and removing the upload brings it back.
       Screenshot: `admin-land-outline-desktop.png`.
-    - **Amenities** (below the shapes): DNR's values in one line ("DNR: Camping, Boat ramp · DNR page", or "DNR
+    - **Trophy antlers** (below the shapes): "Imported list: 162 4/8″ non-typical, scored, firearms" with the list's
+      name for the area and its date, or "No score for this area" with "Our estimate: ~118″" (or "From Rich Mountain
+      WMA:") under it. **Set a score…** opens a form started from the score in effect: Score (inches), Eighths, What
+      it is (Scored buck / Estimate), Taken with, Non-typical rack, and a required **Why (staff only)**. A line says
+      what it does ("Effect: from 103rd to 59th of the 167 areas with a score."). Saved scores carry the violet "Set
+      by staff" badge with who and when; **Use the list's score** (asks first; **Remove staff's score** when
+      the list has no scored buck there) goes back. Screenshot:
+      `admin-land-antlers-desktop.png`.
+    - **Amenities** (below Trophy antlers): DNR's values in one line ("DNR: Camping, Boat ramp · DNR page", or "DNR
       doesn't list this land"). **Set by staff…** opens a form started from DNR's values (Camping, ADA access, Boat
       ramp checkboxes; DNR page and Nearby lodging links, web links only). Saved values carry a violet "Set by staff"
       badge with who and when; a new fetch from DNR never changes them, and **Use DNR's values** (asks first) goes back.
@@ -103,10 +112,10 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       them has **Attach PDF** (staff who may import): it takes only the very booklet that year's hunts came from,
       draws its pages in about a minute, and says "92 pages stored". An import draws them by itself.
   - **Data sources** (`/admin/data`): every published source the site loads besides the booklet (today WMA hunt
-    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the Corps of Engineers lakes, the deer rut map, the acorn survey and its routes, and the CWD Management Area), with the seasons held (springs for
+    summaries, turkey harvest (Game Check), the bear harvest summary, WMA amenities, land outlines and their marked areas, the Corps of Engineers lakes, the deer rut map, the acorn survey and its routes, the CWD Management Area, the Deer Registry and the trophy antler records), with the seasons held (springs for
     turkey: "Springs 2022–26 (5)"), when it was last applied and how (Fetched by …, Seed file, Restored, Checked automatically),
     when the daily check last looked, and a **State** badge with its detail underneath (no tooltip, so phones read it
-    too): "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
+    too): "N clashes" (orange, before all others: a trophy list waits for staff to choose scores), "N to review" (blue: staged loads waiting), "Check failing" (red: three failures in a row, with the error and
     when it last worked), "Look at the source" (orange: the page changed in a way the check couldn't read), "Expected"
     (yellow: DNR usually has the next season out by now), "Up to date" (green) or "Not checked" (gray). The admin menu
     shows the number of sources waiting for review beside "Data sources". The booklet is listed too, linking to
@@ -128,6 +137,17 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       file** (DNR's PDF, with its season and "DNR's link to the PDF"): the tables are read only where that is certain,
       and the rows the reader couldn't place come back blank, listed in the load page's errors ("Type these counties
       from the PDF: Dawson"), whose **Finish in the form** button opens the form on that load.
+    - **Clashes** (load page of the trophy antler records): an orange alert ("3 areas clash with scores staff set"), then
+      **Choose a score (3)**, one card per area: its name, what the list said when staff changed it, and two radios
+      side by side (stacked on phones), "Keep staff's: ~134 4/8″, estimate" with staff's reason, and "Use the new
+      list's: 128 2/8″, scored, archery". **Keep all staff scores** and **Use all new scores** answer every one.
+      Answers save as they are made, so another admin can finish. **Apply** stays off, with "1 still to choose"
+      beside it, until each has one; if staff's score changed meanwhile, an alert says so and that clash is asked
+      again. Once applied, the choices stay as a record. Screenshot: `admin-antler-clashes-desktop.png`.
+    - **Edit page** for the trophy list: who published it and a link, a switch between Areas and County records, then a
+      row each with its score as text ("162 4/8", `*` non-typical, `~` estimate), Taken with and Remove; find and add
+      boxes above. A line says what changed ("Changed: 2 areas, 1 county"). Uploading a CSV asks who published it. A staged list has **Edit in the form** (**Finish in the
+      form** when it has errors), so a typo never means starting again.
     - **Edit page** (`/admin/data/$key/edit`, CWD): starts from the list in use. DNR page and "As of" date, then each
       county with the day DNR announced it (optional) and a remove button; "Add a county" suggests Georgia's
       counties. A line says what changes ("+ Brooks · − Coffee"). "Preview changes" opens the load page, whose rows

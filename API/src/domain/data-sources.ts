@@ -6,7 +6,7 @@
  * No I/O here. See docs/history/2026-12-admin-data-sources.md.
  */
 import { z } from 'zod';
-import type { AntlerClash, ClashChoices } from './antlers.js';
+import type { AntlerClash, AntlersSeed, ClashChoices } from './antlers.js';
 import { BOOKLET_PAGE_KEY_PATTERN } from './booklet-pages.js';
 import type { CorpsLandsSeed } from './corps.js';
 import type { BearLoad } from './county-harvest.js';
@@ -171,6 +171,8 @@ export interface DataSourceSummary {
   readonly lastApplied: DataLoadSummary | null;
   /** Staged loads waiting for staff. */
   readonly staged: number;
+  /** The newest staged load with clashes staff haven't answered (trophy antlers), or null. */
+  readonly clash: { readonly loadId: number; readonly open: number } | null;
   /** When the daily check last looked (ISO), or null. */
   readonly lastChecked: string | null;
   readonly badge: SourceBadge;
@@ -253,10 +255,11 @@ export const FetchLoadBodySchema = z.object({
 export const SourceKeyParamSchema = z.object({ key: z.enum(SOURCE_KEYS) });
 
 /**
- * What a source's form edits: the CWD county list, the rut map, an acorn survey, the acorn route table, the bear summary and the Corps lakes. Widened (a union) as more sources get
+ * What a source's form edits: the CWD county list, the rut map, an acorn survey, the acorn route table, the bear summary, the Corps lakes and the trophy list. Widened (a union) as more sources get
  * forms; the adapter's own schema checks the body.
  */
-export type SourceFormInput = CountyNoticeSet | RutSeed | MastSurvey | MastRoutesInput | BearLoad | CorpsLandsSeed;
+export type SourceFormInput =
+  CountyNoticeSet | RutSeed | MastSurvey | MastRoutesInput | BearLoad | CorpsLandsSeed | AntlersSeed;
 
 /** `POST /sources/:key/form`: rows typed in the admin area, staged like any load. */
 export const FormLoadBodySchema = z.object({
