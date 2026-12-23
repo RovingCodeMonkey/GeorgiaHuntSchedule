@@ -1,6 +1,6 @@
 # Plan: hunt exports off the request thread
 
-Status: **Done** (Dec 23, 2026), as PR #PRNUM (no migration). Found by the
+Status: **Done** (Dec 23, 2026), as PR #190 (no migration). Found by the
 [architecture review](2026-12-architecture-review.md), priority **high**: any visitor could slow the site for everyone,
 without signing in.
 
