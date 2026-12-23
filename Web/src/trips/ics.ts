@@ -1,7 +1,7 @@
 /** A trip for a phone's calendar. */
 import { saveBlob } from '../api/download';
 import { buildCalendar, icsFileName, ICS_UID_DOMAIN } from '../calendar/ics';
-import type { TripDto } from './plan';
+import type { TripDto } from './core/plan';
 
 /**
  * The trip as one all-day event for a phone's calendar: its name, its dates and its link, and no places, because

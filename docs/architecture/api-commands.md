@@ -1,6 +1,6 @@
 # API Data and Maintenance Commands
 
-Run these from `API/`. The everyday ones (`dev`, `check`, `test`) are in [API/CLAUDE.md](../../API/CLAUDE.md). Paths starting with `seed/`, `data/` or `test/` are in `API/`.
+Run these from `API/`. The everyday ones (`dev`, `check`, `test`) are in [API/AGENTS.md](../../API/AGENTS.md). Paths starting with `seed/`, `data/` or `test/` are in `API/`.
 
 - `npm run verify-booklets -- [--only=2025] [--no-llm] [--verbose]`: extract, verify, write `data/<name>-output.{xlsx,md}`, and **import only verified seasons**.
 - `npm run db:seed` / `npm run db:seed -- --export [--season=2026]`: load missing seeded hunt years (and import a held year again when its file changed since it was loaded, `seed_files` key `hunts-YYYY`, but only while the year's latest import read the same booklet as the file: a newer booklet staff uploaded is never overwritten; rows the file dropped stay, as in any re-import) or export booklet/excerpt/rut/feral-hog/land-change seeds (rule-made hunts `hog-rule`/`corps-rule` never export). Full yearly workflow is in [README](../../README.md).

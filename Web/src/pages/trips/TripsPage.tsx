@@ -13,7 +13,7 @@ import { Faces } from '../../components/trips/Faces';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { todayIso } from '../../search/when';
-import { tripDatesLabel, waitingLabel, whenLabel } from '../../trips/plan';
+import { tripDatesLabel, waitingLabel, whenLabel } from '../../trips/core/plan';
 import { useTrips } from '../../trips/useTrips';
 
 /** The user's trips: invites waiting for an answer, on now and coming up, and past ones; and New trip. */

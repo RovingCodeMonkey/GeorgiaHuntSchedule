@@ -1,6 +1,6 @@
 # API Data Sources and DNR Datasets
 
-Detailed reference for the data-sources framework (`stage → preview → apply`), daily check & SSRF guards, seed rules, and every external DNR/UGA dataset outside the regulations booklet. See [API/CLAUDE.md](../../API/CLAUDE.md) for core layering and [API commands](api-commands.md) for the CLIs.
+Detailed reference for the data-sources framework (`stage → preview → apply`), daily check & SSRF guards, seed rules, and every external DNR/UGA dataset outside the regulations booklet. See [API/AGENTS.md](../../API/AGENTS.md) for core layering and [API commands](api-commands.md) for the CLIs.
 
 ## Data sources framework
 
@@ -47,7 +47,7 @@ Every published source outside the booklet gets in the same way: **stage, previe
 - Counties go through the `counties` lookup (case-insensitive, as zone maps). A merge moves `county_rut` rows (target's week wins when both have one); a county with rut data cannot be deleted.
 - `GET /api/rut`: `{ source, stages, counties }` (`RutResponse`), ETag-revalidated with `Cache-Control: no-cache`; `source: null` without a map.
 - `HuntDto.rut` (Deer hunts at a public land; null otherwise), `PublicLandDto.rut`, and `HuntLocationProperties.rut` (when the land has matching Deer hunts) carry `{ parts: RutPart[] }` or null: a land's counties grouped by peak week, low-sample counties as their own part (`rutParts`), earliest first (`services/rut.ts`, one `RutStore.forLands` query per page). Stage dates are never sent: the Web computes them with `rutStages`.
-- Sort key `rut`: a Deer hunt's earliest peak week among its land's counties (`rutPeakSort` in `hunt-query.ts`; weeks before July sort after December); other hunts last in both directions.
+- Sort key `rut`: a Deer hunt's earliest peak week among its land's counties (`rutPeakSort` in `hunt-query-sort.ts`; weeks before July sort after December); other hunts last in both directions.
 
 ## County notices
 
@@ -98,7 +98,7 @@ Every published source outside the booklet gets in the same way: **stage, previe
 
 - `HuntDto.nearby_harvest` (`NearbyBearHarvest | NearbyTurkeyHarvest`): Bear and Turkey hunts at a public land only. `PublicLandDto.nearbyHarvest` is `{ bear, turkey }` for the area page.
 - `GET /api/county-harvest?animal=Bear|Turkey` (`routes/county-harvest.ts`): `CountyHarvestResponse` (`BEAR_LEVELS` or `TURKEY_LEVELS`, county figures), ETag-revalidated with `Cache-Control: no-cache`; other animals 400.
-- Sort key `nearby_harvest`: `bearSortValue` / `turkeySortValue` (highest county level, then land annual average), computed in TS and bound as JSON (`nearbyHarvestSort` in `hunt-query.ts`; skipped when Bear/Turkey cannot match).
+- Sort key `nearby_harvest`: `bearSortValue` / `turkeySortValue` (highest county level, then land annual average), computed in TS and bound as JSON (`nearbyHarvestSort` in `hunt-query-sort.ts`; skipped when Bear/Turkey cannot match).
 
 ## DNR property info
 

@@ -35,7 +35,7 @@ registration, AWS production traffic, and future Trips WebSockets:
 Files: `API/src/index.ts`, `API/src/services/data-sources/check-timer.ts`, `API/src/infra/db/sqlite/auth-schema.ts`,
 next migration in `API/drizzle/sqlite/`, `API/src/infra/db/sqlite/data-version.ts`, `API/src/services/housekeeping.ts`,
 `API/src/http/middleware/rate-limit.ts`, `API/src/app.ts`, `deploy/compose.yaml`, `deploy/.env.example`,
-`deploy/test/stack.sh`, `infra/terraform/box/bootstrap.sh`, `API/CLAUDE.md`
+`deploy/test/stack.sh`, `infra/terraform/box/bootstrap.sh`, `API/AGENTS.md`
 
 ### 1. Guaranteed graceful shutdown
 
@@ -67,7 +67,7 @@ next migration in `API/drizzle/sqlite/`, `API/src/infra/db/sqlite/data-version.t
 - In `infra/terraform/box/bootstrap.sh`: move `unattended-upgrades` reboot time from `09:00 UTC` to `18:00 UTC` (1–2 PM
   Eastern mid-day lull).
 - Verify `wal_autocheckpoint` behavior with Litestream 0.5 during heavy bulk writes in `deploy/test/stack.sh`, and note
-  in `API/CLAUDE.md` that table-rebuilding SQLite migrations require stopping `app` first.
+  in `.claude/rules/api-database.md` that table-rebuilding SQLite migrations require stopping `app` first.
 
 ### 4. Reusable API security middleware factories
 
@@ -77,7 +77,7 @@ next migration in `API/drizzle/sqlite/`, `API/src/infra/db/sqlite/data-version.t
 ## Compatibility & constraints
 
 - Expand-only SQLite migration (index creation only, safe with `deploy.sh`).
-- Respects `API/CLAUDE.md` privacy rules and `data-version.ts` classification.
+- Respects `API/AGENTS.md` privacy rules and `data-version.ts` classification.
 - Does not change public API responses.
 - Note: `infra/terraform/box/bootstrap.sh` takes effect on next box rebuild (CI's `infra` job tests it without AWS).
 
@@ -86,5 +86,5 @@ next migration in `API/drizzle/sqlite/`, `API/src/infra/db/sqlite/data-version.t
 - Unit tests: shutdown timeout/idempotent `stores.close()`, housekeeping runner error isolation & auth-table pruning,
   rate-limit LRU cap, `data-version.test.ts`, `migrations.test.ts`, and `compose.yaml`/`.env.example` env-key parity.
 - Run `npm run check` and verify `deploy/test/stack.sh` and `infra` checks pass.
-- Update `docs/architecture/api-commands.md` / `docs/architecture/api-auth-and-social.md` and `API/CLAUDE.md`; move this
+- Update `docs/architecture/api-commands.md` / `docs/architecture/api-auth-and-social.md` and `API/AGENTS.md`; move this
   plan to `docs/history/` on merge and run `npm run plans`.

@@ -189,7 +189,7 @@ Found by the [site review](../../history/2026-12-site-review.md) (Dec 22, 2026) 
 ## Notes from the Dec 23 review
 
 - Register the 7-day unverified-account sweep on the shared daily housekeeping runner (Phase 0
-  [server reliability](2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
+  [server reliability](../2026-12-server-reliability-and-housekeeping.md)) rather than creating another timer.
 - For `advanced.backgroundTasks`, log async mail errors loudly, drain pending mail on graceful shutdown, and poll
   `MAIL_OUTBOX_DIR` in `register.spec.ts` to avoid flakiness.
 - Sanitize/truncate Google and Microsoft OAuth profile names (>60 chars or containing URLs) rather than failing sign-in,

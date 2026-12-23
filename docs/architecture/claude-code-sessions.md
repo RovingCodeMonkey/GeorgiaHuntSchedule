@@ -1,7 +1,8 @@
 # Claude Code sessions
 
 How the owner runs sessions, and how one session leads others through the plans. The measurements behind it are in the
-[finished plan](../history/2026-12-claude-code-setup.md). What each session must do is in [CLAUDE.md](../../CLAUDE.md).
+[finished plan](../history/2026-12-claude-code-setup.md). What each session must do is in [AGENTS.md](../../AGENTS.md), and what only Claude Code
+needs in [CLAUDE.md](../../CLAUDE.md).
 
 ## Running a session
 

@@ -48,7 +48,7 @@ import { useDocumentTitle } from '../../hooks/useDocumentTitle';
 import { useFullscreenMapDialog } from '../../hooks/useFullscreenMapDialog';
 import { huntOfMark } from '../../marks/marks';
 import { useMarkLookup } from '../../marks/useMarks';
-import { areaAt } from '../../trips/geo';
+import { areaAt } from '../../trips/core/geo';
 import { downloadTripCalendar } from '../../trips/ics';
 import {
   namesOf,
@@ -61,8 +61,8 @@ import {
   type Stop,
   type TripDto,
   type TripPlanDto,
-} from '../../trips/plan';
-import { sunLabel } from '../../trips/sun';
+} from '../../trips/core/plan';
+import { sunLabel } from '../../trips/core/sun';
 import { TRIP_KEY, useTrip, useTripChange } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';
 import { TripInvitePage } from './TripInvitePage';

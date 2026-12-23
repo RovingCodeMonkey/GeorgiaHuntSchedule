@@ -86,7 +86,7 @@ Do this before launch: moving pages later means redirects, and weeks of unsettle
   no name or an outdated one redirects to the current one. `parseLandId` (`Web/src/area/schema.ts`) accepts both forms.
   Every link to an area uses one helper that adds the name.
 - **The remembered search** is restored only on the bare address (`Web/src/search/useSavedSearch.ts`). That now means
-  `/hunt/georgia` with no query. Update design rule 4 and CLAUDE.md.
+  `/hunt/georgia` with no query. Update design rule 4 and AGENTS.md.
 - **The installed app:** the manifest's `start_url` becomes `/hunt/georgia`, with `id` set to `/` so existing installs
   stay the same app. `scope` stays `/`.
 - **Links in emails and the calendar file** use the new addresses.
@@ -345,7 +345,7 @@ planner work can add one if its assistants need it.
   Privacy Control sends nothing at all; with `STATS_URL` unset there are no requests and the CSP is unchanged.
 - **By hand, after launch:** Google's Rich Results Test and URL inspection on an area page, and a shared link in Facebook
   and in a text message.
-- **Docs:** `docs/design/screens/` (addresses, season pages), `DESIGN.md` (rules 1, 4 and 11), `docs/architecture/web-features.md`, `API/CLAUDE.md`
+- **Docs:** `docs/design/screens/` (addresses, season pages), `DESIGN.md` (rules 1, 4 and 11), `docs/architecture/web-features.md`, `API/AGENTS.md`
   (page builder, `STATS_URL`), `README.md`, and the deployment runbook.
 
 ## Not covered

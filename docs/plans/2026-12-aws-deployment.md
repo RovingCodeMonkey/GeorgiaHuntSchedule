@@ -374,7 +374,7 @@ artifact.
 
 1. Edit `API/src/infra/db/sqlite/schema.ts` (or `auth-schema.ts`).
 2. `npm run db:generate` from `API/`. Read the SQL before committing it. Never edit an applied migration (already a
-   rule in `API/CLAUDE.md`).
+   rule in `.claude/rules/api-database.md`).
 3. If the branch is rebased onto a `main` that gained a migration, delete the branch's migration and generate it
    again, so its journal timestamp is newer (the new unit test, section 5 item 7, fails otherwise).
 4. `npm run check`, then `npm run test:e2e`: both e2e servers start from a fresh database, so the whole migration chain
@@ -455,8 +455,8 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
     by email. Without it, only the weekly restore test notices a dead site.
 14. **Docs**: `docs/ops/runbook.md` (first deploy, rebuild, point-in-time restore, restore from a pre-migration
     snapshot, rotating the Litestream key and `BETTER_AUTH_SECRET`, inviting the first admin); README's "Deploying"
-    and "Backups" sections point to it; `API/CLAUDE.md` gets the migration rules from 4.4 and the new settings;
-    the root `CLAUDE.md` names `deploy/` and `infra/`.
+    and "Backups" sections point to it; `API/AGENTS.md` gets the migration rules from 4.4 and the new settings;
+    the root `AGENTS.md` names `deploy/` and `infra/`.
 
 ### First deploy, once everything above is merged
 

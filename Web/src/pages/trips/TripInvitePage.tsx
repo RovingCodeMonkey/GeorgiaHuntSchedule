@@ -26,7 +26,7 @@ import {
   type MyPart,
   type TripDto,
   type TripPlanDto,
-} from '../../trips/plan';
+} from '../../trips/core/plan';
 import { useTouch } from '../../trips/useTouch';
 import { useTripChange } from '../../trips/useTrips';
 import classes from '../AreaPage.module.css';

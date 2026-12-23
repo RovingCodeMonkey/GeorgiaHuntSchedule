@@ -288,7 +288,7 @@ time.
 
 - **`docs/design/screens/trips.md`:** the strip, Right now, the overdue colors (yellow for a question, red once the group is told), the
   follower page, notifications.
-- **`docs/architecture/trips.md`:** the steps, the outbox, link keys, what is saved offline. `Web/CLAUDE.md`: the trip store
+- **`docs/architecture/trips.md`:** the steps, the outbox, link keys, what is saved offline. `Web/AGENTS.md`: the trip store
   on the phone is the one place personal data is kept offline.
 - **README and [AWS deployment](2026-12-aws-deployment.md):** the VAPID variables, and that `/health` now covers the
   timer.

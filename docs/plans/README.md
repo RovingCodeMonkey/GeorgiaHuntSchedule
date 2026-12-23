@@ -1,8 +1,8 @@
 # Plans
 
 Work that is planned but not finished. Finished plans move to [`docs/history/`](../history/README.md); the current
-behaviour is always in [DESIGN.md](../../DESIGN.md), [the screen files](../design/screens), [CLAUDE.md](../../CLAUDE.md),
-[API/CLAUDE.md](../../API/CLAUDE.md), [Web/CLAUDE.md](../../Web/CLAUDE.md), and [`docs/architecture/`](../architecture/web-features.md), never only in a plan.
+behaviour is always in [DESIGN.md](../../DESIGN.md), [the screen files](../design/screens), [AGENTS.md](../../AGENTS.md),
+[API/AGENTS.md](../../API/AGENTS.md), [Web/AGENTS.md](../../Web/AGENTS.md), and [`docs/architecture/`](../architecture/README.md), never only in a plan.
 
 The table is generated from each plan's `plan` block (see [Status](#status)) by `npm run plans`. Never edit it by
 hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync` does that itself).
@@ -14,18 +14,17 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                                        | In progress | Part 1 is built; `feat/server-page-heads` is next (first-load #195 is merged; no migration), and `feat/visit-counts` can go into any gap                     | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                                     | In progress | Section 5 items 13 and 14 (uptime check, runbook), then the owner's first deploy; the site's address will likely be huntgeorgia.rovingcodemonkey.io          | No      | Opus, high     | Neon, extra          |
 | [Caching on the server and in the browser](2026-12-caching.md)                                                                                                  | In progress | PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch   | No      | Opus, high     | Neon, high           |
+| [Optimize repo for Claude Code and Antigravity (Gemini)](2026-12-dual-agent-claude-gemini-setup.md)                                                             | In progress | PR 1 (shared instructions) is built; next is PR 2 `chore/agent-guardrails-and-fast-checks` (no migration)                                                    | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                         | In progress | Stage 1 is built (#177, #183, #198); stage 2 is next, `feat/trip-checkins` first                                                                             | Yes     | —              | —                    |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                                           | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                                          | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                                                | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                                     | Yes     | Opus, medium   | Orchestrator (Neon)  |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                                               | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                                | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Smarter CI scoping and faster parallel Playwright runs](2026-12-ci-path-scoping-and-e2e-speedup.md)                                                            | Todo        | Build as `chore/ci-scoping-and-e2e-speedup` (no migration)                                                                                                   | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                                              | Todo        | The owner compares `/usage` on January 6, 2027 (CI's short path passed on PR #197)                                                                           | No      | —              | —                    |
-| [Optimize repo for Claude Code and Antigravity (Gemini)](2026-12-dual-agent-claude-gemini-setup.md)                                                             | Todo        | Build as two PRs, `chore/dual-agent-instructions` first (no migration)                                                                                       | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                                       | Todo        | After `open-registration` (and once Phase 2 copy settles), fix stale prose below and build as `feat/help-page` (no migration)                                | No      | Sonnet, medium | Helium, high         |
 | [Committed hunt seeds drift from a fresh re-import (counties, a few rows)](2026-12-hunt-seed-drift.md)                                                          | Todo        | Before the July 2027 launch, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes and Oconee NF excerpt link | No      | Opus, high     | Neon, extra          |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                                                  | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch                           | No      | Opus, high     | Neon, high           |
 | [Boundary edge labels and desktop hover readout on the map](2026-12-map-edge-labels-and-hover.md)                                                               | Todo        | Build as `feat/map-edge-labels-and-hover` (no migration)                                                                                                     | No      | Opus, medium   | Orchestrator (Neon)  |
-| [Split monolithic stores, schema, and Trips pure-core boundary](2026-12-modularize-core-stores-and-schema.md)                                                   | Todo        | Build as `refactor/split-stores-schema` before AI/MCP and Trips stage 2 (no migration)                                                                       | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                                                     | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                                        | Yes     | Opus, high     | Neon, extra          |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                    | No      | —              | —                    |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                                             | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                                                                            | No      | Opus, high     | Neon, high           |
@@ -74,7 +73,7 @@ resuming feature phases:
 
 1. [Optimize repo for Claude Code and Antigravity (Gemini)](2026-12-dual-agent-claude-gemini-setup.md) (two PRs, no
    migration): `AGENTS.md` + `@AGENTS.md` shims, `.gemini/settings.json` / `.geminiignore`, portable `.agents/skills/`
-   (Gemini-safe `build-plan` + `code-review`), `docs/architecture/README.md`, `.claude/rules/`, hardened hooks,
+   (Gemini-safe `build-plan` + `review-checklist`), `docs/architecture/README.md`, `.claude/rules/`, hardened hooks,
    `scripts/worktree.mjs`, dynamic `proc.mjs`, parallel `npm run check`, and `npm run check:ci`.
 2. [Server shutdown, auth cleanup, memory limits, and shared daily housekeeping](2026-12-server-reliability-and-housekeeping.md)
    (one PR, migration): guaranteed `stores.close()` shutdown drain, Better Auth expiration indexes + single shared daily
@@ -176,8 +175,8 @@ optional: each step removes hand work from that week.
 
 ### Phase 4: after launch
 
-- [Split monolithic stores, schema, and Trips pure-core boundary](2026-12-modularize-core-stores-and-schema.md). Pure
-  internal refactor (no migration) — recommended right before AI/MCP and Trips Stage 2 to cut merge conflicts.
+- **Done:** [Split monolithic stores, schema, and Trips pure-core boundary](../history/2026-12-modularize-core-stores-and-schema.md).
+  Pure internal refactor (no migration) ahead of AI/MCP and Trips Stage 2.
 - [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md): four stacked PRs, and only the last needs a
   migration.
   - The first three need nothing first, so they can start earlier if Phase 1 finishes early.
@@ -304,7 +303,7 @@ A plan that is only partly built follows the same rule (see step 4 below).
 
 In the same PR (or the next one, if the plan was merged without it):
 
-1. Check that everything still true about the built feature is in `DESIGN.md`, `docs/design/screens/`, the three `CLAUDE.md` files, and
+1. Check that everything still true about the built feature is in `DESIGN.md`, `docs/design/screens/`, the three `AGENTS.md` files, `.claude/rules/`, and
    `docs/architecture/`. A plan is never the only place a rule lives.
 2. Set the plan's status to **Done** with the PR numbers, add the "Historical record" banner (see
    [docs/history](../history/README.md)), and add how the build differed from the plan.

@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-/** Same standards as the API (see API/CLAUDE.md), plus React hooks and fast-refresh rules. */
+/** Same standards as the API (see API/AGENTS.md), plus React hooks and fast-refresh rules. */
 export default tseslint.config(
   { ignores: ['dist/', 'node_modules/', 'coverage/', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,
@@ -34,6 +34,67 @@ export default tseslint.config(
       '@typescript-eslint/only-throw-error': [
         'error',
         { allow: [{ from: 'package', package: '@tanstack/router-core', name: ['Redirect', 'NotFoundError'] }] },
+      ],
+    },
+  },
+  {
+    files: ['src/trips/core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                'react',
+                'react/*',
+                'react-dom',
+                'react-dom/*',
+                '@mantine/*',
+                '@tanstack/*',
+                'react-map-gl',
+                'react-map-gl/*',
+                'maplibre-gl',
+                'maplibre-gl/*',
+                '@tabler/*',
+                'zustand',
+                'zustand/*',
+                '**/api/client',
+                '**/api/download',
+                '**/auth/*',
+                '**/components/*',
+                '**/hooks/*',
+                '**/map/*',
+                '**/pages/*',
+                '**/state/*',
+              ],
+              message:
+                'src/trips/core/ must stay pure TypeScript with no React, UI, query, map, or API client imports.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        'window',
+        'document',
+        'navigator',
+        'localStorage',
+        'sessionStorage',
+        'location',
+        'history',
+        'fetch',
+        'Blob',
+        'File',
+        'URL',
+        'HTMLElement',
+        'Element',
+        'Node',
+        'Event',
+        'CustomEvent',
+        'requestAnimationFrame',
+        'cancelAnimationFrame',
+        'matchMedia',
       ],
     },
   },

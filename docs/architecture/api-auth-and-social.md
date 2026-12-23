@@ -1,6 +1,6 @@
 # API Auth, Permissions, Account Data, and Social Features
 
-Detailed reference for Better Auth configuration, `/api/admin` RBAC & MFA, booklet upload verification/audit, rate limits, personal hunt marks & day ranges, friends, and hunt invites. See [API/CLAUDE.md](../../API/CLAUDE.md) for core layering and platform invariants.
+Detailed reference for Better Auth configuration, `/api/admin` RBAC & MFA, booklet upload verification/audit, rate limits, personal hunt marks & day ranges, friends, and hunt invites. See [API/AGENTS.md](../../API/AGENTS.md) for core layering and platform invariants.
 
 ## Auth and permissions
 
@@ -30,7 +30,7 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
   - `AuthService.resetMfa` (`npm run user:reset-mfa`, allowed in production): deletes the `twoFactor` row, sets `twoFactorEnabled` false, deletes every session and `trust-device-*` verification row, and audits `user.reset-mfa`.
   - `infra/auth/dev-admin.ts` (`npm run user:dev-admin`, `npm run user:totp`): `assertLocalSite` refuses `NODE_ENV=production` or an `https` `APP_URL`. `makeDevAdmin` creates or resets `admin@localhost.test` and turns the app on through Better Auth's own `/sign-in/email`, `/two-factor/enable` and `/verify-totp`. `AuthService.totpKey` decrypts the stored key for `user:totp`. RFC 6238 codes come from `lib/totp.ts`, shared with the tests. There is deliberately no skip-MFA setting.
 - **Audit log & secrets:** account events and staff writes append to `audit_log` (never log secrets; logger redacts secret-looking keys).
-  - `entity` is typed: `AuditEntity` (`AUDIT_ENTITIES` in `domain/stores.ts`), so a new spelling can't slip in. Land writes, land-change flags included, use `publicLand`. Entries written before that as `public_land` stay as they are (the log is append-only), but reads report them as `publicLand` (`LEGACY_AUDIT_ENTITIES`), and a query by either name finds both.
+  - `entity` is typed: `AuditEntity` (`AUDIT_ENTITIES` in `domain/stores/admin.ts`), so a new spelling can't slip in. Land writes, land-change flags included, use `publicLand`. Entries written before that as `public_land` stay as they are (the log is append-only), but reads report them as `publicLand` (`LEGACY_AUDIT_ENTITIES`), and a query by either name finds both.
   - Log lines (`lib/logger.ts`, `logLine`) never throw: errors are written with name, message, stack, `code` and their `cause` chain (cut after 5 links), BigInts as strings, and an object that contains itself as `"[circular]"`.
 - **Auth schema & tests:** `src/infra/db/sqlite/auth-schema.ts` property names must match Better Auth's field names. `test/helpers/auth.ts` exercises the real invite → password → TOTP flow.
 

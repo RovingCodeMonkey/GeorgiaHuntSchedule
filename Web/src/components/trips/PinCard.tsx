@@ -17,7 +17,7 @@ import {
   type TripDto,
   type TripPlanDto,
   whoChanges,
-} from '../../trips/plan';
+} from '../../trips/core/plan';
 import { daysSummary } from '../../marks/days';
 import { useTripChange } from '../../trips/useTrips';
 import { Faces } from './Faces';
