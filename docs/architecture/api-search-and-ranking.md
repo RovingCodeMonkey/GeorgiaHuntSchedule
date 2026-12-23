@@ -89,8 +89,8 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 
 - The route runs the search on the main thread, then hands the rows to `AppDeps.huntExporter` as a `HuntExportJob` (`domain/hunt-export.ts`): plain data, with the extra columns named by key (`distance`, `history`, `antlers`) because functions can't be posted to a thread.
 - `ExportPool` (`infra/workers/export-pool.ts`) builds the file in `export-worker.ts`, which calls `buildHuntExport` (`services/hunt-export.ts`, on `toCsv` / `toXlsx`). A season as Excel is most of a second of CPU, which would otherwise hold up every other request.
-- **Limits:** `EXPORTS_PER_MINUTE` per address; `EXPORT_WORKERS` (1 to 4, default 1) files built at once across all visitors, with `EXPORT_QUEUE_LENGTH` = 4 waiting. Beyond that the answer is `429 RATE_LIMITED` with `Retry-After: 5`, checked before the search and again when the job is handed over.
-- **A job has `PUBLIC_TIMEOUT_MS`** (30 s), waiting included. After that it is dropped, and a thread still working on it is stopped and replaced. A thread that crashes fails only its own download.
+- **Limits:** `EXPORTS_PER_MINUTE` per address; `EXPORT_WORKERS` (1 to 4, default 1) files built at once across all visitors, with `EXPORT_QUEUE_LENGTH` = 4 waiting, and `EXPORTS_PER_VISITOR` = 2 of those per address. Beyond that the answer is `429 RATE_LIMITED` with `Retry-After: 5`. The route takes its place (`reserve`) before the search, so a refused download costs no search; it still counts towards `EXPORTS_PER_MINUTE`.
+- **A download has `EXPORT_TIMEOUT_MS`** (25 s), waiting included, then answers `503 EXPORT_STOPPED`; that is shorter than `PUBLIC_TIMEOUT_MS`, so the request's own `504` doesn't come first. It also stops when the visitor cancels or the server shuts down. A thread stopped mid-file is replaced; one that crashes, or can't start, fails only its own download.
 - Threads start with the first download and stay; an idle one doesn't keep the process running. Without a `huntExporter` (tests) the file is built in the request.
 
 ## Harvest history

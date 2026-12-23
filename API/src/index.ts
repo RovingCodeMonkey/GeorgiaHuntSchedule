@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { serve } from '@hono/node-server';
-import { createApp, PUBLIC_TIMEOUT_MS } from './app.js';
+import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { georgiaProfile } from './config/profiles/georgia.js';
 import { ConfigError } from './domain/errors.js';
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
     : null;
   if (!auth) logger.info('sign-in is off (BETTER_AUTH_SECRET unset): the admin area and its API are disabled');
   else if (config.auth?.smtpUrl === null) logger.warn('SMTP_URL is not set: sign-in emails are written to the log');
-  const huntExporter = new ExportPool({ workers: config.exportWorkers, timeoutMs: PUBLIC_TIMEOUT_MS });
+  const huntExporter = new ExportPool({ workers: config.exportWorkers });
   const app = createApp({
     config,
     logger,
@@ -94,8 +94,10 @@ async function main(): Promise<void> {
     checkTimer?.stop();
     server.close(() => {
       // Closing checkpoints the WAL into the main database file.
-      void Promise.allSettled([huntExporter.close(), stores.close()]).finally(() => process.exit(0));
+      void stores.close().finally(() => process.exit(0));
     });
+    // The server waits for open requests: don't let downloads still being built hold it up.
+    void huntExporter.close();
     setTimeout(() => process.exit(1), 10_000).unref();
   };
   process.once('SIGINT', shutdown);

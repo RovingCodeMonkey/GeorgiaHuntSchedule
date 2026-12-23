@@ -11,13 +11,15 @@ without signing in.
 
 - **The search stays on the main thread**, as planned, and is now most of what an export costs everyone else. For every hunt
   in the database (13,314 rows) the search took 0.25 s and handing the rows to the worker 0.06 s. On the built server the
-  slowest `/health` during an Excel export was 107 to 110 ms for the 2026 season (4,937 rows) and 279 ms for all public
+  slowest `/health` during an Excel export was 107 to 114 ms for the 2026 season (4,937 rows) and 279 ms for all public
   seasons. A second SQLite connection in the worker wasn't judged worth it for that.
 - **The columns moved** to `services/hunt-export.ts`, chosen by key (`distance`, `history`, `antlers`): the trophy columns
   came after this plan, and their figures are posted with the rows.
-- **The queue is checked before the search too,** so a refused download costs no search.
-- **A time limit was added:** 30 seconds (`PUBLIC_TIMEOUT_MS`), waiting included. By then the visitor has had a `504`, so the
-  job is dropped and its thread replaced, instead of holding up the next ones.
+- **A download takes its place before the search,** so a refused one costs no search.
+- **Added after the code review:** two places at most per address, so one visitor can't fill the queue for everyone; a
+  cancelled download gives its place back; and a thread that can't start fails only its own download.
+- **A time limit was added:** 25 seconds, waiting included, then `503`. The job is dropped and its thread replaced, instead of
+  holding up the next ones.
 - **From the TypeScript sources** (`npm run dev`, tests) the worker is started as `export-worker.ts` through tsx. The built
   server loads `export-worker.js` and needs no tsx.
 - **The Excel test compares cells and widths,** not bytes, because the file holds the time it was made. CSV is compared

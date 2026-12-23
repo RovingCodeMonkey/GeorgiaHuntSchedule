@@ -57,6 +57,7 @@ import {
   withProfileGroups,
 } from '../../services/hunt-search.js';
 import { optionalSessionUser } from '../middleware/auth.js';
+import { byAddress } from '../middleware/rate-limit.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -546,19 +547,23 @@ async function viewerFor(
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
 async function exportResponse(c: Context<AppEnv>, input: HuntExportInput): Promise<Response> {
   const { stores, profile, huntExporter } = c.var.deps;
-  // Refused before the search, which a full queue would only waste.
-  huntExporter?.checkRoom();
-  const viewer = await viewerFor(c, input);
-  const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
-  const columns: ExportColumnKey[] = [...(input.near ? (['distance'] as const) : []), 'history', 'antlers'];
-  const antlers = await huntAntlers(stores, result.hunts, profile.trophy);
-  const job = { format: input.format, hunts: result.hunts, columns, antlers };
-  const file = await (huntExporter ? huntExporter.build(job) : buildHuntExport(job));
-  c.header('Content-Type', CONTENT_TYPES[input.format]);
-  c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
-  c.header('X-Total-Count', String(result.total));
-  if (result.total > MAX_EXPORT_ROWS) c.header('X-Truncated', 'true');
-  return c.body(file);
+  // Before the search, which would be wasted when there is no room.
+  const place = huntExporter?.reserve({ client: byAddress(c), signal: c.req.raw.signal });
+  try {
+    const viewer = await viewerFor(c, input);
+    const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
+    const columns: ExportColumnKey[] = [...(input.near ? (['distance'] as const) : []), 'history', 'antlers'];
+    const antlers = await huntAntlers(stores, result.hunts, profile.trophy);
+    const job = { format: input.format, hunts: result.hunts, columns, antlers };
+    const file = await (place ? place.build(job) : buildHuntExport(job));
+    c.header('Content-Type', CONTENT_TYPES[input.format]);
+    c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
+    c.header('X-Total-Count', String(result.total));
+    if (result.total > MAX_EXPORT_ROWS) c.header('X-Truncated', 'true');
+    return c.body(file);
+  } finally {
+    place?.release();
+  }
 }
 
 async function searchResponse(

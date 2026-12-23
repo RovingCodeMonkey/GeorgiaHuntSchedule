@@ -1,156 +1,204 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { Worker } from 'node:worker_threads';
-import { RateLimitedError } from '../../domain/errors.js';
-import type { HuntExporter, HuntExportJob } from '../../domain/hunt-export.js';
+import { ExportStoppedError, RateLimitedError } from '../../domain/errors.js';
+import type { ExportPlace, ExportVisitor, HuntExporter, HuntExportJob } from '../../domain/hunt-export.js';
 import type { ExportWorkerReply } from './export-worker.js';
 
 /** Downloads that may wait for a free worker, across all visitors. */
 export const EXPORT_QUEUE_LENGTH = 4;
-/** `Retry-After` when the queue is full. */
+/** Downloads one visitor may have running or waiting, so nobody takes every place. */
+export const EXPORTS_PER_VISITOR = 2;
+/** `Retry-After` when there is no room. */
 export const EXPORT_RETRY_SECONDS = 5;
+/** From taking a place to the finished file, waiting included. Shorter than the request's own limit (`PUBLIC_TIMEOUT_MS`). */
+export const EXPORT_TIMEOUT_MS = 25_000;
 
 export interface ExportPoolOptions {
   /** Files built at once, each in its own thread (`EXPORT_WORKERS`). */
   readonly workers: number;
-  readonly queueLength?: number;
-  /** From asking to the finished file, waiting included; by then the request has been answered 504. */
-  readonly timeoutMs: number;
+  readonly timeoutMs?: number;
+  /** Replaced in tests. */
+  readonly startWorker?: () => Worker;
 }
 
 interface Task {
   readonly job: HuntExportJob;
   readonly resolve: (file: Uint8Array<ArrayBuffer>) => void;
   readonly reject: (error: Error) => void;
-  readonly timer: NodeJS.Timeout;
+}
+
+/** A download's place, from `reserve` until its file is built or it is stopped. */
+interface Place {
+  readonly client: string;
+  /** Set by `build`; before that the search is still running. */
+  task: Task | null;
+  /** Why it was stopped, for a `build` that comes after. */
+  stopped: Error | null;
+  /** Clears the timer and the abort listener. */
+  cleanUp: () => void;
 }
 
 interface Slot {
   readonly worker: Worker;
-  task: Task | null;
+  place: Place | null;
 }
 
 /**
  * A fixed number of threads that build download files, so a big Excel file never holds up other requests.
- * Threads start with the first downloads and are kept; one that crashes or runs too long is dropped, and the
- * next download starts another. When every thread is busy and the queue is full, a job is refused (429).
+ * Threads start with the first downloads and are kept; one that crashes or is stopped mid-file is dropped, and
+ * the next download starts another. Past the limits, `reserve` refuses (429).
  */
 export class ExportPool implements HuntExporter {
+  private readonly places = new Set<Place>();
+  private readonly queue: Place[] = [];
   private readonly slots = new Set<Slot>();
-  private readonly queue: Task[] = [];
-  private readonly queueLength: number;
+  private readonly timeoutMs: number;
+  private readonly startWorker: () => Worker;
   private closed = false;
 
   constructor(private readonly options: ExportPoolOptions) {
-    this.queueLength = options.queueLength ?? EXPORT_QUEUE_LENGTH;
+    this.timeoutMs = options.timeoutMs ?? EXPORT_TIMEOUT_MS;
+    this.startWorker = options.startWorker ?? startExportWorker;
   }
 
-  checkRoom(): void {
-    const busy = [...this.slots].filter((s) => s.task).length;
-    if (busy + this.queue.length >= this.options.workers + this.queueLength) {
+  reserve({ client, signal }: ExportVisitor): ExportPlace {
+    if (this.closed) throw restarting();
+    if ([...this.places].filter((p) => p.client === client).length >= EXPORTS_PER_VISITOR) {
+      throw new RateLimitedError(
+        'Your last downloads are still being prepared. Wait a few seconds and try again.',
+        EXPORT_RETRY_SECONDS,
+      );
+    }
+    if (this.places.size >= this.options.workers + EXPORT_QUEUE_LENGTH) {
       throw new RateLimitedError(
         'Many people are downloading files right now. Wait a few seconds and try again.',
         EXPORT_RETRY_SECONDS,
       );
     }
-  }
-
-  async build(job: HuntExportJob): Promise<Uint8Array<ArrayBuffer>> {
-    if (this.closed) throw new Error('The export pool is closed');
-    this.checkRoom();
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.expire(task);
-      }, this.options.timeoutMs);
-      const task: Task = { job, resolve, reject, timer };
-      this.queue.push(task);
-      this.next();
-    });
+    const place: Place = { client, task: null, stopped: null, cleanUp: () => undefined };
+    const onAbort = (): void => {
+      this.stop(place, new ExportStoppedError('The download was cancelled', true));
+    };
+    const timer = setTimeout(() => {
+      this.stop(place, new ExportStoppedError('The download took too long. Try again, or narrow the search.'));
+    }, this.timeoutMs);
+    place.cleanUp = () => {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', onAbort);
+    };
+    this.places.add(place);
+    signal?.addEventListener('abort', onAbort);
+    if (signal?.aborted) onAbort();
+    return {
+      build: (job) => this.build(place, job),
+      release: () => {
+        this.stop(place, new ExportStoppedError('The download was given up', true));
+      },
+    };
   }
 
   /** Stops every thread; downloads not finished are rejected. */
   async close(): Promise<void> {
     this.closed = true;
-    for (const task of this.queue.splice(0)) fail(task, new Error('The export pool is closed'));
-    await Promise.all([...this.slots].map((slot) => this.drop(slot, new Error('The export pool is closed'))));
+    const workers = [...this.slots].map((s) => s.worker);
+    for (const place of [...this.places]) this.stop(place, restarting());
+    this.slots.clear();
+    await Promise.all(workers.map((w) => w.terminate()));
   }
 
-  /** Hands waiting jobs to free threads, starting threads up to the limit. */
+  private build(place: Place, job: HuntExportJob): Promise<Uint8Array<ArrayBuffer>> {
+    return new Promise((resolve, reject) => {
+      if (place.stopped || !this.places.has(place)) {
+        reject(place.stopped ?? new Error('This download was already built'));
+        return;
+      }
+      place.task = { job, resolve, reject };
+      this.queue.push(place);
+      this.next();
+    });
+  }
+
+  /** Hands waiting downloads to free threads, starting threads up to the limit. Never throws. */
   private next(): void {
-    while (this.queue.length > 0) {
-      let slot = [...this.slots].find((s) => !s.task);
-      if (!slot && this.slots.size < this.options.workers) slot = this.start();
-      if (!slot) return;
-      const task = this.queue.shift();
-      if (!task) return;
-      slot.task = task;
-      slot.worker.ref();
+    while (!this.closed) {
+      const place = this.queue[0];
+      if (!place?.task) return;
+      let slot = [...this.slots].find((s) => !s.place);
+      if (!slot && this.slots.size >= this.options.workers) return;
+      this.queue.shift();
       try {
-        slot.worker.postMessage(task.job);
+        slot ??= this.start();
+        slot.worker.postMessage(place.task.job);
+        slot.worker.ref();
+        slot.place = place;
       } catch (error) {
-        this.finish(slot);
-        fail(task, asError(error));
+        // No thread to be had, or a job that can't be sent: this download fails, not the server.
+        this.settle(place)?.reject(asError(error));
       }
     }
   }
 
   private start(): Slot {
-    const slot: Slot = { worker: startWorker(), task: null };
+    const slot: Slot = { worker: this.startWorker(), place: null };
+    slot.worker.unref();
     slot.worker.on('message', (reply: ExportWorkerReply) => {
-      const task = this.finish(slot);
-      if (task && 'file' in reply) {
-        clearTimeout(task.timer);
-        task.resolve(reply.file);
-      } else if (task) fail(task, asError(reply.error));
+      const { place } = slot;
+      slot.place = null;
+      // An idle thread doesn't keep the process running.
+      slot.worker.unref();
+      const task = place && this.settle(place);
+      if ('file' in reply) task?.resolve(reply.file);
+      else task?.reject(asError(reply.error));
       this.next();
     });
     // A crash (out of memory, a module that won't load) reports 'error', then 'exit'.
     slot.worker.on('error', (error) => {
-      void this.drop(slot, asError(error));
-      this.next();
+      this.lose(slot, asError(error));
     });
     slot.worker.on('exit', (code) => {
-      void this.drop(slot, new Error(`The export worker stopped (exit code ${String(code)})`));
-      this.next();
+      this.lose(slot, new Error(`The export worker stopped (exit code ${String(code)})`));
     });
     this.slots.add(slot);
     return slot;
   }
 
-  /** Marks a thread free; an idle one doesn't keep the process running. */
-  private finish(slot: Slot): Task | null {
-    const { task } = slot;
-    slot.task = null;
-    slot.worker.unref();
-    return task;
-  }
-
-  private async drop(slot: Slot, reason: Error): Promise<void> {
+  /** A thread that ended by itself: its download fails, the ones waiting go on. */
+  private lose(slot: Slot, reason: Error): void {
     this.slots.delete(slot);
-    const task = this.finish(slot);
-    if (task) fail(task, reason);
-    await slot.worker.terminate();
-  }
-
-  private expire(task: Task): void {
-    const reason = new Error(`The download took longer than ${String(this.options.timeoutMs)} ms`);
-    const waiting = this.queue.indexOf(task);
-    if (waiting >= 0) {
-      this.queue.splice(waiting, 1);
-      fail(task, reason);
-      return;
-    }
-    const slot = [...this.slots].find((s) => s.task === task);
-    if (!slot) return;
-    void this.drop(slot, reason);
+    const { place } = slot;
+    slot.place = null;
+    if (place) this.settle(place)?.reject(reason);
     this.next();
   }
+
+  /** Gives up a download wherever it is; does nothing once it is settled. */
+  private stop(place: Place, reason: Error): void {
+    if (!this.places.has(place)) return;
+    place.stopped = reason;
+    const waiting = this.queue.indexOf(place);
+    if (waiting >= 0) this.queue.splice(waiting, 1);
+    this.settle(place)?.reject(reason);
+    const slot = [...this.slots].find((s) => s.place === place);
+    if (!slot) return;
+    // Mid-file, a thread can only be ended.
+    slot.place = null;
+    this.slots.delete(slot);
+    void slot.worker.terminate();
+    this.next();
+  }
+
+  /** Frees the place, and gives back whoever waits for the file. */
+  private settle(place: Place): Task | null {
+    this.places.delete(place);
+    place.cleanUp();
+    const { task } = place;
+    place.task = null;
+    return task;
+  }
 }
 
-function fail(task: Task, error: Error): void {
-  clearTimeout(task.timer);
-  task.reject(error);
-}
+const restarting = (): Error => new ExportStoppedError('The server is restarting. Try the download again in a minute.');
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
@@ -158,7 +206,7 @@ const asError = (error: unknown): Error => (error instanceof Error ? error : new
  * The worker beside this file: `export-worker.js` in `dist/`. From the TypeScript sources (`npm run dev`, tests)
  * it is `export-worker.ts`, loaded through tsx, a dev dependency the built server never needs.
  */
-function startWorker(): Worker {
+export function startExportWorker(): Worker {
   if (!import.meta.url.endsWith('.ts')) return new Worker(new URL('./export-worker.js', import.meta.url));
   const tsx = pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
   return new Worker(new URL('./export-worker.ts', import.meta.url), { execArgv: ['--import', tsx] });

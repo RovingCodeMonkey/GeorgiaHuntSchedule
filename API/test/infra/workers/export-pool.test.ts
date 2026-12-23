@@ -1,3 +1,4 @@
+import { Worker } from 'node:worker_threads';
 import ExcelJS from 'exceljs';
 import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from '../../../src/app.js';
@@ -7,7 +8,13 @@ import type { HuntAntlers } from '../../../src/domain/antlers.js';
 import { RateLimitedError } from '../../../src/domain/errors.js';
 import type { HuntExportJob } from '../../../src/domain/hunt-export.js';
 import type { StoredHunt, Stores } from '../../../src/domain/stores.js';
-import { EXPORT_QUEUE_LENGTH, ExportPool, type ExportPoolOptions } from '../../../src/infra/workers/export-pool.js';
+import {
+  EXPORT_QUEUE_LENGTH,
+  EXPORTS_PER_VISITOR,
+  ExportPool,
+  startExportWorker,
+  type ExportPoolOptions,
+} from '../../../src/infra/workers/export-pool.js';
 import { createLogger } from '../../../src/lib/logger.js';
 import { buildHuntExport } from '../../../src/services/hunt-export.js';
 import { seedHunts } from '../../helpers/hunt-fixture.js';
@@ -15,7 +22,7 @@ import { listAll, memoryStores } from '../../helpers/stores.js';
 
 const pools: ExportPool[] = [];
 const pool = (options: Partial<ExportPoolOptions> = {}): ExportPool => {
-  const created = new ExportPool({ workers: 1, timeoutMs: 30_000, ...options });
+  const created = new ExportPool({ workers: 1, ...options });
   pools.push(created);
   return created;
 };
@@ -62,27 +69,43 @@ async function sheetOf(file: Uint8Array<ArrayBuffer>): Promise<unknown> {
   }));
 }
 
+/** Builds in one go, as a visitor of its own unless named. */
+let visitors = 0;
+const build = async (target: ExportPool, j: HuntExportJob, client = `visitor ${String((visitors += 1))}`) =>
+  target.reserve({ client }).build(j);
+
+const MAX_PLACES = 1 + EXPORT_QUEUE_LENGTH;
+
 describe('ExportPool', () => {
   it('builds the same files as building them directly', async () => {
     const target = pool();
     const hunts = await manyHunts(2_000);
-    const [csv, xlsx] = await Promise.all([target.build(job(hunts, 'csv')), target.build(job(hunts, 'xlsx'))]);
+    const [csv, xlsx] = await Promise.all([build(target, job(hunts, 'csv')), build(target, job(hunts, 'xlsx'))]);
     const direct = await buildHuntExport(job(hunts, 'csv'));
     expect(Buffer.from(csv).equals(direct)).toBe(true);
     expect(Buffer.from(csv).toString()).toContain('162 4/8 non-typical,Scored buck,Bibb: 175 0/8');
     expect(await sheetOf(xlsx)).toEqual(await sheetOf(await buildHuntExport(job(hunts, 'xlsx'))));
   });
 
-  it('refuses a job while every thread is busy and the queue is full, then takes jobs again', async () => {
+  it('refuses a place while all are taken, searches still running included, then has room again', async () => {
     const target = pool();
     const csv = job(await manyHunts(5), 'csv');
-    const accepted = Array.from({ length: 1 + EXPORT_QUEUE_LENGTH }, () => target.build(csv));
-    expect(() => {
-      target.checkRoom();
-    }).toThrow(RateLimitedError);
-    await expect(target.build(csv)).rejects.toMatchObject({ code: 'RATE_LIMITED', retryAfterSeconds: 5 });
-    expect(await Promise.all(accepted)).toHaveLength(1 + EXPORT_QUEUE_LENGTH);
-    expect((await target.build(csv)).byteLength).toBeGreaterThan(0);
+    const places = Array.from({ length: MAX_PLACES }, (_, i) => target.reserve({ client: `v${String(i)}` }));
+    expect(() => target.reserve({ client: 'late' })).toThrow(RateLimitedError);
+    places.pop()?.release();
+    const late = target.reserve({ client: 'late' });
+    expect(await Promise.all([...places, late].map((p) => p.build(csv)))).toHaveLength(MAX_PLACES);
+    expect((await build(target, csv)).byteLength).toBeGreaterThan(0);
+  });
+
+  it('gives one visitor two places at most, so others can still download', async () => {
+    const target = pool();
+    const csv = job(await manyHunts(5), 'csv');
+    const own = Array.from({ length: EXPORTS_PER_VISITOR }, () => target.reserve({ client: 'greedy' }));
+    expect(() => target.reserve({ client: 'greedy' })).toThrow(/still being prepared/);
+    expect((await build(target, csv, 'other')).byteLength).toBeGreaterThan(0);
+    await Promise.all(own.map((p) => p.build(csv)));
+    expect((await build(target, csv, 'greedy')).byteLength).toBeGreaterThan(0);
   });
 
   it('rejects a job that fails, and keeps building the ones after it', async () => {
@@ -90,28 +113,66 @@ describe('ExportPool', () => {
     const good = job(await manyHunts(5), 'csv');
     const broken = { ...good, hunts: [null] } as unknown as HuntExportJob;
     const unsendable = { ...good, hunts: [() => null] } as unknown as HuntExportJob;
-    const results = await Promise.allSettled([broken, unsendable, good].map((j) => target.build(j)));
+    const results = await Promise.allSettled([broken, unsendable, good].map((j) => build(target, j)));
     expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected', 'fulfilled']);
   });
 
-  it('gives up on a job past its time, whether running or waiting, and starts a new thread', async () => {
-    const target = pool({ timeoutMs: 1_500 });
-    const slow = job(await manyHunts(40_000), 'xlsx');
-    const quick = job(await manyHunts(5), 'csv');
-    const results = await Promise.allSettled([target.build(slow), target.build(quick)]);
-    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
-    const patient = pool();
-    expect((await patient.build(quick)).byteLength).toBeGreaterThan(0);
-    target.checkRoom();
+  it('fails only the download when a thread can’t start or crashes', async () => {
+    let starts = 0;
+    const target = pool({
+      startWorker: () => {
+        starts += 1;
+        if (starts === 1) throw new Error('no threads left');
+        return new Worker('process.exit(3)', { eval: true });
+      },
+    });
+    const csv = job(await manyHunts(5), 'csv');
+    await expect(build(target, csv)).rejects.toThrow('no threads left');
+    const crashes = await Promise.allSettled([build(target, csv), build(target, csv)]);
+    expect(crashes.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    // Every place is free again.
+    for (let i = 0; i < MAX_PLACES; i += 1) target.reserve({ client: `v${String(i)}` });
   });
 
-  it('rejects unfinished jobs when closed', async () => {
+  it('gives up a download past its time, running or waiting, and builds the next on a new thread', async () => {
+    let hang = true;
+    const target = pool({
+      timeoutMs: 5_000,
+      startWorker: () => {
+        if (!hang) return startExportWorker();
+        return new Worker("require('node:worker_threads').parentPort.on('message', () => {})", { eval: true });
+      },
+    });
+    const csv = job(await manyHunts(5), 'csv');
+    const stuck = Promise.allSettled([build(target, csv), build(target, csv)]);
+    hang = false;
+    const reasons = (await stuck).map((r) => (r.status === 'rejected' ? (r.reason as Error).message : 'built'));
+    expect(reasons[0]).toMatch(/took too long/);
+    expect((await build(target, csv)).byteLength).toBeGreaterThan(0);
+  });
+
+  it('stops a cancelled download, whether searching, waiting or running', async () => {
     const target = pool();
     const csv = job(await manyHunts(5), 'csv');
-    const waiting = Promise.allSettled([target.build(csv), target.build(csv)]);
+    const controllers = [1, 2, 3].map(() => new AbortController());
+    const [running, waiting, searching] = controllers.map((c, i) =>
+      target.reserve({ client: `v${String(i)}`, signal: c.signal }),
+    );
+    const builds = Promise.allSettled([running?.build(csv), waiting?.build(csv)]);
+    const patient = build(target, csv);
+    for (const c of controllers) c.abort();
+    expect((await builds).map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    await expect(searching?.build(csv)).rejects.toMatchObject({ code: 'EXPORT_STOPPED', cancelled: true });
+    expect((await patient).byteLength).toBeGreaterThan(0);
+  });
+
+  it('rejects unfinished downloads when closed', async () => {
+    const target = pool();
+    const csv = job(await manyHunts(5), 'csv');
+    const unfinished = Promise.allSettled([build(target, csv), build(target, csv)]);
     await target.close();
-    expect((await waiting).map((r) => r.status)).toEqual(['rejected', 'rejected']);
-    await expect(target.build(csv)).rejects.toThrow('closed');
+    expect((await unfinished).map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    expect(() => target.reserve({ client: 'late' })).toThrow(/restarting/);
   });
 });
 
@@ -134,16 +195,17 @@ describe('POST /api/hunts/export through the pool', () => {
 
   it('answers 429 with Retry-After when too many downloads are waiting', async () => {
     const stores = memoryStores();
-    const csv = job(await manyHunts(5, stores), 'csv');
+    await seedHunts(stores);
     const exporter = pool();
     const target = app(stores, exporter);
     expect((await post(target, 'csv')).status).toBe(200);
-    const running = Array.from({ length: 1 + EXPORT_QUEUE_LENGTH }, () => exporter.build(csv));
+    const places = Array.from({ length: MAX_PLACES }, (_, i) => exporter.reserve({ client: `v${String(i)}` }));
     const refused = await post(target, 'csv');
     expect(refused.status).toBe(429);
     expect(refused.headers.get('Retry-After')).toBe('5');
     expect(((await refused.json()) as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
-    await Promise.all(running);
+    for (const place of places) place.release();
+    expect((await post(target, 'csv')).status).toBe(200);
   });
 
   it('keeps answering other requests while a whole season is built as Excel', async () => {
