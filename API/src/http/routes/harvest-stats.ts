@@ -1,7 +1,8 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
 import { HarvestStatsQuerySchema, type HarvestStat } from '../../domain/harvest.js';
-import { cachedJson, stableJson, type CacheEntry } from '../response-cache.js';
+import { stableJson } from '../../lib/stable-json.js';
+import { cachedJson, type CacheEntry } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 

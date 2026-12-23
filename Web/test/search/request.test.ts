@@ -113,6 +113,18 @@ describe('toApiBody', () => {
     ).toBe(50);
   });
 
+  it('rounds the search point, so the exact position never leaves the browser', () => {
+    const exact = { lat: 33.749012, lon: -84.388034 };
+    for (const paged of [true, false]) {
+      const body = toApiBody({ radius_miles: 50 }, { ...OLDER_YEAR, season: 2026, location: exact }, paged);
+      expect(body).toMatchObject({ lat: 33.75, lon: -84.39 });
+      expect(JSON.stringify(body)).not.toMatch(/33\.749|84\.388/);
+    }
+    // Also one written by hand into a link.
+    const near = parseNear('31.123456,-83.987654');
+    expect(toApiBody({}, { ...OLDER_YEAR, season: 2026, location: near })).toMatchObject({ lat: 31.12, lon: -83.99 });
+  });
+
   it("sends the map's public land filter as ids", () => {
     expect(toApiBody({ public_land: [12, 40] }, { ...OLDER_YEAR, season: 2026, location: null })).toMatchObject({
       public_land: ['12', '40'],

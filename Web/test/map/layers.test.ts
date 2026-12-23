@@ -172,6 +172,8 @@ describe('map data shaping', () => {
     // 25 miles is about 0.36° of latitude.
     expect(Math.max(...lats)).toBeCloseTo(33.36, 1);
     expect(Math.min(...lats)).toBeCloseTo(32.64, 1);
+    // Drawn where distances are measured from: the rounded point.
+    expect(radiusRing({ lat: 33.0049, lon: -84.0049 }, 25)).toEqual(ring);
   });
 });
 

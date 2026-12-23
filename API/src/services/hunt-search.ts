@@ -18,6 +18,7 @@ import type {
   HuntFilter,
   HuntSearchResult,
   LocationNameCount,
+  LocationSummary,
   Stores,
   HuntSortKey,
   TrophySortData,
@@ -87,6 +88,11 @@ async function trophySortData(
   rule: TrophyRule | undefined,
 ): Promise<TrophySortData | undefined> {
   if (!rule || !input.sort?.some((s) => ANTLER_SORTS.has(s.key))) return undefined;
+  return antlerSortData(stores, rule);
+}
+
+/** Every land's score and antler factor by the profile's rule. */
+export async function antlerSortData(stores: Stores, rule: TrophyRule): Promise<TrophySortData> {
   const scores = await landAntlerScores(stores);
   return {
     animals: rule.animals,
@@ -138,6 +144,17 @@ export function withProfileGroups<T extends Pick<HuntSearchInput, 'filter' | 'an
   return { ...input, filter: hogs ? filter : { ...filter, hideHogRule: true } };
 }
 
+/** Counts the hunts matching a filter, with the search's own point and marks. */
+export async function countsForSearch(
+  stores: Stores,
+  { near, marks }: Pick<HuntSearchInput, 'near' | 'marks'>,
+  viewer: string | null = null,
+): Promise<(filter: HuntSearchInput['filter']) => Promise<number>> {
+  // Marks and distances once, for every filter counted.
+  const personal = await resolveFilter(stores, { filter: {}, near, ...(marks ? { marks } : {}) }, viewer);
+  return (filter) => stores.hunts.countHunts({ ...filter, ...personal });
+}
+
 /** A quick filter with the hunts its search would find. */
 export interface QuickFilterCount {
   readonly entry: QuickFilter;
@@ -145,22 +162,18 @@ export interface QuickFilterCount {
 }
 
 /**
- * What each quick filter's search would find: the given search (its season, side, dates, specialty
- * rule, marks, distance) with the entry's animal or group in place of the search's own animals.
- * Goes through the search's own filter code (`resolveFilter`, `withProfileGroups`), so a count of 1
- * or more means the button opens to results. `marks` without a viewer is a 401.
+ * What each quick filter's search would find: the given filter (its season, side, dates, specialty rule) with the
+ * entry's animal or group in place of the search's own animals. `count` counts a filter's hunts for the person asking,
+ * through the search's own code, so a count of 1 or more means the button opens to results.
  */
 export async function quickFilterCounts(
-  stores: Stores,
-  input: HuntSearchInput,
+  filter: HuntSearchInput['filter'],
   entries: readonly QuickFilter[],
   groups: readonly AnimalGroup[],
   hogAnimal: string,
-  viewer: string | null = null,
+  count: (filter: HuntSearchInput['filter']) => Promise<number>,
 ): Promise<QuickFilterCount[]> {
-  const { animals: _animals, ...rest } = input.filter;
-  // Marks and distances once; each entry only changes the animals.
-  const base = await resolveFilter(stores, { ...input, filter: rest }, viewer);
+  const { animals: _animals, ...base } = filter;
   return Promise.all(
     entries.map(async (entry) => {
       const { animals, animalGroups } = quickFilterSelection(entry);
@@ -169,7 +182,7 @@ export async function quickFilterCounts(
         groups,
         hogAnimal,
       );
-      return { entry, huntCount: await stores.hunts.countHunts(one.filter) };
+      return { entry, huntCount: await count(one.filter) };
     }),
   );
 }
@@ -215,13 +228,20 @@ export async function locationsForSearch(
   viewer: string | null = null,
 ): Promise<HuntLocations> {
   const filter = await resolveFilter(stores, input, viewer);
-  const summary = await stores.hunts.locationSummary(filter);
+  return landsAsPoints(stores, input.filter, await stores.hunts.locationSummary(filter), filter.landDistances ?? null);
+}
+
+/** Map points of the lands a search found, nearest first (by name without a search point). */
+export async function landsAsPoints(
+  stores: Stores,
+  filter: HuntSearchInput['filter'],
+  summary: LocationSummary,
+  distances: ReadonlyMap<number, number> | null,
+  rutsOf: (landIds: readonly number[]) => Promise<ReadonlyMap<number, LandRut | null>> = (ids) => landRuts(stores, ids),
+): Promise<HuntLocations> {
   const points = await stores.publicLands.points(summary.lands.map((l) => l.publicLandId));
   const deerLands = summary.lands.filter((l) => l.animals.some((a) => a.toLowerCase() === 'deer'));
-  const ruts = await landRuts(
-    stores,
-    deerLands.map((l) => l.publicLandId),
-  );
+  const ruts = await rutsOf(deerLands.map((l) => l.publicLandId));
 
   const season = filter.seasonStartYears?.length === 1 ? filter.seasonStartYears[0] : undefined;
   const changes =
@@ -250,7 +270,7 @@ export async function locationsForSearch(
         location_type: point.locationType,
         hunt_count: land.huntCount,
         animals: land.animals,
-        distance_miles: filter.landDistances?.get(point.id) ?? null,
+        distance_miles: distances?.get(point.id) ?? null,
         rut: ruts.get(point.id) ?? null,
         land_change: changes.get(point.id) ?? null,
         archery_only: land.archeryOnly,

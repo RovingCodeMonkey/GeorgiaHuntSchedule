@@ -3,9 +3,10 @@ import type { ExportColumnKey, HuntExportJob } from '../domain/hunt-export.js';
 import type { StoredHunt } from '../domain/stores.js';
 import { toCsv, toXlsx, type ExtraColumn } from './export.js';
 
+/** Whole miles as on the site (0 where it says "Under 1 mi"): the search point is rounded, so more would claim too much. */
 const DISTANCE_COLUMN: ExtraColumn<StoredHunt> = {
   header: 'Distance (mi)',
-  value: (h) => h.distanceMiles,
+  value: ({ distanceMiles: miles }) => (miles === null ? null : miles < 1 ? 0 : Math.round(miles)),
   width: 12,
 };
 

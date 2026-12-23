@@ -642,6 +642,15 @@ describe('/api/hunts', () => {
       /^Location Type,Location Name,.*,Distance \(mi\),Last season,Last hunters,Last harvest,Last success %,Avg success %,Avg seasons,Best buck \(inches\),Best buck type,County record \(county-wide\),Buck success %$/,
     );
     expect(lines).toHaveLength(1 + 6); // header + every match, ignoring limit
+    // Whole miles, as the site shows them: the Web sends a rounded point.
+    const answer = (await (await app.request('/api/hunts?lat=32.9&lon=-84.0&radius_miles=50&limit=100')).json()) as {
+      hunts: { distance_miles: number }[];
+    };
+    const miles = [...new Set(answer.hunts.map((h) => h.distance_miles))];
+    expect(miles.some((m) => !Number.isInteger(m))).toBe(true);
+    const row = lines.find((line) => line.includes('Far WMA')) ?? '';
+    expect(row).toMatch(/,41,/);
+    expect(row).not.toMatch(/,41\.\d/);
   });
 
   it('exports only from a JSON body, so a search point stays out of the URL', async () => {

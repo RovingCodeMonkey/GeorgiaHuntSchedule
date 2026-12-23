@@ -13,7 +13,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | -------------- | -------------------- |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                                        | In progress | Part 1 is built; `feat/server-page-heads` is next (first-load #195 is merged; no migration), and `feat/visit-counts` can go into any gap                     | Yes     | Opus, medium   | Gemini Pro, medium   |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                                     | In progress | Section 5 items 12 onwards (workflows, uptime check, runbook); the site's address will likely be huntgeorgia.rovingcodemonkey.io                             | No      | Opus, high     | Gemini Pro, high     |
-| [Caching on the server and in the browser](2026-12-caching.md)                                                                                                  | In progress | PR 1 `feat/server-cache` (#192) is merged; next is PR 2 `feat/near-lists`, then PR 3 `feat/browser-cache` (no migrations); all before the July launch        | No      | Opus, high     | Gemini Pro, high     |
+| [Caching on the server and in the browser](2026-12-caching.md)                                                                                                  | In progress | PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch   | No      | Opus, high     | Gemini Pro, high     |
 | [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                                              | In progress | PR 1 (`feat/trips-api`, #177) and PR 2 (`feat/trips`, #183) are merged; next is PR 3 `feat/trip-people` (no migration)                                       | Yes     | Opus, high     | Gemini Pro, high     |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                                         | In progress | Stage 1 is being built; PR 1 (`feat/trips-api`, #177) and PR 2 (`feat/trips`, #183) are merged                                                               | Yes     | —              | —                    |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                                           | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                                          | Yes     | Opus, medium   | Gemini Pro, medium   |
@@ -134,9 +134,9 @@ the season.
 7. [A useful front page between seasons](2026-12-between-seasons.md) — design together with item 8 of
    [open design questions](2026-12-design-open-questions.md).
 8. [Security and housekeeping follow-ups](2026-12-security-hygiene.md) (item 4 auth cleanup is handled in Phase 0).
-9. [Caching on the server and in the browser](2026-12-caching.md): PR 1 (`feat/server-cache`, #192) is **done**; next
-   are PR 2 `feat/near-lists` and PR 3 `feat/browser-cache`. Before the August import, or phones keep last year's dates
-   for up to a week.
+9. [Caching on the server and in the browser](2026-12-caching.md): PR 1 (`feat/server-cache`, #192) and PR 2
+   (`feat/near-lists`, #196) are **done**; next is PR 3 `feat/browser-cache`. Before the August import, or phones keep
+   last year's dates for up to a week.
 10. [Committed hunt seeds drift from a fresh re-import](2026-12-hunt-seed-drift.md). **Pulled ahead of the July
     launch** so historical seed reloads cannot shift or merge `hunt_id`s after live users create marks and trips.
 

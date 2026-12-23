@@ -3,14 +3,14 @@
 <!-- plan
 index: Caching on the server and in the browser
 status: In progress
-next: PR 1 `feat/server-cache` (#192) is merged; next is PR 2 `feat/near-lists`, then PR 3 `feat/browser-cache` (no migrations); all before the July launch
+next: PR 1 `feat/server-cache` (#192) and PR 2 `feat/near-lists` (#196) are merged; next is PR 3 `feat/browser-cache` (no migration); all before the July launch
 mockups: no
 build: Opus, high
 gemini: Gemini Pro, high
 -->
 
-Status: **In progress** (Dec 23, 2026). The first PR, `feat/server-cache` (#192), is built (sections 2 and 3; what differs is in
-section 6). Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
+Status: **In progress** (Dec 23, 2026). The first two PRs are built: `feat/server-cache` (#192, sections 2 and 3) and
+`feat/near-lists` (#196, section 4). What differs is in section 6. Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
 reach open pages and the offline copy" from the [architecture review](../history/2026-12-architecture-review.md): the
 signal that clears the server's cache is the same one that tells browsers their copy is old, so they are built together.
 
@@ -311,6 +311,14 @@ the same, so the 346 kB is downloaded again only when a shape really changed.
    - Searches with a location are still sent uncompressed by the app, as before; Caddy compresses them.
 2. **`feat/near-lists`** (Opus, high; section 4; no migration). Needs the version and the cache from the first PR. The rounding and
    whole miles are a commit of their own and can go first.
+   **Built Dec 23, 2026** ([how it works](../architecture/api-search-and-ranking.md#shared-hunt-lists)). What differs from
+   section 4, or was decided on the way:
+   - Facts are kept per hunt year: reading every year at once took 0.3 s on the owner's PC, one takes about 0.15 s.
+   - Cards are made one page at a time instead of a year at a time, so no search waits for thousands.
+   - Quick filter counts with a radius or marks use the lists too.
+   - Counts, names and calendars ignore a point without a radius, so those answers are shared by everyone.
+   - Map points are counted from the facts, so nothing of a finished map is kept twice.
+   - If the data changes while a search runs, the SQL search answers it.
 3. **`feat/browser-cache`** (Opus, medium; section 5; no migration). Needs the header from the first PR.
 
 With other plans:
@@ -328,6 +336,10 @@ With other plans:
 **Measured with the first PR** (Dec 23, the owner's PC, server held to one core, half of the searches near a random place):
 66 to 71 requests a second before, 97 to 107 after a 12-second warm-up, and 149 after 45 seconds. A hit takes about 1 ms; a
 miss takes as long as before.
+
+**Measured with the second PR** (same day and PC, one core): with half of the searches near a random place, 107 requests a
+second before and 182 after; with all of them near one, 60 and 154. Runs differ by a third or so, as other work was
+running on the PC.
 
 **Test on the real server.** `scripts/load-test.mjs` sends a similar mix of page loads, searches, map and
 calendar views as on Dec 22. Run it once against the Lightsail server before launch, with `PUBLIC_REQUESTS_PER_MINUTE`

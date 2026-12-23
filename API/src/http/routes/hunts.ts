@@ -17,7 +17,14 @@ import { animalGroupOptions, type AnimalGroup } from '../../domain/animal-groups
 import type { LocationType } from '../../domain/hunt.js';
 import { quickFilterIconName, type QuickFilter } from '../../domain/quick-filters.js';
 import { animalIcon, type AnimalIconKey, type CalendarSpan } from '../../domain/calendar.js';
-import type { FilterOptions, LandMapTarget, StoredFilterOptions, StoredHunt, Stores } from '../../domain/stores.js';
+import type {
+  FilterOptions,
+  HuntCluster,
+  LandMapTarget,
+  StoredFilterOptions,
+  StoredHunt,
+  Stores,
+} from '../../domain/stores.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
 import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
@@ -46,6 +53,7 @@ import {
   calendarForSearch,
   calendarMonthsForSearch,
   calendarRangesForSearch,
+  countsForSearch,
   hiddenSpecialtyCount,
   locationsForSearch,
   namesForSearch,
@@ -54,11 +62,15 @@ import {
   searchHunts,
   withProfileGroups,
   type HuntLocations,
+  type QuickFilterCount,
 } from '../../services/hunt-search.js';
+import { HuntLists, whileUnchanged } from '../../services/hunt-lists.js';
 import type { JsonResponse } from '../encoded-json.js';
 import { byAddress } from '../middleware/rate-limit.js';
-import { prepareSearch } from '../public-search.js';
-import { cachedJson, stableJson, type CacheEntry } from '../response-cache.js';
+import { huntCards } from '../hunt-cards.js';
+import { prepareSearch, withoutIdlePoint } from '../public-search.js';
+import { stableJson } from '../../lib/stable-json.js';
+import { cachedJson, type CacheEntry } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -395,14 +407,14 @@ export const huntRoutes = new Hono<AppEnv>()
     return locationsAnswer(c, c.req.valid('json'));
   })
   .post('/names/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    const { input, viewer, entry } = await prepareSearch(c, withoutIdlePoint(grouped(c, c.req.valid('json'))));
     return cachedJson(c, entry('names'), async () => {
       const names = await namesForSearch(c.var.deps.stores, input, viewer);
       return { names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) };
     });
   })
   .post('/calendar/search', zValidator('json', CalendarSearchSchema, rejectInvalid), async (c) => {
-    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    const { input, viewer, entry } = await prepareSearch(c, withoutIdlePoint(grouped(c, c.req.valid('json'))));
     const { profile, stores } = c.var.deps;
     return cachedJson(c, entry('week', { window: input.window }), async (): Promise<CalendarResponse> => {
       const result = await calendarForSearch(stores, input, profile.weaponOrder, viewer);
@@ -414,7 +426,7 @@ export const huntRoutes = new Hono<AppEnv>()
     });
   })
   .post('/calendar/month/search', zValidator('json', CalendarMonthSearchSchema, rejectInvalid), async (c) => {
-    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    const { input, viewer, entry } = await prepareSearch(c, withoutIdlePoint(grouped(c, c.req.valid('json'))));
     return cachedJson(c, entry('month', { window: input.window }), async (): Promise<CalendarMonthResponse> => {
       const result = await calendarDaysForSearch(c.var.deps.stores, input, viewer);
       return {
@@ -425,14 +437,14 @@ export const huntRoutes = new Hono<AppEnv>()
     });
   })
   .post('/calendar/months/search', zValidator('json', CalendarMonthsSearchSchema, rejectInvalid), async (c) => {
-    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    const { input, viewer, entry } = await prepareSearch(c, withoutIdlePoint(grouped(c, c.req.valid('json'))));
     return cachedJson(c, entry('months', { months: input.months }), async (): Promise<CalendarMonthsResponse> => {
       const months = await calendarMonthsForSearch(c.var.deps.stores, input, viewer);
       return { months: months.map((m) => ({ month: m.month, open: m.open, opens: m.opens })) };
     });
   })
   .post('/calendar/ranges/search', zValidator('json', CalendarRangesSearchSchema, rejectInvalid), async (c) => {
-    const { input, viewer } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    const { input, viewer } = await prepareSearch(c, withoutIdlePoint(grouped(c, c.req.valid('json'))));
     // Never kept: the runs are one person's free days, so nobody else would ask for them.
     return cachedJson(c, null, async (): Promise<CalendarRangesResponse> => {
       const ranges = await calendarRangesForSearch(c.var.deps.stores, input, viewer);
@@ -447,16 +459,13 @@ export const huntRoutes = new Hono<AppEnv>()
     const { animals: _animals, ...shared } = filter;
     const { profile, stores } = c.var.deps;
     // The search's own animals, sort and page are ignored, so they make no other answer (and only `marks` a personal one).
-    const { input, viewer, entry } = await prepareSearch(c, { ...rest, filter: shared, sort: [] });
+    const { input, viewer, entry } = await prepareSearch(c, withoutIdlePoint({ ...rest, filter: shared, sort: [] }));
     return cachedJson(c, entry('quick-filters'), async (): Promise<QuickFiltersResponse> => {
-      const counts = await quickFilterCounts(
-        stores,
-        input,
-        profile.quickFilters,
-        profile.animalGroups,
-        profile.feralHogs.animal,
-        viewer,
-      );
+      const countWith = (count: (filter: HuntSearchInput['filter']) => Promise<number>): Promise<QuickFilterCount[]> =>
+        quickFilterCounts(input.filter, profile.quickFilters, profile.animalGroups, profile.feralHogs.animal, count);
+      const counts =
+        (await fromLists(c, input, viewer, (lists) => countWith((filter) => lists.count(filter)))) ??
+        (await countWith(await countsForSearch(stores, input, viewer)));
       return {
         quick_filters: counts.map((count) => ({
           ...quickFilterEntryDto(count.entry, profile),
@@ -542,20 +551,49 @@ const CONTENT_TYPES = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 } as const;
 
+/**
+ * An answer that depends on a location or on who asks, worked out from the shared lists (`HuntLists`). Null when the
+ * search is the same for everyone, so its finished answer is kept instead, or when the data changed meanwhile: ask the
+ * database then.
+ */
+async function fromLists<T>(
+  c: Context<AppEnv>,
+  input: Pick<HuntSearchInput, 'near' | 'marks'>,
+  viewer: string | null,
+  work: (lists: HuntLists) => Promise<T>,
+): Promise<T | null> {
+  if (input.near === null && !input.marks && viewer === null) return null;
+  const { responseCache: memory, deps } = c.var;
+  return whileUnchanged(memory, async () =>
+    work(await HuntLists.open({ stores: deps.stores, memory, trophy: deps.profile.trophy }, input, viewer)),
+  );
+}
+
 /** One page of a public search (GET and POST). */
 async function searchAnswer(c: Context<AppEnv>, search: HuntSearchInput): Promise<JsonResponse<HuntSearchResponse>> {
   const { input, viewer, entry } = await prepareSearch(c, grouped(c, search));
   const { stores, profile } = c.var.deps;
   const { sort, limit, offset } = input;
-  return cachedJson(c, entry('search', { sort, limit, offset }), () =>
-    searchResponse(stores, input, viewer, profile.trophy),
+  return cachedJson(
+    c,
+    entry('search', { sort, limit, offset }),
+    async () =>
+      (await fromLists(c, input, viewer, (lists) => listedResponse(c, lists, input, viewer))) ??
+      (await searchResponse(stores, input, viewer, profile.trophy)),
   );
 }
 
 /** A public search's map points (GET and POST); sort and paging change nothing. */
 async function locationsAnswer(c: Context<AppEnv>, search: HuntSearchInput): Promise<JsonResponse<HuntLocations>> {
   const { input, viewer, entry } = await prepareSearch(c, grouped(c, { ...search, sort: [] }));
-  return cachedJson(c, entry('locations'), () => locationsForSearch(c.var.deps.stores, input, viewer));
+  const { stores } = c.var.deps;
+  return cachedJson(
+    c,
+    entry('locations'),
+    async () =>
+      (await fromLists(c, input, viewer, (lists) => lists.locations(input.filter))) ??
+      (await locationsForSearch(stores, input, viewer)),
+  );
 }
 
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
@@ -580,6 +618,34 @@ async function exportResponse(c: Context<AppEnv>, search: HuntExportInput): Prom
   }
 }
 
+/** `searchResponse` from the shared lists and cards. */
+async function listedResponse(
+  c: Context<AppEnv>,
+  lists: HuntLists,
+  input: HuntSearchInput,
+  viewer: string | null,
+): Promise<HuntSearchResponse> {
+  const { stores, profile } = c.var.deps;
+  const page = await lists.page(input);
+  return {
+    total: page.total,
+    hunt_total: page.huntTotal,
+    limit: input.limit,
+    offset: input.offset,
+    clusters: page.clusters?.map(toClusterDto) ?? null,
+    hidden_specialty: page.huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0,
+    hunts: await huntCards(c.var.responseCache, page.hunts, async (ids) =>
+      huntDtos(stores, await stores.hunts.getHunts(ids), profile.trophy),
+    ),
+  };
+}
+
+const toClusterDto = (cluster: HuntCluster): HuntClusterDto => ({
+  group: cluster.group,
+  label: cluster.label,
+  hunt_ids: cluster.huntIds,
+});
+
 async function searchResponse(
   stores: Stores,
   input: HuntSearchInput,
@@ -590,48 +656,51 @@ async function searchResponse(
   const result = clustered ?? (await searchHunts(stores, input, input, viewer, trophy));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
-  const landIds = [...new Set(result.hunts.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])))];
-  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges, mapTargets, antlers] =
-    await Promise.all([
-      huntRuts(stores, result.hunts),
-      huntNotices(stores, result.hunts),
-      huntNearbyHarvest(stores, result.hunts),
-      huntAcorns(stores, result.hunts),
-      huntHogRules(stores, result.hunts),
-      huntsWithExcerpt(
-        stores,
-        result.hunts.map((h) => h.id),
-      ),
-      huntCorps(stores, result.hunts),
-      huntLandChanges(stores, result.hunts),
-      stores.publicLands.mapTargets(landIds),
-      huntAntlers(stores, result.hunts, trophy),
-    ]);
   return {
     total: result.total,
     hunt_total: huntTotal,
     limit: input.limit,
     offset: input.offset,
-    clusters: clustered
-      ? clustered.clusters.map((cl) => ({ group: cl.group, label: cl.label, hunt_ids: cl.huntIds }))
-      : null,
+    clusters: clustered ? clustered.clusters.map(toClusterDto) : null,
     hidden_specialty: hidden,
-    hunts: result.hunts.map((h) =>
-      toDto(
-        h,
-        ruts.get(h.id) ?? null,
-        notices.get(h.id) ?? [],
-        nearby.get(h.id) ?? null,
-        acorns.get(h.id) ?? null,
-        hogRules.get(h.id) ?? null,
-        excerpts.has(h.id),
-        corps.get(h.id) ?? null,
-        landChanges.get(h.id) ?? null,
-        h.publicLandId === null ? null : toLandMapDto(mapTargets.get(h.publicLandId)),
-        antlers.get(h.id) ?? null,
-      ),
-    ),
+    hunts: await huntDtos(stores, result.hunts, trophy),
   };
+}
+
+/** Hunts with everything their cards show, in the order given. */
+async function huntDtos(stores: Stores, hunts: readonly StoredHunt[], trophy: TrophyRule): Promise<HuntDto[]> {
+  const landIds = [...new Set(hunts.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])))];
+  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges, mapTargets, antlers] =
+    await Promise.all([
+      huntRuts(stores, hunts),
+      huntNotices(stores, hunts),
+      huntNearbyHarvest(stores, hunts),
+      huntAcorns(stores, hunts),
+      huntHogRules(stores, hunts),
+      huntsWithExcerpt(
+        stores,
+        hunts.map((h) => h.id),
+      ),
+      huntCorps(stores, hunts),
+      huntLandChanges(stores, hunts),
+      stores.publicLands.mapTargets(landIds),
+      huntAntlers(stores, hunts, trophy),
+    ]);
+  return hunts.map((h) =>
+    toDto(
+      h,
+      ruts.get(h.id) ?? null,
+      notices.get(h.id) ?? [],
+      nearby.get(h.id) ?? null,
+      acorns.get(h.id) ?? null,
+      hogRules.get(h.id) ?? null,
+      excerpts.has(h.id),
+      corps.get(h.id) ?? null,
+      landChanges.get(h.id) ?? null,
+      h.publicLandId === null ? null : toLandMapDto(mapTargets.get(h.publicLandId)),
+      antlers.get(h.id) ?? null,
+    ),
+  );
 }
 
 function toSpanDto(s: CalendarSpan, icons: Readonly<Record<string, AnimalIconKey>>): CalendarSpanDto {

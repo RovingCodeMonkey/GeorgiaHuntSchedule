@@ -1,6 +1,7 @@
 import { gunzipSync } from 'node:zlib';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { FilterOptionsResponse, HuntSearchResponse } from '../../src/http/rpc.js';
+import { ResponseCache } from '../../src/http/response-cache.js';
 import type { LogFields, Logger } from '../../src/lib/logger.js';
 import { authApp, signedInUser, type AuthApp } from '../helpers/auth.js';
 import { seedHunts } from '../helpers/hunt-fixture.js';
@@ -106,7 +107,7 @@ describe('public answers through the cache', () => {
   });
 
   it('never keeps a search with a location, the free-day counts or a download', async () => {
-    const near = { season: 2026, lat: 33, lon: -84, sort: ['distance'] };
+    const near = { season: 2026, lat: 33, lon: -84, radius_miles: 50, sort: ['distance'] };
     for (const path of ['search', 'locations/search', 'names/search', 'quick-filters/search']) {
       for (let i = 0; i < 3; i++) {
         await post(`/api/hunts/${path}`, near);
@@ -120,6 +121,66 @@ describe('public answers through the cache', () => {
     expect(last()).toBeUndefined();
     // The log says how, never what.
     expect(JSON.stringify(requests)).not.toMatch(/-84|2026-09-12/);
+  });
+
+  it('leaves a point without a radius out of counts, names and calendars, which it changes nothing in', async () => {
+    const point = { season: 2026, lat: 33, lon: -84 };
+    const week = { from: '2026-09-06', to: '2026-09-12' };
+    for (const [path, extra] of [
+      ['names/search', {}],
+      ['quick-filters/search', {}],
+      ['calendar/search', week],
+    ] as const) {
+      const everyones = await (await post(`/api/hunts/${path}`, { season: 2026, ...extra })).json();
+      const near = await (await post(`/api/hunts/${path}`, { ...point, ...extra })).json();
+      expect(near).toEqual(everyones);
+      await post(`/api/hunts/${path}`, { ...point, ...extra });
+      expect(last()).toBe('hit');
+    }
+    // Hunts and map points carry their distance, so those stay one person's.
+    for (let i = 0; i < 3; i++) await search(point);
+    expect(last()).toBe('skip');
+  });
+
+  it('shares lists, facts and cards between people and places, never a place, a user or a mark', async () => {
+    const spies = [vi.spyOn(ResponseCache.prototype, 'keep'), vi.spyOn(ResponseCache.prototype, 'keepWhileUsed')];
+    try {
+      const ann = await user('ann');
+      await mark(ann, 'farDeerFirearms', 'going');
+      await mark(ann, 'nearDeerArchery', 'ignored');
+      const deer = { season: 2026, animal: ['Deer'], sort: ['-recommended'] };
+      const ids = vi.spyOn(ctx.stores.hunts, 'huntIds');
+      const hers = await search({ ...deer, lat: 33.01, lon: -84.02, marks: ['none', 'interested', 'going'] }, ann);
+      const his = await search({ ...deer, lat: 33.47, lon: -83.96 });
+      expect(ids).toHaveBeenCalledTimes(1);
+      expect(hers.hunts.map((h) => h.id)).not.toContain(id('nearDeerArchery'));
+      expect(his.hunts.map((h) => h.id)).toContain(id('nearDeerArchery'));
+      const milesTo = (answer: HuntSearchResponse) =>
+        answer.hunts.find((h) => h.id === id('farDeerFirearms'))?.distance_miles;
+      expect(milesTo(hers)).toBeGreaterThan(30);
+      expect(milesTo(his)).toBeLessThan(5);
+
+      const kept = spies.flatMap((spy) => spy.mock.calls.map(([key]) => key));
+      const values = await Promise.all(spies.flatMap((spy) => spy.mock.results.map((r) => r.value as unknown)));
+      // The hunt years held, 2026's facts, the cards, and the one list of deer hunts.
+      expect(new Set(kept).size).toBe(4);
+      const text = JSON.stringify([kept, values.map((v) => (v instanceof Map ? [...v] : v))]);
+      expect(text).toContain('"distance_miles');
+      expect(text).not.toMatch(/33\.01|84\.02|33\.47|83\.96|going|ignored|"marks|markedBy/);
+      expect(text).not.toMatch(/distance_miles\\":[0-9]/);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  it('shows a staff change in the next search near a point', async () => {
+    const near = { season: 2026, lat: 33, lon: -84, weapon: 'Archery' };
+    expect((await search(near)).total).toBeGreaterThan(0);
+    const archery = (await ctx.stores.lookups.list('weapon')).find((w) => w.name === 'Archery');
+    await ctx.stores.lookups.rename('weapon', archery?.id ?? 0, 'Bow', ACTOR);
+    expect((await search(near)).total).toBe(0);
+    const bows = await search({ ...near, weapon: 'Bow' });
+    expect(bows.hunts[0]?.weapon_type).toBe('Bow');
   });
 
   it('shows a staff change in the next answer, and says the data has another version', async () => {
