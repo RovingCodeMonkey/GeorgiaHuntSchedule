@@ -10,6 +10,7 @@ import { apiRoutes } from './http/api.js';
 import { withTrustedClientAddress } from './http/client-address.js';
 import { errorHandler, notFoundHandler } from './http/middleware/error-handler.js';
 import { byAddress, rateLimit } from './http/middleware/rate-limit.js';
+import { ResponseCache } from './http/response-cache.js';
 import { healthRoutes } from './http/routes/health.js';
 import type { AppDeps, AppEnv } from './http/types.js';
 import { mountWeb } from './http/web.js';
@@ -27,6 +28,10 @@ const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/t
 /** Builds the Hono app around injected dependencies (no global state, easy to test). */
 export function createApp(deps: AppDeps): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
+  const responseCache = new ResponseCache({
+    version: () => deps.stores.dataVersion(),
+    searchBytes: deps.config.searchCacheBytes,
+  });
 
   app.use('*', requestId());
   app.use('*', secureHeaders());
@@ -34,6 +39,7 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
     const log = deps.logger.child({ requestId: c.var.requestId });
     c.set('deps', deps);
     c.set('log', log);
+    c.set('responseCache', responseCache);
     const started = performance.now();
     await next();
     log.info('request', {
@@ -41,14 +47,19 @@ export function createApp(deps: AppDeps): Hono<AppEnv> {
       path: c.req.path,
       status: c.res.status,
       durationMs: Math.round(performance.now() - started),
+      // Whether the cache answered; never which search it was.
+      ...(c.var.cacheState ? { cache: c.var.cacheState } : {}),
     });
   });
 
   app.route('/health', healthRoutes);
 
-  // API responses are data, never pages: nothing may run or frame them.
+  // API responses are data, never pages: nothing may run or frame them. Each says which version of the public data it
+  // comes from, read before the work: an answer may be newer than it says, never older.
   app.use('/api/*', async (c, next) => {
+    const version = await deps.stores.dataVersion();
     await next();
+    c.header('X-Data-Version', version);
     c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
   });
 

@@ -39,6 +39,17 @@ export class SqliteHuntMarkStore implements HuntMarkStore {
     return settle(() => marksOf(this.db, userId));
   }
 
+  statuses(userId: string): Promise<HuntMark[]> {
+    return settle(() =>
+      this.db
+        .selectDistinct({ status: huntMarks.status })
+        .from(huntMarks)
+        .where(eq(huntMarks.userId, userId))
+        .all()
+        .map((m) => m.status),
+    );
+  }
+
   set(userId: string, huntId: number, status: HuntMark, days?: readonly DayRange[] | null): Promise<StoredHuntMark> {
     return settle(() =>
       this.db.transaction((tx) => {

@@ -11,9 +11,10 @@ import { createLogger } from '../src/lib/logger.js';
 
 /**
  * Columns start-up may rewrite with the same content: harvest history is recomputed on every start
- * (`wma-summaries` `afterSeeds`, so a changed formula catches up), stamping its time.
+ * (`wma-summaries` `afterSeeds`, so a changed formula catches up), stamping its time. Writing it changes the public
+ * data's token, so browsers check once more after a restart.
  */
-const RECOMPUTED = new Set(['hunt_harvest_history.computed_at']);
+const RECOMPUTED = new Set(['hunt_harvest_history.computed_at', 'data_version.token']);
 
 /** Every table's row count and a hash of its rows (less `RECOMPUTED` columns), read without migrating. */
 function snapshot(path: string): Record<string, string> {

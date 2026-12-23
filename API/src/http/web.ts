@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
 import type { Context, Hono, Next } from 'hono';
@@ -121,6 +120,9 @@ export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
   // Read once: a rebuilt index.html with a changed inline script needs a restart to match.
   const csp = documentCsp(readFileSync(indexFile, 'utf8'));
 
+  // The build writes a Brotli and a gzip copy beside each text file (scripts/precompress.mjs).
+  const files = serveStatic({ root, precompressed: true });
+
   app.use('*', async (c, next) => {
     await next();
     if (c.res.headers.get('Content-Type')?.startsWith('text/html')) c.header('Content-Security-Policy', csp);
@@ -133,15 +135,16 @@ export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
       await next();
       if (c.res.status === 200) c.header('Cache-Control', IMMUTABLE);
     },
-    serveStatic({ root }),
+    files,
   );
-  app.use('*', serveStatic({ root }));
+  app.use('*', files);
 
   // SPA fallback: unknown non-API GETs get the app shell (always revalidated).
-  app.get('*', async (c) => {
+  const shell = serveStatic<AppEnv>({ root, path: 'index.html', precompressed: true });
+  app.get('*', async (c, next) => {
     if (c.req.path === '/api' || c.req.path.startsWith('/api/')) return c.notFound();
     c.header('Cache-Control', 'no-cache');
-    return c.html(await readFile(indexFile, 'utf8'));
+    return shell(c, next);
   });
   return true;
 }

@@ -128,7 +128,8 @@ total: about $13/month.**
 
 - us-east-1 (Virginia) is within about 15 ms of Georgia.
 - Searches are local SQLite reads with no network hop; the data is a few tens of MB and stays in the page cache.
-- `/assets/*` already has year-long immutable caching. Caddy adds zstd/gzip, which the app doesn't do today.
+- `/assets/*` already has year-long immutable caching. The app sends its own files, outlines and common searches already compressed;
+  Caddy leaves those alone and adds zstd/gzip to the rest.
 - A CDN isn't needed for this audience. If it is ever wanted, CloudFront goes **in front of** Caddy, not instead of
   it: CloudFront still needs an HTTPS origin, which is Caddy's certificate. Adding it later means:
   - a cache behaviour that never caches `/api/*` (searches are POSTs; sign-in and admin carry cookies) and forwards

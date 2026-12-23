@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { etag } from 'hono/etag';
 import { RUT_STAGES, type RutCounty, type RutStageKey } from '../../domain/rut.js';
+import { cachedJson } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 
 /** The rut map in use: where it comes from, the stage offsets, and every county's peak week. */
@@ -25,19 +25,20 @@ export interface RutSourceDto {
  * GET /api/rut — Georgia DNR's county rut map (about 6 KB) for the legend, the Statewide map and
  * the "About the rut map" text. Revalidated by ETag: staff may load a newer map.
  */
-export const rutRoutes = new Hono<AppEnv>().get('/', etag(), async (c) => {
-  const seed = await c.var.deps.stores.rut.active();
-  c.header('Cache-Control', 'no-cache');
-  const body: RutResponse = {
-    source: seed && {
-      key: seed.source.key,
-      name: seed.source.name,
-      url: seed.source.url,
-      pdf: seed.source.pdf ?? null,
-      method: seed.source.method ?? null,
-    },
-    stages: RUT_STAGES.map(({ key, label, from, to }) => ({ key, label, from, to })),
-    counties: seed?.counties ?? [],
+export const rutRoutes = new Hono<AppEnv>().get('/', (c) => {
+  const build = async (): Promise<RutResponse> => {
+    const seed = await c.var.deps.stores.rut.active();
+    return {
+      source: seed && {
+        key: seed.source.key,
+        name: seed.source.name,
+        url: seed.source.url,
+        pdf: seed.source.pdf ?? null,
+        method: seed.source.method ?? null,
+      },
+      stages: RUT_STAGES.map(({ key, label, from, to }) => ({ key, label, from, to })),
+      counties: seed?.counties ?? [],
+    };
   };
-  return c.json(body);
+  return cachedJson(c, { part: 'long', key: 'rut' }, build, { revalidate: true });
 });

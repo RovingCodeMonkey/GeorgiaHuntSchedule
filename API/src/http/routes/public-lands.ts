@@ -1,44 +1,41 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type TypedResponse } from 'hono';
-import { compress } from 'hono/compress';
-import { etag } from 'hono/etag';
-import { createMiddleware } from 'hono/factory';
+import { Hono } from 'hono';
 import { IdParamSchema, NearQuerySchema } from '../../domain/api.js';
 import { LandBookletQuerySchema, type LandBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
+import type { Stores } from '../../domain/stores.js';
 import { landBooklet } from '../../services/booklet.js';
 import {
   cachedLandOutlinesPayload,
   areaLand,
   type AreaLand,
+  type CachedLandOutlinesPayload,
   type LandOutlinesResponse,
 } from '../../services/public-lands.js';
+import { EncodedJson } from '../encoded-json.js';
+import { cachedJson } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
 /** One public land as the area page shows it (built by `areaLand`). */
 export type PublicLandDto = AreaLand;
 
-function ifNoneMatchMatches(header: string | undefined, currentEtag: string): boolean {
-  if (!header) return false;
-  const trimmed = header.trim();
-  if (trimmed === '*') return true;
-  const stripWeak = (tag: string): string => tag.trim().replace(/^W\//i, '');
-  const expected = stripWeak(currentEtag);
-  return trimmed.split(',').some((part) => stripWeak(part) === expected);
-}
-
 /**
- * Sets the outlines' weak ETag and answers a matching `If-None-Match` with 304. A middleware (like
- * `etag()` on the other routes), so the route's RPC type is its 200 body alone.
+ * The outlines' compressed copies. They have their own check instead of the public data's token: the payload stays the
+ * same object until a shape changes, so a hunt edit doesn't repeat the compression.
  */
-const revalidateOutlines = createMiddleware<AppEnv>(async (c, next) => {
-  const payload = await cachedLandOutlinesPayload(c.var.deps.stores);
-  c.header('ETag', payload.etag);
-  c.header('Cache-Control', 'no-cache');
-  if (ifNoneMatchMatches(c.req.header('If-None-Match'), payload.etag)) return c.body(null, 304);
-  await next();
-});
+const encodedOutlines = new WeakMap<CachedLandOutlinesPayload, EncodedJson>();
+/** The newest copies. A write by another process makes a new payload, most often with the same shapes. */
+const latestOutlines = new WeakMap<Stores, EncodedJson>();
+
+function encodeOutlines(stores: Stores, payload: CachedLandOutlinesPayload): EncodedJson {
+  const fresh = EncodedJson.ofText(payload.json);
+  const latest = latestOutlines.get(stores);
+  const body = latest?.etag === fresh.etag ? latest : fresh;
+  latestOutlines.set(stores, body);
+  encodedOutlines.set(payload, body);
+  return body;
+}
 
 /**
  * GET /api/public-lands/near?lat=&lon=&radius_miles=&animal=&limit=
@@ -46,7 +43,8 @@ const revalidateOutlines = createMiddleware<AppEnv>(async (c, next) => {
  * GET /api/public-lands/outlines
  *   Every drawn outline for the search map (`landOutlines`: published or staff's shapes, no `parent`
  *   guesses), one MultiPolygon per land. The same for everyone (the Web keeps the results' lands);
- *   gzipped (about 2.5 MB raw) and revalidated by a weak ETag, since only staff and seed loads change it.
+ *   compressed once (about 2.5 MB raw; gzip, then Brotli when it is ready) and revalidated by a weak ETag, since only
+ *   staff and seed loads change it.
  * GET /api/public-lands/:id
  *   One land for its area page: name, type, counties, zones, map point and outline. ETag-revalidated:
  *   lands change only with staff edits and imports.
@@ -55,12 +53,16 @@ const revalidateOutlines = createMiddleware<AppEnv>(async (c, next) => {
  *   none for a year without excerpts). ETag-revalidated: excerpts change only with a booklet.
  */
 export const publicLandRoutes = new Hono<AppEnv>()
-  .get('/outlines', compress(), revalidateOutlines, async (c) => {
-    // The JSON is serialized once (`cachedLandOutlinesPayload`); typed as `c.json` would type it, so
-    // the RPC client knows the body.
-    const payload = await cachedLandOutlinesPayload(c.var.deps.stores);
-    const response = c.body(payload.json, 200, { 'Content-Type': 'application/json; charset=UTF-8' });
-    return response as unknown as Response & TypedResponse<LandOutlinesResponse, 200, 'json'>;
+  .get('/outlines', async (c) => {
+    const { logger, stores } = c.var.deps;
+    const payload = await cachedLandOutlinesPayload(stores);
+    const known = encodedOutlines.get(payload);
+    c.set('cacheState', known ? 'hit' : 'miss');
+    const body = known ?? encodeOutlines(stores, payload);
+    body.prepareBrotli((err) => {
+      logger.warn('outlines not compressed with Brotli', { err });
+    });
+    return body.send<LandOutlinesResponse>(c, { revalidate: true });
   })
   .get('/near', zValidator('query', NearQuerySchema, rejectInvalid), async (c) => {
     const q = c.req.valid('query');
@@ -73,30 +75,29 @@ export const publicLandRoutes = new Hono<AppEnv>()
     });
     return c.json({ count: lands.length, lands });
   })
-  .get('/:id', etag(), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
+  .get('/:id', zValidator('param', IdParamSchema, rejectInvalid), (c) => {
     const { id } = c.req.valid('param');
-    const body: PublicLandDto | null = await areaLand(
-      c.var.deps.stores,
-      id,
-      c.var.deps.profile.feralHogs,
-      c.var.deps.profile.trophy,
-    );
-    if (!body) throw new NotFoundError(`No public land ${String(id)}`);
-    c.header('Cache-Control', 'no-cache');
-    return c.json(body);
+    const { stores, profile } = c.var.deps;
+    const build = async (): Promise<PublicLandDto> => {
+      const body = await areaLand(stores, id, profile.feralHogs, profile.trophy);
+      if (!body) throw new NotFoundError(`No public land ${String(id)}`);
+      return body;
+    };
+    return cachedJson(c, { part: 'searches', key: `land:${String(id)}` }, build, { revalidate: true });
   })
   .get(
     '/:id/booklet',
-    etag(),
     zValidator('param', IdParamSchema, rejectInvalid),
     zValidator('query', LandBookletQuerySchema, rejectInvalid),
-    async (c) => {
+    (c) => {
       const { id } = c.req.valid('param');
       const { season } = c.req.valid('query');
       const { stores } = c.var.deps;
-      if (!(await stores.publicLands.get(id))) throw new NotFoundError(`No public land ${String(id)}`);
-      const body: LandBookletDto = await landBooklet(stores, id, season);
-      c.header('Cache-Control', 'no-cache');
-      return c.json(body);
+      const build = async (): Promise<LandBookletDto> => {
+        if (!(await stores.publicLands.get(id))) throw new NotFoundError(`No public land ${String(id)}`);
+        return landBooklet(stores, id, season);
+      };
+      const key = `land-booklet:${String(id)}:${String(season)}`;
+      return cachedJson(c, { part: 'searches', key }, build, { revalidate: true });
     },
   );

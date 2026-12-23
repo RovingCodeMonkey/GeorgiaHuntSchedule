@@ -164,6 +164,8 @@ const EnvSchema = z.object({
   EXPORTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
   /** Worker threads building export files, so how many are built at once across all clients. */
   EXPORT_WORKERS: z.coerce.number().int().min(1).max(4).default(1),
+  /** Memory for finished answers to common searches (http/response-cache.ts), in megabytes; 0 keeps none. */
+  SEARCH_CACHE_MB: z.coerce.number().min(0).max(1024).default(32),
 });
 
 export type TriageMode = 'heuristic' | 'llm' | 'auto';
@@ -239,6 +241,8 @@ export interface AppConfig {
   readonly clientAddress: { readonly header: string; readonly trustedProxies: readonly string[] };
   readonly publicLimits: { readonly requestsPerMinute: number; readonly exportsPerMinute: number };
   readonly exportWorkers: number;
+  /** Room for answers to common searches; 0: none are kept. */
+  readonly searchCacheBytes: number;
 }
 
 export interface BackupConfig {
@@ -298,6 +302,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     clientAddress: { header: env.CLIENT_IP_HEADER.toLowerCase(), trustedProxies: env.TRUSTED_PROXIES ?? [] },
     publicLimits: { requestsPerMinute: env.PUBLIC_REQUESTS_PER_MINUTE, exportsPerMinute: env.EXPORTS_PER_MINUTE },
     exportWorkers: env.EXPORT_WORKERS,
+    searchCacheBytes: Math.round(env.SEARCH_CACHE_MB * 1024 * 1024),
   };
 }
 
