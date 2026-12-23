@@ -1,5 +1,6 @@
 import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title, UnstyledButton } from '@mantine/core';
-import { IconDots } from '@tabler/icons-react';
+import { IconCar, IconDots } from '@tabler/icons-react';
+import dayjs from 'dayjs';
 import { useId, type JSX } from 'react';
 import { SEARCH_LINK, areaPageLink } from '../../app/addresses';
 import { freeListSearch } from '../../calendar/free';
@@ -8,20 +9,23 @@ import { todayIso } from '../../search/when';
 import {
   dayButton,
   forEveryone,
+  iAmOn,
+  isExtraDay,
   isStay,
   namesOf,
   nightsLabel,
   othersOnHunt,
+  pageDays,
   pinName,
   pinWhat,
   stayNights,
   stopLabel,
   stopsOf,
-  tripDays,
   type Stop,
   type TripDto,
   type TripPlanDto,
 } from '../../trips/plan';
+import { useTouch } from '../../trips/useTouch';
 import { AnchorLink } from '../AnchorLink';
 import { ButtonLink } from '../ButtonLink';
 import { Faces } from './Faces';
@@ -33,24 +37,31 @@ export interface TripPlanActions {
   readonly onPin: (plan: TripPlanDto) => void;
   readonly onHuntDays: (plan: TripPlanDto) => void;
   readonly onRemoveHunt: (plan: TripPlanDto) => void;
+  /** "I'm in" or "Not for me" for a hunt for everyone. */
+  readonly onHuntAnswer: (plan: TripPlanDto, on: boolean) => void;
   /** "Pin where you're staying" for a stop's nights. */
   readonly onStay: (stop: Stop) => void;
+  /** "Driving home": not staying any night. */
+  readonly onNoStay: () => void;
   /** "Add a hike or stop" on an open day. */
   readonly onAddStop: (stop: Stop) => void;
 }
 
-/** The day row: All, then each day. It filters the map and the plan. */
+/**
+ * The day row: All, then each day, with this user's own days outside the trip dashed ("only you"). It filters the map
+ * and the plan.
+ */
 export function DayRow({
   trip,
   day,
   onDay,
 }: {
-  readonly trip: Pick<TripDto, 'from' | 'to'>;
+  readonly trip: Pick<TripDto, 'from' | 'to' | 'me'>;
   readonly day: string | null;
   readonly onDay: (day: string | null) => void;
 }): JSX.Element {
   const labelId = useId();
-  const days = tripDays(trip);
+  const days = pageDays(trip);
   const all = `All ${String(days.length)} ${days.length === 1 ? 'day' : 'days'}`;
   return (
     <div role="group" aria-labelledby={labelId} className={classes.rail}>
@@ -68,12 +79,13 @@ export function DayRow({
       </UnstyledButton>
       {days.map((d) => {
         const { text, name } = dayButton(d);
+        const extra = isExtraDay(trip, d);
         return (
           <UnstyledButton
             key={d}
-            className={`${classes.railDay} ${day === d ? classes.railActive : ''}`}
+            className={`${classes.railDay} ${extra ? classes.railExtra : ''} ${day === d ? classes.railActive : ''}`}
             aria-pressed={day === d}
-            aria-label={name}
+            aria-label={extra ? `${name}, only you` : name}
             onClick={() => {
               onDay(d);
             }}
@@ -108,6 +120,8 @@ export function TripPlan({
   const stops = stopsOf(trip, me, day ?? undefined);
   const going = trip.people.filter((p) => p.status === 'going');
   const alone = going.length <= 1;
+  // "Driving home" is for someone with no place to stay on any night: it says they need none.
+  const stays = trip.plans.some((p) => isStay(p) && iAmOn(p, me));
   return (
     <Stack gap="md">
       {stops.map((stop) => (
@@ -117,6 +131,7 @@ export function TripPlan({
           me={me}
           stop={stop}
           alone={alone}
+          canGoHome={!stays}
           oneDay={day !== null}
           sun={day !== null ? sun : null}
           actions={actions}
@@ -140,6 +155,7 @@ function StopSection({
   me,
   stop,
   alone,
+  canGoHome,
   oneDay,
   sun,
   actions,
@@ -148,13 +164,16 @@ function StopSection({
   readonly me: string;
   readonly stop: Stop;
   readonly alone: boolean;
+  readonly canGoHome: boolean;
   readonly oneDay: boolean;
   readonly sun: string | null;
   readonly actions: TripPlanActions;
 }): JSX.Element {
   const label = stopLabel(stop.from, stop.to);
   const shared = stop.hunts.length + stop.pins.length + stop.stays.length > 0;
-  const there = trip.people.filter((p) => p.status === 'going').map((p) => p.user);
+  const there = trip.people.filter((p) => stop.there.includes(p.user.id)).map((p) => p.user);
+  // Everyone going home on the trip's last day needs no line: it is the trip's end.
+  const leaving = alone ? [] : stop.leaving.filter(({ day }) => day !== trip.to);
   const today = todayIso();
   const find = freeListSearch({}, { from: stop.from, to: stop.to }, today);
   return (
@@ -241,6 +260,17 @@ function StopSection({
             )}
           </Stack>
         )}
+        {leaving.map(({ day, people }) => (
+          <Group key={day} gap="xs" wrap="nowrap" mih={32}>
+            <span className={classes.icon} aria-hidden>
+              <IconCar size={16} />
+            </span>
+            <Text size="sm" c="dimmed">
+              {namesOf(people, trip.people, me)} · Driving home
+              {stop.days.length > 1 ? ` ${dayjs(day).format('ddd, MMM D')}` : ''}
+            </Text>
+          </Group>
+        ))}
         {stop.open && (
           <Paper className={classes.gap} radius="md" p="sm">
             <Stack gap={6}>
@@ -278,15 +308,22 @@ function StopSection({
                   {nightsLabel(stop.nightsWithoutStay)}
                 </Text>
               </Stack>
-              <Button
-                variant="light"
-                size="compact-sm"
-                onClick={() => {
-                  actions.onStay(stop);
-                }}
-              >
-                Pin where you’re staying
-              </Button>
+              <Group gap="xs">
+                <Button
+                  variant="light"
+                  size="compact-sm"
+                  onClick={() => {
+                    actions.onStay(stop);
+                  }}
+                >
+                  Pin where you’re staying
+                </Button>
+                {canGoHome && (
+                  <Button variant="subtle" size="compact-sm" onClick={actions.onNoStay}>
+                    Driving home
+                  </Button>
+                )}
+              </Group>
             </Group>
           </Paper>
         )}
@@ -295,7 +332,10 @@ function StopSection({
   );
 }
 
-/** A hunt: its area (a link to the area page), the animal and weapon, others' days when they differ, and ⋯. */
+/**
+ * A hunt: its area (a link to the area page), the animal and weapon, others' days when they differ, and ⋯. A hunt for
+ * everyone added since this user joined asks once whether they are in; ⋯ changes the answer.
+ */
 function HuntLine({
   trip,
   me,
@@ -307,12 +347,19 @@ function HuntLine({
   readonly plan: TripPlanDto;
   readonly actions: TripPlanActions;
 }): JSX.Element | null {
+  const { touch } = useTouch();
   const hunt = plan.hunt;
   if (!hunt) return null;
   const others = othersOnHunt(plan, trip.people, me);
   const canRemove = forEveryone(plan) ? trip.me.role === 'maker' || trip.me.role === 'editor' : plan.added_by === me;
   const place = hunt.location_name;
-  return (
+  const on = iAmOn(plan, me);
+  const asked = plan.unanswered.includes(me);
+  const adder = trip.people.find((p) => p.user.id === plan.added_by && p.user.id !== me);
+  const answer = (next: boolean): void => {
+    actions.onHuntAnswer(plan, next);
+  };
+  const line = (
     <Group justify="space-between" wrap="nowrap" gap="xs" align="flex-start">
       <Group gap="xs" wrap="nowrap" align="flex-start" style={{ minWidth: 0 }}>
         <span className={classes.icon} aria-hidden>
@@ -331,6 +378,7 @@ function HuntLine({
           <Text size="sm" c="dimmed">
             {huntTitle(hunt)}
             {others ? ` · ${others}` : ''}
+            {!on && !asked && forEveryone(plan) ? ' · not for you' : ''}
           </Text>
         </Stack>
       </Group>
@@ -341,13 +389,24 @@ function HuntLine({
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
-          <Menu.Item
-            onClick={() => {
-              actions.onHuntDays(plan);
-            }}
-          >
-            Change my days
-          </Menu.Item>
+          {on && (
+            <Menu.Item
+              onClick={() => {
+                actions.onHuntDays(plan);
+              }}
+            >
+              Change my days
+            </Menu.Item>
+          )}
+          {forEveryone(plan) && (
+            <Menu.Item
+              onClick={() => {
+                answer(!on);
+              }}
+            >
+              {on ? 'Not for me' : 'I’m in'}
+            </Menu.Item>
+          )}
           {canRemove && (
             <Menu.Item
               color="red"
@@ -361,6 +420,36 @@ function HuntLine({
         </Menu.Dropdown>
       </Menu>
     </Group>
+  );
+  if (!asked) return line;
+  return (
+    <Stack gap={6}>
+      {line}
+      <Group gap="xs" className={classes.indent} role="group" aria-label={`Are you in for ${place}?`}>
+        <Text size="sm">
+          {adder ? `${namesOf([adder.user.id], trip.people, me)} added this hunt: are you in?` : 'Are you in?'}
+        </Text>
+        <Button
+          size="compact-sm"
+          style={touch}
+          onClick={() => {
+            answer(true);
+          }}
+        >
+          I’m in
+        </Button>
+        <Button
+          size="compact-sm"
+          variant="default"
+          style={touch}
+          onClick={() => {
+            answer(false);
+          }}
+        >
+          Not for me
+        </Button>
+      </Group>
+    </Stack>
   );
 }
 

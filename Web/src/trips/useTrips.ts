@@ -9,7 +9,7 @@ import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { api, ApiError, unwrap } from '../api/client';
-import { useMe } from '../auth/session';
+import { refreshMe, useMe } from '../auth/session';
 import { refreshMarks } from '../marks/useMarks';
 
 export const TRIPS_KEY = ['trips'] as const;
@@ -61,11 +61,15 @@ export function tripErrorText(error: unknown): string {
 /**
  * Runs one change to a trip and puts the answer in the cache. Resolves to the trip as it is now (null once the user
  * is off it), or undefined when it failed (it has said why). A stale change shows the other person's change and
- * says "Someone changed this a moment ago".
+ * says "Someone changed this a moment ago". `marks`: it can mark hunts Going; `me`: it answers an invite, so the
+ * number on the account menu changes.
  */
 export function useTripChange(
   tripId: number,
-): (run: () => Promise<TripResponse>, options?: { readonly marks?: boolean }) => Promise<TripDto | null | undefined> {
+): (
+  run: () => Promise<TripResponse>,
+  options?: { readonly marks?: boolean; readonly me?: boolean },
+) => Promise<TripDto | null | undefined> {
   const queryClient = useQueryClient();
   return useCallback(
     async (run, options) => {
@@ -75,8 +79,13 @@ export function useTripChange(
         else queryClient.removeQueries({ queryKey: [...TRIP_KEY, tripId] });
         void queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
         if (options?.marks) void refreshMarks(queryClient);
+        if (options?.me) void refreshMe(queryClient);
         return trip;
       } catch (error) {
+        // Removed from the trip meanwhile: ask again, so the page says so.
+        if (error instanceof ApiError && error.status === 404) {
+          void queryClient.invalidateQueries({ queryKey: [...TRIP_KEY, tripId] });
+        }
         const current = staleTrip(error);
         if (current !== undefined) {
           if (current) queryClient.setQueryData([...TRIP_KEY, tripId], current);

@@ -201,11 +201,14 @@ const newTripRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/trips/NewTripPage'), 'NewTripPage'),
 });
 
-/** One trip: its map and plan. `add=pin` opens "Add a pin" (New trip's "Somewhere else"). */
+/**
+ * One trip: its map and plan. `add=pin` opens "Add a pin" (New trip's "Somewhere else"), `add=stay` the same for the
+ * user's own place to stay.
+ */
 const tripRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/trips/$tripId',
-  validateSearch: z.object({ add: z.enum(['pin']).optional().catch(undefined) }),
+  validateSearch: z.object({ add: z.enum(['pin', 'stay']).optional().catch(undefined) }),
   component: lazyRouteComponent(() => import('../pages/trips/TripPage'), 'TripPage'),
 });
 

@@ -19,6 +19,11 @@
   color: inherit;
 }
 
+/* A day outside the trip that only this user is there. */
+.railExtra {
+  border-style: dashed;
+}
+
 .railActive {
   border-color: var(--mantine-primary-color-filled);
   background: var(--mantine-primary-color-light);
