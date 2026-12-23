@@ -121,8 +121,10 @@ export function hasMarkedBody(query: Query): boolean {
   return query.queryKey.some((part) => typeof part === 'object' && part !== null && 'marks' in part);
 }
 
+const BOOSTED_SORT = /^-?(recommended|trophy|trophy_success)$/;
+
 /**
- * Searches sorted by `recommended`: the API boosts the signed-in user's marked hunts, so the order is
+ * Searches sorted by `recommended` or a trophy sort: the API boosts the signed-in user's marked hunts, so the order is
  * theirs. Not re-read after a mark write (a card jumping away under the thumb is worse than an order
  * a few minutes behind), only dropped when the user changes.
  */
@@ -133,7 +135,7 @@ export function hasRecommendedBody(query: Query): boolean {
       part !== null &&
       'sort' in part &&
       Array.isArray(part.sort) &&
-      part.sort.some((s) => s === 'recommended' || s === '-recommended'),
+      part.sort.some((s) => typeof s === 'string' && BOOSTED_SORT.test(s)),
   );
 }
 

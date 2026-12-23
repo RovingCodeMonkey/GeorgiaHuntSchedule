@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type JSX, type ReactNode, type RefObject }
 import type { HuntDto } from '../../api/client';
 import { clusterAnimals, clusterTitle, sharedValue, type ResultEntry } from '../../search/clusters';
 import { ClusterMarkButton } from '../marks/ClusterMarkButton';
+import { countyLabel, isEstimateScore, spokenLabel, tableLabel } from '../../antlers/antlers';
 import { TagBadges } from './TagBadges';
 import { BookletButton } from '../booklet/BookletButton';
 import { corpsLine } from '../../corps/corps';
@@ -75,6 +76,7 @@ export function HuntsTable({
   const rows = entries ?? hunts.map((hunt): ResultEntry => ({ kind: 'hunt', key: `h${String(hunt.id)}`, hunt }));
   const data = dataColumns(hunts, showRut, primary?.key);
   const columns: Columns = {
+    buckSuccess: sort.some((r) => r.key === 'trophy_success'),
     canMark: marks.canMark,
     showDistance,
     nearby: nearby !== null,
@@ -122,6 +124,17 @@ export function HuntsTable({
             {columns.showRut &&
               header('rut', 'Rut', 'Deer rut stage in the area on your dates; sorts by the earliest peak week')}
             {nearby && header('nearby_harvest', nearby.label, nearby.hint)}
+            {columns.bestBuck &&
+              header(
+                'antlers',
+                'Best buck',
+                'Best buck on record in the area, in inches. NT: a non-typical rack. "~": an estimate',
+              )}
+            {columns.buckSuccess && (
+              <Table.Th ta="right" title="Bucks taken ÷ hunters, weighted toward recent seasons; does never count">
+                Buck success
+              </Table.Th>
+            )}
             {columns.hunters &&
               header('last_hunters', 'Hunters', 'Hunters who checked in last season (DNR check-in results)')}
             {columns.harvest && header('last_harvest', 'Harvest', 'Animals taken last season')}
@@ -181,6 +194,29 @@ interface Columns extends DataColumns {
   readonly showDistance: boolean;
   readonly nearby: boolean;
   readonly dates: DateWindow;
+  /** "Trophy bucks + success" is on. */
+  readonly buckSuccess: boolean;
+}
+
+function BestBuckCell({ antlers }: { readonly antlers: HuntDto['antlers'] }): JSX.Element {
+  if (!antlers) return <Table.Td>{NONE}</Table.Td>;
+  return (
+    <Table.Td>
+      <Text span size="sm" style={{ whiteSpace: 'nowrap' }} title={spokenLabel(antlers)}>
+        {tableLabel(antlers)}
+      </Text>
+      {isEstimateScore(antlers) && (
+        <Text size="xs" c="dimmed">
+          Estimate
+        </Text>
+      )}
+      {antlers.county && (
+        <Text size="xs" c="dimmed">
+          County-wide: {countyLabel(antlers.county)}
+        </Text>
+      )}
+    </Table.Td>
+  );
 }
 
 /** Long names and county lists wrap at this width, so the columns to their right keep room. */
@@ -251,6 +287,10 @@ function DataCells({ hunt: h, columns }: { readonly hunt: HuntDto; readonly colu
       )}
       {columns.nearby && (
         <Table.Td>{h.nearby_harvest ? <NearbyHarvestLine nearby={h.nearby_harvest} compact /> : NONE}</Table.Td>
+      )}
+      {columns.bestBuck && <BestBuckCell antlers={h.antlers} />}
+      {columns.buckSuccess && (
+        <Table.Td ta="right">{percentLabel(h.buck_history?.avg_success ?? null) ?? NONE}</Table.Td>
       )}
       {columns.hunters && <Table.Td ta="right">{h.last_hunters?.toLocaleString() ?? NONE}</Table.Td>}
       {columns.harvest && <Table.Td ta="right">{h.last_harvest?.toLocaleString() ?? NONE}</Table.Td>}
@@ -396,6 +436,10 @@ function ClusterRows({
         )}
         {columns.showRut && <Table.Td>{NONE}</Table.Td>}
         {columns.nearby && <Table.Td>{NONE}</Table.Td>}
+        {columns.bestBuck && <BestBuckCell antlers={first.antlers} />}
+        {columns.buckSuccess && (
+          <Table.Td ta="right">{percentLabel(same((h) => h.buck_history?.avg_success ?? null)) ?? NONE}</Table.Td>
+        )}
         {columns.hunters && <Table.Td ta="right">{same((h) => h.last_hunters)?.toLocaleString() ?? NONE}</Table.Td>}
         {columns.harvest && <Table.Td ta="right">{same((h) => h.last_harvest)?.toLocaleString() ?? NONE}</Table.Td>}
         {columns.success && <Table.Td ta="right">{percentLabel(success) ?? NONE}</Table.Td>}

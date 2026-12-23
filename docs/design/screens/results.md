@@ -22,7 +22,14 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   (40 miles costs 40%; 60% for deer hunts under 35 hunters), the hunts the user marked, and a small lift for new
   (+30%) and expanded (+20%) land, halved the next hunt year. Its menu line says
   what it weighs, plus "Add your location to include distance" without a location. Elsewhere the default stays
-  Nearest with a location, else Soonest. In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
+  Nearest with a location, else Soonest.
+  **Trophy bucks**, **Trophy bucks + success** and **Best buck on record** are offered on the public-land side only
+  when Deer is the only animal searched; a link whose search no longer qualifies falls back to the default. The two
+  trophy sorts reuse Recommended's distance curves, mark lift and new or expanded lift, with the best buck on record in
+  place of past success (every 40″ above or below 135″ doubles or halves a hunt's weight; an estimate counts half as
+  far), and "+ success" also weighs how often hunters take a buck, never a doe. Antlerless Only hunts go last. Their
+  menu lines say what they weigh, never odds. "Best buck on record" ignores distance.
+  In the desktop table, column headers sort too (harvest columns sort highest first on the first click).
 - **Desktop table** columns: Location (with the land flag and "CWD area" badges under the type and counties), Animal, Weapon, **Dates** (one cell, "Sep 12 – Oct 16, 2026", breaking only after the dash; its header sorts by the first day, and "Ending soonest" in Sort sorts by the last), Specifications (with a small **Booklet** button at the right, an icon named "Booklet text: Deer · Firearms at Allatoona WMA" for screen readers, that opens the hunt's booklet entry in a dialog), Distance (with a search point), Rut (Public land: each part's stage on the
   dates searched, sortable by the earliest peak week), **Bears nearby** (Public land with Bear in the Animal filter: the
   card's bear line without its lead-in, sortable by the highest county level, most bears first; **Gobblers nearby**
@@ -31,7 +38,14 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
   - The header row sticks under the app header as the page scrolls. The table fits a 1280px screen with the filters sidebar open: cells wrap and a header's sort arrow drops under its label when space is short. Only a table still too wide for its space scrolls sideways, and then its header scrolls with it.
 - **Export** menu: CSV and Excel.
 - **Active filter chips**, each removable, plus "Clear all".
+- **Best buck in the table:** a **Best buck** column (sortable) when a hunt on the page has a score: "162 4/8″ NT"
+  with "County-wide: Pulaski 189″" under it; an estimate reads "~123″" with "Estimate". **Buck success** shows only
+  while "Trophy bucks + success" is on and can't be sorted by.
 - **Hunt card:**
+  - a Deer hunt on public land with a score carries a badge before the others, a trophy and whole inches rounded down
+    ("162″", "~123″" for an estimate), whatever the sort. Its accessible name is the meaning in words, which
+    **Details** repeats with the highest county record. With "Trophy bucks + success" on, the harvest line counts bucks
+    ("2025: 105 bucks by 417 hunters (25%) · avg 26% over 6 seasons"). The badges wrap under each other on a narrow card.
   - location name and a location-type badge; before the type badge, a yellow **"CWD area"** badge (warning icon and
     text) on deer hunts whose place has a county in Georgia DNR's Chronic Wasting Disease Management Area (the land's
     counties, else the hunt's listed counties, else its zone's; a Statewide hunt always). Tapping or clicking it
@@ -139,6 +153,8 @@ Screenshots:
 - phone list: `home-phone.png`;
 - a deer card with its bag rules first, filled red: `bag-rule-badges-phone.png`;
 - desktop list: `home-desktop.png`;
+- deer hunts by trophy bucks and success, on a phone and in the desktop table: `trophy-sort-phone.png`,
+  `trophy-sort-desktop.png`;
 - desktop table with its one Dates column: `dates-table-desktop.png`;
 - the desktop table at 1280px with every Deer column, scrolled, its header row stuck under the app header: `table-desktop.png`;
 - nearest-first on a phone: `nearest-phone.png`;

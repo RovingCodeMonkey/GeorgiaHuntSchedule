@@ -23,6 +23,8 @@ export type {
   HuntClusterDto,
   HuntDto,
   HuntLandMapDto,
+  HuntAntlersDto,
+  BuckHistoryDto,
   HuntSearchResponse,
   QuickFilterDto,
   QuickFilterEntryDto,

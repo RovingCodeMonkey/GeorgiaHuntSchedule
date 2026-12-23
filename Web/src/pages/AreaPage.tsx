@@ -49,6 +49,8 @@ import { AreaNotes } from '../components/area/AreaNotes';
 import { ArcheryOnlyBadge } from '../components/results/TagBadges';
 import { AreaBooklet } from '../components/area/AreaBooklet';
 import { AreaRut } from '../components/area/AreaRut';
+import { AreaTrophy } from '../components/area/AreaTrophy';
+import { useRecommendOptions } from '../search/useSearchState';
 import { AreaAcorns } from '../components/mast/Acorns';
 import { showsMast } from '../mast/mast';
 import { AreaSeasons } from '../components/area/AreaSeasons';
@@ -111,6 +113,7 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   }, [isMapExpanded]);
 
   const land = useAreaLand(id);
+  const trophyAnimals = useRecommendOptions()?.trophyAnimals ?? [];
   useDocumentTitle(land.data?.name ?? null);
   const seasons = useSeasons();
   const huntYears = seasons.data ?? [];
@@ -298,6 +301,9 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
           ) : (
             <Stack gap="md">
               <SeasonTimeline season={season} hunts={huntList} today={today} />
+              {huntList.some((h) => trophyAnimals.includes(h.animal)) && (
+                <AreaTrophy trophy={land.data.trophy} hunts={huntList} />
+              )}
               {showsRut(land.data.rut, huntList) && (
                 <AreaRut rut={land.data.rut} season={season} hunts={huntList} today={today} />
               )}

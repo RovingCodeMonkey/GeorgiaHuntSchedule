@@ -33,6 +33,13 @@ One public land: where it is, its seasons this hunt year, and what DNR reported 
   a sparkle, "New for 2026–27" or "Expanded for 2026–27" in bold, then the badge's sentence, staff's note and DNR's
   link. On the **Harvest tab** of an Expanded land, a dimmed line above the figures: "Expanded in 2026–27: earlier
   seasons were on a smaller area." (A New land has no history to qualify.)
+- **Trophy bucks** (Seasons tab, under the season timeline and before the deer rut, for an area with a Deer hunt that
+  year): the best buck on record (a trophy, the score in inches and eighths, "Non-typical"), its method and place among
+  the areas with a scored buck, or "~123″", "Estimated best buck here"; beside it how often hunters took a buck on the
+  area's best-attended deer hunt, naming its dates. Then a table of every county's record, each marked **County-wide**,
+  with "County records include private land and may not reflect this area." The header reads "Record scores, not a
+  forecast" with **About these scores** (sources, what an estimate is, that records can be decades old). An area with no
+  score says "No scored buck on record here" and still shows its counties. Screenshot: `trophy-area-desktop.png`.
 - **Boundary line** (small, dimmed, under the counties) for a published outline: "Boundary: Georgia DNR". A guess says
   what it really shows: "The outline shows all of Townsend WMA (Georgia DNR); this area's own boundary isn't
   published." (a tract with its parent WMA's outline) or "Approximate boundary: part of the Chattahoochee National

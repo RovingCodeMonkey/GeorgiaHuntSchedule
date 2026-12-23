@@ -18,7 +18,7 @@ import { areaLand, landOutlines, seedPublicLands } from '../../../src/services/p
 import { memoryStores } from '../../helpers/stores.js';
 import { georgiaProfile } from '../../../src/config/profiles/georgia.js';
 
-const landPage = (stores: Stores, id: number) => areaLand(stores, id, georgiaProfile.feralHogs);
+const landPage = (stores: Stores, id: number) => areaLand(stores, id, georgiaProfile.feralHogs, georgiaProfile.trophy);
 
 const actor: AuditActor = { userId: 'u1', label: 'staff@example.org', requestId: null };
 const logger = createLogger('error');

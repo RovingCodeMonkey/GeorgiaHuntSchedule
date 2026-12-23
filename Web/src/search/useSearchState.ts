@@ -137,7 +137,10 @@ export interface ResolvedSearch {
 export function useRecommendOptions(): RecommendOptions | undefined {
   const options = useAllFilterOptions().data;
   return useMemo(
-    () => (options ? { animals: options.recommendAnimals, groups: options.animalGroups } : undefined),
+    () =>
+      options
+        ? { animals: options.recommendAnimals, groups: options.animalGroups, trophyAnimals: options.trophyAnimals }
+        : undefined,
     [options],
   );
 }

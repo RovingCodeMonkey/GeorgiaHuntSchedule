@@ -1,6 +1,6 @@
 /**
  * Trophy antlers: the best buck on record for each public land and county (trophy plan,
- * `docs/plans/2026-12-trophy-sort/`). Pure: score parsing and labels, which score a land gets, the
+ * `docs/history/2026-12-trophy-sort/`). Pure: score parsing and labels, which score a land gets, the
  * calculated estimate, the antler factor the trophy sorts use, and the rule that decides whether a
  * new list clashes with a score staff set by hand.
  *
@@ -394,6 +394,26 @@ export interface CalculatedLandAntlers extends AntlerValue {
 /** A county's record, as the list or the registry gives it (county-wide). */
 export interface CountyAntlerRecord extends AntlerValue {
   readonly county: string;
+}
+
+/** A county's record as hunters see it: the higher of the list's and the registry's. */
+export interface ShownCountyRecord extends CountyAntlerRecord {
+  readonly source: 'list' | 'registry';
+}
+
+/** What a hunt card shows: its land's score, and the highest record among the land's counties. */
+export interface HuntAntlers extends LandAntlers {
+  readonly county: ShownCountyRecord | null;
+}
+
+/** The area page's "Trophy bucks". */
+export interface LandTrophy {
+  readonly antlers: LandAntlers | null;
+  /** Among the lands with a scored buck; null for an estimate or no score. */
+  readonly place: number | null;
+  readonly scored_areas: number;
+  readonly county_records: readonly ShownCountyRecord[];
+  readonly publishers: TrophyRule['publishers'];
 }
 
 /** One land's antler rows side by side (the admin land page). */

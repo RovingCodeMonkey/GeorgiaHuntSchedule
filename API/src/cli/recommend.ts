@@ -3,7 +3,7 @@
  * days, as the Web's default search sends it (specialty hunts hidden, no viewer, so no mark boost).
  * A by-eye check of the weights, not a report.
  *   npm run recommend -- --lat=32.84 --lon=-83.63 --animal=Deer [--animal=Bear] [--from=2026-12-12 --to=2026-12-13]
- *     [--season=2026] [--top=20]
+ *     [--season=2026] [--top=20] [--sort=trophy|trophy_success]
  */
 import 'dotenv/config';
 import { parseArgs } from 'node:util';
@@ -11,14 +11,19 @@ import { openStores } from '../bootstrap.js';
 import { loadConfig } from '../config/env.js';
 import { georgiaProfile } from '../config/profiles/georgia.js';
 import { HuntSearchSchema } from '../domain/hunt-search.js';
+import { antlerFactor, scoreText } from '../domain/antlers.js';
+import type { StoredHunt, Stores } from '../domain/stores.js';
 import { freshness } from '../domain/land-changes.js';
 import { closeness, deerQuality, isSmallHunt } from '../domain/recommend.js';
 import { createLogger } from '../lib/logger.js';
+import { huntAntlers } from '../services/antlers.js';
 import { searchHunts } from '../services/hunt-search.js';
 import { huntLandChanges } from '../services/land-changes.js';
 
 const pct = (rate: number | null | undefined): string =>
   rate === null || rate === undefined ? '—' : `${(rate * 100).toFixed(1)}%`;
+
+const SORTS = ['recommended', 'trophy', 'trophy_success'] as const;
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
@@ -30,13 +35,16 @@ async function main(): Promise<void> {
       to: { type: 'string' },
       season: { type: 'string' },
       top: { type: 'string', default: '20' },
+      sort: { type: 'string', default: 'recommended' },
     },
   });
+  const sort = SORTS.find((s) => s === values.sort);
+  if (!sort) throw new Error(`--sort must be one of ${SORTS.join(', ')}`);
   const input = HuntSearchSchema.parse({
     animal: values.animal ?? ['Deer'],
     scope: 'public',
     hide_specialty: 'true',
-    sort: ['-recommended', 'start_date'],
+    sort: [`-${sort}`, 'start_date'],
     limit: values.top,
     ...(values.lat === undefined ? {} : { lat: values.lat }),
     ...(values.lon === undefined ? {} : { lon: values.lon }),
@@ -47,7 +55,11 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const stores = await openStores(config, georgiaProfile, createLogger(config.logLevel));
   try {
-    const { hunts, total } = await searchHunts(stores, input);
+    const { hunts, total } = await searchHunts(stores, input, input, null, georgiaProfile.trophy);
+    if (sort !== 'recommended') {
+      await printTrophy(stores, hunts, total);
+      return;
+    }
     const changes = await huntLandChanges(stores, hunts);
     console.log(`${String(total)} hunts; top ${String(hunts.length)} by Recommended:`);
     console.log('rank  miles  close  hunters  avg     typical  quality  fresh  hunt');
@@ -76,6 +88,27 @@ async function main(): Promise<void> {
   } finally {
     await stores.close();
   }
+}
+
+/** The trophy sorts' top hunts with what they weigh. */
+async function printTrophy(stores: Stores, hunts: readonly StoredHunt[], total: number): Promise<void> {
+  const antlers = await huntAntlers(stores, hunts, georgiaProfile.trophy);
+  console.log(`${String(total)} hunts; top ${String(hunts.length)}:`);
+  console.log('rank  miles    buck  kind      factor  bucks  typical  hunt');
+  hunts.forEach((h, i) => {
+    const a = antlers.get(h.id) ?? null;
+    const cells = [
+      String(i + 1).padStart(4),
+      (h.distanceMiles === null ? '—' : h.distanceMiles.toFixed(1)).padStart(6),
+      (a ? scoreText(a.score_eighths) : '—').padStart(8),
+      (a?.kind ?? '—').padEnd(8),
+      antlerFactor(a, h.specificationTags.includes('Antlerless Only'), georgiaProfile.trophy).toFixed(2).padStart(6),
+      pct(h.harvest?.buckAvgSuccess).padStart(6),
+      pct(h.harvest?.buckTypicalSuccess).padStart(8),
+    ];
+    const dates = `${h.start_date ?? 'undated'}–${h.end_date ?? ''}`;
+    console.log(`${cells.join(' ')}  ${h.location_name} · ${h.animal} ${h.weapon_type} · ${dates}`);
+  });
 }
 
 main().catch((err: unknown) => {

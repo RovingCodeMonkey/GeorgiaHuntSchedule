@@ -15,7 +15,7 @@ How the owner runs sessions, and how one session leads others through the plans.
 4. **Choose the model and effort at the start.** Changing the model midway re-reads the whole conversation at full price.
    Changing effort on current models doesn't.
 5. **If Claude gets the same thing wrong twice,** clear and write a better first message.
-6. **A first message that saves searching:** "Build PR 2 of docs/plans/2026-12-trophy-sort/README.md. Read section 6 and the
+6. **A first message that saves searching:** "Build PR 2 of docs/history/2026-12-trophy-sort/README.md. Read section 6 and the
    parts it names, not the whole of DESIGN.md."
 7. **Look once at the real numbers.** `/usage`, then `w`, shows the week and what to change first. `/context` in a new session
    shows what is loaded before any work. If plugins or connectors this project doesn't use show up there, turn them off.

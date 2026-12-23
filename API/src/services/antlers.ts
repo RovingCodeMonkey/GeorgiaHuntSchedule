@@ -18,12 +18,17 @@ import {
   type ListedLandAntlers,
   type StaffAntlerResolution,
   type StoredStaffAntlers,
+  type HuntAntlers,
+  type LandTrophy,
+  type ShownCountyRecord,
+  type TrophyRule,
 } from '../domain/antlers.js';
 import { countyKey } from '../domain/county-graph.js';
 import type { LooseMatch } from '../domain/data-sources.js';
 import type { Stores } from '../domain/stores.js';
 import { areaKey } from '../parser/text.js';
 import { matchWmaNames } from './area-harvest.js';
+import type { StoredHunt } from '../domain/stores.js';
 import { areaAliasesOf } from './place-aliases.js';
 
 /** What matching a list found. */
@@ -335,4 +340,73 @@ function valueOf(v: { score_eighths: number; non_typical: boolean; method: Calcu
   method: CalculatedLandAntlers['method'];
 } {
   return { score_eighths: v.score_eighths, non_typical: v.non_typical, method: v.method };
+}
+
+// ---------------------------------------------------------------------------
+// What hunters see (the hunt cards, the area page and the exports)
+// ---------------------------------------------------------------------------
+
+/**
+ * Each county's record, keyed by `countyKey`: the higher of the list's and the registry's, saying
+ * which gave it (county-wide: both include private land). The list's wins a tie.
+ */
+export async function countyRecords(stores: Stores): Promise<Map<string, ShownCountyRecord>> {
+  const [listed, registry] = await Promise.all([stores.antlers.countyRecords(), stores.antlers.registryByCounty()]);
+  const out = new Map<string, ShownCountyRecord>(listed.map((r) => [countyKey(r.county), { ...r, source: 'list' }]));
+  for (const [county, { best }] of registry) {
+    const key = countyKey(county);
+    const seen = out.get(key);
+    if (!seen || best.score_eighths > seen.score_eighths) out.set(key, { ...best, county, source: 'registry' });
+  }
+  return out;
+}
+
+/** The counties' records, in the counties' own order. */
+const recordsOf = (counties: readonly string[], records: ReadonlyMap<string, ShownCountyRecord>): ShownCountyRecord[] =>
+  counties.flatMap((c) => records.get(countyKey(c)) ?? []);
+
+/** The score and county record of each hunt that shows one: a trophy animal's, at a land with a score. */
+export async function huntAntlers(
+  stores: Stores,
+  hunts: readonly Pick<StoredHunt, 'id' | 'animal' | 'publicLandId'>[],
+  rule: TrophyRule,
+): Promise<Map<number, HuntAntlers>> {
+  const out = new Map<number, HuntAntlers>();
+  const rated = hunts.filter((h) => h.publicLandId !== null && rule.animals.includes(h.animal));
+  if (rated.length === 0) return out;
+  const [scores, records, lands] = await Promise.all([
+    landAntlerScores(stores),
+    countyRecords(stores),
+    stores.publicLands.listDetailed(),
+  ]);
+  const counties = new Map(lands.map((l) => [l.id, l.counties]));
+  for (const hunt of rated) {
+    const landId = hunt.publicLandId;
+    const score = landId === null ? undefined : scores.get(landId);
+    if (landId === null || !score) continue;
+    const highest = recordsOf(counties.get(landId) ?? [], records).sort((a, b) => b.score_eighths - a.score_eighths)[0];
+    out.set(hunt.id, { ...score, county: highest ?? null });
+  }
+  return out;
+}
+
+/**
+ * The area page's "Trophy bucks": the land's score, its place among the lands with a scored buck
+ * (equal scores share one; none for an estimate), and every county's record.
+ */
+export async function landTrophy(
+  stores: Stores,
+  land: { readonly id: number; readonly counties: readonly string[] },
+  rule: TrophyRule,
+): Promise<LandTrophy> {
+  const [scores, records] = await Promise.all([landAntlerScores(stores), countyRecords(stores)]);
+  const antlers = scores.get(land.id) ?? null;
+  const scored = [...scores.values()].filter((s) => s.kind === 'scored');
+  return {
+    antlers,
+    place: antlers?.kind === 'scored' ? scored.filter((s) => s.score_eighths > antlers.score_eighths).length + 1 : null,
+    scored_areas: scored.length,
+    county_records: recordsOf(land.counties, records),
+    publishers: rule.publishers,
+  };
 }

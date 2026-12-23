@@ -10,9 +10,13 @@ export interface DataColumns {
   readonly harvest: boolean;
   readonly success: boolean;
   readonly avg: boolean;
+  readonly bestBuck: boolean;
 }
 
-type DataFields = Pick<HuntDto, 'animal' | 'rut' | 'last_hunters' | 'last_harvest' | 'last_success' | 'avg_success'>;
+type DataFields = Pick<
+  HuntDto,
+  'animal' | 'rut' | 'last_hunters' | 'last_harvest' | 'last_success' | 'avg_success' | 'antlers'
+>;
 
 /**
  * The optional columns worth showing: Animal when the page has more than one animal, a data column
@@ -33,5 +37,6 @@ export function dataColumns(
     harvest: any('last_harvest', (h) => h.last_harvest),
     success: any('last_success', (h) => h.last_success),
     avg: any('avg_success', (h) => h.avg_success),
+    bestBuck: any('antlers', (h) => h.antlers),
   };
 }

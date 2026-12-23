@@ -9,7 +9,7 @@ import type { CalendarSpan } from './calendar.js';
 import type { CalendarDay, CalendarMonth, RangeCount } from './calendar-month.js';
 import type {
   HarvestCandidateHunt,
-  HarvestHistory,
+  StoredHarvestHistory,
   HarvestStat,
   HarvestStatFilter,
   HarvestStatForMatch,
@@ -148,7 +148,7 @@ export interface StoredHunt extends HuntRecord {
   /** True when a later import's version of this staff row is waiting for staff to decide on it. */
   readonly hasPendingImport: boolean;
   /** Earlier seasons' check-in results for this hunt; null when none match. */
-  readonly harvest: HarvestHistory | null;
+  readonly harvest: StoredHarvestHistory | null;
 }
 
 /** A hunt as staff write it: the booklet fields plus its public land. */
@@ -293,6 +293,15 @@ export const HUNT_SORT_KEYS = [
    * With a search point, unmeasured hunts last.
    */
   'recommended',
+  /** The best buck on record at a Deer hunt's land (`domain/antlers.ts`); other hunts last. */
+  'antlers',
+  /**
+   * The trophy sorts (`trophyScore`): the antler factor × closeness × mark boost × freshness, and with
+   * `trophy_success` × the hunt's buck success. Other animals last; with a search point, unmeasured
+   * hunts last.
+   */
+  'trophy',
+  'trophy_success',
 ] as const;
 export type HuntSortKey = (typeof HUNT_SORT_KEYS)[number];
 
@@ -306,8 +315,22 @@ export interface HuntPage {
   readonly offset?: number;
   /** Applied in order; the row id is always the final tie-break. */
   readonly sort?: readonly HuntSort[];
-  /** The signed-in user whose marks boost the `recommended` sort; absent = no boost. */
+  /** The signed-in user whose marks boost the `recommended` and trophy sorts; absent = no boost. */
   readonly viewerId?: string | null;
+  /** What the `antlers` and trophy sorts order by (`trophySortData`); absent = they order nothing. */
+  readonly trophy?: TrophySortData | undefined;
+}
+
+/** Each land's antler figures, worked out from the profile's rule for one search. */
+export interface TrophySortData {
+  /** The animals the sorts rate ("Deer"). */
+  readonly animals: readonly string[];
+  /** Land id → the score it shows, in eighths (lands without one are left out). */
+  readonly scores: ReadonlyMap<number, number>;
+  /** Land id → `antlerFactor` of that score. */
+  readonly factors: ReadonlyMap<number, number>;
+  /** The factor of a hunt whose land has no score. */
+  readonly missingFactor: number;
 }
 
 export interface HuntSearchResult {

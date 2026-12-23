@@ -56,7 +56,7 @@ export function AntlersSection({
         </Title>
         <Text size="sm" c="dimmed">
           The best buck on record here. Set it when the list’s score is too high or too low; a new list asks before it
-          replaces staff’s score.
+          replaces staff’s score. It shows on hunt cards and the area page, and the two Trophy sorts use it.
         </Text>
       </Stack>
       <QueryView query={antlers}>

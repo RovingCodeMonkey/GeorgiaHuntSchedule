@@ -38,6 +38,8 @@ import type { HuntBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
 import { etag } from 'hono/etag';
 import { huntNotices } from '../../services/notices.js';
+import { scoreText, type AntlerKind, type HuntAntlers, type TrophyRule } from '../../domain/antlers.js';
+import { huntAntlers } from '../../services/antlers.js';
 import { huntRuts } from '../../services/rut.js';
 import {
   calendarDaysForSearch,
@@ -50,7 +52,7 @@ import {
   quickFilterCounts,
   searchHuntClusters,
   searchHunts,
-  sortsByRecommended,
+  sortsByMarks,
   withProfileGroups,
 } from '../../services/hunt-search.js';
 import { optionalSessionUser } from '../middleware/auth.js';
@@ -144,6 +146,39 @@ export interface HuntDto {
    * one. Null when the hunt has no public land or the land has no point.
    */
   readonly land_map: HuntLandMapDto | null;
+  /**
+   * The best buck on record at the hunt's land and the highest county record (`domain/antlers.ts`;
+   * Deer hunts on public land with a score, else null). `kind` `parent` and `estimate` are guesses.
+   */
+  readonly antlers: HuntAntlersDto | null;
+  /**
+   * The history counting bucks only (seasons with a buck count; does never count): the latest matching
+   * season and the weighted rate. Null without buck history, as for every animal but Deer.
+   */
+  readonly buck_history: BuckHistoryDto | null;
+}
+
+/** `HuntDto.antlers`. */
+export type HuntAntlersDto = Pick<HuntAntlers, 'score_eighths' | 'kind' | 'non_typical' | 'method' | 'county'>;
+
+/** `HuntDto.buck_history`. */
+export interface BuckHistoryDto {
+  readonly last_season: number;
+  readonly last_hunters: number;
+  readonly last_harvest: number;
+  readonly avg_success: number | null;
+  readonly avg_seasons: number;
+}
+
+function toBuckHistoryDto(h: StoredHunt['harvest']): BuckHistoryDto | null {
+  if (h?.buckLastSeason == null || h.buckLastHunters === null || h.buckLastHarvest === null) return null;
+  return {
+    last_season: h.buckLastSeason,
+    last_hunters: h.buckLastHunters,
+    last_harvest: h.buckLastHarvest,
+    avg_success: h.buckAvgSuccess,
+    avg_seasons: h.buckAvgSeasons ?? 1,
+  };
 }
 
 /** `HuntDto.land_map`: a land's target for outside map apps. */
@@ -287,6 +322,8 @@ export interface FilterOptionsResponse extends FilterOptions {
   readonly recommendAnimals: readonly string[];
   /** The header's quick filters, in order, without counts (the Web shows them all when the counts fail). */
   readonly quickFilters: readonly QuickFilterEntryDto[];
+  /** The animals with antler scores: the Web offers the trophy sorts when only they are searched. */
+  readonly trophyAnimals: readonly string[];
   /**
    * The land flags a `land_change` search can find in the (first) hunt year asked for, on the public
    * side only: lands with hunts that year flagged then or the year before. Empty on the statewide side.
@@ -336,7 +373,7 @@ export interface HuntSearchResponse {
  *                                    paging are ignored); every profile entry, 0 included
  *
  * `marks` (none | interested | going | ignored, any of) keeps only the signed-in user's hunts with those
- * marks ('none' = unmarked): 401 when signed out, and the response is never cached. A `recommended` sort boosts the signed-in user's marked
+ * marks ('none' = unmarked): 401 when signed out, and the response is never cached. A `recommended` or trophy sort boosts the signed-in user's marked
  * hunts (none signed out), so its response is never cached either.
  *
  * Routes are chained so their types flow into the RPC client (see http/rpc.ts).
@@ -344,11 +381,11 @@ export interface HuntSearchResponse {
 export const huntRoutes = new Hono<AppEnv>()
   .get('/', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
     const input = grouped(c, c.req.valid('query'));
-    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input)));
+    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input), c.var.deps.profile.trophy));
   })
   .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
     const input = grouped(c, c.req.valid('json'));
-    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input)));
+    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input), c.var.deps.profile.trophy));
   })
   .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
     const input = grouped(c, c.req.valid('query'));
@@ -437,6 +474,7 @@ export const huntRoutes = new Hono<AppEnv>()
       ...filterOptionsFor(stored, scope, profile.animalGroups),
       weaponOrder: profile.weaponOrder,
       recommendAnimals: profile.recommendAnimals,
+      trophyAnimals: profile.trophy.animals,
       quickFilters: profile.quickFilters.map((entry) => quickFilterEntryDto(entry, profile)),
       landChanges: scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
     };
@@ -512,16 +550,57 @@ const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
   { header: 'Avg seasons', value: (h) => h.harvest?.avgSeasons ?? null, width: 11 },
 ];
 
+const ANTLER_KIND_LABELS: Readonly<Record<AntlerKind, string>> = {
+  scored: 'Scored buck',
+  parent: "Estimate (parent area's buck)",
+  estimate: 'Estimate',
+};
+
+/** "162 4/8 non-typical". */
+const scoreLabel = (v: { score_eighths: number; non_typical: boolean }): string =>
+  `${scoreText(v.score_eighths)}${v.non_typical ? ' non-typical' : ''}`;
+
+/** The export's trophy columns, empty for hunts without a figure. */
+function antlerColumns(antlers: ReadonlyMap<number, HuntAntlers>): ExtraColumn<StoredHunt>[] {
+  return [
+    {
+      header: 'Best buck (inches)',
+      value: (h) => {
+        const a = antlers.get(h.id);
+        return a ? scoreLabel(a) : null;
+      },
+      width: 22,
+    },
+    {
+      header: 'Best buck type',
+      value: (h) => {
+        const a = antlers.get(h.id);
+        return a ? ANTLER_KIND_LABELS[a.kind] : null;
+      },
+      width: 28,
+    },
+    {
+      header: 'County record (county-wide)',
+      value: (h) => {
+        const county = antlers.get(h.id)?.county;
+        return county ? `${county.county}: ${scoreLabel(county)}` : null;
+      },
+      width: 30,
+    },
+    { header: 'Buck success %', value: (h) => percent(h.harvest?.buckAvgSuccess), width: 14 },
+  ];
+}
+
 /**
  * The signed-in user's id when the search depends on who asks: it keeps their marked hunts
- * (`marks`) or boosts them in the `recommended` sort; else null. Such a response is personal, so it
+ * (`marks`) or boosts them in the `recommended` and trophy sorts; else null. Such a response is personal, so it
  * is never cached (signed out too: the same request signed in gets another order).
  */
 async function viewerFor(
   c: Context<AppEnv>,
   input: Partial<Pick<HuntSearchInput, 'marks' | 'sort'>>,
 ): Promise<string | null> {
-  if (!input.marks && !sortsByRecommended(input)) return null;
+  if (!input.marks && !sortsByMarks(input)) return null;
   c.header('Cache-Control', 'private, no-store');
   return optionalSessionUser(c);
 }
@@ -529,8 +608,13 @@ async function viewerFor(
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
 async function exportResponse(c: Context<AppEnv>, input: HuntExportInput): Promise<Response> {
   const viewer = await viewerFor(c, input);
-  const result = await searchHunts(c.var.deps.stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer);
-  const extras = [...(input.near ? [DISTANCE_COLUMN] : []), ...HISTORY_COLUMNS];
+  const { stores, profile } = c.var.deps;
+  const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
+  const extras = [
+    ...(input.near ? [DISTANCE_COLUMN] : []),
+    ...HISTORY_COLUMNS,
+    ...antlerColumns(await huntAntlers(stores, result.hunts, profile.trophy)),
+  ];
   const body =
     input.format === 'csv'
       ? await toCsv(result.hunts, extras)
@@ -546,26 +630,29 @@ async function searchResponse(
   stores: Stores,
   input: HuntSearchInput,
   viewer: string | null,
+  trophy: TrophyRule,
 ): Promise<HuntSearchResponse> {
-  const clustered = input.filter.clusterGroups?.length ? await searchHuntClusters(stores, input, viewer) : null;
-  const result = clustered ?? (await searchHunts(stores, input, input, viewer));
+  const clustered = input.filter.clusterGroups?.length ? await searchHuntClusters(stores, input, viewer, trophy) : null;
+  const result = clustered ?? (await searchHunts(stores, input, input, viewer, trophy));
   const huntTotal = clustered ? clustered.huntTotal : result.total;
   const hidden = huntTotal === 0 ? await hiddenSpecialtyCount(stores, input, 0, viewer) : 0;
   const landIds = [...new Set(result.hunts.flatMap((h) => (h.publicLandId === null ? [] : [h.publicLandId])))];
-  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges, mapTargets] = await Promise.all([
-    huntRuts(stores, result.hunts),
-    huntNotices(stores, result.hunts),
-    huntNearbyHarvest(stores, result.hunts),
-    huntAcorns(stores, result.hunts),
-    huntHogRules(stores, result.hunts),
-    huntsWithExcerpt(
-      stores,
-      result.hunts.map((h) => h.id),
-    ),
-    huntCorps(stores, result.hunts),
-    huntLandChanges(stores, result.hunts),
-    stores.publicLands.mapTargets(landIds),
-  ]);
+  const [ruts, notices, nearby, acorns, hogRules, excerpts, corps, landChanges, mapTargets, antlers] =
+    await Promise.all([
+      huntRuts(stores, result.hunts),
+      huntNotices(stores, result.hunts),
+      huntNearbyHarvest(stores, result.hunts),
+      huntAcorns(stores, result.hunts),
+      huntHogRules(stores, result.hunts),
+      huntsWithExcerpt(
+        stores,
+        result.hunts.map((h) => h.id),
+      ),
+      huntCorps(stores, result.hunts),
+      huntLandChanges(stores, result.hunts),
+      stores.publicLands.mapTargets(landIds),
+      huntAntlers(stores, result.hunts, trophy),
+    ]);
   return {
     total: result.total,
     hunt_total: huntTotal,
@@ -587,6 +674,7 @@ async function searchResponse(
         corps.get(h.id) ?? null,
         landChanges.get(h.id) ?? null,
         h.publicLandId === null ? null : toLandMapDto(mapTargets.get(h.publicLandId)),
+        antlers.get(h.id) ?? null,
       ),
     ),
   };
@@ -623,6 +711,7 @@ export function toDto(
   corps: HuntCorpsDto | null = null,
   landChange: LandChangeDto | null = null,
   landMap: HuntLandMapDto | null = null,
+  antlers: HuntAntlers | null = null,
 ): HuntDto {
   return {
     id: h.id,
@@ -658,5 +747,13 @@ export function toDto(
     corps,
     land_change: landChange,
     land_map: landMap,
+    antlers: antlers && {
+      score_eighths: antlers.score_eighths,
+      kind: antlers.kind,
+      non_typical: antlers.non_typical,
+      method: antlers.method,
+      county: antlers.county,
+    },
+    buck_history: toBuckHistoryDto(h.harvest),
   };
 }

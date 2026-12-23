@@ -1,15 +1,14 @@
 # Plan: Trophy buck scores and sorts
 
-<!-- plan
-index: Trophy buck scores and sorts
-status: In progress
-next: PR 2 (`feat/antler-admin`) waits for review; then PR 3 `feat/trophy-sorts` (no migration)
-mockups: yes
-build: Sonnet, medium
--->
+Status: **Done** (Dec 23, 2026), in three PRs: #181 (`feat/antler-data`), #187 (`feat/antler-admin`) and
+`feat/trophy-sorts`.
 
-Status: **In progress** (Dec 23, 2026). PR 1 of 3 (`feat/antler-data`, #181) is merged; PR 2
-(`feat/antler-admin`) is built. PR 3 needs no migration.
+> Historical record, kept for the reasons behind the design. The current rules are in
+> [Results](../../design/screens/results.md), [Area page](../../design/screens/area-page.md),
+> [the admin screens](../../design/screens/accounts-and-admin.md),
+> [data sources](../../architecture/api-data-sources.md#trophy-antlers-and-the-deer-registry) and
+> [search and ranking](../../architecture/api-search-and-ranking.md). Its "Before launch" check is now in
+> [launch readiness](../../plans/2026-12-launch-readiness.md).
 
 ## Why
 
@@ -380,6 +379,14 @@ the Overview alert and the land's **Trophy antlers** section. Current behaviour 
   description (`AntlersSection.tsx`).
 - Estimates carry "~" in staff's scores too, as they will on hunt cards.
 - A place counts every land with a score; equal scores share it.
+
+**PR 3, `feat/trophy-sorts`: built (Dec 23, 2026).** The three sorts, the card badge, the table columns, the area panel,
+the export columns, `trophyAnimals` in the filter options and `npm run recommend -- --sort=trophy`. Where it differs:
+
+- "Best buck on record" is offered under the same rule as the two trophy sorts (public land, Deer alone).
+- The area endpoint's `trophy` holds the county records and the land's place; the success figure and the hunt it
+  names are picked in the Web from the hunts already on the page.
+- A card's `antlers` is null for a land without a score, even where its county has a record (the area page shows it).
 
 ## 8. Tests
 

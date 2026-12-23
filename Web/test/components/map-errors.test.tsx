@@ -25,7 +25,15 @@ vi.mock('react-map-gl/maplibre', () => ({
     return <div data-testid="map-mock">{children}</div>;
   },
   Layer: () => null,
-  Marker: ({ longitude, latitude, children }: { readonly longitude: number; readonly latitude: number; readonly children?: ReactNode }) => {
+  Marker: ({
+    longitude,
+    latitude,
+    children,
+  }: {
+    readonly longitude: number;
+    readonly latitude: number;
+    readonly children?: ReactNode;
+  }) => {
     capturedMarkers.push({ longitude, latitude });
     return <div data-testid="marker-mock">{children}</div>;
   },
@@ -174,6 +182,13 @@ describe('map error alerts', () => {
       rut: null,
       notices: [],
       nearbyHarvest: { bear: null, turkey: null },
+      trophy: {
+        antlers: null,
+        place: null,
+        scored_areas: 0,
+        county_records: [],
+        publishers: { list: 'Georgia Outdoor News', registry: 'Georgia DNR' },
+      },
       dnrInfo: null,
       mast: null,
       feralHogs: { status: 'unknown', animal: 'Feral Hog', sections_without: [] },

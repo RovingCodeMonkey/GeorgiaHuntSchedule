@@ -94,6 +94,7 @@ Detailed per-feature architecture, components, pure domain helpers, MSW mocks, a
 
 ## Domain Panels & Badges
 
+- **Trophy bucks:** words for scores in `antlers/antlers.ts`; `AntlerBadge` on hunt and cluster cards, the Best buck and Buck success columns in `HuntsTable`, `AreaTrophy` on the area page. `trophyAvailable` (`search/sort.ts`) offers the sorts from `FilterOptions.trophyAnimals`.
 - **Location type badges (`src/map/typeBadge.ts`):** `typeBadgeProps(type, variant)` keeps `colorFor(type)` as the light badge's tint and sets its text to `var(--type-badge-<type>)`, a per-scheme shade with 4.5:1 contrast (`typeBadgeVariables()` adds the variables through `cssVariablesResolver` in `src/app/themes.ts`); the map popup's filled badge uses the light-mode shade. Used by hunt and cluster cards, the harvest card and table, the area page and the map popup; `test/map/typeBadge.test.ts` checks the contrast.
 - **Theme accessibility (`src/app/themes.ts`):** `luminanceThreshold` 0.179; `variantColorResolver` gives filled primary controls `--mantine-primary-color-contrast`, and `Chip`'s default checked text uses it too;
   - `lightSchemeTextColors(primaryShade)` darkens, via `darkenToContrast` (`src/map/labels.ts`), the light-mode colours that miss 4.5:1: the light variant's text (shade 9 on shade 1: teal, lime, yellow, orange) and coloured text and outline controls (`--mantine-color-<name>-text` / `-outline`, the accent's shade, on the page).

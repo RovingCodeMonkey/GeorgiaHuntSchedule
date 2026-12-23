@@ -25,6 +25,7 @@ const options: FilterOptions = {
   dateRange: { min: '2026-08-15', max: '2027-06-30' },
   weaponOrder: ['Archery', 'Firearms'],
   recommendAnimals: ['Deer', 'Bear'],
+  trophyAnimals: ['Deer'],
   landChanges: [],
   quickFilters: QUICK_FILTERS,
   publicLands: [{ id: 1, name: 'Allatoona WMA' }],
