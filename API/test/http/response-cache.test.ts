@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ResponseCache, stableJson, UNUSED_MS, type CacheEntry } from '../../src/http/response-cache.js';
+import { whileUnchanged } from '../../src/services/hunt-lists.js';
+import { stableJson } from '../../src/lib/stable-json.js';
+import { ResponseCache, UNUSED_MS, type CacheEntry } from '../../src/http/response-cache.js';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -117,6 +119,67 @@ describe('ResponseCache', () => {
     for (let i = 0; i < 3; i++) expect(await ask(search('deer'))).toBe('skip');
     await ask(long('rut'));
     expect(await ask(long('rut'))).toBe('hit');
+  });
+});
+
+describe('values shared by many searches', () => {
+  it('keeps a list the first time, within the same room as answers, and drops it when unused', async () => {
+    const { world, cache, ask } = setup(800);
+    const list = (key: string, size = 40): Promise<string> =>
+      cache.keepWhileUsed(
+        key,
+        () => {
+          world.builds += 1;
+          return Promise.resolve(key);
+        },
+        () => size,
+      );
+    await list('deer');
+    expect(await list('deer')).toBe('deer');
+    expect(world.builds).toBe(1);
+    expect(cache.size).toMatchObject({ searches: 1, searchBytes: 340 });
+    for (let i = 0; i < 2; i++) await ask(search('a'));
+    await list('bear');
+    // Room for two: the deer list was unused longest.
+    expect(cache.size.searches).toBe(2);
+    await list('deer');
+    expect(world.builds).toBe(5);
+    world.now += UNUSED_MS;
+    await list('turkey');
+    expect(cache.size.searches).toBe(1);
+
+    const off = setup(0);
+    await off.cache.keepWhileUsed(
+      'deer',
+      () => Promise.resolve(1),
+      () => 1,
+    );
+    expect(off.cache.size.searches).toBe(0);
+  });
+
+  it('makes a kept value once for everyone waiting, and again after the data changes', async () => {
+    const { world, cache } = setup();
+    const facts = (): Promise<number> =>
+      cache.keep('facts', async () => {
+        world.builds += 1;
+        await Promise.resolve();
+        return world.builds;
+      });
+    expect(await Promise.all([facts(), facts(), facts()])).toEqual([1, 1, 1]);
+    world.now += 10 * UNUSED_MS;
+    expect(await facts()).toBe(1);
+    world.version = 'v2';
+    expect(await facts()).toBe(2);
+  });
+
+  it('drops an answer put together while the data changed', async () => {
+    const { world, cache } = setup();
+    expect(await whileUnchanged(cache, () => Promise.resolve('same'))).toBe('same');
+    const mixed = await whileUnchanged(cache, () => {
+      world.version = 'v2';
+      return Promise.resolve('mixed');
+    });
+    expect(mixed).toBeNull();
   });
 });
 

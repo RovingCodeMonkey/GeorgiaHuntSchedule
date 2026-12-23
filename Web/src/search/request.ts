@@ -1,7 +1,7 @@
 import type { LATEST_SEASON } from '@ga-hunts/api/vocabulary';
 import type { HuntSearchBody } from '../api/client';
 import type { MarkView } from '../marks/marks';
-import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
+import { LIST_FILTERS, roundPoint, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
 import {
   defaultSort,
   formatSort,
@@ -23,7 +23,7 @@ export type ApiSearchBody = HuntSearchBody;
 export interface RequestContext {
   /** The hunt year to search (the URL's), or `LATEST_SEASON` for the newest one the API has. */
   readonly season: number | typeof LATEST_SEASON;
-  /** The search point: the user's location, or a shared link's `near`. */
+  /** The search point, exact: the user's location, or a shared link's `near`. `toApiBody` rounds it. */
   readonly location: LatLon | null;
   /** The user's local date (YYYY-MM-DD), for "open now", "this weekend"… */
   readonly today: string;
@@ -66,7 +66,8 @@ export function toApiBody(search: SearchState, ctx: RequestContext, paged = true
   const scope = scopeOf(search);
   const body: ApiSearchBody = { scope, season: [String(ctx.season)] };
   // Statewide hunts belong to no piece of land, so they have no distance: no search point there.
-  const location = scope === 'statewide' ? null : ctx.location;
+  // Rounded, so the exact position never leaves the browser.
+  const location = scope === 'statewide' || !ctx.location ? null : roundPoint(ctx.location);
   for (const key of LIST_FILTERS) {
     const values = search[key];
     // Land flags are about public land: the statewide side has none.

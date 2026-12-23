@@ -2,7 +2,8 @@ import type { Context } from 'hono';
 import type { HuntSearchInput } from '../domain/hunt-search.js';
 import { sortsByMarks } from '../services/hunt-search.js';
 import { optionalSessionUser } from './middleware/auth.js';
-import { stableJson, type CacheEntry } from './response-cache.js';
+import { stableJson } from '../lib/stable-json.js';
+import type { CacheEntry } from './response-cache.js';
 import type { AppEnv } from './types.js';
 
 /** What every public search has, whatever it answers with (hunts, map points, a calendar…). */
@@ -43,6 +44,14 @@ export async function prepareSearch<T extends AnySearch>(c: Context<AppEnv>, sea
   const shownToAll = marks === undefined || (marks.includes('none') && held.every((status) => marks.includes(status)));
   const raised = ranked && held.some((status) => status !== 'ignored');
   return prepared(shownToAll ? { ...input, marks: undefined } : input, shownToAll && !raised ? null : viewer);
+}
+
+/**
+ * For an answer without distances (counts, names, calendars): a point without a radius drops no hunt, so it is left
+ * out, and the answer is the same as everyone's.
+ */
+export function withoutIdlePoint<T extends AnySearch>(search: T): T {
+  return search.near && search.near.radiusMiles === undefined ? { ...search, near: null } : search;
 }
 
 /** The filter with the newest hunt year for a search of `season: "latest"` (without hunts: no year, and no matches). */
