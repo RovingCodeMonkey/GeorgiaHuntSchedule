@@ -38,7 +38,6 @@ const stateRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/hunt/$state',
   beforeLoad: ({ params }) => {
-    // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's own signal
     if (params.state !== STATE) throw notFound();
   },
   component: Outlet,

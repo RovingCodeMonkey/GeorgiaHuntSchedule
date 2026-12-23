@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { serveStatic } from '@hono/node-server/serve-static';
-import type { Context, Hono } from 'hono';
+import type { Context, Hono, Next } from 'hono';
 import { areaParam, areaPath, harvestPath, parseLandId, searchPath } from '../domain/addresses.js';
 import type { AppEnv } from './types.js';
 
@@ -74,16 +74,20 @@ const NO_CACHE_STATIC: ReadonlySet<string> = new Set([
 function mountRedirects(app: Hono<AppEnv>): void {
   app.get('/', (c) => redirectTo(c, searchPath(c.var.deps.profile.webName), 302));
   app.get('/harvest', (c) => redirectTo(c, harvestPath(c.var.deps.profile.webName), 301));
-  app.on('GET', ['/area/:area', '/hunt/:state/area/:area'], async (c, next) => {
-    const { profile, stores } = c.var.deps;
-    const state = c.req.param('state');
-    const id = parseLandId(c.req.param('area') ?? '');
-    if (id === null || (state !== undefined && state !== profile.webName)) return next();
-    const land = await stores.publicLands.get(id);
-    if (!land) return next();
-    const path = areaPath(profile.webName, areaParam(id, land.name));
-    return c.req.path === path ? next() : redirectTo(c, path, 301);
-  });
+  app.get('/area/:area', (c, next) => toCurrentArea(c, next, c.req.param('area')));
+  app.get('/hunt/:state/area/:area', (c, next) =>
+    c.req.param('state') === c.var.deps.profile.webName ? toCurrentArea(c, next, c.req.param('area')) : next(),
+  );
+}
+
+async function toCurrentArea(c: Context<AppEnv>, next: Next, area: string): Promise<Response | undefined> {
+  const { profile, stores } = c.var.deps;
+  const id = parseLandId(area);
+  const land = id === null ? null : await stores.publicLands.get(id);
+  const path = land && areaPath(profile.webName, areaParam(land.id, land.name));
+  if (path !== null && path !== c.req.path) return redirectTo(c, path, 301);
+  await next();
+  return undefined;
 }
 
 /** `no-cache`: browsers keep a 301 for good, so a land renamed and named back would send them in circles. */
