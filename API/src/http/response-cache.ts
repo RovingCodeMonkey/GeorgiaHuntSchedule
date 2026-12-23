@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { Context } from 'hono';
+import type { SharedMemory } from '../services/hunt-lists.js';
 import { EncodedJson, type JsonResponse } from './encoded-json.js';
 import type { AppEnv } from './types.js';
 
@@ -27,13 +28,13 @@ export interface CacheEntry {
 }
 
 interface StoredSearch {
-  readonly body: EncodedJson;
+  readonly value: unknown;
   readonly bytes: number;
   lastUsed: number;
 }
 
 interface Running {
-  readonly body: Promise<EncodedJson>;
+  readonly value: Promise<unknown>;
   /** Asked for again (now or in the last day), so worth keeping. */
   wanted: boolean;
 }
@@ -49,11 +50,12 @@ export interface ResponseCacheOptions {
 /**
  * Finished, compressed public answers in this process's memory, so a hit runs no query, builds no JSON and compresses
  * nothing. Emptied when the public data changes. Holds nothing about who asked: callers leave out searches with a
- * location and answers that depend on the signed-in user (`docs/architecture/api-search-and-ranking.md`).
+ * location and answers that depend on the signed-in user (`docs/architecture/api-search-and-ranking.md`). For those it
+ * keeps what they share with everyone else's instead (`SharedMemory`), in the same two parts.
  */
-export class ResponseCache {
+export class ResponseCache implements SharedMemory {
   private token: string | null = null;
-  private readonly long = new Map<string, EncodedJson>();
+  private readonly long = new Map<string, unknown>();
   /** Least recently used first. */
   private readonly searches = new Map<string, StoredSearch>();
   private searchBytes = 0;
@@ -79,49 +81,79 @@ export class ResponseCache {
     entry: CacheEntry,
     build: () => Promise<unknown>,
   ): Promise<{ readonly body: EncodedJson; readonly state: CacheState }> {
-    let token = await this.current();
+    await this.current();
     let { part } = entry;
     if (part === 'long' && !this.long.has(entry.key) && entry.known && !(await entry.known())) part = 'searches';
-    if (part === 'searches' && this.options.searchBytes === 0) {
-      return { body: EncodedJson.of(await build()), state: 'skip' };
-    }
-    // Hashed: a search may be up to 64 kB long.
-    const key = part === 'long' ? entry.key : createHash('sha256').update(entry.key).digest('hex');
+    const make = async (): Promise<EncodedJson> => EncodedJson.of(await build());
+    if (part === 'searches' && this.options.searchBytes === 0) return { body: await make(), state: 'skip' };
+    const key = keyOf(part, entry.key);
     const wanted = part === 'long' || this.askedBefore(key);
+    const { value, state } = await this.take(part, key, wanted, make, (body) => body.pack());
+    return { body: value, state };
+  }
+
+  version(): Promise<string> {
+    return this.options.version();
+  }
+
+  async keep<T>(key: string, build: () => Promise<T>): Promise<T> {
+    await this.current();
+    return (await this.take('long', key, true, build, () => 0)).value;
+  }
+
+  /** Stored the first time, unlike an answer: a value that many searches share is worth its (little) room at once. */
+  async keepWhileUsed<T>(key: string, build: () => Promise<T>, bytes: (value: T) => number): Promise<T> {
+    if (this.options.searchBytes === 0) return build();
+    await this.current();
+    return (await this.take('searches', keyOf('searches', key), true, build, bytes)).value;
+  }
+
+  /**
+   * The stored value, the one being made right now, or a new one. A key always holds the same type of value: each kind
+   * has its own name in it. Call `current` first.
+   */
+  private async take<T>(
+    part: CacheEntry['part'],
+    key: string,
+    wanted: boolean,
+    build: () => Promise<T>,
+    bytes: (value: T) => number | Promise<number>,
+  ): Promise<{ readonly value: T; readonly state: CacheState }> {
     const stored = part === 'long' ? this.long.get(key) : this.useSearch(key);
-    if (stored) return { body: stored, state: 'hit' };
+    if (stored !== undefined) return { value: stored as T, state: 'hit' };
 
     const joined = this.running.get(key);
     if (joined) {
       joined.wanted = true;
-      return { body: await joined.body, state: 'hit' };
+      return { value: (await joined.value) as T, state: 'hit' };
     }
-    // `known` may have taken a moment: start from the token the cache is filled under now.
-    token = this.token ?? token;
-    const running: Running = { wanted, body: this.work(part, key, token, build, () => running.wanted) };
+    const work = this.work(part, key, build, bytes, () => running.wanted);
+    const running: Running = { wanted, value: work };
     this.running.set(key, running);
     try {
-      return { body: await running.body, state: 'miss' };
+      return { value: await work, state: 'miss' };
     } finally {
       if (this.running.get(key) === running) this.running.delete(key);
     }
   }
 
-  private async work(
+  private async work<T>(
     part: CacheEntry['part'],
     key: string,
-    token: string,
-    build: () => Promise<unknown>,
+    build: () => Promise<T>,
+    bytes: (value: T) => number | Promise<number>,
     wanted: () => boolean,
-  ): Promise<EncodedJson> {
-    const body = EncodedJson.of(await build());
-    // The data changed meanwhile: this answer may be the old one.
-    if ((await this.options.version()) !== token || !wanted()) return body;
-    const bytes = (await body.pack()) + ENTRY_OVERHEAD_BYTES;
-    if (this.token !== token) return body;
-    if (part === 'long') this.long.set(key, body);
-    else this.storeSearch(key, body, bytes);
-    return body;
+  ): Promise<T> {
+    // The token the cache is filled under now.
+    const { token } = this;
+    const value = await build();
+    // The data changed meanwhile: this value may be the old one.
+    if ((await this.options.version()) !== token || !wanted()) return value;
+    const size = (await bytes(value)) + ENTRY_OVERHEAD_BYTES;
+    if (this.token !== token) return value;
+    if (part === 'long') this.long.set(key, value);
+    else this.storeSearch(key, value, size);
+    return value;
   }
 
   /** The token now; the cache is emptied first when it was filled under another one. */
@@ -152,24 +184,24 @@ export class ResponseCache {
     return last !== undefined && now - last < UNUSED_MS;
   }
 
-  private useSearch(key: string): EncodedJson | undefined {
+  private useSearch(key: string): unknown {
     this.dropUnused();
     const entry = this.searches.get(key);
     if (!entry) return undefined;
     entry.lastUsed = this.now();
     this.searches.delete(key);
     this.searches.set(key, entry);
-    return entry.body;
+    return entry.value;
   }
 
-  private storeSearch(key: string, body: EncodedJson, bytes: number): void {
+  private storeSearch(key: string, value: unknown, bytes: number): void {
     if (bytes > this.options.searchBytes) return;
     this.drop(key);
     for (const oldest of this.searches.keys()) {
       if (this.searchBytes + bytes <= this.options.searchBytes) break;
       this.drop(oldest);
     }
-    this.searches.set(key, { body, bytes, lastUsed: this.now() });
+    this.searches.set(key, { value, bytes, lastUsed: this.now() });
     this.searchBytes += bytes;
   }
 
@@ -189,6 +221,10 @@ export class ResponseCache {
   }
 }
 
+/** Searches by a hash: one may be up to 64 kB long. */
+const keyOf = (part: CacheEntry['part'], key: string): string =>
+  part === 'long' ? key : createHash('sha256').update(key).digest('hex');
+
 /**
  * Sends `build`'s answer from the cache, working it out first when it isn't there. `entry` null: the answer may not be
  * kept (it depends on a location or on who asks), so it is worked out and sent as it is. `revalidate` (GET): an ETag,
@@ -207,13 +243,4 @@ export async function cachedJson<T extends object>(
   const { body, state } = await c.var.responseCache.answer(entry, build);
   c.set('cacheState', state);
   return body.send<T>(c, options);
-}
-
-/** One text for a value, whatever order its objects' keys were set in. */
-export function stableJson(value: unknown): string {
-  return JSON.stringify(value, (_key, v: unknown) =>
-    v !== null && typeof v === 'object' && !Array.isArray(v)
-      ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1)))
-      : v,
-  );
 }
