@@ -27,7 +27,7 @@ import {
   waitingLabel,
   whenLabel,
   whoChanges,
-} from '../../src/trips/plan';
+} from '../../src/trips/core/plan';
 import { DALE, huntPlan, KAYLA, MARCUS, person, pinPlan, SAM, samTrip } from '../msw/trips';
 
 describe('stopsOf', () => {

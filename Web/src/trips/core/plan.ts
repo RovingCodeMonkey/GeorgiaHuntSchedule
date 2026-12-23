@@ -15,8 +15,8 @@ import {
 } from '@ga-hunts/api/days';
 import { isStayKind, joiningDays } from '@ga-hunts/api/trips';
 import dayjs from 'dayjs';
-import { daysOf, daysSummary } from '../marks/days';
-import { countLabel } from '../search/format';
+import { daysOf, daysSummary } from '../../marks/days';
+import { countLabel } from '../../search/format';
 
 export type { TripDto, TripPersonDto, TripPlanDto };
 

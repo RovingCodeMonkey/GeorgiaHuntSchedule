@@ -25,7 +25,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Committed hunt seeds drift from a fresh re-import (counties, a few rows)](2026-12-hunt-seed-drift.md)                                                          | Todo        | Before the July 2027 launch, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes and Oconee NF excerpt link | No      | Opus, high     | Neon, extra          |
 | [Public launch readiness (privacy, terms, contact, email health)](2026-12-launch-readiness.md)                                                                  | Todo        | Owner sets up mail for the contact address (steps in it), then build as `feat/launch-readiness`; must merge before the July launch                           | No      | Opus, high     | Neon, high           |
 | [Boundary edge labels and desktop hover readout on the map](2026-12-map-edge-labels-and-hover.md)                                                               | Todo        | Build as `feat/map-edge-labels-and-hover` (no migration)                                                                                                     | No      | Opus, medium   | Orchestrator (Neon)  |
-| [Split monolithic stores, schema, and Trips pure-core boundary](2026-12-modularize-core-stores-and-schema.md)                                                   | Todo        | Build as `refactor/split-stores-schema` before AI/MCP and Trips stage 2 (no migration)                                                                       | No      | Opus, medium   | Orchestrator (Neon)  |
 | [Open registration and a Sign in button in the header](2026-12-open-registration/README.md)                                                                     | Todo        | Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)                                                        | Yes     | Opus, high     | Neon, extra          |
 | [Places still without a map of their own](2026-12-places-without-maps.md)                                                                                       | Todo        | Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points                                                                    | No      | —              | —                    |
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                                             | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                                                                            | No      | Opus, high     | Neon, high           |
@@ -176,8 +175,8 @@ optional: each step removes hand work from that week.
 
 ### Phase 4: after launch
 
-- [Split monolithic stores, schema, and Trips pure-core boundary](2026-12-modularize-core-stores-and-schema.md). Pure
-  internal refactor (no migration) — recommended right before AI/MCP and Trips Stage 2 to cut merge conflicts.
+- **Done:** [Split monolithic stores, schema, and Trips pure-core boundary](../history/2026-12-modularize-core-stores-and-schema.md).
+  Pure internal refactor (no migration) ahead of AI/MCP and Trips Stage 2.
 - [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md): four stacked PRs, and only the last needs a
   migration.
   - The first three need nothing first, so they can start earlier if Phase 1 finishes early.

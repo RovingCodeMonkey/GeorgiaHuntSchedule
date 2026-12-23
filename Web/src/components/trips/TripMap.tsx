@@ -11,7 +11,7 @@ import { mapStyleFor } from '../../map/basemaps';
 import { colorFor } from '../../map/layers';
 import { useBasemapFallback } from '../../map/useBasemapFallback';
 import { tripBounds } from '../../trips/bounds';
-import { forEveryone, isStay, namesOf, pinName, planOn, type TripDto, type TripPlanDto } from '../../trips/plan';
+import { forEveryone, isStay, namesOf, pinName, planOn, type TripDto, type TripPlanDto } from '../../trips/core/plan';
 import { BasemapSwitch } from '../map/BasemapSwitch';
 import { PinIcon } from './pinIcons';
 import classes from './TripMap.module.css';

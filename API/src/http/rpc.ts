@@ -29,7 +29,7 @@ export type {
   QuickFilterDto,
   QuickFilterEntryDto,
   QuickFiltersResponse,
-} from './routes/hunts.js';
+} from './dto/hunts.js';
 export type { LandAntlersDto } from './routes/admin/public-lands.js';
 export type { AnimalGroup } from '../domain/animal-groups.js';
 export type { AnimalIconKey } from '../domain/calendar.js';
