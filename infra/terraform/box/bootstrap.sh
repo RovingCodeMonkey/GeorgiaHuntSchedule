@@ -40,6 +40,13 @@ mkdir -p /run/sshd
 sshd -t
 systemctl restart ssh
 
+echo '=== the deploy user. Before the slow steps: the workflow already tries to sign in, and fail2ban counts failures'
+id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy
+install -d -o deploy -g deploy -m 700 /home/deploy/.ssh
+echo "$DEPLOY_KEY" >/home/deploy/.ssh/authorized_keys
+chown deploy:deploy /home/deploy/.ssh/authorized_keys
+chmod 600 /home/deploy/.ssh/authorized_keys
+
 echo '=== packages'
 apt_get update
 apt_get install ca-certificates curl fail2ban python3-systemd unattended-upgrades
@@ -81,14 +88,9 @@ CONF
 systemctl enable fail2ban
 systemctl restart fail2ban
 
-echo '=== the deploy user, and the folder deploy.sh lives in'
-# Being in the docker group is as good as being root; what it doesn't have is a password or sudo.
-id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy
+echo '=== the folder deploy.sh lives in'
+# Being in the docker group is as good as being root; what the deploy user doesn't have is a password or sudo.
 usermod --append --groups docker deploy
-install -d -o deploy -g deploy -m 700 /home/deploy/.ssh
-echo "$DEPLOY_KEY" >/home/deploy/.ssh/authorized_keys
-chown deploy:deploy /home/deploy/.ssh/authorized_keys
-chmod 600 /home/deploy/.ssh/authorized_keys
 install -d -o deploy -g deploy -m 750 /opt/ga-hunts
 
 touch /opt/ga-hunts/.ready

@@ -1,0 +1,56 @@
+# Puts one image on the server. Called by release.yml and rebuild.yml, which hold the `deploy` concurrency group.
+name: deploy
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The image tag, a commit of main.
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    # deploy.sh gives a new server 5 minutes, after up to 15 for its set-up.
+    timeout-minutes: 40
+    environment:
+      name: production
+      url: https://${{ vars.SITE_HOST }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - name: Deploy
+        env:
+          TAG: ${{ inputs.tag }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          # Every name in deploy/.env.example (scripts/workflows.test.mjs).
+          SITE_HOST: ${{ vars.SITE_HOST }}
+          APP_URL: https://${{ vars.SITE_HOST }}
+          SIGNUP_MODE: ${{ vars.SIGNUP_MODE }}
+          MAIL_FROM: ${{ vars.MAIL_FROM }}
+          REQUIRE_EXISTING_DB: ${{ vars.REQUIRE_EXISTING_DB }}
+          LITESTREAM_BUCKET: ${{ vars.LITESTREAM_BUCKET }}
+          GOOGLE_CLIENT_ID: ${{ vars.GOOGLE_CLIENT_ID }}
+          MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}
+          MICROSOFT_TENANT_ID: ${{ vars.MICROSOFT_TENANT_ID }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          BETTER_AUTH_SECRETS: ${{ secrets.BETTER_AUTH_SECRETS }}
+          SMTP_URL: ${{ secrets.SMTP_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          LITESTREAM_ACCESS_KEY_ID: ${{ secrets.LITESTREAM_ACCESS_KEY_ID }}
+          LITESTREAM_SECRET_ACCESS_KEY: ${{ secrets.LITESTREAM_SECRET_ACCESS_KEY }}
+        run: deploy/server.sh deploy "$TAG"

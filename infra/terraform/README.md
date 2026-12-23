@@ -3,10 +3,10 @@
 Terraform, in two parts, so that replacing the server can't touch the data or the address
 ([plan](../../docs/plans/2026-12-aws-deployment.md), section 3.3):
 
-| Folder         | What it makes                                                                                                     | Who applies it                 |
-| -------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| [`base`](base) | Three S3 buckets, the fixed IP address, DNS, email (SES), the server's access keys, the roles GitHub's jobs use   | The owner, by hand, rarely     |
-| [`box`](box)   | The Lightsail server, its firewall, and [`bootstrap.sh`](box/bootstrap.sh), which installs Docker on a new server | The rebuild workflow (planned) |
+| Folder         | What it makes                                                                                                     | Who applies it             |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| [`base`](base) | Three S3 buckets, the fixed IP address, DNS, email (SES), the server's access keys, the roles GitHub's jobs use   | The owner, by hand, rarely |
+| [`box`](box)   | The Lightsail server, its firewall, and [`bootstrap.sh`](box/bootstrap.sh), which installs Docker on a new server | The rebuild workflow       |
 
 About $13 a month, nearly all of it the server. Until there is a server, `base` alone costs about $4: AWS charges for a fixed
 address that nothing uses. What runs on the server is in [`deploy/`](../../deploy/compose.yaml).
@@ -67,10 +67,37 @@ You need an AWS account, [Terraform](https://developer.hashicorp.com/terraform/i
    ssh-keygen -t ed25519 -N '' -f ~/.ssh/ga-hunts-deploy    # the workflows', for the deploy user
    ```
 
-8. **Fill the `production` environment.** The names and values for the server's `.env` come from
-   `terraform output -json server_env`, which prints secrets. The roles are in `terraform output github_role_arns`.
+8. **Fill in GitHub's secrets and variables** ([below](#what-github-needs)).
 
-The server itself comes from the rebuild workflow, once it is built (section 5, item 12 of the plan).
+The server itself comes from the [rebuild workflow](../../.github/workflows/rebuild.yml): Actions, Rebuild environment, Run workflow.
+The plan's [first deploy](../../docs/plans/2026-12-aws-deployment.md#first-deploy-once-everything-above-is-merged) has the order.
+
+## What GitHub needs
+
+What each setting does is in [`deploy/.env.example`](../../deploy/.env.example). None may hold a single quote or a backslash.
+
+**Secrets, in the `production` environment** (never as repository secrets, which every workflow could read):
+
+| Name                                                                                       | Where it comes from                                       |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `DEPLOY_SSH_KEY`                                                                           | The whole file `~/.ssh/ga-hunts-deploy`                   |
+| `BETTER_AUTH_SECRET`                                                                       | `openssl rand -base64 32`                                 |
+| `SMTP_URL`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`                     | `terraform output -json server_env`, which prints secrets |
+| `BETTER_AUTH_SECRETS`, `GEMINI_API_KEY`, `GOOGLE_CLIENT_SECRET`, `MICROSOFT_CLIENT_SECRET` | Only if used                                              |
+
+**Variables, for the repository** (not secret):
+
+| Name                                                             | Value                                                                        |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| `SITE_HOST`                                                      | The site's host name, without `https://`                                     |
+| `MAIL_FROM`                                                      | Such as `Georgia Hunts <no-reply@huntgeorgia.rovingcodemonkey.io>`           |
+| `LITESTREAM_BUCKET`                                              | `ga-hunts-db`, or what `server_env` says                                     |
+| `DEPLOY_ROLE_ARN`, `RESTORE_TEST_ROLE_ARN`                       | `deploy` and `restore-test` in `terraform output github_role_arns`           |
+| `OWNER_PUBLIC_KEY`, `DEPLOY_PUBLIC_KEY`                          | The one line in `ga-hunts-owner.pub` and in `ga-hunts-deploy.pub`            |
+| `SIGNUP_MODE`                                                    | `invite`, `open` or `approval`                                               |
+| `REQUIRE_EXISTING_DB`                                            | `false` for the very first start only, then delete it                        |
+| `DEPLOY_ENABLED`                                                 | `true` once the server runs: merges deploy, and the weekly restore test runs |
+| `GOOGLE_CLIENT_ID`, `MICROSOFT_CLIENT_ID`, `MICROSOFT_TENANT_ID` | Only if used                                                                 |
 
 ## Later changes
 

@@ -34,7 +34,7 @@ import { SqliteRutStore } from './sqlite/rut-store.js';
 import { SqliteAntlerStore } from './sqlite/antler-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
 import { DataVersion } from './sqlite/data-version.js';
-import { databaseHealth } from './sqlite/health.js';
+import { databaseHealth, markAlive } from './sqlite/health.js';
 import { settle } from './sqlite/lookups.js';
 
 /** Better Auth's database adapter, bound to the same connection as the stores. */
@@ -115,6 +115,10 @@ export function openDatabase(
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
       dataVersion: () => settle(() => dataVersion.read()),
       health: () => settle(() => databaseHealth(connection.sqlite)),
+      markAlive: (at) =>
+        settle(() => {
+          markAlive(connection.sqlite, at);
+        }),
       close: () => {
         connection.close();
         return Promise.resolve();

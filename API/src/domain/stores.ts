@@ -1939,6 +1939,11 @@ export interface Stores {
    * applied migration's time, so a deploy can tell its migrations ran.
    */
   health(): Promise<DatabaseHealth>;
+  /**
+   * Writes the time into the database file itself, so a copy of it says how recent it is (`services/heartbeat.ts`).
+   * Not a change to the data: `dataVersion` stays as it is.
+   */
+  markAlive(at: Date): Promise<void>;
   close(): Promise<void>;
 }
 

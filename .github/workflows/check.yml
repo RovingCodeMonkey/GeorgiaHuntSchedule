@@ -1,9 +1,9 @@
 name: check
 
+# On main, release.yml calls it.
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -131,7 +131,11 @@ jobs:
         run: node scripts/docs-only.mjs
       - name: Check the shell scripts
         if: steps.changes.outputs.docs_only != 'true'
-        run: shellcheck --severity=warning deploy/deploy.sh deploy/test/stack.sh
+        run: shellcheck --severity=warning deploy/*.sh deploy/test/*.sh
+      # A mistake in the release, rebuild and restore workflows would otherwise show only once they run on main.
+      - name: Check the workflows
+        if: steps.changes.outputs.docs_only != 'true'
+        run: docker run --rm --volume "$PWD:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12 -color
       # Built and thrown away: nothing is published from here.
       - name: Build the image
         if: steps.changes.outputs.docs_only != 'true'
@@ -177,3 +181,7 @@ jobs:
       - name: Practice set-up of a new server
         if: steps.changes.outputs.docs_only != 'true'
         run: infra/terraform/box/test/bootstrap.sh
+      # What the workflows do over SSH, on the machine the step above set up.
+      - name: Practice deploy over SSH
+        if: steps.changes.outputs.docs_only != 'true'
+        run: deploy/test/server.sh
