@@ -80,7 +80,7 @@ deploy() {
 
   tar -C "$HERE" -c compose.yaml caddy litestream.yml deploy.sh | on_server 'tar -C /opt/ga-hunts -x'
   # deploy.sh keeps the running release's tag in the same file.
-  on_server 'cd /opt/ga-hunts && umask 077 &&
+  on_server 'cd /opt/ga-hunts && install -m 600 /dev/null .env.next &&
     { cat; grep "^IMAGE_TAG=" .env 2>/dev/null || true; } >.env.next && mv .env.next .env' <"$KEYS/settings"
 
   # In a session of its own: a connection lost halfway must not stop it between a migration and its health check.
