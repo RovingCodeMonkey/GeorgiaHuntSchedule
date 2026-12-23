@@ -231,7 +231,8 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       const mine = ownDates(trip, trip.me);
       // Everyone's place, unless this user can't add those, has a place of their own, or is there outside the trip.
       const shared = canEdit && trip.me.stay !== 'own' && stop.days.every((d) => d >= trip.from && d < trip.to);
-      const nights = stop.days.filter((d) => d >= mine.from && d < mine.to);
+      // Everyone's place is for all of the stop's nights, whoever pins it; one's own only for one's own.
+      const nights = shared ? stop.days : stop.days.filter((d) => d >= mine.from && d < mine.to);
       const first = nights[0];
       const last = nights.at(-1);
       setAdding({

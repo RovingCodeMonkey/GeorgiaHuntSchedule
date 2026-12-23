@@ -307,8 +307,13 @@ export class SqliteTripStore implements TripStore {
         let id: number;
         if (item.kind === 'hunt') {
           const hunt = huntRow(tx, item.huntId);
-          if (state.items.some((i) => i.hunt?.id === item.huntId)) throw new ConflictError('This hunt is on the trip');
-          id = insertHuntItem(tx, tripId, userId, item.huntId, item.audience, people, seenBy, item.note, rev);
+          const there = state.items.find((i) => i.hunt?.id === item.huntId);
+          if (there) {
+            joinHuntItem(tx, there, userId, item.audience, people, item.note, rev);
+            id = there.id;
+          } else {
+            id = insertHuntItem(tx, tripId, userId, item.huntId, item.audience, people, seenBy, item.note, rev);
+          }
           // The person adding it is in: marked Going for its days inside their own dates. Others answer.
           markGoing(tx, userId, hunt, memberDates(state, me), null);
         } else {
@@ -427,7 +432,16 @@ export class SqliteTripStore implements TripStore {
         const rev = state.rev + 1;
         if (item.audience === 'everyone') {
           writePeople(tx, itemId, [userId], on);
-          if (on) markIn(tx, state, item, userId, memberDates(state, me));
+          // They say so themselves: with none of the others' days in their dates, they get the hunt's own days there.
+          const dates = memberDates(state, me);
+          if (
+            on &&
+            item.hunt &&
+            !markIn(tx, state, item, userId, dates) &&
+            !markGoing(tx, userId, item.hunt, dates, null)
+          ) {
+            throw new ValidationError('This hunt is outside your dates');
+          }
         } else {
           const named = item.people.some((p) => p.on && p.userId === userId);
           if (on) {
@@ -685,7 +699,7 @@ function huntsById(db: Db, ids: readonly number[]): Map<number, TripHuntState> {
 /**
  * Marks a hunt Going for this user for its days inside their own dates, unless it already is (a Going hunt keeps
  * its own days). `days` narrows it further (New trip). An undated hunt is marked for the whole hunt; a hunt with
- * no day inside the dates is left as it is.
+ * no day inside the dates is left as it is. Returns whether they are Going on it now.
  */
 function markGoing(
   tx: SqliteTx,
@@ -693,28 +707,64 @@ function markGoing(
   hunt: TripHuntState,
   dates: DayRange,
   days: readonly DayRange[] | null,
-): void {
+): boolean {
   const mark = tx
     .select({ status: huntMarks.status })
     .from(huntMarks)
     .where(and(eq(huntMarks.userId, userId), eq(huntMarks.huntId, hunt.id)))
     .get();
-  if (mark?.status === 'going') return;
+  if (mark?.status === 'going') return true;
   if (huntDays(hunt.startDate, hunt.endDate) === null) {
     writeMark(tx, userId, hunt.id, 'going', null);
-    return;
+    return true;
   }
   const inside = days ? normalizeDays(days) : daysOnHunt(null, hunt, dates);
-  if (inside.length === 0) return;
+  if (inside.length === 0) return false;
   writeMark(tx, userId, hunt.id, 'going', inside);
+  return true;
 }
 
-/** Someone is in for a trip's hunt: marked Going for the days the others are on it, inside their own dates. */
-function markIn(tx: SqliteTx, state: TripState, item: TripItemState, userId: string, dates: DayRange): void {
+/**
+ * Someone is in for a trip's hunt: marked Going for the days the others are on it, inside their own dates
+ * (`joiningDays`). Returns false, with nothing marked, when there are none.
+ */
+function markIn(tx: SqliteTx, state: TripState, item: TripItemState, userId: string, dates: DayRange): boolean {
   const hunt = item.hunt;
-  if (hunt === null) return;
+  if (hunt === null) return true;
   const days = joiningDays(othersDaysOnHunt(state, item, userId), hunt.startDate, hunt.endDate, dates);
-  markGoing(tx, userId, hunt, dates, days);
+  return markGoing(tx, userId, hunt, dates, days);
+}
+
+/**
+ * A hunt stands on a trip once, so adding one that some or one of them already have there joins it: for everyone it
+ * becomes the trip's, else this user (and anyone they named) is on it too. One the user is already on, or that is kept from
+ * them, is refused as before.
+ */
+function joinHuntItem(
+  tx: SqliteTx,
+  there: TripItemState,
+  userId: string,
+  audience: TripAudience,
+  people: readonly string[],
+  note: string,
+  rev: number,
+): void {
+  const on = there.people.some((p) => p.on && p.userId === userId);
+  const kept = there.seenBy !== 'trip' && there.addedBy !== userId && !on;
+  if (there.audience === 'everyone' || kept || (on && audience !== 'everyone')) {
+    throw new ConflictError('This hunt is on the trip');
+  }
+  tx.update(tripItems)
+    .set({
+      audience: audience === 'everyone' ? 'everyone' : 'some',
+      ...(audience === 'everyone' ? { seenBy: 'trip' as const, addedBy: userId } : {}),
+      note: there.note || note,
+      rev,
+    })
+    .where(eq(tripItems.id, there.id))
+    .run();
+  // Those on it stay on it; on a hunt for everyone, that is their answer.
+  writePeople(tx, there.id, audience === 'everyone' ? [userId] : people, true);
 }
 
 function insertHuntItem(

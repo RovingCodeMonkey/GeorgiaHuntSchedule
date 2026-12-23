@@ -124,10 +124,13 @@ export function AddToTripSheet({
   const marks = useMyMarks();
   const freeDays = useFreeDays();
   const hunts = useMemo(() => {
-    const onTrip = new Set(trip.plans.flatMap((p) => (p.hunt && (forEveryone(p) || iAmOn(p, me)) ? [p.hunt.id] : [])));
+    // One of their own can still be made everyone's; another's own can be joined.
+    const onTrip = new Set(
+      trip.plans.flatMap((p) => (p.hunt && (forEveryone(p) || (!shared && iAmOn(p, me))) ? [p.hunt.id] : [])),
+    );
     const mine = [{ from: trip.from, to: trip.to }, ownDates(trip, trip.me)];
     return goingHunts(marks.marks, today).filter(
-      (h) => !onTrip.has(h.mark.hunt_id) && (shared || intersectDays(h.days, mine).length > 0),
+      (h) => !onTrip.has(h.mark.hunt_id) && (shared || h.days.length === 0 || intersectDays(h.days, mine).length > 0),
     );
   }, [marks.marks, today, trip, me, shared]);
   const free = useMemo(
@@ -175,7 +178,11 @@ export function AddToTripSheet({
           ),
         { marks: true },
       );
-      if (next === undefined) break;
+      // The sheet stays, with what is left to add.
+      if (next === undefined) {
+        setSaving(false);
+        return;
+      }
     }
     setSaving(false);
     onClose();

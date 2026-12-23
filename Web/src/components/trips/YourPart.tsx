@@ -1,6 +1,7 @@
 import '@mantine/dates/styles.layer.css';
 import '@mantine/core/styles/Radio.layer.css';
 import '@mantine/core/styles/RadioCard.layer.css';
+import '@mantine/core/styles/RadioIndicator.layer.css';
 import type { TripStay } from '@ga-hunts/api/rpc';
 import { addDays, MAX_OWN_DATES_SPREAD } from '@ga-hunts/api/trips';
 import { Group, Radio, Stack, Text } from '@mantine/core';

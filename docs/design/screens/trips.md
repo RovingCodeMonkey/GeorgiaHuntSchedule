@@ -21,9 +21,9 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     Creating the trip sends the invites. Not shown without friends on the site.
   - **Name and dates** follow what is ticked ("Lake Seminole WMA and Silver Lake WMA", the first to the last day)
     until the user changes them. A trip is at most 60 days. Nothing ticked: "Tick a hunt, some free days, or a place."
-- **The trip's page** (`/trips/$tripId`): the map (top on phones, left on desktops, as the area page), then two tabs:
-  **Plan**, and **People** with how many are on it.
-  - Header: the name, the dates with the year, faces and names, **Add a pin**, and ⋯ (**Add hunts or free days**,
+- **The trip's page** (`/trips/$tripId`): the map (top on phones, left on desktops, as the area page) and two tabs,
+  **Plan** and **People**. On phones the tabs come first and People has no map.
+  - Header: the name, the dates with the year, faces and names, **Add a pin**, and ⋯ (**Add hunts or free days**, or **Add my own hunts** for someone who can't edit the trip,
     **Change name or dates**, **Add to my phone's calendar** (one all-day `.ics` event with the link, no places),
     **Leave this trip** once others are going, and for its maker **Delete trip**).
   - **Day row**: "All 5 days", then a button per day ("Sat 26"). A day filters the plan and the map, and shows that
@@ -36,7 +36,8 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
     trip. The last of someone's own days, before the trip ends, reads "Marcus · Driving home Mon, Dec 28".
   - **A hunt someone added for everyone** asks the others once: "Sam added this hunt: are you in?" with **I'm in**
     (marked Going on their calendar, for the days the others are there) and **Not for me**. The hunt's ⋯ changes the
-    answer later. A hunt can also be added as **Just me**.
+    answer later. A hunt can also be added as **Just me**; someone else adding
+    the same one then joins it, and an editor can make it everyone's.
   - **Gaps** ask for one thing each, in a dashed box: "No place to stay yet · 3 nights" with **Pin where you're
     staying** (the last day has no night) and, for someone with no place to stay at all, **Driving home** (they need
     none, so it stops asking); and "Open day" with **Find hunts for this day** (the List for those days)

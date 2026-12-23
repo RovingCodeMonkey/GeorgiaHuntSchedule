@@ -7,6 +7,7 @@ import { freeListSearch } from '../../calendar/free';
 import { huntTitle } from '../../search/format';
 import { todayIso } from '../../search/when';
 import {
+  canBeIn,
   dayButton,
   forEveryone,
   iAmOn,
@@ -15,6 +16,7 @@ import {
   namesOf,
   nightsLabel,
   othersOnHunt,
+  ownDates,
   pageDays,
   pinName,
   pinWhat,
@@ -355,6 +357,7 @@ function HuntLine({
   const place = hunt.location_name;
   const on = iAmOn(plan, me);
   const asked = plan.unanswered.includes(me);
+  const canGo = canBeIn(plan, ownDates(trip, trip.me));
   const adder = trip.people.find((p) => p.user.id === plan.added_by && p.user.id !== me);
   const answer = (next: boolean): void => {
     actions.onHuntAnswer(plan, next);
@@ -400,6 +403,7 @@ function HuntLine({
           )}
           {forEveryone(plan) && (
             <Menu.Item
+              disabled={!on && !canGo}
               onClick={() => {
                 answer(!on);
               }}
@@ -428,10 +432,12 @@ function HuntLine({
       <Group gap="xs" className={classes.indent} role="group" aria-label={`Are you in for ${place}?`}>
         <Text size="sm">
           {adder ? `${namesOf([adder.user.id], trip.people, me)} added this hunt: are you in?` : 'Are you in?'}
+          {canGo ? '' : ' It’s outside your dates.'}
         </Text>
         <Button
           size="compact-sm"
           style={touch}
+          disabled={!canGo}
           onClick={() => {
             answer(true);
           }}

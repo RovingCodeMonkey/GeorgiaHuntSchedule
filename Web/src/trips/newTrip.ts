@@ -86,14 +86,16 @@ export function friendGoing(
   return on === 2 ? 'going on both hunts' : `going on all ${String(on)} hunts`;
 }
 
-/** The user's trips a hunt can go on: not over, on some of its days, and without it so far. */
+/** The user's trips a hunt can go on: not over, on some of its days (any, when it has none published), and without it. */
 export function tripsForHunt(
   trips: Pick<TripsResponse, 'now' | 'coming'>,
   huntId: number,
   days: readonly DayRange[],
 ): TripSummaryDto[] {
   return [...trips.now, ...trips.coming].filter(
-    (t) => !t.hunt_ids.includes(huntId) && intersectDays(days, [{ from: t.from, to: t.to }]).length > 0,
+    (t) =>
+      !t.hunt_ids.includes(huntId) &&
+      (days.length === 0 || intersectDays(days, [{ from: t.from, to: t.to }]).length > 0),
   );
 }
 

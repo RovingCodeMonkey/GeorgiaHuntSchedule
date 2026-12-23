@@ -11,8 +11,10 @@ import {
   NO_PICKS,
   pickedRanges,
   tripName,
+  tripsForHunt,
 } from '../../src/trips/newTrip';
 import { sunLabel, sunTimes } from '../../src/trips/sun';
+import { tripSummary } from '../msw/trips';
 
 const mark = (id: number, over: Partial<HuntMarkDto> = {}): HuntMarkDto => ({
   hunt_id: id,
@@ -75,6 +77,14 @@ describe('new trip', () => {
     expect(datesFrom(pickedRanges(picks, hunts, free))).toEqual({ from: '2026-12-26', to: '2026-12-30' });
     expect(datesFrom(pickedRanges(NO_PICKS, hunts, free))).toBeNull();
     expect(tripName(['Lake Seminole WMA', 'Silver Lake WMA'])).toBe('Lake Seminole WMA and Silver Lake WMA');
+  });
+
+  it('a hunt can go on the trips its days fall in without it, or on any when it has no dates', () => {
+    const trips = { now: [], coming: [tripSummary()] };
+    expect(tripsForHunt(trips, 103, [{ from: '2026-12-30', to: '2027-01-02' }])).toHaveLength(1);
+    expect(tripsForHunt(trips, 103, [{ from: '2026-12-31', to: '2027-01-02' }])).toEqual([]);
+    expect(tripsForHunt(trips, 101, [{ from: '2026-12-30', to: '2027-01-02' }])).toEqual([]);
+    expect(tripsForHunt(trips, 103, [])).toHaveLength(1);
   });
 
   it('a trip of more than 60 days, or none, says why', () => {

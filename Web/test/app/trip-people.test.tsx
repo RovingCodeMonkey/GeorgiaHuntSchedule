@@ -293,6 +293,22 @@ describe('The plan with others', () => {
     });
   });
 
+  it('everyone’s camp is for all of the nights, though the one pinning it comes later', async () => {
+    const late = { ...maker, from: '2026-12-27', to: '2026-12-30' };
+    serve(SAM, () => samTrip({ me: late, people: [late, dale] }));
+    const user = renderAt('/trips/5');
+    const first = await screen.findByRole('region', { name: 'Sat, Dec 26 – Mon, Dec 28' });
+    await user.click(within(first).getByRole('button', { name: 'Pin where you’re staying' }));
+    await user.click(await screen.findByRole('button', { name: 'Put it here' }));
+    const sheet = await screen.findByRole('dialog', { name: 'New pin' });
+    await user.click(within(sheet).getByRole('button', { name: 'Save pin' }));
+    await waitFor(() => {
+      expect(sent).toMatchObject([
+        { route: 'POST items', body: { audience: 'everyone', days: [{ from: '2026-12-26', to: '2026-12-28' }] } },
+      ]);
+    });
+  });
+
   it('days only I am there stand in the day row', async () => {
     const longer = { ...marcus, from: '2026-12-28', to: '2027-01-01' };
     serve(MARCUS, () => group(longer));

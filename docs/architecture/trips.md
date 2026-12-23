@@ -81,7 +81,11 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 - **Joining** (`PUT /:id/me` with `going`) is one transaction: own dates, where they stay, and the hunts for everyone
   they are in for (all of them when `hunts` is left out on joining). A ticked hunt is marked Going for `joiningDays`,
   unless it already is (it keeps its own days), and a pending hunt invite to them for it counts as
-  accepted. The invite's note goes. "I'm in" for a hunt added later (`PUT …/items/:itemId/me`) gives the same days.
+  accepted. The invite's note goes. "I'm in" for a hunt added later (`PUT …/items/:itemId/me`) gives the same days,
+  or, with none of the others' days in one's dates, the hunt's own days there; a hunt wholly outside them is a 400.
+- **A hunt stands on a trip once** (`trip_items_hunt_idx`). Adding one that some or one of them have there joins it
+  (`joinHuntItem`): for everyone it becomes the trip's, else the plan is for some, the user among them. One kept from the
+  user (`seen_by` not `trip`) is a 409; the site never makes such a hunt.
 - **Changing where one stays** clears one's own answers on every place to stay for everyone, so the new choice counts.
 - **Adding a hunt** marks it Going for the person adding it; the others are asked ("are you in?", `unanswered`).
 - **A pin's place** travels only in the request body. `placeOf` (`services/trips/place.ts`) stores the land under it

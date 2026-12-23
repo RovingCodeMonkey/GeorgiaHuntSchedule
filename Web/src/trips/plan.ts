@@ -108,8 +108,12 @@ export interface MyPart extends DayRange {
 /** This user's part as the trip has it. */
 export const myPart = (trip: TripDto): MyPart => ({ ...ownDates(trip, trip.me), stay: trip.me.stay });
 
-/** The part as the API takes it: a one-day visit has no night to stay. */
-export const partBody = (part: MyPart): MyPart => (part.from === part.to ? { ...part, stay: 'none' } : part);
+/**
+ * The part as the API takes it: a one-day visit to a longer trip has no night to stay. On a one-day trip where they stay is
+ * left as it is, for when the trip grows (their dates follow it).
+ */
+export const partBody = (trip: DayRange, part: MyPart): MyPart =>
+  part.from === part.to && trip.from !== trip.to ? { ...part, stay: 'none' } : part;
 
 /**
  * The days the page shows this user: the trip's, and their own outside them (they come early or stay longer).
@@ -154,6 +158,15 @@ export function planDays(trip: TripSpan, plan: TripPlanDto): Set<string> {
   const spans = forEveryone(plan) || theirs.length === 0 ? [whole] : theirs;
   if (plan.days !== null) return inside(plan.days, forEveryone(plan) ? [whole] : [whole, ...theirs]);
   return inside(isStay(plan) ? spans.flatMap((s) => tripNights(s) ?? []) : spans, spans);
+}
+
+/** When a pin without days is on: every day of the trip, or its people's own days when those differ ("Dec 27–28"). */
+export function everyDayLabel(trip: TripSpan, plan: TripPlanDto): string {
+  const days = [...planDays(trip, plan)].sort();
+  if (days[0] === trip.from && days.at(-1) === trip.to && days.length === tripDays(trip).length) {
+    return 'Every day of the trip';
+  }
+  return daysSummary(normalizeDays(days.map((d) => ({ from: d, to: d }))));
 }
 
 /** Whether a plan is on this day (`planDays`). */
@@ -331,6 +344,15 @@ export function myDaysOnHunt(plan: TripPlanDto, me: string, dates: DayRange): Da
 /** Whether someone with these dates can be in for a trip's hunt (one with no published dates, always). */
 export function huntInDates(plan: TripPlanDto, me: string, dates: DayRange): boolean {
   return !plan.hunt?.start_date || !plan.hunt.end_date || myDaysOnHunt(plan, me, dates).length > 0;
+}
+
+/**
+ * Whether "I'm in" can be said for a hunt: it runs on some of this person's days, with or without the others there (one
+ * with no published dates, always).
+ */
+export function canBeIn(plan: TripPlanDto, dates: DayRange): boolean {
+  const days = huntDays(plan.hunt?.start_date ?? null, plan.hunt?.end_date ?? null);
+  return days === null || intersectDays(days, [dates]).length > 0;
 }
 
 /** Who has the trip once its maker leaves: whoever joined first of the others (`handOver` in the API). */

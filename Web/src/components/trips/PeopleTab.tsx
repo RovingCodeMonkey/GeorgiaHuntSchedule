@@ -233,7 +233,7 @@ export function YourDatesSheet({
   const { touch } = useTouch();
   const save = async (): Promise<void> => {
     setSaving(true);
-    const body = partBody(part);
+    const body = partBody(trip, part);
     const done = await change(() =>
       unwrap(api.trips[':tripId'].me.$put({ param: { tripId: String(trip.id) }, json: { status: 'going', ...body } })),
     );

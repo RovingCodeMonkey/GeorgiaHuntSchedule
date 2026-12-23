@@ -100,6 +100,8 @@ function FriendList({
   const trips = useTrips().data;
   // Someone on a trip with this user stays on it: that is asked about first.
   const [asking, setAsking] = useState<{ readonly id: string; readonly name: string } | null>(null);
+  // Its words stay while the dialog fades out.
+  const [open, setOpen] = useState(false);
   const together = asking && trips ? sharedTrips(trips, asking.id) : [];
   return (
     <Section title="Your friends" description="Friends see which hunts you’re interested in or going on.">
@@ -120,8 +122,10 @@ function FriendList({
                 <Menu.Item
                   color="red"
                   onClick={() => {
-                    if (trips && sharedTrips(trips, link.user.id).length > 0) setAsking(link.user);
-                    else onRemove(link.user.id);
+                    if (trips && sharedTrips(trips, link.user.id).length > 0) {
+                      setAsking(link.user);
+                      setOpen(true);
+                    } else onRemove(link.user.id);
                   }}
                 >
                   Remove from friends
@@ -132,9 +136,9 @@ function FriendList({
         ))
       )}
       <Modal
-        opened={asking !== null}
+        opened={open}
         onClose={() => {
-          setAsking(null);
+          setOpen(false);
         }}
         title={`Remove ${asking?.name ?? ''} from your friends?`}
         centered
@@ -149,7 +153,7 @@ function FriendList({
             <Button
               variant="default"
               onClick={() => {
-                setAsking(null);
+                setOpen(false);
               }}
             >
               Cancel
@@ -158,7 +162,7 @@ function FriendList({
               color="red"
               onClick={() => {
                 if (asking) onRemove(asking.id);
-                setAsking(null);
+                setOpen(false);
               }}
             >
               Remove from friends

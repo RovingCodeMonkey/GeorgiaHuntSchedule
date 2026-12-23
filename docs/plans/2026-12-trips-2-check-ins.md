@@ -60,6 +60,10 @@ Files: new `API/src/domain/trip-events.ts`, `infra/db/sqlite/trip-store.ts`, `ht
 `{ client_id, what: 'leaving' | 'arrived' | 'home', where, at, back_by?, vehicle?, note? }` and writes the log row, the
 vehicle, the new due time and the notices in one transaction.
 
+The same migration also lets a hunt be on a trip once per person when it is for some or one of them (from the review of the
+people on a trip): `trip_items_hunt_idx` allows it once per trip, so adding a hunt that someone keeps to themselves
+answers 409, which tells the person adding it that it is there. The site can't make such a hunt yet; the API can.
+
 - **`client_id`** makes sending twice harmless: the second answer is the first row again.
 - **`at` is when it was tapped,** which can be hours before it arrives. A time in the future becomes now. Someone's
   status is their latest check-in by `at`, so a late "Leaving camp" never undoes "Home safe".

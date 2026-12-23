@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   campChoice,
+  canBeIn,
   canChangePin,
   circleAcres,
   dayButton,
+  everyDayLabel,
   huntChoiceLabel,
   huntInDates,
   isExtraDay,
@@ -11,6 +13,7 @@ import {
   nextMaker,
   othersOnHunt,
   pageDays,
+  partBody,
   personDatesLabel,
   pinName,
   pinWhat,
@@ -221,6 +224,30 @@ describe('own dates', () => {
     const trip = samTrip({ people: [person(SAM, { role: 'maker' }), longer] });
     const rv = pinPlan(1, { kind: 'rv', audience: 'one', people: [DALE.id] });
     expect([...planDays(trip, rv)].sort()).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31']);
+  });
+
+  it('says which days a pin with none given is on', () => {
+    const trip = samTrip({ people: [person(SAM, { role: 'maker' }), later] });
+    const stand = pinPlan(1, { kind: 'spot', audience: 'one', people: [MARCUS.id] });
+    expect(everyDayLabel(trip, stand)).toBe('Dec 27–28');
+    expect(everyDayLabel(trip, { ...stand, people: [SAM.id] })).toBe('Every day of the trip');
+    expect(everyDayLabel(trip, { ...stand, audience: 'everyone' })).toBe('Every day of the trip');
+  });
+
+  it('a one-day visit has no night to stay; on a one-day trip the choice is kept for when it grows', () => {
+    const day = { from: '2026-12-26', to: '2026-12-26' };
+    expect(partBody(samTrip(), { ...day, stay: 'camp' }).stay).toBe('none');
+    expect(partBody(day, { ...day, stay: 'camp' }).stay).toBe('camp');
+    expect(partBody(samTrip(), { from: '2026-12-26', to: '2026-12-27', stay: 'camp' }).stay).toBe('camp');
+  });
+
+  it('“I’m in” needs only that the hunt runs on my days', () => {
+    const [seminole] = samTrip().plans;
+    if (!seminole?.hunt) throw new Error('no plan');
+    expect(canBeIn(seminole, { from: '2026-12-29', to: '2026-12-30' })).toBe(true);
+    expect(canBeIn(seminole, { from: '2027-01-16', to: '2027-01-18' })).toBe(false);
+    const undated = { ...seminole, hunt: { ...seminole.hunt, start_date: null, end_date: null } };
+    expect(canBeIn(undated, { from: '2027-01-16', to: '2027-01-18' })).toBe(true);
   });
 
   it('says how someone’s dates differ from the trip’s', () => {

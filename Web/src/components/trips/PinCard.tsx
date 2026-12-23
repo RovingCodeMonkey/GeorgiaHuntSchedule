@@ -5,6 +5,7 @@ import { api, unwrap } from '../../api/client';
 import { directionsUrl } from '../../area/seasons';
 import {
   canChangePin,
+  everyDayLabel,
   forEveryone,
   iAmOn,
   isStay,
@@ -50,7 +51,7 @@ export function PinCard({
     ? `${stayDates(trip, plan)} · ${stayNights(trip, plan)}${forEveryone(plan) ? ' · everyone’s' : ''}`
     : plan.days
       ? daysSummary(plan.days)
-      : 'Every day of the trip';
+      : everyDayLabel(trip, plan);
 
   const setOn = async (next: boolean): Promise<void> => {
     setSaving(true);

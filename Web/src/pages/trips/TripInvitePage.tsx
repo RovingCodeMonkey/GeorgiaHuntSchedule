@@ -58,7 +58,7 @@ export function TripInvitePage({ trip, me }: { readonly trip: TripDto; readonly 
 
   const join = async (): Promise<void> => {
     setBusy('join');
-    const body = partBody(part);
+    const body = partBody(trip, part);
     const joined = await change(
       () =>
         unwrap(
