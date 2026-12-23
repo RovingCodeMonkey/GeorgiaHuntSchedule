@@ -1,6 +1,6 @@
 # Every merge into main: the checks, an image, and (once the repository variable DEPLOY_ENABLED is `true`) a deploy.
 # A newer merge stops an older one's checks, so only the newest is released. To go back to an earlier release, re-run its
-# deploy job.
+# deploy job (GitHub allows that for 30 days).
 name: release
 
 on:
@@ -48,6 +48,7 @@ jobs:
     concurrency:
       group: deploy
       cancel-in-progress: false
+      queue: max
     permissions:
       contents: read
       id-token: write

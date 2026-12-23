@@ -135,7 +135,7 @@ jobs:
       # A mistake in the release, rebuild and restore workflows would otherwise show only once they run on main.
       - name: Check the workflows
         if: steps.changes.outputs.docs_only != 'true'
-        run: docker run --rm --volume "$PWD:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12 -color
+        run: docker run --rm --volume "$PWD:/repo:ro" --workdir /repo rhysd/actionlint:1.7.12 -color -ignore 'unexpected key "queue"' # newer than actionlint
       # Built and thrown away: nothing is published from here.
       - name: Build the image
         if: steps.changes.outputs.docs_only != 'true'

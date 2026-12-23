@@ -10,10 +10,10 @@ on:
         required: true
         type: string
       tag:
-        description: Image tag (a commit of main). Blank = the latest successful release
+        description: Image tag (a commit of main). Blank = the newest successful release, so give one after going back to an older release
         type: string
       unreachable:
-        description: The old server is broken. Replace it even if it can't be stopped first (its last second of changes may be lost)
+        description: The old server is broken. Replace it even if it can't be stopped first (changes that are not in S3 yet are lost)
         type: boolean
 
 permissions: {}
@@ -21,6 +21,8 @@ permissions: {}
 concurrency:
   group: deploy
   cancel-in-progress: false
+  # Without it, a merge would cancel a rebuild that waits for a deploy.
+  queue: max
 
 jobs:
   server:
@@ -82,7 +84,7 @@ jobs:
         run: terraform apply -input=false "$RUNNER_TEMP/box.tfplan"
       # Nothing to start when the old server is gone already.
       - name: Start the old one again
-        if: failure()
+        if: failure() || cancelled()
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
         run: deploy/server.sh start

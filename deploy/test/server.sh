@@ -118,7 +118,10 @@ name: practice
 x-idle: &idle { image: 'busybox:1.37', init: true, command: ['sleep', '600'] }
 services:
   app: *idle
-  litestream: *idle
+  litestream:
+    <<: *idle
+    command: ['sh', '-c', 'trap "exit $$LAST_COPY" TERM; sleep 600 & wait']
+    environment: { LAST_COPY: '${LAST_COPY:-0}' }
 COMPOSE
 in_box() { sudo -u deploy docker compose --project-directory "$BOX" "$@"; }
 in_box up --detach --quiet-pull
@@ -126,6 +129,8 @@ in_box up --detach --quiet-pull
 expect 'stopped' '' "$(in_box ps --services --status running)"
 "$SERVER" start
 expect 'started' 'app litestream' "$(in_box ps --services --status running | sort | xargs)"
+sudo -u deploy LAST_COPY=1 docker compose --project-directory "$BOX" up --detach
+refuses 'the last changes did not reach S3' "$SERVER" stop
 in_box down --timeout 1
 expect 'no server is fine' 'server: there is no server yet' "$(NO_SERVER=NotFoundException "$SERVER" stop)"
 refuses "can't reach the server" env NO_SERVER=AccessDeniedException "$SERVER" stop

@@ -283,8 +283,14 @@ The workflows are built; the files are the truth where they differ from 4.1 to 4
   reads that mark from the restored copy: older than 3 hours fails.
 - **`bootstrap.sh` makes the deploy user first,** or fail2ban could shut out the workflow that waits for a new server.
 - **To check on the first server:** that AWS gives the host keys as `ssh-ed25519` and `AAAA…`, and how soon after the start.
-- **For the runbook:** going back to an earlier release is re-running that release's deploy job. GitHub turns the weekly schedule off after
-  60 days without a commit.
+- **The old server is deleted only when Litestream ended without an error,** which means its last copy reached S3.
+- **For the runbook:**
+  - Going back to an earlier release is re-running its deploy job, which GitHub allows for 30 days; after that, a rebuild with its tag.
+    A later rebuild with a blank tag brings the newer release back, so give the tag then too.
+  - Terraform shuts the firewall before it deletes the server. If the delete then fails, the old site can't be started again: run the
+    rebuild once more with "The old server is broken" ticked. Its data is in S3 already.
+  - A rebuild cancelled while Terraform runs can leave its lock behind (`terraform force-unlock`).
+  - GitHub turns the weekly schedule off after 60 days without a commit.
 
 ### 4.1 Release workflow (`.github/workflows/release.yml`)
 
