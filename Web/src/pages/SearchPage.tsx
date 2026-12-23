@@ -6,7 +6,6 @@ import { HARVEST_LINK } from '../app/addresses';
 import { useFilterOptions, useHuntLocations, useHuntNames, useHuntSearch, useZoneMap } from '../api/queries';
 import { hasLocationBody } from '../marks/useMarks';
 import { BackToCalendar } from '../components/calendar/BackToCalendar';
-import { CalendarPane } from '../components/calendar/CalendarPane';
 import { FilterPanel } from '../components/filters/FilterPanel';
 import { FilteredPageShell } from '../components/layout/FilteredPageShell';
 import { Header } from '../components/layout/Header';
@@ -39,6 +38,10 @@ import classes from './SearchPage.module.css';
 // MapLibre is large: load it only when a map is actually shown.
 const HuntMap = lazy(() => import('../components/map/HuntMap'));
 const ZoneMap = lazy(() => import('../components/map/ZoneMap'));
+// The calendar is a view of its own: opening the List shouldn't wait for it.
+const CalendarPane = lazy(() =>
+  import('../components/calendar/CalendarPane').then((m) => ({ default: m.CalendarPane })),
+);
 
 /**
  * The split view's results list scrolls in its own panel. The router scrolls it back to the top
@@ -340,20 +343,28 @@ export function SearchPage(): JSX.Element {
           ) : resolved.seasonsPaused ? (
             <OfflineUnavailableState onRetry={resolved.refetchSeasons} />
           ) : (
-            <CalendarPane
-              search={search}
-              update={update}
-              onReset={reset}
-              body={resolved.allBody}
-              today={resolved.today}
-              wide={isDesktop}
-              weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
-              hasLocation={hasLocation}
-              landNames={landNames}
-              season={resolved.season}
-              animalGroups={groups}
-              animals={options.data?.animals}
-            />
+            <Suspense
+              fallback={
+                <Center py="xl">
+                  <Loader role="status" aria-label="Loading calendar" />
+                </Center>
+              }
+            >
+              <CalendarPane
+                search={search}
+                update={update}
+                onReset={reset}
+                body={resolved.allBody}
+                today={resolved.today}
+                wide={isDesktop}
+                weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}
+                hasLocation={hasLocation}
+                landNames={landNames}
+                season={resolved.season}
+                animalGroups={groups}
+                animals={options.data?.animals}
+              />
+            </Suspense>
           )}
         </Container>
       )}
