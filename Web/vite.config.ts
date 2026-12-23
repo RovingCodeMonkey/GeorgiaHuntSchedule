@@ -78,8 +78,14 @@ export default defineConfig(({ mode }) => {
       stopWithLauncher(),
       VitePWA({
         registerType: 'autoUpdate',
+        // A plain script tag in the head would hold back the first paint for a round trip.
+        injectRegister: 'script-defer',
         manifest: false,
         workbox: {
+          // The plugin sets these two only when `injectRegister` is left out. Without them a new version of the site
+          // waits until every tab is closed, and a first visit isn't kept for offline use until the next page load.
+          skipWaiting: true,
+          clientsClaim: true,
           globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: '/index.html',
