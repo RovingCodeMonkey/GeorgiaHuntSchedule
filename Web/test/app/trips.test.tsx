@@ -18,7 +18,7 @@ import {
   meHandler,
   meUser,
 } from '../msw/auth';
-import { DALE, NO_TRIPS, person, SAM, samTrip, tripHandlers, type Sent } from '../msw/trips';
+import { DALE, NO_TRIPS, person, SAM, samTrip, tripHandlers, tripSummary, type Sent } from '../msw/trips';
 
 // MapLibre needs WebGL, which jsdom lacks: the trip map and the pin placer are covered by e2e. The placer's stand-in
 // puts the pin straight away.
@@ -147,19 +147,7 @@ describe('Trips page', () => {
     useTripServer(samTrip, {
       list: {
         ...NO_TRIPS,
-        coming: [
-          {
-            id: 5,
-            name: 'Seminole and Silver Lake',
-            from: '2026-12-26',
-            to: '2026-12-30',
-            role: 'maker',
-            status: 'going',
-            invited_by: null,
-            areas: ['Lake Seminole WMA', 'Silver Lake WMA'],
-            people: [SAM],
-          },
-        ],
+        coming: [tripSummary()],
       },
     });
     renderAt('/trips');

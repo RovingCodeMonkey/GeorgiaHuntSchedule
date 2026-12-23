@@ -192,12 +192,14 @@ export function friendsHandler(friends: readonly FriendDto[] = []) {
 
 /**
  * The account's marks and "My marks" routes, kept in memory: `state.marks` and `state.show`
- * show what the page saved. Writes answer like the API. Friends' marks answer empty (`friendMarksHandler`).
+ * show what the page saved. Writes answer like the API. Friends' marks answer empty (`friendMarksHandler`),
+ * and so do the trips, which My season and the plan sheet ask for (`tripHandlers` in `trips.ts` has some).
  */
 export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
   const state: { marks: HuntMarkDto[]; show: MarkView[] | null } = { marks: [...initial], show: null };
   const handlers = [
     friendMarksHandler(),
+    http.get('*/api/trips', () => HttpResponse.json({ now: [], invites: [], coming: [], past: [] })),
     http.get('*/api/me/marks', () => HttpResponse.json({ marks: state.marks })),
     http.put('*/api/me/marks/:huntId', async ({ request, params }) => {
       const huntId = Number(params.huntId);

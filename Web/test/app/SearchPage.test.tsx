@@ -35,6 +35,7 @@ import {
 } from '../msw/calendar';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
+import { DALE, KAYLA, NO_TRIPS, SAM, samTrip, tripHandlers, tripSummary, type Sent } from '../msw/trips';
 
 const options = (season: number | null): FilterOptions => ({
   seasons: [2024, 2025, 2026],
@@ -1275,6 +1276,62 @@ describe('SearchPage My hunts', () => {
   afterEach(() => {
     useCalendarReturn.getState().clear();
     resetCalendarFriends();
+  });
+
+  it('My season has the trips of the hunt year; a Going hunt’s plan sheet puts it on one', async () => {
+    signedIn();
+    const sent: Sent[] = [];
+    const weekend = tripSummary({
+      name: 'Allatoona weekend',
+      from: '2026-09-19',
+      to: '2026-09-20',
+      people: [{ ...SAM, id: meUser().id }, DALE],
+      hunt_ids: [8],
+    });
+    server.use(
+      ...tripHandlers(() => samTrip(), sent, {
+        list: {
+          ...NO_TRIPS,
+          invites: [
+            tripSummary({
+              id: 6,
+              name: 'Hogs',
+              status: 'invited',
+              invited_by: KAYLA,
+              from: '2027-01-09',
+              to: '2027-01-09',
+            }),
+          ],
+          coming: [weekend, tripSummary({ id: 7, name: 'Next fall', from: '2027-09-11', to: '2027-09-12' })],
+        },
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/hunt/georgia?view=calendar&cal=mine&on=2026-09-15');
+    await user.click(await screen.findByRole('radio', { name: 'My season' }));
+    const trips = await screen.findByRole('region', { name: 'Trips' });
+    expect(await within(trips).findByRole('link', { name: 'Open Allatoona weekend' })).toHaveAttribute(
+      'href',
+      '/trips/5',
+    );
+    expect(trips).toHaveTextContent('Allatoona weekend · Sep 19–20 · 1 hunt · w/ Dale Hughes');
+    expect(trips).toHaveTextContent('Hogs · Jan 9 · Kayla Moss invited you');
+    expect(within(trips).queryByText(/Next fall/)).not.toBeInTheDocument();
+    expect(within(trips).getByRole('link', { name: 'New trip' })).toHaveAttribute('href', '/trips/new');
+
+    const [plan] = screen.getAllByRole('button', { name: /^Plan Allatoona WMA/ });
+    await user.click(plan ?? document.body);
+    const sheet = await screen.findByRole('dialog', { name: /^Plan: / });
+    await user.click(await within(sheet).findByRole('combobox', { name: 'Trip (optional)' }));
+    expect(screen.queryByRole('option', { name: /Next fall/, hidden: true })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('option', { name: 'Allatoona weekend, Sep 19–20', hidden: true }));
+    await user.click(within(sheet).getByRole('button', { name: 'Save' }));
+    await waitFor(() => {
+      expect(sent).toEqual([{ route: 'POST items', body: { kind: 'hunt', hunt_id: 1, audience: 'everyone' } }]);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog', { name: /^Plan: / })).not.toBeInTheDocument();
+    });
   });
 
   it('opens on the month, with My season beside it and friends to join', async () => {
