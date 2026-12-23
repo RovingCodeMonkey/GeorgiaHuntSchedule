@@ -158,7 +158,7 @@ hold up Phase 3: the August booklet comes first. Aim for archery deer in mid-Sep
 mid-October at the latest.
 
 1. [Trips and pins](2026-12-trips-1-plan.md): three stacked PRs; the first needs a migration. It offers the free days of the
-   [Availability tab](2026-12-calendar-availability/README.md) from Phase 1.
+   [Availability tab](../history/2026-12-calendar-availability/README.md) from Phase 1.
 2. [Check-ins, following from home and overdue notices](2026-12-trips-2-check-ins.md): five PRs, four of them with a migration.
    It needs the live server with its emails and its uptime check.
 
