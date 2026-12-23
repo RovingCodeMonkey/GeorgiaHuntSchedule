@@ -5,6 +5,7 @@ index: Trips, stage 5: a phone app that notices leaving, stopping and getting ho
 status: Todo
 next: After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`
 mockups: no
+build: none
 -->
 
 Status: **Todo** (Dec 22, 2026), with no date. Read the [shared design](2026-12-trips/README.md) first. Its section

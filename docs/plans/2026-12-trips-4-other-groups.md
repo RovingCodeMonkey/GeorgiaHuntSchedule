@@ -5,6 +5,7 @@ index: Trips, stage 4: asking other groups in the area about someone overdue
 status: Todo
 next: After stage 3, build as `feat/ask-other-groups` (next free migration)
 mockups: yes
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first. Needs [stage

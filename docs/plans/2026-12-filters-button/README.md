@@ -5,6 +5,7 @@ index: A clearer Filters button
 status: Todo
 next: Build as `feat/filters-button` (no migration), before open registration
 mockups: yes
+build: Sonnet, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). The owner approved the design that day. Web only: no migration and no API change.

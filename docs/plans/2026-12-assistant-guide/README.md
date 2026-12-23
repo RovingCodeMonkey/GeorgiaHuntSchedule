@@ -5,6 +5,7 @@ index: Guide and prompts for using an AI assistant
 status: Todo
 next: Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan
 mockups: yes
+build: Sonnet, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). Two PRs, no migration. Builds on
@@ -40,6 +41,8 @@ The mockups leave out the site's full header and quick filters. The last one was
 [Availability tab's plan](../../history/2026-12-calendar-availability/README.md), and the owner approved it that day.
 
 ## PR 1: `feat/ask-ai-from-search`
+
+Build with: Sonnet, medium.
 
 Works with any assistant that accepts a file, so it needs neither the planning plan nor a public address.
 
@@ -79,6 +82,8 @@ They go after the existing columns, so spreadsheets people already have keep the
 `rutStages`, never from the Web.
 
 ## PR 2: `feat/assistant-guide`
+
+Build with: Sonnet, medium.
 
 Needs PR 3 of the planning plan (the `/mcp` address), and ships with or after it.
 

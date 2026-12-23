@@ -2,20 +2,21 @@
 
 <!-- plan
 index: A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)
-status: Todo
-next: Build as three PRs, `chore/claude-setup` first (no migration), before the next feature
+status: In progress
+next: PR 1 `chore/claude-setup` waits for review; next `docs/split-design-brief`, stacked on it, then `chore/faster-checks`
 mockups: no
+build: Sonnet, medium
 -->
 
-Status: **Todo** (Dec 23, 2026). The owner asked whether the project makes good use of Claude Code: is context wasted, should
+Status: **In progress** (Dec 23, 2026). PR 1 is built and waits for review. The owner asked whether the project makes good use of Claude Code: is context wasted, should
 a session be cleared or compacted between plans, and should each plan name a model and effort. Claims no migration.
 
 ## The short answers
 
 - **Clear or compact between plans?** Clear: one new session per PR, stacked PRs included. The plan file carries
   everything the next session needs. Compact only inside one long PR.
-- **A model and effort on each plan?** Yes, set per PR, because one plan often mixes hard and easy PRs. Section 2 has a
-  first list.
+- **A model and effort on each plan?** Yes, set per PR, because one plan often mixes hard and easy PRs. Each plan's build order
+  names them.
 - **Are the instructions bloated?** Partly. They are sound, but about half of what loads belongs to one task only. The bigger
   waste is around them: `DESIGN.md` is one 122 KB file, and sessions that run on carry everything they ever read.
 
@@ -76,52 +77,9 @@ instructions live in `API/`; a worktree per session; one plan per file.
 
 ## 2. A model and effort for each PR
 
-| Use                     | For                                                                                                             |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
-| **Sonnet, medium**      | A finished plan with approved pictures, one part of the app, no migration, and tests that would catch a mistake |
-| **Opus, medium**        | The default: work across API and Web, an ordinary migration, anything that leaves choices open                  |
-| **Opus, high**          | Sign-in, privacy, who sees what, safety notices, things happening at once, the booklet parser, finding a cause  |
-| Haiku                   | Only small lookups handed to a helper, never a PR                                                               |
-| Fable, or `xhigh`/`max` | Not planned for. Only when Opus on high has failed twice                                                        |
-
-Sonnet's listed price is half of Opus's, so it saves at most half, and nothing if the work has to be done twice. **Try
-it on two small PRs first** (the Filters button and the help page). Compare `/usage`, the number of corrections and what review
-finds with similar PRs before using it more widely. If Sonnet fails twice at the same step, start a new session with Opus.
-
-A first list, judged from each plan's scope. Whoever writes or starts a plan may change it:
-
-| Plan                  | PR                                                                           | Build with     |
-| --------------------- | ---------------------------------------------------------------------------- | -------------- |
-| Trophy scores         | `feat/antler-data`, `feat/antler-admin`                                      | Opus, medium   |
-|                       | `feat/trophy-sorts`                                                          | Sonnet, medium |
-| Filters button        | `feat/filters-button`                                                        | Sonnet, medium |
-| Open registration     | `feat/open-registration`                                                     | Opus, high     |
-| Help page             | `feat/help-page`                                                             | Sonnet, medium |
-| Exports               | `fix/export-worker`                                                          | Opus, medium   |
-| Analytics and SEO     | `feat/state-addresses`, `feat/server-page-heads`                             | Opus, medium   |
-|                       | `feat/season-pages`, `feat/visit-counts`                                     | Sonnet, medium |
-| AWS deployment        | Section 5, items 8 onwards                                                   | Opus, high     |
-| First load            | `fix/web-first-load`                                                         | Opus, high     |
-| Launch readiness      | `feat/launch-readiness`                                                      | Opus, medium   |
-| Between seasons       | Designs, then `feat/between-seasons`                                         | Opus, medium   |
-| Security follow-ups   | `chore/security-hygiene`                                                     | Opus, medium   |
-| Caching               | `feat/server-cache`, `feat/near-lists`                                       | Opus, high     |
-|                       | `feat/browser-cache`                                                         | Opus, medium   |
-| Hunt seed drift       | All                                                                          | Opus, high     |
-| Staff background jobs | `feat/staff-jobs`                                                            | Opus, high     |
-| Source files in S3    | All                                                                          | Opus, medium   |
-| AI assistant          | `feat/season-planner`, `feat/assistant-connection`, `feat/assistant-linking` | Opus, high     |
-|                       | `feat/plan-review`                                                           | Opus, medium   |
-| Assistant guide       | Both PRs                                                                     | Sonnet, medium |
-| Trips, stage 1        | `feat/trips`                                                                 | Opus, medium   |
-|                       | `feat/trip-people`                                                           | Opus, high     |
-| Trips, stage 2        | `feat/push-notifications`                                                    | Opus, medium   |
-|                       | The other four                                                               | Opus, high     |
-| Trips, stage 3        | `feat/trip-messages`, `feat/trip-live`                                       | Opus, high     |
-|                       | `feat/trip-photos`                                                           | Opus, medium   |
-| Trips, stage 4        | `feat/ask-other-groups`                                                      | Opus, high     |
-
-Parked plans, and trips stage 5, get theirs when picked up. This plan: PR 1 and PR 3 with Opus, medium; PR 2 with Sonnet, medium.
+Moved by PR 1. The guide is in [docs/plans/README.md](README.md#a-model-and-effort-for-each-pr). Each plan's `build` line gives the
+model and effort for its next PR, and its build order gives the later ones. For this plan: PR 1 and PR 3 with Opus, medium; PR 2
+with Sonnet, medium.
 
 ## 3. PR 1: `chore/claude-setup`
 
@@ -165,6 +123,14 @@ build: Opus, medium
 - `.claude/settings.json`: deny `Read(**/.env)`. Check that copying `.env` into a worktree still works; if it is blocked, use a
   `.worktreeinclude` file, which copies it without Claude reading it.
 
+**How it was built.** Three things the plan left open or didn't foresee:
+
+- Ports, dependencies and worktree set-up went to a new `docs/architecture/local-development.md`, and the steps for syncing and opening
+  a PR to `ship-pr`. That is what brings the root file under 6 KB.
+- The deny rule also blocks `cp` of an `.env` (tried), so `.worktreeinclude` copies `API/.env` into new worktrees. There are two deny
+  rules, because `Read(**/.env)` starts at the session's folder and, from a worktree, misses the main checkout's file.
+- `none` is also for a plan that only holds a shared design (`2026-12-trips/README.md`).
+
 ## 4. PR 2: `docs/split-design-brief`
 
 - `DESIGN.md` keeps the product, the rules, the design system, and an index of screens. **Rule numbers stay**, because code
@@ -207,7 +173,7 @@ Dec 23, 2026: the claude.ai project leads, and the threads that build run **on t
 - **Before the next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
   dealt with. Otherwise the next PRs build on the mistake.
 - **Stop the stack** when a choice is the owner's to make, or CI still fails after two real attempts.
-- **Each PR gets a new thread,** started with the model and effort from section 2.
+- **Each PR gets a new thread,** started with the model and effort in the plan's build order (or its `build` line).
 - **Merging:** only the owner, from the bottom up, with "Create a merge commit". Squashing makes the PRs above conflict. GitHub
   deletes the merged branch, and the next PR then points at `main` by itself. A stacked branch syncs with
   `npm run sync -- --onto origin/<branch below>` until then.

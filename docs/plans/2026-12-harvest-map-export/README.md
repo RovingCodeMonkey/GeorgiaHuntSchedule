@@ -5,6 +5,7 @@ index: Harvest map and export
 status: Parked
 next: Only if users ask for them
 mockups: no
+build: none
 -->
 
 Status: **parked** (Dec 3, 2026). These are possible follow-ups to the harvest results page (`/harvest`, PR #4).
@@ -109,6 +110,6 @@ Keep the hunt export's output byte-identical: compare against a saved CSV in the
 ## Docs to update when either is built
 
 - `DESIGN.md`: the harvest page's view switch, map legend and Export menu.
-- `CLAUDE.md` (root): the new `view` param and the map helpers.
+- `Web/CLAUDE.md`: the new `view` param and the map helpers.
 - `API/CLAUDE.md`: the export endpoint and the generic export columns.
 - This file: mark it done.

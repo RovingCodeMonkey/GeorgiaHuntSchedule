@@ -3,14 +3,14 @@
 <!-- plan
 index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
 status: In progress
-next: PR 1 `feat/trips-api` (the API) waits for review; `feat/trips` waits for the Availability tab
+next: PR 1 (`feat/trips-api`, #177) is merged; build `feat/trips`, then `feat/trip-people` (no migration)
 mockups: yes
+build: Opus, medium
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
-PR, `feat/trips-api` (sections 1 to 3), is built and waits for review; it needs nothing from the Availability tab,
-which another branch is building. What it does is in [Trips](../architecture/trips.md).
-`feat/trips` waits for that tab. Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
+PR, `feat/trips-api` (sections 1 to 3), is merged (#177). What it does is in [Trips](../architecture/trips.md).
+`feat/trips` waited for the Availability tab, which is merged too (#178). Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
 decisions, who sees and changes what, the tables, and what keeps a separate phone app possible.
 
 ## What the user gets
@@ -49,8 +49,8 @@ or "If you're overdue", and no "My vehicle" pin.
 Three stacked PRs, each safe to merge alone. Nothing links to `/trips` until the second one is in.
 
 1. `feat/trips-api`: sections 1 to 3 (the migration).
-2. `feat/trips`: sections 4 to 6, for one person.
-3. `feat/trip-people`: sections 7 and 8.
+2. `feat/trips` (Opus, medium): sections 4 to 6, for one person.
+3. `feat/trip-people` (Opus, high): sections 7 and 8.
 
 Build after the [Availability tab](../history/2026-12-calendar-availability/README.md), whose free days a new trip offers.
 

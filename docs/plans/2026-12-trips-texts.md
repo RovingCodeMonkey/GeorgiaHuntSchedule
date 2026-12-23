@@ -5,6 +5,7 @@ index: Trips: late notices by text message
 status: Parked
 next: Only if a season shows late notices being missed; then register a toll-free number and build as `feat/trip-texts` (migration)
 mockups: no
+build: none
 -->
 
 Status: **Parked** (Dec 22, 2026). The owner: check-ins and late notices go out as notifications and messages, "with
