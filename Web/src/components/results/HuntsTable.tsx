@@ -113,7 +113,8 @@ export function HuntsTable({
         stickyHeader={!overflowing}
         stickyHeaderOffset={stickyOffset}
         verticalSpacing="xs"
-        horizontalSpacing={8}
+        // Tighter with the buck columns, so a Deer page still fits a 1280px screen.
+        horizontalSpacing={columns.bestBuck ? 5 : 8}
         fz="sm"
       >
         <Table.Thead>
