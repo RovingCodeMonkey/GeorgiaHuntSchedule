@@ -191,6 +191,23 @@ A screen PR would then read about 20 to 35 KB of design brief instead of 122 KB.
   `npm run test:e2e -- e2e/marks.spec.ts`. CI runs the full suite on every code PR as now. The full suite takes about 20
   minutes on a desktop. Passing a file name already works.
 
+## 6. Working through the plans with a lead session
+
+The owner wants one session to lead and others to build, in order, using most of the 5-hour limit without watching it. Decided
+Dec 23, 2026: the claude.ai project leads, and the threads that build run **on the owner's computer** through Remote Control.
+
+- **Setting it up:** in a terminal in the main checkout, `claude remote-control --spawn worktree`, left running (Claude Code
+  2.1.302 or later). The computer must stay awake. The first thread asks to be allowed to use the folder.
+- **Order:** PR 1 and PR 2 of this plan alone, because they move files every other PR reads. Then two lines, one open PR in each:
+  the hunt page (Filters button, then trophy scores) and trips (`feat/trips`, then `feat/trip-people`).
+- **Each PR gets a new thread,** started with the model and effort from section 2. The next one in a line starts after the
+  owner merges the one before. Nobody but the owner merges.
+- **Never two open PRs with a migration.** The second would take the same number.
+- **The limit:** nothing in Claude Code aims for a percentage. Claude Code's guide says a session run through Remote Control doesn't
+  start waiting for the reset by itself, so at the limit it may need a message, or `/rate-limit-options` on the computer. Find
+  out on the first evening. The weekly limit counts too, and two lines use both about twice as fast.
+- **Start with one evening.** Note `/usage` before and after, then decide how much to line up.
+
 ## Not proposed
 
 - **Haiku or helper agents by default.** Each helper starts without context and reads it again. They pay off for wide
