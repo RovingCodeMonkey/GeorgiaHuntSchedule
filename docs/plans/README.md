@@ -19,6 +19,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                           | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                         | Yes     |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                          | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                    | No      |
 | [Caching on the server and in the browser](2026-12-caching.md)                                                                             | Todo        | Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch | No      |
+| [A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)](2026-12-claude-code-setup.md)         | Todo        | Build as three PRs, `chore/claude-setup` first (no migration), before the next feature                                                           | No      |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                                   | Todo        | Build as `fix/export-worker` (no migration)                                                                                                      | No      |
 | [A clearer Filters button](2026-12-filters-button/README.md)                                                                               | Todo        | Build as `feat/filters-button` (no migration), before open registration                                                                          | Yes     |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                  | Todo        | Build as `feat/help-page` (no migration)                                                                                                         | No      |
@@ -74,6 +75,8 @@ In this order, because several change the same cards and filter panel:
    steps 3 and 4.
 6. **Done (#178):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
    `0041`). After step 4, because both change the same calendar files.
+   - **Between features, before step 7:** [a leaner Claude Code setup](2026-12-claude-code-setup.md) (three small PRs, no
+     migration). Every later step then costs less to build, and its list says which model and effort suit each one.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
 8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
    before step 9, whose Sign in button takes space in the same header.
