@@ -11,6 +11,7 @@ import { noticeRoutes } from './routes/notices.js';
 import { publicLandRoutes } from './routes/public-lands.js';
 import { rutRoutes } from './routes/rut.js';
 import { statewideRoutes } from './routes/statewide.js';
+import { tripRoutes } from './routes/trips.js';
 import type { AppEnv } from './types.js';
 
 /**
@@ -23,6 +24,7 @@ export const apiRoutes = new Hono<AppEnv>()
   .route('/me', myDataRoutes)
   .route('/me/friends', friendRoutes)
   .route('/me/invites', inviteRoutes)
+  .route('/trips', tripRoutes)
   .route('/hunts', huntRoutes)
   .route('/public-lands', publicLandRoutes)
   .route('/statewide', statewideRoutes)

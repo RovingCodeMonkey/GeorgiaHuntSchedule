@@ -34,6 +34,7 @@ import { RULE_ORIGINS } from '../../../domain/stores.js';
 import { recordAuditTx } from './audit-store.js';
 import { moveInvites } from './hunt-invite-store.js';
 import { moveMarks } from './hunt-mark-store.js';
+import { moveTripItems } from './trip-store.js';
 import type { SqliteDb } from './client.js';
 import {
   calendarDayRows,
@@ -826,12 +827,13 @@ function importSeasonTx(tx: SqliteTx, input: SeasonImport): ImportSummary {
  * Hands the hunts being dropped over to the one kept, then deletes them; returns how many went.
  * Every table keyed by hunt id that holds user data (not rebuilt from the booklet or the harvest
  * reports) must be moved here, or a re-import that merges hunts loses it. Today: hunt marks
- * (`moveMarks`) and hunt invites (`moveInvites`).
+ * (`moveMarks`), hunt invites (`moveInvites`) and trip plans (`moveTripItems`).
  */
 export function absorbHunts(tx: SqliteTx, keepId: number, dropIds: readonly number[]): number {
   const dropping = dropIds.filter((id) => id !== keepId);
   moveMarks(tx, keepId, dropping);
   moveInvites(tx, keepId, dropping);
+  moveTripItems(tx, keepId, dropping);
   let dropped = 0;
   for (const part of chunks(dropping, IN_CHUNK)) {
     dropped += tx.delete(hunts).where(inArray(hunts.id, part)).returning({ id: hunts.id }).all().length;

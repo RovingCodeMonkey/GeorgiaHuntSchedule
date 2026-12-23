@@ -41,6 +41,7 @@ export function authApp(
     mailer,
     audit: stores.audit,
     limits: stores.limits,
+    trips: stores.trips,
     logger,
   });
   const app = createApp({ config, logger, profile: georgiaProfile, llm: null, stores, auth, ...extra });

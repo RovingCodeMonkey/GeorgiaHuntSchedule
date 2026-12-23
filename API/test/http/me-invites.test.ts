@@ -102,7 +102,7 @@ describe('/api/me/invites', () => {
     await as(ann, '/api/me/invites', { json: body });
     expect(inviteMails()).toHaveLength(1);
     const me = (await (await as(bob, '/api/me')).json()) as MeResponse;
-    expect(me.user?.notices).toEqual({ friend_requests: 0, hunt_invites: 1 });
+    expect(me.user?.notices).toEqual({ friend_requests: 0, hunt_invites: 1, trip_invites: 0 });
 
     const [incoming] = (await invites(bob)).incoming;
     expect(incoming).toMatchObject({ from_user: { id: ann.userId }, status: 'pending' });

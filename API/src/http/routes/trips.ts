@@ -1,0 +1,491 @@
+import { zValidator } from '@hono/zod-validator';
+import { Hono, type Context } from 'hono';
+import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
+import type { DayRange } from '../../domain/mark-days.js';
+import type { TripSpot, TripSummary } from '../../domain/stores.js';
+import {
+  TripChangesQuerySchema,
+  TripCreateBodySchema,
+  TripIdParamSchema,
+  TripInviteBodySchema,
+  TripItemBodySchema,
+  TripItemDeleteBodySchema,
+  TripItemMeBodySchema,
+  TripItemParamSchema,
+  TripItemPatchBodySchema,
+  TripMeBodySchema,
+  TripPatchBodySchema,
+  TripPersonBodySchema,
+  TripPersonParamSchema,
+  visibleTrip,
+  type TripAudience,
+  type TripItemKind,
+  type TripRole,
+  type TripSeenBy,
+  type TripStay,
+  type VisiblePerson,
+  type VisiblePlan,
+  type VisibleTrip,
+} from '../../domain/trips.js';
+import { cachedCountyShapes } from '../../infra/data/zone-map-files.js';
+import { georgiaToday } from '../../lib/georgia-today.js';
+import { placeOf } from '../../services/trips/place.js';
+import type { ErrorBody } from '../middleware/error-handler.js';
+import { authOrNotFound, requireSession } from '../middleware/auth.js';
+import { rateLimit } from '../middleware/rate-limit.js';
+import { onceADay } from '../once-a-day.js';
+import type { AppEnv } from '../types.js';
+import { rejectInvalid } from '../validation.js';
+import type { FriendDto } from './friends.js';
+import { MARK_WRITE_LIMIT } from './me.js';
+
+export interface TripPersonDto {
+  readonly user: FriendDto;
+  readonly role: TripRole;
+  readonly status: 'invited' | 'going';
+  /** Own dates; null = the trip's. */
+  readonly from: string | null;
+  readonly to: string | null;
+  readonly stay: TripStay;
+  readonly note: string;
+  readonly joined_at: string | null;
+}
+
+export interface TripHuntDto {
+  readonly id: number;
+  readonly season_start_year: number;
+  readonly public_land_id: number | null;
+  readonly location_name: string;
+  readonly animal: string;
+  readonly weapon_type: string;
+  readonly start_date: string | null;
+  readonly end_date: string | null;
+}
+
+/** One plan of a trip: a hunt from the site, or a pin. */
+export interface TripPlanDto {
+  readonly id: number;
+  /** Send it back with a change: a later change by someone else answers 409. */
+  readonly rev: number;
+  readonly kind: TripItemKind;
+  readonly audience: TripAudience;
+  readonly seen_by: TripSeenBy;
+  /** The user id of whoever owns it now. */
+  readonly added_by: string;
+  readonly hunt: TripHuntDto | null;
+  /** A pin's place; `radius_m` for a general area. */
+  readonly spot: { readonly lat: number; readonly lon: number; readonly radius_m: number | null } | null;
+  readonly name: string;
+  readonly note: string;
+  readonly public_land: { readonly id: number; readonly name: string } | null;
+  /** A pin's Georgia county (null outside Georgia: show its coordinates). */
+  readonly county: string | null;
+  /** A pin's days; null = all of the trip (or its people's own dates). */
+  readonly days: readonly DayRange[] | null;
+  /** User ids of the people in for it. */
+  readonly people: readonly string[];
+  /** For a hunt for everyone: who hasn't said whether they are in. */
+  readonly unanswered: readonly string[];
+  /** For a hunt: each person's days on it, inside their own dates. */
+  readonly hunt_days: readonly { readonly user_id: string; readonly days: readonly DayRange[] }[];
+}
+
+/** A trip as the signed-in user may see it (`visibleTrip`): what they may not see is not in it. */
+export interface TripDto {
+  readonly id: number;
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
+  readonly ended_at: string | null;
+  /** Ask `GET /:id/changes?after=<rev>`; send it back with a change to the name or dates. */
+  readonly rev: number;
+  readonly me: TripPersonDto;
+  readonly people: readonly TripPersonDto[];
+  readonly plans: readonly TripPlanDto[];
+  /** Others' plans this user may not see: only their area's name (null when in no area). */
+  readonly private_spots: readonly { readonly area: string | null }[];
+}
+
+/** A change's answer: the trip as it is now, or null once the user is no longer on it. */
+export interface TripResponse {
+  readonly trip: TripDto | null;
+}
+
+/** 409 for a change made on an older `rev`: the current trip comes with it. */
+export interface TripStaleBody extends ErrorBody {
+  readonly trip: TripDto | null;
+}
+
+export interface TripSummaryDto {
+  readonly id: number;
+  readonly name: string;
+  readonly from: string;
+  readonly to: string;
+  readonly role: TripRole;
+  readonly status: 'invited' | 'going';
+  readonly invited_by: FriendDto | null;
+  readonly areas: readonly string[];
+  readonly people: readonly FriendDto[];
+}
+
+export interface TripsResponse {
+  readonly now: readonly TripSummaryDto[];
+  readonly invites: readonly TripSummaryDto[];
+  readonly coming: readonly TripSummaryDto[];
+  readonly past: readonly TripSummaryDto[];
+}
+
+export interface TripChangesResponse {
+  readonly rev: number;
+  /** The plan, people, name or dates changed: fetch the trip again. */
+  readonly plan_changed: boolean;
+}
+
+/** Trip invites send email, so they are fewer than other writes (as hunt invites). */
+export const TRIP_INVITE_LIMIT = { name: 'trip-invite-send', max: 30, windowMs: 60 * 60_000 } as const;
+
+const sendLimit = rateLimit({ ...TRIP_INVITE_LIMIT, message: 'You have sent many invites lately. Try again later.' });
+const writeLimit = rateLimit({ ...MARK_WRITE_LIMIT, message: 'Too many changes in a short time. Wait a moment.' });
+
+const personDto = (p: VisiblePerson): TripPersonDto => ({
+  user: { id: p.user.id, name: p.user.name, image: p.user.image },
+  role: p.role,
+  status: p.status,
+  from: p.from,
+  to: p.to,
+  stay: p.stay,
+  note: p.note,
+  joined_at: p.joinedAt,
+});
+
+const planDto = (p: VisiblePlan): TripPlanDto => ({
+  id: p.id,
+  rev: p.rev,
+  kind: p.kind,
+  audience: p.audience,
+  seen_by: p.seenBy,
+  added_by: p.addedBy,
+  hunt: p.hunt && {
+    id: p.hunt.id,
+    season_start_year: p.hunt.seasonStartYear,
+    public_land_id: p.hunt.publicLandId,
+    location_name: p.hunt.locationName,
+    animal: p.hunt.animal,
+    weapon_type: p.hunt.weaponType,
+    start_date: p.hunt.startDate,
+    end_date: p.hunt.endDate,
+  },
+  spot: p.spot && { lat: p.spot.lat, lon: p.spot.lon, radius_m: p.spot.radiusM },
+  name: p.name,
+  note: p.note,
+  public_land: p.publicLandId !== null && p.landName !== null ? { id: p.publicLandId, name: p.landName } : null,
+  county: p.county,
+  days: p.days,
+  people: p.people,
+  unanswered: p.unanswered,
+  hunt_days: p.huntDays.map((d) => ({ user_id: d.userId, days: d.days })),
+});
+
+const tripDto = (t: VisibleTrip): TripDto => ({
+  id: t.id,
+  name: t.name,
+  from: t.from,
+  to: t.to,
+  ended_at: t.endedAt,
+  rev: t.rev,
+  me: personDto(t.me),
+  people: t.people.map(personDto),
+  plans: t.plans.map(planDto),
+  private_spots: t.privateSpots,
+});
+
+const summaryDto = (s: TripSummary): TripSummaryDto => ({
+  id: s.id,
+  name: s.name,
+  from: s.from,
+  to: s.to,
+  role: s.role,
+  status: s.status,
+  invited_by: s.invitedBy,
+  areas: s.areas,
+  people: s.people,
+});
+
+/** The trip as the signed-in user sees it now; null once they aren't on it. */
+async function viewOf(c: Context<AppEnv>, tripId: number): Promise<TripDto | null> {
+  const userId = c.var.session.user.id;
+  const state = await c.var.deps.stores.trips.get(tripId, userId);
+  const view = state && visibleTrip(state, { userId });
+  return view ? tripDto(view) : null;
+}
+
+/**
+ * Runs a change and answers with the trip as it is then. A change made on an older `rev` answers 409 with the
+ * current trip, so the page can show what the other person did ("Dale changed this a moment ago").
+ */
+async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<unknown>): Promise<Response> {
+  try {
+    await work();
+  } catch (error) {
+    if (!(error instanceof StaleChangeError)) throw error;
+    const body: TripStaleBody = {
+      error: { code: 'STALE', message: error.message, requestId: c.get('requestId') },
+      trip: await viewOf(c, tripId),
+    };
+    return c.json(body, 409);
+  }
+  return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+}
+
+/** A pin's spot with the land and county under it, worked out here so the store stays free of map files. */
+async function spotOf(
+  c: Context<AppEnv>,
+  spot: { lat: number; lon: number; radius_m?: number | undefined },
+): Promise<TripSpot> {
+  const counties = await cachedCountyShapes(c.var.deps.config.seedDir);
+  const place = await placeOf(c.var.deps.stores, counties, spot.lat, spot.lon);
+  return {
+    lat: spot.lat,
+    lon: spot.lon,
+    radiusM: spot.radius_m ?? null,
+    publicLandId: place.publicLandId,
+    county: place.county,
+  };
+}
+
+/**
+ * Emails each friend newly invited (once a day per sender, trip and friend), unless they turned emails off. The
+ * email names the trip and its dates, never its places. Failures are logged by the sender, never thrown.
+ */
+async function emailInvites(c: Context<AppEnv>, tripId: number, invited: readonly string[]): Promise<void> {
+  if (invited.length === 0) return;
+  const me = c.var.session.user;
+  const auth = authOrNotFound(c);
+  const trip = await viewOf(c, tripId);
+  if (!trip) return;
+  await Promise.all(
+    invited.map(async (toId) => {
+      if (!(await onceADay(c.var.deps.stores, `trip-invite:${me.id}:${String(tripId)}:${toId}`))) return;
+      const to = await c.var.deps.stores.friends.noticeEmail(toId);
+      if (!to) return;
+      await auth.sendTripInviteNotice(to, tripId, { sender: me.name, trip: trip.name, from: trip.from, to: trip.to });
+    }),
+  );
+}
+
+/**
+ * Trips of the signed-in user, under /api/trips (404 with sign-in off, 401 signed out). Personal: never cached,
+ * never audited. Someone not on a trip gets a 404 for it, never a 403, so an id says nothing. A pin's place
+ * travels only in a request body. Every answer goes through `visibleTrip`.
+ *
+ * GET    /                         { now, invites, coming, past }
+ * POST   /                         { name, from, to, hunts: [{ hunt_id, days? }], invite?, note? } → { trip }
+ * GET    /:tripId                  { trip }
+ * GET    /:tripId/changes?after=n  { rev, plan_changed }
+ * PATCH  /:tripId                  { rev, name?, from?, to? } (editors)
+ * DELETE /:tripId                  (the maker)
+ * POST   /:tripId/items            a hunt { kind: 'hunt', hunt_id, audience, … } or a pin { kind, spot, … }
+ * PATCH  /:tripId/items/:itemId    { rev, … }
+ * DELETE /:tripId/items/:itemId    { rev }
+ * PUT    /:tripId/items/:itemId/me { on }
+ * PUT    /:tripId/me               { status: going | declined | left, from?, to?, stay?, hunts?, note? }
+ * POST   /:tripId/invites          { user_ids } (editors; friends only)
+ * PATCH  /:tripId/people/:userId   { can_edit } (the maker)
+ * DELETE /:tripId/people/:userId   (the maker)
+ */
+export const tripRoutes = new Hono<AppEnv>()
+  .use(requireSession)
+  .use(async (c, next) => {
+    c.header('Cache-Control', 'no-store');
+    await next();
+  })
+  .get('/', async (c) => {
+    const lists = await c.var.deps.stores.trips.list(c.var.session.user.id, georgiaToday());
+    return c.json<TripsResponse>({
+      now: lists.now.map(summaryDto),
+      invites: lists.invites.map(summaryDto),
+      coming: lists.coming.map(summaryDto),
+      past: lists.past.map(summaryDto),
+    });
+  })
+  .post('/', sendLimit, writeLimit, zValidator('json', TripCreateBodySchema, rejectInvalid), async (c) => {
+    const body = c.req.valid('json');
+    const { id, invited } = await c.var.deps.stores.trips.create(
+      c.var.session.user.id,
+      {
+        name: body.name,
+        from: body.from,
+        to: body.to,
+        hunts: body.hunts.map((h) => ({ huntId: h.hunt_id, days: h.days })),
+        invite: body.invite ?? [],
+        note: body.note ?? '',
+      },
+      georgiaToday(),
+    );
+    await emailInvites(c, id, invited);
+    return c.json<TripResponse>({ trip: await viewOf(c, id) });
+  })
+  .get('/:tripId', zValidator('param', TripIdParamSchema, rejectInvalid), async (c) => {
+    const trip = await viewOf(c, c.req.valid('param').tripId);
+    if (!trip) throw new NotFoundError('No such trip');
+    return c.json<TripResponse>({ trip });
+  })
+  .get(
+    '/:tripId/changes',
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('query', TripChangesQuerySchema, rejectInvalid),
+    async (c) => {
+      const found = await c.var.deps.stores.trips.changes(
+        c.req.valid('param').tripId,
+        c.var.session.user.id,
+        c.req.valid('query').after,
+      );
+      if (!found) throw new NotFoundError('No such trip');
+      return c.json<TripChangesResponse>({ rev: found.rev, plan_changed: found.planChanged });
+    },
+  )
+  .patch(
+    '/:tripId',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', TripPatchBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      return change(c, tripId, () =>
+        c.var.deps.stores.trips.update(tripId, c.var.session.user.id, {
+          rev: body.rev,
+          ...(body.name !== undefined ? { name: body.name } : {}),
+          ...(body.from !== undefined ? { from: body.from } : {}),
+          ...(body.to !== undefined ? { to: body.to } : {}),
+        }),
+      );
+    },
+  )
+  .delete('/:tripId', writeLimit, zValidator('param', TripIdParamSchema, rejectInvalid), async (c) => {
+    await c.var.deps.stores.trips.remove(c.req.valid('param').tripId, c.var.session.user.id);
+    return c.json<TripResponse>({ trip: null });
+  })
+  .post(
+    '/:tripId/items',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', TripItemBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const shared = {
+        audience: body.audience,
+        people: body.people ?? [],
+        seenBy: body.seen_by ?? 'trip',
+        note: body.note ?? '',
+      };
+      const userId = c.var.session.user.id;
+      if (body.kind === 'hunt') {
+        await c.var.deps.stores.trips.addItem(tripId, userId, { ...shared, kind: 'hunt', huntId: body.hunt_id });
+      } else {
+        await c.var.deps.stores.trips.addItem(tripId, userId, {
+          ...shared,
+          kind: body.kind,
+          spot: await spotOf(c, body.spot),
+          name: body.name ?? '',
+          days: body.days ?? null,
+        });
+      }
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .patch(
+    '/:tripId/items/:itemId',
+    writeLimit,
+    zValidator('param', TripItemParamSchema, rejectInvalid),
+    zValidator('json', TripItemPatchBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, itemId } = c.req.valid('param');
+      const body = c.req.valid('json');
+      const spot = body.spot && (await spotOf(c, body.spot));
+      return change(c, tripId, () =>
+        c.var.deps.stores.trips.updateItem(tripId, itemId, c.var.session.user.id, {
+          rev: body.rev,
+          kind: body.kind,
+          spot,
+          name: body.name,
+          note: body.note,
+          days: body.days,
+          audience: body.audience,
+          people: body.people,
+          seenBy: body.seen_by,
+        }),
+      );
+    },
+  )
+  .delete(
+    '/:tripId/items/:itemId',
+    writeLimit,
+    zValidator('param', TripItemParamSchema, rejectInvalid),
+    zValidator('json', TripItemDeleteBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, itemId } = c.req.valid('param');
+      const { rev } = c.req.valid('json');
+      return change(c, tripId, () => c.var.deps.stores.trips.removeItem(tripId, itemId, c.var.session.user.id, rev));
+    },
+  )
+  .put(
+    '/:tripId/items/:itemId/me',
+    writeLimit,
+    zValidator('param', TripItemParamSchema, rejectInvalid),
+    zValidator('json', TripItemMeBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, itemId } = c.req.valid('param');
+      await c.var.deps.stores.trips.setItemMe(tripId, itemId, c.var.session.user.id, c.req.valid('json').on);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .put(
+    '/:tripId/me',
+    writeLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', TripMeBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      await c.var.deps.stores.trips.setMe(tripId, c.var.session.user.id, c.req.valid('json'));
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .post(
+    '/:tripId/invites',
+    sendLimit,
+    zValidator('param', TripIdParamSchema, rejectInvalid),
+    zValidator('json', TripInviteBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId } = c.req.valid('param');
+      const { invited } = await c.var.deps.stores.trips.invite(
+        tripId,
+        c.var.session.user.id,
+        c.req.valid('json').user_ids,
+      );
+      await emailInvites(c, tripId, invited);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .patch(
+    '/:tripId/people/:userId',
+    writeLimit,
+    zValidator('param', TripPersonParamSchema, rejectInvalid),
+    zValidator('json', TripPersonBodySchema, rejectInvalid),
+    async (c) => {
+      const { tripId, userId } = c.req.valid('param');
+      await c.var.deps.stores.trips.setPerson(tripId, c.var.session.user.id, userId, c.req.valid('json').can_edit);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  )
+  .delete(
+    '/:tripId/people/:userId',
+    writeLimit,
+    zValidator('param', TripPersonParamSchema, rejectInvalid),
+    async (c) => {
+      const { tripId, userId } = c.req.valid('param');
+      await c.var.deps.stores.trips.removePerson(tripId, c.var.session.user.id, userId);
+      return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+    },
+  );

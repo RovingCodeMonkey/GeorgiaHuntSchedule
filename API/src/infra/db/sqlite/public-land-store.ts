@@ -1,5 +1,7 @@
 import { and, asc, count, eq, inArray, isNotNull, notInArray, sql, type AnyColumn, type SQL } from 'drizzle-orm';
-import type { MultiPolygon } from 'geojson';
+import turfArea from '@turf/area';
+import booleanPointInPolygon from '@turf/boolean-point-in-polygon';
+import type { MultiPolygon, Polygon } from 'geojson';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
 import {
   RESERVED_GEOMETRY_SOURCES,
@@ -194,6 +196,43 @@ export class SqlitePublicLandStore implements PublicLandStore {
 
   mapTargets(ids: readonly number[]): Promise<Map<number, LandMapTarget>> {
     return settle(() => this.mapTargetsSync(ids));
+  }
+
+  landsAt(lat: number, lon: number): Promise<readonly { id: number; name: string }[]> {
+    return settle(() => {
+      const cache = this.geometryCache();
+      // The R*Tree picks the shapes whose box holds the point; the shape itself decides.
+      const hits = this.db
+        .all<{ id: number }>(
+          sql`
+          SELECT r.id AS id FROM public_land_geometry_rtree r
+          WHERE r.min_lon <= ${lon} AND r.max_lon >= ${lon} AND r.min_lat <= ${lat} AND r.max_lat >= ${lat}`,
+        )
+        .flatMap(({ id }) => cache.byId.get(id) ?? [])
+        .filter((g) => POLYGON_KINDS.has(g.geometry.type))
+        .filter((g) => booleanPointInPolygon([lon, lat], g.geometry as Polygon | MultiPolygon));
+      // A land inside another (a WMA in a national forest) is the better answer: the smaller shape wins.
+      const sizes = new Map<number, number>();
+      for (const g of hits) {
+        const size = turfArea(g.geometry as Polygon | MultiPolygon);
+        sizes.set(g.landId, Math.min(sizes.get(g.landId) ?? Number.POSITIVE_INFINITY, size));
+      }
+      if (sizes.size === 0) return [];
+      const names = new Map(
+        this.db
+          .select({ id: publicLands.id, name: publicLands.name })
+          .from(publicLands)
+          .where(inArray(publicLands.id, [...sizes.keys()]))
+          .all()
+          .map((r) => [r.id, r.name]),
+      );
+      return [...sizes.entries()]
+        .sort((a, b) => a[1] - b[1] || a[0] - b[0])
+        .flatMap(([id]) => {
+          const name = names.get(id);
+          return name === undefined ? [] : [{ id, name }];
+        });
+    });
   }
 
   mapOutlines(): Promise<readonly LandMapOutline[]> {

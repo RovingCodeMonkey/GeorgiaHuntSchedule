@@ -27,7 +27,7 @@ import {
   type Permissions,
   type RoleName,
 } from '../../domain/permissions.js';
-import type { AuditActor, AuditStore, LimitStore } from '../../domain/stores.js';
+import type { AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import type { AuthDatabase } from '../db/index.js';
 import { changeEmailConfirmation, deleteAccountEmail, resetPasswordEmail, verifyEmail } from '../mail/templates.js';
@@ -57,6 +57,8 @@ export interface AuthDeps {
   readonly mailer: Mailer;
   readonly audit: AuditStore;
   readonly limits: LimitStore;
+  /** Account deletion leaves every trip first, so each passes on (`handOver`) instead of going with it. */
+  readonly trips: Pick<TripStore, 'leaveAll'>;
   readonly logger: Logger;
 }
 
@@ -171,6 +173,7 @@ export function createBetterAuth(deps: AuthDeps) {
         },
         beforeDelete: async (user) => {
           await guardLastOwner(user.id);
+          await deps.trips.leaveAll(user.id);
         },
       },
       /** Second line of defence behind `disableSignUp`: no self-made accounts while invite-only. */
