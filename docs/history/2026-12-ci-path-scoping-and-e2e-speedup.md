@@ -1,15 +1,11 @@
 # Plan: Smarter CI scoping and faster parallel Playwright runs
 
-<!-- plan
-index: Smarter CI scoping and faster parallel Playwright runs
-status: Todo
-next: Build as `chore/ci-scoping-and-e2e-speedup` (no migration)
-mockups: no
-build: Opus, medium
-gemini: Orchestrator (Neon)
--->
+Status: **Done** (Dec 23, 2026), as PR #PRNUM (no migration).
 
-Status: **Todo** (Dec 23, 2026). Phase 0 #4 (do first). One PR, no database migration.
+> Historical record, kept for the reasoning. The current rules are in
+> [Local development](../architecture/local-development.md#what-ci-runs).
+
+RESULTS
 
 ## Why
 

@@ -17,6 +17,29 @@ Setting up a checkout, dependencies, and the servers' ports. The rules every ses
 - Never read or commit `.env`. `.claude/settings.json` refuses Claude Code any `.env` on the computer, copying one with `cp`
   included. `.env.example` stays readable.
 
+## What CI runs
+
+`.github/workflows/check.yml` runs on every pull request, and `release.yml` calls it after a merge. Its `changes` job asks
+`scripts/ci-changes.mjs` once what a pull request into `main` touches, and the other jobs skip their steps by the answer:
+
+| Changed                                                             | `check`      | Browser tests | Image and practice deploy | Terraform and server set-up |
+| ------------------------------------------------------------------- | ------------ | ------------- | ------------------------- | --------------------------- |
+| Documents, agent instructions and the scripts for them              | `check:docs` | –             | –                         | –                           |
+| `API/`, `Web/`, `package*.json`, the scripts that build or run them | all          | yes           | yes                       | –                           |
+| `Dockerfile`, `.dockerignore`                                       | `check:docs` | –             | yes                       | –                           |
+| `deploy/`, workflows other than `check.yml`                         | `check:docs` | –             | yes                       | yes                         |
+| `infra/`                                                            | `check:docs` | –             | –                         | yes                         |
+| `check.yml`, or a file no rule names                                | all          | yes           | yes                       | yes                         |
+
+- **Everything runs** after a merge, for a pull request stacked on another branch, and when the script can't tell. A new kind
+  of file runs everything until it gets a rule in `scripts/ci-changes.mjs`, with a case in its test.
+- **Skip steps, never a job or the workflow** (`paths:` filters): a required check that is never reported blocks the merge, and a
+  skipped job counts as passed.
+- **Browser tests run on phone and desktop at the same time,** one machine each. The `e2e` job is green only when both are, and keeps the
+  name the check always had. A new project in `Web/playwright.config.ts` also goes in that job's `matrix`
+  (`scripts/workflows.test.mjs` checks). On a failure the report is `playwright-report-phone` or `playwright-report-desktop`.
+- **Changing a job's name** breaks the ruleset on `main` if the check is required there. Only the owner changes the ruleset.
+
 ## Dependencies
 
 - Install scripts follow `allowScripts` in root `package.json` (npm 11). `better-sqlite3` is denied (prebuilt binaries;
