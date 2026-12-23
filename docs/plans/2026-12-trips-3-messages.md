@@ -3,9 +3,10 @@
 <!-- plan
 index: Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos
 status: Todo
-next: After stage 2, build as three PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment
+next: After stage 2, build as four PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment
 mockups: yes
-build: Opus, high
+build: Opus, medium
+gemini: Gemini Pro, medium
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the comparison of
@@ -42,9 +43,10 @@ The look comes from the site's own parts (Mantine). No chat library.
 
 ## Branches
 
-1. `feat/trip-messages` (Opus, high): sections 1 and 2 (migration).
-2. `feat/trip-live` (Opus, high): sections 3 to 5 (`ws`, a new package in the API).
-3. `feat/trip-photos` (Opus, medium): sections 6 and 7 (migration, and a bucket).
+1. `feat/trip-messages` (Opus, medium / Gemini Pro, medium): sections 1 and 2 (migration).
+2. `feat/trip-live` (Opus, high / Gemini Pro, high): sections 3 to 5 (`ws`, a new package in the API).
+3. `feat/trip-photos` (Opus, high / Gemini Pro, high): section 6 (migration, and a bucket).
+4. `feat/trip-reports` (Opus, medium / Gemini Pro, medium): section 7 (reporting, moderation UI, and audit log).
 
 Each is safe to merge alone. Messages without the second one arrive within 30 seconds, as check-ins do.
 
@@ -283,3 +285,14 @@ Photos from anyone are a new kind of risk, and the owner is alone.
 - A photo with a location in it goes in, and the file the others get has none.
 - A deploy while two people are writing costs them a few seconds and no message.
 - `npm run check` and `npm run test:e2e` pass.
+
+## Notes from the Dec 23 review
+
+- **Live sync (`feat/trip-live`):** Add 100–500 ms client jitter before fetching `/changes` on `news` fan-out to avoid
+  thundering herds on 20-member trips, and ensure Stage 3 WS connections drain in Phase 0's guaranteed shutdown handler.
+- **Photos (`feat/trip-photos`):** Use true streaming (not `arrayBuffer()`) through the 2 GB container; use a strict,
+  bounded JPEG segment parser (preserving orientation when stripping EXIF GPS); send `Clear-Site-Data: "cache"` on
+  sign-out so `private, max-age=86400` photos are cleared on shared devices; chunk client ZIP downloads (e.g. 50 photos
+  per batch) to prevent Mobile Safari OOM.
+- **Moderation (`feat/trip-reports`):** Clarify precedence — admin suspension overrides Stage 2's "cannot remove
+  someone who is out" rule and cancels/archives overdue timers cleanly.

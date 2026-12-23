@@ -3,9 +3,10 @@
 <!-- plan
 index: Committed hunt seeds drift from a fresh re-import (counties, a few rows)
 status: Todo
-next: Before the August 2027 booklet import, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes
+next: Before the July 2027 launch, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes and Oconee NF excerpt link
 mockups: no
 build: Opus, high
+gemini: Gemini Pro, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Found while building `fix/statewide-bag-notes`. That PR changes only the statewide
@@ -45,3 +46,11 @@ committed seeds.
    map's county filter don't start matching land hunts they shouldn't.
 3. Re-export all four years in their own PR, and diff them as the API rules require.
 4. The hunt-seed hash reload takes the new seeds to existing databases (`seed_files` key `hunts-YYYY`).
+
+## Notes from the Dec 23 review
+
+- Pulled into **Phase 2 (before the July 2027 launch)** so historical seed reloads cannot shift or merge `hunt_id`s
+  after live users create marks and trips.
+- Check downstream `counties` consumers (`huntNotices`, `huntRuts`, `huntAcorns`), not only county search and the
+  Statewide map.
+- Include the dropped 2023/2024 Oconee NF `extract-booklet` excerpt link in the Fix steps.

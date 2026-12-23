@@ -6,6 +6,7 @@ status: Todo
 next: The S3 adapter, seeds written on apply, `seed-sync.yml` (the bucket, key and role are in Terraform)
 mockups: no
 build: Opus, medium
+gemini: Gemini Pro, medium
 -->
 
 Status: **Todo**. Waits for the [AWS deployment](2026-12-aws-deployment.md)'s Terraform. Split out of the
@@ -49,3 +50,11 @@ its sections 7 and 11 hold the reasoning.
 - The S3 adapter against a fake client (put once per hash, get, missing key).
 - An apply writes all seed file(s) from `seedFilesOf` to the archive's `seeds/` (folder adapter in tests).
 - The Action is checked by hand on its first run.
+
+## Notes from the Dec 23 review
+
+- Pick between `@aws-sdk/client-s3` and a minimal SigV4 `fetch` helper (`aws4fetch`) up front.
+- Surface post-apply S3 `PutObject` failures with a retry path so `seed-sync.yml` doesn't miss updates silently.
+- Ensure `staff-background-jobs`'s worker thread initializes the S3 `SourceArchive` adapter when running imports/outlines.
+- Pin third-party actions in `seed-sync.yml` to commit SHAs, dedup against an already-open `seed-sync` PR, and allowlist
+  target filenames inside `API/seed/`.

@@ -6,6 +6,7 @@ status: Parked
 next: Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check
 mockups: no
 build: none
+gemini: none
 -->
 
 Status: **Parked** (Dec 15, 2026): the maps the owner found are in (Allatoona 9 of 11, West Point, Hartwell's Quarry,
@@ -67,4 +68,6 @@ Nothing watches them, because the projects' pages answered 403 to automated requ
   land's area page by eye (`GET /api/public-lands/:id` gives `outlineSource.basis` and the areas).
 - A new map layout gets a case in `test/infra/pdf/geo-raster.test.ts` (built by `test/helpers/geo-pdf.ts`) or
   `test/services/corps-maps.test.ts`.
-- Item 3 follows `test/services/data-checks.test.ts` (fake probes: unchanged page, changed page, 403 back-off).
+- Item 3 follows `test/services/data-checks.test.ts` (fake probes: unchanged page, changed page, 403 back-off). Keep
+  the honest `ga-hunts-data-check/1.0` User-Agent rather than mimicking a browser (matching
+  `2026-12-land-change-press-releases.md`).

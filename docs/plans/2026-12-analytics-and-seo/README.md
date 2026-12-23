@@ -3,9 +3,10 @@
 <!-- plan
 index: Analytics and SEO
 status: In progress
-next: Part 1 is built; `feat/server-page-heads` follows the first-load plan (no migration), and `feat/visit-counts` can go into any gap
+next: Part 1 is built; `feat/server-page-heads` is next (first-load #195 is merged; no migration), and `feat/visit-counts` can go into any gap
 mockups: yes
 build: Opus, medium
+gemini: Gemini Pro, medium
 -->
 
 Status: **In progress** (Dec 23, 2026): part 1 is built, parts 2 to 4 are to do. The owner approved the mockups. Claims no migration.
@@ -108,7 +109,7 @@ name repeats it: a move then changes only the host, and every page has an exact 
 
 ## Part 2: pages a search engine can read (`feat/server-page-heads`)
 
-Build with: Opus, medium.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 The server fills in `index.html` for each public page before sending it. React still takes over in the browser; there
 is no server-side React.
@@ -174,7 +175,7 @@ Rules:
 
 ## Part 3: season pages (`feat/season-pages`)
 
-Build with: Sonnet, medium.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 Build as in the approved mockups.
 
@@ -201,7 +202,7 @@ Build as in the approved mockups.
 
 ## Part 4: counting visits (`feat/visit-counts`)
 
-Build with: Sonnet, medium.
+Build with: Opus, medium (Antigravity: Gemini Pro, medium).
 
 ### The counter
 
@@ -353,3 +354,15 @@ planner work can add one if its assistants need it.
 - County pages, a blog, email alerts and paid ads.
 - Recording individual visits, replays or A/B tests.
 - Counting AI crawlers' own visits, which GoatCounter leaves out. The server's request log could show them later.
+
+## Notes from the Dec 23 review
+
+- **Build tiers:** Part 2 `Opus, medium` / `Gemini Pro, medium`; Part 3 `Opus, medium` / `Gemini Pro, medium`; Part 4
+  `Opus, medium` / `Gemini Pro, medium` (borderline `Opus, high` / `Gemini Pro, high` due to infra + privacy).
+- **Part 2 (`feat/server-page-heads`):** Key SSR page caches off `Stores.dataVersion()` (merged in #192) instead of
+  manual invalidation; exclude `<script type="application/ld+json">` from `documentCsp`'s `inlineScripts()` hashing;
+  validate `/og/area/<id>.png` strictly before calling `@resvg/resvg-js` with a bounded LRU cache; add `/plan`,
+  `/trips/*`, `/link-assistant`, `/about`, `/privacy`, and `/terms` to `noindex`/public routes as appropriate.
+- **Part 4 (`feat/visit-counts`):** Pass `STATS_URL` via `/api/hunts/filters` (decoupling Part 4 from Part 2's `<meta>`
+  tags), and track the GoatCounter container (~125 MB), volume, `litestream.yml`, Caddy host, `STATS_URL`, and
+  `mem_limit` in `deploy/compose.yaml` and `deploy/.env.example`.
