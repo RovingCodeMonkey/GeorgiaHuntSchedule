@@ -207,7 +207,14 @@ export function parseNear(near: string | undefined): LatLon | null {
   return lat === undefined || lon === undefined || Number.isNaN(lat) || Number.isNaN(lon) ? null : { lat, lon };
 }
 
-/** Two decimals is about 1 km: enough to share "near here" without exposing an exact spot. */
+/**
+ * A point to two decimals (about 0.6 miles), as searches send it and links share it: enough for "near here" without
+ * giving away an exact spot. The API never gets anything finer.
+ */
+export function roundPoint({ lat, lon }: LatLon): LatLon {
+  return { lat: Number(lat.toFixed(2)), lon: Number(lon.toFixed(2)) };
+}
+
 export function formatNear({ lat, lon }: LatLon): string {
   return `${lat.toFixed(2)},${lon.toFixed(2)}`;
 }

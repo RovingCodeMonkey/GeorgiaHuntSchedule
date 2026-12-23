@@ -31,7 +31,11 @@ describe('search format helpers', () => {
     expect(dateRangeLabel('2026-09-12', '2026-10-16')).toBe('Sep 12 – Oct 16, 2026');
     expect(countiesLabel(['Jasper'])).toBe('Jasper County');
     expect(countiesLabel(['Jasper', 'Jones', 'Putnam'])).toBe('Jasper, Jones and Putnam counties');
-    expect(milesLabel(4.26)).toBe('4.3 mi');
+    expect(milesLabel(0)).toBe('Under 1 mi');
+    expect(milesLabel(0.99)).toBe('Under 1 mi');
+    expect(milesLabel(1)).toBe('1 mi');
+    expect(milesLabel(4.26)).toBe('4 mi');
+    expect(milesLabel(9.7)).toBe('10 mi');
     expect(milesLabel(18.4)).toBe('18 mi');
     expect(countLabel(1, 'hunt')).toBe('1 hunt');
     expect(countLabel(1200, 'hunt')).toBe('1,200 hunts');
