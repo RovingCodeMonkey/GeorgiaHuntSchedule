@@ -5,11 +5,12 @@ interface DialogProps {
   readonly role?: 'dialog';
   readonly 'aria-modal'?: true;
   readonly 'aria-label'?: string;
+  readonly 'data-map-dialog'?: true;
 }
 
 export interface FullscreenMapDialog {
   readonly expanded: boolean;
-  /** For the map's own expand button: its click, so the focus can go back there. */
+  /** For the click of the map's own expand button (marked `data-map-expand`), so the focus can go back there. */
   readonly toggle: (event: { readonly currentTarget: HTMLElement }) => void;
   /** Spread on the box around the map, which must also take the full-window class while `expanded`. */
   readonly dialogProps: (label: string) => DialogProps;
@@ -32,14 +33,18 @@ export function useFullscreenMapDialog(): FullscreenMapDialog {
       if (event.key !== 'Escape') return;
       // A card or sheet opened over the map takes its own Escape; the map stays as it is.
       const dialog = event.target instanceof Element ? event.target.closest('[role="dialog"]') : null;
-      if (dialog && !dialog.contains(button.current)) return;
+      if (dialog && !dialog.hasAttribute('data-map-dialog')) return;
       setExpanded(false);
     };
     window.addEventListener('keydown', onKey);
     return () => {
       style.overflow = overflow;
       window.removeEventListener('keydown', onKey);
-      button.current?.focus({ preventScroll: true });
+      // Turning a tablet can swap the page's layout, and with it the map and its button.
+      const shown = button.current?.isConnected
+        ? button.current
+        : document.querySelector<HTMLElement>('[data-map-expand]');
+      shown?.focus({ preventScroll: true });
     };
   }, [expanded]);
 
@@ -48,7 +53,7 @@ export function useFullscreenMapDialog(): FullscreenMapDialog {
     setExpanded((now) => !now);
   }, []);
   const dialogProps = (label: string): DialogProps =>
-    expanded ? { role: 'dialog', 'aria-modal': true, 'aria-label': label } : {};
+    expanded ? { role: 'dialog', 'aria-modal': true, 'aria-label': label, 'data-map-dialog': true } : {};
 
   return { expanded, toggle, dialogProps };
 }

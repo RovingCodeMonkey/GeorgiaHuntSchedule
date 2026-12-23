@@ -100,7 +100,9 @@ test('thickens the edge of the area under the mouse, also after another base map
   const green = async (): Promise<number> => {
     const png = (await canvas.screenshot()).toString('base64');
     return page.evaluate(async (data) => {
-      const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${data}`)).blob());
+      // Not `fetch` of a data address, which the site's security policy refuses.
+      const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
+      const picture = await createImageBitmap(new Blob([bytes], { type: 'image/png' }));
       const context = new OffscreenCanvas(picture.width, picture.height).getContext('2d');
       if (!context) throw new Error('no 2d canvas');
       context.drawImage(picture, 0, 0);

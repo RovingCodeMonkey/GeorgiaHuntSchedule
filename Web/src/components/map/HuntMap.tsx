@@ -343,7 +343,8 @@ export default function HuntMap({
         onMouseMove={(event) => {
           hover(event.target, event.features?.[0]);
         }}
-        onMouseLeave={(event) => {
+        // Not `onMouseLeave`, which isn't sent when an outline lies under the legend or button the mouse left for.
+        onMouseOut={(event) => {
           hover(event.target, undefined);
         }}
         cursor={picking ? 'crosshair' : undefined}

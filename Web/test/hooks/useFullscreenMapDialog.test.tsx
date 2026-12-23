@@ -4,12 +4,12 @@ import type { JSX } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { useFullscreenMapDialog } from '../../src/hooks/useFullscreenMapDialog';
 
-function Page(): JSX.Element {
+function Page({ layout = 'phone' }: { readonly layout?: string }): JSX.Element {
   const { expanded, toggle, dialogProps } = useFullscreenMapDialog();
   return (
     <>
-      <div data-testid="map" {...dialogProps('Cedar Creek map')}>
-        <button type="button" onClick={toggle}>
+      <div key={layout} {...dialogProps('Cedar Creek map')}>
+        <button type="button" data-map-expand onClick={toggle}>
           {expanded ? 'Shrink' : 'Expand'}
         </button>
         <button type="button">Zoom in</button>
@@ -47,6 +47,17 @@ describe('a map filling the window', () => {
     const user = userEvent.setup();
     render(<Page />);
     await user.click(screen.getByRole('button', { name: 'Expand' }));
+    await user.click(screen.getByRole('button', { name: 'Zoom in' }));
+    await user.keyboard('{Escape}');
+    expect(map()).toBeNull();
+    expect(screen.getByRole('button', { name: 'Expand' })).toHaveFocus();
+  });
+
+  it('still shrinks after the window changed to another layout, with its own map', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Page />);
+    await user.click(screen.getByRole('button', { name: 'Expand' }));
+    rerender(<Page layout="desktop" />);
     await user.click(screen.getByRole('button', { name: 'Zoom in' }));
     await user.keyboard('{Escape}');
     expect(map()).toBeNull();

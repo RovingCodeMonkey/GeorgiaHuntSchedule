@@ -13,7 +13,7 @@ interface PointerEvent {
 interface MapProps {
   readonly children?: ReactNode;
   readonly onMouseMove: (event: PointerEvent) => void;
-  readonly onMouseLeave: (event: PointerEvent) => void;
+  readonly onMouseOut: (event: PointerEvent) => void;
   readonly onIdle: (event: PointerEvent) => void;
 }
 
@@ -130,7 +130,7 @@ describe('the search map under a mouse', () => {
     over(2);
     expect([...fake.edged]).toEqual([2]);
     act(() => {
-      props().onMouseLeave({ target: map });
+      props().onMouseOut({ target: map });
     });
     expect([...fake.edged]).toEqual([]);
     expect(fake.canvas.style.cursor).toBe('');
