@@ -33,6 +33,7 @@ import { SqliteCountyNoticeStore } from './sqlite/notice-store.js';
 import { SqliteRutStore } from './sqlite/rut-store.js';
 import { SqliteAntlerStore } from './sqlite/antler-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
+import { DataVersion } from './sqlite/data-version.js';
 import { databaseHealth } from './sqlite/health.js';
 import { settle } from './sqlite/lookups.js';
 
@@ -77,6 +78,9 @@ export function openDatabase(
   }
   const connection = openSqlite(databasePath);
   const publicLands = new SqlitePublicLandStore(connection.db);
+  const dataVersion = new DataVersion(connection.sqlite, () => {
+    publicLands.invalidateGeometryCache();
+  });
   return {
     stores: {
       dataLoads: new SqliteDataLoadStore(connection.db),
@@ -109,6 +113,7 @@ export function openDatabase(
       lookups: new SqliteLookupStore(connection.db),
       audit: new SqliteAuditStore(connection.db),
       backup: (reason) => backupSqlite(connection.sqlite, { databasePath, ...backup }, reason),
+      dataVersion: () => settle(() => dataVersion.read()),
       health: () => settle(() => databaseHealth(connection.sqlite)),
       close: () => {
         connection.close();

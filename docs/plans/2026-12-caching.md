@@ -2,13 +2,14 @@
 
 <!-- plan
 index: Caching on the server and in the browser
-status: Todo
-next: Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch
+status: In progress
+next: PR 1 `feat/server-cache` (#192: server cache, migration 0043) waits for review; then `feat/near-lists` and `feat/browser-cache` (no migrations); all before the July launch
 mockups: no
 build: Opus, high
 -->
 
-Status: **Todo** (Dec 22, 2026). Asked for by the owner after a load test the same day. It replaces the plan "Staff changes
+Status: **In progress** (Dec 23, 2026). The first PR, `feat/server-cache` (#192), is built (sections 2 and 3; what differs is in
+section 6). Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
 reach open pages and the offline copy" from the [architecture review](../history/2026-12-architecture-review.md): the
 signal that clears the server's cache is the same one that tells browsers their copy is old, so they are built together.
 
@@ -298,6 +299,15 @@ the same, so the 346 kB is downloaded again only when a shape really changed.
 
 1. **`feat/server-cache`** (Opus, high; sections 2 and 3; the next free migration). Commits: version and triggers; the cache and
    the long part; searches; the signed-in rule; compressed files.
+   **Built Dec 23, 2026** ([how it works](../architecture/api-search-and-ranking.md#server-cache)). What differs from
+   sections 2 and 3, or was decided on the way:
+   - Free-day counts (`/calendar/ranges/search`) are never kept: the dates are one person's.
+   - Which searches were asked for survives a data change, so popular ones are stored again at once.
+   - Answers up to 256 K characters are compressed on the main thread. Handed to Node's threads on one busy core, a miss
+     took about 270 ms instead of 36.
+   - A write by another process also clears the land shapes kept in memory, which used to need a restart.
+   - Map points ignore the sort, so they are shared whatever the list is sorted by.
+   - Searches with a location are still sent uncompressed by the app, as before; Caddy compresses them.
 2. **`feat/near-lists`** (Opus, high; section 4; no migration). Needs the version and the cache from the first PR. The rounding and
    whole miles are a commit of their own and can go first.
 3. **`feat/browser-cache`** (Opus, medium; section 5; no migration). Needs the header from the first PR.
@@ -314,7 +324,11 @@ With other plans:
 - The [AI assistant](2026-12-ai-hunt-planning/README.md) calls the search services directly, so it doesn't use this cache.
   Add it only if its traffic turns out to matter.
 
-**Test on the real server.** The first PR adds `scripts/load-test.mjs`: the same mix of page loads, searches, map and
+**Measured with the first PR** (Dec 23, the owner's PC, server held to one core, half of the searches near a random place):
+66 to 71 requests a second before, 97 to 107 after a 12-second warm-up, and 149 after 45 seconds. A hit takes about 1 ms; a
+miss takes as long as before.
+
+**Test on the real server.** `scripts/load-test.mjs` sends a similar mix of page loads, searches, map and
 calendar views as on Dec 22. Run it once against the Lightsail server before launch, with `PUBLIC_REQUESTS_PER_MINUTE`
 raised for the test, and write the numbers here. Expect at least twice today's capacity.
 

@@ -126,6 +126,10 @@ it back if it isn't healthy. The settings are in `deploy/.env.example`. The serv
   address may have two. Refusals are `429` with
   `Retry-After`. Public request bodies are capped at 64 KB and requests at 30 seconds; staff routes have their own limits
   (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`).
+- **Memory for common searches:** `SEARCH_CACHE_MB` (default 32, per process) holds finished answers, and the ones unused
+  longest go first. `0` turns it off. Staff edits, imports and a CLI run against the live database clear it by themselves.
+- **How much a server can carry:** `node scripts/load-test.mjs --url …` measures it. Its first lines say how to start the
+  server for the test; never aim it at a site people are using.
 - **Content-Security-Policy:** pages are sent with a strict policy that allows the inline dark-mode script in
   `index.html` by its hash. The hash is computed when the server starts, so **restart the server after rebuilding Web**.
 - **Backups:** keep `BACKUP_DIR` on the persistent disk too, and copy it off the machine regularly (next section).

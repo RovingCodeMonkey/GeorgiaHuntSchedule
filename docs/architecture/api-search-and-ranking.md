@@ -14,7 +14,7 @@ Detailed reference for public search endpoints, filtering, spatial matching, the
   - The CSV point is used only for lands without polygons, and for the area page's Directions (`PublicLandDto.access`) when it lies within `ACCESS_MILES` (1 km) of the outline.
   - One helper decides that (`trustedAccess` in `lib/geo.ts`), shared with the hunt cards' map links: `HuntDto.land_map` (`{ lat, lon, bounds }` or null) comes from `PublicLandStore.mapTargets(ids)`, one batch per search page: the trusted CSV point else the map pin, rounded to 5 decimals, with the box around all the land's polygon rows (west, south, east, north; null without polygons). Null for hunts without a public land or a land without geometry;
   - the admin hunt list leaves it null.
-- **`SqlitePublicLandStore` in-memory caches:** every `public_land_geometries` row, parsed and compiled (`geometryCache()`: by id and by land; about 20 ms to build), `outlineLandIds` (`landsWithOutline()`), and `cachedMapOutlines` (`mapOutlines()`, a readonly array) are cached in memory and cleared on every geometry, outline, or public-land write (including via `onGeometryChange` from `SqliteLandOutlineStore`). Searches, map pins, `mapOutlines()` and `geometries(id)` read shapes from the cache, so no GeoJSON is read or parsed per request; with a radius, only the R\*Tree's ids are queried. Writes made by another process (a CLI against a running server's database) show after a restart, as for the other caches.
+- **`SqlitePublicLandStore` in-memory caches:** every `public_land_geometries` row, parsed and compiled (`geometryCache()`: by id and by land; about 20 ms to build), `outlineLandIds` (`landsWithOutline()`), and `cachedMapOutlines` (`mapOutlines()`, a readonly array) are cached in memory and cleared on every geometry, outline, or public-land write (including via `onGeometryChange` from `SqliteLandOutlineStore`). Searches, map pins, `mapOutlines()` and `geometries(id)` read shapes from the cache, so no GeoJSON is read or parsed per request; with a radius, only the R\*Tree's ids are queried. Public data written by another process (a CLI against a running server's database) clears them too, on the next request (`DataVersion`, see [Server cache](#server-cache)).
 - SpatiaLite and H3 were considered and rejected.
 
 ## Search API semantics (contract with Web)
@@ -59,7 +59,7 @@ Do not change search semantics silently; `Web/` depends on every rule below:
   - **Quality:** Deer = `avg_success ÷ typical_success` clamped to `LIFT_RANGE` (1/3–3; 1 without history); Bear and Turkey = the highest county level's factor (`LEVEL_FACTORS`) × up to 1.5 for the land's own figures (bears a season on DNR's WMA table, full at 10; gobblers per sq mi on the WMA, full at the county "High" threshold), computed per land in TS from `bearAreasIn` / `turkeyAreasIn` and bound as JSON; other animals 1.
   - **Freshness** (`freshness`, `domain/land-changes.ts`): a land flagged New 1.30, Expanded 1.20 in the flag's hunt year, halved the next (1.15, 1.10), 1 otherwise; the SQL reads it from one JSON object keyed `"<landId>:<season>"` (`landFreshnessIn`).
   - **Closeness:** `1 / (1 + miles / 60)` (0.6 at 40 miles), `÷ 26.7` (0.4 at 40 miles) for Deer hunts under `SMALL_HUNT_HUNTERS` (35) last season; 1 without a search point, unmeasured hunts last with one.
-  - **Boost** (`MARK_BOOSTS`, the largest that applies): the viewer's Going 2, Interested 1.5, another hunt marked Interested or Going at the same land 1.25; an Ignored mark gives none; the viewer's marks are read once and bound as JSON. The viewer comes from the session (`HuntPage.viewerId`, `viewerFor` in `routes/hunts.ts`); signed out means no boost, never a 401. Such responses are `Cache-Control: private, no-store`.
+  - **Boost** (`MARK_BOOSTS`, the largest that applies): the viewer's Going 2, Interested 1.5, another hunt marked Interested or Going at the same land 1.25; an Ignored mark gives none; the viewer's marks are read once and bound as JSON. The viewer comes from the session (`HuntPage.viewerId`, `prepareSearch` in `http/public-search.ts`); signed out means no boost, never a 401. Such responses are `Cache-Control: private, no-store`.
   - `GET /api/hunts/filters` adds `recommendAnimals` (`profile.recommendAnimals`: Deer, Bear, Turkey), the animals the Web offers it for. Bear and turkey figures rank hunts here; they are never shown as a chance of success ([DESIGN.md](../../DESIGN.md) rule 9).
 
 ## Public endpoints
@@ -82,6 +82,25 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 - `GET /api/statewide/zones?season=` (the county map; see [Zone maps](api-domain-features.md#zone-maps)), `GET /api/rut`, `GET /api/county-notices`, `GET /api/county-harvest`, and `GET /api/harvest-stats` (see [api-data-sources.md](api-data-sources.md)).
 - The signed-in user's own data (`/api/me/marks`, `settings`, `profile`, `friends`, `invites`: see [api-auth-and-social.md](api-auth-and-social.md)).
 - Staff endpoints are under `/api/admin` (see [api-auth-and-social.md](api-auth-and-social.md)); `/api/auth/*` is Better Auth's own.
+
+## Server cache
+
+Finished, compressed public answers are kept in the app's memory (`ResponseCache`, `http/response-cache.ts`), so a hit runs no query, builds no JSON and compresses nothing. Reasons and measurements: [the caching plan](../plans/2026-12-caching.md).
+
+- **The public data's version:** one row in `data_version` holds a random token. Triggers replace it on every write to a public table (`PUBLIC_TABLES` in `infra/db/sqlite/data-version.ts`; `PRIVATE_TABLES` are accounts, marks, trips, limits and staff bookkeeping). `Stores.dataVersion()` reads it on each request (about 1 µs).
+  - Every `/api/*` answer carries it as `X-Data-Version`, read before the work: an answer may be newer than it says, never older. The Web doesn't read it yet.
+  - `DataVersion` also notices a commit by another connection (`PRAGMA data_version`) and then clears the shapes the public-land store keeps in memory.
+- **Two parts:**
+  - **Long:** a short, fixed list of answers, kept until the data changes: filter options, zone maps and season harvest results (only for a hunt year the database holds, else they count as a search), rut, county notices, county harvest.
+  - **Searches:** everything people can vary: hunt searches, map points, names, calendar week, month and month rail, quick filter counts, area pages, booklet excerpts, harvest results for chosen lands. At most `SEARCH_CACHE_MB` (32; 0 turns this part off). Stored when asked for the second time within 24 hours; the one unused longest goes first when full; one unused for 24 hours goes too.
+- **Clearing:** a new token empties both parts. An answer is stored only if the token is the same after the work as before it. Which searches were asked for (fingerprints, at most 10,000) survives, so popular ones are stored again at once. Identical requests at the same moment share one piece of work.
+- **The key** is the checked search with each filter list sorted and without repeats (`prepareSearch`), plus what the endpoint adds (sort, page, days shown), hashed. **A new field a search answer depends on must be in the key:** filter fields are by themselves; anything else is passed to `entry(kind, parts)`.
+- **Never kept** (`entry` is null, `cache: skip` in the log): a search with a location, an answer worked out for a signed-in person, free-day counts (`/calendar/ranges/search`: one person's dates), `/public-lands/near`, exports, and anything that isn't a `200`.
+- **Signed-in people share the public copy when nothing of theirs changes it:** `marks` is dropped when it hides none of their marks, and a Recommended sort is worked out without a viewer when they have no Interested or Going hunt (`HuntMarkStore.statuses`). Their answer stays `Cache-Control: private, no-store`.
+- **Encodings (`EncodedJson`, `http/encoded-json.ts`):** the gzip copy is stored and unpacked for a client that doesn't take gzip. Up to 256 K characters it is made at once (1 to 2 ms for a page of hunts, 5 ms at the limit): handed to Node's threads on a busy one-core server, a small answer waited 200 ms or more. Reference GETs also send a weak `ETag` and `Cache-Control: no-cache`, and answer `304`.
+- **The map outlines** keep a check of their own, so a hunt edit doesn't compress them again ([Land outlines](api-domain-features.md#land-outlines)).
+- **The request log** has `cache: hit | miss | skip`, never the key or the search. Rate limits run first, so a hit counts too.
+- **Load test:** `node scripts/load-test.mjs --url …` sends a mix of page loads, searches, map and calendar views. Its header says how to start the server for it. Never aim it at a site people are using.
 
 ## Exports
 

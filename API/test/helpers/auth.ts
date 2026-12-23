@@ -21,7 +21,7 @@ export const PASSWORD = 'correct horse battery staple';
  */
 export function authApp(
   env: Record<string, string> = {},
-  extra: Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes'> = {},
+  extra: Partial<Pick<AppDeps, 'harvestSource' | 'sourceArchive' | 'pageRenderer' | 'sourceProbes' | 'logger'>> = {},
   database: Database = openDatabase('sqlite::memory:'),
 ) {
   const config = loadConfig({
