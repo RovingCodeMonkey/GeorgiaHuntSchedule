@@ -3,15 +3,14 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io
+next: Section 5 items 10 onwards (Terraform, workflows, runbook); the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 build: Opus, high
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
-`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. Section 6 is answered; the
-address may still change. The infrastructure (items 8 onwards) comes next; each numbered change in section 5 can be its own
-PR.
+`fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. The image and `deploy/` (items 8 and 9)
+are built too, and CI runs a practice deploy with them. Section 6 is answered; the address may still change. Terraform (item 10) comes next; each numbered change in section 5 can be its own PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
 whole environment can be rebuilt from nothing, pages are quick in the eastern US, and the monthly bill stays as low
@@ -148,8 +147,8 @@ Two stacks, so a rebuild never touches the data or the address:
   Lightsail and state; restore test: read-only on `ga-hunts-db`; `seed-sync.yml`: read-only on `ga-hunts-sources`
   `seeds/*`), the Lightsail static IP, and the DNS record if it lives in Route 53.
 - **`infra/terraform/box`** (applied by the rebuild workflow): the Lightsail instance, its key pair, the static-IP
-  attachment, the firewall (22, 80, 443) and `user_data` that installs Docker, the Compose plugin and the AWS CLI,
-  turns on `unattended-upgrades` (security updates), adds swap and creates `/opt/ga-hunts`.
+  attachment, the firewall (22, 80, 443) and `user_data` that installs Docker and the Compose plugin (no AWS CLI: Compose
+  runs it as a container, `snapshot-upload`), turns on `unattended-upgrades` (security updates), adds swap and creates `/opt/ga-hunts`.
   - **Never set `create_before_destroy` on the instance.** Terraform's default (destroy, then create) guarantees
     only one Litestream ever writes to the replica; two writers on one replica path corrupt it.
 
@@ -159,6 +158,19 @@ fail2ban. A later option is pull-based deploys (the box polls for a new tag), bu
 project needs.
 
 ### 3.4 Compose (`deploy/compose.yaml`) and Caddy
+
+Built; the files are the truth where they differ from this section. What building them added:
+
+- `volume-owner`, a one-shot before `restore`, gives the new volume to uid 1000. Docker makes it root's, and neither
+  Litestream nor the app runs as root.
+- The app's settings are named one by one in `compose.yaml` instead of `env_file: .env`, so the app never holds Litestream's
+  key (3.1). **A new setting that production changes must be added there**, such as the source archive's three (3.5).
+- `lb_try_duration` is 30 s, not 15: the app takes about 5 s to start on a fast desktop with its database in place.
+- HTTP/3 is off, because the firewall keeps UDP 443 shut.
+- The Caddyfile is `deploy/caddy/Caddyfile`, and its folder is mounted. The workflows copy the folder.
+- `migrate.js` can fail after its migrations were kept (the foreign-key check comes last). `deploy.sh` then writes `.blocked`,
+  and refuses every deploy until someone restores the copy and deletes that file. The runbook (item 14) needs this step.
+- A failed release's log stays on the server (`failed-release.log`): the repository's workflow logs are public.
 
 - `restore`: `litestream restore -if-db-not-exists -if-replica-exists -config /etc/litestream.yml /data/hunts.db`.
   It does nothing on a box that already has a database, and nothing on the very first deploy (empty bucket).
@@ -246,12 +258,13 @@ On push to `main`:
    run `/opt/ga-hunts/deploy.sh <sha>`. The job runs only when the repository variable `DEPLOY_ENABLED` is `true`
    (`if: vars.DEPLOY_ENABLED == 'true'`), so merges before the box exists still publish images without failing.
 
-`deploy/deploy.sh` (copied to the box by the workflow each time):
+`deploy/deploy.sh` (copied to the box by the workflow each time). On a new box it starts
+everything (`docker compose up -d`), waits up to 5 minutes for a healthy site and writes `.release`. Otherwise:
 
 1. `docker compose pull app` for the new tag. Read the running tag from `.release` as `PREVIOUS`.
-2. `docker compose run --rm app node dist/cli/migrate.js --check`. If migrations are pending:
-   1. `node dist/cli/backup.js --to /data/snapshots/pre-<sha>.db`, then `aws s3 cp` it to
-      `s3://<bucket>/snapshots/` (and delete the local copy). The backup CLI opens without migrating (section 2
+2. `docker compose run --rm --no-deps app node dist/cli/migrate.js --check`. If migrations are pending:
+   1. `node dist/cli/backup.js --to /data/snapshots/pre-<sha>.db`, then copy it to
+      `s3://<bucket>/snapshots/` with the `snapshot-upload` service (and delete the local copy). The backup CLI opens without migrating (section 2
       item 10), so the snapshot really is the schema before this release.
    2. `node dist/cli/migrate.js` against the live database while the old release keeps serving. If it fails, stop:
       the old release is still up, and the snapshot is in S3.
@@ -259,7 +272,8 @@ On push to `main`:
    `--no-deps` leaves `restore` and `litestream` alone (without it Compose re-runs the one-shot `restore`).
 4. Poll `/health` (through Caddy, on the real host name) for up to 60 s until it answers `200` with
    `"version": "<sha>"` and `"db": { "ok": true }`.
-5. Healthy: write `<sha>` to `.release`, prune old images (keep the last three). Unhealthy:
+5. Healthy: write `<sha>` to `.release` and to `IMAGE_TAG` in `.env` (so `docker compose` by hand uses the running image),
+   prune old images (keep the last three), reload Caddy's config. Unhealthy:
    `IMAGE_TAG=$PREVIOUS docker compose up -d --no-deps app`, check health again, and fail the job loudly either way.
 
 A rollback never runs a down-migration: thanks to expand/contract (4.3), the previous release works with the new
@@ -275,9 +289,9 @@ Inputs: image tag (default: the one in the latest successful release) and a conf
    lost.
 1. `terraform apply -replace=aws_lightsail_instance.app` in `infra/terraform/box` (OIDC role).
 2. Wait for SSH and `cloud-init status --wait`.
-3. Copy `compose.yaml`, `Caddyfile`, `litestream.yml` and `deploy.sh`; write `.env`.
-4. `docker compose up -d`: `restore` pulls the latest replica, then Litestream, then the app, then Caddy.
-5. Health check as in 4.1; the static IP moves with the attachment, so DNS doesn't change.
+3. Copy `compose.yaml`, `caddy/`, `litestream.yml` and `deploy.sh`; write `.env`.
+4. `deploy.sh <tag>`: `restore` pulls the latest replica, then Litestream, then the app, then Caddy.
+5. The script checks health as in 4.1; the static IP moves with the attachment, so DNS doesn't change.
 
 **Point-in-time recovery** (bad data, not a lost box) is a runbook step, not a workflow: stop `app` and
 `litestream`, move `hunts.db*` aside, `litestream restore -timestamp <UTC> -o /data/hunts.db`, start again. A
@@ -376,9 +390,11 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    time (start-up idempotence is what makes rollback safe).
 7. **Migration journal test** (done in `feat/deploy-app-readiness`) (`API/test/infra/db/migrations.test.ts`): journal `when` values strictly increase with
    `idx`, every journal tag has its `.sql` file and every `.sql` file is in the journal.
-8. **`Dockerfile`, `.dockerignore`** at the root (section 3.6). CI: build the image in `check.yml` on PRs (no push) so
+8. **`Dockerfile`, `.dockerignore`** (done) at the root (section 3.6). CI: build the image in `check.yml` on PRs (no push) so
    a broken Dockerfile fails the PR.
-9. **`deploy/`**: `compose.yaml`, `Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only).
+9. **`deploy/`** (done): `compose.yaml`, `caddy/Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only). The `image`
+   job in `check.yml` also runs `deploy/test/stack.sh`: these files with a stand-in for S3, through a first start, a migration,
+   a failed migration, a release that doesn't start, and a lost server restored from the copy.
 10. **`infra/terraform/base` and `infra/terraform/box`** (section 3.3), with a short README for the first, manual
     apply. `base` also creates the `ga-hunts-sources` bucket (with versioning ON), the app's IAM user scoped to it,
     the `seed-sync.yml` read-only OIDC role (see [2026-12-source-archive-s3.md](2026-12-source-archive-s3.md)), and the
@@ -399,8 +415,8 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 1. Apply `base` by hand; note the static IP; point DNS at it.
 2. Fill the `production` environment's secrets; make the GHCR package public after the first image push.
 3. Run "Rebuild environment": the bucket is empty, so `restore` does nothing and the app seeds a fresh database.
-   This one start runs with `REQUIRE_EXISTING_DB` unset (it would refuse the missing file); every later start sets
-   it to `true`.
+   This one start runs with `REQUIRE_EXISTING_DB=false` (it would refuse the missing file); blank means `true` in
+   `compose.yaml`, so clear it afterwards.
    Then set the repository variable `DEPLOY_ENABLED=true`, so merges deploy from now on.
 4. `docker compose exec app node dist/cli/invite.js --email … --name … --role admin` for the first admin.
 5. Run the restore test by hand once and check it passes.

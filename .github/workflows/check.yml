@@ -112,3 +112,28 @@ jobs:
             Web/playwright-report/
             Web/test-results/
           retention-days: 14
+
+  image:
+    name: Container image and practice deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # As in the jobs above.
+      - name: Are only documents changed?
+        id: changes
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: node scripts/docs-only.mjs
+      - name: Check the shell scripts
+        if: steps.changes.outputs.docs_only != 'true'
+        run: shellcheck --severity=warning deploy/deploy.sh deploy/test/stack.sh
+      # Built and thrown away: nothing is published from here.
+      - name: Build the image
+        if: steps.changes.outputs.docs_only != 'true'
+        run: docker build --build-arg APP_VERSION="$GITHUB_SHA" --tag ga-hunts:ci .
+      # The real deploy files with a stand-in for S3: first start, a migration, two bad releases, a restore.
+      - name: Practice deploy
+        if: steps.changes.outputs.docs_only != 'true'
+        run: deploy/test/stack.sh ga-hunts:ci
