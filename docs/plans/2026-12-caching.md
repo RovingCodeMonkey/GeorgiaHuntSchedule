@@ -3,12 +3,12 @@
 <!-- plan
 index: Caching on the server and in the browser
 status: In progress
-next: PR 1 `feat/server-cache` (server cache, migration 0043) waits for review; then `feat/near-lists` and `feat/browser-cache` (no migrations); all before the July launch
+next: PR 1 `feat/server-cache` (#192: server cache, migration 0043) waits for review; then `feat/near-lists` and `feat/browser-cache` (no migrations); all before the July launch
 mockups: no
 build: Opus, high
 -->
 
-Status: **In progress** (Dec 23, 2026). The first PR, `feat/server-cache`, is built (sections 2 and 3; what differs is in
+Status: **In progress** (Dec 23, 2026). The first PR, `feat/server-cache` (#192), is built (sections 2 and 3; what differs is in
 section 6). Asked for by the owner on Dec 22 after a load test the same day. It replaces the plan "Staff changes
 reach open pages and the offline copy" from the [architecture review](../history/2026-12-architecture-review.md): the
 signal that clears the server's cache is the same one that tells browsers their copy is old, so they are built together.
