@@ -1,7 +1,7 @@
 # terraform test: against a made-up AWS, so it needs no account and creates nothing.
 
 mock_provider "aws" {
-  # Known while planning, so the roles' trust can be read. Everything else is planned as on the first real apply.
+  # Known while planning, so the roles' trust can be read.
   mock_resource "aws_iam_openid_connect_provider" {
     override_during = plan
     defaults        = { arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com" }
@@ -14,6 +14,11 @@ variables {
 
 run "access" {
   command = plan
+
+  # Not the email records: a made-up SES gives an empty list where the real one says "known after apply".
+  plan_options {
+    target = [aws_iam_role_policy.github, aws_iam_user_policy.server]
+  }
 
   assert {
     condition = alltrue([
