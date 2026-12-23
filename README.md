@@ -129,7 +129,8 @@ it back if it isn't healthy. The settings are in `deploy/.env.example`. The AWS 
   (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`).
 - **Memory for common searches:** `SEARCH_CACHE_MB` (default 32, per process) holds finished answers and the hunt lists that
   "near me" searches share, and the ones unused
-  longest go first. `0` turns it off. Staff edits, imports and a CLI run against the live database clear it by themselves.
+  longest go first. `0` turns it off, except for
+  reference data and what near-me searches share of each hunt (about 8 MB for each hunt year in use). Staff edits, imports and a CLI run against the live database clear it by themselves.
 - **How much a server can carry:** `node scripts/load-test.mjs --url …` measures it. Its first lines say how to start the
   server for the test; never aim it at a site people are using.
 - **Content-Security-Policy:** pages are sent with a strict policy that allows the inline dark-mode script in

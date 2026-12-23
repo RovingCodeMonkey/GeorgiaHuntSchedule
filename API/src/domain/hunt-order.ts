@@ -1,6 +1,6 @@
 /**
  * A search's order and clusters worked out in memory, from facts read once for a whole hunt year (`HuntStore.huntFacts`).
- * The SQL in `infra/db/sqlite/hunt-query.ts` stays the reference: `test/services/hunt-lists.test.ts` compares the two.
+ * The SQL in `infra/db/sqlite/hunt-query.ts` stays the reference: `test/http/hunt-lists.test.ts` compares the two.
  */
 import { groupOfAnimal, type AnimalGroup } from './animal-groups.js';
 import { closeness } from './recommend.js';

@@ -120,7 +120,7 @@ A search near a point, or with someone's marks, has an answer of its own that is
 - **Never put a location, a user or a mark in a shared key or value**; `test/http/cached-answers.test.ts` checks it.
 - **The SQL search is the reference**, and still answers searches that are the same for everyone, names and calendars with a radius, exports and staff pages. `huntFacts` reads its values with the same SQL expressions, and `test/http/hunt-lists.test.ts` compares about 140 random searches both ways, in every sort. **A new sort key** needs its value in `HuntFacts` (it won't compile without).
 - **A change while a search runs:** the shared values are read one after another, so `whileUnchanged` drops an answer whose data version moved, and the SQL search answers instead.
-- **The first search after a change** reads the hunt year's facts again, about 0.15 s.
+- **The first search after a change** reads the hunt year's facts again, about 0.15 s in the request (an accepted exception to the worker-thread rule: two or three SQL searches took as long). `SEARCH_CACHE_MB=0` turns off the lists only; facts, cards and ruts are bounded by the hunts there are, about 8 MB for each hunt year in use.
 - **Measured** (Dec 23, 2026, the owner's PC): any animal nearest first 78 ms before, 13 after; deer within 50 miles 35 and 2; deer by Recommended 66 and 6; deer map points 26 and 8.
 
 ## Exports
