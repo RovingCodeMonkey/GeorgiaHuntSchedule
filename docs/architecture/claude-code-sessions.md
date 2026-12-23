@@ -29,19 +29,25 @@ Dec 23, 2026: the claude.ai project leads, and the threads that build run **on t
 
 - **Setting it up:** in a terminal in the main checkout, `claude remote-control --spawn worktree`, left running (Claude Code
   2.1.302 or later). The computer must stay awake. The first thread asks to be allowed to use the folder.
-- **One PR is built at a time, stacked,** so work goes on when the owner can't review (their suggestion, Dec 23). Each new PR
-  branches from the one before and has it as its base, so its diff shows only its own changes.
+- **Two plans are built at a time** (one until the owner raised it on Dec 23), so work goes on when they can't review. The
+  lead session picks two that are unlikely to touch the same files, and tells each thread what the other is building.
+  - Each build has its own worktree, and so its own ports and databases. It leaves the main checkout and the other build's
+    worktree and servers alone.
+  - Only one of the two may have a migration: both would take the same number.
+  - A build that must touch a file the other is likely to change keeps that change small and names it in its PR.
+- **Within one plan, PRs are stacked:** each new PR branches from the one before and has it as its base, so its diff shows only its
+  own changes. The first PR of a plan branches from `main`, unless it needs an open one.
 - **Order:** the build order in [`docs/plans/README.md`](../plans/README.md).
-- **At most five PRs wait for review** (three until the owner raised it on Dec 23). Then building stops. A change asked for in the first PR has to be merged up through
+- **At most five PRs wait for review,** both builds counted together (three until the owner raised it on Dec 23). Then building stops. A change asked for in the first PR has to be merged up through
   every one above it, so a taller stack makes each correction dearer.
-- **Before the next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
+- **Before a build's next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
   dealt with. Otherwise the next PRs build on the mistake.
 - **Stop the stack** when a choice is the owner's to make, or CI still fails after two real attempts.
 - **Each PR gets a new thread,** started with the model and effort in the plan's build order (or its `build` line).
 - **Merging:** only the owner, from the bottom up, with "Create a merge commit". Squashing makes the PRs above conflict. GitHub
   deletes the merged branch, and the next PR then points at `main` by itself. A stacked branch syncs with
   `npm run sync -- --onto origin/<branch below>` until then.
-- **Migrations** are safe in one stack, because each PR sees the number the one below took.
+- **Migrations** are safe in one stack, because each PR sees the number the one below took. Two stacks don't see each other.
 - **The limit:** nothing in Claude Code aims for a percentage. Claude Code's guide says a session run through Remote Control doesn't
   start waiting for the reset by itself, so at the limit it may need a message, or `/rate-limit-options` on the computer. Find
   out on the first evening. The weekly limit counts too.
