@@ -62,7 +62,7 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
 
 - **State & Privacy:**
   - Filters live in the URL via TanStack Router search params (`Web/src/search/schema.ts`, Zod). Invalid values fall back to unset so old/edited links never break.
-  - zustand (`Web/src/state/ui.ts`, persisted) holds only UI preferences/state (user location, basemap, accent, share preference, desktop sidebar visibility, transient modes). **Never put the user's location in the URL**; "Share" opts in via rounded `near=lat,lon`. Friends' names never enter the URL or storage either: the calendar's Friends filter lives in the in-memory `useCalendarFriends` (`Web/src/state/calendarFriends.ts`), reset on sign-out.
+  - zustand (`Web/src/state/ui.ts`, persisted) holds only UI preferences/state (user location, basemap, accent, share preference, desktop sidebar visibility, transient modes). **Never put the user's location in the URL**; "Share" opts in via rounded `near=lat,lon`. Friends' names never enter the URL or storage either: the calendar's Friends filter lives in the in-memory `useCalendarFriends` (`Web/src/state/calendarFriends.ts`), reset on sign-out. Free days (the calendar's Availability) live only on the account (`GET`/`PATCH /api/me/free-days`, `useFreeDays`): never in the URL, offline storage or friends' views.
   - A signed-in user's last search is kept on the account (`me.user.saved_search`), restored only on a bare `/` (`Web/src/search/useSavedSearch.ts`), and saved only after the user's own change (`noteUserSearchChange()`); a URL key added to `searchSchema` must be classified in `SAVED_KEYS` (`Web/src/search/saved.ts`), and `near`, `season`, `page`, `on` are never saved.
 - **Server data & RPC:**
   - TanStack Query (`Web/src/api/queries.ts`) consumes Hono RPC `hc<ApiRoutes>` (`Web/src/api/client.ts`). Import DTO/vocabulary types from `@ga-hunts/api/*` (`API/src/http/rpc.ts`); never hand-write API response types in `Web/`.
@@ -71,7 +71,7 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
 - **Navigation, A11y & Offline Hygiene:**
   - Internal links use typed `AnchorLink` / `ButtonLink` (`createLink`), never untyped `Anchor component={Link}`. Interactive labelled groups need `role="group"` and `aria-labelledby` with `useId()`, never duplicate fixed IDs or duplicate `<h1>`s; skip link targets `#main-content`.
   - Mantine 9 differs from v7/v8 (e.g., `Collapse` uses `expanded`, not `in`); verify types in `node_modules/@mantine/*`.
-  - Offline field mode (`Web/src/app/queryPersist.ts`) persists **only** allowlisted non-personal public queries (`shouldDehydratePublicQuery`); never persist auth, marks, friends, invites, admin, `marks` queries, or signed-in `recommended` searches (anonymous `'anon'` recommended searches persist safely offline).
+  - Offline field mode (`Web/src/app/queryPersist.ts`) persists **only** allowlisted non-personal public queries (`shouldDehydratePublicQuery`); never persist auth, marks, free days or Availability's counts (`['hunts', 'calendar-ranges', …]`), friends, invites, admin, `marks` queries, or signed-in `recommended` searches (anonymous `'anon'` recommended searches persist safely offline).
 
 ## Web testing notes
 

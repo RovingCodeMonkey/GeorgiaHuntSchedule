@@ -51,6 +51,13 @@ describe('shouldDehydratePublicQuery', () => {
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-month', 'anon', month]))).toBe(true);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-months', 'anon', { season: [2026] }]))).toBe(true);
     expect(shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-month', 'signed-in', month]))).toBe(false);
+    // Availability's free days and their counts are the user's own, whatever the scope.
+    expect(shouldDehydratePublicQuery(fakeQuery(['free-days']))).toBe(false);
+    expect(
+      shouldDehydratePublicQuery(
+        fakeQuery(['hunts', 'calendar-ranges', 'anon', { ranges: [{ from: '2026-12-24', to: '2027-01-03' }] }]),
+      ),
+    ).toBe(false);
     expect(
       shouldDehydratePublicQuery(fakeQuery(['hunts', 'calendar-months', 'anon', { season: [2026], marks: ['going'] }])),
     ).toBe(false);

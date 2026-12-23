@@ -105,4 +105,8 @@ test('marks free days, opens their hunts in the List, and loses booked days', as
   if (first.slice(0, 7) !== middle.slice(0, 7)) await page.getByRole('button', { name: 'Next month' }).click();
   await expect(dayButton(page, middle)).toHaveAttribute('aria-pressed', 'false');
   await expect(dayButton(page, middle)).toHaveAccessibleName(/: booked, /);
+  // DESIGN.md's pictures: the free days split by the Going hunt, with My free dates beside them on desktop.
+  await page.goto(`/?view=calendar&cal=availability&on=${first}${animal}`);
+  await expect(page.getByRole('link', { name: /^Free: / }).first()).toContainText(/\d+ hunts?/);
+  await page.screenshot({ path: `test-results/calendar-availability-${testInfo.project.name}.png` });
 });

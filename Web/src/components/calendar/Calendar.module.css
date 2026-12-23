@@ -574,9 +574,11 @@
  * Availability. A free day in the header and a set of free days look like the month rail's chosen
  * month (accent tint, accent border); the first day picked waits outlined for its last.
  */
+/* Free days share today's tint, so they also get the free bar's green underline to tell them apart. */
 .dayFree {
   background: var(--mantine-primary-color-light);
   font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--mantine-primary-color-filled);
 }
 
 .dayFirst {

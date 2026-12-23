@@ -41,15 +41,20 @@ export const PUBLIC_GC_QUERY_KEYS: readonly (readonly string[])[] = [
   ['hunts', 'calendar-months', 'anon'],
 ];
 
+/** Keys whose body carries the user's own data whatever the scope: Availability's free days, as `ranges`. */
+const PERSONAL_HUNT_QUERIES: ReadonlySet<string> = new Set(['calendar-ranges']);
+
 /**
  * Only non-personal public queries in a successful state are persisted to IndexedDB:
- * auth/account/marks/friends/invites/admin queries and signed-in or marked searches are excluded,
- * while anonymous `recommended` searches are persisted for offline field mode.
+ * auth/account/marks/friends/invites/admin/free-days queries, Availability's counts and signed-in or
+ * marked searches are excluded, while anonymous `recommended` searches are persisted for offline field mode.
  */
 export function shouldDehydratePublicQuery(query: Query): boolean {
   if (query.state.status !== 'success') return false;
   const prefix = query.queryKey[0];
   if (typeof prefix !== 'string' || !PUBLIC_QUERY_PREFIXES.has(prefix)) return false;
+  const kind = query.queryKey[1];
+  if (prefix === 'hunts' && typeof kind === 'string' && PERSONAL_HUNT_QUERIES.has(kind)) return false;
   if (hasSignedInScope(query) || hasMarkedBody(query)) return false;
   if (hasRecommendedBody(query) && !hasAnonScope(query)) return false;
   return true;

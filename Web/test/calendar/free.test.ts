@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, it } from 'vitest';
 import {
   bookedDays,
@@ -19,12 +20,15 @@ import {
   wholeHuntText,
 } from '../../src/calendar/free';
 import { weekOf } from '../../src/calendar/window';
+import { FREE_DAYS_KEY } from '../../src/marks/useFreeDays';
+import { dropPersonalQueries } from '../../src/marks/useMarks';
 import { searchSchema } from '../../src/search/schema';
 import { huntMark } from '../msw/auth';
 
 // The owner's example: free Dec 24 – Jan 3 (eleven days), seen on Dec 20, 2026.
 const TODAY = '2026-12-20';
-const holiday = [{ from: '2026-12-24', to: '2027-01-03' }];
+const set = { from: '2026-12-24', to: '2027-01-03' };
+const holiday = [set];
 
 describe('picking free days', () => {
   it('waits for the last day after the first, then adds every day between, in either order', () => {
@@ -114,10 +118,10 @@ describe('free days less booked days', () => {
 
   it('cuts each set to the week, rounding only the ends inside it', () => {
     expect(freeBars(holiday, weekOf('2026-12-28'))).toEqual([
-      { range: holiday[0], from: '2026-12-28', to: '2027-01-03', opens: false, closes: true },
+      { range: set, from: '2026-12-28', to: '2027-01-03', opens: false, closes: true },
     ]);
     expect(freeBars(holiday, weekOf('2026-12-21'))).toEqual([
-      { range: holiday[0], from: '2026-12-24', to: '2026-12-27', opens: true, closes: false },
+      { range: set, from: '2026-12-24', to: '2026-12-27', opens: true, closes: false },
     ]);
     expect(freeBars(holiday, weekOf('2027-01-04'))).toEqual([]);
   });
@@ -163,11 +167,11 @@ describe('whole-hunt Going marks', () => {
 
 describe("a set's labels and List", () => {
   it('labels the set, its count and what is announced after the second tap', () => {
-    expect(freeSetLabel(holiday[0])).toBe('Dec 24 – Jan 3 · 11 days');
+    expect(freeSetLabel(set)).toBe('Dec 24 – Jan 3 · 11 days');
     expect(huntsLabel(undefined)).toBeNull();
     expect(huntsLabel(0)).toBe('No hunts');
     expect(huntsLabel(129)).toBe('129 hunts');
-    expect(savedAnnouncement(holiday[0], 129)).toBe('Free December 24 to January 3, 129 hunts');
+    expect(savedAnnouncement(set, 129)).toBe('Free December 24 to January 3, 129 hunts');
     expect(savedAnnouncement({ from: '2026-12-26', to: '2026-12-26' }, undefined)).toBe('Free December 26');
   });
 
@@ -181,7 +185,7 @@ describe("a set's labels and List", () => {
       weapon: ['Archery'],
       page: 2,
     });
-    expect(freeListSearch(search, holiday[0], TODAY)).toEqual({
+    expect(freeListSearch(search, set, TODAY)).toEqual({
       view: 'list',
       when: 'dates',
       start_date: '2026-12-24',
@@ -189,6 +193,15 @@ describe("a set's labels and List", () => {
       animal: ['Deer'],
       weapon: ['Archery'],
     });
-    expect(freeListSearch(search, holiday[0], '2026-12-30')).toMatchObject({ start_date: '2026-12-30' });
+    expect(freeListSearch(search, set, '2026-12-30')).toMatchObject({ start_date: '2026-12-30' });
+  });
+});
+
+describe('signing out', () => {
+  it("drops the user's free days with the other personal data", () => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData(FREE_DAYS_KEY, holiday);
+    dropPersonalQueries(queryClient);
+    expect(queryClient.getQueryData(FREE_DAYS_KEY)).toBeUndefined();
   });
 });

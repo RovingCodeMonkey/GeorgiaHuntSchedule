@@ -1,14 +1,11 @@
 # Plan: Availability tab on the Calendar
 
-<!-- plan
-index: Availability tab on the Calendar, and the hunts open on your free days
-status: Todo
-next: Build as `feat/calendar-availability`, after the calendar in place plan (next free migration)
-mockups: yes
--->
+Status: **Done** (Dec 22, 2026), as `feat/calendar-availability`, PR #TBD (migration `0040_free_days.sql`).
 
-Status: **Todo** (Dec 22, 2026). The owner approved the designs that day. One PR, with a migration (the next free number
-when built).
+> Historical record, kept for why Availability works as it does and how its counts match the List. The current rules are
+> in [DESIGN.md](../../../DESIGN.md) ("Calendar", "Availability") and
+> [docs/architecture/](../../architecture/web-features.md) ("Season calendar, My hunts & Availability", "Account data",
+> "Runs of days").
 
 ## Why
 
@@ -51,7 +48,7 @@ The owner approved all eight. Screens 6 to 8 show cases that the first five don'
   account's. All of them are also on the owner's private
   [design canvas](https://claude.ai/artifact/ErkurAjzsjEdf5GEowER3J).
 - Screens 1 and 2 differ from today's site only by the new tab. The
-  [calendar in place plan](../../history/2026-12-calendar-in-place/README.md) changes what is inside those two tabs first, so
+  [calendar in place plan](../2026-12-calendar-in-place/README.md) changes what is inside those two tabs first, so
   follow it there, not these pictures.
 
 ## Branch
@@ -75,7 +72,7 @@ Files: `API/src/domain/mark-days.ts`, new `domain/free-days.ts`, `domain/stores.
 - **Same rules as marks:** `requireSession`, `no-store`, the per-user write limit, not audited. Free days are in no friends
   route, invite, export or `.ics` file.
 - **`subtractDays(a, b)`** in `mark-days.ts`: the days of `a` that aren't in `b`, merged. The Web uses it for free days less
-  booked days, and so will the [AI assistant plan](../2026-12-ai-hunt-planning/README.md).
+  booked days, and so will the [AI assistant plan](../../plans/2026-12-ai-hunt-planning/README.md).
 
 ## 2. How many hunts are open on each set (API)
 
@@ -180,8 +177,8 @@ Beside the calendar on desktop, and a **Calendar | My free dates** tab on phones
 - Free dates as a choice in the **When** filter. Each set has its own button instead, so search keeps its one date range.
 - Hunts open only on certain weekdays count on every day of their dates, as in the List today. In 2026 that is 470 of
   4,890 hunts ("Days: Wed, Sat"), none of them deer, bear or turkey.
-- Building a whole plan from the free days. The [AI assistant plan](../2026-12-ai-hunt-planning/README.md) does that, and
-  its [guide](../2026-12-assistant-guide/README.md) adds a link to it under My free dates.
+- Building a whole plan from the free days. The [AI assistant plan](../../plans/2026-12-ai-hunt-planning/README.md) does that, and
+  its [guide](../../plans/2026-12-assistant-guide/README.md) adds a link to it under My free dates.
 
 ## Tests
 
@@ -203,9 +200,9 @@ Beside the calendar on desktop, and a **Calendar | My free dates** tab on phones
   and new pictures `calendar-availability-phone.png` and `calendar-availability-desktop.png`.
 - **`docs/architecture/`:** the tab in `web-features.md` ("Season calendar & My hunts"), the table and routes in
   `api-auth-and-social.md` ("Account data"), the count in `api-search-and-ranking.md` (beside the month rail).
-- **[Help page](../2026-12-help-page.md):** its Calendar and "With an account" sections gain the tab and "How do I find hunts
+- **[Help page](../../plans/2026-12-help-page.md):** its Calendar and "With an account" sections gain the tab and "How do I find hunts
   for the days I'm free?".
-- **[Launch readiness](../2026-12-launch-readiness.md):** the privacy page lists free dates among what an account stores.
+- **[Launch readiness](../../plans/2026-12-launch-readiness.md):** the privacy page lists free dates among what an account stores.
 
 If either of the last two is already built, change the page instead of the plan.
 
@@ -216,3 +213,22 @@ If either of the last two is already built, change the page instead of the plan.
 - Marking a hunt Going takes its days off the free dates, and dropping it gives them back.
 - All hunts and My hunts look and work as before, apart from the new tab.
 - `npm run check` and `npm run test:e2e` pass.
+
+## How the build differed
+
+- **One API commit for sections 1 and 2.** Both add to `domain/stores.ts`, so free days and the counts per run went in
+  together.
+- **The counts leave out hunts with a start but no end,** as the List does (its date filter is `end_date ≥ from`). The
+  2026 seeds have none, but the API tests compare every count with the List's `hunt_total`. With the rut filter on, which
+  reads the search's own dates, each run is counted with the List's own count instead.
+- **Day names use "Thu 24 Dec"** ("ddd D MMM"), so each toggle's spoken name starts with the text it shows, as axe's
+  visible-text rule wants. The month rail draws "8 free" with CSS (`capWord`) for the same reason.
+- **Free days in the header are also underlined** in the accent: the accent tint alone looked like today's column.
+- **The e2e test uses dates relative to today, not `page.clock`.** The API drops days before its own today, and the e2e
+  server has no fake clock. The owner's example runs while it is ahead; from Dec 23 on, eleven days from two days on.
+- **The `a11y.test.tsx` check became axe in the browser.** `e2e/a11y.spec.ts`'s signed-in test checks Availability with a
+  free bar, with a first day picked, and My free dates, phone and desktop, light and dark. jsdom can't measure colour.
+- **By eye:** phone and desktop in light mode only (the DESIGN.md pictures). 320 px, dark mode beyond axe, other accents
+  and keyboard-only use weren't checked by eye.
+- **`focusPlanBar` moved** to its own file (`components/calendar/focusPlanBar.ts`), since both panes use it and a
+  component file may only export components.
