@@ -1,5 +1,5 @@
 import { Badge, Box, Button, Indicator, Menu, Text, Tooltip, UnstyledButton } from '@mantine/core';
-import { IconCalendarPlus, IconLogout, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
+import { IconCalendarPlus, IconLogout, IconMap2, IconSettings, IconShieldLock, IconUsers } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
 import type { JSX } from 'react';
@@ -21,8 +21,8 @@ function menuLabel(requests: number, invites: number, markedOnly: string | null)
 }
 
 /**
- * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, friends, account, admin area
- * for staff, sign out).
+ * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, trips, friends, account, admin
+ * area for staff, sign out).
  * The avatar shows the number of friend requests and hunt invites waiting, else a dot while "My
  * marks" isn't the default.
  * Signed out: a "Sign in" button only when the site allows registration; while accounts are
@@ -96,6 +96,9 @@ export function AccountMenu(): JSX.Element | null {
           Add my Going hunts to my calendar
         </Menu.Item>
         <Menu.Divider />
+        <Menu.Item component={Link} to="/trips" leftSection={<IconMap2 size={16} />}>
+          Trips
+        </Menu.Item>
         <Menu.Item
           component={Link}
           to="/friends"

@@ -1,0 +1,49 @@
+/* The whole window: the map, the fixed pin, and the choices over its foot. */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: var(--mantine-color-body);
+  padding-top: env(safe-area-inset-top);
+}
+
+.top {
+  position: absolute;
+  top: calc(10px + env(safe-area-inset-top));
+  left: 10px;
+  z-index: 2;
+}
+
+/* The pin's point is the map's middle. */
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -100%);
+  color: var(--mantine-color-text);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 40%));
+  z-index: 1;
+}
+
+.circle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px dashed var(--mantine-color-text);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--mantine-color-text) 8%, transparent);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.panel {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  max-width: 480px;
+  margin: 0 auto;
+  z-index: 2;
+}

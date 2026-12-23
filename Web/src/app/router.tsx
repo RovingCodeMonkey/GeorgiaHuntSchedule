@@ -132,6 +132,29 @@ const accountRoute = createRoute({
   component: lazyRouteComponent(() => import('../pages/account/AccountPage'), 'AccountPage'),
 });
 
+/** The user's trips: on now, coming up, past. Personal, behind sign-in like every route here. */
+const tripsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/trips',
+  component: lazyRouteComponent(() => import('../pages/trips/TripsPage'), 'TripsPage'),
+});
+
+/** New trip: tick Going hunts and free days. `hunt` ticks one hunt (opened from that hunt). */
+const newTripRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/trips/new',
+  validateSearch: z.object({ hunt: z.coerce.number().int().positive().optional().catch(undefined) }),
+  component: lazyRouteComponent(() => import('../pages/trips/NewTripPage'), 'NewTripPage'),
+});
+
+/** One trip: its map and plan. `add=pin` opens "Add a pin" (New trip's "Somewhere else"). */
+const tripRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/trips/$tripId',
+  validateSearch: z.object({ add: z.enum(['pin']).optional().catch(undefined) }),
+  component: lazyRouteComponent(() => import('../pages/trips/TripPage'), 'TripPage'),
+});
+
 /** Find people, answer friend requests and see friends. */
 const friendsRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -296,6 +319,9 @@ const routeTree = rootRoute.addChildren([
   registerRoute,
   signedInRoute.addChildren([
     accountRoute,
+    tripsRoute,
+    newTripRoute,
+    tripRoute,
     friendsRoute,
     adminRoute.addChildren([
       adminHomeRoute,

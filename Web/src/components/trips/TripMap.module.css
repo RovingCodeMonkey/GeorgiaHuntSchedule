@@ -1,0 +1,94 @@
+.root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.topLeft {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 56px;
+  z-index: 2;
+}
+
+/* A pin is a button big enough to tap, whatever it draws. */
+.pinButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pinButton:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+/* Ink, not a colour: colours on this map already mean area types. */
+.pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 2px solid var(--mantine-color-text);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}
+
+/* Where someone sleeps: filled. */
+.sleep {
+  background: var(--mantine-color-text);
+  color: var(--mantine-color-body);
+}
+
+/* Where someone will be: outlined. */
+.be {
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+}
+
+/* Someone's own pin: smaller, with their name under it. */
+.own {
+  width: 24px;
+  height: 24px;
+}
+
+.pinName {
+  margin-top: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--mantine-color-body);
+  color: var(--mantine-color-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 25%);
+}
+
+/* Far out, a spot is a dot. */
+.dot {
+  width: 10px;
+  height: 10px;
+  margin: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--mantine-color-text);
+  background: var(--mantine-color-body);
+}
+
+.landDot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+}

@@ -3,14 +3,15 @@
 <!-- plan
 index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
 status: In progress
-next: PR 1 (`feat/trips-api`, #177) is merged; build `feat/trips`, then `feat/trip-people` (no migration)
+next: PR 2 `feat/trips` (the pages, for one person) waits for review; then PR 3 `feat/trip-people` (no migration)
 mockups: yes
 build: Opus, medium
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
-PR, `feat/trips-api` (sections 1 to 3), is merged (#177). What it does is in [Trips](../architecture/trips.md).
-`feat/trips` waited for the Availability tab, which is merged too (#178). Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
+PR, `feat/trips-api` (sections 1 to 3), is merged (#177), and so is the Availability tab (#178). The second,
+`feat/trips` (sections 4 to 6, for one person), is built and waits for review. What both do is in
+[Trips](../architecture/trips.md); the third, `feat/trip-people` (sections 7 and 8), is next. Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
 decisions, who sees and changes what, the tables, and what keeps a separate phone app possible.
 
 ## What the user gets
@@ -193,12 +194,40 @@ while the fields scroll.
 **Tapping a pin** shows its days, who is on it, the note, **Directions** (the area page's map links), **Change**, and
 "Stay elsewhere" or "Not going".
 
+## How PR 2 was built
+
+What `feat/trips` did differently from sections 4 to 6, and why:
+
+- **Trips is in the account menu already** (section 8 put it in PR 3), as a plain item: without it nothing leads to the
+  pages. PR 3 adds the red number for invites.
+- **No tabs yet.** With one person there is nothing for a People tab, so the page is the plan. PR 3 adds **Plan** and
+  **People**.
+- **New trip has no "Who's coming?"**: inviting is PR 3.
+- **Somewhere else** is a tick box; after Create the trip opens with the pin placer (`?add=pin`, taken out of the URL
+  once used), so the place is picked on the trip's own map.
+- **A hunt's days are its mark's.** Change days (New trip) and Change my days (the trip) open the plan sheet, so the
+  calendar and the trip never disagree; the API copies nothing (section 1).
+- **The API gained two small things:** a trip's hunt carries `location_type` (the plan sheet needs it), and a change
+  that answers 200 or 409 is typed as both, so the Web's RPC client keeps the trip's type. `ApiError` keeps the whole
+  error body, which is how the page reads the trip a 409 `STALE` carries.
+- **`BackShell`** (the header with Back) moved out of the area page; the trip's page uses it too.
+- **`noindex`:** the site has no per-page setting, and every trip route needs sign-in, so a crawler only reaches the
+  sign-in page.
+- **A trip the user isn't on** says "You're not on this trip" (deleted, left or removed: the API can't tell them
+  apart, by design) rather than "You're no longer on this trip".
+- **The mockups' "Driving home"** line on the last day is left out: with one person the last day already has no night.
+  It belongs with each person's own dates, so PR 3 adds it (section 7).
+- **No `a11y.test.tsx`:** jsdom can't measure colour, so `e2e/a11y.spec.ts` checks New trip, a trip, the placer, the
+  pin sheet and Trips, in light and dark. Names on the map are checked by e2e (`data-trip-pins`, `data-trip-areas`).
+- **Not yet checked by eye:** 320 px, a trip of 14 days, and one with no hunts.
+
 ## 7. People (Web and API)
 
 - **People tab:** everyone with their dates and "can edit the trip". The maker's ⋯ has Let Marcus edit the trip and
   Remove from this trip.
 - **Your dates:** part of the trip or longer than it, and where they stay: the trip's camp, their own place (which opens
   step 1 above), or not staying the night. Days outside the trip's dates show in the day row under that person only.
+  The last day of someone's dates reads "Driving home" in the plan (the mockups' line, left out of PR 2).
 - **The invite page** is `/trips/$tripId` for someone who hasn't answered: the map with everyone's pins, their dates and
   place to stay, the hunts (all ticked), who is going, and what joining shows to whom. It says so when someone on the
   trip isn't a friend of theirs.
@@ -206,7 +235,7 @@ while the fields scroll.
 
 ## 8. Where trips show up elsewhere
 
-- **Account menu:** Trips, with a red number while an invite waits.
+- **Account menu:** Trips (there since PR 2), with a red number while an invite waits.
 - **My season** (`MySeasonPanel.tsx`): a Trips block first, with New trip. Its block "Friends' trips you can join"
   becomes **"Friends' hunts you can join"**, because a friend's Going hunt isn't a trip any more. Rename
   `FriendTripBar.tsx` and `FriendTripLine.tsx` to match, and the words in DESIGN.md.

@@ -1,0 +1,23 @@
+/** The box around a trip's areas and pins, for its maps to fit. */
+import type { PublicLandDto } from '../api/client';
+import { geometryBounds } from '../map/layers';
+import { boxAround, joinBoxes, type Box } from './geo';
+import type { TripDto } from './plan';
+
+/** The box around the trip's pins and the areas it is in, or null with nothing to show. */
+export function tripBounds(trip: Pick<TripDto, 'plans'>, lands: readonly PublicLandDto[]): Box | null {
+  let box: Box | null = boxAround(
+    trip.plans.flatMap((p) => (p.spot ? [[p.spot.lon, p.spot.lat] as const] : [])),
+    0.005,
+  );
+  for (const land of lands) {
+    const outline = geometryBounds(land.outline);
+    const landBox: Box | null = outline
+      ? [outline[0][0], outline[0][1], outline[1][0], outline[1][1]]
+      : land.point
+        ? boxAround([[land.point.lon, land.point.lat]])
+        : null;
+    box = joinBoxes(box, landBox);
+  }
+  return box;
+}

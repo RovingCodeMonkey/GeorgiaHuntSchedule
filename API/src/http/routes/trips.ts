@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type Context } from 'hono';
+import { Hono, type Context, type TypedResponse } from 'hono';
 import { NotFoundError, StaleChangeError } from '../../domain/errors.js';
 import type { DayRange } from '../../domain/mark-days.js';
 import type { TripSpot, TripSummary } from '../../domain/stores.js';
@@ -55,6 +55,7 @@ export interface TripHuntDto {
   readonly id: number;
   readonly season_start_year: number;
   readonly public_land_id: number | null;
+  readonly location_type: string;
   readonly location_name: string;
   readonly animal: string;
   readonly weapon_type: string;
@@ -169,6 +170,7 @@ const planDto = (p: VisiblePlan): TripPlanDto => ({
     id: p.hunt.id,
     season_start_year: p.hunt.seasonStartYear,
     public_land_id: p.hunt.publicLandId,
+    location_type: p.hunt.locationType,
     location_name: p.hunt.locationName,
     animal: p.hunt.animal,
     weapon_type: p.hunt.weaponType,
@@ -219,11 +221,15 @@ async function viewOf(c: Context<AppEnv>, tripId: number): Promise<TripDto | nul
   return view ? tripDto(view) : null;
 }
 
+/** A change's answer, typed for the RPC client: the trip, or 409 with the current trip. */
+type ChangeResponse =
+  (Response & TypedResponse<TripResponse, 200, 'json'>) | (Response & TypedResponse<TripStaleBody, 409, 'json'>);
+
 /**
  * Runs a change and answers with the trip as it is then. A change made on an older `rev` answers 409 with the
  * current trip, so the page can show what the other person did ("Dale changed this a moment ago").
  */
-async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<unknown>): Promise<Response> {
+async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<unknown>): Promise<ChangeResponse> {
   try {
     await work();
   } catch (error) {
@@ -234,7 +240,7 @@ async function change(c: Context<AppEnv>, tripId: number, work: () => Promise<un
     };
     return c.json(body, 409);
   }
-  return c.json<TripResponse>({ trip: await viewOf(c, tripId) });
+  return c.json<TripResponse>({ trip: await viewOf(c, tripId) }) as unknown as ChangeResponse;
 }
 
 /** A pin's spot with the land and county under it, worked out here so the store stays free of map files. */

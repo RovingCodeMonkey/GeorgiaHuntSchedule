@@ -3,7 +3,8 @@
 Reference for what is built. The owner's decisions, who sees what and why, and the later stages are in the
 [shared design](../plans/2026-12-trips/README.md) and the [stage 1 plan](../plans/2026-12-trips-1-plan.md).
 
-**Built so far:** stage 1's API (`feat/trips-api`, migration `0040_trips`). Nothing in the Web links to `/trips` yet.
+**Built so far:** stage 1's API (`feat/trips-api`, migration `0040_trips`) and its pages for one person
+(`feat/trips`). Invites, the People tab and joining are stage 1's third PR (`feat/trip-people`).
 
 ## Rules (`API/src/domain/trips.ts`, pure)
 
@@ -87,6 +88,38 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
   links to `/trips/<id>`.
 - **`GET /api/me`** adds `notices.trip_invites` (invites on trips not yet past their last day) and `trip_now` (a trip the user is
   going on that is on today).
+- A trip's hunt carries `location_type` (which side of the search it is on), so the Web's plan sheet can open it.
+- A change that answers 200 or 409 is typed as both (`ChangeResponse`), so the Web's RPC client keeps the trip's type.
+
+## Web (`Web/src/pages/trips/`, `Web/src/components/trips/`, `Web/src/trips/`)
+
+The screens are described in [DESIGN.md](../../DESIGN.md#trips-signed-in-users).
+
+- **Routes** (under `signedInRoute`, lazy): `/trips` (`TripsPage`), `/trips/new` (`NewTripPage`, `?hunt=` ticks the
+  hunt it was opened from) and `/trips/$tripId` (`TripPage`, `?add=pin` opens the pin placer once, then leaves the
+  URL). **Trips** is in the account menu. Nothing about a trip goes in the URL but its id.
+- **Queries** (`trips/useTrips.ts`): `['trips']` for the list and `['trip', id]` for one trip, neither persisted
+  offline (only allowlisted public queries are) and both dropped on sign-out (`dropPersonalQueries`). `{ trip: null }`
+  becomes a 404 `ApiError`, shown as "You're not on this trip". `useTripChange` runs a change and puts the answer in
+  the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice.
+  `useCreateTrip` refreshes the marks (the hunts become Going).
+- **The plan** (`trips/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
+  in each, the hunts with the shared pins in their area, other shared pins, places to stay, own plans, nights without
+  a place to stay (never the last day) and whether the day is open. `planDays` is a hunt's days (anyone's on it), a
+  stay's nights (the day each night starts) or a pin's days (all when none). Words: `namesOf`, `stopLabel`,
+  `tripDatesLabel`, `whenLabel`, `pinWhat`, `stayNights`, `whoChanges`.
+- **New trip** (`trips/newTrip.ts`): `goingHunts` (Going hunts not yet over, their days from today on), `freeSets` (saved free days from today
+  less the days Going hunts book), `pickedRanges` and `datesFrom` (the dates follow what is ticked), `datesProblem`
+  (60 days at most). A hunt's Change days opens the plan sheet, so its days stay its mark's.
+- **The map** (`TripMap.tsx`) draws the trip's areas from `useAreaLands` (the area page's `['public-land', id]`
+  queries), general areas as `@turf/circle` polygons and pins as markers. `data-map-idle`, `data-trip-pins` and
+  `data-trip-areas` are for e2e. **The placer** (`PinPlacer.tsx`) keeps the pin (or a circle sized with
+  `metresPerPixel`) fixed in the middle; `areaAt` (`trips/geo.ts`, point in polygon, holes outside) names the area for
+  the readout and the sheet, and the server stores its own answer.
+- **Sunrise and sunset** (`trips/sun.ts`) use the NOAA approximation in Georgia's time zone, at the day's first pin or
+  else the first area's point. **Add to my phone's calendar** (`trips/ics.ts`) is one all-day event, `uid`
+  `trip-<id>@calendar.ga-hunts`, `SEQUENCE` = `rev`, its description the link: no places.
+- `BackShell` (`components/layout/`) is the header with Back that the area page and the trip's page share.
 
 ## Tests
 
@@ -98,3 +131,11 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
   a border, Florida).
 - `API/test/http/trips.test.ts`: the same through HTTP, the invite email, the hidden stand's coordinates absent from
   the JSON, the 409 body, `trip_now`, and account deletion passing the trip on.
+- `Web/test/trips/plan.test.ts` and `helpers.test.ts`: stops, gaps, own plans, words, New trip's picks and dates, point
+  in polygon, sunrise, and the `.ics` (no places).
+- `Web/test/app/trips.test.tsx` (MSW: `test/msw/trips.ts`; the map and placer are stand-ins): the list, the account
+  menu item, New trip (name and dates following, Create, Somewhere else), the plan, a day picked, a tent for everyone,
+  a spot for one, a pin for some, Everyone and Own plans, a stale change, Take off the trip, and a trip the user isn't on.
+- `Web/e2e/trips.spec.ts` (phone and desktop, the sign-in server): two Going hunts made a trip, a camp from the gap and
+  a stand for one, its card, and a reload. `e2e/a11y.spec.ts` checks New trip, the trip, the placer, the pin sheet and
+  Trips.

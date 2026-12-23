@@ -36,6 +36,7 @@ const deer = {
   id: 7,
   seasonStartYear: 2026,
   publicLandId: 3,
+  locationType: 'WMA',
   locationName: 'Lake Seminole WMA',
   animal: 'Deer',
   weaponType: 'Archery',
