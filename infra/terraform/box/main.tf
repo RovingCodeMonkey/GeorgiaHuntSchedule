@@ -19,6 +19,11 @@ resource "aws_lightsail_instance" "app" {
     "echo ${base64encode(file("${path.module}/bootstrap.sh"))} | base64 -d >/root/bootstrap.sh &&",
     "bash /root/bootstrap.sh '${var.deploy_public_key}'",
   ])
+
+  # A new key keeps its pair's name, and the old one would go on opening this server.
+  lifecycle {
+    replace_triggered_by = [aws_lightsail_key_pair.owner.public_key]
+  }
 }
 
 # Both of these name the server, and a new server has the old one's name. Without replace_triggered_by, Terraform would see

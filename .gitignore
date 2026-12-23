@@ -17,3 +17,5 @@ node_modules/
 *.tfvars
 backend_override.tf
 crash.log
+ga-hunts-owner*
+ga-hunts-deploy*

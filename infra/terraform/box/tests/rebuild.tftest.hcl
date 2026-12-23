@@ -41,6 +41,17 @@ run "rebuild" {
   }
 }
 
+run "new_owner_key" {
+  variables {
+    owner_public_key = "ssh-rsa AAAAB3NzaC1yc2F= owner"
+  }
+
+  assert {
+    condition     = output.made_together.server != run.rebuild.made_together.server
+    error_message = "The owner's old key would still open the server."
+  }
+}
+
 run "refuses_a_quote_in_a_key" {
   command = plan
   variables {

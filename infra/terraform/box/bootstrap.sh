@@ -8,11 +8,11 @@ export DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a
 
 DEPLOY_KEY=${1:?usage: bootstrap.sh <public key of the deploy user>}
 
-# Ubuntu's own first update may hold the package lock.
+# Ubuntu's own first update may hold the package lock. Error-Mode: a list that couldn't be fetched is otherwise only a warning.
 apt_get() {
   local try
   for try in 1 2 3 4 5 6; do
-    apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3 -y "$@" && return 0
+    apt-get -o DPkg::Lock::Timeout=300 -o Acquire::Retries=3 -o APT::Update::Error-Mode=any -y "$@" && return 0
     echo "bootstrap: apt-get $1 failed (try $try)" >&2
     sleep 10
   done

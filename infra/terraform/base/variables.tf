@@ -9,7 +9,7 @@ variable "domain_name" {
 }
 
 variable "bucket_prefix" {
-  description = "Start of every bucket name. Names are shared by all of AWS; if one is taken, change this and the bucket in both versions.tf files."
+  description = "Start of every bucket name. Names are shared by all of AWS: ../README.md checks them first. The bucket in both versions.tf files must match."
   type        = string
   default     = "ga-hunts"
 }

@@ -231,8 +231,9 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - App S3 ([source archive plan](2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
   `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`.
 - Deploy: SSH private key, `SITE_HOST`. **The host key can't be a stored secret:** a rebuilt server has a new one. Both workflows ask AWS
-  for it (`aws lightsail get-instance-access-details --instance-name ga-hunts`, field `hostKeys`; the deploy role may) and write
-  `known_hosts` from that. Never `StrictHostKeyChecking=no`. To check on the first server: how soon after its start AWS has the keys.
+  for it (`aws lightsail get-instance-access-details --instance-name ga-hunts --query accessDetails.hostKeys`; the deploy role may) and write
+  `known_hosts` from that. The full answer also holds a
+  short-lived login for `ubuntu`, and the workflow logs are public, so never print it. Never `StrictHostKeyChecking=no`. To check on the first server: how soon after its start AWS has the keys.
 - AWS for Terraform and the restore test: none stored, both use OIDC roles.
 
 Keeping them out of the public image and away from pull requests:

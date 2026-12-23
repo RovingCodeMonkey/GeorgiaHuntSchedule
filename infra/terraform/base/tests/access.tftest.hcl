@@ -21,11 +21,17 @@ run "access" {
   }
 
   assert {
-    condition = alltrue([
-      for role in aws_iam_role.github :
-      jsondecode(role.assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:ref"] == "refs/heads/main"
-    ])
-    error_message = "A role can be used by a workflow outside main."
+    condition = { for name, role in aws_iam_role.github : name => jsondecode(role.assume_role_policy).Statement[0].Condition } == {
+      for name, job in { deploy = "environment:production", restore-test = "ref:refs/heads/main", seed-sync = "ref:refs/heads/main" } :
+      name => {
+        StringEquals = {
+          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+          "token.actions.githubusercontent.com:sub" = "repo:RovingCodeMonkey@12619918/GeorgiaHuntSchedule@1478631578:${job}"
+          "token.actions.githubusercontent.com:ref" = "refs/heads/main"
+        }
+      }
+    }
+    error_message = "A role trusts something other than its own job, in this repository, on main."
   }
 
   assert {
