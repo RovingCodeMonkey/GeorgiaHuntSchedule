@@ -187,7 +187,7 @@ A screen PR would then read about 20 to 35 KB of design brief instead of 122 KB.
   that changes only Markdown or pictures under `docs/` needs just this.
 - **CI skips the browser tests and the code checks for such PRs.** Decide inside each job, and let the job finish green. A workflow
   skipped by a path filter leaves a required check waiting for ever. Anything unrecognised runs everything.
-- **Browser tests before pushing** (the owner's choice, below): run the specs for what changed, for example
+- **Browser tests before pushing** (the owner's choice, Dec 23): run the specs for what changed, for example
   `npm run test:e2e -- e2e/marks.spec.ts`. CI runs the full suite on every code PR as now. The full suite takes about 20
   minutes on a desktop. Passing a file name already works.
 
@@ -212,10 +212,9 @@ A screen PR would then read about 20 to 35 KB of design brief instead of 122 KB.
   runs everything.
 - After two weeks, compare `/usage` with the figures noted before PR 1.
 
-## The owner's choice
+## Decided
 
-Before pushing, Claude runs only the browser tests for what changed, and CI runs them all (recommended). Or it keeps running
-the full 20 minutes locally as well, which finds a failure sooner but often runs the same tests twice.
+Before pushing, Claude runs only the browser tests for what changed, and CI runs them all (owner, Dec 23, 2026).
 
 ## Sources
 
