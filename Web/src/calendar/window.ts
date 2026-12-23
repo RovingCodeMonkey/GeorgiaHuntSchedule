@@ -42,6 +42,11 @@ export function dayTitle(day: string): string {
   return dayjs(day).format('ddd, MMM D');
 }
 
+/** A day button's spoken name, starting with what it shows ("Sat 12"): "Sat 12 September: plans that day". */
+export function dayButtonName(day: string): string {
+  return `${dayjs(day).format('ddd D MMMM')}: plans that day`;
+}
+
 /** A day column's heading: "Sat" and "12". */
 export function dayHeading(day: string): { readonly weekday: string; readonly date: string } {
   const d = dayjs(day);

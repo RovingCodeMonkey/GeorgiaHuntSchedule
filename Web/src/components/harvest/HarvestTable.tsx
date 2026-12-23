@@ -38,7 +38,7 @@ export function HarvestTable({ rows, animal, sort, onSort, hasBooklet }: Harvest
   );
 
   return (
-    <Table.ScrollContainer minWidth={deer ? 960 : 800}>
+    <Table.ScrollContainer type="native" tabIndex={0} minWidth={deer ? 960 : 800}>
       <Table striped highlightOnHover stickyHeader verticalSpacing="xs" fz="sm">
         <Table.Thead>
           <Table.Tr>

@@ -67,7 +67,7 @@ export function UsersPage(): JSX.Element {
           const needle = filter.trim().toLowerCase();
           const shown = list.filter((u) => `${u.name} ${u.email}`.toLowerCase().includes(needle));
           return (
-            <Table.ScrollContainer minWidth={760}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={760}>
               <Table striped verticalSpacing="xs">
                 <Table.Thead>
                   <Table.Tr>

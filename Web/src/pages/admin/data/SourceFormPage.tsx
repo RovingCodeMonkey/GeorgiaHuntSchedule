@@ -208,7 +208,7 @@ function CwdForm({
                 No counties yet.
               </Text>
             ) : (
-              <Table.ScrollContainer minWidth={420}>
+              <Table.ScrollContainer type="native" tabIndex={0} minWidth={420}>
                 <Table verticalSpacing={4}>
                   <Table.Thead>
                     <Table.Tr>
@@ -350,7 +350,7 @@ function RutForm({ source, start }: { readonly source: DataSourceSummary; readon
                 No county starts with “{filter.trim()}”.
               </Text>
             ) : (
-              <Table.ScrollContainer minWidth={420}>
+              <Table.ScrollContainer type="native" tabIndex={0} minWidth={420}>
                 <Table verticalSpacing={4}>
                   <Table.Thead>
                     <Table.Tr>

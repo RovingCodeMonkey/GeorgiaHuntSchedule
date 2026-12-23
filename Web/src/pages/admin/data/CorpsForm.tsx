@@ -251,7 +251,7 @@ function ProjectFields({
             Hunts the rules allow ({p.hunts.length})
           </Title>
           {p.hunts.length > 0 && (
-            <Table.ScrollContainer minWidth={640}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={640}>
               <Table verticalSpacing={4}>
                 <Table.Thead>
                   <Table.Tr>

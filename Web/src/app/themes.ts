@@ -1,4 +1,5 @@
 import {
+  Badge,
   Chip,
   createTheme,
   DEFAULT_THEME,
@@ -9,6 +10,7 @@ import {
   type MantineThemeOverride,
   type VariantColorsResolver,
 } from '@mantine/core';
+import { contrastRatio, darkenToContrast, LABEL_CONTRAST } from '../map/labels';
 import { typeBadgeVariables } from '../map/typeBadge';
 
 /**
@@ -95,18 +97,66 @@ type Shade = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
 
 const COLORS = { ...DEFAULT_THEME.colors, gray: WARM_GRAY, dark: WARM_DARK, green: FOREST_GREEN };
 
+/**
+ * Light-mode text colours that Mantine leaves below WCAG AA (4.5:1), darkened until they reach it:
+ * - the light variant (light badges, alerts) is shade 9 on shade 1, short for teal, lime, yellow and orange;
+ * - coloured text and outline controls (`c="red"`, `variant="outline"`) use the primary shade (7 for Forest and
+ *   Slate), short on the page for red, orange, teal and other bright colours.
+ * `primaryShade` is the accent's light-mode shade.
+ */
+export function lightSchemeTextColors(primaryShade: number): Record<string, string> {
+  const out: Record<string, string> = {};
+  const min = LABEL_CONTRAST + 0.1;
+  for (const [name, shades] of Object.entries(COLORS)) {
+    const [text, tint] = [shades[9], shades[1]];
+    if (contrastRatio(text, tint) < LABEL_CONTRAST) {
+      out[`--mantine-color-${name}-light-color`] = darkenToContrast(text, tint, min);
+    }
+    const strong = shades[primaryShade] ?? shades[9];
+    if (contrastRatio(strong, PAGE_BACKGROUND.light) < LABEL_CONTRAST) {
+      const darker = darkenToContrast(strong, PAGE_BACKGROUND.light, min);
+      out[`--mantine-color-${name}-text`] = darker;
+      out[`--mantine-color-${name}-outline`] = darker;
+    }
+  }
+  return out;
+}
+
+/**
+ * Text for a filled control in each named colour, per scheme: black or white, whichever reads better on that
+ * scheme's filled shade. Mantine works it out from the light-mode shade only, so dark mode (a lighter shade)
+ * kept white text on light colours.
+ */
+export function filledContrastColors(shade: number): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(COLORS).map(([name, shades]) => {
+      const fill = shades[shade] ?? shades[9];
+      return [`--app-contrast-${name}`, contrastRatio(fill, '#ffffff') >= contrastRatio(fill, INK) ? '#ffffff' : INK];
+    }),
+  );
+}
+
+/** A plain colour name ("red", not "red.9" or a hex), whose filled text comes from `filledContrastColors`. */
+function namedColor(color: string | undefined): color is string {
+  return color !== undefined && Object.hasOwn(COLORS, color);
+}
+
 /** Page and panel colours that Mantine's own variables don't cover. */
-export const cssVariablesResolver: CSSVariablesResolver = () => {
+export const cssVariablesResolver: CSSVariablesResolver = (theme) => {
   const typeBadges = typeBadgeVariables();
+  const shade = typeof theme.primaryShade === 'number' ? theme.primaryShade : theme.primaryShade.light;
   return {
     variables: {},
     light: {
       '--mantine-color-body': PANEL_LIGHT,
       '--app-page': PAGE_BACKGROUND.light,
+      ...lightSchemeTextColors(shade),
+      ...filledContrastColors(shade),
       ...typeBadges.light,
     },
     dark: {
       '--app-page': PAGE_BACKGROUND.dark,
+      ...filledContrastColors(DARK_PRIMARY_SHADE),
       ...typeBadges.dark,
     },
   };
@@ -121,8 +171,9 @@ const variantColorResolver: VariantColorsResolver = (input) => {
   const colors = defaultVariantColorsResolver(input);
   const primary = input.color === undefined || input.color === input.theme.primaryColor;
   const autoContrast = input.autoContrast ?? input.theme.autoContrast;
-  if (input.variant === 'filled' && primary && autoContrast) {
-    return { ...colors, color: 'var(--mantine-primary-color-contrast)' };
+  if (input.variant === 'filled' && autoContrast) {
+    if (primary) return { ...colors, color: 'var(--mantine-primary-color-contrast)' };
+    if (namedColor(input.color)) return { ...colors, color: `var(--app-contrast-${input.color})` };
   }
   return colors;
 };
@@ -141,6 +192,17 @@ export function buildTheme(accent: AccentId): MantineThemeOverride {
     components: {
       // A checked Chip without its own colour has white text in Mantine's CSS; the scheme's contrast colour
       // reads on the dark-mode primary too.
+      // Badge sets its filled text itself (from the light-mode shade), past the variant resolver above.
+      Badge: Badge.extend({
+        vars: (theme, props) => {
+          const autoContrast = props.autoContrast ?? theme.autoContrast;
+          if ((props.variant ?? 'filled') !== 'filled' || !autoContrast) return { root: {} };
+          if (props.color === undefined || props.color === theme.primaryColor) {
+            return { root: { '--badge-color': 'var(--mantine-primary-color-contrast)' } };
+          }
+          return { root: namedColor(props.color) ? { '--badge-color': `var(--app-contrast-${props.color})` } : {} };
+        },
+      }),
       Chip: Chip.extend({
         vars: (_theme, props) => ({
           root: props.color === undefined ? { '--chip-color': 'var(--mantine-primary-color-contrast)' } : {},

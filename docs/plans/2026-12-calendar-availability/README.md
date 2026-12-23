@@ -51,7 +51,7 @@ The owner approved all eight. Screens 6 to 8 show cases that the first five don'
   account's. All of them are also on the owner's private
   [design canvas](https://claude.ai/artifact/ErkurAjzsjEdf5GEowER3J).
 - Screens 1 and 2 differ from today's site only by the new tab. The
-  [calendar in place plan](../2026-12-calendar-in-place/README.md) changes what is inside those two tabs first, so
+  [calendar in place plan](../../history/2026-12-calendar-in-place/README.md) changes what is inside those two tabs first, so
   follow it there, not these pictures.
 
 ## Branch

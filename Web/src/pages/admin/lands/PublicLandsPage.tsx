@@ -97,7 +97,7 @@ export function PublicLandsPage(): JSX.Element {
               <Text size="sm" c="dimmed">
                 {shown.length} of {list.length} lands
               </Text>
-              <Table.ScrollContainer minWidth={820}>
+              <Table.ScrollContainer type="native" tabIndex={0} minWidth={820}>
                 <Table striped highlightOnHover verticalSpacing="xs">
                   <Table.Thead>
                     <Table.Tr>

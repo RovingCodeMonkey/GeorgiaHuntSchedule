@@ -221,7 +221,7 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
           <Title order={2} size="h4">
             Matched loosely ({preview.looseMatches.length})
           </Title>
-          <Table.ScrollContainer minWidth={520}>
+          <Table.ScrollContainer type="native" tabIndex={0} minWidth={520}>
             <Table verticalSpacing={4}>
               <Table.Thead>
                 <Table.Tr>
@@ -282,7 +282,7 @@ function NotMatched({
         {editable &&
           ' Match a name to one of our places, or mark it as not one of ours; the preview is then run again.'}
       </Text>
-      <Table.ScrollContainer minWidth={editable ? 640 : 320}>
+      <Table.ScrollContainer type="native" tabIndex={0} minWidth={editable ? 640 : 320}>
         <Table verticalSpacing={4}>
           <Table.Thead>
             <Table.Tr>
@@ -403,7 +403,7 @@ function ChangesTable({ load }: { readonly load: DataLoad }): JSX.Element | null
           Showing the first {changes.length} of {total}.
         </Text>
       )}
-      <Table.ScrollContainer minWidth={720}>
+      <Table.ScrollContainer type="native" tabIndex={0} minWidth={720}>
         <Table striped verticalSpacing={4} fz="sm">
           <Table.Thead>
             <Table.Tr>

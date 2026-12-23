@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
-import { expect, test, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { summaryPdf } from '../../API/test/helpers/bear-pdf';
 import { ADMIN_E2E_URL } from './support/admin-env';
-import { acceptInviteAndSignIn, invite, PASSWORD, signIn, totp } from './support/accounts';
+import { acceptInviteAndSignIn, invite, staffSignIn } from './support/accounts';
 
 /**
  * Staff flows against the admin e2e server: a fresh database of its own (see playwright.config.ts),
@@ -27,40 +27,6 @@ interface HuntRow {
   readonly weapon_type: string;
   readonly start_date: string | null;
   readonly origin: string;
-}
-
-/** Invites an admin, sets up their authenticator app, and signs in again with a code, landing on `redirect`. */
-async function staffSignIn(page: Page, context: BrowserContext, email: string, redirect: string): Promise<void> {
-  await acceptInviteAndSignIn(page, invite(email, 'admin'), email);
-
-  // The admin area stays closed until MFA is set up.
-  await expect(page).toHaveURL(/\/account/);
-  await expect(page.getByText('One more step')).toBeVisible();
-  const authenticator = page.getByRole('region', { name: 'Authenticator app' });
-  // The path a person takes: press the button first, read why nothing happened, then type the password.
-  const box = authenticator.getByLabel('Your password (to turn the app on)');
-  await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
-  await expect(authenticator.getByText('Enter your password first')).toBeVisible();
-  await expect(box).toBeFocused();
-  await box.fill(PASSWORD);
-  await authenticator.getByRole('button', { name: 'Set up an authenticator app' }).click();
-  const secret = (
-    await page
-      .getByText(/Can’t scan\? Enter this key instead/)
-      .locator('code')
-      .innerText()
-  ).trim();
-  await page.getByLabel('2. Enter the 6-digit code it shows').fill(totp(secret));
-  await page.getByRole('button', { name: 'Turn on' }).click();
-  await page.getByRole('button', { name: 'I’ve saved them' }).click();
-
-  // Signing in again now asks for the code.
-  await context.clearCookies();
-  expect((await page.request.get('/api/admin/overview')).status()).toBe(401);
-  await page.goto(`/login?redirect=${encodeURIComponent(redirect)}`);
-  await signIn(page, email);
-  await page.getByRole('textbox', { name: 'Code', exact: true }).fill(totp(secret));
-  await page.getByRole('button', { name: 'Verify' }).click();
 }
 
 test('staff hide a guessed published outline, and restore it', async ({ page, context, request }, testInfo) => {

@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 import { ADMIN_E2E_URL } from './support/admin-env';
+import { acceptInviteAndSignIn, inviteAll, staffSignIn } from './support/accounts';
 
 /**
  * Accessibility checks with axe on the main pages, phone and desktop, light and dark. Unit tests run in jsdom,
@@ -18,11 +19,18 @@ async function landId(request: APIRequestContext, name = 'Allatoona WMA'): Promi
   return land.id;
 }
 
-async function expectNoSeriousProblems(page: Page): Promise<void> {
+interface Problem {
+  readonly rule: string;
+  readonly impact: string | null | undefined;
+  readonly help: string;
+  readonly where: string[];
+}
+
+async function seriousProblems(page: Page): Promise<Problem[]> {
   const { violations } = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'])
     .analyze();
-  const serious = violations
+  return violations
     .filter((v) => v.impact === 'serious' || v.impact === 'critical')
     .map((v) => ({
       rule: v.id,
@@ -32,9 +40,67 @@ async function expectNoSeriousProblems(page: Page): Promise<void> {
         .slice(0, 5)
         .map((n) => `${n.target.join(' ')}: ${n.failureSummary ?? ''}\n${n.html.slice(0, 300)}`),
     }));
-  // The whole list, beside the test's failure output, for when the message is cut short.
-  if (serious.length > 0) await writeFile(test.info().outputPath('axe.json'), JSON.stringify(serious, null, 2));
-  expect(serious, JSON.stringify(serious, null, 2)).toEqual([]);
+}
+
+/** Fails on any serious problem, writing the whole list beside the test's output for when the message is cut short. */
+async function expectNone(found: Record<string, Problem[]>): Promise<void> {
+  const serious = Object.fromEntries(Object.entries(found).filter(([, problems]) => problems.length > 0));
+  if (Object.keys(serious).length > 0) {
+    await writeFile(test.info().outputPath('axe.json'), JSON.stringify(serious, null, 2));
+  }
+  expect(serious, JSON.stringify(serious, null, 2)).toEqual({});
+}
+
+async function expectNoSeriousProblems(page: Page): Promise<void> {
+  await expectNone({ [new URL(page.url()).pathname]: await seriousProblems(page) });
+}
+
+interface Hunt {
+  readonly id: number;
+  readonly start_date: string | null;
+  readonly end_date: string | null;
+}
+
+/**
+ * Three hunts at a seeded land for the signed-in checks: the first that hasn't ended, and two whose
+ * seasons are open on its first day where there are such, so all three show in the same calendar days.
+ */
+async function threeHunts(request: APIRequestContext): Promise<[Hunt, Hunt, Hunt]> {
+  const res = await request.post('/api/hunts/search', {
+    data: { season: ['2026'], public_land: [String(await landId(request))], hide_specialty: true, limit: 1000 },
+  });
+  const { hunts } = (await res.json()) as { hunts: Hunt[] };
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
+  const dated = hunts
+    .filter((h) => h.start_date !== null && h.end_date !== null)
+    .sort((a, b) => (a.start_date ?? '').localeCompare(b.start_date ?? ''));
+  const open = dated.filter((h) => (h.end_date ?? '') >= today);
+  const pool = open.length >= 3 ? open : dated;
+  const [first] = pool;
+  if (!first?.start_date) throw new Error('no dated hunts at Allatoona WMA');
+  const day = first.start_date;
+  const rest = pool.filter((h) => h !== first);
+  const overlapping = rest.filter((h) => (h.start_date ?? '') <= day && (h.end_date ?? '') >= day);
+  const [second, third] = [...overlapping, ...rest.filter((h) => !overlapping.includes(h))];
+  if (!second || !third) throw new Error('fewer than three dated hunts at Allatoona WMA');
+  return [first, second, third];
+}
+
+async function markHunt(request: APIRequestContext, hunt: Hunt, status: 'going' | 'interested'): Promise<void> {
+  expect((await request.put(`/api/me/marks/${String(hunt.id)}`, { data: { status } })).ok()).toBe(true);
+}
+
+async function userIdOf(request: APIRequestContext, email: string): Promise<string> {
+  const res = await request.post('/api/me/friends/search', { data: { query: email } });
+  const { results } = (await res.json()) as { results: { id: string }[] };
+  const [found] = results;
+  if (!found) throw new Error(`${email} not found`);
+  return found.id;
+}
+
+/** Each test's people get their own client address, so Better Auth's per-address sign-in limit isn't shared. */
+function address(project: string, colorScheme: string, person: number): string {
+  return `10.0.3.${String((project === 'phone' ? 30 : 60) + (colorScheme === 'dark' ? 10 : 0) + person)}`;
 }
 
 for (const colorScheme of ['light', 'dark'] as const) {
@@ -89,6 +155,99 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('main')).toBeVisible();
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await expectNoSeriousProblems(page);
+      });
+    });
+
+    test.describe('signed in', () => {
+      test.use({ baseURL: ADMIN_E2E_URL });
+
+      test('calendar with marks and a friend, account and friends pages', async ({ page, browser }, testInfo) => {
+        // Two accounts, a friendship and four marks before the first check.
+        test.setTimeout(240_000);
+        const project = testInfo.project.name;
+        const who = `${project}-${colorScheme}`;
+        const annEmail = `a11y-ann-${who}@example.org`;
+        const bobEmail = `a11y-bob-${who}@example.org`;
+        const [annLink, bobLink] = inviteAll([annEmail, bobEmail], 'user');
+        if (!annLink || !bobLink) throw new Error('missing invitation links');
+
+        await page.context().setExtraHTTPHeaders({ 'x-forwarded-for': address(project, colorScheme, 0) });
+        await acceptInviteAndSignIn(page, annLink, annEmail);
+        await expect(page).toHaveURL(/\/account/);
+        const bobContext = await browser.newContext({
+          baseURL: ADMIN_E2E_URL,
+          extraHTTPHeaders: { 'x-forwarded-for': address(project, colorScheme, 1) },
+        });
+        const bob = await bobContext.newPage();
+        await acceptInviteAndSignIn(bob, bobLink, bobEmail);
+        await expect(bob).toHaveURL(/\/account/);
+
+        // Ann asks Bob to be friends; Bob accepts.
+        const bobId = await userIdOf(page.request, bobEmail);
+        expect((await page.request.post('/api/me/friends/requests', { data: { user_id: bobId } })).ok()).toBe(true);
+        const annId = await userIdOf(bob.request, annEmail);
+        // A body-less POST reads as a form post to the CSRF check, which wants the page's origin, as a browser sends.
+        const accept = await bob.request.post(`/api/me/friends/requests/${annId}/accept`, {
+          headers: { origin: new URL(ADMIN_E2E_URL).origin },
+        });
+        expect(accept.ok(), String(accept.status())).toBe(true);
+
+        // Ann: Going and Interested. Bob: Going on Ann's Going hunt (her companion) and on one she hasn't
+        // marked (his trip on her calendar).
+        const [going, interested, bobsTrip] = await threeHunts(page.request);
+        await markHunt(page.request, going, 'going');
+        await markHunt(page.request, interested, 'interested');
+        await markHunt(bob.request, going, 'going');
+        await markHunt(bob.request, bobsTrip, 'going');
+        await bobContext.close();
+        const on = going.start_date ?? '';
+
+        const found: Record<string, Problem[]> = {};
+        await page.goto(`/?view=calendar&on=${on}&when=any`);
+        await expect(page.getByRole('group', { name: 'Months' })).toBeVisible();
+        await expect(page.getByRole('button', { name: /you're going; friends: a11y-bob-/ }).first()).toBeVisible();
+        found['All hunts'] = await seriousProblems(page);
+
+        for (const period of ['month', 'week'] as const) {
+          await page.goto(`/?view=calendar&cal=mine&period=${period}&on=${on}`);
+          await expect(page.getByRole('button', { name: /^Change days: / }).first()).toBeVisible();
+          found[`My hunts (${period})`] = await seriousProblems(page);
+        }
+
+        await page.goto('/account');
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        found.Account = await seriousProblems(page);
+
+        await page.goto('/friends');
+        await expect(page.getByRole('region', { name: 'Your friends' }).getByText(`a11y-bob-${who}`)).toBeVisible();
+        found.Friends = await seriousProblems(page);
+
+        await expectNone(found);
+      });
+
+      test('staff pages', async ({ page, context }, testInfo) => {
+        // Setting up the authenticator app and signing in again with a code.
+        test.setTimeout(180_000);
+        const project = testInfo.project.name;
+        await context.setExtraHTTPHeaders({ 'x-forwarded-for': address(project, colorScheme, 2) });
+        await staffSignIn(page, context, `a11y-staff-${project}-${colorScheme}@example.org`, '/admin/hunts');
+
+        const found: Record<string, Problem[]> = {};
+        await expect(page.getByRole('heading', { name: 'Hunts', level: 1 })).toBeVisible();
+        await expect(page.getByRole('table').first()).toBeVisible();
+        found.Hunts = await seriousProblems(page);
+
+        await page.goto('/admin/audit');
+        await expect(page.getByRole('heading', { name: 'Change history', level: 1 })).toBeVisible();
+        await expect(page.getByRole('table').first()).toBeVisible();
+        found['Change history'] = await seriousProblems(page);
+
+        await page.goto('/admin/public-lands');
+        await expect(page.getByRole('heading', { name: 'Public lands', level: 1 })).toBeVisible();
+        await expect(page.getByRole('table').first()).toBeVisible();
+        found['Public lands'] = await seriousProblems(page);
+
+        await expectNone(found);
       });
     });
   });

@@ -182,7 +182,7 @@ function SurveyGrid({
           <Title order={2} size="h4">
             Ratings
           </Title>
-          <Table.ScrollContainer minWidth={760}>
+          <Table.ScrollContainer type="native" tabIndex={0} minWidth={760}>
             <Table verticalSpacing={4} striped>
               <Table.Thead>
                 <Table.Tr>
@@ -273,7 +273,7 @@ export function MastRoutesForm({
             <Title order={2} size="h4">
               Routes ({drafts.length})
             </Title>
-            <Table.ScrollContainer minWidth={720}>
+            <Table.ScrollContainer type="native" tabIndex={0} minWidth={720}>
               <Table verticalSpacing={4}>
                 <Table.Thead>
                   <Table.Tr>
