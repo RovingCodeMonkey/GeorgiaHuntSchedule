@@ -5,6 +5,7 @@ index: Places still without a map of their own
 status: Todo
 next: Staff add Hensen and Wayne State Farm VPAs as lands; owner checks the eight access points
 mockups: no
+build: none
 -->
 
 Status: **Todo** (Dec 15, 2026). Split off the area maps and Corps lands plan when its last step merged

@@ -5,6 +5,7 @@ index: Trips, stage 2: check-ins, home safe, following from home, overdue notice
 status: Todo
 next: After stage 1, build as five PRs, `feat/trip-checkins` first (next free migration)
 mockups: yes
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first, above all "Who sees what" and
@@ -41,11 +42,11 @@ In [mockups](2026-12-trips/mockups/). Pages 3 to 6 of the canvas.
 
 Five PRs in this order. Each is safe to merge alone.
 
-1. `feat/trip-checkins`: sections 1 to 3 (migration).
-2. `feat/trip-overdue`: sections 4 and 5 (migration).
-3. `feat/trip-followers`: section 6 (migration).
-4. `feat/push-notifications`: section 7 (migration).
-5. `feat/trip-offline`: section 8.
+1. `feat/trip-checkins` (Opus, high): sections 1 to 3 (migration).
+2. `feat/trip-overdue` (Opus, high): sections 4 and 5 (migration).
+3. `feat/trip-followers` (Opus, high): section 6 (migration).
+4. `feat/push-notifications` (Opus, medium): section 7 (migration).
+5. `feat/trip-offline` (Opus, high): section 8.
 
 **Don't announce trips until all five are in.** A check-in button that looks like a safety net and tells nobody is worse
 than none, so until then the sheet says "Only people on the trip see this".
@@ -277,7 +278,7 @@ time.
 
 - **DESIGN.md:** the strip, Right now, the overdue colors (yellow for a question, red once the group is told), the
   follower page, notifications.
-- **`docs/architecture/trips.md`:** the steps, the outbox, link keys, what is saved offline. `CLAUDE.md`: the trip store
+- **`docs/architecture/trips.md`:** the steps, the outbox, link keys, what is saved offline. `Web/CLAUDE.md`: the trip store
   on the phone is the one place personal data is kept offline.
 - **README and [AWS deployment](2026-12-aws-deployment.md):** the VAPID variables, and that `/health` now covers the
   timer.

@@ -10,7 +10,7 @@ distance, on a phone, tablet or PC.
   shows Georgia DNR's check-in results season by season.
 
 The design brief for visual work is [DESIGN.md](DESIGN.md). Working notes for Claude Code are in
-[CLAUDE.md](CLAUDE.md) and [API/CLAUDE.md](API/CLAUDE.md), with detailed feature references under
+[CLAUDE.md](CLAUDE.md), [API/CLAUDE.md](API/CLAUDE.md) and [Web/CLAUDE.md](Web/CLAUDE.md), with detailed feature references under
 [`docs/architecture/`](docs/architecture/web-features.md). Planned work and its status is in
 [docs/plans](docs/plans/README.md); finished plans and decision logs are in [docs/history](docs/history/README.md).
 
@@ -225,7 +225,7 @@ Either way the season is fetched, previewed and then applied. The preview shows 
 **Daily check for new data** (`DATA_CHECKS=on`, production only): once a day at a random minute between 2 and 5 AM Georgia time, the API asks each source whether it changed (the WMA summaries layer's last edit and per-season figures; the turkey layers' last edits and per-spring figures; the DNR property layer's last edit; the CWD page, conditionally; the rut map PDF's headers, monthly, DNR's bear page for a new acorn survey PDF, and DNR's Harvest Summaries page for a new bear summary PDF, all three of which only leave a note; the Georgia Deer Registry, monthly, compared row by row with hunters' names dropped as it is read) and downloads only what moved. What differs from the applied data is **staged** for review (nothing is applied on its own), and the Data sources page badges it. Requests are paced (`HARVEST_STATS_RPM`, `DNR_WEB_RPM`) and capped per run (`DATA_CHECK_MAX_REQUESTS`); a failing source waits 1, 2, 4, then 7 days. Run it by hand from `API/` with `npm run data:check [-- --source=cwd] [--force]`, or with "Check now" on a source's page.
 
 **Other DNR figures** shown around an area (details in
-[docs/architecture/api-data-sources.md](docs/architecture/api-data-sources.md) and [API/CLAUDE.md](API/CLAUDE.md)). Start
+[docs/architecture/api-data-sources.md](docs/architecture/api-data-sources.md)). Start
 each year's round on the admin **Data sources** page: each source's badge says what is waiting for review, what is due
 ("Expected") and what the daily check noticed. Each source is also a committed seed file under `API/seed/` that other
 databases load at their next start; after applying a load, download its seed file and commit it.
@@ -254,7 +254,8 @@ Run from the repo root.
 | `npm run test:e2e`            | Builds Web and runs Playwright (phone and desktop) against two throwaway servers seeded from the committed data: public search on :3200, staff flows on :3100 (a worktree's own e2e ports there). Your own database and dev servers are never touched. First time: `npx playwright install chromium` in `Web/`. |
 | `npm run build` / `npm start` | Production build, then serve                                                                                                                                                                                                                                                                                    |
 
-API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed in [API/CLAUDE.md](API/CLAUDE.md).
+API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed in
+[docs/architecture/api-commands.md](docs/architecture/api-commands.md).
 
 ## Data and privacy
 

@@ -17,6 +17,8 @@
   },
   "permissions": {
     "deny": [
+      "Read(**/.env)",
+      "Read(//**/.env)",
       "Bash(gh pr merge *)",
       "Bash(git push *main)",
       "Bash(git push *main *)",

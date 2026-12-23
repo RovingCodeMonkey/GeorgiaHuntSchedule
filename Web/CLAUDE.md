@@ -1,0 +1,37 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working in `Web/`. The root [`CLAUDE.md`](../CLAUDE.md) holds the
+Git workflow, the main commands and the rules both workspaces share. Paths below start at the repository root.
+
+## Commands (from `Web/`)
+
+- `npm run dev:lan`: HTTPS on `:5173`, so a phone on the same network can share its location.
+- `npm test -- test/search/request.test.ts`: a single test file.
+- `npx playwright install chromium`: once, before the first `npm run test:e2e`.
+
+## Web architecture (durable rules)
+
+Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs live in [`docs/architecture/web-features.md`](../docs/architecture/web-features.md). Keep these invariants across every change:
+
+- **State & Privacy:**
+  - Filters live in the URL via TanStack Router search params (`Web/src/search/schema.ts`, Zod). Invalid values fall back to unset so old/edited links never break.
+  - zustand (`Web/src/state/ui.ts`, persisted) holds only UI preferences/state (user location, basemap, accent, share preference, desktop sidebar visibility, transient modes). **Never put the user's location in the URL**; "Share" opts in via rounded `near=lat,lon`. Friends' names never enter the URL or storage either: the calendar's Friends filter lives in the in-memory `useCalendarFriends` (`Web/src/state/calendarFriends.ts`), reset on sign-out. Free days (the calendar's Availability) live only on the account (`GET`/`PATCH /api/me/free-days`, `useFreeDays`): never in the URL, offline storage or friends' views.
+  - Trips are personal: they say where a person sleeps and when their home is empty. `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, and a plan a viewer may not see is left out of the answer, never sent with a flag. A pin's place travels only in a request body.
+  - A signed-in user's last search is kept on the account (`me.user.saved_search`), restored only on a bare `/` (`Web/src/search/useSavedSearch.ts`), and saved only after the user's own change (`noteUserSearchChange()`); a URL key added to `searchSchema` must be classified in `SAVED_KEYS` (`Web/src/search/saved.ts`), and `near`, `season`, `page`, `on` are never saved.
+- **Server data & RPC:**
+  - TanStack Query (`Web/src/api/queries.ts`) consumes Hono RPC `hc<ApiRoutes>` (`Web/src/api/client.ts`). Import DTO/vocabulary types from `@ga-hunts/api/*` (`API/src/http/rpc.ts`); never hand-write API response types in `Web/`.
+  - Searches and exports POST JSON (`POST /api/hunts/search`, `POST /api/hunts/export` + `saveBlob`) so location names with commas and user coordinates never enter URLs or server logs.
+  - Auth gating in UI uses `can(user, permissions)` (`@ga-hunts/api/permissions`); API enforces real authorization. Never import `Web/src/auth/client.ts` or `@mantine/dates` in eagerly loaded public bundles (`vite.config.ts` code-splits React, Mantine, and TanStack; keep heavy chunks lazy).
+- **Navigation, A11y & Offline Hygiene:**
+  - Internal links use typed `AnchorLink` / `ButtonLink` (`createLink`), never untyped `Anchor component={Link}`. Interactive labelled groups need `role="group"` and `aria-labelledby` with `useId()`, never duplicate fixed IDs or duplicate `<h1>`s; skip link targets `#main-content`.
+  - Mantine 9 differs from v7/v8 (e.g., `Collapse` uses `expanded`, not `in`); verify types in `node_modules/@mantine/*`.
+  - Offline field mode (`Web/src/app/queryPersist.ts`) persists **only** allowlisted non-personal public queries (`shouldDehydratePublicQuery`); never persist auth, marks, free days or Availability's counts (`['hunts', 'calendar-ranges', …]`), friends, invites, admin, `marks` queries, or signed-in `recommended` searches (anonymous `'anon'` recommended searches persist safely offline).
+
+## Web testing notes
+
+- **Unit/component tests (`Web/test/`):** Vitest + Testing Library + MSW (`test/setup.ts` stubs phone `matchMedia`, `ResizeObserver`, `document.fonts`, and sets a 10s async timeout for parallel lazy-chunk imports).
+  - Mantine inputs have role `combobox`; dropdown/menu options are hidden in jsdom (query with `{ hidden: true }`). Required labels include `*` (match with regex `/^Password/`). Place `Tooltip` _outside_ `Menu.Target` so `aria-expanded` stays on the trigger.
+  - `userEvent.setup()` stubs `navigator.clipboard` (read back via `navigator.clipboard.readText()`). MSW v3 uses `onUnhandledFrame` (put route overrides before default handlers).
+  - Router components need `InRouter` (`test/router.tsx`, pre-seeded signed-out `['me']` unless passed) and `findBy…` queries. Mock lazy MapLibre components in jsdom (no WebGL). Feature-specific MSW/E2E helpers are listed in [`docs/architecture/web-features.md`](../docs/architecture/web-features.md#feature-test-setup-msw--e2e-flows).
+- **Playwright E2E (`Web/e2e/`):** runs against the production build (`workers: 1`, `127.0.0.1` IPv4 binding on Windows, plain `tsx` server — never `tsx watch` over stdin). Use `when=any` or `page.clock.setFixedTime`, wait on `data-rendered-points` / `data-map-idle="true"` (area names: `data-visible-labels`, `data-map-zoom`) before assertions or screenshots, and document screenshot files in `DESIGN.md` under `docs/design/screenshots/`.
+  - `e2e/a11y.spec.ts` runs `@axe-core/playwright` on search, statewide, calendar, harvest, area, sign-in and register, and (signed in, on the staff server) the calendar with marks and a friend, My hunts, account, Friends and the staff Hunts, Change history and Public lands pages, in light and dark, and fails on "serious"/"critical"; a failing test writes the full list to its output folder (`axe.json`). jsdom can't measure colour, so contrast is only checked there. A labelled Mantine `Loader` needs `role="status"` beside its `aria-label` (axe refuses a label on a role-less `span`); it only fails when axe catches the spinner on screen.

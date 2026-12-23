@@ -5,6 +5,7 @@ index: New and expanded land from DNR's press releases
 status: Parked
 next: Owner finds a DNR news source the check can read (none answers today; see "Sources checked")
 mockups: no
+build: none
 -->
 
 Status: **Parked** (Dec 18, 2026: no DNR news source the check can read; see "Sources checked"). Was **Todo** from Dec 15, 2026. Split off the new and expanded land build (`feat/new-expanded-areas`;

@@ -1,0 +1,2 @@
+# Git-ignored files Claude Code copies into each worktree it creates, so no session has to read or copy them itself.
+API/.env

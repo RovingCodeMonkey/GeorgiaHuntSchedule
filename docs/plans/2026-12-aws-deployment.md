@@ -5,6 +5,7 @@ index: AWS deployment
 status: In progress
 next: Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
+build: Opus, high
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in

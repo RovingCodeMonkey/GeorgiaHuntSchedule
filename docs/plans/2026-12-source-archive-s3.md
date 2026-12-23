@@ -5,6 +5,7 @@ index: Raw source files in S3
 status: Todo
 next: After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`
 mockups: no
+build: Opus, medium
 -->
 
 Status: **Todo**. Waits for the [AWS deployment](2026-12-aws-deployment.md)'s Terraform. Split out of the

@@ -5,6 +5,7 @@ index: Trophy buck scores and sorts
 status: In progress
 next: PR 1 (`feat/antler-data`) open; then `feat/antler-admin`, then `feat/trophy-sorts`
 mockups: yes
+build: Opus, medium
 -->
 
 Status: **In progress** (Dec 23, 2026). PR 1 of 3 (`feat/antler-data`) is built and claims migration `0042_antlers.sql`.
@@ -331,11 +332,11 @@ section before it writes.
 
 Three stacked PRs. Each keeps DESIGN.md, `API/CLAUDE.md` and `docs/architecture/` current.
 
-1. **`feat/antler-data`:** migration, `domain/antlers.ts`, the seed files, the `antlers` and `deer-registry` sources with staging and
+1. **`feat/antler-data`** (Opus, medium)**:** migration, `domain/antlers.ts`, the seed files, the `antlers` and `deer-registry` sources with staging and
    apply, staff's scores and the clash rule in the API, and buck history. Nothing changes for hunters.
-2. **`feat/antler-admin`:** the source's upload and form, the clash screen, the Overview alert and the land's section.
+2. **`feat/antler-admin`** (Opus, medium)**:** the source's upload and form, the clash screen, the Overview alert and the land's section.
    It goes before the public screens, so a wrong score can be fixed the day it shows.
-3. **`feat/trophy-sorts`:** the sorts, badge, table columns, area panel and exports.
+3. **`feat/trophy-sorts`** (Sonnet, medium)**:** the sorts, badge, table columns, area panel and exports.
 
 The [antler rule badges](../../history/2026-12-antler-rule-badges.md) and the search filter redesign change the same cards and
 page. Whichever merges second keeps both.

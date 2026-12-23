@@ -5,6 +5,7 @@ index: Open registration and a Sign in button in the header
 status: Todo
 next: Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)
 mockups: yes
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). The header button is chosen; the auth screens wait for the owner's approval. Claims

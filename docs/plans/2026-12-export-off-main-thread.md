@@ -5,6 +5,7 @@ index: Hunt exports off the request thread
 status: Todo
 next: Build as `fix/export-worker` (no migration)
 mockups: no
+build: Opus, medium
 -->
 
 Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),

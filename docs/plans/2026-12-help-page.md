@@ -5,6 +5,7 @@ index: Help and FAQ page
 status: Todo
 next: Build as `feat/help-page` (no migration)
 mockups: no
+build: Sonnet, medium
 -->
 
 Status: **Todo** (Dec 21, 2026). Claims no migration.

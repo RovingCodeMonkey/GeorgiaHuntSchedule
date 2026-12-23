@@ -5,6 +5,7 @@ index: Plan hunts with an AI assistant
 status: Todo
 next: Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)
 mockups: yes
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved the screens. Only the last
@@ -117,6 +118,8 @@ One rule everywhere. The first that applies wins:
 
 ## PR 1: `feat/season-planner` (no migration)
 
+Build with: Opus, high.
+
 ### The planner
 
 `API/src/domain/season-plan.ts` (pure) and `API/src/services/season-plan.ts`.
@@ -171,6 +174,8 @@ The site stores none today, so the "Worth applying for" list needs them.
 
 ## PR 2: `feat/plan-review` (no migration)
 
+Build with: Opus, medium.
+
 ### The link
 
 `/plan?p=<code>`. The code holds the season and, for each hunt, its id, first date, days and mark. Nothing is stored on
@@ -210,6 +215,8 @@ the server, so drafting a plan writes nothing, and a plan can be shared or bookm
 - Errors, offline and an unreadable link each have their own state, with a way to the search.
 
 ## PR 3: `feat/assistant-connection` (no migration)
+
+Build with: Opus, high.
 
 ### The endpoint
 
@@ -256,6 +263,8 @@ The last four come with PR 4. The two "card only" tools are for the card's butto
   marked. With more than a few days in a row, ask whether the hunter wants to stay at one place or move.
 
 ## PR 4: `feat/assistant-linking` (needs a migration)
+
+Build with: Opus, high.
 
 ### Sign-in
 

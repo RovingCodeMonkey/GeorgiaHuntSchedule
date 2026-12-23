@@ -5,6 +5,7 @@ index: Faster first load on phones
 status: Todo
 next: Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit
 mockups: no
+build: Opus, high
 -->
 
 Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
@@ -93,4 +94,4 @@ never open. MapLibre (1.1 MB) has to stay, because offline field mode needs the 
 - e2e: existing suites unchanged; add one that throttles the network and checks the static first paint shows before
   the app.
 - Lighthouse (mobile, throttled) before and after, with the numbers written into the PR.
-- Docs: CLAUDE.md "Web architecture" (bundle budget rule), `docs/architecture/web-features.md` (offline precache list).
+- Docs: `Web/CLAUDE.md` "Web architecture" (bundle budget rule), `docs/architecture/web-features.md` (offline precache list).
