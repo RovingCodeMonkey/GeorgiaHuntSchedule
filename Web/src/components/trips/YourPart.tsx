@@ -2,26 +2,14 @@ import '@mantine/dates/styles.layer.css';
 import '@mantine/core/styles/Radio.layer.css';
 import '@mantine/core/styles/RadioCard.layer.css';
 import type { TripStay } from '@ga-hunts/api/rpc';
-import type { DayRange } from '@ga-hunts/api/days';
 import { addDays, MAX_OWN_DATES_SPREAD } from '@ga-hunts/api/trips';
 import { Group, Radio, Stack, Text } from '@mantine/core';
 import { DatePickerInput } from '@mantine/dates';
 import { IconCalendar, IconCar, IconCheck, IconMapPinPlus, IconTent } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import { daysSummary } from '../../marks/days';
-import { campChoice, ownDates, type TripDto } from '../../trips/plan';
+import { campChoice, type MyPart, type TripDto } from '../../trips/plan';
 import classes from './YourPart.module.css';
-
-/** What someone says about their own part of a trip: their dates and where they stay. */
-export interface MyPart extends DayRange {
-  readonly stay: TripStay;
-}
-
-/** This user's part as the trip has it. */
-export const myPart = (trip: TripDto): MyPart => ({ ...ownDates(trip, trip.me), stay: trip.me.stay });
-
-/** The part as the API takes it: a one-day visit has no night to stay. */
-export const partBody = (part: MyPart): MyPart => (part.from === part.to ? { ...part, stay: 'none' } : part);
 
 /**
  * "Your dates" and the page where someone answers an invite ask the same two things: which days they are there (the
@@ -61,7 +49,7 @@ export function YourPart({
           label="Where are you staying?"
           value={value.stay}
           onChange={(stay) => {
-            onChange({ ...value, stay: stay as TripStay });
+            onChange({ ...value, stay });
           }}
         >
           <Stack gap={6} mt={4}>

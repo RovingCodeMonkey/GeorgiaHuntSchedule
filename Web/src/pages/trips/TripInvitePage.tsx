@@ -7,7 +7,7 @@ import { PageShell } from '../../components/layout/PageShell';
 import { Section } from '../../components/Section';
 import { Faces } from '../../components/trips/Faces';
 import { PinCard } from '../../components/trips/PinCard';
-import { myPart, partBody, YourPart, type MyPart } from '../../components/trips/YourPart';
+import { YourPart } from '../../components/trips/YourPart';
 import { UserAvatar } from '../../components/UserAvatar';
 import { useFriends } from '../../friends/useFriends';
 import { huntTitle } from '../../search/format';
@@ -17,9 +17,12 @@ import {
   huntChoiceLabel,
   huntInDates,
   listNames,
+  myPart,
   namesOf,
+  partBody,
   tripDatesLabel,
   tripLandIds,
+  type MyPart,
   type TripDto,
   type TripPlanDto,
 } from '../../trips/plan';

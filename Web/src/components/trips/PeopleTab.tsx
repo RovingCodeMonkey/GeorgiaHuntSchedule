@@ -7,14 +7,22 @@ import { useState, type JSX } from 'react';
 import { api, unwrap } from '../../api/client';
 import { useFriends } from '../../friends/useFriends';
 import { todayIso } from '../../search/when';
-import { nextMaker, personDatesLabel, type TripDto, type TripPersonDto } from '../../trips/plan';
+import {
+  myPart,
+  nextMaker,
+  partBody,
+  personDatesLabel,
+  type MyPart,
+  type TripDto,
+  type TripPersonDto,
+} from '../../trips/plan';
 import { useTouch } from '../../trips/useTouch';
 import { useTripChange } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
 import { Section } from '../Section';
 import { UserAvatar } from '../UserAvatar';
 import { TripSheet } from './TripSheet';
-import { myPart, partBody, YourPart, type MyPart } from './YourPart';
+import { YourPart } from './YourPart';
 
 /** "Invited today", "Invited Dec 20". */
 function invitedLabel(at: string | null, today: string): string {

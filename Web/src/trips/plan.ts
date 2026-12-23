@@ -3,7 +3,7 @@
  * worth asking about, and the words the page uses. Everything here works on the API's answer (`TripDto`), which
  * already leaves out what this user may not see.
  */
-import type { TripDto, TripPersonDto, TripPinKind, TripPlanDto } from '@ga-hunts/api/rpc';
+import type { TripDto, TripPersonDto, TripPinKind, TripPlanDto, TripStay } from '@ga-hunts/api/rpc';
 import {
   huntDays,
   intersectDays,
@@ -99,6 +99,17 @@ export function tripDays(trip: DayRange): string[] {
 export function ownDates(trip: DayRange, person: Pick<TripPersonDto, 'from' | 'to'>): DayRange {
   return { from: person.from ?? trip.from, to: person.to ?? trip.to };
 }
+
+/** What someone says about their own part of a trip: their dates and where they stay. */
+export interface MyPart extends DayRange {
+  readonly stay: TripStay;
+}
+
+/** This user's part as the trip has it. */
+export const myPart = (trip: TripDto): MyPart => ({ ...ownDates(trip, trip.me), stay: trip.me.stay });
+
+/** The part as the API takes it: a one-day visit has no night to stay. */
+export const partBody = (part: MyPart): MyPart => (part.from === part.to ? { ...part, stay: 'none' } : part);
 
 /**
  * The days the page shows this user: the trip's, and their own outside them (they come early or stay longer).

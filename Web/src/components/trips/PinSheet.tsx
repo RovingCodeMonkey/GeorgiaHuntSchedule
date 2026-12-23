@@ -104,13 +104,8 @@ export function PinSheet({
   const [note, setNote] = useState(plan?.note ?? '');
   const [showNote, setShowNote] = useState(Boolean(plan?.note));
   const [days, setDays] = useState<readonly DayRange[] | null>(plan ? plan.days : (start?.days ?? null));
-  const startAudience: TripAudience = plan
-    ? plan.audience
-    : start?.audience
-      ? start.audience
-      : canEdit && (STAY_KINDS as readonly string[]).includes(firstKind)
-        ? 'everyone'
-        : 'one';
+  const startAudience: TripAudience =
+    plan?.audience ?? start?.audience ?? (canEdit && isStay({ kind: firstKind }) ? 'everyone' : 'one');
   const [audience, setAudience] = useState<TripAudience>(startAudience);
   const [people, setPeople] = useState<readonly string[]>(plan?.people ?? [me]);
   const [seenBy, setSeenBy] = useState<TripSeenBy>(plan?.seen_by ?? 'trip');
