@@ -32,7 +32,7 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_REF: ${{ github.base_ref }}
-        run: printf 'app=false\nimage=false\ninfra=true\n' | tee -a "$GITHUB_OUTPUT"
+        run: node scripts/ci-changes.mjs
 
   check:
     name: Typecheck, lint and unit tests
