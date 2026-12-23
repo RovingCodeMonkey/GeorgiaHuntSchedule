@@ -1385,4 +1385,14 @@ export const publicLandAntlers = sqliteTable('public_land_antlers', {
   updatedBy: text('updated_by'),
 });
 
+/**
+ * One row whose random token changes with every write to a table the public pages read (the triggers of
+ * `0043_data_version.sql`; the tables are listed in `data-version.ts`). Random, not a counter, so a restored older
+ * database counts as a change too.
+ */
+export const dataVersion = sqliteTable('data_version', {
+  id: integer('id').primaryKey(),
+  token: text('token').notNull(),
+});
+
 export * from './auth-schema.js';

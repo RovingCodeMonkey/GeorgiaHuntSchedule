@@ -1076,6 +1076,8 @@ export interface StoredHuntMark {
 export interface HuntMarkStore {
   /** Every mark of the user, newest first. */
   list(userId: string): Promise<StoredHuntMark[]>;
+  /** The kinds of mark the user has on at least one hunt (whether a search of theirs can differ from everyone's). */
+  statuses(userId: string): Promise<HuntMark[]>;
   /**
    * Marks a hunt (replacing an earlier mark of it). NotFoundError for an unknown hunt; ConflictError
    * when the user already has `MAX_MARKS_PER_USER` other marks. `days`: undefined keeps the stored days, null
@@ -1925,6 +1927,11 @@ export interface Stores {
    * `reason` becomes part of the file name, e.g. "before-import".
    */
   backup(reason: string): Promise<string | null>;
+  /**
+   * A random token that every write to the data behind the public pages replaces, whoever made it (staff, start-up, a
+   * CLI, another process). Accounts, marks, trips and staff bookkeeping don't change it. Cheap enough for every request.
+   */
+  dataVersion(): Promise<string>;
   /**
    * Proves the database answers (for GET /health); rejects when it doesn't. Returns the newest
    * applied migration's time, so a deploy can tell its migrations ran.
