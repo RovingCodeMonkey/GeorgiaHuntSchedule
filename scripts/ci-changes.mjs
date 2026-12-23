@@ -25,7 +25,7 @@ const RULES = [
   // Documents and the tools for them: no app code, build, workspace test or deploy script reads these.
   { scopes: [], paths: [/^[^/]+\.md$/, /^(API|Web)\/(AGENTS|CLAUDE)\.md$/, /^docs\//, /^\.prettierrc\.json$/] },
   { scopes: [], paths: [/^\.(agents|claude)\/skills\//, /^\.claude\/rules\//, /^\.gemini\//] },
-  { scopes: [], paths: [/^scripts\/(plans-index|screenshots|ci-changes|sync-main)\./] },
+  { scopes: [], paths: [/^scripts\/(plans-index|screenshots|agent-docs|ci-changes|sync-main)\./] },
   // The image is built from the app, so whatever changes the app changes the image.
   { scopes: ['app', 'image'], paths: [/^(API|Web)\//, /^package(-lock)?\.json$/, /^\.nvmrc$/, /^tsconfig[^/]*$/] },
   { scopes: ['app', 'image'], paths: [/^scripts\/(bundle-budget|precompress|ports|proc|with-ports)\.mjs$/] },

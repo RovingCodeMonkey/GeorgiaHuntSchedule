@@ -49,6 +49,7 @@ test('documents and the tools for them need no scope', () => {
     'scripts/plans-index.mjs',
     'scripts/plans-index.test.mjs',
     'scripts/screenshots.test.mjs',
+    'scripts/agent-docs.test.mjs',
     'scripts/ci-changes.mjs',
     'scripts/sync-main.mjs',
   ]) {
