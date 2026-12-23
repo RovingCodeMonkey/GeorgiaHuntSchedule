@@ -3,12 +3,13 @@
 <!-- plan
 index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
 status: In progress
-next: Being built on `feat/trips-api` (migration `0041`, after the Availability tab's `0040`); `feat/trips` waits for the Availability tab
+next: PR 1 `feat/trips-api` (the API) waits for review; `feat/trips` waits for the Availability tab
 mockups: yes
 -->
 
 Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
-PR, `feat/trips-api`, is being built; it needs nothing from the Availability tab, which another branch is building.
+PR, `feat/trips-api` (sections 1 to 3), is built and waits for review; it needs nothing from the Availability tab,
+which another branch is building. What it does is in [Trips](../architecture/trips.md).
 `feat/trips` waits for that tab. Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
 decisions, who sees and changes what, the tables, and what keeps a separate phone app possible.
 
@@ -114,6 +115,29 @@ It runs when a pin is saved and the answer is stored with it.
   point, and `booleanPointInPolygon` (already a dependency) decides. When two match, the smaller wins.
 - Counties come from `ga-counties.geojson`, read once.
 - For a general area it is the place under the circle's middle.
+
+## How PR 1 was built
+
+What `feat/trips-api` did differently from sections 1 to 3, and why:
+
+- **No box columns on `public_land_outlines`.** `placeOf` asks `PublicLandStore.landsAt`, which uses the R\*Tree on
+  `public_land_geometries` that distance search already keeps, then point in polygon on the cached shapes. Same
+  answer, no migration of the outlines table, and an outline staff change is right at once.
+- **A few more columns:** `trips.info_rev` (name and dates, so a plan change doesn't make a stale name edit),
+  `trip_members.stay` and `invited_at`, and `trip_item_people.on` and `added_at` (`on` false records "not for me" on a
+  plan for everyone, so a hunt can tell who hasn't answered).
+- **The migration is `0040_trips`.** The Availability tab's branch also holds a `0040`; whichever merges second deletes
+  its migration and generates it again as `0041`.
+- **409 `STALE` carries the trip** (`{ error, trip }`), and every change answers `{ trip }`, so the page never asks
+  again after a change.
+- **`DELETE /:id/items/:itemId` takes `{ rev }` in a JSON body**, like the other changes.
+- **Removing someone invited deletes their row**; removing someone going hands over as leaving does.
+- **A ticked hunt with no day inside the person's own dates is not marked.** Their answer is kept, so they stay on it.
+- **Deleting a trip is allowed at any time** in stage 1: check-ins come in stage 2, which adds the rule.
+- **The owner's example** (one camp, the maker's stand, two others' spot) is covered by the store and HTTP tests; the
+  pages come with PR 2.
+- **The privacy page** doesn't exist yet ([Launch readiness](2026-12-launch-readiness.md)); whichever of it and the trip
+  pages lands second writes the trips part. Nothing shows a trip until PR 2.
 
 ## 4. Trips, and New trip (Web)
 

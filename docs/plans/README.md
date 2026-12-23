@@ -12,7 +12,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                       | Status      | Next step                                                                                                                                        | Mockups |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io         | No      |
-| [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | Being built on `feat/trips-api` (migration `0041`, after the Availability tab's `0040`); `feat/trips` waits for the Availability tab             | Yes     |
+| [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | PR 1 `feat/trips-api` (the API) waits for review; `feat/trips` waits for the Availability tab                                                    | Yes     |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | In progress | Stage 1 is being built, starting with `feat/trips-api`                                                                                           | Yes     |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                      | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                              | Yes     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                   | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                   | Yes     |
@@ -50,7 +50,7 @@ Rewritten Dec 22, 2026 after the [site review](../history/2026-12-site-review.md
 is free and for any Georgia hunter, approved features come before launch work, and the public launch is about
 **July 2027**, before archery deer. The dates below are targets worked back from that.
 
-The next free migration is **`0040`**. Every plan takes the next free number when it is built, so none of them names one.
+The next free migration is **`0041`** (`0040_trips` is on `feat/trips-api`; the Availability tab's `0040_free_days` takes the other, and whichever merges second is generated again). Every plan takes the next free number when it is built, so none of them names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
