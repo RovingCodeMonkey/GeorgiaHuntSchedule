@@ -117,6 +117,6 @@ Keep the hunt export's output byte-identical: compare against a saved CSV in the
 
 ## Notes from the Dec 23 review
 
-- If unparked (`Opus, medium` / `Gemini Pro, medium`), target `/hunt/georgia/harvest` (from PR #191) and the
+- If unparked (`Opus, medium` / `Orchestrator (Neon)`), target `/hunt/georgia/harvest` (from PR #191) and the
   worker-thread exporter (`API/src/domain/hunt-export.ts` / `API/src/services/hunt-export.ts`) rather than synchronous
   request-thread Excel export.

@@ -6,7 +6,7 @@ status: Todo
 next: The S3 adapter, seeds written on apply, `seed-sync.yml` (the bucket, key and role are in Terraform)
 mockups: no
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo**. Waits for the [AWS deployment](2026-12-aws-deployment.md)'s Terraform. Split out of the

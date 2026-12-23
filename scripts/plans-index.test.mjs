@@ -17,7 +17,7 @@ import { ontoRef, selfResolvable, strategy } from './sync-main.mjs';
 
 const plan = (block, rest = '') => `# Plan: x\n\n<!-- plan\n${block}\n-->\n\n${rest}`;
 const BLOCK =
-  'index: Hide the filters\nstatus: todo\nnext: Build as `feat/x`: one PR\nmockups: no\nbuild: Opus, medium\ngemini: Gemini Pro, medium';
+  'index: Hide the filters\nstatus: todo\nnext: Build as `feat/x`: one PR\nmockups: no\nbuild: Opus, medium\ngemini: Orchestrator (Neon)';
 
 test('a plan block gives the label, status, next step (colons kept), mockups and what to build with', () => {
   assert.deepEqual(parsePlan(plan(BLOCK, 'Status: **Todo** (Dec 8, 2026).'), 'a.md'), {
@@ -26,7 +26,7 @@ test('a plan block gives the label, status, next step (colons kept), mockups and
     next: 'Build as `feat/x`: one PR',
     mockups: false,
     build: 'Opus, medium',
-    gemini: 'Gemini Pro, medium',
+    gemini: 'Orchestrator (Neon)',
   });
 });
 
@@ -43,16 +43,22 @@ test('a plan block must say what the next PR is built with for Claude and Gemini
   assert.throws(() => parsePlan(plan(BLOCK.replace('Opus, medium', 'Opus')), 'a.md'), /build "Opus" is not one of/);
   assert.throws(() => parsePlan(plan(BLOCK.replace('Opus, medium', 'Haiku, high')), 'a.md'), /not one of/);
   assert.equal(parsePlan(plan(BLOCK.replace('Opus, medium', 'none')), 'a.md').build, 'none');
-  assert.throws(() => parsePlan(plan(BLOCK.replace('\ngemini: Gemini Pro, medium', '')), 'a.md'), /a\.md: .*no gemini/);
   assert.throws(
-    () => parsePlan(plan(BLOCK.replace('Gemini Pro, medium', 'Gemini')), 'a.md'),
+    () => parsePlan(plan(BLOCK.replace('\ngemini: Orchestrator (Neon)', '')), 'a.md'),
+    /a\.md: .*no gemini/,
+  );
+  assert.throws(
+    () => parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Gemini Pro, medium')), 'a.md'),
+    /gemini "Gemini Pro, medium" is not one of/,
+  );
+  assert.throws(
+    () => parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Gemini')), 'a.md'),
     /gemini "Gemini" is not one of/,
   );
-  assert.throws(
-    () => parsePlan(plan(BLOCK.replace('Gemini Pro, medium', 'Gemini Ultra')), 'a.md'),
-    /gemini "Gemini Ultra" is not one of/,
-  );
-  assert.equal(parsePlan(plan(BLOCK.replace('Gemini Pro, medium', 'none')), 'a.md').gemini, 'none');
+  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Helium, high')), 'a.md').gemini, 'Helium, high');
+  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Neon, high')), 'a.md').gemini, 'Neon, high');
+  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'Neon, extra')), 'a.md').gemini, 'Neon, extra');
+  assert.equal(parsePlan(plan(BLOCK.replace('Orchestrator (Neon)', 'none')), 'a.md').gemini, 'none');
 });
 
 test('the table lists plans in progress first, then todo, then parked, each by file name', () => {
@@ -63,7 +69,7 @@ test('the table lists plans in progress first, then todo, then parked, each by f
     next: 'n | m',
     mockups: status === 'Parked',
     build: status === 'Parked' ? 'none' : 'Opus, high',
-    gemini: status === 'Parked' ? 'none' : 'Gemini Pro, high',
+    gemini: status === 'Parked' ? 'none' : 'Neon, extra',
   });
   const table = renderTable([
     row('b.md', 'Todo'),
@@ -74,9 +80,9 @@ test('the table lists plans in progress first, then todo, then parked, each by f
   assert.deepEqual(table.split('\n'), [
     '| Plan | Status | Next step | Mockups | Claude | Antigravity (Gemini) |',
     '| --- | --- | --- | --- | --- | --- |',
-    '| [i.md](i.md) | In progress | n \\| m | No | Opus, high | Gemini Pro, high |',
-    '| [a.md](a.md) | Todo | n \\| m | No | Opus, high | Gemini Pro, high |',
-    '| [b.md](b.md) | Todo | n \\| m | No | Opus, high | Gemini Pro, high |',
+    '| [i.md](i.md) | In progress | n \\| m | No | Opus, high | Neon, extra |',
+    '| [a.md](a.md) | Todo | n \\| m | No | Opus, high | Neon, extra |',
+    '| [b.md](b.md) | Todo | n \\| m | No | Opus, high | Neon, extra |',
     '| [p.md](p.md) | Parked | n \\| m | Yes | — | — |',
   ]);
 });

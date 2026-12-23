@@ -6,7 +6,7 @@ status: Todo
 next: Before the July 2027 launch, find why a fresh re-import fills counties the committed seeds leave empty; then the five row changes and Oconee NF excerpt link
 mockups: no
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 22, 2026). Found while building `fix/statewide-bag-notes`. That PR changes only the statewide

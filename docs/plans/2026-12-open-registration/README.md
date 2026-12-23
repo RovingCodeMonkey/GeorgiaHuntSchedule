@@ -6,7 +6,7 @@ status: Todo
 next: Owner approves the auth screens in the mockups, then build as `feat/open-registration` (no migration)
 mockups: yes
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, extra
 -->
 
 Status: **Todo** (Dec 22, 2026). The header button is chosen; the auth screens wait for the owner's approval. Claims

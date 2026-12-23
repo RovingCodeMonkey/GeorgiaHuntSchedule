@@ -6,7 +6,7 @@ status: Todo
 next: After `open-registration` (and once Phase 2 copy settles), fix stale prose below and build as `feat/help-page` (no migration)
 mockups: no
 build: Sonnet, medium
-gemini: Gemini Flash
+gemini: Helium, high
 -->
 
 Status: **Todo** (Dec 21, 2026). Claims no migration.
@@ -170,7 +170,7 @@ tapped.
 
 ## Notes from the Dec 23 review
 
-- Before building with `Sonnet, medium` / `Gemini Flash`, update the prose above to: (a) reflect open registration
+- Before building with `Sonnet, medium` / `Helium, high`, update the prose above to: (a) reflect open registration
   (depends on `open-registration`), (b) drop the premature unannounced Phase 5 Trips section, (c) cover merged Trophy
   buck scores/sorts (#181, #187, #188), and (d) align with updated Rule 11 (allowing "Georgia" in page text).
 - Run right before the July launch (or after Phase 2 UI copy settles) to avoid repeated screenshot churn.
