@@ -17,6 +17,7 @@ import type {
   HuntLandLink,
   HuntLandRelink,
   HuntLandRelinkSummary,
+  HuntFacts,
   HuntPage,
   HuntSearchResult,
   HuntStore,
@@ -30,6 +31,7 @@ import type {
   SeasonStats,
   StoredFilterOptions,
   StoredHunt,
+  TrophySortData,
 } from '../../../domain/stores.js';
 import { RULE_ORIGINS } from '../../../domain/stores.js';
 import { recordAuditTx } from './audit-store.js';
@@ -47,6 +49,9 @@ import {
   countyLists,
   filterOptions,
   getHunt,
+  getHunts,
+  huntFacts,
+  huntIds,
   locationSummary,
   searchClusters,
   searchHunts,
@@ -96,6 +101,18 @@ export class SqliteHuntStore implements HuntStore {
 
   countHunts(filter: HuntFilter = {}): Promise<number> {
     return settle(() => countHunts(this.db, filter));
+  }
+
+  huntIds(filter: HuntFilter = {}): Promise<number[]> {
+    return settle(() => huntIds(this.db, filter));
+  }
+
+  huntFacts(seasonStartYear: number, trophy?: TrophySortData): Promise<HuntFacts[]> {
+    return settle(() => huntFacts(this.db, seasonStartYear, trophy));
+  }
+
+  getHunts(ids: readonly number[]): Promise<StoredHunt[]> {
+    return settle(() => getHunts(this.db, ids));
   }
 
   countByLocationName(filter: HuntFilter = {}): Promise<LocationNameCount[]> {

@@ -26,7 +26,6 @@ import {
   type AnyColumn,
   type SQL,
 } from 'drizzle-orm';
-import { groupOfAnimal } from '../../../domain/animal-groups.js';
 import type { StoredHarvestHistory } from '../../../domain/harvest.js';
 import { bearSortValue, turkeySortValue } from '../../../domain/county-harvest.js';
 import { LocationTypeSchema } from '../../../domain/hunt.js';
@@ -59,6 +58,7 @@ import {
   type CalendarWindow,
   type CountyList,
   type HuntClusterResult,
+  type HuntFacts,
   type HuntFilter,
   type HuntPage,
   type HuntSearchResult,
@@ -74,6 +74,7 @@ import {
   type TrophySortData,
 } from '../../../domain/stores.js';
 import { ValidationError } from '../../../domain/errors.js';
+import { defaultSort, foldClusters } from '../../../domain/hunt-order.js';
 import { DEFAULT_PAGE_SIZE } from '../../../domain/hunt-search.js';
 import type { SqliteDb } from './client.js';
 import { chunks, IN_CHUNK, type SqliteTx } from './lookups.js';
@@ -105,14 +106,6 @@ type Queryable = SqliteDb | SqliteTx;
 /** A radius search that found no lands matches nothing. */
 const noLandsInRadius = (filter: HuntFilter): boolean =>
   filter.restrictToLands === true && filter.landDistances?.size === 0;
-
-/** Default order: by distance when searching near a point, then date and names. */
-export function defaultSort(hasDistance: boolean): HuntSort[] {
-  const keys: HuntSortKey[] = hasDistance
-    ? ['distance', 'start_date', 'location_name', 'animal', 'weapon']
-    : ['start_date', 'location_name', 'animal', 'weapon'];
-  return keys.map((key) => ({ key, descending: false }));
-}
 
 /** The columns of a `HuntRow` but its distance. */
 const HUNT_COLUMNS = {
@@ -188,13 +181,22 @@ const tagList = sql<string | null>`(SELECT group_concat(${specifications.name}, 
   INNER JOIN ${specifications} ON ${specifications.id} = ${huntSpecifications.specificationId}
   WHERE ${huntSpecifications.huntId} = ${hunts.id})`;
 
+/** `HuntClusterFields`. */
+const CLUSTER_COLUMNS = {
+  id: hunts.id,
+  animal: animals.name,
+  locationType: hunts.locationType,
+  locationName: hunts.locationName,
+  startDate: hunts.startDate,
+  endDate: hunts.endDate,
+  weaponType: weaponTypes.name,
+  tags: tagList,
+};
+
 /**
  * The search clustered by its picked animal groups: every match is read once in the search's order
- * (only the fields of the cluster key), folded into clusters in TS, and only the page's clusters'
- * hunts are loaded in full. A cluster takes the place of its first hunt, so every sort still works.
- * The key is the group, the place (location type and name as printed), the dates, the weapon and the
- * tags: booklet rows that differ only in animal. A hunt whose animal is in no picked group (picked as
- * a lone animal) is a cluster of one.
+ * (only the fields of the cluster key), folded into clusters in TS (`foldClusters`), and only the page's
+ * clusters' hunts are loaded in full.
  */
 export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage): HuntClusterResult {
   if (noLandsInRadius(filter)) return { total: 0, huntTotal: 0, clusters: [], hunts: [] };
@@ -202,16 +204,7 @@ export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage)
   const distance = filter.landDistances ? distanceExpression(filter.landDistances) : null;
   const sort = page.sort && page.sort.length > 0 ? page.sort : defaultSort(distance !== null);
   const rows = db
-    .select({
-      id: hunts.id,
-      animal: animals.name,
-      locationType: hunts.locationType,
-      locationName: hunts.locationName,
-      startDate: hunts.startDate,
-      endDate: hunts.endDate,
-      weaponType: weaponTypes.name,
-      tags: tagList,
-    })
+    .select(CLUSTER_COLUMNS)
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
     .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
@@ -220,51 +213,123 @@ export function searchClusters(db: SqliteDb, filter: HuntFilter, page: HuntPage)
     .orderBy(...orderBy(db, sort, sortContext(distance, filter, page)))
     .all();
 
-  const groups = filter.clusterGroups ?? [];
-  const byKey = new Map<string, { group: string | null; label: string | null; huntIds: number[] }>();
-  const clusters: { group: string | null; label: string | null; huntIds: number[] }[] = [];
-  for (const row of rows) {
-    const group = groupOfAnimal(row.animal, groups);
-    const key = group
-      ? [
-          group.key,
-          row.locationType,
-          row.locationName.toLowerCase(),
-          row.startDate ?? '',
-          row.endDate ?? '',
-          row.weaponType.toLowerCase(),
-          (row.tags ?? '').split('|').sort().join('|'),
-        ].join('\u0000')
-      : `#${String(row.id)}`;
-    let cluster = byKey.get(key);
-    if (!cluster) {
-      cluster = { group: group?.key ?? null, label: group?.label ?? null, huntIds: [] };
-      byKey.set(key, cluster);
-      clusters.push(cluster);
-    }
-    cluster.huntIds.push(row.id);
-  }
-
+  const clusters = foldClusters(rows, filter.clusterGroups ?? []);
   const offset = page.offset ?? 0;
   const shown = clusters.slice(offset, offset + (page.limit ?? DEFAULT_PAGE_SIZE));
   const ids = shown.flatMap((c) => c.huntIds);
-  const loaded = new Map<number, HuntRow>();
-  for (const part of chunks(ids, IN_CHUNK)) {
-    for (const row of db
-      .select({ ...HUNT_COLUMNS, distance: distanceColumn(distance) })
-      .from(hunts)
-      .innerJoin(animals, eq(animals.id, hunts.animalId))
-      .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
-      .where(inArray(hunts.id, part))
-      .all()) {
-      loaded.set(row.id, row);
-    }
-  }
+  const loaded = new Map(huntRows(db, ids, distance).map((row) => [row.id, row]));
   const ordered = ids.flatMap((id) => {
     const row = loaded.get(id);
     return row ? [row] : [];
   });
   return { total: clusters.length, huntTotal: rows.length, clusters: shown, hunts: toStoredHunts(db, ordered) };
+}
+
+/** These hunts' rows, in no set order. */
+function huntRows(db: SqliteDb, ids: readonly number[], distance: SQL | null): HuntRow[] {
+  return [...chunks(ids, IN_CHUNK)].flatMap((part) =>
+    db
+      .select({ ...HUNT_COLUMNS, distance: distanceColumn(distance) })
+      .from(hunts)
+      .innerJoin(animals, eq(animals.id, hunts.animalId))
+      .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+      .where(inArray(hunts.id, part))
+      .all(),
+  );
+}
+
+/** Hunts by id (no distance), in no set order. */
+export function getHunts(db: SqliteDb, ids: readonly number[]): StoredHunt[] {
+  return toStoredHunts(db, huntRows(db, ids, null));
+}
+
+/** The ids of the matching hunts, in id order. */
+export function huntIds(db: SqliteDb, filter: HuntFilter): number[] {
+  if (noLandsInRadius(filter)) return [];
+  return db
+    .select({ id: hunts.id })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .where(and(...conditions(db, filter)))
+    .orderBy(asc(hunts.id))
+    .all()
+    .map((r) => r.id);
+}
+
+/**
+ * The facts of a hunt year's hunts (`HuntFacts`), in id order. The values come from the same expressions the search sorts by, so the
+ * two can only differ in how they are combined (`domain/hunt-order.ts`).
+ */
+export function huntFacts(db: SqliteDb, seasonStartYear: number, trophy?: TrophySortData): HuntFacts[] {
+  const context: SortContext = { distance: null, viewerId: null, trophy };
+  const value = <T extends string | number | null>(key: HuntSortKey): SQL<T> =>
+    sortExpressions(db, key, context).value as SQL<T>;
+  return db
+    .select({
+      ...CLUSTER_COLUMNS,
+      publicLandId: hunts.publicLandId,
+      archeryOnly: archeryOnlyArea,
+      season: hunts.seasonStartYear,
+      lowerType: value<string>('location_type'),
+      lowerName: value<string>('location_name'),
+      lowerAnimal: value<string>('animal'),
+      lowerWeapon: value<string>('weapon'),
+      lowerSpecifications: value<string>('specifications'),
+      lowerCounties: value<string | null>('counties'),
+      lastHunters: huntHarvestHistory.lastHunters,
+      lastHarvest: huntHarvestHistory.lastHarvest,
+      lastSuccess: huntHarvestHistory.lastSuccess,
+      avgSuccess: huntHarvestHistory.avgSuccess,
+      rut: value<string | null>('rut'),
+      nearbyHarvest: value<number | null>('nearby_harvest'),
+      antlers: value<number | null>('antlers'),
+      quality: recommendedQuality(db) as SQL<number>,
+      trophyQuality: trophyQuality(trophy, false) as SQL<number | null>,
+      trophySuccessQuality: trophyQuality(trophy, true) as SQL<number | null>,
+      small: sql<number | null>`${smallHunt}`,
+      freshness: landFreshness(db) as SQL<number>,
+    })
+    .from(hunts)
+    .innerJoin(animals, eq(animals.id, hunts.animalId))
+    .innerJoin(weaponTypes, eq(weaponTypes.id, hunts.weaponTypeId))
+    .leftJoin(huntHarvestHistory, eq(huntHarvestHistory.huntId, hunts.id))
+    .where(eq(hunts.seasonStartYear, seasonStartYear))
+    .orderBy(asc(hunts.id))
+    .all()
+    .map((r) => ({
+      id: r.id,
+      animal: r.animal,
+      locationType: r.locationType,
+      locationName: r.locationName,
+      startDate: r.startDate,
+      endDate: r.endDate,
+      weaponType: r.weaponType,
+      tags: r.tags,
+      publicLandId: r.publicLandId,
+      archeryOnly: r.archeryOnly === 1,
+      values: {
+        start_date: r.startDate,
+        end_date: r.endDate,
+        season: r.season,
+        location_type: r.lowerType,
+        location_name: r.lowerName,
+        animal: r.lowerAnimal,
+        weapon: r.lowerWeapon,
+        specifications: r.lowerSpecifications,
+        counties: r.lowerCounties,
+        last_hunters: r.lastHunters,
+        last_harvest: r.lastHarvest,
+        last_success: r.lastSuccess,
+        avg_success: r.avgSuccess,
+        rut: r.rut,
+        nearby_harvest: r.nearbyHarvest,
+        antlers: r.antlers,
+      },
+      scores: { recommended: r.quality, trophy: r.trophyQuality, trophy_success: r.trophySuccessQuality },
+      small: r.small === 1,
+      freshness: r.freshness,
+    }));
 }
 
 /** One hunt by id (no distance), or null. */
@@ -368,6 +433,9 @@ export function seasonStats(db: SqliteDb): SeasonStats[] {
     .map((r) => ({ seasonStartYear: r.seasonStartYear, hunts: r.hunts, manual: r.manual, pending: r.pending }));
 }
 
+/** 1 for a hunt in an archery-only area, else 0. */
+const archeryOnlyArea = sql<number>`(instr(${hunts.specificationsText}, 'Archery Only Area') > 0)`;
+
 /**
  * Matching hunts per public land (count + distinct animals) and the count of matching
  * hunts with no public land. Two grouped queries; animals are aggregated in code so the
@@ -381,7 +449,7 @@ export function locationSummary(db: SqliteDb, filter: HuntFilter): LocationSumma
     .select({
       landId: hunts.publicLandId,
       n: count(),
-      archeryOnly: sql<number>`max(instr(${hunts.specificationsText}, 'Archery Only Area') > 0)`,
+      archeryOnly: sql<number>`max(${archeryOnlyArea})`,
     })
     .from(hunts)
     .innerJoin(animals, eq(animals.id, hunts.animalId))
@@ -956,6 +1024,11 @@ const jsonLookup = (object: Readonly<Record<string, number>>, key: SQL): SQL =>
  *   hunt year and bound as one JSON object; 1 without one.
  */
 function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsFilter }: SortContext): SQL {
+  return sql`(${recommendedQuality(db, animalsFilter)} * ${personalFactors(db, distance, viewerId)})`;
+}
+
+/** The Recommended score's quality: what it is before closeness, marks and freshness. */
+function recommendedQuality(db: Queryable, animalsFilter?: readonly string[]): SQL {
   const animal = sql`lower(${animals.name})`;
   const land = sql`CAST(${hunts.publicLandId} AS TEXT)`;
   const deer = sql`COALESCE(CASE WHEN ${huntHarvestHistory.typicalSuccess} > 0 THEN
@@ -968,13 +1041,21 @@ function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsF
   if (includesAnimal(animalsFilter, 'turkey')) {
     for (const [landId, area] of turkeyAreasIn(db)) turkey[String(landId)] = turkeyQuality(area);
   }
-  const quality = sql`(CASE ${animal}
+  return sql`(CASE ${animal}
     WHEN 'deer' THEN ${deer}
     WHEN 'bear' THEN COALESCE(${jsonLookup(bear, land)}, 1)
     WHEN 'turkey' THEN COALESCE(${jsonLookup(turkey, land)}, 1)
     ELSE 1 END)`;
+}
 
-  return sql`(${quality} * ${personalFactors(db, distance, viewerId)})`;
+/** Whether a hunt gets the steeper distance curve (`isSmallHunt`). */
+const smallHunt = sql`(lower(${animals.name}) = 'deer' AND ${huntHarvestHistory.lastHunters} < ${SMALL_HUNT_HUNTERS})`;
+
+/** New and expanded land (`freshness`): 1.30 / 1.20 the year it applies to, half the bump the next; else 1. */
+function landFreshness(db: Queryable): SQL {
+  const fresh = landFreshnessIn(db);
+  const landYear = sql`CAST(${hunts.publicLandId} AS TEXT) || ':' || CAST(${hunts.seasonStartYear} AS TEXT)`;
+  return Object.keys(fresh).length > 0 ? sql`COALESCE(${jsonLookup(fresh, landYear)}, 1)` : sql`1`;
 }
 
 /**
@@ -982,10 +1063,8 @@ function recommendedScore(db: Queryable, { distance, viewerId, animals: animalsF
  * hunts under 35 hunters last season), the viewer's mark boost and the land's freshness.
  */
 function personalFactors(db: Queryable, distance: SQL | null, viewerId: string | null): SQL {
-  const animal = sql`lower(${animals.name})`;
-  const small = sql`(${animal} = 'deer' AND ${huntHarvestHistory.lastHunters} < ${SMALL_HUNT_HUNTERS})`;
   const closeness = distance
-    ? sql`(1.0 / (1 + ${distance} / (CASE WHEN ${small} THEN ${SMALL_HUNT_SCALE} ELSE ${CLOSENESS_SCALE} END)))`
+    ? sql`(1.0 / (1 + ${distance} / (CASE WHEN ${smallHunt} THEN ${SMALL_HUNT_SCALE} ELSE ${CLOSENESS_SCALE} END)))`
     : sql`1`;
 
   let boost = sql`1`;
@@ -1013,11 +1092,7 @@ function personalFactors(db: Queryable, distance: SQL | null, viewerId: string |
         ? sql`COALESCE(${jsonLookup(own, sql`CAST(${hunts.id} AS TEXT)`)}, ${landExpr})`
         : landExpr;
   }
-  // New and expanded land (`freshness`): 1.30 / 1.20 the year it applies to, half the bump the next.
-  const fresh = landFreshnessIn(db);
-  const landYear = sql`CAST(${hunts.publicLandId} AS TEXT) || ':' || CAST(${hunts.seasonStartYear} AS TEXT)`;
-  const freshness = Object.keys(fresh).length > 0 ? sql`COALESCE(${jsonLookup(fresh, landYear)}, 1)` : sql`1`;
-  return sql`${closeness} * ${boost} * ${freshness}`;
+  return sql`${closeness} * ${boost} * ${landFreshness(db)}`;
 }
 
 /** A hunt tagged Antlerless Only: no buck to take, so the trophy sorts put it last. */
@@ -1041,6 +1116,11 @@ function landScoreSort(trophy: TrophySortData): SQL {
  * buck rate for `trophy_success`, times `personalFactors`. NULL for animals the sorts don't rate.
  */
 function trophySort(db: Queryable, withSuccess: boolean, { distance, viewerId, trophy }: SortContext): SQL {
+  return sql`(${trophyQuality(trophy, withSuccess)} * ${personalFactors(db, distance, viewerId)})`;
+}
+
+/** The trophy score before closeness, marks and freshness; NULL for animals the sorts don't rate. */
+function trophyQuality(trophy: TrophySortData | undefined, withSuccess: boolean): SQL {
   if (!trophy) return sql`NULL`;
   const factors = Object.fromEntries([...trophy.factors].map(([id, v]) => [String(id), v]));
   const factor = sql`(CASE WHEN ${antlerlessOnly} THEN 0 ELSE COALESCE(${jsonLookup(factors, sql`CAST(${hunts.publicLandId} AS TEXT)`)}, ${trophy.missingFactor}) END)`;
@@ -1048,7 +1128,7 @@ function trophySort(db: Queryable, withSuccess: boolean, { distance, viewerId, t
     ? sql`COALESCE(CASE WHEN ${huntHarvestHistory.buckTypicalSuccess} > 0 THEN
         max(${LIFT_RANGE.min}, min(${LIFT_RANGE.max}, ${huntHarvestHistory.buckAvgSuccess} * 1.0 / ${huntHarvestHistory.buckTypicalSuccess})) END, 1)`
     : sql`1`;
-  return sql`(CASE WHEN ${isTrophyAnimal(trophy)} THEN ${factor} * ${bucks} * ${personalFactors(db, distance, viewerId)} END)`;
+  return sql`(CASE WHEN ${isTrophyAnimal(trophy)} THEN ${factor} * ${bucks} END)`;
 }
 
 /** Sort key → the expression(s) it orders by. Text sorts are case-insensitive. */
