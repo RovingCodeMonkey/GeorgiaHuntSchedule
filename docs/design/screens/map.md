@@ -92,6 +92,7 @@ Screenshots:
 - the phone map corners, legend open above the scale and attribution: `map-corners-phone.png`;
 - a county popup near the top edge of the phone map, opening downward: `map-popup-top-phone.png`;
 - Statewide county map (deer zones) on a phone and on a desktop: `zones-phone.png`, `zones-desktop.png`;
+- phone map with the legend open: `map-phone.png`;
 - desktop map: `map-desktop.png`;
 - desktop map in dark mode: `dark-map-desktop.png`;
 
