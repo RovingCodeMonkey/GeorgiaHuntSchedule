@@ -76,6 +76,27 @@ export class HttpSourceProbes implements SourceProbes {
     return this.queued(() => this.getHead(url, previous));
   }
 
+  postForm(url: string, fields: Readonly<Record<string, string>>): Promise<string> {
+    return this.queued(async () => {
+      const body = new URLSearchParams(fields).toString();
+      const parsed = await this.validateUrl(url);
+      const log = this.opts.logger.child({ source: 'web', host: parsed.host });
+      const headers = {
+        Accept: 'text/html',
+        'User-Agent': USER_AGENT,
+        'Content-Type': 'application/x-www-form-urlencoded',
+      };
+      const response = await this.sendWithRetries(parsed, 'POST', headers, log, body);
+      if (response === null || REDIRECT_STATUS.has(response.status)) {
+        await response?.body?.cancel();
+        throw new UpstreamError(`${parsed.host} answered the form with a redirect`);
+      }
+      const length = Number(response.headers.get('content-length') ?? '0');
+      if (length > MAX_PAGE_BYTES) throw new UpstreamError(`${parsed.host} sent a page too large to check`);
+      return readBodyCapped(response, parsed.host, MAX_PAGE_BYTES);
+    });
+  }
+
   /** One web request at a time. */
   private queued<T>(work: () => Promise<T>): Promise<T> {
     const run = this.queue.then(work, work);
@@ -149,9 +170,10 @@ export class HttpSourceProbes implements SourceProbes {
 
   private async sendWithRetries(
     parsed: URL,
-    method: 'GET' | 'HEAD',
+    method: 'GET' | 'HEAD' | 'POST',
     headers: Record<string, string>,
     log: Logger,
+    body?: string,
   ): Promise<Response | null> {
     for (let attempt = 0; ; attempt++) {
       await this.limiter.acquire(parsed.host);
@@ -161,6 +183,7 @@ export class HttpSourceProbes implements SourceProbes {
         response = await this.fetchFn(parsed.toString(), {
           method,
           headers,
+          ...(body === undefined ? {} : { body }),
           redirect: 'manual',
           signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
         });
@@ -322,9 +345,7 @@ function parseIpv6Groups(ip: string): [number, number, number, number, number, n
   const missing = 8 - (head.length + tail.length);
   if (tailPart === undefined ? missing !== 0 : missing < 1) return null;
   const full = [...head, ...Array<number>(missing).fill(0), ...tail];
-  return full.length === 8
-    ? (full as [number, number, number, number, number, number, number, number])
-    : null;
+  return full.length === 8 ? (full as [number, number, number, number, number, number, number, number]) : null;
 }
 
 /** Retry-After in seconds or as an HTTP date; capped. */

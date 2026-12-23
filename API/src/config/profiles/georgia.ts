@@ -633,4 +633,28 @@ export const georgiaProfile: BookletProfile = {
     countyListName: /\bcounties\b/i,
     excludedWeapons: ['Falconry', 'Trapping'],
   },
+
+  // Trophy bucks (trophy plan, Dec 2026). 135″ is the middle scored area; the estimate's numbers
+  // were fitted by leaving each scored area out in turn (`npm run antler-test`), less 8″ for areas
+  // missing from the list.
+  trophy: {
+    animals: ['Deer'],
+    typicalEighths: 135 * 8,
+    stepInches: 40,
+    factorMin: 1 / 3,
+    factorMax: 4,
+    missingFactor: 0.7,
+    validMin: 60 * 8,
+    validMax: 260 * 8,
+    dropWarnShare: 0.2,
+    estimate: { base: 103, densityWeight: 10, checkinWeight: 3.7, defaultCheckins: 45, min: 100, max: 150 },
+    registry: {
+      pageUrl: 'https://georgiawildlife.com/georgia-deer-registry',
+      listUrl: 'https://webapp.gadnr.org/wrd/showdeer_iframe.php',
+      listForm: { sCounty: '', sRecType: 'all', Submit: 'Search' },
+      minShare: 0.9,
+      countyAliases: { chattahooch: 'Chattahoochee', olgethorpe: 'Oglethorpe', "henry'": 'Henry' },
+    },
+    publishers: { list: 'Georgia Outdoor News', registry: 'Georgia DNR' },
+  },
 };

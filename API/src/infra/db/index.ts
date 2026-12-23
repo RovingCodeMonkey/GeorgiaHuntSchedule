@@ -31,6 +31,7 @@ import { SqliteLandOutlineStore } from './sqlite/land-outline-store.js';
 import { SqliteBookletStore } from './sqlite/booklet-store.js';
 import { SqliteCountyNoticeStore } from './sqlite/notice-store.js';
 import { SqliteRutStore } from './sqlite/rut-store.js';
+import { SqliteAntlerStore } from './sqlite/antler-store.js';
 import { SqliteZoneMapStore } from './sqlite/zone-map-store.js';
 import { databaseHealth } from './sqlite/health.js';
 import { settle } from './sqlite/lookups.js';
@@ -100,6 +101,7 @@ export function openDatabase(
       trips: new SqliteTripStore(connection.db),
       zoneMaps: new SqliteZoneMapStore(connection.db),
       rut: new SqliteRutStore(connection.db),
+      antlers: new SqliteAntlerStore(connection.db),
       notices: new SqliteCountyNoticeStore(connection.db),
       areaHarvest: new SqliteAreaHarvestStore(connection.db),
       harvestStats: new SqliteHarvestStatStore(connection.db),
