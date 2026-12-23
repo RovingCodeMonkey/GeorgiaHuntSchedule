@@ -1,14 +1,18 @@
 # Plan: a clearer Filters button
 
-<!-- plan
-index: A clearer Filters button
-status: Todo
-next: Build as `feat/filters-button` (no migration), before open registration
-mockups: yes
-build: Sonnet, medium
--->
+Status: **Done** (Dec 23, 2026), in one PR (no migration, no API change).
 
-Status: **Todo** (Dec 22, 2026). The owner approved the design that day. Web only: no migration and no API change.
+> Historical record, kept for the reasons behind the design. The current rules are in
+> [Header and layout](../../design/screens/header-and-layout.md) and
+> [Web features](../../architecture/web-features.md).
+
+## How the build differed
+
+- The count and the panel's state travel as one `FiltersControl` object, and the two DOM ids live in
+  `components/layout/ids.ts`.
+- The animals' names are chosen by measuring a hidden, inert copy of the named row, so they never depend on a window
+  width.
+- Only `filters-hidden-desktop.png` and the two quick filter screenshots were retaken.
 
 ## Why
 
@@ -52,7 +56,7 @@ section 2).
 ## Branch
 
 `feat/filters-button`, in its own worktree from `origin/main`. One PR. Build it before
-[open registration](../2026-12-open-registration/README.md), whose Sign in button takes space in the same header.
+[open registration](../../plans/2026-12-open-registration/README.md), whose Sign in button takes space in the same header.
 
 ## 1. The button and the panel heading
 
@@ -120,7 +124,7 @@ If it doesn't fit there on a real machine, narrow the year picker at that width.
   "Phones" (the header row no longer holds the button). Retake `filters-hidden-desktop.png`, `quick-filters-phone.png` and
   `quick-filters-desktop.png`. Other screenshots show the old header too; retake them when their own screen next changes.
 - `docs/architecture/web-features.md`: "Hideable filters" and the quick filters' 90em rule.
-- The [help page plan](../2026-12-help-page.md) is built later and describes whatever is there; nothing to change in it.
+- The [help page plan](../../plans/2026-12-help-page.md) is built later and describes whatever is there; nothing to change in it.
 
 ## 4. Tests
 

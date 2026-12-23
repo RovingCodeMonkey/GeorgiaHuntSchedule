@@ -262,6 +262,11 @@ export function SearchPage(): JSX.Element {
     </Suspense>
   );
 
+  const filtersControl = {
+    ...filterPanel,
+    count: activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation, groups),
+  };
+
   return (
     <FilteredPageShell
       header={
@@ -278,9 +283,7 @@ export function SearchPage(): JSX.Element {
             update({ view: next }, { replace: true });
           }}
           showFilterButton={!myHunts}
-          filtersOpen={filterPanel.opened}
-          activeFilters={activeFilterCount(search, calendar ? {} : resolved.dates, hasLocation, groups)}
-          onToggleFilters={filterPanel.toggle}
+          filterPanel={filtersControl}
           quickFilters={isDesktop && !myHunts ? <QuickFilters current={search} placement="header" /> : undefined}
         />
       }
@@ -310,10 +313,8 @@ export function SearchPage(): JSX.Element {
         />
       }
       filters={myHunts ? null : panel}
-      sidebarHidden={filterPanel.sidebarHidden}
+      filterPanel={filtersControl}
       fillViewport={showMap}
-      drawerOpen={filterPanel.drawerOpen}
-      onCloseDrawer={filterPanel.closeDrawer}
       drawerButtonLabel={
         calendar
           ? 'Show calendar'

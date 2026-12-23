@@ -1,5 +1,5 @@
 import { Box, Button, Group, ScrollArea, Text, Tooltip } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
+import { useElementSize } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { useMemo, type JSX } from 'react';
 import { useAllFilterOptions, useQuickFilters } from '../../api/queries';
@@ -13,7 +13,7 @@ import {
   type QuickFilterEntry,
 } from '../../search/quickFilters';
 import type { SearchState } from '../../search/schema';
-import { SOON_DAYS, todayIso } from '../../search/when';
+import { todayIso } from '../../search/when';
 import { clearCalendarReturn } from '../../state/calendarReturn';
 import { noteUserSearchChange } from '../../search/useSavedSearch';
 import { AnchorLink } from '../AnchorLink';
@@ -47,13 +47,15 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   );
   const counts = useQuickFilters(body);
   const navigate = useNavigate();
-  const wide = useMediaQuery('(min-width: 90em)', false, { getInitialValueInEffect: false });
+  // Desktop: names when there is room for all of them, measured on a hidden named copy of the row.
+  const { ref: roomRef, width: room } = useElementSize();
+  const { ref: namedRef, width: named } = useElementSize();
 
   const entries = options?.quickFilters ?? EMPTY;
   const active = current ? activeQuickFilter(current, entries) : null;
   const countList = counts.data?.quick_filters ?? (counts.isError ? null : undefined);
   const shown = countList === undefined ? [] : shownQuickFilters(entries, countList, active);
-  const iconOnly = placement === 'header' && !wide;
+  const iconOnly = placement === 'header' && !(named > 0 && named <= room);
 
   const buttons = shown.map((entry) => {
     const Icon = ANIMAL_ICONS[entry.icon];
@@ -63,8 +65,9 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
         key={entry.key}
         size={placement === 'header' ? 'xs' : 'sm'}
         h={placement === 'header' ? 32 : 40}
-        px={iconOnly ? 8 : undefined}
+        px={placement === 'header' ? (iconOnly ? 7 : 10) : undefined}
         radius="xl"
+        classNames={placement === 'header' ? { section: styles.section } : undefined}
         variant={pressed ? 'filled' : 'light'}
         aria-pressed={pressed}
         aria-label={iconOnly ? entry.label : undefined}
@@ -93,20 +96,43 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
 
   if (placement === 'header') {
     return (
-      <Group gap={6} wrap="nowrap" role="group" aria-label="Quick filters">
-        {buttons}
-      </Group>
+      <Box ref={roomRef} className={styles.header}>
+        <Group gap={6} wrap="nowrap" role="group" aria-label="Quick filters">
+          {buttons}
+        </Group>
+        <Box ref={namedRef} className={styles.measure} aria-hidden inert>
+          {shown.map((entry) => {
+            const Icon = ANIMAL_ICONS[entry.icon];
+            return (
+              <Button
+                key={entry.key}
+                size="xs"
+                h={32}
+                px={10}
+                radius="xl"
+                classNames={{ section: styles.section }}
+                leftSection={<Icon size={18} />}
+                style={{ flexShrink: 0 }}
+                tabIndex={-1}
+              >
+                {/* Drawn by CSS, so the copy adds no second "Deer" to the page's text. */}
+                <span className={styles.measureLabel} data-label={entry.label} />
+              </Button>
+            );
+          })}
+        </Box>
+      </Box>
     );
   }
 
   return (
     <Box className={styles.rowWrap}>
       <ScrollArea h={QUICK_BAR_HEIGHT} scrollbars="x" type="never">
-        <Group h={QUICK_BAR_HEIGHT} px="sm" pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
+        <Group h={QUICK_BAR_HEIGHT} pl="xs" pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
           {buttons}
           {countList !== undefined && shown.length === 0 && (
             <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>
-              Nothing open in the next {String(SOON_DAYS / 7)} weeks.{' '}
+              Nothing open soon.{' '}
               <AnchorLink to="/" search={{ view: 'calendar' }} size="sm">
                 Season calendar
               </AnchorLink>

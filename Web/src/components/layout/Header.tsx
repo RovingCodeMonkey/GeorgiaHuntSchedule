@@ -1,12 +1,14 @@
-import { Box, Burger, Group, Indicator, SegmentedControl, Text, Title, Tooltip, VisuallyHidden } from '@mantine/core';
+import { Box, Group, SegmentedControl, Text, Title, VisuallyHidden } from '@mantine/core';
 import { IconCalendarEvent, IconLayoutColumns, IconList, IconMap } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import type { View } from '../../search/schema';
 import { AccountMenu } from './AccountMenu';
 import classes from './Header.module.css';
-import { FILTERS_PANEL_ID } from './FilteredPageShell';
+import { FiltersButton } from './FiltersButton';
 import { SeasonSelect } from './SeasonSelect';
 import { SettingsMenu, type ShareKind } from './SettingsMenu';
+import { useBreakpoints } from './useBreakpoints';
+import type { FiltersControl } from './useFilterPanel';
 
 export interface HeaderProps {
   readonly seasons: readonly number[];
@@ -18,11 +20,9 @@ export interface HeaderProps {
   readonly view?: View;
   readonly views?: readonly View[];
   readonly onViewChange?: (view: View) => void;
-  /** Phone/tablet drawer toggle, and desktop sidebar hide/show toggle (absent when filters don't apply, e.g. My hunts). */
+  /** Desktop: the sidebar's hide/show button (absent when filters don't apply, e.g. My hunts). */
   readonly showFilterButton: boolean;
-  readonly filtersOpen: boolean;
-  readonly activeFilters: number;
-  readonly onToggleFilters: () => void;
+  readonly filterPanel: FiltersControl;
   /** Desktop: the quick filters, between the title and the year picker. */
   readonly quickFilters?: ReactNode;
   /** What the ⋮ menu shares: "Share this search" (default) or "Share this page". */
@@ -43,23 +43,12 @@ const VIEW_LABELS: Readonly<Record<View, { label: string; icon: JSX.Element }>> 
 export function Header(props: HeaderProps): JSX.Element {
   const { seasons, season, onSeasonChange, view, views = [], onViewChange, yearLabel = 'Hunt year' } = props;
 
+  const { isDesktop } = useBreakpoints();
+  const { filterPanel } = props;
+
   return (
     <Group h="100%" justify="space-between" wrap="nowrap" className={classes.bar}>
       <Group wrap="nowrap" className={classes.start}>
-        {props.showFilterButton && (
-          <Tooltip label={props.filtersOpen ? 'Hide filters' : 'Show filters'} withArrow>
-            <Indicator label={props.activeFilters} size={16} disabled={props.activeFilters === 0} offset={4}>
-              <Burger
-                opened={props.filtersOpen}
-                onClick={props.onToggleFilters}
-                size="sm"
-                aria-label="Filters"
-                aria-expanded={props.filtersOpen}
-                aria-controls={FILTERS_PANEL_ID}
-              />
-            </Indicator>
-          </Tooltip>
-        )}
         <Title order={1} size="h4" className={classes.title}>
           <Box component="span" visibleFrom="sm">
             Georgia Hunting Seasons
@@ -68,9 +57,17 @@ export function Header(props: HeaderProps): JSX.Element {
             GA Hunts
           </Box>
         </Title>
+        {props.showFilterButton && isDesktop && (
+          <FiltersButton
+            placement="header"
+            open={filterPanel.opened}
+            count={filterPanel.count}
+            onToggle={filterPanel.toggle}
+          />
+        )}
       </Group>
 
-      {props.quickFilters}
+      {props.quickFilters && <Box className={classes.quick}>{props.quickFilters}</Box>}
 
       <Group wrap="nowrap" className={classes.tools}>
         <SeasonSelect seasons={seasons} season={season} onChange={onSeasonChange} label={yearLabel} />

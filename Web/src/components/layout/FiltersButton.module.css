@@ -1,0 +1,12 @@
+/* 6px between icon and word, so the header row fits. */
+.section[data-position='left'] {
+  margin-inline-end: 6px;
+}
+
+.section[data-position='right'] {
+  margin-inline-start: 6px;
+}
+
+.count::after {
+  content: attr(data-count);
+}

@@ -307,6 +307,15 @@ export function HarvestPage(): JSX.Element {
     </Stack>
   );
 
+  const filtersControl = {
+    ...filterPanel,
+    count:
+      (state.weapon?.length ?? 0) +
+      (state.public_land?.length ?? 0) +
+      (state.location_name?.length ?? 0) +
+      (state.hunt_type?.length ?? 0),
+  };
+
   return (
     <FilteredPageShell
       header={
@@ -322,14 +331,7 @@ export function HarvestPage(): JSX.Element {
             });
           }}
           showFilterButton
-          filtersOpen={filterPanel.opened}
-          activeFilters={
-            (state.weapon?.length ?? 0) +
-            (state.public_land?.length ?? 0) +
-            (state.location_name?.length ?? 0) +
-            (state.hunt_type?.length ?? 0)
-          }
-          onToggleFilters={filterPanel.toggle}
+          filterPanel={filtersControl}
           quickFilters={isDesktop ? <QuickFilters current={null} placement="header" /> : undefined}
         />
       }
@@ -344,9 +346,7 @@ export function HarvestPage(): JSX.Element {
         />
       }
       filters={panel}
-      sidebarHidden={filterPanel.sidebarHidden}
-      drawerOpen={filterPanel.drawerOpen}
-      onCloseDrawer={filterPanel.closeDrawer}
+      filterPanel={filtersControl}
       drawerButtonLabel={data ? `Show ${countLabel(rows.length, 'result')}` : 'Show results'}
     >
       <Container size="xl" p={{ base: 'sm', sm: 'md' }} className={layout.safeBottom}>

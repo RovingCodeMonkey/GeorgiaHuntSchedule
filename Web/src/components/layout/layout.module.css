@@ -12,9 +12,26 @@
 
 /* Mobile quick filters row inside scrolling main content. */
 .quickRow {
+  display: flex;
   flex-shrink: 0;
   border-bottom: 1px solid var(--mantine-color-default-border);
   background: var(--mantine-color-body);
+}
+
+/* Filters stays at the left while the animals beside it scroll sideways. */
+.quickRowFilters {
+  flex-shrink: 0;
+}
+
+.quickRowScroll {
+  flex: 1;
+  min-width: 0;
+}
+
+/* The desktop sidebar's heading stays put while the filters under it scroll. */
+.panelHeading {
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
 /* Viewport-locked views (full map, desktop split): keep OfflineBanner, quickRow and map inside 100dvh. */

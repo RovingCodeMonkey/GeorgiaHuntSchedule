@@ -1,13 +1,13 @@
-import { AppShell, Box, Button, Drawer, Group, ScrollArea } from '@mantine/core';
+import { AppShell, Badge, Box, Button, Drawer, Group, ScrollArea, Title } from '@mantine/core';
 import type { JSX, ReactNode } from 'react';
+import { FiltersButton } from './FiltersButton';
+import { FILTERS_BUTTON_ID, FILTERS_PANEL_ID } from './ids';
 import classes from './layout.module.css';
 import { OfflineBanner } from './OfflineBanner';
-import { HEADER_HEIGHT, NAVBAR_WIDTH, SCOPE_BAR_HEIGHT } from './sizes';
+import { HEADER_HEIGHT, NAVBAR_WIDTH, QUICK_BAR_HEIGHT, SCOPE_BAR_HEIGHT } from './sizes';
 import { MAIN_CONTENT_ID, SkipLink } from './SkipLink';
 import { useBreakpoints } from './useBreakpoints';
-
-/** DOM id of the filters sidebar/drawer, referenced by the header toggle's `aria-controls`. */
-export const FILTERS_PANEL_ID = 'filters-panel';
+import type { FiltersControl } from './useFilterPanel';
 
 export interface FilteredPageShellProps {
   /** The header row (usually `Header`). */
@@ -18,11 +18,11 @@ export interface FilteredPageShellProps {
   readonly quickFilters?: ReactNode;
   /** The filter panel: a fixed sidebar on desktop, a drawer elsewhere; null when filters don't apply (no sidebar). */
   readonly filters: ReactNode;
-  /** Desktop: collapse and unmount the filters sidebar while keeping the header toggle visible. */
-  readonly sidebarHidden?: boolean;
-  /** The phone and tablet drawer; the page owns its state (the header's filter button toggles it). */
-  readonly drawerOpen: boolean;
-  readonly onCloseDrawer: () => void;
+  /**
+   * Desktop: whether the sidebar is collapsed and unmounted. Phones and tablets: the drawer, and the
+   * Filters button that leads the quick filters row.
+   */
+  readonly filterPanel: FiltersControl;
   /** The drawer's closing button, e.g. "Show 12 hunts". */
   readonly drawerButtonLabel: string;
   /** Lock AppShell.Main to 100dvh flex column so full-height map and split panels never overflow the viewport. */
@@ -39,15 +39,14 @@ export function FilteredPageShell({
   scopeSwitch,
   quickFilters,
   filters,
-  sidebarHidden = false,
-  drawerOpen,
-  onCloseDrawer,
+  filterPanel,
   drawerButtonLabel,
   fillViewport = false,
   children,
 }: FilteredPageShellProps): JSX.Element {
   const { isDesktop, isTablet } = useBreakpoints();
-  const hideSidebar = filters === null || sidebarHidden;
+  const hideSidebar = filters === null || filterPanel.sidebarHidden;
+  const rowButton = !isDesktop && filters !== null;
   return (
     <AppShell
       header={{ height: HEADER_HEIGHT + SCOPE_BAR_HEIGHT }}
@@ -64,7 +63,31 @@ export function FilteredPageShell({
 
       {isDesktop && !hideSidebar && (
         <AppShell.Navbar id={FILTERS_PANEL_ID} aria-label="Filters">
-          <ScrollArea p="md" type="auto">
+          <Group h={48} px="md" justify="space-between" wrap="nowrap" className={classes.panelHeading}>
+            <Group gap="xs" wrap="nowrap">
+              <Title order={2} size="h5">
+                Filters
+              </Title>
+              {filterPanel.count > 0 && (
+                <Badge size="sm" px={5} miw={18} aria-hidden>
+                  {filterPanel.count}
+                </Badge>
+              )}
+            </Group>
+            <Button
+              variant="subtle"
+              size="compact-sm"
+              aria-label="Hide filters"
+              onClick={() => {
+                // This button goes with the panel: hand focus to the header's Filters button first.
+                document.getElementById(FILTERS_BUTTON_ID)?.focus();
+                filterPanel.toggle();
+              }}
+            >
+              Hide
+            </Button>
+          </Group>
+          <ScrollArea p="md" type="auto" flex={1} mih={0}>
             {filters}
           </ScrollArea>
         </AppShell.Navbar>
@@ -72,15 +95,29 @@ export function FilteredPageShell({
 
       <AppShell.Main id={MAIN_CONTENT_ID} tabIndex={-1} className={fillViewport ? classes.mainFill : undefined}>
         <OfflineBanner />
-        {quickFilters && <Box className={classes.quickRow}>{quickFilters}</Box>}
+        {(rowButton || quickFilters) && (
+          <Box className={classes.quickRow}>
+            {rowButton && (
+              <Group h={QUICK_BAR_HEIGHT} pl="sm" wrap="nowrap" className={classes.quickRowFilters}>
+                <FiltersButton
+                  placement="row"
+                  open={filterPanel.opened}
+                  count={filterPanel.count}
+                  onToggle={filterPanel.toggle}
+                />
+              </Group>
+            )}
+            <Box className={classes.quickRowScroll}>{quickFilters}</Box>
+          </Box>
+        )}
         {children}
       </AppShell.Main>
 
       {!isDesktop && (
         <Drawer
           id={FILTERS_PANEL_ID}
-          opened={drawerOpen}
-          onClose={onCloseDrawer}
+          opened={filterPanel.drawerOpen}
+          onClose={filterPanel.closeDrawer}
           title="Filters"
           position="left"
           size={isTablet ? 400 : '100%'}
@@ -88,7 +125,7 @@ export function FilteredPageShell({
         >
           {filters}
           <Box className={classes.drawerCta}>
-            <Button fullWidth onClick={onCloseDrawer}>
+            <Button fullWidth onClick={filterPanel.closeDrawer}>
               {drawerButtonLabel}
             </Button>
           </Box>

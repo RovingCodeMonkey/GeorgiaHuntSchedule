@@ -4,29 +4,37 @@ Part of the [design brief](../../../DESIGN.md), which holds the product, the des
 
 ## Screen sizes
 
-| Width            | Filters                                                                       | Views                                      | Results                                                                               |
-| ---------------- | ----------------------------------------------------------------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Phone (< 36em)   | Drawer (☰ button with an active-filter count badge)                          | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar's labels sit above their bars      |
-| Tablet (36–75em) | Drawer                                                                        | List / Map / Calendar                      | Cards (two columns from 48em); the calendar's labels sit above their bars             |
-| Desktop (≥ 75em) | 340px sidebar, hideable from the ☰ Filters button (remembered on the device) | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
+| Width            | Filters                                                                                                | Views                                      | Results                                                                               |
+| ---------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Phone (< 36em)   | Drawer (**Filters** button, first in the animals row)                                                  | List / Map / Calendar toggle in the header | Cards; short header title "GA Hunts"; the calendar's labels sit above their bars      |
+| Tablet (36–75em) | Drawer                                                                                                 | List / Map / Calendar                      | Cards (two columns from 48em); the calendar's labels sit above their bars             |
+| Desktop (≥ 75em) | 340px sidebar, hideable from the **Filters** button or the panel's **Hide** (remembered on the device) | List / Map / **Both** (split) / Calendar   | Sortable **table** in List; cards beside the map in Both; calendar labels in a column |
 
 The search and harvest pages also have **quick filters** (see [Header](#header)): in the header bar on desktop, and in a
 scrolling row (48 px, scrolls sideways with a subtle right-edge fade) at the top of the main content on phones and tablets.
 
 ## Header
 
-- **Filters button** (☰ with an active-filter count badge, "Hide filters" / "Show filters" tooltip; left of the title
-  on every screen size, except hidden on My hunts where filters don't apply): opens the filters drawer on phones and
-  tablets, and hides/shows the 340px sidebar on desktop (remembered on this device).
+- **Filters button** (search and harvest pages; hidden on My hunts, where filters don't apply): a pill with a sliders
+  icon, the word "Filters" and the number of active filters (no number at 0).
+  - **Desktop:** in the header, right after the title; hides or shows the 340px sidebar (remembered on this device).
+    Filled while the sidebar shows, outlined otherwise, 32 px tall.
+  - **Phones and tablets:** first in the animals row, always at its left while the animals scroll sideways past it;
+    opens the drawer. Outlined, 40 px tall. It scrolls away with the results, like the rest of the row.
+  - The sidebar has a 48 px heading that stays while the filters scroll: "Filters", the count and **Hide**, which does
+    what the header button does and moves focus to it.
+  - Screen readers hear "Filters" in every state, with the count as its description ("3 active"); "Hide" is "Hide
+    filters".
 - Title.
 - **Quick filters** (search and harvest pages): Deer, Bear, Feral hog, Turkey, Migratory birds, Small game (the API's
-  profile lists them), each a pill with its animal icon and name. On desktop they sit between the title and the year picker
-  (icon only, with a tooltip, from 75 to 90em, so the header fits at 1200 px); on phones and tablets they sit in a
-  scrolling row above the results, buttons 40 px tall. Tapping an already-active quick filter toggles it off. What one does is in [Filters](filters.md).
+  profile lists them), each a pill with its animal icon and name. On desktop they sit after Filters, lined up from the
+  left; their names show only when there is room for all of them, else icons with tooltips (as at 1200 px). On phones
+  and tablets they sit in a scrolling row above the results, buttons 40 px tall. Tapping an already-active quick filter
+  toggles it off. What one does is in [Filters](filters.md).
   - A button shows only when its search finds at least one hunt; the pressed one always shows. Nothing shows until
     the counts arrive, so buttons never appear and then vanish. If the counts fail, every button shows.
   - Feral hog rarely hides: its search includes the hunts made by the hog rule, open during most other seasons.
-  - With no button to show, the phone and tablet row reads "Nothing open in the next 2 weeks." with a **Season
+  - With no button to show, the phone and tablet row reads "Nothing open soon." with a **Season
     calendar** link (keeping the row's height); the desktop slot stays empty.
   - The pressed button is filled (`aria-pressed`), the others light.
 - **Hunt year** picker: the latest season is the default.

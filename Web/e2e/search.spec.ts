@@ -353,10 +353,10 @@ test('a quick filter starts a fresh search for its animals, open soon, on public
 
   if (!isPhone(page)) {
     const header = page.locator('.mantine-AppShell-header');
-    // From 90em (1440 px) every button has its label, and the header still fits.
+    // With room for them (here 1440 px) every button has its label, and the header still fits.
     await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveText('Migratory birds');
     expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
-    // From 75 to 90em the buttons show their icon only (named by aria-label), so the header fits at 1200 px.
+    // Without room the buttons show their icon only (named by aria-label), so the header fits at 1200 px.
     await page.setViewportSize({ width: 1200, height: 900 });
     await expect(bar.getByRole('button', { name: 'Migratory birds' })).toHaveText('');
     expect(await header.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
@@ -445,11 +445,7 @@ test('desktop users can hide and show the filters sidebar and keep the choice ac
   expect(afterBox).not.toBeNull();
   expect(afterBox?.width ?? 0).toBeGreaterThan(beforeBox?.width ?? 0);
 
-  await toggle.evaluate((el) => {
-    if (el instanceof HTMLElement) el.blur();
-  });
   await page.mouse.move(720, 450);
-  await expect(page.getByText('Show filters')).toHaveCount(0);
 
   await page.screenshot({ path: 'test-results/filters-hidden-desktop.png', fullPage: false });
 
@@ -460,6 +456,11 @@ test('desktop users can hide and show the filters sidebar and keep the choice ac
   await page.getByRole('button', { name: 'Filters', exact: true }).click();
   await expect(sidebar).toBeVisible();
   await expect(page.getByRole('button', { name: 'Filters', exact: true })).toHaveAttribute('aria-expanded', 'true');
+
+  // The panel's own Hide does the same, and hands focus to the header's button.
+  await sidebar.getByRole('button', { name: 'Hide filters' }).click();
+  await expect(sidebar).toHaveCount(0);
+  await expect(toggle).toBeFocused();
 });
 
 function overlaps(
