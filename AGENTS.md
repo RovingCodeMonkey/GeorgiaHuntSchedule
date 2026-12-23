@@ -30,12 +30,12 @@ npm-workspaces monorepo, one git repository. Run `npm install` once at the root.
 
 Before changing a file, read the rule file that covers it. Claude Code loads them by itself; other tools must open them.
 
-| Before changing                                                                              | Read                                                                 |
-| -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| The database: `API/src/infra/db/`, `API/drizzle/`, start-up seeding                          | [`.claude/rules/api-database.md`](.claude/rules/api-database.md)     |
-| The booklet: `API/src/parser/`, `API/src/config/`, `API/src/infra/llm/`, imports, re-imports | [`.claude/rules/booklet-import.md`](.claude/rules/booklet-import.md) |
-| Requests: `API/src/http/`, `API/src/infra/auth/`, `API/src/infra/workers/`, `Web/`'s router  | [`.claude/rules/api-http.md`](.claude/rules/api-http.md)             |
-| The server and AWS: `deploy/`, `infra/`, `Dockerfile`, `.github/workflows/`                  | [`.claude/rules/deployment.md`](.claude/rules/deployment.md)         |
+| Before changing                                                                                                                         | Read                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The database: `API/src/infra/db/`, `API/drizzle/`, start-up seeding                                                                     | [`.claude/rules/api-database.md`](.claude/rules/api-database.md)     |
+| The booklet: `API/src/parser/`, `API/src/config/profiles/`, `API/src/infra/llm/`, imports, re-imports                                   | [`.claude/rules/booklet-import.md`](.claude/rules/booklet-import.md) |
+| Requests: `API/src/http/`, `API/src/infra/auth/`, `API/src/infra/workers/`, sort keys (`API/src/domain/hunt-order.ts`), `Web/`'s router | [`.claude/rules/api-http.md`](.claude/rules/api-http.md)             |
+| The server and AWS: `deploy/`, `infra/`, `Dockerfile`, `.github/workflows/`, a setting in `API/src/config/env.ts`                       | [`.claude/rules/deployment.md`](.claude/rules/deployment.md)         |
 
 ## Git workflow
 
@@ -81,6 +81,10 @@ Every change goes through a pull request; the owner reviews and merges.
   - Trips are personal: `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, and a plan a viewer may not
     see is left out of the answer, never sent with a flag.
 - **Secrets:** NEVER read or commit `.env` (`.env.example` is fine), Terraform state or `*.tfvars`, or a `ga-hunts-*` key.
+- **AWS:** NEVER run `terraform apply` or `terraform destroy` from a session: nearly any change to `infra/terraform/box` replaces the
+  server.
+- **Settings:** one that production changes (`API/src/config/env.ts`) is also named in `deploy/compose.yaml`, `deploy/.env.example` and
+  `.github/workflows/deploy.yml`.
 - **TypeScript:** strict, ~6.0 (`typescript-eslint` does not support TS 7). ESLint `strictTypeChecked` plus React hooks rules (avoid
   `!`, use `String(n)` in templates).
 - **Prettier:** `singleQuote: true`, width 120; the root `.prettierrc.json` matches the workspaces'.

@@ -4,7 +4,7 @@ paths:
   - 'API/src/app.ts'
   - 'API/src/infra/auth/**'
   - 'API/src/infra/workers/**'
-  - 'API/src/domain/addresses.ts'
+  - 'API/src/domain/{addresses,hunt-order,stores}.ts'
   - 'API/src/services/{export,hunt-export,hunt-lists,hunt-search}.ts'
   - 'API/test/http/**'
   - 'Web/src/app/router.tsx'

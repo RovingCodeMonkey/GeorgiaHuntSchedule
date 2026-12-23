@@ -5,6 +5,8 @@ paths:
   - 'Dockerfile'
   - '.dockerignore'
   - '.github/workflows/**'
+  - 'API/src/config/env.ts'
+  - 'API/.env.example'
 ---
 
 # Server and AWS rules

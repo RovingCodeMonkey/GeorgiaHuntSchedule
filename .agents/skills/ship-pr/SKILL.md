@@ -32,8 +32,9 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 
 ## 3. Check, after syncing
 
-- `npm run check`. When the PR changes only Markdown, or pictures and mockups under `docs/`, `npm run check:docs` is enough: it
-  takes seconds, and CI runs just that for such a PR into `main` (`scripts/docs-only.mjs` decides; any other file, or a stacked PR, runs everything).
+- Run what the "What to run" table in [`AGENTS.md`](../../../AGENTS.md#what-to-run) names for the change; for several kinds, all of
+  them. For a PR of only documents into `main`, CI runs just `npm run check:docs` (`scripts/docs-only.mjs` decides; any other file, or
+  a stacked PR, runs everything).
 - When UI, map, or API behaviour changes, also the browser tests **for what changed**, for example
   `npm run test:e2e -- e2e/marks.spec.ts` (several files may follow each other). Not the full suite, which takes about 20
   minutes: CI runs it on every PR that changes code (the `e2e` job in `.github/workflows/check.yml`; the report and traces are

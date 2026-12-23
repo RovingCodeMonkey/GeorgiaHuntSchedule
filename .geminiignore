@@ -4,6 +4,8 @@
 
 API/data/*.db*
 API/data/*.pdf
+API/data/*-output*
+API/output/
 API/data/source-archive/
 API/data/backups/
 

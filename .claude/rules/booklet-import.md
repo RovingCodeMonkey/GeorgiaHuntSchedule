@@ -1,7 +1,8 @@
 ---
 paths:
   - 'API/src/parser/**'
-  - 'API/src/config/**'
+  - 'API/src/config/profiles/**'
+  - 'API/src/config/profile.ts'
   - 'API/src/infra/llm/**'
   - 'API/src/infra/pdf/**'
   - 'API/src/infra/db/sqlite/hunt-store.ts'

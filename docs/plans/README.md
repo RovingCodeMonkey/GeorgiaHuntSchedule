@@ -74,7 +74,7 @@ resuming feature phases:
 
 1. [Optimize repo for Claude Code and Antigravity (Gemini)](2026-12-dual-agent-claude-gemini-setup.md) (two PRs, no
    migration): `AGENTS.md` + `@AGENTS.md` shims, `.gemini/settings.json` / `.geminiignore`, portable `.agents/skills/`
-   (Gemini-safe `build-plan` + `code-review`), `docs/architecture/README.md`, `.claude/rules/`, hardened hooks,
+   (Gemini-safe `build-plan` + `review-checklist`), `docs/architecture/README.md`, `.claude/rules/`, hardened hooks,
    `scripts/worktree.mjs`, dynamic `proc.mjs`, parallel `npm run check`, and `npm run check:ci`.
 2. [Server shutdown, auth cleanup, memory limits, and shared daily housekeeping](2026-12-server-reliability-and-housekeeping.md)
    (one PR, migration): guaranteed `stores.close()` shutdown drain, Better Auth expiration indexes + single shared daily
