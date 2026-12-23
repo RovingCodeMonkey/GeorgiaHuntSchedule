@@ -192,7 +192,8 @@ export function SearchPage(): JSX.Element {
       sort={sort}
       hasLocation={hasLocation}
       recommend={resolved.recommend}
-      season={resolved.season}
+      // The first results may arrive before the hunt years do: they are all of one year.
+      season={resolved.season ?? hunts.data?.hunts[0]?.season_start_year ?? null}
       when={resolved.when}
       dates={resolved.dates}
       landNames={landNames}
@@ -354,7 +355,7 @@ export function SearchPage(): JSX.Element {
                 search={search}
                 update={update}
                 onReset={reset}
-                body={resolved.allBody}
+                body={resolved.calendarBody}
                 today={resolved.today}
                 wide={isDesktop}
                 weaponOrder={options.data?.weaponOrder ?? NO_WEAPON_ORDER}

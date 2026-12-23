@@ -665,6 +665,16 @@ export function seasons(db: SqliteDb): number[] {
     .map((r) => r.v);
 }
 
+/** One look at the end of an index, where `seasons` reads the whole of it. */
+export function latestSeason(db: SqliteDb): number | null {
+  return (
+    db
+      .select({ v: max(hunts.seasonStartYear) })
+      .from(hunts)
+      .get()?.v ?? null
+  );
+}
+
 // ---------------------------------------------------------------------------
 
 /** One side of the public search: statewide location types, or every other type (public land). */

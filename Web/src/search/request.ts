@@ -1,3 +1,4 @@
+import type { LATEST_SEASON } from '@ga-hunts/api/vocabulary';
 import type { HuntSearchBody } from '../api/client';
 import type { MarkView } from '../marks/marks';
 import { LIST_FILTERS, scopeOf, type LatLon, type PAGE_SIZES, type SearchState } from './schema';
@@ -20,13 +21,13 @@ export const DEFAULT_PAGE_SIZE: (typeof PAGE_SIZES)[number] = 25;
 export type ApiSearchBody = HuntSearchBody;
 
 export interface RequestContext {
-  /** The hunt year to search (the URL's, or the latest available). */
-  readonly season: number;
+  /** The hunt year to search (the URL's), or `LATEST_SEASON` for the newest one the API has. */
+  readonly season: number | typeof LATEST_SEASON;
   /** The search point: the user's location, or a shared link's `near`. */
   readonly location: LatLon | null;
   /** The user's local date (YYYY-MM-DD), for "open now", "this weekend"… */
   readonly today: string;
-  /** Whether `season` is the latest hunt year (the default date mode depends on it). */
+  /** Whether `season` is (or stands for) the latest hunt year (the default date mode depends on it). */
   readonly isLatestSeason: boolean;
   /** The signed-in user's "My marks" choice (absent = every hunt: signed out). From the account, never the URL. */
   readonly marks?: readonly MarkView[] | undefined;

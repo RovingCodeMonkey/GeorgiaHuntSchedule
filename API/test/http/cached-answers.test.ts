@@ -89,6 +89,22 @@ describe('public answers through the cache', () => {
     expect(last()).toBe('miss');
   });
 
+  it.each([
+    ['search', {}],
+    ['locations/search', {}],
+    ['names/search', {}],
+    ['quick-filters/search', {}],
+    ['calendar/search', { from: '2026-09-06', to: '2026-09-12' }],
+    ['calendar/month/search', { from: '2026-08-31', to: '2026-10-11' }],
+  ])('answers %s for the latest hunt year as for that year, from one stored answer', async (path, window) => {
+    const ask = async (season: string | number): Promise<unknown> =>
+      (await post(`/api/hunts/${path}`, { season, ...window })).json();
+    const named = await ask(2026);
+    expect(await ask('latest')).toEqual(named);
+    await ask('Latest');
+    expect(last()).toBe('hit');
+  });
+
   it('never keeps a search with a location, the free-day counts or a download', async () => {
     const near = { season: 2026, lat: 33, lon: -84, sort: ['distance'] };
     for (const path of ['search', 'locations/search', 'names/search', 'quick-filters/search']) {
