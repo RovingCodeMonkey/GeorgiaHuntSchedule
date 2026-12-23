@@ -332,7 +332,7 @@ This first version is for one person; inviting friends, the People tab and joini
   shows the name, "Sat, Dec 26 – Wed, Dec 30 · 5 days", the areas, "Starts in 4 days" or "On now · day 2 of 5", and
   who is going; the whole card opens the trip. Empty: "No trips yet" with **New trip**.
 - **New trip** (`/trips/new`, `?hunt=` ticks the hunt it was opened from):
-  - **Hunts you're going on**: Going hunts not yet over, soonest first, each a tick box with its days and **Change
+  - **Hunts you're going on**: Going hunts not yet over, soonest first, each a tick box with its days (from today for a hunt under way) and **Change
     days** (the plan sheet, so the calendar agrees).
   - **Your free days**: the saved free days from today, less the days Going hunts book, each with **Change days** (a
     small day picker; "1 of the 5 days you're free, …").
@@ -1138,7 +1138,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
     shade 5 gets black text instead of white.
     Filled badges and buttons in any other colour do the same, per scheme.
   - In light mode, coloured text, outline buttons and light badges that would fall under 4.5:1 (red, orange, teal,
-    lime, yellow and others at the accent's shade) are darkened just enough to reach it.
+    lime, yellow and others at the accent's shade) are darkened just enough to reach it. Form errors use that red text
+    too (Mantine's own error red is below 4.5:1 in both schemes).
   - The browser's address-bar colour follows the accent.
 - **Fixed meaning colours** ([Web/src/map/layers.ts](Web/src/map/layers.ts)): location types keep these colours under every theme, on badges and map points:
   - WMA `#2f9e44`;

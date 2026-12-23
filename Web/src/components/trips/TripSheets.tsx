@@ -180,7 +180,7 @@ export function AddToTripSheet({
       }
     >
       {marks.isPending || freeDays.isPending ? (
-        <Loader aria-label="Loading your hunts and free days" />
+        <Loader role="status" aria-label="Loading your hunts and free days" />
       ) : (
         <Stack gap="sm">
           <TripPicker hunts={hunts} free={free} picks={picks} onChange={setPicks} />

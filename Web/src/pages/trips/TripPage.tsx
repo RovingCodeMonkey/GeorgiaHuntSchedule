@@ -101,7 +101,7 @@ function TripView({ id }: { readonly id: number }): JSX.Element {
         share={false}
         body={
           <Center p="xl">
-            <Loader aria-label="Loading the trip" />
+            <Loader role="status" aria-label="Loading the trip" />
           </Center>
         }
       />
@@ -310,7 +310,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
     <Suspense
       fallback={
         <Center h="100%">
-          <Loader aria-label="Loading map" />
+          <Loader role="status" aria-label="Loading map" />
         </Center>
       }
     >

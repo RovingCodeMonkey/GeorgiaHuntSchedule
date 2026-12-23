@@ -42,6 +42,14 @@ describe('new trip', () => {
     expect(goingHunts(marks, '2026-12-22').map((c) => c.mark.hunt_id)).toEqual([2, 1]);
   });
 
+  it('a hunt under way offers its days from today, and an undated one stays', () => {
+    const marks = [mark(1), mark(2, { start_date: null, end_date: null })];
+    expect(goingHunts(marks, '2026-12-22').map((c) => [c.mark.hunt_id, c.days])).toEqual([
+      [1, [{ from: '2026-12-22', to: '2026-12-31' }]],
+      [2, []],
+    ]);
+  });
+
   it('free days are the saved ones from today, less the days Going hunts book', () => {
     const booked = bookedByGoing([mark(1, { days: [{ from: '2026-12-26', to: '2026-12-29' }] })]);
     const saved = [

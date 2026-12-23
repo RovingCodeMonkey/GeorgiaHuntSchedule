@@ -14,16 +14,24 @@ export { MAX_TRIP_DAYS, tripName };
 /** A Going hunt that can go in a trip, with the days the user is going. */
 export interface TripHuntChoice {
   readonly mark: HuntMarkDto;
-  /** The user's days on it (the whole hunt when the mark has none); empty when DNR published no dates. */
+  /**
+   * The user's days on it from today on (the whole hunt when the mark has none), so a hunt under way starts the trip
+   * today; empty when DNR published no dates.
+   */
   readonly days: readonly DayRange[];
 }
 
 /** The user's Going hunts whose days haven't all gone by, soonest first. */
 export function goingHunts(marks: readonly HuntMarkDto[], today: string): TripHuntChoice[] {
+  const ahead = [{ from: today, to: '9999-12-31' }];
   return marks
     .filter((m) => m.status === 'going')
-    .map((mark) => ({ mark, days: normalizeDays(rangesOf(mark)) }))
-    .filter((c) => c.days.length === 0 || (c.days.at(-1)?.to ?? '') >= today)
+    .flatMap((mark) => {
+      const all = normalizeDays(rangesOf(mark));
+      const days = intersectDays(all, ahead);
+      // Undated hunts stay (nothing to go by); dated ones only while a day is left.
+      return all.length === 0 || days.length > 0 ? [{ mark, days }] : [];
+    })
     .sort(
       (a, b) => (a.days[0]?.from ?? '9999').localeCompare(b.days[0]?.from ?? '9999') || a.mark.hunt_id - b.mark.hunt_id,
     );

@@ -108,7 +108,7 @@ The screens are described in [DESIGN.md](../../DESIGN.md#trips-signed-in-users).
   a place to stay (never the last day) and whether the day is open. `planDays` is a hunt's days (anyone's on it), a
   stay's nights (the day each night starts) or a pin's days (all when none). Words: `namesOf`, `stopLabel`,
   `tripDatesLabel`, `whenLabel`, `pinWhat`, `stayNights`, `whoChanges`.
-- **New trip** (`trips/newTrip.ts`): `goingHunts` (Going hunts not yet over), `freeSets` (saved free days from today
+- **New trip** (`trips/newTrip.ts`): `goingHunts` (Going hunts not yet over, their days from today on), `freeSets` (saved free days from today
   less the days Going hunts book), `pickedRanges` and `datesFrom` (the dates follow what is ticked), `datesProblem`
   (60 days at most). A hunt's Change days opens the plan sheet, so its days stay its mark's.
 - **The map** (`TripMap.tsx`) draws the trip's areas from `useAreaLands` (the area page's `['public-land', id]`

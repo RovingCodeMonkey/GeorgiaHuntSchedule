@@ -38,7 +38,7 @@ export function TripsPage(): JSX.Element {
             )}
           </Group>
           {trips.isPending ? (
-            <Loader aria-label="Loading your trips" />
+            <Loader role="status" aria-label="Loading your trips" />
           ) : trips.error ? (
             <QueryErrorAlert
               title="Could not load your trips"

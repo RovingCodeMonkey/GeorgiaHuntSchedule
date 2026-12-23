@@ -253,14 +253,18 @@ for (const colorScheme of ['light', 'dark'] as const) {
         await expect(page.getByRole('region', { name: 'Your friends' }).getByText(`a11y-bob-${who}`)).toBeVisible();
         found.Friends = await seriousProblems(page);
 
-        // Trips: New trip with Ann's Going hunt ticked, then the trip it makes, the pin placer and the pin sheet.
+        // Trips: New trip opened from Ann's Going hunt; then a trip (made through the API, so its dates don't hang on
+        // the hunt's), its pin placer and pin sheet, and the list.
         await page.goto(`/trips/new?hunt=${String(going.id)}`);
-        await expect(
-          page.getByRole('group', { name: 'Hunts you’re going on' }).getByRole('checkbox').first(),
-        ).toBeChecked();
+        await expect(page.getByRole('heading', { name: 'What’s in this trip?' })).toBeVisible();
+        await expect(page.getByRole('group', { name: 'Hunts you’re going on' })).toBeVisible();
         found['New trip'] = await seriousProblems(page);
-        await page.getByRole('button', { name: 'Create trip' }).click();
-        await expect(page).toHaveURL(/\/trips\/\d+$/);
+        const made = await page.request.post('/api/trips', {
+          data: { name: 'Lake weekend', from: ahead(Date.now(), 2), to: ahead(Date.now(), 4), hunts: [] },
+        });
+        expect(made.ok(), String(made.status())).toBe(true);
+        const { trip } = (await made.json()) as { trip: { id: number } };
+        await page.goto(`/trips/${String(trip.id)}`);
         await expect(page.getByRole('button', { name: 'Add a pin' })).toBeVisible();
         found.Trip = await seriousProblems(page);
         await page.getByRole('button', { name: 'Add a pin' }).click();

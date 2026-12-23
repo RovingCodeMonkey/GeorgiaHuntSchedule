@@ -98,7 +98,7 @@ export function NewTripPage(): JSX.Element {
               onRetry={() => void marks.refetch()}
             />
           ) : marks.isPending || freeDays.isPending ? (
-            <Loader aria-label="Loading your hunts and free days" />
+            <Loader role="status" aria-label="Loading your hunts and free days" />
           ) : (
             <>
               <Section

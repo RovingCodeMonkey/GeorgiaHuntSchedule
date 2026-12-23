@@ -47,11 +47,19 @@ export function TripSheet({
       position="bottom"
       size="auto"
       styles={{ content: { maxHeight: '92dvh' } }}
+      closeButtonProps={{ 'aria-label': 'Close' }}
     >
       {body}
     </Drawer>
   ) : (
-    <Modal opened={opened} onClose={onClose} title={title} centered size={size}>
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={title}
+      centered
+      size={size}
+      closeButtonProps={{ 'aria-label': 'Close' }}
+    >
       {body}
     </Modal>
   );

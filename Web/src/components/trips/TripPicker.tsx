@@ -64,8 +64,8 @@ export function TripPicker({
                 <Button
                   variant="subtle"
                   size="compact-sm"
-                  style={touch}
-                  aria-label={`Change the days for ${mark.location_name}`}
+                  style={{ ...touch, flexShrink: 0 }}
+                  aria-label={`Change days for ${mark.location_name}`}
                   onClick={() => {
                     plan.open({ hunt: huntOfMark(mark, mark.season_start_year), mark });
                   }}
@@ -112,8 +112,8 @@ export function TripPicker({
                 <Button
                   variant="subtle"
                   size="compact-sm"
-                  style={touch}
-                  aria-label={`Change the days for ${label}`}
+                  style={{ ...touch, flexShrink: 0 }}
+                  aria-label={`Change days for ${label}`}
                   onClick={() => {
                     setFreeDays(set);
                   }}
