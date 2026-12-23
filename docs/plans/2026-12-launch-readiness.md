@@ -32,8 +32,9 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
      tiles, sign-in photos, the breached-password check), what the visit counter records and what it never does, how to
      delete an account, and how long traces remain.
    - **Terms:** the official booklet decides; no promise that a date is right; what gets an account closed.
-   - **Trips** come after the launch and change both pages in their own PRs ([plan](2026-12-trips/README.md)): what a trip
-     stores, who sees it and for how long, and that the site isn't an emergency service.
+   - **Trips** are being built now (the owner asked Dec 22), and change both pages in their own PRs
+     ([plan](2026-12-trips/README.md)): what a trip stores, who sees it and for how long, and that the site isn't an
+     emergency service. Whichever lands second writes that part.
    - Claude drafts the text from what the code does. **The owner reads and approves it.** It isn't legal advice, and a
      lawyer's look is worth it if the site ever takes money.
 2. **"Dates can be wrong" where people read dates.** One quiet line under the results and on the area page: "Not a

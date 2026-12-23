@@ -2,12 +2,12 @@
 
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
-status: Todo
-next: After the July 2027 launch, build stage 1 as `feat/trips-api` (next free migration)
+status: In progress
+next: Stage 1 is being built, starting with `feat/trips-api`
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds
+Status: **In progress** (Dec 22, 2026). The owner asked for trips that day and answered the questions below. This page holds
 what every stage shares. Each stage has its own plan:
 
 | Stage | Plan                                                      | What it adds                                                                                                              |
@@ -62,7 +62,8 @@ From the questions:
     Potentially by text message too, in the future.
 15. **The phone app** is this site wrapped as an app at first. It will eventually become a separate app, and the earlier
     stages keep that in mind.
-16. **When:** right after the July 2027 launch, not before it.
+16. **When:** right after the July 2027 launch, not before it. **Changed the same day:** the owner asked to start
+    building stage 1 now. It stays unannounced and unlinked until it is ready.
 
 ## Words
 

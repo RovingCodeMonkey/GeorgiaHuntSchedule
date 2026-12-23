@@ -1,6 +1,6 @@
 # Plan: Availability tab on the Calendar
 
-Status: **Done** (Dec 22, 2026), as `feat/calendar-availability`, PR #178 (migration `0040_free_days.sql`).
+Status: **Done** (Dec 22, 2026), as `feat/calendar-availability`, PR #178 (migration `0041_free_days.sql`).
 
 > Historical record, kept for why Availability works as it does and how its counts match the List. The current rules are
 > in [DESIGN.md](../../../DESIGN.md) ("Calendar", "Availability") and
@@ -232,3 +232,5 @@ If either of the last two is already built, change the page instead of the plan.
   and keyboard-only use weren't checked by eye.
 - **`focusPlanBar` moved** to its own file (`components/calendar/focusPlanBar.ts`), since both panes use it and a
   component file may only export components.
+- **Migration `0041`, not `0040`.** The trips API (#177) merged first with `0040_trips`, so `0041_free_days` was
+  generated again on top of it (the same table).

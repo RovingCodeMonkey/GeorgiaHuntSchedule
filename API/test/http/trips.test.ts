@@ -1,0 +1,190 @@
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { loadConfig } from '../../src/config/env.js';
+import { georgiaProfile } from '../../src/config/profiles/georgia.js';
+import type { MeResponse, TripResponse, TripStaleBody, TripsResponse } from '../../src/http/rpc.js';
+import { createLogger } from '../../src/lib/logger.js';
+import { authApp, PASSWORD, signedInUser, type AuthApp } from '../helpers/auth.js';
+import { seedHunts } from '../helpers/hunt-fixture.js';
+import { memoryStores } from '../helpers/stores.js';
+
+describe('/api/trips with sign-in off', () => {
+  const app = createApp({
+    config: loadConfig({ LLM_PROVIDER: 'none' }),
+    logger: createLogger('error'),
+    profile: georgiaProfile,
+    llm: null,
+    stores: memoryStores(),
+  });
+
+  it('has no trip routes (404)', async () => {
+    expect((await app.request('/api/trips')).status).toBe(404);
+  });
+});
+
+describe('/api/trips', () => {
+  type Person = Awaited<ReturnType<typeof signedInUser>>;
+  let ctx: AuthApp;
+  let ann: Person;
+  let bob: Person;
+  let dan: Person;
+  let archery: number;
+  let firearms: number;
+  let tripId: number;
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-09-01T12:00:00Z') });
+    ctx = authApp();
+    const labels = await seedHunts(ctx.stores);
+    archery = labels.get('nearDeerArchery') ?? 0; // Sep 12 – Oct 16
+    firearms = labels.get('nearDeerFirearms') ?? 0; // Oct 17 – 31
+    ann = await signedInUser(ctx, { email: 'ann@example.org', role: 'user' });
+    bob = await signedInUser(ctx, { email: 'bob@example.org', role: 'user' });
+    dan = await signedInUser(ctx, { email: 'dan@example.org', role: 'user' });
+    await ctx.request('/api/me/friends/requests', { json: { user_id: bob.userId }, cookie: ann.cookie });
+    await ctx.request(`/api/me/friends/requests/${ann.userId}/accept`, { method: 'POST', cookie: bob.cookie });
+  });
+  afterAll(() => {
+    vi.useRealTimers();
+  });
+
+  const as = (who: Person, path: string, init: { method?: string; json?: unknown } = {}) =>
+    ctx.request(path, { ...init, cookie: who.cookie });
+  const trip = async (who: Person) =>
+    ((await (await as(who, `/api/trips/${String(tripId)}`)).json()) as TripResponse).trip;
+  const me = async (who: Person) => ((await (await as(who, '/api/me')).json()) as MeResponse).user;
+  const tripMails = () => ctx.mailer.sent.filter((m) => m.subject.includes('invited you on a trip'));
+
+  it('needs a session (401)', async () => {
+    expect((await ctx.request('/api/trips')).status).toBe(401);
+    expect(
+      (await ctx.request('/api/trips', { json: { name: 'x', from: '2026-10-01', to: '2026-10-02' } })).status,
+    ).toBe(401);
+  });
+
+  it('makes a trip from two Going hunts and invites a friend, by email, without its places', async () => {
+    await as(ann, `/api/me/marks/${String(archery)}`, { method: 'PUT', json: { status: 'going' } });
+    await as(ann, `/api/me/marks/${String(firearms)}`, { method: 'PUT', json: { status: 'going' } });
+    const body = {
+      name: 'Near and back',
+      from: '2026-10-08',
+      to: '2026-10-20',
+      hunts: [{ hunt_id: archery }, { hunt_id: firearms }],
+      invite: [bob.userId],
+    };
+    expect((await as(ann, '/api/trips', { json: { ...body, invite: [dan.userId] } })).status).toBe(400);
+    const made = await as(ann, '/api/trips', { json: body });
+    expect(made.status).toBe(200);
+    expect(made.headers.get('cache-control')).toBe('no-store');
+    const created = ((await made.json()) as TripResponse).trip;
+    tripId = created?.id ?? 0;
+    expect(created?.plans.map((p) => p.hunt?.id)).toEqual([archery, firearms]);
+    expect(created?.people.map((p) => [p.user.id, p.status])).toEqual([
+      [ann.userId, 'going'],
+      [bob.userId, 'invited'],
+    ]);
+    const mails = tripMails();
+    expect(mails).toHaveLength(1);
+    expect(mails[0]?.to).toBe('bob@example.org');
+    expect(mails[0]?.text).toContain(`/trips/${String(tripId)}`);
+    expect(mails[0]?.text).not.toContain('Near WMA');
+    expect((await me(bob))?.notices.trip_invites).toBe(1);
+  });
+
+  it('answers 404 to someone not on the trip, never 403', async () => {
+    expect((await as(dan, `/api/trips/${String(tripId)}`)).status).toBe(404);
+    expect((await as(dan, `/api/trips/${String(tripId)}/changes?after=0`)).status).toBe(404);
+    expect(
+      (await as(dan, `/api/trips/${String(tripId)}/me`, { method: 'PUT', json: { status: 'going' } })).status,
+    ).toBe(404);
+    expect((await as(ann, '/api/trips/999999')).status).toBe(404);
+  });
+
+  it('lets the friend join with one hunt unticked: only the other is on their calendar', async () => {
+    const invited = await trip(bob);
+    expect(invited?.me.status).toBe('invited');
+    const [first] = invited?.plans ?? [];
+    const res = await as(bob, `/api/trips/${String(tripId)}/me`, {
+      method: 'PUT',
+      json: { status: 'going', from: '2026-10-09', to: '2026-10-12', stay: 'camp', hunts: [first?.id] },
+    });
+    expect(res.status).toBe(200);
+    const marks = (await (await as(bob, '/api/me/marks')).json()) as { marks: { hunt_id: number; status: string }[] };
+    expect(marks.marks.map((m) => [m.hunt_id, m.status])).toEqual([[archery, 'going']]);
+    expect((await me(bob))?.notices.trip_invites).toBe(0);
+    const lists = (await (await as(bob, '/api/trips')).json()) as TripsResponse;
+    expect(lists.coming.map((t) => t.id)).toEqual([tripId]);
+  });
+
+  it('adds a camp for everyone and a stand for one; the stand’s place never reaches the others', async () => {
+    const camp = await as(ann, `/api/trips/${String(tripId)}/items`, {
+      json: { kind: 'tent', audience: 'everyone', name: 'Camp', spot: { lat: 33.0, lon: -84.0 } },
+    });
+    expect(camp.status).toBe(200);
+    const stand = await as(bob, `/api/trips/${String(tripId)}/items`, {
+      json: {
+        kind: 'spot',
+        audience: 'one',
+        name: 'Ridge stand',
+        seen_by: 'me',
+        spot: { lat: 33.0123, lon: -84.0456, radius_m: 402 },
+        days: [{ from: '2026-10-10', to: '2026-10-10' }],
+      },
+    });
+    expect(stand.status).toBe(200);
+    // Bob can't edit the trip: a plan for everyone is refused.
+    expect(
+      (
+        await as(bob, `/api/trips/${String(tripId)}/items`, {
+          json: { kind: 'tent', audience: 'everyone', spot: { lat: 33, lon: -84 } },
+        })
+      ).status,
+    ).toBe(403);
+    const raw = await (await as(ann, `/api/trips/${String(tripId)}`)).text();
+    expect(raw).toContain('Camp');
+    expect(raw).not.toContain('Ridge stand');
+    expect(raw).not.toContain('33.0123');
+    expect(((JSON.parse(raw) as TripResponse).trip?.private_spots ?? []).length).toBe(1);
+    expect((await trip(bob))?.plans.find((p) => p.name === 'Ridge stand')?.spot).toEqual({
+      lat: 33.0123,
+      lon: -84.0456,
+      radius_m: 402,
+    });
+  });
+
+  it('answers a stale change with 409 and the current trip', async () => {
+    const before = await trip(ann);
+    const camp = before?.plans.find((p) => p.name === 'Camp');
+    const path = `/api/trips/${String(tripId)}/items/${String(camp?.id)}`;
+    expect((await as(ann, path, { method: 'PATCH', json: { rev: camp?.rev, name: 'Upper camp' } })).status).toBe(200);
+    const stale = await as(ann, path, { method: 'PATCH', json: { rev: camp?.rev, name: 'Lower camp' } });
+    expect(stale.status).toBe(409);
+    const body = (await stale.json()) as TripStaleBody;
+    expect(body.error.code).toBe('STALE');
+    expect(body.trip?.plans.find((p) => p.id === camp?.id)?.name).toBe('Upper camp');
+    const changes = await as(ann, `/api/trips/${String(tripId)}/changes?after=${String(before?.rev)}`);
+    expect(await changes.json()).toMatchObject({ plan_changed: true });
+  });
+
+  it('says on /api/me which trip is on today', async () => {
+    expect((await me(ann))?.trip_now).toBeNull();
+    const today = await as(dan, '/api/trips', { json: { name: 'Today', from: '2026-09-01', to: '2026-09-02' } });
+    const id = ((await today.json()) as TripResponse).trip?.id ?? 0;
+    expect((await me(dan))?.trip_now).toEqual({ id, name: 'Today' });
+    expect((await as(dan, `/api/trips/${String(id)}`, { method: 'DELETE' })).status).toBe(200);
+    expect((await me(dan))?.trip_now).toBeNull();
+  });
+
+  it('passes the trip on when its maker deletes their account', async () => {
+    const del = await as(ann, '/api/auth/delete-user', { method: 'POST', json: { password: PASSWORD } });
+    expect(del.status).toBe(200);
+    // The emailed link confirms it.
+    const link = new URL(ctx.mailer.sent.at(-1)?.text.match(/https?:\/\/\S+delete-user\S*/)?.[0] ?? 'http://x/none');
+    await ctx.request(`${link.pathname}${link.search}`, { cookie: ann.cookie });
+    expect(await (await ctx.request('/api/auth/get-session', { cookie: ann.cookie })).json()).toBeNull();
+    const left = await trip(bob);
+    expect(left?.me.role).toBe('maker');
+    expect(left?.people.map((p) => p.user.id)).toEqual([bob.userId]);
+    expect(left?.plans.every((p) => p.added_by === bob.userId)).toBe(true);
+  });
+});

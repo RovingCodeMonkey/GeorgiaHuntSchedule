@@ -4,25 +4,14 @@ import { compress } from 'hono/compress';
 import { etag } from 'hono/etag';
 import { z } from 'zod';
 import { NotFoundError } from '../../domain/errors.js';
-import { readCountyShapes, type CountyShapes } from '../../infra/data/zone-map-files.js';
+import { cachedCountyShapes } from '../../infra/data/zone-map-files.js';
 import { zoneMapKinds, zoneMapResponse } from '../../services/zone-map.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
 const ZoneQuerySchema = z.object({ season: z.coerce.number().int().min(1900).max(2200) });
 
-/** County outlines only change with a deploy: read them once per seed folder. */
-const outlines = new Map<string, Promise<CountyShapes | null>>();
-function countyOutlines(seedDir: string): Promise<CountyShapes | null> {
-  let shapes = outlines.get(seedDir);
-  if (!shapes) {
-    shapes = readCountyShapes(seedDir);
-    // A failed read is retried on the next request rather than cached.
-    shapes.catch(() => outlines.delete(seedDir));
-    outlines.set(seedDir, shapes);
-  }
-  return shapes;
-}
+const countyOutlines = cachedCountyShapes;
 
 /**
  * GET /api/statewide/zones?season=2026

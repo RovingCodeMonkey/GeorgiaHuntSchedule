@@ -12,6 +12,8 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                       | Status      | Next step                                                                                                                                        | Mockups |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io         | No      |
+| [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | PR 1 `feat/trips-api` (the API) waits for review; `feat/trips` waits for the Availability tab                                                    | Yes     |
+| [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | In progress | Stage 1 is being built, starting with `feat/trips-api`                                                                                           | Yes     |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                      | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                              | Yes     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                   | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                   | Yes     |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                           | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                         | Yes     |
@@ -27,12 +29,10 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Security and housekeeping follow-ups](2026-12-security-hygiene.md)                                                                        | Todo        | Build as `chore/security-hygiene` (no migration); item 6 needs the owner's answer                                                                | No      |
 | [Raw source files in S3](2026-12-source-archive-s3.md)                                                                                     | Todo        | After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`                                                | No      |
 | [Staff imports as background jobs](2026-12-staff-background-jobs.md)                                                                       | Todo        | Build as `feat/staff-jobs` with the next free migration, after the export worker (it adds the worker set-up) and before the August 2027 booklet  | No      |
-| [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | Todo        | After the July 2027 launch and the Availability tab, build as three stacked PRs, `feat/trips-api` first (next free migration)                    | Yes     |
 | [Trips, stage 2: check-ins, home safe, following from home, overdue notices, phone notifications, no signal](2026-12-trips-2-check-ins.md) | Todo        | After stage 1, build as five PRs, `feat/trip-checkins` first (next free migration)                                                               | Yes     |
 | [Trips, stage 3: the trip's conversation, live both ways over WebSockets, with photos](2026-12-trips-3-messages.md)                        | Todo        | After stage 2, build as three PRs, `feat/trip-messages` first (next free migration); the photo bucket needs the AWS deployment                   | Yes     |
 | [Trips, stage 4: asking other groups in the area about someone overdue](2026-12-trips-4-other-groups.md)                                   | Todo        | After stage 3, build as `feat/ask-other-groups` (next free migration)                                                                            | Yes     |
 | [Trips, stage 5: a phone app that notices leaving, stopping and getting home](2026-12-trips-5-phone-app.md)                                | Todo        | After stages 1 to 4 and a season of real trips, try the home circle on two real phones, then build `feat/app-sign-in`                            | No      |
-| [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | Todo        | After the July 2027 launch, build stage 1 as `feat/trips-api` (next free migration)                                                              | Yes     |
 | [Trophy buck scores and sorts](2026-12-trophy-sort/README.md)                                                                              | Todo        | Build as three stacked PRs, `feat/antler-data` first (next free migration)                                                                       | Yes     |
 | [Faster first load on phones](2026-12-web-first-load.md)                                                                                   | Todo        | Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit                                                    | No      |
 | [Corps hunting areas and rule checks](2026-12-corps-hunting-areas.md)                                                                      | Parked      | Owner gets Allatoona's last 2 maps and W.F. George's 8th; then the rule check                                                                    | No      |
@@ -49,7 +49,7 @@ Rewritten Dec 22, 2026 after the [site review](../history/2026-12-site-review.md
 is free and for any Georgia hunter, approved features come before launch work, and the public launch is about
 **July 2027**, before archery deer. The dates below are targets worked back from that.
 
-The next free migration is **`0041`**. Every plan takes the next free number when it is built, so none of them names one.
+The next free migration is **`0042`**. Every plan takes the next free number when it is built, so none of them names one.
 
 ### Now, by the owner (waiting on these costs time later)
 
@@ -73,7 +73,7 @@ In this order, because several change the same cards and filter panel:
 5. **Done (#164):** [Google Maps and onX links on hunt cards](../history/2026-12-map-quicklinks.md). Built ahead of
    steps 3 and 4.
 6. **Done (#178):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
-   `0040`). After step 4, because both change the same calendar files.
+   `0041`). After step 4, because both change the same calendar files.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
 8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
    before step 9, whose Sign in button takes space in the same header.
@@ -153,7 +153,8 @@ optional: each step removes hand work from that week.
 
 ### Phase 5: trips, planning them and getting home (from August)
 
-The owner asked for [trips](2026-12-trips/README.md) in phases of their own, right after the launch (Dec 22). They must not
+The owner asked for [trips](2026-12-trips/README.md) in phases of their own, right after the launch (Dec 22), then
+asked the same day to start stage 1 now: `feat/trips-api` is being built. They must not
 hold up Phase 3: the August booklet comes first. Aim for archery deer in mid-September, and for firearms deer in
 mid-October at the latest.
 

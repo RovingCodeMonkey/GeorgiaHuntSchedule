@@ -81,6 +81,12 @@ export class ConflictError extends AppError {
   readonly status = 409;
 }
 
+/**
+ * Someone else changed the row since the version the change was made on (a trip's `rev`). The route answers
+ * 409 with the current version, so the page shows it before anything is saved over it.
+ */
+export class StaleChangeError extends ConflictError {}
+
 /** Too many requests from one user in a short time; try again after `retryAfterSeconds`. */
 export class RateLimitedError extends AppError {
   readonly code = 'RATE_LIMITED';

@@ -167,6 +167,7 @@ export async function openServices(config: AppConfig, profile: BookletProfile, l
         mailer: createMailer(config.auth, logger),
         audit: stores.audit,
         limits: stores.limits,
+        trips: stores.trips,
         logger,
       });
     if (auth) await warnUnreadableMfa(auth, logger);

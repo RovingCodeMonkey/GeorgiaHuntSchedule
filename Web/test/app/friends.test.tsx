@@ -118,7 +118,10 @@ describe('Friends page', () => {
   it('accepts an incoming request and shows the count on the avatar', async () => {
     server.use(
       // First match wins: this /api/me replaces the one in friendHandlers.
-      meHandler({ config: INVITE_CONFIG, user: { ...hunter, notices: { friend_requests: 1, hunt_invites: 0 } } }),
+      meHandler({
+        config: INVITE_CONFIG,
+        user: { ...hunter, notices: { friend_requests: 1, hunt_invites: 0, trip_invites: 0 } },
+      }),
       ...friendHandlers(
         { friends: [{ user: lee, since }], incoming: [{ user: jo, since }], outgoing: [] },
         { query_kind: 'email', results: [] },
@@ -193,7 +196,10 @@ describe('Account page friend settings', () => {
       ],
     });
     server.use(
-      meHandler({ config: INVITE_CONFIG, user: { ...hunter, notices: { friend_requests: 0, hunt_invites: 1 } } }),
+      meHandler({
+        config: INVITE_CONFIG,
+        user: { ...hunter, notices: { friend_requests: 0, hunt_invites: 1, trip_invites: 0 } },
+      }),
       ...invites.handlers,
       ...friendHandlers({ friends: [{ user: lee, since }], incoming: [], outgoing: [] }, NO_RESULTS),
     );

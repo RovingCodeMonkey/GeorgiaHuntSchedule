@@ -52,6 +52,18 @@ export async function readCountyShapes(seedDir: string): Promise<CountyShapes | 
   };
 }
 
+/** County outlines only change with a deploy: read them once per seed folder (a failed read is tried again). */
+const countyCache = new Map<string, Promise<CountyShapes | null>>();
+export function cachedCountyShapes(seedDir: string): Promise<CountyShapes | null> {
+  let shapes = countyCache.get(seedDir);
+  if (!shapes) {
+    shapes = readCountyShapes(seedDir);
+    shapes.catch(() => countyCache.delete(seedDir));
+    countyCache.set(seedDir, shapes);
+  }
+  return shapes;
+}
+
 /** Every hunt year's zone map of one kind ("deer-zones") in the folder; a missing folder has none. */
 export async function readZoneMaps(seedDir: string, kind: string): Promise<Map<number, ZoneMapSeed>> {
   const names = await readdir(seedDir).catch(() => [] as string[]);
