@@ -13,6 +13,7 @@ import type { HuntExporter } from '../domain/hunt-export.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
+import type { CacheState, ResponseCache } from './response-cache.js';
 
 /** Everything route handlers need, injected once at startup (and replaceable in tests). */
 export interface AppDeps {
@@ -47,6 +48,10 @@ export interface AppEnv {
     deps: AppDeps;
     requestId: string;
     log: Logger;
+    /** Finished public answers, for this app (`cachedJson`). */
+    responseCache: ResponseCache;
+    /** Set by the routes that use it, for the request log. */
+    cacheState?: CacheState;
     /** Set by `requireSession` / `requirePermission`. */
     session: SignedInSession;
   };

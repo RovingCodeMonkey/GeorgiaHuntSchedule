@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
-import { etag } from 'hono/etag';
 import { noticesByKind, type NoticeKind } from '../../domain/notices.js';
+import { cachedJson } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 
 /** One kind of county-wide rule and its counties. */
@@ -21,15 +21,16 @@ export interface CountyNoticesResponse {
  * GET /api/county-notices — county-wide rules (today Georgia DNR's CWD Management Area) for the
  * Statewide county map. A few hundred bytes; ETag-revalidated, since the list can change mid-season.
  */
-export const noticeRoutes = new Hono<AppEnv>().get('/', etag(), async (c) => {
-  const stored = await c.var.deps.stores.notices.list();
-  c.header('Cache-Control', 'no-cache');
-  const body: CountyNoticesResponse = {
-    notices: [...noticesByKind(stored)].map(([kind, rows]) => ({
-      kind,
-      source_url: rows[0]?.sourceUrl ?? '',
-      counties: rows.map((r) => ({ county: r.county, since: r.since })),
-    })),
+export const noticeRoutes = new Hono<AppEnv>().get('/', (c) => {
+  const build = async (): Promise<CountyNoticesResponse> => {
+    const stored = await c.var.deps.stores.notices.list();
+    return {
+      notices: [...noticesByKind(stored)].map(([kind, rows]) => ({
+        kind,
+        source_url: rows[0]?.sourceUrl ?? '',
+        counties: rows.map((r) => ({ county: r.county, since: r.since })),
+      })),
+    };
   };
-  return c.json(body);
+  return cachedJson(c, { part: 'long', key: 'county-notices' }, build, { revalidate: true });
 });

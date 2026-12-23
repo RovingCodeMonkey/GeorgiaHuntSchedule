@@ -1,8 +1,7 @@
 import { zValidator } from '@hono/zod-validator';
 import { Hono } from 'hono';
-import { compress } from 'hono/compress';
-import { etag } from 'hono/etag';
 import { HarvestStatsQuerySchema, type HarvestStat } from '../../domain/harvest.js';
+import { cachedJson, stableJson, type CacheEntry } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -29,30 +28,37 @@ export interface HarvestStatsResponse {
  */
 export const harvestStatRoutes = new Hono<AppEnv>().get(
   '/',
-  compress(), // a season is several hundred rows; compressed like the zone map
-  etag(),
   zValidator('query', HarvestStatsQuerySchema, rejectInvalid),
   async (c) => {
     const q = c.req.valid('query');
     const store = c.var.deps.stores.harvestStats;
-    const seasons = await store.seasons();
-    const latest = seasons.at(-1);
-    const wanted = q.season ?? (latest === undefined ? [] : [latest]);
-    const stats =
-      wanted.length === 0
-        ? []
-        : await store.list({
-            seasonStartYears: wanted,
-            ...(q.public_land ? { publicLandIds: q.public_land } : {}),
-            ...(q.animal ? { animals: q.animal } : {}),
-            ...(q.hunt_id ? { huntIds: q.hunt_id } : {}),
-          });
-    const body: HarvestStatsResponse = {
-      season: wanted[0] ?? null,
-      seasons,
-      stats: stats.map(({ sourceObjectId: _id, sourceWma: _wma, fetchedAt: _at, ...dto }) => dto),
+    // A whole season (what the Harvest page opens with) is on the fixed list; lands, animals and hunts vary freely.
+    const [season, ...others] = q.season ?? [];
+    const wholeSeason = others.length === 0 && !q.public_land && !q.animal && !q.hunt_id;
+    const entry: CacheEntry = {
+      part: wholeSeason ? 'long' : 'searches',
+      key: stableJson({ kind: 'harvest-stats', ...q }),
+      known: async () => season === undefined || (await store.seasons()).includes(season),
     };
-    c.header('Cache-Control', 'no-cache');
-    return c.json(body);
+    const build = async (): Promise<HarvestStatsResponse> => {
+      const seasons = await store.seasons();
+      const latest = seasons.at(-1);
+      const wanted = q.season ?? (latest === undefined ? [] : [latest]);
+      const stats =
+        wanted.length === 0
+          ? []
+          : await store.list({
+              seasonStartYears: wanted,
+              ...(q.public_land ? { publicLandIds: q.public_land } : {}),
+              ...(q.animal ? { animals: q.animal } : {}),
+              ...(q.hunt_id ? { huntIds: q.hunt_id } : {}),
+            });
+      return {
+        season: wanted[0] ?? null,
+        seasons,
+        stats: stats.map(({ sourceObjectId: _id, sourceWma: _wma, fetchedAt: _at, ...dto }) => dto),
+      };
+    };
+    return cachedJson(c, entry, build, { revalidate: true });
   },
 );

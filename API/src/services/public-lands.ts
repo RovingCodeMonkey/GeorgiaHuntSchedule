@@ -1,6 +1,5 @@
 import type { LandTrophy, TrophyRule } from '../domain/antlers.js';
 import { landTrophy } from './antlers.js';
-import { createHash } from 'node:crypto';
 import type { MultiPolygon } from 'geojson';
 import type { BookletProfile } from '../config/profile.js';
 import type { LandCorpsDto } from '../domain/corps.js';
@@ -274,13 +273,12 @@ export interface CachedLandOutlinesPayload {
   readonly outlinesRef: readonly Awaited<ReturnType<Stores['publicLands']['mapOutlines']>>[number][];
   readonly body: LandOutlinesResponse;
   readonly json: string;
-  readonly etag: string;
 }
 
 const outlinesCache = new WeakMap<Stores, CachedLandOutlinesPayload>();
 
 /**
- * Builds and caches the search map's outline GeoJSON payload + serialized JSON + ETag per store,
+ * Builds and caches the search map's outline GeoJSON payload + serialized JSON per store,
  * keyed by reference equality on `stores.publicLands.mapOutlines()`.
  */
 export async function cachedLandOutlinesPayload(stores: Stores): Promise<CachedLandOutlinesPayload> {
@@ -304,9 +302,7 @@ export async function cachedLandOutlinesPayload(stores: Stores): Promise<CachedL
     sources: [...new Set(OUTLINE_SOURCE_KEYS.filter((k) => sources.has(k)).map((k) => OUTLINE_SOURCES[k]))],
   };
   const json = JSON.stringify(body);
-  // Weak: `compress()` serves gzip and identity bodies under the same tag.
-  const etag = `W/"${createHash('sha1').update(json).digest('hex')}"`;
-  const entry: CachedLandOutlinesPayload = { outlinesRef: outlines, body, json, etag };
+  const entry: CachedLandOutlinesPayload = { outlinesRef: outlines, body, json };
   outlinesCache.set(stores, entry);
   return entry;
 }

@@ -37,7 +37,6 @@ import type { LandChangeKind } from '../../domain/land-changes.js';
 import { IdParamSchema } from '../../domain/api.js';
 import type { HuntBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
-import { etag } from 'hono/etag';
 import { huntNotices } from '../../services/notices.js';
 import type { HuntAntlers, TrophyRule } from '../../domain/antlers.js';
 import { huntAntlers } from '../../services/antlers.js';
@@ -53,11 +52,13 @@ import {
   quickFilterCounts,
   searchHuntClusters,
   searchHunts,
-  sortsByMarks,
   withProfileGroups,
+  type HuntLocations,
 } from '../../services/hunt-search.js';
-import { optionalSessionUser } from '../middleware/auth.js';
+import type { JsonResponse } from '../encoded-json.js';
 import { byAddress } from '../middleware/rate-limit.js';
+import { prepareSearch } from '../public-search.js';
+import { cachedJson, stableJson, type CacheEntry } from '../response-cache.js';
 import type { AppEnv } from '../types.js';
 import { rejectInvalid } from '../validation.js';
 
@@ -382,110 +383,121 @@ export interface HuntSearchResponse {
  */
 export const huntRoutes = new Hono<AppEnv>()
   .get('/', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('query'));
-    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input), c.var.deps.profile.trophy));
+    return searchAnswer(c, c.req.valid('query'));
   })
   .post('/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
-    return c.json(await searchResponse(c.var.deps.stores, input, await viewerFor(c, input), c.var.deps.profile.trophy));
+    return searchAnswer(c, c.req.valid('json'));
   })
   .get('/locations', zValidator('query', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('query'));
-    return c.json(await locationsForSearch(c.var.deps.stores, input, await viewerFor(c, input)));
+    return locationsAnswer(c, c.req.valid('query'));
   })
   .post('/locations/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
-    return c.json(await locationsForSearch(c.var.deps.stores, input, await viewerFor(c, input)));
+    return locationsAnswer(c, c.req.valid('json'));
   })
   .post('/names/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
-    const names = await namesForSearch(c.var.deps.stores, input, await viewerFor(c, input));
-    return c.json({ names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) });
+    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    return cachedJson(c, entry('names'), async () => {
+      const names = await namesForSearch(c.var.deps.stores, input, viewer);
+      return { names: names.map((n) => ({ location_name: n.locationName, hunt_count: n.huntCount })) };
+    });
   })
   .post('/calendar/search', zValidator('json', CalendarSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
+    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
     const { profile, stores } = c.var.deps;
-    const result = await calendarForSearch(stores, input, profile.weaponOrder, await viewerFor(c, input));
-    const body: CalendarResponse = {
-      spans: result.spans.map((s) => toSpanDto(s, profile.animalIcons)),
-      undated: result.undated,
-      next_open: result.nextOpen,
-    };
-    return c.json(body);
+    return cachedJson(c, entry('week', { window: input.window }), async (): Promise<CalendarResponse> => {
+      const result = await calendarForSearch(stores, input, profile.weaponOrder, viewer);
+      return {
+        spans: result.spans.map((s) => toSpanDto(s, profile.animalIcons)),
+        undated: result.undated,
+        next_open: result.nextOpen,
+      };
+    });
   })
   .post('/calendar/month/search', zValidator('json', CalendarMonthSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
-    const result = await calendarDaysForSearch(c.var.deps.stores, input, await viewerFor(c, input));
-    const body: CalendarMonthResponse = {
-      days: result.days.map((d) => ({ date: d.date, open: d.open, opens: d.opens, closes: d.closes })),
-      undated: result.undated,
-      next_open: result.nextOpen,
-    };
-    return c.json(body);
+    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    return cachedJson(c, entry('month', { window: input.window }), async (): Promise<CalendarMonthResponse> => {
+      const result = await calendarDaysForSearch(c.var.deps.stores, input, viewer);
+      return {
+        days: result.days.map((d) => ({ date: d.date, open: d.open, opens: d.opens, closes: d.closes })),
+        undated: result.undated,
+        next_open: result.nextOpen,
+      };
+    });
   })
   .post('/calendar/months/search', zValidator('json', CalendarMonthsSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
-    const months = await calendarMonthsForSearch(c.var.deps.stores, input, await viewerFor(c, input));
-    const body: CalendarMonthsResponse = {
-      months: months.map((m) => ({ month: m.month, open: m.open, opens: m.opens })),
-    };
-    return c.json(body);
+    const { input, viewer, entry } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    return cachedJson(c, entry('months', { months: input.months }), async (): Promise<CalendarMonthsResponse> => {
+      const months = await calendarMonthsForSearch(c.var.deps.stores, input, viewer);
+      return { months: months.map((m) => ({ month: m.month, open: m.open, opens: m.opens })) };
+    });
   })
   .post('/calendar/ranges/search', zValidator('json', CalendarRangesSearchSchema, rejectInvalid), async (c) => {
-    const input = grouped(c, c.req.valid('json'));
-    const ranges = await calendarRangesForSearch(c.var.deps.stores, input, await viewerFor(c, input));
-    const body: CalendarRangesResponse = {
-      ranges: ranges.map((r) => ({ from: r.from, to: r.to, hunts: r.hunts })),
-    };
-    return c.json(body);
+    const { input, viewer } = await prepareSearch(c, grouped(c, c.req.valid('json')));
+    // Never kept: the runs are one person's free days, so nobody else would ask for them.
+    return cachedJson(c, null, async (): Promise<CalendarRangesResponse> => {
+      const ranges = await calendarRangesForSearch(c.var.deps.stores, input, viewer);
+      return { ranges: ranges.map((r) => ({ from: r.from, to: r.to, hunts: r.hunts })) };
+    });
   })
   .post('/export', zValidator('json', HuntExportSchema, rejectInvalid), (c) =>
     exportResponse(c, grouped(c, c.req.valid('json'))),
   )
   .post('/quick-filters/search', zValidator('json', HuntSearchSchema, rejectInvalid), async (c) => {
-    const input = c.req.valid('json');
+    const { filter, ...rest } = c.req.valid('json');
+    const { animals: _animals, ...shared } = filter;
     const { profile, stores } = c.var.deps;
-    // Only `marks` makes this personal: the sort is ignored.
-    const viewer = await viewerFor(c, input.marks ? { marks: input.marks } : {});
-    const counts = await quickFilterCounts(
-      stores,
-      input,
-      profile.quickFilters,
-      profile.animalGroups,
-      profile.feralHogs.animal,
-      viewer,
-    );
-    const body: QuickFiltersResponse = {
-      quick_filters: counts.map(({ entry, huntCount }) => ({
-        ...quickFilterEntryDto(entry, profile),
-        hunt_count: huntCount,
-      })),
-    };
-    return c.json(body);
+    // The search's own animals, sort and page are ignored, so they make no other answer (and only `marks` a personal one).
+    const { input, viewer, entry } = await prepareSearch(c, { ...rest, filter: shared, sort: [] });
+    return cachedJson(c, entry('quick-filters'), async (): Promise<QuickFiltersResponse> => {
+      const counts = await quickFilterCounts(
+        stores,
+        input,
+        profile.quickFilters,
+        profile.animalGroups,
+        profile.feralHogs.animal,
+        viewer,
+      );
+      return {
+        quick_filters: counts.map((count) => ({
+          ...quickFilterEntryDto(count.entry, profile),
+          hunt_count: count.huntCount,
+        })),
+      };
+    });
   })
   .get('/filters', zValidator('query', FilterOptionsQuerySchema, rejectInvalid), async (c) => {
     const { seasons, scope } = c.req.valid('query');
     const { profile, stores } = c.var.deps;
-    const stored = await stores.hunts.filterOptions(seasons, scope);
-    // The year asked for, else the latest held (the Web's default).
-    const season = seasons[0] ?? (stored.seasons.length > 0 ? Math.max(...stored.seasons) : undefined);
-    const body: FilterOptionsResponse = {
-      ...filterOptionsFor(stored, scope, profile.animalGroups),
-      weaponOrder: profile.weaponOrder,
-      recommendAnimals: profile.recommendAnimals,
-      trophyAnimals: profile.trophy.animals,
-      quickFilters: profile.quickFilters.map((entry) => quickFilterEntryDto(entry, profile)),
-      landChanges: scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
+    const entry: CacheEntry = {
+      part: seasons.length > 1 ? 'searches' : 'long',
+      key: stableJson({ kind: 'filters', seasons, scope }),
+      known: async () => seasons[0] === undefined || (await stores.hunts.seasons()).includes(seasons[0]),
     };
-    return c.json(body);
+    const build = async (): Promise<FilterOptionsResponse> => {
+      const stored = await stores.hunts.filterOptions(seasons, scope);
+      // The year asked for, else the latest held (the Web's default).
+      const season = seasons[0] ?? (stored.seasons.length > 0 ? Math.max(...stored.seasons) : undefined);
+      return {
+        ...filterOptionsFor(stored, scope, profile.animalGroups),
+        weaponOrder: profile.weaponOrder,
+        recommendAnimals: profile.recommendAnimals,
+        trophyAnimals: profile.trophy.animals,
+        quickFilters: profile.quickFilters.map((q) => quickFilterEntryDto(q, profile)),
+        landChanges:
+          scope === 'statewide' || season === undefined ? [] : await stores.landChanges.kindsInSeason(season),
+      };
+    };
+    return cachedJson(c, entry, build, { revalidate: true });
   })
   // After the named routes, so none of them is read as an id.
-  .get('/:id/booklet', etag(), zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
+  .get('/:id/booklet', zValidator('param', IdParamSchema, rejectInvalid), async (c) => {
     const { id } = c.req.valid('param');
-    const body: HuntBookletDto | null = await huntBooklet(c.var.deps.stores, id);
-    if (!body) throw new NotFoundError(`No booklet excerpt for hunt ${String(id)}`);
-    c.header('Cache-Control', 'no-cache');
-    return c.json(body);
+    const build = async (): Promise<HuntBookletDto> => {
+      const body = await huntBooklet(c.var.deps.stores, id);
+      if (!body) throw new NotFoundError(`No booklet excerpt for hunt ${String(id)}`);
+      return body;
+    };
+    return cachedJson(c, { part: 'searches', key: `hunt-booklet:${String(id)}` }, build, { revalidate: true });
   });
 
 function quickFilterEntryDto(entry: QuickFilter, profile: BookletProfile): QuickFilterEntryDto {
@@ -530,27 +542,29 @@ const CONTENT_TYPES = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 } as const;
 
-/**
- * The signed-in user's id when the search depends on who asks: it keeps their marked hunts
- * (`marks`) or boosts them in the `recommended` and trophy sorts; else null. Such a response is personal, so it
- * is never cached (signed out too: the same request signed in gets another order).
- */
-async function viewerFor(
-  c: Context<AppEnv>,
-  input: Partial<Pick<HuntSearchInput, 'marks' | 'sort'>>,
-): Promise<string | null> {
-  if (!input.marks && !sortsByMarks(input)) return null;
-  c.header('Cache-Control', 'private, no-store');
-  return optionalSessionUser(c);
+/** One page of a public search (GET and POST). */
+async function searchAnswer(c: Context<AppEnv>, search: HuntSearchInput): Promise<JsonResponse<HuntSearchResponse>> {
+  const { input, viewer, entry } = await prepareSearch(c, grouped(c, search));
+  const { stores, profile } = c.var.deps;
+  const { sort, limit, offset } = input;
+  return cachedJson(c, entry('search', { sort, limit, offset }), () =>
+    searchResponse(stores, input, viewer, profile.trophy),
+  );
+}
+
+/** A public search's map points (GET and POST); sort and paging change nothing. */
+async function locationsAnswer(c: Context<AppEnv>, search: HuntSearchInput): Promise<JsonResponse<HuntLocations>> {
+  const { input, viewer, entry } = await prepareSearch(c, grouped(c, { ...search, sort: [] }));
+  return cachedJson(c, entry('locations'), () => locationsForSearch(c.var.deps.stores, input, viewer));
 }
 
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
-async function exportResponse(c: Context<AppEnv>, input: HuntExportInput): Promise<Response> {
+async function exportResponse(c: Context<AppEnv>, search: HuntExportInput): Promise<Response> {
   const { stores, profile, huntExporter } = c.var.deps;
   // Before the search, which would be wasted when there is no room.
   const place = huntExporter?.reserve({ client: byAddress(c), signal: c.req.raw.signal });
   try {
-    const viewer = await viewerFor(c, input);
+    const { input, viewer } = await prepareSearch(c, search);
     const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
     const columns: ExportColumnKey[] = [...(input.near ? (['distance'] as const) : []), 'history', 'antlers'];
     const antlers = await huntAntlers(stores, result.hunts, profile.trophy);
