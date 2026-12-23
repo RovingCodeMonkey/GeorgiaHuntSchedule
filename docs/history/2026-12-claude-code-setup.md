@@ -1,14 +1,12 @@
 # Plan: a leaner Claude Code setup
 
-<!-- plan
-index: A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)
-status: In progress
-next: PR 2 `docs/split-design-brief` waits for review; next `chore/faster-checks`
-mockups: no
-build: Opus, medium
--->
+Status: **Done** (Dec 23, 2026), in three PRs: #182, #184 and `chore/faster-checks` (no migration).
 
-Status: **In progress** (Dec 23, 2026). PR 1 is merged and PR 2 waits for review. The owner asked whether the project makes good use of Claude Code: is context wasted, should
+> Historical record, kept for the measurements and the reasons. The current rules are in [CLAUDE.md](../../CLAUDE.md), the skills in
+> `.claude/skills/`, [docs/plans/README.md](../plans/README.md#a-model-and-effort-for-each-pr) (a model and effort for each PR) and
+> [Claude Code sessions](../architecture/claude-code-sessions.md) (sections 1 and 6 below).
+
+The owner asked whether the project makes good use of Claude Code: is context wasted, should
 a session be cleared or compacted between plans, and should each plan name a model and effort. Claims no migration.
 
 ## The short answers
@@ -77,7 +75,7 @@ instructions live in `API/`; a worktree per session; one plan per file.
 
 ## 2. A model and effort for each PR
 
-Moved by PR 1. The guide is in [docs/plans/README.md](README.md#a-model-and-effort-for-each-pr). Each plan's `build` line gives the
+Moved by PR 1. The guide is in [docs/plans/README.md](../plans/README.md#a-model-and-effort-for-each-pr). Each plan's `build` line gives the
 model and effort for its next PR, and its build order gives the later ones. For this plan: PR 1 and PR 3 with Opus, medium; PR 2
 with Sonnet, medium.
 
@@ -160,6 +158,14 @@ nothing moved out of it; it now links to the screen files.
 - **Browser tests before pushing** (the owner's choice, Dec 23): run the specs for what changed, for example
   `npm run test:e2e -- e2e/marks.spec.ts`. CI runs the full suite on every code PR as now. The full suite takes about 20
   minutes on a desktop. Passing a file name already works.
+
+**How it was built.** `scripts/docs-only.mjs` decides, from the difference between GitHub's test merge and its base.
+
+- "Documents" are named one by one: Markdown at the root, in `docs/` and in the skills, the two workspace `CLAUDE.md` files, pictures under
+  `docs/`, and the HTML and CSS of mockups, which nothing builds or reads. The plan didn't name mockups, but most plans have them.
+- A push to `main` still runs everything.
+- Sections 1 and 6 are working rules, so they moved to `docs/architecture/claude-code-sessions.md`.
+- CI's short path could not be seen in this PR, which changes code. The next PR with only documents shows it.
 
 ## 6. Working through the plans with a lead session
 

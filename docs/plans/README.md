@@ -12,7 +12,6 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | Plan                                                                                                                                       | Status      | Next step                                                                                                                                        | Mockups | Build with     |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | -------------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io         | No      | Opus, high     |
-| [A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)](2026-12-claude-code-setup.md)         | In progress | PR 2 `docs/split-design-brief` waits for review; next `chore/faster-checks`                                                                      | No      | Opus, medium   |
 | [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | PR 2 `feat/trips` (the pages, for one person) waits for review; then PR 3 `feat/trip-people` (no migration)                                      | Yes     | Opus, medium   |
 | [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | In progress | Stage 1 is being built; its API (`feat/trips-api`, #177) is merged                                                                               | Yes     | —              |
 | [Trophy buck scores and sorts](2026-12-trophy-sort/README.md)                                                                              | In progress | PR 1 (`feat/antler-data`) open; then `feat/antler-admin`, then `feat/trophy-sorts`                                                               | Yes     | Opus, medium   |
@@ -76,8 +75,8 @@ In this order, because several change the same cards and filter panel:
    steps 3 and 4.
 6. **Done (#178):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
    `0041`). After step 4, because both change the same calendar files.
-   - **Between features, before step 7:** [a leaner Claude Code setup](2026-12-claude-code-setup.md) (three small PRs, no
-     migration). Every later step then costs less to build, and the "Build with" column above says which model and effort suit each one.
+   - **Done (#182, #184, and `chore/faster-checks`), between features:** [a leaner Claude Code setup](../history/2026-12-claude-code-setup.md).
+     Every later step costs less to build, and the "Build with" column above says which model and effort suit each one.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
 8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
    before step 9, whose Sign in button takes space in the same header.

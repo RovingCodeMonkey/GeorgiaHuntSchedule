@@ -32,10 +32,12 @@ branch still open, the sync command is always `npm run sync -- --onto origin/<br
 
 ## 3. Check, after syncing
 
-- `npm run check`. When only documents or skills changed, `npm run format:check` alone shows formatting problems sooner (root `*.md`, `docs/`,
-  `scripts/`, `.github/`, `.claude/skills/`).
-- `npm run test:e2e` as well when UI, map, or API behaviour changes. CI runs it on every PR too (the `e2e` job in
-  `.github/workflows/check.yml`; the report and traces are uploaded on failure).
+- `npm run check`. When the PR changes only Markdown, or pictures and mockups under `docs/`, `npm run check:docs` is enough: it
+  takes seconds, and CI runs just that for such a PR (`scripts/docs-only.mjs` decides; any other file runs everything).
+- When UI, map, or API behaviour changes, also the browser tests **for what changed**, for example
+  `npm run test:e2e -- e2e/marks.spec.ts` (several files may follow each other). Not the full suite, which takes about 20
+  minutes: CI runs it on every PR that changes code (the `e2e` job in `.github/workflows/check.yml`; the report and traces are
+  uploaded on failure).
 
 ## 4. Push and open
 
