@@ -162,6 +162,8 @@ const EnvSchema = z.object({
   PUBLIC_REQUESTS_PER_MINUTE: z.coerce.number().int().positive().default(300),
   /** File exports (CSV/XLSX, up to 50,000 rows each) a client may request per minute. */
   EXPORTS_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  /** Worker threads building export files, so how many are built at once across all clients. */
+  EXPORT_WORKERS: z.coerce.number().int().min(1).max(4).default(1),
 });
 
 export type TriageMode = 'heuristic' | 'llm' | 'auto';
@@ -236,6 +238,7 @@ export interface AppConfig {
   /** How to tell who the client is (rate limits): CLIENT_IP_HEADER, believed only from TRUSTED_PROXIES. */
   readonly clientAddress: { readonly header: string; readonly trustedProxies: readonly string[] };
   readonly publicLimits: { readonly requestsPerMinute: number; readonly exportsPerMinute: number };
+  readonly exportWorkers: number;
 }
 
 export interface BackupConfig {
@@ -294,6 +297,7 @@ export function loadConfig(source: NodeJS.ProcessEnv = process.env): AppConfig {
     },
     clientAddress: { header: env.CLIENT_IP_HEADER.toLowerCase(), trustedProxies: env.TRUSTED_PROXIES ?? [] },
     publicLimits: { requestsPerMinute: env.PUBLIC_REQUESTS_PER_MINUTE, exportsPerMinute: env.EXPORTS_PER_MINUTE },
+    exportWorkers: env.EXPORT_WORKERS,
   };
 }
 

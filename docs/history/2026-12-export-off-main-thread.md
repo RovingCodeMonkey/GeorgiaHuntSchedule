@@ -1,15 +1,29 @@
 # Plan: hunt exports off the request thread
 
-<!-- plan
-index: Hunt exports off the request thread
-status: Todo
-next: Build as `fix/export-worker` (no migration)
-mockups: no
-build: Opus, medium
--->
+Status: **Done** (Dec 23, 2026), as PR #PRNUM (no migration). Found by the
+[architecture review](2026-12-architecture-review.md), priority **high**: any visitor could slow the site for everyone,
+without signing in.
 
-Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
-priority **high**: any visitor can slow the site for everyone, and it needs no sign-in.
+> Historical record, kept for why downloads are built in a worker thread and what was measured. The current rules are in
+> [API/CLAUDE.md](../../API/CLAUDE.md) and [Exports](../architecture/api-search-and-ranking.md#exports).
+
+## How the build differed
+
+- **The search stays on the main thread**, as planned, and is now most of what an export costs everyone else. For every hunt
+  in the database (13,314 rows) the search took 0.25 s and handing the rows to the worker 0.06 s. On the built server the
+  slowest `/health` during an Excel export was 107 to 110 ms for the 2026 season (4,937 rows) and 279 ms for all public
+  seasons. A second SQLite connection in the worker wasn't judged worth it for that.
+- **The columns moved** to `services/hunt-export.ts`, chosen by key (`distance`, `history`, `antlers`): the trophy columns
+  came after this plan, and their figures are posted with the rows.
+- **The queue is checked before the search too,** so a refused download costs no search.
+- **A time limit was added:** 30 seconds (`PUBLIC_TIMEOUT_MS`), waiting included. By then the visitor has had a `504`, so the
+  job is dropped and its thread replaced, instead of holding up the next ones.
+- **From the TypeScript sources** (`npm run dev`, tests) the worker is started as `export-worker.ts` through tsx. The built
+  server loads `export-worker.js` and needs no tsx.
+- **The Excel test compares cells and widths,** not bytes, because the file holds the time it was made. CSV is compared
+  byte for byte.
+- **The responsiveness test** builds 10,000 rows and allows `/health` 200 ms, to be safe on a busy CI machine. Building the
+  same file in the request took 730 ms, against at most 26 ms through the worker.
 
 ## The problem
 
@@ -46,7 +60,7 @@ then waits behind them. Nobody has to sign in to do this.
    up. Keep the per-address limit.
 3. **Remove the `GET /export` route.** The Web only POSTs, and the GET route accepts `near` in the query string,
    which breaks the rule that the user's location never enters a URL. This is also listed in
-   [security hygiene](2026-12-security-hygiene.md); whichever PR lands first does it.
+   [security hygiene](../plans/2026-12-security-hygiene.md); whichever PR lands first does it.
 
 ## Compatibility
 

@@ -22,7 +22,8 @@ import { NOT_SPECIFIED, type SearchScope } from '../../domain/vocabulary.js';
 import type { NearbyHarvest } from '../../domain/county-harvest.js';
 import type { PlaceNotice } from '../../domain/notices.js';
 import type { LandRut } from '../../domain/rut.js';
-import { toCsv, toXlsx, type ExtraColumn } from '../../services/export.js';
+import type { ExportColumnKey } from '../../domain/hunt-export.js';
+import { buildHuntExport } from '../../services/hunt-export.js';
 import { huntNearbyHarvest } from '../../services/area-harvest.js';
 import { huntAcorns } from '../../services/mast.js';
 import type { HuntAcornsDto } from '../../domain/mast.js';
@@ -38,7 +39,7 @@ import type { HuntBookletDto } from '../../domain/booklet.js';
 import { NotFoundError } from '../../domain/errors.js';
 import { etag } from 'hono/etag';
 import { huntNotices } from '../../services/notices.js';
-import { scoreText, type AntlerKind, type HuntAntlers, type TrophyRule } from '../../domain/antlers.js';
+import type { HuntAntlers, TrophyRule } from '../../domain/antlers.js';
 import { huntAntlers } from '../../services/antlers.js';
 import { huntRuts } from '../../services/rut.js';
 import {
@@ -362,8 +363,8 @@ export interface HuntSearchResponse {
  *                                    `season`): open in the month and opening in it (the month rail)
  * POST /api/hunts/calendar/ranges/search  hunts counted per run of days (`ranges`, 1 to 200): how many the
  *                                    List shows for each one's dates (the Availability tab)
- * GET  /api/hunts/export             every match as format=csv|xlsx
- * POST /api/hunts/export             the same with a JSON body (the Web's: a search point stays out of the URL)
+ * POST /api/hunts/export             every match as format=csv|xlsx, built in a worker thread; 429 while too many
+ *                                    are being built. No GET: a search point must stay out of the URL
  * GET  /api/hunts/filters            distinct values present, for building search forms
  * GET  /api/hunts/:id/booklet        the booklet's own entry for one hunt (its listing or table, and the hunt's
  *                                    lines there); 404 when it has none. ETag-revalidated: excerpts change only
@@ -437,9 +438,6 @@ export const huntRoutes = new Hono<AppEnv>()
     };
     return c.json(body);
   })
-  .get('/export', zValidator('query', HuntExportSchema, rejectInvalid), (c) =>
-    exportResponse(c, grouped(c, c.req.valid('query'))),
-  )
   .post('/export', zValidator('json', HuntExportSchema, rejectInvalid), (c) =>
     exportResponse(c, grouped(c, c.req.valid('json'))),
   )
@@ -531,66 +529,6 @@ const CONTENT_TYPES = {
   xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
 } as const;
 
-const DISTANCE_COLUMN: ExtraColumn<StoredHunt> = {
-  header: 'Distance (mi)',
-  value: (h) => h.distanceMiles,
-  width: 12,
-};
-
-/** A rate (0–1) as a percentage with one decimal. */
-const percent = (rate: number | null | undefined): number | null =>
-  rate === null || rate === undefined ? null : Math.round(rate * 1000) / 10;
-
-const HISTORY_COLUMNS: readonly ExtraColumn<StoredHunt>[] = [
-  { header: 'Last season', value: (h) => h.harvest?.lastSeason ?? null, width: 11 },
-  { header: 'Last hunters', value: (h) => h.harvest?.lastHunters ?? null, width: 11 },
-  { header: 'Last harvest', value: (h) => h.harvest?.lastHarvest ?? null, width: 11 },
-  { header: 'Last success %', value: (h) => percent(h.harvest?.lastSuccess), width: 13 },
-  { header: 'Avg success %', value: (h) => percent(h.harvest?.avgSuccess), width: 13 },
-  { header: 'Avg seasons', value: (h) => h.harvest?.avgSeasons ?? null, width: 11 },
-];
-
-const ANTLER_KIND_LABELS: Readonly<Record<AntlerKind, string>> = {
-  scored: 'Scored buck',
-  parent: "Estimate (parent area's buck)",
-  estimate: 'Estimate',
-};
-
-/** "162 4/8 non-typical". */
-const scoreLabel = (v: { score_eighths: number; non_typical: boolean }): string =>
-  `${scoreText(v.score_eighths)}${v.non_typical ? ' non-typical' : ''}`;
-
-/** The export's trophy columns, empty for hunts without a figure. */
-function antlerColumns(antlers: ReadonlyMap<number, HuntAntlers>): ExtraColumn<StoredHunt>[] {
-  return [
-    {
-      header: 'Best buck (inches)',
-      value: (h) => {
-        const a = antlers.get(h.id);
-        return a ? scoreLabel(a) : null;
-      },
-      width: 22,
-    },
-    {
-      header: 'Best buck type',
-      value: (h) => {
-        const a = antlers.get(h.id);
-        return a ? ANTLER_KIND_LABELS[a.kind] : null;
-      },
-      width: 28,
-    },
-    {
-      header: 'County record (county-wide)',
-      value: (h) => {
-        const county = antlers.get(h.id)?.county;
-        return county ? `${county.county}: ${scoreLabel(county)}` : null;
-      },
-      width: 30,
-    },
-    { header: 'Buck success %', value: (h) => percent(h.harvest?.buckAvgSuccess), width: 14 },
-  ];
-}
-
 /**
  * The signed-in user's id when the search depends on who asks: it keeps their marked hunts
  * (`marks`) or boosts them in the `recommended` and trophy sorts; else null. Such a response is personal, so it
@@ -607,23 +545,20 @@ async function viewerFor(
 
 /** Every match (up to a cap, not one page) as a CSV or Excel file. */
 async function exportResponse(c: Context<AppEnv>, input: HuntExportInput): Promise<Response> {
+  const { stores, profile, huntExporter } = c.var.deps;
+  // Refused before the search, which a full queue would only waste.
+  huntExporter?.checkRoom();
   const viewer = await viewerFor(c, input);
-  const { stores, profile } = c.var.deps;
   const result = await searchHunts(stores, input, { limit: MAX_EXPORT_ROWS, offset: 0 }, viewer, profile.trophy);
-  const extras = [
-    ...(input.near ? [DISTANCE_COLUMN] : []),
-    ...HISTORY_COLUMNS,
-    ...antlerColumns(await huntAntlers(stores, result.hunts, profile.trophy)),
-  ];
-  const body =
-    input.format === 'csv'
-      ? await toCsv(result.hunts, extras)
-      : await toXlsx(result.hunts, 'Hunting Seasons', [], extras);
+  const columns: ExportColumnKey[] = [...(input.near ? (['distance'] as const) : []), 'history', 'antlers'];
+  const antlers = await huntAntlers(stores, result.hunts, profile.trophy);
+  const job = { format: input.format, hunts: result.hunts, columns, antlers };
+  const file = await (huntExporter ? huntExporter.build(job) : buildHuntExport(job));
   c.header('Content-Type', CONTENT_TYPES[input.format]);
   c.header('Content-Disposition', `attachment; filename="hunts.${input.format}"`);
   c.header('X-Total-Count', String(result.total));
   if (result.total > MAX_EXPORT_ROWS) c.header('X-Truncated', 'true');
-  return c.body(new Uint8Array(body));
+  return c.body(file);
 }
 
 async function searchResponse(

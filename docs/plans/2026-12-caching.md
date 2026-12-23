@@ -122,7 +122,7 @@ be rare; the limit is there to protect the server's 2 GB.
   that doesn't depend on where someone is.
 - **Anything worked out for a signed-in person:** a search that hides their Ignored hunts, or a Recommended order raised by
   their marks. Also `/api/me`, friends, invites, `/api/admin` and `/api/auth`.
-- **Exports**, which are large and rarely repeated. They have [their own plan](2026-12-export-off-main-thread.md).
+- **Exports**, which are large and rarely repeated. They are built in a worker thread [since Dec 2026](../history/2026-12-export-off-main-thread.md).
 - Any answer other than a `200`.
 
 ### Signed-in people can use the public copies when nothing differs

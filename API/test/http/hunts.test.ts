@@ -49,6 +49,12 @@ describe('/api/hunts', () => {
     expect(res.status).toBe(200);
     return (await res.json()) as SearchJson;
   };
+  const exportFile = async (body: object): Promise<Response> =>
+    app.request('/api/hunts/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
   const status = async (query: string): Promise<number> => (await app.request(`/api/hunts?${query}`)).status;
 
   it('pages everything by default', async () => {
@@ -610,7 +616,7 @@ describe('/api/hunts', () => {
   });
 
   it('exports every match as CSV, with distance when searching near a point, then harvest history', async () => {
-    const res = await app.request('/api/hunts/export?format=csv&lat=32.9&lon=-84.0&radius_miles=50&limit=1');
+    const res = await exportFile({ format: 'csv', lat: 32.9, lon: -84.0, radius_miles: 50, limit: 1 });
     expect(res.status).toBe(200);
     expect(res.headers.get('content-disposition')).toBe('attachment; filename="hunts.csv"');
     expect(res.headers.get('x-total-count')).toBe('6');
@@ -621,30 +627,16 @@ describe('/api/hunts', () => {
     expect(lines).toHaveLength(1 + 6); // header + every match, ignoring limit
   });
 
-  it('exports from a JSON body too, so a search point stays out of the URL', async () => {
-    const viaGet = await app.request('/api/hunts/export?format=csv&lat=32.9&lon=-84.0&radius_miles=50&animal=Deer');
-    const res = await app.request('/api/hunts/export', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ format: 'csv', lat: 32.9, lon: -84.0, radius_miles: 50, animal: ['Deer'] }),
-    });
-    expect(res.status).toBe(200);
-    expect(res.headers.get('content-disposition')).toBe('attachment; filename="hunts.csv"');
-    expect(await res.text()).toBe(await viaGet.text());
-    const bad = await app.request('/api/hunts/export', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ format: 'pdf' }),
-    });
-    expect(bad.status).toBe(400);
+  it('exports only from a JSON body, so a search point stays out of the URL', async () => {
+    expect((await app.request('/api/hunts/export?format=csv&lat=32.9&lon=-84.0')).status).toBe(404);
+    expect((await exportFile({ format: 'pdf' })).status).toBe(400);
   });
 
   it('exports XLSX, and search itself always returns JSON', async () => {
-    const xlsx = await app.request('/api/hunts/export?format=xlsx&animal=Deer');
+    const xlsx = await exportFile({ format: 'xlsx', animal: ['Deer'] });
     expect(xlsx.headers.get('content-type')).toContain('spreadsheetml');
     const json = await app.request('/api/hunts?format=csv');
     expect(json.headers.get('content-type')).toContain('application/json');
-    expect((await app.request('/api/hunts/export?format=pdf')).status).toBe(400);
   });
 
   it('returns every matching public land as GeoJSON for the map', async () => {

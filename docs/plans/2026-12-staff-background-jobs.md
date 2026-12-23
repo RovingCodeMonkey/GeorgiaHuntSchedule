@@ -3,7 +3,7 @@
 <!-- plan
 index: Staff imports as background jobs
 status: Todo
-next: Build as `feat/staff-jobs` with the next free migration, after the export worker (it adds the worker set-up) and before the August 2027 booklet
+next: Build as `feat/staff-jobs` with the next free migration, before the August 2027 booklet
 mockups: no
 build: Opus, high
 -->
@@ -22,9 +22,8 @@ These staff actions do minutes of CPU work inside one HTTP request, on the serve
 - A `land-outlines` load (`API/src/services/data-sources/land-outlines.ts`, which calls `buildLandOutlines` in
   `API/src/services/land-outline-build.ts`) simplifies and merges every outline with turf.
 
-pdf.js runs in Node with its "fake worker", which is the main thread. There is no `worker_threads` code anywhere in
-`API/src`. So while an import runs, public searches wait, as exports do today (see
-[hunt exports off the request thread](2026-12-export-off-main-thread.md)).
+pdf.js runs in Node with its "fake worker", which is the main thread. So while an import runs, public searches wait, as
+they did during exports before [those moved to a worker thread](../history/2026-12-export-off-main-thread.md).
 
 The request is also the job's only handle:
 
@@ -43,7 +42,7 @@ The request is also the job's only handle:
    - A unique partial index on `(kind, key)` where `status IN ('queued','running')` makes "one at a time per year"
      a rule the database enforces.
 2. **A job runner** (`API/src/services/jobs.ts`):
-   - Runs one job at a time in a worker thread, reusing the worker set-up from the export plan. The worker opens its own
+   - Runs one job at a time in a worker thread, reusing the worker set-up of `API/src/infra/workers/`. The worker opens its own
      SQLite connection; WAL lets readers carry on. Writes still go one at a time.
    - The worker posts progress messages, and the runner writes them to the job row.
    - On start-up, jobs left `running` by a crash become `failed` ("server restarted"), so nothing looks stuck forever.

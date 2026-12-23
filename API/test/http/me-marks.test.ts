@@ -173,7 +173,10 @@ describe('/api/me marks', () => {
       { month: '2026-10', open: 2, opens: 1 },
     ]);
 
-    const csv = await ctx.request('/api/hunts/export?season=2026&marks=going&format=csv', { cookie: ann });
+    const csv = await ctx.request('/api/hunts/export', {
+      json: { season: 2026, marks: ['going'], format: 'csv' },
+      cookie: ann,
+    });
     expect(csv.headers.get('x-total-count')).toBe('2');
   });
 
