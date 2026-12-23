@@ -1,0 +1,244 @@
+# Plan: Trips, stage 1: trips and pins
+
+<!-- plan
+index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
+status: Todo
+next: After the July 2027 launch and the Availability tab, build as three stacked PRs, `feat/trips-api` first (next free migration)
+mockups: yes
+-->
+
+Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
+decisions, who sees and changes what, the tables, and what keeps a separate phone app possible.
+
+## What the user gets
+
+- **Trips** in the account menu and in My season: the trip that is on, invites, what is coming up, past ones.
+- **New trip:** tick planned hunts and free days, give it a name, tick friends.
+- **The trip's page:** a map with area borders and pins, and the plan day by day. What everyone does comes first, then
+  each person's own plans.
+- **Pins** for places to stay (tent, RV, hotel, cabin) and places to be (hunt, hike, parking, meet up). Each is an exact
+  spot or a general area, for some of the days, and for everyone, some of them or one person.
+- **Friends:** invited people join for their own dates, at the trip's camp or their own place, and pick the hunts they
+  are in for.
+
+## Designs
+
+In [mockups](2026-12-trips/mockups/). Page 1 of the canvas is starting a trip, page 2 is planning it.
+
+| Screen                                     | Phone                                                                                                                                                                           | Desktop                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Trips                                      | [StartList](2026-12-trips/mockups/StartList.html), empty: [StartEmpty](2026-12-trips/mockups/StartEmpty.html)                                                                   | [StartListWide](2026-12-trips/mockups/StartListWide.html)     |
+| New trip                                   | [StartNew](2026-12-trips/mockups/StartNew.html), just made: [StartMade](2026-12-trips/mockups/StartMade.html)                                                                   | [StartNewWide](2026-12-trips/mockups/StartNewWide.html)       |
+| The plan                                   | [PlanAll](2026-12-trips/mockups/PlanAll.html), one day: [PlanDay](2026-12-trips/mockups/PlanDay.html), the map: [PlanMap](2026-12-trips/mockups/PlanMap.html)                   | [PlanAllWide](2026-12-trips/mockups/PlanAllWide.html)         |
+| Adding a pin                               | [PlanPlace](2026-12-trips/mockups/PlanPlace.html), general area: [PlanArea](2026-12-trips/mockups/PlanArea.html)                                                                |                                                               |
+| What the pin is                            | [PlanPin](2026-12-trips/mockups/PlanPin.html), your own spot: [PlanSpot](2026-12-trips/mockups/PlanSpot.html), for some of you: [PlanSome](2026-12-trips/mockups/PlanSome.html) | [PlanPinWide](2026-12-trips/mockups/PlanPinWide.html)         |
+| Tapping a pin                              | [PlanCard](2026-12-trips/mockups/PlanCard.html)                                                                                                                                 |                                                               |
+| People, and your own dates                 | [PlanPeople](2026-12-trips/mockups/PlanPeople.html), [PlanDates](2026-12-trips/mockups/PlanDates.html)                                                                          | [PlanPeopleWide](2026-12-trips/mockups/PlanPeopleWide.html)   |
+| Inviting, and what the friend sees         | [PlanInvite](2026-12-trips/mockups/PlanInvite.html), [PlanAnswer](2026-12-trips/mockups/PlanAnswer.html)                                                                        |                                                               |
+| The same page for a hike                   | [PlanHike](2026-12-trips/mockups/PlanHike.html)                                                                                                                                 |                                                               |
+| In the account menu, and in a hunt's sheet | [StartMenu](2026-12-trips/mockups/StartMenu.html), [StartHunt](2026-12-trips/mockups/StartHunt.html)                                                                            | [StartSeasonWide](2026-12-trips/mockups/StartSeasonWide.html) |
+
+The pictures show the finished feature. In this stage there is no Messages tab, no Check in button, no "Following you"
+or "If you're overdue", and no "My vehicle" pin.
+
+## Branches
+
+Three stacked PRs, each safe to merge alone. Nothing links to `/trips` until the second one is in.
+
+1. `feat/trips-api`: sections 1 to 3 (the migration).
+2. `feat/trips`: sections 4 to 6, for one person.
+3. `feat/trip-people`: sections 7 and 8.
+
+Build after the [Availability tab](2026-12-calendar-availability/README.md), whose free days a new trip offers.
+
+## 1. Tables and rules (API)
+
+Files: new `API/src/domain/trips.ts`, `domain/stores.ts` (`TripStore`), `infra/db/sqlite/schema.ts`, new
+`infra/db/sqlite/trip-store.ts`, `infra/db/index.ts`, `infra/db/sqlite/hunt-store.ts` (`absorbHunts`),
+`infra/auth/auth.ts`, one migration.
+
+- **Tables** `trips`, `trip_members`, `trip_items`, `trip_item_people` and `trip_item_days`, as in the shared design.
+  Every row goes with its trip.
+- **`domain/trips.ts`** (pure) holds the lists of kinds and audiences, the body schemas, the limits, and:
+  - `visibleTrip(trip, viewer)`: what this viewer may see. The viewer is a member, someone invited, or a follower of one
+    member (stage 2).
+  - `canChange(trip, viewer, item)`: the shared design's table.
+  - `daysOnHunt(mark, hunt, member)`: `fitDays`, then `intersectDays` with the member's own dates.
+- **Limits:** 20 people and 100 plans on a trip; a trip of at most 60 days; own dates at most 30 days before or after
+  it; 50 trips a user made that haven't ended; name 80 characters, a pin's name 60, notes 300.
+- **`absorbHunts`** gains `moveTripItems`, next to `moveMarks` and `moveInvites`. Two plans that become the same hunt
+  merge their people.
+- **Leaving, removing and deleting an account** share one function, `handOver(tx, tripId, userId)`, which follows "Who
+  can change what". Account deletion calls it for every trip from `beforeDelete`, after `guardLastOwner`.
+
+## 2. Routes (API)
+
+New `API/src/http/routes/trips.ts`, mounted at `/api/trips` in `http/api.ts`, exported through `http/rpc.ts`.
+`requireSession`, `no-store`, and the marks' write limit on all of it.
+
+| Route                                 | Does                                                                                    |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET /`                               | The user's trips: on now, invites, coming up, past. Name, dates, areas and people only  |
+| `POST /`                              | Makes one: `{ name, from, to, hunts: [{ hunt_id, days? }], invite?: [user_id], note? }` |
+| `GET /:id`                            | The trip as this person sees it                                                         |
+| `GET /:id/changes?after=<rev>`        | What changed since                                                                      |
+| `PATCH /:id`                          | Name and dates (editors), `{ rev, … }`                                                  |
+| `DELETE /:id`                         | The maker, while nobody has checked in or once everyone is home                         |
+| `POST /:id/items`                     | Adds a hunt or a pin                                                                    |
+| `PATCH`, `DELETE /:id/items/:itemId`  | Changes or removes one, `{ rev, … }`                                                    |
+| `PUT /:id/items/:itemId/me`           | Puts this person on a plan or takes them off                                            |
+| `PUT /:id/me`                         | Joins, declines or leaves; own dates; where they stay; the hunts they are in for        |
+| `POST /:id/invites`                   | Invites friends of the person asking (editors)                                          |
+| `PATCH`, `DELETE /:id/people/:userId` | Lets someone edit or not; removes someone (the maker)                                   |
+
+- **Not on the trip: 404**, never 403, so an id says nothing.
+- **A stale `rev`: 409** with the current row. The page shows it and says "Dale changed this a moment ago".
+- **Joining is one transaction.** The hunts left ticked are marked Going for the hunt's days inside the person's dates.
+  A hunt already marked Going keeps its own days. A pending hunt invite for a ticked hunt counts as accepted.
+- **Adding a hunt** marks it Going for the person adding it if it isn't yet. For the others it shows as "Dale added a
+  hunt: are you in?" on the plan, and nothing is marked until they answer.
+- **Invites** follow `invites.ts`: friends only, `rateLimit` of 30 an hour, `onceADay` per sender, trip and friend, and
+  no email to someone who turned those off. New `tripInviteEmail` in `infra/mail/templates.ts` and
+  `auth.sendTripInviteNotice`.
+- **`GET /api/me`** adds `notices.trip_invites` (the avatar's dot) and `trip_now` (id and name of a trip that is on), so
+  no page asks twice.
+
+## 3. Which area and county a pin is in (API)
+
+New `services/trips/place.ts`: `placeOf(lat, lon)` returns the public land and the Georgia county, or null for either.
+It runs when a pin is saved and the answer is stored with it.
+
+- `public_land_outlines` gains four columns, the outline's box. The query takes the few outlines whose box holds the
+  point, and `booleanPointInPolygon` (already a dependency) decides. When two match, the smaller wins.
+- Counties come from `ga-counties.geojson`, read once.
+- For a general area it is the place under the circle's middle.
+
+## 4. Trips, and New trip (Web)
+
+Files: `app/router.tsx`, new `pages/trips/TripsPage.tsx`, `NewTripPage.tsx`, `TripPage.tsx`, `components/trips/`,
+`trips/` (pure helpers and queries), `api/queries.ts`, `marks/useMarks.ts`.
+
+- Routes `/trips`, `/trips/new` and `/trips/$tripId` under `signedInRoute`, lazy, `noindex`.
+- **New trip** is one page. **Hunts you're going on** lists the user's Going hunts that haven't ended. **Your free
+  days** lists the sets from the Availability tab, less booked days. **Somewhere else** adds a place without a hunt.
+- The name and dates follow what is ticked until the user changes them: "Seminole and Silver Lake", from the first day
+  to the last. `tripName(places)` is pure.
+- Opened from a hunt ("New trip…"), that hunt is ticked. Otherwise nothing is.
+- What is ticked here is for everyone. "Plans of your own" are added on the trip's page.
+- Queries: `['trips']` and `['trip', id]`, both in `dropPersonalQueries`.
+
+## 5. The trip's page (Web)
+
+- **Desktop** is the area page's split: the map on the left, the rest beside it. **Phone:** the map on top, then the
+  plan. Tabs **Plan** and **People**.
+- **The map** (`TripMap.tsx`, lazy) draws each area's outline and marked areas from `useAreaLand`, the query the area
+  page uses. An area shows when a hunt or a pin of the trip is in it. The basemap switch, fallback and full screen are
+  the area map's.
+- **Pins** are ink, not a color: colors on this map already mean WMA, PFA and so on. Filled is where someone sleeps,
+  outlined is where they'll be. Someone's own pin is smaller, with their name under it. Far out, spots shrink to dots so
+  camps stay readable.
+- **A general area** is a dashed circle. Its badge sits on the rim, never in the middle, because the middle would read
+  as the spot.
+- **The day row** is the calendar's month rail: All, then each day. It filters the map and the plan.
+- **The plan** groups days that have the same plans into one stop (`stopsOf`, pure). Inside a stop: **Everyone**, with
+  the faces of who is there, the hunts with the pins in their area, open time, and where they sleep. Then **Own plans**:
+  "You · Hunting spot", "Dale and Marcus · Hunting within ½ mile". One day shows its sunrise and sunset.
+- With one person on the trip there are no headings: it is just the plan.
+- **Gaps ask for one thing:** "No place to stay yet · 3 nights" offers **Pin where you're staying**. "Open day" offers
+  **Find hunts for this day** (the List on that day) and **Add a hike or stop**.
+- **⋮** has Add hunts or free days, Change name or dates, Add to my phone's calendar, and Delete trip. The `.ics` holds
+  the name, the dates and the link, and no places, because phone calendars get shared.
+
+## 6. Adding a pin (Web)
+
+1. **Where.** The map fills the screen and moves under a fixed pin. **Exact spot | General area** is the first choice. A
+   general area has four sizes, ¼, ½, 1 and 2 miles around, and says how many acres that is and to keep the spot off to
+   one side. **I'm here now** uses the phone's location once.
+2. **What.** Kind, name, nights (a range) or days (buttons, since a stand can be used on Saturday and Monday).
+3. **Who's it for?** **Everyone**, **Some of us** (then names), or **Just me**.
+   - A place to stay starts on Everyone, a spot on Just me. Someone who can't edit the trip has only the last two.
+   - The people named see it in their plan at once and can take themselves off.
+4. **Who can see it?** Only for the last two: everyone on the trip and followers, only followers, or only me. For "Some
+   of us" the words change to "Only the ones going, and people following them" and "Only the ones going".
+
+The sheet is the site's own pattern (a drawer from the bottom on phones, a dialog from 48em). Its buttons stay in view
+while the fields scroll.
+
+**Tapping a pin** shows its days, who is on it, the note, **Directions** (the area page's map links), **Change**, and
+"Stay elsewhere" or "Not going".
+
+## 7. People (Web and API)
+
+- **People tab:** everyone with their dates and "can edit the trip". The maker's ⋯ has Let Marcus edit the trip and
+  Remove from this trip.
+- **Your dates:** part of the trip or longer than it, and where they stay: the trip's camp, their own place (which opens
+  step 1 above), or not staying the night. Days outside the trip's dates show in the day row under that person only.
+- **The invite page** is `/trips/$tripId` for someone who hasn't answered: the map with everyone's pins, their dates and
+  place to stay, the hunts (all ticked), who is going, and what joining shows to whom. It says so when someone on the
+  trip isn't a friend of theirs.
+- The email's link opens the same page, after sign-in if needed.
+
+## 8. Where trips show up elsewhere
+
+- **Account menu:** Trips, with a red number while an invite waits.
+- **My season** (`MySeasonPanel.tsx`): a Trips block first, with New trip. Its block "Friends' trips you can join"
+  becomes **"Friends' hunts you can join"**, because a friend's Going hunt isn't a trip any more. Rename
+  `FriendTripBar.tsx` and `FriendTripLine.tsx` to match, and the words in DESIGN.md.
+- **The plan sheet** (`PlanHuntModal.tsx`): **Trip (optional)** when Going is picked. It lists the trips the days fall
+  in, and New trip.
+- **An assistant's plan** ([its page](2026-12-ai-hunt-planning/README.md), once it exists): after Save, **Make a trip**
+  opens New trip with those hunts ticked.
+- **A re-imported hunt that moved:** the plan shows the hunt's new dates, as marks do.
+
+## Things to get right
+
+1. **Hidden means absent.** Test each row of "Who sees what" on the API's answer, not on the page. A plan hidden from a
+   viewer sends its area's name and nothing else: no id that repeats elsewhere, no days, no kind.
+2. **"I'm here now" never enters a URL or a log.** The pin's place travels in the body of a POST, as search locations
+   do.
+3. **Two editors at once.** Both add a pin: both stay. Both change one pin: the second sees the first's change before
+   saving over it.
+4. **Someone removed** gets a 404 on the next request, and the page says "You're no longer on this trip" instead of an
+   error.
+5. **Friends and trips are separate.** Ending a friendship doesn't take anyone off a trip. The remove dialog on the
+   Friends page says so when they share one.
+6. **Keyboard:** the map pans with arrow keys while a pin is placed, and "Put it here" reads out the area under the pin.
+
+## Not included
+
+- Finding an address or a named place while placing a pin. The map starts at the trip's area. A free address search
+  would be its own small plan.
+- Pasting coordinates from onX or Google Maps, and files.
+- Copying last year's trip.
+
+## Tests
+
+- **API:** `visibleTrip` for every row and viewer; `canChange`; limits; join with hunts ticked, unticked, already Going
+  and with a pending invite; own dates shorter and longer than the trip; `handOver` when the maker leaves, is deleted,
+  or is the last one; `absorbHunts` with one and two plans; a stale `rev`; 404 for a stranger, a declined invite and a
+  removed member; `placeOf` on a border, in a hole, in two areas, and in Florida.
+- **Web:** `stopsOf` and `tripName`; Everyone and Own plans for one, two and three people; the three "Who's it for?"
+  choices and what each sends; the gaps; a 409 shown and settled; names on the map; `a11y.test.tsx` for the list, the
+  trip, the pin sheet and the invite page.
+- **E2E, phone and desktop:** make a trip from two Going hunts, add a camp for everyone and a stand for one, invite a
+  friend, join as them with one hunt unticked, and check both calendars. Add the new pages to `e2e/a11y.spec.ts`.
+- **By eye:** 320 px, dark, a trip of 14 days, and one with no hunts.
+
+## Docs to update in the same PRs
+
+- **DESIGN.md:** a Trips section (the page, pins, own and shared plans, general areas), "Friends' hunts", and new
+  pictures.
+- **`docs/architecture/`:** a new `trips.md`, linked from `CLAUDE.md`; the tables and routes in
+  `api-auth-and-social.md`.
+- **`CLAUDE.md`** (state and privacy): trips are personal; `visibleTrip` is the only way a trip leaves the API.
+- **[Launch readiness](2026-12-launch-readiness.md):** the privacy page lists trips, pins and who sees them. If that
+  page is built, change the page.
+- **[Help page](2026-12-help-page.md):** "Plan a trip".
+
+## Done when
+
+- The owner's example works: all camping at one place, the maker hunting over by the old skinning station, and two
+  others together somewhere else, each shown as what it is on the plan and the map.
+- A friend joins for part of the trip with their own place to stay, and only the hunts they ticked are on their
+  calendar.
+- `npm run check` and `npm run test:e2e` pass.
