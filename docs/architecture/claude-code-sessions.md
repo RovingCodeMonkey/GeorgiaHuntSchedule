@@ -20,7 +20,7 @@ How the owner runs sessions, and how one session leads others through the plans.
 7. **Look once at the real numbers.** `/usage`, then `w`, shows the week and what to change first. `/context` in a new session
    shows what is loaded before any work. If plugins or connectors this project doesn't use show up there, turn them off.
 
-After two weeks (January 6, 2027), compare `/usage` with the figures noted before the setup changed.
+Whether this saves anything is checked in [a follow-up plan](../plans/2026-12-claude-setup-follow-up.md).
 
 ## Working through the plans with a lead session
 

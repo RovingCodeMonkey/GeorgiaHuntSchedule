@@ -1,6 +1,6 @@
 # Plan: a leaner Claude Code setup
 
-Status: **Done** (Dec 23, 2026), in three PRs: #182, #184 and `chore/faster-checks` (no migration).
+Status: **Done** (Dec 23, 2026), in three PRs: #182, #184 and #185 (no migration).
 
 > Historical record, kept for the measurements and the reasons. The current rules are in [CLAUDE.md](../../CLAUDE.md), the skills in
 > `.claude/skills/`, [docs/plans/README.md](../plans/README.md#a-model-and-effort-for-each-pr) (a model and effort for each PR) and
@@ -163,9 +163,11 @@ nothing moved out of it; it now links to the screen files.
 
 - "Documents" are named one by one: Markdown at the root, in `docs/` and in the skills, the two workspace `CLAUDE.md` files, pictures under
   `docs/`, and the HTML and CSS of mockups, which nothing builds or reads. The plan didn't name mockups, but most plans have them.
-- A push to `main` still runs everything.
+- A push to `main` still runs everything, and so does a PR stacked on another branch: GitHub doesn't check again when a PR's base
+  changes, so a short check could otherwise stand for code it never saw.
 - Sections 1 and 6 are working rules, so they moved to `docs/architecture/claude-code-sessions.md`.
-- CI's short path could not be seen in this PR, which changes code. The next PR with only documents shows it.
+- CI's short path could not be seen in this PR, which changes code. [A small plan](../plans/2026-12-claude-setup-follow-up.md) checks it,
+  and holds the `/usage` comparison.
 
 ## 6. Working through the plans with a lead session
 

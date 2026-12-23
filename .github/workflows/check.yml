@@ -26,10 +26,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       # A PR that changes only documents runs just `npm run check:docs`. Decided here and not by a path filter,
-      # which would leave the required check waiting for ever.
+      # which would leave the required check waiting for ever. Only for PRs into main: checks don't run again when a stacked
+      # PR's base changes, so it must not keep a green that never looked at the code below it.
       - name: Are only documents changed?
         id: changes
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: node scripts/docs-only.mjs
       - run: npm ci
       - name: npm run check:docs (documents only)
@@ -53,7 +54,7 @@ jobs:
       # As in the job above: with only documents changed, every step below is skipped and the job finishes green.
       - name: Are only documents changed?
         id: changes
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
         run: node scripts/docs-only.mjs
       - uses: actions/setup-node@v4
         if: steps.changes.outputs.docs_only != 'true'

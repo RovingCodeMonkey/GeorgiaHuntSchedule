@@ -20,6 +20,7 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                           | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                         | Yes     | Sonnet, medium |
 | [A useful front page between seasons](2026-12-between-seasons.md)                                                                          | Todo        | Show the owner designs for the off-season front page, then build as `feat/between-seasons`; must merge before the July launch                    | No      | Opus, medium   |
 | [Caching on the server and in the browser](2026-12-caching.md)                                                                             | Todo        | Build as three PRs, `feat/server-cache` first (next free migration), then `feat/near-lists` and `feat/browser-cache`; all before the July launch | No      | Opus, high     |
+| [Check that the leaner Claude Code setup works](2026-12-claude-setup-follow-up.md)                                                         | Todo        | See the short CI path on the next PR with only documents; the owner compares `/usage` on January 6, 2027                                         | No      | —              |
 | [Hunt exports off the request thread](2026-12-export-off-main-thread.md)                                                                   | Todo        | Build as `fix/export-worker` (no migration)                                                                                                      | No      | Opus, medium   |
 | [A clearer Filters button](2026-12-filters-button/README.md)                                                                               | Todo        | Build as `feat/filters-button` (no migration), before open registration                                                                          | Yes     | Sonnet, medium |
 | [Help and FAQ page](2026-12-help-page.md)                                                                                                  | Todo        | Build as `feat/help-page` (no migration)                                                                                                         | No      | Sonnet, medium |
@@ -75,11 +76,11 @@ In this order, because several change the same cards and filter panel:
    steps 3 and 4.
 6. **Done (#178):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
    `0041`). After step 4, because both change the same calendar files.
-   - **Done (#182, #184, and `chore/faster-checks`), between features:** [a leaner Claude Code setup](../history/2026-12-claude-code-setup.md).
+   - **Done (#182, #184, #185), between features:** [a leaner Claude Code setup](../history/2026-12-claude-code-setup.md).
      Every later step costs less to build, and the "Build with" column above says which model and effort suit each one.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
-8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
-   before step 9, whose Sign in button takes space in the same header.
+8. [A clearer Filters button](2026-12-filters-button/README.md). Build it before the remaining trophy PRs, as the small Sonnet
+   trial. It needs nothing first, but must come before step 9, whose Sign in button takes space in the same header.
 9. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
    ship with the switch.
 10. [Help and FAQ page](2026-12-help-page.md). Last, because it describes all of the above.
@@ -219,6 +220,8 @@ build: Opus, medium
 next: the plan is parked, its next step is only for the owner or staff, or it holds a design other plans build. A plan that waits for an
 answer before its PR still names a model. It changes with
 `next` as each PR merges. In a plan with several PRs, the build order names each one's model and effort.
+
+Where a plan's tests say `npm run test:e2e`, run only the specs for what changed before pushing; CI runs them all.
 
 The prose `Status: **…**` line under it, when a plan has one, gives the date and context and must say the same
 status. A new plan, or a change to a block, is followed by `npm run plans`; `npm run check` fails while the table is
