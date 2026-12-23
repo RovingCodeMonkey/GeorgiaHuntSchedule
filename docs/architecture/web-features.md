@@ -1,6 +1,6 @@
 # Web Features & Test Reference
 
-Detailed per-feature architecture, components, pure domain helpers, MSW mocks, and Playwright test conventions for `Web/`. See [CLAUDE.md](../../CLAUDE.md) for durable rules, state/RPC principles, commands, and shared standards.
+Detailed per-feature architecture, components, pure domain helpers, MSW mocks, and Playwright test conventions for `Web/`. See [Web/CLAUDE.md](../../Web/CLAUDE.md) for durable rules, state/RPC principles and testing notes, and [CLAUDE.md](../../CLAUDE.md) for commands and shared standards.
 
 ## Public Search & URL Mapping
 
