@@ -93,7 +93,7 @@ minute) on every change, and 30 invites an hour (`trip-invite-send`, kept in `li
 
 ## Web (`Web/src/pages/trips/`, `Web/src/components/trips/`, `Web/src/trips/`)
 
-The screens are described in [DESIGN.md](../../DESIGN.md#trips-signed-in-users).
+The screens are described in [the trips screen file](../design/screens/trips.md).
 
 - **Routes** (under `signedInRoute`, lazy): `/trips` (`TripsPage`), `/trips/new` (`NewTripPage`, `?hunt=` ticks the
   hunt it was opened from) and `/trips/$tripId` (`TripPage`, `?add=pin` opens the pin placer once, then leaves the

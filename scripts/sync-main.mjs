@@ -11,8 +11,8 @@
  *    regenerating it (scripts/plans-index.mjs). Any other conflict stops with the files listed,
  *    left for a person (or Claude) to resolve; run `npm run sync` again afterwards.
  *
- * It never pushes. After it: `npm run check` (and `npm run test:e2e` when UI, map or API behaviour
- * changed), then `git push`.
+ * It never pushes. After it: `npm run check` (and the browser tests for what changed, when UI, map or
+ * API behaviour did), then `git push`.
  *
  * `npm run sync -- --onto <ref>` syncs with another branch instead of origin/main (a PR stacked on
  * another PR's branch).
@@ -170,7 +170,7 @@ async function main() {
   const ahead = pushed ? count(`${remote}..HEAD`) : count(`${onto}..HEAD`);
   console.log(
     ahead > 0
-      ? 'Next: `npm run check` (and `npm run test:e2e` when UI, map or API behaviour changed), then `git push`.'
+      ? 'Next: `npm run check` (`npm run check:docs` when only documents changed; also the browser tests for changed behaviour), then `git push`.'
       : 'Nothing new to push.',
   );
   return 0;

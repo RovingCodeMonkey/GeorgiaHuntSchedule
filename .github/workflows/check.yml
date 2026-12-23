@@ -19,14 +19,28 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2 # the PR's test merge and its base, to see what changed
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      # A PR that changes only documents runs just `npm run check:docs`. Decided here and not by a path filter,
+      # which would leave the required check waiting for ever. Only for PRs into main: checks don't run again when a stacked
+      # PR's base changes, so it must not keep a green that never looked at the code below it.
+      - name: Are only documents changed?
+        id: changes
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: node scripts/docs-only.mjs
       - run: npm ci
+      - name: npm run check:docs (documents only)
+        if: steps.changes.outputs.docs_only == 'true'
+        run: npm run check:docs
       # API then Web: a Web typecheck failure after an API change means the API contract broke.
       - run: npm run check
+        if: steps.changes.outputs.docs_only != 'true'
       - run: npm run build
+        if: steps.changes.outputs.docs_only != 'true'
 
   e2e:
     name: Browser tests (Playwright, phone and desktop)
@@ -35,22 +49,33 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # As in the job above: with only documents changed, every step below is skipped and the job finishes green.
+      - name: Are only documents changed?
+        id: changes
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: node scripts/docs-only.mjs
       - uses: actions/setup-node@v4
+        if: steps.changes.outputs.docs_only != 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+        if: steps.changes.outputs.docs_only != 'true'
       - name: Playwright version
         id: playwright
+        if: steps.changes.outputs.docs_only != 'true'
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
       - name: Cache Playwright browsers
         id: browsers
+        if: steps.changes.outputs.docs_only != 'true'
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium
-        if: steps.browsers.outputs.cache-hit != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && steps.browsers.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
         working-directory: Web
       - name: Install Chromium's system libraries
@@ -60,6 +85,7 @@ jobs:
       # The layout tests measure text. Ubuntu's system-ui is DejaVu Sans, far wider than any phone's font, so the
       # browser gets Roboto (Android's) for system-ui and sans-serif, as the app's font stack would on a phone.
       - name: Phone fonts (Roboto)
+        if: steps.changes.outputs.docs_only != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq --no-install-recommends fonts-roboto
@@ -76,6 +102,7 @@ jobs:
           fc-match system-ui
       # Builds Web, then runs every spec against two throwaway servers seeded from the committed data.
       - run: npm run test:e2e
+        if: steps.changes.outputs.docs_only != 'true'
       - name: Upload the report and traces
         if: failure()
         uses: actions/upload-artifact@v4

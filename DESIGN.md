@@ -188,4 +188,4 @@ Each screen's file ends with its own code folders. The theme belongs to all of t
 | ----- | --------------------------------------------------------------- |
 | Theme | `Web/src/app/themes.ts`, `Web/src/styles.css`, `Web/index.html` |
 
-Before calling a change done, run `npm run check` (unit tests) and `npm run test:e2e` (phone and desktop) from the repo root.
+Before calling a change done, run `npm run check` (unit tests) and the browser tests for what changed (`npm run test:e2e -- e2e/marks.spec.ts`, phone and desktop) from the repo root. CI runs every browser test.
