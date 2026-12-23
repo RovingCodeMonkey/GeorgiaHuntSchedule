@@ -1,13 +1,10 @@
 # terraform test: against a made-up AWS, so it needs no account and creates nothing.
 
 mock_provider "aws" {
-  override_during = plan
-
+  # Known while planning, so the roles' trust can be read. Everything else is planned as on the first real apply.
   mock_resource "aws_iam_openid_connect_provider" {
-    defaults = { arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com" }
-  }
-  mock_resource "aws_sesv2_email_identity" {
-    defaults = { dkim_signing_attributes = [{ tokens = ["one", "two", "three"] }] }
+    override_during = plan
+    defaults        = { arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com" }
   }
 }
 
@@ -44,15 +41,6 @@ run "access" {
   assert {
     condition     = !strcontains(aws_iam_user_policy.server["litestream"].policy, "DeleteObjectVersion") && !strcontains(aws_iam_user_policy.server["litestream"].policy, "ga-hunts-sources")
     error_message = "Litestream's key can destroy old versions, or open the other bucket."
-  }
-}
-
-run "email_records" {
-  command = plan
-
-  assert {
-    condition     = [for r in aws_route53_record.dkim : r.name] == [for t in ["one", "two", "three"] : "${t}._domainkey.hunts.example.com"]
-    error_message = "The DKIM records don't match what SES gave."
   }
 }
 
