@@ -29,6 +29,7 @@ import { QueryErrorAlert } from '../QueryErrorAlert';
 import classes from './Calendar.module.css';
 import type { DrawerTarget } from './CalendarDayDrawer';
 import { FriendTripBar } from './FriendTripBar';
+import { focusPlanBar } from './focusPlanBar';
 import { MyHuntBar } from './MyHuntBar';
 import { MySeasonPanel } from './MySeasonPanel';
 import { PeriodNav } from './PeriodNav';
@@ -328,17 +329,4 @@ function Plans({
       </Stack>
     </>
   );
-}
-
-/**
- * Focus after a save from the small calendar: the hunt's bar if it is still there (same first day),
- * else its first bar in the period, else the period's heading. Waits a frame for the bars to redraw.
- */
-function focusPlanBar(huntId: number, from: string): void {
-  requestAnimationFrame(() => {
-    const exact = document.querySelector<HTMLElement>(`[data-plan-bar="${String(huntId)}|${from}"]`);
-    const any = document.querySelector<HTMLElement>(`[data-plan-bar^="${String(huntId)}|"]`);
-    const heading = document.querySelector<HTMLElement>('[data-period-heading]');
-    (exact ?? any ?? heading)?.focus();
-  });
 }

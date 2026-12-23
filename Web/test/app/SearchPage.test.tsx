@@ -15,6 +15,7 @@ import { resetCalendarFriends } from '../../src/state/calendarFriends';
 import { useCalendarReturn } from '../../src/state/calendarReturn';
 import { useUiStore } from '../../src/state/ui';
 import {
+  freeDaysHandlers,
   friendMark,
   friendMarksHandler,
   friendsHandler,
@@ -25,7 +26,13 @@ import {
   meUser,
 } from '../msw/auth';
 import { captureDownloads, icsEvents } from '../download';
-import { calendarHandler, calendarMonthHandler, calendarMonthsHandler, calendarSpan } from '../msw/calendar';
+import {
+  calendarHandler,
+  calendarMonthHandler,
+  calendarMonthsHandler,
+  calendarRangesHandler,
+  calendarSpan,
+} from '../msw/calendar';
 import { animalGroupsOf, huntDto, huntPage } from '../msw/hunts';
 import { QUICK_FILTERS, quickFiltersHandler } from '../msw/quickFilters';
 
@@ -1520,5 +1527,175 @@ describe('SearchPage (P1 regressions)', () => {
     } finally {
       onlineManager.setOnline(true);
     }
+  });
+});
+
+describe('SearchPage Availability', () => {
+  // Seen on Sunday, Dec 20, 2026; the owner's example is free Dec 24 – Jan 3 (eleven days).
+  const holiday = [{ from: '2026-12-24', to: '2027-01-03' }];
+  const signedIn = (days: typeof holiday = [], marks: ReturnType<typeof huntMark>[] = []) => {
+    const free = freeDaysHandlers(days);
+    const asked: Record<string, unknown>[] = [];
+    server.use(meHandler({ config: INVITE_CONFIG, user: meUser({ role: 'user', staff: false }) }));
+    server.use(...marksHandlers(marks).handlers, ...free.handlers, friendsHandler([]));
+    server.use(calendarRangesHandler(undefined, asked));
+    return { free: free.state, asked };
+  };
+  const day = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}:`) });
+  const showPanel = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'Availability view' })).getByRole('radio', {
+        name: 'My free dates',
+      }),
+    );
+    return screen.findByRole('complementary', { name: 'My free dates' });
+  };
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-12-20T10:00:00'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    useCalendarReturn.getState().clear();
+    notifications.clean();
+  });
+
+  it('marks free days with two taps, counts their hunts, and opens the List on their dates', async () => {
+    const { free, asked } = signedIn();
+    const user = userEvent.setup();
+    renderAt('/?view=calendar&cal=availability&on=2026-12-24&animal=%5B%22Deer%22%5D');
+    expect(await screen.findByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Month' })).toBeChecked();
+    // Days before today can't be picked.
+    expect(day('Sat 19 Dec')).toBeDisabled();
+
+    // The first day waits for its last; Escape drops it.
+    await user.click(day('Thu 24 Dec'));
+    expect(screen.getByText('Free from Thu, Dec 24. Now pick your last free day.')).toBeInTheDocument();
+    expect(day('Thu 24 Dec')).toHaveAccessibleName('Thu 24 Dec: first free day, pick your last');
+    await user.keyboard('{Escape}');
+    expect(screen.getByText(/^Pick the first and last day you can hunt\./)).toBeInTheDocument();
+    expect(free.patches).toHaveLength(0);
+
+    // First day, then the last in the next month: one change, every day between.
+    await user.click(day('Thu 24 Dec'));
+    await user.click(screen.getByRole('button', { name: 'Next month' }));
+    expect(await screen.findByRole('heading', { name: 'January 2027' })).toBeInTheDocument();
+    await user.click(day('Sun 3 Jan'));
+    await waitFor(() => {
+      expect(free.patches).toEqual([{ add: holiday }]);
+    });
+    expect(day('Sun 3 Jan')).toHaveAttribute('aria-pressed', 'true');
+    // The rail counts the free days per month.
+    const rail = screen.getByRole('group', { name: 'Months' });
+    expect(within(rail).getByRole('button', { name: /^Dec, December 2026, .*8 days free$/ })).toBeInTheDocument();
+    expect(within(rail).getByRole('button', { name: /^Jan, January 2027, .*3 days free$/ })).toBeInTheDocument();
+
+    // The set's count comes with the search's animal; the panel's button opens the List on its dates.
+    await waitFor(() => {
+      expect(asked.at(-1)).toMatchObject({ animal: ['Deer'], ranges: holiday });
+    });
+    const panel = await showPanel(user);
+    expect(within(panel).getByText('11 days free · 0 days booked')).toBeInTheDocument();
+    const show = await within(panel).findByRole('link', { name: 'Show 11 hunts, Dec 24 – Jan 3 · 11 days' });
+    const href = new URL(show.getAttribute('href') ?? '', 'http://x');
+    expect(Object.fromEntries(href.searchParams)).toEqual({
+      view: 'list',
+      when: 'dates',
+      start_date: '2026-12-24',
+      end_date: '2027-01-03',
+      animal: '["Deer"]',
+    });
+  });
+
+  it('takes a free day off, leaves booked days out, and clears or fills the weekends shown', async () => {
+    // Going at Allatoona WMA on Dec 28 only.
+    const going = huntMark({
+      hunt_id: 1,
+      start_date: '2026-12-26',
+      end_date: '2026-12-31',
+      days: [{ from: '2026-12-28', to: '2026-12-28' }],
+    });
+    const { free } = signedIn(holiday, [going]);
+    const user = userEvent.setup();
+    renderAt('/?view=calendar&cal=availability&on=2026-12-24');
+    expect(await screen.findByRole('heading', { name: 'December 2026' })).toBeInTheDocument();
+    await waitFor(() => {
+      expect(day('Tue 29 Dec')).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(day('Mon 28 Dec')).toHaveAccessibleName('Mon 28 Dec: booked, Allatoona WMA');
+    expect(day('Mon 28 Dec')).toHaveAttribute('aria-pressed', 'false');
+
+    // One tap takes a free day off.
+    await user.click(day('Tue 29 Dec'));
+    await waitFor(() => {
+      expect(day('Tue 29 Dec')).toHaveAttribute('aria-pressed', 'false');
+    });
+    expect(free.patches).toEqual([{ remove: [{ from: '2026-12-29', to: '2026-12-29' }] }]);
+
+    // Clear takes every free day shown off; All weekends marks the Saturdays and Sundays from today.
+    await user.click(screen.getByRole('button', { name: 'Clear' }));
+    await waitFor(() => {
+      expect(free.days).toEqual([]);
+    });
+    expect(free.patches.at(-1)).toEqual({ remove: [{ from: '2026-11-30', to: '2027-01-03' }] });
+    await user.click(screen.getByRole('button', { name: 'All weekends' }));
+    await waitFor(() => {
+      expect(free.patches.at(-1)).toEqual({
+        add: [
+          { from: '2026-12-20', to: '2026-12-20' },
+          { from: '2026-12-26', to: '2026-12-27' },
+          { from: '2027-01-02', to: '2027-01-03' },
+        ],
+      });
+    });
+  });
+
+  it('puts the days back when a save fails', async () => {
+    const { free } = signedIn(holiday);
+    const user = userEvent.setup();
+    renderAt('/?view=calendar&cal=availability&on=2026-12-24');
+    await screen.findByRole('heading', { name: 'December 2026' });
+    await waitFor(() => {
+      expect(day('Tue 29 Dec')).toHaveAttribute('aria-pressed', 'true');
+    });
+    free.fail = true;
+    await user.click(day('Tue 29 Dec'));
+    expect(await screen.findByText('Could not save your free days. Try again.')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(day('Tue 29 Dec')).toHaveAttribute('aria-pressed', 'true');
+    });
+    expect(free.days).toEqual(holiday);
+  });
+
+  it('warns that a whole long Going hunt takes free days, and opens its plan sheet', async () => {
+    // Going on the whole of the Northern Zone's firearms season, Oct 17 – Jan 1.
+    const zone = huntMark({
+      hunt_id: 3,
+      public_land_id: null,
+      location_type: 'County Zone',
+      location_name: 'Northern Zone',
+      weapon_type: 'Firearms',
+      start_date: '2026-10-17',
+      end_date: '2027-01-01',
+    });
+    // Booked counts the whole hunt; the card names the free days it takes (Dec 24 – Jan 1).
+    signedIn(holiday, [zone]);
+    const user = userEvent.setup();
+    renderAt('/?view=calendar&cal=availability&on=2026-12-24');
+    await screen.findByRole('heading', { name: 'December 2026' });
+    const panel = await showPanel(user);
+    expect(await within(panel).findByText('2 days free · 77 days booked')).toBeInTheDocument();
+    expect(within(panel).getByText('Northern Zone takes 9 free days')).toBeInTheDocument();
+    await user.click(within(panel).getByRole('button', { name: 'Pick days at Northern Zone' }));
+    expect(await screen.findByRole('dialog', { name: /^Plan: / })).toBeInTheDocument();
+  });
+
+  it('asks a visitor to sign in, and keeps free days out of the URL', async () => {
+    const router = renderAt('/?view=calendar&cal=availability');
+    expect(await screen.findByText('Sign in to plan your hunts')).toBeInTheDocument();
+    const links = screen.getAllByRole('link', { name: 'Sign in' }).map((a) => a.getAttribute('href'));
+    expect(links).toContain(`/login?redirect=${encodeURIComponent('/?view=calendar&cal=availability')}`);
+    expect(router.state.location.search).toEqual({ view: 'calendar', cal: 'availability' });
   });
 });

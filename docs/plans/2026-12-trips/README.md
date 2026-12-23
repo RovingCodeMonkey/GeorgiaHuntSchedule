@@ -311,7 +311,7 @@ Decision 15 means that the website is only the first of several things that use 
 
 ## How it fits the other plans
 
-- **[Availability tab](../2026-12-calendar-availability/README.md):** a new trip offers its free days next to the
+- **[Availability tab](../../history/2026-12-calendar-availability/README.md):** a new trip offers its free days next to the
   planned hunts. They only set the trip's dates. A day with nothing on it is an **open day**, stays free, and nobody
   else is told that it came from someone's free dates.
 - **[AI assistant](../2026-12-ai-hunt-planning/README.md):** its plan is a link with suggested hunts, and nothing is

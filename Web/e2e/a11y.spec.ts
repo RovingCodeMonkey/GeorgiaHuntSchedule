@@ -214,6 +214,37 @@ for (const colorScheme of ['light', 'dark'] as const) {
           found[`My hunts (${period})`] = await seriousProblems(page);
         }
 
+        // Availability: eleven free days from two days on (Ann's Going hunt books them: its card shows), and
+        // eleven after that hunt ends (a free bar); then a first day picked, waiting for its last.
+        const ahead = (from: number, days: number): string =>
+          new Date(from + days * 86_400_000).toISOString().slice(0, 10);
+        const after = Date.parse(going.end_date ?? ahead(Date.now(), 30));
+        const free = await page.request.patch('/api/me/free-days', {
+          data: {
+            add: [
+              { from: ahead(Date.now(), 2), to: ahead(Date.now(), 12) },
+              { from: ahead(after, 1), to: ahead(after, 11) },
+            ],
+          },
+        });
+        expect(free.ok(), String(free.status())).toBe(true);
+        await page.goto(`/?view=calendar&cal=availability&on=${ahead(after, 1)}`);
+        await expect(page.getByRole('link', { name: /^Free: / }).first()).toBeVisible();
+        found.Availability = await seriousProblems(page);
+        await page
+          .getByRole('button', { name: /: not marked$/ })
+          .last()
+          .click();
+        await expect(page.getByText(/^Free from .+\. Now pick your last free day\.$/)).toBeVisible();
+        found['Availability (first day picked)'] = await seriousProblems(page);
+        await page.keyboard.press('Escape');
+        if (project === 'phone') {
+          const views = page.getByRole('radiogroup', { name: 'Availability view' });
+          await views.getByText('My free dates', { exact: true }).click();
+        }
+        await expect(page.getByRole('complementary', { name: 'My free dates' })).toBeVisible();
+        found['My free dates'] = await seriousProblems(page);
+
         await page.goto('/account');
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         found.Account = await seriousProblems(page);

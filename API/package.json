@@ -103,6 +103,7 @@
       "types": "./src/http/rpc.ts"
     },
     "./days": "./src/domain/mark-days.ts",
+    "./free-days": "./src/domain/free-days.ts",
     "./invites": "./src/domain/invites.ts",
     "./land-changes": "./src/domain/land-changes.ts",
     "./marks": "./src/domain/marks.ts",

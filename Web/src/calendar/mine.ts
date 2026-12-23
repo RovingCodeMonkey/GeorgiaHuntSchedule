@@ -40,7 +40,7 @@ export function myMarks(marks: readonly HuntMarkDto[], season: number, show: Min
 }
 
 /** The ranges a mark puts on the calendar: its days, else the whole hunt; none while the hunt has no dates. */
-function rangesOf(mark: Pick<HuntMarkDto, 'days' | 'start_date' | 'end_date'>): readonly DayRange[] {
+export function rangesOf(mark: Pick<HuntMarkDto, 'days' | 'start_date' | 'end_date'>): readonly DayRange[] {
   if (mark.days !== null) return mark.days;
   if (mark.start_date === null) return [];
   return [{ from: mark.start_date, to: mark.end_date ?? mark.start_date }];

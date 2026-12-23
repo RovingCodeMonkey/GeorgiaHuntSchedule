@@ -1,7 +1,8 @@
 import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lte, ne, notInArray, or, type SQL } from 'drizzle-orm';
 import { z } from 'zod';
 import { ConflictError, NotFoundError, ValidationError } from '../../../domain/errors.js';
-import type { CalendarMonth } from '../../../domain/calendar-month.js';
+import type { CalendarMonth, RangeCount } from '../../../domain/calendar-month.js';
+import type { DayRange } from '../../../domain/mark-days.js';
 import { HuntRecordSchema, LocationTypeSchema, SpecificationTagSchema } from '../../../domain/hunt.js';
 import { NOT_SPECIFIED, type SearchScope } from '../../../domain/vocabulary.js';
 import type {
@@ -39,6 +40,7 @@ import type { SqliteDb } from './client.js';
 import {
   calendarDayRows,
   calendarMonthRows,
+  calendarRangeRows,
   calendarSpanRows,
   countByLocationName,
   countHunts,
@@ -109,6 +111,10 @@ export class SqliteHuntStore implements HuntStore {
 
   calendarMonths(filter: HuntFilter, months: readonly string[]): Promise<CalendarMonth[]> {
     return settle(() => calendarMonthRows(this.db, filter, months));
+  }
+
+  calendarRanges(filter: HuntFilter, ranges: readonly DayRange[]): Promise<RangeCount[]> {
+    return settle(() => calendarRangeRows(this.db, filter, ranges));
   }
 
   countyLists(seasonStartYear: number): Promise<CountyList[]> {

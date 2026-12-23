@@ -11,7 +11,7 @@ Status: **Todo** (Dec 22, 2026). The owner has chosen how it works and approved 
 PR needs a migration (the next free number when built).
 
 Updated later that day, as the owner asked, to plan around the free and booked days on the Calendar's
-[Availability tab](../2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
+[Availability tab](../../history/2026-12-calendar-availability/README.md). Screens 4 and 6 changed for that, and 7 and 8 are new;
 the owner approved those too.
 
 ## Why
@@ -363,7 +363,7 @@ Sources: [Claude](https://claude.com/docs/connectors/custom/remote-mcp.md),
 ## What must exist first
 
 - **To build and try:** nothing. A temporary tunnel lets a real assistant reach a developer's machine.
-- **For free dates:** the [Availability tab](../2026-12-calendar-availability/README.md). PR 2's note and PR 4 need it. PR 1
+- **For free dates:** the [Availability tab](../../history/2026-12-calendar-availability/README.md). PR 2's note and PR 4 need it. PR 1
   needs only its `subtractDays`, and adds it if this plan is built first.
 - **For PR 4's clean-up:** the daily timer in the [security follow-ups](../2026-12-security-hygiene.md), or this PR adds it.
 - **To announce:** the [AWS deployment](../2026-12-aws-deployment.md), because assistants connect from their own servers

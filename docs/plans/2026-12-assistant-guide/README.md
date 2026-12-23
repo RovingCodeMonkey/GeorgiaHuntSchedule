@@ -37,7 +37,7 @@ Open them in a browser: the controls work and need no network. The 141 hunts are
 | Link from Availability    | [FreeDatesLink.html](mockups/FreeDatesLink.html) |
 
 The mockups leave out the site's full header and quick filters. The last one was added with the
-[Availability tab's plan](../2026-12-calendar-availability/README.md), and the owner approved it that day.
+[Availability tab's plan](../../history/2026-12-calendar-availability/README.md), and the owner approved it that day.
 
 ## PR 1: `feat/ask-ai-from-search`
 
@@ -130,7 +130,7 @@ The first tab opens on Claude. Nothing is remembered.
   home, A week off, New to public land. Changing an answer afterwards clears the highlighted start.
 - Peak rut and Success rate show for deer only: turkey hunts have no success figures.
 - **Set dates starts from the hunter's free dates.** Signed in with free dates marked on the Calendar's
-  [Availability tab](../2026-12-calendar-availability/README.md), Set dates is already chosen and filled in with the days
+  [Availability tab](../../history/2026-12-calendar-availability/README.md), Set dates is already chosen and filled in with the days
   that aren't booked: "Dec 24–25, Dec 29 – Jan 3". The hunter can change them. They are read from the account and never put
   in the address. This is how free dates reach an assistant that isn't linked.
 - The hunt year is the latest one loaded. After the booklet import the prompt follows by itself.

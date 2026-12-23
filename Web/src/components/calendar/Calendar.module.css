@@ -569,3 +569,77 @@
   gap: var(--mantine-spacing-md);
   align-items: start;
 }
+
+/*
+ * Availability. A free day in the header and a set of free days look like the month rail's chosen
+ * month (accent tint, accent border); the first day picked waits outlined for its last.
+ */
+/* Free days share today's tint, so they also get the free bar's green underline to tell them apart. */
+.dayFree {
+  background: var(--mantine-primary-color-light);
+  font-weight: 700;
+  box-shadow: inset 0 -3px 0 var(--mantine-primary-color-filled);
+}
+
+.dayFirst {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.dayButton:disabled {
+  cursor: default;
+  color: var(--mantine-color-dimmed);
+}
+
+.dayButton:disabled:hover {
+  background: none;
+}
+
+.freeBar {
+  justify-content: center;
+  background: var(--mantine-primary-color-light);
+  border: 2px solid var(--mantine-primary-color-filled);
+  color: var(--mantine-color-text);
+  border-radius: 0;
+}
+
+.freeBar.opens {
+  border-top-left-radius: 14px;
+  border-bottom-left-radius: 14px;
+}
+
+.freeBar.closes {
+  border-top-right-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.freeBar .glyph {
+  position: absolute;
+}
+
+.freeBar .glyphStart {
+  left: 6px;
+}
+
+.freeBar .glyphEnd {
+  right: 6px;
+}
+
+/* The first day picked, waiting for its last: outlined only. */
+.freePending {
+  background: transparent;
+}
+
+.freeRow:hover .freeBar {
+  filter: brightness(0.94);
+}
+
+.freeSwatch {
+  background: var(--mantine-primary-color-light);
+  border: 2px solid var(--mantine-primary-color-filled);
+}
+
+/* The line above the weeks keeps room for two lines, so picking a day moves nothing under the finger. */
+.availabilityHint {
+  min-height: calc(2 * 1.55 * var(--mantine-font-size-sm));
+}

@@ -2,6 +2,7 @@ import type {
   FriendDto,
   FriendMarkDto,
   FriendMarksResponse,
+  FreeDaysResponse,
   FriendsResponse,
   HuntInviteDto,
   HuntInvitesResponse,
@@ -11,6 +12,7 @@ import type {
   MeUser,
   MarkView,
 } from '@ga-hunts/api/rpc';
+import { changeFreeDays } from '@ga-hunts/api/free-days';
 import { http, HttpResponse } from 'msw';
 
 export const INVITE_CONFIG: MeResponse['config'] = {
@@ -220,6 +222,32 @@ export function marksHandlers(initial: readonly HuntMarkDto[] = []) {
       const { show_marks } = (await request.json()) as { show_marks: MarkView[] };
       state.show = show_marks;
       return HttpResponse.json({ show_marks });
+    }),
+  ];
+  return { state, handlers };
+}
+
+/**
+ * The account's free days (`GET`/`PATCH /api/me/free-days`), kept in memory as the API keeps them
+ * (`changeFreeDays`). `state.patches` records each change sent; `state.fail` makes the next PATCH a 500.
+ */
+export function freeDaysHandlers(initial: FreeDaysResponse['days'] = [], today = '2026-12-20') {
+  const state: { days: FreeDaysResponse['days']; patches: unknown[]; fail: boolean } = {
+    days: [...initial],
+    patches: [],
+    fail: false,
+  };
+  const handlers = [
+    http.get('*/api/me/free-days', () => HttpResponse.json({ days: state.days } satisfies FreeDaysResponse)),
+    http.patch('*/api/me/free-days', async ({ request }) => {
+      const patch = (await request.json()) as Parameters<typeof changeFreeDays>[1];
+      state.patches.push(patch);
+      if (state.fail) {
+        state.fail = false;
+        return HttpResponse.json({ error: { code: 'INTERNAL', message: 'boom' } }, { status: 500 });
+      }
+      state.days = changeFreeDays(state.days, patch, today);
+      return HttpResponse.json({ days: state.days } satisfies FreeDaysResponse);
     }),
   ];
   return { state, handlers };

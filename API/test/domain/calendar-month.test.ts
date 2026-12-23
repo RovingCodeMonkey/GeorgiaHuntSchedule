@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calendarDays, calendarMonths, seasonMonths } from '../../src/domain/calendar-month.js';
+import { calendarDays, calendarMonths, rangeCounts, seasonMonths } from '../../src/domain/calendar-month.js';
 
 describe('calendar month grid', () => {
   it('lists every day, counting hunts open, opening and closing on it', () => {
@@ -68,6 +68,36 @@ describe('calendar month rail', () => {
       // February's last day is the 28th in 2027.
       { month: '2027-02', open: 2, opens: 1 },
       { month: '2027-03', open: 1, opens: 0 },
+    ]);
+  });
+});
+
+describe('calendar range counts', () => {
+  const groups = [
+    { startDate: '2026-12-19', endDate: '2026-12-24', hunts: 2 },
+    { startDate: '2026-12-26', endDate: null, hunts: 1 },
+    { startDate: '2027-01-01', endDate: '2027-01-15', hunts: 5 },
+  ];
+
+  it('counts a hunt open on any day of each run, in the order asked', () => {
+    expect(
+      rangeCounts(groups, [
+        { from: '2027-01-15', to: '2027-01-20' },
+        { from: '2026-12-24', to: '2027-01-03' },
+        { from: '2026-12-25', to: '2026-12-25' },
+        { from: '2026-12-26', to: '2026-12-26' },
+      ]),
+    ).toEqual([
+      { from: '2027-01-15', to: '2027-01-20', hunts: 5 },
+      { from: '2026-12-24', to: '2027-01-03', hunts: 8 },
+      { from: '2026-12-25', to: '2026-12-25', hunts: 0 },
+      { from: '2026-12-26', to: '2026-12-26', hunts: 1 },
+    ]);
+  });
+
+  it('gives 0 for every run without hunts', () => {
+    expect(rangeCounts([], [{ from: '2026-12-24', to: '2026-12-24' }])).toEqual([
+      { from: '2026-12-24', to: '2026-12-24', hunts: 0 },
     ]);
   });
 });

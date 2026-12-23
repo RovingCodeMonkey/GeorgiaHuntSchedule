@@ -14,7 +14,8 @@ export interface DayRange {
 /** Ranges one mark or invite may keep: a season's weekends are about 22. */
 export const MAX_DAY_RANGES = 60;
 
-const DayRangeSchema = z
+/** One `{ from, to }` range of ISO days, `from` not after `to`. */
+export const DayRangeSchema = z
   .object({ from: z.iso.date(), to: z.iso.date() })
   .refine((r) => r.from <= r.to, { error: '"from" must not be after "to"' });
 
@@ -29,6 +30,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** The ISO day after `day`. */
 export function nextDay(day: string): string {
   return new Date(Date.parse(`${day}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
+}
+
+/** The ISO day before `day`. */
+export function previousDay(day: string): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) - DAY_MS).toISOString().slice(0, 10);
 }
 
 /** Sorted, with ranges that overlap or touch (Sep 12–13 and Sep 14–15) merged into one. */
@@ -78,6 +84,26 @@ export function intersectDays(a: readonly DayRange[], b: readonly DayRange[]): D
       const to = x.to < y.to ? x.to : y.to;
       if (from <= to) out.push({ from, to });
     }
+  }
+  return normalizeDays(out);
+}
+
+/**
+ * The days of `a` that aren't in `b`, merged (free days less booked days: a booked run in the middle
+ * of a free one splits it in two).
+ */
+export function subtractDays(a: readonly DayRange[], b: readonly DayRange[]): DayRange[] {
+  const cuts = normalizeDays(b);
+  const out: DayRange[] = [];
+  for (const range of normalizeDays(a)) {
+    let from = range.from;
+    for (const cut of cuts) {
+      if (cut.to < from || cut.from > range.to) continue;
+      if (cut.from > from) out.push({ from, to: previousDay(cut.from) });
+      from = nextDay(cut.to);
+      if (from > range.to) break;
+    }
+    if (from <= range.to) out.push({ from, to: range.to });
   }
   return normalizeDays(out);
 }

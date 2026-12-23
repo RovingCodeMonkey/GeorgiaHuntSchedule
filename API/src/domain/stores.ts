@@ -6,7 +6,7 @@
 import type { Geometry, MultiPolygon } from 'geojson';
 import type { AnimalGroup } from './animal-groups.js';
 import type { CalendarSpan } from './calendar.js';
-import type { CalendarDay, CalendarMonth } from './calendar-month.js';
+import type { CalendarDay, CalendarMonth, RangeCount } from './calendar-month.js';
 import type {
   HarvestCandidateHunt,
   HarvestHistory,
@@ -494,6 +494,11 @@ export interface HuntStore {
   calendarDays(filter: HuntFilter, window: CalendarWindow): Promise<CalendarDays>;
   /** Matching hunts counted per month (`YYYY-MM`, in the order given): the month rail. */
   calendarMonths(filter: HuntFilter, months: readonly string[]): Promise<CalendarMonth[]>;
+  /**
+   * Matching hunts counted per range of days (in the order given), as the List counts them for those
+   * dates: the Availability tab's "Show 129 hunts".
+   */
+  calendarRanges(filter: HuntFilter, ranges: readonly DayRange[]): Promise<RangeCount[]>;
   /** Statewide-side hunt names whose hunts list counties, in a hunt year (the county map). */
   countyLists(seasonStartYear: number): Promise<CountyList[]>;
   /** Options across all data, or only the given seasons and side of the search. */
@@ -998,6 +1003,17 @@ export interface HuntMarkStore {
   /** The user's "My marks" choice, in `MARK_VIEWS` order (`DEFAULT_SHOW_MARKS` until they pick one). */
   getShowMarks(userId: string): Promise<MarkView[]>;
   setShowMarks(userId: string, show: readonly MarkView[]): Promise<void>;
+}
+
+/** The days a user can hunt (personal, never audited, shared with no one). */
+export interface FreeDayStore {
+  /** The user's free days, merged and in order (stored ones; days before today go at the next change). */
+  list(userId: string): Promise<DayRange[]>;
+  /**
+   * Replaces the user's free days with `next(current)` in one transaction and returns them; when
+   * `next` throws, nothing changes.
+   */
+  change(userId: string, next: (current: readonly DayRange[]) => DayRange[]): Promise<DayRange[]>;
 }
 
 /** A user's last search on a page (personal, never audited). */
@@ -1803,6 +1819,7 @@ export interface Stores {
   readonly limits: LimitStore;
   readonly marks: HuntMarkStore;
   readonly savedSearches: SavedSearchStore;
+  readonly freeDays: FreeDayStore;
   readonly friends: FriendStore;
   readonly invites: HuntInviteStore;
   readonly trips: TripStore;

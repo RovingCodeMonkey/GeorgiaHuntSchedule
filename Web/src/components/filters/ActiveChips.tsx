@@ -21,6 +21,8 @@ export interface ActiveChipsProps {
   readonly landNames: ReadonlyMap<number, string>;
   readonly update: (patch: Partial<SearchState>) => void;
   readonly onClearAll: () => void;
+  /** Leaves out the animal and animal group (Availability's panel picks the animal beside the chips). */
+  readonly withoutAnimal?: boolean;
 }
 
 interface Chip {
@@ -49,6 +51,7 @@ export function ActiveChips(props: ActiveChipsProps): JSX.Element | null {
   };
   const chips: Chip[] = [];
   for (const filter of LIST_FILTERS) {
+    if (props.withoutAnimal && (filter === 'animal' || filter === 'animal_group')) continue;
     // "Only these" is one chip for every kind: removing it goes back to hidden.
     if (filter === 'specialty' && search.specialty_only && search.specialty?.length) {
       chips.push({

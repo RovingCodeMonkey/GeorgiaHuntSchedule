@@ -1,7 +1,12 @@
 import { withAnimalGroups, type AnimalGroup } from '../domain/animal-groups.js';
 import { UnauthorizedError } from '../domain/errors.js';
-import type { CalendarMonth } from '../domain/calendar-month.js';
-import type { CalendarMonthsSearchInput, CalendarSearchInput, HuntSearchInput } from '../domain/hunt-search.js';
+import type { CalendarMonth, RangeCount } from '../domain/calendar-month.js';
+import type {
+  CalendarMonthsSearchInput,
+  CalendarRangesSearchInput,
+  CalendarSearchInput,
+  HuntSearchInput,
+} from '../domain/hunt-search.js';
 import type { LocationType } from '../domain/hunt.js';
 import { quickFilterSelection, type QuickFilter } from '../domain/quick-filters.js';
 import type { LandRut } from '../domain/rut.js';
@@ -282,4 +287,13 @@ export async function calendarMonthsForSearch(
   viewer: string | null = null,
 ): Promise<CalendarMonth[]> {
   return stores.hunts.calendarMonths(await resolveFilter(stores, input, viewer), input.months);
+}
+
+/** Matching hunts counted per run of days, as the List would count them (the Availability tab). */
+export async function calendarRangesForSearch(
+  stores: Stores,
+  input: CalendarRangesSearchInput,
+  viewer: string | null = null,
+): Promise<RangeCount[]> {
+  return stores.hunts.calendarRanges(await resolveFilter(stores, input, viewer), input.ranges);
 }

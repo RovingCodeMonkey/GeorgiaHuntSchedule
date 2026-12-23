@@ -1047,6 +1047,25 @@ export const savedSearches = sqliteTable(
 );
 
 /**
+ * The days a user can hunt (the calendar's Availability tab): one row per run of days, merged
+ * (`domain/free-days.ts`), never before today. Personal, not audited, shared with no one; deleting
+ * the user deletes the rows.
+ */
+export const freeDays = sqliteTable(
+  'free_days',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    /** ISO date, inclusive. */
+    fromDate: text('from_date').notNull(),
+    /** ISO date, inclusive. */
+    toDate: text('to_date').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.fromDate] })],
+);
+
+/**
  * One row per pair of users (`user_a` < `user_b`): a pending request (from `requested_by`), a
  * friendship, or a declined request kept for the cool-down. Personal data, not audited; deleting
  * either user deletes the row.

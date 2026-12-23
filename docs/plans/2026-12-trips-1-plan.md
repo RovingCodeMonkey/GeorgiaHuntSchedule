@@ -52,7 +52,7 @@ Three stacked PRs, each safe to merge alone. Nothing links to `/trips` until the
 2. `feat/trips`: sections 4 to 6, for one person.
 3. `feat/trip-people`: sections 7 and 8.
 
-Build after the [Availability tab](2026-12-calendar-availability/README.md), whose free days a new trip offers.
+Build after the [Availability tab](../history/2026-12-calendar-availability/README.md), whose free days a new trip offers.
 
 ## 1. Tables and rules (API)
 

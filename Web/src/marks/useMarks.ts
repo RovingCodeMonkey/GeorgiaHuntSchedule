@@ -9,6 +9,7 @@ import { api, ApiError, unwrap, type AnimalIconKey } from '../api/client';
 import { meQuery, useMe, type MeResponse } from '../auth/session';
 import { dropFriendQueries, HUNT_INVITES_KEY } from '../friends/useFriends';
 import { resetCalendarFriends } from '../state/calendarFriends';
+import { dropFreeDays } from './useFreeDays';
 import { showIgnoredToast } from './ignoredToast';
 import {
   DEFAULT_SHOW_MARKS,
@@ -156,9 +157,10 @@ export function hasLocationBody(query: Query): boolean {
   );
 }
 
-/** Drops the user's marks, admin/account caches, personal searches, and friends on sign-out or user switch. */
+/** Drops the user's marks, free days, admin/account caches, personal searches, and friends on sign-out or user switch. */
 export function dropPersonalQueries(queryClient: QueryClient): void {
   queryClient.removeQueries({ queryKey: MARKS_KEY });
+  dropFreeDays(queryClient);
   queryClient.removeQueries({ queryKey: ['admin'] });
   queryClient.removeQueries({ queryKey: ['account'] });
   queryClient.removeQueries({
