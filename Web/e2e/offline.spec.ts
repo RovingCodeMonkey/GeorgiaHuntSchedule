@@ -71,13 +71,13 @@ test('works offline after visiting Search and an Area booklet excerpt', async ({
   // 3. Go offline and reload: app shell, cached area + booklet excerpt, and offline banner render.
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('status')).toHaveText(/You're offline\./);
+  await expect(page.getByRole('status').filter({ hasText: "You're offline." })).toBeVisible();
   await expect(page.getByRole('heading', { level: 1, name: 'Allatoona WMA' })).toBeVisible();
   await expect(page.getByText('ALLATOONA WMA', { exact: true })).toBeVisible();
 
   // Cached public search and persisted anonymous Recommended Deer search both load offline.
   await page.goto('/?view=list&when=any');
-  await expect(page.getByRole('status')).toHaveText(/You're offline\./);
+  await expect(page.getByRole('status').filter({ hasText: "You're offline." })).toBeVisible();
   await expect(page.getByText(/hunts? in 2026–2027$/)).toBeVisible();
 
   await page.goto('/?view=list&when=any&animal=%5B%22Deer%22%5D');
