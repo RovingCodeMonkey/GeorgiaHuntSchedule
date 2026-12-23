@@ -74,12 +74,12 @@ export function PeopleTab({
               key={person.user.id}
               component="li"
               justify="space-between"
-              wrap="nowrap"
               gap="xs"
               mih={48}
               aria-label={person.user.name}
             >
-              <Group gap="sm" wrap="nowrap" style={{ minWidth: 0 }}>
+              {/* On the narrowest phones "No answer yet" goes under the name instead of squeezing it. */}
+              <Group gap="sm" wrap="nowrap" style={{ minWidth: 0, flex: '1 1 8rem' }}>
                 <UserAvatar name={person.user.name} image={person.user.image} size={36} aria-hidden />
                 <Stack gap={0} style={{ minWidth: 0 }}>
                   <Text size="sm" fw={600} style={{ overflowWrap: 'anywhere' }}>
@@ -91,7 +91,7 @@ export function PeopleTab({
                   </Text>
                 </Stack>
               </Group>
-              <Group gap="xs" wrap="nowrap" style={{ flexShrink: 0 }}>
+              <Group gap="xs" wrap="nowrap" ml="auto" style={{ flexShrink: 0 }}>
                 {person.status === 'invited' && (
                   <Badge color="gray" variant="light" style={{ color: 'inherit' }}>
                     No answer yet

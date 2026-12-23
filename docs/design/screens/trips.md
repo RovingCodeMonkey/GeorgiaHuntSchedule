@@ -84,9 +84,13 @@ Friends join it for the days, hunts and place to sleep that suit them, and each 
 
 Screenshots:
 
-- New trip with two Going hunts ticked, the name and dates following them: `trip-new-desktop.png`;
-- a trip's page, a camp for everyone and a stand of one's own, with an open day between the hunts:
-  `trip-page-phone.png`, `trip-page-desktop.png`;
+- New trip with two Going hunts ticked, the name and dates following them, and a friend to invite:
+  `trip-new-desktop.png`;
+- a trip's page, a camp for everyone, a stand of one's own, a friend there for part of it, and an open day between the
+  hunts: `trip-page-phone.png`, `trip-page-desktop.png`;
+- the People tab, one friend there for part of the trip and one who hasn't answered: `trip-people-desktop.png`;
+- Your dates, for part of the trip: `trip-dates-phone.png`;
+- answering an invite, with a note and someone who isn't a friend: `trip-invite-phone.png`;
 - putting a pin on the map, the pin fixed in the middle: `trip-pin-placer-phone.png`;
 - the new pin sheet for a camp, from "Pin where you're staying": `trip-pin-sheet-phone.png`.
 
