@@ -405,6 +405,8 @@ test('the desktop table fits a 1280px screen, and its header row stays in view a
   for (const name of [/^Rut/, /^Hunters/, /^Avg success/]) {
     await expect(table.getByRole('columnheader', { name })).toBeVisible();
   }
+  // Arial's widths (Liberation Sans on Linux) are wider than Segoe UI's: measure with them everywhere.
+  await page.addStyleTag({ content: '* { font-family: Arial, sans-serif !important; }' });
   await expect(page.locator('[data-overflowing]')).toHaveAttribute('data-overflowing', 'false');
   const rightmost = await table
     .getByRole('columnheader')
