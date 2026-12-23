@@ -1,6 +1,6 @@
 # Plan: Availability tab on the Calendar
 
-Status: **Done** (Dec 22, 2026), as `feat/calendar-availability`, PR #TBD (migration `0040_free_days.sql`).
+Status: **Done** (Dec 22, 2026), as `feat/calendar-availability`, PR #178 (migration `0040_free_days.sql`).
 
 > Historical record, kept for why Availability works as it does and how its counts match the List. The current rules are
 > in [DESIGN.md](../../../DESIGN.md) ("Calendar", "Availability") and

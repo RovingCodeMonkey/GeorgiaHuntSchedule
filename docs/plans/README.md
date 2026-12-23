@@ -72,7 +72,7 @@ In this order, because several change the same cards and filter panel:
    reworked My hunts bars and fixed the admin tables.
 5. **Done (#164):** [Google Maps and onX links on hunt cards](../history/2026-12-map-quicklinks.md). Built ahead of
    steps 3 and 4.
-6. **Done (#TBD):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
+6. **Done (#178):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
    `0040`). After step 4, because both change the same calendar files.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
 8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
