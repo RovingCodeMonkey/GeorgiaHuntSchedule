@@ -1,6 +1,6 @@
 import type { Context, ErrorHandler, NotFoundHandler } from 'hono';
 import { HTTPException } from 'hono/http-exception';
-import { AppError, LlmQuotaError, RateLimitedError } from '../../domain/errors.js';
+import { AppError, ExportStoppedError, LlmQuotaError, RateLimitedError } from '../../domain/errors.js';
 import type { AppEnv } from '../types.js';
 
 export interface ErrorBody {
@@ -14,7 +14,8 @@ const body = (c: Context<AppEnv>, code: string, message: string): ErrorBody => (
 /** Single place where errors become HTTP responses. */
 export const errorHandler: ErrorHandler<AppEnv> = (err, c) => {
   if (err instanceof AppError) {
-    if (err.status >= 500) c.var.log.error('request failed', { code: err.code, error: err });
+    const cancelled = err instanceof ExportStoppedError && err.cancelled;
+    if (err.status >= 500 && !cancelled) c.var.log.error('request failed', { code: err.code, error: err });
     if ((err instanceof LlmQuotaError || err instanceof RateLimitedError) && err.retryAfterSeconds !== null) {
       c.header('Retry-After', String(Math.ceil(err.retryAfterSeconds)));
     }

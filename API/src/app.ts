@@ -16,7 +16,10 @@ import { mountWeb } from './http/web.js';
 
 /** Request bodies outside the staff routes: searches with long selections fit easily. */
 export const PUBLIC_MAX_BODY_BYTES = 64 * 1024;
-/** Public requests are single queries; anything slower is a fault, not work. */
+/**
+ * Public requests are single queries; anything slower is a fault, not work. Longer than `EXPORT_TIMEOUT_MS`, so a
+ * slow download is answered by its own error.
+ */
 export const PUBLIC_TIMEOUT_MS = 30_000;
 /** Better Auth endpoints that check an authenticator code against the stored (encrypted) key. */
 const MFA_CODE_PATHS = new Set(['/api/auth/two-factor/verify-totp', '/api/auth/two-factor/verify-backup-code']);

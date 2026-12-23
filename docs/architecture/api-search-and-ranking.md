@@ -70,7 +70,7 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 - `GET /api/auth-config` (sign-in options) and `GET /api/me` (that plus the signed-in user; the Web's one source of who is signed in).
 - `GET /api/hunts` and `POST /api/hunts/search` (the Web uses the POST: location names contain commas); `GET /api/hunts/locations` and `POST /api/hunts/locations/search` (map points, GeoJSON; the Web uses the POST; each point's `archery_only` says some matching hunt there carries "Archery Only Area"); `POST /api/hunts/names/search` (hunt counts per location name, for the zone map);
   - `POST /api/hunts/calendar/search` (bars over one week, for the season calendar); `POST /api/hunts/calendar/month/search` and `POST /api/hunts/calendar/months/search` (counts per day of a month grid and per month of a hunt year); `POST /api/hunts/calendar/ranges/search` (counts per run of days, for Availability); `POST /api/hunts/quick-filters/search` (hunt counts per header quick filter);
-  - `GET /api/hunts/export` and `POST /api/hunts/export` (CSV/Excel; the Web uses the POST); `GET /api/hunts/filters` (options per season and `scope`).
+  - `POST /api/hunts/export` (CSV/Excel, see [Exports](#exports); no GET, which would put a search point in the URL); `GET /api/hunts/filters` (options per season and `scope`).
   - **Season calendar (`POST /api/hunts/calendar/search`):** takes the search body plus `from`/`to` (inclusive, at most `MAX_CALENDAR_DAYS` = 7: the Web sends a Monday-to-Sunday week; the search's own dates, sort, and paging are ignored) and returns `{ spans, undated, next_open }`.
     - Dated matching hunts open on some day of the window (`start_date <= to` and `coalesce(end_date, start_date) >= from`: no end date = one day) are clipped to it and folded by `(animal, weapon, from, to, opens, closes)` (`calendarSpans`, `domain/calendar.ts`, pure): `from`/`to` are the bar's days in the window, `opens` = the hunts open on `from`, `closes` = they close on `to` (so "opens Sunday" and "open since September" stay two bars), `first_open`/`first_close`/`last_close` their real ends, `areas` distinct location names, `names` every one of them, sorted (the Web lists the first few under the bar and expands the rest), `icon` the animal's `AnimalIconKey` (`profile.animalIcons`, default `paw`).
     - Order (`orderSpans`): animals by most hunts this week, then `from`, `to`, weapon in `profile.weaponOrder` (others after, by name), most areas, then the names. `HuntStore.calendarSpans` groups in SQL down to animal, weapon, dates, and location name (`calendarSpanRows`, `infra/db/sqlite/hunt-query.ts`); the service orders. `GET /api/hunts/filters` adds `weaponOrder` (`FilterOptionsResponse`) for the Web's weapon colours.
@@ -82,6 +82,16 @@ Mounted in `src/http/api.ts` (each route file's header comment has full details)
 - `GET /api/statewide/zones?season=` (the county map; see [Zone maps](api-domain-features.md#zone-maps)), `GET /api/rut`, `GET /api/county-notices`, `GET /api/county-harvest`, and `GET /api/harvest-stats` (see [api-data-sources.md](api-data-sources.md)).
 - The signed-in user's own data (`/api/me/marks`, `settings`, `profile`, `friends`, `invites`: see [api-auth-and-social.md](api-auth-and-social.md)).
 - Staff endpoints are under `/api/admin` (see [api-auth-and-social.md](api-auth-and-social.md)); `/api/auth/*` is Better Auth's own.
+
+## Exports
+
+`POST /api/hunts/export` takes the search body plus `format` (`csv` or `xlsx`) and answers with every match, up to `MAX_EXPORT_ROWS`.
+
+- The route runs the search on the main thread, then hands the rows to `AppDeps.huntExporter` as a `HuntExportJob` (`domain/hunt-export.ts`): plain data, with the extra columns named by key (`distance`, `history`, `antlers`) because functions can't be posted to a thread.
+- `ExportPool` (`infra/workers/export-pool.ts`) builds the file in `export-worker.ts`, which calls `buildHuntExport` (`services/hunt-export.ts`, on `toCsv` / `toXlsx`). A season as Excel is most of a second of CPU, which would otherwise hold up every other request.
+- **Limits:** `EXPORTS_PER_MINUTE` per address; `EXPORT_WORKERS` (1 to 4, default 1) files built at once across all visitors, with `EXPORT_QUEUE_LENGTH` = 4 waiting, and `EXPORTS_PER_VISITOR` = 2 of those per address. Beyond that the answer is `429 RATE_LIMITED` with `Retry-After: 5`. The route takes its place (`reserve`) before the search, so a refused download costs no search; it still counts towards `EXPORTS_PER_MINUTE`.
+- **A download has `EXPORT_TIMEOUT_MS`** (25 s), waiting included, then answers `503 EXPORT_STOPPED`; that is shorter than `PUBLIC_TIMEOUT_MS`, so the request's own `504` doesn't come first. It also stops when the visitor cancels or the server shuts down. A thread stopped mid-file is replaced; one that crashes, or can't start, fails only its own download.
+- Threads start with the first download and stay; an idle one doesn't keep the process running. Without a `huntExporter` (tests) the file is built in the request.
 
 ## Harvest history
 

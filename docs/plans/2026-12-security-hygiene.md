@@ -15,12 +15,8 @@ close smaller gaps before the site goes public.
 
 ## Items
 
-1. **Remove `GET /api/hunts/export`** (`API/src/http/routes/hunts.ts`).
-   - The Web only uses `POST`. The GET route still answers with `near=lat,lon` in the query string, which breaks the
-     rule that the user's location never enters a URL.
-   - Once Caddy, or later CloudFront, writes access logs, coordinates end up in them, and in browser history.
-   - Shared with [hunt exports off the request thread](2026-12-export-off-main-thread.md); whichever PR lands first
-     does it.
+1. **Done:** `GET /api/hunts/export` was removed with
+   [hunt exports off the request thread](../history/2026-12-export-off-main-thread.md).
 2. **Add a `Permissions-Policy` header** for pages and the API:
    `geolocation=(self), camera=(), microphone=(), payment=(), usb=()`. Pass it as
    `secureHeaders({ permissionsPolicy: … })` in `API/src/app.ts`. The site's own geolocation use keeps working;
@@ -65,7 +61,6 @@ close smaller gaps before the site goes public.
 
 ## Tests
 
-- **Item 1:** `GET /api/hunts/export` returns 404, and the POST download test still passes.
 - **Item 2:** the header is present on `/`, on `/api/hunts/filters` and on a 404.
 - **Item 4:** seed an expired session, an expired verification row and an old `rate_limit` row. One run deletes all
   three and leaves a live session alone.

@@ -22,6 +22,13 @@ const search = (target: ReturnType<typeof app>, body: unknown) =>
     body: JSON.stringify(body),
   });
 
+const exportCsv = (target: ReturnType<typeof app>) =>
+  target.request('/api/hunts/export', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ format: 'csv' }),
+  });
+
 describe('public API limits', () => {
   it('refuses oversized filter lists and values with 400, not a database error', async () => {
     const target = app();
@@ -38,20 +45,11 @@ describe('public API limits', () => {
 
   it('limits requests and exports per client, with 429 and Retry-After', async () => {
     const limited = app({ PUBLIC_REQUESTS_PER_MINUTE: '3', EXPORTS_PER_MINUTE: '1' });
-    expect((await limited.request('/api/hunts/export?format=csv')).status).toBe(200);
-    const secondExport = await limited.request('/api/hunts/export?format=csv');
+    expect((await exportCsv(limited)).status).toBe(200);
+    const secondExport = await exportCsv(limited);
     expect(secondExport.status).toBe(429);
     expect(secondExport.headers.get('Retry-After')).toBeTruthy();
     expect(((await secondExport.json()) as { error: { code: string } }).error.code).toBe('RATE_LIMITED');
-    // The JSON export shares the download limit.
-    const exports = app({ EXPORTS_PER_MINUTE: '1' });
-    expect((await exports.request('/api/hunts/export?format=csv')).status).toBe(200);
-    const postExport = await exports.request('/api/hunts/export', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ format: 'csv' }),
-    });
-    expect(postExport.status).toBe(429);
 
     expect((await limited.request('/api/hunts/filters')).status).toBe(200);
     expect((await limited.request('/api/hunts/filters')).status).toBe(429);

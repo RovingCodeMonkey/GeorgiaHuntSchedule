@@ -14,6 +14,7 @@ export type ErrorCode =
   | 'NOT_FOUND'
   | 'CONFLICT'
   | 'RATE_LIMITED'
+  | 'EXPORT_STOPPED'
   | 'PDF_INVALID'
   | 'PLAN_FAILED'
   | 'LLM_QUOTA_EXHAUSTED'
@@ -98,6 +99,20 @@ export class RateLimitedError extends AppError {
     options?: ErrorOptions,
   ) {
     super(message, options);
+  }
+}
+
+/** A download given up before its file was built: it took too long, the visitor left, or the server is stopping. */
+export class ExportStoppedError extends AppError {
+  readonly code = 'EXPORT_STOPPED';
+  readonly status = 503;
+
+  constructor(
+    message: string,
+    /** Nobody is waiting for the answer, so it isn't worth an error in the log. */
+    readonly cancelled = false,
+  ) {
+    super(message);
   }
 }
 

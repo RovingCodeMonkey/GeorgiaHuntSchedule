@@ -214,7 +214,9 @@ describe('the trophy sorts', () => {
   });
 
   it('adds the trophy columns to exports and lists the animals with the filter options', async () => {
-    const csv = await (await ctx.request('/api/hunts/export?format=csv&season=2026&animal=Deer')).text();
+    const csv = await (
+      await ctx.request('/api/hunts/export', { json: { format: 'csv', season: 2026, animal: ['Deer'] } })
+    ).text();
     expect(csv).toContain('Best buck (inches),Best buck type,County record (county-wide),Buck success %');
     expect(csv).toContain('175 0/8,Scored buck,Jasper: 188 0/8 non-typical');
     const filters = (await (await ctx.request('/api/hunts/filters?scope=public')).json()) as FilterOptionsResponse;

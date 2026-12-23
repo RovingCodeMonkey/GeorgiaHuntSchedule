@@ -9,6 +9,7 @@ import type { TurkeySource } from '../domain/county-harvest.js';
 import type { LandOutlineSource } from '../domain/land-outlines.js';
 import type { WmaInfoSource } from '../domain/wma-info.js';
 import type { HarvestSource } from '../domain/harvest.js';
+import type { HuntExporter } from '../domain/hunt-export.js';
 import type { LlmProvider } from '../infra/llm/index.js';
 import type { Logger } from '../lib/logger.js';
 import type { Stores } from '../domain/stores.js';
@@ -37,6 +38,8 @@ export interface AppDeps {
   readonly pageRenderer?: PageRenderer | null;
   /** The daily check's requests; absent or null: sources aren't checked here (DATA_CHECKS off). */
   readonly sourceProbes?: SourceProbes | null;
+  /** Builds hunt downloads in worker threads; absent or null: built in the request (tests only). */
+  readonly huntExporter?: HuntExporter | null;
 }
 
 export interface AppEnv {

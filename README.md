@@ -116,7 +116,9 @@ npm start          # one server on :3000: API plus the built Web app
 - **Reverse proxy:** terminate HTTPS there and set `TRUSTED_PROXIES` to its address (see above). `CLIENT_IP_HEADER`
   names the header it sets (default `x-forwarded-for`).
 - **Public limits**, per client address and per process: `PUBLIC_REQUESTS_PER_MINUTE` (default 300) for searches,
-  filters and map data, and `EXPORTS_PER_MINUTE` (default 10) for CSV/Excel downloads. Refusals are `429` with
+  filters and map data, and `EXPORTS_PER_MINUTE` (default 10) for CSV/Excel downloads. Across everyone, `EXPORT_WORKERS`
+  (default 1, at most 4) is how many of those files are built at once; four more may wait, and one
+  address may have two. Refusals are `429` with
   `Retry-After`. Public request bodies are capped at 64 KB and requests at 30 seconds; staff routes have their own limits
   (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`).
 - **Content-Security-Policy:** pages are sent with a strict policy that allows the inline dark-mode script in
