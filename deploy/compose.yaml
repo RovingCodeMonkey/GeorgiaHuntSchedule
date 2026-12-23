@@ -1,4 +1,4 @@
-# The production server, in /opt/ga-hunts beside Caddyfile, litestream.yml, deploy.sh and .env (from .env.example).
+# The production server, in /opt/ga-hunts beside caddy/, litestream.yml, deploy.sh and .env (from .env.example).
 # Start order: volume-owner, restore, litestream, app, caddy. Releases go through deploy.sh, which replaces only the app.
 name: ga-hunts
 
@@ -106,7 +106,8 @@ services:
       - '80:80'
       - '443:443'
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # The folder, not the file: a container keeps seeing the old copy of a single file that was replaced.
+      - ./caddy:/etc/caddy:ro
       # The certificates: without it every restart would ask for new ones.
       - caddy_data:/data
     networks:

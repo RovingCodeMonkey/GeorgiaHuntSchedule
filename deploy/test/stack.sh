@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # A practice run of the real deploy files on this machine: deploy/test/stack.sh <image>
 #
-# First start, a release that migrates, one whose migration fails, one that doesn't start, and a server lost and
-# restored from S3. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
+# First start, a release that migrates, one whose migration fails, one that doesn't start, a server lost and restored
+# from S3, and a migration that damages the database. Needs Docker and ports 80, 443 and 5000. It deletes the ga-hunts volumes, so never run it on a
 # server; it stops if there are any. CI runs it on every pull request that changes code (.github/workflows/check.yml).
 set -euo pipefail
 
@@ -16,7 +16,8 @@ if [[ -n $(docker volume ls -q --filter name=ga-hunts_) ]]; then
 fi
 
 BOX=$(mktemp -d)
-cp "$SOURCE"/{compose.yaml,Caddyfile,litestream.yml,deploy.sh} "$SOURCE/test/compose.test.yaml" "$BOX"
+cp -r "$SOURCE/caddy" "$BOX"
+cp "$SOURCE"/{compose.yaml,litestream.yml,deploy.sh} "$SOURCE/test/compose.test.yaml" "$BOX"
 cd "$BOX"
 export COMPOSE_FILE=compose.yaml:compose.test.yaml
 
@@ -91,7 +92,8 @@ release r1 "$BASE"
 release r2 "$BASE" "$(migration 9998_practice 'CREATE TABLE practice (n integer);')"
 release r3 "$REPO:r2" "$(migration 9999_broken 'CREATE TABLE practice (n integer);')"
 release r4 "$REPO:r2" 'CMD ["node", "-e", "console.error(\"practice crash\"); process.exit(1)"]'
-docker image rm "$REPO:r1" "$REPO:r2" "$REPO:r3" "$REPO:r4" >/dev/null
+release r5 "$REPO:r2" "$(migration 9999_orphans 'DELETE FROM hunts WHERE id = (SELECT MIN(hunt_id) FROM hunt_counties);')"
+docker image rm "$REPO:r1" "$REPO:r2" "$REPO:r3" "$REPO:r4" "$REPO:r5" >/dev/null
 
 cat >.env <<ENV
 IMAGE_REPO=$REPO
@@ -118,9 +120,18 @@ expect 'running release' r1 "$(running)"
 expect 'the page' 200 "$(curl --silent --location --output /dev/null --write-out '%{http_code}' https://localhost/)"
 expect 'the app sees no database-copy key' '' "$(in_app printenv | grep -i litestream || true)"
 
-step 'a release with a migration'
+step 'a wrong Caddyfile is refused before anything changes'
+echo 'nonsense {' >caddy/Caddyfile
+must_fail ./deploy.sh r2
+expect 'running release' r1 "$(running)"
+
+step 'a release with a migration and a new Caddyfile, on a server whose first start took too long'
+rm .release
+sed 's/encode zstd gzip/&\n\theader X-Practice yes/' "$SOURCE/caddy/Caddyfile" >caddy/new
+mv caddy/new caddy/Caddyfile
 ./deploy.sh r2
 expect 'running release' r2 "$(running)"
+expect 'the new Caddyfile' 1 "$(curl --silent --head https://localhost/health | grep -ci '^x-practice: yes')"
 query run 'INSERT INTO practice VALUES (42)'
 copies=$(docker compose exec -T s3 ls /s3/practice/snapshots)
 [[ $copies == pre-r2-*.db ]] || { echo "copy before migrating: got '$copies'" >&2; exit 1; }
@@ -134,6 +145,7 @@ step 'a release that does not start: the old one comes back'
 must_fail ./deploy.sh r4
 expect 'running release' r2 "$(running)"
 expect 'remembered release' r2 "$(cat .release)"
+grep -q 'practice crash' failed-release.log
 
 step 'the server is lost, and a new one restores the database'
 docker compose stop app
@@ -145,10 +157,16 @@ rm .release
 expect 'running release' r2 "$(running)"
 expect 'the row written before' '[{"n":42}]' "$(query all 'SELECT n FROM practice')"
 
+step 'a migration that damages the database stops this deploy and the next'
+must_fail ./deploy.sh r5
+must_fail ./deploy.sh r5
+expect 'running release' r2 "$(running)"
+
 step 'without its database the app refuses to start'
 docker compose stop app litestream
 in_volume() { docker compose run --rm --no-deps -T app "$@"; }
 in_volume sh -c 'rm -f /data/hunts.db*'
-must_fail in_volume node dist/index.js
+why=$(must_fail in_volume timeout 60 node dist/index.js 2>&1)
+[[ $why == *REQUIRE_EXISTING_DB* ]] || { echo "wrong reason: $why" >&2; exit 1; }
 
 echo '=== all good'

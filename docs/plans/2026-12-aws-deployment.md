@@ -166,6 +166,10 @@ Built; the files are the truth where they differ from this section. What buildin
   key (3.1). **A new setting that production changes must be added there**, such as the source archive's three (3.5).
 - `lb_try_duration` is 30 s, not 15: the app takes about 5 s to start on a fast desktop with its database in place.
 - HTTP/3 is off, because the firewall keeps UDP 443 shut.
+- The Caddyfile is `deploy/caddy/Caddyfile`, and its folder is mounted. The workflows copy the folder.
+- `migrate.js` can fail after its migrations were kept (the foreign-key check comes last). `deploy.sh` then writes `.blocked`,
+  and refuses every deploy until someone restores the copy and deletes that file. The runbook (item 14) needs this step.
+- A failed release's log stays on the server (`failed-release.log`): the repository's workflow logs are public.
 
 - `restore`: `litestream restore -if-db-not-exists -if-replica-exists -config /etc/litestream.yml /data/hunts.db`.
   It does nothing on a box that already has a database, and nothing on the very first deploy (empty bucket).
@@ -253,7 +257,7 @@ On push to `main`:
    run `/opt/ga-hunts/deploy.sh <sha>`. The job runs only when the repository variable `DEPLOY_ENABLED` is `true`
    (`if: vars.DEPLOY_ENABLED == 'true'`), so merges before the box exists still publish images without failing.
 
-`deploy/deploy.sh` (copied to the box by the workflow each time). With no `.release` file, on a new box, it starts
+`deploy/deploy.sh` (copied to the box by the workflow each time). On a new box it starts
 everything (`docker compose up -d`), waits up to 5 minutes for a healthy site and writes `.release`. Otherwise:
 
 1. `docker compose pull app` for the new tag. Read the running tag from `.release` as `PREVIOUS`.
@@ -284,7 +288,7 @@ Inputs: image tag (default: the one in the latest successful release) and a conf
    lost.
 1. `terraform apply -replace=aws_lightsail_instance.app` in `infra/terraform/box` (OIDC role).
 2. Wait for SSH and `cloud-init status --wait`.
-3. Copy `compose.yaml`, `Caddyfile`, `litestream.yml` and `deploy.sh`; write `.env`.
+3. Copy `compose.yaml`, `caddy/`, `litestream.yml` and `deploy.sh`; write `.env`.
 4. `deploy.sh <tag>`: `restore` pulls the latest replica, then Litestream, then the app, then Caddy.
 5. The script checks health as in 4.1; the static IP moves with the attachment, so DNS doesn't change.
 
@@ -387,7 +391,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
    `idx`, every journal tag has its `.sql` file and every `.sql` file is in the journal.
 8. **`Dockerfile`, `.dockerignore`** (done) at the root (section 3.6). CI: build the image in `check.yml` on PRs (no push) so
    a broken Dockerfile fails the PR.
-9. **`deploy/`** (done): `compose.yaml`, `Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only). The `image`
+9. **`deploy/`** (done): `compose.yaml`, `caddy/Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only). The `image`
    job in `check.yml` also runs `deploy/test/stack.sh`: these files with a stand-in for S3, through a first start, a migration,
    a failed migration, a release that doesn't start, and a lost server restored from the copy.
 10. **`infra/terraform/base` and `infra/terraform/box`** (section 3.3), with a short README for the first, manual

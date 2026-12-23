@@ -131,7 +131,8 @@ it back if it isn't healthy. The settings are in `deploy/.env.example`. The serv
 - **Backups:** keep `BACKUP_DIR` on the persistent disk too, and copy it off the machine regularly (next section).
 - **A missing database is an error in production:** set `REQUIRE_EXISTING_DB=true`, so a server whose database
   restore failed refuses to start rather than create an empty database and serve an empty site. Leave it unset for the
-  very first start, which builds the database from `API/seed/`.
+  very first start, which builds the database from `API/seed/`. With `deploy/` a blank value means `true`, so that first
+  start needs `REQUIRE_EXISTING_DB=false` in its `.env`; clear it afterwards.
 - **Migrations** run whenever any process opens the database, with foreign keys off while they run and checked
   afterwards. `node dist/cli/migrate.js --check` lists pending migrations without applying them (exit code 10 when
   there are some, 0 when none), so a deploy can back up first.
