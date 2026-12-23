@@ -32,6 +32,8 @@ export const TRIP_STAY_KINDS = ['tent', 'rv', 'hotel', 'cabin'] as const;
 export const TRIP_SPOT_KINDS = ['spot', 'hike', 'parking', 'meet'] as const;
 export const TRIP_PIN_KINDS = [...TRIP_STAY_KINDS, ...TRIP_SPOT_KINDS] as const;
 export type TripPinKind = (typeof TRIP_PIN_KINDS)[number];
+/** Whether a plan of this kind is a place to stay. */
+export const isStayKind = (kind: string): boolean => (TRIP_STAY_KINDS as readonly string[]).includes(kind);
 /** A plan's kind: a hunt from the site, or a pin. */
 export type TripItemKind = 'hunt' | TripPinKind;
 
@@ -81,7 +83,10 @@ const TripDatesSchema = z
     error: `A trip can be at most ${String(MAX_TRIP_DAYS)} days`,
   });
 
-/** POST /api/trips. Hunts are marked Going for their maker; `days` narrows a hunt's days inside the trip. */
+/**
+ * POST /api/trips. Hunts are marked Going for their maker; `days` narrows a hunt's days inside the trip. `note` goes
+ * to the friends invited.
+ */
 export const TripCreateBodySchema = z
   .object({
     name: Name,
@@ -181,7 +186,11 @@ export const TripMeBodySchema = z
   });
 export type TripMeBody = z.infer<typeof TripMeBodySchema>;
 
-export const TripInviteBodySchema = z.object({ user_ids: z.array(UserId).min(1).max(MAX_TRIP_PEOPLE) });
+/** POST /api/trips/:id/invites: `note` goes to the friends invited, on the page where they answer. */
+export const TripInviteBodySchema = z.object({
+  user_ids: z.array(UserId).min(1).max(MAX_TRIP_PEOPLE),
+  note: Note.optional(),
+});
 
 /** PATCH /api/trips/:id/people/:userId (the maker): let someone edit the trip, or not. */
 export const TripPersonBodySchema = z.object({ can_edit: z.boolean() });
@@ -206,6 +215,9 @@ export interface TripMemberState {
   readonly role: TripRole;
   readonly status: TripMemberStatus;
   readonly invitedBy: string | null;
+  /** ISO timestamp. */
+  readonly invitedAt: string;
+  /** While invited: what the person who asked them wrote. Once going: their own. */
   readonly note: string;
   /** Own dates; null = the trip's. */
   readonly from: string | null;
@@ -326,6 +338,20 @@ export function daysOnHunt(
   return intersectDays(own, [dates]);
 }
 
+/**
+ * The days someone gets on a trip's hunt when they join or say they are in: the days the others are on it
+ * (`others`), inside their own dates. With nobody on it yet, the whole hunt inside them. Empty for an undated hunt.
+ */
+export function joiningDays(
+  others: readonly DayRange[],
+  start: string | null,
+  end: string | null,
+  dates: DayRange,
+): DayRange[] {
+  const theirs = normalizeDays(others);
+  return intersectDays(theirs.length > 0 ? theirs : (huntDays(start, end) ?? []), [dates]);
+}
+
 /** True when own dates stay within `MAX_OWN_DATES_SPREAD` days of the trip's. */
 export function ownDatesFit(trip: Pick<TripState, 'from' | 'to'>, dates: DayRange): boolean {
   return (
@@ -356,7 +382,7 @@ export function tripName(places: readonly string[]): string {
 /**
  * The members in for a plan:
  * - for everyone: every member going, except those who took themselves off; for a hunt, only those whose own
- *   mark on it is Going;
+ *   mark on it is Going; for a place to stay, those staying elsewhere only when they said they are in for it;
  * - for some or one: the people named on it who are going.
  */
 export function peopleOn(trip: TripState, item: TripItemState): string[] {
@@ -365,12 +391,26 @@ export function peopleOn(trip: TripState, item: TripItemState): string[] {
     const named = new Set(item.people.filter((p) => p.on).map((p) => p.userId));
     return going.filter((id) => named.has(id));
   }
-  const off = new Set(item.people.filter((p) => !p.on).map((p) => p.userId));
+  const answers = new Map(item.people.map((p) => [p.userId, p.on]));
+  const elsewhere = new Set(trip.members.filter((m) => m.stay !== 'camp').map((m) => m.user.id));
   return going.filter((id) => {
-    if (off.has(id)) return false;
-    if (item.hunt === null) return true;
-    return trip.marks.get(tripMarkKey(id, item.hunt.id))?.status === 'going';
+    if (answers.get(id) === false) return false;
+    if (item.hunt !== null) return trip.marks.get(tripMarkKey(id, item.hunt.id))?.status === 'going';
+    return !isStayKind(item.kind) || !elsewhere.has(id) || answers.get(id) === true;
   });
+}
+
+/** The days the people on a hunt (other than `except`) are there, each inside their own dates. */
+export function othersDaysOnHunt(trip: TripState, item: TripItemState, except: string): DayRange[] {
+  const hunt = item.hunt;
+  if (hunt === null) return [];
+  return peopleOn(trip, item)
+    .filter((id) => id !== except)
+    .flatMap((id) => {
+      const member = goingMember(trip, id);
+      if (!member) return [];
+      return daysOnHunt(trip.marks.get(tripMarkKey(id, hunt.id))?.days ?? null, hunt, memberDates(trip, member));
+    });
 }
 
 /** Members who haven't answered a hunt plan for everyone ("Dale added a hunt: are you in?"). */
@@ -399,7 +439,11 @@ export interface VisiblePerson {
   readonly from: string | null;
   readonly to: string | null;
   readonly stay: TripStay;
+  /** Someone invited: the note that came with the invite, for them and whoever wrote it (else empty). */
   readonly note: string;
+  /** Who asked them, and when, while they haven't answered. */
+  readonly invitedBy: TripPerson | null;
+  readonly invitedAt: string | null;
   readonly joinedAt: string | null;
 }
 
@@ -443,7 +487,9 @@ export interface VisibleTrip {
   readonly privateSpots: readonly { readonly area: string | null }[];
 }
 
-function visiblePerson(m: TripMemberState): VisiblePerson {
+function visiblePerson(trip: TripState, m: TripMemberState, viewer: TripViewer): VisiblePerson {
+  const waiting = m.status === 'invited';
+  const theirs = m.user.id === viewer.userId || m.invitedBy === viewer.userId;
   return {
     user: m.user,
     role: m.role,
@@ -451,7 +497,9 @@ function visiblePerson(m: TripMemberState): VisiblePerson {
     from: m.from,
     to: m.to,
     stay: m.stay,
-    note: m.note,
+    note: waiting && !theirs ? '' : m.note,
+    invitedBy: waiting ? (trip.members.find((x) => x.user.id === m.invitedBy)?.user ?? null) : null,
+    invitedAt: waiting ? m.invitedAt : null,
     joinedAt: m.joinedAt,
   };
 }
@@ -519,8 +567,8 @@ export function visibleTrip(trip: TripState, viewer: TripViewer): VisibleTrip | 
     to: trip.to,
     endedAt: trip.endedAt,
     rev: trip.rev,
-    me: visiblePerson(own),
-    people: shown.map(visiblePerson),
+    me: visiblePerson(trip, own, viewer),
+    people: shown.map((m) => visiblePerson(trip, m, viewer)),
     plans,
     privateSpots,
   };

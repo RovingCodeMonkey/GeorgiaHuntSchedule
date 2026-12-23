@@ -6,6 +6,7 @@ import {
   daysOnHunt,
   handOver,
   isMaker,
+  joiningDays,
   ownDatesFit,
   peopleOn,
   TripCreateBodySchema,
@@ -24,6 +25,7 @@ const person = (id: string, over: Partial<TripMemberState> = {}): TripMemberStat
   role: 'member',
   status: 'going',
   invitedBy: 'dale',
+  invitedAt: '2026-09-30T00:00:00Z',
   note: '',
   from: null,
   to: null,
@@ -171,6 +173,38 @@ describe('visibleTrip', () => {
     ]);
   });
 
+  it('puts someone staying elsewhere on a camp for everyone only when they said so', () => {
+    const trip = example();
+    const camp = trip.items[0] ?? item(0);
+    const staying = (stay: 'own' | 'none'): TripState => ({
+      ...trip,
+      members: trip.members.map((m) => (m.user.id === 'sam' ? { ...m, stay } : m)),
+    });
+    expect(peopleOn(trip, camp)).toEqual(['dale', 'marcus', 'sam']);
+    expect(peopleOn(staying('own'), camp)).toEqual(['dale', 'marcus']);
+    expect(peopleOn(staying('none'), camp)).toEqual(['dale', 'marcus']);
+    expect(peopleOn(staying('own'), { ...camp, people: [{ userId: 'sam', on: true }] })).toContain('sam');
+    // Only where they sleep: everything else for everyone is still for them.
+    expect(peopleOn(staying('own'), { ...camp, kind: 'parking' })).toContain('sam');
+  });
+
+  it('shows an invite’s note to the person invited and whoever wrote it, and to nobody else', () => {
+    const trip = example();
+    const members = trip.members.map((m) => (m.user.id === 'ivy' ? { ...m, note: 'Bring a chair' } : m));
+    const ivyFor = (userId: string) =>
+      visibleTrip({ ...trip, members }, { userId })?.people.find((p) => p.user.id === 'ivy');
+    expect(ivyFor('ivy')).toMatchObject({
+      note: 'Bring a chair',
+      invitedBy: { id: 'dale' },
+      invitedAt: '2026-09-30T00:00:00Z',
+    });
+    expect(ivyFor('dale')?.note).toBe('Bring a chair');
+    expect(ivyFor('marcus')?.note).toBe('');
+    expect(JSON.stringify(visibleTrip({ ...trip, members }, { userId: 'marcus' }))).not.toContain('Bring a chair');
+    // Once someone is going, who asked them no longer matters.
+    expect(visibleTrip(trip, { userId: 'marcus' })?.me).toMatchObject({ invitedBy: null, invitedAt: null });
+  });
+
   it('asks members who haven’t answered a hunt for everyone', () => {
     const trip = example();
     const hunt = trip.items[1] ?? item(0);
@@ -243,6 +277,19 @@ describe('days', () => {
       { from: '2026-10-02', to: '2026-10-02' },
     ]);
     expect(daysOnHunt(null, { startDate: null, endDate: null }, dates)).toEqual([]);
+  });
+
+  it('gives someone joining the days the others are on a hunt, inside their own dates', () => {
+    const dates = { from: '2026-10-03', to: '2026-10-08' };
+    const theirs = [
+      { from: '2026-10-01', to: '2026-10-04' },
+      { from: '2026-10-04', to: '2026-10-05' },
+    ];
+    expect(joiningDays(theirs, '2026-10-01', '2026-10-31', dates)).toEqual([{ from: '2026-10-03', to: '2026-10-05' }]);
+    // Nobody on it yet: the whole hunt inside their dates.
+    expect(joiningDays([], '2026-10-05', '2026-10-31', dates)).toEqual([{ from: '2026-10-05', to: '2026-10-08' }]);
+    expect(joiningDays([{ from: '2026-10-20', to: '2026-10-21' }], '2026-10-01', '2026-10-31', dates)).toEqual([]);
+    expect(joiningDays([], null, null, dates)).toEqual([]);
   });
 
   it('lets own dates run at most 30 days past the trip’s', () => {

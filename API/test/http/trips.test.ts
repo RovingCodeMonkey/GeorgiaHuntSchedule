@@ -71,6 +71,7 @@ describe('/api/trips', () => {
       to: '2026-10-20',
       hunts: [{ hunt_id: archery }, { hunt_id: firearms }],
       invite: [bob.userId],
+      note: 'Room in camp for one more.',
     };
     expect((await as(ann, '/api/trips', { json: { ...body, invite: [dan.userId] } })).status).toBe(400);
     const made = await as(ann, '/api/trips', { json: body });
@@ -88,6 +89,8 @@ describe('/api/trips', () => {
     expect(mails[0]?.to).toBe('bob@example.org');
     expect(mails[0]?.text).toContain(`/trips/${String(tripId)}`);
     expect(mails[0]?.text).not.toContain('Near WMA');
+    // The note can say where: it waits on the page, never in the email.
+    expect(mails[0]?.text).not.toContain('Room in camp');
     expect((await me(bob))?.notices.trip_invites).toBe(1);
   });
 
@@ -102,7 +105,15 @@ describe('/api/trips', () => {
 
   it('lets the friend join with one hunt unticked: only the other is on their calendar', async () => {
     const invited = await trip(bob);
-    expect(invited?.me.status).toBe('invited');
+    expect(invited?.me).toMatchObject({
+      status: 'invited',
+      note: 'Room in camp for one more.',
+      invited_by: { id: ann.userId },
+    });
+    const { invites } = (await (await as(bob, '/api/trips')).json()) as TripsResponse;
+    expect(invites).toMatchObject([
+      { id: tripId, waiting: [{ id: bob.userId }], hunt_ids: [archery, firearms], people: [{ id: ann.userId }] },
+    ]);
     const [first] = invited?.plans ?? [];
     const res = await as(bob, `/api/trips/${String(tripId)}/me`, {
       method: 'PUT',
