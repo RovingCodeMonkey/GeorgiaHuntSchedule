@@ -51,15 +51,31 @@ describe('the trophy list form', () => {
 
   it('adds, changes and removes rows, and counts them', () => {
     const start = antlerDraft(LIST);
-    let draft = withRow(start, 'areas', ' cedar creek wma ', ['Cedar Creek WMA']);
-    expect(draft.areas[0]).toEqual({ name: 'Cedar Creek WMA', lands: ['Cedar Creek WMA'], score: '', method: null });
+    let draft = withRow(start, 'areas', ' cedar creek wma ', ['Cedar Creek WMA'], start);
+    expect(draft.areas[0]).toEqual({
+      id: 2,
+      name: 'Cedar Creek WMA',
+      lands: ['Cedar Creek WMA'],
+      score: '',
+      method: null,
+    });
     expect(antlerList(draft)).toBeNull(); // no score yet
-    expect(withRow(draft, 'areas', 'CEDAR CREEK WMA', [])).toBe(draft); // already there
-    draft = withChange(draft, 'areas', 'Cedar Creek WMA', { score: '150 1/2', method: 'Archery' });
-    draft = withoutRow(draft, 'areas', 'B.F. Grant');
-    draft = withChange(draft, 'counties', 'Jasper', { score: '199 5/8' });
+    expect(withRow(draft, 'areas', 'CEDAR CREEK WMA', [], start)).toBe(draft); // already there
+    draft = withChange(draft, 'areas', 2, { score: '150 1/2', method: 'Archery' });
+    draft = withoutRow(draft, 'areas', 0);
+    draft = withChange(draft, 'counties', 0, { score: '199 5/8' });
     expect(draftChanges(start, draft)).toBe('Changed: 2 areas, 1 county');
     expect(antlerList(draft)?.areas[0]).toMatchObject({ score_eighths: 1204, method: 'Archery', estimate: false });
+  });
+
+  it('gives a removed row back its lands, and keeps two rows of one name apart', () => {
+    const start = antlerDraft({ ...LIST, areas: LIST.areas.flatMap((a) => [a, { ...a, lands: ['Other WMA'] }]) });
+    const removed = withoutRow(start, 'areas', 1);
+    expect(removed.areas.map((r) => r.id)).toEqual([0, 2, 3]);
+    const first = antlerDraft(LIST);
+    const again = withRow(withoutRow(first, 'areas', 0), 'areas', 'b.f. grant', [], first);
+    expect(again.areas[0]).toEqual(first.areas[0]);
+    expect(draftChanges(first, again)).toBeNull();
   });
 
   it('says what is wrong with a score', () => {

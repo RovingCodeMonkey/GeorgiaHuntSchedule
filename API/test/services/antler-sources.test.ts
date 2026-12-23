@@ -5,6 +5,8 @@ import {
   DEER_REGISTRY_FORMAT,
   type AntlerArea,
   type AntlersSeed,
+  type ClashAnswerInput,
+  type ClashChoice,
   type DeerRegistrySeed,
 } from '../../src/domain/antlers.js';
 import type { SourceProbes } from '../../src/domain/data-checks.js';
@@ -331,6 +333,15 @@ describe('the trophy antler sources', () => {
       expect((await refreshAntlerEstimates(stores, georgiaProfile)).changed).toBe(false);
     });
 
+    /** The same answer to every clash of a load, for the staff scores its preview shows. */
+    const answerAll = async (id: number, choice: ClashChoice): Promise<Record<string, ClashAnswerInput>> =>
+      Object.fromEntries(
+        ((await stores.dataLoads.get(id))?.preview.clashes ?? []).map((c) => [
+          String(c.landId),
+          { choice, staff_updated_at: c.staff.updatedAt },
+        ]),
+      );
+
     it('settles staff’s scores against a new list, asking only about clashes', async () => {
       await applyLoad(
         (await upload(list([area('Cedar Creek WMA', 150), area('Oaky Woods WMA', 140)]))).id,
@@ -352,13 +363,13 @@ describe('the trophy antler sources', () => {
       await expect(applyLoad(next.id, deps, STAFF)).rejects.toThrow(ConflictError);
 
       // Staff keep theirs; then another admin changes it, so the answer no longer holds.
-      const answered = await saveChoices(next.id, { [String(landIds.get('Cedar Creek WMA'))]: 'staff' }, deps, STAFF);
+      const answered = await saveChoices(next.id, await answerAll(next.id, 'staff'), deps, STAFF);
       expect(answered.openClashCount).toBe(0);
       await setStaff('Cedar Creek WMA', 162, OTHER);
       await expect(applyLoad(next.id, deps, STAFF)).rejects.toThrow('1 clash needs an answer');
       expect((await stores.dataLoads.get(next.id))?.openClashCount).toBe(1);
 
-      await saveChoices(next.id, { [String(landIds.get('Cedar Creek WMA'))]: 'staff' }, deps, STAFF);
+      await saveChoices(next.id, await answerAll(next.id, 'staff'), deps, STAFF);
       await applyLoad(next.id, deps, STAFF);
       expect(await scoreOf('Cedar Creek WMA')).toMatchObject({ source: 'staff', score_eighths: at(162) });
       expect(await scoreOf('Oaky Woods WMA')).toMatchObject({ source: 'list', score_eighths: at(145) });
@@ -374,7 +385,7 @@ describe('the trophy antler sources', () => {
       if (!first) throw new Error('no first load');
       const restored = await restoreLoad(first.id, deps, STAFF);
       expect(restored.openClashCount).toBe(1);
-      await saveChoices(restored.id, { [String(landIds.get('Cedar Creek WMA'))]: 'list' }, deps, STAFF);
+      await saveChoices(restored.id, await answerAll(restored.id, 'list'), deps, STAFF);
       await applyLoad(restored.id, deps, STAFF);
       expect(await scoreOf('Cedar Creek WMA')).toMatchObject({ source: 'list', score_eighths: at(150) });
       const audit = await stores.audit.list({ limit: 100 });

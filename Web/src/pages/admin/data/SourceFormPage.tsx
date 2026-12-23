@@ -100,15 +100,22 @@ function FormView({ source }: { readonly source: DataSourceSummary }): JSX.Eleme
       ) : source.key === 'mast-routes' ? (
         <MastRoutesView source={source} />
       ) : (
-        <CurrentForm source={source} />
+        <CurrentForm source={source} loadId={load ?? null} />
       )}
     </Stack>
   );
 }
 
 /** A form over a whole-source input (CWD list, rut map), started from the applied one. */
-function CurrentForm({ source }: { readonly source: DataSourceSummary }): JSX.Element {
-  const current = useSourceCurrent(source.key);
+function CurrentForm({
+  source,
+  loadId,
+}: {
+  readonly source: DataSourceSummary;
+  /** Start from this load instead (one whose preview found errors). */
+  readonly loadId: number | null;
+}): JSX.Element {
+  const current = useSourceCurrent(source.key, null, loadId);
   return (
     <QueryView query={current}>
       {(c) => {

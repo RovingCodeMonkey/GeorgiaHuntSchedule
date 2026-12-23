@@ -1,4 +1,4 @@
-import type { AntlerClash, AntlersSeed, ClashChoice } from '@ga-hunts/api/antlers';
+import type { AntlerClash, AntlersSeed, ClashAnswerInput } from '@ga-hunts/api/antlers';
 import { ANTLERS_FORMAT } from '@ga-hunts/api/antlers';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -110,16 +110,9 @@ function serveLoad(): { current: () => DataLoad; set: (load: DataLoad) => void }
     http.get('*/api/admin/data/sources', () => HttpResponse.json([SOURCE])),
     http.get('*/api/admin/data/loads/9', () => HttpResponse.json(load)),
     http.put('*/api/admin/data/loads/9/choices', async ({ request }) => {
-      const { choices } = (await request.json()) as { choices: Record<string, ClashChoice> };
+      const { choices } = (await request.json()) as { choices: Record<string, ClashAnswerInput> };
       const answers = Object.fromEntries(
-        Object.entries(choices).map(([id, choice]) => [
-          id,
-          {
-            choice,
-            staff_updated_at: load.preview.clashes?.find((c) => String(c.landId) === id)?.staff.updatedAt ?? '',
-            answered_by: 'staff@example.org',
-          },
-        ]),
+        Object.entries(choices).map(([id, answer]) => [id, { ...answer, answered_by: 'staff@example.org' }]),
       );
       load = { ...load, choices: { ...load.choices, ...answers } };
       return HttpResponse.json(load);
@@ -204,6 +197,26 @@ describe('a trophy list that clashes with staff’s scores', () => {
   });
 });
 
+describe('a load someone else settled', () => {
+  it('says the answer was not saved', async () => {
+    const load = serveLoad();
+    server.use(
+      http.put('*/api/admin/data/loads/9/choices', () => {
+        load.set({ ...load.current(), status: 'applied' });
+        return HttpResponse.json(
+          { error: { code: 'CONFLICT', message: 'This load was already applied', requestId: 'r' } },
+          { status: 409 },
+        );
+      }),
+    );
+    const user = userEvent.setup();
+    renderAt('/admin/data/loads/9');
+    await user.click(await screen.findByRole('button', { name: 'Keep all staff scores' }));
+    expect(await screen.findByText('This load was already applied')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Apply' })).not.toBeInTheDocument();
+  });
+});
+
 describe('the trophy list’s form', () => {
   it('starts from the list in use and stages the whole list', async () => {
     const input: AntlersSeed = {
@@ -232,7 +245,8 @@ describe('the trophy list’s form', () => {
     expect(screen.getByText('Type it like 162 4/8')).toBeInTheDocument();
     expect(preview).toBeDisabled();
     await user.clear(score);
-    await user.type(score, '170 1/8');
+    await user.type(score, '170 1/8{Enter}'); // Enter doesn't send the list
+    expect(sent).toEqual([]);
     await user.type(screen.getByRole('combobox', { name: 'Add an area' }), 'Allatoona WMA');
     await user.click(screen.getByRole('button', { name: 'Add' }));
     await user.type(screen.getByRole('textbox', { name: 'Allatoona WMA: score' }), '~120');

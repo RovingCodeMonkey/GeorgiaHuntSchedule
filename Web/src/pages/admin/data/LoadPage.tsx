@@ -17,7 +17,7 @@ import {
 import { IconAlertCircle, IconAlertTriangle } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
-import { openClashes, type ClashChoice } from '@ga-hunts/api/antlers';
+import { openClashes, type ClashAnswerInput } from '@ga-hunts/api/antlers';
 import { useMemo, useRef, useState, type JSX } from 'react';
 import {
   adminWrites,
@@ -61,14 +61,14 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
   const [busy, setBusy] = useState<'apply' | 'discard' | 'preview' | null>(null);
   const [error, setError] = useState<unknown>(null);
   // Answers on their way to the server, shown at once; sent one at a time so the last answer wins.
-  const [sending, setSending] = useState<Readonly<Record<string, ClashChoice>>>({});
+  const [sending, setSending] = useState<Readonly<Record<string, ClashAnswerInput>>>({});
   const queue = useRef<Promise<unknown>>(Promise.resolve());
   const waiting = useRef(0);
   const clashes = preview.clashes ?? [];
   const open = openClashes(clashes, load.choices).filter((c) => sending[String(c.landId)] === undefined).length;
   const saving = Object.keys(sending).length > 0;
 
-  const choose = (answers: Readonly<Record<string, ClashChoice>>): void => {
+  const choose = (answers: Readonly<Record<string, ClashAnswerInput>>): void => {
     setError(null);
     setSending((s) => ({ ...s, ...answers }));
     waiting.current++;
@@ -237,7 +237,7 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
                 Discard
               </Button>
             )}
-            {canStage && load.sourceKey === 'bear' && (
+            {canStage && (load.sourceKey === 'bear' || load.sourceKey === 'antlers') && (
               <ButtonLink
                 variant="default"
                 to="/admin/data/$key/edit"
@@ -265,6 +265,9 @@ export function LoadPreviewView({ load }: { readonly load: DataLoad }): JSX.Elem
           </Group>
         </Stack>
       )}
+
+      {/* An answer refused because someone else applied or discarded the load meanwhile. */}
+      {!staged && <ErrorAlert error={error} />}
 
       {preview.notMatched.length > 0 && (
         <NotMatched load={load} names={preview.notMatched} editable={staged && canApply && canStage} />

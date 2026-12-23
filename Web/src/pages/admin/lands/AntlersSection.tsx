@@ -60,8 +60,15 @@ export function AntlersSection({
         </Text>
       </Stack>
       <QueryView query={antlers}>
-        {/* Keyed by the score's own land version: the land's query may be back first, with this one's data still old. */}
-        {(data) => <AntlersPanel key={data.version} landId={landId} data={data} onError={onError} />}
+        {/* A new list moves the score without the land's version, so the form starts again on either. */}
+        {(data) => (
+          <AntlersPanel
+            key={JSON.stringify([data.version, data.listed, data.calculated])}
+            landId={landId}
+            data={data}
+            onError={onError}
+          />
+        )}
       </QueryView>
     </Stack>
   );
@@ -87,6 +94,8 @@ function AntlersPanel({
     validate: schemaResolver(antlersFormSchema(data.limits), { sync: true }),
   });
   const { listed, calculated, staff } = data;
+  // Without staff's score, a parent area's buck beats an estimate in the list: only a scored row is sure to win.
+  const toList = listed?.kind === 'scored';
 
   const write = async (values: AntlersFormValues | null, message: string): Promise<void> => {
     const body = values === null ? null : antlersBody(values);
@@ -201,15 +210,15 @@ function AntlersPanel({
                     </Button>
                     {staff ? (
                       <ConfirmButton
-                        label={listed ? 'Use the list’s score' : 'Remove staff’s score'}
-                        title={listed ? 'Use the list’s score?' : 'Remove staff’s score?'}
+                        label={toList ? 'Use the list’s score' : 'Remove staff’s score'}
+                        title={toList ? 'Use the list’s score?' : 'Remove staff’s score?'}
                         message={
-                          listed
+                          toList
                             ? 'Staff’s score for this land is dropped. It stays in Change history.'
-                            : 'The list has no score here, so the site uses its own estimate. Staff’s score stays in Change history.'
+                            : 'The list has no scored buck here, so the site uses the parent area’s score or an estimate. Staff’s score stays in Change history.'
                         }
-                        confirmLabel={listed ? 'Use the list’s score' : 'Remove staff’s score'}
-                        onConfirm={() => write(null, listed ? 'Using the list’s score' : 'Staff’s score removed')}
+                        confirmLabel={toList ? 'Use the list’s score' : 'Remove staff’s score'}
+                        onConfirm={() => write(null, toList ? 'Using the list’s score' : 'Staff’s score removed')}
                       />
                     ) : (
                       <Button

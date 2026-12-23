@@ -12,6 +12,7 @@ import {
   type AntlerMethod,
   type AntlersSeed,
   type AntlerValue,
+  type ClashAnswerInput,
   type ClashChoice,
   type ClashChoices,
   type StaffAntlersInput,
@@ -69,9 +70,9 @@ export function answerOf(clash: AntlerClash, choices: ClashChoices): ClashChoice
   return answer?.staff_updated_at === clash.staff.updatedAt ? answer.choice : null;
 }
 
-/** The same answer to every clash, by land id. */
-export function answerAll(clashes: readonly AntlerClash[], choice: ClashChoice): Record<string, ClashChoice> {
-  return Object.fromEntries(clashes.map((c) => [String(c.landId), choice]));
+/** The same answer to every clash given, by land id, each naming the staff score shown. */
+export function answerAll(clashes: readonly AntlerClash[], choice: ClashChoice): Record<string, ClashAnswerInput> {
+  return Object.fromEntries(clashes.map((c) => [String(c.landId), { choice, staff_updated_at: c.staff.updatedAt }]));
 }
 
 /** What the list said when staff set their score. */
@@ -173,6 +174,8 @@ export function effectLabel(
 
 /** One row as typed: the score stays text until the list is staged. */
 export interface AntlerRow {
+  /** Tells rows apart: a list may name an area twice. */
+  readonly id: number;
   /** The area's name in the list, or the county. */
   readonly name: string;
   /** Our lands an area covers, when the list pins them. */
@@ -197,13 +200,19 @@ function scoreField(value: AntlerValue, estimate: boolean): string {
 export function antlerDraft(list: AntlersSeed | null): AntlerDraft {
   return {
     source: list?.source ?? { name: '', url: null },
-    areas: (list?.areas ?? []).map((a) => ({
+    areas: (list?.areas ?? []).map((a, id) => ({
+      id,
       name: a.name,
       ...(a.lands ? { lands: a.lands } : {}),
       score: scoreField(a, a.estimate),
       method: a.method,
     })),
-    counties: (list?.counties ?? []).map((c) => ({ name: c.county, score: scoreField(c, false), method: c.method })),
+    counties: (list?.counties ?? []).map((c, id) => ({
+      id,
+      name: c.county,
+      score: scoreField(c, false),
+      method: c.method,
+    })),
   };
 }
 
@@ -253,36 +262,48 @@ export function hasRow(rows: readonly AntlerRow[], name: string): boolean {
   return rows.some((r) => sameName(r.name, name));
 }
 
-/** Adds a row at the top (where it can be seen); a name that is one of our lands is pinned to it. */
-export function withRow(draft: AntlerDraft, table: AntlerTable, name: string, lands: readonly string[]): AntlerDraft {
+/**
+ * Adds a row at the top (where it can be seen). A name `start` held comes back as it was, pinned lands
+ * included; another name that is one of our lands is pinned to it.
+ */
+export function withRow(
+  draft: AntlerDraft,
+  table: AntlerTable,
+  name: string,
+  lands: readonly string[],
+  start: AntlerDraft,
+): AntlerDraft {
   const typed = name.trim();
   if (typed === '' || hasRow(draft[table], typed)) return draft;
+  const removed = start[table].filter((r) => sameName(r.name, typed));
+  if (removed.length > 0) return { ...draft, [table]: [...removed, ...draft[table]] };
   const land = table === 'areas' ? lands.find((l) => sameName(l, typed)) : undefined;
-  const row: AntlerRow = { name: land ?? typed, ...(land ? { lands: [land] } : {}), score: '', method: null };
+  const id = 1 + Math.max(-1, ...[...start[table], ...draft[table]].map((r) => r.id));
+  const row: AntlerRow = { id, name: land ?? typed, ...(land ? { lands: [land] } : {}), score: '', method: null };
   return { ...draft, [table]: [row, ...draft[table]] };
 }
 
-export function withoutRow(draft: AntlerDraft, table: AntlerTable, name: string): AntlerDraft {
-  return { ...draft, [table]: draft[table].filter((r) => r.name !== name) };
+export function withoutRow(draft: AntlerDraft, table: AntlerTable, id: number): AntlerDraft {
+  return { ...draft, [table]: draft[table].filter((r) => r.id !== id) };
 }
 
 export function withChange(
   draft: AntlerDraft,
   table: AntlerTable,
-  name: string,
+  id: number,
   patch: Partial<Pick<AntlerRow, 'score' | 'method'>>,
 ): AntlerDraft {
-  return { ...draft, [table]: draft[table].map((r) => (r.name === name ? { ...r, ...patch } : r)) };
+  return { ...draft, [table]: draft[table].map((r) => (r.id === id ? { ...r, ...patch } : r)) };
 }
 
 function countChanges(before: readonly AntlerRow[], after: readonly AntlerRow[]): number {
-  const old = new Map(before.map((r) => [r.name, r]));
-  const kept = new Set(after.map((r) => r.name));
+  const old = new Map(before.map((r) => [r.id, r]));
+  const kept = new Set(after.map((r) => r.id));
   const touched = after.filter((r) => {
-    const was = old.get(r.name);
+    const was = old.get(r.id);
     return was?.score !== r.score.trim() || was.method !== r.method;
   }).length;
-  return touched + before.filter((r) => !kept.has(r.name)).length;
+  return touched + before.filter((r) => !kept.has(r.id)).length;
 }
 
 /** "2 areas and 1 county changed", or null when the form holds what it started from. */

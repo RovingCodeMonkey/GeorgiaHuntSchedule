@@ -74,7 +74,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       WMA:") under it. **Set a score…** opens a form started from the score in effect: Score (inches), Eighths, What
       it is (Scored buck / Estimate), Taken with, Non-typical rack, and a required **Why (staff only)**. A line says
       what it does ("Effect: from 103rd to 59th of the 167 areas with a score."). Saved scores carry the violet "Set
-      by staff" badge with who and when; **Use the list's score** (asks first) goes back. Screenshot:
+      by staff" badge with who and when; **Use the list's score** (asks first; **Remove staff's score** when
+      the list has no scored buck there) goes back. Screenshot:
       `admin-land-antlers-desktop.png`.
     - **Amenities** (below Trophy antlers): DNR's values in one line ("DNR: Camping, Boat ramp · DNR page", or "DNR
       doesn't list this land"). **Set by staff…** opens a form started from DNR's values (Camping, ADA access, Boat
@@ -145,7 +146,8 @@ a server setting (`SIGNUP_MODE`) opens registration later without design changes
       again. Once applied, the choices stay as a record. Screenshot: `admin-antler-clashes-desktop.png`.
     - **Edit page** for the trophy list: who published it and a link, a switch between Areas and County records, then a
       row each with its score as text ("162 4/8", `*` non-typical, `~` estimate), Taken with and Remove; find and add
-      boxes above. A line says what changed ("Changed: 2 areas, 1 county"). Uploading a CSV asks who published it.
+      boxes above. A line says what changed ("Changed: 2 areas, 1 county"). Uploading a CSV asks who published it. A staged list has **Edit in the form** (**Finish in the
+      form** when it has errors), so a typo never means starting again.
     - **Edit page** (`/admin/data/$key/edit`, CWD): starts from the list in use. DNR page and "As of" date, then each
       county with the day DNR announced it (optional) and a remove button; "Add a county" suggests Georgia's
       counties. A line says what changes ("+ Brooks · − Coffee"). "Preview changes" opens the load page, whose rows

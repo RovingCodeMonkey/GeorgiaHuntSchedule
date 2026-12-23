@@ -14,7 +14,7 @@ import {
   type SourceKey,
   type StoredDataLoad,
 } from '../../domain/data-sources.js';
-import { openClashes, type ClashChoice, type ClashChoices } from '../../domain/antlers.js';
+import { openClashes, type ClashAnswerInput, type ClashChoices } from '../../domain/antlers.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../domain/errors.js';
 import { sourceBadge } from '../../domain/data-checks.js';
 import type { AuditActor } from '../../domain/stores.js';
@@ -292,12 +292,13 @@ export async function restoreLoad(id: number, deps: DataSourceDeps, actor: Audit
 }
 
 /**
- * Saves staff's answers to a staged load's clashes: each must name a clash of its preview, and is
- * stamped with the staff score it answers (a later change to that score asks again).
+ * Saves staff's answers to a staged load's clashes: each must name a clash of its preview and the
+ * staff score it answers (a later change to that score asks again). An answer to a score the preview
+ * no longer holds is a 409: whoever sent it was looking at an older one.
  */
 export async function saveChoices(
   id: number,
-  answers: Readonly<Record<string, ClashChoice>>,
+  answers: Readonly<Record<string, ClashAnswerInput>>,
   deps: DataSourceDeps,
   actor: AuditActor,
 ): Promise<StoredDataLoad> {
@@ -305,12 +306,37 @@ export async function saveChoices(
   if (load.status !== 'staged') throw new ConflictError(`This load was already ${load.status}`);
   const clashes = new Map((load.preview.clashes ?? []).map((c) => [String(c.landId), c]));
   const choices: ClashChoices = {};
-  for (const [landId, choice] of Object.entries(answers)) {
+  for (const [landId, answer] of Object.entries(answers)) {
     const clash = clashes.get(landId);
     if (!clash) throw new ValidationError(`Land ${landId} has no clash in this load`);
-    choices[landId] = { choice, staff_updated_at: clash.staff.updatedAt, answered_by: actor.label };
+    if (answer.staff_updated_at !== clash.staff.updatedAt) {
+      throw new ConflictError(`Staff’s score for ${clash.landName} changed; look at it again`);
+    }
+    choices[landId] = { ...answer, answered_by: actor.label };
   }
   return deps.stores.dataLoads.saveChoices(id, choices);
+}
+
+/**
+ * Previews a source's staged loads again after staff changed one of their own values it can clash
+ * with, so its badge and load page ask about what holds now. Each keeps the load it was compared
+ * with, so one staged before another was applied is still refused.
+ */
+export async function refreshStagedClashes(key: SourceKey, deps: DataSourceDeps): Promise<void> {
+  const adapter = adapterOf(key);
+  await serially(key, async () => {
+    for (const { id, status } of await deps.stores.dataLoads.list(key, { limit: 200 })) {
+      if (status !== 'staged') continue;
+      const load = await loadById(id, deps);
+      const preview = await adapter.preview(load.input, load.seasonStartYear, deps);
+      try {
+        await deps.stores.dataLoads.updatePreview(id, preview, load.baseLoadId);
+      } catch (err) {
+        // Discarded meanwhile: nothing left to ask. Staff's own change is already saved.
+        if (!(err instanceof ConflictError)) throw err;
+      }
+    }
+  });
 }
 
 /** Previews a staged load again (after a new alias, or another load was applied). */

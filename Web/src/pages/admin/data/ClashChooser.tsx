@@ -8,9 +8,9 @@ import {
   clashHeading,
   valueLabel,
   type AntlerClash,
-  type ClashChoice,
   type ClashChoices,
 } from '../../../admin/antlers';
+import type { ClashAnswerInput } from '@ga-hunts/api/antlers';
 import { whenLabel } from '../../../admin/format';
 
 /**
@@ -29,13 +29,13 @@ export function ClashChooser({
   readonly clashes: readonly AntlerClash[];
   readonly choices: ClashChoices;
   /** Answers not saved yet, by land id; they show at once. */
-  readonly sending: Readonly<Record<string, ClashChoice>>;
+  readonly sending: Readonly<Record<string, ClashAnswerInput>>;
   /** How many still need an answer. */
   readonly open: number;
   /** False once the load is applied or discarded: the answers are a record. */
   readonly staged: boolean;
   readonly editable: boolean;
-  readonly onChoose: (answers: Readonly<Record<string, ClashChoice>>) => void;
+  readonly onChoose: (answers: Readonly<Record<string, ClashAnswerInput>>) => void;
 }): JSX.Element {
   return (
     <Stack gap="sm">
@@ -79,9 +79,9 @@ export function ClashChooser({
             <Radio.Group
               label={clash.landName}
               description={baseLabel(clash)}
-              value={sending[key] ?? answerOf(clash, choices)}
+              value={sending[key]?.choice ?? answerOf(clash, choices)}
               onChange={(value) => {
-                onChoose({ [key]: value === 'staff' ? 'staff' : 'list' });
+                onChoose(answerAll([clash], value === 'staff' ? 'staff' : 'list'));
               }}
             >
               <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="sm" mt="xs">
@@ -114,7 +114,7 @@ export function ClashChooser({
                   description={
                     clash.listed
                       ? 'Staff’s score is dropped; it stays in Change history'
-                      : 'The new list leaves this area out, so the site estimates it. Staff’s score stays in Change history'
+                      : 'The new list leaves this area out, so the site uses its parent area’s score or an estimate. Staff’s score stays in Change history'
                   }
                 />
               </SimpleGrid>

@@ -433,6 +433,10 @@ export const ClashAnswerSchema = z.object({
 });
 export type ClashAnswer = z.infer<typeof ClashAnswerSchema>;
 
+/** An answer as staff send it: `staff_updated_at` is the staff score they were looking at. */
+export const ClashAnswerInputSchema = ClashAnswerSchema.omit({ answered_by: true });
+export type ClashAnswerInput = z.infer<typeof ClashAnswerInputSchema>;
+
 /** A load's answers, keyed by land id. */
 export const ClashChoicesSchema = z.record(z.string(), ClashAnswerSchema);
 export type ClashChoices = z.infer<typeof ClashChoicesSchema>;

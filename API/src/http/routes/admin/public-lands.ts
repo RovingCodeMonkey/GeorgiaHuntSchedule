@@ -26,7 +26,9 @@ import {
 import { afterCorpsLandChange, rebuildAllCorpsHunts } from '../../../services/corps.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import type { AppDeps, AppEnv } from '../../types.js';
+import { refreshStagedClashes } from '../../../services/data-sources/loads.js';
 import { rejectInvalid } from '../../validation.js';
+import { sourceDeps } from './source-deps.js';
 
 /**
  * GET    /api/admin/public-lands                  every land with links, shape summary, hunt count
@@ -241,6 +243,7 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       await stores.antlers.setStaff(id, values, version, actorOf(c));
       // A tract takes its parent's score, so others may move too.
       await refreshAntlerEstimates(stores, profile);
+      await refreshStagedClashes('antlers', sourceDeps(c));
       return c.json(await landAntlersDto(c.var.deps, id));
     },
   )
@@ -254,6 +257,7 @@ export const adminPublicLandRoutes = new Hono<AppEnv>()
       const id = c.req.valid('param').id;
       await stores.antlers.setStaff(id, null, c.req.valid('query').version, actorOf(c));
       await refreshAntlerEstimates(stores, profile);
+      await refreshStagedClashes('antlers', sourceDeps(c));
       return c.json(await landAntlersDto(c.var.deps, id));
     },
   )

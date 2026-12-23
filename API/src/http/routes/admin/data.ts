@@ -1,5 +1,5 @@
 import { zValidator } from '@hono/zod-validator';
-import { Hono, type Context } from 'hono';
+import { Hono } from 'hono';
 import { z } from 'zod';
 import { ClashChoicesBodySchema, VersionQuerySchema } from '../../../domain/admin.js';
 import { IdParamSchema } from '../../../domain/api.js';
@@ -19,7 +19,6 @@ import {
   type SourceCurrent,
   type SourceFormInput,
 } from '../../../domain/data-sources.js';
-import { dataSourceDeps } from '../../../bootstrap.js';
 import type { CheckReport } from '../../../domain/data-checks.js';
 import { NotFoundError } from '../../../domain/errors.js';
 import {
@@ -39,12 +38,12 @@ import {
 } from '../../../services/data-sources/loads.js';
 import { runChecks } from '../../../services/data-sources/check.js';
 import { adapterOf } from '../../../services/data-sources/registry.js';
-import type { DataSourceDeps } from '../../../services/data-sources/types.js';
 import { toAliasWrite } from '../../../services/place-aliases.js';
 import { actorOf, allow } from '../../middleware/auth.js';
 import { rateLimit } from '../../middleware/rate-limit.js';
 import type { AppEnv } from '../../types.js';
 import { rejectInvalid } from '../../validation.js';
+import { sourceDeps } from './source-deps.js';
 
 /** Each fetch calls the state's servers: a few an hour per user, on top of the client's own pacing. */
 export const DATA_FETCH_LIMIT = { name: 'data-fetch', max: 10, windowMs: 60 * 60_000 } as const;
@@ -60,22 +59,6 @@ const SeedPartQuerySchema = z.object({ part: z.coerce.number().int().min(0).max(
 
 /** A load's raw file, by its position in the load's archive keys. */
 const FileParamSchema = IdParamSchema.extend({ n: IdParamSchema.shape.id.max(100) });
-
-function sourceDeps(c: Context<AppEnv>): DataSourceDeps {
-  const { deps, log } = c.var;
-  return dataSourceDeps({
-    config: deps.config,
-    profile: deps.profile,
-    logger: log,
-    stores: deps.stores,
-    harvestSource: deps.harvestSource ?? null,
-    turkeySource: deps.turkeySource ?? null,
-    wmaInfoSource: deps.wmaInfoSource ?? null,
-    landOutlineSource: deps.landOutlineSource ?? null,
-    archive: deps.sourceArchive ?? null,
-    probes: deps.sourceProbes ?? null,
-  });
-}
 
 /**
  * /api/admin/data: data sources (domain/data-sources.ts). Loads are staged, previewed, then applied

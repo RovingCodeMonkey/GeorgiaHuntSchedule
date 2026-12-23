@@ -76,7 +76,7 @@ export function AntlersForm({
 
   const add = (): void => {
     if (adding.trim() === '' || taken) return;
-    setDraft((d) => withRow(d, table, adding, landNames));
+    setDraft((d) => withRow(d, table, adding, landNames, before));
     setAdding('');
     setFilter('');
   };
@@ -124,7 +124,15 @@ export function AntlersForm({
           ]}
           style={{ alignSelf: 'flex-start' }}
         />
-        <Paper withBorder p="md" radius="md">
+        {/* Enter in the find box or a score must not send a half-edited list. */}
+        <Paper
+          withBorder
+          p="md"
+          radius="md"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && e.target instanceof HTMLInputElement) e.preventDefault();
+          }}
+        >
           <Stack gap="sm">
             <Title order={2} size="h4">
               {words.title}
@@ -181,7 +189,7 @@ export function AntlersForm({
                   </Table.Thead>
                   <Table.Tbody>
                     {shown.map((row) => (
-                      <Table.Tr key={row.name}>
+                      <Table.Tr key={row.id}>
                         <Table.Td>
                           {row.name}
                           {row.lands && row.lands.join() !== row.name && (
@@ -198,7 +206,7 @@ export function AntlersForm({
                             error={scoreProblem(row, table)}
                             onChange={(e) => {
                               const score = e.currentTarget.value;
-                              setDraft((d) => withChange(d, table, row.name, { score }));
+                              setDraft((d) => withChange(d, table, row.id, { score }));
                             }}
                             w={150}
                           />
@@ -211,7 +219,7 @@ export function AntlersForm({
                             value={row.method ?? ''}
                             onChange={(e) => {
                               const method = toMethod(e.currentTarget.value);
-                              setDraft((d) => withChange(d, table, row.name, { method }));
+                              setDraft((d) => withChange(d, table, row.id, { method }));
                             }}
                             w={140}
                           />
@@ -223,7 +231,7 @@ export function AntlersForm({
                               color="red"
                               aria-label={`Remove ${row.name}`}
                               onClick={() => {
-                                setDraft((d) => withoutRow(d, table, row.name));
+                                setDraft((d) => withoutRow(d, table, row.id));
                               }}
                             >
                               <IconTrash size={16} />

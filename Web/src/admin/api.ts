@@ -37,7 +37,7 @@ import type {
   UserListResponse,
   VerificationReport,
 } from '@ga-hunts/api/rpc';
-import type { ClashChoice, StaffAntlersInput } from '@ga-hunts/api/antlers';
+import type { ClashAnswerInput, StaffAntlersInput } from '@ga-hunts/api/antlers';
 import type { RoleName } from '@ga-hunts/api/permissions';
 import { keepPreviousData, useQuery, type QueryClient, type UseQueryResult } from '@tanstack/react-query';
 import type { InferRequestType, InferResponseType } from 'hono/client';
@@ -472,7 +472,7 @@ export const adminWrites = {
   /** Previews a staged load again (after a new alias, or another load was applied). */
   previewLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].preview.$post({ param: id(loadId) })),
   /** Answers a staged load's clashes with staff's scores, by land id; earlier answers stay. */
-  saveChoices: (loadId: number, choices: Record<string, ClashChoice>) =>
+  saveChoices: (loadId: number, choices: Record<string, ClashAnswerInput>) =>
     unwrap(api.admin.data.loads[':id'].choices.$put({ param: id(loadId), json: { choices } })),
   /** Stages an applied load's input again, as a new load. */
   restoreLoad: (loadId: number) => unwrap(api.admin.data.loads[':id'].restore.$post({ param: id(loadId) })),

@@ -137,12 +137,30 @@ describe('staff antler scores over HTTP', () => {
     });
 
     const choices = `${DATA}/loads/${String(load.id)}/choices`;
-    const unknown = await ctx.request(choices, { method: 'PUT', json: { choices: { '999999': 'list' } }, cookie });
+    const seen = load.preview.clashes?.[0]?.staff.updatedAt ?? '';
+
+    // Staff's score moves while someone looks at the load: the load asks about the new one, and an
+    // answer to the old one is refused.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    const { version: moved } = (await (await ctx.request(path, { cookie })).json()) as LandAntlersDto;
+    expect((await ctx.request(path, { method: 'PUT', json: body(moved, 170), cookie })).status).toBe(200);
+    const late = { choices: { [landId]: { choice: 'staff', staff_updated_at: seen } } };
+    expect((await ctx.request(choices, { method: 'PUT', json: late, cookie })).status).toBe(409);
+    const asked = (await (await ctx.request(`${DATA}/loads/${String(load.id)}`, { cookie })).json()) as DataLoad;
+    const staffNow = asked.preview.clashes?.[0]?.staff;
+    expect(staffNow?.score_eighths).toBe(at(170));
+    const answer = { choice: 'list', staff_updated_at: staffNow?.updatedAt };
+
+    const unknown = await ctx.request(choices, { method: 'PUT', json: { choices: { '999999': answer } }, cookie });
     expect(unknown.status).toBe(400);
-    const badChoice = await ctx.request(choices, { method: 'PUT', json: { choices: { [landId]: 'maybe' } }, cookie });
+    const badChoice = await ctx.request(choices, {
+      method: 'PUT',
+      json: { choices: { [landId]: { ...answer, choice: 'maybe' } } },
+      cookie,
+    });
     expect(badChoice.status).toBe(400);
 
-    const answered = await ctx.request(choices, { method: 'PUT', json: { choices: { [landId]: 'list' } }, cookie });
+    const answered = await ctx.request(choices, { method: 'PUT', json: { choices: { [landId]: answer } }, cookie });
     expect(answered.status).toBe(200);
     expect(((await answered.json()) as DataLoad).choices).toMatchObject({ [landId]: { choice: 'list' } });
     expect(await source()).toMatchObject({ clash: null, badge: { kind: 'review' } });
@@ -152,6 +170,23 @@ describe('staff antler scores over HTTP', () => {
     expect(now.staff).toBeNull();
     expect(now.effective).toMatchObject({ source: 'list', score_eighths: at(155) });
     expect(now.listedAt).not.toBeNull();
+  });
+
+  it('drops a clash when staff remove their score on the land page', async () => {
+    const { ctx, cookie, landId } = await fresh();
+    const path = `${LANDS}/${String(landId)}/antlers`;
+    const { version } = (await (await ctx.request(path, { cookie })).json()) as LandAntlersDto;
+    const set = (await (
+      await ctx.request(path, { method: 'PUT', json: body(version, 161), cookie })
+    ).json()) as LandAntlersDto;
+    const input = list([area('Cedar Creek WMA', 155)]);
+    const load = (await (
+      await ctx.request(`${DATA}/sources/antlers/form`, { json: { input }, cookie })
+    ).json()) as DataLoad;
+    expect(load.openClashCount).toBe(1);
+    await ctx.request(`${path}?version=${String(set.version)}`, { method: 'DELETE', cookie });
+    const now = (await (await ctx.request(`${DATA}/loads/${String(load.id)}`, { cookie })).json()) as DataLoad;
+    expect(now).toMatchObject({ status: 'staged', openClashCount: 0, preview: { clashes: [] } });
   });
 
   it('starts the form from the list in use, stages what it sends, and gives the other lands’ scores', async () => {
