@@ -8,7 +8,7 @@ npm-workspaces monorepo, one git repository:
 
 - **`API/`** (`@ga-hunts/api`): Node/Hono API. Extracts Georgia DNR hunting booklets, stores them in SQLite, and serves search. **Read [`API/CLAUDE.md`](API/CLAUDE.md)** for its commands and rules.
 - **`Web/`** (`@ga-hunts/web`): React + Vite front end for searching hunts on phones, tablets, and PCs.
-- **Detailed architecture specs:** [`docs/architecture/`](docs/architecture/web-features.md) holds per-feature reference docs ([Web features](docs/architecture/web-features.md), [API search & ranking](docs/architecture/api-search-and-ranking.md), [API data sources](docs/architecture/api-data-sources.md), [API auth & social](docs/architecture/api-auth-and-social.md), [API domain features](docs/architecture/api-domain-features.md)).
+- **Detailed architecture specs:** [`docs/architecture/`](docs/architecture/web-features.md) holds per-feature reference docs ([Web features](docs/architecture/web-features.md), [API search & ranking](docs/architecture/api-search-and-ranking.md), [API data sources](docs/architecture/api-data-sources.md), [API auth & social](docs/architecture/api-auth-and-social.md), [API domain features](docs/architecture/api-domain-features.md), [Trips](docs/architecture/trips.md)).
 
 Run `npm install` once at the root; dependencies are hoisted to the root `node_modules`.
 
@@ -63,6 +63,7 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
 - **State & Privacy:**
   - Filters live in the URL via TanStack Router search params (`Web/src/search/schema.ts`, Zod). Invalid values fall back to unset so old/edited links never break.
   - zustand (`Web/src/state/ui.ts`, persisted) holds only UI preferences/state (user location, basemap, accent, share preference, desktop sidebar visibility, transient modes). **Never put the user's location in the URL**; "Share" opts in via rounded `near=lat,lon`. Friends' names never enter the URL or storage either: the calendar's Friends filter lives in the in-memory `useCalendarFriends` (`Web/src/state/calendarFriends.ts`), reset on sign-out.
+  - Trips are personal: they say where a person sleeps and when their home is empty. `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, and a plan a viewer may not see is left out of the answer, never sent with a flag. A pin's place travels only in a request body.
   - A signed-in user's last search is kept on the account (`me.user.saved_search`), restored only on a bare `/` (`Web/src/search/useSavedSearch.ts`), and saved only after the user's own change (`noteUserSearchChange()`); a URL key added to `searchSchema` must be classified in `SAVED_KEYS` (`Web/src/search/saved.ts`), and `near`, `season`, `page`, `on` are never saved.
 - **Server data & RPC:**
   - TanStack Query (`Web/src/api/queries.ts`) consumes Hono RPC `hc<ApiRoutes>` (`Web/src/api/client.ts`). Import DTO/vocabulary types from `@ga-hunts/api/*` (`API/src/http/rpc.ts`); never hand-write API response types in `Web/`.

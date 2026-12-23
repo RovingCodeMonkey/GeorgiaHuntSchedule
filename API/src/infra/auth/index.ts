@@ -4,7 +4,7 @@ import type { AuthPublicConfig, Principal, SignedInSession, SignInProvider } fro
 import { ConflictError, ValidationError } from '../../domain/errors.js';
 import type { Mailer } from '../../domain/mail.js';
 import { DEFAULT_ROLE, isRoleName, type RoleName } from '../../domain/permissions.js';
-import type { AuditActor, AuditStore, LimitStore } from '../../domain/stores.js';
+import type { AuditActor, AuditStore, LimitStore, TripStore } from '../../domain/stores.js';
 import type { Logger } from '../../lib/logger.js';
 import { keyFromStoredSecret } from '../../lib/totp.js';
 import type { AuthDatabase } from '../db/index.js';
@@ -13,7 +13,9 @@ import {
   friendRequestEmail,
   huntInviteEmail,
   inviteEmail,
+  tripInviteEmail,
   type HuntInviteNotice,
+  type TripInviteNotice,
 } from '../mail/templates.js';
 import { createBetterAuth, MIN_PASSWORD_LENGTH, type BetterAuthInstance } from './auth.js';
 import { createUserAdmin, type UserAdmin } from './users.js';
@@ -61,6 +63,8 @@ export interface AuthService {
   sendFriendRequestNotice(to: string, fromName: string): Promise<void>;
   /** Emails a hunt invite notice (links to the Friends page). A delivery failure is logged, never thrown. */
   sendHuntInviteNotice(to: string, invite: HuntInviteNotice): Promise<void>;
+  /** Emails a trip invite notice (links to the trip). A delivery failure is logged, never thrown. */
+  sendTripInviteNotice(to: string, tripId: number, invite: TripInviteNotice): Promise<void>;
   /**
    * The way back in after a lost phone or a changed secret: removes the user's authenticator app
    * (and backup codes), signs out every session and forgets trusted devices, so the next sign-in
@@ -86,6 +90,8 @@ export interface AuthServiceDeps {
   readonly audit: AuditStore;
   /** Counts staff codes entered to confirm a session (see `MFA_STEP_UP_LIMIT`). */
   readonly limits: LimitStore;
+  /** Trips the user is on, left before their account is deleted. */
+  readonly trips: Pick<TripStore, 'leaveAll'>;
   readonly logger: Logger;
 }
 
@@ -285,6 +291,13 @@ export function createAuthService(deps: AuthServiceDeps): AuthService {
         await deps.mailer.send(huntInviteEmail(to, `${config.appUrl}/friends`, invite));
       } catch (error) {
         deps.logger.warn('hunt invite email failed', { error });
+      }
+    },
+    async sendTripInviteNotice(to, tripId, invite) {
+      try {
+        await deps.mailer.send(tripInviteEmail(to, `${config.appUrl}/trips/${String(tripId)}`, invite));
+      } catch (error) {
+        deps.logger.warn('trip invite email failed', { error });
       }
     },
   };

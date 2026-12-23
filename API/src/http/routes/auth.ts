@@ -41,6 +41,8 @@ export interface MeUser {
   readonly image: string | null;
   /** What is waiting for the user (the dot on their avatar). */
   readonly notices: MeNotices;
+  /** A trip the user is going on that is on today, so no page asks twice. */
+  readonly trip_now: { readonly id: number; readonly name: string } | null;
 }
 
 export interface MeNotices {
@@ -48,6 +50,8 @@ export interface MeNotices {
   readonly friend_requests: number;
   /** Hunt invites waiting for an answer (on hunts that haven't ended). */
   readonly hunt_invites: number;
+  /** Trip invites waiting for an answer (on trips that haven't ended). */
+  readonly trip_invites: number;
 }
 
 export interface MeResponse {
@@ -90,7 +94,9 @@ export const meRoutes = new Hono<AppEnv>().get('/', async (c) => {
       notices: {
         friend_requests: await c.var.deps.stores.friends.incomingCount(user.id),
         hunt_invites: await c.var.deps.stores.invites.incomingCount(user.id, georgiaToday()),
+        trip_invites: await c.var.deps.stores.trips.inviteCount(user.id, georgiaToday()),
       },
+      trip_now: await c.var.deps.stores.trips.tripNow(user.id, georgiaToday()),
     },
   });
 });

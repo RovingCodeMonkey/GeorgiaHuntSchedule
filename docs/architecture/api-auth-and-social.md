@@ -58,6 +58,10 @@ Better Auth (`src/infra/auth`), mounted at `/api/auth/*`:
 - `friendRequestEmail` sends only if `email_notices` is on, at most once/day per sender+recipient (`onceADay`), logging failures.
 - `GET /marks?season=`: `{ friends: FriendDto[], marks: FriendMarkDto[] }`. Each mark has `hunt_id`, `user_id`, `status` and `days` (clamped like the user's own). It also carries the hunt fields `HuntMarkDto` has: `public_land_id`, `location_type`, `location_name`, `animal`, `icon`, `weapon_type`, `start_date`, `end_date`, so the calendar can draw a friend's trip without a search. It lists only accepted friends with `share_marks` on, active accounts, and `PLAN_MARKS` (`interested` | `going`; `ignored` is never shared). Personal data: **not audited**.
 
+## Trips
+
+Trips, their people and plans (tables `trips`, `trip_members`, `trip_items`, `trip_item_people`, `trip_item_days`; port `TripStore` = `stores.trips`; routes at `/api/trips`) have their own page: [Trips](trips.md). `GET /api/me` carries `notices.trip_invites` and `trip_now`; account deletion leaves every trip first (`beforeDelete` → `leaveAll`).
+
 ## Hunt invites
 
 `http/routes/invites.ts` at `/api/me/invites`, port `HuntInviteStore` = `stores.invites`, `infra/db/sqlite/hunt-invite-store.ts`, rules `domain/invites.ts` (exported as `@ga-hunts/api/invites`); tables `hunt_invites`, `hunt_invite_days`.

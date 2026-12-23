@@ -36,7 +36,8 @@ export function meUser(overrides: Partial<MeUser> = {}): MeUser {
     remember_search: true,
     saved_search: null,
     image: null,
-    notices: { friend_requests: 0, hunt_invites: 0 },
+    notices: { friend_requests: 0, hunt_invites: 0, trip_invites: 0 },
+    trip_now: null,
     ...overrides,
   };
 }
