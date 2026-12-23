@@ -34,7 +34,7 @@ Every change goes through a pull request; the owner reviews and merges.
 ## Rules for both workspaces
 
 - **Privacy (API work must keep these too; the Web's side is in `Web/CLAUDE.md`):**
-  - Never put the user's location in a URL or a server log.
+  - Never put the user's location in a URL or a server log. The one exception is the rounded `near=lat,lon` a user chooses to share.
   - Free days live only on the account: never in the URL, offline storage, or friends' views.
   - Trips are personal: `visibleTrip` (`API/src/domain/trips.ts`) is the only way a trip leaves the API, and a plan a viewer may not see is left out of the answer, never sent with a flag.
 - Strict TypeScript ~6.0 (`typescript-eslint` does not support TS 7).

@@ -13,8 +13,8 @@ hand: a conflict in it is fixed by running `npm run plans` again (`npm run sync`
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | -------------- |
 | [AWS deployment](2026-12-aws-deployment.md)                                                                                                | In progress | Section 5 items 8 onwards (Dockerfile, deploy/, Terraform, workflows); the site's address will likely be huntgeorgia.rovingcodemonkey.io         | No      | Opus, high     |
 | [A leaner Claude Code setup (shorter instructions, a model and effort for each plan, faster checks)](2026-12-claude-code-setup.md)         | In progress | PR 1 `chore/claude-setup` waits for review; next `docs/split-design-brief`, stacked on it, then `chore/faster-checks`                            | No      | Sonnet, medium |
-| [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | PR 1 `feat/trips-api` (the API) waits for review; `feat/trips` waits for the Availability tab                                                    | Yes     | Opus, medium   |
-| [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | In progress | Stage 1 is being built, starting with `feat/trips-api`                                                                                           | Yes     | —              |
+| [Trips, stage 1: the trip page, pins, area borders, and inviting friends](2026-12-trips-1-plan.md)                                         | In progress | PR 1 (`feat/trips-api`, #177) is merged; build `feat/trips`, then `feat/trip-people` (no migration)                                              | Yes     | Opus, medium   |
+| [Trips: the shared design (who sees what, the overdue steps, data, messaging)](2026-12-trips/README.md)                                    | In progress | Stage 1 is being built; its API (`feat/trips-api`, #177) is merged                                                                               | Yes     | —              |
 | [Plan hunts with an AI assistant](2026-12-ai-hunt-planning/README.md)                                                                      | Todo        | Build as four stacked PRs, `feat/season-planner` first (the last needs a migration)                                                              | Yes     | Opus, high     |
 | [Analytics and SEO](2026-12-analytics-and-seo/README.md)                                                                                   | Todo        | Build as four PRs, `feat/state-addresses` first (no migration)                                                                                   | Yes     | Opus, medium   |
 | [Guide and prompts for using an AI assistant](2026-12-assistant-guide/README.md)                                                           | Todo        | Build `feat/ask-ai-from-search` at any time (no migration); `feat/assistant-guide` follows PR 3 of the AI assistant plan                         | Yes     | Sonnet, medium |
@@ -77,7 +77,7 @@ In this order, because several change the same cards and filter panel:
 6. **Done (#178):** [Availability tab on the Calendar](../history/2026-12-calendar-availability/README.md) (migration
    `0041`). After step 4, because both change the same calendar files.
    - **Between features, before step 7:** [a leaner Claude Code setup](2026-12-claude-code-setup.md) (three small PRs, no
-     migration). Every later step then costs less to build, and its list says which model and effort suit each one.
+     migration). Every later step then costs less to build, and the "Build with" column above says which model and effort suit each one.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
 8. [A clearer Filters button](2026-12-filters-button/README.md). It needs nothing first, so it can go into any gap, but
    before step 9, whose Sign in button takes space in the same header.
@@ -216,8 +216,9 @@ build: Opus, medium
 - **Parked:** written down, not planned; pick it up only if asked.
 - **Done:** merged. A done plan doesn't stay here (`npm run plans` refuses it).
 
-`build` is the model and effort for the **next** PR (see [below](#a-model-and-effort-for-each-pr)), or `none` when there is nothing to
-build from the plan now: it is parked, waits on the owner or staff, or only holds a design other plans build. It changes with
+`build` is the model and effort for the **next** PR (see [below](#a-model-and-effort-for-each-pr)), or `none` when no PR comes
+next: the plan is parked, its next step is only for the owner or staff, or it holds a design other plans build. A plan that waits for an
+answer before its PR still names a model. It changes with
 `next` as each PR merges. In a plan with several PRs, the build order names each one's model and effort.
 
 The prose `Status: **…**` line under it, when a plan has one, gives the date and context and must say the same

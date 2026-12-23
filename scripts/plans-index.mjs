@@ -28,7 +28,7 @@ export const END = '<!-- plans-index:end -->';
 
 /** Statuses a plan in docs/plans may have, in table order. A done plan moves to docs/history. */
 export const STATUSES = ['In progress', 'Todo', 'Parked'];
-/** What the next PR may be built with. `none`: nothing to build now (parked, waiting on someone, or a shared design). */
+/** What the next PR may be built with. `none`: no PR comes next (parked, only for the owner or staff, or a shared design). */
 export const BUILDS = ['Opus, medium', 'Opus, high', 'Sonnet, medium', 'Sonnet, high', 'none'];
 const FIELDS = ['index', 'status', 'next', 'mockups', 'build'];
 

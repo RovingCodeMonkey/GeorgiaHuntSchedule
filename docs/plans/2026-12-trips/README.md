@@ -3,7 +3,7 @@
 <!-- plan
 index: Trips: the shared design (who sees what, the overdue steps, data, messaging)
 status: In progress
-next: Stage 1 is being built, starting with `feat/trips-api`
+next: Stage 1 is being built; its API (`feat/trips-api`, #177) is merged
 mockups: yes
 build: none
 -->

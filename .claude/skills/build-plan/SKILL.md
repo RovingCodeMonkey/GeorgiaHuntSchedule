@@ -25,7 +25,8 @@ Asked for: `$ARGUMENTS` (the plan, then the PR's number in the plan's build orde
   example `claude --worktree trophy-sort-1 --model opus --effort medium`. Don't switch the model yourself: that re-reads the
   whole conversation at full price.
 - If only the effort differs, say so with the command that changes it (`/effort medium`), and go on.
-- Stop if `build` is `none`, if the PR is already built or open (`gh pr list`), or if the plan says the owner must decide or approve
+- Stop if `build` is `none`, if the PR is already open or merged (`gh pr list --state all --head <its branch>`; the plan can be out of
+  date), or if the plan says the owner must decide or approve
   something first. Say what it waits for.
 
 ## 3. List what to read, then read only that
@@ -37,6 +38,10 @@ Asked for: `$ARGUMENTS` (the plan, then the PR's number in the plan's build orde
 
 ## 4. Build
 
-- Work in a worktree (see "Git workflow" in the root `CLAUDE.md`), on the branch the plan names.
+- Work in a worktree (see "Git workflow" in the root `CLAUDE.md`), on the branch the plan names. A new worktree starts from
+  `origin/main`.
+- **When the PR builds on an earlier one,** find that one first. If it isn't built, stop. If it is still open, start from its branch
+  before changing anything: `git fetch origin <branch below>`, then `git switch --no-track -c <this branch> origin/<branch below>`.
+  If it is merged, `origin/main` is right.
 - Build this PR only. What the next PR must know goes into the plan file before the session ends.
 - Finish with the `ship-pr` skill.

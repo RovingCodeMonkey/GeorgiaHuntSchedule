@@ -15,8 +15,8 @@ a session be cleared or compacted between plans, and should each plan name a mod
 
 - **Clear or compact between plans?** Clear: one new session per PR, stacked PRs included. The plan file carries
   everything the next session needs. Compact only inside one long PR.
-- **A model and effort on each plan?** Yes, set per PR, because one plan often mixes hard and easy PRs. Section 2 has a
-  first list.
+- **A model and effort on each plan?** Yes, set per PR, because one plan often mixes hard and easy PRs. Each plan's build order
+  names them.
 - **Are the instructions bloated?** Partly. They are sound, but about half of what loads belongs to one task only. The bigger
   waste is around them: `DESIGN.md` is one 122 KB file, and sessions that run on carry everything they ever read.
 
@@ -173,7 +173,7 @@ Dec 23, 2026: the claude.ai project leads, and the threads that build run **on t
 - **Before the next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
   dealt with. Otherwise the next PRs build on the mistake.
 - **Stop the stack** when a choice is the owner's to make, or CI still fails after two real attempts.
-- **Each PR gets a new thread,** started with the model and effort from section 2.
+- **Each PR gets a new thread,** started with the model and effort in the plan's build order (or its `build` line).
 - **Merging:** only the owner, from the bottom up, with "Create a merge commit". Squashing makes the PRs above conflict. GitHub
   deletes the merged branch, and the next PR then points at `main` by itself. A stacked branch syncs with
   `npm run sync -- --onto origin/<branch below>` until then.

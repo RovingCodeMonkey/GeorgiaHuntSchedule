@@ -10,6 +10,9 @@ Setting up a checkout, dependencies, and the servers' ports. The rules every ses
 - `API/.env` is git-ignored. `.worktreeinclude` has Claude Code copy it from the main checkout, when there is one, into each
   worktree it creates; a worktree made with `git worktree add` doesn't get it. The API runs without it, seeding from
   `API/seed/`: only Gemini and sign-in need it.
+  - The copied values apply in the worktree too. In the main checkout's file, leave `APP_URL` and `PORT` unset (each checkout has its
+    own ports) and `DATABASE_URL` unset or relative, or a worktree's migrations reach the main checkout's database. With
+    `SMTP_URL` set, a worktree sends real email.
 - Never read or commit `.env`. `.claude/settings.json` refuses Claude Code any `.env` on the computer, copying one with `cp`
   included. `.env.example` stays readable.
 

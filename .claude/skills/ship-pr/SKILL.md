@@ -21,8 +21,9 @@ Never merge, push to `main`, or force-push. The owner reviews and merges.
 
 ## 2. Sync, before every push
 
-Several worktrees have PRs open at once. Commit, then run `npm run sync` (`scripts/sync-main.mjs`). For a PR stacked on another
-branch, run `npm run sync -- --onto origin/<branch below>`.
+Several worktrees have PRs open at once. Commit, then run `npm run sync` (`scripts/sync-main.mjs`). **For a PR stacked on another
+branch still open, the sync command is always `npm run sync -- --onto origin/<branch below>`**, here and in every step below: plain
+`npm run sync` would merge `main` into it.
 
 - It fetches, takes any updates of the remote branch, then rebases an unpushed branch onto `origin/main` or merges `origin/main`
   into a pushed one (pushes are never forced). Conflicts inside the plans table regenerate by themselves.
@@ -31,7 +32,8 @@ branch, run `npm run sync -- --onto origin/<branch below>`.
 
 ## 3. Check, after syncing
 
-- `npm run check`.
+- `npm run check`. When only documents or skills changed, `npm run format:check` alone shows formatting problems sooner (root `*.md`, `docs/`,
+  `scripts/`, `.github/`, `.claude/skills/`).
 - `npm run test:e2e` as well when UI, map, or API behaviour changes. CI runs it on every PR too (the `e2e` job in
   `.github/workflows/check.yml`; the report and traces are uploaded on failure).
 
@@ -40,6 +42,6 @@ branch, run `npm run sync -- --onto origin/<branch below>`.
 - Rename a `worktree-…` branch first (`git branch -m feat/…`), then `git push -u origin <branch>`.
 - `gh pr create`, with a summary, the reason, how it was verified, and links to the plans of any follow-ups. A stacked PR takes
   the branch below as its base (`--base <branch below>`).
-- Right after `gh pr create`, run `npm run sync` again, because `main` may have moved while the checks ran. Push if it changed
-  anything. Don't trust GitHub's `mergeable` flag; it lags.
-- When picking up an open PR later, run `npm run sync` first.
+- Right after `gh pr create`, sync again, because `main` may have moved while the checks ran. If that changed anything, repeat
+  step 3, then push. Don't trust GitHub's `mergeable` flag; it lags.
+- When picking up an open PR later, sync first.
