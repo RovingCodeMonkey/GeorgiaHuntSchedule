@@ -103,12 +103,15 @@ function renderAt(url: string) {
 
 const cardOrder = (): string[] => screen.getAllByText(/^DNR: /).map((el) => el.textContent.replace('DNR: ', ''));
 
-it('opens from its address before /hunt/georgia, with its filters', async () => {
-  const router = renderAt('/harvest?season=2019&animal=Bear');
-  await waitFor(() => {
-    expect(router.state.location.href).toBe('/hunt/georgia/harvest?season=2019&animal=Bear');
-  });
-});
+it.each(['/harvest?season=2019&animal=Bear', '/hunt/Georgia/harvest?season=2019&animal=Bear'])(
+  'opens from %s',
+  async (url) => {
+    const router = renderAt(url);
+    await waitFor(() => {
+      expect(router.state.location.href).toBe('/hunt/georgia/harvest?season=2019&animal=Bear');
+    });
+  },
+);
 
 describe('HarvestPage (phone layout)', () => {
   it('opens on the latest season, deer, best success first, as reported', async () => {

@@ -8,7 +8,7 @@ import { App } from '../../src/app/App';
 import { createQueryClient } from '../../src/app/providers';
 import { createAppRouter } from '../../src/app/router';
 import { captureDownloads, icsEvents } from '../download';
-import { meHandler } from '../msw/auth';
+import { INVITE_CONFIG, meHandler } from '../msw/auth';
 import { bookletHandlers, LISTING } from '../msw/booklet';
 import { areaPageLink } from '../../src/app/addresses';
 import { harvestStat } from '../msw/harvest';
@@ -175,6 +175,20 @@ function renderAt(url: string) {
   const router = createAppRouter(url);
   render(<App router={router} queryClient={createQueryClient({ retry: false })} />);
   return router;
+}
+
+/** Holds an answer back until the test opens it. */
+function gate(): { readonly opened: Promise<void>; readonly open: () => void } {
+  let open = (): void => undefined;
+  const opened = new Promise<void>((resolve) => {
+    open = resolve;
+  });
+  return {
+    opened,
+    open: () => {
+      open();
+    },
+  };
 }
 
 describe('AreaPage (phone layout)', () => {
@@ -563,6 +577,30 @@ describe('AreaPage (phone layout)', () => {
       expect(router.state.location.href).toBe('/hunt/georgia/area/1-cedar-creek-wma?season=2025&tab=notes#top');
     });
     expect(router.history.length).toBe(1); // replaced, so Back doesn't land on it again
+  });
+
+  it('does not pull someone back who left before the area loaded', async () => {
+    const land = gate();
+    const me = gate();
+    server.use(
+      http.get('*/api/public-lands/:id', async () => {
+        await land.opened;
+        return HttpResponse.json(LAND);
+      }),
+      http.get('*/api/me', async () => {
+        await me.opened;
+        return HttpResponse.json({ config: INVITE_CONFIG, user: null });
+      }),
+    );
+    const router = renderAt('/hunt/georgia/area/1');
+    await screen.findByRole('tab', { name: 'Seasons' });
+    // The account page waits for the sign-in check, so the area page is still up when its land arrives.
+    void router.navigate({ to: '/account' });
+    land.open();
+    await screen.findByRole('heading', { level: 1, name: 'Cedar Creek WMA' });
+    me.open();
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(router.state.location.search).toEqual({ redirect: '/account' });
   });
 
   it('names the tab after the area', async () => {

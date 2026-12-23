@@ -14,10 +14,10 @@ import {
   Title,
 } from '@mantine/core';
 import { IconDirections, IconList, IconSparkles } from '@tabler/icons-react';
-import { areaParam, parseLandId } from '@ga-hunts/api/addresses';
-import { getRouteApi } from '@tanstack/react-router';
+import { areaParam, areaPath, parseLandId } from '@ga-hunts/api/addresses';
+import { getRouteApi, useRouter } from '@tanstack/react-router';
 import { lazy, Suspense, useEffect, useMemo, useState, type JSX } from 'react';
-import { SEARCH_LINK } from '../app/addresses';
+import { SEARCH_LINK, STATE } from '../app/addresses';
 import { ApiError, type HuntDto, type PublicLandDto } from '../api/client';
 import {
   useAreaHarvest,
@@ -119,10 +119,18 @@ function AreaView({ id }: { readonly id: number }): JSX.Element {
   // The address carries the land's current name: one without it, or with an old one, is corrected in place.
   const { area } = route.useParams();
   const current = land.data ? areaParam(id, land.data.name) : area;
+  const router = useRouter();
   useEffect(() => {
-    if (current !== area)
-      void navigate({ params: (prev) => ({ ...prev, area: current }), search: true, hash: true, replace: true });
-  }, [area, current, navigate]);
+    // Someone who already tapped a link away (its page still loading) must not be pulled back here.
+    if (current === area || router.latestLocation.pathname !== areaPath(STATE, area)) return;
+    void navigate({
+      params: (prev) => ({ ...prev, area: current }),
+      search: true,
+      hash: true,
+      replace: true,
+      resetScroll: false,
+    });
+  }, [area, current, navigate, router]);
   const seasons = useSeasons();
   const huntYears = seasons.data ?? [];
   const latest = huntYears.at(-1) ?? null;

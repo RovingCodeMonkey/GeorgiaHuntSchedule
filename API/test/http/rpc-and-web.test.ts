@@ -165,6 +165,14 @@ describe('serving the built Web app', () => {
       ])
         expect((await app.request(path)).status, path).toBe(200);
     });
+
+    it('still opens an area when its name cannot be read', async () => {
+      const { app, stores } = appWith({ WEB_DIST: fakeDist() });
+      stores.publicLands.nameOf = () => Promise.reject(new Error('database is locked'));
+      const res = await app.request('/hunt/georgia/area/8');
+      expect(res.status).toBe(200);
+      expect(await res.text()).toContain('<div id="root">');
+    });
   });
 
   it('mounts nothing when there is no build', async () => {

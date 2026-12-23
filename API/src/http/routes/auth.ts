@@ -33,7 +33,7 @@ export interface MeUser {
   /** Whether the user's last search is remembered ("Remember my last search", on by default). */
   readonly remember_search: boolean;
   /**
-   * The search page's last search (its URL params), restored on a bare `/`; null when there is none
+   * The search page's last search (its URL params), restored on a bare `/hunt/georgia`; null when there is none
    * or remembering is off.
    */
   readonly saved_search: SavedSearch | null;

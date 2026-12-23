@@ -30,6 +30,10 @@ export interface RouterContext {
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Root, errorComponent: ErrorScreen });
 
+/** An address with the query and hash of the one it replaces. */
+const withQuery = (path: string, { searchStr, hash }: { readonly searchStr: string; readonly hash: string }): string =>
+  `${path}${searchStr}${hash === '' ? '' : `#${hash}`}`;
+
 /**
  * The public hunt pages of one state, under `/hunt/georgia`. A name we have no state for is "not found". Other states
  * and other kinds of trip can have addresses beside these later.
@@ -37,8 +41,12 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({ component: Root,
 const stateRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/hunt/$state',
-  beforeLoad: ({ params }) => {
-    if (params.state !== STATE) throw notFound();
+  beforeLoad: ({ location, params }) => {
+    if (params.state === STATE) return;
+    if (params.state.toLowerCase() !== STATE) throw notFound();
+    // "/hunt/Georgia/harvest", typed by hand.
+    const rest = location.pathname.split('/').slice(3);
+    throw redirect({ href: withQuery([searchPath(STATE), ...rest].join('/'), location) });
   },
   component: Outlet,
 });
@@ -76,18 +84,14 @@ const areaRoute = createRoute({
 
 // ----- Old addresses ----------------------------------------------------------------------------
 
-/**
- * The addresses from before `/hunt/<state>`, kept with their query and hash. The server redirects them too
- * (`API/src/http/web.ts`), but the installed app answers from its offline copy and never asks it.
- */
-const oldAddress = (path: string, { searchStr, hash }: { readonly searchStr: string; readonly hash: string }): string =>
-  `${path}${searchStr}${hash === '' ? '' : `#${hash}`}`;
+// The addresses from before `/hunt/<state>`. The server redirects them too (`API/src/http/web.ts`), but the installed
+// app answers from its offline copy and never asks it.
 
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/',
   beforeLoad: ({ location }) => {
-    throw redirect({ href: oldAddress(searchPath(STATE), location) });
+    throw redirect({ href: withQuery(searchPath(STATE), location) });
   },
 });
 
@@ -95,7 +99,7 @@ const oldHarvestRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/harvest',
   beforeLoad: ({ location }) => {
-    throw redirect({ href: oldAddress(harvestPath(STATE), location) });
+    throw redirect({ href: withQuery(harvestPath(STATE), location) });
   },
 });
 
@@ -103,7 +107,7 @@ const oldAreaRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/area/$area',
   beforeLoad: ({ location, params }) => {
-    throw redirect({ href: oldAddress(areaPath(STATE, encodeURIComponent(params.area)), location) });
+    throw redirect({ href: withQuery(areaPath(STATE, encodeURIComponent(params.area)), location) });
   },
 });
 

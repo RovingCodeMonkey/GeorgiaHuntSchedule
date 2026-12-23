@@ -1,6 +1,6 @@
 /**
  * A signed-in user's last search, kept on their account (`me.user.saved_search`) and restored on a
- * bare `/`. Stored as the URL's own params, so restoring goes through `validateSearch` like any old
+ * bare `/hunt/georgia`. Stored as the URL's own params, so restoring goes through `validateSearch` like any old
  * link: values the filters no longer know are dropped there. Pure, so the rules are unit-tested.
  */
 import type { SavedSearch } from '@ga-hunts/api/rpc';
@@ -63,7 +63,7 @@ export function fromSaved(saved: SavedSearch, today: string): SearchState {
   return compactSearch(search) as SearchState;
 }
 
-/** True when the URL asks for a search of its own: anything but the view (a bare `/` or `/?view=map` restores). */
+/** True when the URL asks for a search of its own: anything but the view (a bare `/hunt/georgia`, with or without `?view=map`, restores). */
 export function hasFilterParams(search: SearchState): boolean {
   return Object.entries(compactSearch(search)).some(([key]) => key !== 'view');
 }

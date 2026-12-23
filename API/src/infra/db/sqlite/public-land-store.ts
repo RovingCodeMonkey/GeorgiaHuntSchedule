@@ -251,6 +251,13 @@ export class SqlitePublicLandStore implements PublicLandStore {
     return settle(() => landDetails(this.db, id)[0] ?? null);
   }
 
+  nameOf(id: number): Promise<string | null> {
+    return settle(
+      () =>
+        this.db.select({ name: publicLands.name }).from(publicLands).where(eq(publicLands.id, id)).get()?.name ?? null,
+    );
+  }
+
   geometries(id: number): Promise<StoredGeometry[]> {
     return settle(() => {
       const land = this.db.select({ id: publicLands.id }).from(publicLands).where(eq(publicLands.id, id)).get();

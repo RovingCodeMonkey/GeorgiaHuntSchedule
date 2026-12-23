@@ -76,16 +76,27 @@ function mountRedirects(app: Hono<AppEnv>): void {
   app.get('/harvest', (c) => redirectTo(c, harvestPath(c.var.deps.profile.webName), 301));
   app.get('/area/:area', (c, next) => toCurrentArea(c, next, c.req.param('area')));
   app.get('/hunt/:state/area/:area', (c, next) =>
-    c.req.param('state') === c.var.deps.profile.webName ? toCurrentArea(c, next, c.req.param('area')) : next(),
+    c.req.param('state').toLowerCase() === c.var.deps.profile.webName
+      ? toCurrentArea(c, next, c.req.param('area'))
+      : next(),
   );
 }
 
 async function toCurrentArea(c: Context<AppEnv>, next: Next, area: string): Promise<Response | undefined> {
   const { profile, stores } = c.var.deps;
   const id = parseLandId(area);
-  const land = id === null ? null : await stores.publicLands.get(id);
-  const path = land && areaPath(profile.webName, areaParam(land.id, land.name));
-  if (path !== null && path !== c.req.path) return redirectTo(c, path, 301);
+  // A tidy address isn't worth a failed page: without the name the app still loads and says what is wrong.
+  const name =
+    id === null
+      ? null
+      : await stores.publicLands.nameOf(id).catch((error: unknown) => {
+          c.var.log.warn('area name not read', { error });
+          return null;
+        });
+  if (id !== null && name !== null) {
+    const path = areaPath(profile.webName, areaParam(id, name));
+    if (path !== c.req.path) return redirectTo(c, path, 301);
+  }
   await next();
   return undefined;
 }
@@ -100,7 +111,8 @@ function redirectTo(c: Context<AppEnv>, path: string, status: 301 | 302): Respon
  * Serves the built front end from the same origin as the API (no CORS needed):
  * hashed assets with long caching, other files as-is (with `no-cache` on the app shell, service
  * worker and web manifest), and index.html for any other non-API path so client-side routes and shared links
- * work. Old addresses redirect (`mountRedirects`). Pages carry `documentCsp`. Returns false (and mounts nothing) when there is no build.
+ * work. Old addresses redirect (`mountRedirects`). Pages carry `documentCsp`.
+ * Returns false (and mounts nothing) when there is no build.
  */
 export function mountWeb(app: Hono<AppEnv>, distPath: string): boolean {
   const root = resolve(distPath);
