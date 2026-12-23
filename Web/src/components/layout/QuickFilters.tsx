@@ -128,7 +128,7 @@ export function QuickFilters({ current, placement }: QuickFiltersProps): JSX.Ele
   return (
     <Box className={styles.rowWrap}>
       <ScrollArea h={QUICK_BAR_HEIGHT} scrollbars="x" type="never">
-        <Group h={QUICK_BAR_HEIGHT} pl="xs" pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
+        <Group h={QUICK_BAR_HEIGHT} pl={0} pr="xl" gap="xs" wrap="nowrap" role="group" aria-label="Quick filters">
           {buttons}
           {countList !== undefined && shown.length === 0 && (
             <Text size="sm" c="dimmed" style={{ whiteSpace: 'nowrap' }}>

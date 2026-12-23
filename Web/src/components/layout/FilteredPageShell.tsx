@@ -98,7 +98,7 @@ export function FilteredPageShell({
         {(rowButton || quickFilters) && (
           <Box className={classes.quickRow}>
             {rowButton && (
-              <Group h={QUICK_BAR_HEIGHT} pl="sm" wrap="nowrap" className={classes.quickRowFilters}>
+              <Group h={QUICK_BAR_HEIGHT} pl="sm" pr="xs" wrap="nowrap" className={classes.quickRowFilters}>
                 <FiltersButton
                   placement="row"
                   open={filterPanel.opened}
