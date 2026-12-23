@@ -1,8 +1,8 @@
 /** The box around a trip's areas and pins, for its maps to fit. */
 import type { PublicLandDto } from '../api/client';
 import { geometryBounds } from '../map/layers';
-import { boxAround, joinBoxes, type Box } from './geo';
-import type { TripDto } from './plan';
+import { boxAround, joinBoxes, type Box } from './core/geo';
+import type { TripDto } from './core/plan';
 
 /** The box around the trip's pins and the areas it is in, or null with nothing to show. */
 export function tripBounds(trip: Pick<TripDto, 'plans'>, lands: readonly PublicLandDto[]): Box | null {

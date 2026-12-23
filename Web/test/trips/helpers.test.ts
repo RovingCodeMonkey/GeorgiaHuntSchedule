@@ -1,6 +1,6 @@
 import type { HuntMarkDto } from '@ga-hunts/api/rpc';
 import { describe, expect, it } from 'vitest';
-import { areaAt, boxAround, holds, metresPerPixel } from '../../src/trips/geo';
+import { areaAt, boxAround, holds, metresPerPixel } from '../../src/trips/core/geo';
 import { tripCalendar } from '../../src/trips/ics';
 import {
   bookedByGoing,
@@ -12,8 +12,8 @@ import {
   pickedRanges,
   tripName,
   tripsForHunt,
-} from '../../src/trips/newTrip';
-import { sunLabel, sunTimes } from '../../src/trips/sun';
+} from '../../src/trips/core/newTrip';
+import { sunLabel, sunTimes } from '../../src/trips/core/sun';
 import { tripSummary } from '../msw/trips';
 
 const mark = (id: number, over: Partial<HuntMarkDto> = {}): HuntMarkDto => ({

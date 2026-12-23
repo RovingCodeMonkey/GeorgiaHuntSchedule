@@ -114,7 +114,7 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
   the cache; a 409 `STALE` puts the trip from its body (`ApiError.body`) in the cache and shows a yellow notice; a
   404 (removed meanwhile) asks for the trip again. Its options say what else to refresh: `marks`, and `me` for the
   invites counted there. `useCreateTrip` refreshes the marks (the hunts become Going).
-- **The plan** (`trips/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
+- **The plan** (`trips/core/plan.ts`, pure): `stopsOf(trip, me, day?)` groups the days that have the same plans into stops;
   in each, the hunts with the shared pins in their area, other shared pins, places to stay, own plans, nights without
   a place to stay (never the last day) and whether the day is open. `planDays` is a hunt's days (anyone's on it), a
   stay's nights (the day each night starts) or a pin's days (all when none). Words: `namesOf`, `stopLabel`,
@@ -127,16 +127,16 @@ The screens are described in [the trips screen file](../design/screens/trips.md)
 - **People** (`PeopleTab.tsx`): the list, `YourDatesSheet`, `InviteFriendsSheet`, `FriendTicks` (New trip uses it too)
   and `LeaveTripModal`.
 - **Elsewhere:** `MySeasonPanel` lists the hunt year's trips; `PlanHuntModal`'s Trip field offers `tripsForHunt` (`trips={false}`
-  on a trip's own pages); `FriendsPage` asks first when `sharedTrips` finds one (`trips/newTrip.ts`).
-- **New trip** (`trips/newTrip.ts`): `goingHunts` (Going hunts not yet over, their days from today on), `freeSets` (saved free days from today
+  on a trip's own pages); `FriendsPage` asks first when `sharedTrips` finds one (`trips/core/newTrip.ts`).
+- **New trip** (`trips/core/newTrip.ts`): `goingHunts` (Going hunts not yet over, their days from today on), `freeSets` (saved free days from today
   less the days Going hunts book), `pickedRanges` and `datesFrom` (the dates follow what is ticked), `datesProblem`
   (60 days at most). A hunt's Change days opens the plan sheet, so its days stay its mark's.
 - **The map** (`TripMap.tsx`) draws the trip's areas from `useAreaLands` (the area page's `['public-land', id]`
   queries), general areas as `@turf/circle` polygons and pins as markers. `data-map-idle`, `data-trip-pins` and
   `data-trip-areas` are for e2e. **The placer** (`PinPlacer.tsx`) keeps the pin (or a circle sized with
-  `metresPerPixel`) fixed in the middle; `areaAt` (`trips/geo.ts`, point in polygon, holes outside) names the area for
+  `metresPerPixel`) fixed in the middle; `areaAt` (`trips/core/geo.ts`, point in polygon, holes outside) names the area for
   the readout and the sheet, and the server stores its own answer.
-- **Sunrise and sunset** (`trips/sun.ts`) use the NOAA approximation in Georgia's time zone, at the day's first pin or
+- **Sunrise and sunset** (`trips/core/sun.ts`) use the NOAA approximation in Georgia's time zone, at the day's first pin or
   else the first area's point. **Add to my phone's calendar** (`trips/ics.ts`) is one all-day event, `uid`
   `trip-<id>@calendar.ga-hunts`, `SEQUENCE` = `rev`, its description the link: no places.
 - `BackShell` (`components/layout/`) is the header with Back that the area page and the trip's page share.

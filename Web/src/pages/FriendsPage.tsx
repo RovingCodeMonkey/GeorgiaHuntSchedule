@@ -31,8 +31,8 @@ import {
 } from '../friends/useFriends';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Section } from '../components/Section';
-import { sharedTrips } from '../trips/newTrip';
-import { listNames } from '../trips/plan';
+import { sharedTrips } from '../trips/core/newTrip';
+import { listNames } from '../trips/core/plan';
 import { useTrips } from '../trips/useTrips';
 
 /** Hunt invites, find people, answer requests and see friends (signed-in users). */

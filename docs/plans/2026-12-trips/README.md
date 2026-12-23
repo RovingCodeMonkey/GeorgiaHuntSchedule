@@ -307,8 +307,9 @@ Decision 15 means that the website is only the first of several things that use 
 - **A notification goes to a device** of some kind: a browser now, an iPhone or Android app later. One table, one sender
   per kind.
 - **What isn't drawing is plain TypeScript:** the connection, the queue, `stopsOf`, `tripName`. Those files in
-  `Web/src/trips/` import neither React nor Mantine, and get the clock, the network and the storage handed to them. A
-  separate app in React Native can use them, and the API's types, as they are.
+  `Web/src/trips/core/` import neither React, Mantine, TanStack Query, nor browser globals (enforced by ESLint), and get
+  the clock, the network and the storage handed to them. A separate app in React Native can use them, and the API's
+  types, as they are.
 - **Links are real addresses** (`/trips/12`, `/t`), which an app can take over later. If the site moves to another
   address, a redirect keeps a family's link working, because browsers carry the part after the `#` along. Notifications
   don't move with it: each person allows them again.
@@ -349,9 +350,8 @@ Decision 15 means that the website is only the first of several things that use 
 
 ## Notes from the Dec 23 review
 
-- Move pure TS modules into `Web/src/trips/core/` with an ESLint boundary keeping React, Mantine, TanStack Query, and
-  browser APIs out (planned in [modularize core stores](../2026-12-modularize-core-stores-and-schema.md)) before Stage 2
-  adds offline/live code.
+- **Done:** Pure TS modules moved into `Web/src/trips/core/` with an ESLint boundary keeping React, Mantine, TanStack
+  Query, and browser APIs out ([modularize core stores](../../history/2026-12-modularize-core-stores-and-schema.md)).
 - Resolve **age policy / COPPA** (Terms + age attestation) before Stage 2 stores precise GPS, chat, and photos on a
   site that features Youth hunts.
 - Stage 1's `useTrips.ts` relies on TanStack Query refetches rather than calling `/changes`. The polling is on

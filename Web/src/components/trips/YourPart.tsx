@@ -9,7 +9,7 @@ import { DatePickerInput } from '@mantine/dates';
 import { IconCalendar, IconCar, IconCheck, IconMapPinPlus, IconTent } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
 import { daysSummary } from '../../marks/days';
-import { campChoice, type MyPart, type TripDto } from '../../trips/plan';
+import { campChoice, type MyPart, type TripDto } from '../../trips/core/plan';
 import classes from './YourPart.module.css';
 
 /**

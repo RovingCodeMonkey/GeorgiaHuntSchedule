@@ -25,7 +25,7 @@ import { daysSummary, MAX_DAY_RANGES, rangesOf, type DayRange } from '../../mark
 import type { HuntMark, HuntMarkDto, MarkableHunt } from '../../marks/marks';
 import { dateRangeLabel, huntTitle } from '../../search/format';
 import { todayIso } from '../../search/when';
-import { tripsForHunt } from '../../trips/newTrip';
+import { tripsForHunt } from '../../trips/core/newTrip';
 import { useTripChange, useTrips } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
 import { UserAvatar } from '../UserAvatar';
