@@ -53,7 +53,7 @@ test('shows a week of bars, steps through the season and opens a bar in place', 
   const rows = hunts.getByRole('listitem');
   await expect(rows).toHaveCount(10);
   await expect(hunts.getByRole('button', { name: /^Plan / })).toHaveCount(0); // signed out: no mark buttons
-  await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^\/area\/\d+/);
+  await expect(rows.first().getByRole('link')).toHaveAttribute('href', /^\/hunt\/georgia\/area\/\d+-[a-z]/);
   await hunts.getByRole('button', { name: /^Show 10 more of / }).click();
   await expect(rows).toHaveCount(20);
   await expect(page).toHaveURL(/view=calendar/);
