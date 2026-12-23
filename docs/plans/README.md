@@ -84,7 +84,7 @@ resuming feature phases:
    (one PR, no migration): gate `HuntMap` `countRendered()` out of production + `setFeatureState` hover, consolidate
    `GET /api/me` + empty-search short-circuit, exclude signed-in-only chunks from anonymous precache, accessible
    `HuntsTable` tooltips, and shared `useFullscreenMapDialog` hook.
-4. **Done (#PRNUM):** [Smarter CI scoping and faster parallel Playwright runs](../history/2026-12-ci-path-scoping-and-e2e-speedup.md) (one PR, no
+4. **Done (#206):** [Smarter CI scoping and faster parallel Playwright runs](../history/2026-12-ci-path-scoping-and-e2e-speedup.md) (one PR, no
    migration): replace the binary docs-only check with a shared multi-scope classifier (`app` / `image` / `infra`) so
    docs-tooling and infra PRs skip Playwright/Docker and app PRs skip Terraform, and shard Playwright in parallel while
    preserving required check names.

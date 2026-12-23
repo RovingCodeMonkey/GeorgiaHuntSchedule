@@ -1,6 +1,6 @@
 # Plan: Smarter CI scoping and faster parallel Playwright runs
 
-Status: **Done** (Dec 23, 2026), as PR #PRNUM (no migration).
+Status: **Done** (Dec 23, 2026), as PR #206 (no migration).
 
 > Historical record, kept for the reasoning. The current rules are in
 > [Local development](../architecture/local-development.md#what-ci-runs).
