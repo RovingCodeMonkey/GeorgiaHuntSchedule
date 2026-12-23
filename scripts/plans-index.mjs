@@ -10,7 +10,7 @@
  *   next: The next step
  *   mockups: yes | no
  *   build: The next PR's model and effort (Opus or Sonnet, medium or high: "Opus, medium"), or none
- *   gemini: The next PR's Antigravity Gemini model ("Gemini Pro, high", "Gemini Pro, medium", "Gemini Flash"), or none
+ *   gemini: The next PR's Antigravity model ("Helium, high", "Orchestrator (Neon)", "Neon, high", "Neon, extra"), or none
  *   -->
  *
  * Usage: node scripts/plans-index.mjs          writes the table
@@ -31,8 +31,8 @@ export const END = '<!-- plans-index:end -->';
 export const STATUSES = ['In progress', 'Todo', 'Parked'];
 /** What the next PR may be built with in Claude Code. `none`: no PR comes next (parked, only for the owner or staff, or a shared design). */
 export const BUILDS = ['Opus, medium', 'Opus, high', 'Sonnet, medium', 'Sonnet, high', 'none'];
-/** What the next PR may be built with in Antigravity (Gemini). `none`: no PR comes next. */
-export const GEMINI_BUILDS = ['Gemini Pro, high', 'Gemini Pro, medium', 'Gemini Flash', 'none'];
+/** What the next PR may be built with in Antigravity (Gemini 4 / Orchestrator). `none`: no PR comes next. */
+export const GEMINI_BUILDS = ['Helium, high', 'Orchestrator (Neon)', 'Neon, high', 'Neon, extra', 'none'];
 const FIELDS = ['index', 'status', 'next', 'mockups', 'build', 'gemini'];
 
 /** The plan block of one plan file: `{ index, status, next, mockups, build, gemini }`. Throws with the file's name when it is wrong. */

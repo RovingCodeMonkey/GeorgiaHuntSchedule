@@ -6,7 +6,7 @@ status: Todo
 next: Build as `refactor/split-stores-schema` before AI/MCP and Trips stage 2 (no migration)
 mockups: no
 build: Opus, medium
-gemini: Gemini Pro, medium
+gemini: Orchestrator (Neon)
 -->
 
 Status: **Todo** (Dec 23, 2026). Integrated into Phase 4 (recommended right before AI/MCP and Trips Stage 2). One PR,

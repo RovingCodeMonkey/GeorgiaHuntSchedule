@@ -6,7 +6,7 @@ status: Todo
 next: Build as `fix/server-reliability-housekeeping` (next free migration)
 mockups: no
 build: Opus, high
-gemini: Gemini Pro, high
+gemini: Neon, high
 -->
 
 Status: **Todo** (Dec 23, 2026). Phase 0 #2 (do first). One PR, next free migration (Better Auth expiration indexes).
