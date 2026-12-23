@@ -92,7 +92,9 @@ own search, "My marks" included, so a shown button never opens an empty list.
   - before there is a location, one help line: "Set your location to see distances and pick how far to look.";
   - then the source ("Using your device location (±12 m)") with **Clear**, and **Within** as chips: Any, 10, 25, 50,
     100, 250 mi;
-  - "Include my approximate location when sharing".
+  - "Include my approximate location when sharing";
+  - distances show as "Under 1 mi", then whole miles, because they are measured from a point rounded to about 0.6 miles.
+    The dot stays where the hunter is; the radius circle is drawn around the rounded point.
 
 Screenshots:
 

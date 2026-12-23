@@ -41,12 +41,13 @@ Do not change search semantics silently; `Web/` depends on every rule below:
   - On public routes `specification` takes only `HUNT_SPECIFIC_TAGS` (a 400 otherwise; staff routes take every tag), and the deer-only ones (`DEER_ONLY_SPECIFIC_TAGS`) are dropped unless Deer is among the animals searched after group expansion (an empty Animal filter counts as without Deer).
 - Hunts made by the feral hog rule (`origin = 'hog-rule'`) match a public search (search, locations, names, calendar, export) only when the animals searched, after group expansion, include Feral Hog; see [Feral hogs](api-domain-features.md#feral-hogs).
 - **Quick filters:** `POST /api/hunts/quick-filters/search` takes the search body (`HuntSearchSchema`; the Web sends the buttons' search without an animal: latest year, `scope: 'public'`, `hide_specialty`, the Open soon window from the user's local today, `marks`) and returns `{ quick_filters }`: every `profile.quickFilters` entry in order (`QuickFilterDto`: `key`, `label`, `animal` or `group`, `icon` from `animalIcons`, by the group's label for a group) with `hunt_count`, 0 included.
-  - The body's `animal`, `animal_group`, sort, and paging are ignored. `quickFilterCounts` (`services/hunt-search.ts`) resolves the filter once (`resolveFilter`: `marks` without a session is a 401) and counts each entry through `withProfileGroups`, as the search does, with `HuntStore.countHunts` (the search's `COUNT` on the same `WHERE`, no rows loaded; one animal per hunt row, so no `DISTINCT`). Only `marks` makes it `private, no-store`.
+  - The body's `animal`, `animal_group`, sort, and paging are ignored. `quickFilterCounts` (`services/hunt-search.ts`) takes each entry through `withProfileGroups`, as the search does, and counts it: with a radius or `marks` from the [shared lists](#shared-hunt-lists), else with `HuntStore.countHunts` (`countsForSearch`; the search's `COUNT` on the same `WHERE`, no rows loaded; one animal per hunt row, so no `DISTINCT`). `marks` without a session is a 401. Only `marks` makes it `private, no-store`.
   - `GET /api/hunts/filters` adds `quickFilters` (the entries without counts: the Web shows them all when the counts fail).
 - `GET /api/hunts/filters?scope=` gives `animalGroups` (each group cut to the side's animals, `animalGroupOptions`) and leaves `"Not Specified"` out of `animals` and `weaponTypes` (staff options without `scope` keep it).
 - `lat`/`lon` go together:
   - **With `radius_miles`**, hunts with no public land, or with land outside the radius, are dropped.
   - **Without a radius**, every hunt is kept; the distance sort puts unmeasured hunts (statewide/zone) last. The Web's "Any distance" sends no radius.
+  - The Web rounds the point to two decimals (about 0.6 miles) before it sends it, so the API never has an exact position.
 - Every sort ends with `id` as a tie-break.
 - **SQLite query optimization & indexes** (`hunt-query.ts` + migration `0037_search_indexes.sql`):
   - Covering/composite indexes on `hunt_specifications(specification_id, hunt_id)` (for `hide_specialty=true`), `hunts(season_start_year, animal_id, origin)`, `hunts(import_id)`, `hunt_counties(county_id, hunt_id)`, and `public_land_counties(county_id)`.
@@ -96,12 +97,31 @@ Finished, compressed public answers are kept in the app's memory (`ResponseCache
   - **Searches:** everything people can vary: hunt searches, map points, names, calendar week, month and month rail, quick filter counts, area pages, booklet excerpts, harvest results for chosen lands. At most `SEARCH_CACHE_MB` (32; 0 turns this part off). Stored when asked for the second time within 24 hours; the one unused longest goes first when full; one unused for 24 hours goes too.
 - **Clearing:** a new token empties both parts. An answer is stored only if the token is the same after the work as before it. Which searches were asked for (fingerprints, at most 10,000) survives, so popular ones are stored again at once. Identical requests at the same moment share one piece of work.
 - **The key** is the checked search with each filter list sorted and without repeats (`prepareSearch`), plus what the endpoint adds (sort, page, days shown), hashed. **A new field a search answer depends on must be in the key:** filter fields are by themselves; anything else is passed to `entry(kind, parts)`.
-- **Never kept** (`entry` is null, `cache: skip` in the log): a search with a location, an answer worked out for a signed-in person, free-day counts (`/calendar/ranges/search`: one person's dates), `/public-lands/near`, exports, and anything that isn't a `200`.
+- **Never kept** (`entry` is null, `cache: skip` in the log): a search with a location (what it shares with others is, see [Shared hunt lists](#shared-hunt-lists)), an answer worked out for a signed-in person, free-day counts (`/calendar/ranges/search`: one person's dates), `/public-lands/near`, exports, and anything that isn't a `200`.
+- **A point without a radius** changes nothing in counts, names and calendars, so `withoutIdlePoint` drops it there and everyone shares one answer. Hunts and map points carry distances, so they keep it.
 - **Signed-in people share the public copy when nothing of theirs changes it:** `marks` is dropped when it hides none of their marks, and a Recommended sort is worked out without a viewer when they have no Interested or Going hunt (`HuntMarkStore.statuses`). Their answer stays `Cache-Control: private, no-store`.
 - **Encodings (`EncodedJson`, `http/encoded-json.ts`):** the gzip copy is stored and unpacked for a client that doesn't take gzip. Up to 256 K characters it is made at once (1 to 2 ms for a page of hunts, 5 ms at the limit): handed to Node's threads on a busy one-core server, a small answer waited 200 ms or more. Reference GETs also send a weak `ETag` and `Cache-Control: no-cache`, and answer `304`.
 - **The map outlines** keep a check of their own, so a hunt edit doesn't compress them again ([Land outlines](api-domain-features.md#land-outlines)).
 - **The request log** has `cache: hit | miss | skip`, never the key or the search. Rate limits run first, so a hit counts too.
 - **Load test:** `node scripts/load-test.mjs --url …` sends a mix of page loads, searches, map and calendar views. Its header says how to start the server for it. Never aim it at a site people are using.
+
+### Shared hunt lists
+
+A search near a point, or with someone's marks, has an answer of its own that is never kept. What it has in common with everyone else's is, in the same two parts of the cache and cleared with them (`SharedMemory`, `services/hunt-lists.ts`):
+
+| Kept                               | Part     | What it holds                                                                                                                    |
+| ---------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **Hunt facts**, per hunt year      | Long     | What each sort, a cluster and the map need of a hunt (`HuntFacts`): each sort's value, and the scores before closeness and marks |
+| **Hunt cards**                     | Long     | Each hunt's JSON without its distance (`http/hunt-cards.ts`), made when a page first shows it                                    |
+| **Land ruts**                      | Long     | For map points, filled in as lands come up                                                                                       |
+| **Hunt lists**, per set of filters | Searches | The ids of the matching hunts, 4 bytes each; stored the first time, unlike an answer                                             |
+
+- **`HuntLists`** then works out one search: it takes the list, drops hunts outside the radius (`landDistances`) and with hidden marks, sorts in memory (`orderHunts`, `domain/hunt-order.ts`), and adds each distance to its card. Hunts, map points and quick filter counts use it (`fromLists` in `routes/hunts.ts`).
+- **Never put a location, a user or a mark in a shared key or value**; `test/http/cached-answers.test.ts` checks it.
+- **The SQL search is the reference**, and still answers searches that are the same for everyone, names and calendars with a radius, exports and staff pages. `huntFacts` reads its values with the same SQL expressions, and `test/http/hunt-lists.test.ts` compares about 140 random searches both ways, in every sort. **A new sort key** needs its value in `HuntFacts` (it won't compile without).
+- **A change while a search runs:** the shared values are read one after another, so `whileUnchanged` drops an answer whose data version moved, and the SQL search answers instead.
+- **The first search after a change** reads the hunt year's facts again, about 0.15 s.
+- **Measured** (Dec 23, 2026, the owner's PC): any animal nearest first 78 ms before, 13 after; deer within 50 miles 35 and 2; deer by Recommended 66 and 6; deer map points 26 and 8.
 
 ## Exports
 

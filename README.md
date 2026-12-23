@@ -127,7 +127,8 @@ it back if it isn't healthy. The settings are in `deploy/.env.example`. The AWS 
   address may have two. Refusals are `429` with
   `Retry-After`. Public request bodies are capped at 64 KB and requests at 30 seconds; staff routes have their own limits
   (`MAX_UPLOAD_MB`, `REQUEST_TIMEOUT_MS`).
-- **Memory for common searches:** `SEARCH_CACHE_MB` (default 32, per process) holds finished answers, and the ones unused
+- **Memory for common searches:** `SEARCH_CACHE_MB` (default 32, per process) holds finished answers and the hunt lists that
+  "near me" searches share, and the ones unused
   longest go first. `0` turns it off. Staff edits, imports and a CLI run against the live database clear it by themselves.
 - **How much a server can carry:** `node scripts/load-test.mjs --url …` measures it. Its first lines say how to start the
   server for the test; never aim it at a site people are using.
@@ -294,7 +295,7 @@ API-only commands (`extract`, `import-geometries`, `db:migrate`, …) are listed
 - Corps of Engineers projects' permits and rules (`API/seed/corps-lands.json`) are summarised from the projects' and
   recreation.gov's public pages and Georgia DNR's federal area pages, each with its link and date.
 - Harvest statistics, when imported, come from the DNR's public ArcGIS layer behind its "WMA Hunt Summaries" dashboard.
-- The user's location stays in the browser. It is never put in a URL, unless the user chooses to share it with a link, and then it is rounded to about 1 km.
+- The user's exact location stays in the browser. Searches and downloads send it rounded to about 0.6 miles (1 km), and it isn't stored. It is never put in a URL, unless the user chooses to share it with a link, and then it is rounded the same way.
 - Base maps are free and need no API keys: OpenFreeMap, plus USGS Topo and Imagery. Their attributions must stay visible.
 
 ## Licence

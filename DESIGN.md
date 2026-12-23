@@ -117,7 +117,8 @@ new file there and a row here.
 
 1. **Privacy.**
    - The user's location is never put in the URL or sent anywhere except the search and export requests, both
-     POSTed so it stays out of request URLs and logs.
+     POSTed so it stays out of request URLs and logs, and rounded to about 0.6 miles (1 km) before it leaves the
+     browser. So distances are shown in whole miles, never tenths.
    - A shared link includes it only if the user opts in, and then rounded to about 1 km.
    - Friends see each other's names, sign-in photos and (unless turned off) marks, never an email address or phone
      number. Finding someone needs their exact email or phone, or their consent to be found by name.
