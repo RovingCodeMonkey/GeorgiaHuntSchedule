@@ -512,6 +512,7 @@ function TripLoaded({ trip, me }: { readonly trip: TripDto; readonly me: string 
       )}
       <PlanSheet
         request={plan.request}
+        trips={false}
         onClose={() => {
           plan.close();
           // The days changed there are this user's mark: the trip shows them.

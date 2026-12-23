@@ -10,21 +10,31 @@ import { dropPersonalQueries, useShowMarks } from '../../marks/useMarks';
 import { ShowMarksControl } from '../marks/ShowMarks';
 import { UserAvatar } from '../UserAvatar';
 
-/** "Account menu (2 friend requests, 1 hunt invite, showing going only)". */
-function menuLabel(requests: number, invites: number, markedOnly: string | null): string {
+/** "Account menu (2 friend requests, 1 hunt invite, 1 trip invite, showing going only)". */
+function menuLabel(requests: number, invites: number, trips: number, markedOnly: string | null): string {
   const notes = [
     ...(requests > 0 ? [`${String(requests)} friend request${requests === 1 ? '' : 's'}`] : []),
     ...(invites > 0 ? [`${String(invites)} hunt invite${invites === 1 ? '' : 's'}`] : []),
+    ...(trips > 0 ? [`${String(trips)} trip invite${trips === 1 ? '' : 's'}`] : []),
     ...(markedOnly ? [`my marks: ${markedOnly.toLowerCase()}`] : []),
   ];
   return notes.length > 0 ? `Account menu (${notes.join(', ')})` : 'Account menu';
 }
 
+/** How many wait for an answer, beside the menu item that leads to them. */
+function WaitingBadge({ n }: { readonly n: number }): JSX.Element {
+  return (
+    <Badge size="sm" color="red" circle aria-label={`${String(n)} waiting`}>
+      {n > 9 ? '9+' : n}
+    </Badge>
+  );
+}
+
 /**
  * Signed in: avatar menu ("My marks" choice, Going hunts as an `.ics`, trips, friends, account, admin
  * area for staff, sign out).
- * The avatar shows the number of friend requests and hunt invites waiting, else a dot while "My
- * marks" isn't the default.
+ * The avatar shows the number of friend requests, hunt invites and trip invites waiting (Friends and Trips show
+ * their own), else a dot while "My marks" isn't the default.
  * Signed out: a "Sign in" button only when the site allows registration; while accounts are
  * invite-only the public header stays clean (staff go to /admin, which sends them to sign in).
  */
@@ -45,8 +55,9 @@ export function AccountMenu(): JSX.Element | null {
       </Button>
     );
   }
-  const { friend_requests: friendRequests, hunt_invites: huntInvites } = user.notices;
+  const { friend_requests: friendRequests, hunt_invites: huntInvites, trip_invites: tripInvites } = user.notices;
   const requests = friendRequests + huntInvites;
+  const waiting = requests + tripInvites;
 
   const signOut = async (): Promise<void> => {
     // Loaded on demand: public pages never download the auth client.
@@ -62,11 +73,11 @@ export function AccountMenu(): JSX.Element | null {
     <Menu position="bottom-end" shadow="md" width={280} withinPortal>
       <Tooltip label={`Signed in as ${user.email}`}>
         <Menu.Target>
-          <UnstyledButton aria-label={menuLabel(friendRequests, huntInvites, markedOnly)}>
+          <UnstyledButton aria-label={menuLabel(friendRequests, huntInvites, tripInvites, markedOnly)}>
             <Indicator
-              disabled={requests === 0 && !markedOnly}
-              {...(requests > 0 && { label: requests > 9 ? '9+' : String(requests), color: 'red' })}
-              size={requests > 0 ? 16 : 10}
+              disabled={waiting === 0 && !markedOnly}
+              {...(waiting > 0 && { label: waiting > 9 ? '9+' : String(waiting), color: 'red' })}
+              size={waiting > 0 ? 16 : 10}
               offset={4}
               withBorder
             >
@@ -96,20 +107,19 @@ export function AccountMenu(): JSX.Element | null {
           Add my Going hunts to my calendar
         </Menu.Item>
         <Menu.Divider />
-        <Menu.Item component={Link} to="/trips" leftSection={<IconMap2 size={16} />}>
+        <Menu.Item
+          component={Link}
+          to="/trips"
+          leftSection={<IconMap2 size={16} />}
+          {...(tripInvites > 0 && { rightSection: <WaitingBadge n={tripInvites} /> })}
+        >
           Trips
         </Menu.Item>
         <Menu.Item
           component={Link}
           to="/friends"
           leftSection={<IconUsers size={16} />}
-          {...(requests > 0 && {
-            rightSection: (
-              <Badge size="sm" color="red" circle aria-label={`${String(requests)} waiting`}>
-                {requests > 9 ? '9+' : requests}
-              </Badge>
-            ),
-          })}
+          {...(requests > 0 && { rightSection: <WaitingBadge n={requests} /> })}
         >
           Friends
         </Menu.Item>

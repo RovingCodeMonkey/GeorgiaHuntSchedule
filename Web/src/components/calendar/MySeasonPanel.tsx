@@ -1,7 +1,8 @@
 import { Alert, Button, Group, Paper, Stack, Text, Title } from '@mantine/core';
-import { IconAlertTriangle, IconCalendarPlus } from '@tabler/icons-react';
+import { IconAlertTriangle, IconCalendarPlus, IconPlus } from '@tabler/icons-react';
 import { useMemo, type JSX, type ReactNode } from 'react';
 import { areaPageLink } from '../../app/addresses';
+import { huntYear } from '../../calendar/free';
 import { markSpan } from '../../calendar/conflicts';
 import {
   companions,
@@ -15,7 +16,10 @@ import { daysSummary } from '../../marks/days';
 import { huntOfMark, type HuntMarkDto } from '../../marks/marks';
 import { useGoingCalendar } from '../../marks/useGoingCalendar';
 import { countLabel, huntTitle } from '../../search/format';
+import { useMe } from '../../auth/session';
+import { useTrips } from '../../trips/useTrips';
 import { AnchorLink } from '../AnchorLink';
+import { ButtonLink } from '../ButtonLink';
 import type { PlanRequest } from './usePlanSheet';
 
 export interface MySeasonPanelProps {
@@ -80,9 +84,66 @@ function Row({ text, action }: { readonly text: ReactNode; readonly action: Reac
   );
 }
 
+/** The user's trips in the hunt year that aren't over: invites first, then on now and coming up; and New trip. */
+function Trips({ season }: { readonly season: number }): JSX.Element {
+  const { data } = useTrips();
+  const me = useMe().data?.user?.id;
+  const year = huntYear(season);
+  const trips = data
+    ? [...data.invites, ...data.now, ...data.coming].filter((t) => t.from <= year.to && t.to >= year.from)
+    : [];
+  return (
+    <Block title="Trips">
+      {trips.map((t) => {
+        const link = { to: '/trips/$tripId', params: { tripId: String(t.id) } } as const;
+        const others = t.people.filter((p) => p.id !== me);
+        const invited = t.status === 'invited';
+        return (
+          <Row
+            key={t.id}
+            text={
+              <>
+                <AnchorLink {...link} size="sm" underline="always">
+                  {t.name}
+                </AnchorLink>{' '}
+                · {daysSummary([t])}
+                {invited
+                  ? ` · ${t.invited_by ? `${t.invited_by.name} invited you` : 'you’re invited'}`
+                  : `${t.hunt_ids.length > 0 ? ` · ${countLabel(t.hunt_ids.length, 'hunt')}` : ''}${
+                      others.length > 0 ? ` · w/ ${namesLabel(others)}` : ''
+                    }`}
+              </>
+            }
+            action={
+              <ButtonLink
+                {...link}
+                size="compact-sm"
+                variant={invited ? 'light' : 'default'}
+                aria-label={`${invited ? 'Answer' : 'Open'} ${t.name}`}
+                style={NO_SHRINK}
+              >
+                {invited ? 'Answer' : 'Open'}
+              </ButtonLink>
+            }
+          />
+        );
+      })}
+      <ButtonLink
+        to="/trips/new"
+        size="compact-sm"
+        variant="default"
+        leftSection={<IconPlus size={16} aria-hidden />}
+        style={{ alignSelf: 'flex-start' }}
+      >
+        New trip
+      </ButtonLink>
+    </Block>
+  );
+}
+
 /**
  * My season, beside My hunts (a tab of its own on phones): the season in numbers, any Going hunts
- * that clash (with "Fix" to change one), the Going hunts (names linking to their area pages), the
+ * that clash (with "Fix" to change one), the trips, the Going hunts (names linking to their area pages), the
  * Interested ones ("Pick days", to go), and
  * friends' Going hunts the user can join in one step. "Export .ics" at the foot saves every Going
  * hunt as a calendar file (the account menu's file).
@@ -138,6 +199,8 @@ export function MySeasonPanel({ season, marks, friendHunts, onPlan }: MySeasonPa
             </Stack>
           </Alert>
         ))}
+
+        <Trips season={season} />
 
         <Block title="Going">
           {going.length === 0 && (

@@ -6,6 +6,7 @@ import {
   Group,
   Loader,
   Menu,
+  Modal,
   Stack,
   Text,
   TextInput,
@@ -30,6 +31,9 @@ import {
 } from '../friends/useFriends';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { Section } from '../components/Section';
+import { sharedTrips } from '../trips/newTrip';
+import { listNames } from '../trips/plan';
+import { useTrips } from '../trips/useTrips';
 
 /** Hunt invites, find people, answer requests and see friends (signed-in users). */
 export function FriendsPage(): JSX.Element {
@@ -93,6 +97,10 @@ function FriendList({
   readonly links: readonly FriendLinkDto[];
   readonly onRemove: (userId: string) => void;
 }): JSX.Element {
+  const trips = useTrips().data;
+  // Someone on a trip with this user stays on it: that is asked about first.
+  const [asking, setAsking] = useState<{ readonly id: string; readonly name: string } | null>(null);
+  const together = asking && trips ? sharedTrips(trips, asking.id) : [];
   return (
     <Section title="Your friends" description="Friends see which hunts you’re interested in or going on.">
       {links.length === 0 ? (
@@ -112,7 +120,8 @@ function FriendList({
                 <Menu.Item
                   color="red"
                   onClick={() => {
-                    onRemove(link.user.id);
+                    if (trips && sharedTrips(trips, link.user.id).length > 0) setAsking(link.user);
+                    else onRemove(link.user.id);
                   }}
                 >
                   Remove from friends
@@ -122,6 +131,41 @@ function FriendList({
           </PersonRow>
         ))
       )}
+      <Modal
+        opened={asking !== null}
+        onClose={() => {
+          setAsking(null);
+        }}
+        title={`Remove ${asking?.name ?? ''} from your friends?`}
+        centered
+        closeButtonProps={{ 'aria-label': 'Close' }}
+      >
+        <Stack gap="sm">
+          <Text size="sm">
+            You’re both on {listNames(together.map((t) => t.name))}. This doesn’t take either of you off it: you still
+            see each other there. To end that, leave the trip, or remove them on its People tab if you made it.
+          </Text>
+          <Group justify="flex-end" gap="xs">
+            <Button
+              variant="default"
+              onClick={() => {
+                setAsking(null);
+              }}
+            >
+              Cancel
+            </Button>
+            <Button
+              color="red"
+              onClick={() => {
+                if (asking) onRemove(asking.id);
+                setAsking(null);
+              }}
+            >
+              Remove from friends
+            </Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Section>
   );
 }

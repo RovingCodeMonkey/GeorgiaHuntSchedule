@@ -10,9 +10,12 @@ const PlanHuntModal = lazy(() => import('../marks/PlanHuntModal'));
 export function PlanSheet({
   request,
   onClose,
+  trips = true,
 }: {
   readonly request: PlanRequest | null;
   readonly onClose: () => void;
+  /** Whether it offers to put the hunt on a trip (not from a trip's own pages). */
+  readonly trips?: boolean;
 }): JSX.Element | null {
   if (!request) return null;
   return (
@@ -24,6 +27,7 @@ export function PlanSheet({
         mark={request.mark}
         initialDays={request.initialDays}
         initialStatus={request.initialStatus}
+        trips={trips}
         onClose={onClose}
       />
     </Suspense>

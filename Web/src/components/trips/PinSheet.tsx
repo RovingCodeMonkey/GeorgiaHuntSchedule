@@ -138,9 +138,10 @@ export function PinSheet({
   };
 
   const pickKind = (next: TripPinKind): void => {
-    // Switching between a place to stay and anything else: nights and days mean different things.
-    if (isStay({ kind: next }) !== stay) setDays(null);
     setKind(next);
+    // Switching between a place to stay and anything else: nights and days mean different things.
+    if (isStay({ kind: next }) === stay) return;
+    setDays(null);
     if (!plan && canEdit) setAudience(isStay({ kind: next }) ? 'everyone' : 'one');
   };
 
