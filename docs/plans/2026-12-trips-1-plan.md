@@ -2,12 +2,14 @@
 
 <!-- plan
 index: Trips, stage 1: the trip page, pins, area borders, and inviting friends
-status: Todo
-next: After the July 2027 launch and the Availability tab, build as three stacked PRs, `feat/trips-api` first (next free migration)
+status: In progress
+next: Being built on `feat/trips-api` (migration `0041`, after the Availability tab's `0040`); `feat/trips` waits for the Availability tab
 mockups: yes
 -->
 
-Status: **Todo** (Dec 22, 2026). Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
+Status: **In progress** (Dec 22, 2026). The owner asked that day to start building now, before the launch. The first
+PR, `feat/trips-api`, is being built; it needs nothing from the Availability tab, which another branch is building.
+`feat/trips` waits for that tab. Read the [shared design](2026-12-trips/README.md) first: it holds the owner's
 decisions, who sees and changes what, the tables, and what keeps a separate phone app possible.
 
 ## What the user gets
