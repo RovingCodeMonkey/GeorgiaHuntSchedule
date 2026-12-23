@@ -29,7 +29,7 @@ Setting up a checkout, dependencies, and the servers' ports. The rules every ses
 | `Dockerfile`, `.dockerignore`                                       | `check:docs` | –             | yes                       | –                           |
 | `deploy/`, workflows other than `check.yml`                         | `check:docs` | –             | yes                       | yes                         |
 | `infra/`                                                            | `check:docs` | –             | –                         | yes                         |
-| `check.yml`, or a file no rule names                                | all          | yes           | yes                       | yes                         |
+| `check.yml`, `scripts/ci-changes.*`, or a file no rule names        | all          | yes           | yes                       | yes                         |
 
 - **Everything runs** after a merge, for a pull request stacked on another branch, and when the script can't tell. A new kind
   of file runs everything until it gets a rule in `scripts/ci-changes.mjs`, with a case in its test.

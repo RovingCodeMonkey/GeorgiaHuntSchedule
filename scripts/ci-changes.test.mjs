@@ -50,7 +50,6 @@ test('documents and the tools for them need no scope', () => {
     'scripts/plans-index.test.mjs',
     'scripts/screenshots.test.mjs',
     'scripts/agent-docs.test.mjs',
-    'scripts/ci-changes.mjs',
     'scripts/sync-main.mjs',
   ]) {
     assert.deepEqual(needed(path), [], path);
@@ -71,6 +70,7 @@ test('the app needs its own checks and the image, not Terraform', () => {
     'tsconfig.base.json',
     'scripts/bundle-budget.mjs',
     'scripts/precompress.mjs',
+    'scripts/precompress.test.mjs',
     'scripts/ports.mjs',
     'scripts/proc.mjs',
     'scripts/with-ports.mjs',
@@ -88,6 +88,7 @@ test('the image, the deploy files, the workflows and Terraform', () => {
   assert.deepEqual(needed('infra/terraform/box/main.tf'), ['infra']);
   assert.deepEqual(needed('infra/terraform/README.md'), ['infra']);
   assert.deepEqual(needed('.github/workflows/check.yml'), ALL);
+  assert.deepEqual(needed('scripts/ci-changes.mjs'), ALL);
 });
 
 test('several files need what each of them needs', () => {

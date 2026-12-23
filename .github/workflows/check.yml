@@ -98,7 +98,7 @@ jobs:
         run: npx playwright install chromium
         working-directory: Web
       # Ubuntu's servers sometimes take four minutes over these 25 MB. The packages fit one version of GitHub's machine, so
-      # a new version downloads them again.
+      # a new version downloads them again. When the list of packages below changes, change the key too.
       - name: Cache the system packages
         id: packages
         if: needs.changes.outputs.app != 'false'

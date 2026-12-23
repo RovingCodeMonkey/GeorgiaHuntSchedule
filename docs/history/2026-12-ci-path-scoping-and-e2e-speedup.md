@@ -24,6 +24,8 @@ The same 230 browser tests run, 115 on each: 18.5 minutes in one job became 9.9 
   seconds over them on some machines, in the 23-minute run and in the first split one (15:24). With two machines that happens to one
   of them more often. The kept copy belongs to one version of GitHub's machine and of Playwright; the same packages are installed.
 - **`scripts/agent-docs.test.mjs`** counts as a script for documents. It is newer than the plan.
+- **`scripts/ci-changes.*` runs everything,** where the plan had it run only the document checks: a mistake in it would let later
+  pull requests skip checks they need.
 - **Any path no rule names runs everything,** not only a new top-level file: `scripts/stop.mjs` and `.claude/settings.json` do.
 - **The jobs have `if: !cancelled()`,** because a job whose `needs` failed is skipped, and GitHub counts skipped as passed. A run
   cancelled during `changes` was tried: the other jobs report `cancelled`, which doesn't pass.
