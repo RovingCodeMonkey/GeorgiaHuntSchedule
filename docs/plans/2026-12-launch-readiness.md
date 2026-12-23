@@ -46,12 +46,13 @@ email addresses, phone numbers, hunting plans and friendships from strangers. To
    - `user.delete` in `audit_log` keeps the email, and older rows keep it as `actor_label`. Replace both with "deleted
      user" for plain users when they delete themselves. Staff entries stay.
    - Sign-in events of plain users are kept forever. Delete them after 12 months, in the daily timer.
-   - Litestream and the snapshots keep old copies for up to 90 days
+   - Litestream and the snapshots keep old copies for up to 120 days: 90, then 30 as a deleted version
      ([AWS deployment](2026-12-aws-deployment.md), section 3.3). The privacy page says so.
 5. **Email health.**
    - SES suspends senders whose mail bounces or is reported as spam. Terraform `base` turns on SES's account
      suppression list, and alarms to the owner's email when the bounce rate passes 3% or complaints pass 0.05%.
-   - `MAIL_FROM` is on the site's domain, with DKIM (already planned), SPF and a DMARC record.
+   - `MAIL_FROM` is on the site's domain, with DKIM, SPF and a DMARC record (done: the records are in
+     `infra/terraform/base/address.tf`).
 6. **A launch check**, `docs/ops/launch-checklist.md`: the gate list in [the plans' build order](README.md), with who
    checked each item and when.
 

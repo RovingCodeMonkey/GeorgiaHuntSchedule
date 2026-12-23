@@ -137,3 +137,40 @@ jobs:
       - name: Practice deploy
         if: steps.changes.outputs.docs_only != 'true'
         run: deploy/test/stack.sh ga-hunts:ci
+
+  infra:
+    name: Terraform and the new server's set-up
+    # The server's own Ubuntu: bootstrap.sh runs on this machine.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # As in the jobs above.
+      - name: Are only documents changed?
+        id: changes
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: node scripts/docs-only.mjs
+      - uses: hashicorp/setup-terraform@v4
+        if: steps.changes.outputs.docs_only != 'true'
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      # No AWS account and no keys: the tests run against a made-up AWS.
+      - name: Check both Terraform folders
+        if: steps.changes.outputs.docs_only != 'true'
+        run: |
+          terraform fmt -check -diff -recursive infra/terraform
+          for folder in base box; do
+            terraform -chdir=infra/terraform/$folder init -backend=false -input=false -lockfile=readonly
+            terraform -chdir=infra/terraform/$folder validate
+            terraform -chdir=infra/terraform/$folder test
+          done
+      - name: Check the shell scripts
+        if: steps.changes.outputs.docs_only != 'true'
+        run: shellcheck --severity=warning infra/terraform/box/bootstrap.sh infra/terraform/box/test/bootstrap.sh
+      # The real script on this throwaway machine: SSH, Docker, swap and fail2ban are really set up, then checked.
+      - name: Practice set-up of a new server
+        if: steps.changes.outputs.docs_only != 'true'
+        run: infra/terraform/box/test/bootstrap.sh

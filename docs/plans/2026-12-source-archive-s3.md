@@ -3,7 +3,7 @@
 <!-- plan
 index: Raw source files in S3
 status: Todo
-next: After the AWS deployment's Terraform: the archive bucket, seeds written on apply, `seed-sync.yml`
+next: The S3 adapter, seeds written on apply, `seed-sync.yml` (the bucket, key and role are in Terraform)
 mockups: no
 build: Opus, medium
 -->
@@ -26,11 +26,14 @@ its sections 7 and 11 hold the reasoning.
 
 ## Build (one PR, after the deployment's base Terraform)
 
-1. **Bucket:** a second bucket beside the deployment's database bucket, e.g. `ga-hunts-sources` (us-east-1, SSE-S3,
+1. **Bucket** (done, in `infra/terraform/base`; the key may also list the bucket, so a missing file answers 404 and not 403):
+   a second bucket beside the deployment's database bucket, e.g. `ga-hunts-sources` (us-east-1, SSE-S3,
    public access blocked, **versioning on**, **no expiry** on `raw/`; not the database bucket, whose lifecycle expires old
    versions after 30 days). The app's IAM user gets `s3:PutObject` and `s3:GetObject` on it, no delete. A few hundred MB
    a year at most. The deployment's Terraform gains the bucket and policy.
 2. **S3 adapter** for `SourceArchive`, chosen by config (`SOURCE_ARCHIVE_BUCKET`); the folder (`SOURCE_ARCHIVE_DIR`) stays the default.
+   Its three settings (`SOURCE_ARCHIVE_BUCKET`, `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`) also go into `deploy/compose.yaml`
+   and `deploy/.env.example`; `terraform output server_env` already gives their values.
 3. **Seeds written on apply:** after every apply, the server writes every seed file returned by `seedFilesOf` (e.g.
    both `land-shapes.geojson` and `land-areas.geojson` for `land-outlines`) to `seeds/<file>` in the bucket; place
    aliases go to `seeds/place-aliases.json`.

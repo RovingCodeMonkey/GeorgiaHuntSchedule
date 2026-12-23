@@ -3,14 +3,15 @@
 <!-- plan
 index: AWS deployment
 status: In progress
-next: Section 5 items 10 onwards (Terraform, workflows, runbook); the site's address will likely be huntgeorgia.rovingcodemonkey.io
+next: Section 5 items 12 onwards (workflows, uptime check, runbook); the site's address will likely be huntgeorgia.rovingcodemonkey.io
 mockups: no
 build: Opus, high
 -->
 
 Status: **in progress** (Dec 18, 2026). The app changes are built: section 5 item 1 in
 `fix/api-hardening-and-observability`, items 2 to 7 in `feat/deploy-app-readiness`. The image and `deploy/` (items 8 and 9)
-are built too, and CI runs a practice deploy with them. Section 6 is answered; the address may still change. Terraform (item 10) comes next; each numbered change in section 5 can be its own PR.
+are built too, and CI runs a practice deploy with them. Terraform (item 10) is written and tested against a made-up AWS, not yet
+applied to a real account. Section 6 is answered; the address may still change. The workflows (item 12) come next; each numbered change in section 5 can be its own PR.
 
 Goals, in order: deploys happen on their own after a merge, the database can be restored to any recent moment, the
 whole environment can be rebuilt from nothing, pages are quick in the eastern US, and the monthly bill stays as low
@@ -139,6 +140,24 @@ total: about $13/month.**
 
 ### 3.3 Terraform (`infra/terraform/`)
 
+Built; the files are the truth where they differ from this section, and [their README](../../infra/terraform/README.md) has the first
+apply. What building them added:
+
+- **GitHub signs in with ids, not only names** (checked Dec 23, 2026): this repository is new enough to get "immutable subjects", so
+  the roles trust `repo:RovingCodeMonkey@12619918/GeorgiaHuntSchedule@1478631578:…`. The name-only form first written in 3.5 would
+  have been refused. Every role also requires `ref` = `refs/heads/main`.
+- **A rebuilt server has the old one's name,** so Terraform would not move the address and firewall to it by itself.
+  `replace_triggered_by` does; `box/tests/rebuild.tftest.hcl` holds it.
+- **The launch script is one line** (`bootstrap.sh`, encoded): Lightsail has been seen to run only the first line of a longer one.
+  `/opt/ga-hunts/.ready` exists only if all of it worked.
+- **Two SSH keys:** the owner's for `ubuntu` (sudo), the workflows' for `deploy` (Docker, no sudo).
+- **A restart at 09:00 UTC** when a security update needs one; without it, kernel fixes would never take effect. Docker itself is only
+  updated by a rebuild.
+- `base` also makes the SMTP user, and the SPF and DMARC records. Its output `server_env` has the values for `.env`.
+- The deploy role can't read `base.tfstate`, which holds the server's keys. So `box` takes nothing from `base`'s state, and finds
+  the address by its name, `ga-hunts`.
+- Litestream's key opens `litestream/` and `snapshots/` only. A new replica path (4.2) must stay under `litestream/`.
+
 Two stacks, so a rebuild never touches the data or the address:
 
 - **`infra/terraform/base`** (applied by hand, rarely): the state bucket (S3 backend with `use_lockfile`), the
@@ -211,14 +230,17 @@ Parameter Store would need yet another access key on Lightsail, so it buys nothi
 - Litestream: `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`, bucket name.
 - App S3 ([source archive plan](2026-12-source-archive-s3.md)): `SOURCE_ARCHIVE_BUCKET`,
   `SOURCES_ACCESS_KEY_ID`, `SOURCES_SECRET_ACCESS_KEY`.
-- Deploy: SSH private key and host key (pin it in `known_hosts`, don't use `StrictHostKeyChecking=no`), `SITE_HOST`.
+- Deploy: SSH private key, `SITE_HOST`. **The host key can't be a stored secret:** a rebuilt server has a new one. Both workflows ask AWS
+  for it (`aws lightsail get-instance-access-details --instance-name ga-hunts --query accessDetails.hostKeys`; the deploy role may) and write
+  `known_hosts` from that. The full answer also holds a
+  short-lived login for `ubuntu`, and the workflow logs are public, so never print it. Never `StrictHostKeyChecking=no`. To check on the first server: how soon after its start AWS has the keys.
 - AWS for Terraform and the restore test: none stored, both use OIDC roles.
 
 Keeping them out of the public image and away from pull requests:
 
 - **Restrict the `production` environment to the `main` branch** (deployment branch rule), so a workflow run from a PR
   branch can never read its secrets. Scope the OIDC roles' trust policies the same way
-  (`repo:RovingCodeMonkey/GeorgiaHuntSchedule:environment:production`, and `ref:refs/heads/main` for the restore test).
+  (3.3 has the exact subjects: `…:environment:production` for deploys, `…:ref:refs/heads/main` for the restore test).
 - **Pin third-party actions to commit SHAs** in `release.yml`, `rebuild.yml` and `restore-test.yml` (with the tag in a
   comment). These workflows hold the deploy key and the OIDC roles, so a moved tag must not be able to run new code
   there. Dependabot's `github-actions` updates keep the pins current
@@ -287,8 +309,9 @@ Inputs: image tag (default: the one in the latest successful release) and a conf
 0. If the old box still answers SSH, `docker compose stop app litestream` there (app first, so its last WAL
    checkpoint is replicated). Otherwise `terraform apply` kills it mid-write and up to the last second of writes is
    lost.
-1. `terraform apply -replace=aws_lightsail_instance.app` in `infra/terraform/box` (OIDC role).
-2. Wait for SSH and `cloud-init status --wait`.
+1. `terraform apply -replace=aws_lightsail_instance.app` in `infra/terraform/box` (OIDC role; `TF_VAR_owner_public_key` and
+   `TF_VAR_deploy_public_key` from repository variables).
+2. Wait for SSH as `deploy` and for `/opt/ga-hunts/.ready` (fail if `cloud-init status` says it ended without that file).
 3. Copy `compose.yaml`, `caddy/`, `litestream.yml` and `deploy.sh`; write `.env`.
 4. `deploy.sh <tag>`: `restore` pulls the latest replica, then Litestream, then the app, then Caddy.
 5. The script checks health as in 4.1; the static IP moves with the attachment, so DNS doesn't change.
@@ -395,7 +418,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 9. **`deploy/`** (done): `compose.yaml`, `caddy/Caddyfile`, `litestream.yml`, `deploy.sh`, `.env.example` (names only). The `image`
    job in `check.yml` also runs `deploy/test/stack.sh`: these files with a stand-in for S3, through a first start, a migration,
    a failed migration, a release that doesn't start, and a lost server restored from the copy.
-10. **`infra/terraform/base` and `infra/terraform/box`** (section 3.3), with a short README for the first, manual
+10. **`infra/terraform/base` and `infra/terraform/box`** (written; the owner applies `base` at the first deploy) (section 3.3), with a short README for the first, manual
     apply. `base` also creates the `ga-hunts-sources` bucket (with versioning ON), the app's IAM user scoped to it,
     the `seed-sync.yml` read-only OIDC role (see [2026-12-source-archive-s3.md](2026-12-source-archive-s3.md)), and the
     SES domain identity with DKIM records.
@@ -412,7 +435,7 @@ Code and config, in a sensible order. Items 1 to 7 are app changes with tests; 8
 
 ### First deploy, once everything above is merged
 
-1. Apply `base` by hand; note the static IP; point DNS at it.
+1. Apply `base` by hand and point DNS at it ([steps](../../infra/terraform/README.md#the-first-time)).
 2. Fill the `production` environment's secrets; make the GHCR package public after the first image push.
 3. Run "Rebuild environment": the bucket is empty, so `restore` does nothing and the app seeds a fresh database.
    This one start runs with `REQUIRE_EXISTING_DB=false` (it would refuse the missing file); blank means `true` in

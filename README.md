@@ -112,7 +112,8 @@ npm start          # one server on :3000: API plus the built Web app
 
 The root `Dockerfile` builds one image with the API and the Web app. [`deploy/`](deploy/compose.yaml) runs it on a server with
 Docker: HTTPS (Caddy), a continuous copy of the database to S3 (Litestream), and `deploy.sh`, which puts a release on and takes
-it back if it isn't healthy. The settings are in `deploy/.env.example`. The server itself isn't built yet
+it back if it isn't healthy. The settings are in `deploy/.env.example`. The AWS server and what it needs are described in
+[`infra/terraform/`](infra/terraform/README.md), and aren't running yet
 ([plan](docs/plans/2026-12-aws-deployment.md)). However it is run:
 
 - **One server process, one persistent disk.** The database is SQLite (`API/data/hunts.db`, WAL mode). Run a single

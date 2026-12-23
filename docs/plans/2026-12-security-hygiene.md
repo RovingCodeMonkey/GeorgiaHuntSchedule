@@ -24,7 +24,8 @@ close smaller gaps before the site goes public.
 3. **Automate dependency updates.**
    - Add `.github/dependabot.yml`:
      - npm, weekly, grouped (minor and patch in one PR per workspace; majors on their own);
-     - `github-actions`, monthly.
+     - `github-actions`, monthly;
+     - `terraform`, monthly, for `infra/terraform/base` and `infra/terraform/box`.
    - Add `npm audit --omit=dev --audit-level=high` to the CI `check` job.
    - The AWS deploy workflows hold the deploy key and OIDC roles, so their third-party actions get pinned to commit
      SHAs. That rule is now in the [AWS deployment](2026-12-aws-deployment.md) plan's secrets section.
