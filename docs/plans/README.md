@@ -78,7 +78,7 @@ In this order, because several change the same cards and filter panel:
    - **Done (#182, #184, #185), between features:** [a leaner Claude Code setup](../history/2026-12-claude-code-setup.md).
      Every later step costs less to build, and the "Build with" column above says which model and effort suit each one.
 7. [Trophy buck scores and sorts](2026-12-trophy-sort/README.md) (three stacked PRs; migration).
-8. **Done:** [A clearer Filters button](../history/2026-12-filters-button/README.md). Built before the remaining trophy
+8. **Done (#186):** [A clearer Filters button](../history/2026-12-filters-button/README.md). Built before the remaining trophy
    PRs, as the small Sonnet trial, and before step 9, whose Sign in button takes space in the same header.
 9. [Open registration and a Sign in button](2026-12-open-registration/README.md), including its section 5, which must
    ship with the switch.

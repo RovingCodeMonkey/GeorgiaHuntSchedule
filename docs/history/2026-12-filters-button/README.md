@@ -1,6 +1,6 @@
 # Plan: a clearer Filters button
 
-Status: **Done** (Dec 23, 2026), in one PR (no migration, no API change).
+Status: **Done** (Dec 23, 2026), in one PR, #186 (no migration, no API change).
 
 > Historical record, kept for the reasons behind the design. The current rules are in
 > [Header and layout](../../design/screens/header-and-layout.md) and
