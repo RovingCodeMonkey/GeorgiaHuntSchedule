@@ -131,7 +131,7 @@ tapped.
 
 ### 6. Docs
 
-- **`DESIGN.md`:** a "Help and FAQ (`/help`)" screen section covering:
+- **A new file in `docs/design/screens/`, listed in `DESIGN.md`:** a "Help and FAQ (`/help`)" screen section covering:
   - the sections and the ⋮ menu entry;
   - the pictures, with each file named;
   - account features explained without a sign-in entry.

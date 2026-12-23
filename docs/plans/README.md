@@ -1,7 +1,7 @@
 # Plans
 
 Work that is planned but not finished. Finished plans move to [`docs/history/`](../history/README.md); the current
-behaviour is always in [DESIGN.md](../../DESIGN.md), [CLAUDE.md](../../CLAUDE.md),
+behaviour is always in [DESIGN.md](../../DESIGN.md), [the screen files](../design/screens), [CLAUDE.md](../../CLAUDE.md),
 [API/CLAUDE.md](../../API/CLAUDE.md), [Web/CLAUDE.md](../../Web/CLAUDE.md), and [`docs/architecture/`](../architecture/web-features.md), never only in a plan.
 
 The table is generated from each plan's `plan` block (see [Status](#status)) by `npm run plans`. Never edit it by
@@ -255,7 +255,7 @@ A plan that is only partly built follows the same rule (see step 4 below).
 
 In the same PR (or the next one, if the plan was merged without it):
 
-1. Check that everything still true about the built feature is in `DESIGN.md`, the three `CLAUDE.md` files, and
+1. Check that everything still true about the built feature is in `DESIGN.md`, `docs/design/screens/`, the three `CLAUDE.md` files, and
    `docs/architecture/`. A plan is never the only place a rule lives.
 2. Set the plan's status to **Done** with the PR numbers, add the "Historical record" banner (see
    [docs/history](../history/README.md)), and add how the build differed from the plan.

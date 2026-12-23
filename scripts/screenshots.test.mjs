@@ -23,15 +23,23 @@ const design = [
   .join('\n');
 const files = readdirSync(DIR).filter((name) => !name.startsWith('.'));
 
+// Whole names, so map-desktop.png isn't counted as named by dark-map-desktop.png.
+const named = new Set(design.match(/[a-z0-9]+(?:-[a-z0-9]+)*-(?:phone|desktop)\.png/g) ?? []);
+
 test('every screenshot is named in the design brief', () => {
-  const unnamed = files.filter((name) => !design.includes(name));
+  const unnamed = files.filter((name) => !named.has(name));
   assert.deepEqual(unnamed, [], 'name each in its screen file in docs/design/screens, or delete it');
 });
 
 test('every screenshot the design brief names exists', () => {
-  const named = new Set(design.match(/[a-z0-9]+(?:-[a-z0-9]+)*-(?:phone|desktop)\.png/g) ?? []);
   const missing = [...named].filter((name) => !files.includes(name));
   assert.deepEqual(missing, []);
+});
+
+test('DESIGN.md lists every screen file', () => {
+  const index = readFileSync(join(ROOT, 'DESIGN.md'), 'utf8');
+  const unlisted = readdirSync(SCREENS).filter((name) => !index.includes(`(docs/design/screens/${name})`));
+  assert.deepEqual(unlisted, []);
 });
 
 test('screenshots are PNGs of a sensible size', () => {

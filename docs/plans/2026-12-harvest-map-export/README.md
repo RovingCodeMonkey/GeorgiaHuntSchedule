@@ -109,7 +109,7 @@ Keep the hunt export's output byte-identical: compare against a saved CSV in the
 
 ## Docs to update when either is built
 
-- `DESIGN.md`: the harvest page's view switch, map legend and Export menu.
+- `docs/design/screens/harvest.md`: the harvest page's view switch, map legend and Export menu.
 - `Web/CLAUDE.md`: the new `view` param and the map helpers.
 - `API/CLAUDE.md`: the export endpoint and the generic export columns.
 - This file: mark it done.

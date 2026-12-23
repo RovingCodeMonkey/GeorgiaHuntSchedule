@@ -39,7 +39,7 @@ map credits stay at the bottom.
   calendar, no Specialty hunts or Hunt specifics when the year has none.
 
 A **quick filter** (header) starts fresh, like "Clear all": it keeps only the view (and the calendar's week and choices), then
-sets its animal (Deer, Bear, Feral hog, Turkey) or group (Migratory birds, Small game: clustered, below), **Open soon**, the
+sets its animal (Deer, Bear, Feral hog, Turkey) or group (Migratory birds, Small game: clustered, see [Results](results.md)), **Open soon**, the
 public-land side and the latest hunt year. Back undoes it. Its button stays pressed while the search is exactly that
 animal or group, Open soon, on public land; other filters added since don't unpress it. Its count is the button's
 own search, "My marks" included, so a shown button never opens an empty list.
@@ -50,7 +50,7 @@ own search, "My marks" included, so a shown button never opens an empty list.
   profile) above the animals in no group. Each group is a checkbox row, "Small game (all)", above its animals
   (indented); the row shows a dash when some of its animals are picked. An animal in two groups (Fox, Bobcat, Raccoon,
   Opossum are small game and trapping) is ticked wherever it appears. Picking a group row picks the **whole group**
-  (`animal_group`, one pill, and its hunts come **clustered**, below); unticking one of its animals replaces the group
+  (`animal_group`, one pill, and its hunts come **clustered**, see [Results](results.md)); unticking one of its animals replaces the group
   with its other animals one by one, which ends the clustering. Picking every animal one by one never becomes the
   group: clustering stays an explicit choice. Searching keeps the group headers. **Feral hog** is among the animals in
   no group; picking it adds the hog hunts DNR's rule makes at lands with hogs (see [Hunt card](results.md)), each with the weapon of
@@ -58,7 +58,7 @@ own search, "My marks" included, so a shown button never opens an empty list.
 - **Specialty hunts** (chips, any of them): Quota, Youth, Other specialty, Mobility impaired, Veteran, Hunt & Learn
   ("Other specialty" is the booklet's Specialty tag; its badge on hunts keeps the booklet's word). These hunts are
   **hidden unless picked**. Help line: "Quota, youth and other specialty hunts are hidden unless you pick them." Each
-  chip has its icon and colour (below). Statewide too. An old link's `specification=Quota` opens as an "Also" pick.
+  chip has its icon and colour ([Design system](../../../DESIGN.md#design-system)). Statewide too. An old link's `specification=Quota` opens as an "Also" pick.
   - Once a kind is picked, a two-way switch shows under the chips: **With regular hunts** (the default: "Regular
     hunts, plus the kinds picked.", a hunt shows when it has no specialty tag or any picked one) or **Only these**
     ("Just the kinds picked, no regular hunts.", URL key `specialty_only`). Several kinds mean any of them either way.

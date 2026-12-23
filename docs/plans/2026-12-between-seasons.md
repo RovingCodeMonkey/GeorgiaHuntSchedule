@@ -58,4 +58,4 @@ These counts include quota, youth and other specialty hunts, which the page hide
 - The same dates after a newer year is loaded: the first openings show.
 - A filter the visitor set that finds nothing still shows today's message.
 - e2e: one spec with `page.clock.setFixedTime` in July, phone and desktop.
-- **Docs:** DESIGN.md (search page, empty states) and the [help page](2026-12-help-page.md)'s "When" section.
+- **Docs:** `docs/design/screens/header-and-layout.md` (search page, empty states) and the [help page](2026-12-help-page.md)'s "When" section.

@@ -7,8 +7,9 @@ The season calendar answers three questions. **All hunts** (`cal` absent): what 
 ("what am I doing, and with whom?"). **Availability** (`cal=availability`): the days the user can hunt and the hunts
 open on them ("I'm free Dec 24 to Jan 3: what can I hunt?"). Screenshots: `calendar-phone.png`, `calendar-desktop.png`
 (a week), `calendar-month-phone.png`, `calendar-month-desktop.png` (a month), `calendar-open-bar-phone.png` (a bar's
-hunts in place), `calendar-mine-month-phone.png` (My hunts), `calendar-mine-plan-phone.png` (a My hunts bar's small
-calendar), `calendar-availability-phone.png`, `calendar-availability-desktop.png` (Availability).
+hunts in place), `calendar-mine-month-phone.png` (My hunts, a Going hunt in two batches of days), `calendar-mine-plan-phone.png` (a My hunts bar's small
+calendar), `calendar-availability-phone.png`, `calendar-availability-desktop.png` (Availability, eleven free days split by a
+Going hunt; desktop with My free dates).
 
 - **Three modes, signed in only.** A first row switches **All hunts | My hunts | Availability**, with the **Friends**
   choice beside it (👥 All friends, Off, or one friend; only when the user has friends; not on Availability). Signed
