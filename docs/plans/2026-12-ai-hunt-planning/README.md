@@ -400,7 +400,7 @@ for" list before deer quota applications close on September 1.
   registration.
 - **`docs/architecture/`:** the planner and plan link in `api-domain-features.md`; `/mcp`, linking and the limits in
   `api-auth-and-social.md`; the page in `web-features.md`.
-- **`API/CLAUDE.md` and README:** `ASSISTANTS`, how to try it through a tunnel, and the yearly deadline check.
+- **`API/AGENTS.md` and README:** `ASSISTANTS`, how to try it through a tunnel, and the yearly deadline check.
 - **Privacy page** ([launch readiness](../2026-12-launch-readiness.md)): what a linked assistant can read, free dates
   included.
 

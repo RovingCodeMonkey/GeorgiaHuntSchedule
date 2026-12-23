@@ -1,11 +1,12 @@
 # Local Development
 
 Setting up a checkout, dependencies, and the servers' ports. The rules every session follows are in
-[CLAUDE.md](../../CLAUDE.md).
+[AGENTS.md](../../AGENTS.md).
 
 ## A new worktree
 
-- `EnterWorktree` creates it under `.claude/worktrees/` on a new branch from `origin/main`.
+- It goes under `.claude/worktrees/`, on a new branch from `origin/main`. Claude Code's `EnterWorktree` does that; in any other tool
+  (or by hand), `git worktree add .claude/worktrees/<name> -b <type>/<name> origin/main`.
 - Run `npm ci` first, because `node_modules` isn't shared. Dependencies are hoisted to the root `node_modules`.
 - `API/.env` is git-ignored. `.worktreeinclude` has Claude Code copy it from the main checkout, when there is one, into each
   worktree it creates; a worktree made with `git worktree add` doesn't get it. The API runs without it, seeding from

@@ -126,7 +126,7 @@ tapped.
 
 ### 5. Keeping it true
 
-- Add a rule to `CLAUDE.md` and DESIGN.md: a PR that changes what a user sees or does also updates
+- Add a rule to `AGENTS.md` and DESIGN.md: a PR that changes what a user sees or does also updates
   `Web/src/help/sections.tsx`. If a pictured screen changed, it also retakes that picture.
 - A Web test fails when a section id that another screen links to is missing. Today the only such link is the ⋮
   menu's plain `/help`.

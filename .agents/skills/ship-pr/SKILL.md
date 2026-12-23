@@ -1,0 +1,50 @@
+---
+name: ship-pr
+description: Use before pushing a branch, when opening a pull request, and when picking up an open one. Covers syncing with main, checks, the documents to keep current, and moving a finished plan to history.
+---
+
+# Ship a pull request
+
+Never merge, push to `main`, or force-push. The owner reviews and merges.
+
+## 1. Documents, in the same PR
+
+- Keep the screen files in `docs/design/screens/` (screens or filters changed), [`DESIGN.md`](../../../DESIGN.md) (themes or rules), the root, `API/` and `Web/` `AGENTS.md` files,
+  `.claude/rules/`, [`docs/architecture/`](../../../docs/architecture/README.md), and [`README.md`](../../../README.md) current.
+- Design screenshots in `docs/design/screenshots/` must each be named in `DESIGN.md` or a screen file and stay under 1.25 MB
+  (`scripts/screenshots.test.mjs`): git keeps every committed picture for good.
+- Anything knowingly left undone gets a plan in `docs/plans/` ("Work left for later" in
+  [`docs/plans/README.md`](../../../docs/plans/README.md)).
+- If the PR builds a plan, update its `plan` block (`status`, `next`, and `build` for the PR after this one). If it finishes the plan,
+  follow "When a plan's PR merges" in `docs/plans/README.md`, which moves it to `docs/history/`.
+- Run `npm run plans` after any change to a `plan` block.
+
+## 2. Sync, before every push
+
+Several worktrees have PRs open at once. Commit, then run `npm run sync` (`scripts/sync-main.mjs`). **For a PR stacked on another
+branch still open, the sync command is always `npm run sync -- --onto origin/<branch below>`**, here and in every step below: plain
+`npm run sync` would merge `main` into it.
+
+- It fetches, takes any updates of the remote branch, then rebases an unpushed branch onto `origin/main` or merges `origin/main`
+  into a pushed one (pushes are never forced). Conflicts inside the plans table regenerate by themselves.
+- On any other conflict, keep **both** sides' intent, `git add`, then `git rebase --continue` or `git commit --no-edit`, and run
+  `npm run sync` again until it says the branch is up to date.
+
+## 3. Check, after syncing
+
+- Run what the "What to run" table in [`AGENTS.md`](../../../AGENTS.md#what-to-run) names for the change; for several kinds, all of
+  them. For a PR of only documents into `main`, CI runs just `npm run check:docs` (`scripts/docs-only.mjs` decides; any other file, or
+  a stacked PR, runs everything).
+- When UI, map, or API behaviour changes, also the browser tests **for what changed**, for example
+  `npm run test:e2e -- e2e/marks.spec.ts` (several files may follow each other). Not the full suite, which takes about 20
+  minutes: CI runs it on every PR that changes code (the `e2e` job in `.github/workflows/check.yml`; the report and traces are
+  uploaded on failure).
+
+## 4. Push and open
+
+- Rename a `worktree-…` branch first (`git branch -m feat/…`), then `git push -u origin <branch>`.
+- `gh pr create`, with a summary, the reason, how it was verified, and links to the plans of any follow-ups. A stacked PR takes
+  the branch below as its base (`--base <branch below>`).
+- Right after `gh pr create`, sync again, because `main` may have moved while the checks ran. If that changed anything, repeat
+  step 3, then push. Don't trust GitHub's `mergeable` flag; it lags.
+- When picking up an open PR later, sync first.

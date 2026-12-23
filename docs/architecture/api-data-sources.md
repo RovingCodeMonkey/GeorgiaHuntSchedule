@@ -1,6 +1,6 @@
 # API Data Sources and DNR Datasets
 
-Detailed reference for the data-sources framework (`stage → preview → apply`), daily check & SSRF guards, seed rules, and every external DNR/UGA dataset outside the regulations booklet. See [API/CLAUDE.md](../../API/CLAUDE.md) for core layering and [API commands](api-commands.md) for the CLIs.
+Detailed reference for the data-sources framework (`stage → preview → apply`), daily check & SSRF guards, seed rules, and every external DNR/UGA dataset outside the regulations booklet. See [API/AGENTS.md](../../API/AGENTS.md) for core layering and [API commands](api-commands.md) for the CLIs.
 
 ## Data sources framework
 

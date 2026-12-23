@@ -1,0 +1,19 @@
+{
+  "context": {
+    "fileName": ["AGENTS.md", "GEMINI.md"]
+  },
+  "hooks": {
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "name": "stop-worktree-servers",
+            "type": "command",
+            "command": "node scripts/stop.mjs --session-end",
+            "timeout": 15000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -6,7 +6,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
-/** Same standards as the API (see API/CLAUDE.md), plus React hooks and fast-refresh rules. */
+/** Same standards as the API (see API/AGENTS.md), plus React hooks and fast-refresh rules. */
 export default tseslint.config(
   { ignores: ['dist/', 'node_modules/', 'coverage/', 'playwright-report/', 'test-results/'] },
   eslint.configs.recommended,

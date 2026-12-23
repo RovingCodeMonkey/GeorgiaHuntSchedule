@@ -1,6 +1,6 @@
 # API Auth, Permissions, Account Data, and Social Features
 
-Detailed reference for Better Auth configuration, `/api/admin` RBAC & MFA, booklet upload verification/audit, rate limits, personal hunt marks & day ranges, friends, and hunt invites. See [API/CLAUDE.md](../../API/CLAUDE.md) for core layering and platform invariants.
+Detailed reference for Better Auth configuration, `/api/admin` RBAC & MFA, booklet upload verification/audit, rate limits, personal hunt marks & day ranges, friends, and hunt invites. See [API/AGENTS.md](../../API/AGENTS.md) for core layering and platform invariants.
 
 ## Auth and permissions
 

@@ -270,7 +270,7 @@ Photos from anyone are a new kind of risk, and the owner is alone.
 
 - **`docs/design/screens/trips.md`:** the conversation, bubbles, photos, the dots, online, "Seen by". **`docs/architecture/trips.md`:** the
   connection and its kinds, photos, limits.
-- **`API/CLAUDE.md`:** sockets need `ownPages` as well as `requireSession`; the photo routes' body limit and caching are
+- **`.claude/rules/api-http.md`:** sockets need `ownPages` as well as `requireSession`; the photo routes' body limit and caching are
   deliberate exceptions.
 - **[AWS deployment](2026-12-aws-deployment.md) and README:** the bucket, its key, the new variables, and closing
   connections at shutdown.

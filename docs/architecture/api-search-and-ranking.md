@@ -1,6 +1,6 @@
 # API Search, Spatial Lookup, and Ranking
 
-Detailed reference for public search endpoints, filtering, spatial matching, the `recommended` sort, and harvest history scoring. See [API/CLAUDE.md](../../API/CLAUDE.md) for core layering and DB invariants, and [API commands](api-commands.md) for the CLIs.
+Detailed reference for public search endpoints, filtering, spatial matching, the `recommended` sort, and harvest history scoring. See [API/AGENTS.md](../../API/AGENTS.md) for core layering and DB invariants, and [API commands](api-commands.md) for the CLIs.
 
 ## Spatial search
 
