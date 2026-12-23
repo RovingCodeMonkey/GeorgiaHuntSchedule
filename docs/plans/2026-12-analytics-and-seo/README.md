@@ -139,8 +139,8 @@ Rules:
 - **Season text comes from the data**, so titles move on by themselves when a new booklet is imported.
 - **Keep it in memory** per page, and clear it when an import or a staff edit changes hunts or lands. Send
   `Cache-Control: no-cache`, as today.
-- **Share the `#root` slot** with [faster first load](../2026-12-web-first-load.md), step 4. That plan adds a static first
-  paint in the same place: its header strip stays, and this text goes under it. Build that plan first.
+- **Share the `#root` slot** with [faster first load](../../history/2026-12-web-first-load.md) (done), which put a static first
+  paint in the same place: its header strip stays, and this text goes under it.
 - **The CSP** needs no new hash for structured data, because browsers don't run it. Confirm this in the e2e test.
 
 ### Status codes and canonical addresses
@@ -304,7 +304,7 @@ Most of this is the owner's to do. A new site has no links to it, and search eng
   [large numbers of low-value pages](https://developers.google.com/search/docs/essentials/spam-policies) as spam.
 
 Also helping search, in their own plans: the [Help and FAQ page](../2026-12-help-page.md), whose questions match what
-people ask, and [faster first load](../2026-12-web-first-load.md). When `/help` ships, add it to the sitemap and the
+people ask, and [faster first load](../../history/2026-12-web-first-load.md) (done). When `/help` ships, add it to the sitemap and the
 page builder.
 
 **Money, later.** Nothing here stands in its way. The least intrusive routes are a donation link or affiliate links to gear;
@@ -319,7 +319,7 @@ planner work can add one if its assistants need it.
 
 1. Part 1, after the approved features and before the AWS deployment gives the site a public address. Features built
    before it use the old addresses, and this PR moves them.
-2. [Faster first load](../2026-12-web-first-load.md), then part 2.
+2. [Faster first load](../../history/2026-12-web-first-load.md) (done), then part 2.
 3. The Web half of part 4, switched off.
 4. The [AWS deployment](../2026-12-aws-deployment.md) with the counter's server half.
 5. Part 3, once the site review's plain-link fix is in. Aim for launch, but it can follow.

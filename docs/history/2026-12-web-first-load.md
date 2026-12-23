@@ -1,16 +1,57 @@
 # Plan: faster first load on phones
 
-<!-- plan
-index: Faster first load on phones
-status: Todo
-next: Build as `fix/web-first-load` (no migration); measure first, then each step in its own commit
-mockups: no
-build: Opus, high
--->
+Status: **Done** (Dec 23, 2026), as PR #@@PR@@ (no migration). Found by the
+[architecture review](2026-12-architecture-review.md), priority **high**: hunters open the site on phones, often on weak
+signal, and saw a blank page until about 343 kB of compressed JavaScript had arrived and run.
 
-Status: **Todo** (Dec 18, 2026). Found by the [architecture review](../history/2026-12-architecture-review.md),
-priority **high**: hunters open the site on phones, often on weak signal, and today they see a blank page until about
-343 kB of compressed JavaScript has arrived and run.
+> Historical record, kept for what was measured and why the first load is built this way. The current rules are in
+> [Web/CLAUDE.md](../../Web/CLAUDE.md) and [Web features](../architecture/web-features.md) (Bundles, First paint, First
+> search, and the service worker).
+
+## What it changed
+
+Measured on the built site just before and after, on the same computer. The phone is a Pixel 7 in Chromium, slowed to
+150 ms, 1.6 Mbit/s and a quarter of the processor; medians of five visits. Lighthouse is its mobile run, four times each.
+
+| First visit to the search             | Before             | After             |
+| ------------------------------------- | ------------------ | ----------------- |
+| JavaScript, gzipped                   | 365.7 kB           | 315.1 kB          |
+| Styles, gzipped                       | 40.3 kB            | 22.9 kB           |
+| Everything loaded by then, compressed | 382 kB             | 313 kB            |
+| Phone: first content on screen        | 3.1 to 3.2 s       | 1.0 s             |
+| Phone: first hunts on screen          | 4.5 to 4.6 s       | 3.7 s             |
+| Lighthouse: first content             | 1.06 to 1.08 s     | 0.91 s            |
+| Lighthouse: largest content           | 4.0 to 4.1 s       | 3.2 to 3.5 s      |
+| Lighthouse: speed index               | 2.4 to 2.5 s       | 1.9 to 2.1 s      |
+| Lighthouse: ready to use              | 4.3 to 4.4 s       | 3.7 to 4.1 s      |
+| Lighthouse: blocked by scripts        | 0.8 to 1.2 s       | 1.0 to 1.4 s      |
+| Lighthouse: score                     | 63 to 68           | 66 to 71          |
+| Kept for offline use                  | 3.1 MB (120 files) | 2.8 MB (82 files) |
+
+The first content is now the site's name instead of the whole page. The time scripts block the page is not better: the same
+React and Mantine code still runs.
+
+## How the build differed
+
+- **The goal of 250 kB wasn't reached,** and nothing is planned for it: what is left is React, the Mantine components of the
+  search page, TanStack and Zod, which every visitor needs. Going lower means replacing a library, not splitting code.
+  `scripts/bundle-budget.mjs` keeps it where it is.
+- **The vendor groups stayed,** for the first load's modules only (`tags: ['$initial']`). Dropping them, as planned, split
+  the same code into about 90 small files and made the download larger (380 kB).
+- **The search always asks for `"latest"`** when the address has no year, also after the filter lists arrive. Its key never
+  changes, so there is no second request; the plan expected one.
+- **Searches with animals picked still wait for the filter lists** on the public side: whether they sort by Recommended
+  depends on the animals those lists say are rated.
+- **The first page's own code is fetched before React draws,** which the plan didn't have. Without it, a lazy page such as
+  Harvest showed the static paint, then an empty page for about half a second, then itself.
+- **The service worker's script tag is deferred,** because the plugin's plain one held the first paint back a round trip.
+  That needs `skipWaiting` and `clientsClaim` set by hand; the offline browser test caught it.
+- **The first hunts used to push the page down** once the search no longer waited for the filter lists: the year and the
+  note about small game came after them. `ResultsPane` keeps room for the year, and takes the animal groups from the
+  all-years lists, which arrive with the hunts.
+- **What to leave out of the precache is read from the finished chunks** (`Web/vite.precache.ts`), not from `globIgnores`:
+  chunk names don't say which pages use them.
+- **The size check runs in the `check` job,** after its build.
 
 ## What happens today
 

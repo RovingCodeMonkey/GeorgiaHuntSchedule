@@ -21,7 +21,11 @@ Detailed feature behavior, helpers, component inventory, and MSW/E2E catalogs li
 - **Server data & RPC:**
   - TanStack Query (`Web/src/api/queries.ts`) consumes Hono RPC `hc<ApiRoutes>` (`Web/src/api/client.ts`). Import DTO/vocabulary types from `@ga-hunts/api/*` (`API/src/http/rpc.ts`); never hand-write API response types in `Web/`.
   - Searches and exports POST JSON (`POST /api/hunts/search`, `POST /api/hunts/export` + `saveBlob`) so location names with commas and user coordinates never enter URLs or server logs.
-  - Auth gating in UI uses `can(user, permissions)` (`@ga-hunts/api/permissions`); API enforces real authorization. Never import `Web/src/auth/client.ts` or `@mantine/dates` in eagerly loaded public bundles (`vite.config.ts` code-splits React, Mantine, and TanStack; keep heavy chunks lazy).
+  - Auth gating in UI uses `can(user, permissions)` (`@ga-hunts/api/permissions`); API enforces real authorization. Never import `Web/src/auth/client.ts` or `@mantine/dates` in eagerly loaded public bundles (keep heavy chunks lazy).
+- **First load (hunters open the site on weak signal):**
+  - `node scripts/bundle-budget.mjs` (from the root, after a build) fails CI when the scripts and styles `index.html` names outgrow `BUDGET`. Load new code with the page that needs it; raise the budget only when every visitor needs the code at once.
+  - Mantine's styles are per component, from the `.layer.css` files: those the first pages use in `Web/src/app/mantineStyles.ts`, any other imported by the lazy file that renders the component. Never import `@mantine/*/styles.css`. `test/app/mantineStyles.test.ts` names a missing one.
+  - `#root` in `index.html` holds a static first paint (site name, "Loading…", a no-JavaScript message) in the header's own sizes and colours: change them with `Header.tsx` and `themes.ts`.
 - **Navigation, A11y & Offline Hygiene:**
   - Internal links use typed `AnchorLink` / `ButtonLink` (`createLink`), never untyped `Anchor component={Link}`. Links to the search, harvest results and an area spread `SEARCH_LINK`, `HARVEST_LINK` or `areaPageLink(id, name)` (`Web/src/app/addresses.ts`), never a typed-in `/hunt/georgia`. Interactive labelled groups need `role="group"` and `aria-labelledby` with `useId()`, never duplicate fixed IDs or duplicate `<h1>`s; skip link targets `#main-content`.
   - Mantine 9 differs from v7/v8 (e.g., `Collapse` uses `expanded`, not `in`); verify types in `node_modules/@mantine/*`.
