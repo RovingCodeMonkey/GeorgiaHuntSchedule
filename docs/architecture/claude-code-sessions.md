@@ -32,7 +32,7 @@ Dec 23, 2026: the claude.ai project leads, and the threads that build run **on t
 - **One PR is built at a time, stacked,** so work goes on when the owner can't review (their suggestion, Dec 23). Each new PR
   branches from the one before and has it as its base, so its diff shows only its own changes.
 - **Order:** the build order in [`docs/plans/README.md`](../plans/README.md).
-- **At most three PRs wait for review.** Then building stops. A change asked for in the first PR has to be merged up through
+- **At most five PRs wait for review** (three until the owner raised it on Dec 23). Then building stops. A change asked for in the first PR has to be merged up through
   every one above it, so a taller stack makes each correction dearer.
 - **Before the next PR starts:** CI is green, and a fresh session has run `/code-review` on this one and its findings are
   dealt with. Otherwise the next PRs build on the mistake.
